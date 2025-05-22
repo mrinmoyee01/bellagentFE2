@@ -1,16 +1,17 @@
 import type {ReactNode} from "react";
+import Header from "@/components/layouts/AuthLayout/Header.tsx";
 
 export const AuthLayout = ({
-                             children,
-                             pageTitle,
-                         }: {
+                               children,
+                               pageTitle,
+                           }: {
     children: ReactNode;
     pageTitle?: string;
 }) => {
 
     return (
         <>
-            <div>Auth - Header</div>
+            <Header />
             {children}
             <div>Auth - Footer</div>
         </>

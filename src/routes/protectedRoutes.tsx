@@ -6,6 +6,10 @@ import { pagePaths } from "@/configs/pagePaths.ts";
 import { withPageMeta } from "@/hocs/withPageMeta";
 import { PROTECTED_PAGE_META } from "@/configs/meta.ts";
 import type {JSX} from "react";
+import {AdminOutlet} from "@/routes/outlets/AdminOutlet.tsx";
+import {SubscriberOutlet} from "@/routes/outlets/SubscriberOutlet.tsx";
+import AdminDashboardPage from "@/pages/dashboard/Admin/DashboardPage";
+import SubscriberDashboardPage from "@/pages/dashboard/Subscriber/DashboardPage";
 
 export const protectedRoutes: RouteObject[] = [
     {
@@ -19,6 +23,22 @@ export const protectedRoutes: RouteObject[] = [
                     (Comp: React.ComponentType<any>) =>
                         withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                 )
+            },
+            {
+                path: "/dashboard/admin",
+                element: <AdminOutlet />,
+                children: [
+                    { index: true, element: <AdminDashboardPage /> },
+                    // add more admin-only pages
+                ],
+            },
+            {
+                path: "/dashboard/subscriber",
+                element: <SubscriberOutlet />,
+                children: [
+                    { index: true, element: <SubscriberDashboardPage /> },
+                    // add more user-only pages
+                ],
             },
             { path: "*", element: <Navigate to={pagePaths.dashboard.root} replace /> },
         ],
