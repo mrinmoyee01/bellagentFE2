@@ -1,4 +1,4 @@
-import {type ComponentType, useEffect } from "react";
+import {type ComponentType, type JSX, useEffect} from "react";
 import { envConfig } from "@/configs/env.ts";
 
 interface PageMetaOptions {
@@ -6,7 +6,7 @@ interface PageMetaOptions {
     description?: string;
 }
 
-export function withPageMeta<P>(
+export function withPageMeta<P extends JSX.IntrinsicAttributes>(
     Component: ComponentType<P>,
     meta: PageMetaOptions
 ): ComponentType<P> {

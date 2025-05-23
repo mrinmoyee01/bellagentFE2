@@ -2,10 +2,8 @@ import type {ReactNode} from "react";
 
 export const DashboardLayout = ({
                              children,
-                             pageTitle,
                          }: {
     children: ReactNode;
-    pageTitle?: string;
 }) => {
 
     return (

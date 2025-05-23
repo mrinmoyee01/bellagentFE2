@@ -3,10 +3,8 @@ import Header from "@/components/layouts/AuthLayout/Header.tsx";
 
 export const AuthLayout = ({
                                children,
-                               pageTitle,
                            }: {
     children: ReactNode;
-    pageTitle?: string;
 }) => {
 
     return (
