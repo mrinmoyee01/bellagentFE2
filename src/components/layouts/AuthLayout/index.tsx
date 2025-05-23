@@ -1,17 +1,13 @@
-import type {ReactNode} from "react";
-import Header from "@/components/layouts/AuthLayout/Header.tsx";
+import type { ReactNode } from "react";
+import {Header} from "@/components/layouts/AuthLayout/Header.tsx";
+import {Footer} from "@/components/layouts/AuthLayout/Footer.tsx";
 
-export const AuthLayout = ({
-                               children,
-                           }: {
-    children: ReactNode;
-}) => {
-
+export const AuthLayout = ({ children }: { children: ReactNode }) => {
     return (
-        <>
+        <div className="flex flex-col min-h-screen bg-gray-50 dark:bg-neutral-900">
             <Header />
-            {children}
-            <div>Auth - Footer</div>
-        </>
+                <main className="flex-grow">{children}</main>
+            <Footer />
+        </div>
     );
 };

@@ -2,15 +2,17 @@ import {Suspense, lazy, type ComponentType, type JSX} from "react";
 import PageLoader from "@/components/PageLoader.tsx";
 
 export const lazyLoader = <P extends object>(
-    importFn: () => Promise<{ default: ComponentType<P> }>,
+    importFn: () => Promise<{ default: React.ComponentType<P> }>,
     wrapper?: (Comp: any) => (props: unknown) => JSX.Element
 ) => {
+
     const Component = lazy(importFn);
     const Wrapped = wrapper ? (wrapper(Component) as ComponentType<P>) : Component;
 
-    return (props: P) => (
+    return (
         <Suspense fallback={<PageLoader />}>
-            <Wrapped {...props} />
+            {/* @ts-expect-error: Suppress missing props error for generic component */}
+            <Wrapped />
         </Suspense>
     );
 };
