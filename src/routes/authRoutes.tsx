@@ -19,7 +19,7 @@ export const authRoutes: RouteObject[] = [
             {
                 path: "login", element: lazyLoader(
                     () => import("@/pages/auth/LoginPage"),
-                    (Comp) => withPageMeta(Comp, AUTH_PAGE_META.LOGIN)
+                    (Comp) => withPageMeta(Comp, AUTH_PAGE_META.LOGIN) as unknown as (props: unknown) => JSX.Element
                 )
             },
             {
