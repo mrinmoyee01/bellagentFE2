@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { setUser } from "@/store/slices/authSlice";
-import { signInWithEmail } from "@/lib/supabase/auth";
+import { signInWithEmail } from "@/libs/supabase/auth";
 import { useNavigate } from "react-router-dom";
-import {mapSupabaseUserToiUser} from "@/lib/supabase/userMapper.ts";
+import {mapSupabaseUserToiUser} from "@/libs/supabase/userMapper.ts";
 
 const LoginPage = () => {
     const [email, setEmail] = useState('');

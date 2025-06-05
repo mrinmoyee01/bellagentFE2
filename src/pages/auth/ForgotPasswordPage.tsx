@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { supabase } from "@/lib/supabaseClient";
+import { supabase } from "@/libs/supabaseClient.ts";
 import { Link } from "react-router-dom";
 
 const ForgotPasswordPage = () => {

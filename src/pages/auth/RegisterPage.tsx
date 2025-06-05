@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { signUpWithEmail } from "@/lib/supabase/auth";
+import { signUpWithEmail } from "@/libs/supabase/auth";
 
 const RegisterPage = () => {
     const [email, setEmail] = useState('');

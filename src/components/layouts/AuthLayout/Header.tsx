@@ -2,6 +2,7 @@ import { useSelector, useDispatch } from "react-redux";
 import type { RootState } from "@/store/store";
 import { logout } from "@/store/slices/authSlice";
 import { Link, useNavigate } from "react-router-dom";
+import {ThemeSwitcher2} from "@/components/ThemeSwitcher2.tsx";
 
 export const Header = () => {
     const user = useSelector((state: RootState) => state.auth.user);
@@ -42,6 +43,7 @@ export const Header = () => {
                             </>
                         ) : (
                             <>
+                                <ThemeSwitcher2/>
                                 <Link
                                     to="/auth/login"
                                     className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition"

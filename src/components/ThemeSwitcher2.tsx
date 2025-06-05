@@ -1,17 +1,16 @@
 import { Laptop, Moon, Sun } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme.tsx";
 import { useEffect } from "react";
+import {cn} from "@/libs/utils.ts";
 
 const ICON_SIZE = 14;
 
 interface ThemeSwitcherProps {
   className?: string;
-  dropdownClassName?: string;
 }
 
 export const ThemeSwitcher2 = ({
-  className = "",
-  dropdownClassName = "",
+  className = ""
 }: ThemeSwitcherProps) => {
   const { theme, setTheme } = useTheme();
 
@@ -39,7 +38,7 @@ export const ThemeSwitcher2 = ({
 
   return (
     <>
-      <div className="flex items-center gap-0.5 rounded-full p-1 bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700">
+      <div className={cn("flex items-center gap-0.5 rounded-full p-1 bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700", { className })}>
         <button
             onClick={() => setTheme("system")}
             className={`flex items-center justify-center w-[24px] h-[24px] rounded-full cursor-pointer transition-colors duration-200

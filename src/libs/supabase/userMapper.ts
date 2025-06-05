@@ -1,5 +1,5 @@
 import type { User } from "@supabase/supabase-js";
-import type { iUser } from "@/types/authTypes";
+import type { iUser } from "@/types/authTypes.ts";
 
 export const mapSupabaseUserToiUser = (user: User): iUser | null => {
     if (!user.email) return null;
