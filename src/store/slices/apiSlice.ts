@@ -19,6 +19,6 @@ const baseQuery = fetchBaseQuery({
 export const apiSlice = createApi({
     reducerPath: "api",
     baseQuery: baseQuery,
-    tagTypes: ["Dashboard", "Auth", "Countries", "Orders", "Inventory", "Shipment", "Reprice", "Expenses", "AmazonInboundShipments"],
+    tagTypes: ["Auth"],
     endpoints: () => ({}),
 });

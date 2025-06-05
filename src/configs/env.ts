@@ -7,5 +7,9 @@ export const envConfig = {
     ENCRYPTION_KEY: import.meta.env.VITE_ENCRYPTION_KEY || "U29tZVNlY3JldEtleTIzNDU=",
     SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL || null,
     SUPABASE_ANON_KEY: import.meta.env.VITE_SUPABASE_ANON_KEY || null,
+    ENVIRONMENT: import.meta.env.VITE_ENVIRONMENT || "development"
 };
 
+export const IS_PRODUCTION = envConfig.ENVIRONMENT === "production";
+export const IS_DEVELOPMENT = envConfig.ENVIRONMENT === "development";
+export const IS_LOCAL = !IS_PRODUCTION && !IS_DEVELOPMENT;
