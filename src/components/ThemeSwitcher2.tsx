@@ -1,7 +1,7 @@
 import { Laptop, Moon, Sun } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme.tsx";
 import { useEffect } from "react";
-import {cn} from "@/libs/utils.ts";
+import { cn } from "@/libs/utils.ts";
 
 const ICON_SIZE = 14;
 
@@ -40,31 +40,31 @@ export const ThemeSwitcher2 = ({
     <>
       <div className={cn("flex items-center gap-0.5 rounded-full p-1 bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700", { className })}>
         <button
-            onClick={() => setTheme("system")}
-            className={`flex items-center justify-center w-[24px] h-[24px] rounded-full cursor-pointer transition-colors duration-200
+          onClick={() => setTheme("system")}
+          className={`flex items-center justify-center w-[24px] h-[24px] rounded-full cursor-pointer transition-colors duration-200
     ${theme === "system"
-                ? "bg-gray-200 dark:bg-gray-700"
-                : "hover:bg-gray-200 dark:hover:bg-gray-700"}`}
+              ? "bg-gray-200 dark:bg-gray-700"
+              : "hover:bg-gray-200 dark:hover:bg-gray-700"}`}
         >
-          <Laptop size={ICON_SIZE} className="text-gray-700 dark:text-gray-200"/>
+          <Laptop size={ICON_SIZE} className="text-gray-700 dark:text-gray-200" />
         </button>
         <button
-            onClick={() => setTheme("light")}
-            className={`flex items-center justify-center w-[24px] h-[24px] rounded-full cursor-pointer transition-colors duration-200
+          onClick={() => setTheme("light")}
+          className={`flex items-center justify-center w-[24px] h-[24px] rounded-full cursor-pointer transition-colors duration-200
     ${theme === "light"
-                ? "bg-gray-200 dark:bg-gray-700"
-                : "hover:bg-gray-200 dark:hover:bg-gray-700"}`}
+              ? "bg-gray-200 dark:bg-gray-700"
+              : "hover:bg-gray-200 dark:hover:bg-gray-700"}`}
         >
-          <Sun size={ICON_SIZE} className="text-gray-700 dark:text-gray-200"/>
+          <Sun size={ICON_SIZE} className="text-gray-700 dark:text-gray-200" />
         </button>
         <button
-            onClick={() => setTheme("dark")}
-            className={`flex items-center justify-center w-[24px] h-[24px] rounded-full cursor-pointer transition-colors duration-200
+          onClick={() => setTheme("dark")}
+          className={`flex items-center justify-center w-[24px] h-[24px] rounded-full cursor-pointer transition-colors duration-200
     ${theme === "dark"
-                ? "bg-gray-200 dark:bg-gray-700"
-                : "hover:bg-gray-200 dark:hover:bg-gray-700"}`}
+              ? "bg-gray-200 dark:bg-gray-700"
+              : "hover:bg-gray-200 dark:hover:bg-gray-700"}`}
         >
-          <Moon size={ICON_SIZE} className="text-gray-700 dark:text-gray-200"/>
+          <Moon size={ICON_SIZE} className="text-gray-700 dark:text-gray-200" />
         </button>
       </div>
     </>

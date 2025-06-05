@@ -19,9 +19,9 @@ interface ThemeSwitcherProps {
 }
 
 export const ThemeSwitcher = ({
-                                  className = "",
-                                  dropdownClassName = "",
-                              }: ThemeSwitcherProps) => {
+    className = "",
+    dropdownClassName = "",
+}: ThemeSwitcherProps) => {
     const { theme, setTheme } = useTheme();
 
     // Syncs theme with the system when "system" mode is selected
@@ -68,7 +68,7 @@ export const ThemeSwitcher = ({
                 className={`theme-change-dropdown bg-white text-gray-900 border border-gray-300
                            dark:bg-gray-900 dark:text-gray-100 dark:border-gray-700 ${dropdownClassName}`}
             >
-                <DropdownMenuRadioGroup value={theme} onValueChange={(newTheme: ThemeType) => setTheme(newTheme as ThemeType)}>
+                <DropdownMenuRadioGroup value={theme} onValueChange={(newTheme: string) => setTheme(newTheme as ThemeType)}>
                     <DropdownMenuRadioItem
                         value="light"
                         className="flex gap-2 hover:bg-gray-100 dark:hover:bg-gray-700"
