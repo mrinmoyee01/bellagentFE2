@@ -1,13 +1,13 @@
 import {
-    CSSProperties,
-    ImgHTMLAttributes,
-    JSX,
+    type CSSProperties,
+    type ImgHTMLAttributes,
+    type JSX,
     useEffect,
     useState
 } from "react";
-import { AssetsConfig } from "@/config/assetsConfig";
+import { AssetsConfig } from "@/configs/assetsConfig.ts";
 import { useImageCache } from "@/contexts/ImageCacheContext.tsx";
-import { cn } from "@/lib/utils";
+import { cn } from "@/libs/utils";
 
 interface iImageProps extends ImgHTMLAttributes<HTMLImageElement> {
     src: string;
