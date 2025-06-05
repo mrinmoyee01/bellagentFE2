@@ -3,6 +3,7 @@ export const pagePaths = {
     auth: {
         root: "/auth",
         login: "/auth/login",
+        register: "/auth/register",
     },
     dashboard: {
         root: "/dashboard",
