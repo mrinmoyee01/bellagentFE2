@@ -7,19 +7,28 @@ type Errors<T> = Partial<Record<keyof T, string>>;
 /**
  * useZodForm hook
  *
- * @param schema  - Zod schema object for validation
- * @param initialData - initial form data object
- * @param callback - async function to call when form is valid
+ * @param options.schema  - Zod schema object for validation
+ * @param options.initialData - initial form data object
+ * @param options.callback - async function to call when form is valid
  *
+ * Returns:
+ *   formData      : current form data state
+ *   setFormData   : function to manually update/reset form data
+ *   errors        : field-specific error messages
+ *   handleChange  : input change handler (clears corresponding error)
+ *   handleSubmit  : form submit handler (runs Zod validation + callback)
  */
-export function useZodForm<T extends Record<string, any>>(
-  schema: ZodSchema<T>,
-  initialData: T,
-  callback: (data: T) => Promise<void>
-) {
+export function useZodForm<T extends Record<string, any>>(options: {
+  schema: ZodSchema<T>;
+  initialData: T;
+  callback: (data: T) => Promise<void>;
+}) {
+  const { schema, initialData, callback } = options;
+
   const [formData, setFormData] = useState<T>(initialData);
   const [errors, setErrors] = useState<Errors<T>>({});
 
+  // Handle input change: update formData and remove any existing error for that field
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
@@ -33,11 +42,9 @@ export function useZodForm<T extends Record<string, any>>(
       delete updated[name as keyof T];
       return updated;
     });
-
-    return;
   };
 
-  
+  // Handle form submit: run Zod validation, set errors or call callback
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrors({});

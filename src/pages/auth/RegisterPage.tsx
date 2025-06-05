@@ -13,25 +13,20 @@ const registerSchema = z.object({
 });
 
 const RegisterPage = () => {
-    const { formData, errors, handleChange, handleSubmit } = useZodForm(
-        registerSchema,
-        {
-            fullName: "",
-            email: "",
-            password: "",
+    const { formData, errors, handleChange, handleSubmit } = useZodForm({
+        schema: registerSchema,
+        initialData: { fullName: "", email: "", password: "" },
+        callback: async (validatedData) => {
+            const { email, password } = validatedData;
+            const { error } = await signUpWithEmail(email, password);
+            console.error("Signup failed:", error);
+            // if (error) {
+            //     console.error("Signup failed:", error.message);
+            // } else {
+            //     console.log("Signup successful! Please check your email.");
+            // }
         },
-        async (validatedData) => {
-            const { email, password, } = validatedData;
-            const { error } = await signUpWithEmail(email, password,);
-            if (error) {
-                
-                console.error("Signup failed:", error.message);
-            } else {
-                
-                console.log("Signup successful! Check email for confirmation.");
-            }
-        }
-    );
+    });
 
     const { fullName, email, password } = formData;
 
