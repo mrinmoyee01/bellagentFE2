@@ -2,6 +2,14 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { signUpWithEmail } from "@/libs/supabase/auth";
 import { CustomInput } from "@/components";
+import { z } from "zod";
+
+// Define a validation schema for register form
+const registerSchema = z.object({
+    fullName: z.string().min(2, "Full name must be at least 2 characters"),
+    email: z.string().email("Invalid email address"),
+    password: z.string().min(6, "Password must be at least 6 characters"),
+});
 
 const RegisterPage = () => {
     const [formData, setFormData] = useState({
@@ -10,6 +18,7 @@ const RegisterPage = () => {
         password: ""
     })
     const { fullName, email, password } = formData;
+    const [fieldErrors, setFieldErrors] = useState<{ [key: string]: string }>({});
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
@@ -17,10 +26,32 @@ const RegisterPage = () => {
             ...prev,
             [name]: value
         }));
+        setFieldErrors((prev) => {
+            if (!(name in prev)) return prev;
+            const updated = { ...prev };
+            delete updated[name];
+            return updated;
+        });
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        setFieldErrors({});
+
+        // Run Zod validation on formData
+        const result = registerSchema.safeParse(formData);
+
+        if (!result.success) {
+            // If validation fails, map issues to fieldErrors state
+            const errors: { [key: string]: string } = {};
+            result.error.issues.forEach(issue => {
+                const fieldName = issue.path[0] as string;
+                errors[fieldName] = issue.message;
+            });
+            setFieldErrors(errors);
+            return;
+        }
+
         const { error } = await signUpWithEmail(email, password);
         if (error) {
             // setError(error.message);
@@ -77,13 +108,13 @@ const RegisterPage = () => {
                                     {/* <p className="text-green-600 text-sm text-center">{'message'}</p> */}
 
                                     <div className="mb-6">
-                                        <CustomInput label="Full Name" name="fullName" value={fullName} onChange={handleChange} />
+                                        <CustomInput label="Full Name" name="fullName" value={fullName} onChange={handleChange} errMsg={fieldErrors.fullName} />
                                     </div>
                                     <div className="mb-6">
-                                        <CustomInput label="Email" name="email" value={email} onChange={handleChange} />
+                                        <CustomInput label="Email" name="email" value={email} onChange={handleChange} errMsg={fieldErrors.email} />
                                     </div>
                                     <div className="mb-6">
-                                        <CustomInput label="Password" name="password" type="password" value={password} onChange={handleChange} />
+                                        <CustomInput label="Password" name="password" type="password" value={password} onChange={handleChange} errMsg={fieldErrors.password} />
                                     </div>
                                     <button type="submit" className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium transition">
                                         Create Account

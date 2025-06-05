@@ -3,10 +3,11 @@ type Props = React.InputHTMLAttributes<HTMLInputElement> & {
   name: string;
   type?: string;
   placeholder?: string;
+  errMsg?: string;
 };
 
 const CustomInput = (props: Props) => {
-  const { label, name, type = "text", placeholder = '', ...restProps } = props;
+  const { label, name, type = "text", placeholder = '', errMsg, ...restProps } = props;
   return (
     <>
       <label htmlFor={name} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 mb-2 block"> {label} </label>
@@ -18,7 +19,7 @@ const CustomInput = (props: Props) => {
         className="w-full px-4 py-2 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-800 dark:text-white"
         {...restProps}
       />
-      {/* <p className="text-red-500 text-sm">{'error'}</p> */}
+      {errMsg && <p className="text-red-500 text-sm">{errMsg}</p>}
     </>
   );
 }
