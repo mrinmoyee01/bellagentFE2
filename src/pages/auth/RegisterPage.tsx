@@ -12,7 +12,13 @@ import { setUser } from "@/store/slices/authSlice";
 const registerSchema = z.object({
     fullName: z.string().min(2, "Full name must be at least 2 characters"),
     email: z.string().email("Invalid email address"),
-    password: z.string().min(6, "Password must be at least 6 characters"),
+    password: z
+        .string()
+        .min(8, "Password must be at least 8 characters")
+        .regex(
+            /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/,
+            "Password must contain at least one lowercase letter, one uppercase letter, one number, and one special character"
+        ),
 });
 
 const RegisterPage = () => {
