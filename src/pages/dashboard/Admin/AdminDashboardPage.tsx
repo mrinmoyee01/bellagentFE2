@@ -1,7 +1,7 @@
 import { useSelector } from "react-redux";
 import type { RootState } from "@/store/store";
 
-const DashboardPage = () => {
+const AdminDashboardPage = () => {
     const user = useSelector((state: RootState) => state.auth.user);
 
     return (
@@ -25,4 +25,4 @@ const DashboardPage = () => {
     );
 };
 
-export default DashboardPage;
+export default AdminDashboardPage;

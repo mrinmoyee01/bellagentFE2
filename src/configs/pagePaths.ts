@@ -9,6 +9,7 @@ export const pagePaths = {
     dashboard: {
         root: "/dashboard",
         admin: "/dashboard/admin",
+        manager: "/dashboard/manager",
         subscriber: "/dashboard/subscriber"
     },
     notFound: "/404"

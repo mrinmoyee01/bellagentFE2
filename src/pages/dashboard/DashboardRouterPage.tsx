@@ -14,10 +14,13 @@ const DashboardRouterPage = () => {
         if (user) {
             if (user.role === USER_ROLES.ADMIN) {
                 navigate(pagePaths.dashboard.admin, { replace: true });
+            } else if (user.role === USER_ROLES.MANAGER) {
+                navigate(pagePaths.dashboard.manager, { replace: true });
             } else if (user.role === USER_ROLES.SUBSCRIBER) {
                 navigate(pagePaths.dashboard.subscriber, { replace: true });
             } else {
-                navigate(pagePaths.dashboard.root, { replace: true });
+                // Optionally: send to a 404 or "unknown role" page
+                navigate("/404", { replace: true });
             }
         }
     }, [user, navigate]);

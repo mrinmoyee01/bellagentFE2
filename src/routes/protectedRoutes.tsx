@@ -8,8 +8,8 @@ import { PROTECTED_PAGE_META } from "@/configs/meta.ts";
 import type { JSX } from "react";
 import { AdminOutlet } from "@/routes/outlets/AdminOutlet.tsx";
 import { SubscriberOutlet } from "@/routes/outlets/SubscriberOutlet.tsx";
-import AdminDashboardPage from "@/pages/dashboard/Admin/DashboardPage";
-import SubscriberDashboardPage from "@/pages/dashboard/Subscriber/DashboardPage";
+import AdminDashboardPage from "@/pages/dashboard/Admin/AdminDashboardPage";
+import SubscriberDashboardPage from "@/pages/dashboard/Subscriber/SubscriberDashboardPage";
 
 export const protectedRoutes: RouteObject[] = [
     {
@@ -21,6 +21,14 @@ export const protectedRoutes: RouteObject[] = [
                 index: true,
                 element: lazyLoader(
                     () => import("@/pages/dashboard/DashboardRouterPage"),
+                    (Comp: React.ComponentType<any>) =>
+                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                )
+            },
+            {
+                path: "/dashboard/manager",
+                element: lazyLoader(
+                    () => import("@/pages/dashboard/DashboardPage"),
                     (Comp: React.ComponentType<any>) =>
                         withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                 )
