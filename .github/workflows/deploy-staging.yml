@@ -39,6 +39,16 @@ jobs:
           echo "Username: ${{ vars.STAGING_SERVER_UNAME }}"
           echo "Port: ${{ vars.STAGING_SERVER_PORT }}"
 
+      - name: Clean target directory on server
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ vars.STAGING_SERVER_IP }}
+          username: ${{ vars.STAGING_SERVER_UNAME }}
+          port: ${{ vars.STAGING_SERVER_PORT }}
+          key: ${{ secrets.STAGING_SERVER_SSH_KEY }}
+          script: |
+            rm -rf /home/ubuntu/BELLAGENT_FE2/*
+
       - name: Deploy via SCP to Staging
         uses: appleboy/scp-action@master
         with:
@@ -46,5 +56,5 @@ jobs:
           username: ${{ vars.STAGING_SERVER_UNAME }}
           port: ${{ vars.STAGING_SERVER_PORT }}
           key: ${{ secrets.STAGING_SERVER_SSH_KEY }}
-          source: "dist/*"
+          source: "dist/**"
           target: "/home/ubuntu/BELLAGENT_FE2/"
