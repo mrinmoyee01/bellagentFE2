@@ -47,4 +47,4 @@ jobs:
           port: ${{ vars.STAGING_SERVER_PORT }}
           key: ${{ secrets.STAGING_SERVER_SSH_KEY }}
           source: "dist/*"
-          target: "/home/ubuntu/BELLAGENT_FE2"
+          target: "/home/ubuntu/BELLAGENT_FE2/"
