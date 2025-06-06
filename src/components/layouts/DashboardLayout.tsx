@@ -1,15 +1,15 @@
-import type {ReactNode} from "react";
+import type { ReactNode } from "react";
 
 export const DashboardLayout = ({
-                             children,
-                         }: {
+    children,
+}: {
     children: ReactNode;
 }) => {
 
     return (
         <>
             <div>Dashboard - Header</div>
-                {children}
+            {children}
             <div>Dashboard - Footer</div>
         </>
     );

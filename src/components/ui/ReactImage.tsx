@@ -24,19 +24,19 @@ interface iImageProps extends ImgHTMLAttributes<HTMLImageElement> {
 }
 
 export const ReactImage = ({
-                               src,
-                               alt = AssetsConfig.icons.fallbackImage.alt,
-                               width,
-                               height,
-                               className = "",
-                               containerClassName = "",
-                               placeholder = "none",
-                               fallbackSrc = AssetsConfig.icons.fallbackImage.src,
-                               aspectRatio,
-                               invertColor = false,
-                               style = {},
-                               ...props
-                           }: iImageProps): JSX.Element => {
+    src,
+    alt = AssetsConfig.icons.fallbackImage.alt,
+    width,
+    height,
+    className = "",
+    containerClassName = "",
+    placeholder = "none",
+    fallbackSrc = AssetsConfig.icons.fallbackImage.src,
+    aspectRatio,
+    invertColor = false,
+    style = {},
+    ...props
+}: iImageProps): JSX.Element => {
     const imageCache = useImageCache();
 
     const [imageSrc, setImageSrc] = useState<string>(src);
@@ -101,9 +101,8 @@ export const ReactImage = ({
         >
             {isLoading && placeholder !== "none" && (
                 <div
-                    className={`absolute inset-0 flex items-start justify-center ${
-                        placeholder === "blur" ? "bg-gray-300 animate-pulse" : "bg-gray-200"
-                    }`}
+                    className={`absolute inset-0 flex items-start justify-center ${placeholder === "blur" ? "bg-gray-300 animate-pulse" : "bg-gray-200"
+                        }`}
                 ></div>
             )}
 

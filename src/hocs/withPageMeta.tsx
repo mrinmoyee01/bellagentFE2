@@ -1,4 +1,4 @@
-import {type ComponentType, type JSX, useEffect} from "react";
+import { type ComponentType, type JSX, useEffect } from "react";
 import { envConfig } from "@/configs/env.ts";
 
 interface PageMetaOptions {
@@ -12,7 +12,7 @@ export function withPageMeta<P extends JSX.IntrinsicAttributes>(
 ): ComponentType<P> {
     const WrappedComponent = (props: P) => {
         useEffect(() => {
-            document.title =  `${meta.title} | ${envConfig.APP_NAME}`;
+            document.title = `${meta.title} | ${envConfig.APP_NAME}`;
 
             if (meta.description) {
                 let tag = document.querySelector("meta[name='description']");

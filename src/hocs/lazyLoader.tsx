@@ -1,4 +1,4 @@
-import {Suspense, lazy, type ComponentType, type JSX} from "react";
+import { Suspense, lazy, type ComponentType, type JSX } from "react";
 import PageLoader from "@/components/PageLoader.tsx";
 
 export const lazyLoader = <P extends object>(

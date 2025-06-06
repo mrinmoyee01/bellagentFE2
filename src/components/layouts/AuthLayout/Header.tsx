@@ -2,7 +2,7 @@ import { useSelector, useDispatch } from "react-redux";
 import type { RootState } from "@/store/store";
 import { logout } from "@/store/slices/authSlice";
 import { Link, useNavigate } from "react-router-dom";
-import {ThemeSwitcher2} from "@/components/ThemeSwitcher2.tsx";
+import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2.tsx";
 import { pagePaths } from "@/configs/pagePaths";
 
 export const Header = () => {
@@ -44,7 +44,7 @@ export const Header = () => {
                             </>
                         ) : (
                             <>
-                                <ThemeSwitcher2/>
+                                <ThemeSwitcher2 />
                                 <Link
                                     to={pagePaths.auth.login}
                                     className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition"

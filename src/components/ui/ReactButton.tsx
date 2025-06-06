@@ -1,13 +1,13 @@
 import * as React from "react";
-import {Slot} from "@radix-ui/react-slot";
-import {type VariantProps} from "class-variance-authority";
-import {cn} from "@/libs/utils";
-import {buttonVariants} from "@/components/ui/ButtonVariants.tsx";
+import { Slot } from "@radix-ui/react-slot";
+import { type VariantProps } from "class-variance-authority";
+import { cn } from "@/libs/utils";
+import { buttonVariants } from "@/components/ui/ButtonVariants.tsx";
 
 // Define button props using `VariantProps<typeof buttonVariants>`
 export interface ButtonProps
     extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-        VariantProps<typeof buttonVariants> {
+    VariantProps<typeof buttonVariants> {
     asChild?: boolean;
 }
 

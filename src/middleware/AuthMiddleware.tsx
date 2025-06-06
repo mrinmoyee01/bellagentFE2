@@ -17,10 +17,10 @@ interface DecodedToken {
 }
 
 const AuthMiddleware = ({
-                            requireAuth = false,
-                            redirectPath,
-                            children,
-                        }: AuthMiddlewareProps) => {
+    requireAuth = false,
+    redirectPath,
+    children,
+}: AuthMiddlewareProps) => {
     const dispatch = useDispatch();
 
     const token = useSelector((state: RootState) => state.auth.token);

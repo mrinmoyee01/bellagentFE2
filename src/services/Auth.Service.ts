@@ -1,8 +1,6 @@
 import type { ReqParams } from "@/types";
 import axiosInstance from "./axiosInstance";
 
-
-
 export default class AuthService {
   static async login(params: ReqParams = {}) {
     const response = await axiosInstance.post("/auth/login", params);
@@ -23,17 +21,7 @@ export default class AuthService {
     const response = await axiosInstance.post("/auth/forgot-password", params);
     return response.data;
   }
-
-  static async verifyForgetPasswordOTP(params: ReqParams = {}) {
-    const response = await axiosInstance.post("/auth/verify-otp", params);
-    return response.data;
-  }
-
-  static async verifyLoginOTP(params: ReqParams = {}) {
-    const response = await axiosInstance.post("/auth/login-with-otp", params);
-    return response.data;
-  }
-
+  
   static async resetPassword(params: ReqParams = {}) {
     const response = await axiosInstance.post("/auth/reset-password", params);
     return response.data;
@@ -44,5 +32,3 @@ export default class AuthService {
     return response.data;
   }
 }
-
-

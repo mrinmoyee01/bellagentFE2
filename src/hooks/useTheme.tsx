@@ -1,4 +1,4 @@
-import {useContext, useEffect, useMemo, useState} from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import { ThemeContext } from "@/contexts/ThemeContext.tsx";
 
 export const useTheme = () => {
@@ -12,7 +12,7 @@ export const useTheme = () => {
     const [isLoading, setIsLoading] = useState<boolean>(true);
 
     const isDark = useMemo((): boolean => {
-      return appliedTheme === "dark"
+        return appliedTheme === "dark"
     }, [appliedTheme]);
 
     const isLight = useMemo((): boolean => {
