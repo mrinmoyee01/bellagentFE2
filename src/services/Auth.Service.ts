@@ -9,6 +9,11 @@ export default class AuthService {
     return response.data;
   }
 
+  static async register(params: ReqParams = {}) {
+    const response = await axiosInstance.post("/auth/signup", params);
+    return response.data;
+  }
+
   static async logout(params: ReqParams = {}) {
     const response = await axiosInstance.post("/auth/logout", params);
     return response.data;

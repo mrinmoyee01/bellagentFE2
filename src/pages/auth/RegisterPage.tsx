@@ -1,9 +1,12 @@
-import { Link } from "react-router-dom";
-import { signUpWithEmail } from "@/libs/supabase/auth";
+import { Link, useNavigate } from "react-router-dom";
+// import { signUpWithEmail } from "@/libs/supabase/auth";
 import { CustomInput } from "@/components";
 import { z } from "zod";
 import { pagePaths } from "@/configs/pagePaths";
 import { useZodForm } from "@/hooks/useZodForm";
+import { AuthService } from "@/services";
+import { useDispatch } from "react-redux";
+import { setUser } from "@/store/slices/authSlice";
 
 // Define a validation schema for register form
 const registerSchema = z.object({
@@ -13,18 +16,18 @@ const registerSchema = z.object({
 });
 
 const RegisterPage = () => {
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
+
     const { formData, errors, handleChange, handleSubmit } = useZodForm({
         schema: registerSchema,
         initialData: { fullName: "", email: "", password: "" },
         callback: async (validatedData) => {
-            const { email, password } = validatedData;
-            const { error } = await signUpWithEmail(email, password);
-            console.error("Signup failed:", error);
-            // if (error) {
-            //     console.error("Signup failed:", error.message);
-            // } else {
-            //     console.log("Signup successful! Please check your email.");
-            // }
+            const { data } = await AuthService.register(validatedData)
+            console.log("Login data:", data);
+            const { user, token } = data;
+            dispatch(setUser({ user, token }));
+            navigate(pagePaths.dashboard.root);
         },
     });
 
