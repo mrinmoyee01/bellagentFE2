@@ -28,7 +28,7 @@ const LoginPage = () => {
         initialData: { email: "", password: "" },
         callback: async (validatedData) => {
             try {
-                const { user, accessToken } = await AuthService.login(validatedData);
+                const { data: { user, accessToken } } = await AuthService.login(validatedData);
                 dispatch(setUser({ user, token: accessToken }));
 
                 navigate(pagePaths.dashboard.root);
