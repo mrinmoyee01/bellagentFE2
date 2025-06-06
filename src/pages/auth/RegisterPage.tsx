@@ -30,10 +30,10 @@ const RegisterPage = () => {
         initialData: { fullName: "", email: "", password: "" },
         callback: async (validatedData) => {
             const { data } = await AuthService.register(validatedData)
-            console.log("Login data:", data);
             const { user, token } = data;
             dispatch(setUser({ user, token }));
             navigate(pagePaths.dashboard.root);
+            // navigate(pagePaths.auth.login);
         },
     });
 

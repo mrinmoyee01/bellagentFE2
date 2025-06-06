@@ -8,6 +8,8 @@ export const pagePaths = {
     },
     dashboard: {
         root: "/dashboard",
+        admin: "/dashboard/admin",
+        subscriber: "/dashboard/subscriber"
     },
     notFound: "/404"
 };

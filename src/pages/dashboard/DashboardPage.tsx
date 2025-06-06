@@ -34,7 +34,7 @@ const DashboardPage = () => {
                     <rect width="7" height="9" x="14" y="12" rx="1"></rect>
                     <rect width="7" height="5" x="3" y="16" rx="1"></rect>
                   </svg>
-                  Dashboard
+                  Subscriber Dashboard
                 </Link>
               </li>
               <li className="my-1">

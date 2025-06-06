@@ -5,9 +5,9 @@ import { DashboardMainOutlet } from "@/routes/outlets/DashboardOutlets/Dashboard
 import { pagePaths } from "@/configs/pagePaths.ts";
 import { withPageMeta } from "@/hocs/withPageMeta";
 import { PROTECTED_PAGE_META } from "@/configs/meta.ts";
-import type {JSX} from "react";
-import {AdminOutlet} from "@/routes/outlets/AdminOutlet.tsx";
-import {SubscriberOutlet} from "@/routes/outlets/SubscriberOutlet.tsx";
+import type { JSX } from "react";
+import { AdminOutlet } from "@/routes/outlets/AdminOutlet.tsx";
+import { SubscriberOutlet } from "@/routes/outlets/SubscriberOutlet.tsx";
 import AdminDashboardPage from "@/pages/dashboard/Admin/DashboardPage";
 import SubscriberDashboardPage from "@/pages/dashboard/Subscriber/DashboardPage";
 
@@ -18,8 +18,9 @@ export const protectedRoutes: RouteObject[] = [
         </AuthMiddleware>,
         children: [
             {
-                index: true, element: lazyLoader(
-                    () => import("@/pages/dashboard/DashboardPage.tsx"),
+                index: true,
+                element: lazyLoader(
+                    () => import("@/pages/dashboard/DashboardRouterPage"),
                     (Comp: React.ComponentType<any>) =>
                         withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                 )

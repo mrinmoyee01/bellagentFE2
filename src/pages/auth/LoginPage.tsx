@@ -7,6 +7,7 @@ import { useZodForm } from "@/hooks/useZodForm";
 import { AuthService } from "@/services";
 import { useDispatch } from "react-redux";
 import { setUser } from "@/store/slices/authSlice";
+import { USER_ROLES } from "@/helpers/constants";
 
 const loginSchema = z.object({
     email: z.string().email("Invalid email address"),
@@ -31,7 +32,16 @@ const LoginPage = () => {
                 const { data: { user, accessToken } } = await AuthService.login(validatedData);
                 dispatch(setUser({ user, token: accessToken }));
 
-                navigate(pagePaths.dashboard.root);
+                if (user.role === USER_ROLES.ADMIN) {
+                    console.log(pagePaths.dashboard.admin)
+                    navigate(pagePaths.dashboard.admin, { replace: true });
+                } else if (user.role === USER_ROLES.SUBSCRIBER) {
+                    console.log(pagePaths.dashboard.subscriber)
+                    navigate(pagePaths.dashboard.subscriber, { replace: true });
+                } else {
+                    console.log(pagePaths.dashboard.root)
+                    navigate(pagePaths.dashboard.root, { replace: true });
+                }
             } catch (err) {
                 console.error("Login failed:", err);
             }
