@@ -1,5 +1,5 @@
 
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { CustomInput } from "@/components";
 import { z } from "zod";
 import { pagePaths } from "@/configs/pagePaths";
@@ -90,7 +90,9 @@ const LoginPage = () => {
                                     </div>
                                     <div className="mb-6">
                                         <CustomInput label="Password" name="password" type="password" value={password} onChange={handleChange} errMsg={errors?.password} />
-                                        <button type="button" className="text-xs text-blue-700 hover:underline">Forgot password?</button>
+                                        <div className="text-right mt-1">
+                                            <Link to={pagePaths.auth.forgotPassword} className="text-xs text-blue-700 hover:underline" > Forgot password? </Link>
+                                        </div>
                                     </div>
                                     <button
                                         type="submit"
