@@ -2,7 +2,7 @@ import { createBrowserRouter, Navigate, type RouteObject } from "react-router-do
 import { envConfig } from "@/configs/env.ts";
 import { authRoutes } from "@/routes/authRoutes";
 import NotFoundPage from "@/pages/NotFoundPage.tsx";
-import DashboardPage from "@/pages/dashboard/DashboardPage.tsx";
+import DashboardPage from "@/pages/dashboard/ManagerDashboardPage";
 import { protectedRoutes } from "@/routes/protectedRoutes.tsx";
 
 const basename = envConfig.HOMEPAGE;

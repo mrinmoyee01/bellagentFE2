@@ -28,7 +28,7 @@ export const protectedRoutes: RouteObject[] = [
             {
                 path: "/dashboard/manager",
                 element: lazyLoader(
-                    () => import("@/pages/dashboard/DashboardPage"),
+                    () => import("@/pages/dashboard/ManagerDashboardPage"),
                     (Comp: React.ComponentType<any>) =>
                         withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                 )
