@@ -92,7 +92,7 @@ const LoginPage = () => {
                                     </div>
                                     <div className="mb-6">
                                         <div className="flex items-center justify-between mb-2">
-                                            <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70" for="signin-password">Password</label>
+                                            <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70" htmlFor="signin-password">Password</label>
                                             <button type="button" className="text-xs text-blue-700 hover:underline">Forgot password?</button>
                                         </div>
                                         <input

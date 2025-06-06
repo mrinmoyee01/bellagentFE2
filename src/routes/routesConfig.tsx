@@ -2,8 +2,8 @@ import { createBrowserRouter, Navigate, type RouteObject } from "react-router-do
 import { envConfig } from "@/configs/env.ts";
 import { authRoutes } from "@/routes/authRoutes";
 import NotFoundPage from "@/pages/NotFoundPage.tsx";
-import DashboardPage from "@/pages/dashboard/DashboardPage.tsx";
 import { protectedRoutes } from "@/routes/protectedRoutes.tsx";
+import {lazyLoader} from "@/hocs/lazyLoader.tsx";
 
 const basename = envConfig.HOMEPAGE;
 
@@ -19,7 +19,7 @@ const routes: RouteObject[] = [
     },
     {
         path: "/dash",
-        element: <DashboardPage />,
+        element: lazyLoader(() => import('@/pages/dashboard/DashboardPage.tsx')),
     },
 
     // Protected Routes (For Authenticated Users)
