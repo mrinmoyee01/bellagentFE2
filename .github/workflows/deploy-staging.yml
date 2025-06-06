@@ -33,12 +33,6 @@ jobs:
           npm ci
           npm run build
 
-      - name: Debug Vars (Non-Sensitive)
-        run: |
-          echo "Server IP: ${{ vars.STAGING_SERVER_IP }}"
-          echo "Username: ${{ vars.STAGING_SERVER_UNAME }}"
-          echo "Port: ${{ vars.STAGING_SERVER_PORT }}"
-
       - name: Clean target directory on server
         uses: appleboy/ssh-action@master
         with:
