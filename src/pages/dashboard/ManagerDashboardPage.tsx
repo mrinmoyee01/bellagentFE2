@@ -5,7 +5,7 @@ import { useDispatch } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { pagePaths } from "@/configs/pagePaths";
 
-const SubscriberDashboardPage = () => {
+const ManagerDashboardPage = () => {
     const user = useSelector((state: RootState) => state.auth.user);
 
     const navigate = useNavigate();
@@ -44,4 +44,4 @@ const SubscriberDashboardPage = () => {
     );
 };
 
-export default SubscriberDashboardPage;
+export default ManagerDashboardPage;

@@ -3,7 +3,7 @@ import { logout } from "@/store/slices/authSlice";
 import { useDispatch } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 
-const ManagerDashboardPage = () => {
+const SubscriberDashboardPage = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -516,4 +516,4 @@ const ManagerDashboardPage = () => {
   );
 };
 
-export default ManagerDashboardPage;
+export default SubscriberDashboardPage;
