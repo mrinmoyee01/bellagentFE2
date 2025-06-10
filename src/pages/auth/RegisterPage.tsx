@@ -1,19 +1,52 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import {Link, useNavigate} from "react-router-dom";
 import { signUpWithEmail } from "@/lib/supabase/auth";
+import z from "zod";
+import {zodResolver} from "@hookform/resolvers/zod";
+import {useSignupMutation} from "@/store/api/authApi.ts";
+import {useForm} from "react-hook-form";
+
+const signupSchema = z.object({
+    fullName: z.string().min(1, "Full name is required"),
+    email: z.string().email("Enter a valid email address"),
+    password: z.string().min(6, "Password must be at least 6 characters long"),
+    phone: z.string().min(10, "Phone is required"),
+});
+
+type SignupFormData = z.infer<typeof signupSchema>;
 
 const RegisterPage = () => {
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [error, setError] = useState<string | null>(null);
-    const [message, setMessage] = useState<string | null>(null);
+    const navigate = useNavigate();
+    const [signup, { isLoading }] = useSignupMutation();
 
-    const handleRegister = async () => {
-        const { error } = await signUpWithEmail(email, password);
-        if (error) {
-            setError(error.message);
-        } else {
-            setMessage("Please check your email to confirm your account.");
+    const {
+        register,
+        handleSubmit,
+        setError,
+        formState: { errors },
+    } = useForm<SignupFormData>({
+        resolver: zodResolver(signupSchema),
+    });
+
+    const onSubmit = async (data: SignupFormData) => {
+        console.log("Submitted...")
+        try {
+            const result = await signup(data).unwrap();
+
+            if (!result.success || !result.data) {
+                setError("root", { message: "Unexpected signup failure." });
+                return;
+            }
+
+            navigate("/auth/login");
+        } catch (err: any) {
+            if (err.fields) {
+                Object.entries(err.fields).forEach(([field, message]) => {
+                    setError(field as keyof SignupFormData, { message });
+                });
+            } else {
+                setError("root", { message: err.message || "Signup failed." });
+            }
         }
     };
 
@@ -60,41 +93,45 @@ const RegisterPage = () => {
                             </div>
 
                             <div className="mt-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" style={{ animationDuration: '0s' }}>
-                                <form>
-                                    {error && <p className="text-red-500 text-sm text-center">{error}</p>}
-                                    {message && <p className="text-green-600 text-sm text-center">{message}</p>}
+                                <form onSubmit={handleSubmit(onSubmit)}>
+                                    {errors.root && <p className="text-red-500 text-sm text-center">{errors.root.message}</p>}
 
                                     <div className="mb-6">
                                         <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 mb-2 block">Full Name</label>
                                         <input
-                                            type="tect"
+                                            type="text"
                                             placeholder="Full Name"
+                                            {...register("fullName")}
                                             className="w-full px-4 py-2 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-800 dark:text-white"
                                         />
+                                        {errors.fullName && <p className="text-red-500 text-sm mt-1">{errors.fullName.message}</p>}
                                     </div>
                                     <div className="mb-6">
                                         <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 mb-2 block">Email</label>
                                         <input
                                             type="email"
                                             placeholder="Email"
+                                            {...register("email")}
                                             className="w-full px-4 py-2 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-800 dark:text-white"
-                                            onChange={(e) => setEmail(e.target.value)}
                                         />
+                                        {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>}
                                     </div>
                                     <div className="mb-6">
                                         <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">Password</label>
                                         <input
                                             type="password"
                                             placeholder="Password"
+                                            {...register("password")}
                                             className="w-full px-4 py-2 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-800 dark:text-white"
-                                            onChange={(e) => setPassword(e.target.value)}
                                         />
+                                        {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>}
                                     </div>
                                     <button
-                                        onClick={handleRegister}
+                                        type="submit"
                                         className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium transition"
+                                        disabled={isLoading}
                                     >
-                                        Create Account
+                                        {isLoading ? "Creating..." : "Create Account"}
                                     </button>
                                     <div className="text-sm text-center text-gray-600 dark:text-gray-300 mt-2">
                                         Already have an account?{" "}

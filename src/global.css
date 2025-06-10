@@ -4,7 +4,7 @@
 @tailwind utilities;
 
 @theme {
-    --font-sans: 'Figtree', sans-serif;
+    --font-sans: 'Inter', sans-serif;
     --background-light: #ffffff;
     --foreground-light: #171717;
     --background-dark: #0a0a0a;
@@ -15,6 +15,164 @@
 :root {
     --background: var(--background-light);
     --foreground: var(--foreground-light);
+
+    /* Base */
+    --white: #ffffff;
+    --black: #000000;
+
+    /* Gray Scale */
+    --gray-25: #FDFDFD;
+    --gray-50: #FAFAFA;
+    --gray-100: #F5F5F5;
+    --gray-200: #EFEAEB;
+    --gray-300: #D5D7DA;
+    --gray-400: #AAA7AE;
+    --gray-500: #717680;
+    --gray-600: #535862;
+    --gray-700: #414651;
+    --gray-800: #252B37;
+    --gray-900: #101D27;
+    --gray-950: #0A0D12;
+
+    /* Brand */
+    --brand-25: #F9F9FF;
+    --brand-50: #F2F2FF;
+    --brand-100: #E9E7FF;
+    --brand-200: #D6D3FF;
+    --brand-300: #B8AFFF;
+    --brand-400: #9B92FF;
+    --brand-500: #7150FF;
+    --brand-600: #602CFB;
+    --brand-700: #521AE7;
+    --brand-800: #4415C2;
+    --brand-900: #34139F;
+    --brand-950: #1C085D;
+
+    /* Error */
+    --error-25: #FFFEFA;
+    --error-50: #FFF3F2;
+    --error-100: #FEE4E2;
+    --error-200: #FECDCA;
+    --error-300: #FDA29B;
+    --error-400: #F97066;
+    --error-500: #F04438;
+    --error-600: #D92D20;
+    --error-700: #B42318;
+    --error-800: #912018;
+    --error-900: #7A271A;
+    --error-950: #55160C;
+
+    /* Warning */
+    --warning-25: #FFFCF5;
+    --warning-50: #FFFAEB;
+    --warning-100: #FEF0C7;
+    --warning-200: #FEDF89;
+    --warning-300: #FEC84B;
+    --warning-400: #FDB022;
+    --warning-500: #F79009;
+    --warning-600: #DC6803;
+    --warning-700: #B54708;
+    --warning-800: #93370D;
+    --warning-900: #7A2E0E;
+    --warning-950: #4E1D09;
+
+    /* Success */
+    --success-25: #F6FEF9;
+    --success-50: #ECFDF3;
+    --success-100: #D1FADF;
+    --success-200: #A6F4C5;
+    --success-300: #6CE9A6;
+    --success-400: #32D583;
+    --success-500: #12B76A;
+    --success-600: #039855;
+    --success-700: #027A48;
+    --success-800: #05603A;
+    --success-900: #054F31;
+    --success-950: #053321;
+
+    /* Teal */
+    --teal-25: #F0FFFF;
+    --teal-50: #F3FAF8;
+    --teal-100: #D5F2EF;
+    --teal-200: #ACE3DE;
+    --teal-300: #88D3CE;
+    --teal-400: #4FB2AF;
+    --teal-500: #359795;
+    --teal-600: #287979;
+    --teal-700: #245E61;
+    --teal-800: #204E4F;
+    --teal-900: #1F4142;
+    --teal-950: #002426;
+
+    /* Violet */
+    --violet-25: #FBFBFF;
+    --violet-50: #F4F4FE;
+    --violet-100: #ECEAFD;
+    --violet-200: #DBD8FC;
+    --violet-300: #C8C1F9;
+    --violet-400: #A092F3;
+    --violet-500: #8065ED;
+    --violet-600: #6E45E2;
+    --violet-700: #5E33CE;
+    --violet-800: #4F2AAD;
+    --violet-900: #43248E;
+    --violet-950: #2B1560;
+
+    /* WCAG Contrast Levels
+    * brand-contrast-100: AAA 7.48:1 ✅
+    * brand-contrast-300: AA 5.1:1 ✅
+    * brand-contrast-500: Low 2.6:1 ⚠️
+   */
+
+    /* Brand Contrast Variants for WCAG Reference */
+    --brand-contrast-100: #a06bff; /* AAA 7.48:1 */
+    --brand-contrast-300: #9677ed; /* AA 5.1:1 */
+    --brand-contrast-500: #53388e; /* Low 2.6:1 – avoid on light bg */
+
+    /* Accent Colors */
+    --accent-blue: #2180fa;
+    --accent-pink: #ee468c;
+    --accent-purple: #6172f3;
+
+    /* Coolors Palette (Optional use for theme sections/cards/etc) */
+    --coolors-green: #abe188;
+    --coolors-yellow: #f7ef99;
+    --coolors-orange: #f1b887;
+    --coolors-red: #f78e69;
+    --coolors-slate: #5d675b;
+
+    /* Typography scale */
+    --text-6xl-size: 60px;
+    --text-6xl-leading: 72px;
+    --text-6xl-tracking: -0.02em;
+
+    --text-5xl-size: 48px;
+    --text-5xl-leading: 60px;
+    --text-5xl-tracking: -0.02em;
+
+    --text-4xl-size: 36px;
+    --text-4xl-leading: 44px;
+
+    --text-3xl-size: 30px;
+    --text-3xl-leading: 38px;
+
+    --text-2xl-size: 24px;
+    --text-2xl-leading: 32px;
+
+    --text-xl-size: 20px;
+    --text-xl-leading: 30px;
+
+    --text-lg-size: 18px;
+    --text-lg-leading: 28px;
+
+    --text-md-size: 16px;
+    --text-md-leading: 24px;
+
+    --text-sm-size: 14px;
+    --text-sm-leading: 20px;
+
+    --text-xs-size: 12px;
+    --text-xs-leading: 18px;
 }
 
 /* Dark Mode */
@@ -46,4 +204,55 @@ html.light {
 
 /* Utility Layer */
 @layer utilities {
+    .text-6xl {
+        font-size: var(--text-6xl-size);
+        line-height: var(--text-6xl-leading);
+        letter-spacing: var(--text-6xl-tracking);
+    }
+
+    .text-5xl {
+        font-size: var(--text-5xl-size);
+        line-height: var(--text-5xl-leading);
+        letter-spacing: var(--text-5xl-tracking);
+    }
+
+    .text-4xl {
+        font-size: var(--text-4xl-size);
+        line-height: var(--text-4xl-leading);
+    }
+
+    .text-3xl {
+        font-size: var(--text-3xl-size);
+        line-height: var(--text-3xl-leading);
+    }
+
+    .text-2xl {
+        font-size: var(--text-2xl-size);
+        line-height: var(--text-2xl-leading);
+    }
+
+    .text-xl {
+        font-size: var(--text-xl-size);
+        line-height: var(--text-xl-leading);
+    }
+
+    .text-lg {
+        font-size: var(--text-lg-size);
+        line-height: var(--text-lg-leading);
+    }
+
+    .text-md {
+        font-size: var(--text-md-size);
+        line-height: var(--text-md-leading);
+    }
+
+    .text-sm {
+        font-size: var(--text-sm-size);
+        line-height: var(--text-sm-leading);
+    }
+
+    .text-xs {
+        font-size: var(--text-xs-size);
+        line-height: var(--text-xs-leading);
+    }
 }

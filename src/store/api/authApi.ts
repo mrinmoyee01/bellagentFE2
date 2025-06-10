@@ -1,8 +1,10 @@
-import { apiSlice } from "@/store/slices/apiSlice.ts";
+import { apiSlice } from "@/store/slices/apiSlice";
 import type {
-    iLoginRequest, iLoginResponse
-} from "@/types/authTypes.ts";
-import { API_AUTH_PATHS } from "@/configs/endpoints.ts";
+    iLoginRequest,
+    iLoginResponse,
+    iLoginErrorResponse, iSignupResponse, iSignupRequest, iSignupErrorResponse,
+} from "@/store/api/types/authTypes";
+import { API_AUTH_PATHS } from "@/configs/endpoints";
 
 export const authApi = apiSlice.injectEndpoints?.({
     endpoints: (builder) => ({
@@ -13,15 +15,55 @@ export const authApi = apiSlice.injectEndpoints?.({
                 body: data,
             }),
             invalidatesTags: ["Auth"],
-            transformErrorResponse: (response) => {
+            transformResponse: (response: iLoginResponse) => {
+                return response;
+            },
+            transformErrorResponse: (response: {
+                status: number;
+                data: iLoginErrorResponse;
+            }) => {
+                const errorMeta = response.data?.meta?.error;
                 if (response.status === 401) {
-                    return { message: "Invalid credentials. Please try again." };
+                    return {
+                        message: errorMeta?.detail || "Invalid credentials",
+                        status: errorMeta?.status,
+                    };
+                } else if (response.status === 400 || response.status === 409) {
+                    return {
+                        message: "Validation failed",
+                        fields: errorMeta?.fields,
+                        detail: errorMeta?.detail,
+                        status: errorMeta?.status,
+                    };
                 } else {
-                    return { message: "An error occurred. Please try again later." };
+                    return {
+                        message: "Something went wrong. Please try again later.",
+                        status: errorMeta?.status || "SERVER_ERROR",
+                    };
                 }
+            },
+        }),
+        signup: builder.mutation<iSignupResponse, iSignupRequest>({
+            query: (data) => ({
+                url: API_AUTH_PATHS.SIGNUP.path,
+                method: API_AUTH_PATHS.SIGNUP.method,
+                body: data,
+            }),
+            invalidatesTags: ["Auth"],
+            transformResponse: (response: iSignupResponse) => response,
+            transformErrorResponse: (response: {
+                status: number;
+                data: iSignupErrorResponse;
+            }) => {
+                const errorMeta = response.data?.meta?.error;
+                return {
+                    message: errorMeta?.detail || "Signup failed",
+                    fields: errorMeta?.fields,
+                    status: errorMeta?.status,
+                };
             },
         }),
     }),
 });
 
-export const { useLoginMutation } = authApi;
+export const { useLoginMutation, useSignupMutation } = authApi;

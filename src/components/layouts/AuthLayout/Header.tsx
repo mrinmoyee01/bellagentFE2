@@ -2,6 +2,7 @@ import { useSelector, useDispatch } from "react-redux";
 import type { RootState } from "@/store/store";
 import { logout } from "@/store/slices/authSlice";
 import { Link, useNavigate } from "react-router-dom";
+import {ThemeSwitcher2} from "@/components/ThemeSwitcher2.tsx";
 
 export const Header = () => {
     const user = useSelector((state: RootState) => state.auth.user);
@@ -28,6 +29,7 @@ export const Header = () => {
 
                     {/* Nav Actions */}
                     <nav className="flex items-center space-x-4">
+                        <ThemeSwitcher2/>
                         {isAuthenticated ? (
                             <>
                                 <span className="text-sm text-gray-700 dark:text-gray-300">
