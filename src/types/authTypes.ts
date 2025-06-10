@@ -24,7 +24,30 @@ export interface iLoginResponse {
     };
 }
 
+export interface User {
+    id: string;
+    email: string;
+    firstName?: string;
+    lastName?: string;
+    role?: string
+}
+
 export interface LoginRequest {
+    email: string;
+    password: string;
+}
+
+export interface RegisterRequest {
+    email: string;
+    password: string;
+    fullName: string;
+}
+
+export interface ForgotPasswordRequest {
+    email: string;
+}
+
+export interface ResetPasswordRequest {
     email: string;
     password: string;
 }
@@ -32,9 +55,5 @@ export interface LoginRequest {
 export interface LoginResponse {
     accessToken: string;
     refreshToken: string;
-    user: {
-        id: string;
-        email: string;
-        [key: string]: any;
-    };
+    user: User
 }
