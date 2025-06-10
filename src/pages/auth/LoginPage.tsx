@@ -3,11 +3,12 @@ import { Link, useNavigate } from "react-router-dom";
 import { CustomInput } from "@/components";
 import { z } from "zod";
 import { pagePaths } from "@/configs/pagePaths";
-import { useZodForm } from "@/hooks/useZodForm";
-import { AuthService } from "@/services";
 import { useDispatch } from "react-redux";
 import { setUser } from "@/store/slices/authSlice";
 import { USER_ROLES } from "@/helpers/constants";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm, type SubmitHandler } from "react-hook-form";
+import { useLoginMutation } from "@/store/api/authApi";
 
 const loginSchema = z.object({
     email: z.string().email("Invalid email address"),
@@ -16,39 +17,45 @@ const loginSchema = z.object({
         .min(8, "Password must be at least 8 characters")
         .regex(
             /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/,
-            "Password must contain at least one lowercase letter, one uppercase letter, one number, and one special character"
+            "Password must contain a lowercase, uppercase, number & special charecter"
         ),
 });
+
+// 2. Infer TypeScript type from schema
+type LoginFormInputs = z.infer<typeof loginSchema>;
 
 const LoginPage = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
 
-    const { formData, errors, handleChange, handleSubmit } = useZodForm({
-        schema: loginSchema,
-        initialData: { email: "", password: "" },
-        callback: async (validatedData) => {
-            try {
-                const { data: { user, accessToken } } = await AuthService.login(validatedData);
-                dispatch(setUser({ user, token: accessToken }));
+    // 3. RTK Query login mutation
+    const [login, { isLoading }] = useLoginMutation();
 
-                if (user.role === USER_ROLES.ADMIN) {
-                    console.log(pagePaths.dashboard.admin)
-                    navigate(pagePaths.dashboard.admin, { replace: true });
-                } else if (user.role === USER_ROLES.SUBSCRIBER) {
-                    console.log(pagePaths.dashboard.subscriber)
-                    navigate(pagePaths.dashboard.subscriber, { replace: true });
-                } else {
-                    console.log(pagePaths.dashboard.root)
-                    navigate(pagePaths.dashboard.root, { replace: true });
-                }
-            } catch (err) {
-                console.error("Login failed:", err);
-            }
-        },
+    // 4. Set up RHF with Zod resolver
+    const { register, handleSubmit, formState: { errors }, } = useForm<LoginFormInputs>({
+        resolver: zodResolver(loginSchema),
+        defaultValues: { email: '', password: '' },
     });
 
-    const { email, password } = formData;
+    // 5. On valid submit
+    const onSubmit: SubmitHandler<LoginFormInputs> = async (data) => {
+        try {
+            const { user, accessToken } = await login(data).unwrap();
+            if (user && accessToken) dispatch(setUser({ user, token: accessToken }));
+
+            // Role–based redirect
+            if (user.role === USER_ROLES.ADMIN) {
+                navigate(pagePaths.dashboard.admin, { replace: true });
+            } else if (user.role === USER_ROLES.SUBSCRIBER) {
+                navigate(pagePaths.dashboard.subscriber, { replace: true });
+            } else {
+                navigate(pagePaths.dashboard.root, { replace: true });
+            }
+        } catch (err) {
+            console.error("Login failed:", err);
+        }
+    };
+
 
     return (
         <>
@@ -93,13 +100,13 @@ const LoginPage = () => {
                             </div>
 
                             <div className="mt-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" style={{ animationDuration: '0s' }}>
-                                <form className="mb-4" onSubmit={handleSubmit}>
+                                <form className="mb-4" onSubmit={handleSubmit(onSubmit)}>
 
                                     <div className="mb-6">
-                                        <CustomInput label="Email" name="email" value={email} onChange={handleChange} errMsg={errors?.email} />
+                                        <CustomInput {...register("email")} label="Email" errMsg={errors.email?.message} />
                                     </div>
                                     <div className="mb-6">
-                                        <CustomInput label="Password" name="password" type="password" value={password} onChange={handleChange} errMsg={errors?.password} />
+                                        <CustomInput {...register("password")} label="Password" type="password" errMsg={errors.password?.message} />
                                         <div className="text-right mt-1">
                                             <Link to={pagePaths.auth.forgotPassword} className="text-xs text-blue-700 hover:underline" > Forgot password? </Link>
                                         </div>
@@ -108,7 +115,7 @@ const LoginPage = () => {
                                         type="submit"
                                         className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium transition"
                                     >
-                                        Login
+                                        {isLoading ? 'Logging in…' : 'Login'}
                                     </button>
                                 </form>
                             </div>
