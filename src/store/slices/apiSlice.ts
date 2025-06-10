@@ -1,24 +1,10 @@
-import { envConfig } from "@/configs/env.ts";
-import {createApi, fetchBaseQuery} from "@reduxjs/toolkit/query/react";
-import type {RootState} from "@/store/store.ts";
+// src/store/slices/apiSlice.ts
+import { createApi } from "@reduxjs/toolkit/query/react";
+import { baseQueryWithToast } from "./baseQueryWithToast";
 
-// Define Base Query with Explicit Typing
-const baseQuery = fetchBaseQuery({
-    baseUrl: envConfig.API_BASE_URL,
-    prepareHeaders: (headers, { getState }) => {
-        const token = (getState() as RootState).auth.token; // Get token from Redux
-        if (token) {
-            console.log("token => ", { token });
-            headers.set("Authorization", `Bearer ${token}`);
-        }
-        return headers;
-    },
-});
-
-// Define API Slice with Explicit Type
 export const apiSlice = createApi({
     reducerPath: "api",
-    baseQuery: baseQuery,
+    baseQuery: baseQueryWithToast,
     tagTypes: ["Auth"],
     endpoints: () => ({}),
 });
