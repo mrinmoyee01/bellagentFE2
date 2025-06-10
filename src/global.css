@@ -118,6 +118,10 @@
     --violet-900: #43248E;
     --violet-950: #2B1560;
 
+     /* Indigo */
+    
+    
+
     /* WCAG Contrast Levels
     * brand-contrast-100: AAA 7.48:1 ✅
     * brand-contrast-300: AA 5.1:1 ✅
@@ -133,6 +137,10 @@
     --accent-blue: #2180fa;
     --accent-pink: #ee468c;
     --accent-purple: #6172f3;
+
+    --indigo-500: #6172F3;
+    --pink-500: #EE46BC;
+    
 
     /* Coolors Palette (Optional use for theme sections/cards/etc) */
     --coolors-green: #abe188;
@@ -200,6 +208,29 @@ html.light {
 
 /* Component Layer */
 @layer components {
+    .text-brand-700{
+        color: var(--brand-700);
+    }
+    .text-success-700{
+        color: var(--success-700);
+    }    
+}
+
+/* Component Layer */
+@layer components {    
+    .bg-success-500{
+        background-color: var(--success-500);
+    }
+    .bg-brand-500{
+        background-color: var(--brand-500);
+    }
+    .bg-indigo-500{
+        background-color: var(--indigo-500);
+    }
+    .bg-pink-500{
+        background-color: var(--pink-500);
+    }
+    
 }
 
 /* Utility Layer */
