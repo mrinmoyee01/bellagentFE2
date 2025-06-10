@@ -1,31 +1,38 @@
 import { Link, useNavigate } from "react-router-dom";
 import { pagePaths } from "@/configs/pagePaths";
 import { z } from "zod";
-import { useZodForm } from "@/hooks/useZodForm";
-import { AuthService } from "@/services";
 import { CustomInput } from "@/components";
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm, type SubmitHandler } from 'react-hook-form';
+import { useForgotPasswordMutation } from '@/store/api/authApi';
 
 const forgotPasswordSchema = z.object({
     email: z.string().email("Invalid email address"),
 });
+type ForgotForm = z.infer<typeof forgotPasswordSchema>;
 
 const ForgotPasswordPage = () => {
     const navigate = useNavigate();
 
-    const { formData, errors, handleChange, handleSubmit } = useZodForm({
-        schema: forgotPasswordSchema,
-        initialData: { email: "" },
-        callback: async (validatedData) => {
-            try {
-                await AuthService.forgotPassword(validatedData);
-                navigate(pagePaths.auth.login)
-            } catch (err) {
-                console.error("Password reset failed:", err);
-            }
-        },
+    const [forgotPassword, { isLoading }] = useForgotPasswordMutation();
+
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+    } = useForm<ForgotForm>({
+        resolver: zodResolver(forgotPasswordSchema),
+        defaultValues: { email: '' },
     });
 
-    const { email } = formData;
+    const onSubmit: SubmitHandler<ForgotForm> = async ({ email }) => {
+        try {
+            await forgotPassword({ email }).unwrap();
+            navigate(pagePaths.auth.login, { replace: true });
+        } catch (err) {
+            console.error('Forgot password failed:', err);
+        }
+    };
 
     return (
         <>
@@ -43,19 +50,18 @@ const ForgotPasswordPage = () => {
                     <div className="bg-white rounded-lg shadow-md p-6 border border-gray-200">
                         <div className="w-full">
                             <div className="mt-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" style={{ animationDuration: '0s' }}>
-                                <form className="mb-4" onSubmit={handleSubmit}>
+                                <form className="mb-4" onSubmit={handleSubmit(onSubmit)}>
                                     <div className="mb-6">
                                         <CustomInput
+                                            {...register('email')}
                                             label="Email"
-                                            name="email"
-                                            value={email}
-                                            onChange={handleChange}
-                                            errMsg={errors?.email}
+                                            type="email"
                                             placeholder="Enter your email"
+                                            errMsg={errors.email?.message}
                                         />
                                     </div>
-                                    <button type="submit" className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium transition" >
-                                        Send Reset Link
+                                    <button disabled={isLoading} type="submit" className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium transition" >
+                                          {isLoading ? 'Sending…' : 'Send Reset Link'}
                                     </button>
                                     <div className="text-sm mt-4 text-center">
                                         <Link to={pagePaths.auth.login} className="text-blue-500 underline">Back to login</Link>

@@ -1,9 +1,11 @@
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { pagePaths } from "@/configs/pagePaths";
 import { z } from "zod";
-import { useZodForm } from "@/hooks/useZodForm";
-import { AuthService } from "@/services";
 import { CustomInput } from "@/components";
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm, type SubmitHandler } from 'react-hook-form';
+import { useResetPasswordMutation } from '@/store/api/authApi';
+
 
 const resetPasswordSchema = z.object({
     password: z
@@ -18,26 +20,32 @@ const resetPasswordSchema = z.object({
     message: "Passwords do not match",
     path: ["confirmPassword"],
 });
+type ResetForm = z.infer<typeof resetPasswordSchema>;
 
 const ResetPasswordPage = () => {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const token = searchParams.get("token") || ""
 
-    const { formData, errors, handleChange, handleSubmit } = useZodForm({
-        schema: resetPasswordSchema,
-        initialData: { password: "", confirmPassword: "" },
-        callback: async ({ password }) => {
-            try {
-                await AuthService.resetPassword({ token, password });
-                navigate(pagePaths.auth.login)
-            } catch (err) {
-                console.log("Password reset failed:", err);
-            }
-        },
+    const [resetPassword, { isLoading }] = useResetPasswordMutation();
+
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+    } = useForm<ResetForm>({
+        resolver: zodResolver(resetPasswordSchema),
+        defaultValues: { password: '', confirmPassword: '' },
     });
 
-    const { password, confirmPassword } = formData;
+    const onSubmit: SubmitHandler<ResetForm> = async ({ password }) => {
+        try {
+            await resetPassword({ token, password }).unwrap();
+            navigate(pagePaths.auth.login, { replace: true });
+        } catch (err) {
+            console.error('Reset failed:', err);
+        }
+    };
 
     return (
         <>
@@ -55,31 +63,25 @@ const ResetPasswordPage = () => {
                     <div className="bg-white rounded-lg shadow-md p-6 border border-gray-200">
                         <div className="w-full">
                             <div className="mt-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" style={{ animationDuration: '0s' }}>
-                                <form className="mb-4" onSubmit={handleSubmit}>
+                                <form className="mb-4" onSubmit={handleSubmit(onSubmit)}>
                                     <div className="mb-6">
                                         <CustomInput
+                                            {...register('password')}
                                             label="New Password"
-                                            name="password"
                                             type="password"
-                                            value={password}
-                                            onChange={handleChange}
-                                            errMsg={errors?.password}
-                                            placeholder="Enter new password"
+                                            errMsg={errors.password?.message}
                                         />
                                     </div>
                                     <div className="mb-6">
                                         <CustomInput
+                                            {...register('confirmPassword')}
                                             label="Confirm New Password"
-                                            name="confirmPassword"
                                             type="password"
-                                            value={confirmPassword}
-                                            onChange={handleChange}
-                                            errMsg={errors?.confirmPassword}
-                                            placeholder="Re-enter new password"
+                                            errMsg={errors.confirmPassword?.message}
                                         />
                                     </div>
-                                    <button type="submit" className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium transition" >
-                                        Reset Password
+                                    <button disabled={isLoading} type="submit" className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium transition" >
+                                         {isLoading ? 'Resetting…' : 'Reset Password'}
                                     </button>
                                 </form>
                             </div>
