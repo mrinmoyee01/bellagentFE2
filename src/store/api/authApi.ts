@@ -50,13 +50,13 @@ export const authApi = apiSlice.injectEndpoints({
                 body,
             }),
             transformResponse: (response: ApiResponse<{
-                accessToken: string;
+                token: string;
                 refreshToken: string;
                 user: User;
             }>) => {
                 if (!response.success) throw new Error(response.message);
                 return {
-                    accessToken: response.data.accessToken,
+                    accessToken: response.data.token,
                     refreshToken: response.data.refreshToken,
                     user: response.data.user,
                 };

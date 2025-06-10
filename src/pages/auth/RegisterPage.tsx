@@ -1,43 +1,52 @@
+// src\pages\auth\RegisterPage.tsx
 import { Link, useNavigate } from "react-router-dom";
 // import { signUpWithEmail } from "@/libs/supabase/auth";
 import { CustomInput } from "@/components";
 import { z } from "zod";
 import { pagePaths } from "@/configs/pagePaths";
-import { useZodForm } from "@/hooks/useZodForm";
-import { AuthService } from "@/services";
 import { useDispatch } from "react-redux";
 import { setUser } from "@/store/slices/authSlice";
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm, type SubmitHandler } from 'react-hook-form';
+import { useRegisterMutation } from '@/store/api/authApi';
 
 // Define a validation schema for register form
 const registerSchema = z.object({
-    fullName: z.string().min(2, "Full name must be at least 2 characters"),
-    email: z.string().email("Invalid email address"),
+    fullName: z.string().min(2, 'Full name must be at least 2 characters'),
+    email: z.string().email('Invalid email address'),
     password: z
         .string()
-        .min(8, "Password must be at least 8 characters")
+        .min(8, 'Password must be at least 8 characters')
         .regex(
             /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/,
-            "Password must contain at least one lowercase letter, one uppercase letter, one number, and one special character"
+            'Password must contain lowercase, uppercase, number & special char'
         ),
 });
+type RegisterForm = z.infer<typeof registerSchema>;
 
 const RegisterPage = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
 
-    const { formData, errors, handleChange, handleSubmit } = useZodForm({
-        schema: registerSchema,
-        initialData: { fullName: "", email: "", password: "" },
-        callback: async (validatedData) => {
-            const { data } = await AuthService.register(validatedData)
-            const { user, token } = data;
-            dispatch(setUser({ user, token }));
-            navigate(pagePaths.dashboard.root);
-            // navigate(pagePaths.auth.login);
-        },
+    const [registerUser, { isLoading }] = useRegisterMutation();
+
+    const { register, handleSubmit, formState: { errors }, } = useForm<RegisterForm>({
+        resolver: zodResolver(registerSchema),
+        defaultValues: { fullName: '', email: '', password: '' },
     });
 
-    const { fullName, email, password } = formData;
+    const onSubmit: SubmitHandler<RegisterForm> = async (data) => {
+        try {
+            // we assume register returns same shape as login: { user, accessToken, refreshToken }
+            const { user, accessToken } = await registerUser(data).unwrap();
+            if (user && accessToken) dispatch(setUser({ user, token: accessToken }));
+
+            // Role-based redirect (or simply go to subscriber by default)
+            navigate(pagePaths.dashboard.subscriber, { replace: true });
+        } catch (err) {
+            console.error('Registration failed:', err);
+        }
+    };
 
     return (
 
@@ -82,21 +91,19 @@ const RegisterPage = () => {
                             </div>
 
                             <div className="mt-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" style={{ animationDuration: '0s' }}>
-                                <form onClick={handleSubmit}>
-                                    {/* <p className="text-red-500 text-sm text-center">{'error'}</p> */}
-                                    {/* <p className="text-green-600 text-sm text-center">{'message'}</p> */}
+                                <form onSubmit={handleSubmit(onSubmit)}>
 
                                     <div className="mb-6">
-                                        <CustomInput label="Full Name" name="fullName" value={fullName} onChange={handleChange} errMsg={errors?.fullName} />
+                                        <CustomInput label="Full Name"  {...register('fullName')} errMsg={errors.fullName?.message} />
                                     </div>
                                     <div className="mb-6">
-                                        <CustomInput label="Email" name="email" value={email} onChange={handleChange} errMsg={errors?.email} />
+                                        <CustomInput {...register('email')} label="Email" type="email" errMsg={errors.email?.message} />
                                     </div>
                                     <div className="mb-6">
-                                        <CustomInput label="Password" name="password" type="password" value={password} onChange={handleChange} errMsg={errors?.password} />
+                                        <CustomInput {...register('password')} label="Password" type="password" errMsg={errors.password?.message} />
                                     </div>
                                     <button type="submit" className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium transition">
-                                        Create Account
+                                        {isLoading ? 'Creating…' : 'Create Account'}
                                     </button>
                                     <div className="text-sm text-center text-gray-600 dark:text-gray-300 mt-2">
                                         Already have an account?{" "}
