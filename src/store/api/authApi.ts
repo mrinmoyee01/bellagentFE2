@@ -1,30 +1,42 @@
-import { apiSlice } from "@/store/slices/apiSlice.ts";
-import type { LoginRequest, LoginResponse, RegisterRequest, ForgotPasswordRequest, ResetPasswordRequest, User } from "@/types/authTypes.ts";
-import { API_AUTH_PATHS } from "@/configs/endpoints.ts";
+// src/store/api/authApi.ts
+import { apiSlice } from "@/store/slices/apiSlice";
+import type {
+    LoginRequest,
+    LoginResponse,
+    RegisterRequest,
+    ForgotPasswordRequest,
+    ResetPasswordRequest,
+    User,
+} from "@/types/authTypes";
 import type { ApiResponse } from "@/types";
+import { API_AUTH_PATHS } from "@/configs/endpoints";
 
-export const authApi = apiSlice.injectEndpoints?.({
+export const authApi = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
-        login: builder.mutation<LoginResponse, LoginRequest>({
-            query: (data) => ({
+
+        // 1) LOGIN
+        login: builder.mutation<
+            LoginResponse,               // what the component gets
+            LoginRequest                 // what you pass in
+        >({
+            query: (credentials) => ({
                 url: API_AUTH_PATHS.LOGIN.path,
                 method: API_AUTH_PATHS.LOGIN.method,
-                body: data,
+                body: credentials,
             }),
+            transformResponse: (response: ApiResponse<{
+                accessToken: string;
+                refreshToken: string;
+                user: User;
+            }>) => {
+                if (!response.success) throw new Error(response.message);
+                return {
+                    accessToken: response.data.accessToken,
+                    refreshToken: response.data.refreshToken,
+                    user: response.data.user,
+                };
+            },
             invalidatesTags: ["Auth"],
-            transformResponse: (response: ApiResponse<LoginResponse>) => {
-                // toast.success(response?.message);
-                if (!response?.success) {
-                    throw new Error(response?.message);
-                }
-                return response?.data || {}
-            },
-            transformErrorResponse: (response: any) => {
-                if (!response?.data?.success) {
-                    //toast.error(response.data.message);
-                    throw new Error(response?.data?.message);
-                }
-            },
         }),
 
         // 2) REGISTER
@@ -53,7 +65,10 @@ export const authApi = apiSlice.injectEndpoints?.({
         }),
 
         // 3) FORGOT PASSWORD
-        forgotPassword: builder.mutation<void, ForgotPasswordRequest>({
+        forgotPassword: builder.mutation<
+            void,
+            ForgotPasswordRequest
+        >({
             query: (body) => ({
                 url: API_AUTH_PATHS.FORGOT_PASSWORD.path,
                 method: API_AUTH_PATHS.FORGOT_PASSWORD.method,
@@ -65,7 +80,10 @@ export const authApi = apiSlice.injectEndpoints?.({
         }),
 
         // 4) RESET PASSWORD
-        resetPassword: builder.mutation<void, ResetPasswordRequest>({
+        resetPassword: builder.mutation<
+            void,
+            ResetPasswordRequest
+        >({
             query: (body) => ({
                 url: API_AUTH_PATHS.RESET_PASSWORD.path,
                 method: API_AUTH_PATHS.RESET_PASSWORD.method,
@@ -75,11 +93,11 @@ export const authApi = apiSlice.injectEndpoints?.({
                 if (!response.success) throw new Error(response.message);
             },
         }),
+
     }),
     overrideExisting: false,
 });
 
-// export const { useLoginMutation } = authApi;
 export const {
     useLoginMutation,
     useRegisterMutation,
