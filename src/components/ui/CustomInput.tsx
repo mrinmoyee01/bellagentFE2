@@ -1,3 +1,7 @@
+// src/components/ui/CustomInput.tsx
+import { useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
+
 type Props = React.InputHTMLAttributes<HTMLInputElement> & {
   label: string;
   name: string;
@@ -7,21 +11,43 @@ type Props = React.InputHTMLAttributes<HTMLInputElement> & {
 };
 
 const CustomInput = (props: Props) => {
-  const { label, name, type = "text", placeholder = '', errMsg, ...restProps } = props;
+  const { label, name, type = 'text', placeholder = '', errMsg, ...restProps } = props;
+
+  // Only manage show/hide when it's a password field
+  const isPassword = type === 'password';
+  const [show, setShow] = useState(false);
+  const inputType = isPassword ? (show ? 'text' : 'password') : type;
+
   return (
-    <>
-      <label htmlFor={name} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 mb-2 block"> {label} </label>
+    <div className="relative">
+      <label
+        htmlFor={name}
+        className="text-sm font-medium leading-none mb-2 block"
+      >
+        {label}
+      </label>
       <input
         id={name}
-        type={type}
-        placeholder={placeholder || label}
         name={name}
-        className="w-full px-4 py-2 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-800 dark:text-white"
+        type={inputType}
+        placeholder={placeholder || label}
+        className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-800 dark:text-white"
         {...restProps}
       />
-      {errMsg && <p className="text-red-500 text-sm">{errMsg}</p>}
-    </>
+      {isPassword && (
+        <button
+          type="button"
+          onClick={() => setShow((s) => !s)}
+          className="absolute inset-y-0 right-3 flex items-center"
+          tabIndex={-1}
+          aria-label={show ? 'Hide password' : 'Show password'}
+        >
+          {show ? <EyeOff size={18} /> : <Eye size={18} />}
+        </button>
+      )}
+      {errMsg && <p className="text-red-500 text-sm mt-1">{errMsg}</p>}
+    </div>
   );
-}
+};
 
 export default CustomInput;

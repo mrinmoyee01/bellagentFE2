@@ -114,6 +114,7 @@ const LoginPage = () => {
                                     <button
                                         type="submit"
                                         className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium transition"
+                                        disabled={isLoading}
                                     >
                                         {isLoading ? 'Logging in…' : 'Login'}
                                     </button>

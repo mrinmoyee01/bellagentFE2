@@ -102,7 +102,7 @@ const RegisterPage = () => {
                                     <div className="mb-6">
                                         <CustomInput {...register('password')} label="Password" type="password" errMsg={errors.password?.message} />
                                     </div>
-                                    <button type="submit" className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium transition">
+                                    <button disabled={isLoading} type="submit" className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium transition">
                                         {isLoading ? 'Creating…' : 'Create Account'}
                                     </button>
                                     <div className="text-sm text-center text-gray-600 dark:text-gray-300 mt-2">
