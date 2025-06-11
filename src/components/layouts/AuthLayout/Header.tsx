@@ -30,6 +30,7 @@ export const Header = () => {
 
                     {/* Nav Actions */}
                     <nav className="flex items-center space-x-4">
+                        <ThemeSwitcher2/>
                         {isAuthenticated ? (
                             <>
                                 <span className="text-sm text-gray-700 dark:text-gray-300">

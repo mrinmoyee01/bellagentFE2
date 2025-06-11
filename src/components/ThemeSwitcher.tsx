@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/ReactDropdownMenu.tsx";
 import { Laptop, Moon, Sun } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme.tsx";
-import type { ThemeType } from "@/contexts/ThemeContext.tsx";
+import type {ThemeType} from "@/contexts/ThemeContext.tsx";
 import { useEffect } from "react";
 
 const ICON_SIZE = 16;
@@ -19,9 +19,9 @@ interface ThemeSwitcherProps {
 }
 
 export const ThemeSwitcher = ({
-    className = "",
-    dropdownClassName = "",
-}: ThemeSwitcherProps) => {
+                                  className = "",
+                                  dropdownClassName = "",
+                              }: ThemeSwitcherProps) => {
     const { theme, setTheme } = useTheme();
 
     // Syncs theme with the system when "system" mode is selected
