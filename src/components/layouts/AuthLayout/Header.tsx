@@ -13,7 +13,6 @@ export const Header = () => {
 
     const handleLogout = () => {
         dispatch(logout());
-        navigate("/auth/login");
     };
 
     return (

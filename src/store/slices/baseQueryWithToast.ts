@@ -1,4 +1,3 @@
-// src/store/slices/baseQueryWithToast.ts
 import { fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import type {
     FetchArgs,
@@ -9,24 +8,21 @@ import { toast } from "react-toastify";
 import { envConfig } from "@/configs/env";
 import type { RootState } from "@/store/store";
 
-// 1. The “raw” baseQuery that actually does the HTTP work:
 const rawBaseQuery = fetchBaseQuery({
     baseUrl: envConfig.API_BASE_URL,
     prepareHeaders: (headers, { getState }) => {
         const token = (getState() as RootState).auth.token;
         if (token) {
-            console.log("token => ", { token });
             headers.set("Authorization", `Bearer ${token}`);
         }
         return headers;
     },
 });
 
-// 2. Wrapper that shows toasts for every call:
 export const baseQueryWithToast = async (
     args: string | FetchArgs,
     api: BaseQueryApi,
-    extraOptions: {}
+    extraOptions: object
 ) => {
     // delegate to RTK Query’s built-in fetchBaseQuery
     const result = await rawBaseQuery(args, api, extraOptions);

@@ -1,59 +1,35 @@
-export interface iLoginRequest {
-    email: string;
-    password: string;
-}
+import type {typeUserRole} from "@/helpers/constants.ts";
 
 export interface iUser {
     id: string;
     email: string;
     firstName?: string;
     lastName?: string;
-    role?: "admin" | "user" | string;
+    role: typeUserRole;
 }
 
-export interface iLoginResponse {
-    access_token: string;
-    refresh_token: string;
-    token_type: string;
-    expires_in: number;
-    expires_at?: number;
-    user: {
-        id: string;
-        email: string;
-        [key: string]: any; // include metadata & identities
-    };
-}
-
-export interface User {
-    id: string;
-    email: string;
-    firstName?: string;
-    lastName?: string;
-    role?: string
-}
-
-export interface LoginRequest {
+export interface iLoginRequest {
     email: string;
     password: string;
 }
 
-export interface RegisterRequest {
+export interface iRegisterRequest {
     email: string;
     password: string;
     fullName: string;
 }
 
-export interface ForgotPasswordRequest {
+export interface iForgotPasswordRequest {
     email: string;
 }
 
-export interface ResetPasswordRequest {
+export interface iResetPasswordRequest {
     token: string;
     password: string;
 }
 
-export interface LoginResponse {
+export interface iLoginResponse {
     accessToken: string;
     refreshToken: string;
-    user: User
+    user: iUser
 }

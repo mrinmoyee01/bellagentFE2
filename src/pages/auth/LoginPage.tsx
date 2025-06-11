@@ -1,4 +1,3 @@
-
 import { Link, useNavigate } from "react-router-dom";
 import { CustomInput } from "@/components";
 import { z } from "zod";
@@ -21,24 +20,20 @@ const loginSchema = z.object({
         ),
 });
 
-// 2. Infer TypeScript type from schema
-type LoginFormInputs = z.infer<typeof loginSchema>;
+type typeLoginFormInputs = z.infer<typeof loginSchema>;
 
 const LoginPage = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
 
-    // 3. RTK Query login mutation
     const [login, { isLoading }] = useLoginMutation();
 
-    // 4. Set up RHF with Zod resolver
-    const { register, handleSubmit, formState: { errors }, } = useForm<LoginFormInputs>({
+    const { register, handleSubmit, formState: { errors }, } = useForm<typeLoginFormInputs>({
         resolver: zodResolver(loginSchema),
         defaultValues: { email: '', password: '' },
     });
 
-    // 5. On valid submit
-    const onSubmit: SubmitHandler<LoginFormInputs> = async (data) => {
+    const handlerOnSubmit: SubmitHandler<typeLoginFormInputs> = async (data) => {
         try {
             const { user, accessToken } = await login(data).unwrap();
             if (user && accessToken) dispatch(setUser({ user, token: accessToken }));
@@ -99,7 +94,7 @@ const LoginPage = () => {
                             </div>
 
                             <div className="mt-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" style={{ animationDuration: '0s' }}>
-                                <form className="mb-4" onSubmit={handleSubmit(onSubmit)}>
+                                <form className="mb-4" onSubmit={handleSubmit(handlerOnSubmit)}>
 
                                     <div className="mb-6">
                                         <CustomInput {...register("email")} label="Email" errMsg={errors.email?.message} />

@@ -1,16 +1,13 @@
 import { useDispatch } from "react-redux";
 import { logout } from "@/store/slices/authSlice";
-import { useNavigate } from "react-router-dom";
 import type {ReactNode} from "react";
 import {ThemeSwitcher2} from "@/components/ThemeSwitcher2.tsx";
 
 export const DashboardLayout = ({ children }: { children: ReactNode }) => {
     const dispatch = useDispatch();
-    const navigate = useNavigate();
 
     const handleLogout = () => {
         dispatch(logout());
-        navigate("/auth/login");
     };
 
     return (

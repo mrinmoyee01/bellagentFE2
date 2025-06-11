@@ -19,11 +19,7 @@ export const protectedRoutes: RouteObject[] = [
         children: [
             {
                 index: true,
-                element: lazyLoader(
-                    () => import("@/pages/dashboard/DashboardRouterPage"),
-                    (Comp: React.ComponentType<any>) =>
-                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
-                )
+                element: <Navigate to="/dashboard/subscriber" replace />
             },
             {
                 path: "/dashboard/manager",
@@ -37,7 +33,10 @@ export const protectedRoutes: RouteObject[] = [
                 path: "/dashboard/admin",
                 element: <AdminOutlet />,
                 children: [
-                    { index: true, element: <AdminDashboardPage /> },
+                    {
+                        index: true,
+                        element: <AdminDashboardPage />
+                    },
                     // add more admin-only pages
                 ],
             },

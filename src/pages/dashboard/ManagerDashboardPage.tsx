@@ -2,19 +2,15 @@ import { useSelector } from "react-redux";
 import type { RootState } from "@/store/store";
 import { logout } from "@/store/slices/authSlice";
 import { useDispatch } from "react-redux";
-import { Link, useNavigate } from "react-router-dom";
-import { pagePaths } from "@/configs/pagePaths";
+import { Link } from "react-router-dom";
 
 const ManagerDashboardPage = () => {
     const user = useSelector((state: RootState) => state.auth.user);
 
-    const navigate = useNavigate();
     const dispatch = useDispatch();
 
     const handleLogout = () => {
         dispatch(logout());
-        // Send user to the login page ( adjust the path as needed )
-        navigate(pagePaths.auth.login);
     };
 
     return (

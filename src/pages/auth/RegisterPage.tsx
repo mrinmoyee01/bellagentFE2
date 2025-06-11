@@ -35,7 +35,7 @@ const RegisterPage = () => {
         defaultValues: { fullName: '', email: '', password: '' },
     });
 
-    const onSubmit: SubmitHandler<RegisterForm> = async (data) => {
+    const handlerOnSubmit: SubmitHandler<RegisterForm> = async (data) => {
         try {
             // we assume register returns same shape as login: { user, accessToken, refreshToken }
             const { user, accessToken } = await registerUser(data).unwrap();
@@ -91,7 +91,7 @@ const RegisterPage = () => {
                             </div>
 
                             <div className="mt-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" style={{ animationDuration: '0s' }}>
-                                <form onSubmit={handleSubmit(onSubmit)}>
+                                <form onSubmit={handleSubmit(handlerOnSubmit)}>
 
                                     <div className="mb-6">
                                         <CustomInput label="Full Name"  {...register('fullName')} errMsg={errors.fullName?.message} />

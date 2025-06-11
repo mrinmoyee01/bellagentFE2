@@ -1,23 +1,20 @@
-// src/store/api/authApi.ts
 import { apiSlice } from "@/store/slices/apiSlice";
 import type {
-    LoginRequest,
-    LoginResponse,
-    RegisterRequest,
-    ForgotPasswordRequest,
-    ResetPasswordRequest,
-    User,
+    iLoginRequest,
+    iLoginResponse,
+    iRegisterRequest,
+    iForgotPasswordRequest,
+    iResetPasswordRequest,
+    iUser,
 } from "@/types/authTypes";
 import type { ApiResponse } from "@/types";
 import { API_AUTH_PATHS } from "@/configs/endpoints";
 
 export const authApi = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
-
-        // 1) LOGIN
         login: builder.mutation<
-            LoginResponse,               // what the component gets
-            LoginRequest                 // what you pass in
+            iLoginResponse,
+            iLoginRequest
         >({
             query: (credentials) => ({
                 url: API_AUTH_PATHS.LOGIN.path,
@@ -27,7 +24,7 @@ export const authApi = apiSlice.injectEndpoints({
             transformResponse: (response: ApiResponse<{
                 accessToken: string;
                 refreshToken: string;
-                user: User;
+                user: iUser;
             }>) => {
                 if (!response.success) throw new Error(response.message);
                 return {
@@ -39,10 +36,9 @@ export const authApi = apiSlice.injectEndpoints({
             invalidatesTags: ["Auth"],
         }),
 
-        // 2) REGISTER
         register: builder.mutation<
-            LoginResponse,    // assume register returns same payload as login
-            RegisterRequest
+            iLoginResponse,    // assume register returns same payload as login
+            iRegisterRequest
         >({
             query: (body) => ({
                 url: API_AUTH_PATHS.SIGNUP.path,
@@ -52,7 +48,7 @@ export const authApi = apiSlice.injectEndpoints({
             transformResponse: (response: ApiResponse<{
                 token: string;
                 refreshToken: string;
-                user: User;
+                user: iUser;
             }>) => {
                 if (!response.success) throw new Error(response.message);
                 return {
@@ -64,10 +60,9 @@ export const authApi = apiSlice.injectEndpoints({
             invalidatesTags: ["Auth"],
         }),
 
-        // 3) FORGOT PASSWORD
         forgotPassword: builder.mutation<
             void,
-            ForgotPasswordRequest
+            iForgotPasswordRequest
         >({
             query: (body) => ({
                 url: API_AUTH_PATHS.FORGOT_PASSWORD.path,
@@ -79,10 +74,9 @@ export const authApi = apiSlice.injectEndpoints({
             },
         }),
 
-        // 4) RESET PASSWORD
         resetPassword: builder.mutation<
             void,
-            ResetPasswordRequest
+            iResetPasswordRequest
         >({
             query: (body) => ({
                 url: API_AUTH_PATHS.RESET_PASSWORD.path,
@@ -93,9 +87,7 @@ export const authApi = apiSlice.injectEndpoints({
                 if (!response.success) throw new Error(response.message);
             },
         }),
-
-    }),
-    overrideExisting: false,
+    })
 });
 
 export const {
