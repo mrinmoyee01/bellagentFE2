@@ -1,11 +1,11 @@
-import {Navigate, Outlet, useLocation} from "react-router-dom";
-import {useDispatch, useSelector} from "react-redux";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import type { RootState } from "@/store/store";
 import { type JSX, useMemo } from "react";
 import { jwtDecode } from "jwt-decode";
 import { pagePaths } from "@/configs/pagePaths.ts";
-import { getRolePathCorrection } from "@/helpers/constants.ts";
-import {logout} from "@/store/slices/authSlice.ts";
+import { logout } from "@/store/slices/authSlice.ts";
+import { getRolePathCorrection } from "@/libs/utils";
 
 interface AuthMiddlewareProps {
     requireAuth?: boolean;
@@ -46,7 +46,7 @@ const AuthMiddleware = ({
         return <Navigate to={redirectPath || pagePaths.auth.login} replace />;
     }
 
-    if(requireAuth && !isAuthenticated) {
+    if (requireAuth && !isAuthenticated) {
         return <Navigate to={redirectPath || pagePaths.auth.login} replace />;
     }
 
@@ -54,9 +54,9 @@ const AuthMiddleware = ({
     if (requireAuth && isAuthenticated) {
         const result = getRolePathCorrection(user.role, location.pathname);
         if (!result.isInPath) {
-            if(result.expectedPathByRole) {
-                return <Navigate to={result.expectedPathByRole} replace/>;
-            }else{
+            if (result.expectedPathByRole) {
+                return <Navigate to={result.expectedPathByRole} replace />;
+            } else {
                 dispatch(logout());
             }
         }

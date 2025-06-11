@@ -1,3 +1,4 @@
+import { USER_ROLES, type typeUserRole } from "@/helpers/constants";
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -64,3 +65,21 @@ export function debounce<F extends (...args: never[]) => void>(
         }, wait);
     };
 }
+
+export const getRolePathCorrection = (
+    role: typeUserRole,
+    path: string
+): { isInPath: boolean; expectedPathByRole: string } => {
+    const rolePrefixes: Record<typeUserRole, string> = {
+        [USER_ROLES.ADMIN]: '/dashboard/admin',
+        [USER_ROLES.MANAGER]: '/dashboard/manager',
+        [USER_ROLES.SUBSCRIBER]: '/dashboard/subscriber'
+    };
+
+    const expectedPrefix = rolePrefixes[role];
+
+    return {
+        isInPath: path.startsWith(expectedPrefix),
+        expectedPathByRole: expectedPrefix,
+    };
+};
