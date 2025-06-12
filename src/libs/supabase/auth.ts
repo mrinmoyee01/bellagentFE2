@@ -1,4 +1,5 @@
 import { supabase } from "@/libs/supabaseClient.ts";
+import {envConfig} from "@/configs/env.ts";
 
 export const signInWithEmail = async (email: string, password: string) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
@@ -26,7 +27,7 @@ export const signInWithGoogle = async () => {
     provider: "google",
     options: {
       // Make sure this URL matches one of your “Authorized redirect URLs” in Supabase console
-      redirectTo: `${window.location.origin}/auth/callback`
+      redirectTo: `${envConfig.PUBLIC_URL}/auth/verify-email`
     }
   });
   return { data, error };

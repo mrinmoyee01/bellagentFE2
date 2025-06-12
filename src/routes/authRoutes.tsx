@@ -41,8 +41,8 @@ export const authRoutes: RouteObject[] = [
                 ),
             },
             {
-                path: "callback", element: lazyLoader(
-                    () => import("@/pages/auth/OAuthCallback"),
+                path: "verify-email", element: lazyLoader(
+                    () => import("@/pages/auth/AuthVerifyEmailPage.tsx"),
                     (Comp) => withPageMeta(Comp, AUTH_PAGE_META.FORGOT_PASSWORD) as unknown as (props: unknown) => JSX.Element
                 ),
             },

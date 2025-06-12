@@ -11,6 +11,8 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^5.1.1",
+    "@integration-app/react": "^2.17.3",
+    "@integration-app/sdk": "^1.13.0",
     "@radix-ui/react-slot": "^1.2.3",
     "@reduxjs/toolkit": "^2.8.2",
     "@supabase/supabase-js": "^2.49.8",
