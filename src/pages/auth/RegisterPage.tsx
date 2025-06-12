@@ -7,8 +7,21 @@ import { pagePaths } from "@/configs/pagePaths";
 import { useDispatch } from "react-redux";
 import { setUser } from "@/store/slices/authSlice";
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm, type SubmitHandler } from 'react-hook-form';
+import { FormProvider, useForm, useFormContext, type SubmitHandler } from 'react-hook-form';
 import { useRegisterMutation } from '@/store/api/authApi';
+import { useState } from "react";
+
+const options = {
+    roles: ['Sales', 'Marketing', 'Product', 'Engineering', 'Design', 'Other'],
+    tasks: [
+        'Automated Lead Qualification Agent',
+        'AI Sales Assistant for CRM Updates',
+        'Outbound Prospecting Email Generator',
+    ],
+    industries: [
+        'Artificial Intelligence', 'E-Commerce', 'Healthcare', 'Finance', 'Retail', 'SaaS',
+    ]
+};
 
 // Define a validation schema for register form
 const registerSchema = z.object({
@@ -21,32 +34,162 @@ const registerSchema = z.object({
             /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/,
             'Password must contain lowercase, uppercase, number & special char'
         ),
+    role: z.string().min(1),
+    task: z.string().min(1),
+    industry: z.string().min(1),
 });
-type RegisterForm = z.infer<typeof registerSchema>;
+type FormValues = z.infer<typeof registerSchema>;
 
-const RegisterPage = () => {
+const StepIndicator: React.FC<{ step: number }> = ({ step }) => (
+    <div className="flex items-center justify-center space-x-4 mb-8">
+        {[1, 2, 3, 4].map(i => (
+            <div
+                key={i}
+                className={
+                    `w-8 h-8 flex items-center justify-center rounded-full border-2 ` +
+                    (i === step
+                        ? 'border-purple-600 bg-purple-600 text-white'
+                        : 'border-gray-300 text-gray-500')
+                }
+            >{i}</div>
+        ))}
+    </div>
+);
+
+const Step1 = () => {
+    const { register, formState: { errors } } = useFormContext<FormValues>();
+    return (
+        <>
+            <div className="mb-6">
+                <CustomInput label="Full Name"  {...register('fullName')} errMsg={errors.fullName?.message} />
+            </div>
+            <div className="mb-6">
+                <CustomInput {...register('email')} label="Email" type="email" errMsg={errors.email?.message} />
+            </div>
+            <div className="mb-6">
+                <CustomInput {...register('password')} label="Password" type="password" errMsg={errors.password?.message} />
+            </div>
+        </>
+    );
+};
+
+const Step2 = () => {
+    const { register, formState: { errors } } = useFormContext<FormValues>();
+    return (
+        <div>
+            <h3 className="mb-4 font-medium">What is your role?</h3>
+            <div className="space-y-2">
+                {options.roles.map(role => (
+                    <label key={role} className="flex items-center">
+                        <input
+                            type="radio"
+                            value={role}
+                            {...register('role')}
+                            className="mr-2"
+                        />
+                        {role}
+                    </label>
+                ))}
+            </div>
+            {errors.role && <p className="text-sm text-red-500">{errors.role.message}</p>}
+        </div>
+    );
+};
+
+const Step3 = () => {
+    const { register, formState: { errors } } = useFormContext<FormValues>();
+    return (
+        <div>
+            <h3 className="mb-4 font-medium">What task or workflow?</h3>
+            <div className="space-y-2">
+                {options.tasks.map(task => (
+                    <label key={task} className="flex items-center">
+                        <input
+                            type="radio"
+                            value={task}
+                            {...register('task')}
+                            className="mr-2"
+                        />
+                        {task}
+                    </label>
+                ))}
+            </div>
+            {errors.task && <p className="text-sm text-red-500">{errors.task.message}</p>}
+        </div>
+    );
+};
+
+const Step4 = () => {
+    const { register, formState: { errors } } = useFormContext<FormValues>();
+    return (
+        <div>
+            <h3 className="mb-4 font-medium">What industry?</h3>
+            <div className="space-y-2">
+                {options.industries.map(ind => (
+                    <label key={ind} className="flex items-center">
+                        <input
+                            type="radio"
+                            value={ind}
+                            {...register('industry')}
+                            className="mr-2"
+                        />
+                        {ind}
+                    </label>
+                ))}
+            </div>
+            {errors.industry && <p className="text-sm text-red-500">{errors.industry.message}</p>}
+        </div>
+    );
+};
+
+const RegisterWizard = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
 
+    const [step, setStep] = useState(1);
+    const methods = useForm<FormValues>({
+        resolver: zodResolver(registerSchema),
+        mode: 'onTouched',
+        defaultValues: {
+            fullName: '',
+            email: '',
+            password: '',
+            role: '',
+            task: '',
+            industry: ''
+        }
+    });
+    const { handleSubmit, trigger } = methods;
     const [registerUser, { isLoading }] = useRegisterMutation();
 
-    const { register, handleSubmit, formState: { errors }, } = useForm<RegisterForm>({
-        resolver: zodResolver(registerSchema),
-        defaultValues: { fullName: '', email: '', password: '' },
-    });
 
-    const handlerOnSubmit: SubmitHandler<RegisterForm> = async (data) => {
+
+    const onNext = async () => {
+        let fields: Array<keyof FormValues> = [];
+        if (step === 1) fields = ['fullName', 'email', 'password'];
+        if (step === 2) fields = ['role'];
+        if (step === 3) fields = ['task'];
+        if (step === 4) fields = ['industry'];
+        const valid = await trigger(fields);
+        if (valid && step < 4) setStep(step + 1);
+    };
+
+    const onBack = () => {
+        if (step > 1) setStep(step - 1);
+    };
+
+    const handlerOnSubmit: SubmitHandler<FormValues> = async (data) => {
+        return
         try {
-            // we assume register returns same shape as login: { user, accessToken, refreshToken }
             const { user, accessToken } = await registerUser(data).unwrap();
             if (user && accessToken) dispatch(setUser({ user, token: accessToken }));
 
-            // Role-based redirect (or simply go to subscriber by default)
             navigate(pagePaths.dashboard.subscriber, { replace: true });
         } catch (err) {
             console.error('Registration failed:', err);
         }
     };
+
 
     return (
 
@@ -91,27 +234,48 @@ const RegisterPage = () => {
                             </div>
 
                             <div className="mt-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" style={{ animationDuration: '0s' }}>
-                                <form onSubmit={handleSubmit(handlerOnSubmit)}>
+                                <FormProvider {...methods}>
+                                    <form onSubmit={handleSubmit(handlerOnSubmit)}>
 
-                                    <div className="mb-6">
-                                        <CustomInput label="Full Name"  {...register('fullName')} errMsg={errors.fullName?.message} />
-                                    </div>
-                                    <div className="mb-6">
-                                        <CustomInput {...register('email')} label="Email" type="email" errMsg={errors.email?.message} />
-                                    </div>
-                                    <div className="mb-6">
-                                        <CustomInput {...register('password')} label="Password" type="password" errMsg={errors.password?.message} />
-                                    </div>
-                                    <button disabled={isLoading} type="submit" className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium transition">
-                                        {isLoading ? 'Creating…' : 'Create Account'}
-                                    </button>
-                                    <div className="text-sm text-center text-gray-600 dark:text-gray-300 mt-2">
-                                        Already have an account?{" "}
-                                        <Link to={pagePaths.auth.login} className="text-blue-500 hover:underline">
-                                            Login
-                                        </Link>
-                                    </div>
-                                </form>
+                                        <StepIndicator step={step} />
+
+                                        {step === 1 && <Step1 />}
+                                        {step === 2 && <Step2 />}
+                                        {step === 3 && <Step3 />}
+                                        {step === 4 && <Step4 />}
+
+                                        <div className="mt-8 flex justify-between">
+                                            {step > 1 && (
+                                                <button
+                                                    type="button"
+                                                    onClick={onBack}
+                                                    className="px-4 py-2 border rounded"
+                                                >Back</button>
+                                            )}
+                                            {step < 4 ? (
+                                                <button
+                                                    type="button"
+                                                    onClick={onNext}
+                                                    className="px-4 py-2 bg-purple-600 text-white rounded"
+                                                >Next</button>
+                                            ) : (
+                                                <button
+                                                    type="submit"
+                                                    disabled={isLoading}
+                                                    className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium transition"
+                                                >
+                                                    {isLoading ? 'Creating…' : 'Create Account'}
+                                                </button>
+                                            )}
+                                        </div>
+                                        <div className="text-sm text-center text-gray-600 dark:text-gray-300 mt-2">
+                                            Already have an account?{" "}
+                                            <Link to={pagePaths.auth.login} className="text-blue-500 hover:underline">
+                                                Login
+                                            </Link>
+                                        </div>
+                                    </form>
+                                </FormProvider>
                             </div>
                         </div>
                     </div>
@@ -125,4 +289,4 @@ const RegisterPage = () => {
 
 };
 
-export default RegisterPage;
+export default RegisterWizard;
