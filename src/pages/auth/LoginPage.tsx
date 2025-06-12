@@ -85,7 +85,7 @@ const LoginPage = () => {
                         </div> */}
 
                         <div className="items-center justify-center rounded-md bg-gray-50 grid grid-cols-2 mb-6 border border-gray-200" style={{ outline: 'none' }}>
-                            <a href="auth/register" className="h-9 bg-transparent inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-semibold text-gray-700 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-white data-[state=active]:text-foreground shadow-none data-[state=active]:shadow-sm border border-transparent border-solid data-[state=active]:border-gray-300 focus:outline-none cursor-pointer">Sign Up</a>
+                            <Link to={pagePaths.auth.register} className="h-9 bg-transparent inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-semibold text-gray-700 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-white data-[state=active]:text-foreground shadow-none data-[state=active]:shadow-sm border border-transparent border-solid data-[state=active]:border-gray-300 focus:outline-none cursor-pointer">Sign Up</Link>
                             <span data-state="active" className="h-9 bg-transparent inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-semibold text-gray-700 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-white data-[state=active]:text-foreground shadow-none data-[state=active]:shadow-sm border border-transparent border-solid data-[state=active]:border-gray-300 focus:outline-none cursor-default">Log In</span>
                         </div>
                         <div className="w-full">
@@ -121,7 +121,7 @@ const LoginPage = () => {
                                         onClick={handleGoogleLogin}
                                         className="flex items-center justify-center gap-2 w-full py-2 min-h-11 bg-white text-gray-700 font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none border border-gray-300 mt-4"><img src="../images/icons/google-icon.svg" alt="" className="block h-6"/> Sign in with Google</button>
 
-                                    <p className="block text-center text-gray-600 text-sm font-normal mt-8">Don't have an account? <Link to={pagePaths.auth.login} className="text-brand-700 font-semibold cursor-pointer hover:underline">Sign up</Link></p>
+                                    <p className="block text-center text-gray-600 text-sm font-normal mt-8">Don't have an account? <Link to={pagePaths.auth.register} className="text-brand-700 font-semibold cursor-pointer hover:underline">Sign up</Link></p>
                                 </form>
                             </div>
                         </div>
