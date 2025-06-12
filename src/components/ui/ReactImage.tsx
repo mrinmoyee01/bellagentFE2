@@ -41,7 +41,6 @@ export const ReactImage = ({
 
     const [imageSrc, setImageSrc] = useState<string>(src);
     const [isLoading, setIsLoading] = useState<boolean>(!imageCache.has(src));
-    const [hasError, setHasError] = useState<boolean>(false);
 
     const mergedStyle: CSSProperties = {
         transition: "opacity 0.5s ease-in-out, transform 0.3s ease-in-out",
@@ -58,12 +57,10 @@ export const ReactImage = ({
         if (imageCache.has(src)) {
             setImageSrc(src);
             setIsLoading(false);
-            setHasError(false);
             return;
         }
 
         setIsLoading(true);
-        setHasError(false);
 
         const img = new Image();
         img.src = src;
@@ -79,13 +76,11 @@ export const ReactImage = ({
                 imageCache.add(fallbackSrc);
                 setImageSrc(fallbackSrc);
                 setIsLoading(false);
-                setHasError(true);
             };
             fallbackImg.onerror = () => {
                 imageCache.add(AssetsConfig.icons.fallbackImage.src);
                 setImageSrc(AssetsConfig.icons.fallbackImage.src);
                 setIsLoading(false);
-                setHasError(true);
             };
         };
     }, [src, fallbackSrc, imageCache]);

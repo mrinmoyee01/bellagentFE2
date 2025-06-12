@@ -2,7 +2,7 @@ import type {typeUserRole} from "@/helpers/constants.ts";
 
 export interface iUser {
     id: string;
-    email: string;
+    email?: string;
     firstName?: string;
     lastName?: string;
     role: typeUserRole;
