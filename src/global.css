@@ -44,7 +44,8 @@
     --brand-500: #7150FF;
     --brand-600: #602CFB;
     --brand-700: #521AE7;
-    --brand-800: #4415C2;
+    --brand-800: #42307D;
+    /* --brand-800: #4415C2; */
     --brand-900: #34139F;
     --brand-950: #1C085D;
 
@@ -208,6 +209,30 @@ html.light {
 
 /* Component Layer */
 @layer components {
+    .text-brand-25{
+        color: var(--brand-25);
+    }
+    .text-brand-50{
+        color: var(--brand-50);
+    }
+    .text-brand-100{
+        color: var(--brand-100);
+    }
+    .text-brand-200{
+        color: var(--brand-200);
+    }
+    .text-brand-300{
+        color: var(--brand-300);
+    }
+    .text-brand-400{
+        color: var(--brand-400);
+    }
+    .text-brand-500{
+        color: var(--brand-500);
+    }
+    .text-brand-600{
+        color: var(--brand-600);
+    }
     .text-brand-700{
         color: var(--brand-700);
     }
@@ -221,14 +246,35 @@ html.light {
     .bg-success-500{
         background-color: var(--success-500);
     }
-    .bg-brand-500{
-        background-color: var(--brand-500);
-    }
     .bg-indigo-500{
         background-color: var(--indigo-500);
     }
     .bg-pink-500{
         background-color: var(--pink-500);
+    }
+
+    
+    .bg-brand-400{
+        background-color: var(--brand-400);
+    }
+    .bg-brand-500{
+        background-color: var(--brand-500);
+    }
+    .bg-brand-600{
+        background-color: var(--brand-600);
+    }
+    .bg-brand-700{
+        background-color: var(--brand-700);
+    }
+    .bg-brand-800{
+        background-color: var(--brand-800);
+    }
+    .bg-brand-900{
+        background-color: var(--brand-900);
+    }
+
+    .bg-gray-100{
+        background-color: var(--gray-100);
     }
     
 }
