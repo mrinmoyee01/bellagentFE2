@@ -18,3 +18,23 @@ export const getSession = async () => {
     const { data } = await supabase.auth.getSession();
     return data?.session;
 };
+
+// 1) Add Google OAuth “signIn” wrapper:
+export const signInWithGoogle = async () => {
+  // This will redirect the browser to Google's consent screen
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      // Make sure this URL matches one of your “Authorized redirect URLs” in Supabase console
+      redirectTo: `${window.location.origin}/auth/callback`
+    }
+  });
+  return { data, error };
+};
+
+// 2) Add a helper to parse the OAuth callback and extract session:
+export const handleOAuthCallback = async () => {
+  // v2: this will return the session that detectSessionInUrl just parsed
+  const { data, error } = await supabase.auth.getSession();
+  return { data, error };
+};

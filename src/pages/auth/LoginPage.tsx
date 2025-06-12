@@ -8,6 +8,7 @@ import { USER_ROLES } from "@/helpers/constants";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { useLoginMutation } from "@/store/api/authApi";
+import { signInWithGoogle } from "@/libs/supabase/auth";
 
 const loginSchema = z.object({
     email: z.string().email("Invalid email address"),
@@ -51,6 +52,15 @@ const LoginPage = () => {
         }
     };
 
+    const handleGoogleLogin = async () => {
+        const { data, error } = await signInWithGoogle();
+        if (error) {
+            console.error("Google sign-in error:", error);
+        }
+        console.log(data)
+    };
+
+
 
     return (
         <>
@@ -67,7 +77,10 @@ const LoginPage = () => {
 
                     <div className="bg-white rounded-lg shadow-md p-6 border border-gray-200">
                         <div className="mb-6">
-                            <button className="whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 border border-gray-200 hover:border-blue-300 bg-white hover:bg-blue-50 hover:shadow-sm h-10 px-4 py-2 w-full flex items-center justify-center gap-2">
+                            <button
+                                type="button"
+                                onClick={handleGoogleLogin}
+                                className="whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 border border-gray-200 hover:border-blue-300 bg-white hover:bg-blue-50 hover:shadow-sm h-10 px-4 py-2 w-full flex items-center justify-center gap-2">
                                 <svg data-lov-id="src/pages/Auth.tsx:391:18" data-lov-name="svg" data-component-path="src/pages/Auth.tsx" data-component-line="391" data-component-file="Auth.tsx" data-component-name="svg" data-component-content="%7B%22className%22%3A%22h-5%20w-5%22%7D" viewBox="0 0 24 24" className="h-5 w-5">
                                     <path data-lov-id="src/pages/Auth.tsx:392:20" data-lov-name="path" data-component-path="src/pages/Auth.tsx" data-component-line="392" data-component-file="Auth.tsx" data-component-name="path" data-component-content="%7B%7D" fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"></path>
                                     <path data-lov-id="src/pages/Auth.tsx:396:20" data-lov-name="path" data-component-path="src/pages/Auth.tsx" data-component-line="396" data-component-file="Auth.tsx" data-component-name="path" data-component-content="%7B%7D" fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"></path>
