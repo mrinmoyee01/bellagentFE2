@@ -13,7 +13,9 @@ import { useState } from "react";
 
 // Define a validation schema for register form
 const registerSchema = z.object({
-    fullName: z.string().min(2, 'Full name must be at least 2 characters'),
+    fullName: z.string()
+        .min(2, 'Full name must be at least 2 characters')
+        .regex(/^[A-Za-z\s]+$/, 'Full name can only contain letters and spaces'),
     email: z.string().email('Invalid email address'),
     password: z
         .string()
@@ -28,8 +30,8 @@ const registerSchema = z.object({
 });
 type FormValues = z.infer<typeof registerSchema>;
 
-const Step1 = () => {
-    const { register, formState: { errors } } = useFormContext<FormValues>();
+const Step1 = ({ onNext }: { onNext: () => void }) => {
+    const { register, formState: { errors, isValid  } } = useFormContext<FormValues>();
     return (
         <>
             <div className="min-h-screen flex flex-nowrap gap-8 p-4">
@@ -47,11 +49,11 @@ const Step1 = () => {
                             <CustomInput label="Full Name"  {...register('fullName')} errMsg={errors.fullName?.message} />
                             <CustomInput {...register('email')} label="Email" type="email" errMsg={errors.email?.message} />
                             <CustomInput {...register('password')} label="Password" type="password" errMsg={errors.password?.message} />
-
-
                             <button
                                 type="button"
-                                className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none mt-2">Get started</button>
+                                onClick={onNext}
+                                className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none mt-2"
+                                >Get started</button>
                             <button
                                 type="button"
                                 className="flex items-center justify-center gap-2 w-full py-2 min-h-11 bg-white text-gray-700 font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none border border-gray-300 mt-4"><img src="../images/icons/google-icon.svg" alt="" className="block h-6" /> Sign up with Google</button>
@@ -76,7 +78,7 @@ const Step1 = () => {
     );
 };
 
-const Step2 = () => {
+const Step2 = ({ onNext }: { onNext: () => void }) => {
     const { register, formState: { errors } } = useFormContext<FormValues>();
     return (
         <div className="min-h-screen p-4">
@@ -210,14 +212,17 @@ const Step2 = () => {
 
                 <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] my-8"></div>
                 <div className="flex justify-center">
-                    <button type="submit" className="w-90 max-w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Next</button>
+                    <button
+                        onClick={onNext}
+                        type="button"
+                        className="w-90 max-w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Next</button>
                 </div>
             </div>
         </div>
     );
 };
 
-const Step3 = () => {
+const Step3 = ({ onNext }: { onNext: () => void }) => {
     const { register, formState: { errors } } = useFormContext<FormValues>();
     return (
         <div className="min-h-screen p-4">
@@ -249,7 +254,7 @@ const Step3 = () => {
                         <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-[#F3F3F3] dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11" placeholder="Search" />
                     </div>
                 </div>
-                
+
 
                 <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] my-8"></div>
 
@@ -337,14 +342,18 @@ const Step3 = () => {
 
                 <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] my-8"></div>
                 <div className="flex justify-center">
-                    <button type="submit" className="w-90 max-w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Next</button>
+                    <button
+                        onClick={onNext}
+                        type="button"
+                        className="w-90 max-w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Next</button>
                 </div>
             </div>
         </div>
     );
 };
 
-const Step4 = () => {
+const Step4 = (props: any) => {
+    const { onNext } = props
     const { register, formState: { errors } } = useFormContext<FormValues>();
     return (
         <div className="min-h-screen p-4">
@@ -462,7 +471,10 @@ const Step4 = () => {
 
                 <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] my-8"></div>
                 <div className="flex justify-center">
-                    <button type="submit" className="w-90 max-w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Next</button>
+                    <button
+                        onClick={onNext}
+                        type="button"
+                        className="w-90 max-w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Next</button>
                 </div>
             </div>
         </div>
@@ -478,9 +490,9 @@ const RegisterWizard = () => {
         resolver: zodResolver(registerSchema),
         mode: 'onTouched',
         defaultValues: {
-            fullName: '',
-            email: '',
-            password: '',
+            fullName: 'Souvik Mondal',
+            email: 'sou@vik.com',
+            password: 'P@$$w0rd',
             role: '',
             task: '',
             industry: ''
@@ -519,10 +531,10 @@ const RegisterWizard = () => {
         <>
             <FormProvider {...methods}>
                 <form onSubmit={handleSubmit(handlerOnSubmit)}>
-                    {step === 1 && <Step1 />}
-                    {step === 2 && <Step2 />}
-                    {step === 3 && <Step3 />}
-                    {step === 4 && <Step4 />}
+                    {step === 1 && <Step1 onNext={onNext} />}
+                    {step === 2 && <Step2 onNext={onNext} />}
+                    {step === 3 && <Step3 onNext={onNext} />}
+                    {step === 4 && <Step4 onNext={handlerOnSubmit} />}
                 </form>
             </FormProvider>
         </>
