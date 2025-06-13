@@ -174,7 +174,7 @@ const Step2 = ({ onNext }: { onNext: () => void }) => {
                                 <input type="radio"
                                     value={r.id}
                                     {...register("role")}
-                                    
+
                                     className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
                                 <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
                                 </span> {r.name}
@@ -384,7 +384,8 @@ const RegisterWizard = () => {
     const [step, setStep] = useState(1);
     const methods = useForm<FormValues>({
         resolver: zodResolver(registerSchema),
-        mode: 'onTouched',
+        mode: 'onSubmit',
+        reValidateMode: 'onChange',
         defaultValues: {
             fullName: '',
             email: '',
