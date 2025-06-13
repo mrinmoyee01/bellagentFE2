@@ -1,6 +1,4 @@
-// src\pages\auth\RegisterPage.tsx
 import { Link, useNavigate } from "react-router-dom";
-// import { signUpWithEmail } from "@/libs/supabase/auth";
 import { CustomInput } from "@/components";
 import { z } from "zod";
 import { pagePaths } from "@/configs/pagePaths";
@@ -9,8 +7,8 @@ import { setUser } from "@/store/slices/authSlice";
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FormProvider, useForm, useFormContext, type SubmitHandler } from 'react-hook-form';
 import { useRegisterMutation } from '@/store/api/authApi';
-import { Fragment, useEffect, useState } from "react";
-import { useGetJobRolesQuery, useGetJobCategoriesQuery } from "@/store/api/masterDataApi";
+import { useEffect, useState } from "react";
+import { useGetJobCategoriesQuery } from "@/store/api/masterDataApi";
 
 // Define a validation schema for register form
 const registerSchema = z.object({
@@ -25,7 +23,8 @@ const registerSchema = z.object({
             /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/,
             'Password must contain lowercase, uppercase, number & special char'
         ),
-    role: z.string().min(1),
+    category: z.string().min(1, "Please pick a category"),
+    role: z.string().min(1, "Please select any one"),
     task: z.string().min(1),
     industry: z.string().min(1),
 });
@@ -80,7 +79,7 @@ const Step1 = ({ onNext }: { onNext: () => void }) => {
 };
 
 const Step2 = ({ onNext }: { onNext: () => void }) => {
-    const { register, setValue, formState: { errors } } = useFormContext<FormValues>();
+    const { register, setValue, formState: { errors }, trigger } = useFormContext<FormValues>();
     const { data: jobCategories = [], isLoading, isError } = useGetJobCategoriesQuery();
     const [activeCatId, setActiveCatId] = useState<string>("");
 
@@ -91,11 +90,12 @@ const Step2 = ({ onNext }: { onNext: () => void }) => {
     }, [jobCategories, activeCatId]);
 
     const activeRoles = jobCategories.find((c) => c.id === activeCatId)?.roles ?? [];
-    useEffect(() => {
-        if (activeRoles.length) {
-            setValue("role", activeRoles[0].id, { shouldTouch: true });
-        }
-    }, [activeRoles, setValue]);
+
+    const pickCategory = (id: string) => {
+        setActiveCatId(id);
+        setValue("category", id, { shouldTouch: true });
+        setValue("role", "", { shouldTouch: true });
+    };
 
     if (isLoading) {
         return <p className="text-center mt-8">Loading </p>;
@@ -132,10 +132,11 @@ const Step2 = ({ onNext }: { onNext: () => void }) => {
                     </div>
                 </div>
                 <div className="flex flex-wrap gap-x-4 gap-y-2.5 justify-center items-start mt-7">
+                    <input type="hidden" {...register("category")} />
                     {jobCategories.map(jc => (
                         <button
                             key={jc.id}
-                            onClick={() => setActiveCatId(jc.id)}
+                            onClick={() => pickCategory(jc.id)}
                             className={`inline-flex items-center justify-center px-5 py-2 text-gray-600 text-md font-normal border border-[#999] rounded-full min-w-20 cursor-pointer transition duration-400 ${jc.id === activeCatId ? 'text-white bg-brand-600' : 'hover:bg-gray-100'}`}
                         > {jc.name} </button>
                     ))}
@@ -149,20 +150,25 @@ const Step2 = ({ onNext }: { onNext: () => void }) => {
                     {activeRoles.map(r => (
                         <div key={r.id} className="inline-flex px-[15px] py-2 w-1/2 ">
                             <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
-                                <input type="radio" name="option" className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
+                                <input type="radio"
+                                    {...register("role")}
+                                    className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
                                 <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
                                 </span> {r.name}
                             </label>
                         </div>
                     ))}
-
+                    {errors.role && <p className="text-red-500 col-span-2">{errors.role.message}</p>}
                 </div>
 
 
                 <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] my-8"></div>
                 <div className="flex justify-center">
                     <button
-                        onClick={onNext}
+                        onClick={async () => {
+                            const ok = await trigger(["category", "role"]);
+                            if (ok) onNext();
+                        }}
                         type="button"
                         className="w-90 max-w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Next</button>
                 </div>
@@ -442,6 +448,7 @@ const RegisterWizard = () => {
             fullName: 'Souvik Mondal',
             email: 'sou@vik.com',
             password: 'P@$$w0rd',
+            category: "",
             role: '',
             task: '',
             industry: ''
@@ -455,7 +462,7 @@ const RegisterWizard = () => {
     const onNext = async () => {
         let fields: Array<keyof FormValues> = [];
         if (step === 1) fields = ['fullName', 'email', 'password'];
-        if (step === 2) fields = ['role'];
+        if (step === 2) fields = ['role', 'category'];
         if (step === 3) fields = ['task'];
         if (step === 4) fields = ['industry'];
         const valid = await trigger(fields);
