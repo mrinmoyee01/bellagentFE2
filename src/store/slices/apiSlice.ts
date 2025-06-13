@@ -4,6 +4,6 @@ import { baseQueryWithToast } from "./baseQueryWithToast";
 export const apiSlice = createApi({
     reducerPath: "api",
     baseQuery: baseQueryWithToast,
-    tagTypes: ["Auth"],
+     tagTypes: ["Auth", "JobCategory", "JobRole"],
     endpoints: () => ({}),
 });

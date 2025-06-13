@@ -6,3 +6,21 @@ export const API_AUTH_PATHS = {
     RESET_PASSWORD: { path: "/auth/reset-password", method: "POST" },
 
 } as const;
+
+
+export const API_MASTER_DATA_PATHS = {
+    JOB_CATEGORIES: {
+        GET_ALL: { path: "/master-data/job-categories", method: "GET" },
+        CREATE: { path: "/master-data/job-categories", method: "POST" },
+        GET_ONE: (id: string) => ({ path: `/master-data/job-categories/${id}`, method: "GET" }),
+        UPDATE: (id: string) => ({ path: `/master-data/job-categories/${id}`, method: "PATCH" }),
+        DELETE: (id: string) => ({ path: `/master-data/job-categories/${id}`, method: "DELETE" }),
+    },
+    JOB_ROLES: {
+        GET_ALL: { path: "/master-data/job-roles", method: "GET" },
+        CREATE: { path: "/master-data/job-roles", method: "POST" },
+        GET_ONE: (id: string) => ({ path: `/master-data/job-roles/${id}`, method: "GET" }),
+        UPDATE: (id: string) => ({ path: `/master-data/job-roles/${id}`, method: "PATCH" }),
+        DELETE: (id: string) => ({ path: `/master-data/job-roles/${id}`, method: "DELETE" }),
+    },
+} as const;

@@ -1,0 +1,163 @@
+// src/store/slices/masterDataApi.ts
+
+import { apiSlice } from "@/store/slices/apiSlice";
+import type {
+    iJobCategory,
+    iCreateJobCategoryRequest,
+    iUpdateJobCategoryRequest,
+    iJobRole,
+    iCreateJobRoleRequest,
+    iUpdateJobRoleRequest,
+} from "@/types/masterDataTypes";
+import type { ApiResponse } from "@/types";
+import { API_MASTER_DATA_PATHS } from "@/configs/endpoints";
+
+export const masterDataApi = apiSlice.injectEndpoints({
+    endpoints: (builder) => ({
+        // ─── JOB CATEGORIES ─────────────────────────────────────────
+
+        getJobCategories: builder.query<iJobCategory[], void>({
+            query: () => ({
+                url: API_MASTER_DATA_PATHS.JOB_CATEGORIES.GET_ALL.path,
+                method: API_MASTER_DATA_PATHS.JOB_CATEGORIES.GET_ALL.method,
+            }),
+            transformResponse: (res: ApiResponse<iJobCategory[]>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            providesTags: ["JobCategory"],
+        }),
+
+        getJobCategory: builder.query<iJobCategory, string>({
+            query: (id) => ({
+                url: API_MASTER_DATA_PATHS.JOB_CATEGORIES.GET_ONE(id).path,
+                method: API_MASTER_DATA_PATHS.JOB_CATEGORIES.GET_ONE(id).method,
+            }),
+            transformResponse: (res: ApiResponse<iJobCategory>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            providesTags: (_result, _error, id) => [{ type: "JobCategory" as const, id }],
+        }),
+
+        createJobCategory: builder.mutation<iJobCategory, iCreateJobCategoryRequest>({
+            query: (body) => ({
+                url: API_MASTER_DATA_PATHS.JOB_CATEGORIES.CREATE.path,
+                method: API_MASTER_DATA_PATHS.JOB_CATEGORIES.CREATE.method,
+                body,
+            }),
+            transformResponse: (res: ApiResponse<iJobCategory>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            invalidatesTags: ["JobCategory"],
+        }),
+
+        updateJobCategory: builder.mutation<
+            iJobCategory,
+            { id: string; changes: iUpdateJobCategoryRequest }
+        >({
+            query: ({ id, changes }) => ({
+                url: API_MASTER_DATA_PATHS.JOB_CATEGORIES.UPDATE(id).path,
+                method: API_MASTER_DATA_PATHS.JOB_CATEGORIES.UPDATE(id).method,
+                body: changes,
+            }),
+            transformResponse: (res: ApiResponse<iJobCategory>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            invalidatesTags: (_result, _error, { id }) => [{ type: "JobCategory" as const, id }],
+        }),
+
+        deleteJobCategory: builder.mutation<void, string>({
+            query: (id) => ({
+                url: API_MASTER_DATA_PATHS.JOB_CATEGORIES.DELETE(id).path,
+                method: API_MASTER_DATA_PATHS.JOB_CATEGORIES.DELETE(id).method,
+            }),
+            transformResponse: (res: ApiResponse<null>) => {
+                if (!res.success) throw new Error(res.message);
+            },
+            invalidatesTags: (_result, _error, id) => [{ type: "JobCategory" as const, id }],
+        }),
+
+        // ─── JOB ROLES ──────────────────────────────────────────────
+
+        getJobRoles: builder.query<iJobRole[], void>({
+            query: () => ({
+                url: API_MASTER_DATA_PATHS.JOB_ROLES.GET_ALL.path,
+                method: API_MASTER_DATA_PATHS.JOB_ROLES.GET_ALL.method,
+            }),
+            transformResponse: (res: ApiResponse<iJobRole[]>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            providesTags: ["JobRole"],
+        }),
+
+        getJobRole: builder.query<iJobRole, string>({
+            query: (id) => ({
+                url: API_MASTER_DATA_PATHS.JOB_ROLES.GET_ONE(id).path,
+                method: API_MASTER_DATA_PATHS.JOB_ROLES.GET_ONE(id).method,
+            }),
+            transformResponse: (res: ApiResponse<iJobRole>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            providesTags: (_result, _error, id) => [{ type: "JobRole" as const, id }],
+        }),
+
+        createJobRole: builder.mutation<iJobRole, iCreateJobRoleRequest>({
+            query: (body) => ({
+                url: API_MASTER_DATA_PATHS.JOB_ROLES.CREATE.path,
+                method: API_MASTER_DATA_PATHS.JOB_ROLES.CREATE.method,
+                body,
+            }),
+            transformResponse: (res: ApiResponse<iJobRole>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            invalidatesTags: ["JobRole"],
+        }),
+
+        updateJobRole: builder.mutation<
+            iJobRole,
+            { id: string; changes: iUpdateJobRoleRequest }
+        >({
+            query: ({ id, changes }) => ({
+                url: API_MASTER_DATA_PATHS.JOB_ROLES.UPDATE(id).path,
+                method: API_MASTER_DATA_PATHS.JOB_ROLES.UPDATE(id).method,
+                body: changes,
+            }),
+            transformResponse: (res: ApiResponse<iJobRole>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            invalidatesTags: (_result, _error, { id }) => [{ type: "JobRole" as const, id }],
+        }),
+
+        deleteJobRole: builder.mutation<void, string>({
+            query: (id) => ({
+                url: API_MASTER_DATA_PATHS.JOB_ROLES.DELETE(id).path,
+                method: API_MASTER_DATA_PATHS.JOB_ROLES.DELETE(id).method,
+            }),
+            transformResponse: (res: ApiResponse<null>) => {
+                if (!res.success) throw new Error(res.message);
+            },
+            invalidatesTags: (_result, _error, id) => [{ type: "JobRole" as const, id }],
+        }),
+    }),
+});
+
+export const {
+    useGetJobCategoriesQuery,
+    useGetJobCategoryQuery,
+    useCreateJobCategoryMutation,
+    useUpdateJobCategoryMutation,
+    useDeleteJobCategoryMutation,
+
+    useGetJobRolesQuery,
+    useGetJobRoleQuery,
+    useCreateJobRoleMutation,
+    useUpdateJobRoleMutation,
+    useDeleteJobRoleMutation,
+} = masterDataApi;

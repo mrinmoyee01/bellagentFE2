@@ -10,6 +10,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { FormProvider, useForm, useFormContext, type SubmitHandler } from 'react-hook-form';
 import { useRegisterMutation } from '@/store/api/authApi';
 import { useState } from "react";
+import { useGetJobRolesQuery, useGetJobCategoriesQuery } from "@/store/api/masterDataApi";
 
 // Define a validation schema for register form
 const registerSchema = z.object({
@@ -31,7 +32,7 @@ const registerSchema = z.object({
 type FormValues = z.infer<typeof registerSchema>;
 
 const Step1 = ({ onNext }: { onNext: () => void }) => {
-    const { register, formState: { errors, isValid  } } = useFormContext<FormValues>();
+    const { register, formState: { errors, } } = useFormContext<FormValues>();
     return (
         <>
             <div className="min-h-screen flex flex-nowrap gap-8 p-4">
@@ -53,7 +54,7 @@ const Step1 = ({ onNext }: { onNext: () => void }) => {
                                 type="button"
                                 onClick={onNext}
                                 className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none mt-2"
-                                >Get started</button>
+                            >Get started</button>
                             <button
                                 type="button"
                                 className="flex items-center justify-center gap-2 w-full py-2 min-h-11 bg-white text-gray-700 font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none border border-gray-300 mt-4"><img src="../images/icons/google-icon.svg" alt="" className="block h-6" /> Sign up with Google</button>
@@ -80,6 +81,12 @@ const Step1 = ({ onNext }: { onNext: () => void }) => {
 
 const Step2 = ({ onNext }: { onNext: () => void }) => {
     const { register, formState: { errors } } = useFormContext<FormValues>();
+     const { data: jobCategories = [], isLoading, isError } = useGetJobCategoriesQuery();
+
+    if (isLoading) {
+        return <p className="text-center mt-8">Loading </p>;
+    }
+
     return (
         <div className="min-h-screen p-4">
             <div className="block max-w-[996px] mx-auto">
@@ -111,19 +118,11 @@ const Step2 = ({ onNext }: { onNext: () => void }) => {
                     </div>
                 </div>
                 <div className="flex flex-wrap gap-x-4 gap-y-2.5 justify-center items-start mt-7">
-                    <button className="inline-flex items-center justify-center px-5 py-2 text-gray-600 text-md font-normal border border-[#999] rounded-full min-w-20 cursor-pointer transition duration-400 hover:bg-gray-100">Sales</button>
-                    <button className="inline-flex items-center justify-center px-5 py-2 text-gray-600 text-md font-normal border border-[#999] rounded-full min-w-20 cursor-pointer transition duration-400 hover:bg-gray-100">Marketing</button>
+                    {jobCategories.map(jc => (
+                        <button key={jc.id} className="inline-flex items-center justify-center px-5 py-2 text-gray-600 text-md font-normal border border-[#999] rounded-full min-w-20 cursor-pointer transition duration-400 hover:bg-gray-100"> {jc.name} </button>    
+                    ))}
+                    {/* Active category */}
                     <button className="inline-flex items-center justify-center px-5 py-2 text-gray-600 text-md font-normal border border-[#999] rounded-full min-w-20 cursor-pointer transition duration-400  text-white bg-brand-600">Product</button>
-                    <button className="inline-flex items-center justify-center px-5 py-2 text-gray-600 text-md font-normal border border-[#999] rounded-full min-w-20 cursor-pointer transition duration-400 hover:bg-gray-100">Leadership</button>
-                    <button className="inline-flex items-center justify-center px-5 py-2 text-gray-600 text-md font-normal border border-[#999] rounded-full min-w-20 cursor-pointer transition duration-400 hover:bg-gray-100">Engineering</button>
-                    <button className="inline-flex items-center justify-center px-5 py-2 text-gray-600 text-md font-normal border border-[#999] rounded-full min-w-20 cursor-pointer transition duration-400 hover:bg-gray-100">Design</button>
-                    <button className="inline-flex items-center justify-center px-5 py-2 text-gray-600 text-md font-normal border border-[#999] rounded-full min-w-20 cursor-pointer transition duration-400 hover:bg-gray-100">People</button>
-                    <button className="inline-flex items-center justify-center px-5 py-2 text-gray-600 text-md font-normal border border-[#999] rounded-full min-w-20 cursor-pointer transition duration-400 hover:bg-gray-100">Finance</button>
-                    <button className="inline-flex items-center justify-center px-5 py-2 text-gray-600 text-md font-normal border border-[#999] rounded-full min-w-20 cursor-pointer transition duration-400 hover:bg-gray-100">Legal</button>
-                    <button className="inline-flex items-center justify-center px-5 py-2 text-gray-600 text-md font-normal border border-[#999] rounded-full min-w-20 cursor-pointer transition duration-400 hover:bg-gray-100">Support</button>
-                    <button className="inline-flex items-center justify-center px-5 py-2 text-gray-600 text-md font-normal border border-[#999] rounded-full min-w-20 cursor-pointer transition duration-400 hover:bg-gray-100">IT</button>
-                    <button className="inline-flex items-center justify-center px-5 py-2 text-gray-600 text-md font-normal border border-[#999] rounded-full min-w-20 cursor-pointer transition duration-400 hover:bg-gray-100">Data</button>
-                    <button className="inline-flex items-center justify-center px-5 py-2 text-gray-600 text-md font-normal border border-[#999] rounded-full min-w-20 cursor-pointer transition duration-400 hover:bg-gray-100">Other</button>
                 </div>
 
                 <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] my-8"></div>
