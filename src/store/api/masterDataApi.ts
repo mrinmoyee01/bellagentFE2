@@ -1,5 +1,3 @@
-// src/store/slices/masterDataApi.ts
-
 import { apiSlice } from "@/store/slices/apiSlice";
 import type {
     iJobCategory,
@@ -14,7 +12,6 @@ import { API_MASTER_DATA_PATHS } from "@/configs/endpoints";
 
 export const masterDataApi = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
-        // ─── JOB CATEGORIES ─────────────────────────────────────────
 
         getJobCategories: builder.query<iJobCategory[], void>({
             query: () => ({
@@ -79,8 +76,6 @@ export const masterDataApi = apiSlice.injectEndpoints({
             },
             invalidatesTags: (_result, _error, id) => [{ type: "JobCategory" as const, id }],
         }),
-
-        // ─── JOB ROLES ──────────────────────────────────────────────
 
         getJobRoles: builder.query<iJobRole[], void>({
             query: () => ({

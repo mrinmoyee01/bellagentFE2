@@ -3,10 +3,9 @@ export interface iJobRole {
   name: string;
   description: string | null;
   isActive: boolean;
-  createdAt: string;  // ISO date string
-  updatedAt: string;  // ISO date string
+  createdAt: string;
+  updatedAt: string;
 
-  // relation back to its category
   category?: iJobCategory
 }
 
@@ -16,8 +15,8 @@ export interface iJobCategory {
   name: string;
   description: string | null;
   isActive: boolean;
-  createdAt: string;  // ISO date string
-  updatedAt: string;  // ISO date string
+  createdAt: string;
+  updatedAt: string;
   roles?: iJobRole[]
 }
 
@@ -39,9 +38,7 @@ export interface iUpdateJobCategoryRequest {
 
 
 
-/**
- * Payload to create a new job role.
- */
+
 export interface iCreateJobRoleRequest {
   name: string;
   description?: string;

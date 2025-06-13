@@ -9,7 +9,7 @@ import { setUser } from "@/store/slices/authSlice";
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FormProvider, useForm, useFormContext, type SubmitHandler } from 'react-hook-form';
 import { useRegisterMutation } from '@/store/api/authApi';
-import { useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useGetJobRolesQuery, useGetJobCategoriesQuery } from "@/store/api/masterDataApi";
 
 // Define a validation schema for register form
@@ -80,8 +80,22 @@ const Step1 = ({ onNext }: { onNext: () => void }) => {
 };
 
 const Step2 = ({ onNext }: { onNext: () => void }) => {
-    const { register, formState: { errors } } = useFormContext<FormValues>();
-     const { data: jobCategories = [], isLoading, isError } = useGetJobCategoriesQuery();
+    const { register, setValue, formState: { errors } } = useFormContext<FormValues>();
+    const { data: jobCategories = [], isLoading, isError } = useGetJobCategoriesQuery();
+    const [activeCatId, setActiveCatId] = useState<string>("");
+
+    useEffect(() => {
+        if (jobCategories.length && !activeCatId) {
+            setActiveCatId(jobCategories[0].id);
+        }
+    }, [jobCategories, activeCatId]);
+
+    const activeRoles = jobCategories.find((c) => c.id === activeCatId)?.roles ?? [];
+    useEffect(() => {
+        if (activeRoles.length) {
+            setValue("role", activeRoles[0].id, { shouldTouch: true });
+        }
+    }, [activeRoles, setValue]);
 
     if (isLoading) {
         return <p className="text-center mt-8">Loading </p>;
@@ -119,93 +133,29 @@ const Step2 = ({ onNext }: { onNext: () => void }) => {
                 </div>
                 <div className="flex flex-wrap gap-x-4 gap-y-2.5 justify-center items-start mt-7">
                     {jobCategories.map(jc => (
-                        <button key={jc.id} className="inline-flex items-center justify-center px-5 py-2 text-gray-600 text-md font-normal border border-[#999] rounded-full min-w-20 cursor-pointer transition duration-400 hover:bg-gray-100"> {jc.name} </button>    
+                        <button
+                            key={jc.id}
+                            onClick={() => setActiveCatId(jc.id)}
+                            className={`inline-flex items-center justify-center px-5 py-2 text-gray-600 text-md font-normal border border-[#999] rounded-full min-w-20 cursor-pointer transition duration-400 ${jc.id === activeCatId ? 'text-white bg-brand-600' : 'hover:bg-gray-100'}`}
+                        > {jc.name} </button>
                     ))}
-                    {/* Active category */}
-                    <button className="inline-flex items-center justify-center px-5 py-2 text-gray-600 text-md font-normal border border-[#999] rounded-full min-w-20 cursor-pointer transition duration-400  text-white bg-brand-600">Product</button>
                 </div>
 
                 <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] my-8"></div>
 
-                <h3 className="text-gray-900 text-[26px] font-semibold">Product</h3>
+                <h3 className="text-gray-900 text-[26px] font-semibold"> {jobCategories.find(j => j.id === activeCatId)?.name} </h3>    {/* Selected product */}
                 <div className="flex flex-wrap items-start mx-[-15px]">
-                    <div className="inline-flex px-[15px] py-2 w-1/2 ">
-                        <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
-                            <input type="radio" name="option" className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
-                            <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
-                            </span> Product Analyst
-                        </label>
-                    </div>
-                    <div className="inline-flex px-[15px] py-2 w-1/2 ">
-                        <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
-                            <input type="radio" name="option" className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
-                            <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
-                            </span> Principal Product Manager
-                        </label>
-                    </div>
-                    <div className="inline-flex px-[15px] py-2 w-1/2 ">
-                        <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
-                            <input type="radio" name="option" className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
-                            <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
-                            </span> Associate Product Manager (APM)
-                        </label>
-                    </div>
-                    <div className="inline-flex px-[15px] py-2 w-1/2 ">
-                        <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
-                            <input type="radio" name="option" className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
-                            <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
-                            </span> Director of Product
-                        </label>
-                    </div>
-                    <div className="inline-flex px-[15px] py-2 w-1/2 ">
-                        <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
-                            <input type="radio" name="option" className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
-                            <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
-                            </span> Product Manager (PM)
-                        </label>
-                    </div>
-                    <div className="inline-flex px-[15px] py-2 w-1/2 ">
-                        <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
-                            <input type="radio" name="option" className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
-                            <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
-                            </span> Head of Product
-                        </label>
-                    </div>
-                    <div className="inline-flex px-[15px] py-2 w-1/2 ">
-                        <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
-                            <input type="radio" name="option" className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
-                            <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
-                            </span> Senior Product Manager
-                        </label>
-                    </div>
-                    <div className="inline-flex px-[15px] py-2 w-1/2 ">
-                        <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
-                            <input type="radio" name="option" className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
-                            <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
-                            </span> VP of Product
-                        </label>
-                    </div>
-                    <div className="inline-flex px-[15px] py-2 w-1/2 ">
-                        <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
-                            <input type="radio" name="option" className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
-                            <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
-                            </span> Technical Product Manager
-                        </label>
-                    </div>
-                    <div className="inline-flex px-[15px] py-2 w-1/2 ">
-                        <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
-                            <input type="radio" name="option" className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
-                            <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
-                            </span> Chief Product Officer (CPO)
-                        </label>
-                    </div>
-                    <div className="inline-flex px-[15px] py-2 w-1/2 ">
-                        <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
-                            <input type="radio" name="option" className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
-                            <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
-                            </span> Group Product Manager
-                        </label>
-                    </div>
+
+                    {activeRoles.map(r => (
+                        <div key={r.id} className="inline-flex px-[15px] py-2 w-1/2 ">
+                            <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
+                                <input type="radio" name="option" className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
+                                <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
+                                </span> {r.name}
+                            </label>
+                        </div>
+                    ))}
+
                 </div>
 
 
@@ -217,7 +167,7 @@ const Step2 = ({ onNext }: { onNext: () => void }) => {
                         className="w-90 max-w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Next</button>
                 </div>
             </div>
-        </div>
+        </div >
     );
 };
 
