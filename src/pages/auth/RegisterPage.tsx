@@ -23,8 +23,16 @@ const registerSchema = z.object({
             /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/,
             'Password must contain lowercase, uppercase, number & special char'
         ),
-    category: z.string().min(1, "Please pick a category"),
-    role: z.string().min(1, "Please select any one"),
+    role: z.string({
+        required_error: "Please select any one",
+        invalid_type_error: "Please select any one",
+    }).min(1, "Please select any one"),
+    category: z.string({
+        required_error: "Please pick a category",
+        invalid_type_error: "Please pick a category",
+    })
+        .min(1, "Please pick a category"),
+
     task: z.string().min(1),
     industry: z.string().min(1),
 });
@@ -97,6 +105,13 @@ const Step2 = ({ onNext }: { onNext: () => void }) => {
         setValue("role", "", { shouldTouch: true });
     };
 
+    useEffect(() => {
+        if (jobCategories.length && !activeCatId) {
+            setActiveCatId(jobCategories[0].id);
+            setValue("category", jobCategories[0].id);
+        }
+    }, [jobCategories, activeCatId, setValue]);
+
     if (isLoading) {
         return <p className="text-center mt-8">Loading </p>;
     }
@@ -151,6 +166,7 @@ const Step2 = ({ onNext }: { onNext: () => void }) => {
                         <div key={r.id} className="inline-flex px-[15px] py-2 w-1/2 ">
                             <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
                                 <input type="radio"
+                                    value={r.id}
                                     {...register("role")}
                                     className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
                                 <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
@@ -440,7 +456,7 @@ const RegisterWizard = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
 
-    const [step, setStep] = useState(1);
+    const [step, setStep] = useState(3);
     const methods = useForm<FormValues>({
         resolver: zodResolver(registerSchema),
         mode: 'onTouched',
@@ -448,8 +464,8 @@ const RegisterWizard = () => {
             fullName: 'Souvik Mondal',
             email: 'sou@vik.com',
             password: 'P@$$w0rd',
-            category: "",
-            role: '',
+            category: "32dcc0dd-61ef-42b7-9c4f-007b22961d09",
+            role: '58534f66-ed5e-4539-8e00-e1453d66aeee',
             task: '',
             industry: ''
         }
