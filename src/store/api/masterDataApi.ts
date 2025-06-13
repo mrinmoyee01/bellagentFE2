@@ -9,6 +9,9 @@ import type {
     iAiTask,
     iUpdateAiTaskRequest,
     iCreateAiTaskRequest,
+    iIndustry,
+    iUpdateIndustryRequest,
+    iCreateIndustryRequest,
 
 } from "@/types/masterDataTypes";
 import type { ApiResponse } from "@/types";
@@ -205,8 +208,69 @@ export const masterDataApi = apiSlice.injectEndpoints({
             },
             invalidatesTags: (_res, _err, id) => [{ type: "AiTask" as const, id }],
         }),
-    }),
 
+        getIndustries: builder.query<iIndustry[], void>({
+            query: () => ({
+                url: API_MASTER_DATA_PATHS.INDUSTRIES.GET_ALL.path,
+                method: API_MASTER_DATA_PATHS.INDUSTRIES.GET_ALL.method,
+            }),
+            transformResponse: (res: ApiResponse<iIndustry[]>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            providesTags: ["Industry"],
+        }),
+
+        getIndustry: builder.query<iIndustry, string>({
+            query: (id) => ({
+                url: API_MASTER_DATA_PATHS.INDUSTRIES.GET_ONE(id).path,
+                method: API_MASTER_DATA_PATHS.INDUSTRIES.GET_ONE(id).method,
+            }),
+            transformResponse: (res: ApiResponse<iIndustry>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            providesTags: (_res, _err, id) => [{ type: "Industry" as const, id }],
+        }),
+
+        createIndustry: builder.mutation<iIndustry, iCreateIndustryRequest>({
+            query: (body) => ({
+                url: API_MASTER_DATA_PATHS.INDUSTRIES.CREATE.path,
+                method: API_MASTER_DATA_PATHS.INDUSTRIES.CREATE.method,
+                body,
+            }),
+            transformResponse: (res: ApiResponse<iIndustry>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            invalidatesTags: ["Industry"],
+        }),
+
+        updateIndustry: builder.mutation<iIndustry, { id: string; changes: iUpdateIndustryRequest  }>({
+            query: ({ id, changes }) => ({
+                url: API_MASTER_DATA_PATHS.INDUSTRIES.UPDATE(id).path,
+                method: API_MASTER_DATA_PATHS.INDUSTRIES.UPDATE(id).method,
+                body: changes,
+            }),
+            transformResponse: (res: ApiResponse<iIndustry>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            invalidatesTags: (_res, _err, { id }) => [{ type: "Industry" as const, id }],
+        }),
+
+        deleteIndustry: builder.mutation<void, string>({
+            query: (id) => ({
+                url: API_MASTER_DATA_PATHS.INDUSTRIES.DELETE(id).path,
+                method: API_MASTER_DATA_PATHS.INDUSTRIES.DELETE(id).method,
+            }),
+            transformResponse: (res: ApiResponse<null>) => {
+                if (!res.success) throw new Error(res.message);
+            },
+            invalidatesTags: (_res, _err, id) => [{ type: "Industry" as const, id }],
+        }),
+
+    }),
 });
 
 export const {
@@ -227,4 +291,10 @@ export const {
     useCreateAiTaskMutation,
     useUpdateAiTaskMutation,
     useDeleteAiTaskMutation,
+
+    useGetIndustriesQuery,
+    useGetIndustryQuery,
+    useCreateIndustryMutation,
+    useUpdateIndustryMutation,
+    useDeleteIndustryMutation,
 } = masterDataApi;

@@ -75,3 +75,24 @@ export interface iUpdateAiTaskRequest {
   description?: string;
   isActive?: boolean;
 }
+
+export interface iIndustry {
+  id: string;
+  name: string;
+  description: string | null;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface iCreateIndustryRequest {
+  name: string;
+  description?: string;
+  isActive?: boolean;
+}
+
+export interface iUpdateIndustryRequest {
+  name?: string;
+  description?: string;
+  isActive?: boolean;
+}
