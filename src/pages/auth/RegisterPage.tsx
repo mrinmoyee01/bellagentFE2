@@ -8,7 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { FormProvider, useForm, useFormContext, type SubmitHandler } from 'react-hook-form';
 import { useRegisterMutation } from '@/store/api/authApi';
 import { useEffect, useState } from "react";
-import { useGetAiTasksQuery, useGetJobCategoriesQuery } from "@/store/api/masterDataApi";
+import { useGetAiTasksQuery, useGetIndustriesQuery, useGetJobCategoriesQuery } from "@/store/api/masterDataApi";
 
 // Define a validation schema for register form
 const registerSchema = z.object({
@@ -37,7 +37,10 @@ const registerSchema = z.object({
         required_error: "Please select any one",
         invalid_type_error: "Please select any one",
     }).min(1, "Please select any one"),
-    industry: z.string().min(1),
+    industry: z.string({
+        required_error: "Please select any one",
+        invalid_type_error: "Please select any one",
+    }).min(1, "Please select any one"),
 });
 type FormValues = z.infer<typeof registerSchema>;
 
@@ -171,6 +174,7 @@ const Step2 = ({ onNext }: { onNext: () => void }) => {
                                 <input type="radio"
                                     value={r.id}
                                     {...register("role")}
+                                    
                                     className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
                                 <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
                                 </span> {r.name}
@@ -247,6 +251,7 @@ const Step3 = ({ onNext }: { onNext: () => void }) => {
                                 <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
                                     <input
                                         {...register("task")}
+                                        value={t.id}
                                         onChange={() => {
                                             setActiveTaskId(t.id);
                                             setValue("task", t.id, { shouldTouch: true });
@@ -281,9 +286,16 @@ const Step3 = ({ onNext }: { onNext: () => void }) => {
     );
 };
 
-const Step4 = (props: any) => {
-    const { onNext } = props
-    const { register, formState: { errors } } = useFormContext<FormValues>();
+const Step4 = ({ onNext }: { onNext: () => void }) => {
+    const { register, setValue, formState: { errors }, trigger, clearErrors, } = useFormContext<FormValues>();
+
+    const { data: industries = [], isLoading } = useGetIndustriesQuery();
+    const [activeIndustryId, setActiveIndustryId] = useState<string>("");
+
+    if (isLoading) {
+        return <p className="text-center mt-8">Loading industries…</p>;
+    }
+
     return (
         <div className="min-h-screen p-4">
             <div className="block max-w-[996px] mx-auto">
@@ -318,76 +330,25 @@ const Step4 = (props: any) => {
 
                 <h3 className="text-gray-900 text-[26px] font-semibold">Select One</h3>
                 <div className="flex flex-wrap items-start mx-[-15px]">
-                    <div className="inline-flex px-[15px] py-2 w-1/2 ">
-                        <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
-                            <input type="radio" name="option" className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
-                            <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
-                            </span> Product Analyst
-                        </label>
-                    </div>
-                    <div className="inline-flex px-[15px] py-2 w-1/2 ">
-                        <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
-                            <input type="radio" name="option" className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
-                            <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
-                            </span> Principal Product Manager
-                        </label>
-                    </div>
-                    <div className="inline-flex px-[15px] py-2 w-1/2 ">
-                        <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
-                            <input type="radio" name="option" className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
-                            <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
-                            </span> Associate Product Manager (APM)
-                        </label>
-                    </div>
-                    <div className="inline-flex px-[15px] py-2 w-1/2 ">
-                        <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
-                            <input type="radio" name="option" className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
-                            <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
-                            </span> Director of Product
-                        </label>
-                    </div>
-                    <div className="inline-flex px-[15px] py-2 w-1/2 ">
-                        <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
-                            <input type="radio" name="option" className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
-                            <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
-                            </span> Product Manager (PM)
-                        </label>
-                    </div>
-                    <div className="inline-flex px-[15px] py-2 w-1/2 ">
-                        <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
-                            <input type="radio" name="option" className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
-                            <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
-                            </span> Head of Product
-                        </label>
-                    </div>
-                    <div className="inline-flex px-[15px] py-2 w-1/2 ">
-                        <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
-                            <input type="radio" name="option" className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
-                            <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
-                            </span> Senior Product Manager
-                        </label>
-                    </div>
-                    <div className="inline-flex px-[15px] py-2 w-1/2 ">
-                        <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
-                            <input type="radio" name="option" className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
-                            <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
-                            </span> VP of Product
-                        </label>
-                    </div>
-                    <div className="inline-flex px-[15px] py-2 w-1/2 ">
-                        <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
-                            <input type="radio" name="option" className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
-                            <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
-                            </span> Technical Product Manager
-                        </label>
-                    </div>
-                    <div className="inline-flex px-[15px] py-2 w-1/2 ">
-                        <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
-                            <input type="radio" name="option" className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
-                            <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
-                            </span> Chief Product Officer (CPO)
-                        </label>
-                    </div>
+                    {industries.map((ind) => (
+                        <div key={ind.id} className="inline-flex px-[15px] py-2 w-1/2 ">
+                            <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
+                                <input
+                                    {...register("industry")}
+                                    value={ind.id}
+                                    checked={activeIndustryId === ind.id}
+                                    onChange={() => {
+                                        setActiveIndustryId(ind.id);
+                                        setValue("industry", ind.id, { shouldTouch: true });
+                                        clearErrors("industry");
+                                    }}
+                                    type="radio"
+                                    className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
+                                <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
+                                </span> {ind.name}
+                            </label>
+                        </div>
+                    ))}
                     <div className="inline-flex px-[15px] py-2 w-1/2 ">
                         <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
                             <input type="radio" name="option" className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
@@ -395,13 +356,19 @@ const Step4 = (props: any) => {
                             </span> Group Product Manager
                         </label>
                     </div>
+                    {errors.industry && (
+                        <p className="text-red-500 text-center mt-2">{errors.industry.message}</p>
+                    )}
                 </div>
 
 
                 <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] my-8"></div>
                 <div className="flex justify-center">
                     <button
-                        onClick={onNext}
+                        onClick={async () => {
+                            const ok = await trigger("industry");
+                            if (ok) onNext();
+                        }}
                         type="button"
                         className="w-90 max-w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Next</button>
                 </div>
@@ -414,22 +381,22 @@ const RegisterWizard = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
 
-    const [step, setStep] = useState(4);
+    const [step, setStep] = useState(1);
     const methods = useForm<FormValues>({
         resolver: zodResolver(registerSchema),
         mode: 'onTouched',
         defaultValues: {
-            fullName: 'Souvik Mondal',
-            email: 'sou@vik.com',
-            password: 'P@$$w0rd',
-            category: "32dcc0dd-61ef-42b7-9c4f-007b22961d09",
-            role: '58534f66-ed5e-4539-8e00-e1453d66aeee',
+            fullName: '',
+            email: '',
+            password: '',
+            category: "",
+            role: '',
             task: '',
             industry: ''
         }
     });
     const { handleSubmit, trigger } = methods;
-    const [registerUser, { isLoading }] = useRegisterMutation();
+    const [registerUser] = useRegisterMutation();
 
 
 
@@ -444,7 +411,6 @@ const RegisterWizard = () => {
     };
 
     const handlerOnSubmit: SubmitHandler<FormValues> = async (data) => {
-        return
         try {
             const { user, accessToken } = await registerUser(data).unwrap();
             if (user && accessToken) dispatch(setUser({ user, token: accessToken }));
@@ -464,7 +430,7 @@ const RegisterWizard = () => {
                     {step === 1 && <Step1 onNext={onNext} />}
                     {step === 2 && <Step2 onNext={onNext} />}
                     {step === 3 && <Step3 onNext={onNext} />}
-                    {step === 4 && <Step4 onNext={handlerOnSubmit} />}
+                    {step === 4 && <Step4 onNext={() => handleSubmit(handlerOnSubmit)()} />}
                 </form>
             </FormProvider>
         </>
