@@ -6,6 +6,10 @@ import type {
     iJobRole,
     iCreateJobRoleRequest,
     iUpdateJobRoleRequest,
+    iAiTask,
+    iUpdateAiTaskRequest,
+    iCreateAiTaskRequest,
+
 } from "@/types/masterDataTypes";
 import type { ApiResponse } from "@/types";
 import { API_MASTER_DATA_PATHS } from "@/configs/endpoints";
@@ -140,7 +144,69 @@ export const masterDataApi = apiSlice.injectEndpoints({
             },
             invalidatesTags: (_result, _error, id) => [{ type: "JobRole" as const, id }],
         }),
+
+        getAiTasks: builder.query<iAiTask[], void>({
+            query: () => ({
+                url: API_MASTER_DATA_PATHS.AI_TASKS.GET_ALL.path,
+                method: API_MASTER_DATA_PATHS.AI_TASKS.GET_ALL.method,
+            }),
+            transformResponse: (res: ApiResponse<iAiTask[]>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            providesTags: ["AiTask"],
+        }),
+
+        getAiTask: builder.query<iAiTask, string>({
+            query: id => ({
+                url: API_MASTER_DATA_PATHS.AI_TASKS.GET_ONE(id).path,
+                method: API_MASTER_DATA_PATHS.AI_TASKS.GET_ONE(id).method,
+            }),
+            transformResponse: (res: ApiResponse<iAiTask>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            providesTags: (_res, _err, id) => [{ type: "AiTask" as const, id }],
+        }),
+
+        createAiTask: builder.mutation<iAiTask, iCreateAiTaskRequest>({
+            query: body => ({
+                url: API_MASTER_DATA_PATHS.AI_TASKS.CREATE.path,
+                method: API_MASTER_DATA_PATHS.AI_TASKS.CREATE.method,
+                body,
+            }),
+            transformResponse: (res: ApiResponse<iAiTask>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            invalidatesTags: ["AiTask"],
+        }),
+
+        updateAiTask: builder.mutation<iAiTask, { id: string; changes: iUpdateAiTaskRequest }>({
+            query: ({ id, changes }) => ({
+                url: API_MASTER_DATA_PATHS.AI_TASKS.UPDATE(id).path,
+                method: API_MASTER_DATA_PATHS.AI_TASKS.UPDATE(id).method,
+                body: changes,
+            }),
+            transformResponse: (res: ApiResponse<iAiTask>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            invalidatesTags: (_res, _err, { id }) => [{ type: "AiTask" as const, id }],
+        }),
+
+        deleteAiTask: builder.mutation<void, string>({
+            query: id => ({
+                url: API_MASTER_DATA_PATHS.AI_TASKS.DELETE(id).path,
+                method: API_MASTER_DATA_PATHS.AI_TASKS.DELETE(id).method,
+            }),
+            transformResponse: (res: ApiResponse<null>) => {
+                if (!res.success) throw new Error(res.message);
+            },
+            invalidatesTags: (_res, _err, id) => [{ type: "AiTask" as const, id }],
+        }),
     }),
+
 });
 
 export const {
@@ -155,4 +221,10 @@ export const {
     useCreateJobRoleMutation,
     useUpdateJobRoleMutation,
     useDeleteJobRoleMutation,
+
+    useGetAiTasksQuery,
+    useGetAiTaskQuery,
+    useCreateAiTaskMutation,
+    useUpdateAiTaskMutation,
+    useDeleteAiTaskMutation,
 } = masterDataApi;

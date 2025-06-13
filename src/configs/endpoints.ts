@@ -23,4 +23,11 @@ export const API_MASTER_DATA_PATHS = {
         UPDATE: (id: string) => ({ path: `/master-data/job-roles/${id}`, method: "PATCH" }),
         DELETE: (id: string) => ({ path: `/master-data/job-roles/${id}`, method: "DELETE" }),
     },
+    AI_TASKS: {
+        GET_ALL: { path: "/master-data/ai-tasks", method: "GET" },
+        CREATE: { path: "/master-data/ai-tasks", method: "POST" },
+        GET_ONE: (id: string) => ({ path: `/master-data/ai-tasks/${id}`, method: "GET" }),
+        UPDATE: (id: string) => ({ path: `/master-data/ai-tasks/${id}`, method: "PATCH" }),
+        DELETE: (id: string) => ({ path: `/master-data/ai-tasks/${id}`, method: "DELETE" }),
+    },
 } as const;

@@ -53,3 +53,25 @@ export interface iUpdateJobRoleRequest {
   isActive?: boolean;
   categoryId?: string;
 }
+
+
+export interface iAiTask {
+  id: string;
+  name: string;
+  description: string | null;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface iCreateAiTaskRequest {
+  name: string;
+  description?: string;
+  isActive?: boolean;
+}
+
+export interface iUpdateAiTaskRequest {
+  name?: string;
+  description?: string;
+  isActive?: boolean;
+}

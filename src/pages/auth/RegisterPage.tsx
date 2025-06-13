@@ -88,7 +88,7 @@ const Step1 = ({ onNext }: { onNext: () => void }) => {
 
 const Step2 = ({ onNext }: { onNext: () => void }) => {
     const { register, setValue, formState: { errors }, trigger } = useFormContext<FormValues>();
-    const { data: jobCategories = [], isLoading, isError } = useGetJobCategoriesQuery();
+    const { data: jobCategories = [], isLoading, } = useGetJobCategoriesQuery();
     const [activeCatId, setActiveCatId] = useState<string>("");
 
     useEffect(() => {
