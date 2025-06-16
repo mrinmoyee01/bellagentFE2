@@ -98,13 +98,19 @@ const Step2 = ({ onNext }: { onNext: () => void }) => {
     const [activeCatId, setActiveCatId] = useState<string>("");
     const [submitted, setSubmitted] = useState(false);
 
+    const [search, setSearch] = useState<string>("");
+
     useEffect(() => {
         if (jobCategories.length && !activeCatId) {
             setActiveCatId(jobCategories[0].id);
         }
     }, [jobCategories, activeCatId]);
 
-    const activeRoles = jobCategories.find((c) => c.id === activeCatId)?.roles ?? [];
+    const activeRoles = jobCategories
+        ?.find(c => c.id === activeCatId)
+        ?.roles
+        ?.filter(r => r.name.toLowerCase().includes(search.toLowerCase()))
+        ?? [];
 
     const pickCategory = (id: string) => {
         setActiveCatId(id);
@@ -161,18 +167,23 @@ const Step2 = ({ onNext }: { onNext: () => void }) => {
                         <button className="inline-flex items-center justify-center w-11 h-full absolute top-0 left-0 bg-transparent outline-none">
                             <img src="../images/search-icon-thin.svg" alt="" className="w-5.5 h-5.5" />
                         </button>
-                        <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-[#F3F3F3] dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11" placeholder="Search" />
+                        <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-[#F3F3F3] dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11" placeholder="Search"
+                            value={search}
+                            onChange={e => setSearch(e.target.value)}
+                        />
                     </div>
                 </div>
                 <div className="flex flex-wrap gap-x-4 gap-y-2.5 justify-center items-start mt-7">
                     <input type="hidden" {...register("category")} />
-                    {jobCategories.map(jc => (
-                        <button
-                            key={jc.id}
-                            onClick={() => pickCategory(jc.id)}
-                            className={`inline-flex items-center justify-center px-5 py-2 text-gray-600 text-md font-normal border border-[#999] rounded-full min-w-20 cursor-pointer transition duration-400 ${jc.id === activeCatId ? 'text-white bg-brand-600' : 'hover:bg-gray-100'}`}
-                        > {jc.name} </button>
-                    ))}
+                    {jobCategories
+                        .filter(jc => jc.name.toLowerCase().includes(search.toLowerCase()))
+                        .map(jc => (
+                            <button
+                                key={jc.id}
+                                onClick={() => pickCategory(jc.id)}
+                                className={`inline-flex items-center justify-center px-5 py-2 text-gray-600 text-md font-normal border border-[#999] rounded-full min-w-20 cursor-pointer transition duration-400 ${jc.id === activeCatId ? 'text-white bg-brand-600' : 'hover:bg-gray-100'}`}
+                            > {jc.name} </button>
+                        ))}
                 </div>
 
                 <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] my-8"></div>
@@ -218,6 +229,7 @@ const Step3 = ({ onNext }: { onNext: () => void }) => {
     const { register, setValue, formState: { errors }, trigger, clearErrors } = useFormContext<FormValues>();
     const { data: aiTasks = [], isLoading } = useGetAiTasksQuery();
     const [activeTaskId, setActiveTaskId] = useState<string>("");
+    const [search, setSearch] = useState("");
 
     const [submitted, setSubmitted] = useState(false);
 
@@ -260,7 +272,10 @@ const Step3 = ({ onNext }: { onNext: () => void }) => {
                         <button className="inline-flex items-center justify-center w-11 h-full absolute top-0 left-0 bg-transparent outline-none">
                             <img src="../images/search-icon-thin.svg" alt="" className="w-5.5 h-5.5" />
                         </button>
-                        <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-[#F3F3F3] dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11" placeholder="Search" />
+                        <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-[#F3F3F3] dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11" placeholder="Search"
+                            value={search}
+                            onChange={e => setSearch(e.target.value)}
+                        />
                     </div>
                 </div>
 
@@ -270,26 +285,28 @@ const Step3 = ({ onNext }: { onNext: () => void }) => {
                 <h3 className="text-gray-900 text-[26px] font-semibold">Select One</h3>
                 <div className="flex flex-wrap items-start mx-[-15px]">
                     {
-                        aiTasks.map(t => (
-                            <div key={t.id} className="inline-flex px-[15px] py-2 w-1/2 ">
-                                <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
-                                    <input
-                                        {...register("task")}
-                                        value={t.id}
-                                        onChange={() => {
-                                            setActiveTaskId(t.id);
-                                            setValue("task", t.id, { shouldTouch: true });
-                                            clearErrors("task");
-                                            setSubmitted(false);
-                                        }}
-                                        checked={activeTaskId === t.id}
-                                        type="radio"
-                                        className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
-                                    <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
-                                    </span> {t.name}
-                                </label>
-                            </div>
-                        ))
+                        aiTasks
+                            .filter(i => i.name.toLowerCase().includes(search.toLowerCase()))
+                            .map(t => (
+                                <div key={t.id} className="inline-flex px-[15px] py-2 w-1/2 ">
+                                    <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
+                                        <input
+                                            {...register("task")}
+                                            value={t.id}
+                                            onChange={() => {
+                                                setActiveTaskId(t.id);
+                                                setValue("task", t.id, { shouldTouch: true });
+                                                clearErrors("task");
+                                                setSubmitted(false);
+                                            }}
+                                            checked={activeTaskId === t.id}
+                                            type="radio"
+                                            className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
+                                        <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
+                                        </span> {t.name}
+                                    </label>
+                                </div>
+                            ))
                     }
                     {submitted && errors.task && (
                         <p className="text-red-500 text-center mt-2">{errors.task.message}</p>
@@ -315,6 +332,7 @@ const Step4 = ({ onNext }: { onNext: () => void }) => {
     const [activeIndustryId, setActiveIndustryId] = useState<string>("");
     // NEW: track whether "Next" was clicked
     const [submitted, setSubmitted] = useState(false);
+    const [search, setSearch] = useState("");
 
     const onLocalNext = async () => {
         const ok = await trigger("industry");
@@ -355,34 +373,38 @@ const Step4 = ({ onNext }: { onNext: () => void }) => {
                         <button className="inline-flex items-center justify-center w-11 h-full absolute top-0 left-0 bg-transparent outline-none">
                             <img src="../images/search-icon-thin.svg" alt="" className="w-5.5 h-5.5" />
                         </button>
-                        <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-[#F3F3F3] dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11" placeholder="Search" />
+                        <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-[#F3F3F3] dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11" placeholder="Search" 
+                        value={search} onChange={e => setSearch(e.target.value)}
+                        />
                     </div>
                 </div>
                 <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] my-8"></div>
 
                 <h3 className="text-gray-900 text-[26px] font-semibold">Select One</h3>
                 <div className="flex flex-wrap items-start mx-[-15px]">
-                    {industries.map((ind) => (
-                        <div key={ind.id} className="inline-flex px-[15px] py-2 w-1/2 ">
-                            <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
-                                <input
-                                    {...register("industry")}
-                                    value={ind.id}
-                                    checked={activeIndustryId === ind.id}
-                                    onChange={() => {
-                                        setActiveIndustryId(ind.id);
-                                        setValue("industry", ind.id, { shouldTouch: true });
-                                        clearErrors("industry");
-                                        // reset error display until next click
-                                        setSubmitted(false);
-                                    }}
-                                    type="radio"
-                                    className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
-                                <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
-                                </span> {ind.name}
-                            </label>
-                        </div>
-                    ))}
+                    {industries
+                        .filter(i => i.name.toLowerCase().includes(search.toLowerCase()))
+                        .map((ind) => (
+                            <div key={ind.id} className="inline-flex px-[15px] py-2 w-1/2 ">
+                                <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
+                                    <input
+                                        {...register("industry")}
+                                        value={ind.id}
+                                        checked={activeIndustryId === ind.id}
+                                        onChange={() => {
+                                            setActiveIndustryId(ind.id);
+                                            setValue("industry", ind.id, { shouldTouch: true });
+                                            clearErrors("industry");
+                                            // reset error display until next click
+                                            setSubmitted(false);
+                                        }}
+                                        type="radio"
+                                        className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
+                                    <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
+                                    </span> {ind.name}
+                                </label>
+                            </div>
+                        ))}
                     <div className="inline-flex px-[15px] py-2 w-1/2 ">
                         <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
                             <input type="radio" name="option" className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
