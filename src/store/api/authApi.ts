@@ -101,17 +101,14 @@ export const authApi = apiSlice.injectEndpoints({
             },
         }),
 
-        getMe: builder.query<iUser, void>({
+        getMe: builder.query<ApiResponse<iUser>, void>({
             query: () => ({
                 url: API_AUTH_PATHS.GET_ME.path,
                 method: API_AUTH_PATHS.GET_ME.method,
             }),
             providesTags: ['User'],
-            transformResponse: (response: ApiResponse<iUser>) => {
-                if (!response.success) throw new Error(response.message);
-                // return the raw user object
-                return response.data;
-            },
+            // No transform necessary — return raw response
+            transformResponse: (response: ApiResponse<iUser>) => response,
         }),
     })
 });

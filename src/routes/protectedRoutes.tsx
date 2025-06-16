@@ -18,7 +18,6 @@ export const protectedRoutes: RouteObject[] = [
             <DashboardMainOutlet />
         </AuthMiddleware>,
         children: [
-             { path: "complete-profile", element: <CompleteProfileWizard /> },
             {
                 index: true,
                 element: <Navigate to="/dashboard/subscriber" replace />
@@ -47,7 +46,7 @@ export const protectedRoutes: RouteObject[] = [
                 element: <SubscriberOutlet />,
                 children: [
                     { index: true, element: <SubscriberDashboardPage /> },
-                    // add more user-only pages
+                    { path: "complete-profile", element: <CompleteProfileWizard /> },
                 ],
             },
             { path: "*", element: <Navigate to={pagePaths.dashboard.root} replace /> },
