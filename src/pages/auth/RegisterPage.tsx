@@ -151,20 +151,20 @@ const Step2 = ({ onNext }: { onNext: () => void }) => {
                 <div className="flex justify-center mt-16">
                     <div className="flex items-center justify-between w-128 max-w-full relative before:content-[''] before:absolute before:left-0 before:top-8  before:w-full before:h-[1px] before:bg-[rgba(0,0,0,0.22)]">
                         <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-white">
-                            <button data-state="active" className="text-white text-[24px] font-normal inline-flex items-center justify-center bg-brand-600 w-16 h-16 rounded-full  relative zindex-1"> 1 </button>
+                            <button type="button" data-state="active" className="text-white text-[24px] font-normal inline-flex items-center justify-center bg-brand-600 w-16 h-16 rounded-full  relative zindex-1"> 1 </button>
                         </div>
                         <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-white">
-                            <button className="text-[#535862] text-[24px] font-normal inline-flex items-center justify-center bg-[#D9D9D9] w-16 h-16 rounded-full active:bg-brand-600 relative zindex-1">2</button>
+                            <button type="button" className="text-[#535862] text-[24px] font-normal inline-flex items-center justify-center bg-[#D9D9D9] w-16 h-16 rounded-full active:bg-brand-600 relative zindex-1">2</button>
                         </div>
                         <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-white">
-                            <button className="text-[#535862] text-[24px] font-normal inline-flex items-center justify-center bg-[#D9D9D9] w-16 h-16 rounded-full active:bg-brand-600 relative zindex-1">3</button>
+                            <button type="button" className="text-[#535862] text-[24px] font-normal inline-flex items-center justify-center bg-[#D9D9D9] w-16 h-16 rounded-full active:bg-brand-600 relative zindex-1">3</button>
                         </div>
                     </div>
                 </div>
                 <h2 className="text-center text-gray-900 text-[36px] font-semibold mt-8">What is your role?</h2>
                 <div className="flex justify-center mt-8">
                     <div className="block w-113 max-w-full relative">
-                        <button className="inline-flex items-center justify-center w-11 h-full absolute top-0 left-0 bg-transparent outline-none">
+                        <button type="button" className="inline-flex items-center justify-center w-11 h-full absolute top-0 left-0 bg-transparent outline-none">
                             <img src="../images/search-icon-thin.svg" alt="" className="w-5.5 h-5.5" />
                         </button>
                         <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-[#F3F3F3] dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11" placeholder="Search"
@@ -254,22 +254,22 @@ const Step3 = ({ onNext }: { onNext: () => void }) => {
                 <div className="flex justify-center mt-16">
                     <div className="flex items-center justify-between w-128 max-w-full relative before:content-[''] before:absolute before:left-0 before:top-8  before:w-full before:h-[1px] before:bg-[rgba(0,0,0,0.22)]">
                         <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-white">
-                            <button data-state="active" className="text-white text-[24px] font-normal inline-flex items-center justify-center bg-brand-600 w-16 h-16 rounded-full  relative zindex-1">
+                            <button type="button" data-state="active" className="text-white text-[24px] font-normal inline-flex items-center justify-center bg-brand-600 w-16 h-16 rounded-full  relative zindex-1">
                                 <img src="/images/icons/tick-icon-white.svg" alt="" className="w-5.5 h-5.5" />
                             </button>
                         </div>
                         <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-white">
-                            <button className="text-white text-[24px] font-normal inline-flex items-center justify-center w-16 h-16 rounded-full bg-brand-600 relative zindex-1">2</button>
+                            <button type="button" className="text-white text-[24px] font-normal inline-flex items-center justify-center w-16 h-16 rounded-full bg-brand-600 relative zindex-1">2</button>
                         </div>
                         <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-white">
-                            <button className="text-[#535862] text-[24px] font-normal inline-flex items-center justify-center bg-[#D9D9D9] w-16 h-16 rounded-full active:bg-brand-600 relative zindex-1">3</button>
+                            <button type="button" className="text-[#535862] text-[24px] font-normal inline-flex items-center justify-center bg-[#D9D9D9] w-16 h-16 rounded-full active:bg-brand-600 relative zindex-1">3</button>
                         </div>
                     </div>
                 </div>
                 <h2 className="text-center text-gray-900 text-[36px] font-semibold mt-8">What task or workflow do you want your Ai agent to handle ?</h2>
                 <div className="flex justify-center mt-8">
                     <div className="block w-113 max-w-full relative">
-                        <button className="inline-flex items-center justify-center w-11 h-full absolute top-0 left-0 bg-transparent outline-none">
+                        <button type="button" className="inline-flex items-center justify-center w-11 h-full absolute top-0 left-0 bg-transparent outline-none">
                             <img src="../images/search-icon-thin.svg" alt="" className="w-5.5 h-5.5" />
                         </button>
                         <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-[#F3F3F3] dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11" placeholder="Search"
@@ -330,7 +330,6 @@ const Step4 = ({ onNext }: { onNext: () => void }) => {
     const { register, setValue, formState: { errors }, trigger, clearErrors } = useFormContext<FormValues>();
     const { data: industries = [], isLoading } = useGetIndustriesQuery();
     const [activeIndustryId, setActiveIndustryId] = useState<string>("");
-    // NEW: track whether "Next" was clicked
     const [submitted, setSubmitted] = useState(false);
     const [search, setSearch] = useState("");
 
@@ -353,24 +352,24 @@ const Step4 = ({ onNext }: { onNext: () => void }) => {
                 <div className="flex justify-center mt-16">
                     <div className="flex items-center justify-between w-128 max-w-full relative before:content-[''] before:absolute before:left-0 before:top-8  before:w-full before:h-[1px] before:bg-[rgba(0,0,0,0.22)]">
                         <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-white">
-                            <button data-state="active" className="text-white text-[24px] font-normal inline-flex items-center justify-center bg-brand-600 w-16 h-16 rounded-full  relative zindex-1">
+                            <button type="button" data-state="active" className="text-white text-[24px] font-normal inline-flex items-center justify-center bg-brand-600 w-16 h-16 rounded-full  relative zindex-1">
                                 <img src="/images/icons/tick-icon-white.svg" alt="" className="w-5.5 h-5.5" />
                             </button>
                         </div>
                         <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-white">
-                            <button data-state="active" className="text-white text-[24px] font-normal inline-flex items-center justify-center bg-brand-600 w-16 h-16 rounded-full  relative zindex-1">
+                            <button type="button" data-state="active" className="text-white text-[24px] font-normal inline-flex items-center justify-center bg-brand-600 w-16 h-16 rounded-full  relative zindex-1">
                                 <img src="/images/icons/tick-icon-white.svg" alt="" className="w-5.5 h-5.5" />
                             </button>
                         </div>
                         <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-white">
-                            <button className="text-white text-[24px] font-normal inline-flex items-center justify-center w-16 h-16 rounded-full bg-brand-600 relative zindex-1">3</button>
+                            <button type="button" className="text-white text-[24px] font-normal inline-flex items-center justify-center w-16 h-16 rounded-full bg-brand-600 relative zindex-1">3</button>
                         </div>
                     </div>
                 </div>
                 <h2 className="text-center text-gray-900 text-[36px] font-semibold mt-8"> What industry do u work in?</h2>
                 <div className="flex justify-center mt-8">
                     <div className="block w-113 max-w-full relative">
-                        <button className="inline-flex items-center justify-center w-11 h-full absolute top-0 left-0 bg-transparent outline-none">
+                        <button type="button" className="inline-flex items-center justify-center w-11 h-full absolute top-0 left-0 bg-transparent outline-none">
                             <img src="../images/search-icon-thin.svg" alt="" className="w-5.5 h-5.5" />
                         </button>
                         <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-[#F3F3F3] dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11" placeholder="Search" 
