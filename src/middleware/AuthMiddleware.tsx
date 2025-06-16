@@ -6,6 +6,7 @@ import { jwtDecode } from "jwt-decode";
 import { pagePaths } from "@/configs/pagePaths.ts";
 import { logout } from "@/store/slices/authSlice.ts";
 import { getRolePathCorrection } from "@/libs/utils";
+import { useGetMeQuery } from "@/store/api/authApi";
 
 interface AuthMiddlewareProps {
     requireAuth?: boolean;
@@ -26,8 +27,19 @@ const AuthMiddleware = ({
     const location = useLocation();
 
     const user = useSelector((state: RootState) => state.auth.user);
-
     const token = useSelector((state: RootState) => state.auth.token);
+    const { data: profile } = useGetMeQuery(undefined, { skip: !token });
+
+    if (requireAuth && !token) {
+        return <Navigate to={redirectPath || pagePaths.auth.login} replace />;
+    }
+    return <Navigate to="/complete-profile" replace />;
+    // const profileComplete = Boolean(profile?.jobRole && profile?.industry && profile?.aiTask);
+    // if (token && !profileComplete) {
+    //     return <Navigate to="/complete-profile" replace />;
+    // }
+
+
     const isAuthenticatedFromSlice = useSelector((state: RootState) => state.auth.isAuthenticated);
     const isTokenValid = useMemo(() => {
         if (!token) return false;

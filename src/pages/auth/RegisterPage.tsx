@@ -6,7 +6,7 @@ import { useDispatch } from "react-redux";
 import { setUser } from "@/store/slices/authSlice";
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FormProvider, useForm, useFormContext, type SubmitHandler } from 'react-hook-form';
-import { useGetProfileQuery, useRegisterMutation } from '@/store/api/authApi';
+import { useRegisterMutation } from '@/store/api/authApi';
 import { useEffect, useState } from "react";
 import { useGetAiTasksQuery, useGetIndustriesQuery, useGetJobCategoriesQuery } from "@/store/api/masterDataApi";
 import { signInWithGoogle } from "@/libs/supabase/auth";
@@ -446,7 +446,7 @@ const RegisterWizard = () => {
     const [step, setStep] = useState(1);
 
     const [registerUser] = useRegisterMutation()
-    const { refetch: refetchUserProfile } = useGetProfileQuery(undefined, { skip: true })
+    // const { refetch: refetchUserProfile } = useGetProfileQuery(undefined, { skip: true })
 
     const methods = useForm<FormValues>({
         resolver: zodResolver(registerSchema),
@@ -466,14 +466,15 @@ const RegisterWizard = () => {
 
 
     const onNextStep1 = async () => {
-        const ok = await trigger(['fullName', 'email', 'password']);
-        if (!ok) return;
-        const { fullName, email, password } = getValues();
-        const { accessToken, user } = await registerUser({ fullName, email, password }).unwrap();
-        dispatch(setUser({ user, token: accessToken }));
-        await refetchUserProfile();
-        setStep(2);
-
+        try {
+            const ok = await trigger(['fullName', 'email', 'password']);
+            if (!ok) return;
+            const { fullName, email, password } = getValues();
+            await registerUser({ fullName, email, password }).unwrap();
+        } catch (error) {   
+            console.log(error)
+        }
+        navigate('/auth/login')
     }
 
 
@@ -503,11 +504,11 @@ const RegisterWizard = () => {
 
         <>
             <FormProvider {...methods}>
-                <form onSubmit={handleSubmit(handlerOnSubmit)}>
+                <form onSubmit={handleSubmit(onNextStep1)}>
                     {step === 1 && <Step1 onNext={onNextStep1} />}
                     {step === 2 && <Step2 onNext={onNext} />}
                     {step === 3 && <Step3 onNext={onNext} />}
-                    {step === 4 && <Step4 onNext={() => handleSubmit(handlerOnSubmit)()} />}
+                    {/* {step === 4 && <Step4 onNext={() => handleSubmit(handlerOnSubmit)()} />} */}
                 </form>
             </FormProvider>
         </>
