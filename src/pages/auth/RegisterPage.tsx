@@ -6,7 +6,7 @@ import { useDispatch } from "react-redux";
 import { setUser } from "@/store/slices/authSlice";
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FormProvider, useForm, useFormContext, type SubmitHandler } from 'react-hook-form';
-import { useRegisterMutation } from '@/store/api/authApi';
+import { useGetProfileQuery, useRegisterMutation } from '@/store/api/authApi';
 import { useEffect, useState } from "react";
 import { useGetAiTasksQuery, useGetIndustriesQuery, useGetJobCategoriesQuery } from "@/store/api/masterDataApi";
 
@@ -65,6 +65,7 @@ const Step1 = ({ onNext }: { onNext: () => void }) => {
                             <CustomInput {...register('password')} label="Password" type="password" errMsg={errors.password?.message} />
                             <button
                                 type="button"
+                                // onClick={handleSubmit(onNext)}
                                 onClick={onNext}
                                 className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none mt-2"
                             >Get started</button>
@@ -372,8 +373,8 @@ const Step4 = ({ onNext }: { onNext: () => void }) => {
                         <button type="button" className="inline-flex items-center justify-center w-11 h-full absolute top-0 left-0 bg-transparent outline-none">
                             <img src="../images/search-icon-thin.svg" alt="" className="w-5.5 h-5.5" />
                         </button>
-                        <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-[#F3F3F3] dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11" placeholder="Search" 
-                        value={search} onChange={e => setSearch(e.target.value)}
+                        <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-[#F3F3F3] dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11" placeholder="Search"
+                            value={search} onChange={e => setSearch(e.target.value)}
                         />
                     </div>
                 </div>
@@ -432,8 +433,11 @@ const Step4 = ({ onNext }: { onNext: () => void }) => {
 const RegisterWizard = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
-
     const [step, setStep] = useState(1);
+
+    const [registerUser] = useRegisterMutation()
+    const { refetch: refetchUserProfile } = useGetProfileQuery(undefined, { skip: true })
+
     const methods = useForm<FormValues>({
         resolver: zodResolver(registerSchema),
         mode: 'onSubmit',
@@ -446,11 +450,21 @@ const RegisterWizard = () => {
             role: '',
             task: '',
             industry: ''
-        }
+        },
     });
-    const { handleSubmit, trigger } = methods;
-    const [registerUser] = useRegisterMutation();
+    const { trigger, getValues, handleSubmit } = methods;
 
+
+    const onNextStep1 = async () => {
+        const ok = await trigger(['fullName', 'email', 'password']);
+        if (!ok) return;
+        const { fullName, email, password } = getValues();
+        const { accessToken, user } = await registerUser({ fullName, email, password }).unwrap();
+        dispatch(setUser({ user, token: accessToken }));
+        await refetchUserProfile();
+        setStep(2);
+
+    }
 
 
     const onNext = async () => {
@@ -480,7 +494,7 @@ const RegisterWizard = () => {
         <>
             <FormProvider {...methods}>
                 <form onSubmit={handleSubmit(handlerOnSubmit)}>
-                    {step === 1 && <Step1 onNext={onNext} />}
+                    {step === 1 && <Step1 onNext={onNextStep1} />}
                     {step === 2 && <Step2 onNext={onNext} />}
                     {step === 3 && <Step3 onNext={onNext} />}
                     {step === 4 && <Step4 onNext={() => handleSubmit(handlerOnSubmit)()} />}

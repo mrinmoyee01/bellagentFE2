@@ -4,6 +4,9 @@ export const API_AUTH_PATHS = {
 
     FORGOT_PASSWORD: { path: "/auth/forgot-password", method: "POST" },
     RESET_PASSWORD: { path: "/auth/reset-password", method: "POST" },
+    
+    GET_PROFILE: { path: "/user/profile", method: "GET" },
+    GET_ME: { path: "/auth/me", method: "GET" },
 
 } as const;
 
