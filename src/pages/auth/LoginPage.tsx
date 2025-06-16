@@ -85,8 +85,8 @@ const LoginPage = () => {
                         </div> */}
 
                         <div className="items-center justify-center rounded-md bg-gray-50 grid grid-cols-2 mb-6 border border-gray-200" style={{ outline: 'none' }}>
-                            <Link to={pagePaths.auth.register} className="h-9 bg-transparent inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-semibold text-gray-700 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-white data-[state=active]:text-foreground shadow-none data-[state=active]:shadow-sm border border-transparent border-solid data-[state=active]:border-gray-300 focus:outline-none cursor-pointer">Sign Up</Link>
-                            <span data-state="active" className="h-9 bg-transparent inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-semibold text-gray-700 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-white data-[state=active]:text-foreground shadow-none data-[state=active]:shadow-sm border border-transparent border-solid data-[state=active]:border-gray-300 focus:outline-none cursor-default">Log In</span>
+                            <Link to={pagePaths.auth.register} className="h-9 bg-transparent inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-semibold text-gray-500 hover:text-gray-700 transition-all outline-none shadow-none border-0 cursor-pointer">Sign Up</Link>
+                            <span data-state="active" className="h-9 bg-white inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-semibold text-gray-700 transition-all shadow-none border border-solid border-gray-300 outline-none cursor-default">Log In</span>
                         </div>
                         <div className="w-full">
 
@@ -101,11 +101,9 @@ const LoginPage = () => {
                                         <div className="inline-flex pr-2">
                                             <label className="relative pl-6 text-gray-700 text-sm font-medium">
                                                 <input type="checkbox" className="opacity-0 absolute top-0 left-0 peer"/>
-                                                <span className="block w-4 h-4 rounded-sm border border-gray-300 absolute top-0.5 left-0 peer-checked:bg-brand-700 
+                                                <span className="block w-4 h-4 rounded-sm border border-gray-300 absolute top-0.5 left-0 peer-checked:bg-[var(--brand-700)] 
                                                 
-                                                before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white
-
-                                                "></span>Remember for 30 days
+                                                before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"></span>Remember for 30 days
                                             </label>
                                         </div>
                                         <Link to={pagePaths.auth.forgotPassword} className="text-sm text-brand-700 font-semibold hover:underline ml-auto" > Forgot password? </Link>

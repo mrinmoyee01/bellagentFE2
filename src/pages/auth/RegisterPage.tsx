@@ -77,7 +77,7 @@ const Step1 = ({ onNext }: { onNext: () => void }) => {
                     </div>
                 </div>
 
-                <div className="w-1/2 flex items-center justify-center bg-brand-800 rounded-[20px] p-8">
+                <div className="w-1/2 flex items-center justify-center rounded-[20px] p-8 [background-image:linear-gradient(45deg,_var(--brand-800)_0%,_var(--brand-400)_100%)]">
                     <div className="max-w-[516px]">
                         <div className="block w-full rounded-[20px] overflow-hidden">
                             <img src="../images/register-image.png" alt="" className="w-full h-auto" />
