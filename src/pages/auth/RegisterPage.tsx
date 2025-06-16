@@ -9,6 +9,7 @@ import { FormProvider, useForm, useFormContext, type SubmitHandler } from 'react
 import { useGetProfileQuery, useRegisterMutation } from '@/store/api/authApi';
 import { useEffect, useState } from "react";
 import { useGetAiTasksQuery, useGetIndustriesQuery, useGetJobCategoriesQuery } from "@/store/api/masterDataApi";
+import { signInWithGoogle } from "@/libs/supabase/auth";
 
 // Define a validation schema for register form
 const registerSchema = z.object({
@@ -46,6 +47,14 @@ type FormValues = z.infer<typeof registerSchema>;
 
 const Step1 = ({ onNext }: { onNext: () => void }) => {
     const { register, formState: { errors, } } = useFormContext<FormValues>();
+
+    const handleGoogleLogin = async () => {
+        const { data, error } = await signInWithGoogle();
+        if (error) {
+            console.error("Google sign-in error:", error);
+        }
+    };
+
     return (
         <>
             <div className="min-h-screen flex flex-nowrap gap-8 p-4">
@@ -71,6 +80,7 @@ const Step1 = ({ onNext }: { onNext: () => void }) => {
                             >Get started</button>
                             <button
                                 type="button"
+                                onClick={handleGoogleLogin}
                                 className="flex items-center justify-center gap-2 w-full py-2 min-h-11 bg-white text-gray-700 font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none border border-gray-300 mt-4"><img src="../images/icons/google-icon.svg" alt="" className="block h-6" /> Sign up with Google</button>
 
                             <p className="block text-center text-gray-600 text-sm font-normal mt-8">Already have an account? <Link to={pagePaths.auth.login} className="text-brand-700 font-semibold cursor-pointer hover:underline">Login</Link></p>
