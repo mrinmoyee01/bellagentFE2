@@ -412,7 +412,7 @@ const RegisterWizard = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
 
-    const [step, setStep] = useState(2);
+    const [step, setStep] = useState(1);
     const methods = useForm<FormValues>({
         resolver: zodResolver(registerSchema),
         mode: 'onSubmit',
