@@ -108,9 +108,12 @@ const Step2 = ({ onNext }: { onNext: () => void }) => {
 
     const pickCategory = (id: string) => {
         setActiveCatId(id);
+
+        setValue("role", "", { shouldTouch: true });
+        clearErrors("role");
+        
         setValue("category", id, { shouldTouch: true });
         clearErrors("category");
-        clearErrors("role");
         setSubmitted(false);
     };
 
