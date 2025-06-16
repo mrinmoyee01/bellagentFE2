@@ -111,7 +111,7 @@ const Step2 = ({ onNext }: { onNext: () => void }) => {
 
         setValue("role", "", { shouldTouch: true });
         clearErrors("role");
-        
+
         setValue("category", id, { shouldTouch: true });
         clearErrors("category");
         setSubmitted(false);
@@ -145,7 +145,7 @@ const Step2 = ({ onNext }: { onNext: () => void }) => {
                 <div className="flex justify-center mt-16">
                     <div className="flex items-center justify-between w-128 max-w-full relative before:content-[''] before:absolute before:left-0 before:top-8  before:w-full before:h-[1px] before:bg-[rgba(0,0,0,0.22)]">
                         <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-white">
-                            <button data-state="active" className="text-white text-[24px] font-normal inline-flex items-center justify-center bg-brand-600 w-16 h-16 rounded-full  relative zindex-1">1</button>
+                            <button data-state="active" className="text-white text-[24px] font-normal inline-flex items-center justify-center bg-brand-600 w-16 h-16 rounded-full  relative zindex-1"> 1 </button>
                         </div>
                         <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-white">
                             <button className="text-[#535862] text-[24px] font-normal inline-flex items-center justify-center bg-[#D9D9D9] w-16 h-16 rounded-full active:bg-brand-600 relative zindex-1">2</button>
@@ -242,10 +242,12 @@ const Step3 = ({ onNext }: { onNext: () => void }) => {
                 <div className="flex justify-center mt-16">
                     <div className="flex items-center justify-between w-128 max-w-full relative before:content-[''] before:absolute before:left-0 before:top-8  before:w-full before:h-[1px] before:bg-[rgba(0,0,0,0.22)]">
                         <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-white">
-                            <button data-state="active" className="text-white text-[24px] font-normal inline-flex items-center justify-center bg-brand-600 w-16 h-16 rounded-full  relative zindex-1">1</button>
+                            <button data-state="active" className="text-white text-[24px] font-normal inline-flex items-center justify-center bg-brand-600 w-16 h-16 rounded-full  relative zindex-1">
+                                <img src="/images/icons/tick-icon-white.svg" alt="" className="w-5.5 h-5.5" />
+                            </button>
                         </div>
                         <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-white">
-                            <button className="text-[#535862] text-[24px] font-normal inline-flex items-center justify-center bg-[#D9D9D9] w-16 h-16 rounded-full active:bg-brand-600 relative zindex-1">2</button>
+                            <button className="text-white text-[24px] font-normal inline-flex items-center justify-center w-16 h-16 rounded-full bg-brand-600 relative zindex-1">2</button>
                         </div>
                         <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-white">
                             <button className="text-[#535862] text-[24px] font-normal inline-flex items-center justify-center bg-[#D9D9D9] w-16 h-16 rounded-full active:bg-brand-600 relative zindex-1">3</button>
@@ -333,13 +335,17 @@ const Step4 = ({ onNext }: { onNext: () => void }) => {
                 <div className="flex justify-center mt-16">
                     <div className="flex items-center justify-between w-128 max-w-full relative before:content-[''] before:absolute before:left-0 before:top-8  before:w-full before:h-[1px] before:bg-[rgba(0,0,0,0.22)]">
                         <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-white">
-                            <button data-state="active" className="text-white text-[24px] font-normal inline-flex items-center justify-center bg-brand-600 w-16 h-16 rounded-full  relative zindex-1">1</button>
+                            <button data-state="active" className="text-white text-[24px] font-normal inline-flex items-center justify-center bg-brand-600 w-16 h-16 rounded-full  relative zindex-1">
+                                <img src="/images/icons/tick-icon-white.svg" alt="" className="w-5.5 h-5.5" />
+                            </button>
                         </div>
                         <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-white">
-                            <button className="text-[#535862] text-[24px] font-normal inline-flex items-center justify-center bg-[#D9D9D9] w-16 h-16 rounded-full active:bg-brand-600 relative zindex-1">2</button>
+                            <button data-state="active" className="text-white text-[24px] font-normal inline-flex items-center justify-center bg-brand-600 w-16 h-16 rounded-full  relative zindex-1">
+                                <img src="/images/icons/tick-icon-white.svg" alt="" className="w-5.5 h-5.5" />
+                            </button>
                         </div>
                         <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-white">
-                            <button className="text-[#535862] text-[24px] font-normal inline-flex items-center justify-center bg-[#D9D9D9] w-16 h-16 rounded-full active:bg-brand-600 relative zindex-1">3</button>
+                            <button className="text-white text-[24px] font-normal inline-flex items-center justify-center w-16 h-16 rounded-full bg-brand-600 relative zindex-1">3</button>
                         </div>
                     </div>
                 </div>
@@ -406,7 +412,7 @@ const RegisterWizard = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
 
-    const [step, setStep] = useState(1);
+    const [step, setStep] = useState(2);
     const methods = useForm<FormValues>({
         resolver: zodResolver(registerSchema),
         mode: 'onSubmit',
