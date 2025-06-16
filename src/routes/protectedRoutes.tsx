@@ -10,6 +10,7 @@ import { AdminOutlet } from "@/routes/outlets/AdminOutlet.tsx";
 import { SubscriberOutlet } from "@/routes/outlets/SubscriberOutlet.tsx";
 import AdminDashboardPage from "@/pages/dashboard/Admin/AdminDashboardPage";
 import SubscriberDashboardPage from "@/pages/dashboard/Subscriber/SubscriberDashboardPage";
+import CompleteProfileWizard from "@/pages/dashboard/Subscriber/CompleteProfilePage";
 
 export const protectedRoutes: RouteObject[] = [
     {
@@ -45,7 +46,7 @@ export const protectedRoutes: RouteObject[] = [
                 element: <SubscriberOutlet />,
                 children: [
                     { index: true, element: <SubscriberDashboardPage /> },
-                    // add more user-only pages
+                    { path: "complete-profile", element: <CompleteProfileWizard /> },
                 ],
             },
             { path: "*", element: <Navigate to={pagePaths.dashboard.root} replace /> },

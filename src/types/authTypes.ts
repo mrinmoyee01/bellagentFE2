@@ -1,11 +1,20 @@
 import type {typeUserRole} from "@/helpers/constants.ts";
+import type { iAiTask, iIndustry, iJobCategory, iJobRole } from "./masterDataTypes";
 
 export interface iUser {
-    id: string;
-    email: string;
-    firstName?: string;
-    lastName?: string;
+    id: string;          // UUID
+    email: string;       // Email address
+    fullName: string;    // Full name of the user
+    isVerified: boolean; // Whether the user's email is verified
     role: typeUserRole;
+}
+
+export interface iUserProfile {
+    id: string;
+    aiTask?: iAiTask;
+    industry? : iIndustry
+    jobCategory? : iJobCategory
+    jobRole? : iJobRole
 }
 
 export interface iLoginRequest {
@@ -33,3 +42,4 @@ export interface iLoginResponse {
     refreshToken: string;
     user: iUser
 }
+

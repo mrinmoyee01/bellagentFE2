@@ -18,10 +18,10 @@ interface DecodedToken {
 }
 
 const AuthMiddleware = ({
-    requireAuth = false,
-    redirectPath,
-    children,
-}: AuthMiddlewareProps) => {
+                            requireAuth = false,
+                            redirectPath,
+                            children,
+                        }: AuthMiddlewareProps) => {
     const dispatch = useDispatch();
     const location = useLocation();
 
