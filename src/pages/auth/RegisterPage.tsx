@@ -93,9 +93,10 @@ const Step1 = ({ onNext }: { onNext: () => void }) => {
 };
 
 const Step2 = ({ onNext }: { onNext: () => void }) => {
-    const { register, setValue, formState: { errors }, trigger } = useFormContext<FormValues>();
+    const { register, setValue, formState: { errors }, trigger, clearErrors } = useFormContext<FormValues>();
     const { data: jobCategories = [], isLoading, } = useGetJobCategoriesQuery();
     const [activeCatId, setActiveCatId] = useState<string>("");
+    const [submitted, setSubmitted] = useState(false);
 
     useEffect(() => {
         if (jobCategories.length && !activeCatId) {
@@ -108,7 +109,15 @@ const Step2 = ({ onNext }: { onNext: () => void }) => {
     const pickCategory = (id: string) => {
         setActiveCatId(id);
         setValue("category", id, { shouldTouch: true });
-        setValue("role", "", { shouldTouch: true });
+        clearErrors("category");
+        clearErrors("role");
+        setSubmitted(false);
+    };
+
+    const onLocalNext = async () => {
+        const ok = await trigger(["category", "role"]);
+        setSubmitted(true);
+        if (ok) onNext();
     };
 
     useEffect(() => {
@@ -171,27 +180,29 @@ const Step2 = ({ onNext }: { onNext: () => void }) => {
                     {activeRoles.map(r => (
                         <div key={r.id} className="inline-flex px-[15px] py-2 w-1/2 ">
                             <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
-                                <input type="radio"
+                                <input
+                                    type="radio"
                                     value={r.id}
                                     {...register("role")}
-
+                                    onChange={() => {
+                                        setValue("role", r.id, { shouldTouch: true });
+                                        clearErrors("role");
+                                        setSubmitted(false);
+                                    }}
                                     className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
                                 <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
                                 </span> {r.name}
                             </label>
                         </div>
                     ))}
-                    {errors.role && <p className="text-red-500 col-span-2">{errors.role.message}</p>}
+                    {submitted && errors.role && <p className="text-red-500 col-span-2">{errors.role.message}</p>}
                 </div>
 
 
                 <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] my-8"></div>
                 <div className="flex justify-center">
                     <button
-                        onClick={async () => {
-                            const ok = await trigger(["category", "role"]);
-                            if (ok) onNext();
-                        }}
+                        onClick={onLocalNext}
                         type="button"
                         className="w-90 max-w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Next</button>
                 </div>
@@ -204,6 +215,14 @@ const Step3 = ({ onNext }: { onNext: () => void }) => {
     const { register, setValue, formState: { errors }, trigger, clearErrors } = useFormContext<FormValues>();
     const { data: aiTasks = [], isLoading } = useGetAiTasksQuery();
     const [activeTaskId, setActiveTaskId] = useState<string>("");
+
+    const [submitted, setSubmitted] = useState(false);
+
+    const onLocalNext = async () => {
+        const ok = await trigger("task");
+        setSubmitted(true);
+        if (ok) onNext();
+    };
 
     if (isLoading) {
         return <p className="text-center mt-8">Loading tasks…</p>;
@@ -256,16 +275,18 @@ const Step3 = ({ onNext }: { onNext: () => void }) => {
                                             setActiveTaskId(t.id);
                                             setValue("task", t.id, { shouldTouch: true });
                                             clearErrors("task");
+                                            setSubmitted(false);
                                         }}
                                         checked={activeTaskId === t.id}
-                                        type="radio" className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
+                                        type="radio"
+                                        className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
                                     <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
                                     </span> {t.name}
                                 </label>
                             </div>
                         ))
                     }
-                    {errors.task && (
+                    {submitted && errors.task && (
                         <p className="text-red-500 text-center mt-2">{errors.task.message}</p>
                     )}
                 </div>
@@ -274,10 +295,7 @@ const Step3 = ({ onNext }: { onNext: () => void }) => {
                 <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] my-8"></div>
                 <div className="flex justify-center">
                     <button
-                        onClick={async () => {
-                            const ok = await trigger("task");
-                            if (ok) onNext();
-                        }}
+                        onClick={onLocalNext}
                         type="button"
                         className="w-90 max-w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Next</button>
                 </div>
@@ -287,14 +305,19 @@ const Step3 = ({ onNext }: { onNext: () => void }) => {
 };
 
 const Step4 = ({ onNext }: { onNext: () => void }) => {
-    const { register, setValue, formState: { errors }, trigger, clearErrors, } = useFormContext<FormValues>();
-
+    const { register, setValue, formState: { errors }, trigger, clearErrors } = useFormContext<FormValues>();
     const { data: industries = [], isLoading } = useGetIndustriesQuery();
     const [activeIndustryId, setActiveIndustryId] = useState<string>("");
+    // NEW: track whether "Next" was clicked
+    const [submitted, setSubmitted] = useState(false);
 
-    if (isLoading) {
-        return <p className="text-center mt-8">Loading industries…</p>;
-    }
+    const onLocalNext = async () => {
+        const ok = await trigger("industry");
+        setSubmitted(true);
+        if (ok) onNext();
+    };
+
+    if (isLoading) return <p>Loading industries…</p>;
 
     return (
         <div className="min-h-screen p-4">
@@ -341,6 +364,8 @@ const Step4 = ({ onNext }: { onNext: () => void }) => {
                                         setActiveIndustryId(ind.id);
                                         setValue("industry", ind.id, { shouldTouch: true });
                                         clearErrors("industry");
+                                        // reset error display until next click
+                                        setSubmitted(false);
                                     }}
                                     type="radio"
                                     className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
@@ -356,7 +381,7 @@ const Step4 = ({ onNext }: { onNext: () => void }) => {
                             </span> Group Product Manager
                         </label>
                     </div>
-                    {errors.industry && (
+                    {submitted && errors.industry && (
                         <p className="text-red-500 text-center mt-2">{errors.industry.message}</p>
                     )}
                 </div>
@@ -365,10 +390,7 @@ const Step4 = ({ onNext }: { onNext: () => void }) => {
                 <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] my-8"></div>
                 <div className="flex justify-center">
                     <button
-                        onClick={async () => {
-                            const ok = await trigger("industry");
-                            if (ok) onNext();
-                        }}
+                        onClick={onLocalNext}
                         type="button"
                         className="w-90 max-w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Next</button>
                 </div>
