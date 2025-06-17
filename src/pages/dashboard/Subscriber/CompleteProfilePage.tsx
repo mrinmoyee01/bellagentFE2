@@ -403,7 +403,7 @@ const Step3 = ({ onNext }: { onNext(): void }) => {
 // 3) The overall wizard
 export default function CompleteProfileWizard() {
     const navigate = useNavigate();
-    const { data: profile, isSuccess } = useGetMeQuery();
+     const { data: profileResponse, isLoading } = useGetMeQuery();
     const [updateStepQuestions] = useUpdateStepQuestionsMutation();
     const methods = useForm<ProfileForm>({
         resolver: zodResolver(profileSchema),
@@ -417,6 +417,16 @@ export default function CompleteProfileWizard() {
 
     const [step, setStep] = useState(1);
     const { handleSubmit, trigger } = methods;
+
+    // Check if profile is already complete
+    useEffect(() => {
+        if (profileResponse?.data) {
+            const profile: any = profileResponse.data;
+            if (profile.aiTask && profile.industry && profile.jobCategory && profile.jobRole) {
+                navigate(pagePaths.dashboard.subscriber, { replace: true });
+            }
+        }
+    }, [profileResponse, navigate]);
 
     const next = async (fields: Array<keyof ProfileForm>) => {
         const ok = await trigger(fields);
@@ -434,7 +444,7 @@ export default function CompleteProfileWizard() {
         }
     };
 
-    if (!isSuccess) return <p>Loading…</p>;
+    if (isLoading) return <p>Loading…</p>;
 
     return (
         <FormProvider {...methods}>
