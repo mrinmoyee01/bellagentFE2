@@ -1,6 +1,48 @@
 import SubscriberLeftPanel from "@/components/ui/SubscriberLeftPanel";
+import { useNavigate } from "react-router-dom";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { pagePaths } from "@/configs/pagePaths";
+import { CustomInput, CustomTextArea } from "@/components";
+import { useForm } from "react-hook-form";
+
+const initSchema = z.object({
+    agentName: z
+        .string()
+        .min(2, "Agent name must be at least 2 characters"),
+    agentDescription: z
+        .string()
+        .min(10, "Description must be at least 10 characters"),
+});
+type InitFormValues = z.infer<typeof initSchema>;
 
 const AddAiAgentInitializationPage = () => {
+    const navigate = useNavigate();
+    const { register, handleSubmit, trigger, getValues, formState: { errors, isSubmitting }, } = useForm<InitFormValues>({
+        resolver: zodResolver(initSchema),
+        mode: "onSubmit",
+        reValidateMode: "onChange",
+        defaultValues: {
+            agentName: "",
+            agentDescription: "",
+        },
+    });
+
+    const handleOnSubmit = async () => {
+        const valid = await trigger(["agentName", "agentDescription"]);
+        if (!valid) return;
+
+        const { agentName, agentDescription } = getValues();
+        if (agentName && agentDescription) {
+            navigate("/dashboard/subscriber/ai-agents/add/persona");
+        }
+
+        // TODO: persist these values in context or call your API:
+        // await createAgentInitialization({ agentName, agentDescription }).unwrap();
+
+        // 4) Navigate to Persona step
+        // You can swap this literal path for a pagePaths constant if you have one:
+    };
 
     return (
         <>
@@ -8,7 +50,7 @@ const AddAiAgentInitializationPage = () => {
 
                 {/* LEFT PANEL */}
                 <SubscriberLeftPanel />
-                
+
                 {/* RIGHT PANEL */}
                 <div className="w-full max-h-screen overflow-auto px-8 py-8">
                     {/* 2ND */}
@@ -22,30 +64,39 @@ const AddAiAgentInitializationPage = () => {
                     </div>
                     <div className="flex items-start justify-center border-b-1 border-b-gray-200 py-5 gap-4">
                         <button type="button" className="py-2 px-3 min-h-11 bg-brand-500 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Agent Initialization</button>
-                        <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center"/>
+                        <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center" />
                         <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 hover:bg-[var(--brand-500)] text-gray-900 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Agent Persona</button>
-                        <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center"/>
+                        <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center" />
                         <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 hover:bg-[var(--brand-500)] text-gray-900 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Workflow</button>
                     </div>
-                    <div className="mt-6">
-                        <div className="d-block w-21 h-21 rounded-full border border-1 border-gray-200 overflow-hidden mb-8">
-                            <img src="/images/dummy/user-2.png" alt="" className="w-full h-full object-cover object-top object-center"/>
+                    <form onSubmit={handleSubmit(handleOnSubmit)}>
+                        <div className="mt-6">
+                            <div className="d-block w-21 h-21 rounded-full border border-1 border-gray-200 overflow-hidden mb-8">
+                                <img src="/images/dummy/user-2.png" alt="" className="w-full h-full object-cover object-top object-center" />
+                            </div>
+                            <div className="mb-4 max-w-1/3">
+                                <CustomInput
+                                    label="Agent Name"
+                                    {...register("agentName")}
+                                    errMsg={errors.agentName?.message}
+                                />
+                            </div>
+                            <div className="mb-4">
+                                <CustomTextArea
+                                    label="Agent Description"
+                                    {...register("agentDescription")}
+                                    placeholder="Briefly describe what this agent will do..."
+                                    className="w-full h-32 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                                    errMsg={errors.agentDescription?.message}
+                                />
+                            </div>
+                            <div className="flex items-center justify-center">
+                                <button disabled={isSubmitting} type="submit" className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none min-w-90">
+                                    {isSubmitting ? "Saving…" : "Next"}
+                                </button>
+                            </div>
                         </div>
-                        <div className="mb-4 max-w-1/3">
-                            <label className="block text-sm text-gray-700 font-medium mb-1">Agent Name</label>
-                            <input type="text" placeholder="Enter your email" 
-                            className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"/>
-                        </div>
-                        <div className="mb-4">
-                            <label className="block text-sm text-gray-700 font-medium mb-1">Agent Description</label>
-                            <textarea placeholder="Enter your email" 
-                            className="w-full h-35 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
-                        </div>
-                        <div className="flex items-center justify-center">
-                            <button type="button" className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none min-w-90">Next</button>
-                        </div>                        
-                    </div>
-
+                    </form>
 
                 </div>
 

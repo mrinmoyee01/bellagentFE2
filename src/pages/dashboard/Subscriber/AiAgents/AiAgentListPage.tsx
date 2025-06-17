@@ -1,7 +1,8 @@
 import SubscriberLeftPanel from "@/components/ui/SubscriberLeftPanel";
+import { useNavigate } from "react-router-dom";
 
 const AiAgentListPage = () => {
-
+const navigate = useNavigate();
   return (
     <div className="flex">
 
@@ -12,7 +13,7 @@ const AiAgentListPage = () => {
       <div className="w-full max-h-screen overflow-auto px-8 py-8">
         <div className="flex items-center border-b-1 border-b-gray-200 pb-5">
           <h2 className="text-gray-900 text-lg font-semibold pr-4">Start creating AI Agents</h2>
-          <div className="ml-auto">
+          <div className="ml-auto" onClick={() => navigate('/dashboard/subscriber/ai-agents/add')}>
             <button type="button" className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">+ New Agent</button>
           </div>
         </div>
