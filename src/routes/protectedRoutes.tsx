@@ -12,6 +12,7 @@ import AdminDashboardPage from "@/pages/dashboard/Admin/AdminDashboardPage";
 import SubscriberDashboardPage from "@/pages/dashboard/Subscriber/SubscriberDashboardPage";
 import CompleteProfileWizard from "@/pages/dashboard/Subscriber/CompleteProfilePage";
 import { ProfileCompletionCheck } from "@/middleware/ProfileCompletionCheck";
+import AiAgentListPage from "@/pages/dashboard/Subscriber/AiAgentListPage";
 
 export const protectedRoutes: RouteObject[] = [
     {
@@ -54,6 +55,7 @@ export const protectedRoutes: RouteObject[] = [
                             </ProfileCompletionCheck>
                         )
                     },
+                    { path: "ai-agents", element: <AiAgentListPage />},
                 ],
             },
             { path: "*", element: <Navigate to={pagePaths.dashboard.root} replace /> },
