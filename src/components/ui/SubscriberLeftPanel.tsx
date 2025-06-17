@@ -1,11 +1,16 @@
-
+import { pagePaths } from "@/configs/pagePaths";
+import type { RootState } from "@/store/store";
+import { useSelector } from "react-redux";
+import { Link } from "react-router-dom";
 const SubscriberLeftPanel = () => {
+    const user = useSelector((state: RootState) => state.auth.user);
+
     return (
         <div className="flex flex-col left-0 z-50 py-3 px-4 border-r-1 border-r-gray-200 overflow-y-auto overflow-x-hidden top-0 min-h-screen w-85">
             <div className="block pb-3">
-                <a className="inline-flex items-center space-x-2" href="/">
+                <Link className="inline-flex items-center space-x-2" to="/">
                     <img src="/images/bellagent-logo.png" alt="" className="max-w-[140px]" />
-                </a>
+                </Link>
                 <div className="block w-full relative mt-3">
                     <button className="inline-flex items-center justify-center w-11 h-full absolute top-0 left-0 bg-transparent outline-none">
                         <img src="/images/search-icon-thin.svg" alt="" className="w-5.5 h-5.5" />
@@ -16,43 +21,43 @@ const SubscriberLeftPanel = () => {
 
             {/* MENU */}
             <div className="block flex-1">
-                <a href=""
+                <Link to={pagePaths.dashboard.subscriber}
                     className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100">
                     <img src="/images/icons/dashboard-icon.svg" className="inline-block w-5" />
                     <span className="text-sm font-medium transition-opacity duration-300 pl-2.5">Dashboard</span>
-                </a>
+                </Link>
 
-                <a href=""
+                <Link to='/dashboard/subscriber/ai-agents'
                     className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100">
                     <img src="/images/icons/ai-agent-icon.svg" className="inline-block w-5" />
                     <span className="text-sm font-medium transition-opacity duration-300 pl-2.5">My AI Agents</span>
-                </a>
+                </Link>
 
-                <a href=""
+                <Link to="/dashboard/subscriber/templates"
                     className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100">
                     <img src="/images/icons/template-icon.svg" className="inline-block w-5" />
                     <span className="text-sm font-medium transition-opacity duration-300 pl-2.5">Template Management</span>
-                </a>
+                </Link>
 
-                <a href=""
+                <Link to="/dashboard/subscriber/roles"
                     className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100">
                     <img src="/images/icons/pie-chart-icon.svg" className="inline-block w-5" />
                     <span className="text-sm font-medium transition-opacity duration-300 pl-2.5">Roles</span>
-                </a>
+                </Link>
 
-                <a href=""
+                <Link to="/dashboard/subscriber/users"
                     className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100">
                     <img src="/images/icons/users-icon.svg" className="inline-block w-5" />
                     <span className="text-sm font-medium transition-opacity duration-300 pl-2.5">Users</span>
-                </a>
+                </Link>
             </div>
 
             <div className="block mt-auto pt-3">
-                <a href=""
+                <Link to="/dashboard/subscriber/settings"
                     className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100">
                     <img src="/images/icons/settings-icon.svg" className="inline-block w-5" />
                     <span className="text-sm font-medium transition-opacity duration-300 pl-2.5">Settings</span>
-                </a>
+                </Link>
 
                 <div className="flex items-center border border-gray-200 rounded rounded-[12px] p-3 mt-4">
                     <div className="d-inline-block relative min-w-10 h-10">
@@ -63,8 +68,8 @@ const SubscriberLeftPanel = () => {
                     </div>
                     <div className="flex w-full flex-nowrap items-start">
                         <div className="inline-flex flex-col pl-2 pr-2">
-                            <span className="text-gray-900 text-sm font-semibold">Olivia Rhye</span>
-                            <span className="text-gray-600 text-sm">olivia@untitledui.com</span>
+                            <span className="text-gray-900 text-sm font-semibold">{user?.fullName} </span>
+                            <span className="text-gray-600 text-sm"> {user?.email} </span>
                         </div>
                         <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-100">
                             <img src="/images/icons/up-down-arrow.svg" alt="" className="w-4" />
