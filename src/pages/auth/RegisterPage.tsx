@@ -71,7 +71,7 @@ const Step1 = ({ onNext }: { onNext: () => void }) => {
                         <div className="w-full">
                             <CustomInput label="Full Name"  {...register('fullName')} errMsg={errors.fullName?.message} />
                             <CustomInput {...register('email')} label="Email" type="email" errMsg={errors.email?.message} />
-                            <CustomInput {...register('password')} label="Password" /*type="password"*/ errMsg={errors.password?.message} />
+                            <CustomInput {...register('password')} label="Password" type="password" errMsg={errors.password?.message} />
                             <button
                                 type="button"
                                 // onClick={handleSubmit(onNext)}
