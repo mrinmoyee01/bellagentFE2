@@ -42,7 +42,7 @@ export const ThemeSwitcher2 = ({
     <>
       <div
           className={cn(
-              "flex items-center gap-0.5 rounded-full p-1 bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700",
+              "flex items-center gap-0.5 rounded-full p-1 bg-gray-100 dark:bg-[var(--dark-background)] border border-gray-300 dark:border-[#C0C0C0]",
               className
           )}>
         <button
@@ -50,33 +50,33 @@ export const ThemeSwitcher2 = ({
             className={cn(
                 "flex items-center justify-center w-[24px] h-[24px] rounded-full cursor-pointer transition-colors duration-200",
                 theme === "system"
-                    ? "bg-gray-200 dark:bg-gray-700"
-                    : "hover:bg-gray-200 dark:hover:bg-gray-700",
+                    ? "bg-gray-200 dark:bg-white [&>svg]:text-gray-700 dark:[&>svg]:text-[var(--dark-background)]"
+                    : "hover:bg-gray-200 dark:hover:bg-white hover:[&>svg]:text-gray-700 hover:dark:[&>svg]:text-[var(--dark-background)]",
                 dropdownClassName
             )}
         >
-          <Laptop size={ICON_SIZE} className="text-gray-700 dark:text-gray-200"/>
+          <Laptop size={ICON_SIZE} className="text-gray-700 dark:text-white"/>
         </button>
         <button
             onClick={() => setTheme("light")}
             className={cn(
                 "flex items-center justify-center w-[24px] h-[24px] rounded-full cursor-pointer transition-colors duration-200",
                 theme === "light"
-                    ? "bg-gray-200 dark:bg-gray-700"
-                    : "hover:bg-gray-200 dark:hover:bg-gray-700",
+                    ? "bg-gray-200 dark:bg-white [&>svg]:text-gray-700 dark:[&>svg]:text-[var(--dark-background)]"
+                    : "hover:bg-gray-200 dark:hover:bg-white hover:[&>svg]:text-gray-700 hover:dark:[&>svg]:text-[var(--dark-background)]",
                 dropdownClassName
             )}
         >
-          <Sun size={ICON_SIZE} className="text-gray-700 dark:text-gray-200"/>
+          <Sun size={ICON_SIZE} className="text-gray-700 dark:text-white"/>
         </button>
         <button
             onClick={() => setTheme("dark")}
             className={`flex items-center justify-center w-[24px] h-[24px] rounded-full cursor-pointer transition-colors duration-200
     ${theme === "dark"
-                ? "bg-gray-200 dark:bg-gray-700"
-                : "hover:bg-gray-200 dark:hover:bg-gray-700"}`}
+                ? "bg-gray-200 dark:bg-white [&>svg]:text-gray-700 dark:[&>svg]:text-[var(--dark-background)]"
+                : "hover:bg-gray-200 dark:hover:bg-white hover:[&>svg]:text-gray-700 hover:dark:[&>svg]:text-[var(--dark-background)]"}`}
         >
-          <Moon size={ICON_SIZE} className="text-gray-700 dark:text-gray-200"/>
+          <Moon size={ICON_SIZE} className="text-gray-700 dark:text-white"/>
         </button>
       </div>
     </>

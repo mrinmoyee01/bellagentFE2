@@ -57,15 +57,15 @@ const Step1 = ({ onNext }: { onNext: () => void }) => {
 
     return (
         <>
-            <div className="min-h-screen flex flex-nowrap gap-8 p-4">
-                <div className="w-1/2 flex items-center justify-center">
+            <div className="min-h-screen flex flex-nowrap items-center justify-center md:items-start md:justify-start gap-8 p-4">
+                <div className="max-w-90 md:max-w-1/2 w-full md:w-1/2 flex items-center justify-center">
                     <div className="w-full max-w-90 space-y-8">
-                        <div className="text-left">
+                        <div className="text-center md:text-left">
                             <a className="inline-flex items-start space-x-2" href="/">
                                 <img src="/images/bellagent-logo.svg" alt="" className="max-w-[140px] block dark:hidden"/>
                                 <img src="/images/bellagent-white-logo.svg" alt="" className="max-w-[140px] hidden dark:block"/>
                             </a>
-                            <h2 className="mt-6 text-gray-900 dark:text-white text-[30px] leading-[38px] font-semibold text-left">Sign up</h2>
+                            <h2 className="mt-6 text-gray-900 dark:text-white text-[30px] leading-[38px] font-semibold text-center md:text-left">Sign up</h2>
                             <p className="mt-2.5 text-md leading-[24px] text-gray-600 dark:text-white font-normal">Start your 30-day free trial.</p>
                         </div>
 
@@ -89,7 +89,7 @@ const Step1 = ({ onNext }: { onNext: () => void }) => {
                     </div>
                 </div>
 
-                <div className="w-1/2 flex items-center justify-center rounded-[20px] p-8 [background-image:linear-gradient(45deg,_var(--brand-800)_0%,_var(--brand-400)_100%)]">
+                <div className="w-1/2 hidden md:flex items-center justify-center rounded-[20px] px-8 py-16 [background-image:linear-gradient(45deg,_var(--brand-800)_0%,_var(--brand-400)_100%)]">
                     <div className="max-w-[516px]">
                         <div className="block w-full rounded-[20px] overflow-hidden">
                             <img src="../images/register-image.png" alt="" className="w-full h-auto" />
