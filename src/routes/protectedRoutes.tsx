@@ -13,6 +13,7 @@ import SubscriberDashboardPage from "@/pages/dashboard/Subscriber/SubscriberDash
 import CompleteProfileWizard from "@/pages/dashboard/Subscriber/CompleteProfilePage";
 import { ProfileCompletionCheck } from "@/middleware/ProfileCompletionCheck";
 import AiAgentListPage from "@/pages/dashboard/Subscriber/AiAgentListPage";
+import AddAiAgentInitializationPage from "@/pages/dashboard/Subscriber/AddAiAgentInitializationPage";
 
 export const protectedRoutes: RouteObject[] = [
     {
@@ -56,6 +57,10 @@ export const protectedRoutes: RouteObject[] = [
                         )
                     },
                     { path: "ai-agents", element: <AiAgentListPage />},
+                    { path: "ai-agents/add/initialization", element: <AddAiAgentInitializationPage />},
+                    { path: "ai-agents/add/persona", element: <AddAiAgentInitializationPage />},
+                    { path: "ai-agents/add/template", element: <AddAiAgentInitializationPage />},
+                    { path: "ai-agents/add/workflow", element: <AddAiAgentInitializationPage />},
                 ],
             },
             { path: "*", element: <Navigate to={pagePaths.dashboard.root} replace /> },
