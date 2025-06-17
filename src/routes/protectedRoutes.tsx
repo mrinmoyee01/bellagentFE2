@@ -29,7 +29,7 @@ export const protectedRoutes: RouteObject[] = [
                 element: <Navigate to="/dashboard/subscriber" replace />
             },
             {
-                path: "/dashboard/manager",
+                path: "manager",
                 element: lazyLoader(
                     () => import("@/pages/dashboard/ManagerDashboardPage"),
                     (Comp: React.ComponentType<any>) =>
@@ -37,7 +37,7 @@ export const protectedRoutes: RouteObject[] = [
                 )
             },
             {
-                path: "/dashboard/admin",
+                path: "admin",
                 element: <AdminOutlet />,
                 children: [
                     {
@@ -48,22 +48,26 @@ export const protectedRoutes: RouteObject[] = [
                 ],
             },
             {
-                path: "/dashboard/subscriber",
+                path: "subscriber",
                 element: <SubscriberOutlet />,
                 children: [
                     { index: true, element: <SubscriberDashboardPage /> },
+                    { path: "complete-profile", element: <ProfileCompletionCheck> <CompleteProfileWizard /> </ProfileCompletionCheck> },
                     {
-                        path: "complete-profile", element: (
-                            <ProfileCompletionCheck>
-                                <CompleteProfileWizard />
-                            </ProfileCompletionCheck>
-                        )
+                        path: "ai-agents",
+                        children: [
+                            { index: true, element: <AiAgentListPage /> },
+                            {
+                                path: "add",
+                                children: [
+                                    { index: true, element: <AddAiAgentInitializationPage /> },
+                                    { path: "persona", element: <AddAiAgentPersonaPage /> },
+                                    { path: "template", element: <AddAiAgentTemplatePage /> },
+                                    { path: "workflow", element: <AddAiAgentWorkFlowPage /> },
+                                ],
+                            },
+                        ],
                     },
-                    { path: "ai-agents", element: <AiAgentListPage />},
-                    { path: "ai-agents/add/initialization", element: <AddAiAgentInitializationPage />},
-                    { path: "ai-agents/add/persona", element: <AddAiAgentPersonaPage />},
-                    { path: "ai-agents/add/template", element: <AddAiAgentTemplatePage />},
-                    { path: "ai-agents/add/workflow", element: <AddAiAgentWorkFlowPage />},
                 ],
             },
             { path: "*", element: <Navigate to={pagePaths.dashboard.root} replace /> },
