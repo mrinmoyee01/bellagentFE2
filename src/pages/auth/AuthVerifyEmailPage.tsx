@@ -52,10 +52,10 @@ const AuthVerifyEmailPage = () => {
 
             const appUser: iUser = {
                 id: supUser.id,
-                email: supUser.email,
+                email: supUser.email!,
                 role: roleFromMeta,
-                firstName: metadata?.firstName,
-                lastName: metadata?.lastName,
+                fullName: metadata?.full_name,
+                isVerified: true
             };
 
             // Store user + token in Redux
