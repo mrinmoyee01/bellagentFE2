@@ -4,9 +4,7 @@ import type {
     iLoginResponse,
     iRegisterRequest,
     iForgotPasswordRequest,
-    iResetPasswordRequest,
     iUser,
-    iUserProfile,
 } from "@/types/authTypes";
 import type { ApiResponse } from "@/types";
 import { API_AUTH_PATHS } from "@/configs/endpoints";
@@ -75,14 +73,14 @@ export const authApi = apiSlice.injectEndpoints({
             },
         }),
 
-        resetPassword: builder.mutation<
-            void,
-            iResetPasswordRequest
-        >({
-            query: (body) => ({
+        resetPassword: builder.mutation<void, { token: string; password: string }>({
+            query: ({ token, password }) => ({
                 url: API_AUTH_PATHS.RESET_PASSWORD.path,
                 method: API_AUTH_PATHS.RESET_PASSWORD.method,
-                body,
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+                body: { password },
             }),
             transformResponse: (response: ApiResponse<null>) => {
                 if (!response.success) throw new Error(response.message);

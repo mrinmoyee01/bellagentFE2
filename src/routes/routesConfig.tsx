@@ -3,7 +3,6 @@ import { envConfig } from "@/configs/env.ts";
 import { authRoutes } from "@/routes/authRoutes";
 import NotFoundPage from "@/pages/NotFoundPage.tsx";
 import { protectedRoutes } from "@/routes/protectedRoutes.tsx";
-import {TestIntegration} from "@/pages/TestIntegration.tsx";
 
 const basename = envConfig.HOMEPAGE;
 
@@ -26,7 +25,6 @@ const routes: RouteObject[] = [
 
     // Not Found Page
     { path: "/404", element: <NotFoundPage /> },
-    { path: "/test", element: <TestIntegration /> },
     { path: "*", element: <Navigate to="/404" replace /> },
 ] as RouteObject[];
 

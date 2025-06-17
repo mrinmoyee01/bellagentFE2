@@ -1,10 +1,12 @@
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { pagePaths } from "@/configs/pagePaths";
 import { z } from "zod";
 import { CustomInput } from "@/components";
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, type SubmitHandler } from 'react-hook-form';
 import { useResetPasswordMutation } from '@/store/api/authApi';
+import {useEffect, useState} from "react";
+import {toast} from "react-toastify";
 
 
 const resetPasswordSchema = z.object({
@@ -24,8 +26,7 @@ type ResetForm = z.infer<typeof resetPasswordSchema>;
 
 const ResetPasswordPage = () => {
     const navigate = useNavigate();
-    const [searchParams] = useSearchParams();
-    const token = searchParams.get("access_token") || ""
+    const [token, setToken] = useState<string | null>(null);
 
     const [resetPassword, { isLoading }] = useResetPasswordMutation();
 
@@ -39,6 +40,11 @@ const ResetPasswordPage = () => {
     });
 
     const onSubmit: SubmitHandler<ResetForm> = async ({ password }) => {
+        if (!token) {
+            toast.error('Reset token missing. Please try again.');
+            return;
+        }
+
         try {
             await resetPassword({ token, password }).unwrap();
             navigate(pagePaths.auth.login, { replace: true });
@@ -46,6 +52,25 @@ const ResetPasswordPage = () => {
             console.error('Reset failed:', err);
         }
     };
+
+    useEffect(() => {
+        const hashParams = new URLSearchParams(window.location.hash.slice(1));
+        const error = hashParams.get('error');
+        const errorDescription = hashParams.get('error_description');
+
+        if (error) {
+            toast.error(errorDescription || 'Invalid or expired reset link.');
+            navigate(pagePaths.auth.forgotPassword, { replace: true });
+        } else {
+            const accessToken = hashParams.get('access_token');
+            if (accessToken) {
+                setToken(accessToken);
+            } else {
+                toast.error('No token found. Please request a new password reset link.');
+                navigate(pagePaths.auth.forgotPassword, { replace: true });
+            }
+        }
+    }, []);
 
     return (
         <>
@@ -63,7 +88,7 @@ const ResetPasswordPage = () => {
                     <div className="bg-white rounded-lg shadow-md p-6 border border-gray-200">
                         <div className="w-full">
                             <div className="mt-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" style={{ animationDuration: '0s' }}>
-                                <form className="mb-4" onSubmit={handleSubmit(onSubmit)}>
+                                {token ? <form className="mb-4" onSubmit={handleSubmit(onSubmit)}>
                                     <div className="mb-6">
                                         <CustomInput
                                             {...register('password')}
@@ -84,6 +109,7 @@ const ResetPasswordPage = () => {
                                          {isLoading ? 'Resetting…' : 'Reset Password'}
                                     </button>
                                 </form>
+                                    : <div className="text-center text-sm text-gray-500">Validating token...</div>}
                             </div>
                         </div>
                     </div>
