@@ -20,8 +20,7 @@ const AddAiAgentPersonaPage = () => {
         register,
         handleSubmit,
         trigger,
-        getValues,
-        formState: { errors, isSubmitting },
+        formState: { errors },
     } = useForm<PersonaFormValues>({
         resolver: zodResolver(personaSchema),
         mode: "onSubmit",
@@ -34,9 +33,6 @@ const AddAiAgentPersonaPage = () => {
     const onSubmit = async () => {
         const valid = await trigger("personaDescription");
         if (!valid) return;
-
-        const { personaDescription } = getValues();
-        // TODO: persist this value (context / redux / API) here
 
         navigate("/dashboard/subscriber/ai-agents/add/template");
     };

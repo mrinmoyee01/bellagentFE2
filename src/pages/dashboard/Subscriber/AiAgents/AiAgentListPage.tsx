@@ -1,25 +1,8 @@
 import SubscriberLeftPanel from "@/components/ui/SubscriberLeftPanel";
-import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const AiAgentListPage = () => {
   const navigate = useNavigate();
-
-  // track which agent's menu is open
-  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-  // a ref to detect outside clicks
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  // close menu on outside click
-  useEffect(() => {
-    function onClick(e: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setOpenMenuId(null);
-      }
-    }
-    document.addEventListener("mousedown", onClick);
-    return () => document.removeEventListener("mousedown", onClick);
-  }, []);
 
 
   return (

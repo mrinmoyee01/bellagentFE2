@@ -7,39 +7,6 @@ import { useGetJobCategoriesQuery, useGetAiTasksQuery, useGetIndustriesQuery } f
 import { useState, useEffect } from "react";
 import { pagePaths } from "@/configs/pagePaths";
 
-const registerSchema = z.object({
-    fullName: z.string()
-        .min(2, 'Full name must be at least 2 characters')
-        .regex(/^[A-Za-z\s]+$/, 'Full name can only contain letters and spaces'),
-    email: z.string().email('Invalid email address'),
-    password: z
-        .string()
-        .min(8, 'Password must be at least 8 characters')
-        .regex(
-            /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/,
-            'Password must contain lowercase, uppercase, number & special char'
-        ),
-    role: z.string({
-        required_error: "Please select any one",
-        invalid_type_error: "Please select any one",
-    }).min(1, "Please select any one"),
-    category: z.string({
-        required_error: "Please pick a category",
-        invalid_type_error: "Please pick a category",
-    })
-        .min(1, "Please pick a category"),
-
-    task: z.string({
-        required_error: "Please select any one",
-        invalid_type_error: "Please select any one",
-    }).min(1, "Please select any one"),
-    industry: z.string({
-        required_error: "Please select any one",
-        invalid_type_error: "Please select any one",
-    }).min(1, "Please select any one"),
-});
-type FormValues = z.infer<typeof registerSchema>;
-
 // 1) Schema for just the profile fields
 const profileSchema = z.object({
     role: z.string({
@@ -65,7 +32,7 @@ type ProfileForm = z.infer<typeof profileSchema>;
 
 // 2) Step components for each page
 const Step1 = ({ onNext }: { onNext(): void }) => {
-    const { register, setValue, formState: { errors }, trigger, clearErrors } = useFormContext<FormValues>();
+    const { register, setValue, formState: { errors }, trigger, clearErrors } = useFormContext<ProfileForm>();
     const { data: jobCategories = [], isLoading, } = useGetJobCategoriesQuery();
     const [activeCatId, setActiveCatId] = useState<string>("");
     const [submitted, setSubmitted] = useState(false);
@@ -79,9 +46,9 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
     }, [jobCategories, activeCatId]);
 
     const activeRoles = jobCategories
-        ?.find(c => c.id === activeCatId)
-        ?.roles
-        ?.filter(r => r.name.toLowerCase().includes(search.toLowerCase()))
+            ?.find(c => c.id === activeCatId)
+            ?.roles
+            ?.filter(r => r.name.toLowerCase().includes(search.toLowerCase()))
         ?? [];
 
     const pickCategory = (id: string) => {
@@ -140,8 +107,8 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
                             <img src="/images/search-icon-thin.svg" alt="" className="w-5.5 h-5.5" />
                         </button>
                         <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-[#F3F3F3] dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11" placeholder="Search"
-                            value={search}
-                            onChange={e => setSearch(e.target.value)}
+                               value={search}
+                               onChange={e => setSearch(e.target.value)}
                         />
                     </div>
                 </div>
@@ -199,7 +166,7 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
 };
 
 const Step2 = ({ onNext }: { onNext(): void }) => {
-    const { register, setValue, formState: { errors }, trigger, clearErrors } = useFormContext<FormValues>();
+    const { register, setValue, formState: { errors }, trigger, clearErrors } = useFormContext<ProfileForm>();
     const { data: aiTasks = [], isLoading } = useGetAiTasksQuery();
     const [activeTaskId, setActiveTaskId] = useState<string>("");
     const [search, setSearch] = useState("");
@@ -246,8 +213,8 @@ const Step2 = ({ onNext }: { onNext(): void }) => {
                             <img src="/images/search-icon-thin.svg" alt="" className="w-5.5 h-5.5" />
                         </button>
                         <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-[#F3F3F3] dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11" placeholder="Search"
-                            value={search}
-                            onChange={e => setSearch(e.target.value)}
+                               value={search}
+                               onChange={e => setSearch(e.target.value)}
                         />
                     </div>
                 </div>
@@ -300,7 +267,7 @@ const Step2 = ({ onNext }: { onNext(): void }) => {
 };
 
 const Step3 = ({ onNext }: { onNext(): void }) => {
-    const { register, setValue, formState: { errors }, trigger, clearErrors } = useFormContext<FormValues>();
+    const { register, setValue, formState: { errors }, trigger, clearErrors } = useFormContext<ProfileForm>();
     const { data: industries = [], isLoading } = useGetIndustriesQuery();
     const [activeIndustryId, setActiveIndustryId] = useState<string>("");
     const [submitted, setSubmitted] = useState(false);
@@ -346,7 +313,7 @@ const Step3 = ({ onNext }: { onNext(): void }) => {
                             <img src="/images/search-icon-thin.svg" alt="" className="w-5.5 h-5.5" />
                         </button>
                         <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-[#F3F3F3] dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11" placeholder="Search"
-                            value={search} onChange={e => setSearch(e.target.value)}
+                               value={search} onChange={e => setSearch(e.target.value)}
                         />
                     </div>
                 </div>
