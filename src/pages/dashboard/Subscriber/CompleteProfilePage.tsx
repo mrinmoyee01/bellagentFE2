@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { FormProvider, useForm, useFormContext, type SubmitHandler } from 'react-hook-form';
 import { z } from "zod";
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useGetMeQuery, useUpdateStepQuestionsQuery } from "@/store/api/authApi";
+import { useGetMeQuery, useUpdateStepQuestionsMutation } from "@/store/api/authApi";
 import { useGetJobCategoriesQuery, useGetAiTasksQuery, useGetIndustriesQuery } from "@/store/api/masterDataApi";
 import { useState, useEffect } from "react";
 import { pagePaths } from "@/configs/pagePaths";
@@ -404,14 +404,14 @@ const Step3 = ({ onNext }: { onNext(): void }) => {
 export default function CompleteProfileWizard() {
     const navigate = useNavigate();
     const { data: profile, isSuccess } = useGetMeQuery();
-    // const { data: updatedProfile, } = useUpdateStepQuestionsQuery();
+    const [updateStepQuestions] = useUpdateStepQuestionsMutation();
     const methods = useForm<ProfileForm>({
         resolver: zodResolver(profileSchema),
         defaultValues: {
-            // category: profile?.jobRole?.category ?? "",
-            // role: profile?.jobRole?.roleId ?? "",
-            // task: profile?.aiTask?.id ?? "",
-            // industry: profile?.industry?.id ?? "",
+            category: "",
+            role: "",
+            task: "",
+            industry: "",
         },
     });
 
@@ -424,9 +424,14 @@ export default function CompleteProfileWizard() {
     };
 
     const onSubmit: SubmitHandler<ProfileForm> = async (data) => {
-        // await updateProfile(data).unwrap();
-        // navigate(pagePaths.dashboard.subscriber, { replace: true });
-        console.log('submitted!!!')
+        try {
+            await updateStepQuestions({
+                aiTask: data.task, industry: data.industry, jobCategory: data.category, jobRole: data.role
+            }).unwrap();
+            navigate(pagePaths.dashboard.subscriber, { replace: true });
+        } catch (error) {
+            console.error('Failed to update profile:', error);
+        }
     };
 
     if (!isSuccess) return <p>Loading…</p>;
@@ -436,7 +441,7 @@ export default function CompleteProfileWizard() {
             <form onSubmit={handleSubmit(onSubmit)}>
                 {step === 1 && <Step1 onNext={() => next(['category', 'role'])} />}
                 {step === 2 && <Step2 onNext={() => next(['task'])} />}
-                {step === 3 && <Step3 onNext={() => handleSubmit(onSubmit)} />}
+                {step === 3 && <Step3 onNext={handleSubmit(onSubmit)} />}
             </form>
         </FormProvider>
     );

@@ -89,13 +89,14 @@ export const authApi = apiSlice.injectEndpoints({
             },
         }),
 
-        updateStepQuestions: builder.query<iUserProfile, void>({
-            query: () => ({
+        updateStepQuestions: builder.mutation<any, any>({
+            query: (body) => ({
                 url: API_AUTH_PATHS.ANS_STEP_QUESTIONS.path,
                 method: API_AUTH_PATHS.ANS_STEP_QUESTIONS.method,
+                body,
             }),
-            providesTags: ['UserProfile'],
-            transformResponse: (response: ApiResponse<iUserProfile>) => {
+            invalidatesTags: ['UserProfile'],
+            transformResponse: (response: ApiResponse<any>) => {
                 if (!response.success) throw new Error(response.message);
                 return response.data;
             },
@@ -118,7 +119,7 @@ export const {
     useRegisterMutation,
     useForgotPasswordMutation,
     useResetPasswordMutation,
-    
+
     useGetMeQuery,
-    useUpdateStepQuestionsQuery,
+    useUpdateStepQuestionsMutation,
 } = authApi;
