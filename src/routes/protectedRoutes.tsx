@@ -15,6 +15,7 @@ import { ProfileCompletionCheck } from "@/middleware/ProfileCompletionCheck";
 import AiAgentListPage from "@/pages/dashboard/Subscriber/AiAgents/AiAgentListPage";
 import AddAiAgentInitializationPage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentInitializationPage";
 import AddAiAgentPersonaPage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentPersonaPage";
+import AddAiAgentTemplatePage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentTemplatePage";
 
 export const protectedRoutes: RouteObject[] = [
     {
@@ -60,7 +61,7 @@ export const protectedRoutes: RouteObject[] = [
                     { path: "ai-agents", element: <AiAgentListPage />},
                     { path: "ai-agents/add/initialization", element: <AddAiAgentInitializationPage />},
                     { path: "ai-agents/add/persona", element: <AddAiAgentPersonaPage />},
-                    { path: "ai-agents/add/template", element: <AddAiAgentInitializationPage />},
+                    { path: "ai-agents/add/template", element: <AddAiAgentTemplatePage />},
                     { path: "ai-agents/add/workflow", element: <AddAiAgentInitializationPage />},
                 ],
             },
