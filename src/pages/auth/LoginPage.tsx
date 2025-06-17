@@ -64,14 +64,15 @@ const LoginPage = () => {
 
     return (
         <>
-            <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-[url('../images/log-bg.png')] bg-no-repeat bg-top bg-cente">
+            <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-[url('../images/log-bg.svg')] dark:bg-[url('../images/dark-log-bg.svg')] bg-no-repeat bg-top bg-cente">
                 <div className="w-full max-w-90 space-y-8">
                     <div className="text-center">
                         <a className="inline-flex items-center space-x-2" href="/">
-                            <img src="../images/bellagent-logo.png" alt="" className="max-w-[140px]"/>
+                            <img src="/images/bellagent-logo.svg" alt="" className="max-w-[140px] block dark:hidden"/>
+                            <img src="/images/bellagent-white-logo.svg" alt="" className="max-w-[140px] hidden dark:block"/>
                         </a>
-                        <h2 className="mt-6 text-[30px] leading-[38px] font-semibold text-center">Log in to your account</h2>
-                        <p className="mt-2.5 text-md leading-[24px] text-gray-600 font-normal">Welcome back! Please enter your details.</p>
+                        <h2 className="mt-6 text-gray-900 dark:text-white text-[30px] leading-[38px] font-semibold text-center">Log in to your account</h2>
+                        <p className="mt-2.5 text-md leading-[24px] text-gray-600 dark:text-white font-normal">Welcome back! Please enter your details.</p>
                     </div>
 
                     <div className="w-full">
@@ -84,8 +85,8 @@ const LoginPage = () => {
                             </div>
                         </div> */}
 
-                        <div className="items-center justify-center rounded-md bg-gray-50 grid grid-cols-2 mb-6 border border-gray-200" style={{ outline: 'none' }}>
-                            <Link to={pagePaths.auth.register} className="h-9 bg-transparent inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-semibold text-gray-500 hover:text-gray-700 transition-all outline-none shadow-none border-0 cursor-pointer">Sign Up</Link>
+                        <div className="items-center justify-center rounded-md bg-gray-50 dark:bg-[#2F333D] grid grid-cols-2 mb-6 border border-gray-200 dark:border-[#515151]" style={{ outline: 'none' }}>
+                            <Link to={pagePaths.auth.register} className="h-9 bg-transparent inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-semibold text-gray-500 dark:text-[#FBFAFF] hover:text-[var(--brand-500)] transition-all outline-none shadow-none border-0 cursor-pointer">Sign Up</Link>
                             <span data-state="active" className="h-9 bg-white inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-semibold text-gray-700 transition-all shadow-none border border-solid border-gray-300 outline-none cursor-default">Log In</span>
                         </div>
                         <div className="w-full">
@@ -99,7 +100,7 @@ const LoginPage = () => {
                                     
                                     <div className="flex items-start mb-4">
                                         <div className="inline-flex pr-2">
-                                            <label className="relative pl-6 text-gray-700 text-sm font-medium">
+                                            <label className="relative pl-6 text-gray-700 dark:text-white text-sm font-medium">
                                                 <input type="checkbox" className="opacity-0 absolute top-0 left-0 peer"/>
                                                 <span className="block w-4 h-4 rounded-sm border border-gray-300 absolute top-0.5 left-0 peer-checked:bg-[var(--brand-700)] 
                                                 
@@ -119,7 +120,7 @@ const LoginPage = () => {
                                         onClick={handleGoogleLogin}
                                         className="flex items-center justify-center gap-2 w-full py-2 min-h-11 bg-white text-gray-700 font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none border border-gray-300 mt-4"><img src="../images/icons/google-icon.svg" alt="" className="block h-6"/> Sign in with Google</button>
 
-                                    <p className="block text-center text-gray-600 text-sm font-normal mt-8">Don't have an account? <Link to={pagePaths.auth.register} className="text-brand-700 font-semibold cursor-pointer hover:underline">Sign up</Link></p>
+                                    <p className="block text-center text-gray-600 dark:text-white text-sm font-normal mt-8">Don't have an account? <Link to={pagePaths.auth.register} className="text-brand-700 font-semibold cursor-pointer hover:underline">Sign up</Link></p>
                                 </form>
                             </div>
                         </div>

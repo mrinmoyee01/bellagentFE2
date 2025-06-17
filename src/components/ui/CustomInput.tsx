@@ -30,7 +30,7 @@ const CustomInput = (props: Props) => {
     <div className="mb-4">
       <label
         htmlFor={name}
-        className="block text-sm text-gray-700 font-medium mb-1"
+        className="block text-sm text-gray-700 dark:text-white font-medium mb-1"
       >
         {label}
       </label>
@@ -42,7 +42,7 @@ const CustomInput = (props: Props) => {
           name={name}
           type={inputType}
           placeholder={placeholder || label}
-          className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
           {...restProps}
         />
 
@@ -50,7 +50,7 @@ const CustomInput = (props: Props) => {
           <button
             type="button"
             onClick={() => setShow((s) => !s)}
-            className="absolute inset-y-0 right-3 flex items-center"
+            className="absolute inset-y-0 right-3 flex items-center outline-none cursor-pointer"
             aria-label={show ? 'Hide password' : 'Show password'}
             tabIndex={-1}
           >

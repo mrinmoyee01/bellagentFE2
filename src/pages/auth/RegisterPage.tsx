@@ -62,10 +62,11 @@ const Step1 = ({ onNext }: { onNext: () => void }) => {
                     <div className="w-full max-w-90 space-y-8">
                         <div className="text-left">
                             <a className="inline-flex items-start space-x-2" href="/">
-                                <img src="../images/bellagent-logo.png" alt="" className="max-w-[140px]" />
+                                <img src="/images/bellagent-logo.svg" alt="" className="max-w-[140px] block dark:hidden"/>
+                                <img src="/images/bellagent-white-logo.svg" alt="" className="max-w-[140px] hidden dark:block"/>
                             </a>
-                            <h2 className="mt-6 text-[30px] leading-[38px] font-semibold text-left">Sign up</h2>
-                            <p className="mt-2.5 text-md leading-[24px] text-gray-600 font-normal">Start your 30-day free trial.</p>
+                            <h2 className="mt-6 text-gray-900 dark:text-white text-[30px] leading-[38px] font-semibold text-left">Sign up</h2>
+                            <p className="mt-2.5 text-md leading-[24px] text-gray-600 dark:text-white font-normal">Start your 30-day free trial.</p>
                         </div>
 
                         <div className="w-full">
@@ -83,7 +84,7 @@ const Step1 = ({ onNext }: { onNext: () => void }) => {
                                 onClick={handleGoogleLogin}
                                 className="flex items-center justify-center gap-2 w-full py-2 min-h-11 bg-white text-gray-700 font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none border border-gray-300 mt-4"><img src="../images/icons/google-icon.svg" alt="" className="block h-6" /> Sign up with Google</button>
 
-                            <p className="block text-center text-gray-600 text-sm font-normal mt-8">Already have an account? <Link to={pagePaths.auth.login} className="text-brand-700 font-semibold cursor-pointer hover:underline">Login</Link></p>
+                            <p className="block text-center text-gray-600 dark:text-white text-sm font-normal mt-8">Already have an account? <Link to={pagePaths.auth.login} className="text-brand-700 font-semibold cursor-pointer hover:underline">Login</Link></p>
                         </div>
                     </div>
                 </div>
