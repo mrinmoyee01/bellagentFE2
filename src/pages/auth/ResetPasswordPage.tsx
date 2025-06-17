@@ -25,7 +25,7 @@ type ResetForm = z.infer<typeof resetPasswordSchema>;
 const ResetPasswordPage = () => {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
-    const token = searchParams.get("token") || ""
+    const token = searchParams.get("access_token") || ""
 
     const [resetPassword, { isLoading }] = useResetPasswordMutation();
 

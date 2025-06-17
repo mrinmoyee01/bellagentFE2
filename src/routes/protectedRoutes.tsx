@@ -10,6 +10,13 @@ import { AdminOutlet } from "@/routes/outlets/AdminOutlet.tsx";
 import { SubscriberOutlet } from "@/routes/outlets/SubscriberOutlet.tsx";
 import AdminDashboardPage from "@/pages/dashboard/Admin/AdminDashboardPage";
 import SubscriberDashboardPage from "@/pages/dashboard/Subscriber/SubscriberDashboardPage";
+import CompleteProfileWizard from "@/pages/dashboard/Subscriber/CompleteProfilePage";
+import { ProfileCompletionCheck } from "@/middleware/ProfileCompletionCheck";
+import AiAgentListPage from "@/pages/dashboard/Subscriber/AiAgents/AiAgentListPage";
+import AddAiAgentInitializationPage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentInitializationPage";
+import AddAiAgentPersonaPage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentPersonaPage";
+import AddAiAgentTemplatePage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentTemplatePage";
+import AddAiAgentWorkFlowPage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlowPage";
 
 export const protectedRoutes: RouteObject[] = [
     {
@@ -22,7 +29,7 @@ export const protectedRoutes: RouteObject[] = [
                 element: <Navigate to="/dashboard/subscriber" replace />
             },
             {
-                path: "/dashboard/manager",
+                path: "manager",
                 element: lazyLoader(
                     () => import("@/pages/dashboard/ManagerDashboardPage"),
                     (Comp: React.ComponentType<any>) =>
@@ -30,7 +37,7 @@ export const protectedRoutes: RouteObject[] = [
                 )
             },
             {
-                path: "/dashboard/admin",
+                path: "admin",
                 element: <AdminOutlet />,
                 children: [
                     {
@@ -41,11 +48,26 @@ export const protectedRoutes: RouteObject[] = [
                 ],
             },
             {
-                path: "/dashboard/subscriber",
+                path: "subscriber",
                 element: <SubscriberOutlet />,
                 children: [
                     { index: true, element: <SubscriberDashboardPage /> },
-                    // add more user-only pages
+                    { path: "complete-profile", element: <ProfileCompletionCheck> <CompleteProfileWizard /> </ProfileCompletionCheck> },
+                    {
+                        path: "ai-agents",
+                        children: [
+                            { index: true, element: <AiAgentListPage /> },
+                            {
+                                path: "add",
+                                children: [
+                                    { index: true, element: <AddAiAgentInitializationPage /> },
+                                    { path: "persona", element: <AddAiAgentPersonaPage /> },
+                                    { path: "template", element: <AddAiAgentTemplatePage /> },
+                                    { path: "workflow", element: <AddAiAgentWorkFlowPage /> },
+                                ],
+                            },
+                        ],
+                    },
                 ],
             },
             { path: "*", element: <Navigate to={pagePaths.dashboard.root} replace /> },

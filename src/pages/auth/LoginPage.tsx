@@ -64,73 +64,68 @@ const LoginPage = () => {
 
     return (
         <>
-            <div className="min-h-screen flex flex-col items-center justify-center p-4">
-                <div className="w-full max-w-md space-y-8">
+            <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-[url('../images/log-bg.png')] bg-no-repeat bg-top bg-cente">
+                <div className="w-full max-w-90 space-y-8">
                     <div className="text-center">
                         <a className="inline-flex items-center space-x-2" href="/">
-                            <div className="bg-gradient-to-r from-brand-blue to-brand-purple rounded-md w-10 h-10 flex items-center justify-center text-white font-bold text-xl hidden">B</div>
-                            <span className="font-bold text-xl">Bellagent</span>
+                            <img src="../images/bellagent-logo.png" alt="" className="max-w-[140px]"/>
                         </a>
-                        <h2 className="mt-6 text-2xl font-bold">Welcome to Bellagent.com</h2>
-                        <p className="mt-2 text-sm text-gray-500">Build, deploy, and monetize your AI assistants</p>
+                        <h2 className="mt-6 text-[30px] leading-[38px] font-semibold text-center">Log in to your account</h2>
+                        <p className="mt-2.5 text-md leading-[24px] text-gray-600 font-normal">Welcome back! Please enter your details.</p>
                     </div>
 
-                    <div className="bg-white rounded-lg shadow-md p-6 border border-gray-200">
-                        <div className="mb-6">
-                            <button
-                                type="button"
-                                onClick={handleGoogleLogin}
-                                className="whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 border border-gray-200 hover:border-blue-300 bg-white hover:bg-blue-50 hover:shadow-sm h-10 px-4 py-2 w-full flex items-center justify-center gap-2">
-                                <svg data-lov-id="src/pages/Auth.tsx:391:18" data-lov-name="svg" data-component-path="src/pages/Auth.tsx" data-component-line="391" data-component-file="Auth.tsx" data-component-name="svg" data-component-content="%7B%22className%22%3A%22h-5%20w-5%22%7D" viewBox="0 0 24 24" className="h-5 w-5">
-                                    <path data-lov-id="src/pages/Auth.tsx:392:20" data-lov-name="path" data-component-path="src/pages/Auth.tsx" data-component-line="392" data-component-file="Auth.tsx" data-component-name="path" data-component-content="%7B%7D" fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"></path>
-                                    <path data-lov-id="src/pages/Auth.tsx:396:20" data-lov-name="path" data-component-path="src/pages/Auth.tsx" data-component-line="396" data-component-file="Auth.tsx" data-component-name="path" data-component-content="%7B%7D" fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"></path>
-                                    <path data-lov-id="src/pages/Auth.tsx:400:20" data-lov-name="path" data-component-path="src/pages/Auth.tsx" data-component-line="400" data-component-file="Auth.tsx" data-component-name="path" data-component-content="%7B%7D" fill="currentColor" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"></path>
-                                    <path data-lov-id="src/pages/Auth.tsx:404:20" data-lov-name="path" data-component-path="src/pages/Auth.tsx" data-component-line="404" data-component-file="Auth.tsx" data-component-name="path" data-component-content="%7B%7D" fill="currentColor" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"></path>
-                                </svg>
-                                Continue with Google
-                            </button>
-                        </div>
-
-                        <div className="relative mb-4">
+                    <div className="w-full">
+                        {/* <div className="relative mb-4">
                             <div className="absolute inset-0 flex items-center">
                                 <span className="w-full border-t border-gray-300"></span>
                             </div>
                             <div className="relative flex justify-center text-xs uppercase">
                                 <span className="bg-white px-2 text-gray-500">Or continue with</span>
                             </div>
+                        </div> */}
+
+                        <div className="items-center justify-center rounded-md bg-gray-50 grid grid-cols-2 mb-6 border border-gray-200" style={{ outline: 'none' }}>
+                            <Link to={pagePaths.auth.register} className="h-9 bg-transparent inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-semibold text-gray-500 hover:text-gray-700 transition-all outline-none shadow-none border-0 cursor-pointer">Sign Up</Link>
+                            <span data-state="active" className="h-9 bg-white inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-semibold text-gray-700 transition-all shadow-none border border-solid border-gray-300 outline-none cursor-default">Log In</span>
                         </div>
-
                         <div className="w-full">
-                            <div className="h-10 items-center justify-center rounded-md bg-gray-100 p-1 grid grid-cols-2 mb-6" style={{ outline: 'none' }}>
-                                <button type="button" role="tab" aria-selected="true" className="bg-white inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-white data-[state=active]:text-foreground data-[state=active]:shadow-sm">Sign In</button>
-                                <button type="button" role="tab" aria-selected="false" className="inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-white data-[state=active]:text-foreground data-[state=active]:shadow-sm">Sign Up</button>
-                            </div>
 
-                            <div className="mt-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" style={{ animationDuration: '0s' }}>
+                            <div className="mt-2" style={{ animationDuration: '0s' }}>
                                 <form className="mb-4" onSubmit={handleSubmit(handlerOnSubmit)}>
 
-                                    <div className="mb-6">
-                                        <CustomInput {...register("email")} label="Email" errMsg={errors.email?.message} />
-                                    </div>
-                                    <div className="mb-6">
-                                        <CustomInput {...register("password")} label="Password" type="password" errMsg={errors.password?.message} />
-                                        <div className="text-right mt-1">
-                                            <Link to={pagePaths.auth.forgotPassword} className="text-xs text-blue-700 hover:underline" > Forgot password? </Link>
+                                    <CustomInput {...register("email")} label="Email" errMsg={errors.email?.message} />
+                                
+                                    <CustomInput {...register("password")} label="Password" type="password" errMsg={errors.password?.message} />
+                                    
+                                    <div className="flex items-start mb-4">
+                                        <div className="inline-flex pr-2">
+                                            <label className="relative pl-6 text-gray-700 text-sm font-medium">
+                                                <input type="checkbox" className="opacity-0 absolute top-0 left-0 peer"/>
+                                                <span className="block w-4 h-4 rounded-sm border border-gray-300 absolute top-0.5 left-0 peer-checked:bg-[var(--brand-700)] 
+                                                
+                                                before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"></span>Remember for 30 days
+                                            </label>
                                         </div>
+                                        <Link to={pagePaths.auth.forgotPassword} className="text-sm text-brand-700 font-semibold hover:underline ml-auto" > Forgot password? </Link>
                                     </div>
                                     <button
                                         type="submit"
-                                        className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium transition"
-                                        disabled={isLoading}
-                                    >
+                                        className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
+                                        disabled={isLoading}>
                                         {isLoading ? 'Logging in…' : 'Login'}
                                     </button>
+                                    <button
+                                        type="button"
+                                        onClick={handleGoogleLogin}
+                                        className="flex items-center justify-center gap-2 w-full py-2 min-h-11 bg-white text-gray-700 font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none border border-gray-300 mt-4"><img src="../images/icons/google-icon.svg" alt="" className="block h-6"/> Sign in with Google</button>
+
+                                    <p className="block text-center text-gray-600 text-sm font-normal mt-8">Don't have an account? <Link to={pagePaths.auth.register} className="text-brand-700 font-semibold cursor-pointer hover:underline">Sign up</Link></p>
                                 </form>
                             </div>
                         </div>
                     </div>
 
-                    <p className="text-center text-sm text-gray-500">By continuing, you agree to our Terms of Service and Privacy Policy.</p>
+                    {/* <p className="text-center text-sm text-gray-500">By continuing, you agree to our Terms of Service and Privacy Policy.</p> */}
                 </div>
             </div>
 

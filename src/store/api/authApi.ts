@@ -6,6 +6,7 @@ import type {
     iForgotPasswordRequest,
     iResetPasswordRequest,
     iUser,
+    iUserProfile,
 } from "@/types/authTypes";
 import type { ApiResponse } from "@/types";
 import { API_AUTH_PATHS } from "@/configs/endpoints";
@@ -87,6 +88,29 @@ export const authApi = apiSlice.injectEndpoints({
                 if (!response.success) throw new Error(response.message);
             },
         }),
+
+        updateStepQuestions: builder.mutation<any, any>({
+            query: (body) => ({
+                url: API_AUTH_PATHS.ANS_STEP_QUESTIONS.path,
+                method: API_AUTH_PATHS.ANS_STEP_QUESTIONS.method,
+                body,
+            }),
+            invalidatesTags: ['UserProfile', 'User'],
+            transformResponse: (response: ApiResponse<any>) => {
+                if (!response.success) throw new Error(response.message);
+                return response.data;
+            },
+        }),
+
+        getMe: builder.query<ApiResponse<iUser>, void>({
+            query: () => ({
+                url: API_AUTH_PATHS.GET_ME.path,
+                method: API_AUTH_PATHS.GET_ME.method,
+            }),
+            providesTags: ['User'],
+            // No transform necessary — return raw response
+            transformResponse: (response: ApiResponse<iUser>) => response,
+        }),
     })
 });
 
@@ -95,4 +119,7 @@ export const {
     useRegisterMutation,
     useForgotPasswordMutation,
     useResetPasswordMutation,
+
+    useGetMeQuery,
+    useUpdateStepQuestionsMutation,
 } = authApi;

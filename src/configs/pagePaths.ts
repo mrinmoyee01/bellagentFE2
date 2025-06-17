@@ -12,5 +12,11 @@ export const pagePaths = {
         manager: "/dashboard/manager",
         subscriber: "/dashboard/subscriber"
     },
+    aiAgent: {
+        list: "/ai-agents",
+        create: "/ai-agents/add",
+        update: "/ai-agents/:id",
+    },
     notFound: "/404"
 };
+Object.freeze(pagePaths)
