@@ -11,6 +11,7 @@ import { SubscriberOutlet } from "@/routes/outlets/SubscriberOutlet.tsx";
 import AdminDashboardPage from "@/pages/dashboard/Admin/AdminDashboardPage";
 import SubscriberDashboardPage from "@/pages/dashboard/Subscriber/SubscriberDashboardPage";
 import CompleteProfileWizard from "@/pages/dashboard/Subscriber/CompleteProfilePage";
+import { ProfileCompletionCheck } from "@/middleware/ProfileCompletionCheck";
 
 export const protectedRoutes: RouteObject[] = [
     {
@@ -46,7 +47,13 @@ export const protectedRoutes: RouteObject[] = [
                 element: <SubscriberOutlet />,
                 children: [
                     { index: true, element: <SubscriberDashboardPage /> },
-                    { path: "complete-profile", element: <CompleteProfileWizard /> },
+                    {
+                        path: "complete-profile", element: (
+                            <ProfileCompletionCheck>
+                                <CompleteProfileWizard />
+                            </ProfileCompletionCheck>
+                        )
+                    },
                 ],
             },
             { path: "*", element: <Navigate to={pagePaths.dashboard.root} replace /> },

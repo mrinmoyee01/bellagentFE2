@@ -42,26 +42,29 @@ type FormValues = z.infer<typeof registerSchema>;
 
 // 1) Schema for just the profile fields
 const profileSchema = z.object({
-    category: z.string().min(1, "Please pick a category"),
-    role: z.string().min(1, "Please select a role"),
-    task: z.string().min(1, "Please select a task"),
-    industry: z.string().min(1, "Please select an industry"),
+    role: z.string({
+        required_error: "Please select any one",
+        invalid_type_error: "Please select any one",
+    }).min(1, "Please select any one"),
+    category: z.string({
+        required_error: "Please pick a category",
+        invalid_type_error: "Please pick a category",
+    })
+        .min(1, "Please pick a category"),
+
+    task: z.string({
+        required_error: "Please select any one",
+        invalid_type_error: "Please select any one",
+    }).min(1, "Please select any one"),
+    industry: z.string({
+        required_error: "Please select any one",
+        invalid_type_error: "Please select any one",
+    }).min(1, "Please select any one"),
 });
 type ProfileForm = z.infer<typeof profileSchema>;
 
 // 2) Step components for each page
 const Step1 = ({ onNext }: { onNext(): void }) => {
-    // const { register, formState: { errors } } = useFormContext<ProfileForm>();
-    // const { data: jobCategories = [] } = useGetJobCategoriesQuery();
-    // const [active, setActive] = useState(jobCategories[0]?.id);
-    // const { setValue } = useFormContext<ProfileForm>();
-
-    // useEffect(() => {
-    //     if (jobCategories.length && !active) {
-    //         setActive(jobCategories[0].id);
-    //         setValue("category", jobCategories[0].id, { shouldTouch: true });
-    //     }
-    // }, [jobCategories]);
     const { register, setValue, formState: { errors }, trigger, clearErrors } = useFormContext<FormValues>();
     const { data: jobCategories = [], isLoading, } = useGetJobCategoriesQuery();
     const [activeCatId, setActiveCatId] = useState<string>("");
@@ -403,7 +406,7 @@ const Step3 = ({ onNext }: { onNext(): void }) => {
 // 3) The overall wizard
 export default function CompleteProfileWizard() {
     const navigate = useNavigate();
-     const { data: profileResponse, isLoading } = useGetMeQuery();
+    const { data: profileResponse, isLoading, refetch } = useGetMeQuery();
     const [updateStepQuestions] = useUpdateStepQuestionsMutation();
     const methods = useForm<ProfileForm>({
         resolver: zodResolver(profileSchema),
@@ -438,6 +441,7 @@ export default function CompleteProfileWizard() {
             await updateStepQuestions({
                 aiTask: data.task, industry: data.industry, jobCategory: data.category, jobRole: data.role
             }).unwrap();
+            await refetch();
             navigate(pagePaths.dashboard.subscriber, { replace: true });
         } catch (error) {
             console.error('Failed to update profile:', error);

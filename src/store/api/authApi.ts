@@ -95,7 +95,7 @@ export const authApi = apiSlice.injectEndpoints({
                 method: API_AUTH_PATHS.ANS_STEP_QUESTIONS.method,
                 body,
             }),
-            invalidatesTags: ['UserProfile'],
+            invalidatesTags: ['UserProfile', 'User'],
             transformResponse: (response: ApiResponse<any>) => {
                 if (!response.success) throw new Error(response.message);
                 return response.data;
