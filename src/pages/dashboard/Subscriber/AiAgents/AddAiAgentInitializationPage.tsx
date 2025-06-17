@@ -2,7 +2,6 @@ import SubscriberLeftPanel from "@/components/ui/SubscriberLeftPanel";
 import { useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { pagePaths } from "@/configs/pagePaths";
 import { CustomInput, CustomTextArea } from "@/components";
 import { useForm } from "react-hook-form";
 

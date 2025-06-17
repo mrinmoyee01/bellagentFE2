@@ -23,7 +23,7 @@ const CustomTextArea = (props: Props) => {
         id={name}
         placeholder={placeholder || label}
         name={name}
-        className="w-full h-35 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+        className={"w-full h-35 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"}
         {...restProps}
       ></textarea>
       {errMsg && (
