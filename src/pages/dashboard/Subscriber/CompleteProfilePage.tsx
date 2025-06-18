@@ -164,9 +164,14 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
                                     value={r.id}
                                     {...register("role")}
                                     onChange={() => {
-                                        setValue("role", r.id, { shouldTouch: true });
-                                        clearErrors("role");
-                                        setSubmitted(false);
+                                        if (normalizedSearch) {
+                                            selectRoleFromSearch(r.id, r.parentCategory.id);
+                                        } else {
+                                            // normal tab pick
+                                            setValue("role", r.id, { shouldTouch: true });
+                                            clearErrors("role");
+                                            setSubmitted(false);
+                                        }
                                     }}
                                     className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
                                 <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
