@@ -44,6 +44,15 @@ import {
     Bell,
 } from "lucide-react";
 
+const adminMenuList = [
+    { text: "Dashboard", icon: <Home size={20} />, to: "/dashboard/admin" },
+    { text: "Roles", icon: <RefreshCw size={20} />, to: "/roles" },
+    { text: "Permissions", icon: <GridIcon size={20} />, to: "/permissions" },
+    { text: "Managers", icon: <Edit2 size={20} />, to: "/managers" },
+    { text: "Subscribers", icon: <CreditCard size={20} />, to: "/subscribers" },
+    { text: "Settings", icon: <FileText size={20} />, to: "/settings" },
+]
+
 const drawerWidth = 240;
 export default function AdminDashboardPage() {
     // const dispatch = useDispatch();
@@ -83,14 +92,7 @@ export default function AdminDashboardPage() {
                 </Toolbar>
                 <Divider />
                 <List>
-                    {[
-                        { text: "Dashboard", icon: <Home size={20} />, to: "/dashboard/admin" },
-                        { text: "UI Elements", icon: <RefreshCw size={20} />, to: "#" },
-                        { text: "Tables", icon: <GridIcon size={20} />, to: "#" },
-                        { text: "Forms", icon: <Edit2 size={20} />, to: "#" },
-                        { text: "Cards", icon: <CreditCard size={20} />, to: "#" },
-                        { text: "Modal", icon: <FileText size={20} />, to: "#" },
-                    ].map(({ text, icon, to }) => (
+                    {adminMenuList.map(({ text, icon, to }) => (
                         <ListItem key={text} disablePadding>
                             <ListItemButton onClick={() => navigate(to)}>
                                 <ListItemIcon>{icon}</ListItemIcon>
