@@ -29,29 +29,27 @@ import {
 
 import { useTheme } from "@mui/material/styles";
 
-// lucide-react icons
 import {
     Home,
-    RefreshCw,
-    Grid as GridIcon,
-    Edit2,
-    CreditCard,
-    FileText,
+    UserCog,
+    Key,
+    UserCheck,
     Users,
     ShoppingCart,
     Package,
     DollarSign,
+    Settings,
     Bell,
 } from "lucide-react";
 
 const adminMenuList = [
     { text: "Dashboard", icon: <Home size={20} />, to: "/dashboard/admin" },
-    { text: "Roles", icon: <RefreshCw size={20} />, to: "/roles" },
-    { text: "Permissions", icon: <GridIcon size={20} />, to: "/permissions" },
-    { text: "Managers", icon: <Edit2 size={20} />, to: "/managers" },
-    { text: "Subscribers", icon: <CreditCard size={20} />, to: "/subscribers" },
-    { text: "Settings", icon: <FileText size={20} />, to: "/settings" },
-]
+    { text: "Roles", icon: <UserCog size={20} />, to: "/roles" },
+    { text: "Permissions", icon: <Key size={20} />, to: "/permissions" },
+    { text: "Managers", icon: <UserCheck size={20} />, to: "/managers" },
+    { text: "Subscribers", icon: <Users size={20} />, to: "/subscribers" },
+    { text: "Settings", icon: <Settings size={20} />, to: "/settings" },
+];
 
 const drawerWidth = 240;
 export default function AdminDashboardPage() {
