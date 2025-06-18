@@ -1,4 +1,4 @@
-import { motion, AnimatePresence } from "framer-motion";
+import {motion, AnimatePresence, type Easing} from "framer-motion";
 import { useLocation } from "react-router-dom";
 import { type ReactNode, Suspense } from "react";
 import PageLoader from "@/components/PageLoader";
@@ -6,22 +6,22 @@ import PageLoader from "@/components/PageLoader";
 const variants = {
     initial: {
         opacity: 0,
-        filter: "blur(0px)", // keep clean
+        filter: "blur(0px)",
     },
     animate: {
         opacity: 1,
         filter: "blur(0px)",
         transition: {
             duration: 0.5,
-            ease: "easeOut",
+            ease: [0.42, 0, 1, 1] as Easing, // 👈 cast here
         },
     },
     exit: {
         opacity: 0,
-        filter: "blur(2px)", // slight blur only on exit
+        filter: "blur(2px)",
         transition: {
             duration: 0.9,
-            ease: "easeIn",
+            ease: [0.42, 0, 1, 1] as Easing, // 👈 cast here too
         },
     },
 };

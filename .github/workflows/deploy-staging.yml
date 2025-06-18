@@ -27,6 +27,7 @@ jobs:
           echo "VITE_ENCRYPTION_KEY=${{ secrets.STAGING_VITE_ENCRYPTION_KEY }}" >> .env
           echo "VITE_SUPABASE_URL=${{ secrets.STAGING_VITE_SUPABASE_URL }}" >> .env
           echo "VITE_SUPABASE_ANON_KEY=${{ secrets.STAGING_VITE_SUPABASE_ANON_KEY }}" >> .env
+          echo "VITE_INTEGRATION_WORKSPACE_JWT_TOKEN=${{ secrets.STAGING_INTEGRATION_WORKSPACE_JWT_TOKEN }}" >> .env
 
       - name: Install Dependencies and Build
         run: |
@@ -41,7 +42,7 @@ jobs:
           port: ${{ vars.STAGING_SERVER_PORT }}
           key: ${{ secrets.STAGING_SERVER_SSH_KEY }}
           script: |
-            rm -rf /home/ubuntu/BELLAGENT_FE2/*
+            rm -rf /var/www/html/BELLAGENT_FE2/*
 
       - name: Deploy via SCP to Staging
         uses: appleboy/scp-action@master
@@ -51,4 +52,4 @@ jobs:
           port: ${{ vars.STAGING_SERVER_PORT }}
           key: ${{ secrets.STAGING_SERVER_SSH_KEY }}
           source: "dist/**"
-          target: "/home/ubuntu/BELLAGENT_FE2/"
+          target: "/var/www/html/BELLAGENT_FE2/"

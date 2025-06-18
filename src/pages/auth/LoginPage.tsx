@@ -15,10 +15,6 @@ const loginSchema = z.object({
     password: z
         .string()
         .min(8, "Password must be at least 8 characters")
-        .regex(
-            /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/,
-            "Password must contain a lowercase, uppercase, number & special charecter"
-        ),
 });
 
 type typeLoginFormInputs = z.infer<typeof loginSchema>;

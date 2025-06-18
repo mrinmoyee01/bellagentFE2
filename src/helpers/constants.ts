@@ -1,5 +1,5 @@
 export const USER_ROLES = {
-    ADMIN: 'super_admin',
+    ADMIN: 'admin',
     MANAGER: 'manager',
     SUBSCRIBER: 'subscriber',
 } as const;
