@@ -3,7 +3,7 @@ import { FormProvider, useForm, useFormContext, type SubmitHandler } from 'react
 import { z } from "zod";
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useGetMeQuery, useUpdateStepQuestionsMutation } from "@/store/api/authApi";
-import { useGetJobCategoriesQuery, useGetAiTasksQuery, useGetIndustriesQuery } from "@/store/api/masterDataApi";
+import { useGetJobCategoriesQuery, useGetAiTasksQuery, useGetIndustriesQuery, useCreateJobCategoryMutation, useCreateJobRoleMutation, } from "@/store/api/masterDataApi";
 import { useState, useEffect } from "react";
 import { pagePaths } from "@/configs/pagePaths";
 
@@ -34,6 +34,10 @@ type ProfileForm = z.infer<typeof profileSchema>;
 const Step1 = ({ onNext }: { onNext(): void }) => {
     const { register, setValue, formState: { errors }, trigger, clearErrors } = useFormContext<ProfileForm>();
     const { data: jobCategories = [], isLoading, } = useGetJobCategoriesQuery();
+
+    const [createJobCategory] = useCreateJobCategoryMutation();
+    const [createJobRole] = useCreateJobRoleMutation();
+
     const [activeCatId, setActiveCatId] = useState<string>("");
     const [submitted, setSubmitted] = useState(false);
 
@@ -59,9 +63,33 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
                 ...r,
                 parentCategory: cat,
             }));
-
         return all.concat(matched);
     }, [] as any[]) : []
+
+    const handleAddRole = async () => {
+        const roleName = search.trim();
+        // find or create "Other" category
+        let otherCat = jobCategories.find(c => ["other", "others"].includes(c.name.trim().toLowerCase()));
+        if (!otherCat) {
+            const newCat = await createJobCategory({ name: "Other" }).unwrap();
+            otherCat = newCat;
+        }
+        // create the new role under that category
+        const newRole = await createJobRole({
+            name: roleName,
+            description: 'sample description',
+            isActive: true,
+            categoryId: otherCat.id
+        }).unwrap();
+
+        // select it, clear search, switch back to tabs
+        setValue("category", otherCat.id, { shouldTouch: true });
+        setValue("role", newRole.id, { shouldTouch: true });
+        clearErrors(["category", "role"]);
+        setActiveCatId(otherCat.id);
+        setSearch("");
+        setSubmitted(false);
+    };
 
 
 
@@ -155,6 +183,18 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
 
                 {!normalizedSearch && <h3 className="text-gray-900 text-[26px] font-semibold"> {jobCategories.find(j => j.id === activeCatId)?.name} </h3>}
                 <div className="flex flex-wrap items-start mx-[-15px]">
+                    {normalizedSearch && matchingRoles.length === 0 && (
+                        <div className="text-center mt-4">
+                            <p className="text-gray-600">No matching roles found.</p>
+                            <button
+                                type="button"
+                                onClick={handleAddRole}
+                                className="mt-2 px-4 py-2 bg-brand-600 text-white rounded-md"
+                            >
+                                Add "{search}" as a new role
+                            </button>
+                        </div>
+                    )}
 
                     {(normalizedSearch ? matchingRoles : rolesForActiveCat).map(r => (
                         <div key={r.id} className="inline-flex px-[15px] py-2 w-1/2 ">
@@ -184,12 +224,12 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
 
 
                 <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] my-8"></div>
-                <div className="flex justify-center">
+                {!(normalizedSearch && matchingRoles.length === 0) && <div className="flex justify-center">
                     <button
                         onClick={onLocalNext}
                         type="button"
                         className="w-90 max-w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Next</button>
-                </div>
+                </div>}
             </div>
         </div >
 
