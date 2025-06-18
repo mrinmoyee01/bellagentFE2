@@ -45,11 +45,37 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
         }
     }, [jobCategories, activeCatId]);
 
-    const activeRoles = jobCategories
-            ?.find(c => c.id === activeCatId)
-            ?.roles
-            ?.filter(r => r.name.toLowerCase().includes(search.toLowerCase()))
-        ?? [];
+    const normalizedSearch = search.trim().toLowerCase();
+
+    // 2a) Roles for the active tab (normal mode)
+    const rolesForActiveCat = jobCategories
+        ?.find(c => c.id === activeCatId)
+        ?.roles || []
+
+    const matchingRoles = normalizedSearch ? jobCategories.reduce((all, cat) => {
+        const matched = cat?.roles
+            ?.filter(r => r.name.toLowerCase().includes(normalizedSearch))
+            .map(r => ({
+                ...r,
+                parentCategory: cat,
+            }));
+
+        return all.concat(matched);
+    }, [] as any[]) : []
+
+
+
+    const selectRoleFromSearch = (roleId: string, categoryId: string) => {
+        // set both fields in form
+        setValue("category", categoryId, { shouldTouch: true });
+        setValue("role", roleId, { shouldTouch: true });
+        clearErrors(["category", "role"]);
+
+        // switch back to tab view
+        setActiveCatId(categoryId);
+        setSearch("");
+        setSubmitted(false);
+    };
 
     const pickCategory = (id: string) => {
         setActiveCatId(id);
@@ -107,12 +133,12 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
                             <img src="/images/search-icon-thin.svg" alt="" className="w-5.5 h-5.5" />
                         </button>
                         <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-[#F3F3F3] dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11" placeholder="Search"
-                               value={search}
-                               onChange={e => setSearch(e.target.value)}
+                            value={search}
+                            onChange={e => setSearch(e.target.value)}
                         />
                     </div>
                 </div>
-                <div className="flex flex-wrap gap-x-4 gap-y-2.5 justify-center items-start mt-7">
+                {!normalizedSearch && <div className="flex flex-wrap gap-x-4 gap-y-2.5 justify-center items-start mt-7">
                     <input type="hidden" {...register("category")} />
                     {jobCategories
                         .filter(jc => jc.name.toLowerCase().includes(search.toLowerCase()))
@@ -123,14 +149,14 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
                                 className={`inline-flex items-center justify-center px-5 py-2 text-gray-600 text-md font-normal border border-[#999] rounded-full min-w-20 cursor-pointer transition duration-400 ${jc.id === activeCatId ? 'text-white bg-brand-600' : 'hover:bg-gray-100'}`}
                             > {jc.name} </button>
                         ))}
-                </div>
+                </div>}
 
                 <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] my-8"></div>
 
-                <h3 className="text-gray-900 text-[26px] font-semibold"> {jobCategories.find(j => j.id === activeCatId)?.name} </h3>    {/* Selected product */}
+                {!normalizedSearch && <h3 className="text-gray-900 text-[26px] font-semibold"> {jobCategories.find(j => j.id === activeCatId)?.name} </h3>}
                 <div className="flex flex-wrap items-start mx-[-15px]">
 
-                    {activeRoles.map(r => (
+                    {(normalizedSearch ? matchingRoles : rolesForActiveCat).map(r => (
                         <div key={r.id} className="inline-flex px-[15px] py-2 w-1/2 ">
                             <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
                                 <input
@@ -213,8 +239,8 @@ const Step2 = ({ onNext }: { onNext(): void }) => {
                             <img src="/images/search-icon-thin.svg" alt="" className="w-5.5 h-5.5" />
                         </button>
                         <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-[#F3F3F3] dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11" placeholder="Search"
-                               value={search}
-                               onChange={e => setSearch(e.target.value)}
+                            value={search}
+                            onChange={e => setSearch(e.target.value)}
                         />
                     </div>
                 </div>
@@ -313,7 +339,7 @@ const Step3 = ({ onNext }: { onNext(): void }) => {
                             <img src="/images/search-icon-thin.svg" alt="" className="w-5.5 h-5.5" />
                         </button>
                         <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-[#F3F3F3] dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11" placeholder="Search"
-                               value={search} onChange={e => setSearch(e.target.value)}
+                            value={search} onChange={e => setSearch(e.target.value)}
                         />
                     </div>
                 </div>
