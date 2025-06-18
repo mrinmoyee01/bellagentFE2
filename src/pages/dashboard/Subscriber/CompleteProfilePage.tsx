@@ -33,7 +33,7 @@ type ProfileForm = z.infer<typeof profileSchema>;
 // 2) Step components for each page
 const Step1 = ({ onNext }: { onNext(): void }) => {
     const { register, setValue, formState: { errors }, trigger, clearErrors } = useFormContext<ProfileForm>();
-    const { data: jobCategories = [], isLoading, } = useGetJobCategoriesQuery();
+    const { data: jobCategories = [], isLoading, refetch } = useGetJobCategoriesQuery();
 
     const [createJobCategory] = useCreateJobCategoryMutation();
     const [createJobRole] = useCreateJobRoleMutation();
@@ -82,6 +82,8 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
             categoryId: otherCat.id
         }).unwrap();
 
+        await refetch();
+        
         // select it, clear search, switch back to tabs
         setValue("category", otherCat.id, { shouldTouch: true });
         setValue("role", newRole.id, { shouldTouch: true });
