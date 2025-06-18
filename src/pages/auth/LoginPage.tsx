@@ -1,3 +1,5 @@
+import {ThemeSwitcher2} from "@/components/ThemeSwitcher2.tsx";
+
 import { Link, useNavigate } from "react-router-dom";
 import { CustomInput } from "@/components";
 import { z } from "zod";
@@ -60,7 +62,8 @@ const LoginPage = () => {
 
     return (
         <>
-            <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-[url('../images/log-bg.svg')] dark:bg-[url('../images/dark-log-bg.svg')] bg-no-repeat bg-top bg-cente">
+            <div className="min-h-screen flex flex-col items-center justify-center p-4 pt-15 bg-[url('../images/log-bg.svg')] dark:bg-[url('../images/dark-log-bg.svg')] bg-no-repeat bg-top bg-cente">
+                <ThemeSwitcher2 className="fixed top-2 md:top-4 right-2 md:right-4"/>
                 <div className="w-full max-w-90 space-y-8">
                     <div className="text-center">
                         <a className="inline-flex items-center space-x-2" href="/">
