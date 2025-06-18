@@ -3,7 +3,7 @@ import { FormProvider, useForm, useFormContext, type SubmitHandler } from 'react
 import { z } from "zod";
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useGetMeQuery, useUpdateStepQuestionsMutation } from "@/store/api/authApi";
-import { useGetJobCategoriesQuery, useGetAiTasksQuery, useGetIndustriesQuery } from "@/store/api/masterDataApi";
+import { useGetJobCategoriesQuery, useGetAiTasksQuery, useGetIndustriesQuery, useCreateJobCategoryMutation, useCreateJobRoleMutation, } from "@/store/api/masterDataApi";
 import { useState, useEffect } from "react";
 import { pagePaths } from "@/configs/pagePaths";
 
@@ -33,10 +33,14 @@ type ProfileForm = z.infer<typeof profileSchema>;
 // 2) Step components for each page
 const Step1 = ({ onNext }: { onNext(): void }) => {
     const { register, setValue, formState: { errors }, trigger, clearErrors } = useFormContext<ProfileForm>();
-    const { data: jobCategories = [], isLoading, } = useGetJobCategoriesQuery();
+    const { data: jobCategories = [], isLoading, refetch } = useGetJobCategoriesQuery();
+
+    const [createJobCategory] = useCreateJobCategoryMutation();
+    const [createJobRole] = useCreateJobRoleMutation();
+
     const [activeCatId, setActiveCatId] = useState<string>("");
     const [submitted, setSubmitted] = useState(false);
-
+    const [isAddingRole, setIsAddingRole] = useState(false);
     const [search, setSearch] = useState<string>("");
 
     useEffect(() => {
@@ -45,11 +49,66 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
         }
     }, [jobCategories, activeCatId]);
 
-    const activeRoles = jobCategories
-            ?.find(c => c.id === activeCatId)
-            ?.roles
-            ?.filter(r => r.name.toLowerCase().includes(search.toLowerCase()))
-        ?? [];
+    const normalizedSearch = search.trim().toLowerCase();
+
+    // 2a) Roles for the active tab (normal mode)
+    const rolesForActiveCat = jobCategories
+        ?.find(c => c.id === activeCatId)
+        ?.roles || []
+
+    const matchingRoles = normalizedSearch ? jobCategories.reduce((all, cat) => {
+        const matched = cat?.roles
+            ?.filter(r => r.name.toLowerCase().includes(normalizedSearch))
+            .map(r => ({
+                ...r,
+                parentCategory: cat,
+            }));
+        return all.concat(matched);
+    }, [] as any[]) : []
+
+    const handleAddRole = async () => {
+        if (isAddingRole) return;
+        setIsAddingRole(true);
+        const roleName = search.trim();
+        // find or create "Other" category
+        let otherCat = jobCategories.find(c => ["other", "others"].includes(c.name.trim().toLowerCase()));
+        if (!otherCat) {
+            const newCat = await createJobCategory({ name: "Other" }).unwrap();
+            otherCat = newCat;
+        }
+        // create the new role under that category
+        const newRole = await createJobRole({
+            name: roleName,
+            description: 'sample description',
+            isActive: true,
+            categoryId: otherCat.id
+        }).unwrap();
+
+        await refetch();
+
+        // select it, clear search, switch back to tabs
+        setValue("category", otherCat.id, { shouldTouch: true });
+        setValue("role", newRole.id, { shouldTouch: true });
+        clearErrors(["category", "role"]);
+        setActiveCatId(otherCat.id);
+        setSearch("");
+        setSubmitted(false);
+        setIsAddingRole(false);
+    };
+
+
+
+    const selectRoleFromSearch = (roleId: string, categoryId: string) => {
+        // set both fields in form
+        setValue("category", categoryId, { shouldTouch: true });
+        setValue("role", roleId, { shouldTouch: true });
+        clearErrors(["category", "role"]);
+
+        // switch back to tab view
+        setActiveCatId(categoryId);
+        setSearch("");
+        setSubmitted(false);
+    };
 
     const pickCategory = (id: string) => {
         setActiveCatId(id);
@@ -107,12 +166,12 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
                             <img src="/images/search-icon-thin.svg" alt="" className="w-5.5 h-5.5" />
                         </button>
                         <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-[#F3F3F3] dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11" placeholder="Search"
-                               value={search}
-                               onChange={e => setSearch(e.target.value)}
+                            value={search}
+                            onChange={e => setSearch(e.target.value)}
                         />
                     </div>
                 </div>
-                <div className="flex flex-wrap gap-x-4 gap-y-2.5 justify-center items-start mt-7">
+                {!normalizedSearch && <div className="flex flex-wrap gap-x-4 gap-y-2.5 justify-center items-start mt-7">
                     <input type="hidden" {...register("category")} />
                     {jobCategories
                         .filter(jc => jc.name.toLowerCase().includes(search.toLowerCase()))
@@ -123,14 +182,27 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
                                 className={`inline-flex items-center justify-center px-5 py-2 text-gray-600 text-md font-normal border border-[#999] rounded-full min-w-20 cursor-pointer transition duration-400 ${jc.id === activeCatId ? 'text-white bg-brand-600' : 'hover:bg-gray-100'}`}
                             > {jc.name} </button>
                         ))}
-                </div>
+                </div>}
 
                 <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] my-8"></div>
 
-                <h3 className="text-gray-900 text-[26px] font-semibold"> {jobCategories.find(j => j.id === activeCatId)?.name} </h3>    {/* Selected product */}
+                {!normalizedSearch && <h3 className="text-gray-900 text-[26px] font-semibold"> {jobCategories.find(j => j.id === activeCatId)?.name} </h3>}
                 <div className="flex flex-wrap items-start mx-[-15px]">
+                    {normalizedSearch && matchingRoles.length === 0 && (
+                        <div className="text-center mt-4">
+                            <p className="text-gray-600">No matching roles found.</p>
+                            <button
+                                type="button"
+                                onClick={handleAddRole}
+                                disabled={isAddingRole}
+                                className="mt-2 px-4 py-2 bg-brand-600 text-white rounded-md"
+                            >
+                                {isAddingRole ? "Adding…" : `Add "${search}" as a new role`}
+                            </button>
+                        </div>
+                    )}
 
-                    {activeRoles.map(r => (
+                    {(normalizedSearch ? matchingRoles : rolesForActiveCat).map(r => (
                         <div key={r.id} className="inline-flex px-[15px] py-2 w-1/2 ">
                             <label className="relative inline-flex items-center cursor-pointer text-gray-600 text-md font-normal pl-8">
                                 <input
@@ -138,9 +210,14 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
                                     value={r.id}
                                     {...register("role")}
                                     onChange={() => {
-                                        setValue("role", r.id, { shouldTouch: true });
-                                        clearErrors("role");
-                                        setSubmitted(false);
+                                        if (normalizedSearch) {
+                                            selectRoleFromSearch(r.id, r.parentCategory.id);
+                                        } else {
+                                            // normal tab pick
+                                            setValue("role", r.id, { shouldTouch: true });
+                                            clearErrors("role");
+                                            setSubmitted(false);
+                                        }
                                     }}
                                     className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
                                 <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] rounded-full transition absolute top-0 left-0 peer-checked:border-white peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
@@ -153,12 +230,12 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
 
 
                 <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] my-8"></div>
-                <div className="flex justify-center">
+                {!(normalizedSearch && matchingRoles.length === 0) && <div className="flex justify-center">
                     <button
                         onClick={onLocalNext}
                         type="button"
                         className="w-90 max-w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Next</button>
-                </div>
+                </div>}
             </div>
         </div >
 
@@ -213,8 +290,8 @@ const Step2 = ({ onNext }: { onNext(): void }) => {
                             <img src="/images/search-icon-thin.svg" alt="" className="w-5.5 h-5.5" />
                         </button>
                         <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-[#F3F3F3] dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11" placeholder="Search"
-                               value={search}
-                               onChange={e => setSearch(e.target.value)}
+                            value={search}
+                            onChange={e => setSearch(e.target.value)}
                         />
                     </div>
                 </div>
@@ -313,7 +390,7 @@ const Step3 = ({ onNext }: { onNext(): void }) => {
                             <img src="/images/search-icon-thin.svg" alt="" className="w-5.5 h-5.5" />
                         </button>
                         <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-[#F3F3F3] dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11" placeholder="Search"
-                               value={search} onChange={e => setSearch(e.target.value)}
+                            value={search} onChange={e => setSearch(e.target.value)}
                         />
                     </div>
                 </div>
