@@ -40,7 +40,7 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
 
     const [activeCatId, setActiveCatId] = useState<string>("");
     const [submitted, setSubmitted] = useState(false);
-
+    const [isAddingRole, setIsAddingRole] = useState(false);
     const [search, setSearch] = useState<string>("");
 
     useEffect(() => {
@@ -67,6 +67,8 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
     }, [] as any[]) : []
 
     const handleAddRole = async () => {
+        if (isAddingRole) return;
+        setIsAddingRole(true);
         const roleName = search.trim();
         // find or create "Other" category
         let otherCat = jobCategories.find(c => ["other", "others"].includes(c.name.trim().toLowerCase()));
@@ -83,7 +85,7 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
         }).unwrap();
 
         await refetch();
-        
+
         // select it, clear search, switch back to tabs
         setValue("category", otherCat.id, { shouldTouch: true });
         setValue("role", newRole.id, { shouldTouch: true });
@@ -91,6 +93,7 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
         setActiveCatId(otherCat.id);
         setSearch("");
         setSubmitted(false);
+        setIsAddingRole(false);
     };
 
 
@@ -191,9 +194,10 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
                             <button
                                 type="button"
                                 onClick={handleAddRole}
+                                disabled={isAddingRole}
                                 className="mt-2 px-4 py-2 bg-brand-600 text-white rounded-md"
                             >
-                                Add "{search}" as a new role
+                                {isAddingRole ? "Adding…" : `Add "${search}" as a new role`}
                             </button>
                         </div>
                     )}
