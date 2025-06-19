@@ -6,24 +6,10 @@ import {
 import React, { useState } from 'react';
 
 const DeploymentPage = () => {
-    const data = `{You are an AI assistant designed to evaluate inbound sales inquiries.
+    const data = `{<scrip
+src=”https://buildmaas/wijdch/agent_123.js”>
+</script>}`;
 
-Please analyze the following message and determine the sender's intent, interest level, and tone. Based on the analysis, return a structured response with the following fields: 1. qualification_status: "qualified" or "unqualified" 2. confidence_score: an integer from 0 to 100, reflecting how confident you are in the qualification 3. summary: a 1–2 sentence summary of the sender's message and inferred intent Instructions: - - If the confidence_score is greater than or equal to 85, mark the lead as "qualified". - If the confidence_score is below 85, mark the lead as "unqualified". - Use your best judgment based on the content and tone of the message. Context: - Channel: {{channel_name}} - Sender ID: {{sender_id}} - Message: "{{message_content}}" [USER_CUSTOM_INSTRUCTIONS]  Return the output as a valid JSON object with the fields: qualification_status, confidence_score, and summary.}`;
-
-    const [open, whatsappDialogOpen] = useState(false);
-    const whatsappDialogClose = () => whatsappDialogOpen(false);
-    
-    const [configureopen, configureDialogOpen] = useState(false);
-    const configureDialogClose = () => configureDialogOpen(false);
-
-    const [automateopen, automateDialogOpen] = useState(false);
-    const automateDialogClose = () => automateDialogOpen(false);
-
-    const [automateRecordopen, automateRecordDialogOpen] = useState(false);
-    const automateRecordDialogClose = () => automateRecordDialogOpen(false);
-
-    const [qualifiedopen, qualifiedDialogOpen] = useState(false);
-    const qualifiedDialogClose = () => qualifiedDialogOpen(false);
 
     return (
         <>
@@ -111,215 +97,70 @@ Please analyze the following message and determine the sender's intent, interest
                     <div className="flex justify-end">
                         <ThemeSwitcher2 />
                     </div>
-                    <div className="flex items-center border-b-1 border-b-gray-200 pb-5">
-                        <h2 className="text-gray-900 text-lg font-semibold pr-4">Start creating AI Agents</h2>
+                    <div className="flex items-center border-b-1 border-b-gray-200 dark:border-b-gray-700 pb-5">
+                        <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Start creating AI Agents</h2>
                         <div className="ml-auto">
                             <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200">
                                 <img src="../images/icons/dots-vertical.svg" alt="" className="w-5" />
                             </button>
                         </div>
                     </div>
-                    <div className="flex items-start justify-center border-b-1 border-b-gray-200 py-5 gap-4">
-                        <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 hover:bg-[var(--brand-500)] text-gray-900 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Agent Initialization</button>
-                        <img src="../images/icons/arrow-right.svg" alt="" className="w-5 self-center"/>
-                        <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 hover:bg-[var(--brand-500)] text-gray-900 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Agent Persona</button>
-                        <img src="../images/icons/arrow-right.svg" alt="" className="w-5 self-center"/>
-                        <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 hover:bg-[var(--brand-500)] text-gray-900 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Workflow</button>
-                        <img src="../images/icons/arrow-right.svg" alt="" className="w-5 self-center"/>
+                    <div className="flex items-start justify-center border-b-1 border-b-gray-200 dark:border-b-gray-700 py-5 gap-4">
+                        <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-700 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Agent Initialization</button>
+                        <img src="../images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert"/>
+                        <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-700 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Agent Persona</button>
+                        <img src="../images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert"/>
+                        <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-700 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Workflow</button>
+                        <img src="../images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert"/>
                         <button type="button" className="py-2 px-3 min-h-11 bg-brand-500 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Deployment</button>                        
                     </div>
                     <div className="flex gap-8 mt-8">
-                        <div className="basis-1/2 border border-gray-400 rounded rounded-2.5 p-6">
-                            
+                        <div className="flex flex-col basis-1/2 border border-gray-400 rounded rounded-2.5 p-6">
+                            <h2 className="flex items-start text-gray-900 dark:text-white text-md font-semibold mb-2.5">
+                                <img src="/images/icons/chat-widget-icon.svg" alt="" className="w-5 h-auto mr-2 mt-0.5"/>
+                                <span>Chat Widget</span>
+                            </h2>
+                            <div className="mb-4">
+                                <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Add a chat  widget to your website that opens in the corner</label>                        
+                                <div>
+                                    <div className="w-full h-24 overflow-auto px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                        <pre className="text-gray-500 dark:text-gray-200 text-sm font-normal !leading-[24px] whitespace-pre-wrap">{data}</pre>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-600 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none mt-auto">Copy Code (Available After Creation)</button>
                         </div>
-                        <div className="basis-1/2">Child 2</div>
+
+                        <div className="flex flex-col basis-1/2 border border-gray-400 rounded rounded-2.5 p-6">
+                            <h2 className="flex items-start text-gray-900 dark:text-white text-md font-semibold mb-2.5">
+                                <img src="/images/icons/chat-widget-icon.svg" alt="" className="w-5 h-auto mr-2 mt-0.5"/>
+                                <span>Share Link</span>
+                            </h2>
+                            <div className="mb-4">
+                                <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Share this link for users to chat with your agent</label>                        
+                                <div>
+                                    <input
+                                    name=""
+                                    type="text"
+                                    placeholder="Enter link"
+                                    value="https://buildmaas/wijdch/agent_123.js”"
+                                    className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+                                </div>
+                            </div>
+                            <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-600 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none mt-auto">Copy Link (Available After Creation)</button>
+                        </div>
                     </div>
-                    
+
+                    <div className="flex justify-between gap-4 mt-8">
+                        <button 
+                        type="button"
+                        className="py-2 px-3 min-h-11 min-w-30 border border-gray-400 text-gray-600 font-semibold hover:bg-gray-300 hover:border-gray-300 hover:text-gray-800 dark:text-gray-400 rounded-[8px] transition cursor-pointer outline-none">Back</button>
+                        <button 
+                        type="button"
+                        className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Create Agent</button>
+                    </div>                    
                 </div>
             </div>
-
-
-            {/* WHATSAPP DIALOG */}
-            <Dialog 
-                open={open}
-                onClose={whatsappDialogClose}
-                PaperProps={{
-                    sx: {
-                        width: '100%',
-                        maxWidth: '328px',
-                        borderRadius: '10px',
-                    },
-                }}
-            >
-                <DialogTitle>WhatsApp Login</DialogTitle>
-                <DialogContent>
-                    <div className="mb-4">
-                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Enter Phone number</label>
-                        <div>
-                            <input
-                            name=""
-                            type="number"
-                            placeholder="+1  000 000 0000"
-                            className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 
-
-                            appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"/>
-                        </div>
-                    </div>
-                    <button
-                        type="submit"
-                        className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none" onClick={whatsappDialogClose}>Submit</button>
-                </DialogContent>
-            </Dialog>
-
-            
-            {/* Configure DIALOG */}
-            <Dialog 
-                open={configureopen}
-                onClose={configureDialogClose}
-                PaperProps={{
-                    sx: {
-                        width: '100%',
-                        maxWidth: '984px',
-                        borderRadius: '10px',
-                    }
-                }}
-            >
-                <DialogTitle>Configure your AI Analyzer</DialogTitle>
-                <DialogContent>
-                    <div className="mb-4">
-                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Prompt</label>
-                        <div>
-                            <div className="w-full h-86 overflow-auto px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <pre className="text-gray-500 dark:text-gray-200 text-sm font-normal !leading-[24px] whitespace-pre-wrap">{data}</pre>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="flex justify-center">
-                        <button
-                        type="submit"
-                        className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none" onClick={configureDialogClose}>Submit</button>
-                    </div>
-                </DialogContent>
-            </Dialog>
-
-            
-            {/* AUTOMATE DIALOG */}
-            <Dialog 
-                open={automateopen}
-                onClose={automateDialogClose}
-                PaperProps={{
-                    sx: {
-                        width: '100%',
-                        maxWidth: '328px',
-                        borderRadius: '10px',
-                    }
-                }}
-            >
-                <DialogTitle>Automate CRM Record</DialogTitle>
-                <DialogContent>
-                    <div className="mb-4">
-                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Enter Email Address </label>
-                        <div>
-                            <input
-                            name=""
-                            type="text"
-                            placeholder="Email"
-                            className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"/>
-                        </div>
-                    </div>
-                    <button
-                        type="submit"
-                        className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none" onClick={() => automateRecordDialogOpen(true)} >Submit</button>
-                </DialogContent>
-            </Dialog>
-
-            
-            {/* AUTOMATE RECORD DIALOG */}
-            <Dialog 
-                open={automateRecordopen}
-                onClose={automateRecordDialogClose}
-                PaperProps={{
-                    sx: {
-                        width: '100%',
-                        maxWidth: '784px',
-                        borderRadius: '10px',
-                    }
-                }}
-            >
-                <DialogTitle>CRM record leads will have Data Fields</DialogTitle>
-                <DialogContent>
-                    <div className="border-t border-b border-solid border-gray-300 py-8 mb-5">
-                        <div className="flex flex-wrap -mx-3">
-                            <div className="flex flex-wrap p-3 w-1/3">
-                                <span className="text-gray-700 dark:text-gray-200 text-sm !leading-[21px] font-semibold py-1.5 pr-2">Name (if available)</span>
-                                <span className="text-gray-700 dark:text-gray-200 text-md !leading-[21px] py-1.5">John Doe</span>
-                            </div>
-                            <div className="flex flex-wrap p-3 w-2/3">
-                                <span className="text-gray-700 dark:text-gray-200 text-sm !leading-[21px] font-semibold py-1.5 pr-2">Source channel</span>
-                                <span className="text-gray-700 dark:text-gray-300 text-md !leading-[21px] py-1.5">WhatsApp</span>
-                            </div>
-                            <div className="flex flex-wrap p-3 w-1/3">
-                                <span className="text-gray-700 dark:text-gray-200 text-sm !leading-[21px] font-semibold py-1.5 pr-2">Qualification score</span>
-                                <span className="text-gray-700 dark:text-gray-300 text-md !leading-[21px] py-1.5">30</span>
-                            </div>
-                            <div className="flex flex-wrap p-3 w-2/3">
-                                <span className="text-gray-700 dark:text-gray-200 text-sm !leading-[21px] font-semibold py-1.5 pr-2">Unique identifiers (email or phone)</span>
-                                <span className="text-gray-700 dark:text-gray-300 text-md !leading-[21px] py-1.5">+1 888 222 9999</span>
-                            </div>
-                            <div className="flex flex-wrap p-3 w-full">
-                                <span className="text-gray-700 dark:text-gray-200 text-sm !leading-[21px] font-semibold py-1.5 pr-2">Summary of the lead's message</span>
-                                <span className="text-gray-700 dark:text-gray-300 text-md !leading-[21px]">It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="flex justify-center">
-                        <button
-                        type="submit"
-                        className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none" onClick={configureDialogClose}>Submit</button>
-                    </div>
-                </DialogContent>
-            </Dialog>
-
-
-            
-            {/* QUALIFIED DIALOG */}
-            <Dialog 
-                open={qualifiedopen}
-                onClose={qualifiedDialogClose}
-                PaperProps={{
-                    sx: {
-                        width: '100%',
-                        maxWidth: '506px',
-                        borderRadius: '10px',
-                    }
-                }}
-            >
-                <DialogTitle>Qualified lead conversion</DialogTitle>
-                <DialogContent>
-                    <div className="mb-4">
-                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Link</label>
-                        <div>
-                            <input
-                            name=""
-                            type="text"
-                            placeholder="Enter link"
-                            value="Calendly/dummylink.com"
-                            className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"/>
-                        </div>
-                    </div>
-                    <div className="mb-4">
-                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Note</label>
-                        <div>
-                            <div className="w-full h-30 overflow-auto px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <pre className="text-gray-500 dark:text-gray-200 text-sm font-normal !leading-[24px] whitespace-pre-wrap">{data}</pre>
-                            </div>
-                        </div>
-                    </div>
-                    <button
-                        type="submit"
-                        className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none" onClick={whatsappDialogClose}>Submit</button>
-                </DialogContent>
-            </Dialog>
             
         </>
     );
