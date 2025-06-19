@@ -104,7 +104,7 @@ Please analyze the following message and determine the sender's intent, interest
                         <div className="flex flex-col h-full justify-center flex-1 items-center py-8">
                             <div className="flex flex-wrap w-full gap-6">
                                 <div className="flex flex-col w-[calc(25%-24px)]">                                    
-                                    <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-3 relative min-h-full">
+                                    <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-1.25 min-h-21 relative min-h-full">
                                         <h3 className="text-gray-900 dark:text-white text-xs font-semibold pr-5">Select Channel</h3>
                                         <div className="inline-flex ml-auto absolute top-2 right-2">
                                             <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600">
@@ -118,7 +118,7 @@ Please analyze the following message and determine the sender's intent, interest
                                 </div>
 
                                 <div className="flex flex-col w-[calc(25%-24px)]">
-                                    <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-3 relative min-h-full">
+                                    <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-1.25 min-h-21 relative min-h-full">
                                         <h3 className="text-gray-900 dark:text-white text-xs font-semibold pr-5">Configure your AI Analyzer</h3>
                                         <div className="inline-flex ml-auto absolute top-2 right-2">
                                             <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600">
@@ -132,7 +132,7 @@ Please analyze the following message and determine the sender's intent, interest
                                 </div>
                                 
                                 <div className="flex flex-col w-[calc(25%-24px)]">
-                                    <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-3 relative min-h-full">
+                                    <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-1.25 min-h-21 relative min-h-full">
                                         <div className="inline-flex ml-auto absolute top-2 right-2">
                                             <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600">
                                                 <img src="../images/icons/edit-dots-dark-icon.svg" alt="" className="w-3.5 dark:filter dark:brightness-0 dark:invert" />
@@ -146,7 +146,7 @@ Please analyze the following message and determine the sender's intent, interest
                                 </div>
 
                                 <div className="flex flex-col w-[calc(25%-24px)]">                                    
-                                    <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-3 relative min-h-full">
+                                    <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-1.25 min-h-21 relative min-h-full">
                                         <div className="inline-flex ml-auto absolute top-2 right-2">
                                             <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600">
                                                 <img src="../images/icons/edit-dots-dark-icon.svg" alt="" className="w-3.5 dark:filter dark:brightness-0 dark:invert" />
