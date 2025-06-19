@@ -1,14 +1,9 @@
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
-import {
-  Dialog, DialogTitle, DialogContent,
-  DialogContentText, DialogActions, Button
-} from '@mui/material';
-import React, { useState } from 'react';
 
-const DeploymentPage = () => {
-    const data = `{<scrip
-src=”https://buildmaas/wijdch/agent_123.js”>
-</script>}`;
+const AddAiAgentDeploymentPage = () => {
+    const data = `{<scrip 
+    src=”https://buildmaas/wijdch/agent_123.js”>
+    </script>}`;
 
 
     return (
@@ -166,4 +161,4 @@ src=”https://buildmaas/wijdch/agent_123.js”>
     );
 };
 
-export default DeploymentPage;
+export default AddAiAgentDeploymentPage
