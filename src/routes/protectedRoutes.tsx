@@ -67,7 +67,7 @@ export const protectedRoutes: RouteObject[] = [
                                     { path: "template/:id", element: <AddAiAgentTemplatePage /> },
                                     { path: "workflow/:id", element: <AddAiAgentWorkFlowPage /> },
                                     { path: "canvas/:id", element: <AddAiAgentCanvasPage /> },
-                                    { path: "deployment/:id", element: <AddAiAgentDeploymentPage /> },
+                                    { path: "deploy/:id", element: <AddAiAgentDeploymentPage /> },
                                 ],
                             },
                         ],
