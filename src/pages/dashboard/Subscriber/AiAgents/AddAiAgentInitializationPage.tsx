@@ -4,20 +4,25 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CustomInput, CustomTextArea } from "@/components";
 import { useForm } from "react-hook-form";
+import { useCreateAiAgentStepOneMutation } from "@/store/api/aiAgentApi";
 
 const initSchema = z.object({
     agentName: z
         .string()
-        .min(2, "Agent name must be at least 2 characters"),
+        .min(3, "Agent name must be at least 3 characters")
+        .max(50, "Agent name can be at most 50 characters")
+        .regex(/^[A-Za-z0-9\- ]+$/, "Only letters, numbers, spaces and dashes allowed"),
     agentDescription: z
         .string()
-        .min(10, "Description must be at least 10 characters"),
+        .min(10, "Description must be at least 10 characters")
+        .max(250, "Description can be at most 250 characters"),
 });
 type InitFormValues = z.infer<typeof initSchema>;
 
 const AddAiAgentInitializationPage = () => {
     const navigate = useNavigate();
-    const { register, handleSubmit, trigger, getValues, formState: { errors, isSubmitting }, } = useForm<InitFormValues>({
+    const [createStepOne, { isLoading }] = useCreateAiAgentStepOneMutation();
+    const { register, handleSubmit, formState: { errors, isSubmitting }, } = useForm<InitFormValues>({
         resolver: zodResolver(initSchema),
         mode: "onSubmit",
         reValidateMode: "onChange",
@@ -27,20 +32,17 @@ const AddAiAgentInitializationPage = () => {
         },
     });
 
-    const handleOnSubmit = async () => {
-        const valid = await trigger(["agentName", "agentDescription"]);
-        if (!valid) return;
-
-        const { agentName, agentDescription } = getValues();
-        if (agentName && agentDescription) {
+    const handleOnSubmit = async (data: InitFormValues) => {
+        try {
+            await createStepOne({
+                name: data.agentName,
+                description: data.agentDescription,
+            }).unwrap();
             navigate("/dashboard/subscriber/ai-agents/add/persona");
+        } catch (e) {
+            //   toast.error("Unable to save agent. Please try again.");
+            console.log(e)
         }
-
-        // TODO: persist these values in context or call your API:
-        // await createAgentInitialization({ agentName, agentDescription }).unwrap();
-
-        // 4) Navigate to Persona step
-        // You can swap this literal path for a pagePaths constant if you have one:
     };
 
     return (
@@ -91,7 +93,7 @@ const AddAiAgentInitializationPage = () => {
                             </div>
                             <div className="flex items-center justify-center">
                                 <button disabled={isSubmitting} type="submit" className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none min-w-90">
-                                    {isSubmitting ? "Saving…" : "Next"}
+                                    {isLoading ? "Saving…" : "Next"}
                                 </button>
                             </div>
                         </div>

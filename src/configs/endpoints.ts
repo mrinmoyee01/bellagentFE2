@@ -45,15 +45,15 @@ export const API_MASTER_DATA_PATHS = {
 
 
 export const API_AI_AGENT_PATHS = {
-    CREATE_STEP_ONE: { path: "/api/ai-agent", method: "POST" },
-    UPDATE_PERSONA: (id: string) => ({ path: `/api/ai-agent/${id}/persona`, method: "PATCH" }),
+    CREATE_STEP_ONE: { path: "/ai-agent", method: "POST" },
+    UPDATE_PERSONA: (id: string) => ({ path: `/ai-agent/${id}/persona`, method: "PATCH" }),
     // Step 2.1: (add a file‐upload separate endpoint here)
     // Step 3+4: (template/integration patches can go here)
-    UPDATE_FINAL: (id: string) => ({ path: `/api/ai-agent/${id}/final`, method: "PATCH" }),
+    UPDATE_FINAL: (id: string) => ({ path: `/ai-agent/${id}/final`, method: "PATCH" }),
 
     // full CRUD
-    GET_ALL: { path: "/api/ai-agent", method: "GET" },
-    GET_ONE: (id: string) => ({ path: `/api/ai-agent/${id}`, method: "GET" }),
-    UPDATE: (id: string) => ({ path: `/api/ai-agent/${id}`, method: "PATCH" }),
-    DELETE: (id: string) => ({ path: `/api/ai-agent/${id}`, method: "DELETE" }),
+    GET_ALL: { path: "/ai-agent", method: "GET" },
+    GET_ONE: (id: string) => ({ path: `/ai-agent/${id}`, method: "GET" }),
+    UPDATE: (id: string) => ({ path: `/ai-agent/${id}`, method: "PATCH" }),
+    DELETE: (id: string) => ({ path: `/ai-agent/${id}`, method: "DELETE" }),
 } as const;
