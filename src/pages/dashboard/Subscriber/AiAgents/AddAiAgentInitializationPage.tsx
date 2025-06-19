@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { CustomInput, CustomTextArea } from "@/components";
 import { useForm } from "react-hook-form";
 import { useCreateAiAgentStepOneMutation } from "@/store/api/aiAgentApi";
+import { pagePaths } from "@/configs/pagePaths";
 
 const initSchema = z.object({
     agentName: z
@@ -38,7 +39,7 @@ const AddAiAgentInitializationPage = () => {
                 name: data.agentName,
                 description: data.agentDescription,
             }).unwrap();
-            navigate(`/dashboard/subscriber/ai-agents/add/persona/${newAgent.id}`);
+            navigate(pagePaths.aiAgent.addPersona(newAgent.id))
         } catch (e) {
             //   toast.error("Unable to save agent. Please try again.");
             console.log(e)
