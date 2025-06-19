@@ -207,6 +207,9 @@ html.light {
         color: var(--foreground);
         font-family: var(--font-sans);
     }
+    body *{
+        font-family: var(--font-sans) !important;
+    }
 }
 
 /* Component Layer */
@@ -509,5 +512,14 @@ html.light {
     .text-xs {
         font-size: var(--text-xs-size);
         line-height: var(--text-xs-leading);
+    }
+}
+
+.MuiDialog-container{
+    .MuiDialog-paper {
+      @apply bg-white dark:bg-gray-800;
+    }
+    .MuiDialogTitle-root{
+      @apply text-gray-900 dark:text-white text-lg font-semibold text-center;
     }
 }
