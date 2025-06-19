@@ -1,9 +1,11 @@
 import SubscriberLeftPanel from "@/components/ui/SubscriberLeftPanel";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CustomTextArea } from "@/components";
+import { useUpdateAiAgentPersonaMutation } from "@/store/api/aiAgentApi";
+import { pagePaths } from "@/configs/pagePaths";
 
 const personaSchema = z.object({
     personaDescription: z
@@ -14,12 +16,13 @@ const personaSchema = z.object({
 type PersonaFormValues = z.infer<typeof personaSchema>;
 
 const AddAiAgentPersonaPage = () => {
+    const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+    const [updatePersona, { isLoading }] = useUpdateAiAgentPersonaMutation();
 
     const {
         register,
         handleSubmit,
-        trigger,
         formState: { errors },
     } = useForm<PersonaFormValues>({
         resolver: zodResolver(personaSchema),
@@ -30,11 +33,18 @@ const AddAiAgentPersonaPage = () => {
         },
     });
 
-    const onSubmit = async () => {
-        const valid = await trigger("personaDescription");
-        if (!valid) return;
+    const onSubmit = async (data: PersonaFormValues) => {
+        try {
+            const result = await updatePersona({
+                id: id!,
+                changes: { personaDescription: data.personaDescription },
+            }).unwrap();
 
-        navigate("/dashboard/subscriber/ai-agents/add/template");
+            console.log("Updated persona:", result);
+            navigate(pagePaths.aiAgent.addTemplate(id!));
+        } catch (err) {
+            console.error(err);
+        }
     };
 
 
@@ -74,7 +84,12 @@ const AddAiAgentPersonaPage = () => {
                             />
                         </div>
                         <div className="flex items-center justify-center">
-                            <button type="submit" className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none min-w-90">Next</button>
+                            <button
+                                type="submit"
+                                disabled={isLoading}
+                                className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none min-w-90">
+                                {isLoading ? "Saving…" : "Next"}
+                            </button>
                         </div>
                     </form>
 
