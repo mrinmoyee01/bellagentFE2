@@ -1,0 +1,45 @@
+export interface iAiAgent {
+    id: string;
+    userId: string;
+    name: string;
+    description: string;
+    personaDescription?: string;
+    inboundLeadTemplate?: { id: string; name: string };
+    connectorChannel?: { id: string; name: string };
+    crmMailId?: string;
+    crmPayload?: Record<string, any>;
+    calendyLink?: string;
+    calendyNote?: string;
+    isPublish: boolean;
+    createdAt: string;
+    updatedAt: string;
+}
+
+export interface iCreateAiAgentStepOneRequest {
+    name: string;
+    description: string;
+}
+
+export interface iUpdatePersonaRequest {
+    personaDescription: string;
+}
+
+export interface iUpdateFinalStepRequest {
+    connectorChannelId: string;
+    crmMailId: string;
+    crmPayload?: Record<string, any>;
+    calendyLink?: string;
+    calendyNote?: string;
+}
+
+export interface iUpdateAiAgentRequest {
+    name?: string;
+    description?: string;
+    personaDescription?: string;
+    inboundLeadTemplate?: string;
+    connectorChannel?: string;
+    crmMailId?: string;
+    crmPayload?: Record<string, any>;
+    calendyLink?: string;
+    calendyNote?: string;
+}
