@@ -34,11 +34,11 @@ const AddAiAgentInitializationPage = () => {
 
     const handleOnSubmit = async (data: InitFormValues) => {
         try {
-            await createStepOne({
+            const newAgent = await createStepOne({
                 name: data.agentName,
                 description: data.agentDescription,
             }).unwrap();
-            navigate("/dashboard/subscriber/ai-agents/add/persona");
+            navigate(`/dashboard/subscriber/ai-agents/add/persona/${newAgent.id}`);
         } catch (e) {
             //   toast.error("Unable to save agent. Please try again.");
             console.log(e)

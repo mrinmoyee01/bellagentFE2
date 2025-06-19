@@ -13,9 +13,9 @@ export const pagePaths = {
         subscriber: "/dashboard/subscriber"
     },
     aiAgent: {
-        list: "/ai-agents",
-        create: "/ai-agents/add",
-        update: "/ai-agents/:id",
+        list: "/dashboard/subscriber/ai-agents",
+        create: "/dashboard/subscriber/ai-agents/add",
+        update: "/dashboard/subscriber/ai-agents/:id",
     },
     notFound: "/404"
 };
