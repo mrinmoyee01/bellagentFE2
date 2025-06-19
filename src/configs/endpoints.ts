@@ -4,7 +4,7 @@ export const API_AUTH_PATHS = {
 
     FORGOT_PASSWORD: { path: "/auth/forgot-password", method: "POST" },
     RESET_PASSWORD: { path: "/auth/reset-password", method: "POST" },
-    
+
     ANS_STEP_QUESTIONS: { path: "/user/profile", method: "POST" },
     GET_ME: { path: "/user/profile/me", method: "GET" },
 
@@ -41,4 +41,19 @@ export const API_MASTER_DATA_PATHS = {
         UPDATE: (id: string) => ({ path: `/master-data/industries/${id}`, method: "PATCH" }),
         DELETE: (id: string) => ({ path: `/master-data/industries/${id}`, method: "DELETE" }),
     },
+} as const;
+
+
+export const API_AI_AGENT_PATHS = {
+    CREATE_STEP_ONE: { path: "/api/ai-agent", method: "POST" },
+    UPDATE_PERSONA: (id: string) => ({ path: `/api/ai-agent/${id}/persona`, method: "PATCH" }),
+    // Step 2.1: (add a file‐upload separate endpoint here)
+    // Step 3+4: (template/integration patches can go here)
+    UPDATE_FINAL: (id: string) => ({ path: `/api/ai-agent/${id}/final`, method: "PATCH" }),
+
+    // full CRUD
+    GET_ALL: { path: "/api/ai-agent", method: "GET" },
+    GET_ONE: (id: string) => ({ path: `/api/ai-agent/${id}`, method: "GET" }),
+    UPDATE: (id: string) => ({ path: `/api/ai-agent/${id}`, method: "PATCH" }),
+    DELETE: (id: string) => ({ path: `/api/ai-agent/${id}`, method: "DELETE" }),
 } as const;

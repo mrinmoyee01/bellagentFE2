@@ -1,3 +1,4 @@
+import { API_AI_AGENT_PATHS } from "@/configs/endpoints";
 import { apiSlice } from "@/store/slices/apiSlice";
 import type {
     iAiAgent,
@@ -10,11 +11,10 @@ import type { ApiResponse } from "@/types";
 
 export const aiAgentApi = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
-        // 1. List all agents
         getAiAgents: builder.query<iAiAgent[], void>({
             query: () => ({
-                url: "/api/ai-agent",
-                method: "GET",
+                url: API_AI_AGENT_PATHS.GET_ALL.path,
+                method: API_AI_AGENT_PATHS.GET_ALL.method,
             }),
             transformResponse: (res: ApiResponse<iAiAgent[]>) => {
                 if (!res.success) throw new Error(res.message);
@@ -23,11 +23,11 @@ export const aiAgentApi = apiSlice.injectEndpoints({
             providesTags: ["AiAgent"],
         }),
 
-        // 2. Get single agent
+        // 2️⃣ fetch one
         getAiAgent: builder.query<iAiAgent, string>({
             query: (id) => ({
-                url: `/api/ai-agent/${id}`,
-                method: "GET",
+                url: API_AI_AGENT_PATHS.GET_ONE(id).path,
+                method: API_AI_AGENT_PATHS.GET_ONE(id).method,
             }),
             transformResponse: (res: ApiResponse<iAiAgent>) => {
                 if (!res.success) throw new Error(res.message);
@@ -36,14 +36,13 @@ export const aiAgentApi = apiSlice.injectEndpoints({
             providesTags: (_res, _err, id) => [{ type: "AiAgent" as const, id }],
         }),
 
-        // 3. Step 1: Create (name + description)
         createAiAgentStepOne: builder.mutation<
             iAiAgent,
             iCreateAiAgentStepOneRequest
         >({
             query: (body) => ({
-                url: "/api/ai-agent",
-                method: "POST",
+                url: API_AI_AGENT_PATHS.CREATE_STEP_ONE.path,
+                method: API_AI_AGENT_PATHS.CREATE_STEP_ONE.method,
                 body,
             }),
             transformResponse: (res: ApiResponse<iAiAgent>) => {
@@ -53,14 +52,13 @@ export const aiAgentApi = apiSlice.injectEndpoints({
             invalidatesTags: ["AiAgent"],
         }),
 
-        // 4. Step 2: Update persona
         updateAiAgentPersona: builder.mutation<
             { id: string; personaDescription: string },
             { id: string; changes: iUpdatePersonaRequest }
         >({
             query: ({ id, changes }) => ({
-                url: `/api/ai-agent/${id}/persona`,
-                method: "PATCH",
+                url: API_AI_AGENT_PATHS.UPDATE_PERSONA(id).path,
+                method: API_AI_AGENT_PATHS.UPDATE_PERSONA(id).method,
                 body: changes,
             }),
             transformResponse: (res: ApiResponse<{ id: string; personaDescription: string }>) => {
@@ -70,18 +68,13 @@ export const aiAgentApi = apiSlice.injectEndpoints({
             invalidatesTags: (_res, _err, { id }) => [{ type: "AiAgent" as const, id }],
         }),
 
-        // 5. Step 2.1 is file-upload — handle that separately in your UI/formik/upload hook
-
-        // 6. Step 3 & 4: (you may add template & integration mutations here)
-
-        // 7. Step 5: Final step (connector + CRM + publish)
         updateAiAgentFinal: builder.mutation<
             { id: string; isPublish: boolean },
             { id: string; changes: iUpdateFinalStepRequest }
         >({
             query: ({ id, changes }) => ({
-                url: `/api/ai-agent/${id}/final`,
-                method: "PATCH",
+                url: API_AI_AGENT_PATHS.UPDATE_FINAL(id).path,
+                method: API_AI_AGENT_PATHS.UPDATE_FINAL(id).method,
                 body: changes,
             }),
             transformResponse: (res: ApiResponse<{ id: string; isPublish: boolean }>) => {
@@ -91,14 +84,13 @@ export const aiAgentApi = apiSlice.injectEndpoints({
             invalidatesTags: (_res, _err, { id }) => [{ type: "AiAgent" as const, id }],
         }),
 
-        // 8. Full update (if you need it)
         updateAiAgent: builder.mutation<
             iAiAgent,
             { id: string; changes: iUpdateAiAgentRequest }
         >({
             query: ({ id, changes }) => ({
-                url: `/api/ai-agent/${id}`,
-                method: "PATCH",
+                url: API_AI_AGENT_PATHS.UPDATE(id).path,
+                method: API_AI_AGENT_PATHS.UPDATE(id).method,
                 body: changes,
             }),
             transformResponse: (res: ApiResponse<iAiAgent>) => {
@@ -108,11 +100,10 @@ export const aiAgentApi = apiSlice.injectEndpoints({
             invalidatesTags: (_res, _err, { id }) => [{ type: "AiAgent" as const, id }],
         }),
 
-        // 9. Delete
         deleteAiAgent: builder.mutation<void, string>({
             query: (id) => ({
-                url: `/api/ai-agent/${id}`,
-                method: "DELETE",
+                url: API_AI_AGENT_PATHS.DELETE(id).path,
+                method: API_AI_AGENT_PATHS.DELETE(id).method,
             }),
             transformResponse: (res: ApiResponse<null>) => {
                 if (!res.success) throw new Error(res.message);
