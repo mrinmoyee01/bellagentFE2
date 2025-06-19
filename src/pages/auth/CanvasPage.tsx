@@ -112,7 +112,7 @@ Please analyze the following message and determine the sender's intent, interest
                         <ThemeSwitcher2 />
                     </div>
                     <div className="flex items-center  pb-5">
-                        <h2 className="text-gray-900 text-lg font-semibold pr-4">Template 3</h2>
+                        <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Template 3</h2>
                         <div className="ml-auto">
                             <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200">
                                 <img src="../images/icons/dots-vertical.svg" alt="" className="w-5" />
