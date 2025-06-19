@@ -17,7 +17,6 @@ import AddAiAgentInitializationPage from "@/pages/dashboard/Subscriber/AiAgents/
 import AddAiAgentPersonaPage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentPersonaPage";
 import AddAiAgentTemplatePage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentTemplatePage";
 import AddAiAgentWorkFlowPage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlowPage";
-import AddAiAgentCanvasPage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentCanvasPage";
 import AddAiAgentDeploymentPage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentDeploymentPage";
 
 export const protectedRoutes: RouteObject[] = [
@@ -66,7 +65,6 @@ export const protectedRoutes: RouteObject[] = [
                                     { path: "persona/:id", element: <AddAiAgentPersonaPage /> },
                                     { path: "template/:id", element: <AddAiAgentTemplatePage /> },
                                     { path: "workflow/:id", element: <AddAiAgentWorkFlowPage /> },
-                                    { path: "canvas/:id", element: <AddAiAgentCanvasPage /> },
                                     { path: "deploy/:id", element: <AddAiAgentDeploymentPage /> },
                                 ],
                             },

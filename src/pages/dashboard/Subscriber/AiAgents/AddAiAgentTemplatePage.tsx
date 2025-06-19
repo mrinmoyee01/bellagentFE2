@@ -1,6 +1,10 @@
 import SubscriberLeftPanel from "@/components/ui/SubscriberLeftPanel";
+import { pagePaths } from "@/configs/pagePaths";
+import { useNavigate, useParams } from "react-router-dom";
 
 const AddAiAgentTemplatePage = () => {
+    const { id } = useParams<{ id: string }>();
+    const navigate = useNavigate();
 
     return (
         <>
@@ -43,7 +47,7 @@ const AddAiAgentTemplatePage = () => {
                                     </div>
                                     <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] mt-8 mb-5.5"></div>
                                     <div className="flex items-center gap-2">
-                                        <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 text-black rounded-full transition cursor-pointer outline-none">Edit</button>
+                                        <button onClick={() => navigate(pagePaths.aiAgent.addWorkflow(id!))} type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 text-black rounded-full transition cursor-pointer outline-none">Edit</button>
                                         <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 text-black rounded-full transition cursor-pointer outline-none">Preview</button>
                                     </div>
                                 </div>

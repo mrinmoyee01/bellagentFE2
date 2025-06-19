@@ -19,7 +19,6 @@ export const pagePaths = {
         addPersona: (id: number | string) => `/dashboard/subscriber/ai-agents/add/persona/${id}`,
         addTemplate: (id: number | string) => `/dashboard/subscriber/ai-agents/add/template/${id}`,
         addWorkflow: (id: number | string) => `/dashboard/subscriber/ai-agents/add/workflow/${id}`,
-        addCanvas: (id: string | number) => `/dashboard/subscriber/ai-agents/add/canvas/${id}`,
         addDeployment: (id: string | number) => `/dashboard/subscriber/ai-agents/add/deploy/${id}`,
     },
     notFound: "/404"
