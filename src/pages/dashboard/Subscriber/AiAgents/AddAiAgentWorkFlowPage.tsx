@@ -11,7 +11,9 @@ const AddAiAgentWorkFlowPage = () => {
     const navigate = useNavigate();
 
     const { data: channels = [], isLoading: channelsLoading, isError: channelsError, } = useGetConnectorChannelsQuery();
+
     const [selectedChannel, setSelectedChannel] = useState<string>("");
+    const [crmMailId, setCrmMailId] = useState<string>("");
 
     const [open, whatsappDialogOpen] = useState(false);
     const [configureopen, configureDialogOpen] = useState(false);
@@ -25,6 +27,12 @@ const AddAiAgentWorkFlowPage = () => {
     const configureDialogClose = () => configureDialogOpen(false);
     const whatsappDialogClose = () => whatsappDialogOpen(false);
     const qualifiedDialogClose = () => qualifiedDialogOpen(false);
+
+
+    const handleStart = () => {
+        if (!selectedChannel) return;
+        navigate(pagePaths.aiAgent.addDeployment(id!));
+    };
 
     const data = `{You are an AI assistant designed to evaluate inbound sales inquiries.
 
@@ -55,7 +63,7 @@ Please analyze the following message and determine the sender's intent, interest
                     <div className="flex flex-col h-full flex-1 w-full bg-[#F5F5F5] dark:bg-[#1e1e1e] px-8 pt-8 relative">
                         <div className="absolute z-0 top-0 left-0 w-full h-full bg-[url('../images/dot-bg.svg')] bg-repeat opacity-100 dark:opacity-20"></div>
                         <div className="flex justify-end relative z-1">
-                            <button onClick={() => navigate(pagePaths.aiAgent.addDeployment(id!))} type="button" className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Start Now</button>
+                            <button onClick={handleStart} type="button" className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Start Now</button>
                         </div>
                         <div className="flex flex-col h-full justify-center flex-1 items-center py-8 relative z-1">
                             <div className="flex flex-wrap w-full relative -mx-4">
@@ -221,6 +229,10 @@ Please analyze the following message and determine the sender's intent, interest
                                 name=""
                                 type="text"
                                 placeholder="Email"
+
+                                value={crmMailId}
+                                onChange={(e) => setCrmMailId(e.target.value)}
+
                                 className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
                         </div>
                     </div>
