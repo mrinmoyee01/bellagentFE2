@@ -1,7 +1,7 @@
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import SubscriberLeftPanel from "@/components/ui/SubscriberLeftPanel";
 import { pagePaths } from "@/configs/pagePaths";
-import { Dialog, DialogTitle, DialogContent, } from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, FormControl, Select, MenuItem, InputLabel, } from '@mui/material';
 import { useState } from 'react';
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -65,8 +65,15 @@ Please analyze the following message and determine the sender's intent, interest
                                             </button>
                                         </div>
                                         <div className="flex">
-                                            
-                                            WhatsApp
+                                            <FormControl fullWidth>
+                                                <InputLabel>Connector Channel </InputLabel>
+                                                <Select
+                                                >
+                                                    <MenuItem value={10}>Ten</MenuItem>
+                                                    <MenuItem value={20}>Twenty</MenuItem>
+                                                    <MenuItem value={30}>Thirty</MenuItem>
+                                                </Select>
+                                            </FormControl>
                                         </div>
                                     </div>
                                 </div>
