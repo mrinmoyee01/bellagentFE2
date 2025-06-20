@@ -33,7 +33,9 @@ const AddAiAgentWorkFlowPage = () => {
     const handleStart = () => {
         if (!selectedChannel) return setChannelError("Please select a connector channel before proceeding.");
         setChannelError(null)
-        navigate(pagePaths.aiAgent.addDeployment(id!));
+        const url = `${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`;
+        navigate(url);
+        // navigate(pagePaths.aiAgent.addDeployment(id!));
     };
 
     const data = `{You are an AI assistant designed to evaluate inbound sales inquiries.
@@ -96,7 +98,7 @@ Please analyze the following message and determine the sender's intent, interest
                                                             <MenuItem key={chan.id} value={chan.id}> {chan.name} </MenuItem>
                                                         ))}
                                                 </Select>
-                                                 <FormHelperText> {channelError} </FormHelperText>
+                                                <FormHelperText> {channelError} </FormHelperText>
                                             </FormControl>
                                         </div>
                                     </div>
