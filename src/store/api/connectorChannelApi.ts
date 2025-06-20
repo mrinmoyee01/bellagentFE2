@@ -1,33 +1,21 @@
+import { API_MASTER_DATA_PATHS } from "@/configs/endpoints";
 import { apiSlice } from "@/store/slices/apiSlice";
+import type {
+    iConnectorChannel,
+    iCreateConnectorChannelRequest,
+    iUpdateConnectorChannelRequest,
+} from "@/types/connectorChannelTypes";
 import type { ApiResponse } from "@/types";
 
-// 1️⃣ Define TypeScript interfaces for ConnectorChannel
-export interface iConnectorChannel {
-    id: string;
-    name: string;
-    createdAt: string;
-    updatedAt: string;
-}
-
-export interface iCreateConnectorChannelRequest {
-    name: string;
-}
-
-export interface iUpdateConnectorChannelRequest {
-    name?: string;
-}
-
-// 2️⃣ Inject endpoints into the existing apiSlice
 export const connectorChannelApi = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
-        // Fetch list, optional search string
-        getConnectorChannels: builder.query<
-            iConnectorChannel[],
-            string | void
-        >({
+        getConnectorChannels: builder.query<iConnectorChannel[], string | void>({
             query: (search) => {
-                const url = "api/master-data/connector-channels" + (search ? `?search=${encodeURIComponent(search)}` : "");
-                return { url, method: "GET" };
+                const path = API_MASTER_DATA_PATHS.CONNECTOR_CHANNELS.GET_ALL.path;
+                const url = search
+                    ? `${path}?search=${encodeURIComponent(search)}`
+                    : path;
+                return { url, method: API_MASTER_DATA_PATHS.CONNECTOR_CHANNELS.GET_ALL.method };
             },
             transformResponse: (res: ApiResponse<iConnectorChannel[]>) => {
                 if (!res.success) throw new Error(res.message);
@@ -42,11 +30,10 @@ export const connectorChannelApi = apiSlice.injectEndpoints({
                     : [{ type: "ConnectorChannel", id: "LIST" }],
         }),
 
-        // Fetch one by ID
         getConnectorChannel: builder.query<iConnectorChannel, string>({
             query: (id) => ({
-                url: `api/master-data/connector-channels/${id}`,
-                method: "GET",
+                url: API_MASTER_DATA_PATHS.CONNECTOR_CHANNELS.GET_ONE(id).path,
+                method: API_MASTER_DATA_PATHS.CONNECTOR_CHANNELS.GET_ONE(id).method,
             }),
             transformResponse: (res: ApiResponse<iConnectorChannel>) => {
                 if (!res.success) throw new Error(res.message);
@@ -55,14 +42,13 @@ export const connectorChannelApi = apiSlice.injectEndpoints({
             providesTags: (_res, _err, id) => [{ type: "ConnectorChannel" as const, id }],
         }),
 
-        // Create one
         createConnectorChannel: builder.mutation<
             iConnectorChannel,
             iCreateConnectorChannelRequest
         >({
             query: (body) => ({
-                url: "api/master-data/connector-channels",
-                method: "POST",
+                url: API_MASTER_DATA_PATHS.CONNECTOR_CHANNELS.CREATE.path,
+                method: API_MASTER_DATA_PATHS.CONNECTOR_CHANNELS.CREATE.method,
                 body,
             }),
             transformResponse: (res: ApiResponse<iConnectorChannel>) => {
@@ -72,14 +58,13 @@ export const connectorChannelApi = apiSlice.injectEndpoints({
             invalidatesTags: [{ type: "ConnectorChannel", id: "LIST" }],
         }),
 
-        // Update one
         updateConnectorChannel: builder.mutation<
             iConnectorChannel,
             { id: string; changes: iUpdateConnectorChannelRequest }
         >({
             query: ({ id, changes }) => ({
-                url: `api/master-data/connector-channels/${id}`,
-                method: "PATCH",
+                url: API_MASTER_DATA_PATHS.CONNECTOR_CHANNELS.UPDATE(id).path,
+                method: API_MASTER_DATA_PATHS.CONNECTOR_CHANNELS.UPDATE(id).method,
                 body: changes,
             }),
             transformResponse: (res: ApiResponse<iConnectorChannel>) => {
@@ -92,11 +77,10 @@ export const connectorChannelApi = apiSlice.injectEndpoints({
             ],
         }),
 
-        // Delete one
         deleteConnectorChannel: builder.mutation<void, string>({
             query: (id) => ({
-                url: `api/master-data/connector-channels/${id}`,
-                method: "DELETE",
+                url: API_MASTER_DATA_PATHS.CONNECTOR_CHANNELS.DELETE(id).path,
+                method: API_MASTER_DATA_PATHS.CONNECTOR_CHANNELS.DELETE(id).method,
             }),
             transformResponse: (res: ApiResponse<null>) => {
                 if (!res.success) throw new Error(res.message);
@@ -109,7 +93,6 @@ export const connectorChannelApi = apiSlice.injectEndpoints({
     }),
 });
 
-// 3️⃣ Export hooks for usage in components
 export const {
     useGetConnectorChannelsQuery,
     useGetConnectorChannelQuery,
