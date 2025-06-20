@@ -2,6 +2,7 @@ import SubscriberLeftPanel from "@/components/ui/SubscriberLeftPanel";
 import { useGetAiAgentsQuery, useDeleteAiAgentMutation } from "@/store/api/aiAgentApi";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ConfirmationModal } from "@/components";
 
 const AiAgentListPage = () => {
   const navigate = useNavigate();
@@ -10,12 +11,36 @@ const AiAgentListPage = () => {
   const [deleteAiAgent, { isLoading: isDeleting }] = useDeleteAiAgentMutation();
 
 
-  // track which agent's menu is open
   const [openMenuId, setOpenMenuId] = useState<string | number | null>(null);
-  // a ref to detect outside clicks
   const menuRef = useRef<HTMLDivElement>(null);
 
-  // close menu on outside click
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [toDelete, setToDelete] = useState<{ id: string; name: string } | null>(
+    null
+  );
+
+  const openConfirm = (id: string, name: string) => {
+    setToDelete({ id, name });
+    setConfirmOpen(true);
+    setOpenMenuId(null);
+  };
+  const closeConfirm = () => {
+    setConfirmOpen(false);
+    setToDelete(null);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!toDelete) return;
+    try {
+      await deleteAiAgent(toDelete.id).unwrap();
+      refetch();
+    } catch (err) {
+      console.error("Delete failed", err);
+    } finally {
+      closeConfirm();
+    }
+  };
+
   useEffect(() => {
     function onClickOutside(e: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
@@ -27,16 +52,6 @@ const AiAgentListPage = () => {
     return () => document.removeEventListener("click", onClickOutside);
   }, []);
 
-  const handleDelete = async (id: string) => {
-    console.log('handleDelete', id)
-    if (!confirm("Are you sure you want to delete this agent?")) return;
-    try {
-      await deleteAiAgent(id).unwrap();
-      refetch();
-    } catch (err) {
-      console.error("Delete failed", err);
-    }
-  };
 
   if (isLoading) return <div className="p-8">Loading agents…</div>;
   if (isError) return <div className="p-8 text-red-600">Failed to load agents.</div>;
@@ -91,7 +106,7 @@ const AiAgentListPage = () => {
                               <span>Preview</span>
                             </button>
                             <button
-                              onClick={() => handleDelete(aa.id)}
+                              onClick={() => openConfirm(aa.id, aa.name)}
                               disabled={isDeleting}
                               className="flex w-full items-center text-xs text-[#FF1A1A] px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 first:rounded-t-[10px] last:rounded-b-[10px]">
                               <img src="/images/icons/delete-icon.svg" alt="" className="w-3.5 mr-1.5" />
@@ -116,6 +131,20 @@ const AiAgentListPage = () => {
           </div>
         </div>
       </div>
+
+      <ConfirmationModal
+        open={confirmOpen}
+        title="Delete AI Agent?"
+        description={
+          <>
+            Are you sure you want to permanently delete{" "}
+            <strong>{toDelete?.name}</strong>? This action cannot be undone.
+          </>
+        }
+        loading={isDeleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={closeConfirm}
+      />
 
     </div>
   );
