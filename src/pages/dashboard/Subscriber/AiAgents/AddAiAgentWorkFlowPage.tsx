@@ -2,11 +2,15 @@ import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import SubscriberLeftPanel from "@/components/ui/SubscriberLeftPanel";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetConnectorChannelsQuery } from "@/store/api/connectorChannelApi";
-import { Dialog, DialogTitle, DialogContent, FormControl, Select, MenuItem, InputLabel, FormHelperText, } from '@mui/material';
+import { FormControl, Select, MenuItem, InputLabel, FormHelperText, } from '@mui/material';
 import { useState } from 'react';
 import { useNavigate, useParams } from "react-router-dom";
 import { QualifiedDialog } from "./components/QualifiedDialog";
 import { AutomateRecordDialog } from './components/AutomateRecordDialog';
+import { WhatsAppLoginDialog } from './components/WhatsAppLoginDialog';
+import { ConfigureAnalyzerDialog } from './components/ConfigureAnalyzerDialog';
+import { AutomateCrmDialog } from './components/AutomateCrmDialog';
+
 
 const AddAiAgentWorkFlowPage = () => {
     const { id } = useParams<{ id: string }>();
@@ -16,26 +20,34 @@ const AddAiAgentWorkFlowPage = () => {
 
     const [selectedChannel, setSelectedChannel] = useState<string>("");
     const [channelError, setChannelError] = useState<string | null>(null);
-    
-    const [open, whatsappDialogOpen] = useState(false);
-    const [configureopen, configureDialogOpen] = useState(false);
-    const [automateopen, automateDialogOpen] = useState(false);
+
+    const [openWhatsApp, setOpenWhatsApp] = useState(false);
+    const [openConfigure, setOpenConfigure] = useState(false);
+    const [openAutomateCrm, setOpenAutomateCrm] = useState(false);
+
+
     const [automateRecordOpen, setAutomateRecordOpen] = useState(false);
     const [qualifiedopen, setQualifiedOpen] = useState(false);
-    
-    
-    // const [crmMailId, setCrmMailId] = useState<string>("");
-    // const [automateRecordopen, automateRecordDialogOpen] = useState(false);
-    // const automateRecordDialogClose = () => automateRecordDialogOpen(false);
-
     const closeAutomateRecord = () => setAutomateRecordOpen(false);
-    const automateDialogClose = () => automateDialogOpen(false);
-    const configureDialogClose = () => configureDialogOpen(false);
-    const whatsappDialogClose = () => whatsappDialogOpen(false);
 
     const openQualified = () => setQualifiedOpen(true);
     const closeQualified = () => setQualifiedOpen(false);
     const handleQualifiedSubmit = () => closeQualified()
+
+    const handleWhatsAppSubmit = (phone: string) => {
+        console.log("WhatsApp phone:", phone);
+        setOpenWhatsApp(false);
+    };
+    const handleConfigureSubmit = (newPrompt: string) => {
+        console.log("New prompt:", newPrompt);
+        setOpenConfigure(false);
+    };
+    const handleAutomateCrmSubmit = (email: string) => {
+        console.log("CRM email:", email);
+        setOpenAutomateCrm(false);
+        setAutomateRecordOpen(true);
+    };
+
 
 
 
@@ -44,7 +56,6 @@ const AddAiAgentWorkFlowPage = () => {
         setChannelError(null)
         const url = `${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`;
         navigate(url);
-        // navigate(pagePaths.aiAgent.addDeployment(id!));
     };
 
     const data = `{You are an AI assistant designed to evaluate inbound sales inquiries.
@@ -85,7 +96,7 @@ Please analyze the following message and determine the sender's intent, interest
                                     <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-1.25 min-h-21 relative min-h-full">
                                         <h3 className="text-gray-900 dark:text-white text-xs font-semibold pr-5">Select Channel</h3>
                                         <div className="inline-flex ml-auto absolute top-2 right-2">
-                                            <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600" onClick={() => whatsappDialogOpen(true)}>
+                                            <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600" onClick={() => setOpenWhatsApp(true)}>
                                                 <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-3.5 dark:filter dark:brightness-0 dark:invert" />
                                             </button>
                                         </div>
@@ -117,7 +128,7 @@ Please analyze the following message and determine the sender's intent, interest
                                     <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-1.25 min-h-21 relative min-h-full">
                                         <h3 className="text-gray-900 dark:text-white text-xs font-semibold pr-5">Configure your AI Analyzer</h3>
                                         <div className="inline-flex ml-auto absolute top-2 right-2">
-                                            <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600" onClick={() => configureDialogOpen(true)}>
+                                            <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600" onClick={() => setOpenConfigure(true)} >
                                                 <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-3.5 dark:filter dark:brightness-0 dark:invert" />
                                             </button>
                                         </div>
@@ -130,7 +141,7 @@ Please analyze the following message and determine the sender's intent, interest
                                 <div className="flex flex-col w-1/4 p-4">
                                     <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-1.25 min-h-21 relative min-h-full">
                                         <div className="inline-flex ml-auto absolute top-2 right-2">
-                                            <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600" onClick={() => automateDialogOpen(true)}>
+                                            <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600" onClick={() => setOpenAutomateCrm(true)} >
                                                 <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-3.5 dark:filter dark:brightness-0 dark:invert" />
                                             </button>
                                         </div>
@@ -162,7 +173,7 @@ Please analyze the following message and determine the sender's intent, interest
 
 
             {/* WHATSAPP DIALOG */}
-            <Dialog
+            {/* <Dialog
                 open={open}
                 onClose={whatsappDialogClose}
                 PaperProps={{
@@ -191,11 +202,17 @@ Please analyze the following message and determine the sender's intent, interest
                         type="submit"
                         className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none" onClick={whatsappDialogClose}>Submit</button>
                 </DialogContent>
-            </Dialog>
+            </Dialog> */}
+            <WhatsAppLoginDialog
+                open={openWhatsApp}
+                onClose={() => setOpenWhatsApp(false)}
+                onSubmit={handleWhatsAppSubmit}
+            />
+
 
 
             {/* Configure DIALOG */}
-            <Dialog
+            {/* <Dialog
                 open={configureopen}
                 onClose={configureDialogClose}
                 PaperProps={{
@@ -222,86 +239,24 @@ Please analyze the following message and determine the sender's intent, interest
                             className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none" onClick={configureDialogClose}>Submit</button>
                     </div>
                 </DialogContent>
-            </Dialog>
+            </Dialog> */}
+            <ConfigureAnalyzerDialog
+                open={openConfigure}
+                prompt={data}
+                onClose={() => setOpenConfigure(false)}
+                onSubmit={handleConfigureSubmit}
+            />
 
 
             {/* AUTOMATE DIALOG */}
-            <Dialog
-                open={automateopen}
-                onClose={automateDialogClose}
-                PaperProps={{
-                    sx: {
-                        width: '100%',
-                        maxWidth: '328px',
-                        borderRadius: '10px',
-                    }
-                }}
-            >
-                <DialogTitle>Automate CRM Record</DialogTitle>
-                <DialogContent>
-                    <div className="mb-4">
-                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Enter Email Address </label>
-                        <div>
-                            <input
-                                name=""
-                                type="text"
-                                placeholder="Email"
-
-                                className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                        </div>
-                    </div>
-                    <button
-                        type="submit"
-                        className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none" onClick={() => setAutomateRecordOpen(true)} >Submit</button>
-                </DialogContent>
-            </Dialog>
+            <AutomateCrmDialog
+                open={openAutomateCrm}
+                onClose={() => setOpenAutomateCrm(false)}
+                onSubmit={handleAutomateCrmSubmit}
+            />
 
 
             {/* AUTOMATE RECORD DIALOG */}
-            {/* <Dialog
-                open={automateRecordopen}
-                onClose={automateRecordDialogClose}
-                PaperProps={{
-                    sx: {
-                        width: '100%',
-                        maxWidth: '784px',
-                        borderRadius: '10px',
-                    }
-                }}
-            >
-                <DialogTitle>CRM record leads will have Data Fields</DialogTitle>
-                <DialogContent>
-                    <div className="border-t border-b border-solid border-gray-300 py-8 mb-5">
-                        <div className="flex flex-wrap -mx-3">
-                            <div className="flex flex-wrap p-3 w-1/3">
-                                <span className="text-gray-700 dark:text-gray-200 text-sm !leading-[21px] font-semibold py-1.5 pr-2">Name (if available)</span>
-                                <span className="text-gray-700 dark:text-gray-200 text-md !leading-[21px] py-1.5">John Doe</span>
-                            </div>
-                            <div className="flex flex-wrap p-3 w-2/3">
-                                <span className="text-gray-700 dark:text-gray-200 text-sm !leading-[21px] font-semibold py-1.5 pr-2">Source channel</span>
-                                <span className="text-gray-700 dark:text-gray-300 text-md !leading-[21px] py-1.5">WhatsApp</span>
-                            </div>
-                            <div className="flex flex-wrap p-3 w-1/3">
-                                <span className="text-gray-700 dark:text-gray-200 text-sm !leading-[21px] font-semibold py-1.5 pr-2">Qualification score</span>
-                                <span className="text-gray-700 dark:text-gray-300 text-md !leading-[21px] py-1.5">30</span>
-                            </div>
-                            <div className="flex flex-wrap p-3 w-2/3">
-                                <span className="text-gray-700 dark:text-gray-200 text-sm !leading-[21px] font-semibold py-1.5 pr-2">Unique identifiers (email or phone)</span>
-                                <span className="text-gray-700 dark:text-gray-300 text-md !leading-[21px] py-1.5">+1 888 222 9999</span>
-                            </div>
-                            <div className="flex flex-wrap p-3 w-full">
-                                <span className="text-gray-700 dark:text-gray-200 text-sm !leading-[21px] font-semibold py-1.5 pr-2">Summary of the lead's message</span>
-                                <span className="text-gray-700 dark:text-gray-300 text-md !leading-[21px]">It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="flex justify-center">
-                        <button
-                            type="submit"
-                            className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none" onClick={configureDialogClose}>Submit</button>
-                    </div>
-                </DialogContent>
-            </Dialog> */}
 
             <AutomateRecordDialog
                 open={automateRecordOpen}
