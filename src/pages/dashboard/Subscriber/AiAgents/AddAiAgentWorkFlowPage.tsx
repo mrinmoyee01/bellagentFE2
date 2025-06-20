@@ -1,6 +1,7 @@
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import SubscriberLeftPanel from "@/components/ui/SubscriberLeftPanel";
 import { pagePaths } from "@/configs/pagePaths";
+import { useGetConnectorChannelsQuery } from "@/store/api/connectorChannelApi";
 import { Dialog, DialogTitle, DialogContent, FormControl, Select, MenuItem, InputLabel, } from '@mui/material';
 import { useState } from 'react';
 import { useNavigate, useParams } from "react-router-dom";
@@ -9,24 +10,27 @@ const AddAiAgentWorkFlowPage = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
 
+    const { data: channels = [], isLoading: channelsLoading, isError: channelsError, } = useGetConnectorChannelsQuery();
+    const [selectedChannel, setSelectedChannel] = useState<string>("");
+
+    const [open, whatsappDialogOpen] = useState(false);
+    const [configureopen, configureDialogOpen] = useState(false);
+    const [automateopen, automateDialogOpen] = useState(false);
+    const [automateRecordopen, automateRecordDialogOpen] = useState(false);
+    const [qualifiedopen, qualifiedDialogOpen] = useState(false);
+
+
+    const automateRecordDialogClose = () => automateRecordDialogOpen(false);
+    const automateDialogClose = () => automateDialogOpen(false);
+    const configureDialogClose = () => configureDialogOpen(false);
+    const whatsappDialogClose = () => whatsappDialogOpen(false);
+    const qualifiedDialogClose = () => qualifiedDialogOpen(false);
+
     const data = `{You are an AI assistant designed to evaluate inbound sales inquiries.
 
 Please analyze the following message and determine the sender's intent, interest level, and tone. Based on the analysis, return a structured response with the following fields: 1. qualification_status: "qualified" or "unqualified" 2. confidence_score: an integer from 0 to 100, reflecting how confident you are in the qualification 3. summary: a 1–2 sentence summary of the sender's message and inferred intent Instructions: - - If the confidence_score is greater than or equal to 85, mark the lead as "qualified". - If the confidence_score is below 85, mark the lead as "unqualified". - Use your best judgment based on the content and tone of the message. Context: - Channel: {{channel_name}} - Sender ID: {{sender_id}} - Message: "{{message_content}}" [USER_CUSTOM_INSTRUCTIONS]  Return the output as a valid JSON object with the fields: qualification_status, confidence_score, and summary.}`;
 
-    const [open, whatsappDialogOpen] = useState(false);
-    const whatsappDialogClose = () => whatsappDialogOpen(false);
 
-    const [configureopen, configureDialogOpen] = useState(false);
-    const configureDialogClose = () => configureDialogOpen(false);
-
-    const [automateopen, automateDialogOpen] = useState(false);
-    const automateDialogClose = () => automateDialogOpen(false);
-
-    const [automateRecordopen, automateRecordDialogOpen] = useState(false);
-    const automateRecordDialogClose = () => automateRecordDialogOpen(false);
-
-    const [qualifiedopen, qualifiedDialogOpen] = useState(false);
-    const qualifiedDialogClose = () => qualifiedDialogOpen(false);
 
     return (
         <>
@@ -66,12 +70,18 @@ Please analyze the following message and determine the sender's intent, interest
                                         </div>
                                         <div className="flex">
                                             <FormControl fullWidth>
-                                                <InputLabel>Connector Channel </InputLabel>
+                                                <InputLabel>Select Channel </InputLabel>
                                                 <Select
+                                                    value={selectedChannel}
+                                                    label="Connector Channel"
+                                                    onChange={(e) => setSelectedChannel(e.target.value as string)}
                                                 >
-                                                    <MenuItem value={10}>Ten</MenuItem>
-                                                    <MenuItem value={20}>Twenty</MenuItem>
-                                                    <MenuItem value={30}>Thirty</MenuItem>
+                                                    {channelsLoading && <MenuItem value=""> <em>Loading…</em> </MenuItem>}
+                                                    {channelsError && <MenuItem value=""> <em>Unable to load</em> </MenuItem>}
+                                                    {!channelsLoading && !channelsError &&
+                                                        channels.map((chan) => (
+                                                            <MenuItem key={chan.id} value={chan.id}> {chan.name} </MenuItem>
+                                                        ))}
                                                 </Select>
                                             </FormControl>
                                         </div>
