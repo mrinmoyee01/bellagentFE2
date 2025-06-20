@@ -17,6 +17,9 @@ import AddAiAgentInitializationPage from "@/pages/dashboard/Subscriber/AiAgents/
 import AddAiAgentPersonaPage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentPersonaPage";
 import AddAiAgentTemplatePage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentTemplatePage";
 import AddAiAgentWorkFlowPage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlowPage";
+import RolePage from "@/pages/role/rolePage";
+import UserPage from "@/pages/user/userPage";
+import AuditLogsPage from "@/pages/auditLogs/auditLogsPage";
 
 export const protectedRoutes: RouteObject[] = [
     {
@@ -45,6 +48,18 @@ export const protectedRoutes: RouteObject[] = [
                         element: <AdminDashboardPage />
                     },
                     // add more admin-only pages
+                    { 
+                        path: "roles", 
+                        element: <RolePage />
+                    },
+                    { 
+                        path: "users", 
+                        element: <UserPage />
+                    },
+                    { 
+                        path: "audit-logs", 
+                        element: <AuditLogsPage />
+                    },
                 ],
             },
             {

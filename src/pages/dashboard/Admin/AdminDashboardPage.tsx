@@ -42,14 +42,7 @@ import {
     Bell,
 } from "lucide-react";
 
-const adminMenuList = [
-    { text: "Dashboard", icon: <Home size={20} />, to: "/dashboard/admin" },
-    { text: "Roles", icon: <UserCog size={20} />, to: "/roles" },
-    { text: "Permissions", icon: <Key size={20} />, to: "/permissions" },
-    { text: "Managers", icon: <UserCheck size={20} />, to: "/managers" },
-    { text: "Subscribers", icon: <Users size={20} />, to: "/subscribers" },
-    { text: "Settings", icon: <Settings size={20} />, to: "/settings" },
-];
+import adminMenuList from "@/configs/menuConfig";
 
 const drawerWidth = 240;
 export default function AdminDashboardPage() {
