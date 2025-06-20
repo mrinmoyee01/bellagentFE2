@@ -18,7 +18,7 @@ const CustomTextArea = (props: Props) => {
   return (
     <div className="mb-4">
 
-      <label htmlFor={name} className="block text-sm text-gray-700 font-medium mb-1"> {label} </label>
+      <label htmlFor={name} className="block text-sm text-gray-700 dark:text-white font-medium mb-2"> {label} </label>
       <textarea
         id={name}
         placeholder={placeholder || label}

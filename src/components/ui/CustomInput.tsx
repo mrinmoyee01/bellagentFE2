@@ -30,7 +30,7 @@ const CustomInput = (props: Props) => {
     <div className="mb-4">
       <label
         htmlFor={name}
-        className="block text-sm text-gray-700 dark:text-white font-medium mb-1"
+        className="block text-sm text-gray-700 dark:text-white font-medium mb-2"
       >
         {label}
       </label>

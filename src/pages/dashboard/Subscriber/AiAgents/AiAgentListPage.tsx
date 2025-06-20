@@ -50,8 +50,8 @@ const AiAgentListPage = () => {
 
       {/* RIGHT PANEL */}
       <div className="w-full max-h-screen overflow-auto px-8 py-8">
-        <div className="flex items-center border-b-1 border-b-gray-200 pb-5">
-          <h2 className="text-gray-900 text-lg font-semibold pr-4">Start creating AI Agents</h2>
+        <div className="flex items-center border-b-1 border-b-gray-200 dark:border-b-gray-700 pb-5">
+          <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Start creating AI Agents</h2>
           <div className="ml-auto" onClick={() => navigate('/dashboard/subscriber/ai-agents/add')}>
             <button type="button" className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">+ New Agent</button>
           </div>
@@ -61,7 +61,7 @@ const AiAgentListPage = () => {
           <div className="flex flex-wrap -m-4">
             {agents.map(aa => (
               <div key={aa.id} className="flex flex-col w-1/3 p-4">
-                <div className="flex flex-col border border-[#b9b9b9] rounded rounded-[10px] p-5.5">
+                <div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-5.5">
                   <div className="flex items-center">
                     <div className="d-inline-block relative min-w-10.5 h-10.5">
                       <div className="d-block w-full h-full rounded-full border border-1 border-gray-200 overflow-hidden">
@@ -70,13 +70,13 @@ const AiAgentListPage = () => {
                     </div>
                     <div className="flex w-full flex-nowrap items-start relative">
                       <div className="inline-flex flex-col pl-2 pr-2 gap-1">
-                        <span className="text-gray-900 text-lg font-semibold"> {aa.name} </span>
-                        <span className="text-gray-600 text-sm"> {aa.crmMailId} </span>
+                        <span className="text-gray-900 dark:text-white text-lg font-semibold"> {aa.name} </span>
+                        <span className="text-gray-600 dark:text-gray-300 text-sm"> {aa.crmMailId} </span>
                       </div>
                       <span
                         ref={aa.id === openMenuId ? menuRef : null}
                         onClick={() => setOpenMenuId(openMenuId === aa.id ? null : aa.id)}
-                        className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-100">
+                        className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-700">
                         <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
                       </span>
                       {openMenuId === aa.id && (
@@ -103,12 +103,12 @@ const AiAgentListPage = () => {
                     </div>
                   </div>
                   <div className="flex items-start gap-2 mt-4">
-                    <span className="text-gray-600 text-sm bg-gray-100 rounded rounded-[20px] px-3 py-2.5">Inbound Lead Qualifier</span>
+                    <span className="text-gray-600 dark:text-white text-sm bg-gray-100 dark:bg-gray-600 rounded rounded-[20px] px-3 py-2.5">Inbound Lead Qualifier</span>
                   </div>
-                  <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] mt-8 mb-5.5"></div>
+                  <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
                   <div className="flex items-center gap-2">
-                    <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 text-black rounded-full transition cursor-pointer outline-none">Edit</button>
-                    <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 text-black rounded-full transition cursor-pointer outline-none">Preview</button>
+                    <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Edit</button>
+                    <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Preview</button>
                   </div>
                 </div>
               </div>
