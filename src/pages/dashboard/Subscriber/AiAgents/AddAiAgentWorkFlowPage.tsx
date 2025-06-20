@@ -6,6 +6,7 @@ import { Dialog, DialogTitle, DialogContent, FormControl, Select, MenuItem, Inpu
 import { useState } from 'react';
 import { useNavigate, useParams } from "react-router-dom";
 import { QualifiedDialog } from "./components/QualifiedDialog";
+import { AutomateRecordDialog } from './components/AutomateRecordDialog';
 
 const AddAiAgentWorkFlowPage = () => {
     const { id } = useParams<{ id: string }>();
@@ -14,17 +15,20 @@ const AddAiAgentWorkFlowPage = () => {
     const { data: channels = [], isLoading: channelsLoading, isError: channelsError, } = useGetConnectorChannelsQuery();
 
     const [selectedChannel, setSelectedChannel] = useState<string>("");
-    // const [crmMailId, setCrmMailId] = useState<string>("");
     const [channelError, setChannelError] = useState<string | null>(null);
-
+    
     const [open, whatsappDialogOpen] = useState(false);
     const [configureopen, configureDialogOpen] = useState(false);
     const [automateopen, automateDialogOpen] = useState(false);
-    const [automateRecordopen, automateRecordDialogOpen] = useState(false);
+    const [automateRecordOpen, setAutomateRecordOpen] = useState(false);
     const [qualifiedopen, setQualifiedOpen] = useState(false);
+    
+    
+    // const [crmMailId, setCrmMailId] = useState<string>("");
+    // const [automateRecordopen, automateRecordDialogOpen] = useState(false);
+    // const automateRecordDialogClose = () => automateRecordDialogOpen(false);
 
-
-    const automateRecordDialogClose = () => automateRecordDialogOpen(false);
+    const closeAutomateRecord = () => setAutomateRecordOpen(false);
     const automateDialogClose = () => automateDialogOpen(false);
     const configureDialogClose = () => configureDialogOpen(false);
     const whatsappDialogClose = () => whatsappDialogOpen(false);
@@ -248,13 +252,13 @@ Please analyze the following message and determine the sender's intent, interest
                     </div>
                     <button
                         type="submit"
-                        className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none" onClick={() => automateRecordDialogOpen(true)} >Submit</button>
+                        className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none" onClick={() => setAutomateRecordOpen(true)} >Submit</button>
                 </DialogContent>
             </Dialog>
 
 
             {/* AUTOMATE RECORD DIALOG */}
-            <Dialog
+            {/* <Dialog
                 open={automateRecordopen}
                 onClose={automateRecordDialogClose}
                 PaperProps={{
@@ -297,8 +301,20 @@ Please analyze the following message and determine the sender's intent, interest
                             className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none" onClick={configureDialogClose}>Submit</button>
                     </div>
                 </DialogContent>
-            </Dialog>
+            </Dialog> */}
 
+            <AutomateRecordDialog
+                open={automateRecordOpen}
+                onClose={closeAutomateRecord}
+                onSubmit={closeAutomateRecord}
+                lead={{
+                    name: 'John Doe',
+                    sourceChannel: 'WhatsApp',
+                    qualificationScore: 30,
+                    identifier: '+1 888 222 9999',
+                    summary: data,
+                }}
+            />
 
 
             {/* QUALIFIED DIALOG */}
