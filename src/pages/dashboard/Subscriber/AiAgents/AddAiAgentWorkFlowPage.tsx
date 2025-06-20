@@ -3,13 +3,19 @@ import SubscriberLeftPanel from "@/components/ui/SubscriberLeftPanel";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetConnectorChannelsQuery } from "@/store/api/connectorChannelApi";
 import { FormControl, Select, MenuItem, InputLabel, FormHelperText, } from '@mui/material';
-import { useState } from 'react';
+import { useState, type JSX } from 'react';
 import { useNavigate, useParams } from "react-router-dom";
 import { QualifiedDialog } from "./components/QualifiedDialog";
 import { AutomateRecordDialog } from './components/AutomateRecordDialog';
 import { WhatsAppLoginDialog } from './components/WhatsAppLoginDialog';
 import { ConfigureAnalyzerDialog } from './components/ConfigureAnalyzerDialog';
 import { AutomateCrmDialog } from './components/AutomateCrmDialog';
+
+interface Step {
+    id: string;
+    label: string;
+    render: () => JSX.Element;
+}
 
 
 const AddAiAgentWorkFlowPage = () => {
@@ -18,7 +24,7 @@ const AddAiAgentWorkFlowPage = () => {
 
     const { data: channels = [], isLoading: channelsLoading, isError: channelsError, } = useGetConnectorChannelsQuery();
 
-    const [selectedChannel, setSelectedChannel] = useState<string>("");
+    const [selectedChannel1, setSelectedChannel1] = useState<string>("");
     const [channelError, setChannelError] = useState<string | null>(null);
 
     const [openWhatsApp, setOpenWhatsApp] = useState(false);
@@ -49,18 +55,78 @@ const AddAiAgentWorkFlowPage = () => {
     };
 
 
+    const baseSteps: Step[] = [
+        {
+            id: "select",
+            label: "Select Channel",
+            render: () => (
+                <FormControl fullWidth error={!selectedChannel}>
+                    <InputLabel>Select Channel</InputLabel>
+                    <Select
+                        value={selectedChannel}
+                        onChange={(e) => setSelectedChannel(e.target.value as string)}
+                    >
+                        {channels.map((c) => (
+                            <MenuItem key={c.id} value={c.id}>
+                                {c.name}
+                            </MenuItem>
+                        ))}
+                    </Select>
+                    <FormHelperText>
+                        {!selectedChannel && "Please choose a channel"}
+                    </FormHelperText>
+                </FormControl>
+            ),
+        },
+        {
+            id: "configure",
+            label: "Configure your AI Analyzer",
+            render: () => <pre className="truncate">{dataExample}</pre>,
+        },
+        {
+            id: "automate",
+            label: "Automate CRM Record",
+            render: () => <span>Automate CRM Record</span>,
+        },
+        {
+            id: "qualified",
+            label: "Qualified lead conversion",
+            render: () => (
+                <>
+                    <p>Hi, I am John…</p>
+                    <a href="#">Calendly/dummylink.com</a>
+                </>
+            ),
+        },
+    ];
+
+    const [extraSteps, setExtraSteps] = useState<{ id: string; label: string, render? : () => JSX.Element }[]>([]);
+    const [selectedChannel, setSelectedChannel] = useState("");
+    const dataExample = "{…your prompt…}";
+
+    const addStep = () => {
+        setExtraSteps((s) => [
+            ...s,
+            { id: Date.now().toString(), label: "New Step" },
+        ]);
+    };
+    const removeStep = (id: string) => {
+        setExtraSteps((s) => s.filter((step) => step.id !== id));
+    };
+
 
 
     const handleStart = () => {
-        if (!selectedChannel) return setChannelError("Please select a connector channel before proceeding.");
+        if (!selectedChannel1) return setChannelError("Please select a connector channel before proceeding.");
         setChannelError(null)
-        const url = `${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`;
+        const url = `${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel1)}`;
         navigate(url);
     };
 
     const data = `{You are an AI assistant designed to evaluate inbound sales inquiries.
 
 Please analyze the following message and determine the sender's intent, interest level, and tone. Based on the analysis, return a structured response with the following fields: 1. qualification_status: "qualified" or "unqualified" 2. confidence_score: an integer from 0 to 100, reflecting how confident you are in the qualification 3. summary: a 1–2 sentence summary of the sender's message and inferred intent Instructions: - - If the confidence_score is greater than or equal to 85, mark the lead as "qualified". - If the confidence_score is below 85, mark the lead as "unqualified". - Use your best judgment based on the content and tone of the message. Context: - Channel: {{channel_name}} - Sender ID: {{sender_id}} - Message: "{{message_content}}" [USER_CUSTOM_INSTRUCTIONS]  Return the output as a valid JSON object with the fields: qualification_status, confidence_score, and summary.}`;
+
 
 
 
@@ -92,7 +158,40 @@ Please analyze the following message and determine the sender's intent, interest
                         <div className="flex flex-col h-full justify-center flex-1 items-center py-8 relative z-1">
                             <div className="flex flex-wrap w-full relative -mx-4">
                                 <div className="absolute top-1/2 left-4 w-[calc(100%-32px)] h-0.25 bg-[#9747FF]"></div>
-                                <div className="flex flex-col w-1/4 p-4">
+                                <div className="flex flex-wrap mt-8 -mx-2">
+                                    {[...baseSteps, ...extraSteps].map((step, idx) => (
+                                        <div key={step.id} className="px-2 w-1/4 mb-4">
+                                            <div className="border-2 border-purple-500 rounded p-4 relative">
+                                                {/* edit icon in top-right */}
+                                                <button className="absolute top-2 right-2 text-gray-500 hover:text-gray-800">
+                                                    ⋮
+                                                </button>
+
+                                                {/* delete icon for extra steps only */}
+                                                {idx >= baseSteps.length && (
+                                                    <button
+                                                        onClick={() => removeStep(step.id)}
+                                                        className="absolute top-2 left-2 text-red-500 hover:text-red-700"
+                                                    >
+                                                        ×
+                                                    </button>
+                                                )}
+
+                                                <h4 className="text-sm font-semibold mb-2">{step.label}</h4>
+                                                <div className="text-xs text-gray-600">{step?.render && step.render()}</div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                                <div className="px-2 w-1/4 mb-4">
+                                    <button
+                                        onClick={addStep}
+                                        className="w-full h-full border-2 border-dashed border-purple-500 rounded p-4 text-purple-500 hover:bg-purple-50"
+                                    >
+                                        ＋ Add Step
+                                    </button>
+                                </div>
+                                {/* <div className="flex flex-col w-1/4 p-4">
                                     <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-1.25 min-h-21 relative min-h-full">
                                         <h3 className="text-gray-900 dark:text-white text-xs font-semibold pr-5">Select Channel</h3>
                                         <div className="inline-flex ml-auto absolute top-2 right-2">
@@ -104,11 +203,11 @@ Please analyze the following message and determine the sender's intent, interest
                                             <FormControl fullWidth error={!!channelError}>
                                                 <InputLabel>Select Channel </InputLabel>
                                                 <Select
-                                                    value={selectedChannel}
+                                                    value={selectedChannel1}
                                                     label="Connector Channel"
                                                     onChange={(e) => {
                                                         setChannelError(null);
-                                                        setSelectedChannel(e.target.value as string)
+                                                        setSelectedChannel1(e.target.value as string)
                                                     }}
                                                 >
                                                     {channelsLoading && <MenuItem value=""> <em>Loading…</em> </MenuItem>}
@@ -163,7 +262,7 @@ Please analyze the following message and determine the sender's intent, interest
                                         <div className="block text-gray-500 dark:text-white text-xs font-normal overflow-hidden whitespace-nowrap text-ellipsis mt-0.5">Hi, I am John, Please Schedule call...</div>
                                         <a href="" className="inline-flex text-brand-600 text-xs font-normal hover:underline">Calendly/dummylink.com</a>
                                     </div>
-                                </div>
+                                </div> */}
 
                             </div>
                         </div>
