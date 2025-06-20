@@ -1,14 +1,13 @@
 import SubscriberLeftPanel from "@/components/ui/SubscriberLeftPanel";
-import { useGetAiAgentsQuery } from "@/store/api/aiAgentApi";
+import { useGetAiAgentsQuery, useDeleteAiAgentMutation } from "@/store/api/aiAgentApi";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const AiAgentListPage = () => {
   const navigate = useNavigate();
 
-  // Fetch all agents
-  const { data: agents = [], isLoading, isError } = useGetAiAgentsQuery();
-  // const [deleteAgent] = useDeleteAiAgentMutation();
+  const { data: agents = [], isLoading, isError, refetch } = useGetAiAgentsQuery();
+  const [deleteAiAgent, { isLoading: isDeleting }] = useDeleteAiAgentMutation();
 
 
   // track which agent's menu is open
@@ -18,14 +17,26 @@ const AiAgentListPage = () => {
 
   // close menu on outside click
   useEffect(() => {
-    function onClick(e: MouseEvent) {
+    function onClickOutside(e: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setOpenMenuId(null);
       }
     }
-    document.addEventListener("mousedown", onClick);
-    return () => document.removeEventListener("mousedown", onClick);
+    // listen for 'click' instead of 'mousedown'
+    document.addEventListener("click", onClickOutside);
+    return () => document.removeEventListener("click", onClickOutside);
   }, []);
+
+  const handleDelete = async (id: string) => {
+    console.log('handleDelete', id)
+    if (!confirm("Are you sure you want to delete this agent?")) return;
+    try {
+      await deleteAiAgent(id).unwrap();
+      refetch();
+    } catch (err) {
+      console.error("Delete failed", err);
+    }
+  };
 
   if (isLoading) return <div className="p-8">Loading agents…</div>;
   if (isError) return <div className="p-8 text-red-600">Failed to load agents.</div>;
@@ -79,9 +90,12 @@ const AiAgentListPage = () => {
                               <img src="/images/icons/preview-icon.svg" alt="" className="w-3.5 mr-1.5" />
                               <span>Preview</span>
                             </button>
-                            <button className="flex w-full items-center text-xs text-[#FF1A1A] px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 first:rounded-t-[10px] last:rounded-b-[10px]">
+                            <button
+                              onClick={() => handleDelete(aa.id)}
+                              disabled={isDeleting}
+                              className="flex w-full items-center text-xs text-[#FF1A1A] px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 first:rounded-t-[10px] last:rounded-b-[10px]">
                               <img src="/images/icons/delete-icon.svg" alt="" className="w-3.5 mr-1.5" />
-                              <span>Delete</span>
+                              <span> {isDeleting ? "Deleting…" : "Delete"} </span>
                             </button>
                           </div>
                         </div>
