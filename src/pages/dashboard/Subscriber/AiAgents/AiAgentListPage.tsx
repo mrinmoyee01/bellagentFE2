@@ -1,9 +1,15 @@
 import SubscriberLeftPanel from "@/components/ui/SubscriberLeftPanel";
+import { useGetAiAgentsQuery } from "@/store/api/aiAgentApi";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const AiAgentListPage = () => {
   const navigate = useNavigate();
+
+  // Fetch all agents
+  const { data: agents = [], isLoading, isError } = useGetAiAgentsQuery();
+  // const [deleteAgent] = useDeleteAiAgentMutation();
+
 
   // track which agent's menu is open
   const [openMenuId, setOpenMenuId] = useState<string | number | null>(null);
@@ -20,6 +26,9 @@ const AiAgentListPage = () => {
     document.addEventListener("mousedown", onClick);
     return () => document.removeEventListener("mousedown", onClick);
   }, []);
+
+  if (isLoading) return <div className="p-8">Loading agents…</div>;
+  if (isError) return <div className="p-8 text-red-600">Failed to load agents.</div>;
 
 
   return (
@@ -39,8 +48,8 @@ const AiAgentListPage = () => {
 
         <div className="pt-8">
           <div className="flex flex-wrap -m-4">
-            {[0, 1, 2, 3].map(aa => (
-              <div key={aa} className="flex flex-col w-1/3 p-4">
+            {agents.map(aa => (
+              <div key={aa.id} className="flex flex-col w-1/3 p-4">
                 <div className="flex flex-col border border-[#b9b9b9] rounded rounded-[10px] p-5.5">
                   <div className="flex items-center">
                     <div className="d-inline-block relative min-w-10.5 h-10.5">
@@ -50,16 +59,16 @@ const AiAgentListPage = () => {
                     </div>
                     <div className="flex w-full flex-nowrap items-start relative">
                       <div className="inline-flex flex-col pl-2 pr-2 gap-1">
-                        <span className="text-gray-900 text-lg font-semibold">Olivia Rhye</span>
-                        <span className="text-gray-600 text-sm">olivia@untitledui.com</span>
+                        <span className="text-gray-900 text-lg font-semibold"> {aa.name} </span>
+                        <span className="text-gray-600 text-sm"> {aa.crmMailId} </span>
                       </div>
                       <span
-                        ref={aa === openMenuId ? menuRef : null}
-                        onClick={() => setOpenMenuId(openMenuId === aa ? null : aa)}
+                        ref={aa.id === openMenuId ? menuRef : null}
+                        onClick={() => setOpenMenuId(openMenuId === aa.id ? null : aa.id)}
                         className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-100">
                         <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
                       </span>
-                      {openMenuId === aa && (
+                      {openMenuId === aa.id && (
                         <div className="min-w-21 bg-white rounded rounded-[10px] shadow-lg absolute top-0 right-0">
                           <div className="">
                             <button className="flex w-full items-center text-xs text-gray-600 px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 first:rounded-t-[10px] last:rounded-b-[10px]">
