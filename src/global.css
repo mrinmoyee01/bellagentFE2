@@ -7,7 +7,7 @@
     --font-sans: 'Inter', sans-serif;
     --background-light: #ffffff;
     --foreground-light: #171717;
-    --background-dark: #0a0a0a;
+    --background-dark: #181D27;
     --foreground-dark: #ededed;
 }
 
@@ -15,8 +15,6 @@
 :root {
     --background: var(--background-light);
     --foreground: var(--foreground-light);
-
-    --dark-background: #181D27;
 
     /* Base */
     --white: #ffffff;

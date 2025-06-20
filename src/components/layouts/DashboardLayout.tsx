@@ -12,7 +12,7 @@ export const DashboardLayout = ({ children }: { children: ReactNode }) => {
 
     return (
         <>
-            <header className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-900">
+            <header className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-neutral-700">
                 <h1 className="text-lg font-semibold text-gray-800 dark:text-white">Dashboard</h1>
                 <ThemeSwitcher2/>
                 <button
