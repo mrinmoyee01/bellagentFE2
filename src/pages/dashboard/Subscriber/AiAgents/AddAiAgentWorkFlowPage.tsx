@@ -44,7 +44,7 @@ Please analyze the following message and determine the sender's intent, interest
                         <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Template 3</h2>
                         <div className="ml-auto">
                             <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200">
-                                <img src="../images/icons/dots-vertical.svg" alt="" className="w-5" />
+                                <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
                             </button>
                         </div>
                     </div>
@@ -61,7 +61,7 @@ Please analyze the following message and determine the sender's intent, interest
                                         <h3 className="text-gray-900 dark:text-white text-xs font-semibold pr-5">Select Channel</h3>
                                         <div className="inline-flex ml-auto absolute top-2 right-2">
                                             <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600" onClick={() => whatsappDialogOpen(true)}>
-                                                <img src="../images/icons/edit-dots-dark-icon.svg" alt="" className="w-3.5 dark:filter dark:brightness-0 dark:invert" />
+                                                <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-3.5 dark:filter dark:brightness-0 dark:invert" />
                                             </button>
                                         </div>
                                         <div className="flex">
@@ -76,7 +76,7 @@ Please analyze the following message and determine the sender's intent, interest
                                         <h3 className="text-gray-900 dark:text-white text-xs font-semibold pr-5">Configure your AI Analyzer</h3>
                                         <div className="inline-flex ml-auto absolute top-2 right-2">
                                             <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600" onClick={() => configureDialogOpen(true)}>
-                                                <img src="../images/icons/edit-dots-dark-icon.svg" alt="" className="w-3.5 dark:filter dark:brightness-0 dark:invert" />
+                                                <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-3.5 dark:filter dark:brightness-0 dark:invert" />
                                             </button>
                                         </div>
                                         <div className="mt-1.25">
@@ -89,11 +89,11 @@ Please analyze the following message and determine the sender's intent, interest
                                     <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-1.25 min-h-21 relative min-h-full">
                                         <div className="inline-flex ml-auto absolute top-2 right-2">
                                             <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600" onClick={() => automateDialogOpen(true)}>
-                                                <img src="../images/icons/edit-dots-dark-icon.svg" alt="" className="w-3.5 dark:filter dark:brightness-0 dark:invert" />
+                                                <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-3.5 dark:filter dark:brightness-0 dark:invert" />
                                             </button>
                                         </div>
                                         <div className="pt-4 pb-2 flex items-center">
-                                            <img src="/images/logo-1.jpg" alt="" className="w-10.25 h-auto" />
+                                            <img src="mages/logo-1.jpg" alt="" className="w-10.25 h-auto" />
                                             <span className="text-gray-900 dark:text-white text-medium font-semibold pl-2">Automate CRM Record</span>
                                         </div>
                                     </div>
@@ -103,7 +103,7 @@ Please analyze the following message and determine the sender's intent, interest
                                     <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-1.25 min-h-21 relative min-h-full">
                                         <div className="inline-flex ml-auto absolute top-2 right-2">
                                             <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600" onClick={() => qualifiedDialogOpen(true)}>
-                                                <img src="../images/icons/edit-dots-dark-icon.svg" alt="" className="w-3.5 dark:filter dark:brightness-0 dark:invert" />
+                                                <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-3.5 dark:filter dark:brightness-0 dark:invert" />
                                             </button>
                                         </div>
                                         <h3 className="text-gray-900 dark:text-white text-xs font-semibold pr-5">Qualified lead conversion</h3>

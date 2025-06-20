@@ -23,23 +23,23 @@ const AddAiAgentDeploymentPage = () => {
                         <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Start creating AI Agents</h2>
                         <div className="ml-auto">
                             <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200">
-                                <img src="../images/icons/dots-vertical.svg" alt="" className="w-5" />
+                                <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
                             </button>
                         </div>
                     </div>
                     <div className="flex items-start justify-center border-b-1 border-b-gray-200 dark:border-b-gray-700 py-5 gap-4">
                         <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-700 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Agent Initialization</button>
-                        <img src="../images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert"/>
+                        <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert"/>
                         <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-700 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Agent Persona</button>
-                        <img src="../images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert"/>
+                        <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert"/>
                         <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-700 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Workflow</button>
-                        <img src="../images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert"/>
+                        <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert"/>
                         <button type="button" className="py-2 px-3 min-h-11 bg-brand-500 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Deployment</button>                        
                     </div>
                     <div className="flex gap-8 mt-8">
                         <div className="flex flex-col basis-1/2 border border-gray-400 rounded rounded-2.5 p-6">
                             <h2 className="flex items-start text-gray-900 dark:text-white text-md font-semibold mb-2.5">
-                                <img src="/images/icons/chat-widget-icon.svg" alt="" className="w-5 h-auto mr-2 mt-0.5"/>
+                                <img src="mages/icons/chat-widget-icon.svg" alt="" className="w-5 h-auto mr-2 mt-0.5"/>
                                 <span>Chat Widget</span>
                             </h2>
                             <div className="mb-4">
@@ -55,7 +55,7 @@ const AddAiAgentDeploymentPage = () => {
 
                         <div className="flex flex-col basis-1/2 border border-gray-400 rounded rounded-2.5 p-6">
                             <h2 className="flex items-start text-gray-900 dark:text-white text-md font-semibold mb-2.5">
-                                <img src="/images/icons/chat-widget-icon.svg" alt="" className="w-5 h-auto mr-2 mt-0.5"/>
+                                <img src="mages/icons/chat-widget-icon.svg" alt="" className="w-5 h-auto mr-2 mt-0.5"/>
                                 <span>Share Link</span>
                             </h2>
                             <div className="mb-4">
