@@ -2,7 +2,7 @@ import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import SubscriberLeftPanel from "@/components/ui/SubscriberLeftPanel";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetConnectorChannelsQuery } from "@/store/api/connectorChannelApi";
-import { Dialog, DialogTitle, DialogContent, FormControl, Select, MenuItem, InputLabel, } from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, FormControl, Select, MenuItem, InputLabel, FormHelperText, } from '@mui/material';
 import { useState } from 'react';
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -13,7 +13,8 @@ const AddAiAgentWorkFlowPage = () => {
     const { data: channels = [], isLoading: channelsLoading, isError: channelsError, } = useGetConnectorChannelsQuery();
 
     const [selectedChannel, setSelectedChannel] = useState<string>("");
-    const [crmMailId, setCrmMailId] = useState<string>("");
+    // const [crmMailId, setCrmMailId] = useState<string>("");
+    const [channelError, setChannelError] = useState<string | null>(null);
 
     const [open, whatsappDialogOpen] = useState(false);
     const [configureopen, configureDialogOpen] = useState(false);
@@ -30,7 +31,8 @@ const AddAiAgentWorkFlowPage = () => {
 
 
     const handleStart = () => {
-        if (!selectedChannel) return;
+        if (!selectedChannel) return setChannelError("Please select a connector channel before proceeding.");
+        setChannelError(null)
         navigate(pagePaths.aiAgent.addDeployment(id!));
     };
 
@@ -77,12 +79,15 @@ Please analyze the following message and determine the sender's intent, interest
                                             </button>
                                         </div>
                                         <div className="flex">
-                                            <FormControl fullWidth>
+                                            <FormControl fullWidth error={!!channelError}>
                                                 <InputLabel>Select Channel </InputLabel>
                                                 <Select
                                                     value={selectedChannel}
                                                     label="Connector Channel"
-                                                    onChange={(e) => setSelectedChannel(e.target.value as string)}
+                                                    onChange={(e) => {
+                                                        setChannelError(null);
+                                                        setSelectedChannel(e.target.value as string)
+                                                    }}
                                                 >
                                                     {channelsLoading && <MenuItem value=""> <em>Loading…</em> </MenuItem>}
                                                     {channelsError && <MenuItem value=""> <em>Unable to load</em> </MenuItem>}
@@ -91,6 +96,7 @@ Please analyze the following message and determine the sender's intent, interest
                                                             <MenuItem key={chan.id} value={chan.id}> {chan.name} </MenuItem>
                                                         ))}
                                                 </Select>
+                                                 <FormHelperText> {channelError} </FormHelperText>
                                             </FormControl>
                                         </div>
                                     </div>
@@ -229,9 +235,6 @@ Please analyze the following message and determine the sender's intent, interest
                                 name=""
                                 type="text"
                                 placeholder="Email"
-
-                                value={crmMailId}
-                                onChange={(e) => setCrmMailId(e.target.value)}
 
                                 className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
                         </div>
