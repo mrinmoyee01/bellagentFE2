@@ -173,36 +173,6 @@ Please analyze the following message and determine the sender's intent, interest
 
 
             {/* WHATSAPP DIALOG */}
-            {/* <Dialog
-                open={open}
-                onClose={whatsappDialogClose}
-                PaperProps={{
-                    sx: {
-                        width: '100%',
-                        maxWidth: '328px',
-                        borderRadius: '10px',
-                    },
-                }}
-            >
-                <DialogTitle>WhatsApp Login</DialogTitle>
-                <DialogContent>
-                    <div className="mb-4">
-                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Enter Phone number</label>
-                        <div>
-                            <input
-                                name=""
-                                type="number"
-                                placeholder="+1  000 000 0000"
-                                className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 
-
-                            appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"/>
-                        </div>
-                    </div>
-                    <button
-                        type="submit"
-                        className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none" onClick={whatsappDialogClose}>Submit</button>
-                </DialogContent>
-            </Dialog> */}
             <WhatsAppLoginDialog
                 open={openWhatsApp}
                 onClose={() => setOpenWhatsApp(false)}
@@ -212,34 +182,6 @@ Please analyze the following message and determine the sender's intent, interest
 
 
             {/* Configure DIALOG */}
-            {/* <Dialog
-                open={configureopen}
-                onClose={configureDialogClose}
-                PaperProps={{
-                    sx: {
-                        width: '100%',
-                        maxWidth: '984px',
-                        borderRadius: '10px',
-                    }
-                }}
-            >
-                <DialogTitle>Configure your AI Analyzer</DialogTitle>
-                <DialogContent>
-                    <div className="mb-4">
-                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Prompt</label>
-                        <div>
-                            <div className="w-full h-86 overflow-auto px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <pre className="text-gray-500 dark:text-gray-200 text-sm font-normal !leading-[24px] whitespace-pre-wrap">{data}</pre>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="flex justify-center">
-                        <button
-                            type="submit"
-                            className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none" onClick={configureDialogClose}>Submit</button>
-                    </div>
-                </DialogContent>
-            </Dialog> */}
             <ConfigureAnalyzerDialog
                 open={openConfigure}
                 prompt={data}
@@ -257,7 +199,6 @@ Please analyze the following message and determine the sender's intent, interest
 
 
             {/* AUTOMATE RECORD DIALOG */}
-
             <AutomateRecordDialog
                 open={automateRecordOpen}
                 onClose={closeAutomateRecord}
