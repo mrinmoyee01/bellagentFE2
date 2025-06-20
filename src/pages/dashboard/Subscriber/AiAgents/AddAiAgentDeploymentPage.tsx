@@ -1,13 +1,43 @@
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import SubscriberLeftPanel from "@/components/ui/SubscriberLeftPanel";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useUpdateAiAgentFinalMutation } from "@/store/api/aiAgentApi";
+import { pagePaths } from "@/configs/pagePaths";
+import { toast } from "react-toastify";
 
 const AddAiAgentDeploymentPage = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+    const [updateFinal, { isLoading: isSaving }] = useUpdateAiAgentFinalMutation();
 
     const [searchParams] = useSearchParams();
     const channelId = searchParams.get("channel") ?? "";
+
+    const handleCreate = async () => {
+        if (!channelId) {
+            return toast.error("No channel selected");
+        }
+
+        try {
+            await updateFinal({
+                id: id!,
+                changes: {
+                    connectorChannelId: channelId,
+                    crmMailId: "crm@yourcompany.com",
+                    crmPayload: {
+                        fieldA: "valueA",
+                        fieldB: "valueB",
+                    },
+                    calendyLink: "https://calendly.com/agent/meeting",
+                    calendyNote: "Please schedule a call with our AI assistant",
+                },
+            }).unwrap();
+
+            navigate(pagePaths.aiAgent.list);
+        } catch (err) {
+            console.error("Failed to finalize agent", err);
+        }
+    };
 
 
     const data = `{<scrip 
@@ -86,6 +116,8 @@ const AddAiAgentDeploymentPage = () => {
                             type="button"
                             className="py-2 px-3 min-h-11 min-w-30 border border-gray-400 text-gray-600 font-semibold hover:bg-gray-300 hover:border-gray-300 hover:text-gray-800 dark:text-gray-400 rounded-[8px] transition cursor-pointer outline-none">Back</button>
                         <button
+                            onClick={handleCreate}
+                            disabled={isSaving}
                             type="button"
                             className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Create Agent</button>
                     </div>
