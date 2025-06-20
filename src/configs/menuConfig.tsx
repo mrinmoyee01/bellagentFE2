@@ -1,0 +1,14 @@
+import { Home, UserCheck, Users, Settings, User, ShieldCheck, FileClock } from "lucide-react";
+
+const adminMenuList = [
+    { text: "Dashboard", icon: <Home size={20} />, to: "/dashboard/admin" },
+    { text: "Users", icon: <User size={20} />, to: "/dashboard/admin/users" },
+    { text: "Roles", icon: <ShieldCheck size={20} />, to: "/dashboard/admin/roles" },
+    // { text: "Permissions", icon: <Key size={20} />, to: "/permissions" },
+    { text: "Managers", icon: <UserCheck size={20} />, to: "/managers" },
+    { text: "Subscribers", icon: <Users size={20} />, to: "/subscribers" },
+    { text: "Audit Logs", icon: <FileClock size={20} />, to: "/dashboard/admin/audit-logs" },
+    { text: "Settings", icon: <Settings size={20} />, to: "/settings" },
+];
+
+export default adminMenuList;
