@@ -5,6 +5,7 @@ import { useGetConnectorChannelsQuery } from "@/store/api/connectorChannelApi";
 import { Dialog, DialogTitle, DialogContent, FormControl, Select, MenuItem, InputLabel, FormHelperText, } from '@mui/material';
 import { useState } from 'react';
 import { useNavigate, useParams } from "react-router-dom";
+import { QualifiedDialog } from "./components/QualifiedDialog";
 
 const AddAiAgentWorkFlowPage = () => {
     const { id } = useParams<{ id: string }>();
@@ -20,14 +21,18 @@ const AddAiAgentWorkFlowPage = () => {
     const [configureopen, configureDialogOpen] = useState(false);
     const [automateopen, automateDialogOpen] = useState(false);
     const [automateRecordopen, automateRecordDialogOpen] = useState(false);
-    const [qualifiedopen, qualifiedDialogOpen] = useState(false);
+    const [qualifiedopen, setQualifiedOpen] = useState(false);
 
 
     const automateRecordDialogClose = () => automateRecordDialogOpen(false);
     const automateDialogClose = () => automateDialogOpen(false);
     const configureDialogClose = () => configureDialogOpen(false);
     const whatsappDialogClose = () => whatsappDialogOpen(false);
-    const qualifiedDialogClose = () => qualifiedDialogOpen(false);
+
+    const openQualified = () => setQualifiedOpen(true);
+    const closeQualified = () => setQualifiedOpen(false);
+    const handleQualifiedSubmit = () => closeQualified()
+
 
 
     const handleStart = () => {
@@ -135,7 +140,7 @@ Please analyze the following message and determine the sender's intent, interest
                                 <div className="flex flex-col w-1/4 p-4">
                                     <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-1.25 min-h-21 relative min-h-full">
                                         <div className="inline-flex ml-auto absolute top-2 right-2">
-                                            <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600" onClick={() => qualifiedDialogOpen(true)}>
+                                            <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600" onClick={() => openQualified()}>
                                                 <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-3.5 dark:filter dark:brightness-0 dark:invert" />
                                             </button>
                                         </div>
@@ -297,43 +302,12 @@ Please analyze the following message and determine the sender's intent, interest
 
 
             {/* QUALIFIED DIALOG */}
-            <Dialog
+            <QualifiedDialog
                 open={qualifiedopen}
-                onClose={qualifiedDialogClose}
-                PaperProps={{
-                    sx: {
-                        width: '100%',
-                        maxWidth: '506px',
-                        borderRadius: '10px',
-                    }
-                }}
-            >
-                <DialogTitle>Qualified lead conversion</DialogTitle>
-                <DialogContent>
-                    <div className="mb-4">
-                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Link</label>
-                        <div>
-                            <input
-                                name=""
-                                type="text"
-                                placeholder="Enter link"
-                                value="Calendly/dummylink.com"
-                                className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                        </div>
-                    </div>
-                    <div className="mb-4">
-                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Note</label>
-                        <div>
-                            <div className="w-full h-30 overflow-auto px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <pre className="text-gray-500 dark:text-gray-200 text-sm font-normal !leading-[24px] whitespace-pre-wrap">{data}</pre>
-                            </div>
-                        </div>
-                    </div>
-                    <button
-                        type="submit"
-                        className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none" onClick={whatsappDialogClose}>Submit</button>
-                </DialogContent>
-            </Dialog>
+                onClose={closeQualified}
+                noteValue={data}
+                onSubmit={handleQualifiedSubmit}
+            />
 
         </>
     );
