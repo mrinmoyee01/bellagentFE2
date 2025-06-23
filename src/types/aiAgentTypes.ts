@@ -25,7 +25,7 @@ export interface iUpdatePersonaRequest {
 }
 
 export interface iUpdateFinalStepRequest {
-    connectorChannelId: string;
+    connectorChannel: string;
     crmMailId: string;
     crmPayload?: Record<string, any>;
     calendyLink?: string;

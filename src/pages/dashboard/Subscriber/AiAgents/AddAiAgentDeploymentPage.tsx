@@ -11,10 +11,10 @@ const AddAiAgentDeploymentPage = () => {
     const [updateFinal, { isLoading: isSaving }] = useUpdateAiAgentFinalMutation();
 
     const [searchParams] = useSearchParams();
-    const channelId = searchParams.get("channel") ?? "";
+    const channel = searchParams.get("channel") ?? "";
 
     const handleCreate = async () => {
-        if (!channelId) {
+        if (!channel) {
             return toast.error("No channel selected");
         }
 
@@ -22,7 +22,7 @@ const AddAiAgentDeploymentPage = () => {
             await updateFinal({
                 id: id!,
                 changes: {
-                    connectorChannelId: channelId,
+                    connectorChannel: channel,
                     crmMailId: "crm@yourcompany.com",
                     crmPayload: {
                         fieldA: "valueA",
