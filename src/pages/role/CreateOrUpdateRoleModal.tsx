@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
-import { color } from "framer-motion";
+// import { color } from "framer-motion";
 
 const menuItems = [
     { id: "dashboard", label: "Dashboard" },
@@ -41,7 +41,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role }: Props) => {
 
     const handleAccessChange = (menuId: string, access: "view" | "edit") => {
         setPermissions((prev) => {
-            const current = prev[menuId] || { view: false, edit: false };
+            // const current = prev[menuId] || { view: false, edit: false };
             return {
                 ...prev,
                 [menuId]: {
