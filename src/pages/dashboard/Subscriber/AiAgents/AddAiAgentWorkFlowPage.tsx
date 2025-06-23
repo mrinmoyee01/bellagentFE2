@@ -111,7 +111,9 @@ const saveBtnStyle = {
     fontWeight: 500,
     cursor: 'pointer',
 };
+const data = `{You are an AI assistant designed to evaluate inbound sales inquiries.
 
+Please analyze the following message and determine the sender's intent, interest level, and tone. Based on the analysis, return a structured response with the following fields: 1. qualification_status: "qualified" or "unqualified" 2. confidence_score: an integer from 0 to 100, reflecting how confident you are in the qualification 3. summary: a 1–2 sentence summary of the sender's message and inferred intent Instructions: - - If the confidence_score is greater than or equal to 85, mark the lead as "qualified". - If the confidence_score is below 85, mark the lead as "unqualified". - Use your best judgment based on the content and tone of the message. Context: - Channel: {{channel_name}} - Sender ID: {{sender_id}} - Message: "{{message_content}}" [USER_CUSTOM_INSTRUCTIONS]  Return the output as a valid JSON object with the fields: qualification_status, confidence_score, and summary.}`;
 
 
 export const DropdownNode = ({ data }: any) => {
@@ -282,232 +284,7 @@ const TextNode = ({ id, data }: any) => {
     );
 };
 
-const DagEngineCore = () => {
-    const reactFlowWrapper = useRef(null);
-    const { screenToFlowPosition, getNodes, getEdges } = useReactFlow();
-    const [dropdownValue, setDropdownValue] = useState('');
-    const [selectedNodeId, setSelectedNodeId] = useState(null);
-    const [textareaValue, setTextareaValue] = useState('');
-    const [newNodePosition, setNewNodePosition] = useState<any>(null);
-    const [newNodeFromId, setNewNodeFromId] = useState(null);
-    const [newNodeHeader, setNewNodeHeader] = useState('');
-    const [showNewNodeModal, setShowNewNodeModal] = useState(false);
-    const [pendingDeleteId, setPendingDeleteId] = useState(null);
 
-
-    const [nodes, setNodes, onNodesChange] = useNodesState([
-        {
-            id: '1',
-            position: { x: 0, y: 100 },
-            type: 'dropdownNode',
-            data: {
-                label: 'Select Channel',
-                value: '',
-                onThreeDots: () => { console.log('select channel') },
-            },
-        },
-        {
-            id: '2',
-            position: { x: 300, y: 100 },
-            type: 'textNode',
-            data: {
-                label: 'Configure your AI Analyzer',
-                text: '',
-                onThreeDots: () => { console.log('congigure analyzer') },
-            },
-        },
-        {
-            id: '3',
-            position: { x: 600, y: 100 },
-            type: 'textNode',
-            data: {
-                label: 'Automate CRM Record',
-                text: '',
-                onThreeDots: () => { console.log('automate crm') },
-                icon: (
-                    <img
-                        src="https://cdn-icons-png.flaticon.com/512/5968/5968705.png" 
-                        alt="SalesForce"
-                        style={{ width: 20, height: 20, objectFit: 'contain' }}
-                    />
-                ),
-            },
-        },
-        {
-            id: '4', position: { x: 900, y: 100 },
-            type: 'textNode',
-            data: {
-                label: 'Qualified lead conversion',
-                onThreeDots: () => { console.log('qualified lead conversion') },
-                text: '',
-            },
-        },
-    ]);
-
-    const [edges, setEdges, onEdgesChange] = useEdgesState([
-        { id: 'e1-2', source: '1', target: '2', style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } },
-        { id: 'e2-3', source: '2', target: '3', style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } },
-        { id: 'e3-4', source: '3', target: '4', style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } },
-    ]);
-
-    const onConnect = useCallback((params: any) => {
-        setEdges((eds) => addEdge({ ...params, style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } }, eds));
-    }, [setEdges]);
-
-    useEffect(() => {
-        setNodes((nds: any) => nds.map((node: any) => {
-            if (node.id === '1') return { ...node, data: { ...node.data, value: dropdownValue, onChange: setDropdownValue } };
-            else if (node.type === 'textNode') return { ...node, data: { ...node.data, onRequestDelete: (id: any) => setPendingDeleteId(id) } };
-            return node;
-        }));
-    }, [dropdownValue, setNodes]);
-
-    const handleNodeClick = (e: any, node: any) => {
-        if (e.target.closest('.prevent-node-click')) return;
-        if (!permanentNodeIds.has(node.id)) {
-            setSelectedNodeId(node.id);
-            setTextareaValue(node.data.text || '');
-        }
-    };
-
-    const closeModal = () => {
-        setSelectedNodeId(null);
-        setTextareaValue('');
-    };
-
-    const saveTextToNode = () => {
-        setNodes((nds: any) => nds.map((node: any) => node.id === selectedNodeId ? { ...node, data: { ...node.data, text: textareaValue } } : node));
-        closeModal();
-    };
-
-    const onConnectEnd = useCallback((event: any, connectionState: any) => {
-        if (!connectionState.isValid) {
-            const { clientX, clientY } = 'changedTouches' in event ? event.changedTouches[0] : event;
-            const position = screenToFlowPosition({ x: clientX, y: clientY });
-            setNewNodePosition(position);
-            setNewNodeFromId(connectionState.fromNode.id);
-            setShowNewNodeModal(true);
-        }
-    }, [screenToFlowPosition]);
-
-    const addNewNodeWithHeader = () => {
-        const newId = `${Date.now()}`;
-        const newNode = { id: newId, position: newNodePosition, data: { label: newNodeHeader, text: '', onRequestDelete: (id: any) => setPendingDeleteId(id) }, type: 'textNode' };
-        setNodes((nds: any) => [...nds, newNode]);
-        setEdges((eds: any) => [...eds, { id: `e${newNodeFromId}-${newId}`, source: newNodeFromId, target: newId, style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } }]);
-        setNewNodeHeader('');
-        setShowNewNodeModal(false);
-    };
-
-    const confirmDeleteNode = () => {
-        const id = pendingDeleteId;
-        const nodes = getNodes();
-        const edges = getEdges();
-        const nodeToDelete: any = nodes.find((n) => n.id === id);
-        const incomers = getIncomers(nodeToDelete, nodes, edges);
-        const outgoers = getOutgoers(nodeToDelete, nodes, edges);
-        const connectedEdges = getConnectedEdges([nodeToDelete], edges);
-        const remainingEdges = edges.filter((edge) => !connectedEdges.includes(edge));
-        const createdEdges = incomers.flatMap(({ id: source }) => outgoers.map(({ id: target }) => ({ id: `${source}->${target}`, source, target, style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } })));
-        setEdges([...remainingEdges, ...createdEdges] as any);
-        setNodes((nds) => nds.filter((n) => n.id !== id));
-        setPendingDeleteId(null);
-    };
-
-    return (
-        <>
-            <div style={{ width: '100%', height: '100%' }} ref={reactFlowWrapper}>
-                <ReactFlow
-                    nodes={nodes}
-                    edges={edges}
-                    onNodesChange={onNodesChange}
-                    onEdgesChange={onEdgesChange}
-                    onConnect={onConnect}
-                    onConnectEnd={onConnectEnd}
-                    onNodeClick={handleNodeClick}
-                    fitView
-                    nodeTypes={{ dropdownNode: DropdownNode, textNode: TextNode }}
-                >
-                    <Controls showInteractive={false} />
-                    <MiniMap />
-                    <Background gap={16} size={1} />
-                </ReactFlow>
-            </div>
-
-            {selectedNodeId && (
-                <div style={{
-                    position: 'fixed',
-                    top: 0,
-                    left: 0,
-                    width: '100vw',
-                    height: '100vh',
-                    background: 'rgba(0,0,0,0.5)',
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    zIndex: 1000,
-                }}>
-                    <div style={modalBoxStyle}>
-                        <h3 style={{ marginBottom: 20 }}>{nodes.find((n) => n.id === selectedNodeId)?.data?.label}</h3>
-                        <textarea rows={10} value={textareaValue} onChange={(e) => setTextareaValue(e.target.value)} style={{ width: '100%', resize: 'vertical', padding: 12, fontSize: 14 }} />
-                        <div style={{ marginTop: 20, display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
-                            <button onClick={closeModal}>Cancel</button>
-                            <button onClick={saveTextToNode} style={saveBtnStyle}>Save</button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {showNewNodeModal && (
-                <div style={{
-                    position: 'fixed',
-                    top: 0,
-                    left: 0,
-                    width: '100vw',
-                    height: '100vh',
-                    background: 'rgba(0,0,0,0.5)',
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    zIndex: 1000,
-                }}>
-                    <div style={modalBoxStyle}>
-                        <h3 style={{ marginBottom: 20 }}>Enter Node Header</h3>
-                        <input autoFocus type="text" value={newNodeHeader} onChange={(e) => setNewNodeHeader(e.target.value)} placeholder="New Node Title" style={{ width: '100%', padding: 10, fontSize: 16, borderRadius: 6 }} />
-                        <div style={{ marginTop: 20, display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
-                            <button onClick={() => setShowNewNodeModal(false)}>Cancel</button>
-                            <button onClick={addNewNodeWithHeader} style={saveBtnStyle}>Add</button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {pendingDeleteId && (
-                <div style={{
-                    position: 'fixed',
-                    top: 0,
-                    left: 0,
-                    width: '100vw',
-                    height: '100vh',
-                    background: 'rgba(0,0,0,0.5)',
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    zIndex: 1000,
-                }}>
-                    <div style={modalBoxStyle}>
-                        <h3>Confirm Delete</h3>
-                        <p>Are you sure you want to delete this node?</p>
-                        <div style={{ marginTop: 20, display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
-                            <button onClick={() => setPendingDeleteId(null)}>Cancel</button>
-                            <button onClick={confirmDeleteNode} style={saveBtnStyle}>Confirm</button>
-                        </div>
-                    </div>
-                </div>
-            )}
-        </>
-    );
-}
 
 
 const AddAiAgentWorkFlowPage = () => {
@@ -556,9 +333,234 @@ const AddAiAgentWorkFlowPage = () => {
         navigate(url);
     };
 
-    const data = `{You are an AI assistant designed to evaluate inbound sales inquiries.
 
-Please analyze the following message and determine the sender's intent, interest level, and tone. Based on the analysis, return a structured response with the following fields: 1. qualification_status: "qualified" or "unqualified" 2. confidence_score: an integer from 0 to 100, reflecting how confident you are in the qualification 3. summary: a 1–2 sentence summary of the sender's message and inferred intent Instructions: - - If the confidence_score is greater than or equal to 85, mark the lead as "qualified". - If the confidence_score is below 85, mark the lead as "unqualified". - Use your best judgment based on the content and tone of the message. Context: - Channel: {{channel_name}} - Sender ID: {{sender_id}} - Message: "{{message_content}}" [USER_CUSTOM_INSTRUCTIONS]  Return the output as a valid JSON object with the fields: qualification_status, confidence_score, and summary.}`;
+
+    const DagEngineCore = () => {
+        const reactFlowWrapper = useRef(null);
+        const { screenToFlowPosition, getNodes, getEdges } = useReactFlow();
+        const [dropdownValue, setDropdownValue] = useState('');
+        const [selectedNodeId, setSelectedNodeId] = useState(null);
+        const [textareaValue, setTextareaValue] = useState('');
+        const [newNodePosition, setNewNodePosition] = useState<any>(null);
+        const [newNodeFromId, setNewNodeFromId] = useState(null);
+        const [newNodeHeader, setNewNodeHeader] = useState('');
+        const [showNewNodeModal, setShowNewNodeModal] = useState(false);
+        const [pendingDeleteId, setPendingDeleteId] = useState(null);
+
+
+        const [nodes, setNodes, onNodesChange] = useNodesState([
+            {
+                id: '1',
+                position: { x: 0, y: 100 },
+                type: 'dropdownNode',
+                data: {
+                    label: 'Select Channel',
+                    value: '',
+                    onThreeDots: () => setOpenWhatsApp(true),
+                },
+            },
+            {
+                id: '2',
+                position: { x: 300, y: 100 },
+                type: 'textNode',
+                data: {
+                    label: 'Configure your AI Analyzer',
+                    text: data,
+                    onThreeDots: () => { setOpenConfigure(true) },
+                },
+            },
+            {
+                id: '3',
+                position: { x: 600, y: 100 },
+                type: 'textNode',
+                data: {
+                    label: 'Automate CRM Record',
+                    text: '',
+                    onThreeDots: () => { setOpenAutomateCrm(true) },
+                    icon: (
+                        <img
+                            src="https://cdn-icons-png.flaticon.com/512/5968/5968705.png"
+                            alt="SalesForce"
+                            style={{ width: 20, height: 20, objectFit: 'contain' }}
+                        />
+                    ),
+                },
+            },
+            {
+                id: '4', position: { x: 900, y: 100 },
+                type: 'textNode',
+                data: {
+                    label: 'Qualified lead conversion',
+                    onThreeDots: () => { openQualified() },
+                    text: 'Hi, I am John, Please Schedule call...',
+                },
+            },
+        ]);
+
+        const [edges, setEdges, onEdgesChange] = useEdgesState([
+            { id: 'e1-2', source: '1', target: '2', style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } },
+            { id: 'e2-3', source: '2', target: '3', style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } },
+            { id: 'e3-4', source: '3', target: '4', style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } },
+        ]);
+
+        const onConnect = useCallback((params: any) => {
+            setEdges((eds) => addEdge({ ...params, style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } }, eds));
+        }, [setEdges]);
+
+        useEffect(() => {
+            setNodes((nds: any) => nds.map((node: any) => {
+                if (node.id === '1') return { ...node, data: { ...node.data, value: dropdownValue, onChange: setDropdownValue } };
+                else if (node.type === 'textNode') return { ...node, data: { ...node.data, onRequestDelete: (id: any) => setPendingDeleteId(id) } };
+                return node;
+            }));
+        }, [dropdownValue, setNodes]);
+
+        const handleNodeClick = (e: any, node: any) => {
+            if (e.target.closest('.prevent-node-click')) return;
+            if (!permanentNodeIds.has(node.id)) {
+                setSelectedNodeId(node.id);
+                setTextareaValue(node.data.text || '');
+            }
+        };
+
+        const closeModal = () => {
+            setSelectedNodeId(null);
+            setTextareaValue('');
+        };
+
+        const saveTextToNode = () => {
+            setNodes((nds: any) => nds.map((node: any) => node.id === selectedNodeId ? { ...node, data: { ...node.data, text: textareaValue } } : node));
+            closeModal();
+        };
+
+        const onConnectEnd = useCallback((event: any, connectionState: any) => {
+            if (!connectionState.isValid) {
+                const { clientX, clientY } = 'changedTouches' in event ? event.changedTouches[0] : event;
+                const position = screenToFlowPosition({ x: clientX, y: clientY });
+                setNewNodePosition(position);
+                setNewNodeFromId(connectionState.fromNode.id);
+                setShowNewNodeModal(true);
+            }
+        }, [screenToFlowPosition]);
+
+        const addNewNodeWithHeader = () => {
+            const newId = `${Date.now()}`;
+            const newNode = { id: newId, position: newNodePosition, data: { label: newNodeHeader, text: '', onRequestDelete: (id: any) => setPendingDeleteId(id) }, type: 'textNode' };
+            setNodes((nds: any) => [...nds, newNode]);
+            setEdges((eds: any) => [...eds, { id: `e${newNodeFromId}-${newId}`, source: newNodeFromId, target: newId, style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } }]);
+            setNewNodeHeader('');
+            setShowNewNodeModal(false);
+        };
+
+        const confirmDeleteNode = () => {
+            const id = pendingDeleteId;
+            const nodes = getNodes();
+            const edges = getEdges();
+            const nodeToDelete: any = nodes.find((n) => n.id === id);
+            const incomers = getIncomers(nodeToDelete, nodes, edges);
+            const outgoers = getOutgoers(nodeToDelete, nodes, edges);
+            const connectedEdges = getConnectedEdges([nodeToDelete], edges);
+            const remainingEdges = edges.filter((edge) => !connectedEdges.includes(edge));
+            const createdEdges = incomers.flatMap(({ id: source }) => outgoers.map(({ id: target }) => ({ id: `${source}->${target}`, source, target, style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } })));
+            setEdges([...remainingEdges, ...createdEdges] as any);
+            setNodes((nds) => nds.filter((n) => n.id !== id));
+            setPendingDeleteId(null);
+        };
+
+        return (
+            <>
+                <div style={{ width: '100%', height: '100%' }} ref={reactFlowWrapper}>
+                    <ReactFlow
+                        nodes={nodes}
+                        edges={edges}
+                        onNodesChange={onNodesChange}
+                        onEdgesChange={onEdgesChange}
+                        onConnect={onConnect}
+                        onConnectEnd={onConnectEnd}
+                        onNodeClick={handleNodeClick}
+                        fitView
+                        nodeTypes={{ dropdownNode: DropdownNode, textNode: TextNode }}
+                    >
+                        <Controls showInteractive={false} />
+                        <MiniMap />
+                        <Background gap={16} size={1} />
+                    </ReactFlow>
+                </div>
+
+                {selectedNodeId && (
+                    <div style={{
+                        position: 'fixed',
+                        top: 0,
+                        left: 0,
+                        width: '100vw',
+                        height: '100vh',
+                        background: 'rgba(0,0,0,0.5)',
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        zIndex: 1000,
+                    }}>
+                        <div style={modalBoxStyle}>
+                            <h3 style={{ marginBottom: 20 }}>{nodes.find((n) => n.id === selectedNodeId)?.data?.label}</h3>
+                            <textarea rows={10} value={textareaValue} onChange={(e) => setTextareaValue(e.target.value)} style={{ width: '100%', resize: 'vertical', padding: 12, fontSize: 14 }} />
+                            <div style={{ marginTop: 20, display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
+                                <button onClick={closeModal}>Cancel</button>
+                                <button onClick={saveTextToNode} style={saveBtnStyle}>Save</button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {showNewNodeModal && (
+                    <div style={{
+                        position: 'fixed',
+                        top: 0,
+                        left: 0,
+                        width: '100vw',
+                        height: '100vh',
+                        background: 'rgba(0,0,0,0.5)',
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        zIndex: 1000,
+                    }}>
+                        <div style={modalBoxStyle}>
+                            <h3 style={{ marginBottom: 20 }}>Enter Node Header</h3>
+                            <input autoFocus type="text" value={newNodeHeader} onChange={(e) => setNewNodeHeader(e.target.value)} placeholder="New Node Title" style={{ width: '100%', padding: 10, fontSize: 16, borderRadius: 6 }} />
+                            <div style={{ marginTop: 20, display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
+                                <button onClick={() => setShowNewNodeModal(false)}>Cancel</button>
+                                <button onClick={addNewNodeWithHeader} style={saveBtnStyle}>Add</button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {pendingDeleteId && (
+                    <div style={{
+                        position: 'fixed',
+                        top: 0,
+                        left: 0,
+                        width: '100vw',
+                        height: '100vh',
+                        background: 'rgba(0,0,0,0.5)',
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        zIndex: 1000,
+                    }}>
+                        <div style={modalBoxStyle}>
+                            <h3>Confirm Delete</h3>
+                            <p>Are you sure you want to delete this node?</p>
+                            <div style={{ marginTop: 20, display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
+                                <button onClick={() => setPendingDeleteId(null)}>Cancel</button>
+                                <button onClick={confirmDeleteNode} style={saveBtnStyle}>Confirm</button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </>
+        );
+    }
 
 
 
