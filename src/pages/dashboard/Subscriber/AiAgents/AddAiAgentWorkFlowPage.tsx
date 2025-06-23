@@ -236,48 +236,7 @@ export const DropdownNode = ({ data }: any) => {
 
 
 const TextNode = ({ id, data }: any) => {
-    const [menuOpen, setMenuOpen] = useState(false);
-    const menuRef: any = useRef(null);
-    const menuContainerRef = useRef(document.createElement('div'));
-
     const Trigger = useThreeDotTrigger(() => data.onThreeDots?.(id));
-
-    useEffect(() => {
-        const handleClickOutside = (e: any) => {
-            if (menuRef.current && !menuRef?.current?.contains(e?.target)) {
-                setMenuOpen(false);
-            }
-        };
-
-        if (menuOpen) {
-            document.addEventListener('mousedown', handleClickOutside);
-        }
-
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
-        };
-    }, [menuOpen]);
-
-    useEffect(() => {
-        if (menuContainerRef.current && !document.body.contains(menuContainerRef.current)) {
-            document.body.appendChild(menuContainerRef.current);
-        }
-        return () => {
-            if (menuContainerRef.current && document.body.contains(menuContainerRef.current)) {
-                document.body.removeChild(menuContainerRef.current);
-            }
-        };
-    }, []);
-
-    const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
-
-    const openMenu = (e: any) => {
-        e.stopPropagation();
-        const rect = e.currentTarget.getBoundingClientRect();
-        setMenuPos({ top: rect.top + window.scrollY + 24, left: rect.left + window.scrollX - 120 });
-        setMenuOpen(true);
-    };
-
     return (
         <div style={{
             padding: 12,
@@ -293,60 +252,10 @@ const TextNode = ({ id, data }: any) => {
             boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
             overflow: 'hidden',
         }}>
-            {/* <div style={{ position: 'absolute', top: 6, right: 6, display: 'flex', gap: 4, zIndex: 10 }}>
-                {!permanentNodeIds?.has?.(id) && (
-                    <X
-                        size={16}
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            data.onRequestDelete?.(id);
-                        }}
-                        className="prevent-node-click"
-                        style={{ cursor: 'pointer', color: '#f43f5e' }}
-                    />
-                )}
-                <MoreVertical
-                    size={16}
-                    onClick={openMenu}
-                    className="prevent-node-click"
-                    style={{ cursor: 'pointer' }}
-                />
-            </div> */}
             <div style={{ position: 'absolute', top: 6, right: 6, display: 'flex', gap: 4, zIndex: 10 }}>
                 {!permanentNodeIds.has(id) && <X onClick={e => { e.stopPropagation(); data.onRequestDelete?.(id) }} style={{ cursor: 'pointer' }} />}
                 {Trigger}
             </div>
-
-            {menuOpen && createPortal(
-                <div
-                    ref={menuRef}
-                    style={{
-                        position: 'absolute',
-                        top: menuPos.top,
-                        left: menuPos.left,
-                        background: '#fff',
-                        border: '1px solid #ccc',
-                        borderRadius: 6,
-                        zIndex: 99999,
-                        boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
-                        width: 160,
-                    }}
-                >
-                    {['Upload a file', 'Paste a link', 'Connect a CRM'].map((item) => (
-                        <div
-                            key={item}
-                            style={{ padding: '8px 12px', cursor: 'pointer', borderBottom: '1px solid #eee' }}
-                            onClick={() => {
-                                setMenuOpen(false);
-                                console.log(`${item} clicked`);
-                            }}
-                        >
-                            {item}
-                        </div>
-                    ))}
-                </div>,
-                menuContainerRef.current
-            )}
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 {data.icon}
@@ -417,7 +326,7 @@ const DagEngineCore = () => {
                 onThreeDots: () => { console.log('automate crm') },
                 icon: (
                     <img
-                        src="https://cdn-icons-png.flaticon.com/512/5968/5968705.png" // Working SalesForce-like icon
+                        src="https://cdn-icons-png.flaticon.com/512/5968/5968705.png" 
                         alt="SalesForce"
                         style={{ width: 20, height: 20, objectFit: 'contain' }}
                     />
