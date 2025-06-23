@@ -597,3 +597,26 @@ html.light {
         }
     }
 }
+
+/* SLICK SLIDER REGISTER PAGE */
+.slick-slider.register-slider{
+    @apply relative;
+}
+.slick-slider.register-slider .slick-arrow{
+    @apply top-auto -bottom-0.5 right-15 transform-[inherit] before:hidden bg-[url('/images/icons/slide-arrow-right.svg')] bg-center bg-no-repeat;
+}
+.slick-slider.register-slider .slick-arrow.slick-prev{
+    @apply left-15 transform rotate-180;
+}
+.slick-dots{
+    @apply !static !mt-8;
+}
+.slick-dots li{
+    @apply !w-auto !h-auto !mx-2
+}
+.slick-dots li button{
+  @apply !w-2.5 !h-2.5 p-0 rounded-full !bg-[var(--brand-500)] before:hidden;
+}
+.slick-dots li.slick-active button{
+  @apply !bg-white;
+}
