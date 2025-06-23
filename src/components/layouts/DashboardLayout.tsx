@@ -25,9 +25,9 @@ export const DashboardLayout = ({ children }: { children: ReactNode }) => {
 
             <main>{children}</main>
 
-            <footer className="p-4 text-center text-gray-500 text-sm border-t border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-900">
+            {/* <footer className="p-4 text-center text-gray-500 text-sm border-t border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-900">
                 Dashboard - Footer
-            </footer>
+            </footer> */}
         </>
     );
 };
