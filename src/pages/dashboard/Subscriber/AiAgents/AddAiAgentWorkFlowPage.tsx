@@ -1,8 +1,6 @@
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import SubscriberLeftPanel from "@/components/ui/SubscriberLeftPanel";
 import { pagePaths } from "@/configs/pagePaths";
-import { useGetConnectorChannelsQuery } from "@/store/api/connectorChannelApi";
-import { FormControl, Select, MenuItem, InputLabel, FormHelperText, } from '@mui/material';
 import { useNavigate, useParams } from "react-router-dom";
 import { QualifiedDialog } from "./components/QualifiedDialog";
 import { AutomateRecordDialog } from './components/AutomateRecordDialog';
@@ -33,6 +31,7 @@ import {
 import '@xyflow/react/dist/style.css';
 import { MoreVertical, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
+import { FormControl, FormHelperText } from "@mui/material";
 
 export function useThreeDotTrigger(onClick: () => void) {
     return <MoreVertical size={16} onClick={e => { e.stopPropagation(); onClick(); }} style={{ cursor: 'pointer' }} />;
@@ -291,9 +290,7 @@ const AddAiAgentWorkFlowPage = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
 
-    const { data: channels = [], isLoading: channelsLoading, isError: channelsError, } = useGetConnectorChannelsQuery();
-
-    const [selectedChannel, setSelectedChannel] = useState<string>("");
+    const [selectedChannel] = useState<string>("");
     const [channelError, setChannelError] = useState<string | null>(null);
 
     const [openWhatsApp, setOpenWhatsApp] = useState(false);
@@ -377,13 +374,6 @@ const AddAiAgentWorkFlowPage = () => {
                     label: 'Automate CRM Record',
                     text: '',
                     onThreeDots: () => { setOpenAutomateCrm(true) },
-                    icon: (
-                        <img
-                            src="https://cdn-icons-png.flaticon.com/512/5968/5968705.png"
-                            alt="SalesForce"
-                            style={{ width: 20, height: 20, objectFit: 'contain' }}
-                        />
-                    ),
                 },
             },
             {
@@ -392,7 +382,11 @@ const AddAiAgentWorkFlowPage = () => {
                 data: {
                     label: 'Qualified lead conversion',
                     onThreeDots: () => { openQualified() },
-                    text: 'Hi, I am John, Please Schedule call...',
+                    text: <>
+                        Hi, I am John, Please Schedule call...
+                        <a href="" className="inline-flex text-brand-600 text-xs font-normal hover:underline">Calendly/dummylink.com</a>
+                    </>
+                    ,
                 },
             },
         ]);
@@ -585,90 +579,19 @@ const AddAiAgentWorkFlowPage = () => {
                                 </button>
                             </div>
                         </div>
-                        <>
-                            <DagEngineCore />
-                        </>
+
                         <div className="flex flex-col h-full flex-1 w-full bg-[#F5F5F5] dark:bg-[#1e1e1e] px-8 pt-8 relative">
                             <div className="absolute z-0 top-0 left-0 w-full h-full bg-[url('/images/dot-bg.svg')] bg-repeat opacity-100 dark:opacity-20"></div>
                             <div className="flex justify-end relative z-1">
                                 <button onClick={handleStart} type="button" className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Start Now</button>
                             </div>
+                            <div className="flex justify-end relative z-1">
+                                <FormControl error={!!channelError}><FormHelperText> {channelError} </FormHelperText> </FormControl>
+                            </div>
                             <div className="flex flex-col h-full justify-center flex-1 items-center py-8 relative z-1">
                                 <div className="flex flex-wrap w-full relative -mx-4">
                                     <div className="absolute top-1/2 left-4 w-[calc(100%-32px)] h-0.25 bg-[#9747FF]"></div>
-                                    {/* Select Channel */}
-                                    <div className="flex flex-col w-1/4 p-4">
-                                        <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-1.25 min-h-21 relative min-h-full">
-                                            <h3 className="text-gray-900 dark:text-white text-xs font-semibold pr-5">Select Channel</h3>
-                                            <div className="inline-flex ml-auto absolute top-2 right-2">
-                                                <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600" onClick={() => setOpenWhatsApp(true)}>
-                                                    <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-3.5 dark:filter dark:brightness-0 dark:invert" />
-                                                </button>
-                                            </div>
-                                            <div className="flex">
-                                                <FormControl fullWidth error={!!channelError}>
-                                                    <InputLabel>Select Channel </InputLabel>
-                                                    <Select
-                                                        value={selectedChannel}
-                                                        label="Connector Channel"
-                                                        onChange={(e) => {
-                                                            setChannelError(null);
-                                                            setSelectedChannel(e.target.value as string)
-                                                        }}
-                                                    >
-                                                        {channelsLoading && <MenuItem value=""> <em>Loading…</em> </MenuItem>}
-                                                        {channelsError && <MenuItem value=""> <em>Unable to load</em> </MenuItem>}
-                                                        {!channelsLoading && !channelsError &&
-                                                            channels.map((chan) => (
-                                                                <MenuItem key={chan.id} value={chan.id}> {chan.name} </MenuItem>
-                                                            ))}
-                                                    </Select>
-                                                    <FormHelperText> {channelError} </FormHelperText>
-                                                </FormControl>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    {/* Configure your AI analyzer */}
-                                    <div className="flex flex-col w-1/4 p-4">
-                                        <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-1.25 min-h-21 relative min-h-full">
-                                            <h3 className="text-gray-900 dark:text-white text-xs font-semibold pr-5">Configure your AI Analyzer</h3>
-                                            <div className="inline-flex ml-auto absolute top-2 right-2">
-                                                <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600" onClick={() => setOpenConfigure(true)} >
-                                                    <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-3.5 dark:filter dark:brightness-0 dark:invert" />
-                                                </button>
-                                            </div>
-                                            <div className="mt-1.25">
-                                                <pre className="text-gray-500 dark:text-white text-sm font-normal overflow-hidden whitespace-nowrap text-ellipsis">{data}</pre>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    {/* Automate CRM record */}
-                                    <div className="flex flex-col w-1/4 p-4">
-                                        <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-1.25 min-h-21 relative min-h-full">
-                                            <div className="inline-flex ml-auto absolute top-2 right-2">
-                                                <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600" onClick={() => setOpenAutomateCrm(true)} >
-                                                    <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-3.5 dark:filter dark:brightness-0 dark:invert" />
-                                                </button>
-                                            </div>
-                                            <div className="pt-4 pb-2 flex items-center">
-                                                <img src="mages/logo-1.jpg" alt="" className="w-10.25 h-auto" />
-                                                <span className="text-gray-900 dark:text-white text-medium font-semibold pl-2">Automate CRM Record</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    {/* Qualified lead conversion */}
-                                    <div className="flex flex-col w-1/4 p-4">
-                                        <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-1.25 min-h-21 relative min-h-full">
-                                            <div className="inline-flex ml-auto absolute top-2 right-2">
-                                                <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600" onClick={() => openQualified()}>
-                                                    <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-3.5 dark:filter dark:brightness-0 dark:invert" />
-                                                </button>
-                                            </div>
-                                            <h3 className="text-gray-900 dark:text-white text-xs font-semibold pr-5">Qualified lead conversion</h3>
-                                            <div className="block text-gray-500 dark:text-white text-xs font-normal overflow-hidden whitespace-nowrap text-ellipsis mt-0.5">Hi, I am John, Please Schedule call...</div>
-                                            <a href="" className="inline-flex text-brand-600 text-xs font-normal hover:underline">Calendly/dummylink.com</a>
-                                        </div>
-                                    </div>
+                                    <DagEngineCore />
 
                                 </div>
                             </div>
