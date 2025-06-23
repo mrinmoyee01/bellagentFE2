@@ -21,7 +21,7 @@ import '@xyflow/react/dist/style.css';
 import { MoreVertical, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 
-const channelOptions = [
+export const channelOptions = [
     {
         label: 'WhatsApp',
         value: 'whats_app',
@@ -76,7 +76,7 @@ const themeColor = '#a855f7';
 
 const permanentNodeIds = new Set(['1', '2', '3', '4']);
 
-const DropdownNode = ({ data }: any) => {
+export const DropdownNode = ({ data }: any) => {
     const [open, setOpen] = useState(false);
     const [dropdownPos, setDropdownPos] = useState({ top: 0, left: 0, width: 0 });
     const boxRef: any = useRef(null);

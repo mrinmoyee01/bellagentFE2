@@ -1,8 +1,8 @@
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import SubscriberLeftPanel from "@/components/ui/SubscriberLeftPanel";
 import { pagePaths } from "@/configs/pagePaths";
-import { useGetConnectorChannelsQuery } from "@/store/api/connectorChannelApi";
-import { FormControl, Select, MenuItem, InputLabel, FormHelperText, } from '@mui/material';
+// import { useGetConnectorChannelsQuery } from "@/store/api/connectorChannelApi";
+// import { FormControl, Select, MenuItem, InputLabel, FormHelperText, } from '@mui/material';
 import { useState } from 'react';
 import { useNavigate, useParams } from "react-router-dom";
 import { QualifiedDialog } from "./components/QualifiedDialog";
@@ -10,13 +10,15 @@ import { AutomateRecordDialog } from './components/AutomateRecordDialog';
 import { WhatsAppLoginDialog } from './components/WhatsAppLoginDialog';
 import { ConfigureAnalyzerDialog } from './components/ConfigureAnalyzerDialog';
 import { AutomateCrmDialog } from './components/AutomateCrmDialog';
+import { DropdownNode, channelOptions } from '@/pages/auth/Dag';
+import { ReactFlowProvider } from "@xyflow/react";
 
 
 const AddAiAgentWorkFlowPage = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
 
-    const { data: channels = [], isLoading: channelsLoading, isError: channelsError, } = useGetConnectorChannelsQuery();
+    // const { data: channels = [], isLoading: channelsLoading, isError: channelsError, } = useGetConnectorChannelsQuery();
 
     const [selectedChannel, setSelectedChannel] = useState<string>("");
     const [channelError, setChannelError] = useState<string | null>(null);
@@ -65,7 +67,7 @@ Please analyze the following message and determine the sender's intent, interest
 
 
     return (
-        <>
+        <ReactFlowProvider>
             <div className="flex">
 
                 {/* LEFT PANEL */}
@@ -94,7 +96,7 @@ Please analyze the following message and determine the sender's intent, interest
                                 <div className="absolute top-1/2 left-4 w-[calc(100%-32px)] h-0.25 bg-[#9747FF]"></div>
                                 <div className="flex flex-col w-1/4 p-4">
                                     <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-1.25 min-h-21 relative min-h-full">
-                                        <h3 className="text-gray-900 dark:text-white text-xs font-semibold pr-5">Select Channel</h3>
+                                        {/* <h3 className="text-gray-900 dark:text-white text-xs font-semibold pr-5">Select Channel</h3>
                                         <div className="inline-flex ml-auto absolute top-2 right-2">
                                             <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600" onClick={() => setOpenWhatsApp(true)}>
                                                 <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-3.5 dark:filter dark:brightness-0 dark:invert" />
@@ -120,7 +122,18 @@ Please analyze the following message and determine the sender's intent, interest
                                                 </Select>
                                                 <FormHelperText> {channelError} </FormHelperText>
                                             </FormControl>
-                                        </div>
+                                        </div> */}
+                                        <h3 className="text-gray-900 dark:text-white text-xs font-semibold mb-2">Select Channel</h3>
+                                        <DropdownNode
+                                            data={{
+                                                label: '',               // we already rendered the heading above
+                                                value: selectedChannel,
+                                                onChange: setSelectedChannel,
+                                            }}
+                                        />
+                                        {channelError && (
+                                            <p className="mt-2 text-red-500 text-xs">{channelError}</p>
+                                        )}
                                     </div>
                                 </div>
 
@@ -221,7 +234,7 @@ Please analyze the following message and determine the sender's intent, interest
                 onSubmit={handleQualifiedSubmit}
             />
 
-        </>
+        </ReactFlowProvider>
     );
 };
 
