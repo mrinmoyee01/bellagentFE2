@@ -8,6 +8,7 @@ import { WhatsAppLoginDialog } from './components/WhatsAppLoginDialog';
 import { ConfigureAnalyzerDialog } from './components/ConfigureAnalyzerDialog';
 import { AutomateCrmDialog } from './components/AutomateCrmDialog';
 import { channelOptions } from '@/pages/auth/Dag';
+import { ConfirmationModal } from "@/components/ConfirmationModal";
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import {
@@ -538,29 +539,16 @@ const AddAiAgentWorkFlowPage = () => {
                     </Dialog>
                 )}
 
-                {pendingDeleteId && (
-                    <div style={{
-                        position: 'fixed',
-                        top: 0,
-                        left: 0,
-                        width: '100vw',
-                        height: '100vh',
-                        background: 'rgba(0,0,0,0.5)',
-                        display: 'flex',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        zIndex: 1000,
-                    }}>
-                        <div style={modalBoxStyle}>
-                            <h3>Confirm Delete</h3>
-                            <p>Are you sure you want to delete this node?</p>
-                            <div style={{ marginTop: 20, display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
-                                <button onClick={() => setPendingDeleteId(null)}>Cancel</button>
-                                <button onClick={confirmDeleteNode} style={saveBtnStyle}>Confirm</button>
-                            </div>
-                        </div>
-                    </div>
-                )}
+                <ConfirmationModal
+                    open={!!pendingDeleteId}
+                    title="Confirm Delete"
+                    description="Are you sure you want to delete this node?"
+                    confirmText="Confirm"
+                    cancelText="Cancel"
+                    loading={false}
+                    onConfirm={confirmDeleteNode}
+                    onCancel={() => setPendingDeleteId(null)}
+                />
             </>
         );
     }
