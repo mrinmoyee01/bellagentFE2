@@ -31,7 +31,7 @@ import {
 import '@xyflow/react/dist/style.css';
 import { MoreVertical, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import { FormControl, FormHelperText } from "@mui/material";
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, FormHelperText } from "@mui/material";
 
 export function useThreeDotTrigger(onClick: () => void) {
     return <MoreVertical size={16} onClick={e => { e.stopPropagation(); onClick(); }} style={{ cursor: 'pointer' }} />;
@@ -501,27 +501,41 @@ const AddAiAgentWorkFlowPage = () => {
                 )}
 
                 {showNewNodeModal && (
-                    <div style={{
-                        position: 'fixed',
-                        top: 0,
-                        left: 0,
-                        width: '100vw',
-                        height: '100vh',
-                        background: 'rgba(0,0,0,0.5)',
-                        display: 'flex',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        zIndex: 1000,
-                    }}>
-                        <div style={modalBoxStyle}>
-                            <h3 style={{ marginBottom: 20 }}>Enter Node Header</h3>
-                            <input autoFocus type="text" value={newNodeHeader} onChange={(e) => setNewNodeHeader(e.target.value)} placeholder="New Node Title" style={{ width: '100%', padding: 10, fontSize: 16, borderRadius: 6 }} />
-                            <div style={{ marginTop: 20, display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
-                                <button onClick={() => setShowNewNodeModal(false)}>Cancel</button>
-                                <button onClick={addNewNodeWithHeader} style={saveBtnStyle}>Add</button>
-                            </div>
-                        </div>
-                    </div>
+                    <Dialog
+                        open={showNewNodeModal}
+                        onClose={() => setShowNewNodeModal(false)}
+                        PaperProps={{ className: "rounded-lg p-4" }}
+                    >
+                        <DialogTitle className="text-lg font-semibold">
+                            Add new node
+                        </DialogTitle>
+                        <DialogContent dividers>
+                            <input
+                                autoFocus
+                                type="text"
+                                value={newNodeHeader}
+                                onChange={e => setNewNodeHeader(e.target.value)}
+                                placeholder="New Node Title"
+                                style={{
+                                    width: "100%",
+                                    padding: 10,
+                                    fontSize: 16,
+                                    borderRadius: 6,
+                                }}
+                            />
+                        </DialogContent>
+                        <DialogActions className="px-4 pb-4">
+                            <Button onClick={() => setShowNewNodeModal(false)}>
+                                Cancel
+                            </Button>
+                            <Button
+                                onClick={addNewNodeWithHeader}
+                                variant="contained"
+                            >
+                                Add
+                            </Button>
+                        </DialogActions>
+                    </Dialog>
                 )}
 
                 {pendingDeleteId && (
