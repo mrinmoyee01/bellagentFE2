@@ -34,6 +34,58 @@ import '@xyflow/react/dist/style.css';
 import { MoreVertical, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 
+export function useNodeMenu(actions: { label: string, onClick: () => void }[]) {
+    const [open, setOpen] = useState(false);
+    const [pos, setPos] = useState({ top: 0, left: 0 });
+    const menuRef = useRef<HTMLDivElement | null>(null);
+    const container = useRef(document.createElement('div'));
+
+    const toggle = (e: React.MouseEvent) => {
+        e.stopPropagation();
+        const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+        setPos({ top: r.top + window.scrollY + r.height, left: r.left + window.scrollX - 120 });
+        setOpen(o => !o);
+    };
+
+    // click-outside to close
+    useEffect(() => {
+        if (!open) return;
+        const onDoc = (ev: MouseEvent) => {
+            if (menuRef.current && !menuRef.current.contains(ev.target as Node)) setOpen(false);
+        };
+        document.addEventListener('mousedown', onDoc);
+        return () => document.removeEventListener('mousedown', onDoc);
+    }, [open]);
+
+    // attach container
+    useEffect(() => {
+        document.body.appendChild(container.current);
+        return () => void document.body.removeChild(container.current);
+    }, []);
+
+    const Menu = open ? createPortal(
+        <div ref={menuRef} style={{
+            position: 'absolute', top: pos.top, left: pos.left,
+            background: '#fff', border: '1px solid #ccc', borderRadius: 6,
+            zIndex: 9999, boxShadow: '0 4px 12px rgba(0,0,0,0.1)', width: 160
+        }}>
+            {actions.map(a => (
+                <div key={a.label}
+                    onClick={() => { a.onClick(); setOpen(false); }}
+                    style={{ padding: '8px 12px', cursor: 'pointer', borderBottom: '1px solid #eee' }}>
+                    {a.label}
+                </div>
+            ))}
+        </div>,
+        container.current
+    ) : null;
+
+    const Trigger = <MoreVertical size={16} onClick={toggle} style={{ cursor: 'pointer' }} />;
+
+    return { Trigger, Menu };
+}
+
+
 const themeColor = '#a855f7';
 
 const permanentNodeIds = new Set(['1', '2', '3', '4']);
@@ -58,6 +110,11 @@ const saveBtnStyle = {
 
 
 export const DropdownNode = ({ data }: any) => {
+    const { Trigger, Menu } = useNodeMenu([
+        { label: 'Re-select channel', onClick: () => data.onChange?.('') },
+        { label: 'Reset dropdown', onClick: () => data.onChange?.(null) },
+        { label: 'Delete this node', onClick: () => data.onRequestDelete?.(data.id) }
+    ])
     const [open, setOpen] = useState(false);
     const [dropdownPos, setDropdownPos] = useState({ top: 0, left: 0, width: 0 });
     const boxRef: any = useRef(null);
@@ -101,6 +158,9 @@ export const DropdownNode = ({ data }: any) => {
             boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
             overflow: 'hidden',
         }}>
+            <div style={{ position: 'absolute', top: 6, right: 6, zIndex: 10 }}>
+                {Trigger}
+            </div>
             <strong style={{ fontWeight: 600 }}>{data.label}</strong>
             <div
                 ref={boxRef}
@@ -164,7 +224,7 @@ export const DropdownNode = ({ data }: any) => {
                     </div>,
                     document.body
                 )}
-
+            {Menu}
             <Handle
                 type="source"
                 position={Position.Right}
@@ -179,6 +239,12 @@ const TextNode = ({ id, data }: any) => {
     const [menuOpen, setMenuOpen] = useState(false);
     const menuRef: any = useRef(null);
     const menuContainerRef = useRef(document.createElement('div'));
+
+    const { Trigger, Menu } = useNodeMenu([
+        { label: 'Upload a file', onClick: () => data.onUpload?.(id) },
+        { label: 'Paste a link', onClick: () => data.onPasteLink?.(id) },
+        { label: 'Connect a CRM', onClick: () => data.onConnectCrm?.(id) }
+    ])
 
     useEffect(() => {
         const handleClickOutside = (e: any) => {
@@ -231,7 +297,7 @@ const TextNode = ({ id, data }: any) => {
             boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
             overflow: 'hidden',
         }}>
-            <div style={{ position: 'absolute', top: 6, right: 6, display: 'flex', gap: 4, zIndex: 10 }}>
+            {/* <div style={{ position: 'absolute', top: 6, right: 6, display: 'flex', gap: 4, zIndex: 10 }}>
                 {!permanentNodeIds?.has?.(id) && (
                     <X
                         size={16}
@@ -249,7 +315,13 @@ const TextNode = ({ id, data }: any) => {
                     className="prevent-node-click"
                     style={{ cursor: 'pointer' }}
                 />
+            </div> */}
+            <div style={{ position: 'absolute', top: 6, right: 6, display: 'flex', gap: 4, zIndex: 10 }}>
+                {!permanentNodeIds.has(id) && <X onClick={e => { e.stopPropagation(); data.onRequestDelete?.(id) }} style={{ cursor: 'pointer' }} />}
+                {Trigger}
             </div>
+
+            {Menu}
 
             {menuOpen && createPortal(
                 <div
@@ -321,8 +393,23 @@ const DagEngineCore = () => {
 
 
     const [nodes, setNodes, onNodesChange] = useNodesState([
-        { id: '1', position: { x: 0, y: 100 }, data: { label: 'Select Channel', value: '', onChange: () => { } }, type: 'dropdownNode' },
-        { id: '2', position: { x: 300, y: 100 }, data: { label: 'Configure your AI Analyzer', text: '' }, type: 'textNode' },
+        {
+            id: '1', position: { x: 0, y: 100 }, data: {
+                label: 'Select Channel',
+                value: '',
+                onChange: () => { },
+                onRequestDelete: () => { }
+            }, type: 'dropdownNode'
+        },
+        {
+            id: '2', position: { x: 300, y: 100 }, data: {
+                label: 'Configure your AI Analyzer',
+                text: '',
+                onUpload: () => { },
+                onPasteLink: () => { },
+                onConnectCrm: () => { },
+            }, type: 'textNode'
+        },
         {
             id: '3',
             position: { x: 600, y: 100 },
@@ -391,7 +478,7 @@ const DagEngineCore = () => {
     const addNewNodeWithHeader = () => {
         const newId = `${Date.now()}`;
         const newNode = { id: newId, position: newNodePosition, data: { label: newNodeHeader, text: '', onRequestDelete: (id: any) => setPendingDeleteId(id) }, type: 'textNode' };
-        setNodes((nds) => [...nds, newNode]);
+        setNodes((nds: any) => [...nds, newNode]);
         setEdges((eds: any) => [...eds, { id: `e${newNodeFromId}-${newId}`, source: newNodeFromId, target: newId, style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } }]);
         setNewNodeHeader('');
         setShowNewNodeModal(false);
@@ -582,7 +669,7 @@ Please analyze the following message and determine the sender's intent, interest
                             </div>
                         </div>
                         <>
-                            {/* <DagEngineCore /> */}
+                            <DagEngineCore />
                         </>
                         <div className="flex flex-col h-full flex-1 w-full bg-[#F5F5F5] dark:bg-[#1e1e1e] px-8 pt-8 relative">
                             <div className="absolute z-0 top-0 left-0 w-full h-full bg-[url('/images/dot-bg.svg')] bg-repeat opacity-100 dark:opacity-20"></div>
