@@ -5,9 +5,13 @@ import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
+import { useDispatch } from "react-redux";
+import { logout } from "@/store/slices/authSlice";
+
 
 const SubscriberLeftPanel = () => {
     const user = useSelector((state: RootState) => state.auth.user);
+    const dispatch = useDispatch();
 
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
     const open = Boolean(anchorEl);
@@ -16,6 +20,11 @@ const SubscriberLeftPanel = () => {
     };
     const handleClose = () => {
         setAnchorEl(null);
+    };
+
+    const handleLogout = () => {
+        handleClose()
+        dispatch(logout());
     };
 
     return (
@@ -112,7 +121,7 @@ const SubscriberLeftPanel = () => {
                             }}
                         >
                             <MenuItem onClick={handleClose}>My Profile</MenuItem>
-                            <MenuItem onClick={handleClose} className="danger">Logout</MenuItem>
+                            <MenuItem onClick={handleLogout} className="danger">Logout</MenuItem>
                         </Menu>
                     </div>
                 </div>
