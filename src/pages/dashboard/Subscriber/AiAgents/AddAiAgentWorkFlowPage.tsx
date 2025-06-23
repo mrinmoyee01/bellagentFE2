@@ -290,7 +290,7 @@ const AddAiAgentWorkFlowPage = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
 
-    const [selectedChannel] = useState<string>("");
+    const [selectedChannel, setSelectedChannel] = useState<string>("");
     const [channelError, setChannelError] = useState<string | null>(null);
 
     const [openWhatsApp, setOpenWhatsApp] = useState(false);
@@ -335,7 +335,6 @@ const AddAiAgentWorkFlowPage = () => {
     const DagEngineCore = () => {
         const reactFlowWrapper = useRef(null);
         const { screenToFlowPosition, getNodes, getEdges } = useReactFlow();
-        const [dropdownValue, setDropdownValue] = useState('');
         const [selectedNodeId, setSelectedNodeId] = useState(null);
         const [textareaValue, setTextareaValue] = useState('');
         const [newNodePosition, setNewNodePosition] = useState<any>(null);
@@ -352,7 +351,11 @@ const AddAiAgentWorkFlowPage = () => {
                 type: 'dropdownNode',
                 data: {
                     label: 'Select Channel',
-                    value: '',
+                    value: selectedChannel,
+                    onChange: (val: string) => {
+                        setChannelError(null);
+                        setSelectedChannel(val);
+                    },
                     onThreeDots: () => setOpenWhatsApp(true),
                 },
             },
@@ -400,14 +403,6 @@ const AddAiAgentWorkFlowPage = () => {
         const onConnect = useCallback((params: any) => {
             setEdges((eds) => addEdge({ ...params, style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } }, eds));
         }, [setEdges]);
-
-        useEffect(() => {
-            setNodes((nds: any) => nds.map((node: any) => {
-                if (node.id === '1') return { ...node, data: { ...node.data, value: dropdownValue, onChange: setDropdownValue } };
-                else if (node.type === 'textNode') return { ...node, data: { ...node.data, onRequestDelete: (id: any) => setPendingDeleteId(id) } };
-                return node;
-            }));
-        }, [dropdownValue, setNodes]);
 
         const handleNodeClick = (e: any, node: any) => {
             if (e.target.closest('.prevent-node-click')) return;
