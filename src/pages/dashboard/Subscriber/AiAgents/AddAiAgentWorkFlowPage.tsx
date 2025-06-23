@@ -161,8 +161,13 @@ export const DropdownNode = ({ data }: any) => {
             boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
             overflow: 'hidden',
         }}>
-            <div style={{ position: 'absolute', top: 6, right: 6, zIndex: 10 }}>
+            <div style={{ position: 'absolute', top: 6, right: 6, zIndex: 10,  alignItems: 'center', }}>
                 {Trigger}
+                <Plus
+                    size={16}
+                    style={{ cursor: 'pointer', color: themeColor }}
+                    onClick={e => data.onRequestAdd?.(e, data.id!)}
+                />
             </div>
             <strong style={{ fontWeight: 600 }}>{data.label}</strong>
             <div
@@ -363,6 +368,14 @@ const AddAiAgentWorkFlowPage = () => {
                         setSelectedChannel(val);
                     },
                     onThreeDots: () => setOpenWhatsApp(true),
+                    onRequestAdd: (e: React.MouseEvent, nodeId: string) => {
+                        e.stopPropagation();
+                        const { clientX, clientY } = e;
+                        const pos = screenToFlowPosition({ x: clientX, y: clientY });
+                        setNewNodePosition(pos);
+                        setNewNodeFromId(nodeId);
+                        setShowNewNodeModal(true);
+                    },
                 },
             },
             {
