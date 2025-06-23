@@ -30,15 +30,10 @@ import {
 import { useTheme } from "@mui/material/styles";
 
 import {
-    Home,
-    UserCog,
-    Key,
-    UserCheck,
     Users,
     ShoppingCart,
     Package,
     DollarSign,
-    Settings,
     Bell,
 } from "lucide-react";
 

@@ -6,7 +6,7 @@ import { useGetMeQuery, useUpdateStepQuestionsMutation } from "@/store/api/authA
 import { useGetJobCategoriesQuery, useGetAiTasksQuery, useGetIndustriesQuery, useCreateJobCategoryMutation, useCreateJobRoleMutation, } from "@/store/api/masterDataApi";
 import { useState, useEffect } from "react";
 import { pagePaths } from "@/configs/pagePaths";
-import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
+// import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 
 // 1) Schema for just the profile fields
 const profileSchema = z.object({
