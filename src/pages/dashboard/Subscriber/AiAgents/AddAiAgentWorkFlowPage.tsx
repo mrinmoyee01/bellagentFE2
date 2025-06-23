@@ -475,7 +475,18 @@ const AddAiAgentWorkFlowPage = () => {
                 </div>
 
                 {selectedNodeId && (
-                    <div className="fixed top-0 left-0 h-screen w-screen flex justify-center items-center z-[99999] bg-[rgba(0, 0, 0, 0.9)]">
+                    <div style={{
+                        position: 'fixed',
+                        top: 0,
+                        left: 0,
+                        width: '100vw',
+                        height: '100vh',
+                        background: 'rgba(0,0,0,0.5)',
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        zIndex: 1000,
+                    }}>
                         <div style={modalBoxStyle}>
                             <h3 style={{ marginBottom: 20 }}>{nodes.find((n) => n.id === selectedNodeId)?.data?.label}</h3>
                             <textarea rows={10} value={textareaValue} onChange={(e) => setTextareaValue(e.target.value)} style={{ width: '100%', resize: 'vertical', padding: 12, fontSize: 14 }} />
