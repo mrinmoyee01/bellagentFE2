@@ -590,7 +590,7 @@ const AddAiAgentWorkFlowPage = () => {
                             </div>
                             <div className="flex flex-col h-full justify-center flex-1 items-center py-8 relative z-1">
                                 <div className="flex flex-wrap w-full relative -mx-4">
-                                    <div className="absolute top-1/2 left-4 w-[calc(100%-32px)] h-0.25 bg-[#9747FF]"></div>
+                                    {/* <div className="absolute top-1/2 left-4 w-[calc(100%-32px)] h-0.25 bg-[#9747FF]"></div> */}
                                     <DagEngineCore />
 
                                 </div>
