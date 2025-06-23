@@ -54,6 +54,8 @@ const UserPage = () => {
   const { data: users = [], isLoading, refetch } = useGetUsersQuery();
   const { data: roles = [] } = useGetRolesQuery();
 
+  console.log(users)
+
   const [createUser] = useCreateUserMutation();
   const [updateUser] = useUpdateUserMutation();
   const [deleteUser] = useDeleteUserMutation();
@@ -196,9 +198,9 @@ const UserPage = () => {
                   {users.map((u: any) => (
                     <tr key={u.id} className="border-b hover:bg-gray-50 dark:hover:bg-neutral-700">
                       <td className="py-2 px-4">{u?.user_metadata?.fullName}</td>
-                      <td className="py-2 px-4">{u?.user_metadata?.email}</td>
-                      <td className="py-2 px-4">{u?.user_metadata?.phone}</td>
-                      <td className="py-2 px-4">{u?.user_metadata?.role?.name}</td>
+                      <td className="py-2 px-4">{u?.email}</td>
+                      <td className="py-2 px-4">{u?.user_metadata?.phone || u?.phone}</td>
+                      <td className="py-2 px-4">{u?.role}</td>
                       <td className="py-2 px-4 text-right">
                         <IconButton onClick={(e) => handleMenuOpen(e, u)}>
                           <MoreVertical size={18} />
