@@ -582,7 +582,7 @@ Please analyze the following message and determine the sender's intent, interest
                             </div>
                         </div>
                         <>
-                            <DagEngineCore />
+                            {/* <DagEngineCore /> */}
                         </>
                         <div className="flex flex-col h-full flex-1 w-full bg-[#F5F5F5] dark:bg-[#1e1e1e] px-8 pt-8 relative">
                             <div className="absolute z-0 top-0 left-0 w-full h-full bg-[url('/images/dot-bg.svg')] bg-repeat opacity-100 dark:opacity-20"></div>
@@ -592,6 +592,7 @@ Please analyze the following message and determine the sender's intent, interest
                             <div className="flex flex-col h-full justify-center flex-1 items-center py-8 relative z-1">
                                 <div className="flex flex-wrap w-full relative -mx-4">
                                     <div className="absolute top-1/2 left-4 w-[calc(100%-32px)] h-0.25 bg-[#9747FF]"></div>
+                                    {/* Select Channel */}
                                     <div className="flex flex-col w-1/4 p-4">
                                         <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-1.25 min-h-21 relative min-h-full">
                                             <h3 className="text-gray-900 dark:text-white text-xs font-semibold pr-5">Select Channel</h3>
@@ -621,20 +622,9 @@ Please analyze the following message and determine the sender's intent, interest
                                                     <FormHelperText> {channelError} </FormHelperText>
                                                 </FormControl>
                                             </div>
-                                            {/* <h3 className="text-gray-900 dark:text-white text-xs font-semibold mb-2">Select Channel</h3> */}
-                                            {/* <DropdownNode
-                                                data={{
-                                                    label: '',
-                                                    value: selectedChannel,
-                                                    onChange: setSelectedChannel,
-                                                }}
-                                            />
-                                            {channelError && (
-                                                <p className="mt-2 text-red-500 text-xs">{channelError}</p>
-                                            )} */}
                                         </div>
                                     </div>
-
+                                    {/* Configure your AI analyzer */}
                                     <div className="flex flex-col w-1/4 p-4">
                                         <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-1.25 min-h-21 relative min-h-full">
                                             <h3 className="text-gray-900 dark:text-white text-xs font-semibold pr-5">Configure your AI Analyzer</h3>
@@ -648,7 +638,7 @@ Please analyze the following message and determine the sender's intent, interest
                                             </div>
                                         </div>
                                     </div>
-
+                                    {/* Automate CRM record */}
                                     <div className="flex flex-col w-1/4 p-4">
                                         <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-1.25 min-h-21 relative min-h-full">
                                             <div className="inline-flex ml-auto absolute top-2 right-2">
@@ -662,7 +652,7 @@ Please analyze the following message and determine the sender's intent, interest
                                             </div>
                                         </div>
                                     </div>
-
+                                    {/* Qualified lead conversion */}
                                     <div className="flex flex-col w-1/4 p-4">
                                         <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-1.25 min-h-21 relative min-h-full">
                                             <div className="inline-flex ml-auto absolute top-2 right-2">
