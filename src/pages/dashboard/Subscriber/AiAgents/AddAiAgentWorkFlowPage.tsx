@@ -30,7 +30,7 @@ import {
 } from '@xyflow/react';
 
 import '@xyflow/react/dist/style.css';
-import { MoreVertical, X } from 'lucide-react';
+import { MoreVertical, X, Plus } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, FormHelperText } from "@mui/material";
 
@@ -256,6 +256,11 @@ const TextNode = ({ id, data }: any) => {
         }}>
             <div style={{ position: 'absolute', top: 6, right: 6, display: 'flex', gap: 4, zIndex: 10 }}>
                 {!permanentNodeIds.has(id) && <X onClick={e => { e.stopPropagation(); data.onRequestDelete?.(id) }} style={{ cursor: 'pointer' }} />}
+                <Plus
+                    size={16}
+                    onClick={e => data.onRequestAdd?.(e, id)}
+                    style={{ cursor: 'pointer', color: themeColor }}
+                />
                 {Trigger}
             </div>
 
@@ -339,7 +344,7 @@ const AddAiAgentWorkFlowPage = () => {
         const [selectedNodeId, setSelectedNodeId] = useState(null);
         const [textareaValue, setTextareaValue] = useState('');
         const [newNodePosition, setNewNodePosition] = useState<any>(null);
-        const [newNodeFromId, setNewNodeFromId] = useState(null);
+        const [newNodeFromId, setNewNodeFromId] = useState<any>(null);
         const [newNodeHeader, setNewNodeHeader] = useState('');
         const [showNewNodeModal, setShowNewNodeModal] = useState(false);
         const [pendingDeleteId, setPendingDeleteId] = useState(null);
@@ -368,6 +373,16 @@ const AddAiAgentWorkFlowPage = () => {
                     label: 'Configure your AI Analyzer',
                     text: data,
                     onThreeDots: () => { setOpenConfigure(true) },
+                    onRequestAdd: (event: React.MouseEvent, nodeId: string) => {
+                        // stop the node-click
+                        event.stopPropagation();
+                        // compute where on the canvas they clicked
+                        const { clientX, clientY } = event;
+                        const pos = screenToFlowPosition({ x: clientX, y: clientY });
+                        setNewNodePosition(pos);
+                        setNewNodeFromId(nodeId);
+                        setShowNewNodeModal(true);
+                    },
                 },
             },
             {
@@ -378,6 +393,16 @@ const AddAiAgentWorkFlowPage = () => {
                     label: 'Automate CRM Record',
                     text: '',
                     onThreeDots: () => { setOpenAutomateCrm(true) },
+                    onRequestAdd: (event: React.MouseEvent, nodeId: string) => {
+                        // stop the node-click
+                        event.stopPropagation();
+                        // compute where on the canvas they clicked
+                        const { clientX, clientY } = event;
+                        const pos = screenToFlowPosition({ x: clientX, y: clientY });
+                        setNewNodePosition(pos);
+                        setNewNodeFromId(nodeId);
+                        setShowNewNodeModal(true);
+                    },
                 },
             },
             {
@@ -389,8 +414,17 @@ const AddAiAgentWorkFlowPage = () => {
                     text: <>
                         Hi, I am John, Please Schedule call...
                         <a href="" className="inline-flex text-brand-600 text-xs font-normal hover:underline">Calendly/dummylink.com</a>
-                    </>
-                    ,
+                    </>,
+                    onRequestAdd: (event: React.MouseEvent, nodeId: string) => {
+                        // stop the node-click
+                        event.stopPropagation();
+                        // compute where on the canvas they clicked
+                        const { clientX, clientY } = event;
+                        const pos = screenToFlowPosition({ x: clientX, y: clientY });
+                        setNewNodePosition(pos);
+                        setNewNodeFromId(nodeId);
+                        setShowNewNodeModal(true);
+                    },
                 },
             },
         ]);
