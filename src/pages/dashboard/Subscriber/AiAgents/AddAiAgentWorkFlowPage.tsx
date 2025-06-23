@@ -394,7 +394,7 @@ const DagEngineCore = () => {
             data: {
                 label: 'Select Channel',
                 value: '',
-                onThreeDots: () => {},
+                onThreeDots: () => { console.log('select channel') },
             },
         },
         {
@@ -404,7 +404,7 @@ const DagEngineCore = () => {
             data: {
                 label: 'Configure your AI Analyzer',
                 text: '',
-                onThreeDots: () => {},
+                onThreeDots: () => { console.log('congigure analyzer') },
             },
         },
         {
@@ -414,7 +414,7 @@ const DagEngineCore = () => {
             data: {
                 label: 'Automate CRM Record',
                 text: '',
-                onThreeDots: () => {},
+                onThreeDots: () => { console.log('automate crm') },
                 icon: (
                     <img
                         src="https://cdn-icons-png.flaticon.com/512/5968/5968705.png" // Working SalesForce-like icon
@@ -424,14 +424,15 @@ const DagEngineCore = () => {
                 ),
             },
         },
-        { id: '4', position: { x: 900, y: 100 }, 
-        type: 'textNode',
-        data: { 
-            label: 'Qualified lead conversion', 
-            onThreeDots: () => {},
-            text: '' ,
-        }, 
-         },
+        {
+            id: '4', position: { x: 900, y: 100 },
+            type: 'textNode',
+            data: {
+                label: 'Qualified lead conversion',
+                onThreeDots: () => { console.log('qualified lead conversion') },
+                text: '',
+            },
+        },
     ]);
 
     const [edges, setEdges, onEdgesChange] = useEdgesState([
