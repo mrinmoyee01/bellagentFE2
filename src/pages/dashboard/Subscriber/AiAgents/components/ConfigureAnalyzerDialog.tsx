@@ -1,6 +1,6 @@
 // src/components/ConfigureAnalyzerDialog.tsx
 import React from 'react';
-import { Dialog, DialogTitle, DialogContent, Button, TextField } from '@mui/material';
+import { Dialog, DialogTitle, DialogContent,  } from '@mui/material';
 
 export interface ConfigureAnalyzerDialogProps {
     open: boolean;

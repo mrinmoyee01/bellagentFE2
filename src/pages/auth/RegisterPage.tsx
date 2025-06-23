@@ -1,4 +1,3 @@
-import React from 'react';
 import {ThemeSwitcher2} from "@/components/ThemeSwitcher2.tsx";
 
 import { Link, useNavigate } from "react-router-dom";

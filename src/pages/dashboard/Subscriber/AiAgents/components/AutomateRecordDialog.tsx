@@ -1,5 +1,5 @@
 import React from 'react';
-import { Dialog, DialogTitle, DialogContent, Button, Typography } from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, Typography } from '@mui/material';
 
 export interface AutomateRecordDialogProps {
   open: boolean;
