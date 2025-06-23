@@ -6,6 +6,7 @@ import { CustomInput, CustomTextArea } from "@/components";
 import { useForm } from "react-hook-form";
 import { useCreateAiAgentStepOneMutation } from "@/store/api/aiAgentApi";
 import { pagePaths } from "@/configs/pagePaths";
+import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 
 const initSchema = z.object({
     agentName: z
@@ -54,12 +55,15 @@ const AddAiAgentInitializationPage = () => {
                 <SubscriberLeftPanel />
 
                 {/* RIGHT PANEL */}
-                <div className="w-full max-h-screen overflow-auto px-8 py-8">
+                <div className="w-full max-h-screen overflow-auto px-8 pt-4 pb-8">
+                    <div className="flex justify-end sticky top-0 mb-4">
+                        <ThemeSwitcher2 />
+                    </div>
                     {/* 2ND */}
                     <div className="flex items-center border-b-1 border-b-gray-200 dark:border-b-gray-700 pb-5">
                         <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Start creating AI Agents</h2>
                         <div className="ml-auto">
-                            <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200">
+                            <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200 hover:dark:bg-gray-700">
                                 <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
                             </button>
                         </div>

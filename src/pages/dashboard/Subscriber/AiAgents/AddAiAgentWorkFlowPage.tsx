@@ -146,7 +146,7 @@ Please analyze the following message and determine the sender's intent, interest
                                             </button>
                                         </div>
                                         <div className="pt-4 pb-2 flex items-center">
-                                            <img src="mages/logo-1.jpg" alt="" className="w-10.25 h-auto" />
+                                            <img src="/images/logo-1.jpg" alt="" className="w-10.25 h-auto" />
                                             <span className="text-gray-900 dark:text-white text-medium font-semibold pl-2">Automate CRM Record</span>
                                         </div>
                                     </div>

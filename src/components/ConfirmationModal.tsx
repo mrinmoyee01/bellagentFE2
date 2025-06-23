@@ -32,24 +32,25 @@ export const ConfirmationModal = ({
     <Dialog
         open={open}
         onClose={onCancel}
-        PaperProps={{ className: "rounded-lg p-4" }}
+        PaperProps={{ sx: { width: '100%', maxWidth: 328, borderRadius: 2 } }}
     >
-        <DialogTitle className="text-lg font-semibold">{title}</DialogTitle>
+        <DialogTitle>{title}</DialogTitle>
         <DialogContent dividers>
-            <Typography>{description}</Typography>
+            <Typography className="text-gray-600 dark:text-gray-200 text-center">{description}</Typography>
         </DialogContent>
-        <DialogActions className="px-4 pb-4">
-            <Button onClick={onCancel} variant="outlined" disabled={loading}>
+        <DialogActions className="flex !justify-center !px-4 !pb-5">
+            <button onClick={onCancel} disabled={loading} 
+            className="py-1 px-3 min-h-9 bg-error-700 hover:bg-[var(--error-600)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">
                 {cancelText}
-            </Button>
-            <Button
+            </button>
+            <button
                 onClick={onConfirm}
-                variant="contained"
                 color="error"
                 disabled={loading}
+                className="py-1 px-3 min-h-9 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
             >
                 {loading ? "Deleting…" : confirmText}
-            </Button>
+            </button>
         </DialogActions>
     </Dialog>
 );

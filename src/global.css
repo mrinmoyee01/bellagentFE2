@@ -191,6 +191,16 @@
 html.dark {
     --background: var(--background-dark);
     --foreground: var(--foreground-dark);
+
+    ::-webkit-scrollbar-track {
+        background-color: var(--gray-800);
+    }
+    ::-webkit-scrollbar-thumb {
+        background-color: var(--gray-500);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+        background-color: var(--gray-500);
+    }
 }
 
 html.light {
@@ -207,6 +217,20 @@ html.light {
     }
     body *{
         font-family: var(--font-sans) !important;
+    }
+    ::-webkit-scrollbar {
+        width: 4px;
+    }
+    ::-webkit-scrollbar-track {
+        background-color: var(--gray-200);
+        border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+        background-color: var(--gray-400);
+        border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+        background-color: var(--gray-400);
     }
 }
 
@@ -416,6 +440,44 @@ html.light {
     }
     .bg-success-950{
         background-color: var(--success-950);
+    }
+
+    /* ERROR */
+    .bg-error-25{
+        background-color: var(--error-25);
+    }
+    .bg-error-50{
+        background-color: var(--error-50);
+    }
+    .bg-error-100{
+        background-color: var(--error-100);
+    }
+    .bg-error-200{
+        background-color: var(--error-200);
+    }
+    .bg-error-300{
+        background-color: var(--error-300);
+    }
+    .bg-error-400{
+        background-color: var(--error-400);
+    }
+    .bg-error-500{
+        background-color: var(--error-500);
+    }
+    .bg-error-600{
+        background-color: var(--error-600);
+    }
+    .bg-error-700{
+        background-color: var(--error-700);
+    }
+    .bg-error-800{
+        background-color: var(--error-800);
+    }
+    .bg-error-900{
+        background-color: var(--error-900);
+    }
+    .bg-error-950{
+        background-color: var(--error-950);
     }
 
     /* GRAY */

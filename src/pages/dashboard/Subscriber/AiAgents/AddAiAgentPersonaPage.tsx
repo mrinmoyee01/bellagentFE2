@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { CustomTextArea } from "@/components";
 import { useUpdateAiAgentPersonaMutation } from "@/store/api/aiAgentApi";
 import { pagePaths } from "@/configs/pagePaths";
+import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 
 const personaSchema = z.object({
     personaDescription: z
@@ -56,12 +57,15 @@ const AddAiAgentPersonaPage = () => {
                 <SubscriberLeftPanel />
 
                 {/* RIGHT PANEL */}
-                <div className="w-full max-h-screen overflow-auto px-8 py-8">
+                <div className="w-full max-h-screen overflow-auto px-8 pt-4 pb-8">
+                    <div className="flex justify-end sticky top-0 mb-4">
+                        <ThemeSwitcher2 />
+                    </div>
                     {/* 3RD */}
                     <div className="flex items-center border-b-1 border-b-gray-200 dark:border-b-gray-700 pb-5">
                         <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Start creating AI Agents</h2>
                         <div className="ml-auto">
-                            <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200">
+                            <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200 hover:dark:bg-gray-700">
                                 <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
                             </button>
                         </div>
@@ -82,7 +86,7 @@ const AddAiAgentPersonaPage = () => {
                                 {...register("personaDescription")}
                                 placeholder="How the agent should behave (e.g., professional, witty…) and what tasks it should perform"
                                 errMsg={errors?.personaDescription?.message}
-                                className="w-full h-103 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                                className="w-full h-103 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                             />
                         </div>
                         <div className="flex items-center justify-center">
