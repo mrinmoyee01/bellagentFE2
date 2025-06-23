@@ -34,6 +34,11 @@ import '@xyflow/react/dist/style.css';
 import { MoreVertical, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 
+export function useThreeDotTrigger(onClick: () => void) {
+    return <MoreVertical size={16} onClick={e => { e.stopPropagation(); onClick(); }} style={{ cursor: 'pointer' }} />;
+}
+
+
 export function useNodeMenu(actions: { label: string, onClick: () => void }[]) {
     const [open, setOpen] = useState(false);
     const [pos, setPos] = useState({ top: 0, left: 0 });
@@ -110,11 +115,7 @@ const saveBtnStyle = {
 
 
 export const DropdownNode = ({ data }: any) => {
-    const { Trigger, Menu } = useNodeMenu([
-        { label: 'Re-select channel', onClick: () => data.onChange?.('') },
-        { label: 'Reset dropdown', onClick: () => data.onChange?.(null) },
-        { label: 'Delete this node', onClick: () => data.onRequestDelete?.(data.id) }
-    ])
+    const Trigger = useThreeDotTrigger(() => data.onThreeDots?.());
     const [open, setOpen] = useState(false);
     const [dropdownPos, setDropdownPos] = useState({ top: 0, left: 0, width: 0 });
     const boxRef: any = useRef(null);
@@ -224,7 +225,6 @@ export const DropdownNode = ({ data }: any) => {
                     </div>,
                     document.body
                 )}
-            {Menu}
             <Handle
                 type="source"
                 position={Position.Right}
@@ -240,11 +240,7 @@ const TextNode = ({ id, data }: any) => {
     const menuRef: any = useRef(null);
     const menuContainerRef = useRef(document.createElement('div'));
 
-    const { Trigger, Menu } = useNodeMenu([
-        { label: 'Upload a file', onClick: () => data.onUpload?.(id) },
-        { label: 'Paste a link', onClick: () => data.onPasteLink?.(id) },
-        { label: 'Connect a CRM', onClick: () => data.onConnectCrm?.(id) }
-    ])
+    const Trigger = useThreeDotTrigger(() => data.onThreeDots?.(id));
 
     useEffect(() => {
         const handleClickOutside = (e: any) => {
@@ -321,8 +317,6 @@ const TextNode = ({ id, data }: any) => {
                 {Trigger}
             </div>
 
-            {Menu}
-
             {menuOpen && createPortal(
                 <div
                     ref={menuRef}
@@ -394,28 +388,33 @@ const DagEngineCore = () => {
 
     const [nodes, setNodes, onNodesChange] = useNodesState([
         {
-            id: '1', position: { x: 0, y: 100 }, data: {
+            id: '1',
+            position: { x: 0, y: 100 },
+            type: 'dropdownNode',
+            data: {
                 label: 'Select Channel',
                 value: '',
-                onChange: () => { },
-                onRequestDelete: () => { }
-            }, type: 'dropdownNode'
+                onThreeDots: () => {},
+            },
         },
         {
-            id: '2', position: { x: 300, y: 100 }, data: {
+            id: '2',
+            position: { x: 300, y: 100 },
+            type: 'textNode',
+            data: {
                 label: 'Configure your AI Analyzer',
                 text: '',
-                onUpload: () => { },
-                onPasteLink: () => { },
-                onConnectCrm: () => { },
-            }, type: 'textNode'
+                onThreeDots: () => {},
+            },
         },
         {
             id: '3',
             position: { x: 600, y: 100 },
+            type: 'textNode',
             data: {
                 label: 'Automate CRM Record',
                 text: '',
+                onThreeDots: () => {},
                 icon: (
                     <img
                         src="https://cdn-icons-png.flaticon.com/512/5968/5968705.png" // Working SalesForce-like icon
@@ -424,9 +423,15 @@ const DagEngineCore = () => {
                     />
                 ),
             },
-            type: 'textNode',
         },
-        { id: '4', position: { x: 900, y: 100 }, data: { label: 'Qualified lead conversion', text: '' }, type: 'textNode' },
+        { id: '4', position: { x: 900, y: 100 }, 
+        type: 'textNode',
+        data: { 
+            label: 'Qualified lead conversion', 
+            onThreeDots: () => {},
+            text: '' ,
+        }, 
+         },
     ]);
 
     const [edges, setEdges, onEdgesChange] = useEdgesState([
