@@ -17,8 +17,10 @@ import AddAiAgentInitializationPage from "@/pages/dashboard/Subscriber/AiAgents/
 import AddAiAgentPersonaPage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentPersonaPage";
 import AddAiAgentTemplatePage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentTemplatePage";
 import AddAiAgentWorkFlowPage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlowPage";
+import AddAiAgentDeploymentPage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentDeploymentPage";
 import RolePage from "@/pages/role/rolePage";
 import UserPage from "@/pages/user/userPage";
+import Dag from "@/pages/auth/Dag";
 import AuditLogsPage from "@/pages/auditLogs/auditLogsPage";
 
 export const protectedRoutes: RouteObject[] = [
@@ -68,6 +70,7 @@ export const protectedRoutes: RouteObject[] = [
                 children: [
                     { index: true, element: <SubscriberDashboardPage /> },
                     { path: "complete-profile", element: <ProfileCompletionCheck> <CompleteProfileWizard /> </ProfileCompletionCheck> },
+                    { path: "dag", element: <Dag />  },
                     {
                         path: "ai-agents",
                         children: [
@@ -76,9 +79,10 @@ export const protectedRoutes: RouteObject[] = [
                                 path: "add",
                                 children: [
                                     { index: true, element: <AddAiAgentInitializationPage /> },
-                                    { path: "persona", element: <AddAiAgentPersonaPage /> },
-                                    { path: "template", element: <AddAiAgentTemplatePage /> },
-                                    { path: "workflow", element: <AddAiAgentWorkFlowPage /> },
+                                    { path: "persona/:id", element: <AddAiAgentPersonaPage /> },
+                                    { path: "template/:id", element: <AddAiAgentTemplatePage /> },
+                                    { path: "workflow/:id", element: <AddAiAgentWorkFlowPage /> },
+                                    { path: "deploy/:id", element: <AddAiAgentDeploymentPage /> },
                                 ],
                             },
                         ],

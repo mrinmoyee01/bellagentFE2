@@ -1,25 +1,61 @@
 import SubscriberLeftPanel from "@/components/ui/SubscriberLeftPanel";
+import { useGetAiAgentsQuery, useDeleteAiAgentMutation } from "@/store/api/aiAgentApi";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ConfirmationModal } from "@/components";
+import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 
 const AiAgentListPage = () => {
   const navigate = useNavigate();
 
-  // track which agent's menu is open
+  const { data: agents = [], isLoading, isError, refetch } = useGetAiAgentsQuery();
+  const [deleteAiAgent, { isLoading: isDeleting }] = useDeleteAiAgentMutation();
+
+
   const [openMenuId, setOpenMenuId] = useState<string | number | null>(null);
-  // a ref to detect outside clicks
   const menuRef = useRef<HTMLDivElement>(null);
 
-  // close menu on outside click
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [toDelete, setToDelete] = useState<{ id: string; name: string } | null>(
+    null
+  );
+
+  const openConfirm = (id: string, name: string) => {
+    setToDelete({ id, name });
+    setConfirmOpen(true);
+    setOpenMenuId(null);
+  };
+  const closeConfirm = () => {
+    setConfirmOpen(false);
+    setToDelete(null);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!toDelete) return;
+    try {
+      await deleteAiAgent(toDelete.id).unwrap();
+      refetch();
+    } catch (err) {
+      console.error("Delete failed", err);
+    } finally {
+      closeConfirm();
+    }
+  };
+
   useEffect(() => {
-    function onClick(e: MouseEvent) {
+    function onClickOutside(e: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setOpenMenuId(null);
       }
     }
-    document.addEventListener("mousedown", onClick);
-    return () => document.removeEventListener("mousedown", onClick);
+    // listen for 'click' instead of 'mousedown'
+    document.addEventListener("click", onClickOutside);
+    return () => document.removeEventListener("click", onClickOutside);
   }, []);
+
+
+  if (isLoading) return <div className="p-8">Loading agents…</div>;
+  if (isError) return <div className="p-8 text-red-600">Failed to load agents.</div>;
 
 
   return (
@@ -29,9 +65,12 @@ const AiAgentListPage = () => {
       <SubscriberLeftPanel />
 
       {/* RIGHT PANEL */}
-      <div className="w-full max-h-screen overflow-auto px-8 py-8">
-        <div className="flex items-center border-b-1 border-b-gray-200 pb-5">
-          <h2 className="text-gray-900 text-lg font-semibold pr-4">Start creating AI Agents</h2>
+      <div className="w-full max-h-screen overflow-auto px-8 pt-4 pb-8">
+        <div className="flex justify-end sticky top-0 mb-4">
+          <ThemeSwitcher2 />
+        </div>
+        <div className="flex items-center border-b-1 border-b-gray-200 dark:border-b-gray-700 pb-5">
+          <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Start creating AI Agents</h2>
           <div className="ml-auto" onClick={() => navigate('/dashboard/subscriber/ai-agents/add')}>
             <button type="button" className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">+ New Agent</button>
           </div>
@@ -39,9 +78,9 @@ const AiAgentListPage = () => {
 
         <div className="pt-8">
           <div className="flex flex-wrap -m-4">
-            {[0, 1, 2, 3].map(aa => (
-              <div key={aa} className="flex flex-col w-1/3 p-4">
-                <div className="flex flex-col border border-[#b9b9b9] rounded rounded-[10px] p-5.5">
+            {agents.map(aa => (
+              <div key={aa.id} className="flex flex-col w-1/3 p-4">
+                <div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-5.5">
                   <div className="flex items-center">
                     <div className="d-inline-block relative min-w-10.5 h-10.5">
                       <div className="d-block w-full h-full rounded-full border border-1 border-gray-200 overflow-hidden">
@@ -50,16 +89,16 @@ const AiAgentListPage = () => {
                     </div>
                     <div className="flex w-full flex-nowrap items-start relative">
                       <div className="inline-flex flex-col pl-2 pr-2 gap-1">
-                        <span className="text-gray-900 text-lg font-semibold">Olivia Rhye</span>
-                        <span className="text-gray-600 text-sm">olivia@untitledui.com</span>
+                        <span className="text-gray-900 dark:text-white text-lg font-semibold"> {aa.name} </span>
+                        <span className="text-gray-600 dark:text-gray-300 text-sm"> {aa.crmMailId} </span>
                       </div>
                       <span
-                        ref={aa === openMenuId ? menuRef : null}
-                        onClick={() => setOpenMenuId(openMenuId === aa ? null : aa)}
-                        className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-100">
+                        ref={aa.id === openMenuId ? menuRef : null}
+                        onClick={() => setOpenMenuId(openMenuId === aa.id ? null : aa.id)}
+                        className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-700">
                         <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
                       </span>
-                      {openMenuId === aa && (
+                      {openMenuId === aa.id && (
                         <div className="min-w-21 bg-white rounded rounded-[10px] shadow-lg absolute top-0 right-0">
                           <div className="">
                             <button className="flex w-full items-center text-xs text-gray-600 px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 first:rounded-t-[10px] last:rounded-b-[10px]">
@@ -70,9 +109,12 @@ const AiAgentListPage = () => {
                               <img src="/images/icons/preview-icon.svg" alt="" className="w-3.5 mr-1.5" />
                               <span>Preview</span>
                             </button>
-                            <button className="flex w-full items-center text-xs text-[#FF1A1A] px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 first:rounded-t-[10px] last:rounded-b-[10px]">
+                            <button
+                              onClick={() => openConfirm(aa.id, aa.name)}
+                              disabled={isDeleting}
+                              className="flex w-full items-center text-xs text-[#FF1A1A] px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 first:rounded-t-[10px] last:rounded-b-[10px]">
                               <img src="/images/icons/delete-icon.svg" alt="" className="w-3.5 mr-1.5" />
-                              <span>Delete</span>
+                              <span> {isDeleting ? "Deleting…" : "Delete"} </span>
                             </button>
                           </div>
                         </div>
@@ -80,12 +122,12 @@ const AiAgentListPage = () => {
                     </div>
                   </div>
                   <div className="flex items-start gap-2 mt-4">
-                    <span className="text-gray-600 text-sm bg-gray-100 rounded rounded-[20px] px-3 py-2.5">Inbound Lead Qualifier</span>
+                    <span className="text-gray-600 dark:text-white text-sm bg-gray-100 dark:bg-gray-600 rounded rounded-[20px] px-3 py-2.5">Inbound Lead Qualifier</span>
                   </div>
-                  <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] mt-8 mb-5.5"></div>
+                  <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
                   <div className="flex items-center gap-2">
-                    <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 text-black rounded-full transition cursor-pointer outline-none">Edit</button>
-                    <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 text-black rounded-full transition cursor-pointer outline-none">Preview</button>
+                    <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Edit</button>
+                    <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Preview</button>
                   </div>
                 </div>
               </div>
@@ -93,6 +135,20 @@ const AiAgentListPage = () => {
           </div>
         </div>
       </div>
+
+      <ConfirmationModal
+        open={confirmOpen}
+        title="Delete AI Agent?"
+        description={
+          <>
+            Are you sure you want to permanently delete{" "}
+            <strong>{toDelete?.name}</strong>? This action cannot be undone.
+          </>
+        }
+        loading={isDeleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={closeConfirm}
+      />
 
     </div>
   );

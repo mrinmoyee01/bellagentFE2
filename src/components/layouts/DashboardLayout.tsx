@@ -1,20 +1,19 @@
-import { useDispatch } from "react-redux";
-import { logout } from "@/store/slices/authSlice";
 import type {ReactNode} from "react";
-import {ThemeSwitcher2} from "@/components/ThemeSwitcher2.tsx";
+// import { useDispatch } from "react-redux";
+// import { logout } from "@/store/slices/authSlice";
+// import {ThemeSwitcher2} from "@/components/ThemeSwitcher2.tsx";
 
 export const DashboardLayout = ({ children }: { children: ReactNode }) => {
-    const dispatch = useDispatch();
+    // const dispatch = useDispatch();
 
-    const handleLogout = () => {
-        dispatch(logout());
-    };
+    // const handleLogout = () => {
+    //     dispatch(logout());
+    // };
 
     return (
         <>
-            <header className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-900">
-                {/* <h1 className="text-lg font-semibold text-gray-800 dark:text-white">Dashboard</h1> */}
-                <h1 className="text-lg font-semibold text-gray-800 dark:text-white"></h1>
+            {/* <header className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-neutral-700">
+                <h1 className="text-lg font-semibold text-gray-800 dark:text-white">Dashboard</h1>
                 <ThemeSwitcher2/>
                 <button
                     onClick={handleLogout}
@@ -22,13 +21,13 @@ export const DashboardLayout = ({ children }: { children: ReactNode }) => {
                 >
                     Logout
                 </button>
-            </header>
+            </header> */}
 
             <main>{children}</main>
 
-            <footer className="p-4 text-center text-gray-500 text-sm border-t border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-900">
+            {/* <footer className="p-4 text-center text-gray-500 text-sm border-t border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-900">
                 Dashboard - Footer
-            </footer>
+            </footer> */}
         </>
     );
 };

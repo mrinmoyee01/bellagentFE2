@@ -4,20 +4,27 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CustomInput, CustomTextArea } from "@/components";
 import { useForm } from "react-hook-form";
+import { useCreateAiAgentStepOneMutation } from "@/store/api/aiAgentApi";
+import { pagePaths } from "@/configs/pagePaths";
+import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 
 const initSchema = z.object({
     agentName: z
         .string()
-        .min(2, "Agent name must be at least 2 characters"),
+        .min(3, "Agent name must be at least 3 characters")
+        .max(50, "Agent name can be at most 50 characters")
+        .regex(/^[A-Za-z0-9\- ]+$/, "Only letters, numbers, spaces and dashes allowed"),
     agentDescription: z
         .string()
-        .min(10, "Description must be at least 10 characters"),
+        .min(10, "Description must be at least 10 characters")
+        .max(250, "Description can be at most 250 characters"),
 });
 type InitFormValues = z.infer<typeof initSchema>;
 
 const AddAiAgentInitializationPage = () => {
     const navigate = useNavigate();
-    const { register, handleSubmit, trigger, getValues, formState: { errors, isSubmitting }, } = useForm<InitFormValues>({
+    const [createStepOne, { isLoading }] = useCreateAiAgentStepOneMutation();
+    const { register, handleSubmit, formState: { errors, isSubmitting }, } = useForm<InitFormValues>({
         resolver: zodResolver(initSchema),
         mode: "onSubmit",
         reValidateMode: "onChange",
@@ -27,20 +34,17 @@ const AddAiAgentInitializationPage = () => {
         },
     });
 
-    const handleOnSubmit = async () => {
-        const valid = await trigger(["agentName", "agentDescription"]);
-        if (!valid) return;
-
-        const { agentName, agentDescription } = getValues();
-        if (agentName && agentDescription) {
-            navigate("/dashboard/subscriber/ai-agents/add/persona");
+    const handleOnSubmit = async (data: InitFormValues) => {
+        try {
+            const newAgent = await createStepOne({
+                name: data.agentName,
+                description: data.agentDescription,
+            }).unwrap();
+            navigate(pagePaths.aiAgent.addPersona(newAgent.id))
+        } catch (e) {
+            //   toast.error("Unable to save agent. Please try again.");
+            console.log(e)
         }
-
-        // TODO: persist these values in context or call your API:
-        // await createAgentInitialization({ agentName, agentDescription }).unwrap();
-
-        // 4) Navigate to Persona step
-        // You can swap this literal path for a pagePaths constant if you have one:
     };
 
     return (
@@ -51,22 +55,27 @@ const AddAiAgentInitializationPage = () => {
                 <SubscriberLeftPanel />
 
                 {/* RIGHT PANEL */}
-                <div className="w-full max-h-screen overflow-auto px-8 py-8">
+                <div className="w-full max-h-screen overflow-auto px-8 pt-4 pb-8">
+                    <div className="flex justify-end sticky top-0 mb-4">
+                        <ThemeSwitcher2 />
+                    </div>
                     {/* 2ND */}
-                    <div className="flex items-center border-b-1 border-b-gray-200 pb-5">
-                        <h2 className="text-gray-900 text-lg font-semibold pr-4">Start creating AI Agents</h2>
+                    <div className="flex items-center border-b-1 border-b-gray-200 dark:border-b-gray-700 pb-5">
+                        <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Start creating AI Agents</h2>
                         <div className="ml-auto">
-                            <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200">
+                            <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200 hover:dark:bg-gray-700">
                                 <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
                             </button>
                         </div>
                     </div>
-                    <div className="flex items-start justify-center border-b-1 border-b-gray-200 py-5 gap-4">
+                    <div className="flex items-start justify-center border-b-1 border-b-gray-200 dark:border-b-gray-700 py-5 gap-4">
                         <button type="button" className="py-2 px-3 min-h-11 bg-brand-500 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Agent Initialization</button>
-                        <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center" />
-                        <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 hover:bg-[var(--brand-500)] text-gray-900 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Agent Persona</button>
-                        <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center" />
-                        <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 hover:bg-[var(--brand-500)] text-gray-900 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Workflow</button>
+                        <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert" />
+                        <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Agent Persona</button>
+                        <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert" />
+                        <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Workflow</button>
+                        <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert" />
+                        <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Deployment</button>
                     </div>
                     <form onSubmit={handleSubmit(handleOnSubmit)}>
                         <div className="mt-6">
@@ -91,7 +100,7 @@ const AddAiAgentInitializationPage = () => {
                             </div>
                             <div className="flex items-center justify-center">
                                 <button disabled={isSubmitting} type="submit" className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none min-w-90">
-                                    {isSubmitting ? "Saving…" : "Next"}
+                                    {isLoading ? "Saving…" : "Next"}
                                 </button>
                             </div>
                         </div>

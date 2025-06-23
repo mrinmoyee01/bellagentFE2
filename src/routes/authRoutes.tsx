@@ -47,14 +47,14 @@ export const authRoutes: RouteObject[] = [
                 ),
             },
             {
-                path: "dashboard", element: lazyLoader(
+                path: "designs", element: lazyLoader(
                     () => import("@/pages/auth/DashboardPage"),
                     (Comp) => withPageMeta(Comp, AUTH_PAGE_META.FORGOT_PASSWORD) as unknown as (props: unknown) => JSX.Element
                 ),
             },
             {
-                path: "canvas", element: lazyLoader(
-                    () => import("@/pages/auth/CanvasPage"),
+                path: "dag", element: lazyLoader(
+                    () => import("@/pages/auth/Dag"),
                     (Comp) => withPageMeta(Comp, AUTH_PAGE_META.FORGOT_PASSWORD) as unknown as (props: unknown) => JSX.Element
                 ),
             },

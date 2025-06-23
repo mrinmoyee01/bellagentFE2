@@ -1,0 +1,124 @@
+import { API_AI_AGENT_PATHS } from "@/configs/endpoints";
+import { apiSlice } from "@/store/slices/apiSlice";
+import type {
+    iAiAgent,
+    iCreateAiAgentStepOneRequest,
+    iUpdatePersonaRequest,
+    iUpdateFinalStepRequest,
+    iUpdateAiAgentRequest,
+} from "@/types/aiAgentTypes";
+import type { ApiResponse } from "@/types";
+
+export const aiAgentApi = apiSlice.injectEndpoints({
+    endpoints: (builder) => ({
+        getAiAgents: builder.query<iAiAgent[], void>({
+            query: () => ({
+                url: API_AI_AGENT_PATHS.GET_ALL.path,
+                method: API_AI_AGENT_PATHS.GET_ALL.method,
+            }),
+            transformResponse: (res: ApiResponse<iAiAgent[]>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            providesTags: ["AiAgent"],
+        }),
+
+        // 2️⃣ fetch one
+        getAiAgent: builder.query<iAiAgent, string>({
+            query: (id) => ({
+                url: API_AI_AGENT_PATHS.GET_ONE(id).path,
+                method: API_AI_AGENT_PATHS.GET_ONE(id).method,
+            }),
+            transformResponse: (res: ApiResponse<iAiAgent>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            providesTags: (_res, _err, id) => [{ type: "AiAgent" as const, id }],
+        }),
+
+        createAiAgentStepOne: builder.mutation<
+            iAiAgent,
+            iCreateAiAgentStepOneRequest
+        >({
+            query: (body) => ({
+                url: API_AI_AGENT_PATHS.CREATE_STEP_ONE.path,
+                method: API_AI_AGENT_PATHS.CREATE_STEP_ONE.method,
+                body,
+            }),
+            transformResponse: (res: ApiResponse<iAiAgent>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            invalidatesTags: ["AiAgent"],
+        }),
+
+        updateAiAgentPersona: builder.mutation<
+            { id: string; personaDescription: string },
+            { id: string; changes: iUpdatePersonaRequest }
+        >({
+            query: ({ id, changes }) => ({
+                url: API_AI_AGENT_PATHS.UPDATE_PERSONA(id).path,
+                method: API_AI_AGENT_PATHS.UPDATE_PERSONA(id).method,
+                body: changes,
+            }),
+            transformResponse: (res: ApiResponse<{ id: string; personaDescription: string }>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            invalidatesTags: (_res, _err, { id }) => [{ type: "AiAgent" as const, id }],
+        }),
+
+        updateAiAgentFinal: builder.mutation<
+            { id: string; isPublish: boolean },
+            { id: string; changes: iUpdateFinalStepRequest }
+        >({
+            query: ({ id, changes }) => ({
+                url: API_AI_AGENT_PATHS.UPDATE_FINAL(id).path,
+                method: API_AI_AGENT_PATHS.UPDATE_FINAL(id).method,
+                body: changes,
+            }),
+            transformResponse: (res: ApiResponse<{ id: string; isPublish: boolean }>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            invalidatesTags: (_res, _err, { id }) => [{ type: "AiAgent" as const, id }],
+        }),
+
+        updateAiAgent: builder.mutation<
+            iAiAgent,
+            { id: string; changes: iUpdateAiAgentRequest }
+        >({
+            query: ({ id, changes }) => ({
+                url: API_AI_AGENT_PATHS.UPDATE(id).path,
+                method: API_AI_AGENT_PATHS.UPDATE(id).method,
+                body: changes,
+            }),
+            transformResponse: (res: ApiResponse<iAiAgent>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            invalidatesTags: (_res, _err, { id }) => [{ type: "AiAgent" as const, id }],
+        }),
+
+        deleteAiAgent: builder.mutation<void, string>({
+            query: (id) => ({
+                url: API_AI_AGENT_PATHS.DELETE(id).path,
+                method: API_AI_AGENT_PATHS.DELETE(id).method,
+            }),
+            transformResponse: (res: ApiResponse<null>) => {
+                if (!res.success) throw new Error(res.message);
+            },
+            invalidatesTags: (_res, _err, id) => [{ type: "AiAgent" as const, id }],
+        }),
+    }),
+});
+
+export const {
+    useGetAiAgentsQuery,
+    useGetAiAgentQuery,
+    useCreateAiAgentStepOneMutation,
+    useUpdateAiAgentPersonaMutation,
+    useUpdateAiAgentFinalMutation,
+    useUpdateAiAgentMutation,
+    useDeleteAiAgentMutation,
+} = aiAgentApi;

@@ -5,47 +5,49 @@ const DashboardPage = () => {
             <div className="flex">
 
                 {/* LEFT PANEL */}
-                <div className="flex flex-col left-0 z-50 py-3 px-4 border-r-1 border-r-gray-200 overflow-y-auto overflow-x-hidden top-0 min-h-screen w-85">
+                <div className="flex flex-col left-0 z-50 py-5 px-4 border-r-1 border-r-gray-200 dark:border-r-gray-700 overflow-y-auto overflow-x-hidden top-0 h-screen w-85">
                     <div className="block pb-3">
                         <a className="inline-flex items-center space-x-2" href="/">
-                            <img src="../images/bellagent-logo.png" alt="" className="max-w-[140px]"/>
+                            <img src="/images/bellagent-logo.svg" alt="" className="max-w-[140px] block dark:hidden"/>
+                            <img src="/images/bellagent-white-logo.svg" alt="" className="max-w-[140px] hidden dark:block"/>
+                        
                         </a>
                         <div className="block w-full relative mt-3">
                             <button className="inline-flex items-center justify-center w-11 h-full absolute top-0 left-0 bg-transparent outline-none">
-                                <img src="../images/search-icon-thin.svg" alt="" className="w-5.5 h-5.5" />
+                                <img src="../images/search-icon-thin.svg" alt="" className="w-5.5 h-5.5 filter dark:brightness-0 dark:invert" />
                             </button>
-                            <input type="text" className="w-full h-10 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11 shadow-xs" placeholder="Search" />
+                            <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11 shadow-xs" placeholder="Search" />
                         </div>
                     </div>
 
                     {/* MENU */}
                     <div className="block flex-1">
                         <a href=""
-                            className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100">
+                            className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-800">
                             <img src="../images/icons/dashboard-icon.svg" className="inline-block w-5"/>
                             <span className="text-sm font-medium transition-opacity duration-300 pl-2.5">Dashboard</span>
                         </a>
                         
                         <a href=""
-                            className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100">
+                            className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-800">
                             <img src="../images/icons/ai-agent-icon.svg" className="inline-block w-5"/>
                             <span className="text-sm font-medium transition-opacity duration-300 pl-2.5">My AI Agents</span>
                         </a>
                         
                         <a href=""
-                            className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100">
+                            className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-800">
                             <img src="../images/icons/template-icon.svg" className="inline-block w-5"/>
                             <span className="text-sm font-medium transition-opacity duration-300 pl-2.5">Template Management</span>
                         </a>
                         
                         <a href=""
-                            className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100">
+                            className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-800">
                             <img src="../images/icons/pie-chart-icon.svg" className="inline-block w-5"/>
                             <span className="text-sm font-medium transition-opacity duration-300 pl-2.5">Roles</span>
                         </a>
                         
                         <a href=""
-                            className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100">
+                            className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-800">
                             <img src="../images/icons/users-icon.svg" className="inline-block w-5"/>
                             <span className="text-sm font-medium transition-opacity duration-300 pl-2.5">Users</span>
                         </a>
@@ -53,12 +55,12 @@ const DashboardPage = () => {
 
                     <div className="block mt-auto pt-3">
                         <a href=""
-                            className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100">
+                            className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-800">
                             <img src="../images/icons/settings-icon.svg" className="inline-block w-5"/>
                             <span className="text-sm font-medium transition-opacity duration-300 pl-2.5">Settings</span>
                         </a>
 
-                        <div className="flex items-center border border-gray-200 rounded rounded-[12px] p-3 mt-4">
+                        <div className="flex items-center border border-gray-200 dark:border-gray-500 rounded rounded-[12px] p-3 mt-4">
                             <div className="d-inline-block relative min-w-10 h-10">
                                 <div className="d-block w-full h-full rounded-full border border-1 border-gray-200 overflow-hidden">
                                     <img src="../images/dummy/user-1.jpg" alt="" className="w-full h-full object-cover object-top object-center"/>
@@ -67,10 +69,10 @@ const DashboardPage = () => {
                             </div>
                             <div className="flex w-full flex-nowrap items-start">
                                 <div className="inline-flex flex-col pl-2 pr-2">
-                                    <span className="text-gray-900 text-sm font-semibold">Olivia Rhye</span>
-                                    <span className="text-gray-600 text-sm">olivia@untitledui.com</span>
+                                    <span className="text-gray-900 dark:text-gray-200 text-sm font-semibold">Olivia Rhye</span>
+                                    <span className="text-gray-600 dark:text-gray-400 text-sm">olivia@untitledui.com</span>
                                 </div>
-                                <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-100">
+                                <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-700">
                                     <img src="../images/icons/up-down-arrow.svg" alt="" className="w-4" />
                                 </button>
                             </div>
@@ -175,7 +177,7 @@ const DashboardPage = () => {
                     <div className="flex items-center border-b-1 border-b-gray-200 pb-5">
                         <h2 className="text-gray-900 text-lg font-semibold pr-4">Start creating AI Agents</h2>
                         <div className="ml-auto">
-                            <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200">
+                            <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200 hover:dark:bg-gray-700">
                                 <img src="../images/icons/dots-vertical.svg" alt="" className="w-5" />
                             </button>
                         </div>
@@ -214,7 +216,7 @@ const DashboardPage = () => {
                     <div className="flex items-center border-b-1 border-b-gray-200 pb-5">
                         <h2 className="text-gray-900 text-lg font-semibold pr-4">Start creating AI Agents</h2>
                         <div className="ml-auto">
-                            <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200">
+                            <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200 hover:dark:bg-gray-700">
                                 <img src="../images/icons/dots-vertical.svg" alt="" className="w-5" />
                             </button>
                         </div>
@@ -228,9 +230,9 @@ const DashboardPage = () => {
                     </div>
                     <div className="mt-6">
                         <div className="mb-4">
-                            <label className="block text-sm text-gray-700 font-medium mb-1">Persona Description</label>
+                            <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Persona Description</label>
                             <textarea placeholder="How the agent should behave (e.g., professional, friendly, witty) and What agent is supposed to do i.e duties or tasks" 
-                            className="w-full h-103 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
+                            className="w-full h-103 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
                         </div>
                         <div className="flex items-center justify-center">
                             <button type="button" className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none min-w-90">Next</button>
@@ -245,7 +247,7 @@ const DashboardPage = () => {
                     <div className="flex items-center border-b-1 border-b-gray-200 pb-5">
                         <h2 className="text-gray-900 text-lg font-semibold pr-4">Start creating AI Agents</h2>
                         <div className="ml-auto">
-                            <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200">
+                            <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200 hover:dark:bg-gray-700">
                                 <img src="../images/icons/dots-vertical.svg" alt="" className="w-5" />
                             </button>
                         </div>
@@ -372,7 +374,7 @@ const DashboardPage = () => {
                             </button>
                         </div>
                     </div>
-                    <div className="flex flex-col h-full w-full bg-[url('../images/dot-bg.svg')] bg-repeat px-8 py-8">
+                    <div className="flex flex-col h-full w-full bg-[url('/images/dot-bg.svg')] bg-repeat px-8 py-8">
                         <div className="flex justify-end">
                             <button type="button" className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Start Now</button>
                         </div>

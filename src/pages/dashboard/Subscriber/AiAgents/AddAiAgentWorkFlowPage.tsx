@@ -1,136 +1,699 @@
+import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import SubscriberLeftPanel from "@/components/ui/SubscriberLeftPanel";
+import { pagePaths } from "@/configs/pagePaths";
+import { useNavigate, useParams } from "react-router-dom";
+import { QualifiedDialog } from "./components/QualifiedDialog";
+import { AutomateRecordDialog } from './components/AutomateRecordDialog';
+import { WhatsAppLoginDialog } from './components/WhatsAppLoginDialog';
+import { ConfigureAnalyzerDialog } from './components/ConfigureAnalyzerDialog';
+import { AutomateCrmDialog } from './components/AutomateCrmDialog';
+import { channelOptions } from '@/pages/auth/Dag';
+import { ConfirmationModal } from "@/components/ConfirmationModal";
+
+import { useState, useRef, useEffect, useCallback } from 'react';
+import {
+    ReactFlow,
+    MiniMap,
+    Controls,
+    Background,
+    useNodesState,
+    useEdgesState,
+    addEdge,
+    MarkerType,
+    Position,
+    Handle,
+    useReactFlow,
+    ReactFlowProvider,
+    getIncomers,
+    getOutgoers,
+    getConnectedEdges
+} from '@xyflow/react';
+
+import '@xyflow/react/dist/style.css';
+import { MoreVertical, X, Plus } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, FormHelperText } from "@mui/material";
+
+export function useThreeDotTrigger(onClick: () => void) {
+    return <MoreVertical size={16} onClick={e => { e.stopPropagation(); onClick(); }} style={{ cursor: 'pointer' }} />;
+}
+
+
+export function useNodeMenu(actions: { label: string, onClick: () => void }[]) {
+    const [open, setOpen] = useState(false);
+    const [pos, setPos] = useState({ top: 0, left: 0 });
+    const menuRef = useRef<HTMLDivElement | null>(null);
+    const container = useRef(document.createElement('div'));
+
+    const toggle = (e: React.MouseEvent) => {
+        e.stopPropagation();
+        const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+        setPos({ top: r.top + window.scrollY + r.height, left: r.left + window.scrollX - 120 });
+        setOpen(o => !o);
+    };
+
+    // click-outside to close
+    useEffect(() => {
+        if (!open) return;
+        const onDoc = (ev: MouseEvent) => {
+            if (menuRef.current && !menuRef.current.contains(ev.target as Node)) setOpen(false);
+        };
+        document.addEventListener('mousedown', onDoc);
+        return () => document.removeEventListener('mousedown', onDoc);
+    }, [open]);
+
+    // attach container
+    useEffect(() => {
+        document.body.appendChild(container.current);
+        return () => void document.body.removeChild(container.current);
+    }, []);
+
+    const Menu = open ? createPortal(
+        <div ref={menuRef} style={{
+            position: 'absolute', top: pos.top, left: pos.left,
+            background: '#fff', border: '1px solid #ccc', borderRadius: 6,
+            zIndex: 9999, boxShadow: '0 4px 12px rgba(0,0,0,0.1)', width: 160
+        }}>
+            {actions.map(a => (
+                <div key={a.label}
+                    onClick={() => { a.onClick(); setOpen(false); }}
+                    style={{ padding: '8px 12px', cursor: 'pointer', borderBottom: '1px solid #eee' }}>
+                    {a.label}
+                </div>
+            ))}
+        </div>,
+        container.current
+    ) : null;
+
+    const Trigger = <MoreVertical size={16} onClick={toggle} style={{ cursor: 'pointer' }} />;
+
+    return { Trigger, Menu };
+}
+
+
+const themeColor = '#a855f7';
+
+const permanentNodeIds = new Set(['1', '2', '3', '4']);
+const modalBoxStyle = {
+    background: '#fff',
+    padding: '40px 50px',
+    borderRadius: 12,
+    minWidth: 580,
+    maxWidth: '90vw',
+};
+
+const saveBtnStyle = {
+    background: themeColor,
+    color: '#fff',
+    padding: '10px 24px',
+    border: 'none',
+    borderRadius: 6,
+    fontWeight: 500,
+    cursor: 'pointer',
+};
+const data = `{You are an AI assistant designed to evaluate inbound sales inquiries.
+
+Please analyze the following message and determine the sender's intent, interest level, and tone. Based on the analysis, return a structured response with the following fields: 1. qualification_status: "qualified" or "unqualified" 2. confidence_score: an integer from 0 to 100, reflecting how confident you are in the qualification 3. summary: a 1–2 sentence summary of the sender's message and inferred intent Instructions: - - If the confidence_score is greater than or equal to 85, mark the lead as "qualified". - If the confidence_score is below 85, mark the lead as "unqualified". - Use your best judgment based on the content and tone of the message. Context: - Channel: {{channel_name}} - Sender ID: {{sender_id}} - Message: "{{message_content}}" [USER_CUSTOM_INSTRUCTIONS]  Return the output as a valid JSON object with the fields: qualification_status, confidence_score, and summary.}`;
+
+
+export const DropdownNode = ({ data }: any) => {
+    const Trigger = useThreeDotTrigger(() => data.onThreeDots?.());
+    const [open, setOpen] = useState(false);
+    const [dropdownPos, setDropdownPos] = useState({ top: 0, left: 0, width: 0 });
+    const boxRef: any = useRef(null);
+
+    const selectedOption = channelOptions.find(opt => opt.value === data.value);
+
+    const handleSelect = (value: any) => {
+        data.onChange?.(value);
+        setOpen(false);
+    };
+
+    const updateDropdownPosition = () => {
+        const rect = boxRef.current?.getBoundingClientRect();
+        if (rect) {
+            setDropdownPos({
+                top: rect.top + window.scrollY + rect.height,
+                left: rect.left + window.scrollX,
+                width: rect.width,
+            });
+        }
+    };
+
+    useEffect(() => {
+        if (open) {
+            updateDropdownPosition();
+        }
+    }, [open]);
+
+    return (
+        <div style={{
+            padding: 12,
+            border: `2px solid ${themeColor}`,
+            borderRadius: 12,
+            background: '#fff',
+            width: 240,
+            height: 100,
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            position: 'relative',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+            overflow: 'hidden',
+        }}>
+            <div style={{ position: 'absolute', top: 6, right: 6, zIndex: 10,  alignItems: 'center', }}>
+                {Trigger}
+                <Plus
+                    size={16}
+                    style={{ cursor: 'pointer', color: themeColor }}
+                    onClick={e => data.onRequestAdd?.(e, data.id!)}
+                />
+            </div>
+            <strong style={{ fontWeight: 600 }}>{data.label}</strong>
+            <div
+                ref={boxRef}
+                onClick={() => setOpen((prev) => !prev)}
+                style={{
+                    marginTop: 8,
+                    padding: 8,
+                    border: '1px solid #ccc',
+                    borderRadius: 6,
+                    width: '100%',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    background: '#f9f9f9',
+                }}
+            >
+                {selectedOption ? (
+                    <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                        {selectedOption.icon}
+                        {selectedOption.label}
+                    </span>
+                ) : (
+                    <span style={{ color: '#888' }}>Select Channel</span>
+                )}
+                <span style={{ fontSize: 12 }}>▼</span>
+            </div>
+
+            {open &&
+                createPortal(
+                    <div
+                        style={{
+                            position: 'absolute',
+                            top: dropdownPos.top,
+                            left: dropdownPos.left,
+                            width: dropdownPos.width,
+                            background: '#fff',
+                            border: '1px solid #ccc',
+                            borderRadius: 6,
+                            zIndex: 9999,
+                            boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+                        }}
+                    >
+                        {channelOptions.map((opt) => (
+                            <div
+                                key={opt.value}
+                                onClick={() => handleSelect(opt.value)}
+                                style={{
+                                    padding: '8px 12px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: 8,
+                                    cursor: 'pointer',
+                                    backgroundColor: data.value === opt.value ? '#f3e8ff' : 'white',
+                                }}
+                            >
+                                {opt.icon}
+                                {opt.label}
+                            </div>
+                        ))}
+                    </div>,
+                    document.body
+                )}
+            <Handle
+                type="source"
+                position={Position.Right}
+                style={{ background: themeColor, width: 10, height: 10, borderRadius: 7 }}
+            />
+        </div>
+    );
+};
+
+
+const TextNode = ({ id, data }: any) => {
+    const Trigger = useThreeDotTrigger(() => data.onThreeDots?.(id));
+    return (
+        <div style={{
+            padding: 12,
+            border: `2px solid ${themeColor}`,
+            borderRadius: 12,
+            background: '#fff',
+            width: 240,
+            height: 100,
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            position: 'relative',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+            overflow: 'hidden',
+        }}>
+            <div style={{ position: 'absolute', top: 6, right: 6, display: 'flex', gap: 4, zIndex: 10 }}>
+                {!permanentNodeIds.has(id) && <X onClick={e => { e.stopPropagation(); data.onRequestDelete?.(id) }} style={{ cursor: 'pointer' }} />}
+                <Plus
+                    size={16}
+                    onClick={e => data.onRequestAdd?.(e, id)}
+                    style={{ cursor: 'pointer', color: themeColor }}
+                />
+                {Trigger}
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                {data.icon}
+                <strong style={{ fontWeight: 600 }}>{data.label}</strong>
+            </div>
+            <div
+                style={{
+                    marginTop: 6,
+                    fontSize: '0.85em',
+                    color: '#444',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    display: '-webkit-box',
+                    WebkitLineClamp: 1,
+                    WebkitBoxOrient: 'vertical',
+                }}
+                title={data.text}
+            >
+                {data.text || ' '}
+            </div>
+            <Handle type="source" position={Position.Right} style={{ background: themeColor, width: 10, height: 10, borderRadius: 7 }} />
+            <Handle type="target" position={Position.Left} style={{ background: themeColor, width: 10, height: 10, borderRadius: 7 }} />
+        </div>
+    );
+};
+
+
+
 
 const AddAiAgentWorkFlowPage = () => {
+    const { id } = useParams<{ id: string }>();
+    const navigate = useNavigate();
+
+    const [selectedChannel, setSelectedChannel] = useState<string>("");
+    const [channelError, setChannelError] = useState<string | null>(null);
+
+    const [openWhatsApp, setOpenWhatsApp] = useState(false);
+    const [openConfigure, setOpenConfigure] = useState(false);
+    const [openAutomateCrm, setOpenAutomateCrm] = useState(false);
+
+
+    const [automateRecordOpen, setAutomateRecordOpen] = useState(false);
+    const [qualifiedopen, setQualifiedOpen] = useState(false);
+    const closeAutomateRecord = () => setAutomateRecordOpen(false);
+
+    const openQualified = () => setQualifiedOpen(true);
+    const closeQualified = () => setQualifiedOpen(false);
+    const handleQualifiedSubmit = () => closeQualified()
+
+    const handleWhatsAppSubmit = (phone: string) => {
+        console.log("WhatsApp phone:", phone);
+        setOpenWhatsApp(false);
+    };
+    const handleConfigureSubmit = (newPrompt: string) => {
+        console.log("New prompt:", newPrompt);
+        setOpenConfigure(false);
+    };
+    const handleAutomateCrmSubmit = (email: string) => {
+        console.log("CRM email:", email);
+        setOpenAutomateCrm(false);
+        setAutomateRecordOpen(true);
+    };
+
+
+
+
+    const handleStart = () => {
+        if (!selectedChannel) return setChannelError("Please select a connector channel before proceeding.");
+        setChannelError(null)
+        const url = `${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`;
+        navigate(url);
+    };
+
+
+
+    const DagEngineCore = () => {
+        const reactFlowWrapper = useRef(null);
+        const { screenToFlowPosition, getNodes, getEdges } = useReactFlow();
+        const [selectedNodeId, setSelectedNodeId] = useState(null);
+        const [textareaValue, setTextareaValue] = useState('');
+        const [newNodePosition, setNewNodePosition] = useState<any>(null);
+        const [newNodeFromId, setNewNodeFromId] = useState<any>(null);
+        const [newNodeHeader, setNewNodeHeader] = useState('');
+        const [showNewNodeModal, setShowNewNodeModal] = useState(false);
+        const [pendingDeleteId, setPendingDeleteId] = useState(null);
+
+
+        const [nodes, setNodes, onNodesChange] = useNodesState([
+            {
+                id: '1',
+                position: { x: 0, y: 100 },
+                type: 'dropdownNode',
+                data: {
+                    label: 'Select Channel',
+                    value: selectedChannel,
+                    onChange: (val: string) => {
+                        setChannelError(null);
+                        setSelectedChannel(val);
+                    },
+                    onThreeDots: () => setOpenWhatsApp(true),
+                    onRequestAdd: (e: React.MouseEvent, nodeId: string) => {
+                        e.stopPropagation();
+                        const { clientX, clientY } = e;
+                        const pos = screenToFlowPosition({ x: clientX, y: clientY });
+                        setNewNodePosition(pos);
+                        setNewNodeFromId(nodeId);
+                        setShowNewNodeModal(true);
+                    },
+                },
+            },
+            {
+                id: '2',
+                position: { x: 300, y: 100 },
+                type: 'textNode',
+                data: {
+                    label: 'Configure your AI Analyzer',
+                    text: data,
+                    onThreeDots: () => { setOpenConfigure(true) },
+                    onRequestAdd: (event: React.MouseEvent, nodeId: string) => {
+                        // stop the node-click
+                        event.stopPropagation();
+                        // compute where on the canvas they clicked
+                        const { clientX, clientY } = event;
+                        const pos = screenToFlowPosition({ x: clientX, y: clientY });
+                        setNewNodePosition(pos);
+                        setNewNodeFromId(nodeId);
+                        setShowNewNodeModal(true);
+                    },
+                },
+            },
+            {
+                id: '3',
+                position: { x: 600, y: 100 },
+                type: 'textNode',
+                data: {
+                    label: 'Automate CRM Record',
+                    text: '',
+                    onThreeDots: () => { setOpenAutomateCrm(true) },
+                    onRequestAdd: (event: React.MouseEvent, nodeId: string) => {
+                        // stop the node-click
+                        event.stopPropagation();
+                        // compute where on the canvas they clicked
+                        const { clientX, clientY } = event;
+                        const pos = screenToFlowPosition({ x: clientX, y: clientY });
+                        setNewNodePosition(pos);
+                        setNewNodeFromId(nodeId);
+                        setShowNewNodeModal(true);
+                    },
+                },
+            },
+            {
+                id: '4', position: { x: 900, y: 100 },
+                type: 'textNode',
+                data: {
+                    label: 'Qualified lead conversion',
+                    onThreeDots: () => { openQualified() },
+                    text: <>
+                        Hi, I am John, Please Schedule call...
+                        <a href="" className="inline-flex text-brand-600 text-xs font-normal hover:underline">Calendly/dummylink.com</a>
+                    </>,
+                    onRequestAdd: (event: React.MouseEvent, nodeId: string) => {
+                        // stop the node-click
+                        event.stopPropagation();
+                        // compute where on the canvas they clicked
+                        const { clientX, clientY } = event;
+                        const pos = screenToFlowPosition({ x: clientX, y: clientY });
+                        setNewNodePosition(pos);
+                        setNewNodeFromId(nodeId);
+                        setShowNewNodeModal(true);
+                    },
+                },
+            },
+        ]);
+
+        const [edges, setEdges, onEdgesChange] = useEdgesState([
+            { id: 'e1-2', source: '1', target: '2', style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } },
+            { id: 'e2-3', source: '2', target: '3', style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } },
+            { id: 'e3-4', source: '3', target: '4', style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } },
+        ]);
+
+        const onConnect = useCallback((params: any) => {
+            setEdges((eds) => addEdge({ ...params, style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } }, eds));
+        }, [setEdges]);
+
+        const handleNodeClick = (e: any, node: any) => {
+            if (e.target.closest('.prevent-node-click')) return;
+            if (!permanentNodeIds.has(node.id)) {
+                setSelectedNodeId(node.id);
+                setTextareaValue(node.data.text || '');
+            }
+        };
+
+        const closeModal = () => {
+            setSelectedNodeId(null);
+            setTextareaValue('');
+        };
+
+        const saveTextToNode = () => {
+            setNodes((nds: any) => nds.map((node: any) => node.id === selectedNodeId ? { ...node, data: { ...node.data, text: textareaValue } } : node));
+            closeModal();
+        };
+
+        const onConnectEnd = useCallback((event: any, connectionState: any) => {
+            if (!connectionState.isValid) {
+                const { clientX, clientY } = 'changedTouches' in event ? event.changedTouches[0] : event;
+                const position = screenToFlowPosition({ x: clientX, y: clientY });
+                setNewNodePosition(position);
+                setNewNodeFromId(connectionState.fromNode.id);
+                setShowNewNodeModal(true);
+            }
+        }, [screenToFlowPosition]);
+
+        const addNewNodeWithHeader = () => {
+            const newId = `${Date.now()}`;
+            const newNode = { id: newId, position: newNodePosition, data: { label: newNodeHeader, text: '', onRequestDelete: (id: any) => setPendingDeleteId(id) }, type: 'textNode' };
+            setNodes((nds: any) => [...nds, newNode]);
+            setEdges((eds: any) => [...eds, { id: `e${newNodeFromId}-${newId}`, source: newNodeFromId, target: newId, style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } }]);
+            setNewNodeHeader('');
+            setShowNewNodeModal(false);
+        };
+
+        const confirmDeleteNode = () => {
+            const id = pendingDeleteId;
+            const nodes = getNodes();
+            const edges = getEdges();
+            const nodeToDelete: any = nodes.find((n) => n.id === id);
+            const incomers = getIncomers(nodeToDelete, nodes, edges);
+            const outgoers = getOutgoers(nodeToDelete, nodes, edges);
+            const connectedEdges = getConnectedEdges([nodeToDelete], edges);
+            const remainingEdges = edges.filter((edge) => !connectedEdges.includes(edge));
+            const createdEdges = incomers.flatMap(({ id: source }) => outgoers.map(({ id: target }) => ({ id: `${source}->${target}`, source, target, style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } })));
+            setEdges([...remainingEdges, ...createdEdges] as any);
+            setNodes((nds) => nds.filter((n) => n.id !== id));
+            setPendingDeleteId(null);
+        };
+
+        return (
+            <>
+                <div style={{ width: '100%', height: '80vh' }} ref={reactFlowWrapper}>
+                    <ReactFlow
+                        nodes={nodes}
+                        edges={edges}
+                        onNodesChange={onNodesChange}
+                        onEdgesChange={onEdgesChange}
+                        onConnect={onConnect}
+                        onConnectEnd={onConnectEnd}
+                        onNodeClick={handleNodeClick}
+                        fitView
+                        nodeTypes={{ dropdownNode: DropdownNode, textNode: TextNode }}
+                    >
+                        <Controls showInteractive={false} />
+                        <MiniMap />
+                        <Background gap={16} size={1} />
+                    </ReactFlow>
+                </div>
+
+                {selectedNodeId && (
+                    <div style={{
+                        position: 'fixed',
+                        top: 0,
+                        left: 0,
+                        width: '100vw',
+                        height: '100vh',
+                        background: 'rgba(0,0,0,0.5)',
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        zIndex: 1000,
+                    }}>
+                        <div style={modalBoxStyle}>
+                            <h3 style={{ marginBottom: 20 }}>{nodes.find((n) => n.id === selectedNodeId)?.data?.label}</h3>
+                            <textarea rows={10} value={textareaValue} onChange={(e) => setTextareaValue(e.target.value)} style={{ width: '100%', resize: 'vertical', padding: 12, fontSize: 14 }} />
+                            <div style={{ marginTop: 20, display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
+                                <button onClick={closeModal}>Cancel</button>
+                                <button onClick={saveTextToNode} style={saveBtnStyle}>Save</button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {showNewNodeModal && (
+                    <Dialog
+                        open={showNewNodeModal}
+                        onClose={() => setShowNewNodeModal(false)}
+                        PaperProps={{ className: "rounded-lg p-4" }}
+                    >
+                        <DialogTitle className="text-lg font-semibold">
+                            Add new node
+                        </DialogTitle>
+                        <DialogContent dividers>
+                            <input
+                                autoFocus
+                                type="text"
+                                value={newNodeHeader}
+                                onChange={e => setNewNodeHeader(e.target.value)}
+                                placeholder="New Node Title"
+                                style={{
+                                    width: "100%",
+                                    padding: 10,
+                                    fontSize: 16,
+                                    borderRadius: 6,
+                                }}
+                            />
+                        </DialogContent>
+                        <DialogActions className="px-4 pb-4">
+                            <Button onClick={() => setShowNewNodeModal(false)}>
+                                Cancel
+                            </Button>
+                            <Button
+                                onClick={addNewNodeWithHeader}
+                                variant="contained"
+                            >
+                                Add
+                            </Button>
+                        </DialogActions>
+                    </Dialog>
+                )}
+
+                <ConfirmationModal
+                    open={!!pendingDeleteId}
+                    title="Confirm Delete"
+                    description="Are you sure you want to delete this node?"
+                    confirmText="Confirm"
+                    cancelText="Cancel"
+                    loading={false}
+                    onConfirm={confirmDeleteNode}
+                    onCancel={() => setPendingDeleteId(null)}
+                />
+            </>
+        );
+    }
+
+
 
     return (
         <>
-            <div className="flex">
+            <ReactFlowProvider>
+                <div className="flex">
 
-                {/* LEFT PANEL */}
-                <SubscriberLeftPanel />
+                    {/* LEFT PANEL */}
+                    <SubscriberLeftPanel />
 
-                {/* RIGHT PANEL */}
-                <div className="w-full max-h-screen overflow-auto px-8 py-8">
-                    {/* 4TH */}
-                    <div className="flex items-center border-b-1 border-b-gray-200 pb-5">
-                        <h2 className="text-gray-900 text-lg font-semibold pr-4">Start creating AI Agents</h2>
-                        <div className="ml-auto">
-                            <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200">
-                                <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
-                            </button>
+                    {/* RIGHT PANEL */}
+                    <div className="w-full max-h-screen overflow-auto px-8 pt-2 pb-8">
+                        <div className="flex justify-end">
+                            <ThemeSwitcher2 />
+                        </div>
+                        <div className="flex items-center  pb-5">
+                            <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Template 3</h2>
+                            <div className="ml-auto">
+                                <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200">
+                                    <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="flex flex-col h-full flex-1 w-full bg-[#F5F5F5] dark:bg-[#1e1e1e] px-8 pt-8 relative">
+                            <div className="absolute z-0 top-0 left-0 w-full h-full bg-[url('/images/dot-bg.svg')] bg-repeat opacity-100 dark:opacity-20"></div>
+                            <div className="flex justify-end relative z-1">
+                                <button onClick={handleStart} type="button" className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Start Now</button>
+                            </div>
+                            <div className="flex justify-end relative z-1">
+                                <FormControl error={!!channelError}><FormHelperText> {channelError} </FormHelperText> </FormControl>
+                            </div>
+                            <div className="flex flex-col h-full justify-center flex-1 items-center py-8 relative z-1">
+                                <div className="flex flex-wrap w-full relative -mx-4">
+                                    {/* <div className="absolute top-1/2 left-4 w-[calc(100%-32px)] h-0.25 bg-[#9747FF]"></div> */}
+                                    <DagEngineCore />
+
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    <div className="flex items-start justify-center border-b-1 border-b-gray-200 py-5 gap-4">
-                        <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 hover:bg-[var(--brand-500)] text-gray-900 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Agent Initialization</button>
-                        <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center" />
-                        <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 hover:bg-[var(--brand-500)] text-gray-900 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Agent Persona</button>
-                        <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center" />
-                        <button type="button" className="py-2 px-3 min-h-11 bg-brand-500 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Workflow</button>
-                    </div>
-
-                    <div className="pt-8">
-                        <div className="flex flex-wrap -mx-1.25 -my-4">
-                            <div className="flex flex-col w-1/3 px-1.25 py-4">
-                                <div className="flex flex-col border border-[#b9b9b9] rounded rounded-[10px] p-5">
-                                    <div className="flex flex-col items-center relative px-9 gap-1 min-h-30">
-                                        <h2 className="text-gray-900 text-lg font-semibold text-center w-full">Inbound Lead Qualifier</h2>
-                                        <span className="w-full text-gray-600 text-sm text-center">Lorem Ipsum Doler sit</span>
-                                        <div className="inline-flex ml-auto absolute top-0 -right-2">
-                                            <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100">
-                                                <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] mt-8 mb-5.5"></div>
-                                    <div className="flex items-center gap-2">
-                                        <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 text-black rounded-full transition cursor-pointer outline-none">Edit</button>
-                                        <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 text-black rounded-full transition cursor-pointer outline-none">Preview</button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="flex flex-col w-1/3 px-1.25 py-4">
-                                <div className="flex flex-col border border-[#b9b9b9] rounded rounded-[10px] p-5">
-                                    <div className="flex flex-col items-center relative px-9 gap-1 min-h-30">
-                                        <h2 className="text-gray-900 text-lg font-semibold text-center w-full">Outbound Prospecting Agent</h2>
-                                        <span className="w-full text-gray-600 text-sm text-center">Lorem Ipsum Doler sit</span>
-                                        <div className="inline-flex ml-auto absolute top-0 -right-2">
-                                            <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100">
-                                                <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] mt-8 mb-5.5"></div>
-                                    <div className="flex items-center gap-2">
-                                        <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 text-black rounded-full transition cursor-pointer outline-none">Edit</button>
-                                        <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 text-black rounded-full transition cursor-pointer outline-none">Preview</button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="flex flex-col w-1/3 px-1.25 py-4">
-                                <div className="flex flex-col border border-[#b9b9b9] rounded rounded-[10px] p-5">
-                                    <div className="flex flex-col items-center relative px-9 gap-1 min-h-30">
-                                        <h2 className="text-gray-900 text-lg font-semibold text-center w-full">LinkedIn Lead Researcher</h2>
-                                        <span className="w-full text-gray-600 text-sm text-center">Lorem Ipsum Doler sit</span>
-                                        <div className="inline-flex ml-auto absolute top-0 -right-2">
-                                            <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100">
-                                                <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] mt-8 mb-5.5"></div>
-                                    <div className="flex items-center gap-2">
-                                        <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 text-black rounded-full transition cursor-pointer outline-none">Edit</button>
-                                        <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 text-black rounded-full transition cursor-pointer outline-none">Preview</button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="flex flex-col w-1/3 px-1.25 py-4">
-                                <div className="flex flex-col border border-[#b9b9b9] rounded rounded-[10px] p-5">
-                                    <div className="flex flex-col items-center relative px-9 gap-1 min-h-30">
-                                        <h2 className="text-gray-900 text-lg font-semibold text-center w-full">Lifecycle Nurture Agent for Post-Signup Email Automation</h2>
-                                        <span className="w-full text-gray-600 text-sm text-center">Lorem Ipsum Doler sit</span>
-                                        <div className="inline-flex ml-auto absolute top-0 -right-2">
-                                            <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100">
-                                                <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] mt-8 mb-5.5"></div>
-                                    <div className="flex items-center gap-2">
-                                        <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 text-black rounded-full transition cursor-pointer outline-none">Edit</button>
-                                        <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 text-black rounded-full transition cursor-pointer outline-none">Preview</button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="flex flex-col w-1/3 px-1.25 py-4">
-                                <div className="flex flex-col border border-[#b9b9b9] rounded rounded-[10px] p-5">
-                                    <div className="flex flex-col items-center relative px-9 gap-1 min-h-30">
-                                        <h2 className="text-gray-900 text-lg font-semibold text-center w-full">Intercom Auto-Responder for AI-Driven Customer Support</h2>
-                                        <span className="w-full text-gray-600 text-sm text-center">Lorem Ipsum Doler sit</span>
-                                        <div className="inline-flex ml-auto absolute top-0 -right-2">
-                                            <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100">
-                                                <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] mt-8 mb-5.5"></div>
-                                    <div className="flex items-center gap-2">
-                                        <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 text-black rounded-full transition cursor-pointer outline-none">Edit</button>
-                                        <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 text-black rounded-full transition cursor-pointer outline-none">Preview</button>
-                                    </div>
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-
                 </div>
 
-            </div>
+
+                {/* WHATSAPP DIALOG */}
+                <WhatsAppLoginDialog
+                    open={openWhatsApp}
+                    onClose={() => setOpenWhatsApp(false)}
+                    onSubmit={handleWhatsAppSubmit}
+                />
+
+
+
+                {/* Configure DIALOG */}
+                <ConfigureAnalyzerDialog
+                    open={openConfigure}
+                    prompt={data}
+                    onClose={() => setOpenConfigure(false)}
+                    onSubmit={handleConfigureSubmit}
+                />
+
+
+                {/* AUTOMATE DIALOG */}
+                <AutomateCrmDialog
+                    open={openAutomateCrm}
+                    onClose={() => setOpenAutomateCrm(false)}
+                    onSubmit={handleAutomateCrmSubmit}
+                />
+
+
+                {/* AUTOMATE RECORD DIALOG */}
+                <AutomateRecordDialog
+                    open={automateRecordOpen}
+                    onClose={closeAutomateRecord}
+                    onSubmit={closeAutomateRecord}
+                    lead={{
+                        name: 'John Doe',
+                        sourceChannel: 'WhatsApp',
+                        qualificationScore: 30,
+                        identifier: '+1 888 222 9999',
+                        summary: data,
+                    }}
+                />
+
+
+                {/* QUALIFIED DIALOG */}
+                <QualifiedDialog
+                    open={qualifiedopen}
+                    onClose={closeQualified}
+                    noteValue={data}
+                    onSubmit={handleQualifiedSubmit}
+                />
+
+            </ReactFlowProvider>
         </>
     );
 };
