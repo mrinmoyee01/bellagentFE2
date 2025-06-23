@@ -24,7 +24,7 @@ import { createPortal } from 'react-dom';
 export const channelOptions = [
     {
         label: 'WhatsApp',
-        value: 'whats_app',
+        value: 'whatsapp',
         icon: <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp" style={{ width: 18, height: 18 }} />,
     },
     {
@@ -33,8 +33,8 @@ export const channelOptions = [
         icon: <img src="https://upload.wikimedia.org/wikipedia/commons/4/4e/Gmail_Icon.png" alt="Gmail" style={{ width: 18, height: 18 }} />,
     },
     {
-        label: 'SalesForce',
-        value: 'sales_force',
+        label: 'Sales Force',
+        value: 'salesforce',
         icon: (
             <img
                 src="https://cdn-icons-png.flaticon.com/512/5968/5968705.png"
@@ -45,7 +45,7 @@ export const channelOptions = [
     },
     {
         label: 'Quick Book',
-        value: 'quick_book',
+        value: 'quick-book',
         icon: (
             <img
                 src="https://cdn.iconscout.com/icon/free/png-256/free-quickbooks-282206.png"
@@ -56,12 +56,12 @@ export const channelOptions = [
     },
     {
         label: 'Sand Box',
-        value: 'sand_box',
+        value: 'sandbox',
         icon: <img src="https://cdn-icons-png.flaticon.com/512/1006/1006540.png" alt="Sandbox" style={{ width: 18, height: 18 }} />,
     },
     {
         label: 'Google Sheet',
-        value: 'google_sheet',
+        value: 'google-sheet',
         icon: (
             <img
                 src="https://cdn-icons-png.flaticon.com/512/2965/2965301.png"
