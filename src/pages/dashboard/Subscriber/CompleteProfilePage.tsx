@@ -6,6 +6,7 @@ import { useGetMeQuery, useUpdateStepQuestionsMutation } from "@/store/api/authA
 import { useGetJobCategoriesQuery, useGetAiTasksQuery, useGetIndustriesQuery, useCreateJobCategoryMutation, useCreateJobRoleMutation, } from "@/store/api/masterDataApi";
 import { useState, useEffect } from "react";
 import { pagePaths } from "@/configs/pagePaths";
+import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 // import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 
 // 1) Schema for just the profile fields
@@ -140,106 +141,110 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
     }
 
     return (
-        <div className="min-h-screen p-4 pt-15">
-            {/* <ThemeSwitcher2 className="fixed top-2 md:top-4 right-2 md:right-4"/> */}
-            <div className="block max-w-[996px] mx-auto">
-                <div className="text-center">
-                    <a className="inline-flex items-center space-x-2" href="/">
-                        <img src="../images/bellagent-logo.png" alt="" className="max-w-[140px]" />
-                    </a>
-                </div>
-                <div className="flex justify-center mt-16">
-                    <div className="flex items-center justify-between w-128 max-w-full relative before:content-[''] before:absolute before:left-0 before:top-6 md:before:top-8 before:w-full before:h-[1px] before:bg-[rgba(0,0,0,0.22)] dark:before:bg-gray-400">
-                        <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-6 md:before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-[var(--background)]">
-                            <button type="button" data-state="active" className="text-white text-[24px] font-normal inline-flex items-center justify-center bg-brand-600 w-12 h-12 md:w-16 md:h-16 rounded-full  relative zindex-1"> 1 </button>
-                        </div>
-                        <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-6 md:before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-[var(--background)]">
-                            <button type="button" className="text-[#535862] text-[24px] font-normal inline-flex items-center justify-center bg-[#D9D9D9] w-12 h-12 md:w-16 md:h-16 rounded-full active:bg-brand-600 relative zindex-1">2</button>
-                        </div>
-                        <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-6 md:before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-[var(--background)]">
-                            <button type="button" className="text-[#535862] text-[24px] font-normal inline-flex items-center justify-center bg-[#D9D9D9] w-12 h-12 md:w-16 md:h-16 rounded-full active:bg-brand-600 relative zindex-1">3</button>
-                        </div>
-                    </div>
-                </div>
-                <h2 className="text-center text-gray-900 dark:text-white text-[30px] sm:text-[32px] md:text-[36px] font-semibold mt-8">What is your role?</h2>
-                <div className="flex justify-center mt-8">
-                    <div className="block w-113 max-w-full relative">
-                        <button type="button" className="inline-flex items-center justify-center w-11 h-full absolute top-0 left-0 bg-transparent outline-none">
-                            <img src="/images/search-icon-thin.svg" alt="" className="w-5.5 h-5.5 filter dark:brightness-0 dark:invert" />
-                        </button>
-                        <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11" placeholder="Search"
-                            value={search}
-                            onChange={e => setSearch(e.target.value)}
-                        />
-                    </div>
-                </div>
-                {!normalizedSearch && <div className="flex flex-wrap gap-x-4 gap-y-2.5 justify-center items-start mt-7">
-                    <input type="hidden" {...register("category")} />
-                    {jobCategories
-                        .filter(jc => jc.name.toLowerCase().includes(search.toLowerCase()))
-                        .map(jc => (
-                            <button
-                                key={jc.id}
-                                onClick={() => pickCategory(jc.id)}
-                                className={`inline-flex items-center justify-center px-5 py-2 text-gray-600 dark:text-gray-200 text-md font-normal border border-[#999] dark:border-gray-300 rounded-full min-w-20 cursor-pointer transition duration-400 ${jc.id === activeCatId ? 'text-white bg-brand-600' : 'hover:bg-gray-100 hover:dark:bg-gray-700'}`}
-                            > {jc.name} </button>
-                        ))}
-                </div>}
-
-                <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 my-8"></div>
-
-                {!normalizedSearch && <h3 className="text-gray-900 dark:text-white text-[24px] sm:text-[26px] mb-4 font-semibold"> {jobCategories.find(j => j.id === activeCatId)?.name} </h3>}
-                <div className="flex flex-wrap items-start sm:mx-[-15px]">
-                    {normalizedSearch && matchingRoles.length === 0 && (
-                        <div className="text-center mt-4">
-                            <p className="text-gray-600">No matching roles found.</p>
-                            <button
-                                type="button"
-                                onClick={handleAddRole}
-                                disabled={isAddingRole}
-                                className="mt-2 px-4 py-2 bg-brand-600 text-white rounded-md"
-                            >
-                                {isAddingRole ? "Adding…" : `Add "${search}" as a new role`}
-                            </button>
-                        </div>
-                    )}
-
-                    {(normalizedSearch ? matchingRoles : rolesForActiveCat).map(r => (
-                        <div key={r.id} className="inline-flex sm:px-[15px] py-2 w-full sm:w-1/2 ">
-                            <label className="relative inline-flex items-center cursor-pointer text-gray-600 dark:text-gray-200 text-md font-normal pl-8">
-                                <input
-                                    type="radio"
-                                    value={r.id}
-                                    {...register("role")}
-                                    onChange={() => {
-                                        if (normalizedSearch) {
-                                            selectRoleFromSearch(r.id, r.parentCategory.id);
-                                        } else {
-                                            // normal tab pick
-                                            setValue("role", r.id, { shouldTouch: true });
-                                            clearErrors("role");
-                                            setSubmitted(false);
-                                        }
-                                    }}
-                                    className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
-                                <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] dark:border-gray-500 rounded-full transition absolute top-0 left-0 peer-checked:border-[var(--background)] peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
-                                </span> {r.name}
-                            </label>
-                        </div>
-                    ))}
-                    {submitted && errors.role && <p className="text-red-500 col-span-2">{errors.role.message}</p>}
-                </div>
-
-
-                <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] my-8"></div>
-                {!(normalizedSearch && matchingRoles.length === 0) && <div className="flex justify-center">
-                    <button
-                        onClick={onLocalNext}
-                        type="button"
-                        className="w-90 max-w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Next</button>
-                </div>}
+        <div>
+            <div className="flex justify-end sticky top-0 right-0 p-4 pb-0">
+                <ThemeSwitcher2/>
             </div>
-        </div >
+            <div className="min-h-screen p-4">
+                <div className="block max-w-[996px] mx-auto">
+                    <div className="text-center">
+                        <a className="inline-flex items-center space-x-2" href="/">
+                            <img src="../images/bellagent-logo.png" alt="" className="max-w-[140px]" />
+                        </a>
+                    </div>
+                    <div className="flex justify-center mt-16">
+                        <div className="flex items-center justify-between w-128 max-w-full relative before:content-[''] before:absolute before:left-0 before:top-6 md:before:top-8 before:w-full before:h-[1px] before:bg-[rgba(0,0,0,0.22)] dark:before:bg-gray-400">
+                            <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-6 md:before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-[var(--background)]">
+                                <button type="button" data-state="active" className="text-white text-[24px] font-normal inline-flex items-center justify-center bg-brand-600 w-12 h-12 md:w-16 md:h-16 rounded-full  relative zindex-1"> 1 </button>
+                            </div>
+                            <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-6 md:before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-[var(--background)]">
+                                <button type="button" className="text-[#535862] text-[24px] font-normal inline-flex items-center justify-center bg-[#D9D9D9] w-12 h-12 md:w-16 md:h-16 rounded-full active:bg-brand-600 relative zindex-1">2</button>
+                            </div>
+                            <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-6 md:before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-[var(--background)]">
+                                <button type="button" className="text-[#535862] text-[24px] font-normal inline-flex items-center justify-center bg-[#D9D9D9] w-12 h-12 md:w-16 md:h-16 rounded-full active:bg-brand-600 relative zindex-1">3</button>
+                            </div>
+                        </div>
+                    </div>
+                    <h2 className="text-center text-gray-900 dark:text-white text-[30px] sm:text-[32px] md:text-[36px] font-semibold mt-8">What is your role?</h2>
+                    <div className="flex justify-center mt-8">
+                        <div className="block w-113 max-w-full relative">
+                            <button type="button" className="inline-flex items-center justify-center w-11 h-full absolute top-0 left-0 bg-transparent outline-none">
+                                <img src="/images/search-icon-thin.svg" alt="" className="w-5.5 h-5.5 filter dark:brightness-0 dark:invert" />
+                            </button>
+                            <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11" placeholder="Search"
+                                value={search}
+                                onChange={e => setSearch(e.target.value)}
+                            />
+                        </div>
+                    </div>
+                    {!normalizedSearch && <div className="flex flex-wrap gap-x-4 gap-y-2.5 justify-center items-start mt-7">
+                        <input type="hidden" {...register("category")} />
+                        {jobCategories
+                            .filter(jc => jc.name.toLowerCase().includes(search.toLowerCase()))
+                            .map(jc => (
+                                <button
+                                    key={jc.id}
+                                    onClick={() => pickCategory(jc.id)}
+                                    className={`inline-flex items-center justify-center px-5 py-2 text-gray-600 dark:text-gray-200 text-md font-normal border border-[#999] dark:border-gray-300 rounded-full min-w-20 cursor-pointer transition duration-400 ${jc.id === activeCatId ? 'text-white bg-brand-600' : 'hover:bg-gray-100 hover:dark:bg-gray-700'}`}
+                                > {jc.name} </button>
+                            ))}
+                    </div>}
+
+                    <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 my-8"></div>
+
+                    {!normalizedSearch && <h3 className="text-gray-900 dark:text-white text-[24px] sm:text-[26px] mb-4 font-semibold"> {jobCategories.find(j => j.id === activeCatId)?.name} </h3>}
+                    <div className="flex flex-wrap items-start sm:mx-[-15px]">
+                        {normalizedSearch && matchingRoles.length === 0 && (
+                            <div className="text-center mt-4">
+                                <p className="text-gray-600">No matching roles found.</p>
+                                <button
+                                    type="button"
+                                    onClick={handleAddRole}
+                                    disabled={isAddingRole}
+                                    className="mt-2 px-4 py-2 bg-brand-600 text-white rounded-md"
+                                >
+                                    {isAddingRole ? "Adding…" : `Add "${search}" as a new role`}
+                                </button>
+                            </div>
+                        )}
+
+                        {(normalizedSearch ? matchingRoles : rolesForActiveCat).map(r => (
+                            <div key={r.id} className="inline-flex sm:px-[15px] py-2 w-full sm:w-1/2 ">
+                                <label className="relative inline-flex items-center cursor-pointer text-gray-600 dark:text-gray-200 text-md font-normal pl-8">
+                                    <input
+                                        type="radio"
+                                        value={r.id}
+                                        {...register("role")}
+                                        onChange={() => {
+                                            if (normalizedSearch) {
+                                                selectRoleFromSearch(r.id, r.parentCategory.id);
+                                            } else {
+                                                // normal tab pick
+                                                setValue("role", r.id, { shouldTouch: true });
+                                                clearErrors("role");
+                                                setSubmitted(false);
+                                            }
+                                        }}
+                                        className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
+                                    <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] dark:border-gray-500 rounded-full transition absolute top-0 left-0 peer-checked:border-[var(--background)] peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
+                                    </span> {r.name}
+                                </label>
+                            </div>
+                        ))}
+                        {submitted && errors.role && <p className="text-red-500 col-span-2">{errors.role.message}</p>}
+                    </div>
+
+
+                    <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] my-8"></div>
+                    {!(normalizedSearch && matchingRoles.length === 0) && <div className="flex justify-center">
+                        <button
+                            onClick={onLocalNext}
+                            type="button"
+                            className="w-90 max-w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Next</button>
+                    </div>}
+                </div>
+            </div >
+        </div>
 
     );
 };
@@ -263,83 +268,87 @@ const Step2 = ({ onNext }: { onNext(): void }) => {
     }
 
     return (
-        <div className="min-h-screen p-4 pt-15">
-            {/* <ThemeSwitcher2 className="fixed top-2 md:top-4 right-2 md:right-4"/> */}
-            <div className="block max-w-[996px] mx-auto">
-                <div className="text-center">
-                    <a className="inline-flex items-center space-x-2" href="/">
-                        <img src="../images/bellagent-logo.png" alt="" className="max-w-[140px]" />
-                    </a>
-                </div>
-                <div className="flex justify-center mt-16">
-                    <div className="flex items-center justify-between w-128 max-w-full relative before:content-[''] before:absolute before:left-0 before:top-6 md:before:top-8 before:w-full before:h-[1px] before:bg-[rgba(0,0,0,0.22)] dark:before:bg-gray-400">
-                        <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-6 md:before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-[var(--background)]">
-                            <button type="button" data-state="active" className="text-white text-[24px] font-normal inline-flex items-center justify-center bg-brand-600 w-12 h-12 md:w-16 md:h-16 rounded-full  relative zindex-1">
-                                <img src="/images/icons/tick-icon-white.svg" alt="" className="w-7.5 h-auto" />
+        <div>
+            <div className="flex justify-end sticky top-0 right-0 p-4 pb-0">
+                <ThemeSwitcher2/>
+            </div>
+            <div className="min-h-screen p-4">
+                <div className="block max-w-[996px] mx-auto">
+                    <div className="text-center">
+                        <a className="inline-flex items-center space-x-2" href="/">
+                            <img src="../images/bellagent-logo.png" alt="" className="max-w-[140px]" />
+                        </a>
+                    </div>
+                    <div className="flex justify-center mt-16">
+                        <div className="flex items-center justify-between w-128 max-w-full relative before:content-[''] before:absolute before:left-0 before:top-6 md:before:top-8 before:w-full before:h-[1px] before:bg-[rgba(0,0,0,0.22)] dark:before:bg-gray-400">
+                            <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-6 md:before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-[var(--background)]">
+                                <button type="button" data-state="active" className="text-white text-[24px] font-normal inline-flex items-center justify-center bg-brand-600 w-12 h-12 md:w-16 md:h-16 rounded-full  relative zindex-1">
+                                    <img src="/images/icons/tick-icon-white.svg" alt="" className="w-7.5 h-auto" />
+                                </button>
+                            </div>
+                            <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-6 md:before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-[var(--background)]">
+                                <button type="button" className="text-white text-[24px] font-normal inline-flex items-center justify-center w-12 h-12 md:w-16 md:h-16 rounded-full bg-brand-600 relative zindex-1">2</button>
+                            </div>
+                            <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-6 md:before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-[var(--background)]">
+                                <button type="button" className="text-[#535862] text-[24px] font-normal inline-flex items-center justify-center bg-[#D9D9D9] w-12 h-12 md:w-16 md:h-16 rounded-full active:bg-brand-600 relative zindex-1">3</button>
+                            </div>
+                        </div>
+                    </div>
+                    <h2 className="text-center text-gray-900 dark:text-white text-[30px] sm:text-[32px] md:text-[36px] font-semibold mt-8">What task or workflow do you want your Ai agent to handle ?</h2>
+                    <div className="flex justify-center mt-8">
+                        <div className="block w-113 max-w-full relative">
+                            <button type="button" className="inline-flex items-center justify-center w-11 h-full absolute top-0 left-0 bg-transparent outline-none">
+                                <img src="/images/search-icon-thin.svg" alt="" className="w-5.5 h-5.5 filter dark:brightness-0 dark:invert" />
                             </button>
-                        </div>
-                        <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-6 md:before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-[var(--background)]">
-                            <button type="button" className="text-white text-[24px] font-normal inline-flex items-center justify-center w-12 h-12 md:w-16 md:h-16 rounded-full bg-brand-600 relative zindex-1">2</button>
-                        </div>
-                        <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-6 md:before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-[var(--background)]">
-                            <button type="button" className="text-[#535862] text-[24px] font-normal inline-flex items-center justify-center bg-[#D9D9D9] w-12 h-12 md:w-16 md:h-16 rounded-full active:bg-brand-600 relative zindex-1">3</button>
+                            <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11" placeholder="Search"
+                                value={search}
+                                onChange={e => setSearch(e.target.value)}
+                            />
                         </div>
                     </div>
-                </div>
-                <h2 className="text-center text-gray-900 dark:text-white text-[30px] sm:text-[32px] md:text-[36px] font-semibold mt-8">What task or workflow do you want your Ai agent to handle ?</h2>
-                <div className="flex justify-center mt-8">
-                    <div className="block w-113 max-w-full relative">
-                        <button type="button" className="inline-flex items-center justify-center w-11 h-full absolute top-0 left-0 bg-transparent outline-none">
-                            <img src="/images/search-icon-thin.svg" alt="" className="w-5.5 h-5.5 filter dark:brightness-0 dark:invert" />
-                        </button>
-                        <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11" placeholder="Search"
-                            value={search}
-                            onChange={e => setSearch(e.target.value)}
-                        />
+
+
+                    <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 my-8"></div>
+
+                    <h3 className="text-gray-900 dark:text-white text-[24px] sm:text-[26px] mb-4 font-semibold">Select One</h3>
+                    <div className="flex flex-wrap items-start sm:mx-[-15px]">
+                        {
+                            aiTasks
+                                .filter(i => i.name.toLowerCase().includes(search.toLowerCase()))
+                                .map(t => (
+                                    <div key={t.id} className="inline-flex sm:px-[15px] py-2 w-full sm:w-1/2">
+                                        <label className="relative inline-flex items-center cursor-pointer text-gray-600 dark:text-gray-200 text-md font-normal pl-8">
+                                            <input
+                                                {...register("task")}
+                                                value={t.id}
+                                                onChange={() => {
+                                                    setActiveTaskId(t.id);
+                                                    setValue("task", t.id, { shouldTouch: true });
+                                                    clearErrors("task");
+                                                    setSubmitted(false);
+                                                }}
+                                                checked={activeTaskId === t.id}
+                                                type="radio"
+                                                className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
+                                            <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] dark:border-gray-500 rounded-full transition absolute top-0 left-0 peer-checked:border-[var(--background)] peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
+                                            </span> {t.name}
+                                        </label>
+                                    </div>
+                                ))
+                        }
+                        {submitted && errors.task && (
+                            <p className="text-red-500 text-center mt-2">{errors.task.message}</p>
+                        )}
                     </div>
-                </div>
 
 
-                <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 my-8"></div>
-
-                <h3 className="text-gray-900 dark:text-white text-[24px] sm:text-[26px] mb-4 font-semibold">Select One</h3>
-                <div className="flex flex-wrap items-start sm:mx-[-15px]">
-                    {
-                        aiTasks
-                            .filter(i => i.name.toLowerCase().includes(search.toLowerCase()))
-                            .map(t => (
-                                <div key={t.id} className="inline-flex sm:px-[15px] py-2 w-full sm:w-1/2">
-                                    <label className="relative inline-flex items-center cursor-pointer text-gray-600 dark:text-gray-200 text-md font-normal pl-8">
-                                        <input
-                                            {...register("task")}
-                                            value={t.id}
-                                            onChange={() => {
-                                                setActiveTaskId(t.id);
-                                                setValue("task", t.id, { shouldTouch: true });
-                                                clearErrors("task");
-                                                setSubmitted(false);
-                                            }}
-                                            checked={activeTaskId === t.id}
-                                            type="radio"
-                                            className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
-                                        <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] dark:border-gray-500 rounded-full transition absolute top-0 left-0 peer-checked:border-[var(--background)] peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
-                                        </span> {t.name}
-                                    </label>
-                                </div>
-                            ))
-                    }
-                    {submitted && errors.task && (
-                        <p className="text-red-500 text-center mt-2">{errors.task.message}</p>
-                    )}
-                </div>
-
-
-                <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] my-8"></div>
-                <div className="flex justify-center">
-                    <button
-                        onClick={onLocalNext}
-                        type="button"
-                        className="w-90 max-w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Next</button>
+                    <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] my-8"></div>
+                    <div className="flex justify-center">
+                        <button
+                            onClick={onLocalNext}
+                            type="button"
+                            className="w-90 max-w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Next</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -362,88 +371,92 @@ const Step3 = ({ onNext }: { onNext(): void }) => {
     if (isLoading) return <p>Loading industries…</p>;
 
     return (
-        <div className="min-h-screen p-4 pt-15">
-            {/* <ThemeSwitcher2 className="fixed top-2 md:top-4 right-2 md:right-4"/> */}
-            <div className="block max-w-[996px] mx-auto">
-                <div className="text-center">
-                    <a className="inline-flex items-center space-x-2" href="/">
-                        <img src="../images/bellagent-logo.png" alt="" className="max-w-[140px]" />
-                    </a>
-                </div>
-                <div className="flex justify-center mt-16">
-                    <div className="flex items-center justify-between w-128 max-w-full relative before:content-[''] before:absolute before:left-0 before:top-6 md:before:top-8 before:w-full before:h-[1px] before:bg-[rgba(0,0,0,0.22)] dark:before:bg-gray-400">
-                        <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-6 md:before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-[var(--background)]">
-                            <button type="button" data-state="active" className="text-white text-[24px] font-normal inline-flex items-center justify-center bg-brand-600 w-12 h-12 md:w-16 md:h-16 rounded-full  relative zindex-1">
-                                <img src="/images/icons/tick-icon-white.svg" alt="" className="w-7.5 h-auto" />
-                            </button>
-                        </div>
-                        <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-6 md:before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-[var(--background)]">
-                            <button type="button" data-state="active" className="text-white text-[24px] font-normal inline-flex items-center justify-center bg-brand-600 w-12 h-12 md:w-16 md:h-16 rounded-full  relative zindex-1">
-                                <img src="/images/icons/tick-icon-white.svg" alt="" className="w-7.5 h-auto" />
-                            </button>
-                        </div>
-                        <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-6 md:before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-[var(--background)]">
-                            <button type="button" className="text-white text-[24px] font-normal inline-flex items-center justify-center w-12 h-12 md:w-16 md:h-16 rounded-full bg-brand-600 relative zindex-1">3</button>
-                        </div>
+        <div>
+            <div className="flex justify-end sticky top-0 right-0 p-4 pb-0">
+                <ThemeSwitcher2/>
+            </div>
+            <div className="min-h-screen p-4">
+                <div className="block max-w-[996px] mx-auto">
+                    <div className="text-center">
+                        <a className="inline-flex items-center space-x-2" href="/">
+                            <img src="../images/bellagent-logo.png" alt="" className="max-w-[140px]" />
+                        </a>
                     </div>
-                </div>
-                <h2 className="text-center text-gray-900 dark:text-white text-[30px] sm:text-[32px] md:text-[36px] font-semibold mt-8"> What industry do u work in?</h2>
-                <div className="flex justify-center mt-8">
-                    <div className="block w-113 max-w-full relative">
-                        <button type="button" className="inline-flex items-center justify-center w-11 h-full absolute top-0 left-0 bg-transparent outline-none">
-                            <img src="/images/search-icon-thin.svg" alt="" className="w-5.5 h-5.5 filter dark:brightness-0 dark:invert" />
-                        </button>
-                        <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11" placeholder="Search"
-                            value={search} onChange={e => setSearch(e.target.value)}
-                        />
-                    </div>
-                </div>
-                <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 my-8"></div>
-
-                <h3 className="text-gray-900 dark:text-white text-[24px] sm:text-[26px] mb-4 font-semibold">Select One</h3>
-                <div className="flex flex-wrap items-start sm:mx-[-15px]">
-                    {industries
-                        .filter(i => i.name.toLowerCase().includes(search.toLowerCase()))
-                        .map((ind) => (
-                            <div key={ind.id} className="inline-flex sm:px-[15px] py-2 w-full sm:w-1/2">
-                                <label className="relative inline-flex items-center cursor-pointer text-gray-600 dark:text-gray-200 text-md font-normal pl-8">
-                                    <input
-                                        {...register("industry")}
-                                        value={ind.id}
-                                        checked={activeIndustryId === ind.id}
-                                        onChange={() => {
-                                            setActiveIndustryId(ind.id);
-                                            setValue("industry", ind.id, { shouldTouch: true });
-                                            clearErrors("industry");
-                                            // reset error display until next click
-                                            setSubmitted(false);
-                                        }}
-                                        type="radio"
-                                        className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
-                                    <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] dark:border-gray-500 rounded-full transition absolute top-0 left-0 peer-checked:border-[var(--background)] peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
-                                    </span> {ind.name}
-                                </label>
+                    <div className="flex justify-center mt-16">
+                        <div className="flex items-center justify-between w-128 max-w-full relative before:content-[''] before:absolute before:left-0 before:top-6 md:before:top-8 before:w-full before:h-[1px] before:bg-[rgba(0,0,0,0.22)] dark:before:bg-gray-400">
+                            <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-6 md:before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-[var(--background)]">
+                                <button type="button" data-state="active" className="text-white text-[24px] font-normal inline-flex items-center justify-center bg-brand-600 w-12 h-12 md:w-16 md:h-16 rounded-full  relative zindex-1">
+                                    <img src="/images/icons/tick-icon-white.svg" alt="" className="w-7.5 h-auto" />
+                                </button>
                             </div>
-                        ))}
-                    <div className="inline-flex px-[15px] py-2 w-1/2 ">
-                        <label className="relative inline-flex items-center cursor-pointer text-gray-600 dark:text-gray-200 text-md font-normal pl-8">
-                            <input type="radio" name="option" className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
-                            <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] dark:border-gray-500 rounded-full transition absolute top-0 left-0 peer-checked:border-[var(--background)] peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
-                            </span> Group Product Manager
-                        </label>
+                            <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-6 md:before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-[var(--background)]">
+                                <button type="button" data-state="active" className="text-white text-[24px] font-normal inline-flex items-center justify-center bg-brand-600 w-12 h-12 md:w-16 md:h-16 rounded-full  relative zindex-1">
+                                    <img src="/images/icons/tick-icon-white.svg" alt="" className="w-7.5 h-auto" />
+                                </button>
+                            </div>
+                            <div className="inline-flex relative before:content-[''] before:absolute before:left-[-20px] before:top-6 md:before:top-8 before:w-[calc(100%+40px)] before:h-[2px] before:bg-[var(--background)]">
+                                <button type="button" className="text-white text-[24px] font-normal inline-flex items-center justify-center w-12 h-12 md:w-16 md:h-16 rounded-full bg-brand-600 relative zindex-1">3</button>
+                            </div>
+                        </div>
                     </div>
-                    {submitted && errors.industry && (
-                        <p className="text-red-500 text-center mt-2">{errors.industry.message}</p>
-                    )}
-                </div>
+                    <h2 className="text-center text-gray-900 dark:text-white text-[30px] sm:text-[32px] md:text-[36px] font-semibold mt-8"> What industry do u work in?</h2>
+                    <div className="flex justify-center mt-8">
+                        <div className="block w-113 max-w-full relative">
+                            <button type="button" className="inline-flex items-center justify-center w-11 h-full absolute top-0 left-0 bg-transparent outline-none">
+                                <img src="/images/search-icon-thin.svg" alt="" className="w-5.5 h-5.5 filter dark:brightness-0 dark:invert" />
+                            </button>
+                            <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11" placeholder="Search"
+                                value={search} onChange={e => setSearch(e.target.value)}
+                            />
+                        </div>
+                    </div>
+                    <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 my-8"></div>
+
+                    <h3 className="text-gray-900 dark:text-white text-[24px] sm:text-[26px] mb-4 font-semibold">Select One</h3>
+                    <div className="flex flex-wrap items-start sm:mx-[-15px]">
+                        {industries
+                            .filter(i => i.name.toLowerCase().includes(search.toLowerCase()))
+                            .map((ind) => (
+                                <div key={ind.id} className="inline-flex sm:px-[15px] py-2 w-full sm:w-1/2">
+                                    <label className="relative inline-flex items-center cursor-pointer text-gray-600 dark:text-gray-200 text-md font-normal pl-8">
+                                        <input
+                                            {...register("industry")}
+                                            value={ind.id}
+                                            checked={activeIndustryId === ind.id}
+                                            onChange={() => {
+                                                setActiveIndustryId(ind.id);
+                                                setValue("industry", ind.id, { shouldTouch: true });
+                                                clearErrors("industry");
+                                                // reset error display until next click
+                                                setSubmitted(false);
+                                            }}
+                                            type="radio"
+                                            className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
+                                        <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] dark:border-gray-500 rounded-full transition absolute top-0 left-0 peer-checked:border-[var(--background)] peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
+                                        </span> {ind.name}
+                                    </label>
+                                </div>
+                            ))}
+                        <div className="inline-flex px-[15px] py-2 w-1/2 ">
+                            <label className="relative inline-flex items-center cursor-pointer text-gray-600 dark:text-gray-200 text-md font-normal pl-8">
+                                <input type="radio" name="option" className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
+                                <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] dark:border-gray-500 rounded-full transition absolute top-0 left-0 peer-checked:border-[var(--background)] peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
+                                </span> Group Product Manager
+                            </label>
+                        </div>
+                        {submitted && errors.industry && (
+                            <p className="text-red-500 text-center mt-2">{errors.industry.message}</p>
+                        )}
+                    </div>
 
 
-                <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] my-8"></div>
-                <div className="flex justify-center">
-                    <button
-                        onClick={onLocalNext}
-                        type="button"
-                        className="w-90 max-w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Next</button>
+                    <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] my-8"></div>
+                    <div className="flex justify-center">
+                        <button
+                            onClick={onLocalNext}
+                            type="button"
+                            className="w-90 max-w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Next</button>
+                    </div>
                 </div>
             </div>
         </div>

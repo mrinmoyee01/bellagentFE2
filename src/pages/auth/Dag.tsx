@@ -303,7 +303,7 @@ const TextNode = ({ id, data }: any) => {
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 {data.icon}
-                <strong style={{ fontWeight: 600 }}>{data.label}</strong>
+                <strong style={{ fontWeight: 600 }}>{data.label}dddd</strong>
             </div>
             <div
                 style={{

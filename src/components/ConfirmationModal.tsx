@@ -44,7 +44,6 @@ export const ConfirmationModal = ({
             </button>
             <button
                 onClick={onConfirm}
-                color="error"
                 disabled={loading}
                 className="py-1 px-3 min-h-9 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
             >

@@ -67,12 +67,12 @@ const DashboardPage = () => {
                                 </div>
                                 <span className="w-3.5 h-3.5 bg-success-500 rounded rounded-full border-2 border-white absolute -bottom-[2px] -right-[2px]"></span>
                             </div>
-                            <div className="flex w-full flex-nowrap items-start">
-                                <div className="inline-flex flex-col pl-2 pr-2">
+                            <div className="flex w-full flex-nowrap items-start max-w-[calc(100%-40px)]">
+                                <div className="inline-flex flex-col pl-2 pr-2 max-w-[calc(100%-16px)]">
                                     <span className="text-gray-900 dark:text-gray-200 text-sm font-semibold">Olivia Rhye</span>
-                                    <span className="text-gray-600 dark:text-gray-400 text-sm">olivia@untitledui.com</span>
+                                    <span className="text-gray-600 dark:text-gray-400 text-sm overflow-hidden whitespace-nowrap text-ellipsis">olivia@untitledui.com</span>
                                 </div>
-                                <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-700">
+                                <button className="flex items-center justify-center p-0 w-6 h-6 min-w-6 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-700">
                                     <img src="../images/icons/up-down-arrow.svg" alt="" className="w-4" />
                                 </button>
                             </div>

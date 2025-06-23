@@ -147,44 +147,21 @@ export const DropdownNode = ({ data }: any) => {
     }, [open]);
 
     return (
-        <div style={{
-            padding: 12,
-            border: `2px solid ${themeColor}`,
-            borderRadius: 12,
-            background: '#fff',
-            width: 240,
-            height: 100,
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            position: 'relative',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-            overflow: 'hidden',
-        }}>
-            <div style={{ position: 'absolute', top: 6, right: 6, zIndex: 10,  alignItems: 'center', }}>
-                {Trigger}
-                <Plus
-                    size={16}
-                    style={{ cursor: 'pointer', color: themeColor }}
-                    onClick={e => data.onRequestAdd?.(e, data.id!)}
-                />
+        <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-1.25 min-h-30 relative w-60">
+            <div className="inline-flex ml-auto absolute top-2 right-2">
+                <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600" 
+                onClick={e => data.onRequestAdd?.(e, data.id!)}>
+                    <Plus size={16} className="text-gray-600 dark:text-white"/>
+                </button>
+                <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600">
+                    {Trigger}
+                </button>
             </div>
-            <strong style={{ fontWeight: 600 }}>{data.label}</strong>
+            <h3 className="text-gray-900 dark:text-white text-sm font-semibold pr-5">{data.label}</h3>
             <div
                 ref={boxRef}
                 onClick={() => setOpen((prev) => !prev)}
-                style={{
-                    marginTop: 8,
-                    padding: 8,
-                    border: '1px solid #ccc',
-                    borderRadius: 6,
-                    width: '100%',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    background: '#f9f9f9',
-                }}
+                className="w-full h-11 px-4 py-2 pr-1.5 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 flex justify-between items-center mt-2"
             >
                 {selectedOption ? (
                     <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
@@ -245,47 +222,20 @@ export const DropdownNode = ({ data }: any) => {
 const TextNode = ({ id, data }: any) => {
     const Trigger = useThreeDotTrigger(() => data.onThreeDots?.(id));
     return (
-        <div style={{
-            padding: 12,
-            border: `2px solid ${themeColor}`,
-            borderRadius: 12,
-            background: '#fff',
-            width: 240,
-            height: 100,
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            position: 'relative',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-            overflow: 'hidden',
-        }}>
-            <div style={{ position: 'absolute', top: 6, right: 6, display: 'flex', gap: 4, zIndex: 10 }}>
-                {!permanentNodeIds.has(id) && <X onClick={e => { e.stopPropagation(); data.onRequestDelete?.(id) }} style={{ cursor: 'pointer' }} />}
-                <Plus
-                    size={16}
-                    onClick={e => data.onRequestAdd?.(e, id)}
-                    style={{ cursor: 'pointer', color: themeColor }}
-                />
-                {Trigger}
-            </div>
+        <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-1.25 min-h-30 relative w-60">
+            <div className="inline-flex ml-auto absolute top-2 right-2">
+                <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600" 
+                onClick={e => data.onRequestAdd?.(e, id)}>
+                    <Plus size={16} className="text-gray-600 dark:text-white"/>
+                </button>
+                <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600">
+                    {Trigger}
+                </button>        
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                {data.icon}
-                <strong style={{ fontWeight: 600 }}>{data.label}</strong>
+                {!permanentNodeIds.has(id) && <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 bg-error-700 hover:bg-[var(--error-600)] ml-1.5" onClick={e => { e.stopPropagation(); data.onRequestDelete?.(id) }}><X className="w-4"/></button>}
             </div>
-            <div
-                style={{
-                    marginTop: 6,
-                    fontSize: '0.85em',
-                    color: '#444',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    display: '-webkit-box',
-                    WebkitLineClamp: 1,
-                    WebkitBoxOrient: 'vertical',
-                }}
-                title={data.text}
-            >
+            <h3 className="text-gray-900 dark:text-white text-sm font-semibold pr-5">{data.label}</h3>
+            <div title={data.text} className="text-gray-500 dark:text-white text-sm font-normal overflow-hidden whitespace-nowrap text-ellipsis mt-2">
                 {data.text || ' '}
             </div>
             <Handle type="source" position={Position.Right} style={{ background: themeColor, width: 10, height: 10, borderRadius: 7 }} />
@@ -525,18 +475,7 @@ const AddAiAgentWorkFlowPage = () => {
                 </div>
 
                 {selectedNodeId && (
-                    <div style={{
-                        position: 'fixed',
-                        top: 0,
-                        left: 0,
-                        width: '100vw',
-                        height: '100vh',
-                        background: 'rgba(0,0,0,0.5)',
-                        display: 'flex',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        zIndex: 1000,
-                    }}>
+                    <div className="fixed top-0 left-0 h-screen w-screen flex justify-center items-center z-[99999] bg-[rgba(0, 0, 0, 0.9)]">
                         <div style={modalBoxStyle}>
                             <h3 style={{ marginBottom: 20 }}>{nodes.find((n) => n.id === selectedNodeId)?.data?.label}</h3>
                             <textarea rows={10} value={textareaValue} onChange={(e) => setTextareaValue(e.target.value)} style={{ width: '100%', resize: 'vertical', padding: 12, fontSize: 14 }} />
@@ -552,36 +491,30 @@ const AddAiAgentWorkFlowPage = () => {
                     <Dialog
                         open={showNewNodeModal}
                         onClose={() => setShowNewNodeModal(false)}
-                        PaperProps={{ className: "rounded-lg p-4" }}
+                        PaperProps={{ sx: { width: '100%', maxWidth: 328, borderRadius: 2 } }}
                     >
-                        <DialogTitle className="text-lg font-semibold">
-                            Add new node
-                        </DialogTitle>
-                        <DialogContent dividers>
-                            <input
-                                autoFocus
-                                type="text"
-                                value={newNodeHeader}
-                                onChange={e => setNewNodeHeader(e.target.value)}
-                                placeholder="New Node Title"
-                                style={{
-                                    width: "100%",
-                                    padding: 10,
-                                    fontSize: 16,
-                                    borderRadius: 6,
-                                }}
-                            />
+                        <DialogTitle className="text-lg font-semibold">Add new node</DialogTitle>
+                        <DialogContent>
+                            <div className="mb-4">
+                                <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Enter node title</label>
+                                <div>
+                                    <input
+                                    autoFocus
+                                    type="text"
+                                    value={newNodeHeader}
+                                    onChange={e => setNewNodeHeader(e.target.value)}
+                                    placeholder="New Node Title"
+                                    className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 
+
+                                    appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"/>
+                                </div>
+                            </div>                            
                         </DialogContent>
-                        <DialogActions className="px-4 pb-4">
-                            <Button onClick={() => setShowNewNodeModal(false)}>
-                                Cancel
-                            </Button>
-                            <Button
-                                onClick={addNewNodeWithHeader}
-                                variant="contained"
-                            >
-                                Add
-                            </Button>
+                        <DialogActions className="flex !justify-center !px-4 !pb-5">
+                            <button onClick={() => setShowNewNodeModal(false)} 
+                            className="py-1 px-3 min-h-9 bg-error-700 hover:bg-[var(--error-600)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Cancel</button>
+                            <button onClick={addNewNodeWithHeader}
+                                className="py-1 px-3 min-h-9 min-w-20 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Add</button>
                         </DialogActions>
                     </Dialog>
                 )}
