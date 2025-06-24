@@ -11,6 +11,20 @@ import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import AiAgentAddImageModal from './components/AiAgentAddImageModal';
 import { useGetAiAgentUploadUrlMutation } from '@/store/api/masterDataApi';
 
+const avatarList = [
+    "https://proactifi.s3.us-east-1.amazonaws.com/user-photo-1/1750796707433-5058.jpg",
+    "https://proactifi.s3.us-east-1.amazonaws.com/user-photo-2/1750796676645-2301.jpg",
+    "https://proactifi.s3.us-east-1.amazonaws.com/user-photo-3/1750796627849-1504.jpg",
+    "https://proactifi.s3.us-east-1.amazonaws.com/user-photo-4/1750796575089-8232.jpg",
+    "https://proactifi.s3.us-east-1.amazonaws.com/user-photo-5/1750796524643-7483.jpg",
+    "https://proactifi.s3.us-east-1.amazonaws.com/user-photo-6/1750796470227-3649.jpg",
+    "https://proactifi.s3.us-east-1.amazonaws.com/user-photo-7/1750796415063-8181.jpg",
+    "https://proactifi.s3.us-east-1.amazonaws.com/user-photo-8/1750796358648-755.jpg",
+    "https://proactifi.s3.us-east-1.amazonaws.com/user-photo-9/1750796277525-6356.jpg",
+    "https://proactifi.s3.us-east-1.amazonaws.com/user-photo-10/1750796121133-3331.jpg",
+    "https://proactifi.s3.us-east-1.amazonaws.com/user-photo-11/1750795846535-9204.jpg",
+];
+
 const initSchema = z.object({
     agentName: z
         .string()
@@ -30,8 +44,7 @@ const AddAiAgentInitializationPage = () => {
     const [getUploadUrl] = useGetAiAgentUploadUrlMutation();
 
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
-    const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-
+    const [previewUrl, setPreviewUrl] = useState<string >(avatarList[0]);
 
     const { register, handleSubmit, formState: { errors, isSubmitting }, } = useForm<InitFormValues>({
         resolver: zodResolver(initSchema),
@@ -139,6 +152,12 @@ const AddAiAgentInitializationPage = () => {
                                 onFileSelect={(file: File) => {
                                     setSelectedFile(file);
                                     const url = URL.createObjectURL(file);
+                                    setPreviewUrl(url);
+                                    setOpen(false);
+                                }}
+                                avatarList={avatarList}
+                                onAvatarSelect={(url: string) => {
+                                    setSelectedFile(null);
                                     setPreviewUrl(url);
                                     setOpen(false);
                                 }}
