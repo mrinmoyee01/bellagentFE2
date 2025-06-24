@@ -25,12 +25,12 @@ export const channelOptions = [
     {
         label: 'WhatsApp',
         value: 'whatsapp',
-        icon: <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp" style={{ width: 18, height: 18 }} />,
+        icon: <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp" className="w-5 h-auto"/>,
     },
     {
         label: 'Gmail',
         value: 'gmail',
-        icon: <img src="https://upload.wikimedia.org/wikipedia/commons/4/4e/Gmail_Icon.png" alt="Gmail" style={{ width: 18, height: 18 }} />,
+        icon: <img src="https://upload.wikimedia.org/wikipedia/commons/4/4e/Gmail_Icon.png" alt="Gmail" className="w-5 h-auto"/>,
     },
     {
         label: 'Sales Force',
@@ -39,8 +39,7 @@ export const channelOptions = [
             <img
                 src="https://cdn-icons-png.flaticon.com/512/5968/5968705.png"
                 alt="SalesForce"
-                style={{ width: 18, height: 18, objectFit: 'contain' }}
-            />
+                className="w-5 h-auto"/>
         ),
     },
     {
@@ -50,14 +49,13 @@ export const channelOptions = [
             <img
                 src="https://cdn.iconscout.com/icon/free/png-256/free-quickbooks-282206.png"
                 alt="QuickBook"
-                style={{ width: 18, height: 18, objectFit: 'contain' }}
-            />
+                className="w-5 h-auto" />
         ),
     },
     {
         label: 'Sand Box',
         value: 'sandbox',
-        icon: <img src="https://cdn-icons-png.flaticon.com/512/1006/1006540.png" alt="Sandbox" style={{ width: 18, height: 18 }} />,
+        icon: <img src="https://cdn-icons-png.flaticon.com/512/1006/1006540.png" alt="Sandbox" className="w-5 h-auto" />,
     },
     {
         label: 'Google Sheet',
@@ -66,8 +64,7 @@ export const channelOptions = [
             <img
                 src="https://cdn-icons-png.flaticon.com/512/2965/2965301.png"
                 alt="GoogleSheet"
-                style={{ width: 18, height: 18, objectFit: 'contain' }}
-            />
+                className="w-5 h-auto" />
         ),
     },
 ];

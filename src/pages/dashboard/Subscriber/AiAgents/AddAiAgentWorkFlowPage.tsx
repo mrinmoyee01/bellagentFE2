@@ -32,7 +32,7 @@ import {
 import '@xyflow/react/dist/style.css';
 import { MoreVertical, X, Plus } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, FormHelperText } from "@mui/material";
+import {Dialog, DialogActions, DialogContent, DialogTitle, FormControl, FormHelperText } from "@mui/material";
 
 export function useThreeDotTrigger(onClick: () => void) {
     return <MoreVertical size={16} onClick={e => { e.stopPropagation(); onClick(); }} style={{ cursor: 'pointer' }} />;
@@ -70,7 +70,7 @@ export function useNodeMenu(actions: { label: string, onClick: () => void }[]) {
 
     const Menu = open ? createPortal(
         <div ref={menuRef} style={{
-            position: 'absolute', top: pos.top, left: pos.left,
+            position :'absolute', top: pos.top, left: pos.left,
             background: '#fff', border: '1px solid #ccc', borderRadius: 6,
             zIndex: 9999, boxShadow: '0 4px 12px rgba(0,0,0,0.1)', width: 160
         }}>
@@ -147,13 +147,13 @@ export const DropdownNode = ({ data }: any) => {
     }, [open]);
 
     return (
-        <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-1.25 min-h-30 relative w-60">
+        <div className="flex flex-col justify-center bg-white hover:bg-[#F3E9FF] dark:bg-gray-800 hover:dark:bg-[#4f3d72] border border-[#9747FF] rounded rounded-[10px] px-4 py-3 pb-4 min-h-33 relative w-60 transition duration-300 hover:ring-2 transition duration-300 hover:ring-[#9747FF]">
             <div className="inline-flex ml-auto absolute top-2 right-2">
-                <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600" 
+                <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-white hover:dark:bg-gray-400" 
                 onClick={e => data.onRequestAdd?.(e, data.id!)}>
                     <Plus size={16} className="text-gray-600 dark:text-white"/>
                 </button>
-                <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600">
+                <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-white hover:dark:bg-gray-400">
                     {Trigger}
                 </button>
             </div>
@@ -161,17 +161,22 @@ export const DropdownNode = ({ data }: any) => {
             <div
                 ref={boxRef}
                 onClick={() => setOpen((prev) => !prev)}
-                className="w-full h-11 px-4 py-2 pr-1.5 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 flex justify-between items-center mt-2"
+                className="w-full h-8 px-0 py-0 rounded-md text-gray-800 dark:text-white focus:outline-none flex justify-between items-center mt-2 cursor-pointer"
             >
                 {selectedOption ? (
-                    <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                    <span className="flex items-center gap-1.5 text-gray-900 dark:text-white text-md font-semibold">
                         {selectedOption.icon}
                         {selectedOption.label}
                     </span>
                 ) : (
-                    <span style={{ color: '#888' }}>Select Channel</span>
+                    <span className="flex items-center gap-1.5 text-gray-900 dark:text-white text-md font-semibold">Select Channel</span>
                 )}
                 <span style={{ fontSize: 12 }}>▼</span>
+            </div>
+            <div className="pt-3 mt-auto">
+                <span className="inline-flex items-center bg-blue text-white text-xs px-2.5 py-1.5 rounded-[10px]">
+                    <img src="/images/icons/running-icon.svg" alt="" className="w-4 mr-1"/> Running
+                </span>
             </div>
 
             {open &&
@@ -222,13 +227,13 @@ export const DropdownNode = ({ data }: any) => {
 const TextNode = ({ id, data }: any) => {
     const Trigger = useThreeDotTrigger(() => data.onThreeDots?.(id));
     return (
-        <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-1.25 min-h-30 relative w-60">
+        <div className="flex flex-col justify-center bg-white hover:bg-[#F3E9FF] dark:bg-gray-800 hover:dark:bg-[#4f3d72] border border-[#9747FF] rounded rounded-[10px] px-4 py-3 pb-4 min-h-33 relative w-60 transition duration-300 hover:ring-2 transition duration-300 hover:ring-[#9747FF]">
             <div className="inline-flex ml-auto absolute top-2 right-2">
-                <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600" 
+                <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-white hover:dark:bg-gray-400" 
                 onClick={e => data.onRequestAdd?.(e, id)}>
                     <Plus size={16} className="text-gray-600 dark:text-white"/>
                 </button>
-                <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600">
+                <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-white hover:dark:bg-gray-400">
                     {Trigger}
                 </button>        
 
@@ -237,6 +242,13 @@ const TextNode = ({ id, data }: any) => {
             <h3 className="text-gray-900 dark:text-white text-sm font-semibold pr-5">{data.label}</h3>
             <div title={data.text} className="text-gray-500 dark:text-white text-sm font-normal overflow-hidden whitespace-nowrap text-ellipsis mt-2">
                 {data.text || ' '}
+            </div>            
+            <div className="pt-3 mt-auto">
+                <span className="inline-flex items-center bg-success-700 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
+                    <img src="/images/icons/circle-check-icon.svg" alt="" className="w-4 mr-1"/>  Complete
+                    {/* bg-error-500 <img src="/images/icons/cross-white-icon.svg" alt="" className="w-4 mr-1"/> Failed */}
+                    {/* bg-warning-400 <img src="/images/icons/info-white-icon.svg" alt="" className="w-4 mr-1"/> Skipped*/}
+                </span>
             </div>
             <Handle type="source" position={Position.Right} style={{ background: themeColor, width: 10, height: 10, borderRadius: 7 }} />
             <Handle type="target" position={Position.Left} style={{ background: themeColor, width: 10, height: 10, borderRadius: 7 }} />
@@ -556,10 +568,10 @@ const AddAiAgentWorkFlowPage = () => {
 
                     {/* RIGHT PANEL */}
                     <div className="w-full max-h-screen overflow-auto px-8 pt-2 pb-8">
-                        <div className="flex justify-end">
+                        <div className="flex justify-end sticky z-9 top-0 mb-4">
                             <ThemeSwitcher2 />
                         </div>
-                        <div className="flex items-center  pb-5">
+                        <div className="flex items-center pb-5">
                             <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Template 3</h2>
                             <div className="ml-auto">
                                 <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200">
@@ -568,7 +580,7 @@ const AddAiAgentWorkFlowPage = () => {
                             </div>
                         </div>
 
-                        <div className="flex flex-col h-full flex-1 w-full bg-[#F5F5F5] dark:bg-[#1e1e1e] px-8 pt-8 relative">
+                        <div className="flex flex-col min-h-full w-full bg-[#F5F5F5] dark:bg-[#1e1e1e] px-8 pt-8 relative">
                             <div className="absolute z-0 top-0 left-0 w-full h-full bg-[url('/images/dot-bg.svg')] bg-repeat opacity-100 dark:opacity-20"></div>
                             <div className="flex justify-end relative z-1">
                                 <button onClick={handleStart} type="button" className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Start Now</button>

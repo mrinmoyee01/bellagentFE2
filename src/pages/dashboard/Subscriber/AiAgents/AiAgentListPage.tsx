@@ -101,18 +101,18 @@ const AiAgentListPage = () => {
                       {openMenuId === aa.id && (
                         <div className="min-w-21 bg-white rounded rounded-[10px] shadow-lg absolute top-0 right-0">
                           <div className="">
-                            <button className="flex w-full items-center text-xs text-gray-600 px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 first:rounded-t-[10px] last:rounded-b-[10px]">
+                            <button className="flex w-full items-center text-xs text-gray-600 px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 first:rounded-t-[10px] last:rounded-b-[10px] outline-none">
                               <img src="/images/icons/edit-icon.svg" alt="" className="w-3.5 mr-1.5" />
                               <span>Edit</span>
                             </button>
-                            <button className="flex w-full items-center text-xs text-gray-600 px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 first:rounded-t-[10px] last:rounded-b-[10px]">
+                            <button className="flex w-full items-center text-xs text-gray-600 px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 first:rounded-t-[10px] last:rounded-b-[10px] outline-none">
                               <img src="/images/icons/preview-icon.svg" alt="" className="w-3.5 mr-1.5" />
                               <span>Preview</span>
                             </button>
                             <button
                               onClick={() => openConfirm(aa.id, aa.name)}
                               disabled={isDeleting}
-                              className="flex w-full items-center text-xs text-[#FF1A1A] px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 first:rounded-t-[10px] last:rounded-b-[10px]">
+                              className="flex w-full items-center text-xs text-[#FF1A1A] px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 first:rounded-t-[10px] last:rounded-b-[10px] outline-none">
                               <img src="/images/icons/delete-icon.svg" alt="" className="w-3.5 mr-1.5" />
                               <span> {isDeleting ? "Deleting…" : "Delete"} </span>
                             </button>
