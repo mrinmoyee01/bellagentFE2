@@ -1,4 +1,4 @@
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import type { RootState } from "@/store/store";
 
@@ -35,16 +35,23 @@ import {
     Package,
     DollarSign,
     Bell,
+    LogOut,
 } from "lucide-react";
 
 import adminMenuList from "@/configs/menuConfig";
+import { logout } from "@/store/slices/authSlice";
 
 const drawerWidth = 240;
 export default function AdminDashboardPage() {
     // const dispatch = useDispatch();
     const navigate = useNavigate();
+    const dispatch = useDispatch();
     const user = useSelector((st: RootState) => st.auth.user);
     const theme = useTheme();
+
+    const handleLogout = () => {
+        dispatch(logout());
+    };
 
     // sample data
     const stats = [
@@ -86,6 +93,23 @@ export default function AdminDashboardPage() {
                             </ListItemButton>
                         </ListItem>
                     ))}
+                </List>
+
+
+                {/* Push logout to bottom */}
+                <Box sx={{ flexGrow: 1 }} />
+
+                <Divider />
+                {/* Logout item */}
+                <List>
+                    <ListItem disablePadding>
+                        <ListItemButton onClick={handleLogout}>
+                            <ListItemIcon>
+                                <LogOut size={20} />
+                            </ListItemIcon>
+                            <ListItemText primary="Log Out" />
+                        </ListItemButton>
+                    </ListItem>
                 </List>
             </Drawer>
 
