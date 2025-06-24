@@ -9,6 +9,7 @@ import { useCreateAiAgentStepOneMutation } from "@/store/api/aiAgentApi";
 import { pagePaths } from "@/configs/pagePaths";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import AiAgentAddImageModal from './components/AiAgentAddImageModal';
+import { useGetAiAgentUploadUrlMutation } from '@/store/api/masterDataApi';
 
 const initSchema = z.object({
     agentName: z
@@ -26,6 +27,11 @@ type InitFormValues = z.infer<typeof initSchema>;
 const AddAiAgentInitializationPage = () => {
     const navigate = useNavigate();
     const [createStepOne, { isLoading }] = useCreateAiAgentStepOneMutation();
+    const [getUploadUrl] = useGetAiAgentUploadUrlMutation();
+
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
+
+
     const { register, handleSubmit, formState: { errors, isSubmitting }, } = useForm<InitFormValues>({
         resolver: zodResolver(initSchema),
         mode: "onSubmit",
@@ -38,9 +44,33 @@ const AddAiAgentInitializationPage = () => {
 
     const handleOnSubmit = async (data: InitFormValues) => {
         try {
+            let avatarUrl: string | undefined;
+
+            // if user picked a file, presign & upload it first
+            if (selectedFile) {
+                const filename = selectedFile.name.replace(/\.[^\.]+$/, "");
+                const ext = selectedFile.name.split(".").pop()!;
+
+                const { presignedUrl, publicUrl } = await getUploadUrl({
+                    id: "", // or chatBotId if you have one here
+                    filename_frontend: filename,
+                    extension: ext,
+                }).unwrap();
+
+                // PUT to S3
+                const uploadRes = await fetch(presignedUrl, {
+                    method: "PUT",
+                    headers: { "Content-Type": selectedFile.type },
+                    body: selectedFile,
+                });
+                if (!uploadRes.ok) throw new Error("Upload failed");
+
+                avatarUrl = publicUrl;
+            }
             const newAgent = await createStepOne({
                 name: data.agentName,
                 description: data.agentDescription,
+                profilePicUrl: avatarUrl,
             }).unwrap();
             navigate(pagePaths.aiAgent.addPersona(newAgent.id))
         } catch (e) {
@@ -96,6 +126,10 @@ const AddAiAgentInitializationPage = () => {
                             <AiAgentAddImageModal
                                 open={open}
                                 onClose={() => setOpen(false)}
+                                onFileSelect={(file: File) => {
+                                    setSelectedFile(file);
+                                    setOpen(false);
+                                }}
                             />
 
                             <div className="mb-4 max-w-1/3">

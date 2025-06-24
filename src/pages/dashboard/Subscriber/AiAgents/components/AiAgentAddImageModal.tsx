@@ -1,9 +1,13 @@
 import type { CustomModalProps } from "@/types"
 import { Dialog, DialogContent, DialogTitle } from "@mui/material"
 
-const AiAgentAddImageModal : React.FC<CustomModalProps> = (props) => {
-    const { open, onClose } = props
-    
+interface CustomProps extends CustomModalProps {
+    onFileSelect: (file: File) => void;
+}
+
+const AiAgentAddImageModal: React.FC<CustomProps> = (props) => {
+    const { open, onClose, onFileSelect } = props
+
     return (
         <Dialog
             open={open}
@@ -84,7 +88,9 @@ const AiAgentAddImageModal : React.FC<CustomModalProps> = (props) => {
                     </div>
                     <div className="block">
                         <label htmlFor="" className="block rounded rounded-[10px] overflow-hidden cursor-pointer border-2 border-brand-600 border-dashed bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 aspect-square relative w-full transition duration-300">
-                            <input type="file" className="opacity-0 absolute top-0 left-0" />
+                            <input type="file" hidden className="opacity-0 absolute top-0 left-0"
+                                onChange={(e) => { if (e.target.files?.[0]) onFileSelect(e.target.files[0]) }}
+                            />
                             <span className="absolute top-0 left-0 w-full h-full flex items-center justify-center">
                                 <img src="/images/icons/border-plus-icon.svg" alt="" className="w-6 sm:w-8.5 h-auto" />
                             </span>

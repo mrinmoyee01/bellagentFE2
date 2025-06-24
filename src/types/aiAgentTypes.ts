@@ -18,6 +18,7 @@ export interface iAiAgent {
 export interface iCreateAiAgentStepOneRequest {
     name: string;
     description: string;
+    profilePicUrl?: string
 }
 
 export interface iUpdatePersonaRequest {

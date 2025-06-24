@@ -15,7 +15,7 @@ import type {
 
 } from "@/types/masterDataTypes";
 import type { ApiResponse } from "@/types";
-import { API_MASTER_DATA_PATHS } from "@/configs/endpoints";
+import { API_MASTER_DATA_PATHS, FILE_UPLOAD_PATH } from "@/configs/endpoints";
 
 export const masterDataApi = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
@@ -246,7 +246,7 @@ export const masterDataApi = apiSlice.injectEndpoints({
             invalidatesTags: ["Industry"],
         }),
 
-        updateIndustry: builder.mutation<iIndustry, { id: string; changes: iUpdateIndustryRequest  }>({
+        updateIndustry: builder.mutation<iIndustry, { id: string; changes: iUpdateIndustryRequest }>({
             query: ({ id, changes }) => ({
                 url: API_MASTER_DATA_PATHS.INDUSTRIES.UPDATE(id).path,
                 method: API_MASTER_DATA_PATHS.INDUSTRIES.UPDATE(id).method,
@@ -268,6 +268,17 @@ export const masterDataApi = apiSlice.injectEndpoints({
                 if (!res.success) throw new Error(res.message);
             },
             invalidatesTags: (_res, _err, id) => [{ type: "Industry" as const, id }],
+        }),
+
+        getAiAgentUploadUrl: builder.mutation<
+            { presignedUrl: string; filePath: string; publicUrl: string },
+            { id: string; filename_frontend: string; extension?: string }
+        >({
+            query: ({ filename_frontend, extension }) => ({
+                url: FILE_UPLOAD_PATH.GET_UPLOAD_URL.path,
+                method: FILE_UPLOAD_PATH.GET_UPLOAD_URL.method,
+                body: { filename_frontend, extension },
+            }),
         }),
 
     }),
@@ -297,4 +308,6 @@ export const {
     useCreateIndustryMutation,
     useUpdateIndustryMutation,
     useDeleteIndustryMutation,
+
+    useGetAiAgentUploadUrlMutation,
 } = masterDataApi;
