@@ -53,7 +53,7 @@ const AddAiAgentTemplatePage = () => {
                                     </div>
                                     <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
                                     <div className="flex items-center gap-2">
-                                        <button onClick={() => navigate(pagePaths.aiAgent.addWorkflow(id!))} type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Edit</button>
+                                        <button onClick={() => navigate(pagePaths.aiAgent.addWorkflow(id!))} type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Select</button>
                                         <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Preview</button>
                                     </div>
                                 </div>
