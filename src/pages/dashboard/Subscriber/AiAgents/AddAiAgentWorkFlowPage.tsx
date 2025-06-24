@@ -30,7 +30,7 @@ import {
 } from '@xyflow/react';
 
 import '@xyflow/react/dist/style.css';
-import { MoreVertical, X, Plus } from 'lucide-react';
+import { MoreVertical, X, } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import {Dialog, DialogActions, DialogContent, DialogTitle, FormControl, FormHelperText } from "@mui/material";
 
@@ -149,10 +149,10 @@ export const DropdownNode = ({ data }: any) => {
     return (
         <div className="flex flex-col justify-center bg-white hover:bg-[#F3E9FF] dark:bg-gray-800 hover:dark:bg-[#4f3d72] border border-[#9747FF] rounded rounded-[10px] px-4 py-3 pb-4 min-h-33 relative w-60 transition duration-300 hover:ring-2 transition duration-300 hover:ring-[#9747FF]">
             <div className="inline-flex ml-auto absolute top-2 right-2">
-                <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-white hover:dark:bg-gray-400" 
-                onClick={e => data.onRequestAdd?.(e, data.id!)}>
-                    <Plus size={16} className="text-gray-600 dark:text-white"/>
-                </button>
+                {/* <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-white hover:dark:bg-gray-400" 
+                onClick={e => data.onRequestAdd?.(e, data.id!)}> */}
+                    {/* <Plus size={16} className="text-gray-600 dark:text-white"/> */}
+                {/* </button> */}
                 <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-white hover:dark:bg-gray-400">
                     {Trigger}
                 </button>
@@ -222,10 +222,10 @@ const TextNode = ({ id, data }: any) => {
     return (
         <div className="flex flex-col justify-center bg-white hover:bg-[#F3E9FF] dark:bg-gray-800 hover:dark:bg-[#4f3d72] border border-[#9747FF] rounded rounded-[10px] px-4 py-3 pb-4 min-h-33 relative w-60 transition duration-300 hover:ring-2 transition duration-300 hover:ring-[#9747FF]">
             <div className="inline-flex ml-auto absolute top-2 right-2">
-                <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-white hover:dark:bg-gray-400" 
+                {/* <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-white hover:dark:bg-gray-400" 
                 onClick={e => data.onRequestAdd?.(e, id)}>
                     <Plus size={16} className="text-gray-600 dark:text-white"/>
-                </button>
+                </button> */}
                 <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-white hover:dark:bg-gray-400">
                     {Trigger}
                 </button>        
@@ -323,14 +323,14 @@ const AddAiAgentWorkFlowPage = () => {
                         setSelectedChannel(val);
                     },
                     onThreeDots: () => setOpenWhatsApp(true),
-                    onRequestAdd: (e: React.MouseEvent, nodeId: string) => {
-                        e.stopPropagation();
-                        const { clientX, clientY } = e;
-                        const pos = screenToFlowPosition({ x: clientX, y: clientY });
-                        setNewNodePosition(pos);
-                        setNewNodeFromId(nodeId);
-                        setShowNewNodeModal(true);
-                    },
+                    // onRequestAdd: (e: React.MouseEvent, nodeId: string) => {
+                        // e.stopPropagation();
+                        // const { clientX, clientY } = e;
+                        // const pos = screenToFlowPosition({ x: clientX, y: clientY });
+                        // setNewNodePosition(pos);
+                        // setNewNodeFromId(nodeId);
+                        // setShowNewNodeModal(true);
+                    // },
                 },
             },
             {
@@ -341,16 +341,16 @@ const AddAiAgentWorkFlowPage = () => {
                     label: 'Configure your AI Analyzer',
                     text: data,
                     onThreeDots: () => { setOpenConfigure(true) },
-                    onRequestAdd: (event: React.MouseEvent, nodeId: string) => {
+                    // onRequestAdd: (event: React.MouseEvent, nodeId: string) => {
                         // stop the node-click
-                        event.stopPropagation();
-                        // compute where on the canvas they clicked
-                        const { clientX, clientY } = event;
-                        const pos = screenToFlowPosition({ x: clientX, y: clientY });
-                        setNewNodePosition(pos);
-                        setNewNodeFromId(nodeId);
-                        setShowNewNodeModal(true);
-                    },
+                        // event.stopPropagation();
+                        // // compute where on the canvas they clicked
+                        // const { clientX, clientY } = event;
+                        // const pos = screenToFlowPosition({ x: clientX, y: clientY });
+                        // setNewNodePosition(pos);
+                        // setNewNodeFromId(nodeId);
+                        // setShowNewNodeModal(true);
+                    // },
                 },
             },
             {
@@ -361,16 +361,16 @@ const AddAiAgentWorkFlowPage = () => {
                     label: 'Automate CRM Record',
                     text: '',
                     onThreeDots: () => { setOpenAutomateCrm(true) },
-                    onRequestAdd: (event: React.MouseEvent, nodeId: string) => {
-                        // stop the node-click
-                        event.stopPropagation();
-                        // compute where on the canvas they clicked
-                        const { clientX, clientY } = event;
-                        const pos = screenToFlowPosition({ x: clientX, y: clientY });
-                        setNewNodePosition(pos);
-                        setNewNodeFromId(nodeId);
-                        setShowNewNodeModal(true);
-                    },
+                    // onRequestAdd: (event: React.MouseEvent, nodeId: string) => {
+                    //     // stop the node-click
+                    //     event.stopPropagation();
+                    //     // compute where on the canvas they clicked
+                    //     const { clientX, clientY } = event;
+                    //     const pos = screenToFlowPosition({ x: clientX, y: clientY });
+                    //     setNewNodePosition(pos);
+                    //     setNewNodeFromId(nodeId);
+                    //     setShowNewNodeModal(true);
+                    // },
                 },
             },
             {
@@ -383,16 +383,16 @@ const AddAiAgentWorkFlowPage = () => {
                         Hi, I am John, Please Schedule call...
                         <a href="" className="inline-flex text-brand-600 text-xs font-normal hover:underline">Calendly/dummylink.com</a>
                     </>,
-                    onRequestAdd: (event: React.MouseEvent, nodeId: string) => {
-                        // stop the node-click
-                        event.stopPropagation();
-                        // compute where on the canvas they clicked
-                        const { clientX, clientY } = event;
-                        const pos = screenToFlowPosition({ x: clientX, y: clientY });
-                        setNewNodePosition(pos);
-                        setNewNodeFromId(nodeId);
-                        setShowNewNodeModal(true);
-                    },
+                    // onRequestAdd: (event: React.MouseEvent, nodeId: string) => {
+                    //     // stop the node-click
+                    //     event.stopPropagation();
+                    //     // compute where on the canvas they clicked
+                    //     const { clientX, clientY } = event;
+                    //     const pos = screenToFlowPosition({ x: clientX, y: clientY });
+                    //     setNewNodePosition(pos);
+                    //     setNewNodeFromId(nodeId);
+                    //     setShowNewNodeModal(true);
+                    // },
                 },
             },
         ]);
