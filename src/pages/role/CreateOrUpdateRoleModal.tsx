@@ -87,6 +87,11 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions }
                     copy[groupSlug] = viewPerm.id;
                 }
             }
+
+            if (Object.values(copy).length > 0) {
+                setPermissionError("");
+            }
+
             return copy;
         });
     };
@@ -94,13 +99,20 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions }
     const handleAccessChange = (groupSlug: string, perms: PermissionItem["permissions"], access: "view" | "edit") => {
         const viewPerm = perms.find((p) => p.slug.endsWith("_view"));
         const editPerm = perms.find((p) => p.slug.endsWith("_edit"));
+
         setSelectedPermissionMap((prev) => {
             const copy = { ...prev };
+
             if (access === "edit" && editPerm) {
                 copy[groupSlug] = editPerm.id;
             } else if (viewPerm) {
                 copy[groupSlug] = viewPerm.id;
             }
+
+            if (Object.values(copy).length > 0) {
+                setPermissionError("");
+            }
+
             return copy;
         });
     };

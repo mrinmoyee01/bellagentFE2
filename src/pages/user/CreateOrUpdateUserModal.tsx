@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Eye, EyeOff, X } from "lucide-react";
+import { useLazyGetUserQuery } from "@/store/api/userApi";
 
 type Props = {
     onClose: () => void;
@@ -22,6 +23,7 @@ type Props = {
 };
 
 const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles }: Props) => {
+    const [getUser, { isLoading }] = useLazyGetUserQuery();
     const [fullName, setFullName] = useState(user?.fullName || "");
     const [email, setEmail] = useState(user?.email || "");
     const [phone, setPhone] = useState(user?.phone || "");
@@ -31,6 +33,7 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles }: Props) => {
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
+
     const [errors, setErrors] = useState({
         fullName: "",
         email: "",
@@ -38,6 +41,25 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles }: Props) => {
         confirmPassword: "",
         role: "",
     });
+
+    useEffect(() => {
+        const fetchUserDetails = async () => {
+            if (user?.id) {
+                try {
+                    const userData: any = await getUser(String(user.id)).unwrap();
+                    setFullName(userData?.user_metadata?.fullName || "");
+                    setEmail(userData.email || "");
+                    setPhone(userData?.user_metadata?.phone || "");
+                    const matchedRole = roles.find(role => role.id === userData.app_roles?.[0]);
+                    setSelectedRoleSlug(matchedRole?.slug || "");
+                } catch (error) {
+                    console.error("Failed to fetch user details", error);
+                }
+            }
+        };
+
+        fetchUserDetails();
+    }, [user?.id]);
 
     const validateAndSave = () => {
         const isNew = !user?.id;
@@ -48,13 +70,27 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles }: Props) => {
                 : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
                     ? "Invalid email format."
                     : "",
-            password: isNew && !password ? "Password is required." : "",
-            confirmPassword: isNew && !confirmPassword ? "Confirm password is required." : "",
+            password: "",
+            confirmPassword: "",
             role: !selectedRoleSlug ? "Role is required." : "",
         };
 
-        if (isNew && password && confirmPassword && password !== confirmPassword) {
-            newErrors.confirmPassword = "Passwords do not match.";
+        if (isNew) {
+            if (!password) {
+                newErrors.password = "Password is required.";
+            } else if (password.length < 8) {
+                newErrors.password = "Password must be at least 8 characters.";
+            } else if (!/[A-Z]/.test(password)) {
+                newErrors.password = "Password must contain at least one uppercase letter.";
+            } else if (!/[0-9]/.test(password)) {
+                newErrors.password = "Password must contain at least one number.";
+            }
+
+            if (!confirmPassword) {
+                newErrors.confirmPassword = "Confirm password is required.";
+            } else if (confirmPassword !== password) {
+                newErrors.confirmPassword = "Passwords do not match.";
+            }
         }
 
         setErrors(newErrors);
@@ -68,15 +104,23 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles }: Props) => {
             email: email.trim(),
             phone: phone.trim() || undefined,
             password: isNew ? password : undefined,
-            role: selectedRoleSlug,
+            role: isNew
+                ? selectedRoleSlug
+                : (roles.find((role) => role.slug === selectedRoleSlug)?.id || ''),
         });
 
         onClose();
     };
 
     return (
-        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm z-50 flex justify-center items-center px-4">
-            <div className="bg-white dark:bg-neutral-900 rounded-lg shadow-xl w-full max-w-lg p-6 relative max-h-[80vh] overflow-y-auto border border-gray-200 dark:border-neutral-700">
+        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm z-50 flex items-center justify-center px-4">
+            <div className="relative bg-white dark:bg-neutral-900 max-w-lg w-full max-h-[80vh] overflow-y-auto rounded-lg shadow-xl p-6 border border-gray-200 dark:border-neutral-700">
+                {isLoading && (
+                    <div className="absolute inset-0 bg-white/70 dark:bg-neutral-900/70 flex items-center justify-center z-50">
+                        <div className="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-8 w-8"></div>
+                    </div>
+                )}
+
                 <button className="absolute top-3 right-3 text-gray-500 hover:text-gray-700 cursor-pointer" onClick={onClose}>
                     <X size={20} />
                 </button>
@@ -147,14 +191,18 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles }: Props) => {
 
                     {!user?.id && (
                         <>
+                            {/* Password Field */}
                             <div>
-                                <label className="block text-sm font-medium mb-1">Password <span className="text-red-500">*</span></label>
+                                <label className="block text-sm font-medium mb-1">
+                                    Password <span className="text-red-500">*</span>
+                                </label>
                                 <div className="relative">
                                     <input
                                         type={showPassword ? "text" : "password"}
                                         value={password}
                                         onChange={(e) => {
-                                            setPassword(e.target.value);
+                                            const value = e.target.value;
+                                            setPassword(value);
                                             setErrors((prev) => ({ ...prev, password: "" }));
                                         }}
                                         className={`w-full px-3 py-2 pr-10 border rounded-md text-sm bg-white dark:bg-neutral-800 ${errors.password ? "border-red-500" : "border-gray-300 dark:border-neutral-700"}`}
@@ -169,14 +217,18 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles }: Props) => {
                                 {errors.password && <p className="text-red-500 text-xs mt-1">{errors.password}</p>}
                             </div>
 
+                            {/* Confirm Password Field */}
                             <div>
-                                <label className="block text-sm font-medium mb-1">Confirm Password <span className="text-red-500">*</span></label>
+                                <label className="block text-sm font-medium mb-1">
+                                    Confirm Password <span className="text-red-500">*</span>
+                                </label>
                                 <div className="relative">
                                     <input
                                         type={showConfirmPassword ? "text" : "password"}
                                         value={confirmPassword}
                                         onChange={(e) => {
-                                            setConfirmPassword(e.target.value);
+                                            const value = e.target.value;
+                                            setConfirmPassword(value);
                                             setErrors((prev) => ({ ...prev, confirmPassword: "" }));
                                         }}
                                         className={`w-full px-3 py-2 pr-10 border rounded-md text-sm bg-white dark:bg-neutral-800 ${errors.confirmPassword ? "border-red-500" : "border-gray-300 dark:border-neutral-700"}`}
