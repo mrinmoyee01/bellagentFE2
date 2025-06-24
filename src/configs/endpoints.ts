@@ -41,6 +41,25 @@ export const API_MASTER_DATA_PATHS = {
         UPDATE: (id: string) => ({ path: `/master-data/industries/${id}`, method: "PATCH" }),
         DELETE: (id: string) => ({ path: `/master-data/industries/${id}`, method: "DELETE" }),
     },
+} as const;
+
+
+export const API_ROLE_DATA_PATHS = {
+    ROLES: {
+        GET_ALL: { path: "/roles", method: "GET" },
+        CREATE: { path: "/roles", method: "POST" },
+        GET_ONE: (id: string) => ({ path: `/roles/${id}`, method: "GET" }),
+        UPDATE: (id: string) => ({ path: `/roles/${id}`, method: "PATCH" }),
+        DELETE: (id: string) => ({ path: `/roles/${id}`, method: "DELETE" }),
+    },
+
+    PERMISSIONS: {
+        GET_ALL: { path: "/roles/permissions/all", method: "GET" },
+        CREATE: { path: "/roles/permissions", method: "POST" },
+        GET_ONE: (id: string) => ({ path: `/roles/permissions/${id}`, method: "GET" }),
+        UPDATE: (id: string) => ({ path: `/roles/permissions/${id}`, method: "PATCH" }),
+        DELETE: (id: string) => ({ path: `/roles/permissions/${id}`, method: "DELETE" }),
+    },
 
     CONNECTOR_CHANNELS: {
         GET_ALL: { path: "/master-data/connector-channels", method: "GET" },
@@ -52,6 +71,15 @@ export const API_MASTER_DATA_PATHS = {
 } as const;
 
 
+export const API_USER_DATA_PATHS = {
+    USERS: {
+        GET_ALL: { path: "/users", method: "GET" },
+        CREATE: { path: "/users", method: "POST" },
+        GET_ONE: (id: string) => ({ path: `/users/${id}`, method: "GET" }),
+        UPDATE: (id: string) => ({ path: `/users/${id}`, method: "PATCH" }),
+        DELETE: (id: string) => ({ path: `/users/${id}`, method: "DELETE" }),
+    },
+} as const;
 export const API_AI_AGENT_PATHS = {
     CREATE_STEP_ONE: { path: "/ai-agent", method: "POST" },
     UPDATE_PERSONA: (id: string) => ({ path: `/ai-agent/${id}/persona`, method: "PATCH" }),

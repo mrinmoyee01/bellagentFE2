@@ -1,8 +1,7 @@
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/ButtonVariants";
-import { MoreVertical } from "lucide-react";
+import { MoreVertical, Bell } from "lucide-react";
 import CreateOrUpdateRoleModal from "./CreateOrUpdateRoleModal";
-import axios from "axios";
 import {
   AppBar,
   Avatar,
@@ -27,20 +26,23 @@ import {
   DialogActions,
 } from "@mui/material";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Bell } from "lucide-react";
 import adminMenuList from "@/configs/menuConfig";
 import type { RootState } from "@/store/store";
 import { useSelector } from "react-redux";
+import {
+  useGetRolesQuery,
+  useCreateRoleMutation,
+  useUpdateRoleMutation,
+  useDeleteRoleMutation,
+  useGetPermissionsQuery,
+} from "@/store/api/rolePermissionApi";
 
 const drawerWidth = 240;
 
 const RolePage = () => {
   const location = useLocation();
   const [showModal, setShowModal] = useState(false);
-  const [roles, setRoles] = useState<any[]>([]);
-  const [loading, setLoading] = useState(false);
   const [selectedRole, setSelectedRole] = useState<any | null>(null);
-
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [menuRole, setMenuRole] = useState<any | null>(null);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
@@ -49,40 +51,58 @@ const RolePage = () => {
   const navigate = useNavigate();
   const user = useSelector((st: RootState) => st.auth.user);
 
-  const fetchRoles = async () => {
-    setLoading(true);
-    try {
-      const res = await axios.get("https://api-staging.bellagent.ai/api/roles");
-      setRoles(res.data.data || []);
-    } catch (err) {
-      console.error("Error fetching roles:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { data: roles = [], isLoading, refetch } = useGetRolesQuery();
+  const { data: permissions = [] } = useGetPermissionsQuery();
+  const [createRole] = useCreateRoleMutation();
+  const [updateRole] = useUpdateRoleMutation();
+  const [deleteRole] = useDeleteRoleMutation();
+
+  const groupedPermissions = useMemo(() => {
+    const grouped: Record<string, { uiName: string; slug: string; permissions: any[] }> = {};
+
+    permissions.forEach((perm) => {
+      const match = perm.slug.match(/^admin_([a-z]+)_/);
+      if (!match) return;
+
+      const baseKey = `admin_${match[1]}`;
+      const uiName = match[1].charAt(0).toUpperCase() + match[1].slice(1);
+
+      if (!grouped[baseKey]) {
+        grouped[baseKey] = {
+          uiName,
+          slug: baseKey,
+          permissions: [],
+        };
+      }
+
+      grouped[baseKey].permissions.push(perm);
+    });
+
+    return Object.values(grouped);
+  }, [permissions]);
 
   const handleSave = async (roleData: {
     id?: number;
     name: string;
     slug?: string;
     description?: string;
-    permissions: any;
+    permission_ids: string[];
   }) => {
+    const payload = {
+      name: roleData.name,
+      slug: roleData.slug,
+      description: roleData.description,
+      permission_ids: roleData.permission_ids,
+    };
+
     try {
-      const payload = {
-        name: roleData.name,
-        slug: roleData.slug,
-        description: roleData.description,
-        permissions: roleData.permissions,
-      };
-
       if (roleData.id) {
-        await axios.put(`https://api-staging.bellagent.ai/api/roles/${roleData.id}`, payload);
+        const { slug, ...updatePayload } = payload;
+        await updateRole({ id: String(roleData.id), changes: updatePayload }).unwrap();
       } else {
-        await axios.post("https://api-staging.bellagent.ai/api/roles", payload);
+        await createRole(payload).unwrap();
       }
-
-      await fetchRoles();
+      await refetch();
     } catch (err) {
       alert("Error saving role");
       console.error(err);
@@ -103,37 +123,35 @@ const RolePage = () => {
   };
 
   const handleEdit = () => {
-    setSelectedRole(menuRole);
+    if (!menuRole?.id) return;
+    setSelectedRole({ id: menuRole.id });
     setShowModal(true);
     handleMenuClose();
   };
 
   const handleDeleteClick = () => {
+    console.log("menuRole ==============>>>>>>>  ", menuRole)
     setConfirmDeleteOpen(true);
-    handleMenuClose();
   };
 
   const handleConfirmDelete = async () => {
+    console.log("menuRole 222222222  ==============>>>>>>>  ", menuRole)
     if (!menuRole?.id) return;
     try {
-      await axios.delete(`https://api-staging.bellagent.ai/api/roles/${menuRole.id}`);
-      await fetchRoles();
+      await deleteRole(String(menuRole.id)).unwrap();
+      await refetch();
     } catch (error) {
       alert("Error deleting role.");
       console.error(error);
     } finally {
       setConfirmDeleteOpen(false);
       setMenuRole(null);
+      handleMenuClose();
     }
   };
 
-  useEffect(() => {
-    fetchRoles();
-  }, []);
-
   return (
     <Box sx={{ display: "flex" }}>
-      {/* Sidebar */}
       <Drawer
         variant="permanent"
         sx={{
@@ -156,11 +174,7 @@ const RolePage = () => {
               <ListItemButton
                 onClick={() => navigate(to)}
                 selected={location.pathname === to}
-                sx={{
-                  '&.Mui-selected': {
-                    backgroundColor: theme.palette.action.selected,
-                  },
-                }}
+                sx={{ "&.Mui-selected": { backgroundColor: theme.palette.action.selected } }}
               >
                 <ListItemIcon>{icon}</ListItemIcon>
                 <ListItemText primary={text} />
@@ -170,8 +184,7 @@ const RolePage = () => {
         </List>
       </Drawer>
 
-      {/* Main content */}
-      <Box component="main" sx={{ flexGrow: 1, bgcolor: theme.palette.background.default, minHeight: '100vh' }}>
+      <Box component="main" sx={{ flexGrow: 1, bgcolor: theme.palette.background.default, minHeight: "100vh" }}>
         <AppBar position="fixed" color="inherit" sx={{ zIndex: theme.zIndex.drawer + 1 }}>
           <Toolbar sx={{ justifyContent: "space-between" }}>
             <IconButton>
@@ -185,13 +198,15 @@ const RolePage = () => {
 
         <Toolbar />
         <Box sx={{ p: 3 }}>
-          <Typography variant="h4" gutterBottom>Role Management</Typography>
+          <Typography variant="h4" gutterBottom>
+            Role Management
+          </Typography>
           <Box display="flex" justifyContent="flex-end" mb={2}>
             <Button onClick={() => { setSelectedRole(null); setShowModal(true); }}>Create Role</Button>
           </Box>
 
           <Paper elevation={2} sx={{ p: 2 }}>
-            {loading ? (
+            {isLoading ? (
               <Typography>Loading roles...</Typography>
             ) : roles.length === 0 ? (
               <Typography color="text.secondary">No roles found.</Typography>
@@ -219,33 +234,41 @@ const RolePage = () => {
             )}
           </Paper>
 
-          {showModal && (
-            <CreateOrUpdateRoleModal
-              onClose={() => { setShowModal(false); setSelectedRole(null); }}
-              onSave={handleSave}
-              role={selectedRole}
-            />
-          )}
-
-          {/* Action menu */}
           <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleMenuClose}>
             <MenuItem onClick={handleEdit}>Edit</MenuItem>
             <MenuItem onClick={handleDeleteClick}>Delete</MenuItem>
           </Menu>
 
-          {/* Delete confirmation dialog */}
           <Dialog open={confirmDeleteOpen} onClose={() => setConfirmDeleteOpen(false)}>
             <DialogTitle>Confirm Delete</DialogTitle>
             <DialogContent>
-              <Typography>Are you sure you want to delete the role "{menuRole?.name}"?</Typography>
+              <Typography>
+                Are you sure you want to delete {menuRole?.name ? `the role "${menuRole.name}"` : "this role"}?
+              </Typography>
             </DialogContent>
             <DialogActions>
-              <Button onClick={() => setConfirmDeleteOpen(false)} variant="outline">Cancel</Button>
-              <Button color="error" onClick={handleConfirmDelete}>Delete</Button>
+              <Button onClick={() => setConfirmDeleteOpen(false)} variant="outline">
+                Cancel
+              </Button>
+              <Button color="error" onClick={handleConfirmDelete}>
+                Delete
+              </Button>
             </DialogActions>
           </Dialog>
         </Box>
       </Box>
+
+      {showModal && (
+        <CreateOrUpdateRoleModal
+          onClose={() => {
+            setShowModal(false);
+            setSelectedRole(null);
+          }}
+          onSave={handleSave}
+          role={selectedRole}
+          availablePermissions={groupedPermissions}
+        />
+      )}
     </Box>
   );
 };
