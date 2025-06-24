@@ -32,7 +32,7 @@ import {
 import '@xyflow/react/dist/style.css';
 import { MoreVertical, X, } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import {Dialog, DialogActions, DialogContent, DialogTitle, FormControl, FormHelperText } from "@mui/material";
+import {/* Dialog, DialogActions, DialogContent, DialogTitle, */ FormControl, FormHelperText } from "@mui/material";
 
 export function useThreeDotTrigger(onClick: () => void) {
     return <MoreVertical size={16} onClick={e => { e.stopPropagation(); onClick(); }} style={{ cursor: 'pointer' }} />;
@@ -70,7 +70,7 @@ export function useNodeMenu(actions: { label: string, onClick: () => void }[]) {
 
     const Menu = open ? createPortal(
         <div ref={menuRef} style={{
-            position :'absolute', top: pos.top, left: pos.left,
+            position: 'absolute', top: pos.top, left: pos.left,
             background: '#fff', border: '1px solid #ccc', borderRadius: 6,
             zIndex: 9999, boxShadow: '0 4px 12px rgba(0,0,0,0.1)', width: 160
         }}>
@@ -151,7 +151,7 @@ export const DropdownNode = ({ data }: any) => {
             <div className="inline-flex ml-auto absolute top-2 right-2">
                 {/* <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-white hover:dark:bg-gray-400" 
                 onClick={e => data.onRequestAdd?.(e, data.id!)}> */}
-                    {/* <Plus size={16} className="text-gray-600 dark:text-white"/> */}
+                {/* <Plus size={16} className="text-gray-600 dark:text-white"/> */}
                 {/* </button> */}
                 <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-white hover:dark:bg-gray-400">
                     {Trigger}
@@ -175,7 +175,7 @@ export const DropdownNode = ({ data }: any) => {
             </div>
             <div className="pt-3 mt-auto">
                 <span className="inline-flex items-center bg-blue text-white text-xs px-2.5 py-1.5 rounded-[10px]">
-                    <img src="/images/icons/running-icon.svg" alt="" className="w-4 mr-1"/> Running
+                    <img src="/images/icons/running-icon.svg" alt="" className="w-4 mr-1" /> Running
                 </span>
             </div>
 
@@ -194,11 +194,11 @@ export const DropdownNode = ({ data }: any) => {
                                 key={opt.value}
                                 onClick={() => handleSelect(opt.value)}
                                 className="flex items-center px-3 py-2 gap-1.5 cursor-pointer first:rounded-[6px_6px_0_0] last:rounded-[6px_6px_0_0] hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-900 dark:text-white text-[15px] font-semibold"
-                                // style={{
-                                //     gap: 16,
-                                //     cursor: 'pointer',
-                                //     backgroundColor: data.value === opt.value ? '#f3e8ff' : 'white',
-                                // }}
+                            // style={{
+                            //     gap: 16,
+                            //     cursor: 'pointer',
+                            //     backgroundColor: data.value === opt.value ? '#f3e8ff' : 'white',
+                            // }}
                             >
                                 {opt.icon}
                                 {opt.label}
@@ -228,17 +228,17 @@ const TextNode = ({ id, data }: any) => {
                 </button> */}
                 <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-white hover:dark:bg-gray-400">
                     {Trigger}
-                </button>        
+                </button>
 
-                {!permanentNodeIds.has(id) && <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 bg-error-700 hover:bg-[var(--error-600)] ml-1.5" onClick={e => { e.stopPropagation(); data.onRequestDelete?.(id) }}><X className="w-4"/></button>}
+                {!permanentNodeIds.has(id) && <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 bg-error-700 hover:bg-[var(--error-600)] ml-1.5" onClick={e => { e.stopPropagation(); data.onRequestDelete?.(id) }}><X className="w-4" /></button>}
             </div>
             <h3 className="text-gray-900 dark:text-white text-sm font-semibold pr-5">{data.label}</h3>
             <div title={data.text} className="text-gray-500 dark:text-white text-sm font-normal overflow-hidden whitespace-nowrap text-ellipsis mt-2">
                 {data.text || ' '}
-            </div>            
+            </div>
             <div className="pt-3 mt-auto">
                 <span className="inline-flex items-center bg-success-700 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
-                    <img src="/images/icons/circle-check-icon.svg" alt="" className="w-4 mr-1"/>  Complete
+                    <img src="/images/icons/circle-check-icon.svg" alt="" className="w-4 mr-1" />  Complete
                     {/* bg-error-500 <img src="/images/icons/cross-white-icon.svg" alt="" className="w-4 mr-1"/> Failed */}
                     {/* bg-warning-400 <img src="/images/icons/info-white-icon.svg" alt="" className="w-4 mr-1"/> Skipped*/}
                 </span>
@@ -305,9 +305,10 @@ const AddAiAgentWorkFlowPage = () => {
         const [textareaValue, setTextareaValue] = useState('');
         const [newNodePosition, setNewNodePosition] = useState<any>(null);
         const [newNodeFromId, setNewNodeFromId] = useState<any>(null);
-        const [newNodeHeader, setNewNodeHeader] = useState('');
-        const [showNewNodeModal, setShowNewNodeModal] = useState(false);
+        // const [newNodeHeader, setNewNodeHeader] = useState('');
+        // const [showNewNodeModal, setShowNewNodeModal] = useState(false);
         const [pendingDeleteId, setPendingDeleteId] = useState(null);
+        console.log(newNodeFromId, newNodePosition)
 
 
         const [nodes, setNodes, onNodesChange] = useNodesState([
@@ -324,12 +325,12 @@ const AddAiAgentWorkFlowPage = () => {
                     },
                     onThreeDots: () => setOpenWhatsApp(true),
                     // onRequestAdd: (e: React.MouseEvent, nodeId: string) => {
-                        // e.stopPropagation();
-                        // const { clientX, clientY } = e;
-                        // const pos = screenToFlowPosition({ x: clientX, y: clientY });
-                        // setNewNodePosition(pos);
-                        // setNewNodeFromId(nodeId);
-                        // setShowNewNodeModal(true);
+                    // e.stopPropagation();
+                    // const { clientX, clientY } = e;
+                    // const pos = screenToFlowPosition({ x: clientX, y: clientY });
+                    // setNewNodePosition(pos);
+                    // setNewNodeFromId(nodeId);
+                    // setShowNewNodeModal(true);
                     // },
                 },
             },
@@ -342,14 +343,14 @@ const AddAiAgentWorkFlowPage = () => {
                     text: data,
                     onThreeDots: () => { setOpenConfigure(true) },
                     // onRequestAdd: (event: React.MouseEvent, nodeId: string) => {
-                        // stop the node-click
-                        // event.stopPropagation();
-                        // // compute where on the canvas they clicked
-                        // const { clientX, clientY } = event;
-                        // const pos = screenToFlowPosition({ x: clientX, y: clientY });
-                        // setNewNodePosition(pos);
-                        // setNewNodeFromId(nodeId);
-                        // setShowNewNodeModal(true);
+                    // stop the node-click
+                    // event.stopPropagation();
+                    // // compute where on the canvas they clicked
+                    // const { clientX, clientY } = event;
+                    // const pos = screenToFlowPosition({ x: clientX, y: clientY });
+                    // setNewNodePosition(pos);
+                    // setNewNodeFromId(nodeId);
+                    // setShowNewNodeModal(true);
                     // },
                 },
             },
@@ -431,18 +432,18 @@ const AddAiAgentWorkFlowPage = () => {
                 const position = screenToFlowPosition({ x: clientX, y: clientY });
                 setNewNodePosition(position);
                 setNewNodeFromId(connectionState.fromNode.id);
-                setShowNewNodeModal(true);
+                // setShowNewNodeModal(true);
             }
         }, [screenToFlowPosition]);
 
-        const addNewNodeWithHeader = () => {
-            const newId = `${Date.now()}`;
-            const newNode = { id: newId, position: newNodePosition, data: { label: newNodeHeader, text: '', onRequestDelete: (id: any) => setPendingDeleteId(id) }, type: 'textNode' };
-            setNodes((nds: any) => [...nds, newNode]);
-            setEdges((eds: any) => [...eds, { id: `e${newNodeFromId}-${newId}`, source: newNodeFromId, target: newId, style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } }]);
-            setNewNodeHeader('');
-            setShowNewNodeModal(false);
-        };
+        // const addNewNodeWithHeader = () => {
+        //     const newId = `${Date.now()}`;
+        //     const newNode = { id: newId, position: newNodePosition, data: { label: newNodeHeader, text: '', onRequestDelete: (id: any) => setPendingDeleteId(id) }, type: 'textNode' };
+        //     setNodes((nds: any) => [...nds, newNode]);
+        //     setEdges((eds: any) => [...eds, { id: `e${newNodeFromId}-${newId}`, source: newNodeFromId, target: newId, style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } }]);
+        //     setNewNodeHeader('');
+        //     // setShowNewNodeModal(false);
+        // };
 
         const confirmDeleteNode = () => {
             const id = pendingDeleteId;
@@ -503,7 +504,7 @@ const AddAiAgentWorkFlowPage = () => {
                     </div>
                 )}
 
-                {showNewNodeModal && (
+                {/* {showNewNodeModal && (
                     <Dialog
                         open={showNewNodeModal}
                         onClose={() => setShowNewNodeModal(false)}
@@ -533,7 +534,7 @@ const AddAiAgentWorkFlowPage = () => {
                                 className="py-1 px-3 min-h-9 min-w-20 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Add</button>
                         </DialogActions>
                     </Dialog>
-                )}
+                )} */}
 
                 <ConfirmationModal
                     open={!!pendingDeleteId}
