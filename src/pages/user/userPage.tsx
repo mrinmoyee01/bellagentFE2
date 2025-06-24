@@ -54,7 +54,7 @@ const UserPage = () => {
   const { data: users = [], isLoading, refetch } = useGetUsersQuery();
   const { data: roles = [] } = useGetRolesQuery();
 
-  console.log(users)
+  // console.log(users)
 
   const [createUser] = useCreateUserMutation();
   const [updateUser] = useUpdateUserMutation();
@@ -109,7 +109,6 @@ const UserPage = () => {
 
   const handleDeleteClick = () => {
     setConfirmDeleteOpen(true);
-    handleMenuClose();
   };
 
   const handleConfirmDelete = async () => {
@@ -122,6 +121,7 @@ const UserPage = () => {
     } finally {
       setConfirmDeleteOpen(false);
       setMenuUser(null);
+      handleMenuClose();
     }
   };
 
@@ -200,7 +200,11 @@ const UserPage = () => {
                       <td className="py-2 px-4">{u?.user_metadata?.fullName}</td>
                       <td className="py-2 px-4">{u?.email}</td>
                       <td className="py-2 px-4">{u?.user_metadata?.phone || u?.phone}</td>
-                      <td className="py-2 px-4">{u?.role}</td>
+                      <td className="py-2 px-4">
+                        {
+                          roles.find(role => role.id === u?.app_roles?.[0])?.name || "-"
+                        }
+                      </td>
                       <td className="py-2 px-4 text-right">
                         <IconButton onClick={(e) => handleMenuOpen(e, u)}>
                           <MoreVertical size={18} />
@@ -231,7 +235,7 @@ const UserPage = () => {
             <DialogTitle>Confirm Delete</DialogTitle>
             <DialogContent>
               <Typography>
-                Are you sure you want to delete user "{menuUser?.firstName} {menuUser?.lastName}"?
+                Are you sure you want to delete user "{menuUser?.user_metadata?.fullName}"?
               </Typography>
             </DialogContent>
             <DialogActions>
