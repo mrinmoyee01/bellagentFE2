@@ -9,7 +9,7 @@ interface CustomProps extends CustomModalProps {
 }
 
 const AiAgentAddImageModal: React.FC<CustomProps> = (props) => {
-    const { open, onClose, onFileSelect, avatarList } = props
+    const { open, onClose, onFileSelect, onAvatarSelect, avatarList } = props
     const [selected, setSelected] = useState<string>(avatarList[0]);
 
     useEffect(() => {
@@ -33,7 +33,12 @@ const AiAgentAddImageModal: React.FC<CustomProps> = (props) => {
 
                     {avatarList.map((url, idx) => (
                         <div className="block" key={idx}>
-                            <div className="rounded rounded-[10px] overflow-hidden cursor-pointer transition duration-300 border-3 border-transparent hover:border-[var(--brand-600)] relative">
+                            <div className="rounded rounded-[10px] overflow-hidden cursor-pointer transition duration-300 border-3 border-transparent hover:border-[var(--brand-600)] relative"
+                                onClick={() => {
+                                    setSelected(url);
+                                    onAvatarSelect(url);
+                                }}
+                            >
                                 <img src={url} alt="" className="w-full aspect-square" />
                                 {
                                     selected === url && (
