@@ -99,6 +99,7 @@ const RolePage = () => {
       if (roleData.id) {
         const { slug, ...updatePayload } = payload;
         await updateRole({ id: String(roleData.id), changes: updatePayload }).unwrap();
+        console.log(slug)
       } else {
         await createRole(payload).unwrap();
       }
