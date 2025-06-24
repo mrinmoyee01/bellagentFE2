@@ -603,6 +603,47 @@ html.light {
     
 }
 
+@layer components {   
+
+    /* BRAND */
+    .border-brand-25{
+        border-color: var(--brand-25);
+    }
+    .border-brand-50{
+        border-color: var(--brand-50);
+    }
+    .border-brand-100{
+        border-color: var(--brand-100);
+    }
+    .border-brand-200{
+        border-color: var(--brand-200);
+    }
+    .border-brand-300{
+        border-color: var(--brand-300);
+    }
+    .border-brand-400{
+        border-color: var(--brand-400);
+    }
+    .border-brand-500{
+        border-color: var(--brand-500);
+    }
+    .border-brand-600{
+        border-color: var(--brand-600);
+    }
+    .border-brand-700{
+        border-color: var(--brand-700);
+    }
+    .border-brand-800{
+        border-color: var(--brand-800);
+    }
+    .border-brand-900{
+        border-color: var(--brand-900);
+    }
+    .border-brand-950{
+        border-color: var(--brand-950);
+    }
+}
+
 /* Utility Layer */
 @layer utilities {
     .text-6xl {
