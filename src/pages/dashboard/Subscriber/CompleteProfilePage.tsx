@@ -399,7 +399,7 @@ const Step3 = ({ onNext }: { onNext(): void }) => {
                             </div>
                         </div>
                     </div>
-                    <h2 className="text-center text-gray-900 dark:text-white text-[30px] sm:text-[32px] md:text-[36px] font-semibold mt-8"> What industry do u work in?</h2>
+                    <h2 className="text-center text-gray-900 dark:text-white text-[30px] sm:text-[32px] md:text-[36px] font-semibold mt-8"> What industry do you work in?</h2>
                     <div className="flex justify-center mt-8">
                         <div className="block w-113 max-w-full relative">
                             <button type="button" className="inline-flex items-center justify-center w-11 h-full absolute top-0 left-0 bg-transparent outline-none">
