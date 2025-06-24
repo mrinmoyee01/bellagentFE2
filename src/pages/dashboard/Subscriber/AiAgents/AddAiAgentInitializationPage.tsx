@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import SubscriberLeftPanel from "@/components/ui/SubscriberLeftPanel";
 import { useNavigate } from "react-router-dom";
 import { z } from "zod";
@@ -30,6 +30,7 @@ const AddAiAgentInitializationPage = () => {
     const [getUploadUrl] = useGetAiAgentUploadUrlMutation();
 
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
+    const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
 
     const { register, handleSubmit, formState: { errors, isSubmitting }, } = useForm<InitFormValues>({
@@ -81,6 +82,14 @@ const AddAiAgentInitializationPage = () => {
 
     const [open, setOpen] = useState(false);
 
+    useEffect(() => {
+        return () => {
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+            }
+        };
+    }, [previewUrl]);
+
     return (
         <>
             <div className="flex">
@@ -115,7 +124,8 @@ const AddAiAgentInitializationPage = () => {
                         <div className="mt-6">
                             <div className="block d-block w-21 h-21 relative mb-8">
                                 <div className="block w-full h-full rounded-full border border-1 border-gray-200 dark:border-gray-800 overflow-hidden">
-                                    <img src="/images/dummy/user-2.png" alt="" className="w-full h-full object-cover object-top object-center" />
+                                    {/* <img src="/images/dummy/user-2.png" alt="" className="w-full h-full object-cover object-top object-center" /> */}
+                                    <img src={previewUrl ?? "/images/dummy/user-2.png"} alt="Avatar preview" className="w-full h-full object-cover object-top object-center" />
                                 </div>
                                 <span className="absolute -bottom-1 -right-1 bg-gray-200 dark:bg-gray-600 hover:bg-[var(--brand-500)] border border-2 border-white dark:border-gray-400 flex items-center justify-center w-8 h-8 rounded-full cursor-pointer transition duration-300 hover:[&>img]:brightness-0 hover:[&>img]:invert" onClick={() => setOpen(true)}>
                                     <img src="/images/icons/camera-icon.svg" alt="" className="w-4 h-auto filter dark:brightness-0 dark:invert transition duration-300" />
@@ -128,6 +138,8 @@ const AddAiAgentInitializationPage = () => {
                                 onClose={() => setOpen(false)}
                                 onFileSelect={(file: File) => {
                                     setSelectedFile(file);
+                                    const url = URL.createObjectURL(file);
+                                    setPreviewUrl(url);
                                     setOpen(false);
                                 }}
                             />
