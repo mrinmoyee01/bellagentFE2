@@ -182,30 +182,23 @@ export const DropdownNode = ({ data }: any) => {
             {open &&
                 createPortal(
                     <div
+                        className="absolute bg-[var(--background)] rounded-[6px] border border-gray-300 dark:border-gray-600 z-[9999]"
                         style={{
-                            position: 'absolute',
                             top: dropdownPos.top,
                             left: dropdownPos.left,
                             width: dropdownPos.width,
-                            background: '#fff',
-                            border: '1px solid #ccc',
-                            borderRadius: 6,
-                            zIndex: 9999,
-                            boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
                         }}
                     >
                         {channelOptions.map((opt) => (
                             <div
                                 key={opt.value}
                                 onClick={() => handleSelect(opt.value)}
-                                style={{
-                                    padding: '8px 12px',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: 8,
-                                    cursor: 'pointer',
-                                    backgroundColor: data.value === opt.value ? '#f3e8ff' : 'white',
-                                }}
+                                className="flex items-center px-3 py-2 gap-1.5 cursor-pointer first:rounded-[6px_6px_0_0] last:rounded-[6px_6px_0_0] hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-900 dark:text-white text-[15px] font-semibold"
+                                // style={{
+                                //     gap: 16,
+                                //     cursor: 'pointer',
+                                //     backgroundColor: data.value === opt.value ? '#f3e8ff' : 'white',
+                                // }}
                             >
                                 {opt.icon}
                                 {opt.label}
