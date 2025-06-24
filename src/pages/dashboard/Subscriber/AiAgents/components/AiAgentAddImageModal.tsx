@@ -24,12 +24,12 @@ const AiAgentAddImageModal: React.FC<CustomProps> = (props) => {
                 <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-1 sm:gap-4">
                     <div className="block">
                         <div className="rounded rounded-[10px] overflow-hidden cursor-pointer transition duration-300 border-3 border-transparent hover:border-[var(--brand-600)] relative">
-                            <img src="/images/user-photo-1.jpg" alt="" className="w-full aspect-square" />
+                            <img src="https://proactifi.s3.us-east-1.amazonaws.com/user-photo-1/1750796707433-5058.jpg" alt="" className="w-full aspect-square" />
                         </div>
                     </div>
                     <div className="block">
                         <div className="rounded rounded-[10px] overflow-hidden cursor-pointer transition duration-300 border-3 border-transparent hover:border-[var(--brand-600)] relative">
-                            <img src="/images/user-photo-2.jpg" alt="" className="w-full aspect-square" />
+                            <img src="https://proactifi.s3.us-east-1.amazonaws.com/user-photo-2/1750796676645-2301.jpg" alt="" className="w-full aspect-square" />
 
                             {/* SELECTED */}
                             <span className="absolute top-0 left-0 w-full h-full z-1 flex justify-center items-center">
@@ -43,47 +43,47 @@ const AiAgentAddImageModal: React.FC<CustomProps> = (props) => {
                     </div>
                     <div className="block">
                         <div className="rounded rounded-[10px] overflow-hidden cursor-pointer transition duration-300 border-3 border-transparent hover:border-[var(--brand-600)] relative">
-                            <img src="/images/user-photo-3.jpg" alt="" className="w-full aspect-square" />
+                            <img src="https://proactifi.s3.us-east-1.amazonaws.com/user-photo-3/1750796627849-1504.jpg" alt="" className="w-full aspect-square" />
                         </div>
                     </div>
                     <div className="block">
                         <div className="rounded rounded-[10px] overflow-hidden cursor-pointer transition duration-300 border-3 border-transparent hover:border-[var(--brand-600)] relative">
-                            <img src="/images/user-photo-4.jpg" alt="" className="w-full aspect-square" />
+                            <img src="https://proactifi.s3.us-east-1.amazonaws.com/user-photo-4/1750796575089-8232.jpg" alt="" className="w-full aspect-square" />
                         </div>
                     </div>
                     <div className="block">
                         <div className="rounded rounded-[10px] overflow-hidden cursor-pointer transition duration-300 border-3 border-transparent hover:border-[var(--brand-600)] relative">
-                            <img src="/images/user-photo-5.jpg" alt="" className="w-full aspect-square" />
+                            <img src="https://proactifi.s3.us-east-1.amazonaws.com/user-photo-5/1750796524643-7483.jpg" alt="" className="w-full aspect-square" />
                         </div>
                     </div>
                     <div className="block">
                         <div className="rounded rounded-[10px] overflow-hidden cursor-pointer transition duration-300 border-3 border-transparent hover:border-[var(--brand-600)] relative">
-                            <img src="/images/user-photo-6.jpg" alt="" className="w-full aspect-square" />
+                            <img src="https://proactifi.s3.us-east-1.amazonaws.com/user-photo-6/1750796470227-3649.jpg" alt="" className="w-full aspect-square" />
                         </div>
                     </div>
                     <div className="block">
                         <div className="rounded rounded-[10px] overflow-hidden cursor-pointer transition duration-300 border-3 border-transparent hover:border-[var(--brand-600)] relative">
-                            <img src="/images/user-photo-7.jpg" alt="" className="w-full aspect-square" />
+                            <img src="https://proactifi.s3.us-east-1.amazonaws.com/user-photo-7/1750796415063-8181.jpg" alt="" className="w-full aspect-square" />
                         </div>
                     </div>
                     <div className="block">
                         <div className="rounded rounded-[10px] overflow-hidden cursor-pointer transition duration-300 border-3 border-transparent hover:border-[var(--brand-600)] relative">
-                            <img src="/images/user-photo-8.jpg" alt="" className="w-full aspect-square" />
+                            <img src="https://proactifi.s3.us-east-1.amazonaws.com/user-photo-8/1750796358648-755.jpg" alt="" className="w-full aspect-square" />
                         </div>
                     </div>
                     <div className="block">
                         <div className="rounded rounded-[10px] overflow-hidden cursor-pointer transition duration-300 border-3 border-transparent hover:border-[var(--brand-600)] relative">
-                            <img src="/images/user-photo-9.jpg" alt="" className="w-full aspect-square" />
+                            <img src="https://proactifi.s3.us-east-1.amazonaws.com/user-photo-9/1750796277525-6356.jpg" alt="" className="w-full aspect-square" />
                         </div>
                     </div>
                     <div className="block">
                         <div className="rounded rounded-[10px] overflow-hidden cursor-pointer transition duration-300 border-3 border-transparent hover:border-[var(--brand-600)] relative">
-                            <img src="/images/user-photo-10.jpg" alt="" className="w-full aspect-square" />
+                            <img src="https://proactifi.s3.us-east-1.amazonaws.com/user-photo-10/1750796121133-3331.jpg" alt="" className="w-full aspect-square" />
                         </div>
                     </div>
                     <div className="block">
                         <div className="rounded rounded-[10px] overflow-hidden cursor-pointer transition duration-300 border-3 border-transparent hover:border-[var(--brand-600)] relative">
-                            <img src="/images/user-photo-11.jpg" alt="" className="w-full aspect-square" />
+                            <img src="https://proactifi.s3.us-east-1.amazonaws.com/user-photo-11/1750795846535-9204.jpg" alt="" className="w-full aspect-square" />
                         </div>
                     </div>
                     <div className="block">
