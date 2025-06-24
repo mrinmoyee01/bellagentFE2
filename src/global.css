@@ -76,6 +76,7 @@
     --warning-800: #93370D;
     --warning-900: #7A2E0E;
     --warning-950: #4E1D09;
+    
 
     /* Success */
     --success-25: #F6FEF9;
@@ -120,6 +121,8 @@
     --violet-950: #2B1560;
 
      /* Indigo */
+
+     --blue: #00AEFF;
     
     
 
@@ -350,6 +353,44 @@ html.light {
         color: var(--success-950);
     }
 
+    /* WARNING */
+    .text-warning-25{
+        color: var(--warning-25);
+    }
+    .text-warning-50{
+        color: var(--warning-50);
+    }
+    .text-warning-100{
+        color: var(--warning-100);
+    }
+    .text-warning-200{
+        color: var(--warning-200);
+    }
+    .text-warning-300{
+        color: var(--warning-300);
+    }
+    .text-warning-400{
+        color: var(--warning-400);
+    }
+    .text-warning-500{
+        color: var(--warning-500);
+    }
+    .text-warning-600{
+        color: var(--warning-600);
+    }
+    .text-warning-700{
+        color: var(--warning-700);
+    }
+    .text-warning-800{
+        color: var(--warning-800);
+    }
+    .text-warning-900{
+        color: var(--warning-900);
+    }
+    .text-warning-950{
+        color: var(--warning-950);
+    }
+
 
 }
 
@@ -480,6 +521,44 @@ html.light {
         background-color: var(--error-950);
     }
 
+    /* WARNING */
+    .bg-warning-25{
+        background-color: var(--warning-25);
+    }
+    .bg-warning-50{
+        background-color: var(--warning-50);
+    }
+    .bg-warning-100{
+        background-color: var(--warning-100);
+    }
+    .bg-warning-200{
+        background-color: var(--warning-200);
+    }
+    .bg-warning-300{
+        background-color: var(--warning-300);
+    }
+    .bg-warning-400{
+        background-color: var(--warning-400);
+    }
+    .bg-warning-500{
+        background-color: var(--warning-500);
+    }
+    .bg-warning-600{
+        background-color: var(--warning-600);
+    }
+    .bg-warning-700{
+        background-color: var(--warning-700);
+    }
+    .bg-warning-800{
+        background-color: var(--warning-800);
+    }
+    .bg-warning-900{
+        background-color: var(--warning-900);
+    }
+    .bg-warning-950{
+        background-color: var(--warning-950);
+    }
+
     /* GRAY */
     .bg-gray-25{
         background-color: var(--gray-25);
@@ -517,7 +596,52 @@ html.light {
     .bg-gray-950{
         background-color: var(--gray-950);
     }
+
+    .bg-blue{
+        background-color: var(--blue);
+    }
     
+}
+
+@layer components {   
+
+    /* BRAND */
+    .border-brand-25{
+        border-color: var(--brand-25);
+    }
+    .border-brand-50{
+        border-color: var(--brand-50);
+    }
+    .border-brand-100{
+        border-color: var(--brand-100);
+    }
+    .border-brand-200{
+        border-color: var(--brand-200);
+    }
+    .border-brand-300{
+        border-color: var(--brand-300);
+    }
+    .border-brand-400{
+        border-color: var(--brand-400);
+    }
+    .border-brand-500{
+        border-color: var(--brand-500);
+    }
+    .border-brand-600{
+        border-color: var(--brand-600);
+    }
+    .border-brand-700{
+        border-color: var(--brand-700);
+    }
+    .border-brand-800{
+        border-color: var(--brand-800);
+    }
+    .border-brand-900{
+        border-color: var(--brand-900);
+    }
+    .border-brand-950{
+        border-color: var(--brand-950);
+    }
 }
 
 /* Utility Layer */
@@ -619,4 +743,25 @@ html.light {
 }
 .slick-dots li.slick-active button{
   @apply !bg-white;
+}
+
+/* CANVAS */
+.react-flow__panel .react-flow__controls-button{
+    @apply bg-[var(--white)] dark:bg-[var(--gray-800)] !border !border-[var(--gray-300)] dark:!border-[var(--gray-500)] hover:bg-[var(--brand-500)] hover:[&>svg]:fill-[var(--white)];
+}
+.react-flow__panel.react-flow__minimap{
+    @apply !border !border-[var(--gray-300)] dark:!border-[var(--gray-500)]
+}
+.react-flow__panel.react-flow__minimap .react-flow__minimap-svg{
+    @apply bg-[var(--gray-100)] dark:bg-[var(--gray-700)] 
+}
+.react-flow__panel.react-flow__minimap .react-flow__minimap-mask{
+    @apply fill-[var(--white)] dark:fill-[var(--gray-800)];
+}
+.react-flow__panel.react-flow__minimap .react-flow__minimap-node{
+    @apply fill-[var(--gray-300)] dark:fill-[var(--gray-500)];
+}
+
+.react-flow__attribution{
+    @apply !hidden;
 }
