@@ -41,6 +41,15 @@ export const API_MASTER_DATA_PATHS = {
         UPDATE: (id: string) => ({ path: `/master-data/industries/${id}`, method: "PATCH" }),
         DELETE: (id: string) => ({ path: `/master-data/industries/${id}`, method: "DELETE" }),
     },
+
+    CONNECTOR_CHANNELS: {
+        GET_ALL: { path: "/master-data/connector-channels", method: "GET" },
+        CREATE: { path: "/master-data/connector-channels", method: "POST" },
+        GET_ONE: (id: string) => ({ path: `/master-data/connector-channels/${id}`, method: "GET" }),
+        UPDATE: (id: string) => ({ path: `/master-data/connector-channels/${id}`, method: "PATCH" }),
+        DELETE: (id: string) => ({ path: `/master-data/connector-channels/${id}`, method: "DELETE" }),
+    },
+    
 } as const;
 
 
@@ -59,14 +68,6 @@ export const API_ROLE_DATA_PATHS = {
         GET_ONE: (id: string) => ({ path: `/roles/permissions/${id}`, method: "GET" }),
         UPDATE: (id: string) => ({ path: `/roles/permissions/${id}`, method: "PATCH" }),
         DELETE: (id: string) => ({ path: `/roles/permissions/${id}`, method: "DELETE" }),
-    },
-
-    CONNECTOR_CHANNELS: {
-        GET_ALL: { path: "/master-data/connector-channels", method: "GET" },
-        CREATE: { path: "/master-data/connector-channels", method: "POST" },
-        GET_ONE: (id: string) => ({ path: `/master-data/connector-channels/${id}`, method: "GET" }),
-        UPDATE: (id: string) => ({ path: `/master-data/connector-channels/${id}`, method: "PATCH" }),
-        DELETE: (id: string) => ({ path: `/master-data/connector-channels/${id}`, method: "DELETE" }),
     },
 } as const;
 
