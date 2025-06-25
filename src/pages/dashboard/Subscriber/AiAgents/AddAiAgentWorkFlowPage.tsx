@@ -8,7 +8,7 @@ import { WhatsAppLoginDialog } from './components/WhatsAppLoginDialog';
 import { ConfigureAnalyzerDialog } from './components/ConfigureAnalyzerDialog';
 import { AutomateCrmDialog } from './components/AutomateCrmDialog';
 import { ConfirmationModal } from "@/components/ConfirmationModal";
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import {
     ReactFlow,
     MiniMap,
@@ -30,6 +30,8 @@ import {/* Dialog, DialogActions, DialogContent, DialogTitle, */ FormControl, Fo
 import { DropdownNode } from "./components/DropdownNode";
 import TextNode, { permanentNodeIds } from "./components/TextNode";
 import { themeColor } from "@/helpers/constants";
+import introJs from 'intro.js';
+import 'intro.js/introjs.css';
 
 
 const modalBoxStyle = {
@@ -94,6 +96,138 @@ const AddAiAgentWorkFlowPage = () => {
         const url = `${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`;
         navigate(url);
     };
+
+
+
+    useEffect(() => {
+        const style = document.createElement("style");
+        style.innerHTML = `
+                            .introjs-tooltip {
+                                border-radius: 12px !important;
+                                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+                                font-family: 'Inter', sans-serif;
+                                padding: 20px;
+                            }
+
+                            .introjs-button {
+                                border-radius: 8px !important;
+                                padding: 8px 16px;
+                                font-weight: 600;
+                                font-size: 12px;
+                                transition: all 0.3s ease;
+                                text-shadow: 0px 0px 0 #fff !important;
+                            }
+
+                            .introjs-nextbutton,
+                            .introjs-donebutton {
+                                background-color: #7B3AED !important;
+                                color: white !important;
+                                border: none !important;
+                            }
+
+                            .introjs-prevbutton {
+                                background: transparent !important;
+                                border: 2px solid #c5c5c5 !important;
+                                color: #555 !important;
+                            }
+
+                            .introjs-progress {
+                                display: none !important;
+                            }
+
+                            .introjs-bullets {
+                                margin-top: 10px;
+                            }
+
+                            .introjs-bullets ul {
+                                display: flex;
+                                justify-content: center;
+                                gap: 8px;
+                                padding: 0;
+                                margin: 0;
+                            }
+
+                            .introjs-bullets ul li {
+                                height: 10px;
+                            }
+
+                            .introjs-bullets ul li.active {
+                                background-color: #7B3AED !important;
+                            }
+
+                            .introjs-skipbutton,
+                            .introjs-skipbutton:focus {
+                                top: 8px !important;
+                                right: 10px !important;
+                            }
+                        `;
+        document.head.appendChild(style);
+
+        return () => {
+            document.head.removeChild(style);
+        };
+    }, []);
+
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            const intro = introJs();
+            intro.setOptions({
+                showBullets: true,
+                showProgress: true,
+                nextLabel: "Next",
+                prevLabel: "Back",
+                doneLabel: "Finish",
+                steps: [
+                    {
+                        element: document.querySelector(".select-channel-node") as HTMLElement,
+                        intro: `
+                                    <div style="text-align: center;">
+                                        <h2><strong>Hi there!</strong></h2>
+                                        <p style="margin: 0;">Select Channel</p>
+                                    </div>
+                                `
+                    },
+                    {
+                        element: document.querySelector(".configure-your-ai-analyzer") as HTMLElement,
+                        intro: `
+                                    <div style="text-align: center;">
+                                        <img src="https://picsum.photos/seed/ai/400/200" alt="AI Example" style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;" />
+                                        <p style="margin: 0;">Set your AI analyzer logic.</p>
+                                    </div>
+                                `
+                    },
+                    {
+                        element: document.querySelector(".automate-crm-record") as HTMLElement,
+                        intro: `
+                                    <div style="text-align: center;">
+                                        <video controls style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;">
+                                            <source src="https://samplelib.com/lib/preview/mp4/sample-5s.mp4" type="video/mp4" />
+                                            Your browser does not support the video tag.
+                                        </video>
+                                        <p style="margin: 0;">Setup CRM automation here.</p>
+                                    </div>
+                                `
+                    },
+                    {
+                        element: document.querySelector(".qualified-lead-conversion") as HTMLElement,
+                        intro: `
+                                    <div style="text-align: center;">
+                                        <h2><strong>Hi there!</strong></h2>
+                                        <p style="margin: 0;">Drop Your Meeting Link</p>
+                                    </div>
+                                `
+                    },
+                    {
+                        element: document.querySelector(".start-now-btn") as HTMLElement,
+                        intro: "Click here to launch the workflow after setting everything up."
+                    }
+                ]
+            });
+            intro.start();
+        }, 500);
+        return () => clearTimeout(timeout);
+    }, []);
+
 
     const DagEngineCore = () => {
         const reactFlowWrapper = useRef(null);

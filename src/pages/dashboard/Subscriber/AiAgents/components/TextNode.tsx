@@ -8,12 +8,12 @@ import { X, } from 'lucide-react';
 import { useThreeDotTrigger } from '../hooks/useThreeDotTrigger';
 import { themeColor } from '@/helpers/constants';
 export const permanentNodeIds = new Set(['1', '2', '3', '4']);
-const TextNode = ({ id, data }: any) => {
+const TextNode = ({ id, data, className }: any) => {
 
 
     const Trigger = useThreeDotTrigger(() => data.onThreeDots?.(id));
     return (
-        <div className="flex flex-col justify-center bg-white hover:bg-[#F3E9FF] dark:bg-gray-800 hover:dark:bg-[#4f3d72] border border-[#9747FF] rounded rounded-[10px] px-4 py-3 pb-4 min-h-33 relative w-60 transition duration-300 hover:ring-2 transition duration-300 hover:ring-[#9747FF]">
+        <div className={`flex flex-col justify-center bg-white hover:bg-[#F3E9FF] dark:bg-gray-800 hover:dark:bg-[#4f3d72] border border-[#9747FF] rounded rounded-[10px] px-4 py-3 pb-4 min-h-33 relative w-60 transition duration-300 hover:ring-2 transition duration-300 hover:ring-[#9747FF] ${className ?? ""}`}>
             <div className="inline-flex ml-auto absolute top-2 right-2">
                 {/* <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-white hover:dark:bg-gray-400" 
                 onClick={e => data.onRequestAdd?.(e, id)}>
