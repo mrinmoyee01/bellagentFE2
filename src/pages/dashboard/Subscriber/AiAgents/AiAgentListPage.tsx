@@ -9,7 +9,8 @@ const AiAgentListPage = () => {
   const navigate = useNavigate();
 
   const { data: agents = [], isLoading, isError, refetch } = useGetAiAgentsQuery();
-  const [deleteAiAgent, { isLoading: isDeleting }] = useDeleteAiAgentMutation();
+  const [deleteAiAgent] = useDeleteAiAgentMutation();
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
 
   const [openMenuId, setOpenMenuId] = useState<string | number | null>(null);
@@ -34,10 +35,13 @@ const AiAgentListPage = () => {
     if (!toDelete) return;
     closeConfirm();
     try {
+      setDeletingId(toDelete.id);
       await deleteAiAgent(toDelete.id).unwrap();
       refetch();
     } catch (err) {
       console.error("Delete failed", err);
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -110,10 +114,10 @@ const AiAgentListPage = () => {
                             </button>
                             <button
                               onClick={() => openConfirm(aa.id, aa.name)}
-                              disabled={isDeleting}
+                              disabled={deletingId === aa.id}
                               className="flex w-full items-center text-xs text-[#FF1A1A] px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 first:rounded-t-[10px] last:rounded-b-[10px] outline-none">
                               <img src="/images/icons/delete-icon.svg" alt="" className="w-3.5 mr-1.5" />
-                              <span> {isDeleting ? "Deleting…" : "Delete"} </span>
+                              <span>  {deletingId === aa.id ? "Deleting…" : "Delete"} </span>
                             </button>
                           </div>
                         </div>
@@ -144,7 +148,7 @@ const AiAgentListPage = () => {
             <strong>{toDelete?.name}</strong>? This action cannot be undone.
           </>
         }
-        loading={isDeleting}
+        loading={toDelete?.id === deletingId}
         onConfirm={handleConfirmDelete}
         onCancel={closeConfirm}
       />
