@@ -58,7 +58,7 @@ const AddAiAgentInitializationPage = () => {
 
     const handleOnSubmit = async (data: InitFormValues) => {
         try {
-            let avatarUrl: string | undefined;
+            let avatarUrl = previewUrl;
 
             // if user picked a file, presign & upload it first
             if (selectedFile) {
