@@ -7,10 +7,8 @@ import { AutomateRecordDialog } from './components/AutomateRecordDialog';
 import { WhatsAppLoginDialog } from './components/WhatsAppLoginDialog';
 import { ConfigureAnalyzerDialog } from './components/ConfigureAnalyzerDialog';
 import { AutomateCrmDialog } from './components/AutomateCrmDialog';
-import { channelOptions } from '@/pages/auth/Dag';
 import { ConfirmationModal } from "@/components/ConfirmationModal";
-
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import {
     ReactFlow,
     MiniMap,
@@ -20,8 +18,6 @@ import {
     useEdgesState,
     addEdge,
     MarkerType,
-    Position,
-    Handle,
     useReactFlow,
     ReactFlowProvider,
     getIncomers,
@@ -30,14 +26,12 @@ import {
 } from '@xyflow/react';
 
 import '@xyflow/react/dist/style.css';
-import { X, } from 'lucide-react';
-import { createPortal } from 'react-dom';
 import {/* Dialog, DialogActions, DialogContent, DialogTitle, */ FormControl, FormHelperText } from "@mui/material";
-import { useThreeDotTrigger } from "./hooks/useThreeDotTrigger";
+import { DropdownNode } from "./components/DropdownNode";
+import TextNode, { permanentNodeIds } from "./components/TextNode";
+import { themeColor } from "@/helpers/constants";
 
-const themeColor = '#a855f7';
 
-const permanentNodeIds = new Set(['1', '2', '3', '4']);
 const modalBoxStyle = {
     background: '#fff',
     padding: '40px 50px',
@@ -58,143 +52,6 @@ const saveBtnStyle = {
 const data = `{You are an AI assistant designed to evaluate inbound sales inquiries.
 
 Please analyze the following message and determine the sender's intent, interest level, and tone. Based on the analysis, return a structured response with the following fields: 1. qualification_status: "qualified" or "unqualified" 2. confidence_score: an integer from 0 to 100, reflecting how confident you are in the qualification 3. summary: a 1–2 sentence summary of the sender's message and inferred intent Instructions: - - If the confidence_score is greater than or equal to 85, mark the lead as "qualified". - If the confidence_score is below 85, mark the lead as "unqualified". - Use your best judgment based on the content and tone of the message. Context: - Channel: {{channel_name}} - Sender ID: {{sender_id}} - Message: "{{message_content}}" [USER_CUSTOM_INSTRUCTIONS]  Return the output as a valid JSON object with the fields: qualification_status, confidence_score, and summary.}`;
-
-
-export const DropdownNode = ({ data }: any) => {
-    const Trigger = useThreeDotTrigger(() => data.onThreeDots?.());
-    const [open, setOpen] = useState(false);
-    const [dropdownPos, setDropdownPos] = useState({ top: 0, left: 0, width: 0 });
-    const boxRef: any = useRef(null);
-
-    const selectedOption = channelOptions.find(opt => opt.value === data.value);
-
-    const handleSelect = (value: any) => {
-        data.onChange?.(value);
-        setOpen(false);
-    };
-
-    const updateDropdownPosition = () => {
-        const rect = boxRef.current?.getBoundingClientRect();
-        if (rect) {
-            setDropdownPos({
-                top: rect.top + window.scrollY + rect.height,
-                left: rect.left + window.scrollX,
-                width: rect.width,
-            });
-        }
-    };
-
-    useEffect(() => {
-        if (open) {
-            updateDropdownPosition();
-        }
-    }, [open]);
-
-    return (
-        <div className="flex flex-col justify-center bg-white hover:bg-[#F3E9FF] dark:bg-gray-800 hover:dark:bg-[#4f3d72] border border-[#9747FF] rounded rounded-[10px] px-4 py-3 pb-4 min-h-33 relative w-60 transition duration-300 hover:ring-2 transition duration-300 hover:ring-[#9747FF]">
-            <div className="inline-flex ml-auto absolute top-2 right-2">
-                {/* <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-white hover:dark:bg-gray-400" 
-                onClick={e => data.onRequestAdd?.(e, data.id!)}> */}
-                {/* <Plus size={16} className="text-gray-600 dark:text-white"/> */}
-                {/* </button> */}
-                <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-white hover:dark:bg-gray-400">
-                    {Trigger}
-                </button>
-            </div>
-            <h3 className="text-gray-900 dark:text-white text-sm font-semibold pr-5">{data.label}</h3>
-            <div
-                ref={boxRef}
-                onClick={() => setOpen((prev) => !prev)}
-                className="w-full h-8 px-0 py-0 rounded-md text-gray-800 dark:text-white focus:outline-none flex justify-between items-center mt-2 cursor-pointer"
-            >
-                {selectedOption ? (
-                    <span className="flex items-center gap-1.5 text-gray-900 dark:text-white text-md font-semibold">
-                        {selectedOption.icon}
-                        {selectedOption.label}
-                    </span>
-                ) : (
-                    <span className="flex items-center gap-1.5 text-gray-900 dark:text-white text-md font-semibold">Select Channel</span>
-                )}
-                <span style={{ fontSize: 12 }}>▼</span>
-            </div>
-            <div className="pt-3 mt-auto">
-                <span className="inline-flex items-center bg-blue text-white text-xs px-2.5 py-1.5 rounded-[10px]">
-                    <img src="/images/icons/running-icon.svg" alt="" className="w-4 mr-1" /> Running
-                </span>
-            </div>
-
-            {open &&
-                createPortal(
-                    <div
-                        className="absolute bg-[var(--background)] rounded-[6px] border border-gray-300 dark:border-gray-600 z-[9999]"
-                        style={{
-                            top: dropdownPos.top,
-                            left: dropdownPos.left,
-                            width: dropdownPos.width,
-                        }}
-                    >
-                        {channelOptions.map((opt) => (
-                            <div
-                                key={opt.value}
-                                onClick={() => handleSelect(opt.value)}
-                                className="flex items-center px-3 py-2 gap-1.5 cursor-pointer first:rounded-[6px_6px_0_0] last:rounded-[6px_6px_0_0] hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-900 dark:text-white text-[15px] font-semibold"
-                            // style={{
-                            //     gap: 16,
-                            //     cursor: 'pointer',
-                            //     backgroundColor: data.value === opt.value ? '#f3e8ff' : 'white',
-                            // }}
-                            >
-                                {opt.icon}
-                                {opt.label}
-                            </div>
-                        ))}
-                    </div>,
-                    document.body
-                )}
-            <Handle
-                type="source"
-                position={Position.Right}
-                style={{ background: themeColor, width: 10, height: 10, borderRadius: 7 }}
-            />
-        </div>
-    );
-};
-
-
-const TextNode = ({ id, data }: any) => {
-    const Trigger = useThreeDotTrigger(() => data.onThreeDots?.(id));
-    return (
-        <div className="flex flex-col justify-center bg-white hover:bg-[#F3E9FF] dark:bg-gray-800 hover:dark:bg-[#4f3d72] border border-[#9747FF] rounded rounded-[10px] px-4 py-3 pb-4 min-h-33 relative w-60 transition duration-300 hover:ring-2 transition duration-300 hover:ring-[#9747FF]">
-            <div className="inline-flex ml-auto absolute top-2 right-2">
-                {/* <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-white hover:dark:bg-gray-400" 
-                onClick={e => data.onRequestAdd?.(e, id)}>
-                    <Plus size={16} className="text-gray-600 dark:text-white"/>
-                </button> */}
-                <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-white hover:dark:bg-gray-400">
-                    {Trigger}
-                </button>
-
-                {!permanentNodeIds.has(id) && <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 bg-error-700 hover:bg-[var(--error-600)] ml-1.5" onClick={e => { e.stopPropagation(); data.onRequestDelete?.(id) }}><X className="w-4" /></button>}
-            </div>
-            <h3 className="text-gray-900 dark:text-white text-sm font-semibold pr-5">{data.label}</h3>
-            <div title={data.text} className="text-gray-500 dark:text-white text-sm font-normal overflow-hidden whitespace-nowrap text-ellipsis mt-2">
-                {data.text || ' '}
-            </div>
-            <div className="pt-3 mt-auto">
-                <span className="inline-flex items-center bg-success-700 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
-                    <img src="/images/icons/circle-check-icon.svg" alt="" className="w-4 mr-1" />  Complete
-                    {/* bg-error-500 <img src="/images/icons/cross-white-icon.svg" alt="" className="w-4 mr-1"/> Failed */}
-                    {/* bg-warning-400 <img src="/images/icons/info-white-icon.svg" alt="" className="w-4 mr-1"/> Skipped*/}
-                </span>
-            </div>
-            <Handle type="source" position={Position.Right} style={{ background: themeColor, width: 10, height: 10, borderRadius: 7 }} />
-            <Handle type="target" position={Position.Left} style={{ background: themeColor, width: 10, height: 10, borderRadius: 7 }} />
-        </div>
-    );
-};
-
-
-
 
 const AddAiAgentWorkFlowPage = () => {
     const { id } = useParams<{ id: string }>();
@@ -231,16 +88,12 @@ const AddAiAgentWorkFlowPage = () => {
     };
 
 
-
-
     const handleStart = () => {
         if (!selectedChannel) return setChannelError("Please select a connector channel before proceeding.");
         setChannelError(null)
         const url = `${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`;
         navigate(url);
     };
-
-
 
     const DagEngineCore = () => {
         const reactFlowWrapper = useRef(null);
@@ -493,8 +346,6 @@ const AddAiAgentWorkFlowPage = () => {
             </>
         );
     }
-
-
 
     return (
         <>

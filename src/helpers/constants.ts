@@ -6,3 +6,4 @@ export const USER_ROLES = {
 
 export type typeUserRole = typeof USER_ROLES[keyof typeof USER_ROLES];
 
+export const themeColor = '#a855f7';
