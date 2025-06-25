@@ -9,3 +9,8 @@ export interface ApiResponse<T> {
   data: T;
   error: any;
 }
+
+export interface CustomModalProps {
+    open: boolean;
+    onClose: () => void;
+}

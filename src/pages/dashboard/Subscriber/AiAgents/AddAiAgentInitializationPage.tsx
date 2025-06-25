@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import SubscriberLeftPanel from "@/components/ui/SubscriberLeftPanel";
 import { useNavigate } from "react-router-dom";
 import { z } from "zod";
@@ -8,7 +8,22 @@ import { useForm } from "react-hook-form";
 import { useCreateAiAgentStepOneMutation } from "@/store/api/aiAgentApi";
 import { pagePaths } from "@/configs/pagePaths";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
-import { Dialog, DialogContent, DialogTitle } from "@mui/material";
+import AiAgentAddImageModal from './components/AiAgentAddImageModal';
+import { useGetPresignedS3UrlMutation } from '@/store/api/masterDataApi';
+
+const avatarList = [
+    "https://proactifi.s3.us-east-1.amazonaws.com/user-photo-1/1750796707433-5058.jpg",
+    "https://proactifi.s3.us-east-1.amazonaws.com/user-photo-2/1750796676645-2301.jpg",
+    "https://proactifi.s3.us-east-1.amazonaws.com/user-photo-3/1750796627849-1504.jpg",
+    "https://proactifi.s3.us-east-1.amazonaws.com/user-photo-4/1750796575089-8232.jpg",
+    "https://proactifi.s3.us-east-1.amazonaws.com/user-photo-5/1750796524643-7483.jpg",
+    "https://proactifi.s3.us-east-1.amazonaws.com/user-photo-6/1750796470227-3649.jpg",
+    "https://proactifi.s3.us-east-1.amazonaws.com/user-photo-7/1750796415063-8181.jpg",
+    "https://proactifi.s3.us-east-1.amazonaws.com/user-photo-8/1750796358648-755.jpg",
+    "https://proactifi.s3.us-east-1.amazonaws.com/user-photo-9/1750796277525-6356.jpg",
+    "https://proactifi.s3.us-east-1.amazonaws.com/user-photo-10/1750796121133-3331.jpg",
+    "https://proactifi.s3.us-east-1.amazonaws.com/user-photo-11/1750795846535-9204.jpg",
+];
 
 const initSchema = z.object({
     agentName: z
@@ -26,6 +41,12 @@ type InitFormValues = z.infer<typeof initSchema>;
 const AddAiAgentInitializationPage = () => {
     const navigate = useNavigate();
     const [createStepOne, { isLoading }] = useCreateAiAgentStepOneMutation();
+    const [getUploadUrl] = useGetPresignedS3UrlMutation();
+    const [uploading, setUploading] = useState(false);
+
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
+    const [previewUrl, setPreviewUrl] = useState<string>(avatarList[0]);
+
     const { register, handleSubmit, formState: { errors, isSubmitting }, } = useForm<InitFormValues>({
         resolver: zodResolver(initSchema),
         mode: "onSubmit",
@@ -38,9 +59,37 @@ const AddAiAgentInitializationPage = () => {
 
     const handleOnSubmit = async (data: InitFormValues) => {
         try {
+            let avatarUrl = previewUrl;
+
+            if (selectedFile) {
+                setUploading(true);
+                try {
+                    const filename = selectedFile.name.replace(/\.[^\.]+$/, "");
+                    const ext = selectedFile.name.split(".").pop()!;
+
+                    const { data: { presignedUrl, publicUrl } } = await getUploadUrl({
+                        filename_frontend: filename,
+                        extension: ext,
+                    }).unwrap();
+
+                    // PUT to S3
+                    const uploadRes = await fetch(presignedUrl, {
+                        method: "PUT",
+                        headers: { "Content-Type": selectedFile.type },
+                        body: selectedFile,
+                    });
+                    if (!uploadRes.ok) throw new Error("Upload failed");
+
+                    avatarUrl = publicUrl;
+                } finally {
+                    setUploading(false)
+                }
+
+            }
             const newAgent = await createStepOne({
                 name: data.agentName,
                 description: data.agentDescription,
+                profilePicUrl: avatarUrl,
             }).unwrap();
             navigate(pagePaths.aiAgent.addPersona(newAgent.id))
         } catch (e) {
@@ -49,7 +98,15 @@ const AddAiAgentInitializationPage = () => {
         }
     };
 
-    const [open, imageChooseModalOpen] = useState(false);
+    const [open, setOpen] = useState(false);
+
+    useEffect(() => {
+        return () => {
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+            }
+        };
+    }, [previewUrl]);
 
     return (
         <>
@@ -85,110 +142,32 @@ const AddAiAgentInitializationPage = () => {
                         <div className="mt-6">
                             <div className="block d-block w-21 h-21 relative mb-8">
                                 <div className="block w-full h-full rounded-full border border-1 border-gray-200 dark:border-gray-800 overflow-hidden">
-                                    <img src="/images/dummy/user-2.png" alt="" className="w-full h-full object-cover object-top object-center" />
+                                    {/* <img src="/images/dummy/user-2.png" alt="" className="w-full h-full object-cover object-top object-center" /> */}
+                                    <img src={previewUrl ?? "/images/dummy/user-2.png"} alt="Avatar preview" className="w-full h-full object-cover object-top object-center" />
                                 </div>
-                                <span className="absolute -bottom-1 -right-1 bg-gray-200 dark:bg-gray-600 hover:bg-[var(--brand-500)] border border-2 border-white dark:border-gray-400 flex items-center justify-center w-8 h-8 rounded-full cursor-pointer transition duration-300 hover:[&>img]:brightness-0 hover:[&>img]:invert" onClick={() => imageChooseModalOpen(true)}>
-                                    <img src="/images/icons/camera-icon.svg" alt="" className="w-4 h-auto filter dark:brightness-0 dark:invert transition duration-300"/>
+                                <span className="absolute -bottom-1 -right-1 bg-gray-200 dark:bg-gray-600 hover:bg-[var(--brand-500)] border border-2 border-white dark:border-gray-400 flex items-center justify-center w-8 h-8 rounded-full cursor-pointer transition duration-300 hover:[&>img]:brightness-0 hover:[&>img]:invert" onClick={() => setOpen(true)}>
+                                    <img src="/images/icons/camera-icon.svg" alt="" className="w-4 h-auto filter dark:brightness-0 dark:invert transition duration-300" />
                                 </span>
                             </div>
 
 
-                            <Dialog
+                            <AiAgentAddImageModal
                                 open={open}
-                                onClose={() => imageChooseModalOpen(false)}
-                                PaperProps={{ sx: { width: '100%', maxWidth: 944, borderRadius: 2 } }}
-                            >
-                                <DialogTitle className="text-lg font-semibold">
-                                    Select Avatar
-                                    <span className="absolute top-4 right-4 cursor-pointer" onClick={() => imageChooseModalOpen(false)}>
-                                        <img src="/images/icons/cross-icon.svg" alt="" className="w-5 h-auto dark:filter dark:brightness-0 dark:invert"/>
-                                    </span>
-                                </DialogTitle>
-                                <DialogContent>
-                                    <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-1 sm:gap-4">
-                                        <div className="block">
-                                            <div className="rounded rounded-[10px] overflow-hidden cursor-pointer transition duration-300 border-3 border-transparent hover:border-[var(--brand-600)] relative">
-                                                <img src="/images/user-photo-1.jpg" alt="" className="w-full aspect-square"/>
-                                            </div>
-                                        </div>
-                                        <div className="block">
-                                            <div className="rounded rounded-[10px] overflow-hidden cursor-pointer transition duration-300 border-3 border-transparent hover:border-[var(--brand-600)] relative">
-                                                <img src="/images/user-photo-2.jpg" alt="" className="w-full aspect-square"/>
-
-                                                {/* SELECTED */}
-                                                <span className="absolute top-0 left-0 w-full h-full z-1 flex justify-center items-center">
-                                                    <span className="absolute top-0 left-0 w-full h-full z-1 bg-brand-500 opacity-60"></span>
-                                                    <span className="flex items-center justify-center w-8 h-8 bg-white rounded-full relative z-2">
-                                                        <img src="/images/icons/tick-color-icon.svg" alt="" className="w-7 h-auto "/>
-                                                    </span>
-                                                </span>
-
-                                            </div>
-                                        </div>
-                                        <div className="block">
-                                            <div className="rounded rounded-[10px] overflow-hidden cursor-pointer transition duration-300 border-3 border-transparent hover:border-[var(--brand-600)] relative">
-                                                <img src="/images/user-photo-3.jpg" alt="" className="w-full aspect-square"/>
-                                            </div>
-                                        </div>
-                                        <div className="block">
-                                            <div className="rounded rounded-[10px] overflow-hidden cursor-pointer transition duration-300 border-3 border-transparent hover:border-[var(--brand-600)] relative">
-                                                <img src="/images/user-photo-4.jpg" alt="" className="w-full aspect-square"/>
-                                            </div>
-                                        </div>
-                                        <div className="block">
-                                            <div className="rounded rounded-[10px] overflow-hidden cursor-pointer transition duration-300 border-3 border-transparent hover:border-[var(--brand-600)] relative">
-                                                <img src="/images/user-photo-5.jpg" alt="" className="w-full aspect-square"/>
-                                            </div>
-                                        </div>
-                                        <div className="block">
-                                            <div className="rounded rounded-[10px] overflow-hidden cursor-pointer transition duration-300 border-3 border-transparent hover:border-[var(--brand-600)] relative">
-                                                <img src="/images/user-photo-6.jpg" alt="" className="w-full aspect-square"/>
-                                            </div>
-                                        </div>
-                                        <div className="block">
-                                            <div className="rounded rounded-[10px] overflow-hidden cursor-pointer transition duration-300 border-3 border-transparent hover:border-[var(--brand-600)] relative">
-                                                <img src="/images/user-photo-7.jpg" alt="" className="w-full aspect-square"/>
-                                            </div>
-                                        </div>
-                                        <div className="block">
-                                            <div className="rounded rounded-[10px] overflow-hidden cursor-pointer transition duration-300 border-3 border-transparent hover:border-[var(--brand-600)] relative">
-                                                <img src="/images/user-photo-8.jpg" alt="" className="w-full aspect-square"/>
-                                            </div>
-                                        </div>
-                                        <div className="block">
-                                            <div className="rounded rounded-[10px] overflow-hidden cursor-pointer transition duration-300 border-3 border-transparent hover:border-[var(--brand-600)] relative">
-                                                <img src="/images/user-photo-9.jpg" alt="" className="w-full aspect-square"/>
-                                            </div>
-                                        </div>
-                                        <div className="block">
-                                            <div className="rounded rounded-[10px] overflow-hidden cursor-pointer transition duration-300 border-3 border-transparent hover:border-[var(--brand-600)] relative">
-                                                <img src="/images/user-photo-10.jpg" alt="" className="w-full aspect-square"/>
-                                            </div>
-                                        </div>
-                                        <div className="block">
-                                            <div className="rounded rounded-[10px] overflow-hidden cursor-pointer transition duration-300 border-3 border-transparent hover:border-[var(--brand-600)] relative">
-                                                <img src="/images/user-photo-11.jpg" alt="" className="w-full aspect-square"/>
-                                            </div>
-                                        </div>
-                                        <div className="block">
-                                            <label htmlFor="" className="block rounded rounded-[10px] overflow-hidden cursor-pointer border-2 border-brand-600 border-dashed bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 aspect-square relative w-full transition duration-300">
-                                                <input type="file" className="opacity-0 absolute top-0 left-0"/>
-                                                <span className="absolute top-0 left-0 w-full h-full flex items-center justify-center">
-                                                    <img src="/images/icons/border-plus-icon.svg" alt="" className="w-6 sm:w-8.5 h-auto"/>
-                                                </span>
-                                            </label>
-                                        </div>
-                                    </div>     
-                                    <div className="flex justify-center mt-8">
-                                        <button
-                                        type="submit"
-                                        className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Submit</button>
-                                    </div>                       
-                                </DialogContent>
-                            </Dialog>
-
-
-
+                                onClose={() => setOpen(false)}
+                                onFileSelect={(file: File) => {
+                                    setSelectedFile(file);
+                                    const url = URL.createObjectURL(file);
+                                    setPreviewUrl(url);
+                                    setOpen(false);
+                                }}
+                                avatarList={avatarList}
+                                onAvatarSelect={(url: string) => {
+                                    setSelectedFile(null);
+                                    setPreviewUrl(url);
+                                    setOpen(false);
+                                }}
+                                selectedAvatar={previewUrl}
+                            />
 
                             <div className="mb-4 max-w-1/3">
                                 <CustomInput
@@ -207,8 +186,8 @@ const AddAiAgentInitializationPage = () => {
                                 />
                             </div>
                             <div className="flex items-center justify-center">
-                                <button disabled={isSubmitting} type="submit" className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none min-w-90">
-                                    {isLoading ? "Saving…" : "Next"}
+                                <button disabled={isSubmitting || uploading || isLoading} type="submit" className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none min-w-90">
+                                    {uploading ? "Uploading…" : isLoading ? "Saving…" : "Next"}
                                 </button>
                             </div>
                         </div>

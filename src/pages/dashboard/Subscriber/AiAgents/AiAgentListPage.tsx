@@ -9,7 +9,8 @@ const AiAgentListPage = () => {
   const navigate = useNavigate();
 
   const { data: agents = [], isLoading, isError, refetch } = useGetAiAgentsQuery();
-  const [deleteAiAgent, { isLoading: isDeleting }] = useDeleteAiAgentMutation();
+  const [deleteAiAgent] = useDeleteAiAgentMutation();
+  const [deletingIds, setDeletingIds] = useState<string[]>([]);
 
 
   const [openMenuId, setOpenMenuId] = useState<string | number | null>(null);
@@ -32,13 +33,15 @@ const AiAgentListPage = () => {
 
   const handleConfirmDelete = async () => {
     if (!toDelete) return;
+    closeConfirm();
     try {
+      setDeletingIds(ids => [...ids, toDelete.id]);
       await deleteAiAgent(toDelete.id).unwrap();
       refetch();
     } catch (err) {
       console.error("Delete failed", err);
     } finally {
-      closeConfirm();
+      setDeletingIds(ids => ids.filter(id => id !== toDelete.id));
     }
   };
 
@@ -84,7 +87,7 @@ const AiAgentListPage = () => {
                   <div className="flex items-center">
                     <div className="d-inline-block relative min-w-10.5 h-10.5">
                       <div className="d-block w-full h-full rounded-full border border-1 border-gray-200 overflow-hidden">
-                        <img src="/images/dummy/user-2.png" alt="" className="w-full h-full object-cover object-top object-center" />
+                        <img src={aa.profilePicUrl || "/images/dummy/user-2.png"} alt="" className="w-full h-full object-cover object-top object-center" />
                       </div>
                     </div>
                     <div className="flex w-full flex-nowrap items-start relative">
@@ -111,10 +114,10 @@ const AiAgentListPage = () => {
                             </button>
                             <button
                               onClick={() => openConfirm(aa.id, aa.name)}
-                              disabled={isDeleting}
+                              disabled={deletingIds.includes(aa.id)}
                               className="flex w-full items-center text-xs text-[#FF1A1A] px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 first:rounded-t-[10px] last:rounded-b-[10px] outline-none">
                               <img src="/images/icons/delete-icon.svg" alt="" className="w-3.5 mr-1.5" />
-                              <span> {isDeleting ? "Deleting…" : "Delete"} </span>
+                              <span>  {deletingIds.includes(aa.id) ? "Deleting…" : "Delete"} </span>
                             </button>
                           </div>
                         </div>
@@ -145,7 +148,7 @@ const AiAgentListPage = () => {
             <strong>{toDelete?.name}</strong>? This action cannot be undone.
           </>
         }
-        loading={isDeleting}
+        loading={toDelete ? deletingIds.includes(toDelete.id) : false}
         onConfirm={handleConfirmDelete}
         onCancel={closeConfirm}
       />

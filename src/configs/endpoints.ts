@@ -49,7 +49,7 @@ export const API_MASTER_DATA_PATHS = {
         UPDATE: (id: string) => ({ path: `/master-data/connector-channels/${id}`, method: "PATCH" }),
         DELETE: (id: string) => ({ path: `/master-data/connector-channels/${id}`, method: "DELETE" }),
     },
-    
+
 } as const;
 
 
@@ -93,4 +93,9 @@ export const API_AI_AGENT_PATHS = {
     GET_ONE: (id: string) => ({ path: `/ai-agent/${id}`, method: "GET" }),
     UPDATE: (id: string) => ({ path: `/ai-agent/${id}`, method: "PATCH" }),
     DELETE: (id: string) => ({ path: `/ai-agent/${id}`, method: "DELETE" }),
+} as const;
+
+
+export const FILE_UPLOAD_PATH = {
+    GET_UPLOAD_URL: { path: `/presigned-s3-url`, method: "POST", },
 } as const;

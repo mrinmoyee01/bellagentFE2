@@ -40,7 +40,7 @@ export const baseQueryWithToast = async (
                     ? err.error
                     : "An unexpected error occurred";
 
-        toast.error(message);
+        message && toast.error(message);
     }
     // — SUCCESS CASE (mutations only) —
     else if (api.type === "mutation") {
@@ -48,8 +48,8 @@ export const baseQueryWithToast = async (
         const successMessage =
             data && typeof data === "object" && "message" in data
                 ? data.message
-                : "Operation succeeded";
-        toast.success(successMessage);
+                : "";
+        successMessage && toast.success(successMessage);
     }
 
     return result;
