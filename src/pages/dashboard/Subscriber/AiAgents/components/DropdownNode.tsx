@@ -1,5 +1,5 @@
 import { channelOptions } from '@/pages/auth/Dag';
-import { useState, useRef, useEffect} from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Position, Handle, } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { createPortal } from 'react-dom';
@@ -12,6 +12,9 @@ export const DropdownNode = ({ data }: any) => {
     const [dropdownPos, setDropdownPos] = useState({ top: 0, left: 0, width: 0 });
     const boxRef: any = useRef(null);
 
+    const wrapperRef: any = useRef(null);
+    const dropdownRef: any = useRef(null);
+
     const selectedOption = channelOptions.find(opt => opt.value === data.value);
 
     const handleSelect = (value: any) => {
@@ -19,25 +22,37 @@ export const DropdownNode = ({ data }: any) => {
         setOpen(false);
     };
 
-    const updateDropdownPosition = () => {
-        const rect = boxRef.current?.getBoundingClientRect();
-        if (rect) {
+    useEffect(() => {
+        if (open && boxRef.current) {
+            const rect = boxRef.current.getBoundingClientRect();
             setDropdownPos({
                 top: rect.top + window.scrollY + rect.height,
                 left: rect.left + window.scrollX,
                 width: rect.width,
             });
         }
-    };
-
-    useEffect(() => {
-        if (open) {
-            updateDropdownPosition();
-        }
     }, [open]);
 
+    useEffect(() => {
+        const handleOutside = (e: MouseEvent) => {
+            if (!open) return;
+            const t = e.target as Node;
+            if (!wrapperRef.current?.contains(t) && !dropdownRef.current?.contains(t)) {
+                setOpen(false);
+            }
+        };
+
+        document.addEventListener('click', handleOutside, true);
+        return () => {
+            document.removeEventListener('click', handleOutside, true);
+        };
+    }, [open]);
+
+
     return (
-        <div className="flex flex-col justify-center bg-white hover:bg-[#F3E9FF] dark:bg-gray-800 hover:dark:bg-[#4f3d72] border border-[#9747FF] rounded rounded-[10px] px-4 py-3 pb-4 min-h-33 relative w-60 transition duration-300 hover:ring-2 transition duration-300 hover:ring-[#9747FF]">
+        <div
+            ref={wrapperRef}
+            className="flex flex-col justify-center bg-white hover:bg-[#F3E9FF] dark:bg-gray-800 hover:dark:bg-[#4f3d72] border border-[#9747FF] rounded rounded-[10px] px-4 py-3 pb-4 min-h-33 relative w-60 transition duration-300 hover:ring-2 transition duration-300 hover:ring-[#9747FF]">
             <div className="inline-flex ml-auto absolute top-2 right-2">
                 {/* <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-white hover:dark:bg-gray-400" 
                 onClick={e => data.onRequestAdd?.(e, data.id!)}> */}
@@ -50,7 +65,7 @@ export const DropdownNode = ({ data }: any) => {
             <h3 className="text-gray-900 dark:text-white text-sm font-semibold pr-5">{data.label}</h3>
             <div
                 ref={boxRef}
-                onClick={() => setOpen((prev) => !prev)}
+                onClick={e => { e.stopPropagation(); setOpen(o => !o); }}
                 className="w-full h-8 px-0 py-0 rounded-md text-gray-800 dark:text-white focus:outline-none flex justify-between items-center mt-2 cursor-pointer"
             >
                 {selectedOption ? (
@@ -72,6 +87,7 @@ export const DropdownNode = ({ data }: any) => {
             {open &&
                 createPortal(
                     <div
+                        ref={dropdownRef}
                         className="absolute bg-[var(--background)] rounded-[6px] border border-gray-300 dark:border-gray-600 z-[9999]"
                         style={{
                             top: dropdownPos.top,
