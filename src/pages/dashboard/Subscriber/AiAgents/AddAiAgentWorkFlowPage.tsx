@@ -24,7 +24,6 @@ import {
     getOutgoers,
     getConnectedEdges
 } from '@xyflow/react';
-
 import '@xyflow/react/dist/style.css';
 import {/* Dialog, DialogActions, DialogContent, DialogTitle, */ FormControl, FormHelperText } from "@mui/material";
 import { DropdownNode } from "./components/DropdownNode";
@@ -59,6 +58,11 @@ const AddAiAgentWorkFlowPage = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
 
+    const [whatsappDone, setWhatsappDone] = useState(false)
+    const [configureDone, setConfigureDone] = useState(false)
+    const [crmDone, setCrmDone] = useState(false)
+    const [qualifiedDone, setQualifiedDone] = useState(false)
+
     const [selectedChannel, setSelectedChannel] = useState<string>("");
     const [channelError, setChannelError] = useState<string | null>(null);
 
@@ -73,25 +77,36 @@ const AddAiAgentWorkFlowPage = () => {
 
     const openQualified = () => setQualifiedOpen(true);
     const closeQualified = () => setQualifiedOpen(false);
-    const handleQualifiedSubmit = () => closeQualified()
 
     const handleWhatsAppSubmit = (phone: string) => {
-        console.log("WhatsApp phone:", phone);
-        setOpenWhatsApp(false);
-    };
+        console.log("WhatsApp phone:", phone)
+        setWhatsappDone(true)
+        setOpenWhatsApp(false)
+    }
     const handleConfigureSubmit = (newPrompt: string) => {
-        console.log("New prompt:", newPrompt);
-        setOpenConfigure(false);
-    };
+        console.log("New prompt:", newPrompt)
+        setConfigureDone(true)
+        setOpenConfigure(false)
+    }
+
     const handleAutomateCrmSubmit = (email: string) => {
-        console.log("CRM email:", email);
-        setOpenAutomateCrm(false);
-        setAutomateRecordOpen(true);
-    };
+        console.log("CRM email:", email)
+        setCrmDone(true)
+        setOpenAutomateCrm(false)
+        setAutomateRecordOpen(true)
+    }
+
+    const handleQualifiedSubmit = () => {
+        setQualifiedDone(true)
+        setQualifiedOpen(false)
+    }
+
+    const allDone = whatsappDone && configureDone && crmDone && qualifiedDone
 
 
     const handleStart = () => {
         if (!selectedChannel) return setChannelError("Please select a connector channel before proceeding.");
+        if (!allDone) return
         setChannelError(null)
         const url = `${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`;
         navigate(url);

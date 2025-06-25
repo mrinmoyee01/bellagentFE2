@@ -1,6 +1,8 @@
 // src/components/ConfigureAnalyzerDialog.tsx
-import React from 'react';
-import { Dialog, DialogTitle, DialogContent,  } from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, } from '@mui/material';
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
 
 export interface ConfigureAnalyzerDialogProps {
     open: boolean;
@@ -9,21 +11,22 @@ export interface ConfigureAnalyzerDialogProps {
     onSubmit: (newPrompt: string) => void;
 }
 
-export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = ({
-    open,
-    prompt,
-    onClose,
-    onSubmit,
-}) => {
-    const [value, setValue] = React.useState(prompt);
+const promptSchema = z.object({
+    prompt: z.string().min(10, 'Prompt must be at least 10 characters'),
+})
+type PromptForm = z.infer<typeof promptSchema>
 
-    React.useEffect(() => {
-        if (open) setValue(prompt);
-    }, [open, prompt]);
+export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = ({ open, prompt = '', onClose, onSubmit }) => {
+    const { register, handleSubmit, formState: { errors, isValid }, } = useForm<PromptForm>({
+        resolver: zodResolver(promptSchema),
+        mode: 'onChange',
+        defaultValues: { prompt },
+    })
 
-    const handleSubmit = () => {
-        onSubmit(value);
-    };
+    const submit = (data: PromptForm) => {
+        onSubmit(data.prompt)
+    }
+
 
     return (
         <Dialog
@@ -39,36 +42,30 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
         >
             <DialogTitle>Configure your AI Analyzer</DialogTitle>
             <DialogContent>
-                <div className="mb-4">
-                    <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Prompt</label>
-                    <div>
-                        <div className="w-full h-86 overflow-auto px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                            <pre className="text-gray-500 dark:text-gray-200 text-sm font-normal !leading-[24px] whitespace-pre-wrap">{value}</pre>
+                <form onSubmit={handleSubmit(submit)} noValidate>
+                    <div className="mb-4">
+                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Prompt</label>
+                        <div>
+                            {/* <div className="w-full h-86 overflow-auto px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"> */}
+                            {/* <pre className="text-gray-500 dark:text-gray-200 text-sm font-normal !leading-[24px] whitespace-pre-wrap">{value}</pre> */}
+                            {/* </div> */}
+                            <div className="w-full h-86 overflow-auto px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <input
+                                    className="text-gray-500 dark:text-gray-200 text-sm font-normal !leading-[24px] whitespace-pre-wrap"
+                                    {...register('prompt')}
+                                />
+
+                            </div>
                         </div>
+                        {errors.prompt?.message && <p style={{ color: 'red' }}>{errors.prompt?.message}</p>}
                     </div>
-                </div>
-                <div className="flex justify-center">
-                    <button
-                    type="submit"
-                    className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none" onClick={handleSubmit}>Submit</button>
-                </div>
-                {/* <TextField
-                    fullWidth
-                    multiline
-                    minRows={8}
-                    variant="outlined"
-                    value={value}
-                    onChange={(e) => setValue(e.target.value)}
-                    margin="normal"
-                />
-                <Button
-                    fullWidth
-                    variant="contained"
-                    sx={{ mt: 2 }}
-                    onClick={handleSubmit}
-                >
-                    Submit
-                </Button> */}
+                    <div className="flex justify-center">
+                        <button
+                            type="submit"
+                            disabled={!isValid}
+                            className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Submit</button>
+                    </div>
+                </form>
             </DialogContent>
         </Dialog>
     );
