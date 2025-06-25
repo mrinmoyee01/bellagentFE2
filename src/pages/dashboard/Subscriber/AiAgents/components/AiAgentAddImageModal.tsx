@@ -6,15 +6,18 @@ interface CustomProps extends CustomModalProps {
     onFileSelect: (file: File) => void;
     onAvatarSelect: (url: string) => void;
     avatarList: string[]
+    selectedAvatar: string;
 }
 
 const AiAgentAddImageModal: React.FC<CustomProps> = (props) => {
-    const { open, onClose, onFileSelect, onAvatarSelect, avatarList } = props
-    const [selected, setSelected] = useState<string>(avatarList[0]);
+    const { open, onClose, onFileSelect, onAvatarSelect, avatarList, selectedAvatar } = props
+    const [selected, setSelected] = useState<string>(selectedAvatar);
 
     useEffect(() => {
-        if (open) setSelected(avatarList[0]);
-    }, [open, avatarList]);
+        if (open) {
+            setSelected(selectedAvatar);
+        }
+    }, [open, selectedAvatar]);
 
     return (
         <Dialog

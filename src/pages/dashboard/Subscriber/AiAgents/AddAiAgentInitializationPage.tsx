@@ -160,6 +160,7 @@ const AddAiAgentInitializationPage = () => {
                                     setPreviewUrl(url);
                                     setOpen(false);
                                 }}
+                                selectedAvatar={previewUrl}
                             />
 
                             <div className="mb-4 max-w-1/3">
