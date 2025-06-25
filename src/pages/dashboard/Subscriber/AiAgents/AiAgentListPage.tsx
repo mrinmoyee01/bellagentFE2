@@ -32,13 +32,12 @@ const AiAgentListPage = () => {
 
   const handleConfirmDelete = async () => {
     if (!toDelete) return;
+    closeConfirm();
     try {
       await deleteAiAgent(toDelete.id).unwrap();
       refetch();
     } catch (err) {
       console.error("Delete failed", err);
-    } finally {
-      closeConfirm();
     }
   };
 
@@ -84,7 +83,7 @@ const AiAgentListPage = () => {
                   <div className="flex items-center">
                     <div className="d-inline-block relative min-w-10.5 h-10.5">
                       <div className="d-block w-full h-full rounded-full border border-1 border-gray-200 overflow-hidden">
-                        <img src="/images/dummy/user-2.png" alt="" className="w-full h-full object-cover object-top object-center" />
+                        <img src={aa.profilePicUrl || "/images/dummy/user-2.png"} alt="" className="w-full h-full object-cover object-top object-center" />
                       </div>
                     </div>
                     <div className="flex w-full flex-nowrap items-start relative">
