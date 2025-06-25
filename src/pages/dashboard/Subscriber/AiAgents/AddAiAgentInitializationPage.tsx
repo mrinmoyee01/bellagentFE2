@@ -9,7 +9,7 @@ import { useCreateAiAgentStepOneMutation } from "@/store/api/aiAgentApi";
 import { pagePaths } from "@/configs/pagePaths";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import AiAgentAddImageModal from './components/AiAgentAddImageModal';
-import { useGetAiAgentUploadUrlMutation } from '@/store/api/masterDataApi';
+import { useGetPresignedS3UrlMutation } from '@/store/api/masterDataApi';
 
 const avatarList = [
     "https://proactifi.s3.us-east-1.amazonaws.com/user-photo-1/1750796707433-5058.jpg",
@@ -41,10 +41,10 @@ type InitFormValues = z.infer<typeof initSchema>;
 const AddAiAgentInitializationPage = () => {
     const navigate = useNavigate();
     const [createStepOne, { isLoading }] = useCreateAiAgentStepOneMutation();
-    const [getUploadUrl] = useGetAiAgentUploadUrlMutation();
+    const [getUploadUrl] = useGetPresignedS3UrlMutation();
 
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
-    const [previewUrl, setPreviewUrl] = useState<string >(avatarList[0]);
+    const [previewUrl, setPreviewUrl] = useState<string>(avatarList[0]);
 
     const { register, handleSubmit, formState: { errors, isSubmitting }, } = useForm<InitFormValues>({
         resolver: zodResolver(initSchema),
@@ -65,8 +65,7 @@ const AddAiAgentInitializationPage = () => {
                 const filename = selectedFile.name.replace(/\.[^\.]+$/, "");
                 const ext = selectedFile.name.split(".").pop()!;
 
-                const { presignedUrl, publicUrl } = await getUploadUrl({
-                    id: "", // or chatBotId if you have one here
+                const { data: { presignedUrl, publicUrl } } = await getUploadUrl({
                     filename_frontend: filename,
                     extension: ext,
                 }).unwrap();

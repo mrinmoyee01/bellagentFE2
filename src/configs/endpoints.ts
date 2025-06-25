@@ -97,5 +97,5 @@ export const API_AI_AGENT_PATHS = {
 
 
 export const FILE_UPLOAD_PATH = {
-    GET_UPLOAD_URL: { path: `/upload-file`, method: "POST", },
+    GET_UPLOAD_URL: { path: `/presigned-s3-url`, method: "POST", },
 } as const;

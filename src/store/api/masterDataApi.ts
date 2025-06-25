@@ -270,9 +270,9 @@ export const masterDataApi = apiSlice.injectEndpoints({
             invalidatesTags: (_res, _err, id) => [{ type: "Industry" as const, id }],
         }),
 
-        getAiAgentUploadUrl: builder.mutation<
-            { presignedUrl: string; filePath: string; publicUrl: string },
-            { id: string; filename_frontend: string; extension?: string }
+        getPresignedS3Url: builder.mutation<
+            ApiResponse<{ presignedUrl: string; filePath: string; publicUrl: string }>,
+            { filename_frontend: string; extension?: string }
         >({
             query: ({ filename_frontend, extension }) => ({
                 url: FILE_UPLOAD_PATH.GET_UPLOAD_URL.path,
@@ -309,5 +309,5 @@ export const {
     useUpdateIndustryMutation,
     useDeleteIndustryMutation,
 
-    useGetAiAgentUploadUrlMutation,
+    useGetPresignedS3UrlMutation,
 } = masterDataApi;
