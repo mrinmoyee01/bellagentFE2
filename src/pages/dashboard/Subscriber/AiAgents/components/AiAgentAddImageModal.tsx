@@ -63,7 +63,8 @@ const AiAgentAddImageModal: React.FC<CustomProps> = (props) => {
                         <label htmlFor="" className="block rounded rounded-[10px] overflow-hidden cursor-pointer border-2 border-brand-600 border-dashed bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 aspect-square relative w-full transition duration-300">
                             <input type="file"
                                 accept="image/*"
-                                className="opacity-0 absolute top-0 left-0"
+                                // className="opacity-0 absolute top-0 left-0"
+                                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                                 onChange={(e) => {
                                     const file = e.target.files?.[0];
                                     if (file) onFileSelect(file);
