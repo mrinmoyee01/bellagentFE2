@@ -1,7 +1,7 @@
 import type { CustomModalProps } from "@/types"
 import { Dialog, DialogContent, DialogTitle } from "@mui/material"
 import { useEffect, useState } from "react";
-
+const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2 MB
 interface CustomProps extends CustomModalProps {
     onFileSelect: (file: File) => void;
     onAvatarSelect: (url: string) => void;
@@ -12,12 +12,25 @@ interface CustomProps extends CustomModalProps {
 const AiAgentAddImageModal: React.FC<CustomProps> = (props) => {
     const { open, onClose, onFileSelect, onAvatarSelect, avatarList, selectedAvatar } = props
     const [selected, setSelected] = useState<string>(selectedAvatar);
+    const [uploadError, setUploadError] = useState<string | null>(null);
 
     useEffect(() => {
         if (open) {
             setSelected(selectedAvatar);
+            setUploadError(null);
         }
     }, [open, selectedAvatar]);
+
+    const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) return setUploadError("Only image files allowed.");
+        if (file.size > MAX_FILE_SIZE) return setUploadError("File must be under 2 MB.");
+
+        setUploadError(null);
+        onFileSelect(file);
+    }
 
     return (
         <Dialog
@@ -65,10 +78,7 @@ const AiAgentAddImageModal: React.FC<CustomProps> = (props) => {
                                 accept="image/*"
                                 // className="opacity-0 absolute top-0 left-0"
                                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                                onChange={(e) => {
-                                    const file = e.target.files?.[0];
-                                    if (file) onFileSelect(file);
-                                }}
+                                onChange={handleFileUpload}
                             />
                             <span className="absolute top-0 left-0 w-full h-full flex items-center justify-center pointer-events-none">
                                 <img src="/images/icons/border-plus-icon.svg" alt="" className="w-6 sm:w-8.5 h-auto" />
@@ -76,6 +86,7 @@ const AiAgentAddImageModal: React.FC<CustomProps> = (props) => {
                         </label>
                     </div>
                 </div>
+                {uploadError && (<p className="text-red-500 text-sm mt-1"> {uploadError} </p>)}
                 <div className="flex justify-center mt-8">
                     <button
                         type="submit"
