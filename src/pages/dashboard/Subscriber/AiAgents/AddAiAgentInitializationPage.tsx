@@ -42,6 +42,7 @@ const AddAiAgentInitializationPage = () => {
     const navigate = useNavigate();
     const [createStepOne, { isLoading }] = useCreateAiAgentStepOneMutation();
     const [getUploadUrl] = useGetPresignedS3UrlMutation();
+    const [uploading, setUploading] = useState(false);
 
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string>(avatarList[0]);
@@ -60,25 +61,30 @@ const AddAiAgentInitializationPage = () => {
         try {
             let avatarUrl = previewUrl;
 
-            // if user picked a file, presign & upload it first
             if (selectedFile) {
-                const filename = selectedFile.name.replace(/\.[^\.]+$/, "");
-                const ext = selectedFile.name.split(".").pop()!;
+                setUploading(true);
+                try {
+                    const filename = selectedFile.name.replace(/\.[^\.]+$/, "");
+                    const ext = selectedFile.name.split(".").pop()!;
 
-                const { data: { presignedUrl, publicUrl } } = await getUploadUrl({
-                    filename_frontend: filename,
-                    extension: ext,
-                }).unwrap();
+                    const { data: { presignedUrl, publicUrl } } = await getUploadUrl({
+                        filename_frontend: filename,
+                        extension: ext,
+                    }).unwrap();
 
-                // PUT to S3
-                const uploadRes = await fetch(presignedUrl, {
-                    method: "PUT",
-                    headers: { "Content-Type": selectedFile.type },
-                    body: selectedFile,
-                });
-                if (!uploadRes.ok) throw new Error("Upload failed");
+                    // PUT to S3
+                    const uploadRes = await fetch(presignedUrl, {
+                        method: "PUT",
+                        headers: { "Content-Type": selectedFile.type },
+                        body: selectedFile,
+                    });
+                    if (!uploadRes.ok) throw new Error("Upload failed");
 
-                avatarUrl = publicUrl;
+                    avatarUrl = publicUrl;
+                } finally {
+                    setUploading(false)
+                }
+
             }
             const newAgent = await createStepOne({
                 name: data.agentName,
@@ -180,8 +186,8 @@ const AddAiAgentInitializationPage = () => {
                                 />
                             </div>
                             <div className="flex items-center justify-center">
-                                <button disabled={isSubmitting} type="submit" className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none min-w-90">
-                                    {isLoading ? "Saving…" : "Next"}
+                                <button disabled={isSubmitting || uploading || isLoading} type="submit" className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none min-w-90">
+                                    {uploading ? "Uploading…" : isLoading ? "Saving…" : "Next"}
                                 </button>
                             </div>
                         </div>
