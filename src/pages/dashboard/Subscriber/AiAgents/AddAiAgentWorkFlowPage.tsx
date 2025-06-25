@@ -9,7 +9,8 @@ import { ConfigureAnalyzerDialog } from './components/ConfigureAnalyzerDialog';
 import { AutomateCrmDialog } from './components/AutomateCrmDialog';
 import { channelOptions } from '@/pages/auth/Dag';
 import { ConfirmationModal } from "@/components/ConfirmationModal";
-
+import introJs from "intro.js";
+import "intro.js/introjs.css";
 import { useState, useRef, useEffect, useCallback } from 'react';
 import {
     ReactFlow,
@@ -116,7 +117,7 @@ const data = `{You are an AI assistant designed to evaluate inbound sales inquir
 Please analyze the following message and determine the sender's intent, interest level, and tone. Based on the analysis, return a structured response with the following fields: 1. qualification_status: "qualified" or "unqualified" 2. confidence_score: an integer from 0 to 100, reflecting how confident you are in the qualification 3. summary: a 1–2 sentence summary of the sender's message and inferred intent Instructions: - - If the confidence_score is greater than or equal to 85, mark the lead as "qualified". - If the confidence_score is below 85, mark the lead as "unqualified". - Use your best judgment based on the content and tone of the message. Context: - Channel: {{channel_name}} - Sender ID: {{sender_id}} - Message: "{{message_content}}" [USER_CUSTOM_INSTRUCTIONS]  Return the output as a valid JSON object with the fields: qualification_status, confidence_score, and summary.}`;
 
 
-export const DropdownNode = ({ data }: any) => {
+export const DropdownNode = ({ data, className }: any) => {
     const Trigger = useThreeDotTrigger(() => data.onThreeDots?.());
     const [open, setOpen] = useState(false);
     const [dropdownPos, setDropdownPos] = useState({ top: 0, left: 0, width: 0 });
@@ -147,7 +148,7 @@ export const DropdownNode = ({ data }: any) => {
     }, [open]);
 
     return (
-        <div className="flex flex-col justify-center bg-white hover:bg-[#F3E9FF] dark:bg-gray-800 hover:dark:bg-[#4f3d72] border border-[#9747FF] rounded rounded-[10px] px-4 py-3 pb-4 min-h-33 relative w-60 transition duration-300 hover:ring-2 transition duration-300 hover:ring-[#9747FF]">
+        <div className={`flex flex-col justify-center bg-white hover:bg-[#F3E9FF] dark:bg-gray-800 hover:dark:bg-[#4f3d72] border border-[#9747FF] rounded rounded-[10px] px-4 py-3 pb-4 min-h-33 relative w-60 transition duration-300 hover:ring-2 hover:ring-[#9747FF] ${className ?? ""}`}>
             <div className="inline-flex ml-auto absolute top-2 right-2">
                 {/* <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-white hover:dark:bg-gray-400" 
                 onClick={e => data.onRequestAdd?.(e, data.id!)}> */}
@@ -217,10 +218,10 @@ export const DropdownNode = ({ data }: any) => {
 };
 
 
-const TextNode = ({ id, data }: any) => {
+const TextNode = ({ id, data, className }: any) => {
     const Trigger = useThreeDotTrigger(() => data.onThreeDots?.(id));
     return (
-        <div className="flex flex-col justify-center bg-white hover:bg-[#F3E9FF] dark:bg-gray-800 hover:dark:bg-[#4f3d72] border border-[#9747FF] rounded rounded-[10px] px-4 py-3 pb-4 min-h-33 relative w-60 transition duration-300 hover:ring-2 transition duration-300 hover:ring-[#9747FF]">
+        <div className={`flex flex-col justify-center bg-white hover:bg-[#F3E9FF] dark:bg-gray-800 hover:dark:bg-[#4f3d72] border border-[#9747FF] rounded rounded-[10px] px-4 py-3 pb-4 min-h-33 relative w-60 transition duration-300 hover:ring-2 transition duration-300 hover:ring-[#9747FF] ${className ?? ""}`}>
             <div className="inline-flex ml-auto absolute top-2 right-2">
                 {/* <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-white hover:dark:bg-gray-400" 
                 onClick={e => data.onRequestAdd?.(e, id)}>
@@ -298,6 +299,46 @@ const AddAiAgentWorkFlowPage = () => {
 
 
 
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            const intro = introJs();
+            intro.setOptions({
+                showBullets: false,
+                showProgress: true,
+                nextLabel: "Next",
+                prevLabel: "Back",
+                doneLabel: "Finish",
+                steps: [
+                    {
+                        element: document.querySelector(".select-channel-node") as HTMLElement,
+                        intro: "Start by selecting a communication channel."
+                    },
+                    {
+                        element: document.querySelector(".configure-your-ai-analyzer") as HTMLElement,
+                        intro: "Set your AI analyzer logic."
+                    },
+                    {
+                        element: document.querySelector(".automate-crm-record") as HTMLElement,
+                        intro: "Setup CRM automation."
+                    },
+                    {
+                        element: document.querySelector(".qualified-lead-conversion") as HTMLElement,
+                        intro: "Define lead conversion message."
+                    },
+                    {
+                        element: document.querySelector(".start-now-btn") as HTMLElement,
+                        intro: "Click here to launch the workflow after setting everything up."
+                    }
+                ]
+            });
+            intro.start();
+        }, 500); // Delay to ensure DOM is ready
+
+        return () => clearTimeout(timeout);
+    }, []);
+
+
+
     const DagEngineCore = () => {
         const reactFlowWrapper = useRef(null);
         const { screenToFlowPosition, getNodes, getEdges } = useReactFlow();
@@ -333,6 +374,7 @@ const AddAiAgentWorkFlowPage = () => {
                     // setShowNewNodeModal(true);
                     // },
                 },
+                className: 'select-channel-node',
             },
             {
                 id: '2',
@@ -353,6 +395,7 @@ const AddAiAgentWorkFlowPage = () => {
                     // setShowNewNodeModal(true);
                     // },
                 },
+                className: 'configure-your-ai-analyzer',
             },
             {
                 id: '3',
@@ -373,6 +416,7 @@ const AddAiAgentWorkFlowPage = () => {
                     //     setShowNewNodeModal(true);
                     // },
                 },
+                className: 'automate-crm-record',
             },
             {
                 id: '4', position: { x: 900, y: 100 },
@@ -395,6 +439,7 @@ const AddAiAgentWorkFlowPage = () => {
                     //     setShowNewNodeModal(true);
                     // },
                 },
+                className: 'qualified-lead-conversion',
             },
         ]);
 
@@ -577,7 +622,7 @@ const AddAiAgentWorkFlowPage = () => {
                         <div className="flex flex-col min-h-full w-full bg-[#F5F5F5] dark:bg-[#1e1e1e] px-8 pt-8 relative">
                             <div className="absolute z-0 top-0 left-0 w-full h-full bg-[url('/images/dot-bg.svg')] bg-repeat opacity-100 dark:opacity-20"></div>
                             <div className="flex justify-end relative z-1">
-                                <button onClick={handleStart} type="button" className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Start Now</button>
+                                <button onClick={handleStart} type="button" className="start-now-btn py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Start Now</button>
                             </div>
                             <div className="flex justify-end relative z-1">
                                 <FormControl error={!!channelError}><FormHelperText> {channelError} </FormHelperText> </FormControl>
