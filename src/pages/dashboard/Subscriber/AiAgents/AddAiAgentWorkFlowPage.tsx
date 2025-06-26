@@ -64,7 +64,7 @@ const AddAiAgentWorkFlowPage = () => {
     const integrationApp = useIntegrationApp()
     const [apps, setApps] = useState<Integration[]>([])
     const [loading, setLoading] = useState(true)
-    console.log(loading)
+    console.log(loading, apps)
 
     useEffect(() => {
         (async () => {
@@ -106,64 +106,7 @@ const AddAiAgentWorkFlowPage = () => {
             },
         })
     }
-
-    useEffect(() => {
-        (async () => {
-            try {
-                // exactly the same .integrations.find(...) call
-                const resp = await integrationApp.integrations.find({ limit: 100 })
-                setApps(resp.items)
-            } catch (err) {
-                console.error('failed to load integrations', err)
-            } finally {
-                setLoading(false)
-            }
-        })()
-    }, [integrationApp])
-
-    return (
-        <div
-            style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
-                gap: 16,
-            }}
-        >
-            {apps.map((app) => (
-                <div
-                    key={app.id}
-                    style={{
-                        border: '1px solid #ddd',
-                        borderRadius: 8,
-                        padding: 12,
-                        textAlign: 'center',
-                    }}
-                >
-                    <img
-                        src={app.logoUri}
-                        alt={app.name}
-                        width={48}
-                        height={48}
-                        style={{ objectFit: 'contain', marginBottom: 8 }}
-                    />
-                    <h4 style={{ margin: '8px 0' }}>{app.name}</h4>
-                    <button
-                        onClick={() => handleConnect(app.id)}
-                        style={{
-                            padding: '6px 12px',
-                            borderRadius: 4,
-                            border: 0,
-                            background: '#7B3AED',
-                            color: 'white',
-                            cursor: 'pointer',
-                        }}
-                    >
-                        Connect
-                    </button>
-                </div>
-            ))}
-        </div>
-    )
+    console.log(typeof handleConnect)
 
 
     const [nodes, setNodes, onNodesChange] = useNodesState([
