@@ -8,7 +8,7 @@ import { WhatsAppLoginDialog } from './components/WhatsAppLoginDialog';
 import { ConfigureAnalyzerDialog } from './components/ConfigureAnalyzerDialog';
 import { AutomateCrmDialog } from './components/AutomateCrmDialog';
 import { ConfirmationModal } from "@/components/ConfirmationModal";
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import {
     ReactFlow,
     MiniMap,
@@ -24,12 +24,13 @@ import {
     getOutgoers,
     getConnectedEdges
 } from '@xyflow/react';
-
 import '@xyflow/react/dist/style.css';
 import {/* Dialog, DialogActions, DialogContent, DialogTitle, */ FormControl, FormHelperText } from "@mui/material";
 import { DropdownNode } from "./components/DropdownNode";
 import TextNode, { permanentNodeIds } from "./components/TextNode";
 import { themeColor } from "@/helpers/constants";
+import introJs from 'intro.js';
+import 'intro.js/introjs.css';
 
 
 const modalBoxStyle = {
@@ -57,6 +58,11 @@ const AddAiAgentWorkFlowPage = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
 
+    const [whatsappDone, setWhatsappDone] = useState(false)
+    const [configureDone, setConfigureDone] = useState(false)
+    const [crmDone, setCrmDone] = useState(false)
+    const [qualifiedDone, setQualifiedDone] = useState(false)
+
     const [selectedChannel, setSelectedChannel] = useState<string>("");
     const [channelError, setChannelError] = useState<string | null>(null);
 
@@ -71,29 +77,172 @@ const AddAiAgentWorkFlowPage = () => {
 
     const openQualified = () => setQualifiedOpen(true);
     const closeQualified = () => setQualifiedOpen(false);
-    const handleQualifiedSubmit = () => closeQualified()
 
     const handleWhatsAppSubmit = (phone: string) => {
-        console.log("WhatsApp phone:", phone);
-        setOpenWhatsApp(false);
-    };
+        console.log("WhatsApp phone:", phone)
+        setWhatsappDone(true)
+        setOpenWhatsApp(false)
+    }
     const handleConfigureSubmit = (newPrompt: string) => {
-        console.log("New prompt:", newPrompt);
-        setOpenConfigure(false);
-    };
+        console.log("New prompt:", newPrompt)
+        setConfigureDone(true)
+        setOpenConfigure(false)
+    }
+
     const handleAutomateCrmSubmit = (email: string) => {
-        console.log("CRM email:", email);
-        setOpenAutomateCrm(false);
-        setAutomateRecordOpen(true);
-    };
+        console.log("CRM email:", email)
+        setCrmDone(true)
+        setOpenAutomateCrm(false)
+        setAutomateRecordOpen(true)
+    }
+
+    const handleQualifiedSubmit = () => {
+        setQualifiedDone(true)
+        setQualifiedOpen(false)
+    }
+
+    const allDone = whatsappDone && configureDone && crmDone && qualifiedDone
 
 
     const handleStart = () => {
         if (!selectedChannel) return setChannelError("Please select a connector channel before proceeding.");
+        if (!allDone) return
         setChannelError(null)
         const url = `${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`;
         navigate(url);
     };
+
+
+
+    useEffect(() => {
+        const style = document.createElement("style");
+        style.innerHTML = `
+                            .introjs-tooltip {
+                                border-radius: 12px !important;
+                                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+                                font-family: 'Inter', sans-serif;
+                                padding: 20px;
+                            }
+
+                            .introjs-button {
+                                border-radius: 8px !important;
+                                padding: 8px 16px;
+                                font-weight: 600;
+                                font-size: 12px;
+                                transition: all 0.3s ease;
+                                text-shadow: 0px 0px 0 #fff !important;
+                            }
+
+                            .introjs-nextbutton,
+                            .introjs-donebutton {
+                                background-color: #7B3AED !important;
+                                color: white !important;
+                                border: none !important;
+                            }
+
+                            .introjs-prevbutton {
+                                background: transparent !important;
+                                border: 2px solid #c5c5c5 !important;
+                                color: #555 !important;
+                            }
+
+                            .introjs-progress {
+                                display: none !important;
+                            }
+
+                            .introjs-bullets {
+                                margin-top: 10px;
+                            }
+
+                            .introjs-bullets ul {
+                                display: flex;
+                                justify-content: center;
+                                gap: 8px;
+                                padding: 0;
+                                margin: 0;
+                            }
+
+                            .introjs-bullets ul li {
+                                height: 10px;
+                            }
+
+                            .introjs-bullets ul li.active {
+                                background-color: #7B3AED !important;
+                            }
+
+                            .introjs-skipbutton,
+                            .introjs-skipbutton:focus {
+                                top: 8px !important;
+                                right: 10px !important;
+                            }
+                        `;
+        document.head.appendChild(style);
+
+        return () => {
+            document.head.removeChild(style);
+        };
+    }, []);
+
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            const intro = introJs();
+            intro.setOptions({
+                showBullets: true,
+                showProgress: true,
+                nextLabel: "Next",
+                prevLabel: "Back",
+                doneLabel: "Finish",
+                steps: [
+                    {
+                        element: document.querySelector(".select-channel-node") as HTMLElement,
+                        intro: `
+                                    <div style="text-align: center;">
+                                        <h2><strong>Hi there!</strong></h2>
+                                        <p style="margin: 0;">Select Channel</p>
+                                    </div>
+                                `
+                    },
+                    {
+                        element: document.querySelector(".configure-your-ai-analyzer") as HTMLElement,
+                        intro: `
+                                    <div style="text-align: center;">
+                                        <img src="https://picsum.photos/seed/ai/400/200" alt="AI Example" style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;" />
+                                        <p style="margin: 0;">Set your AI analyzer logic.</p>
+                                    </div>
+                                `
+                    },
+                    {
+                        element: document.querySelector(".automate-crm-record") as HTMLElement,
+                        intro: `
+                                    <div style="text-align: center;">
+                                        <video controls style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;">
+                                            <source src="https://samplelib.com/lib/preview/mp4/sample-5s.mp4" type="video/mp4" />
+                                            Your browser does not support the video tag.
+                                        </video>
+                                        <p style="margin: 0;">Setup CRM automation here.</p>
+                                    </div>
+                                `
+                    },
+                    {
+                        element: document.querySelector(".qualified-lead-conversion") as HTMLElement,
+                        intro: `
+                                    <div style="text-align: center;">
+                                        <h2><strong>Hi there!</strong></h2>
+                                        <p style="margin: 0;">Drop Your Meeting Link</p>
+                                    </div>
+                                `
+                    },
+                    {
+                        element: document.querySelector(".start-now-btn") as HTMLElement,
+                        intro: "Click here to launch the workflow after setting everything up."
+                    }
+                ]
+            });
+            intro.start();
+        }, 500);
+        return () => clearTimeout(timeout);
+    }, []);
+
 
     const DagEngineCore = () => {
         const reactFlowWrapper = useRef(null);
@@ -130,6 +279,7 @@ const AddAiAgentWorkFlowPage = () => {
                     // setShowNewNodeModal(true);
                     // },
                 },
+                className: 'select-channel-node',
             },
             {
                 id: '2',
@@ -150,6 +300,7 @@ const AddAiAgentWorkFlowPage = () => {
                     // setShowNewNodeModal(true);
                     // },
                 },
+                className: 'configure-your-ai-analyzer',
             },
             {
                 id: '3',
@@ -170,6 +321,7 @@ const AddAiAgentWorkFlowPage = () => {
                     //     setShowNewNodeModal(true);
                     // },
                 },
+                className: 'automate-crm-record',
             },
             {
                 id: '4', position: { x: 900, y: 100 },
@@ -192,6 +344,7 @@ const AddAiAgentWorkFlowPage = () => {
                     //     setShowNewNodeModal(true);
                     // },
                 },
+                className: 'qualified-lead-conversion',
             },
         ]);
 
@@ -372,7 +525,12 @@ const AddAiAgentWorkFlowPage = () => {
                         <div className="flex flex-col min-h-full w-full bg-[#F5F5F5] dark:bg-[#1e1e1e] px-8 pt-8 relative">
                             <div className="absolute z-0 top-0 left-0 w-full h-full bg-[url('/images/dot-bg.svg')] bg-repeat opacity-100 dark:opacity-20"></div>
                             <div className="flex justify-end relative z-1">
-                                <button onClick={handleStart} type="button" className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Start Now</button>
+                                <button
+                                    onClick={handleStart}
+                                    disabled={!allDone || !selectedChannel}
+                                    type="button"
+                                    className="start-now-btn py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
+                                >Start Now</button>
                             </div>
                             <div className="flex justify-end relative z-1">
                                 <FormControl error={!!channelError}><FormHelperText> {channelError} </FormHelperText> </FormControl>

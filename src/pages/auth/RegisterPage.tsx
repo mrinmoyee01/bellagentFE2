@@ -1,4 +1,4 @@
-import {ThemeSwitcher2} from "@/components/ThemeSwitcher2.tsx";
+import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2.tsx";
 
 import { Link, useNavigate } from "react-router-dom";
 import { CustomInput } from "@/components";
@@ -83,13 +83,13 @@ const RegisterWizard = () => {
             <FormProvider {...methods}>
                 <form onSubmit={handleSubmit(handlerOnSubmit)}>
                     <div className="min-h-screen flex flex-nowrap items-center justify-center md:[align-items:normal] md:justify-normal gap-8 p-4 pt-15 md:pt-4">
-                        <ThemeSwitcher2  className="fixed top-2 md:top-7 right-2 md:right-7"/>
+                        <ThemeSwitcher2 className="fixed top-2 md:top-7 right-2 md:right-7" />
                         <div className="max-w-90 md:max-w-1/2 w-full md:w-1/2 flex items-center justify-center md:py-15">
                             <div className="w-full max-w-90 space-y-8">
                                 <div className="text-center md:text-left">
                                     <a className="inline-flex items-start space-x-2" href="/">
-                                        <img src="/images/bellagent-logo.svg" alt="" className="max-w-[140px] block dark:hidden"/>
-                                        <img src="/images/bellagent-white-logo.svg" alt="" className="max-w-[140px] hidden dark:block"/>
+                                        <img src="/images/bellagent-logo.svg" alt="" className="max-w-[140px] block dark:hidden" />
+                                        <img src="/images/bellagent-white-logo.svg" alt="" className="max-w-[140px] hidden dark:block" />
                                     </a>
                                     <h2 className="mt-6 text-gray-900 dark:text-white text-[30px] leading-[38px] font-semibold text-center md:text-left">Sign up</h2>
                                     <p className="mt-2.5 text-md leading-[24px] text-gray-600 dark:text-white font-normal">Start your 30-day free trial.</p>
@@ -103,10 +103,13 @@ const RegisterWizard = () => {
                                         type="button"
                                         disabled={isLoading}
                                         onClick={handlerOnSubmit}
-                                        className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none mt-2"
+                                        className="inline-flex items-center justify-center w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none mt-2"
                                     >
+                                        {(isLoading) && (
+                                            <div className="inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                                        )}
                                         {isLoading ? 'Submitting...' : 'Get started'}
-                                        </button>
+                                    </button>
                                     <button
                                         type="button"
                                         onClick={handleGoogleLogin}
@@ -118,30 +121,30 @@ const RegisterWizard = () => {
                         </div>
 
                         <div className="w-1/2 min-h-full hidden md:flex items-center justify-center rounded-[20px] px-8 py-16 [background-image:linear-gradient(45deg,_var(--brand-800)_0%,_var(--brand-400)_100%)]">
-                            <div className="w-full max-w-[516px]">                                
-                            <Slider {...settings} className="register-slider">
-                                <div>
-                                    <div className="block w-full rounded-[20px] overflow-hidden">
-                                        <img src="../images/register-image.png" alt="" className="w-full h-auto" />
+                            <div className="w-full max-w-[516px]">
+                                <Slider {...settings} className="register-slider">
+                                    <div>
+                                        <div className="block w-full rounded-[20px] overflow-hidden">
+                                            <img src="../images/register-image.png" alt="" className="w-full h-auto" />
+                                        </div>
+                                        <h2 className="text-[24px] font-semibold text-white text-center mt-10">Introducing Proactifi</h2>
+                                        <p className="text-sm font-normal text-brand-200 text-center mt-3">Powerful, self-serve product and growth analytics to help you convert, engage, and retain more users.</p>
                                     </div>
-                                    <h2 className="text-[24px] font-semibold text-white text-center mt-10">Introducing Proactifi</h2>
-                                    <p className="text-sm font-normal text-brand-200 text-center mt-3">Powerful, self-serve product and growth analytics to help you convert, engage, and retain more users.</p>
-                                </div>
-                                <div>
-                                    <div className="block w-full rounded-[20px] overflow-hidden">
-                                        <img src="../images/register-image-2.png" alt="" className="w-full h-auto" />
+                                    <div>
+                                        <div className="block w-full rounded-[20px] overflow-hidden">
+                                            <img src="../images/register-image-2.png" alt="" className="w-full h-auto" />
+                                        </div>
+                                        <h2 className="text-[24px] font-semibold text-white text-center mt-10">Introducing Proactifi</h2>
+                                        <p className="text-sm font-normal text-brand-200 text-center mt-3">Powerful, self-serve product and growth analytics to help you convert, engage, and retain more users.</p>
                                     </div>
-                                    <h2 className="text-[24px] font-semibold text-white text-center mt-10">Introducing Proactifi</h2>
-                                    <p className="text-sm font-normal text-brand-200 text-center mt-3">Powerful, self-serve product and growth analytics to help you convert, engage, and retain more users.</p>
-                                </div>
-                                <div>
-                                    <div className="block w-full rounded-[20px] overflow-hidden">
-                                        <img src="../images/register-image-3.png" alt="" className="w-full h-auto" />
+                                    <div>
+                                        <div className="block w-full rounded-[20px] overflow-hidden">
+                                            <img src="../images/register-image-3.png" alt="" className="w-full h-auto" />
+                                        </div>
+                                        <h2 className="text-[24px] font-semibold text-white text-center mt-10">Introducing Proactifi</h2>
+                                        <p className="text-sm font-normal text-brand-200 text-center mt-3">Powerful, self-serve product and growth analytics to help you convert, engage, and retain more users.</p>
                                     </div>
-                                    <h2 className="text-[24px] font-semibold text-white text-center mt-10">Introducing Proactifi</h2>
-                                    <p className="text-sm font-normal text-brand-200 text-center mt-3">Powerful, self-serve product and growth analytics to help you convert, engage, and retain more users.</p>
-                                </div>
-                            </Slider>
+                                </Slider>
                             </div>
                         </div>
 
@@ -155,4 +158,3 @@ const RegisterWizard = () => {
 
 export default RegisterWizard;
 
- 
