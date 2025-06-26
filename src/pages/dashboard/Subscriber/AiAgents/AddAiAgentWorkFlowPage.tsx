@@ -25,12 +25,16 @@ import {
     getConnectedEdges
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import {/* Dialog, DialogActions, DialogContent, DialogTitle, */ FormControl, FormHelperText } from "@mui/material";
+import { FormControl, FormHelperText } from "@mui/material";
 import { DropdownNode } from "./components/DropdownNode";
-import TextNode, { permanentNodeIds } from "./components/TextNode";
+import TextNode from "./components/TextNode";
 import { themeColor } from "@/helpers/constants";
 import introJs from 'intro.js';
 import 'intro.js/introjs.css';
+import { useIntegrationApp } from '@integration-app/react'
+import { type Integration } from '@integration-app/sdk'
+export const permanentNodeIds = new Set(['1', '2', '3', '4']);
+
 
 const modalBoxStyle = {
     background: '#fff',
@@ -57,6 +61,23 @@ const AddAiAgentWorkFlowPage = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
 
+    const integrationApp = useIntegrationApp()
+    const [apps, setApps] = useState<Integration[]>([])
+    const [loading, setLoading] = useState(true)
+
+    useEffect(() => {
+        (async () => {
+            try {
+                const resp = await integrationApp.integrations.find({ limit: 100 })
+                setApps(resp.items)
+            } catch (err) {
+                console.error('couldn’t load integrations', err)
+            } finally {
+                setLoading(false)
+            }
+        })()
+    }, [])
+
     const [whatsappDone, setWhatsappDone] = useState(false)
     const [configureDone, setConfigureDone] = useState(false)
     const [crmDone, setCrmDone] = useState(false)
@@ -76,6 +97,14 @@ const AddAiAgentWorkFlowPage = () => {
 
     const openQualified = () => setQualifiedOpen(true);
     const closeQualified = () => setQualifiedOpen(false);
+
+    const handleConnect = async (integrationId: string) => {
+        await integrationApp.integration(integrationId).open({
+            onClose: () => {
+                console.log('Integration UI closed')
+            },
+        })
+    }
 
 
     const [nodes, setNodes, onNodesChange] = useNodesState([

@@ -1,10 +1,9 @@
-import { channelOptions } from '@/pages/auth/Dag';
 import { useState, useRef, useEffect } from 'react';
 import { Position, Handle, } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { createPortal } from 'react-dom';
 import { useThreeDotTrigger } from '../hooks/useThreeDotTrigger';
-import { themeColor } from '@/helpers/constants';
+import { channelOptions, themeColor } from '@/helpers/constants';
 
 export const DropdownNode = ({ data, className }: any) => {
     const Trigger = useThreeDotTrigger(() => data.onThreeDots?.());
@@ -97,7 +96,6 @@ export const DropdownNode = ({ data, className }: any) => {
                 {data.error && <span className="inline-flex items-center bg-error-500 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
                     <img src="/images/icons/cross-white-icon.svg" alt="" className="w-4 mr-1" /> Failed
                 </span>}
-                {/* {data.error && (<div className="text-red-500 text-sm mt-1"> {data.error} </div>)} */}
             </div>
 
             {open &&
@@ -116,11 +114,6 @@ export const DropdownNode = ({ data, className }: any) => {
                                 key={opt.value}
                                 onClick={() => handleSelect(opt.value)}
                                 className="flex items-center px-3 py-2 gap-1.5 cursor-pointer first:rounded-[6px_6px_0_0] last:rounded-[6px_6px_0_0] hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-900 dark:text-white text-[15px] font-semibold"
-                            // style={{
-                            //     gap: 16,
-                            //     cursor: 'pointer',
-                            //     backgroundColor: data.value === opt.value ? '#f3e8ff' : 'white',
-                            // }}
                             >
                                 {opt.icon}
                                 {opt.label}
