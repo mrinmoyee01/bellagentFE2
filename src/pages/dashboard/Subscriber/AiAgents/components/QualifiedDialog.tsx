@@ -19,7 +19,7 @@ type LinkForm = z.infer<typeof linkSchema>
 
 export const QualifiedDialog: React.FC<QualifiedDialogProps> = ({ noteValue, onClose, onSubmit, open }) => {
 
-    const { register, handleSubmit, formState: { errors, isValid }, } = useForm<LinkForm>({
+    const { register, handleSubmit, formState: { errors }, } = useForm<LinkForm>({
         resolver: zodResolver(linkSchema),
         mode: 'onChange',
         defaultValues: { link: 'https://calendly/dummylink.com' }
@@ -66,7 +66,7 @@ export const QualifiedDialog: React.FC<QualifiedDialogProps> = ({ noteValue, onC
                 </div>
                 <button
                     type="submit"
-                    disabled={!isValid}
+                    // disabled={!isValid}
                     className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Submit</button>
             </form>
         </DialogContent>

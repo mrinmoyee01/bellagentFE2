@@ -18,7 +18,7 @@ const promptSchema = z.object({
 type PromptForm = z.infer<typeof promptSchema>
 
 export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = ({ open, prompt = '', onClose, onSubmit }) => {
-    const { register, handleSubmit, formState: { errors, isValid }, reset } = useForm<PromptForm>({
+    const { register, handleSubmit, formState: { errors, }, reset } = useForm<PromptForm>({
         resolver: zodResolver(promptSchema),
         mode: 'onChange',
         defaultValues: { prompt },
@@ -55,9 +55,10 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
                             {/* <pre className="text-gray-500 dark:text-gray-200 text-sm font-normal !leading-[24px] whitespace-pre-wrap">{value}</pre> */}
                             {/* </div> */}
                             <div className="w-full h-86 overflow-auto px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <input
+                                <textarea
                                     className="text-gray-500 dark:text-gray-200 text-sm font-normal !leading-[24px] whitespace-pre-wrap"
                                     {...register('prompt')}
+                                    rows={10}
                                 />
 
                             </div>
@@ -67,7 +68,7 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
                     <div className="flex justify-center">
                         <button
                             type="submit"
-                            disabled={!isValid}
+                            // disabled={!isValid}
                             className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Submit</button>
                     </div>
                 </form>

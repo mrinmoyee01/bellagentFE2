@@ -20,7 +20,7 @@ export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({
     onClose,
     onSubmit,
 }) => {
-    const { register, handleSubmit, formState: { errors, isValid }, } = useForm<EmailForm>({
+    const { register, handleSubmit, formState: { errors }, } = useForm<EmailForm>({
         resolver: zodResolver(emailSchema),
         mode: 'onChange',
         defaultValues: { email: '' },
@@ -53,7 +53,7 @@ export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({
                     </div>
                     <button
                         type="submit"
-                        disabled={!isValid}
+                        // disabled={!isValid}
                         className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Submit</button>
                 </form>
             </DialogContent>

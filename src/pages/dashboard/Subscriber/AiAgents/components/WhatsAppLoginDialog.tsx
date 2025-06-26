@@ -19,7 +19,7 @@ const phoneSchema = z.object({
 type FormValues = z.infer<typeof phoneSchema>
 
 export const WhatsAppLoginDialog: React.FC<WhatsAppLoginDialogProps> = ({ open, onClose, onSubmit, }) => {
-    const { register, handleSubmit, formState: { errors, isValid }, } = useForm<FormValues>({
+    const { register, handleSubmit, formState: { errors, }, } = useForm<FormValues>({
         resolver: zodResolver(phoneSchema),
          mode: 'onChange',
         defaultValues: { phone: '' }
@@ -53,7 +53,7 @@ export const WhatsAppLoginDialog: React.FC<WhatsAppLoginDialogProps> = ({ open, 
                     </div>
                     <button
                         type="submit"
-                        disabled={!isValid}
+                        // disabled={!isValid}
                         className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
                     >Submit</button>
                 </form>
