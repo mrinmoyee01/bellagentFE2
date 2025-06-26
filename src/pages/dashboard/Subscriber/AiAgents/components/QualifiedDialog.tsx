@@ -12,7 +12,7 @@ export interface QualifiedDialogProps {
 }
 
 const linkSchema = z.object({
-    link: z.string().url('Enter a valid URL'),
+    link: z.string().url('Please enter a valid URL (e.g. https://…)'),
 })
 type LinkForm = z.infer<typeof linkSchema>
 
@@ -21,8 +21,8 @@ export const QualifiedDialog: React.FC<QualifiedDialogProps> = ({ noteValue, onC
 
     const { register, handleSubmit, formState: { errors, isValid }, } = useForm<LinkForm>({
         resolver: zodResolver(linkSchema),
-        mode: 'onBlur',
-        defaultValues: { link: 'Calendly/dummylink.com' }
+        mode: 'onChange',
+        defaultValues: { link: 'https://calendly/dummylink.com' }
     })
 
     const submit = (data: LinkForm) => {

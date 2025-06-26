@@ -21,7 +21,8 @@ type FormValues = z.infer<typeof phoneSchema>
 export const WhatsAppLoginDialog: React.FC<WhatsAppLoginDialogProps> = ({ open, onClose, onSubmit, }) => {
     const { register, handleSubmit, formState: { errors, isValid }, } = useForm<FormValues>({
         resolver: zodResolver(phoneSchema),
-        mode: 'onBlur',
+         mode: 'onChange',
+        defaultValues: { phone: '' }
     })
 
     const submit = (data: FormValues) => {
