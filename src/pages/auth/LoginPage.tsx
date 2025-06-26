@@ -1,4 +1,4 @@
-import {ThemeSwitcher2} from "@/components/ThemeSwitcher2.tsx";
+import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2.tsx";
 
 import { Link, useNavigate } from "react-router-dom";
 import { CustomInput } from "@/components";
@@ -63,12 +63,12 @@ const LoginPage = () => {
     return (
         <>
             <div className="min-h-screen flex flex-col items-center justify-center p-4 pt-15 bg-[url('../images/log-bg.svg')] dark:bg-[url('../images/dark-log-bg.svg')] bg-no-repeat bg-top bg-cente">
-                <ThemeSwitcher2 className="fixed top-2 md:top-4 right-2 md:right-4"/>
+                <ThemeSwitcher2 className="fixed top-2 md:top-4 right-2 md:right-4" />
                 <div className="w-full max-w-90 space-y-8">
                     <div className="text-center">
                         <a className="inline-flex items-center space-x-2" href="/">
-                            <img src="/images/bellagent-logo.svg" alt="" className="max-w-[140px] block dark:hidden"/>
-                            <img src="/images/bellagent-white-logo.svg" alt="" className="max-w-[140px] hidden dark:block"/>
+                            <img src="/images/bellagent-logo.svg" alt="" className="max-w-[140px] block dark:hidden" />
+                            <img src="/images/bellagent-white-logo.svg" alt="" className="max-w-[140px] hidden dark:block" />
                         </a>
                         <h2 className="mt-6 text-gray-900 dark:text-white text-[30px] leading-[38px] font-semibold text-center">Log in to your account</h2>
                         <p className="mt-2.5 text-md leading-[24px] text-gray-600 dark:text-white font-normal">Welcome back! Please enter your details.</p>
@@ -94,13 +94,13 @@ const LoginPage = () => {
                                 <form className="mb-4" onSubmit={handleSubmit(handlerOnSubmit)}>
 
                                     <CustomInput {...register("email")} label="Email" errMsg={errors.email?.message} />
-                                
+
                                     <CustomInput {...register("password")} label="Password" type="password" errMsg={errors.password?.message} />
-                                    
+
                                     <div className="flex items-start mb-4">
                                         <div className="inline-flex pr-2">
                                             <label className="relative pl-6 text-gray-700 dark:text-white text-sm font-medium">
-                                                <input type="checkbox" className="opacity-0 absolute top-0 left-0 peer"/>
+                                                <input type="checkbox" className="opacity-0 absolute top-0 left-0 peer" />
                                                 <span className="block w-4 h-4 rounded-sm border border-gray-300 absolute top-0.5 left-0 peer-checked:bg-[var(--brand-700)] 
                                                 
                                                 before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"></span>Remember for 30 days
@@ -110,14 +110,17 @@ const LoginPage = () => {
                                     </div>
                                     <button
                                         type="submit"
-                                        className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
+                                        className="inline-flex items-center justify-center w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
                                         disabled={isLoading}>
+                                        {(isLoading) && (
+                                            <div className="inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                                        )}
                                         {isLoading ? 'Logging in…' : 'Login'}
                                     </button>
                                     <button
                                         type="button"
                                         onClick={handleGoogleLogin}
-                                        className="flex items-center justify-center gap-2 w-full py-2 min-h-11 bg-white text-gray-700 font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none border border-gray-300 mt-4"><img src="../images/icons/google-icon.svg" alt="" className="block h-6"/> Sign in with Google</button>
+                                        className="flex items-center justify-center gap-2 w-full py-2 min-h-11 bg-white text-gray-700 font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none border border-gray-300 mt-4"><img src="../images/icons/google-icon.svg" alt="" className="block h-6" /> Sign in with Google</button>
 
                                     <p className="block text-center text-gray-600 dark:text-white text-sm font-normal mt-8">Don't have an account? <Link to={pagePaths.auth.register} className="text-brand-700 font-semibold cursor-pointer hover:underline">Sign up</Link></p>
                                 </form>
