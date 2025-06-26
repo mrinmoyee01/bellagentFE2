@@ -91,11 +91,10 @@ const AddAiAgentWorkFlowPage = () => {
                     setChannelError(null);
                     setSelectedChannel(val);
                     setNodes(prev => {
-                        (prev.map(n => {
+                        return (prev.map(n => {
                             if (n.id === '1') return { ...n, data: { ...n.data, value: val } }
                             return n
                         }) as typeof prev)
-                        return prev
                     })
                 },
                 onThreeDots: () => setOpenWhatsApp(true),
