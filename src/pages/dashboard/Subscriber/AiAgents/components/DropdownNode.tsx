@@ -88,6 +88,7 @@ export const DropdownNode = ({ data, className }: any) => {
                 <span className="inline-flex items-center bg-blue text-white text-xs px-2.5 py-1.5 rounded-[10px]">
                     <img src="/images/icons/running-icon.svg" alt="" className="w-4 mr-1" /> Running
                 </span>
+                {data.error && ( <div className="text-red-500 text-sm mt-1"> {data.error} </div> )}
             </div>
 
             {open &&

@@ -32,7 +32,6 @@ import { themeColor } from "@/helpers/constants";
 import introJs from 'intro.js';
 import 'intro.js/introjs.css';
 
-
 const modalBoxStyle = {
     background: '#fff',
     padding: '40px 50px',
@@ -78,6 +77,102 @@ const AddAiAgentWorkFlowPage = () => {
     const openQualified = () => setQualifiedOpen(true);
     const closeQualified = () => setQualifiedOpen(false);
 
+
+    const [nodes, setNodes, onNodesChange] = useNodesState([
+        {
+            id: '1',
+            position: { x: 0, y: 100 },
+            type: 'dropdownNode',
+            data: {
+                error: '',
+                label: 'Select Channel',
+                value: selectedChannel,
+                onChange: (val: string) => {
+                    setChannelError(null);
+                    setSelectedChannel(val);
+                },
+                onThreeDots: () => setOpenWhatsApp(true),
+                // onRequestAdd: (e: React.MouseEvent, nodeId: string) => {
+                // e.stopPropagation();
+                // const { clientX, clientY } = e;
+                // const pos = screenToFlowPosition({ x: clientX, y: clientY });
+                // setNewNodePosition(pos);
+                // setNewNodeFromId(nodeId);
+                // setShowNewNodeModal(true);
+                // },
+            },
+            className: 'select-channel-node',
+        },
+        {
+            id: '2',
+            position: { x: 300, y: 100 },
+            type: 'textNode',
+            data: {
+                error: '',
+                label: 'Configure your AI Analyzer',
+                text: data,
+                onThreeDots: () => { setOpenConfigure(true) },
+                // onRequestAdd: (event: React.MouseEvent, nodeId: string) => {
+                // stop the node-click
+                // event.stopPropagation();
+                // // compute where on the canvas they clicked
+                // const { clientX, clientY } = event;
+                // const pos = screenToFlowPosition({ x: clientX, y: clientY });
+                // setNewNodePosition(pos);
+                // setNewNodeFromId(nodeId);
+                // setShowNewNodeModal(true);
+                // },
+            },
+            className: 'configure-your-ai-analyzer',
+        },
+        {
+            id: '3',
+            position: { x: 600, y: 100 },
+            type: 'textNode',
+            data: {
+                error: '',
+                label: 'Automate CRM Record',
+                text: '',
+                onThreeDots: () => { setOpenAutomateCrm(true) },
+                // onRequestAdd: (event: React.MouseEvent, nodeId: string) => {
+                //     // stop the node-click
+                //     event.stopPropagation();
+                //     // compute where on the canvas they clicked
+                //     const { clientX, clientY } = event;
+                //     const pos = screenToFlowPosition({ x: clientX, y: clientY });
+                //     setNewNodePosition(pos);
+                //     setNewNodeFromId(nodeId);
+                //     setShowNewNodeModal(true);
+                // },
+            },
+            className: 'automate-crm-record',
+        },
+        {
+            id: '4', position: { x: 900, y: 100 },
+            type: 'textNode',
+            data: {
+                error: '',
+                label: 'Qualified lead conversion',
+                onThreeDots: () => { openQualified() },
+                text: <>
+                    Hi, I am John, Please Schedule call...
+                    <a href="" className="inline-flex text-brand-600 text-xs font-normal hover:underline">Calendly/dummylink.com</a>
+                </>,
+                // onRequestAdd: (event: React.MouseEvent, nodeId: string) => {
+                //     // stop the node-click
+                //     event.stopPropagation();
+                //     // compute where on the canvas they clicked
+                //     const { clientX, clientY } = event;
+                //     const pos = screenToFlowPosition({ x: clientX, y: clientY });
+                //     setNewNodePosition(pos);
+                //     setNewNodeFromId(nodeId);
+                //     setShowNewNodeModal(true);
+                // },
+            },
+            className: 'qualified-lead-conversion',
+        },
+    ]);
+
     const handleWhatsAppSubmit = (phone: string) => {
         console.log("WhatsApp phone:", phone)
         setWhatsappDone(true)
@@ -101,12 +196,25 @@ const AddAiAgentWorkFlowPage = () => {
         setQualifiedOpen(false)
     }
 
-    const allDone = whatsappDone && configureDone && crmDone && qualifiedDone
-
 
     const handleStart = () => {
         if (!selectedChannel) return setChannelError("Please select a connector channel before proceeding.");
-        if (!allDone) return
+
+        setNodes(prev => {
+            return (prev.map(n => {
+                let err = '';
+                if (n.id === '1' && !whatsappDone) err = 'Failed';
+                if (n.id === '2' && !configureDone) err = 'Failed';
+                if (n.id === '3' && !crmDone) err = 'Failed';
+                if (n.id === '4' && !qualifiedDone) err = 'Failed';
+
+                return { ...n, data: { ...n.data, error: err } };
+            }) as typeof prev)
+        })
+
+        if (!(whatsappDone && configureDone && crmDone && qualifiedDone)) {
+            return;
+        }
         setChannelError(null)
         const url = `${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`;
         navigate(url);
@@ -257,96 +365,7 @@ const AddAiAgentWorkFlowPage = () => {
         console.log(newNodeFromId, newNodePosition)
 
 
-        const [nodes, setNodes, onNodesChange] = useNodesState([
-            {
-                id: '1',
-                position: { x: 0, y: 100 },
-                type: 'dropdownNode',
-                data: {
-                    label: 'Select Channel',
-                    value: selectedChannel,
-                    onChange: (val: string) => {
-                        setChannelError(null);
-                        setSelectedChannel(val);
-                    },
-                    onThreeDots: () => setOpenWhatsApp(true),
-                    // onRequestAdd: (e: React.MouseEvent, nodeId: string) => {
-                    // e.stopPropagation();
-                    // const { clientX, clientY } = e;
-                    // const pos = screenToFlowPosition({ x: clientX, y: clientY });
-                    // setNewNodePosition(pos);
-                    // setNewNodeFromId(nodeId);
-                    // setShowNewNodeModal(true);
-                    // },
-                },
-                className: 'select-channel-node',
-            },
-            {
-                id: '2',
-                position: { x: 300, y: 100 },
-                type: 'textNode',
-                data: {
-                    label: 'Configure your AI Analyzer',
-                    text: data,
-                    onThreeDots: () => { setOpenConfigure(true) },
-                    // onRequestAdd: (event: React.MouseEvent, nodeId: string) => {
-                    // stop the node-click
-                    // event.stopPropagation();
-                    // // compute where on the canvas they clicked
-                    // const { clientX, clientY } = event;
-                    // const pos = screenToFlowPosition({ x: clientX, y: clientY });
-                    // setNewNodePosition(pos);
-                    // setNewNodeFromId(nodeId);
-                    // setShowNewNodeModal(true);
-                    // },
-                },
-                className: 'configure-your-ai-analyzer',
-            },
-            {
-                id: '3',
-                position: { x: 600, y: 100 },
-                type: 'textNode',
-                data: {
-                    label: 'Automate CRM Record',
-                    text: '',
-                    onThreeDots: () => { setOpenAutomateCrm(true) },
-                    // onRequestAdd: (event: React.MouseEvent, nodeId: string) => {
-                    //     // stop the node-click
-                    //     event.stopPropagation();
-                    //     // compute where on the canvas they clicked
-                    //     const { clientX, clientY } = event;
-                    //     const pos = screenToFlowPosition({ x: clientX, y: clientY });
-                    //     setNewNodePosition(pos);
-                    //     setNewNodeFromId(nodeId);
-                    //     setShowNewNodeModal(true);
-                    // },
-                },
-                className: 'automate-crm-record',
-            },
-            {
-                id: '4', position: { x: 900, y: 100 },
-                type: 'textNode',
-                data: {
-                    label: 'Qualified lead conversion',
-                    onThreeDots: () => { openQualified() },
-                    text: <>
-                        Hi, I am John, Please Schedule call...
-                        <a href="" className="inline-flex text-brand-600 text-xs font-normal hover:underline">Calendly/dummylink.com</a>
-                    </>,
-                    // onRequestAdd: (event: React.MouseEvent, nodeId: string) => {
-                    //     // stop the node-click
-                    //     event.stopPropagation();
-                    //     // compute where on the canvas they clicked
-                    //     const { clientX, clientY } = event;
-                    //     const pos = screenToFlowPosition({ x: clientX, y: clientY });
-                    //     setNewNodePosition(pos);
-                    //     setNewNodeFromId(nodeId);
-                    //     setShowNewNodeModal(true);
-                    // },
-                },
-                className: 'qualified-lead-conversion',
-            },
-        ]);
+
 
         const [edges, setEdges, onEdgesChange] = useEdgesState([
             { id: 'e1-2', source: '1', target: '2', style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } },
@@ -527,7 +546,6 @@ const AddAiAgentWorkFlowPage = () => {
                             <div className="flex justify-end relative z-1">
                                 <button
                                     onClick={handleStart}
-                                    disabled={!allDone || !selectedChannel}
                                     type="button"
                                     className="start-now-btn py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
                                 >Start Now</button>

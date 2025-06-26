@@ -35,6 +35,7 @@ const TextNode = ({ id, data, className }: any) => {
                     {/* <img src="/images/icons/cross-white-icon.svg" alt="" className="w-4 mr-1"/> Failed */}
                     {/* bg-warning-400 <img src="/images/icons/info-white-icon.svg" alt="" className="w-4 mr-1"/> Skipped */}
                 </span>
+                {data.error && ( <div className="text-red-500 text-sm mt-1"> {data.error} </div> )}
             </div>
             <Handle type="source" position={Position.Right} style={{ background: themeColor, width: 10, height: 10, borderRadius: 7 }} />
             <Handle type="target" position={Position.Left} style={{ background: themeColor, width: 10, height: 10, borderRadius: 7 }} />
