@@ -48,7 +48,7 @@ export const ThemeSwitcher2 = ({
         <button
             onClick={() => setTheme("system")}
             className={cn(
-                "flex items-center justify-center w-[24px] h-[24px] rounded-full cursor-pointer transition-colors duration-200",
+                "flex items-center justify-center w-[20px] h-[20px] rounded-full cursor-pointer transition-colors duration-200 outline-none",
                 theme === "system"
                     ? "bg-gray-200 dark:bg-white [&>svg]:text-gray-700 dark:[&>svg]:text-[var(--background)]"
                     : "hover:bg-gray-200 dark:hover:bg-white hover:[&>svg]:text-gray-700 hover:dark:[&>svg]:text-[var(--background)]",
@@ -60,7 +60,7 @@ export const ThemeSwitcher2 = ({
         <button
             onClick={() => setTheme("light")}
             className={cn(
-                "flex items-center justify-center w-[24px] h-[24px] rounded-full cursor-pointer transition-colors duration-200",
+                "flex items-center justify-center w-[20px] h-[20px] rounded-full cursor-pointer transition-colors duration-200 outline-none",
                 theme === "light"
                     ? "bg-gray-200 dark:bg-white [&>svg]:text-gray-700 dark:[&>svg]:text-[var(--background)]"
                     : "hover:bg-gray-200 dark:hover:bg-white hover:[&>svg]:text-gray-700 hover:dark:[&>svg]:text-[var(--background)]",
@@ -71,7 +71,7 @@ export const ThemeSwitcher2 = ({
         </button>
         <button
             onClick={() => setTheme("dark")}
-            className={`flex items-center justify-center w-[24px] h-[24px] rounded-full cursor-pointer transition-colors duration-200
+            className={`flex items-center justify-center w-[20px] h-[20px] rounded-full cursor-pointer transition-colors duration-200 outline-none
     ${theme === "dark"
                 ? "bg-gray-200 dark:bg-white [&>svg]:text-gray-700 dark:[&>svg]:text-[var(--background)]"
                 : "hover:bg-gray-200 dark:hover:bg-white hover:[&>svg]:text-gray-700 hover:dark:[&>svg]:text-[var(--background)]"}`}

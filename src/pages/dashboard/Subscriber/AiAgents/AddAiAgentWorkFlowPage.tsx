@@ -510,9 +510,6 @@ const AddAiAgentWorkFlowPage = () => {
 
                     {/* RIGHT PANEL */}
                     <div className="w-full max-h-screen overflow-auto px-8 pt-2 pb-8">
-                        <div className="flex justify-end sticky z-9 top-0 mb-4">
-                            <ThemeSwitcher2 />
-                        </div>
                         <div className="flex items-center pb-5">
                             <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Template 3</h2>
                             <div className="ml-auto">
