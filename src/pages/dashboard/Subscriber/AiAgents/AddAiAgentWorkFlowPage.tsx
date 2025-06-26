@@ -204,7 +204,7 @@ const AddAiAgentWorkFlowPage = () => {
 
 
     const handleStart = () => {
-        if (!selectedChannel) return setChannelError("Please select a connector channel before proceeding.");
+        if (!selectedChannel) setChannelError("Please select a connector channel before proceeding.");
 
         setNodes(prev => {
             return (prev.map(n => {
@@ -218,7 +218,7 @@ const AddAiAgentWorkFlowPage = () => {
             }) as typeof prev)
         })
 
-        if (!(whatsappDone && configureDone && crmDone && qualifiedDone)) {
+        if (!(whatsappDone && configureDone && crmDone && qualifiedDone && selectedChannel)) {
             return;
         }
         setChannelError(null)
