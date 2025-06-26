@@ -186,7 +186,10 @@ const AddAiAgentInitializationPage = () => {
                                 />
                             </div>
                             <div className="flex items-center justify-center">
-                                <button disabled={isSubmitting || uploading || isLoading} type="submit" className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none min-w-90">
+                                <button disabled={isSubmitting || uploading || isLoading} type="submit" className="inline-flex items-center justify-center py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none min-w-90">
+                                    {(isSubmitting || uploading || isLoading) && (
+                                        <div className="inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                                    )}
                                     {uploading ? "Uploading…" : isLoading ? "Saving…" : "Next"}
                                 </button>
                             </div>
