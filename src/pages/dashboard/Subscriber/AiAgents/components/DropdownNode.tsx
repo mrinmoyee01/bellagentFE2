@@ -85,10 +85,19 @@ export const DropdownNode = ({ data, className }: any) => {
                 <span style={{ fontSize: 12 }}>▼</span>
             </div>
             <div className="pt-3 mt-auto">
-                <span className="inline-flex items-center bg-blue text-white text-xs px-2.5 py-1.5 rounded-[10px]">
+                {/* <span className="inline-flex items-center bg-blue text-white text-xs px-2.5 py-1.5 rounded-[10px]">
                     <img src="/images/icons/running-icon.svg" alt="" className="w-4 mr-1" /> Running
-                </span>
-                {data.error && ( <div className="text-red-500 text-sm mt-1"> {data.error} </div> )}
+                </span> */}
+                {/* <span className="inline-flex items-center bg-warning-400 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
+                    <img src="/images/icons/info-white-icon.svg" alt="" className="w-4 mr-1" /> Skipped
+                </span> */}
+                {!data.error && <span className="inline-flex items-center bg-success-700 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
+                    <img src="/images/icons/circle-check-icon.svg" alt="" className="w-4 mr-1" />  Complete
+                </span>}
+                {data.error && <span className="inline-flex items-center bg-error-500 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
+                    <img src="/images/icons/cross-white-icon.svg" alt="" className="w-4 mr-1" /> Failed
+                </span>}
+                {/* {data.error && (<div className="text-red-500 text-sm mt-1"> {data.error} </div>)} */}
             </div>
 
             {open &&

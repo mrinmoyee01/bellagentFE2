@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useEffect } from 'react';
+import { CustomTextArea } from '@/components';
 
 export interface ConfigureAnalyzerDialogProps {
     open: boolean;
@@ -48,23 +49,12 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
             <DialogTitle>Configure your AI Analyzer</DialogTitle>
             <DialogContent>
                 <form onSubmit={handleSubmit(submit)} noValidate>
-                    <div className="mb-4">
-                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Prompt</label>
-                        <div>
-                            {/* <div className="w-full h-86 overflow-auto px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"> */}
-                            {/* <pre className="text-gray-500 dark:text-gray-200 text-sm font-normal !leading-[24px] whitespace-pre-wrap">{value}</pre> */}
-                            {/* </div> */}
-                            <div className="w-full h-86 overflow-auto px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <textarea
-                                    className="text-gray-500 dark:text-gray-200 text-sm font-normal !leading-[24px] whitespace-pre-wrap"
-                                    {...register('prompt')}
-                                    rows={10}
-                                />
-
-                            </div>
-                        </div>
-                        {errors.prompt?.message && <p style={{ color: 'red' }}>{errors.prompt?.message}</p>}
-                    </div>
+                    <CustomTextArea
+                        label='Prompt'
+                        {...register('prompt')}
+                        className='h-86 w-full'
+                    />
+                    {errors.prompt?.message && <p style={{ color: 'red' }}>{errors.prompt?.message}</p>}
                     <div className="flex justify-center">
                         <button
                             type="submit"
