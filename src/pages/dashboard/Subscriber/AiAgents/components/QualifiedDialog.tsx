@@ -22,6 +22,7 @@ export const QualifiedDialog: React.FC<QualifiedDialogProps> = ({ noteValue, onC
     const { register, handleSubmit, formState: { errors, isValid }, } = useForm<LinkForm>({
         resolver: zodResolver(linkSchema),
         mode: 'onBlur',
+        defaultValues: { link: 'Calendly/dummylink.com' }
     })
 
     const submit = (data: LinkForm) => {
@@ -43,7 +44,7 @@ export const QualifiedDialog: React.FC<QualifiedDialogProps> = ({ noteValue, onC
     >
         <DialogTitle>Qualified lead conversion</DialogTitle>
         <DialogContent>
-             <form onSubmit={handleSubmit(submit)} noValidate>
+            <form onSubmit={handleSubmit(submit)} noValidate>
                 <div className="mb-4">
                     <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Link</label>
                     <div>
@@ -51,7 +52,6 @@ export const QualifiedDialog: React.FC<QualifiedDialogProps> = ({ noteValue, onC
                             {...register('link')}
                             type="text"
                             placeholder="Enter link"
-                            value="Calendly/dummylink.com"
                             className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
                     </div>
                     {errors.link?.message && <p style={{ color: 'red' }}>{errors.link?.message}</p>}
@@ -67,7 +67,7 @@ export const QualifiedDialog: React.FC<QualifiedDialogProps> = ({ noteValue, onC
                 <button
                     type="submit"
                     disabled={!isValid}
-                    className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none" onClick={onSubmit}>Submit</button>
+                    className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Submit</button>
             </form>
         </DialogContent>
     </Dialog>

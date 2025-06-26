@@ -42,7 +42,7 @@ export const WhatsAppLoginDialog: React.FC<WhatsAppLoginDialogProps> = ({ open, 
                         <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Enter Phone number</label>
                         <div>
                             <input
-                                type="number"
+                                // type="number"
                                 placeholder="+1  000 000 0000"
                                 className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500  appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                                 {...register('phone')}

@@ -23,6 +23,7 @@ export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({
     const { register, handleSubmit, formState: { errors, isValid }, } = useForm<EmailForm>({
         resolver: zodResolver(emailSchema),
         mode: 'onBlur',
+        defaultValues: { email: '' },
     })
 
     

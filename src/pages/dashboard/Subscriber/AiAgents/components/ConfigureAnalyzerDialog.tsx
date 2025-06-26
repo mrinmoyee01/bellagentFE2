@@ -3,6 +3,7 @@ import { Dialog, DialogTitle, DialogContent, } from '@mui/material';
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { useEffect } from 'react';
 
 export interface ConfigureAnalyzerDialogProps {
     open: boolean;
@@ -17,7 +18,7 @@ const promptSchema = z.object({
 type PromptForm = z.infer<typeof promptSchema>
 
 export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = ({ open, prompt = '', onClose, onSubmit }) => {
-    const { register, handleSubmit, formState: { errors, isValid }, } = useForm<PromptForm>({
+    const { register, handleSubmit, formState: { errors, isValid }, reset } = useForm<PromptForm>({
         resolver: zodResolver(promptSchema),
         mode: 'onChange',
         defaultValues: { prompt },
@@ -26,6 +27,10 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
     const submit = (data: PromptForm) => {
         onSubmit(data.prompt)
     }
+
+    useEffect(() => {
+        if (open) reset({ prompt });
+    }, [open, prompt, reset]);
 
 
     return (

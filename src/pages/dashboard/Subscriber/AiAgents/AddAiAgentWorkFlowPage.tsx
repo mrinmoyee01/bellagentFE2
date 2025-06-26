@@ -525,7 +525,12 @@ const AddAiAgentWorkFlowPage = () => {
                         <div className="flex flex-col min-h-full w-full bg-[#F5F5F5] dark:bg-[#1e1e1e] px-8 pt-8 relative">
                             <div className="absolute z-0 top-0 left-0 w-full h-full bg-[url('/images/dot-bg.svg')] bg-repeat opacity-100 dark:opacity-20"></div>
                             <div className="flex justify-end relative z-1">
-                                <button onClick={handleStart} type="button" className="start-now-btn py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Start Now</button>
+                                <button
+                                    onClick={handleStart}
+                                    disabled={!allDone || !selectedChannel}
+                                    type="button"
+                                    className="start-now-btn py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
+                                >Start Now</button>
                             </div>
                             <div className="flex justify-end relative z-1">
                                 <FormControl error={!!channelError}><FormHelperText> {channelError} </FormHelperText> </FormControl>
