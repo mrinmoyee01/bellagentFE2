@@ -64,7 +64,8 @@ const AddAiAgentInitializationPage = () => {
             if (selectedFile) {
                 setUploading(true);
                 try {
-                    const filename = selectedFile.name.replace(/\.[^\.]+$/, "");
+                    const fileRegex = /\.[^.]+$/
+                    const filename = selectedFile.name.replace(fileRegex, "");
                     const ext = selectedFile.name.split(".").pop()!;
 
                     const { data: { presignedUrl, publicUrl } } = await getUploadUrl({
