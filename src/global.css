@@ -353,6 +353,44 @@ html.light {
         color: var(--success-950);
     }
 
+    /* ERROR */
+    .text-error-25 {
+        color: var(--error-25);
+    }
+    .text-error-50 {
+        color: var(--error-50);
+    }
+    .text-error-100 {
+        color: var(--error-100);
+    }
+    .text-error-200 {
+        color: var(--error-200);
+    }
+    .text-error-300 {
+        color: var(--error-300);
+    }
+    .text-error-400 {
+        color: var(--error-400);
+    }
+    .text-error-500 {
+        color: var(--error-500);
+    }
+    .text-error-600 {
+        color: var(--error-600);
+    }
+    .text-error-700 {
+        color: var(--error-700);
+    }
+    .text-error-800 {
+        color: var(--error-800);
+    }
+    .text-error-900 {
+        color: var(--error-900);
+    }
+    .text-error-950 {
+        color: var(--error-950);
+    }
+
     /* WARNING */
     .text-warning-25{
         color: var(--warning-25);

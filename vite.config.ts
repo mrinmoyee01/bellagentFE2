@@ -24,7 +24,7 @@ export default defineConfig({
   build: {
     chunkSizeWarningLimit: 800, // Raise threshold from 500KB → 800KB
     rollupOptions: {
-      output: {
+      /*output: {
         manualChunks: {
           react: ['react', 'react-dom', 'react-router-dom'],
           redux: ['@reduxjs/toolkit', 'react-redux', 'redux-persist'],
@@ -32,7 +32,7 @@ export default defineConfig({
           motion: ['framer-motion'],
           utils: ['clsx', 'jwt-decode'],
         },
-      },
+      },*/
     },
   },
 });
