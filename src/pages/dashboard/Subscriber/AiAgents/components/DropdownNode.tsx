@@ -132,17 +132,13 @@ export const DropdownNode = ({ data, className }: Props) => {
                 }}
             >
                 <span className="flex items-center gap-2 text-md font-semibold text-gray-900 dark:text-white">
-                    <span
-                        className={`w-2 h-2 rounded-full ${
-                            selectedOption?.status ? 'bg-green-500' : 'bg-red-500'
-                        }`}
-                    ></span>
-                                    {selectedOption?.icon && typeof selectedOption.icon === 'string' ? (
-                                        <img src={selectedOption.icon} alt={selectedOption.label} style={{ width: iconSize, height: iconSize }} />
-                                    ) : (
-                                        selectedOption?.icon
-                                    )}
-                                    <span style={{ fontSize }}>{selectedOption?.label || 'Select Channel'}</span>
+                    {/* <span className={`w-2 h-2 rounded-full ${selectedOption?.status ? 'bg-green-500' : 'bg-red-500'}`} ></span> */}
+                    {selectedOption?.icon && typeof selectedOption.icon === 'string' ? (
+                        <img src={selectedOption.icon} alt={selectedOption.label} style={{ width: iconSize, height: iconSize }} />
+                    ) : (
+                        selectedOption?.icon
+                    )}
+                    <span style={{ fontSize }}>{selectedOption?.label || 'Select Channel'}</span>
                 </span>
                 <span className="text-xs">▼</span>
             </div>
@@ -151,12 +147,12 @@ export const DropdownNode = ({ data, className }: Props) => {
             <div className="pt-3 mt-auto">
                 {!data.error ? (
                     <span className="inline-flex items-center bg-success-700 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
-            <img src="/images/icons/circle-check-icon.svg" alt="" className="w-4 mr-1" /> Complete
-          </span>
+                        <img src="/images/icons/circle-check-icon.svg" alt="" className="w-4 mr-1" /> Complete
+                    </span>
                 ) : (
                     <span className="inline-flex items-center bg-error-500 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
-            <img src="/images/icons/cross-white-icon.svg" alt="" className="w-4 mr-1" /> Failed
-          </span>
+                        <img src="/images/icons/cross-white-icon.svg" alt="" className="w-4 mr-1" /> Failed
+                    </span>
                 )}
             </div>
 

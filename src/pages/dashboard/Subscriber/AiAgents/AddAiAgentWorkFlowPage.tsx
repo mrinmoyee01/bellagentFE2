@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useRef, useState} from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
     applyNodeChanges,
@@ -12,17 +12,18 @@ import { ConfirmationModal } from '@/components/ConfirmationModal';
 import { pagePaths } from '@/configs/pagePaths';
 
 import { useIntegrationApp } from '@integration-app/react';
-import type { Integration } from '@integration-app/sdk';
+// import type { Integration } from '@integration-app/sdk';
 
-import {WhatsAppLoginDialog} from "@/pages/dashboard/Subscriber/AiAgents/components/WhatsAppLoginDialog.tsx";
-import {AutomateCrmDialog} from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateCrmDialog.tsx";
-import {QualifiedDialog} from "@/pages/dashboard/Subscriber/AiAgents/components/QualifiedDialog.tsx";
-import {ConfigureAnalyzerDialog} from "@/pages/dashboard/Subscriber/AiAgents/components/ConfigureAnalyzerDialog.tsx";
-import {AutomateRecordDialog} from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateRecordDialog.tsx";
-import {DagEngineCore} from "@/pages/dashboard/Subscriber/AiAgents/components/DagEngineCore.tsx";
-import {AutoCloseModal} from "@/components/ui/AutoCloseModal.tsx";
+import { WhatsAppLoginDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/WhatsAppLoginDialog.tsx";
+import { AutomateCrmDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateCrmDialog.tsx";
+import { QualifiedDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/QualifiedDialog.tsx";
+import { ConfigureAnalyzerDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/ConfigureAnalyzerDialog.tsx";
+import { AutomateRecordDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateRecordDialog.tsx";
+import { DagEngineCore } from "@/pages/dashboard/Subscriber/AiAgents/components/DagEngineCore.tsx";
+import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
 import introJs from "intro.js";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
+import { useGetConnectorChannelsQuery } from '@/store/api/connectorChannelApi';
 
 const template1ChannelKeys = [
     'whatsapp',
@@ -33,16 +34,73 @@ const template1ChannelKeys = [
     'website_chatbot',
 ];
 
+const predefinedCustomChannels = [
+    {
+        label: 'Facebook',
+        value: 'facebook',
+        type: 'custom',
+        icon: '/images/icons/facebook-icon.svg',
+        onClick: () => console.log('Handle Facebook connection'),
+        status: false, // 🔴 not connected by default
+    },
+    {
+        label: 'Messenger',
+        value: 'messenger',
+        type: 'custom',
+        icon: '/images/icons/messenger-icon.svg',
+        onClick: () => console.log('Handle Messenger connection'),
+        status: false,
+    },
+    {
+        label: 'Instagram',
+        value: 'instagram',
+        type: 'custom',
+        icon: '/images/icons/instagram-icon.svg',
+        onClick: () => console.log('Handle Instagram connection'),
+        status: false,
+    },
+    {
+        label: 'Website Chatbot',
+        value: 'website_chatbot',
+        type: 'custom',
+        icon: '/images/icons/chatbot-icon.svg',
+        onClick: () => console.log('Handle Website Chatbot setup'),
+        status: false,
+    },
+];
+
 
 const AddAiAgentWorkFlowPage = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+    const { data: connectorChannels = [], isLoading: channelsLoading, isError: channelsError, } = useGetConnectorChannelsQuery();
+    console.log(channelsError)
+
+    const allChannels = useMemo(() => {
+        // Map your connectorChannels → the shape your dropdown expects
+        const apiChannels = connectorChannels.map((item) => ({
+            label: item.app.name,
+            value: item.app.key.toLowerCase(),
+            type: item.app.type,
+            icon: item.app.displayImage,
+            onClick: () => handleConnect(item.app.integrationAppId),
+            status: true,
+        }));
+
+        // merge and sort/filter by your template1ChannelKeys
+        const combined = [...predefinedCustomChannels, ...apiChannels];
+        return template1ChannelKeys
+            .map(key => combined.find(ch => ch.value === key))
+            .filter(Boolean) as typeof combined;
+    }, [connectorChannels]);
+
+
 
     const hasRunIntro = useRef<boolean>(false);
     const integrationApp = useIntegrationApp();
 
     const [loading, setLoading] = useState<boolean>(true);
-    const [channelOptions, setChannelOptions] = useState<any[]>([]);
+    // const [channelOptions, setChannelOptions] = useState<any[]>([]);
     const [nodes, setNodes] = useState<Node[]>([
         {
             id: '1',
@@ -50,10 +108,11 @@ const AddAiAgentWorkFlowPage = () => {
             position: { x: 0, y: 200 },
             data: {
                 label: 'Select Channel',
-                channelOptions,
+                channelOptions: allChannels,
                 onChange: (value: string) => {
                     setSelectedChannel(value);
-                    const selected = channelOptions.find((item) => item.value === value);
+                    console.log(value)
+                    const selected = allChannels.find((item) => item.value === value);
                     if (selected?.onClick) selected.onClick();
 
                     setNodes((prev) =>
@@ -155,73 +214,40 @@ const AddAiAgentWorkFlowPage = () => {
         navigate(`${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
     };
 
-
+    
 
     useEffect(() => {
         const loadChannels = async () => {
             try {
-                const resp = await integrationApp.integrations.find({ limit: 100 });
+                // const resp = await integrationApp.integrations.find({ limit: 100 });
 
-                const integrationAppChannels = await Promise.all(
-                    resp.items.map(async (integration: Integration) => {
-                        const conns = await integrationApp.connections.find({
-                            integrationId: integration.id,
-                        });
-                        const isConnected = conns.items.some((c) => !c.disconnected);
+                // const integrationAppChannels = await Promise.all(
+                //     resp.items.map(async (integration: Integration) => {
+                //         const conns = await integrationApp.connections.find({
+                //             integrationId: integration.id,
+                //         });
+                //         const isConnected = conns.items.some((c) => !c.disconnected);
 
-                        return {
-                            label: integration.name,
-                            value: integration.key,
-                            type: 'integration_app',
-                            icon: integration.logoUri,
-                            onClick: () => handleConnect(integration.id),
-                            status: isConnected, // ✅ green = connected
-                        };
-                    })
-                );
+                //         return {
+                //             label: integration.name,
+                //             value: integration.key,
+                //             type: 'integration_app',
+                //             icon: integration.logoUri,
+                //             onClick: () => handleConnect(integration.id),
+                //             status: isConnected, // ✅ green = connected
+                //         };
+                //     })
+                // );
 
-                const predefinedCustomChannels = [
-                    {
-                        label: 'Facebook',
-                        value: 'facebook',
-                        type: 'custom',
-                        icon: '/images/icons/facebook-icon.svg',
-                        onClick: () => console.log('Handle Facebook connection'),
-                        status: false, // 🔴 not connected by default
-                    },
-                    {
-                        label: 'Messenger',
-                        value: 'messenger',
-                        type: 'custom',
-                        icon: '/images/icons/messenger-icon.svg',
-                        onClick: () => console.log('Handle Messenger connection'),
-                        status: false,
-                    },
-                    {
-                        label: 'Instagram',
-                        value: 'instagram',
-                        type: 'custom',
-                        icon: '/images/icons/instagram-icon.svg',
-                        onClick: () => console.log('Handle Instagram connection'),
-                        status: false,
-                    },
-                    {
-                        label: 'Website Chatbot',
-                        value: 'website_chatbot',
-                        type: 'custom',
-                        icon: '/images/icons/chatbot-icon.svg',
-                        onClick: () => console.log('Handle Website Chatbot setup'),
-                        status: false,
-                    },
-                ];
 
-                const allChannels = [...predefinedCustomChannels, ...integrationAppChannels];
 
-                const filteredAndSorted = template1ChannelKeys
-                    .map((key) => allChannels.find((channel) => channel.value === key))
-                    .filter(Boolean); // remove any undefined values
+                // const allChannels = [...predefinedCustomChannels, ...integrationAppChannels];
 
-                setChannelOptions(filteredAndSorted);
+                // const filteredAndSorted = template1ChannelKeys
+                //     .map((key) => allChannels.find((channel) => channel.value === key))
+                //     .filter(Boolean); // remove any undefined values
+
+                // setChannelOptions(filteredAndSorted);
             } catch (err) {
                 console.error('Couldn’t load integrations', err);
             } finally {
@@ -230,7 +256,7 @@ const AddAiAgentWorkFlowPage = () => {
         };
 
         loadChannels();
-    // }, [handleConnect, integrationApp.integrations]);
+        // }, [handleConnect, integrationApp.integrations]);
     }, []);
 
     useEffect(() => {
@@ -304,7 +330,7 @@ const AddAiAgentWorkFlowPage = () => {
             clearTimeout(timeout);
             document.head.removeChild(style);
         };
-    }, [loading ]);
+    }, [loading]);
 
     return (
         <ReactFlowProvider>
@@ -316,34 +342,34 @@ const AddAiAgentWorkFlowPage = () => {
                     </button>
                 </div>
             </div>
-            {loading ? (
+            {channelsLoading ? (
                 <div className="min-h-[400px] flex items-center justify-center">
                     <SectionLazyLoader />
                 </div>
             ) : (
                 <div className="min-h-full w-full bg-[#F5F5F5] dark:bg-[#1e1e1e] relative">
-                {/* Absolute positioned top-right button + error */}
-                <div className="absolute top-8 right-8 z-10 flex flex-col items-end space-y-2">
-                    <button
-                        onClick={handleStart}
-                        type="button"
-                        className="start-now-btn py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-                    >
-                        Start Now
-                    </button>
-                    <AutoCloseModal
-                        open={!!channelError}
-                        message={channelError}
-                        type={'error'}
-                        onClose={() => setChannelError(null)}
-                    />
+                    {/* Absolute positioned top-right button + error */}
+                    <div className="absolute top-8 right-8 z-10 flex flex-col items-end space-y-2">
+                        <button
+                            onClick={handleStart}
+                            type="button"
+                            className="start-now-btn py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
+                        >
+                            Start Now
+                        </button>
+                        <AutoCloseModal
+                            open={!!channelError}
+                            message={channelError}
+                            type={'error'}
+                            onClose={() => setChannelError(null)}
+                        />
+                    </div>
+                    <div className="flex flex-col h-full justify-center flex-1 items-center relative z-1">
+                        <div className="w-full relative">
+                            <DagEngineCore nodes={nodes} setNodes={setNodes} onNodesChange={onNodesChange} channelOptions={allChannels} />
+                        </div>
+                    </div>
                 </div>
-                <div className="flex flex-col h-full justify-center flex-1 items-center relative z-1">
-                <div className="w-full relative">
-                    <DagEngineCore nodes={nodes} setNodes={setNodes} onNodesChange={onNodesChange} channelOptions={channelOptions}/>
-                </div>
-            </div>
-            </div>
             )}
 
             {/* DIALOGS */}
@@ -352,7 +378,7 @@ const AddAiAgentWorkFlowPage = () => {
             <AutomateCrmDialog open={dialogStates.crm} onClose={() => setDialogStates((d) => ({ ...d, crm: false }))} onSubmit={() => handleDialogSubmit('crm')} />
             <QualifiedDialog open={dialogStates.qualified} onClose={() => setDialogStates((d) => ({ ...d, qualified: false }))} noteValue={''} onSubmit={() => handleDialogSubmit('qualified')} />
             <AutomateRecordDialog open={dialogStates.record} onClose={() => setDialogStates((d) => ({ ...d, record: false }))} onSubmit={() => setDialogStates((d) => ({ ...d, record: false }))} lead={{ name: 'John Doe', sourceChannel: 'WhatsApp', qualificationScore: 30, identifier: '+1 888 222 9999', summary: '' }} />
-            <ConfirmationModal open={false} title="Confirm Delete" description="Are you sure you want to delete this node?" confirmText="Confirm" cancelText="Cancel" loading={false} onConfirm={() => {}} onCancel={() => {}} />
+            <ConfirmationModal open={false} title="Confirm Delete" description="Are you sure you want to delete this node?" confirmText="Confirm" cancelText="Cancel" loading={false} onConfirm={() => { }} onCancel={() => { }} />
         </ReactFlowProvider>
     );
 };

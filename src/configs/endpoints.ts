@@ -43,11 +43,11 @@ export const API_MASTER_DATA_PATHS = {
     },
 
     CONNECTOR_CHANNELS: {
-        GET_ALL: { path: "/master-data/connector-channels", method: "GET" },
-        CREATE: { path: "/master-data/connector-channels", method: "POST" },
-        GET_ONE: (id: string) => ({ path: `/master-data/connector-channels/${id}`, method: "GET" }),
-        UPDATE: (id: string) => ({ path: `/master-data/connector-channels/${id}`, method: "PATCH" }),
-        DELETE: (id: string) => ({ path: `/master-data/connector-channels/${id}`, method: "DELETE" }),
+        GET_ALL: { path: "/template-engine/template-apps", method: "GET" },
+        CREATE: { path: "/template-engine/template-apps", method: "POST" },
+        GET_ONE: (id: string) => ({ path: `/template-engine/template-apps/${id}`, method: "GET" }),
+        UPDATE: (id: string) => ({ path: `/template-engine/template-apps/${id}`, method: "PATCH" }),
+        DELETE: (id: string) => ({ path: `/template-engine/template-apps/${id}`, method: "DELETE" }),
     },
 
 } as const;
