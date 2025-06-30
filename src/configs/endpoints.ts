@@ -108,3 +108,16 @@ export const API_TEMPLATE_PATHS = {
     UPDATE: (id: string) => ({ path: `/template-engine/templates/${id}`, method: "PATCH" }),
     DELETE: (id: string) => ({ path: `/template-engine/templates/${id}`, method: "DELETE" }),
 } as const;
+
+export const API_CONNECTOR_CHANNELS = {
+  GET_ALL: { path: "/template-engine/template-apps", method: "GET" },
+  CREATE: { path: "/template-engine/template-apps", method: "POST" },
+  GET_ONE: (id: string) => ({ path: `/template-engine/template-apps/${id}`, method: "GET" }),
+  UPDATE: (id: string) => ({ path: `/template-engine/template-apps/${id}`, method: "PATCH" }),
+  DELETE: (id: string) => ({ path: `/template-engine/template-apps/${id}`, method: "DELETE" }),
+
+  BY_TEMPLATE: (templateId: string) => ({
+    path: `/template-engine/template-apps/by-template/${templateId}`,
+    method: "GET",
+  }),
+} as const;
