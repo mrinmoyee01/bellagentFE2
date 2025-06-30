@@ -230,7 +230,8 @@ const AddAiAgentWorkFlowPage = () => {
         };
 
         loadChannels();
-    }, [handleConnect, integrationApp.integrations]);
+    // }, [handleConnect, integrationApp.integrations]);
+    }, []);
 
     useEffect(() => {
         if (loading || hasRunIntro.current) return;
