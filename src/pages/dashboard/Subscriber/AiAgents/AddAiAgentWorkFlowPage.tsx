@@ -11,8 +11,9 @@ import 'intro.js/introjs.css';
 import { ConfirmationModal } from '@/components/ConfirmationModal';
 import { pagePaths } from '@/configs/pagePaths';
 
-import { useIntegrationApp } from '@integration-app/react';
+// import { useIntegrationApp } from '@integration-app/react';
 // import type { Integration } from '@integration-app/sdk';
+import { IntegrationAppClient } from "@integration-app/sdk";
 
 import { WhatsAppLoginDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/WhatsAppLoginDialog.tsx";
 import { AutomateCrmDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateCrmDialog.tsx";
@@ -79,7 +80,7 @@ const AddAiAgentWorkFlowPage = () => {
     const integrationCustomerId = new URLSearchParams(location.search).get("integrationCustomerId")!;
     // const { data: connectorChannels = [], isLoading: channelsLoading, isError: channelsError, } = useGetConnectorChannelsQuery();
     const { data: connectorChannels = [], isLoading: channelsLoading, isError: channelsError, } = useGetTemplateAppsByTemplateQuery(templateId);
-    const [generateToken, { isLoading : loadingToken }] = useGenerateCustomerTokenMutation();
+    const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
 
     console.log(channelsError)
 
@@ -104,7 +105,14 @@ const AddAiAgentWorkFlowPage = () => {
 
 
     const hasRunIntro = useRef<boolean>(false);
-    const integrationApp = useIntegrationApp();
+
+    const fetchToken = useCallback(async (): Promise<string> => {
+        const { token } = await generateToken({ customerId: integrationCustomerId }).unwrap();
+        return token;
+    }, [integrationCustomerId]);
+
+
+    const integrationApp = new IntegrationAppClient({ fetchToken });
 
     const [loading, setLoading] = useState<boolean>(true);
     // const [channelOptions, setChannelOptions] = useState<any[]>([]);
@@ -221,18 +229,9 @@ const AddAiAgentWorkFlowPage = () => {
         navigate(`${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
     };
 
-    const getIntegrationToken = async () => {
-        try {
-            const result = await generateToken({ customerId: integrationCustomerId }).unwrap();
-            console.log("Generated token:", result.token);
-        } catch (err) {
-            console.error("Token generation failed:", err);
-        }
-    }
-
     const loadChannels = async () => {
         try {
-            // const resp = await integrationApp.integrations.find({ limit: 100 });
+            const resp = await integrationApp.integrations.find({ limit: 100 });
 
             // const integrationAppChannels = await Promise.all(
             //     resp.items.map(async (integration: Integration) => {
@@ -271,7 +270,6 @@ const AddAiAgentWorkFlowPage = () => {
 
     useEffect(() => {
         loadChannels();
-        getIntegrationToken()
         // }, [handleConnect, integrationApp.integrations]);
     }, []);
 
