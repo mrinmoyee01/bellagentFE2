@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
     applyNodeChanges,
@@ -12,7 +12,7 @@ import { ConfirmationModal } from '@/components/ConfirmationModal';
 import { pagePaths } from '@/configs/pagePaths';
 
 // import { useIntegrationApp } from '@integration-app/react';
-// import type { Integration } from '@integration-app/sdk';
+import type { Integration } from '@integration-app/sdk';
 import { IntegrationAppClient } from "@integration-app/sdk";
 
 import { WhatsAppLoginDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/WhatsAppLoginDialog.tsx";
@@ -25,7 +25,7 @@ import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
 import introJs from "intro.js";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 // import { useGetConnectorChannelsQuery } from '@/store/api/connectorChannelApi';
-import { useGetTemplateAppsByTemplateQuery } from '@/store/api/templateAppApi';
+// import { useGetTemplateAppsByTemplateQuery } from '@/store/api/templateAppApi';
 import { useGenerateCustomerTokenMutation } from '@/store/api/integrationAppApi';
 
 const template1ChannelKeys = [
@@ -76,31 +76,29 @@ const predefinedCustomChannels = [
 const AddAiAgentWorkFlowPage = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
-    const templateId = new URLSearchParams(location.search).get("templateId")!;
+    // const templateId = new URLSearchParams(location.search).get("templateId")!;
     const integrationCustomerId = new URLSearchParams(location.search).get("integrationCustomerId")!;
     // const { data: connectorChannels = [], isLoading: channelsLoading, isError: channelsError, } = useGetConnectorChannelsQuery();
-    const { data: connectorChannels = [], isLoading: channelsLoading, isError: channelsError, } = useGetTemplateAppsByTemplateQuery(templateId);
+    // const { data: connectorChannels = [], isLoading: channelsLoading, isError: channelsError, } = useGetTemplateAppsByTemplateQuery(templateId);
     const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
 
-    console.log(channelsError)
+    // const allChannels = useMemo(() => {
+    //     // Map your connectorChannels → the shape your dropdown expects
+    //     const apiChannels = connectorChannels.map((item) => ({
+    //         label: item.app.name,
+    //         value: item.app.key.toLowerCase(),
+    //         type: item.app.type,
+    //         icon: item.app.displayImage,
+    //         onClick: () => handleConnect(item.app.integrationAppId),
+    //         status: true,
+    //     }));
 
-    const allChannels = useMemo(() => {
-        // Map your connectorChannels → the shape your dropdown expects
-        const apiChannels = connectorChannels.map((item) => ({
-            label: item.app.name,
-            value: item.app.key.toLowerCase(),
-            type: item.app.type,
-            icon: item.app.displayImage,
-            onClick: () => handleConnect(item.app.integrationAppId),
-            status: true,
-        }));
-
-        // merge and sort/filter by your template1ChannelKeys
-        const combined = [...predefinedCustomChannels, ...apiChannels];
-        return template1ChannelKeys
-            .map(key => combined.find(ch => ch.value === key))
-            .filter(Boolean) as typeof combined;
-    }, [connectorChannels]);
+    //     // merge and sort/filter by your template1ChannelKeys
+    //     const combined = [...predefinedCustomChannels, ...apiChannels];
+    //     return template1ChannelKeys
+    //         .map(key => combined.find(ch => ch.value === key))
+    //         .filter(Boolean) as typeof combined;
+    // }, [connectorChannels]);
 
 
 
@@ -115,7 +113,7 @@ const AddAiAgentWorkFlowPage = () => {
     const integrationApp = new IntegrationAppClient({ fetchToken });
 
     const [loading, setLoading] = useState<boolean>(true);
-    // const [channelOptions, setChannelOptions] = useState<any[]>([]);
+    const [channelOptions, setChannelOptions] = useState<any[]>([]);
     const [nodes, setNodes] = useState<Node[]>([
         {
             id: '1',
@@ -123,11 +121,11 @@ const AddAiAgentWorkFlowPage = () => {
             position: { x: 0, y: 200 },
             data: {
                 label: 'Select Channel',
-                channelOptions: allChannels,
+                channelOptions: channelOptions,
                 onChange: (value: string) => {
                     setSelectedChannel(value);
                     console.log(value)
-                    const selected = allChannels.find((item) => item.value === value);
+                    const selected = channelOptions.find((item) => item.value === value);
                     if (selected?.onClick) selected.onClick();
 
                     setNodes((prev) =>
@@ -233,33 +231,33 @@ const AddAiAgentWorkFlowPage = () => {
         try {
             const resp = await integrationApp.integrations.find({ limit: 100 });
 
-            // const integrationAppChannels = await Promise.all(
-            //     resp.items.map(async (integration: Integration) => {
-            //         const conns = await integrationApp.connections.find({
-            //             integrationId: integration.id,
-            //         });
-            //         const isConnected = conns.items.some((c) => !c.disconnected);
+            const integrationAppChannels = await Promise.all(
+                resp.items.map(async (integration: Integration) => {
+                    const conns = await integrationApp.connections.find({
+                        integrationId: integration.id,
+                    });
+                    const isConnected = conns.items.some((c) => !c.disconnected);
 
-            //         return {
-            //             label: integration.name,
-            //             value: integration.key,
-            //             type: 'integration_app',
-            //             icon: integration.logoUri,
-            //             onClick: () => handleConnect(integration.id),
-            //             status: isConnected, // ✅ green = connected
-            //         };
-            //     })
-            // );
+                    return {
+                        label: integration.name,
+                        value: integration.key,
+                        type: 'integration_app',
+                        icon: integration.logoUri,
+                        onClick: () => handleConnect(integration.id),
+                        status: isConnected, // ✅ green = connected
+                    };
+                })
+            );
 
 
 
-            // const allChannels = [...predefinedCustomChannels, ...integrationAppChannels];
+            const allChannels = [...predefinedCustomChannels, ...integrationAppChannels];
 
-            // const filteredAndSorted = template1ChannelKeys
-            //     .map((key) => allChannels.find((channel) => channel.value === key))
-            //     .filter(Boolean); // remove any undefined values
+            const filteredAndSorted = template1ChannelKeys
+                .map((key) => allChannels.find((channel) => channel.value === key))
+                .filter(Boolean); // remove any undefined values
 
-            // setChannelOptions(filteredAndSorted);
+            setChannelOptions(filteredAndSorted);
         } catch (err) {
             console.error('Couldn’t load integrations', err);
         } finally {
@@ -356,7 +354,7 @@ const AddAiAgentWorkFlowPage = () => {
                     </button>
                 </div>
             </div>
-            {(channelsLoading || loadingToken) ? (
+            {(loadingToken) ? (
                 <div className="min-h-[400px] flex items-center justify-center">
                     <SectionLazyLoader />
                 </div>
@@ -380,7 +378,7 @@ const AddAiAgentWorkFlowPage = () => {
                     </div>
                     <div className="flex flex-col h-full justify-center flex-1 items-center relative z-1">
                         <div className="w-full relative">
-                            <DagEngineCore nodes={nodes} setNodes={setNodes} onNodesChange={onNodesChange} channelOptions={allChannels} />
+                            <DagEngineCore nodes={nodes} setNodes={setNodes} onNodesChange={onNodesChange} channelOptions={channelOptions} />
                         </div>
                     </div>
                 </div>
