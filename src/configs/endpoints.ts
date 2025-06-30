@@ -82,7 +82,7 @@ export const API_USER_DATA_PATHS = {
     },
 } as const;
 export const API_AI_AGENT_PATHS = {
-    CREATE_STEP_ONE: { path: "/ai-agent", method: "POST" },
+    CREATE_STEP_ONE: { path: "/template-engine/agents", method: "POST" },
     UPDATE_PERSONA: (id: string) => ({ path: `/ai-agent/${id}/persona`, method: "PATCH" }),
     // Step 2.1: (add a file‐upload separate endpoint here)
     // Step 3+4: (template/integration patches can go here)

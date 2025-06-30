@@ -88,7 +88,7 @@ const AddAiAgentInitializationPage = () => {
             const newAgent = await createStepOne({
                 name: data.agentName,
                 description: data.agentDescription,
-                profilePicUrl: avatarUrl,
+                profilePic: avatarUrl,
             }).unwrap();
             navigate(pagePaths.aiAgent.addPersona(newAgent.id))
         } catch (e) {

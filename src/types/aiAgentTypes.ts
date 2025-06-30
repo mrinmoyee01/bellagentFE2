@@ -9,7 +9,8 @@ export interface iAiAgent {
     crmMailId?: string;
     crmPayload?: Record<string, any>;
     calendyLink?: string;
-    profilePicUrl?: string;
+    profilePic?: string;
+    // profilePicUrl?: string;
     calendyNote?: string;
     isPublish: boolean;
     createdAt: string;
@@ -19,7 +20,7 @@ export interface iAiAgent {
 export interface iCreateAiAgentStepOneRequest {
     name: string;
     description: string;
-    profilePicUrl?: string
+    profilePic?: string
 }
 
 export interface iUpdatePersonaRequest {
