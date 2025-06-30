@@ -12,6 +12,8 @@ export interface iTemplateApp {
         name: string;
         slug: string;
         displayImage: string | null;
+        integrationAppId: string
+        type: "integration_app" | 'custom'
     };
     createdAt: string;
     updatedAt: string;

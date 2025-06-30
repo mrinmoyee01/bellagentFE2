@@ -23,7 +23,8 @@ import { DagEngineCore } from "@/pages/dashboard/Subscriber/AiAgents/components/
 import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
 import introJs from "intro.js";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
-import { useGetConnectorChannelsQuery } from '@/store/api/connectorChannelApi';
+// import { useGetConnectorChannelsQuery } from '@/store/api/connectorChannelApi';
+import { useGetTemplateAppsByTemplateQuery } from '@/store/api/templateAppApi';
 
 const template1ChannelKeys = [
     'whatsapp',
@@ -73,7 +74,9 @@ const predefinedCustomChannels = [
 const AddAiAgentWorkFlowPage = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
-    const { data: connectorChannels = [], isLoading: channelsLoading, isError: channelsError, } = useGetConnectorChannelsQuery();
+    const templateId = new URLSearchParams(location.search).get("templateId")!;
+    // const { data: connectorChannels = [], isLoading: channelsLoading, isError: channelsError, } = useGetConnectorChannelsQuery();
+    const { data: connectorChannels = [], isLoading: channelsLoading, isError: channelsError, } = useGetTemplateAppsByTemplateQuery(templateId);
     console.log(channelsError)
 
     const allChannels = useMemo(() => {
@@ -214,7 +217,7 @@ const AddAiAgentWorkFlowPage = () => {
         navigate(`${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
     };
 
-    
+
 
     useEffect(() => {
         const loadChannels = async () => {
