@@ -202,12 +202,27 @@ const AddAiAgentWorkFlowPage = () => {
             checkIframe();
         });
     };
-    const handleConnect = async (integrationId: string) => {
+    const handleConnect = async (integrationId: string, channelKey: string) => {
         setLoading(true);
         await integrationApp.integration(integrationId).open({
             onClose: () => console.log('Integration UI closed'),
         });
         await waitForIntegrationIframeLoad();
+
+        // *only* for Gmail, pull down its saved config
+        // if (channelKey === "gmail") {
+        console.log(channelKey)
+        try {
+            const conns = await integrationApp.connections.find({ integrationId });
+            // pick the one that’s still connected
+            const active = conns.items.find((c) => !c.disconnected);
+            // setGmailConfig(active?.fields ?? {});
+            console.log("{ active, conns }:", { active, conns });
+        } catch (err) {
+            console.error("Failed to fetch Gmail config:", err);
+        }
+        // }
+
         setLoading(false);
     };
 
@@ -231,23 +246,33 @@ const AddAiAgentWorkFlowPage = () => {
         try {
             const resp = await integrationApp.integrations.find({ limit: 100 });
 
-            const integrationAppChannels = await Promise.all(
-                resp.items.map(async (integration: Integration) => {
-                    const conns = await integrationApp.connections.find({
-                        integrationId: integration.id,
-                    });
-                    const isConnected = conns.items.some((c) => !c.disconnected);
+            const integrationAppChannels = resp.items.map((item: Integration) => {
+                return {
+                    label: item.name,
+                    value: item.key,
+                    type: 'integration_app',
+                    icon: item.logoUri,
+                    onClick: () => handleConnect(item.id, item.key.toLowerCase()),
+                };
+            })
 
-                    return {
-                        label: integration.name,
-                        value: integration.key,
-                        type: 'integration_app',
-                        icon: integration.logoUri,
-                        onClick: () => handleConnect(integration.id),
-                        status: isConnected, // ✅ green = connected
-                    };
-                })
-            );
+            // const integrationAppChannels = await Promise.all(
+            //     resp.items.map(async (integration: Integration) => {
+            //         const conns = await integrationApp.connections.find({
+            //             integrationId: integration.id,
+            //         });
+            //         const isConnected = conns.items.some((c) => !c.disconnected);
+
+            //         return {
+            //             label: integration.name,
+            //             value: integration.key,
+            //             type: 'integration_app',
+            //             icon: integration.logoUri,
+            //             onClick: () => handleConnect(integration.id, item.app.key.toLowerCase()),
+            //             status: isConnected, // ✅ green = connected
+            //         };
+            //     })
+            // );
 
 
 
