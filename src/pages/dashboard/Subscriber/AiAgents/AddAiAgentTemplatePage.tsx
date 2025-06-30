@@ -1,10 +1,19 @@
+import SectionLazyLoader from "@/components/SectionLazyLoader";
 import { pagePaths } from "@/configs/pagePaths";
+import { useGetTemplatesQuery } from "@/store/api/templateApi";
 import { useNavigate, useParams } from "react-router-dom";
 import { Fragment } from "react/jsx-runtime";
 
 const AddAiAgentTemplatePage = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+
+    const { data: templates, isLoading } = useGetTemplatesQuery();
+
+    if (isLoading) return <div className="min-h-[400px] flex items-center justify-center">
+        <SectionLazyLoader />
+    </div>
+
 
     return (
         <>
@@ -28,12 +37,12 @@ const AddAiAgentTemplatePage = () => {
 
             <div className="pt-8">
                 <div className="flex flex-wrap -mx-1.25 -my-4">
-                    {[1, 2, 3].map(itm => (
-                        <Fragment key={itm}>
+                    {templates && templates?.map(t => (
+                        <Fragment key={t.id}>
                             <div className="flex flex-col w-1/3 px-1.25 py-4">
                                 <div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-5">
                                     <div className="flex flex-col items-center relative px-9 gap-1 min-h-30">
-                                        <h2 className="text-gray-900 dark:text-white text-lg font-semibold text-center w-full">Inbound Lead Qualifier</h2>
+                                        <h2 className="text-gray-900 dark:text-white text-lg font-semibold text-center w-full"> {t.name} </h2>
                                         <span className="w-full text-gray-600 dark:text-gray-300 text-sm text-center">Lorem Ipsum Doler sit</span>
                                         <div className="inline-flex ml-auto absolute top-0 -right-2">
                                             <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-700">
@@ -43,109 +52,13 @@ const AddAiAgentTemplatePage = () => {
                                     </div>
                                     <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
                                     <div className="flex items-center gap-2">
-                                        <button onClick={() => navigate(pagePaths.aiAgent.addWorkflow(id!))} type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Select</button>
+                                        <button onClick={() => navigate(pagePaths.aiAgent.addWorkflow(id!, t.id))} type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Select</button>
                                         <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Preview</button>
                                     </div>
                                 </div>
                             </div>
                         </Fragment>
                     ))}
-
-                    <div className="flex flex-col w-1/3 px-1.25 py-4">
-                        <div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-5">
-                            <div className="flex flex-col items-center relative px-9 gap-1 min-h-30">
-                                <h2 className="text-gray-900 dark:text-white text-lg font-semibold text-center w-full">Inbound Lead Qualifier</h2>
-                                <span className="w-full text-gray-600 dark:text-gray-300 text-sm text-center">Lorem Ipsum Doler sit</span>
-                                <div className="inline-flex ml-auto absolute top-0 -right-2">
-                                    <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-700">
-                                        <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
-                                    </button>
-                                </div>
-                            </div>
-                            <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
-                            <div className="flex items-center gap-2">
-                                <button onClick={() => navigate(pagePaths.aiAgent.addWorkflow(id!))} type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Select</button>
-                                <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Preview</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="flex flex-col w-1/3 px-1.25 py-4">
-                        <div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-5">
-                            <div className="flex flex-col items-center relative px-9 gap-1 min-h-30">
-                                <h2 className="text-gray-900 dark:text-white text-lg font-semibold text-center w-full">Outbound Prospecting Agent</h2>
-                                <span className="w-full text-gray-600 dark:text-gray-300 text-sm text-center">Lorem Ipsum Doler sit</span>
-                                <div className="inline-flex ml-auto absolute top-0 -right-2">
-                                    <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-700">
-                                        <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
-                                    </button>
-                                </div>
-                            </div>
-                            <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
-                            <div className="flex items-center gap-2">
-                                <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Select</button>
-                                <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Preview</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="flex flex-col w-1/3 px-1.25 py-4">
-                        <div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-5">
-                            <div className="flex flex-col items-center relative px-9 gap-1 min-h-30">
-                                <h2 className="text-gray-900 dark:text-white text-lg font-semibold text-center w-full">LinkedIn Lead Researcher</h2>
-                                <span className="w-full text-gray-600 dark:text-gray-300 text-sm text-center">Lorem Ipsum Doler sit</span>
-                                <div className="inline-flex ml-auto absolute top-0 -right-2">
-                                    <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-700">
-                                        <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
-                                    </button>
-                                </div>
-                            </div>
-                            <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
-                            <div className="flex items-center gap-2">
-                                <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Select</button>
-                                <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Preview</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="flex flex-col w-1/3 px-1.25 py-4">
-                        <div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-5">
-                            <div className="flex flex-col items-center relative px-9 gap-1 min-h-30">
-                                <h2 className="text-gray-900 dark:text-white text-lg font-semibold text-center w-full">Lifecycle Nurture Agent for Post-Signup Email Automation</h2>
-                                <span className="w-full text-gray-600 dark:text-gray-300 text-sm text-center">Lorem Ipsum Doler sit</span>
-                                <div className="inline-flex ml-auto absolute top-0 -right-2">
-                                    <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-700">
-                                        <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
-                                    </button>
-                                </div>
-                            </div>
-                            <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
-                            <div className="flex items-center gap-2">
-                                <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Select</button>
-                                <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Preview</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="flex flex-col w-1/3 px-1.25 py-4">
-                        <div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-5">
-                            <div className="flex flex-col items-center relative px-9 gap-1 min-h-30">
-                                <h2 className="text-gray-900 dark:text-white text-lg font-semibold text-center w-full">Intercom Auto-Responder for AI-Driven Customer Support</h2>
-                                <span className="w-full text-gray-600  dark:text-gray-300 text-sm text-center">Lorem Ipsum Doler sit</span>
-                                <div className="inline-flex ml-auto absolute top-0 -right-2">
-                                    <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-700">
-                                        <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
-                                    </button>
-                                </div>
-                            </div>
-                            <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
-                            <div className="flex items-center gap-2">
-                                <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Select</button>
-                                <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Preview</button>
-                            </div>
-                        </div>
-                    </div>
-
                 </div>
             </div>
         </>
