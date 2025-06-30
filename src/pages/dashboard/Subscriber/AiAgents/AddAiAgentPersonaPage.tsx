@@ -34,12 +34,12 @@ const AddAiAgentPersonaPage = () => {
 
     const onSubmit = async (data: PersonaFormValues) => {
         try {
-            const result = await updatePersona({
-                id: id!,
-                changes: { personaDescription: data.personaDescription },
-            }).unwrap();
+            // const result = await updatePersona({
+            //     id: id!,
+            //     changes: { personaDescription: data.personaDescription },
+            // }).unwrap();
 
-            console.log("Updated persona:", result);
+            // console.log("Updated persona:", result);
             navigate(pagePaths.aiAgent.addTemplate(id!));
         } catch (err) {
             console.error(err);

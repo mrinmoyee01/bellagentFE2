@@ -98,7 +98,7 @@ const AiAgentListPage = () => {
                     <div className="flex items-center">
                       <div className="d-inline-block relative min-w-10.5 h-10.5">
                         <div className="d-block w-full h-full rounded-full border border-1 border-gray-200 overflow-hidden">
-                          <img src={aa.profilePicUrl || "/images/dummy/user-2.png"} alt="" className="w-full h-full object-cover object-top object-center" />
+                          <img src={aa.profilePic || "/images/dummy/user-2.png"} alt="" className="w-full h-full object-cover object-top object-center" />
                         </div>
                       </div>
                       <div className="flex w-full flex-nowrap items-start relative">

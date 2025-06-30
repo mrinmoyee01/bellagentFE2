@@ -99,3 +99,12 @@ export const API_AI_AGENT_PATHS = {
 export const FILE_UPLOAD_PATH = {
     GET_UPLOAD_URL: { path: `/presigned-s3-url`, method: "POST", },
 } as const;
+
+
+export const API_TEMPLATE_PATHS = {
+    CREATE: { path: "/template-engine/templates", method: "POST" },
+    GET_ALL: { path: "/template-engine/templates", method: "GET" },
+    GET_ONE: (id: string) => ({ path: `/template-engine/templates/${id}`, method: "GET" }),
+    UPDATE: (id: string) => ({ path: `/template-engine/templates/${id}`, method: "PATCH" }),
+    DELETE: (id: string) => ({ path: `/template-engine/templates/${id}`, method: "DELETE" }),
+} as const;
