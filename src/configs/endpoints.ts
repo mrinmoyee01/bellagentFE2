@@ -83,7 +83,7 @@ export const API_USER_DATA_PATHS = {
 } as const;
 export const API_AI_AGENT_PATHS = {
     CREATE_STEP_ONE: { path: "/template-engine/agents", method: "POST" },
-    UPDATE_PERSONA: (id: string) => ({ path: `/ai-agent/${id}/persona`, method: "PATCH" }),
+    SET_PERSONA: { path: "/template-engine/agents/set-persona", method: "POST" },
     // Step 2.1: (add a file‐upload separate endpoint here)
     // Step 3+4: (template/integration patches can go here)
     UPDATE_FINAL: (id: string) => ({ path: `/ai-agent/${id}/final`, method: "PATCH" }),
@@ -110,18 +110,18 @@ export const API_TEMPLATE_PATHS = {
 } as const;
 
 export const API_CONNECTOR_CHANNELS = {
-  GET_ALL: { path: "/template-engine/template-apps", method: "GET" },
-  CREATE: { path: "/template-engine/template-apps", method: "POST" },
-  GET_ONE: (id: string) => ({ path: `/template-engine/template-apps/${id}`, method: "GET" }),
-  UPDATE: (id: string) => ({ path: `/template-engine/template-apps/${id}`, method: "PATCH" }),
-  DELETE: (id: string) => ({ path: `/template-engine/template-apps/${id}`, method: "DELETE" }),
+    GET_ALL: { path: "/template-engine/template-apps", method: "GET" },
+    CREATE: { path: "/template-engine/template-apps", method: "POST" },
+    GET_ONE: (id: string) => ({ path: `/template-engine/template-apps/${id}`, method: "GET" }),
+    UPDATE: (id: string) => ({ path: `/template-engine/template-apps/${id}`, method: "PATCH" }),
+    DELETE: (id: string) => ({ path: `/template-engine/template-apps/${id}`, method: "DELETE" }),
 
-  BY_TEMPLATE: (templateId: string) => ({
-    path: `/template-engine/template-apps/by-template/${templateId}`,
-    method: "GET",
-  }),
+    BY_TEMPLATE: (templateId: string) => ({
+        path: `/template-engine/template-apps/by-template/${templateId}`,
+        method: "GET",
+    }),
 } as const;
 
 export const API_INTEGRATION_APP_PATHS = {
-  GENERATE_CUSTOMER_TOKEN: { path: "/integration-app/customer-token", method: "POST" },
+    GENERATE_CUSTOMER_TOKEN: { path: "/integration-app/customer-token", method: "POST" },
 } as const;

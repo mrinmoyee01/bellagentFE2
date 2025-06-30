@@ -56,9 +56,9 @@ export const aiAgentApi = apiSlice.injectEndpoints({
             { id: string; personaDescription: string },
             { id: string; changes: iUpdatePersonaRequest }
         >({
-            query: ({ id, changes }) => ({
-                url: API_AI_AGENT_PATHS.UPDATE_PERSONA(id).path,
-                method: API_AI_AGENT_PATHS.UPDATE_PERSONA(id).method,
+            query: ({ changes }) => ({
+                url: API_AI_AGENT_PATHS.SET_PERSONA.path,
+                method: API_AI_AGENT_PATHS.SET_PERSONA.method,
                 body: changes,
             }),
             transformResponse: (res: ApiResponse<{ id: string; personaDescription: string }>) => {

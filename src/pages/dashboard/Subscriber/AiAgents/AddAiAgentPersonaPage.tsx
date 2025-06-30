@@ -17,6 +17,7 @@ type PersonaFormValues = z.infer<typeof personaSchema>;
 const AddAiAgentPersonaPage = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+    const integrationCustomerId = new URLSearchParams(location.search).get("integrationCustomerId")!;
     const [updatePersona, { isLoading }] = useUpdateAiAgentPersonaMutation();
 
     const {
@@ -34,13 +35,13 @@ const AddAiAgentPersonaPage = () => {
 
     const onSubmit = async (data: PersonaFormValues) => {
         try {
-            // const result = await updatePersona({
-            //     id: id!,
-            //     changes: { personaDescription: data.personaDescription },
-            // }).unwrap();
+            await updatePersona({
+                id: id!,
+                changes: { persona: data.personaDescription, agentId: id! },
+            }).unwrap();
 
             // console.log("Updated persona:", result);
-            navigate(pagePaths.aiAgent.addTemplate(id!));
+            navigate(pagePaths.aiAgent.addTemplate(id!, integrationCustomerId));
         } catch (err) {
             console.error(err);
         }

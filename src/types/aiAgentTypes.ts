@@ -25,7 +25,8 @@ export interface iCreateAiAgentStepOneRequest {
 }
 
 export interface iUpdatePersonaRequest {
-    personaDescription: string;
+    agentId: string;
+    persona: string;
 }
 
 export interface iUpdateFinalStepRequest {
