@@ -25,6 +25,7 @@ import introJs from "intro.js";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 // import { useGetConnectorChannelsQuery } from '@/store/api/connectorChannelApi';
 import { useGetTemplateAppsByTemplateQuery } from '@/store/api/templateAppApi';
+import { useGenerateCustomerTokenMutation } from '@/store/api/integrationAppApi';
 
 const template1ChannelKeys = [
     'whatsapp',
@@ -75,8 +76,11 @@ const AddAiAgentWorkFlowPage = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const templateId = new URLSearchParams(location.search).get("templateId")!;
+    const integrationCustomerId = new URLSearchParams(location.search).get("integrationCustomerId")!;
     // const { data: connectorChannels = [], isLoading: channelsLoading, isError: channelsError, } = useGetConnectorChannelsQuery();
     const { data: connectorChannels = [], isLoading: channelsLoading, isError: channelsError, } = useGetTemplateAppsByTemplateQuery(templateId);
+    const [generateToken, { isLoading : loadingToken }] = useGenerateCustomerTokenMutation();
+
     console.log(channelsError)
 
     const allChannels = useMemo(() => {
@@ -217,48 +221,57 @@ const AddAiAgentWorkFlowPage = () => {
         navigate(`${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
     };
 
+    const getIntegrationToken = async () => {
+        try {
+            const result = await generateToken({ customerId: integrationCustomerId }).unwrap();
+            console.log("Generated token:", result.token);
+        } catch (err) {
+            console.error("Token generation failed:", err);
+        }
+    }
+
+    const loadChannels = async () => {
+        try {
+            // const resp = await integrationApp.integrations.find({ limit: 100 });
+
+            // const integrationAppChannels = await Promise.all(
+            //     resp.items.map(async (integration: Integration) => {
+            //         const conns = await integrationApp.connections.find({
+            //             integrationId: integration.id,
+            //         });
+            //         const isConnected = conns.items.some((c) => !c.disconnected);
+
+            //         return {
+            //             label: integration.name,
+            //             value: integration.key,
+            //             type: 'integration_app',
+            //             icon: integration.logoUri,
+            //             onClick: () => handleConnect(integration.id),
+            //             status: isConnected, // ✅ green = connected
+            //         };
+            //     })
+            // );
+
+
+
+            // const allChannels = [...predefinedCustomChannels, ...integrationAppChannels];
+
+            // const filteredAndSorted = template1ChannelKeys
+            //     .map((key) => allChannels.find((channel) => channel.value === key))
+            //     .filter(Boolean); // remove any undefined values
+
+            // setChannelOptions(filteredAndSorted);
+        } catch (err) {
+            console.error('Couldn’t load integrations', err);
+        } finally {
+            setLoading(false);
+        }
+    };
 
 
     useEffect(() => {
-        const loadChannels = async () => {
-            try {
-                // const resp = await integrationApp.integrations.find({ limit: 100 });
-
-                // const integrationAppChannels = await Promise.all(
-                //     resp.items.map(async (integration: Integration) => {
-                //         const conns = await integrationApp.connections.find({
-                //             integrationId: integration.id,
-                //         });
-                //         const isConnected = conns.items.some((c) => !c.disconnected);
-
-                //         return {
-                //             label: integration.name,
-                //             value: integration.key,
-                //             type: 'integration_app',
-                //             icon: integration.logoUri,
-                //             onClick: () => handleConnect(integration.id),
-                //             status: isConnected, // ✅ green = connected
-                //         };
-                //     })
-                // );
-
-
-
-                // const allChannels = [...predefinedCustomChannels, ...integrationAppChannels];
-
-                // const filteredAndSorted = template1ChannelKeys
-                //     .map((key) => allChannels.find((channel) => channel.value === key))
-                //     .filter(Boolean); // remove any undefined values
-
-                // setChannelOptions(filteredAndSorted);
-            } catch (err) {
-                console.error('Couldn’t load integrations', err);
-            } finally {
-                setLoading(false);
-            }
-        };
-
         loadChannels();
+        getIntegrationToken()
         // }, [handleConnect, integrationApp.integrations]);
     }, []);
 
@@ -345,7 +358,7 @@ const AddAiAgentWorkFlowPage = () => {
                     </button>
                 </div>
             </div>
-            {channelsLoading ? (
+            {(channelsLoading || loadingToken) ? (
                 <div className="min-h-[400px] flex items-center justify-center">
                     <SectionLazyLoader />
                 </div>

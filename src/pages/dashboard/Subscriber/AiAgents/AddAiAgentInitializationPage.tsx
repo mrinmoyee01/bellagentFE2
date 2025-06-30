@@ -90,7 +90,7 @@ const AddAiAgentInitializationPage = () => {
                 description: data.agentDescription,
                 profilePic: avatarUrl,
             }).unwrap();
-            navigate(pagePaths.aiAgent.addPersona(newAgent.id))
+            navigate(pagePaths.aiAgent.addPersona(newAgent.id, newAgent.integrationCustomerId))
         } catch (e) {
             //   toast.error("Unable to save agent. Please try again.");
             console.log(e)

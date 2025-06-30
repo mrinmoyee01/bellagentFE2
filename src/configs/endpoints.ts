@@ -121,3 +121,7 @@ export const API_CONNECTOR_CHANNELS = {
     method: "GET",
   }),
 } as const;
+
+export const API_INTEGRATION_APP_PATHS = {
+  GENERATE_CUSTOMER_TOKEN: { path: "/integration-app/customer-token", method: "POST" },
+} as const;

@@ -6,6 +6,7 @@ export interface iAiAgent {
     personaDescription?: string;
     inboundLeadTemplate?: { id: string; name: string };
     connectorChannel?: { id: string; name: string };
+    integrationCustomerId: string
     crmMailId?: string;
     crmPayload?: Record<string, any>;
     calendyLink?: string;
