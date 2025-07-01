@@ -1,9 +1,7 @@
-import SubscriberLeftPanel from "@/components/ui/SubscriberLeftPanel";
 import { useGetAiAgentsQuery, useDeleteAiAgentMutation } from "@/store/api/aiAgentApi";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ConfirmationModal } from "@/components";
-import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 
 const AiAgentListPage = () => {
   const navigate = useNavigate();
@@ -82,17 +80,8 @@ const AiAgentListPage = () => {
 
 
   return (
-    <div className="flex">
-
-      {/* LEFT PANEL */}
-      <SubscriberLeftPanel />
-
-      {/* RIGHT PANEL */}
-      <div className="w-full max-h-screen overflow-auto px-8 pt-4 pb-8">
-        <div className="flex justify-end sticky top-0 mb-4">
-          <ThemeSwitcher2 />
-        </div>
-        <div className="flex items-center border-b-1 border-b-gray-200 dark:border-b-gray-700 pb-5">
+      <>
+        <div className="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 pb-5">
           <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Start creating AI Agents</h2>
           <div className="ml-auto" onClick={() => navigate('/dashboard/subscriber/ai-agents/add')}>
             <button type="button" className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">+ New Agent</button>
@@ -109,7 +98,7 @@ const AiAgentListPage = () => {
                     <div className="flex items-center">
                       <div className="d-inline-block relative min-w-10.5 h-10.5">
                         <div className="d-block w-full h-full rounded-full border border-1 border-gray-200 overflow-hidden">
-                          <img src={aa.profilePicUrl || "/images/dummy/user-2.png"} alt="" className="w-full h-full object-cover object-top object-center" />
+                          <img src={aa.profilePic || "/images/dummy/user-2.png"} alt="" className="w-full h-full object-cover object-top object-center" />
                         </div>
                       </div>
                       <div className="flex w-full flex-nowrap items-start relative">
@@ -159,7 +148,6 @@ const AiAgentListPage = () => {
               ))}
           </div>
         </div>
-      </div>
 
       <ConfirmationModal
         open={confirmOpen}
@@ -175,7 +163,7 @@ const AiAgentListPage = () => {
         onCancel={closeConfirm}
       />
 
-    </div>
+    </>
   );
 };
 

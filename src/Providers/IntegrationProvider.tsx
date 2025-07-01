@@ -1,6 +1,6 @@
 import { IntegrationAppProvider } from '@integration-app/react'
-import type {ReactNode} from "react";
-import {envConfig} from "@/configs/env.ts";
+import type { ReactNode } from "react";
+import { envConfig } from "@/configs/env.ts";
 
 export function IntegrationProvider({ children }: { children: ReactNode }) {
     return (

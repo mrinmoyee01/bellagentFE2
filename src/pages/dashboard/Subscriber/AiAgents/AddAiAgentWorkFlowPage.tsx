@@ -1,192 +1,338 @@
-import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
-import SubscriberLeftPanel from "@/components/ui/SubscriberLeftPanel";
-import { pagePaths } from "@/configs/pagePaths";
-import { useNavigate, useParams } from "react-router-dom";
-import { QualifiedDialog } from "./components/QualifiedDialog";
-import { AutomateRecordDialog } from './components/AutomateRecordDialog';
-import { WhatsAppLoginDialog } from './components/WhatsAppLoginDialog';
-import { ConfigureAnalyzerDialog } from './components/ConfigureAnalyzerDialog';
-import { AutomateCrmDialog } from './components/AutomateCrmDialog';
-import { ConfirmationModal } from "@/components/ConfirmationModal";
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import {
-    ReactFlow,
-    MiniMap,
-    Controls,
-    Background,
-    useNodesState,
-    useEdgesState,
-    addEdge,
-    MarkerType,
-    useReactFlow,
+    applyNodeChanges,
     ReactFlowProvider,
-    getIncomers,
-    getOutgoers,
-    getConnectedEdges
 } from '@xyflow/react';
+import type { Node } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import {/* Dialog, DialogActions, DialogContent, DialogTitle, */ FormControl, FormHelperText } from "@mui/material";
-import { DropdownNode } from "./components/DropdownNode";
-import TextNode, { permanentNodeIds } from "./components/TextNode";
-import { themeColor } from "@/helpers/constants";
-import introJs from 'intro.js';
 import 'intro.js/introjs.css';
 
+import { ConfirmationModal } from '@/components/ConfirmationModal';
+import { pagePaths } from '@/configs/pagePaths';
 
-const modalBoxStyle = {
-    background: '#fff',
-    padding: '40px 50px',
-    borderRadius: 12,
-    minWidth: 580,
-    maxWidth: '90vw',
-};
+// import { useIntegrationApp } from '@integration-app/react';
+import type { Integration } from '@integration-app/sdk';
+import { IntegrationAppClient } from "@integration-app/sdk";
 
-const saveBtnStyle = {
-    background: themeColor,
-    color: '#fff',
-    padding: '10px 24px',
-    border: 'none',
-    borderRadius: 6,
-    fontWeight: 500,
-    cursor: 'pointer',
-};
-const data = `{You are an AI assistant designed to evaluate inbound sales inquiries.
+import { WhatsAppLoginDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/WhatsAppLoginDialog.tsx";
+import { AutomateCrmDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateCrmDialog.tsx";
+import { QualifiedDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/QualifiedDialog.tsx";
+import { ConfigureAnalyzerDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/ConfigureAnalyzerDialog.tsx";
+import { AutomateRecordDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateRecordDialog.tsx";
+import { DagEngineCore } from "@/pages/dashboard/Subscriber/AiAgents/components/DagEngineCore.tsx";
+import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
+import introJs from "intro.js";
+import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
+// import { useGetConnectorChannelsQuery } from '@/store/api/connectorChannelApi';
+// import { useGetTemplateAppsByTemplateQuery } from '@/store/api/templateAppApi';
+import { useGenerateCustomerTokenMutation } from '@/store/api/integrationAppApi';
+import { useCreateAgentNodeMutation } from '@/store/api/agentNodeApi';
 
-Please analyze the following message and determine the sender's intent, interest level, and tone. Based on the analysis, return a structured response with the following fields: 1. qualification_status: "qualified" or "unqualified" 2. confidence_score: an integer from 0 to 100, reflecting how confident you are in the qualification 3. summary: a 1–2 sentence summary of the sender's message and inferred intent Instructions: - - If the confidence_score is greater than or equal to 85, mark the lead as "qualified". - If the confidence_score is below 85, mark the lead as "unqualified". - Use your best judgment based on the content and tone of the message. Context: - Channel: {{channel_name}} - Sender ID: {{sender_id}} - Message: "{{message_content}}" [USER_CUSTOM_INSTRUCTIONS]  Return the output as a valid JSON object with the fields: qualification_status, confidence_score, and summary.}`;
+const template1ChannelKeys = [
+    'whatsapp',
+    'facebook',
+    'messenger',
+    'instagram',
+    'gmail',
+    'website_chatbot',
+];
+
+const predefinedCustomChannels = [
+    {
+        label: 'Facebook',
+        value: 'facebook',
+        type: 'custom',
+        icon: '/images/icons/facebook-icon.svg',
+        onClick: () => console.log('Handle Facebook connection'),
+        status: false, // 🔴 not connected by default
+    },
+    {
+        label: 'Messenger',
+        value: 'messenger',
+        type: 'custom',
+        icon: '/images/icons/messenger-icon.svg',
+        onClick: () => console.log('Handle Messenger connection'),
+        status: false,
+    },
+    {
+        label: 'Instagram',
+        value: 'instagram',
+        type: 'custom',
+        icon: '/images/icons/instagram-icon.svg',
+        onClick: () => console.log('Handle Instagram connection'),
+        status: false,
+    },
+    {
+        label: 'Website Chatbot',
+        value: 'website_chatbot',
+        type: 'custom',
+        icon: '/images/icons/chatbot-icon.svg',
+        onClick: () => console.log('Handle Website Chatbot setup'),
+        status: false,
+    },
+];
+
 
 const AddAiAgentWorkFlowPage = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+    const templateId = new URLSearchParams(location.search).get("templateId")!;
+    // const integrationCustomerId = new URLSearchParams(location.search).get("integrationCustomerId")!;
+    // const { data: connectorChannels = [], isLoading: channelsLoading, isError: channelsError, } = useGetConnectorChannelsQuery();
+    // const { data: connectorChannels = [], isLoading: channelsLoading, isError: channelsError, } = useGetTemplateAppsByTemplateQuery(templateId);
+    const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
+    const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
 
-    const [whatsappDone, setWhatsappDone] = useState(false)
-    const [configureDone, setConfigureDone] = useState(false)
-    const [crmDone, setCrmDone] = useState(false)
-    const [qualifiedDone, setQualifiedDone] = useState(false)
+    // const allChannels = useMemo(() => {
+    //     // Map your connectorChannels → the shape your dropdown expects
+    //     const apiChannels = connectorChannels.map((item) => ({
+    //         label: item.app.name,
+    //         value: item.app.key.toLowerCase(),
+    //         type: item.app.type,
+    //         icon: item.app.displayImage,
+    //         onClick: () => handleConnect(item.app.integrationAppId),
+    //         status: true,
+    //     }));
 
-    const [selectedChannel, setSelectedChannel] = useState<string>("");
+    //     // merge and sort/filter by your template1ChannelKeys
+    //     const combined = [...predefinedCustomChannels, ...apiChannels];
+    //     return template1ChannelKeys
+    //         .map(key => combined.find(ch => ch.value === key))
+    //         .filter(Boolean) as typeof combined;
+    // }, [connectorChannels]);
+
+
+
+    const hasRunIntro = useRef<boolean>(false);
+
+    const fetchToken = useCallback(async (): Promise<string> => {
+        const { token } = await generateToken({ customerId: id! }).unwrap();
+        return token;
+    }, [id]);
+
+
+    const integrationApp = new IntegrationAppClient({ fetchToken });
+
+    const [loading, setLoading] = useState<boolean>(true);
+    const [channelOptions, setChannelOptions] = useState<any[]>([]);
+    const [nodes, setNodes] = useState<Node[]>([
+        {
+            id: '1',
+            type: 'dropdownNode',
+            position: { x: 0, y: 200 },
+            data: {
+                label: 'Select Channel',
+                channelOptions: channelOptions,
+                onChange: (value: string) => {
+                    setSelectedChannel(value);
+                    console.log(value)
+                    const selected = channelOptions.find((item) => item.value === value);
+                    if (selected?.onClick) selected.onClick();
+
+                    setNodes((prev) =>
+                        prev.map((node) =>
+                            node.id === '1'
+                                ? { ...node, data: { ...node.data, value } }
+                                : node
+                        )
+                    );
+
+                    setNodeStatus((prev) => ({ ...prev, whatsapp: value === 'whatsapp' }));
+                }
+            },
+            className: 'select-channel-node',
+        },
+        {
+            id: '2',
+            type: 'textNode',
+            position: { x: 280, y: 200 },
+            data: {
+                label: 'Analyzer Config',
+                text: '',
+                onThreeDots: () => { setDialogStates((d) => ({ ...d, configure: true })) },
+            },
+            className: 'configure-your-ai-analyzer'
+        },
+        {
+            id: '3',
+            type: 'textNode',
+            position: { x: 560, y: 200 },
+            data: { label: 'CRM Automation', text: '', onThreeDots: () => { setDialogStates((d) => ({ ...d, crm: true })) }, },
+            className: 'automate-crm-record'
+        },
+        {
+            id: '4',
+            type: 'textNode',
+            position: { x: 840, y: 200 },
+            data: { label: 'Qualification', text: '', 
+                data: { label: 'CRM Automation', text: '', onThreeDots: () => { setDialogStates((d) => ({ ...d, qualified: true })) }, },
+             },
+            className: 'qualified-lead-conversion'
+        },
+    ]);
+
+    const onNodesChange = useCallback(
+        (changes: any) => setNodes((nds) => applyNodeChanges(changes, nds)),
+        []
+    );
+
+    const [selectedChannel, setSelectedChannel] = useState<string>('');
     const [channelError, setChannelError] = useState<string | null>(null);
+    const [dialogStates, setDialogStates] = useState({
+        whatsapp: false,
+        configure: false,
+        crm: false,
+        record: false,
+        qualified: false,
+    });
+    const [nodeStatus, setNodeStatus] = useState({
+        whatsapp: false,
+        configure: false,
+        crm: false,
+        qualified: false,
+    });
 
-    const [openWhatsApp, setOpenWhatsApp] = useState(false);
-    const [openConfigure, setOpenConfigure] = useState(false);
-    const [openAutomateCrm, setOpenAutomateCrm] = useState(false);
+    const waitForIntegrationIframeLoad = (): Promise<void> => {
+        return new Promise((resolve) => {
+            const checkIframe = () => {
+                const iframe = document.getElementById('__integration-app-popup') as HTMLIFrameElement;
+                if (iframe) {
+                    if (iframe.contentWindow?.document.readyState === 'complete') {
+                        resolve();
+                    } else {
+                        iframe.onload = () => resolve();
+                    }
+                } else {
+                    requestAnimationFrame(checkIframe);
+                }
+            };
+            checkIframe();
+        });
+    };
+    const handleConnect = async (integrationId: string, channelKey: string) => {
+        setLoading(true);
+        await integrationApp.integration(integrationId).open({
+            onClose: async () => {
+                console.log('Integration UI closed')
+                console.log(channelKey)
+                try {
+                    const conns = await integrationApp.connections.find({ integrationId });
+                    const active = conns.items.find((c) => !c.disconnected);
+                    if (active) {
+                        try {
+                            const created = await createAgentNode({
+                                templateId,
+                                agentId: id!,
+                                nodeOrder: 1,
+                                isActive: true,
+                                config: active,
+                                nodeCatalogId: "f6eda2cb-bf29-4fde-9bb9-d006cffe9cb2",
+                            }).unwrap();
+                            console.log("✅ Agent Node Created:", created);
+                        } catch (err) {
+                            console.error("❌ Failed to create agent node:", err);
+                        }
+                    }
+                    console.log("{ active, conns }:", { active, conns });
+                } catch (err) {
+                    console.error("Failed to fetch Gmail config:", err);
+                }
+            },
+        });
+        await waitForIntegrationIframeLoad();
 
+        // *only* for Gmail, pull down its saved config
+        // if (channelKey === "gmail") {
 
-    const [automateRecordOpen, setAutomateRecordOpen] = useState(false);
-    const [qualifiedopen, setQualifiedOpen] = useState(false);
-    const closeAutomateRecord = () => setAutomateRecordOpen(false);
+        // }
 
-    const openQualified = () => setQualifiedOpen(true);
-    const closeQualified = () => setQualifiedOpen(false);
+        setLoading(false);
+    };
 
-    const handleWhatsAppSubmit = (phone: string) => {
-        console.log("WhatsApp phone:", phone)
-        setWhatsappDone(true)
-        setOpenWhatsApp(false)
-    }
-    const handleConfigureSubmit = (newPrompt: string) => {
-        console.log("New prompt:", newPrompt)
-        setConfigureDone(true)
-        setOpenConfigure(false)
-    }
-
-    const handleAutomateCrmSubmit = (email: string) => {
-        console.log("CRM email:", email)
-        setCrmDone(true)
-        setOpenAutomateCrm(false)
-        setAutomateRecordOpen(true)
-    }
-
-    const handleQualifiedSubmit = () => {
-        setQualifiedDone(true)
-        setQualifiedOpen(false)
-    }
-
-    const allDone = whatsappDone && configureDone && crmDone && qualifiedDone
-
+    const handleDialogSubmit = (key: keyof typeof nodeStatus) => {
+        setNodeStatus((prev) => ({ ...prev, [key]: true }));
+        setDialogStates((prev) => ({ ...prev, [key]: false }));
+    };
 
     const handleStart = () => {
-        if (!selectedChannel) return setChannelError("Please select a connector channel before proceeding.");
-        if (!allDone) return
-        setChannelError(null)
-        const url = `${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`;
-        navigate(url);
+        const allDone = Object.values(nodeStatus).every(Boolean);
+        if (!selectedChannel) setChannelError('Please select a connector channel before proceeding.');
+
+        if (!allDone || !selectedChannel) {
+            return;
+        }
+        setChannelError(null);
+        navigate(`${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
+    };
+
+    const loadChannels = async () => {
+        try {
+            const resp = await integrationApp.integrations.find({ limit: 100 });
+
+            const integrationAppChannels = resp.items.map((item: Integration) => {
+                return {
+                    label: item.name,
+                    value: item.key,
+                    type: 'integration_app',
+                    icon: item.logoUri,
+                    onClick: () => handleConnect(item.id, item.key.toLowerCase()),
+                };
+            })
+
+            // const integrationAppChannels = await Promise.all(
+            //     resp.items.map(async (integration: Integration) => {
+            //         const conns = await integrationApp.connections.find({
+            //             integrationId: integration.id,
+            //         });
+            //         const isConnected = conns.items.some((c) => !c.disconnected);
+
+            //         return {
+            //             label: integration.name,
+            //             value: integration.key,
+            //             type: 'integration_app',
+            //             icon: integration.logoUri,
+            //             onClick: () => handleConnect(integration.id, item.app.key.toLowerCase()),
+            //             status: isConnected, // ✅ green = connected
+            //         };
+            //     })
+            // );
+
+
+
+            const allChannels = [...predefinedCustomChannels, ...integrationAppChannels];
+
+            const filteredAndSorted = template1ChannelKeys
+                .map((key) => allChannels.find((channel) => channel.value === key))
+                .filter(Boolean); // remove any undefined values
+
+            setChannelOptions(filteredAndSorted);
+        } catch (err) {
+            console.error('Couldn’t load integrations', err);
+        } finally {
+            setLoading(false);
+        }
     };
 
 
-
     useEffect(() => {
-        const style = document.createElement("style");
-        style.innerHTML = `
-                            .introjs-tooltip {
-                                border-radius: 12px !important;
-                                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-                                font-family: 'Inter', sans-serif;
-                                padding: 20px;
-                            }
-
-                            .introjs-button {
-                                border-radius: 8px !important;
-                                padding: 8px 16px;
-                                font-weight: 600;
-                                font-size: 12px;
-                                transition: all 0.3s ease;
-                                text-shadow: 0px 0px 0 #fff !important;
-                            }
-
-                            .introjs-nextbutton,
-                            .introjs-donebutton {
-                                background-color: #7B3AED !important;
-                                color: white !important;
-                                border: none !important;
-                            }
-
-                            .introjs-prevbutton {
-                                background: transparent !important;
-                                border: 2px solid #c5c5c5 !important;
-                                color: #555 !important;
-                            }
-
-                            .introjs-progress {
-                                display: none !important;
-                            }
-
-                            .introjs-bullets {
-                                margin-top: 10px;
-                            }
-
-                            .introjs-bullets ul {
-                                display: flex;
-                                justify-content: center;
-                                gap: 8px;
-                                padding: 0;
-                                margin: 0;
-                            }
-
-                            .introjs-bullets ul li {
-                                height: 10px;
-                            }
-
-                            .introjs-bullets ul li.active {
-                                background-color: #7B3AED !important;
-                            }
-
-                            .introjs-skipbutton,
-                            .introjs-skipbutton:focus {
-                                top: 8px !important;
-                                right: 10px !important;
-                            }
-                        `;
-        document.head.appendChild(style);
-
-        return () => {
-            document.head.removeChild(style);
-        };
+        loadChannels();
+        // }, [handleConnect, integrationApp.integrations]);
     }, []);
 
     useEffect(() => {
+        if (loading || hasRunIntro.current) return;
+
+        hasRunIntro.current = true;
+
+        // Inject custom styles
+        const style = document.createElement('style');
+        style.innerHTML = `/* Intro.js custom styles */`;
+        document.head.appendChild(style);
+
+        // Start intro tour after a short delay
         const timeout = setTimeout(() => {
-            const intro = introJs();
-            intro.setOptions({
+            introJs().setOptions({
                 showBullets: true,
                 showProgress: true,
                 nextLabel: "Next",
@@ -194,408 +340,108 @@ const AddAiAgentWorkFlowPage = () => {
                 doneLabel: "Finish",
                 steps: [
                     {
-                        element: document.querySelector(".select-channel-node") as HTMLElement,
+                        element: '.select-channel-node',
                         intro: `
-                                    <div style="text-align: center;">
-                                        <h2><strong>Hi there!</strong></h2>
-                                        <p style="margin: 0;">Select Channel</p>
-                                    </div>
-                                `
+                        <div style="text-align: center;">
+                            <h2><strong>Hi there!</strong></h2>
+                            <p style="margin: 0;">Select Channel</p>
+                        </div>
+                    `
                     },
                     {
-                        element: document.querySelector(".configure-your-ai-analyzer") as HTMLElement,
+                        element: '.configure-your-ai-analyzer',
                         intro: `
-                                    <div style="text-align: center;">
-                                        <img src="https://picsum.photos/seed/ai/400/200" alt="AI Example" style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;" />
-                                        <p style="margin: 0;">Set your AI analyzer logic.</p>
-                                    </div>
-                                `
+                        <div style="text-align: center;">
+                            <img src="https://picsum.photos/seed/ai/400/200" alt="AI Example" style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;" />
+                            <p style="margin: 0;">Set your AI analyzer logic.</p>
+                        </div>
+                    `
                     },
                     {
-                        element: document.querySelector(".automate-crm-record") as HTMLElement,
+                        element: '.automate-crm-record',
                         intro: `
-                                    <div style="text-align: center;">
-                                        <video controls style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;">
-                                            <source src="https://samplelib.com/lib/preview/mp4/sample-5s.mp4" type="video/mp4" />
-                                            Your browser does not support the video tag.
-                                        </video>
-                                        <p style="margin: 0;">Setup CRM automation here.</p>
-                                    </div>
-                                `
+                        <div style="text-align: center;">
+                            <video controls style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;">
+                                <source src="https://samplelib.com/lib/preview/mp4/sample-5s.mp4" type="video/mp4" />
+                                Your browser does not support the video tag.
+                            </video>
+                            <p style="margin: 0;">Setup CRM automation here.</p>
+                        </div>
+                    `
                     },
                     {
-                        element: document.querySelector(".qualified-lead-conversion") as HTMLElement,
+                        element: '.qualified-lead-conversion',
                         intro: `
-                                    <div style="text-align: center;">
-                                        <h2><strong>Hi there!</strong></h2>
-                                        <p style="margin: 0;">Drop Your Meeting Link</p>
-                                    </div>
-                                `
+                        <div style="text-align: center;">
+                            <h2><strong>Hi there!</strong></h2>
+                            <p style="margin: 0;">Drop Your Meeting Link</p>
+                        </div>
+                    `
                     },
                     {
                         element: document.querySelector(".start-now-btn") as HTMLElement,
                         intro: "Click here to launch the workflow after setting everything up."
                     }
                 ]
-            });
-            intro.start();
-        }, 500);
-        return () => clearTimeout(timeout);
-    }, []);
+            }).start();
+        }, 800);
 
-
-    const DagEngineCore = () => {
-        const reactFlowWrapper = useRef(null);
-        const { screenToFlowPosition, getNodes, getEdges } = useReactFlow();
-        const [selectedNodeId, setSelectedNodeId] = useState(null);
-        const [textareaValue, setTextareaValue] = useState('');
-        const [newNodePosition, setNewNodePosition] = useState<any>(null);
-        const [newNodeFromId, setNewNodeFromId] = useState<any>(null);
-        // const [newNodeHeader, setNewNodeHeader] = useState('');
-        // const [showNewNodeModal, setShowNewNodeModal] = useState(false);
-        const [pendingDeleteId, setPendingDeleteId] = useState(null);
-        console.log(newNodeFromId, newNodePosition)
-
-
-        const [nodes, setNodes, onNodesChange] = useNodesState([
-            {
-                id: '1',
-                position: { x: 0, y: 100 },
-                type: 'dropdownNode',
-                data: {
-                    label: 'Select Channel',
-                    value: selectedChannel,
-                    onChange: (val: string) => {
-                        setChannelError(null);
-                        setSelectedChannel(val);
-                    },
-                    onThreeDots: () => setOpenWhatsApp(true),
-                    // onRequestAdd: (e: React.MouseEvent, nodeId: string) => {
-                    // e.stopPropagation();
-                    // const { clientX, clientY } = e;
-                    // const pos = screenToFlowPosition({ x: clientX, y: clientY });
-                    // setNewNodePosition(pos);
-                    // setNewNodeFromId(nodeId);
-                    // setShowNewNodeModal(true);
-                    // },
-                },
-                className: 'select-channel-node',
-            },
-            {
-                id: '2',
-                position: { x: 300, y: 100 },
-                type: 'textNode',
-                data: {
-                    label: 'Configure your AI Analyzer',
-                    text: data,
-                    onThreeDots: () => { setOpenConfigure(true) },
-                    // onRequestAdd: (event: React.MouseEvent, nodeId: string) => {
-                    // stop the node-click
-                    // event.stopPropagation();
-                    // // compute where on the canvas they clicked
-                    // const { clientX, clientY } = event;
-                    // const pos = screenToFlowPosition({ x: clientX, y: clientY });
-                    // setNewNodePosition(pos);
-                    // setNewNodeFromId(nodeId);
-                    // setShowNewNodeModal(true);
-                    // },
-                },
-                className: 'configure-your-ai-analyzer',
-            },
-            {
-                id: '3',
-                position: { x: 600, y: 100 },
-                type: 'textNode',
-                data: {
-                    label: 'Automate CRM Record',
-                    text: '',
-                    onThreeDots: () => { setOpenAutomateCrm(true) },
-                    // onRequestAdd: (event: React.MouseEvent, nodeId: string) => {
-                    //     // stop the node-click
-                    //     event.stopPropagation();
-                    //     // compute where on the canvas they clicked
-                    //     const { clientX, clientY } = event;
-                    //     const pos = screenToFlowPosition({ x: clientX, y: clientY });
-                    //     setNewNodePosition(pos);
-                    //     setNewNodeFromId(nodeId);
-                    //     setShowNewNodeModal(true);
-                    // },
-                },
-                className: 'automate-crm-record',
-            },
-            {
-                id: '4', position: { x: 900, y: 100 },
-                type: 'textNode',
-                data: {
-                    label: 'Qualified lead conversion',
-                    onThreeDots: () => { openQualified() },
-                    text: <>
-                        Hi, I am John, Please Schedule call...
-                        <a href="" className="inline-flex text-brand-600 text-xs font-normal hover:underline">Calendly/dummylink.com</a>
-                    </>,
-                    // onRequestAdd: (event: React.MouseEvent, nodeId: string) => {
-                    //     // stop the node-click
-                    //     event.stopPropagation();
-                    //     // compute where on the canvas they clicked
-                    //     const { clientX, clientY } = event;
-                    //     const pos = screenToFlowPosition({ x: clientX, y: clientY });
-                    //     setNewNodePosition(pos);
-                    //     setNewNodeFromId(nodeId);
-                    //     setShowNewNodeModal(true);
-                    // },
-                },
-                className: 'qualified-lead-conversion',
-            },
-        ]);
-
-        const [edges, setEdges, onEdgesChange] = useEdgesState([
-            { id: 'e1-2', source: '1', target: '2', style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } },
-            { id: 'e2-3', source: '2', target: '3', style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } },
-            { id: 'e3-4', source: '3', target: '4', style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } },
-        ]);
-
-        const onConnect = useCallback((params: any) => {
-            setEdges((eds) => addEdge({ ...params, style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } }, eds));
-        }, [setEdges]);
-
-        const handleNodeClick = (e: any, node: any) => {
-            if (e.target.closest('.prevent-node-click')) return;
-            if (!permanentNodeIds.has(node.id)) {
-                setSelectedNodeId(node.id);
-                setTextareaValue(node.data.text || '');
-            }
+        // Cleanup both timeout and injected style
+        return () => {
+            clearTimeout(timeout);
+            document.head.removeChild(style);
         };
-
-        const closeModal = () => {
-            setSelectedNodeId(null);
-            setTextareaValue('');
-        };
-
-        const saveTextToNode = () => {
-            setNodes((nds: any) => nds.map((node: any) => node.id === selectedNodeId ? { ...node, data: { ...node.data, text: textareaValue } } : node));
-            closeModal();
-        };
-
-        const onConnectEnd = useCallback((event: any, connectionState: any) => {
-            if (!connectionState.isValid) {
-                const { clientX, clientY } = 'changedTouches' in event ? event.changedTouches[0] : event;
-                const position = screenToFlowPosition({ x: clientX, y: clientY });
-                setNewNodePosition(position);
-                setNewNodeFromId(connectionState.fromNode.id);
-                // setShowNewNodeModal(true);
-            }
-        }, [screenToFlowPosition]);
-
-        // const addNewNodeWithHeader = () => {
-        //     const newId = `${Date.now()}`;
-        //     const newNode = { id: newId, position: newNodePosition, data: { label: newNodeHeader, text: '', onRequestDelete: (id: any) => setPendingDeleteId(id) }, type: 'textNode' };
-        //     setNodes((nds: any) => [...nds, newNode]);
-        //     setEdges((eds: any) => [...eds, { id: `e${newNodeFromId}-${newId}`, source: newNodeFromId, target: newId, style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } }]);
-        //     setNewNodeHeader('');
-        //     // setShowNewNodeModal(false);
-        // };
-
-        const confirmDeleteNode = () => {
-            const id = pendingDeleteId;
-            const nodes = getNodes();
-            const edges = getEdges();
-            const nodeToDelete: any = nodes.find((n) => n.id === id);
-            const incomers = getIncomers(nodeToDelete, nodes, edges);
-            const outgoers = getOutgoers(nodeToDelete, nodes, edges);
-            const connectedEdges = getConnectedEdges([nodeToDelete], edges);
-            const remainingEdges = edges.filter((edge) => !connectedEdges.includes(edge));
-            const createdEdges = incomers.flatMap(({ id: source }) => outgoers.map(({ id: target }) => ({ id: `${source}->${target}`, source, target, style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } })));
-            setEdges([...remainingEdges, ...createdEdges] as any);
-            setNodes((nds) => nds.filter((n) => n.id !== id));
-            setPendingDeleteId(null);
-        };
-
-        return (
-            <>
-                <div style={{ width: '100%', height: '80vh' }} ref={reactFlowWrapper}>
-                    <ReactFlow
-                        nodes={nodes}
-                        edges={edges}
-                        onNodesChange={onNodesChange}
-                        onEdgesChange={onEdgesChange}
-                        onConnect={onConnect}
-                        onConnectEnd={onConnectEnd}
-                        onNodeClick={handleNodeClick}
-                        fitView
-                        nodeTypes={{ dropdownNode: DropdownNode, textNode: TextNode }}
-                    >
-                        <Controls showInteractive={false} />
-                        <MiniMap />
-                        <Background gap={16} size={1} />
-                    </ReactFlow>
-                </div>
-
-                {selectedNodeId && (
-                    <div style={{
-                        position: 'fixed',
-                        top: 0,
-                        left: 0,
-                        width: '100vw',
-                        height: '100vh',
-                        background: 'rgba(0,0,0,0.5)',
-                        display: 'flex',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        zIndex: 1000,
-                    }}>
-                        <div style={modalBoxStyle}>
-                            <h3 style={{ marginBottom: 20 }}>{nodes.find((n) => n.id === selectedNodeId)?.data?.label}</h3>
-                            <textarea rows={10} value={textareaValue} onChange={(e) => setTextareaValue(e.target.value)} style={{ width: '100%', resize: 'vertical', padding: 12, fontSize: 14 }} />
-                            <div style={{ marginTop: 20, display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
-                                <button onClick={closeModal}>Cancel</button>
-                                <button onClick={saveTextToNode} style={saveBtnStyle}>Save</button>
-                            </div>
-                        </div>
-                    </div>
-                )}
-
-                {/* {showNewNodeModal && (
-                    <Dialog
-                        open={showNewNodeModal}
-                        onClose={() => setShowNewNodeModal(false)}
-                        PaperProps={{ sx: { width: '100%', maxWidth: 328, borderRadius: 2 } }}
-                    >
-                        <DialogTitle className="text-lg font-semibold">Add new node</DialogTitle>
-                        <DialogContent>
-                            <div className="mb-4">
-                                <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Enter node title</label>
-                                <div>
-                                    <input
-                                    autoFocus
-                                    type="text"
-                                    value={newNodeHeader}
-                                    onChange={e => setNewNodeHeader(e.target.value)}
-                                    placeholder="New Node Title"
-                                    className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 
-
-                                    appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"/>
-                                </div>
-                            </div>                            
-                        </DialogContent>
-                        <DialogActions className="flex !justify-center !px-4 !pb-5">
-                            <button onClick={() => setShowNewNodeModal(false)} 
-                            className="py-1 px-3 min-h-9 bg-error-700 hover:bg-[var(--error-600)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Cancel</button>
-                            <button onClick={addNewNodeWithHeader}
-                                className="py-1 px-3 min-h-9 min-w-20 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Add</button>
-                        </DialogActions>
-                    </Dialog>
-                )} */}
-
-                <ConfirmationModal
-                    open={!!pendingDeleteId}
-                    title="Confirm Delete"
-                    description="Are you sure you want to delete this node?"
-                    confirmText="Confirm"
-                    cancelText="Cancel"
-                    loading={false}
-                    onConfirm={confirmDeleteNode}
-                    onCancel={() => setPendingDeleteId(null)}
-                />
-            </>
-        );
-    }
+    }, [loading]);
 
     return (
-        <>
-            <ReactFlowProvider>
-                <div className="flex">
-
-                    {/* LEFT PANEL */}
-                    <SubscriberLeftPanel />
-
-                    {/* RIGHT PANEL */}
-                    <div className="w-full max-h-screen overflow-auto px-8 pt-2 pb-8">
-                        <div className="flex items-center pb-5">
-                            <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Template 3</h2>
-                            <div className="ml-auto">
-                                <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200">
-                                    <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
-                                </button>
-                            </div>
-                        </div>
-
-                        <div className="flex flex-col min-h-full w-full bg-[#F5F5F5] dark:bg-[#1e1e1e] px-8 pt-8 relative">
-                            <div className="absolute z-0 top-0 left-0 w-full h-full bg-[url('/images/dot-bg.svg')] bg-repeat opacity-100 dark:opacity-20"></div>
-                            <div className="flex justify-end relative z-1">
-                                <button
-                                    onClick={handleStart}
-                                    disabled={!allDone || !selectedChannel}
-                                    type="button"
-                                    className="start-now-btn py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-                                >Start Now</button>
-                            </div>
-                            <div className="flex justify-end relative z-1">
-                                <FormControl error={!!channelError}><FormHelperText> {channelError} </FormHelperText> </FormControl>
-                            </div>
-                            <div className="flex flex-col h-full justify-center flex-1 items-center py-8 relative z-1">
-                                <div className="flex flex-wrap w-full relative -mx-4">
-                                    {/* <div className="absolute top-1/2 left-4 w-[calc(100%-32px)] h-0.25 bg-[#9747FF]"></div> */}
-                                    <DagEngineCore />
-
-                                </div>
-                            </div>
+        <ReactFlowProvider>
+            <div className="flex items-center pb-5">
+                <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Template 3</h2>
+                <div className="ml-auto">
+                    <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200">
+                        <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
+                    </button>
+                </div>
+            </div>
+            {(loadingToken || creatingAgentNode) ? (
+                <div className="min-h-[400px] flex items-center justify-center">
+                    <SectionLazyLoader />
+                </div>
+            ) : (
+                <div className="min-h-full w-full bg-[#F5F5F5] dark:bg-[#1e1e1e] relative">
+                    {/* Absolute positioned top-right button + error */}
+                    <div className="absolute top-8 right-8 z-10 flex flex-col items-end space-y-2">
+                        <button
+                            onClick={handleStart}
+                            type="button"
+                            className="start-now-btn py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
+                        >
+                            Start Now
+                        </button>
+                        <AutoCloseModal
+                            open={!!channelError}
+                            message={channelError}
+                            type={'error'}
+                            onClose={() => setChannelError(null)}
+                        />
+                    </div>
+                    <div className="flex flex-col h-full justify-center flex-1 items-center relative z-1">
+                        <div className="w-full relative">
+                            <DagEngineCore nodes={nodes} setNodes={setNodes} onNodesChange={onNodesChange} channelOptions={channelOptions} />
                         </div>
                     </div>
                 </div>
+            )}
 
-
-                {/* WHATSAPP DIALOG */}
-                <WhatsAppLoginDialog
-                    open={openWhatsApp}
-                    onClose={() => setOpenWhatsApp(false)}
-                    onSubmit={handleWhatsAppSubmit}
-                />
-
-
-
-                {/* Configure DIALOG */}
-                <ConfigureAnalyzerDialog
-                    open={openConfigure}
-                    prompt={data}
-                    onClose={() => setOpenConfigure(false)}
-                    onSubmit={handleConfigureSubmit}
-                />
-
-
-                {/* AUTOMATE DIALOG */}
-                <AutomateCrmDialog
-                    open={openAutomateCrm}
-                    onClose={() => setOpenAutomateCrm(false)}
-                    onSubmit={handleAutomateCrmSubmit}
-                />
-
-
-                {/* AUTOMATE RECORD DIALOG */}
-                <AutomateRecordDialog
-                    open={automateRecordOpen}
-                    onClose={closeAutomateRecord}
-                    onSubmit={closeAutomateRecord}
-                    lead={{
-                        name: 'John Doe',
-                        sourceChannel: 'WhatsApp',
-                        qualificationScore: 30,
-                        identifier: '+1 888 222 9999',
-                        summary: data,
-                    }}
-                />
-
-
-                {/* QUALIFIED DIALOG */}
-                <QualifiedDialog
-                    open={qualifiedopen}
-                    onClose={closeQualified}
-                    noteValue={data}
-                    onSubmit={handleQualifiedSubmit}
-                />
-
-            </ReactFlowProvider>
-        </>
+            {/* DIALOGS */}
+            <WhatsAppLoginDialog open={dialogStates.whatsapp} onClose={() => setDialogStates((d) => ({ ...d, whatsapp: false }))} onSubmit={() => handleDialogSubmit('whatsapp')} />
+            <ConfigureAnalyzerDialog open={dialogStates.configure} prompt={''} onClose={() => setDialogStates((d) => ({ ...d, configure: false }))} onSubmit={() => handleDialogSubmit('configure')} />
+            <AutomateCrmDialog open={dialogStates.crm} onClose={() => setDialogStates((d) => ({ ...d, crm: false }))} onSubmit={() => handleDialogSubmit('crm')} />
+            <QualifiedDialog open={dialogStates.qualified} onClose={() => setDialogStates((d) => ({ ...d, qualified: false }))} noteValue={''} onSubmit={() => handleDialogSubmit('qualified')} />
+            <AutomateRecordDialog open={dialogStates.record} onClose={() => setDialogStates((d) => ({ ...d, record: false }))} onSubmit={() => setDialogStates((d) => ({ ...d, record: false }))} lead={{ name: 'John Doe', sourceChannel: 'WhatsApp', qualificationScore: 30, identifier: '+1 888 222 9999', summary: '' }} />
+            <ConfirmationModal open={false} title="Confirm Delete" description="Are you sure you want to delete this node?" confirmText="Confirm" cancelText="Cancel" loading={false} onConfirm={() => { }} onCancel={() => { }} />
+        </ReactFlowProvider>
     );
 };
 
-export default AddAiAgentWorkFlowPage
+export default AddAiAgentWorkFlowPage;

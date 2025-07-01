@@ -1,5 +1,5 @@
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
-import SubscriberLeftPanel from "@/components/ui/SubscriberLeftPanel";
+import SideNavbar from "@/components/layouts/DashboardLayout/SideNavbar.tsx";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useUpdateAiAgentFinalMutation } from "@/store/api/aiAgentApi";
 import { pagePaths } from "@/configs/pagePaths";
@@ -50,7 +50,7 @@ const AddAiAgentDeploymentPage = () => {
             <div className="flex">
 
                 {/* LEFT PANEL */}
-                <SubscriberLeftPanel />
+                <SideNavbar />
 
                 {/* RIGHT PANEL */}
                 <div className="w-full max-h-screen overflow-auto px-8 pt-4 pb-8">

@@ -6,10 +6,12 @@ export interface iAiAgent {
     personaDescription?: string;
     inboundLeadTemplate?: { id: string; name: string };
     connectorChannel?: { id: string; name: string };
+    integrationCustomerId: string
     crmMailId?: string;
     crmPayload?: Record<string, any>;
     calendyLink?: string;
-    profilePicUrl?: string;
+    profilePic?: string;
+    // profilePicUrl?: string;
     calendyNote?: string;
     isPublish: boolean;
     createdAt: string;
@@ -19,11 +21,17 @@ export interface iAiAgent {
 export interface iCreateAiAgentStepOneRequest {
     name: string;
     description: string;
-    profilePicUrl?: string
+    profilePic?: string
 }
 
 export interface iUpdatePersonaRequest {
-    personaDescription: string;
+    agentId: string;
+    persona: string;
+}
+
+export interface iUpdateTemplateRequest {
+    agentId: string;
+    templateId: string;
 }
 
 export interface iUpdateFinalStepRequest {

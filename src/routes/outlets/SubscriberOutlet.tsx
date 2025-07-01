@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { useGetMeQuery } from '@/store/api/authApi';
 import type { RootState } from "@/store/store.ts";
+import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 
 export const SubscriberOutlet = () => {
     const navigate = useNavigate();
@@ -24,7 +25,7 @@ export const SubscriberOutlet = () => {
         }
     }, [response, navigate]);
 
-    if (isLoading) return <div>Loading...</div>;
+    if (isLoading) return <SectionLazyLoader/>;
 
     return <Outlet />;
 };

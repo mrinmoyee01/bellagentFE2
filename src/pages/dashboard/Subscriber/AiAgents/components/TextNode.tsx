@@ -1,13 +1,7 @@
-import {
-    Position,
-    Handle,
-} from '@xyflow/react';
-
+import { Position, Handle, } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { X, } from 'lucide-react';
 import { useThreeDotTrigger } from '../hooks/useThreeDotTrigger';
 import { themeColor } from '@/helpers/constants';
-export const permanentNodeIds = new Set(['1', '2', '3', '4']);
 const TextNode = ({ id, data, className }: any) => {
 
 
@@ -22,19 +16,24 @@ const TextNode = ({ id, data, className }: any) => {
                 <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-white hover:dark:bg-gray-400">
                     {Trigger}
                 </button>
-
-                {!permanentNodeIds.has(id) && <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 bg-error-700 hover:bg-[var(--error-600)] ml-1.5" onClick={e => { e.stopPropagation(); data.onRequestDelete?.(id) }}><X className="w-4" /></button>}
             </div>
             <h3 className="text-gray-900 dark:text-white text-sm font-semibold pr-5">{data.label}</h3>
             <div title={data.text} className="text-gray-500 dark:text-white text-sm font-normal overflow-hidden whitespace-nowrap text-ellipsis mt-2">
                 {data.text || ' '}
             </div>
             <div className="pt-3 mt-auto">
-                <span className="inline-flex items-center bg-success-700 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
+                {/* <span className="inline-flex items-center bg-blue text-white text-xs px-2.5 py-1.5 rounded-[10px]">
+                    <img src="/images/icons/running-icon.svg" alt="" className="w-4 mr-1" /> Running
+                </span> */}
+                {/* <span className="inline-flex items-center bg-warning-400 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
+                    <img src="/images/icons/info-white-icon.svg" alt="" className="w-4 mr-1" /> Skipped
+                </span> */}
+                {!data.error && <span className="inline-flex items-center bg-success-700 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
                     <img src="/images/icons/circle-check-icon.svg" alt="" className="w-4 mr-1" />  Complete
-                    {/* <img src="/images/icons/cross-white-icon.svg" alt="" className="w-4 mr-1"/> Failed */}
-                    {/* bg-warning-400 <img src="/images/icons/info-white-icon.svg" alt="" className="w-4 mr-1"/> Skipped */}
-                </span>
+                </span>}
+                {data.error && <span className="inline-flex items-center bg-error-500 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
+                    <img src="/images/icons/cross-white-icon.svg" alt="" className="w-4 mr-1" /> Failed
+                </span>}
             </div>
             <Handle type="source" position={Position.Right} style={{ background: themeColor, width: 10, height: 10, borderRadius: 7 }} />
             <Handle type="target" position={Position.Left} style={{ background: themeColor, width: 10, height: 10, borderRadius: 7 }} />
