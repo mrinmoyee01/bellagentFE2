@@ -85,7 +85,7 @@ const AddAiAgentWorkFlowPage = () => {
     const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
     const [createTemplateQuestion] = useCreateTemplateQuestionMutation();
-    const [allIntegrationChannels, setAllIntegrationChannels] = useState<any>([])
+    const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([])
 
     // const allChannels = useMemo(() => {
     //     // Map your connectorChannels → the shape your dropdown expects
@@ -484,12 +484,12 @@ const AddAiAgentWorkFlowPage = () => {
 
             <AutomateCrmDialog
                 options={allIntegrationChannels
-                    .filter((ac: Integration) => !!['hubspot', 'salesforce', 'zoho-crm'].includes(ac.key))
-                    .map((ch: Integration) => ({
+                    .filter((ac) => !!['hubspot', 'salesforce', 'zoho-crm'].includes(ac.key))
+                    .map((ch) => ({
+                        id: ch.id,
                         value: ch.key,
                         label: ch.name,
                         img: typeof ch.logoUri === 'string' ? ch.logoUri : '',
-                        id: ch.id
                     }))}
                 open={dialogStates.crm}
                 onClose={() => setDialogStates((d) => ({ ...d, crm: false }))}
