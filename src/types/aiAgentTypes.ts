@@ -29,6 +29,11 @@ export interface iUpdatePersonaRequest {
     persona: string;
 }
 
+export interface iUpdateTemplateRequest {
+    agentId: string;
+    templateId: string;
+}
+
 export interface iUpdateFinalStepRequest {
     connectorChannel: string;
     crmMailId: string;

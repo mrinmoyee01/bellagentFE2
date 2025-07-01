@@ -6,6 +6,7 @@ import type {
     iUpdatePersonaRequest,
     iUpdateFinalStepRequest,
     iUpdateAiAgentRequest,
+    iUpdateTemplateRequest,
 } from "@/types/aiAgentTypes";
 import type { ApiResponse } from "@/types";
 
@@ -68,6 +69,22 @@ export const aiAgentApi = apiSlice.injectEndpoints({
             invalidatesTags: (_res, _err, { id }) => [{ type: "AiAgent" as const, id }],
         }),
 
+        updateAiAgentTemplate: builder.mutation<
+            { id: string; templateId: string },
+            { id: string; changes: iUpdateTemplateRequest }
+        >({
+            query: ({ changes }) => ({
+                url: API_AI_AGENT_PATHS.SET_PERSONA.path,
+                method: API_AI_AGENT_PATHS.SET_PERSONA.method,
+                body: changes,
+            }),
+            transformResponse: (res: ApiResponse<{ id: string; templateId: string }>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            invalidatesTags: (_res, _err, { id }) => [{ type: "AiAgent" as const, id }],
+        }),
+
         updateAiAgentFinal: builder.mutation<
             { id: string; isPublish: boolean },
             { id: string; changes: iUpdateFinalStepRequest }
@@ -118,6 +135,7 @@ export const {
     useGetAiAgentQuery,
     useCreateAiAgentStepOneMutation,
     useUpdateAiAgentPersonaMutation,
+    useUpdateAiAgentTemplateMutation,
     useUpdateAiAgentFinalMutation,
     useUpdateAiAgentMutation,
     useDeleteAiAgentMutation,
