@@ -74,12 +74,6 @@ const predefinedCustomChannels = [
     },
 ];
 
-const crmOptions = [
-    { value: 'hubspot', label: 'Hubspot', img: '/images/icons/hubspot.png' },
-    { value: 'salesforce', label: 'Salesforce', img: '/images/icons/salesforce.png' },
-    { value: 'zoho', label: 'Zoho', img: '/images/icons/zoho.png' },
-]
-
 
 const AddAiAgentWorkFlowPage = () => {
     const { id } = useParams<{ id: string }>();
@@ -91,6 +85,7 @@ const AddAiAgentWorkFlowPage = () => {
     const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
     const [createTemplateQuestion] = useCreateTemplateQuestionMutation();
+    const [allIntegrationChannels, setAllIntegrationChannels] = useState<any>([])
 
     // const allChannels = useMemo(() => {
     //     // Map your connectorChannels → the shape your dropdown expects
@@ -134,7 +129,6 @@ const AddAiAgentWorkFlowPage = () => {
                 channelOptions: channelOptions,
                 onChange: (value: string) => {
                     setSelectedChannel(value);
-                    console.log(value)
                     const selected = channelOptions.find((item) => item.value === value);
                     if (selected?.onClick) selected.onClick();
 
@@ -219,7 +213,7 @@ const AddAiAgentWorkFlowPage = () => {
             checkIframe();
         });
     };
-    const handleConnect = async (integrationId: string, channelKey: string) => {
+    const handleConnect = async (integrationId: string, channelKey?: string) => {
         setLoading(true);
         await integrationApp.integration(integrationId).open({
             onClose: async () => {
@@ -251,11 +245,6 @@ const AddAiAgentWorkFlowPage = () => {
         });
         await waitForIntegrationIframeLoad();
 
-        // *only* for Gmail, pull down its saved config
-        // if (channelKey === "gmail") {
-
-        // }
-
         setLoading(false);
     };
 
@@ -277,9 +266,10 @@ const AddAiAgentWorkFlowPage = () => {
 
     const loadChannels = async () => {
         try {
-            const resp = await integrationApp.integrations.find({ limit: 100 });
+            const { items } = await integrationApp.integrations.find({ limit: 10 });
+            setAllIntegrationChannels(items)
 
-            const integrationAppChannels = resp.items.map((item: Integration) => {
+            const integrationAppChannels = items.map((item) => {
                 return {
                     label: item.name,
                     value: item.key,
@@ -492,7 +482,48 @@ const AddAiAgentWorkFlowPage = () => {
                 }}
             />
 
-            <AutomateCrmDialog options={crmOptions} open={dialogStates.crm} onClose={() => setDialogStates((d) => ({ ...d, crm: false }))} onSubmit={() => handleDialogSubmit('crm')} />
+            <AutomateCrmDialog
+                options={allIntegrationChannels
+                    .filter((ac: Integration) => !!['hubspot', 'salesforce', 'zoho-crm'].includes(ac.key))
+                    .map((ch: Integration) => ({
+                        value: ch.key,
+                        label: ch.name,
+                        img: typeof ch.logoUri === 'string' ? ch.logoUri : '',
+                        id: ch.id
+                    }))}
+                open={dialogStates.crm}
+                onClose={() => setDialogStates((d) => ({ ...d, crm: false }))}
+                onSubmit={async (crmId) => {
+                    await integrationApp.integration(crmId).open({
+                        onClose: async () => {
+                            console.log('Integration UI closed')
+                            try {
+                                const conns = await integrationApp.connections.find({ integrationId: crmId });
+                                const active = conns.items.find((c) => !c.disconnected);
+                                if (active) {
+                                    try {
+                                        const created = await createAgentNode({
+                                            templateId,
+                                            agentId: id!,
+                                            nodeOrder: 3,
+                                            isActive: true,
+                                            config: active,
+                                            nodeCatalogId: "550d9531-4884-4afd-b315-1371523d742d",  //"key": "crm_sync",
+                                        }).unwrap();
+                                        console.log("✅ Agent Node Created:", created);
+                                    } catch (err) {
+                                        console.error("❌ Failed to create agent node:", err);
+                                    }
+                                }
+                                console.log("{ active, conns }:", { active, conns });
+                            } catch (err) {
+                                console.error("Failed to fetch Gmail config:", err);
+                            }
+                        },
+                    })
+
+                }}
+            />
 
             <QualifiedDialog open={dialogStates.qualified} onClose={() => setDialogStates((d) => ({ ...d, qualified: false }))} noteValue={''} onSubmit={() => handleDialogSubmit('qualified')} />
 

@@ -12,9 +12,9 @@ import {
 export interface AutomateCrmDialogProps {
     open: boolean
     onClose: () => void
-    onSubmit: (crmKey: string) => void
+    onSubmit: (crmId: string) => void
     /** supply your CRM options with labels & images */
-    options: { value: string; label: string; img: string }[]
+    options: {  value: string;  label: string; img: string, id: string }[]
 }
 
 export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({
@@ -60,7 +60,7 @@ export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({
                             displayEmpty
                             renderValue={(val) => {
                                 if (!val) return 'Select a CRM'
-                                const selected = options.find((o) => o.value === val)!
+                                const selected = options.find((o) => o.id === val)!
                                 return (
                                     <div className="flex items-center gap-2 text-sm text-gray-700 dark:text-white font-medium h-full">
                                         <img
@@ -75,8 +75,8 @@ export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({
                         >
                             {options.map((opt) => (
                                 <MenuItem
-                                    key={opt.value}
-                                    value={opt.value}
+                                    key={opt.id}
+                                    value={opt.id}
                                     className="flex items-center gap-2 !text-sm text-gray-700 dark:text-white font-medium !px-4 !py-2.5"
                                 >
                                     <img
