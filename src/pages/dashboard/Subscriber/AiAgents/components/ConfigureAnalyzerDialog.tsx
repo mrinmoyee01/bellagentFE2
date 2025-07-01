@@ -9,9 +9,6 @@ import Box from '@mui/material/Box';
 import { useGetIndustriesQuery } from '@/store/api/masterDataApi';
 import SectionLazyLoader from '@/components/SectionLazyLoader';
 import { useGetIndustryQuestionsByIndustryIdQuery } from '@/store/api/industryQuestionApi';
-import { useParams } from 'react-router-dom';
-import { useCreateTemplateQuestionMutation } from '@/store/api/templateQuestionApi';
-import { useCreateAgentNodeMutation } from '@/store/api/agentNodeApi';
 
 
 const configureSchema = z.object({

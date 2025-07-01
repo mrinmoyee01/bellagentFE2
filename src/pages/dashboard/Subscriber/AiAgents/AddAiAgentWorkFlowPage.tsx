@@ -465,16 +465,16 @@ const AddAiAgentWorkFlowPage = () => {
                                 icp_questions: formData.questions,
                                 positive_scenarios: formData.trainPositive.split("\n"),
                                 negative_scenarios: formData.trainNegative.split("\n"),
-                                ideal_customer_profile: {
-                                    industry: formData.industry,
-                                    company_size: "51-200 employees",
-                                    location: "North America",
-                                    use_case: "Sales automation"
-                                },
-                                custom_instructions: "Return a binary classification: Qualified or Not Qualified, with a short reasoning."
+                                industry: formData.industry,
+                                // ideal_customer_profile: {
+                                //     company_size: "51-200 employees",
+                                //     location: "North America",
+                                //     use_case: "Sales automation"
+                                // },
+                                // custom_instructions: "Return a binary classification: Qualified or Not Qualified, with a short reasoning."
                             }
                         }).unwrap();
-                        
+
                         setDialogStates((d) => ({ ...d, configure: false }))
 
                         console.log("✔️ Created TQ:", tq);
