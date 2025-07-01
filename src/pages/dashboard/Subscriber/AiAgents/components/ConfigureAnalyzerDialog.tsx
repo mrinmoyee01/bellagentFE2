@@ -33,7 +33,7 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
     defaultValues = {},
 }) => {
 
-    const { data: industries = [], isLoading: loadingIndustries, isError: industriesError, } = useGetIndustriesQuery();
+    const { data: industries = [], isLoading: loadingIndustries, } = useGetIndustriesQuery();
 
 
     const {

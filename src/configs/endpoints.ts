@@ -50,6 +50,15 @@ export const API_MASTER_DATA_PATHS = {
         DELETE: (id: string) => ({ path: `/template-engine/template-apps/${id}`, method: "DELETE" }),
     },
 
+    INDUSTRY_QUESTIONS: {
+        CREATE: { path: "/master-data/industry-questions", method: "POST" },
+        GET_ALL: { path: "/master-data/industry-questions", method: "GET" },
+        GET_ONE: (id: string) => ({ path: `/master-data/industry-questions/${id}`, method: "GET" }),
+        UPDATE: (id: string) => ({ path: `/master-data/industry-questions/${id}`, method: "PATCH" }),
+        DELETE: (id: string) => ({ path: `/master-data/industry-questions/${id}`, method: "DELETE" }),
+        BY_INDUSTRY: (industryId: string) => ({ path: `/master-data/industry-questions/by-industry/${industryId}`, method: "GET" }),
+    },
+
 } as const;
 
 
