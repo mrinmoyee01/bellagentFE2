@@ -158,14 +158,16 @@ const AddAiAgentWorkFlowPage = () => {
             id: '3',
             type: 'textNode',
             position: { x: 560, y: 200 },
-            data: { label: 'CRM Automation', text: '' },
+            data: { label: 'CRM Automation', text: '', onThreeDots: () => { setDialogStates((d) => ({ ...d, crm: true })) }, },
             className: 'automate-crm-record'
         },
         {
             id: '4',
             type: 'textNode',
             position: { x: 840, y: 200 },
-            data: { label: 'Qualification', text: '' },
+            data: { label: 'Qualification', text: '', 
+                data: { label: 'CRM Automation', text: '', onThreeDots: () => { setDialogStates((d) => ({ ...d, qualified: true })) }, },
+             },
             className: 'qualified-lead-conversion'
         },
     ]);
