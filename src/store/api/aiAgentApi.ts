@@ -74,8 +74,8 @@ export const aiAgentApi = apiSlice.injectEndpoints({
             { id: string; changes: iUpdateTemplateRequest }
         >({
             query: ({ changes }) => ({
-                url: API_AI_AGENT_PATHS.SET_PERSONA.path,
-                method: API_AI_AGENT_PATHS.SET_PERSONA.method,
+                url: API_AI_AGENT_PATHS.SET_TEMPLATE.path,
+                method: API_AI_AGENT_PATHS.SET_TEMPLATE.method,
                 body: changes,
             }),
             transformResponse: (res: ApiResponse<{ id: string; templateId: string }>) => {
