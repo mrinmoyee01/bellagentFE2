@@ -8,6 +8,7 @@ import Tab from '@mui/material/Tab';
 import Box from '@mui/material/Box';
 import { useGetIndustriesQuery } from '@/store/api/masterDataApi';
 import SectionLazyLoader from '@/components/SectionLazyLoader';
+import { useGetIndustryQuestionsByIndustryIdQuery } from '@/store/api/industryQuestionApi';
 
 
 const configureSchema = z.object({
@@ -40,6 +41,8 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
         control,
         handleSubmit,
         reset,
+        setValue,
+        watch,
         formState: { errors },
     } = useForm<ConfigureForm>({
         resolver: zodResolver(configureSchema),
@@ -58,10 +61,19 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
         },
     });
 
-    const [value, setValue] = React.useState('AI_QUICK_START');
+    const [tabValue, setTabValue] = React.useState('AI_QUICK_START');
+    const selectedIndustryId = watch('industry');
+    const { data: industryQuestions = [], } = useGetIndustryQuestionsByIndustryIdQuery(selectedIndustryId ?? "", { skip: !selectedIndustryId })
+
+    useEffect(() => {
+        if (industryQuestions.length > 0) {
+            const combinedQuestions = industryQuestions.map(q => q.question).join("\n");
+            setValue("questions", combinedQuestions);
+        }
+    }, [industryQuestions, setValue]);
 
     const handleChange = (event: React.SyntheticEvent, newValue: string) => {
-        setValue(newValue);
+        setTabValue(newValue);
         console.log(event)
     };
 
@@ -118,7 +130,7 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
             <DialogContent>
                 <Box sx={{ width: '100%' }}>
                     <Tabs
-                        value={value}
+                        value={tabValue}
                         onChange={handleChange}
                         textColor="secondary"
                         indicatorColor="secondary"
