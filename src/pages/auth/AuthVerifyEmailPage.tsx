@@ -88,7 +88,7 @@ const AuthVerifyEmailPage = () => {
             <div className="flex min-h-screen items-center justify-center bg-white dark:bg-gray-950">
                 <div className="text-center max-w-md px-6 py-8 border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 rounded-xl shadow-sm">
                     <h2 className="text-xl font-semibold text-red-700 dark:text-red-400 mb-2">Authentication Failed</h2>
-                    <p className="text-sm text-red-600 dark:text-red-300">{errorMessage}</p>
+                    <p className="text-xs text-red-600 dark:text-red-500">{errorMessage}</p>
                 </div>
             </div>
         );

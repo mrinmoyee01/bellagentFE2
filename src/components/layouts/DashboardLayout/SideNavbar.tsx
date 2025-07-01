@@ -121,7 +121,7 @@ const SideNavbar = () => {
             </div>
 
             {/* USER PROFILE */}
-            <div className="mt-auto pt-3">
+            <div className="mt-auto p-4 pt-0">
                 <div className="flex items-center border border-gray-200 dark:border-gray-500 rounded-[12px] p-3 mt-4">
                     <div className="relative min-w-10 h-10">
                         <div className="w-full h-full rounded-full overflow-hidden border border-gray-200">

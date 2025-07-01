@@ -122,24 +122,22 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
                 },
             }}
         >
-            <DialogContent>
-                <Box sx={{ width: '100%' }}>
+            <DialogContent>                
+                <div className="flex flex-col lg:flex-row justify-between items-start mb-4">
                     <Tabs
                         value={tabValue}
                         onChange={handleChange}
                         textColor="secondary"
                         indicatorColor="secondary"
                         aria-label="secondary tabs example"
+                        variant="scrollable"
                     >
                         <Tab value="AI_QUICK_START" label="AI Quick Start" />
                         <Tab value="INSTRUCT_YOUR_AGENT" label="Instruct your agent" />
                     </Tabs>
-                </Box>
-
-                <form onSubmit={handleSubmit(onSubmit)} noValidate>
-                    {tabValue === 'AI_QUICK_START' && (<>
-
-                        <div className="flex justify-end mb-4">
+                    <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 my-4 lg:hidden"></div>
+                    <div className="inline-flex flex-wrap gap-4 justify-end w-full lg:w-auto">
+                        <div className="inline-flex flex-col">
                             <Controller
                                 name="industry"
                                 control={control}
@@ -157,18 +155,22 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
                                 }}
                             />
                             {errors.industry && (
-                                <p className="ml-2 text-red-600">{errors.industry.message}</p>
+                                <p className="text-xs text-red-600 dark:text-red-500 mt-0.25">{errors.industry.message}</p>
                             )}
-                            <button
-                                type="button"
-                                className="inline-flex items-center ml-4 py-2 px-3 bg-brand-600 hover:bg-brand-400 text-sm text-white font-semibold rounded-[8px] transition"
-                            >
-                                Custom Chat Bot
-                            </button>
                         </div>
+                        <button
+                            type="button"
+                            className="inline-flex items-center py-2 px-3 min-h-11 bg-brand-600 hover:bg-brand-400 text-sm text-white font-semibold rounded-[8px] transition"
+                        >
+                            Custom Chat Bot
+                        </button>
+                    </div>
+                </div>
 
-                        <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] my-4" />
+                <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 my-4 hidden lg:block"></div>
 
+                <form onSubmit={handleSubmit(onSubmit)} noValidate>
+                    {tabValue === 'AI_QUICK_START' && (<>
                         {/* Questions */}
                         <div className="mb-4">
                             <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-white">
@@ -185,7 +187,7 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
                                 }
                             />
                             {errors.questions && (
-                                <p className="mt-1 text-red-600">{errors.questions.message}</p>
+                                <p className="text-xs text-red-600 dark:text-red-500 mt-0.25">{errors.questions.message}</p>
                             )}
                         </div>
 
@@ -205,7 +207,7 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
                                 }
                             />
                             {errors.icp && (
-                                <p className="mt-1 text-red-600">{errors.icp.message}</p>
+                                <p className="text-xs text-red-600 dark:text-red-500 mt-0.25">{errors.icp.message}</p>
                             )}
                         </div>
 
@@ -231,7 +233,7 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
                                         }
                                     />
                                     {errors.trainPositive && (
-                                        <p className="mt-1 text-red-600">
+                                        <p className="text-xs text-red-600 dark:text-red-500 mt-0.25">
                                             {errors.trainPositive.message}
                                         </p>
                                     )}
@@ -252,7 +254,7 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
                                         }
                                     />
                                     {errors.trainNegative && (
-                                        <p className="mt-1 text-red-600">
+                                        <p className="text-xs text-red-600 dark:text-red-500 mt-0.25">
                                             {errors.trainNegative.message}
                                         </p>
                                     )}
@@ -272,12 +274,12 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
                                 render={({ field }) =>
                                     renderEditable(
                                         field,
-                                        'w-full h-30 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 overflow-auto'
+                                        'w-full h-120 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 overflow-auto'
                                     )
                                 }
                             />
                             {errors.prompt && (
-                                <p className="mt-1 text-red-600">{errors.prompt.message}</p>
+                                <p className="text-xs text-red-600 dark:text-red-500 mt-0.25">{errors.prompt.message}</p>
                             )}
                         </div>
                     </>)}
