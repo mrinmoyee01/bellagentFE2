@@ -1,9 +1,14 @@
 import React, { useState } from 'react';
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
-import {Dialog, DialogTitle, DialogContent} from '@mui/material';
+import {Dialog, DialogTitle, DialogContent, Select, MenuItem, Avatar, ListItemAvatar, FormControl} from '@mui/material';
 
+const options = [
+    { value: 'hubspot', label: 'Hubspot', img: '/images/icons/hubspot.png' },
+    { value: 'salesforce', label: 'Salesforce', img: '/images/icons/salesforce.png' },
+    { value: 'zoho', label: 'Zoho', img: '/images/icons/zoho.png' },
+];
 
-const CanvasPage = () => {
+const CanvasPage = ({ value, onChange }) => {
     const data = `{You are an AI assistant designed to evaluate inbound sales inquiries.
 
 Please analyze the following message and determine the sender's intent, interest level, and tone. Based on the analysis, return a structured response with the following fields: 1. qualification_status: "qualified" or "unqualified" 2. confidence_score: an integer from 0 to 100, reflecting how confident you are in the qualification 3. summary: a 1–2 sentence summary of the sender's message and inferred intent Instructions: - - If the confidence_score is greater than or equal to 85, mark the lead as "qualified". - If the confidence_score is below 85, mark the lead as "unqualified". - Use your best judgment based on the content and tone of the message. Context: - Channel: {{channel_name}} - Sender ID: {{sender_id}} - Message: "{{message_content}}" [USER_CUSTOM_INSTRUCTIONS]  Return the output as a valid JSON object with the fields: qualification_status, confidence_score, and summary.}`;
@@ -31,7 +36,8 @@ const data1 = `{My ideal customer will have budget greater than USD 30,000, is a
     const [successMsgopen, successMsgDialogOpen] = useState(false);
     const successMsgDialogClose = () => successMsgDialogOpen(false);
 
-
+    const [chooseCRMopen, chooseCRMDialogOpen] = useState(false);
+    const chooseCRMDialogClose = () => chooseCRMDialogOpen(false);
 
     return (
         <>
@@ -356,7 +362,12 @@ const data1 = `{My ideal customer will have budget greater than USD 30,000, is a
                     </div>
                     <button
                         type="submit"
-                        className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none" onClick={() => automateRecordDialogOpen(true)} >Submit</button>
+                        className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
+                        onClick={() => {
+                            automateRecordDialogOpen(true);
+                            automateDialogClose();
+                        }}
+                        >Submit</button>
                 </DialogContent>
             </Dialog>
 
@@ -496,8 +507,63 @@ const data1 = `{My ideal customer will have budget greater than USD 30,000, is a
                     <div className="flex justify-center">
                         <button
                         type="submit"
-                        className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none" onClick={() => successMsgDialogOpen(true)} >Submit</button>
+                        className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none" 
+                        onClick={() => {
+                            chooseCRMDialogOpen(true);
+                            automateRecordDialogClose();
+                        }}
+                        >Submit</button>
                     </div>
+                </DialogContent>
+            </Dialog>
+            {/* onClick={() => successMsgDialogOpen(true)} */}
+
+            {/* CHOOSE CRM DIALOG */}
+            <Dialog 
+                open={chooseCRMopen}
+                onClose={chooseCRMDialogClose}
+                PaperProps={{
+                    sx: {
+                        width: '100%',
+                        maxWidth: '338px',
+                        borderRadius: '10px',
+                    },
+                }}
+            >
+                <DialogTitle>Choose CRM</DialogTitle>
+                <DialogContent>
+                    <div className="mb-4">
+                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">CRM</label>
+                        <div className="select-option-img">
+                            <Select value={value} onChange={onChange} renderValue={(val) => {
+                                const selected = options.find(o => o.value === val);
+                                return (
+                                <div className="flex items-center gap-2 text-sm text-gray-700 dark:text-white font-medium h-full">
+                                    <img
+                                        src={selected.img}
+                                        alt={selected.label}
+                                        className="w-5 h-auto"
+                                    />
+                                    {selected.label}
+                                </div>
+                                );
+                            }}>
+                                {options.map(opt => (
+                                <MenuItem key={opt.value} value={opt.value} className="flex items-center gap-2 !text-sm text-gray-700 dark:text-white font-medium !px-4 !py-2.5">
+                                    <img src={opt.img} alt={opt.label} className="w-5 h-auto" />
+                                    {opt.label}
+                                </MenuItem>
+                                ))}
+                            </Select>
+                        </div>
+                    </div>
+                    <button
+                        type="submit"
+                        className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none" 
+                        onClick={() => {
+                            successMsgDialogOpen(true);
+                            chooseCRMDialogClose();
+                        }}>Submit</button>
                 </DialogContent>
             </Dialog>
 
