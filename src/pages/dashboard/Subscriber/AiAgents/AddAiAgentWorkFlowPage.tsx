@@ -27,6 +27,7 @@ import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 // import { useGetConnectorChannelsQuery } from '@/store/api/connectorChannelApi';
 // import { useGetTemplateAppsByTemplateQuery } from '@/store/api/templateAppApi';
 import { useGenerateCustomerTokenMutation } from '@/store/api/integrationAppApi';
+import { useCreateAgentNodeMutation } from '@/store/api/agentNodeApi';
 
 const template1ChannelKeys = [
     'whatsapp',
@@ -76,11 +77,12 @@ const predefinedCustomChannels = [
 const AddAiAgentWorkFlowPage = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
-    // const templateId = new URLSearchParams(location.search).get("templateId")!;
-    const integrationCustomerId = new URLSearchParams(location.search).get("integrationCustomerId")!;
+    const templateId = new URLSearchParams(location.search).get("templateId")!;
+    // const integrationCustomerId = new URLSearchParams(location.search).get("integrationCustomerId")!;
     // const { data: connectorChannels = [], isLoading: channelsLoading, isError: channelsError, } = useGetConnectorChannelsQuery();
     // const { data: connectorChannels = [], isLoading: channelsLoading, isError: channelsError, } = useGetTemplateAppsByTemplateQuery(templateId);
     const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
+    const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
 
     // const allChannels = useMemo(() => {
     //     // Map your connectorChannels → the shape your dropdown expects
@@ -211,7 +213,21 @@ const AddAiAgentWorkFlowPage = () => {
                 try {
                     const conns = await integrationApp.connections.find({ integrationId });
                     const active = conns.items.find((c) => !c.disconnected);
-                    // setGmailConfig(active?.fields ?? {});
+                    if (active) {
+                        try {
+                            const created = await createAgentNode({
+                                templateId,
+                                agentId: id!,
+                                nodeOrder: 1,
+                                isActive: true,
+                                config: active,
+                                nodeCatalogId: "f6eda2cb-bf29-4fde-9bb9-d006cffe9cb2",
+                            }).unwrap();
+                            console.log("✅ Agent Node Created:", created);
+                        } catch (err) {
+                            console.error("❌ Failed to create agent node:", err);
+                        }
+                    }
                     console.log("{ active, conns }:", { active, conns });
                 } catch (err) {
                     console.error("Failed to fetch Gmail config:", err);
@@ -381,7 +397,7 @@ const AddAiAgentWorkFlowPage = () => {
                     </button>
                 </div>
             </div>
-            {(loadingToken) ? (
+            {(loadingToken || creatingAgentNode) ? (
                 <div className="min-h-[400px] flex items-center justify-center">
                     <SectionLazyLoader />
                 </div>
