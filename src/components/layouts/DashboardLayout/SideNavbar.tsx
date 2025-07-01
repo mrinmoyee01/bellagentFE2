@@ -6,6 +6,7 @@ import MenuItem from "@mui/material/MenuItem";
 import { logout } from "@/store/slices/authSlice";
 import { cn } from "@/libs/utils";
 import type { RootState } from "@/store/store";
+import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 
 // Menu Config
 const menuItems = [
@@ -64,21 +65,24 @@ const SideNavbar = () => {
             : location.pathname.startsWith(itemPath);
 
     return (
-        <div className="flex flex-col left-0 z-50 py-5 px-4 border-r-1 border-r-gray-200 dark:border-r-gray-700 overflow-y-auto overflow-x-hidden top-0 h-screen w-85">
+        <div className="flex flex-col left-0 z-50 border-r-1 border-r-gray-200 dark:border-r-gray-700 overflow-y-auto overflow-x-hidden top-0 h-screen w-85">
             {/* Logo + Search */}
-            <div className="block pb-3">
-                <Link className="inline-flex items-center space-x-2" to="/">
-                    <img
-                        src="/images/bellagent-logo.svg"
-                        alt=""
-                        className="max-w-[140px] block dark:hidden"
-                    />
-                    <img
-                        src="/images/bellagent-white-logo.svg"
-                        alt=""
-                        className="max-w-[140px] hidden dark:block"
-                    />
-                </Link>
+            <div className="block pb-3 pt-5 px-4 bg-[var(--background)] sticky top-0 z-1">
+                <div className="flex items-center justify-between">
+                    <Link className="inline-flex items-center space-x-2" to="/">
+                        <img
+                            src="/images/bellagent-logo.svg"
+                            alt=""
+                            className="max-w-[140px] block dark:hidden"
+                        />
+                        <img
+                            src="/images/bellagent-white-logo.svg"
+                            alt=""
+                            className="max-w-[140px] hidden dark:block"
+                        />
+                    </Link>
+                    <ThemeSwitcher2/>
+                </div>
                 <div className="block w-full relative mt-3">
                     <button className="absolute left-0 top-0 w-11 h-full flex items-center justify-center">
                         <img
@@ -96,22 +100,24 @@ const SideNavbar = () => {
             </div>
 
             {/* MENU */}
-            <div className="flex-1 space-y-1">
-                {menuItems.map(({ label, path, icon, exact }) => (
-                    <Link
-                        key={path}
-                        to={path}
-                        className={cn(
-                            "flex items-center p-3 rounded-[6px] text-sm font-medium transition duration-300",
-                            isActive(path, exact)
-                                ? "bg-gray-100 dark:bg-gray-800 text-foreground"
-                                : "text-gray-800 dark:text-white hover:bg-gray-100 hover:dark:bg-gray-800"
-                        )}
-                    >
-                        <img src={icon} alt={label} className="w-5" />
-                        <span className="pl-2.5">{label}</span>
-                    </Link>
-                ))}
+            <div className="pb-5 px-4 flex flex-col flex-1">
+                <div className="flex-1 space-y-1">
+                    {menuItems.map(({ label, path, icon, exact }) => (
+                        <Link
+                            key={path}
+                            to={path}
+                            className={cn(
+                                "flex items-center p-3 rounded-[6px] text-sm font-medium transition duration-300",
+                                isActive(path, exact)
+                                    ? "bg-gray-100 dark:bg-gray-800 text-foreground"
+                                    : "text-gray-800 dark:text-white hover:bg-gray-100 hover:dark:bg-gray-800"
+                            )}
+                        >
+                            <img src={icon} alt={label} className="w-5" />
+                            <span className="pl-2.5">{label}</span>
+                        </Link>
+                    ))}
+                </div>
             </div>
 
             {/* USER PROFILE */}
@@ -137,7 +143,7 @@ const SideNavbar = () => {
               </span>
                         </div>
                         <button
-                            className="ml-auto w-6 h-6 min-w-6 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700"
+                            className="flex justify-center items-center ml-auto w-6 h-6 min-w-6 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
                             onClick={userDropdownClick}
                             aria-controls={open ? "basic-menu" : undefined}
                             aria-haspopup="true"

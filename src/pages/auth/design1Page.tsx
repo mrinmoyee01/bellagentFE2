@@ -246,7 +246,7 @@ const data1 = `{My ideal customer will have budget greater than USD 30,000, is a
                 <DialogContent>
                     <div className="flex justify-end">
                         <div className="inline-flex mr-3">
-                            <select className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <select className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                                 <option value="">Select Industry</option>
                                 <option value="">Real state</option>
                                 <option value="">Health Care</option>
