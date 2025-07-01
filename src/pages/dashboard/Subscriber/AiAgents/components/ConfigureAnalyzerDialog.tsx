@@ -6,6 +6,8 @@ import { z } from 'zod';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import Box from '@mui/material/Box';
+import { useGetIndustriesQuery } from '@/store/api/masterDataApi';
+import SectionLazyLoader from '@/components/SectionLazyLoader';
 
 
 const configureSchema = z.object({
@@ -30,6 +32,8 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
     onSubmit,
     defaultValues = {},
 }) => {
+
+    const { data: industries = [], isLoading: loadingIndustries, isError: industriesError, } = useGetIndustriesQuery();
 
 
     const {
@@ -131,17 +135,18 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
                         <Controller
                             name="industry"
                             control={control}
-                            render={({ field }) => (
-                                <select
+                            render={({ field }) => {
+                                if (loadingIndustries) return <SectionLazyLoader />
+                                return (<select
                                     {...field}
                                     className="w-48 h-11 px-4 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                                 >
                                     <option value="">Select Industry</option>
-                                    <option value="real-estate">Real estate</option>
-                                    <option value="health-care">Health Care</option>
-                                    <option value="it-industry">IT Industry</option>
-                                </select>
-                            )}
+                                    {industries.map((ind) => (
+                                        <option key={ind.id} value={ind.id}> {ind.name} </option>
+                                    ))}
+                                </select>)
+                            }}
                         />
                         {errors.industry && (
                             <p className="ml-2 text-red-600">{errors.industry.message}</p>

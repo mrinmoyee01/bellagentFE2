@@ -227,7 +227,7 @@ const AddAiAgentWorkFlowPage = () => {
                                 nodeOrder: 1,
                                 isActive: true,
                                 config: active,
-                                nodeCatalogId: "f6eda2cb-bf29-4fde-9bb9-d006cffe9cb2",
+                                nodeCatalogId: "f6eda2cb-bf29-4fde-9bb9-d006cffe9cb2",  //"key": "select_channel",
                             }).unwrap();
                             console.log("✅ Agent Node Created:", created);
                         } catch (err) {
@@ -435,7 +435,7 @@ const AddAiAgentWorkFlowPage = () => {
 
             {/* DIALOGS */}
             <WhatsAppLoginDialog open={dialogStates.whatsapp} onClose={() => setDialogStates((d) => ({ ...d, whatsapp: false }))} onSubmit={() => handleDialogSubmit('whatsapp')} />
-            <ConfigureAnalyzerDialog open={dialogStates.configure} prompt={''} onClose={() => setDialogStates((d) => ({ ...d, configure: false }))} onSubmit={() => handleDialogSubmit('configure')} />
+            <ConfigureAnalyzerDialog open={dialogStates.configure} onClose={() => setDialogStates((d) => ({ ...d, configure: false }))} onSubmit={() => handleDialogSubmit('configure')} />
             <AutomateCrmDialog open={dialogStates.crm} onClose={() => setDialogStates((d) => ({ ...d, crm: false }))} onSubmit={() => handleDialogSubmit('crm')} />
             <QualifiedDialog open={dialogStates.qualified} onClose={() => setDialogStates((d) => ({ ...d, qualified: false }))} noteValue={''} onSubmit={() => handleDialogSubmit('qualified')} />
             <AutomateRecordDialog open={dialogStates.record} onClose={() => setDialogStates((d) => ({ ...d, record: false }))} onSubmit={() => setDialogStates((d) => ({ ...d, record: false }))} lead={{ name: 'John Doe', sourceChannel: 'WhatsApp', qualificationScore: 30, identifier: '+1 888 222 9999', summary: '' }} />
