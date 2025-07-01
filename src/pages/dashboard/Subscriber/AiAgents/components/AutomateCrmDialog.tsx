@@ -1,62 +1,104 @@
-import React from 'react';
-import { Dialog, DialogTitle, DialogContent, } from '@mui/material';
-import { z } from 'zod'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-
-const emailSchema = z.object({
-    email: z.string().email('Enter a valid email address'),
-})
-type EmailForm = z.infer<typeof emailSchema>
+// src/components/AutomateCrmDialog.tsx
+import React, { useState } from 'react'
+import {
+    Dialog,
+    DialogTitle,
+    DialogContent,
+    Select,
+    MenuItem,
+    type SelectChangeEvent,
+} from '@mui/material'
 
 export interface AutomateCrmDialogProps {
-    open: boolean;
-    onClose: () => void;
-    onSubmit: (email: string) => void;
+    open: boolean
+    onClose: () => void
+    onSubmit: (crmKey: string) => void
+    /** supply your CRM options with labels & images */
+    options: { value: string; label: string; img: string }[]
 }
 
 export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({
     open,
     onClose,
     onSubmit,
+    options,
 }) => {
-    const { register, handleSubmit, formState: { errors }, } = useForm<EmailForm>({
-        resolver: zodResolver(emailSchema),
-        mode: 'onChange',
-        defaultValues: { email: '' },
-    })
+    const [value, setValue] = useState('')
 
-    
-    const submit = (data: EmailForm) => {
-        onSubmit(data.email)
+    const handleChange = (e: SelectChangeEvent<string>) => {
+        setValue(e.target.value)
+    }
+
+    const handleSubmit = () => {
+        onSubmit(value)
+        onClose()
     }
 
     return (
         <Dialog
             open={open}
             onClose={onClose}
-            PaperProps={{ sx: { width: '100%', maxWidth: 328, borderRadius: 2 } }}
+            PaperProps={{
+                sx: {
+                    width: '100%',
+                    maxWidth: '338px',
+                    borderRadius: '10px',
+                },
+            }}
         >
-            <DialogTitle>Automate CRM Record</DialogTitle>
+            <DialogTitle>Choose CRM</DialogTitle>
             <DialogContent>
-                <form onSubmit={handleSubmit(submit)} noValidate>
-                    <div className="mb-4">
-                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Enter Email Address </label>
-                        <div>
-                            <input
-                                 {...register('email')}
-                                type="text"
-                                placeholder="Email"
-                                className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                        </div>
-                        {errors.email?.message && <p style={{ color: 'red' }}>{errors.email?.message}</p>}
+                <div className="mb-4">
+                    <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">
+                        CRM
+                    </label>
+                    <div className="select-option-img">
+                        <Select
+                            fullWidth
+                            value={value}
+                            onChange={handleChange}
+                            displayEmpty
+                            renderValue={(val) => {
+                                if (!val) return 'Select a CRM'
+                                const selected = options.find((o) => o.value === val)!
+                                return (
+                                    <div className="flex items-center gap-2 text-sm text-gray-700 dark:text-white font-medium h-full">
+                                        <img
+                                            src={selected.img}
+                                            alt={selected.label}
+                                            className="w-5 h-auto"
+                                        />
+                                        {selected.label}
+                                    </div>
+                                )
+                            }}
+                        >
+                            {options.map((opt) => (
+                                <MenuItem
+                                    key={opt.value}
+                                    value={opt.value}
+                                    className="flex items-center gap-2 !text-sm text-gray-700 dark:text-white font-medium !px-4 !py-2.5"
+                                >
+                                    <img
+                                        src={opt.img}
+                                        alt={opt.label}
+                                        className="w-5 h-auto"
+                                    />
+                                    {opt.label}
+                                </MenuItem>
+                            ))}
+                        </Select>
                     </div>
-                    <button
-                        type="submit"
-                        // disabled={!isValid}
-                        className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Submit</button>
-                </form>
+                </div>
+                <button
+                    type="button"
+                    className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
+                    onClick={handleSubmit}
+                    disabled={!value}
+                >
+                    Submit
+                </button>
             </DialogContent>
         </Dialog>
-    );
-};
+    )
+}

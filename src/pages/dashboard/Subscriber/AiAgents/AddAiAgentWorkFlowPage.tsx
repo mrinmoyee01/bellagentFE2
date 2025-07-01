@@ -74,6 +74,12 @@ const predefinedCustomChannels = [
     },
 ];
 
+const crmOptions = [
+    { value: 'hubspot', label: 'Hubspot', img: '/images/icons/hubspot.png' },
+    { value: 'salesforce', label: 'Salesforce', img: '/images/icons/salesforce.png' },
+    { value: 'zoho', label: 'Zoho', img: '/images/icons/zoho.png' },
+]
+
 
 const AddAiAgentWorkFlowPage = () => {
     const { id } = useParams<{ id: string }>();
@@ -486,7 +492,7 @@ const AddAiAgentWorkFlowPage = () => {
                 }}
             />
 
-            <AutomateCrmDialog open={dialogStates.crm} onClose={() => setDialogStates((d) => ({ ...d, crm: false }))} onSubmit={() => handleDialogSubmit('crm')} />
+            <AutomateCrmDialog options={crmOptions} open={dialogStates.crm} onClose={() => setDialogStates((d) => ({ ...d, crm: false }))} onSubmit={() => handleDialogSubmit('crm')} />
 
             <QualifiedDialog open={dialogStates.qualified} onClose={() => setDialogStates((d) => ({ ...d, qualified: false }))} noteValue={''} onSubmit={() => handleDialogSubmit('qualified')} />
 

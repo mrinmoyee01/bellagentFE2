@@ -113,11 +113,11 @@ export const DropdownNode = ({ data, className }: Props) => {
             className={`flex flex-col justify-center bg-white hover:bg-[#F3E9FF] dark:bg-gray-800 hover:dark:bg-[#4f3d72] border border-[#9747FF] rounded-[10px] px-4 py-3 pb-4 min-h-33 relative w-60 transition hover:ring-2 hover:ring-[#9747FF] duration-300 ${className ?? ''}`}
         >
             {/* Three dot menu */}
-            <div className="absolute top-2 right-2">
+            {data?.onThreeDots && <div className="absolute top-2 right-2">
                 <button className="w-6 h-6 flex items-center justify-center rounded-full hover:bg-white dark:hover:bg-gray-400 transition">
                     {Trigger}
                 </button>
-            </div>
+            </div>}
 
             {/* Label */}
             <h3 className="text-sm font-semibold text-gray-900 dark:text-white pr-5">{data.label}</h3>
