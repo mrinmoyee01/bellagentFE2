@@ -147,7 +147,11 @@ const AddAiAgentWorkFlowPage = () => {
             id: '2',
             type: 'textNode',
             position: { x: 280, y: 200 },
-            data: { label: 'Analyzer Config', text: '' },
+            data: {
+                label: 'Analyzer Config',
+                text: '',
+                onThreeDots: () => { setDialogStates((d) => ({ ...d, configure: true })) },
+            },
             className: 'configure-your-ai-analyzer'
         },
         {
