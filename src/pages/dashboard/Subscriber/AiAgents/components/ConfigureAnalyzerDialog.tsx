@@ -131,6 +131,7 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
                         indicatorColor="secondary"
                         aria-label="secondary tabs example"
                         variant="scrollable"
+                        scrollButtons={false}
                     >
                         <Tab value="AI_QUICK_START" label="AI Quick Start" />
                         <Tab value="INSTRUCT_YOUR_AGENT" label="Instruct your agent" />
