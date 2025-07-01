@@ -105,9 +105,9 @@ const AddAiAgentWorkFlowPage = () => {
     const hasRunIntro = useRef<boolean>(false);
 
     const fetchToken = useCallback(async (): Promise<string> => {
-        const { token } = await generateToken({ customerId: integrationCustomerId }).unwrap();
+        const { token } = await generateToken({ customerId: id! }).unwrap();
         return token;
-    }, [integrationCustomerId]);
+    }, [id]);
 
 
     const integrationApp = new IntegrationAppClient({ fetchToken });
@@ -205,22 +205,24 @@ const AddAiAgentWorkFlowPage = () => {
     const handleConnect = async (integrationId: string, channelKey: string) => {
         setLoading(true);
         await integrationApp.integration(integrationId).open({
-            onClose: () => console.log('Integration UI closed'),
+            onClose: async () => {
+                console.log('Integration UI closed')
+                console.log(channelKey)
+                try {
+                    const conns = await integrationApp.connections.find({ integrationId });
+                    const active = conns.items.find((c) => !c.disconnected);
+                    // setGmailConfig(active?.fields ?? {});
+                    console.log("{ active, conns }:", { active, conns });
+                } catch (err) {
+                    console.error("Failed to fetch Gmail config:", err);
+                }
+            },
         });
         await waitForIntegrationIframeLoad();
 
         // *only* for Gmail, pull down its saved config
         // if (channelKey === "gmail") {
-        console.log(channelKey)
-        try {
-            const conns = await integrationApp.connections.find({ integrationId });
-            // pick the one that’s still connected
-            const active = conns.items.find((c) => !c.disconnected);
-            // setGmailConfig(active?.fields ?? {});
-            console.log("{ active, conns }:", { active, conns });
-        } catch (err) {
-            console.error("Failed to fetch Gmail config:", err);
-        }
+
         // }
 
         setLoading(false);

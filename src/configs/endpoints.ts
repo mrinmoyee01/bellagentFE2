@@ -125,3 +125,12 @@ export const API_CONNECTOR_CHANNELS = {
 export const API_INTEGRATION_APP_PATHS = {
     GENERATE_CUSTOMER_TOKEN: { path: "/integration-app/customer-token", method: "POST" },
 } as const;
+
+
+export const API_AGENT_NODE_PATHS = {
+    CREATE: { path: "/template-engine/agent-nodes", method: "POST" },
+    GET_ALL: { path: "/template-engine/agent-nodes", method: "GET" },
+    GET_ONE: (id: string) => ({ path: `/template-engine/agent-nodes/${id}`, method: "GET" }),
+    UPDATE: (id: string) => ({ path: `/template-engine/agent-nodes/${id}`, method: "PATCH" }),
+    DELETE: (id: string) => ({ path: `/template-engine/agent-nodes/${id}`, method: "DELETE" }),
+} as const;

@@ -1,0 +1,82 @@
+import { apiSlice } from "@/store/slices/apiSlice";
+import type { ApiResponse } from "@/types";
+import { API_AGENT_NODE_PATHS } from "@/configs/endpoints";
+import type { iAgentNode, iCreateAgentNodeRequest, iUpdateAgentNodeRequest } from "@/types/agentNodeTypes";
+
+export const agentNodeApi = apiSlice.injectEndpoints({
+    endpoints: (builder) => ({
+        // 1️⃣ Fetch all agent nodes
+        getAgentNodes: builder.query<iAgentNode[], void>({
+            query: () => ({
+                url: API_AGENT_NODE_PATHS.GET_ALL.path,
+                method: API_AGENT_NODE_PATHS.GET_ALL.method,
+            }),
+            transformResponse: (res: ApiResponse<iAgentNode[]>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            providesTags: ["AgentNode"],
+        }),
+
+        // 2️⃣ Fetch a single agent node by ID
+        getAgentNode: builder.query<iAgentNode, string>({
+            query: (id) => ({
+                url: API_AGENT_NODE_PATHS.GET_ONE(id).path,
+                method: API_AGENT_NODE_PATHS.GET_ONE(id).method,
+            }),
+            transformResponse: (res: ApiResponse<iAgentNode>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            providesTags: (_res, _err, id) => [{ type: "AgentNode" as const, id }],
+        }),
+
+        // 3️⃣ Create agent node
+        createAgentNode: builder.mutation<iAgentNode, iCreateAgentNodeRequest>({
+            query: (body) => ({
+                url: API_AGENT_NODE_PATHS.CREATE.path,
+                method: API_AGENT_NODE_PATHS.CREATE.method,
+                body,
+            }),
+            transformResponse: (res: ApiResponse<iAgentNode>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            invalidatesTags: ["AgentNode"],
+        }),
+
+        // 4️⃣ Update agent node
+        updateAgentNode: builder.mutation<iAgentNode, { id: string; changes: iUpdateAgentNodeRequest }>({
+            query: ({ id, changes }) => ({
+                url: API_AGENT_NODE_PATHS.UPDATE(id).path,
+                method: API_AGENT_NODE_PATHS.UPDATE(id).method,
+                body: changes,
+            }),
+            transformResponse: (res: ApiResponse<iAgentNode>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            invalidatesTags: (_res, _err, { id }) => [{ type: "AgentNode" as const, id }],
+        }),
+
+        // 5️⃣ Delete agent node
+        deleteAgentNode: builder.mutation<void, string>({
+            query: (id) => ({
+                url: API_AGENT_NODE_PATHS.DELETE(id).path,
+                method: API_AGENT_NODE_PATHS.DELETE(id).method,
+            }),
+            transformResponse: (res: ApiResponse<null>) => {
+                if (!res.success) throw new Error(res.message);
+            },
+            invalidatesTags: (_res, _err, id) => [{ type: "AgentNode" as const, id }],
+        }),
+    }),
+});
+
+export const {
+    useGetAgentNodesQuery,
+    useGetAgentNodeQuery,
+    useCreateAgentNodeMutation,
+    useUpdateAgentNodeMutation,
+    useDeleteAgentNodeMutation,
+} = agentNodeApi;
