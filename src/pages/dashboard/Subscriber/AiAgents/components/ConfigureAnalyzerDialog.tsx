@@ -47,17 +47,11 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
     } = useForm<ConfigureForm>({
         resolver: zodResolver(configureSchema),
         defaultValues: {
+            icp: defaultValues.icp ?? ``,
             industry: defaultValues.industry ?? '',
-            questions:
-                defaultValues.questions ??
-                `What is your current budget range?\nAre you a cash buyer or using financing?\nWhen does your current lease end?`,
-            icp: defaultValues.icp ?? `{My ideal customer will have budget greater than USD 30,000, is a cash buyer, and the lease ends within 6 months.}`,
-            trainPositive:
-                defaultValues.trainPositive ??
-                `Prioritize leads mentioning pricing.`,
-            trainNegative:
-                defaultValues.trainNegative ??
-                `Ignore messages that are greetings or casual inquiries.\n\nWhen the user inputs positive or negative scenarios, the system should validate and save these entries for use during lead analysis.`,
+            questions: defaultValues.questions ?? ``,
+            trainPositive: defaultValues.trainPositive ?? ``,
+            trainNegative: defaultValues.trainNegative ?? ``,
         },
     });
 
