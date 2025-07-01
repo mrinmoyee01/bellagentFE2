@@ -49,7 +49,7 @@ export const WhatsAppLoginDialog: React.FC<WhatsAppLoginDialogProps> = ({ open, 
                                 {...register('phone')}
                             />
                         </div>
-                        {errors.phone?.message && <p style={{ color: 'red' }}>{errors.phone?.message}</p>}
+                        {errors.phone?.message && <p className="text-xs text-red-600 dark:text-red-500 mt-0.25">{errors.phone?.message}</p>}
                     </div>
                     <button
                         type="submit"

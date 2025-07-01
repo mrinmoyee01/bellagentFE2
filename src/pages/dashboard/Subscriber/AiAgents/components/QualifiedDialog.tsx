@@ -54,7 +54,7 @@ export const QualifiedDialog: React.FC<QualifiedDialogProps> = ({ noteValue, onC
                             placeholder="Enter link"
                             className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
                     </div>
-                    {errors.link?.message && <p style={{ color: 'red' }}>{errors.link?.message}</p>}
+                    {errors.link?.message && <p className="text-xs text-red-600 dark:text-red-500 mt-0.25">{errors.link?.message}</p>}
                 </div>
                 <div className="mb-4">
                     <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Note</label>
