@@ -28,6 +28,7 @@ import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 // import { useGetTemplateAppsByTemplateQuery } from '@/store/api/templateAppApi';
 import { useGenerateCustomerTokenMutation } from '@/store/api/integrationAppApi';
 import { useCreateAgentNodeMutation } from '@/store/api/agentNodeApi';
+import { useCreateTemplateQuestionMutation } from '@/store/api/templateQuestionApi';
 
 const template1ChannelKeys = [
     'whatsapp',
@@ -83,6 +84,7 @@ const AddAiAgentWorkFlowPage = () => {
     // const { data: connectorChannels = [], isLoading: channelsLoading, isError: channelsError, } = useGetTemplateAppsByTemplateQuery(templateId);
     const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
+    const [createTemplateQuestion] = useCreateTemplateQuestionMutation();
 
     // const allChannels = useMemo(() => {
     //     // Map your connectorChannels → the shape your dropdown expects
@@ -165,9 +167,10 @@ const AddAiAgentWorkFlowPage = () => {
             id: '4',
             type: 'textNode',
             position: { x: 840, y: 200 },
-            data: { label: 'Qualification', text: '', 
+            data: {
+                label: 'Qualification', text: '',
                 data: { label: 'CRM Automation', text: '', onThreeDots: () => { setDialogStates((d) => ({ ...d, qualified: true })) }, },
-             },
+            },
             className: 'qualified-lead-conversion'
         },
     ]);
@@ -435,11 +438,62 @@ const AddAiAgentWorkFlowPage = () => {
 
             {/* DIALOGS */}
             <WhatsAppLoginDialog open={dialogStates.whatsapp} onClose={() => setDialogStates((d) => ({ ...d, whatsapp: false }))} onSubmit={() => handleDialogSubmit('whatsapp')} />
-            <ConfigureAnalyzerDialog open={dialogStates.configure} onClose={() => setDialogStates((d) => ({ ...d, configure: false }))} onSubmit={() => handleDialogSubmit('configure')} />
+
+            <ConfigureAnalyzerDialog
+                open={dialogStates.configure}
+                onClose={() => setDialogStates((d) => ({ ...d, configure: false }))}
+                onSubmit={async (formData) => {
+                    // handleDialogSubmit('configure')
+                    try {
+                        // ➋ first create the TemplateQuestion
+                        const tq = await createTemplateQuestion({
+                            template_id: templateId,
+                            agent_id: id!,
+                            question: formData.questions
+                        }).unwrap();
+
+                        // const industryName = industries.find(i => i.id === formData.industry)?.name || "";
+                        const node = await createAgentNode({
+                            templateId,
+                            agentId: id!,
+                            nodeCatalogId: "8ac0f476-71d3-4c0d-8656-587580ba0510",
+                            nodeOrder: 2,
+                            isActive: true,
+                            config: {
+                                api_url: "https://py-staging.bellagent.ai/api/v1/qualify-lead",
+                                prompt: formData.prompt,
+                                icp_questions: formData.questions,
+                                positive_scenarios: formData.trainPositive.split("\n"),
+                                negative_scenarios: formData.trainNegative.split("\n"),
+                                ideal_customer_profile: {
+                                    industry: formData.industry,
+                                    company_size: "51-200 employees",
+                                    location: "North America",
+                                    use_case: "Sales automation"
+                                },
+                                custom_instructions: "Return a binary classification: Qualified or Not Qualified, with a short reasoning."
+                            }
+                        }).unwrap();
+                        
+                        setDialogStates((d) => ({ ...d, configure: false }))
+
+                        console.log("✔️ Created TQ:", tq);
+                        console.log("✔️ Created AgentNode:", node);
+
+                    } catch (error) {
+                        console.error("❌ Error on submit:", error);
+                    }
+                }}
+            />
+
             <AutomateCrmDialog open={dialogStates.crm} onClose={() => setDialogStates((d) => ({ ...d, crm: false }))} onSubmit={() => handleDialogSubmit('crm')} />
+
             <QualifiedDialog open={dialogStates.qualified} onClose={() => setDialogStates((d) => ({ ...d, qualified: false }))} noteValue={''} onSubmit={() => handleDialogSubmit('qualified')} />
+
             <AutomateRecordDialog open={dialogStates.record} onClose={() => setDialogStates((d) => ({ ...d, record: false }))} onSubmit={() => setDialogStates((d) => ({ ...d, record: false }))} lead={{ name: 'John Doe', sourceChannel: 'WhatsApp', qualificationScore: 30, identifier: '+1 888 222 9999', summary: '' }} />
+
             <ConfirmationModal open={false} title="Confirm Delete" description="Are you sure you want to delete this node?" confirmText="Confirm" cancelText="Cancel" loading={false} onConfirm={() => { }} onCancel={() => { }} />
+
         </ReactFlowProvider>
     );
 };
