@@ -2,33 +2,33 @@ import { Dialog, DialogContent, DialogTitle } from "@mui/material"
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { CustomTextArea } from "@/components";
 
 
 export interface QualifiedDialogProps {
     open: boolean;
     onClose: () => void;
-    noteValue: string;
     onSubmit: () => void;
 }
 
 const linkSchema = z.object({
     link: z.string().url('Please enter a valid URL (e.g. https://…)'),
+    note: z.string().min(1, 'Note is required'),
 })
 type LinkForm = z.infer<typeof linkSchema>
 
 
-export const QualifiedDialog: React.FC<QualifiedDialogProps> = ({ noteValue, onClose, onSubmit, open }) => {
+export const QualifiedDialog: React.FC<QualifiedDialogProps> = ({ onClose, onSubmit, open }) => {
 
     const { register, handleSubmit, formState: { errors }, } = useForm<LinkForm>({
         resolver: zodResolver(linkSchema),
         mode: 'onChange',
-        defaultValues: { link: 'https://calendly/dummylink.com' }
+        defaultValues: { link: 'https://calendly/dummylink.com', note: '' }
     })
 
     const submit = (data: LinkForm) => {
         console.log(data)
         onSubmit()
-        // if you need the link, change onSubmit signature to pass data.link
     }
 
     return <Dialog
@@ -54,15 +54,14 @@ export const QualifiedDialog: React.FC<QualifiedDialogProps> = ({ noteValue, onC
                             placeholder="Enter link"
                             className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
                     </div>
-                    {errors.link?.message && <p className="text-xs text-red-600 dark:text-red-500 mt-0.25">{errors.link?.message}</p>}
+                    {errors.link?.message && <p className="text-red-500 text-sm mt-1">{errors.link?.message}</p>}
                 </div>
                 <div className="mb-4">
-                    <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Note</label>
-                    <div>
-                        <div className="w-full h-30 overflow-auto px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                            <pre className="text-gray-500 dark:text-gray-200 text-sm font-normal !leading-[24px] whitespace-pre-wrap"> {noteValue}</pre>
-                        </div>
-                    </div>
+                    <CustomTextArea
+                        label="Note"
+                        errMsg={errors.note?.message}
+                        {...register('note')}
+                    />
                 </div>
                 <button
                     type="submit"

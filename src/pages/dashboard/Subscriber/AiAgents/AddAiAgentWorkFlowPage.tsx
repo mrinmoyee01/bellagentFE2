@@ -168,8 +168,9 @@ const AddAiAgentWorkFlowPage = () => {
             type: 'textNode',
             position: { x: 840, y: 200 },
             data: {
-                label: 'Qualification', text: '',
-                data: { label: 'CRM Automation', text: '', onThreeDots: () => { setDialogStates((d) => ({ ...d, qualified: true })) }, },
+                text: '',
+                label: 'Qualification',
+                onThreeDots: () => { setDialogStates((d) => ({ ...d, qualified: true })) },
             },
             className: 'qualified-lead-conversion'
         },
@@ -525,7 +526,11 @@ const AddAiAgentWorkFlowPage = () => {
                 }}
             />
 
-            <QualifiedDialog open={dialogStates.qualified} onClose={() => setDialogStates((d) => ({ ...d, qualified: false }))} noteValue={''} onSubmit={() => handleDialogSubmit('qualified')} />
+            <QualifiedDialog
+                open={dialogStates.qualified}
+                onClose={() => setDialogStates((d) => ({ ...d, qualified: false }))}
+                onSubmit={() => handleDialogSubmit('qualified')}
+            />
 
             <AutomateRecordDialog open={dialogStates.record} onClose={() => setDialogStates((d) => ({ ...d, record: false }))} onSubmit={() => setDialogStates((d) => ({ ...d, record: false }))} lead={{ name: 'John Doe', sourceChannel: 'WhatsApp', qualificationScore: 30, identifier: '+1 888 222 9999', summary: '' }} />
 

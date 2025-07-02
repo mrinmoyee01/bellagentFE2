@@ -5,7 +5,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
-import Box from '@mui/material/Box';
 import { useGetIndustriesQuery } from '@/store/api/masterDataApi';
 import SectionLazyLoader from '@/components/SectionLazyLoader';
 import { useGetIndustryQuestionsByIndustryIdQuery } from '@/store/api/industryQuestionApi';
