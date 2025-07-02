@@ -34,6 +34,7 @@ export const baseQueryWithToast = async (
         skipToast = args.skipToast;
         // strip it off before forwarding to fetchBaseQuery
         const { skipToast: _, ...rest } = args;
+        if(_) console.log(_)
         realArgs = rest;
     }
 
