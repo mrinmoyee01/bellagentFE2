@@ -174,6 +174,17 @@ const AddAiAgentWorkFlowPage = () => {
             },
             className: 'qualified-lead-conversion'
         },
+        {
+            id: '5',
+            type: 'textNode',
+            position: { x: 1120, y: 200 },
+            data: {
+                text: '',
+                label: 'Deployment',
+                onThreeDots: () => { console.log('deployment called') },
+            },
+            className: 'qualified-lead-conversion-2'
+        }
     ]);
 
     const onNodesChange = useCallback(
