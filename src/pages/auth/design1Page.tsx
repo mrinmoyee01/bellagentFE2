@@ -262,7 +262,7 @@ const data1 = `{My ideal customer will have budget greater than USD 30,000, is a
                         <button className="inline-flex items-center py-2 px-3 min-h-11 bg-brand-600 hover:bg-brand-400 text-sm text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Custom Chat Bot</button>
                     </div>
                     <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] my-4"></div>
-                    <div className="mb-4">
+                    {/* <div className="mb-4">
                         <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Questions</label>
                         <div contentEditable className="w-full h-30 px-4 py-2 pr-10 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 overflow-auto">
                             <ul className="list-disc list-inside">
@@ -270,6 +270,26 @@ const data1 = `{My ideal customer will have budget greater than USD 30,000, is a
                                 <li>Are you a cash buyer or using financing?</li>
                                 <li>When does your current lease end?</li>
                             </ul>
+                        </div>
+                    </div> */}
+                    <div className="mb-4">
+                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Questions</label>
+                        <div className="flex flex-wrap flex-col lg:flex-row w-full border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">                            
+                            <div className="w-[calc(100%-24px)] lg:w-96 bg-gray-100 border-1 border-gray-300 rounded-[10px] px-6 py-4 m-3 lg:order-2">
+                                <ul className="flex flex-col gap-1.5 text-gray-500 text-sm list-disc list-inside tracking-wide">
+                                    <li>What is your current budget range?</li>
+                                    <li>Are you a cash buyer or using financing?</li>
+                                    <li>When does your current lease end?</li>
+                                </ul>
+                            </div>
+                            <textarea
+                                placeholder="type Here"
+                                wrap="hard"
+                                className="lg:flex-1 w-full h-35 px-4 py-2 resize-none border-0 outline-none lg:order-first">
+                                What is your current budget range?
+                                Are you a cash buyer or using financing?
+                                When does your current lease end?
+                            </textarea>
                         </div>
                     </div>
                     <div className="mb-4">
