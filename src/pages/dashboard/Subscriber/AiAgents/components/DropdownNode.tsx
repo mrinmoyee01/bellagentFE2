@@ -144,7 +144,7 @@ export const DropdownNode = ({ data, className }: Props) => {
             </div>
 
             {/* Status Badge */}
-            <div className="pt-3 mt-auto">
+            {/* <div className="pt-3 mt-auto">
                 {!data.error ? (
                     <span className="inline-flex items-center bg-success-700 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
                         <img src="/images/icons/circle-check-icon.svg" alt="" className="w-4 mr-1" /> Complete
@@ -154,7 +154,7 @@ export const DropdownNode = ({ data, className }: Props) => {
                         <img src="/images/icons/cross-white-icon.svg" alt="" className="w-4 mr-1" /> Failed
                     </span>
                 )}
-            </div>
+            </div> */}
 
             {/* Dropdown Options */}
             {open &&

@@ -199,7 +199,7 @@ const AddAiAgentWorkFlowPage = () => {
             position: { x: 840, y: 200 },
             data: {
                 text: '',
-                label: 'Qualification',
+                label: 'Qualified lead conversion ',
                 onThreeDots: () => {
                     if (nodeStatusRef.current.crm)
                         setDialogStates((d) => ({ ...d, qualified: true }))
