@@ -278,6 +278,7 @@ export const masterDataApi = apiSlice.injectEndpoints({
                 url: FILE_UPLOAD_PATH.GET_UPLOAD_URL.path,
                 method: FILE_UPLOAD_PATH.GET_UPLOAD_URL.method,
                 body: { filename_frontend, extension },
+                skipToast: true,
             }),
         }),
 
