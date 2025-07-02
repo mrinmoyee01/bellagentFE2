@@ -29,6 +29,7 @@ import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 import { useGenerateCustomerTokenMutation } from '@/store/api/integrationAppApi';
 import { useCreateAgentNodeMutation } from '@/store/api/agentNodeApi';
 import { useCreateTemplateQuestionMutation } from '@/store/api/templateQuestionApi';
+import DeploySuccessModal from './components/DeploySuccessModal';
 
 const template1ChannelKeys = [
     'whatsapp',
@@ -85,7 +86,28 @@ const AddAiAgentWorkFlowPage = () => {
     const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
     const [createTemplateQuestion] = useCreateTemplateQuestionMutation();
+    // const [publishAiAgent] = usePublishAiAgentMutation();
     const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([])
+
+    const [selectedChannel, setSelectedChannel] = useState<string>('');
+    const [channelError, setChannelError] = useState<string | null>(null);
+    const [dialogStates, setDialogStates] = useState({
+        inputChannel: false,
+        configure: false,
+        crm: false,
+        record: false,
+        qualified: false,
+        deployment: false,
+    });
+    const [nodeStatus, setNodeStatus] = useState({
+        inputChannel: false,
+        configure: false,
+        crm: false,
+        qualified: false,
+        deployment: false,
+    });
+
+    const nodeStatusRef = useRef(nodeStatus)
 
     // const allChannels = useMemo(() => {
     //     // Map your connectorChannels → the shape your dropdown expects
@@ -117,6 +139,7 @@ const AddAiAgentWorkFlowPage = () => {
 
     const integrationApp = new IntegrationAppClient({ fetchToken });
 
+
     const [loading, setLoading] = useState<boolean>(true);
     const [channelOptions, setChannelOptions] = useState<any[]>([]);
     const [nodes, setNodes] = useState<Node[]>([
@@ -139,8 +162,6 @@ const AddAiAgentWorkFlowPage = () => {
                                 : node
                         )
                     );
-
-                    setNodeStatus((prev) => ({ ...prev, whatsapp: value === 'whatsapp' }));
                 }
             },
             className: 'select-channel-node',
@@ -152,7 +173,10 @@ const AddAiAgentWorkFlowPage = () => {
             data: {
                 label: 'Analyzer Config',
                 text: '',
-                onThreeDots: () => { setDialogStates((d) => ({ ...d, configure: true })) },
+                onThreeDots: () => {
+                    if (nodeStatusRef.current.inputChannel)
+                        setDialogStates((d) => ({ ...d, configure: true }))
+                },
             },
             className: 'configure-your-ai-analyzer'
         },
@@ -160,7 +184,12 @@ const AddAiAgentWorkFlowPage = () => {
             id: '3',
             type: 'textNode',
             position: { x: 560, y: 200 },
-            data: { label: 'CRM Automation', text: '', onThreeDots: () => { setDialogStates((d) => ({ ...d, crm: true })) }, },
+            data: {
+                label: 'CRM Automation', text: '', onThreeDots: () => {
+                    if (nodeStatusRef.current.configure)
+                        setDialogStates((d) => ({ ...d, crm: true }))
+                },
+            },
             className: 'automate-crm-record'
         },
         {
@@ -169,11 +198,29 @@ const AddAiAgentWorkFlowPage = () => {
             position: { x: 840, y: 200 },
             data: {
                 text: '',
-                label: 'Qualification',
-                onThreeDots: () => { setDialogStates((d) => ({ ...d, qualified: true })) },
+                label: 'Qualified lead conversion ',
+                onThreeDots: () => {
+                    if (nodeStatusRef.current.crm)
+                        setDialogStates((d) => ({ ...d, qualified: true }))
+                },
             },
             className: 'qualified-lead-conversion'
         },
+        {
+            id: '5',
+            type: 'textNode',
+            position: { x: 1120, y: 200 },
+            data: {
+                text: '',
+                label: 'Deployment',
+                onThreeDots: async () => {
+                    if (nodeStatusRef.current.qualified) {
+                        navigate(`${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
+                    }
+                },
+            },
+            className: 'qualified-lead-conversion-2'
+        }
     ]);
 
     const onNodesChange = useCallback(
@@ -181,21 +228,6 @@ const AddAiAgentWorkFlowPage = () => {
         []
     );
 
-    const [selectedChannel, setSelectedChannel] = useState<string>('');
-    const [channelError, setChannelError] = useState<string | null>(null);
-    const [dialogStates, setDialogStates] = useState({
-        whatsapp: false,
-        configure: false,
-        crm: false,
-        record: false,
-        qualified: false,
-    });
-    const [nodeStatus, setNodeStatus] = useState({
-        whatsapp: false,
-        configure: false,
-        crm: false,
-        qualified: false,
-    });
 
     const waitForIntegrationIframeLoad = (): Promise<void> => {
         return new Promise((resolve) => {
@@ -225,7 +257,7 @@ const AddAiAgentWorkFlowPage = () => {
                     const active = conns.items.find((c) => !c.disconnected);
                     if (active) {
                         try {
-                            const created = await createAgentNode({
+                            await createAgentNode({
                                 templateId,
                                 agentId: id!,
                                 nodeOrder: 1,
@@ -233,7 +265,8 @@ const AddAiAgentWorkFlowPage = () => {
                                 config: active,
                                 nodeCatalogId: "f6eda2cb-bf29-4fde-9bb9-d006cffe9cb2",  //"key": "select_channel",
                             }).unwrap();
-                            console.log("✅ Agent Node Created:", created);
+                            console.log("✅ 1st Node is Created:");
+                            handleDialogSubmit('inputChannel')
                         } catch (err) {
                             console.error("❌ Failed to create agent node:", err);
                         }
@@ -314,6 +347,9 @@ const AddAiAgentWorkFlowPage = () => {
         }
     };
 
+    useEffect(() => {
+        nodeStatusRef.current = nodeStatus
+    }, [nodeStatus])
 
     useEffect(() => {
         loadChannels();
@@ -434,7 +470,7 @@ const AddAiAgentWorkFlowPage = () => {
             )}
 
             {/* DIALOGS */}
-            <WhatsAppLoginDialog open={dialogStates.whatsapp} onClose={() => setDialogStates((d) => ({ ...d, whatsapp: false }))} onSubmit={() => handleDialogSubmit('whatsapp')} />
+            <WhatsAppLoginDialog open={dialogStates.inputChannel} onClose={() => setDialogStates((d) => ({ ...d, inputChannel: false }))} onSubmit={() => handleDialogSubmit('inputChannel')} />
 
             <ConfigureAnalyzerDialog
                 open={dialogStates.configure}
@@ -472,7 +508,8 @@ const AddAiAgentWorkFlowPage = () => {
                             }
                         }).unwrap();
 
-                        setDialogStates((d) => ({ ...d, configure: false }))
+                        handleDialogSubmit('configure');
+
 
                         console.log("✔️ Created TQ:", tq);
                         console.log("✔️ Created AgentNode:", node);
@@ -511,6 +548,7 @@ const AddAiAgentWorkFlowPage = () => {
                                             config: active,
                                             nodeCatalogId: "550d9531-4884-4afd-b315-1371523d742d",  //"key": "crm_sync",
                                         }).unwrap();
+                                        handleDialogSubmit('crm');
                                         console.log("✅ Agent Node Created:", created);
                                     } catch (err) {
                                         console.error("❌ Failed to create agent node:", err);
@@ -548,6 +586,14 @@ const AddAiAgentWorkFlowPage = () => {
                     } catch (err) {
                         console.error("❌ Failed to create qualified‐node:", err);
                     }
+                }}
+            />
+
+            <DeploySuccessModal
+                open={dialogStates.deployment}
+                onClose={() => setDialogStates(prev => ({ ...prev, deployment: false }))}
+                onSubmit={() => {
+                    navigate(`${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
                 }}
             />
 

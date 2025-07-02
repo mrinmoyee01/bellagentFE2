@@ -18,7 +18,9 @@ import { DropdownNode } from './DropdownNode';
 import TextNode from './TextNode';
 import { ConfirmationModal } from '@/components/ConfirmationModal';
 import { themeColor } from '@/helpers/constants';
-import { permanentNodeIds } from '../AddAiAgentWorkFlowPage_Solution';
+
+
+export const permanentNodeIds = new Set(['1', '2', '3', '4', '5']);
 
 const modalBoxStyle = {
     background: '#fff',
@@ -56,6 +58,7 @@ export const DagEngineCore = ({ nodes, setNodes, onNodesChange, channelOptions }
         { id: 'e1-2', source: '1', target: '2', style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } },
         { id: 'e2-3', source: '2', target: '3', style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } },
         { id: 'e3-4', source: '3', target: '4', style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } },
+        { id: 'e4-5', source: '4', target: '5', style: { stroke: themeColor }, markerEnd: { type: MarkerType.ArrowClosed, color: themeColor } },
     ]);
 
     const onConnect = useCallback((params: any) => {

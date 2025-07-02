@@ -28,12 +28,12 @@ const TextNode = ({ id, data, className }: any) => {
                 {/* <span className="inline-flex items-center bg-warning-400 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
                     <img src="/images/icons/info-white-icon.svg" alt="" className="w-4 mr-1" /> Skipped
                 </span> */}
-                {!data.error && <span className="inline-flex items-center bg-success-700 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
+                {/* {!data.error && <span className="inline-flex items-center bg-success-700 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
                     <img src="/images/icons/circle-check-icon.svg" alt="" className="w-4 mr-1" />  Complete
                 </span>}
                 {data.error && <span className="inline-flex items-center bg-error-500 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
                     <img src="/images/icons/cross-white-icon.svg" alt="" className="w-4 mr-1" /> Failed
-                </span>}
+                </span>} */}
             </div>
             <Handle type="source" position={Position.Right} style={{ background: themeColor, width: 10, height: 10, borderRadius: 7 }} />
             <Handle type="target" position={Position.Left} style={{ background: themeColor, width: 10, height: 10, borderRadius: 7 }} />

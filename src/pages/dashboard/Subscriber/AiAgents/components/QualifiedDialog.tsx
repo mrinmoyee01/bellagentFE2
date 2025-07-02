@@ -21,7 +21,7 @@ export const QualifiedDialog: React.FC<QualifiedDialogProps> = ({ onClose, onSub
     const { register, handleSubmit, formState: { errors }, } = useForm<LinkForm>({
         resolver: zodResolver(linkSchema),
         mode: 'onChange',
-        defaultValues: { link: 'https://calendly/dummylink.com', note: '' }
+        defaultValues: { link: '', note: '' }
     })
 
     const submit = (data: LinkForm) => {
@@ -49,7 +49,7 @@ export const QualifiedDialog: React.FC<QualifiedDialogProps> = ({ onClose, onSub
                         <input
                             {...register('link')}
                             type="text"
-                            placeholder="Enter link"
+                            placeholder="https://calendly/dummylink.com"
                             className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
                     </div>
                     {errors.link?.message && <p className="text-red-500 text-sm mt-1">{errors.link?.message}</p>}

@@ -25,7 +25,20 @@ export const baseQueryWithToast = async (
     extraOptions: object
 ) => {
     // delegate to RTK Query’s built-in fetchBaseQuery
-    const result = await rawBaseQuery(args, api, extraOptions);
+    // const result = await rawBaseQuery(args, api, extraOptions);
+
+    let skipToast = false;
+    let realArgs = args;
+    if (typeof args === "object" && "skipToast" in args) {
+        // @ts-expect-error - we know skipToast is on there
+        skipToast = args.skipToast;
+        // strip it off before forwarding to fetchBaseQuery
+        const { skipToast: _, ...rest } = args;
+        if(_) console.log(_)
+        realArgs = rest;
+    }
+
+    const result = await rawBaseQuery(realArgs, api, extraOptions);
 
     // — ERROR CASE —  
     // use a type-guard to narrow to the error branch
@@ -40,7 +53,7 @@ export const baseQueryWithToast = async (
                     ? err.error
                     : "An unexpected error occurred";
 
-        if(message) toast.error(message);
+        if (message) toast.error(message);
     }
     // — SUCCESS CASE (mutations only) —
     else if (api.type === "mutation") {
@@ -49,7 +62,7 @@ export const baseQueryWithToast = async (
             data && typeof data === "object" && "message" in data
                 ? data.message
                 : "";
-        if(successMessage) toast.success(successMessage);
+        if (successMessage && !skipToast) toast.success(successMessage);
     }
 
     return result;
