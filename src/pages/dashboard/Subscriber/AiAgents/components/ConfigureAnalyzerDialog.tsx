@@ -20,6 +20,11 @@ const configureSchema = z.object({
 });
 type ConfigureForm = z.infer<typeof configureSchema>;
 
+interface EditableProps {
+    field: any;
+    className: string;
+}
+
 export interface ConfigureAnalyzerDialogProps {
     open: boolean;
     onClose: () => void;
@@ -79,12 +84,10 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
     }, [open, reset]);
 
     // helper to wire up contentEditable → RHF
-    const renderEditable = (
-        field: any,
-        className: string,
-        // placeholder = ''
-    ) => {
+    const EditableDiv: React.FC<EditableProps> = ({ field, className }) => {
         const ref = useRef<HTMLDivElement | null>(null);
+
+
         // keep div in sync
         useEffect(() => {
             if (ref.current && ref.current.innerText !== field.value) {
@@ -121,7 +124,7 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
                 },
             }}
         >
-            <DialogContent>                
+            <DialogContent>
                 <div className="flex flex-col lg:flex-row justify-between items-start mb-4">
                     <Tabs
                         value={tabValue}
@@ -180,10 +183,10 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
                                 name="questions"
                                 control={control}
                                 render={({ field }) =>
-                                    renderEditable(
-                                        field,
-                                        'w-full h-30 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 overflow-auto'
-                                    )
+                                    <EditableDiv
+                                        field={field}
+                                        className='w-full h-30 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 overflow-auto'
+                                    />
                                 }
                             />
                             {errors.questions && (
@@ -200,10 +203,10 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
                                 name="icp"
                                 control={control}
                                 render={({ field }) =>
-                                    renderEditable(
-                                        field,
-                                        'w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 overflow-auto'
-                                    )
+                                    <EditableDiv
+                                        field={field}
+                                        className='w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 overflow-auto'
+                                    />
                                 }
                             />
                             {errors.icp && (
@@ -226,10 +229,10 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
                                         name="trainPositive"
                                         control={control}
                                         render={({ field }) =>
-                                            renderEditable(
-                                                field,
-                                                'w-full h-24 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 overflow-auto'
-                                            )
+                                            <EditableDiv
+                                                field={field}
+                                                className='w-full h-24 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 overflow-auto'
+                                            />
                                         }
                                     />
                                     {errors.trainPositive && (
@@ -247,10 +250,10 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
                                         name="trainNegative"
                                         control={control}
                                         render={({ field }) =>
-                                            renderEditable(
-                                                field,
-                                                'w-full h-24 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 overflow-auto'
-                                            )
+                                            <EditableDiv
+                                                field={field}
+                                                className='w-full h-24 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 overflow-auto'
+                                            />
                                         }
                                     />
                                     {errors.trainNegative && (
@@ -272,10 +275,10 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
                                 name="prompt"
                                 control={control}
                                 render={({ field }) =>
-                                    renderEditable(
-                                        field,
-                                        'w-full h-120 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 overflow-auto'
-                                    )
+                                    <EditableDiv
+                                        field={field}
+                                        className='w-full h-120 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 overflow-auto'
+                                    />
                                 }
                             />
                             {errors.prompt && (
