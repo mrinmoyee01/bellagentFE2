@@ -90,6 +90,26 @@ const AddAiAgentWorkFlowPage = () => {
     const [publishAiAgent] = usePublishAiAgentMutation();
     const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([])
 
+    const [selectedChannel, setSelectedChannel] = useState<string>('');
+    const [channelError, setChannelError] = useState<string | null>(null);
+    const [dialogStates, setDialogStates] = useState({
+        inputChannel: false,
+        configure: false,
+        crm: false,
+        record: false,
+        qualified: false,
+        deployment: false,
+    });
+    const [nodeStatus, setNodeStatus] = useState({
+        inputChannel: false,
+        configure: false,
+        crm: false,
+        qualified: false,
+        deployment: false,
+    });
+
+    const nodeStatusRef = useRef(nodeStatus)
+
     // const allChannels = useMemo(() => {
     //     // Map your connectorChannels → the shape your dropdown expects
     //     const apiChannels = connectorChannels.map((item) => ({
@@ -119,6 +139,7 @@ const AddAiAgentWorkFlowPage = () => {
 
 
     const integrationApp = new IntegrationAppClient({ fetchToken });
+
 
     const [loading, setLoading] = useState<boolean>(true);
     const [channelOptions, setChannelOptions] = useState<any[]>([]);
@@ -153,7 +174,10 @@ const AddAiAgentWorkFlowPage = () => {
             data: {
                 label: 'Analyzer Config',
                 text: '',
-                onThreeDots: () => { if (dialogStates.inputChannel) setDialogStates((d) => ({ ...d, configure: true })) },
+                onThreeDots: () => {
+                    if (nodeStatusRef.current.inputChannel)
+                        setDialogStates((d) => ({ ...d, configure: true }))
+                },
             },
             className: 'configure-your-ai-analyzer'
         },
@@ -161,7 +185,12 @@ const AddAiAgentWorkFlowPage = () => {
             id: '3',
             type: 'textNode',
             position: { x: 560, y: 200 },
-            data: { label: 'CRM Automation', text: '', onThreeDots: () => { if (dialogStates.configure) setDialogStates((d) => ({ ...d, crm: true })) }, },
+            data: {
+                label: 'CRM Automation', text: '', onThreeDots: () => {
+                    if (nodeStatusRef.current.configure)
+                        setDialogStates((d) => ({ ...d, crm: true }))
+                },
+            },
             className: 'automate-crm-record'
         },
         {
@@ -171,7 +200,10 @@ const AddAiAgentWorkFlowPage = () => {
             data: {
                 text: '',
                 label: 'Qualification',
-                onThreeDots: () => { if (dialogStates.crm) setDialogStates((d) => ({ ...d, qualified: true })) },
+                onThreeDots: () => {
+                    if (nodeStatusRef.current.crm)
+                        setDialogStates((d) => ({ ...d, qualified: true }))
+                },
             },
             className: 'qualified-lead-conversion'
         },
@@ -183,7 +215,7 @@ const AddAiAgentWorkFlowPage = () => {
                 text: '',
                 label: 'Deployment',
                 onThreeDots: async () => {
-                    if (dialogStates.qualified) {
+                    if (nodeStatusRef.current.qualified) {
                         try {
                             await publishAiAgent(id!).unwrap();
                             setDialogStates(prev => ({ ...prev, deployment: true }));
@@ -202,23 +234,6 @@ const AddAiAgentWorkFlowPage = () => {
         []
     );
 
-    const [selectedChannel, setSelectedChannel] = useState<string>('');
-    const [channelError, setChannelError] = useState<string | null>(null);
-    const [dialogStates, setDialogStates] = useState({
-        inputChannel: false,
-        configure: false,
-        crm: false,
-        record: false,
-        qualified: false,
-        deployment: false,
-    });
-    const [nodeStatus, setNodeStatus] = useState({
-        inputChannel: false,
-        configure: false,
-        crm: false,
-        qualified: false,
-        deployment: false,
-    });
 
     const waitForIntegrationIframeLoad = (): Promise<void> => {
         return new Promise((resolve) => {
@@ -338,6 +353,9 @@ const AddAiAgentWorkFlowPage = () => {
         }
     };
 
+    useEffect(() => {
+        nodeStatusRef.current = nodeStatus
+    }, [nodeStatus])
 
     useEffect(() => {
         loadChannels();
