@@ -1,5 +1,3 @@
-import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
-import SideNavbar from "@/components/layouts/DashboardLayout/SideNavbar.tsx";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useUpdateAiAgentFinalMutation } from "@/store/api/aiAgentApi";
 import { pagePaths } from "@/configs/pagePaths";
@@ -47,79 +45,70 @@ const AddAiAgentDeploymentPage = () => {
 
     return (
         <>
-            <div className="flex">
-
-                {/* LEFT PANEL */}
-                <SideNavbar />
-
-                {/* RIGHT PANEL */}
-                <div className="w-full max-h-screen overflow-auto px-8 pt-4 pb-8">
-                    <div className="flex items-center border-b-1 border-b-gray-200 dark:border-b-gray-700 pb-5">
-                        <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Start creating AI Agents</h2>
-                        <div className="ml-auto">
-                            <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200 hover:dark:bg-gray-700">
-                                <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
-                            </button>
-                        </div>
-                    </div>
-                    <div className="flex items-start justify-center border-b-1 border-b-gray-200 dark:border-b-gray-700 py-5 gap-4">
-                        <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Agent Initialization</button>
-                        <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert" />
-                        <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Agent Persona</button>
-                        <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert" />
-                        <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Workflow</button>
-                        <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert" />
-                        <button type="button" className="py-2 px-3 min-h-11 bg-brand-500 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Deployment</button>
-                    </div>
-                    <div className="flex gap-8 mt-8">
-                        <div className="flex flex-col basis-1/2 border border-gray-400 rounded rounded-2.5 p-6">
-                            <h2 className="flex items-start text-gray-900 dark:text-white text-md font-semibold mb-2.5">
-                                <img src="/images/icons/chat-widget-icon.svg" alt="" className="w-5 h-auto mr-2 mt-0.5" />
-                                <span>Chat Widget</span>
-                            </h2>
-                            <div className="mb-4">
-                                <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Add a chat  widget to your website that opens in the corner</label>
-                                <div>
-                                    <div className="w-full h-24 overflow-auto px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                        <pre className="text-gray-500 dark:text-gray-200 text-sm font-normal !leading-[24px] whitespace-pre-wrap">{data}</pre>
-                                    </div>
-                                </div>
-                            </div>
-                            <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none mt-auto">Copy Code (Available After Creation)</button>
-                        </div>
-
-                        <div className="flex flex-col basis-1/2 border border-gray-400 rounded rounded-2.5 p-6">
-                            <h2 className="flex items-start text-gray-900 dark:text-white text-md font-semibold mb-2.5">
-                                <img src="/images/icons/chat-icon.svg" alt="" className="w-5 h-auto mr-2 mt-0.5" />
-                                <span>Share Link</span>
-                            </h2>
-                            <div className="mb-4">
-                                <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Share this link for users to chat with your agent</label>
-                                <div>
-                                    <input
-                                        name=""
-                                        type="text"
-                                        placeholder="Enter link"
-                                        value="https://buildmaas/wijdch/agent_123.js”"
-                                        className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                                </div>
-                            </div>
-                            <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none mt-auto">Copy Link (Available After Creation)</button>
-                        </div>
-                    </div>
-
-                    <div className="flex justify-between gap-4 mt-8">
-                        <button
-                            type="button"
-                            onClick={() => navigate(-1)}
-                            className="py-2 px-3 min-h-11 min-w-30 border border-gray-400 text-gray-600 font-semibold hover:bg-gray-300 hover:border-gray-300 hover:text-gray-800 dark:text-gray-400 rounded-[8px] transition cursor-pointer outline-none">Back</button>
-                        <button
-                            onClick={handleCreate}
-                            disabled={isSaving}
-                            type="button"
-                            className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Create Agent</button>
-                    </div>
+            <div className="flex items-center border-b-1 border-b-gray-200 dark:border-b-gray-700 pb-5">
+                <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Start creating AI Agents</h2>
+                <div className="ml-auto">
+                    <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200 hover:dark:bg-gray-700">
+                        <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
+                    </button>
                 </div>
+            </div>
+            <div className="flex items-start justify-center border-b-1 border-b-gray-200 dark:border-b-gray-700 py-5 gap-4">
+                <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Agent Initialization</button>
+                <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert" />
+                <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Agent Persona</button>
+                <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert" />
+                <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Workflow</button>
+                <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert" />
+                <button type="button" className="py-2 px-3 min-h-11 bg-brand-500 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Deployment</button>
+            </div>
+            <div className="flex gap-8 mt-8">
+                <div className="flex flex-col basis-1/2 border border-gray-400 rounded rounded-2.5 p-6">
+                    <h2 className="flex items-start text-gray-900 dark:text-white text-md font-semibold mb-2.5">
+                        <img src="/images/icons/chat-widget-icon.svg" alt="" className="w-5 h-auto mr-2 mt-0.5" />
+                        <span>Chat Widget</span>
+                    </h2>
+                    <div className="mb-4">
+                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Add a chat  widget to your website that opens in the corner</label>
+                        <div>
+                            <div className="w-full h-24 overflow-auto px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <pre className="text-gray-500 dark:text-gray-200 text-sm font-normal !leading-[24px] whitespace-pre-wrap">{data}</pre>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none mt-auto">Copy Code (Available After Creation)</button>
+                </div>
+
+                <div className="flex flex-col basis-1/2 border border-gray-400 rounded rounded-2.5 p-6">
+                    <h2 className="flex items-start text-gray-900 dark:text-white text-md font-semibold mb-2.5">
+                        <img src="/images/icons/chat-icon.svg" alt="" className="w-5 h-auto mr-2 mt-0.5" />
+                        <span>Share Link</span>
+                    </h2>
+                    <div className="mb-4">
+                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Share this link for users to chat with your agent</label>
+                        <div>
+                            <input
+                                name=""
+                                type="text"
+                                placeholder="Enter link"
+                                value="https://buildmaas/wijdch/agent_123.js”"
+                                className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                    </div>
+                    <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none mt-auto">Copy Link (Available After Creation)</button>
+                </div>
+            </div>
+
+            <div className="flex justify-between gap-4 mt-8">
+                <button
+                    type="button"
+                    onClick={() => navigate(-1)}
+                    className="py-2 px-3 min-h-11 min-w-30 border border-gray-400 text-gray-600 font-semibold hover:bg-gray-300 hover:border-gray-300 hover:text-gray-800 dark:text-gray-400 rounded-[8px] transition cursor-pointer outline-none">Back</button>
+                <button
+                    onClick={handleCreate}
+                    disabled={isSaving}
+                    type="button"
+                    className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Create Agent</button>
             </div>
 
         </>
