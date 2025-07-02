@@ -5,8 +5,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import { QualifiedDialog } from "./components/QualifiedDialog";
 import { AutomateRecordDialog } from './components/AutomateRecordDialog';
 import { WhatsAppLoginDialog } from './components/WhatsAppLoginDialog';
-import { ConfigureAnalyzerDialog } from './components/ConfigureAnalyzerDialog';
-import { AutomateCrmDialog } from './components/AutomateCrmDialog';
+// import { ConfigureAnalyzerDialog } from './components/ConfigureAnalyzerDialog';
+// import { AutomateCrmDialog } from './components/AutomateCrmDialog';
 import { ConfirmationModal } from "@/components/ConfirmationModal";
 import { useState, useRef, useCallback, useEffect } from 'react';
 import {
@@ -80,16 +80,16 @@ const AddAiAgentWorkFlowPage_Solution = () => {
     }, [])
 
     const [whatsappDone, setWhatsappDone] = useState(false)
-    const [configureDone, setConfigureDone] = useState(false)
-    const [crmDone, setCrmDone] = useState(false)
+    const [configureDone,] = useState(false)
+    const [crmDone,] = useState(false)
     const [qualifiedDone, setQualifiedDone] = useState(false)
 
     const [selectedChannel, setSelectedChannel] = useState<string>("");
     const [channelError, setChannelError] = useState<string | null>(null);
 
     const [openWhatsApp, setOpenWhatsApp] = useState(false);
-    const [openConfigure, setOpenConfigure] = useState(false);
-    const [openAutomateCrm, setOpenAutomateCrm] = useState(false);
+    // const [openConfigure, setOpenConfigure] = useState(false);
+    // const [openAutomateCrm, setOpenAutomateCrm] = useState(false);
 
 
     const [automateRecordOpen, setAutomateRecordOpen] = useState(false);
@@ -148,7 +148,7 @@ const AddAiAgentWorkFlowPage_Solution = () => {
                 error: '',
                 label: 'Configure your AI Analyzer',
                 text: data,
-                onThreeDots: () => { setOpenConfigure(true) },
+                onThreeDots: () => { },
                 // onRequestAdd: (event: React.MouseEvent, nodeId: string) => {
                 // stop the node-click
                 // event.stopPropagation();
@@ -170,7 +170,7 @@ const AddAiAgentWorkFlowPage_Solution = () => {
                 error: '',
                 label: 'Automate CRM Record',
                 text: '',
-                onThreeDots: () => { setOpenAutomateCrm(true) },
+                onThreeDots: () => { },
                 // onRequestAdd: (event: React.MouseEvent, nodeId: string) => {
                 //     // stop the node-click
                 //     event.stopPropagation();
@@ -215,18 +215,18 @@ const AddAiAgentWorkFlowPage_Solution = () => {
         setWhatsappDone(true)
         setOpenWhatsApp(false)
     }
-    const handleConfigureSubmit = (newPrompt: string) => {
-        console.log("New prompt:", newPrompt)
-        setConfigureDone(true)
-        setOpenConfigure(false)
-    }
+    // const handleConfigureSubmit = (newPrompt: string) => {
+    //     console.log("New prompt:", newPrompt)
+    //     setConfigureDone(true)
+    //     setOpenConfigure(false)
+    // }
 
-    const handleAutomateCrmSubmit = (email: string) => {
-        console.log("CRM email:", email)
-        setCrmDone(true)
-        setOpenAutomateCrm(false)
-        setAutomateRecordOpen(true)
-    }
+    // const handleAutomateCrmSubmit = (email: string) => {
+    //     console.log("CRM email:", email)
+    //     setCrmDone(true)
+    //     setOpenAutomateCrm(false)
+    //     setAutomateRecordOpen(true)
+    // }
 
     const handleQualifiedSubmit = () => {
         setQualifiedDone(true)
@@ -612,20 +612,20 @@ const AddAiAgentWorkFlowPage_Solution = () => {
 
 
                 {/* Configure DIALOG */}
-                <ConfigureAnalyzerDialog
+                {/* <ConfigureAnalyzerDialog
                     open={openConfigure}
                     prompt={data}
                     onClose={() => setOpenConfigure(false)}
                     onSubmit={handleConfigureSubmit}
-                />
+                /> */}
 
 
                 {/* AUTOMATE DIALOG */}
-                <AutomateCrmDialog
+                {/* <AutomateCrmDialog
                     open={openAutomateCrm}
                     onClose={() => setOpenAutomateCrm(false)}
                     onSubmit={handleAutomateCrmSubmit}
-                />
+                /> */}
 
 
                 {/* AUTOMATE RECORD DIALOG */}
@@ -647,7 +647,6 @@ const AddAiAgentWorkFlowPage_Solution = () => {
                 <QualifiedDialog
                     open={qualifiedopen}
                     onClose={closeQualified}
-                    noteValue={data}
                     onSubmit={handleQualifiedSubmit}
                 />
 
