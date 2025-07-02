@@ -30,7 +30,6 @@ import { useGenerateCustomerTokenMutation } from '@/store/api/integrationAppApi'
 import { useCreateAgentNodeMutation } from '@/store/api/agentNodeApi';
 import { useCreateTemplateQuestionMutation } from '@/store/api/templateQuestionApi';
 import DeploySuccessModal from './components/DeploySuccessModal';
-import { usePublishAiAgentMutation } from '@/store/api/aiAgentApi';
 
 const template1ChannelKeys = [
     'whatsapp',
@@ -87,7 +86,7 @@ const AddAiAgentWorkFlowPage = () => {
     const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
     const [createTemplateQuestion] = useCreateTemplateQuestionMutation();
-    const [publishAiAgent] = usePublishAiAgentMutation();
+    // const [publishAiAgent] = usePublishAiAgentMutation();
     const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([])
 
     const [selectedChannel, setSelectedChannel] = useState<string>('');
@@ -216,12 +215,7 @@ const AddAiAgentWorkFlowPage = () => {
                 label: 'Deployment',
                 onThreeDots: async () => {
                     if (nodeStatusRef.current.qualified) {
-                        try {
-                            await publishAiAgent(id!).unwrap();
-                            setDialogStates(prev => ({ ...prev, deployment: true }));
-                        } catch (err) {
-                            console.error('❌ Failed to publish agent:', err);
-                        }
+                        navigate(`${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
                     }
                 },
             },
