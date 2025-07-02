@@ -4,19 +4,17 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { CustomTextArea } from "@/components";
 
-
-export interface QualifiedDialogProps {
-    open: boolean;
-    onClose: () => void;
-    onSubmit: () => void;
-}
-
 const linkSchema = z.object({
     link: z.string().url('Please enter a valid URL (e.g. https://…)'),
     note: z.string().min(1, 'Note is required'),
 })
 type LinkForm = z.infer<typeof linkSchema>
 
+export interface QualifiedDialogProps {
+    open: boolean;
+    onClose: () => void;
+    onSubmit: (data: LinkForm) => void;
+}
 
 export const QualifiedDialog: React.FC<QualifiedDialogProps> = ({ onClose, onSubmit, open }) => {
 
@@ -27,8 +25,8 @@ export const QualifiedDialog: React.FC<QualifiedDialogProps> = ({ onClose, onSub
     })
 
     const submit = (data: LinkForm) => {
-        console.log(data)
-        onSubmit()
+        onSubmit(data)
+        onClose()
     }
 
     return <Dialog

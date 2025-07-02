@@ -529,7 +529,26 @@ const AddAiAgentWorkFlowPage = () => {
             <QualifiedDialog
                 open={dialogStates.qualified}
                 onClose={() => setDialogStates((d) => ({ ...d, qualified: false }))}
-                onSubmit={() => handleDialogSubmit('qualified')}
+                onSubmit={async ({ link, note }) => {
+                    try {
+                        const created = await createAgentNode({
+                            templateId,
+                            agentId: id!,
+                            nodeOrder: 4,
+                            isActive: true,
+                            nodeCatalogId: "e53cc48d-4440-40a5-bcee-74cf2ac58298",
+                            config: {
+                                calendlyLink: link,
+                                tailorNoteForICP: note,
+                            },
+                        }).unwrap();
+                        console.log("✅ Agent Node (qualified) created:", created);
+                        // mark this node done & close dialog
+                        handleDialogSubmit('qualified');
+                    } catch (err) {
+                        console.error("❌ Failed to create qualified‐node:", err);
+                    }
+                }}
             />
 
             <AutomateRecordDialog open={dialogStates.record} onClose={() => setDialogStates((d) => ({ ...d, record: false }))} onSubmit={() => setDialogStates((d) => ({ ...d, record: false }))} lead={{ name: 'John Doe', sourceChannel: 'WhatsApp', qualificationScore: 30, identifier: '+1 888 222 9999', summary: '' }} />
