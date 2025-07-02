@@ -142,8 +142,6 @@ const AddAiAgentWorkFlowPage = () => {
                                 : node
                         )
                     );
-
-                    setNodeStatus((prev) => ({ ...prev, whatsapp: value === 'whatsapp' }));
                 }
             },
             className: 'select-channel-node',
@@ -205,7 +203,7 @@ const AddAiAgentWorkFlowPage = () => {
     const [selectedChannel, setSelectedChannel] = useState<string>('');
     const [channelError, setChannelError] = useState<string | null>(null);
     const [dialogStates, setDialogStates] = useState({
-        whatsapp: false,
+        inputChannel: false,
         configure: false,
         crm: false,
         record: false,
@@ -213,7 +211,7 @@ const AddAiAgentWorkFlowPage = () => {
         deployment: false,
     });
     const [nodeStatus, setNodeStatus] = useState({
-        whatsapp: false,
+        inputChannel: false,
         configure: false,
         crm: false,
         qualified: false,
@@ -248,7 +246,7 @@ const AddAiAgentWorkFlowPage = () => {
                     const active = conns.items.find((c) => !c.disconnected);
                     if (active) {
                         try {
-                            const created = await createAgentNode({
+                            await createAgentNode({
                                 templateId,
                                 agentId: id!,
                                 nodeOrder: 1,
@@ -256,7 +254,8 @@ const AddAiAgentWorkFlowPage = () => {
                                 config: active,
                                 nodeCatalogId: "f6eda2cb-bf29-4fde-9bb9-d006cffe9cb2",  //"key": "select_channel",
                             }).unwrap();
-                            console.log("✅ Agent Node Created:", created);
+                            console.log("✅ 1st Node is Created:");
+                            handleDialogSubmit('inputChannel')
                         } catch (err) {
                             console.error("❌ Failed to create agent node:", err);
                         }
@@ -457,7 +456,7 @@ const AddAiAgentWorkFlowPage = () => {
             )}
 
             {/* DIALOGS */}
-            <WhatsAppLoginDialog open={dialogStates.whatsapp} onClose={() => setDialogStates((d) => ({ ...d, whatsapp: false }))} onSubmit={() => handleDialogSubmit('whatsapp')} />
+            <WhatsAppLoginDialog open={dialogStates.inputChannel} onClose={() => setDialogStates((d) => ({ ...d, inputChannel: false }))} onSubmit={() => handleDialogSubmit('inputChannel')} />
 
             <ConfigureAnalyzerDialog
                 open={dialogStates.configure}
