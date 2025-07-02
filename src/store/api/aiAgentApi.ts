@@ -127,6 +127,21 @@ export const aiAgentApi = apiSlice.injectEndpoints({
             },
             invalidatesTags: (_res, _err, id) => [{ type: "AiAgent" as const, id }],
         }),
+
+        publishAiAgent: builder.mutation<
+            { id: string; isPublished: boolean },
+            string
+        >({
+            query: (id) => ({
+                url: API_AI_AGENT_PATHS.PUBLISH(id).path,
+                method: API_AI_AGENT_PATHS.PUBLISH(id).method,
+            }),
+            transformResponse: (res: ApiResponse<{ id: string; isPublished: boolean }>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            invalidatesTags: (_res, _err, id) => [{ type: "AiAgent" as const, id }],
+        }),
     }),
 });
 
@@ -139,4 +154,5 @@ export const {
     useUpdateAiAgentFinalMutation,
     useUpdateAiAgentMutation,
     useDeleteAiAgentMutation,
+    usePublishAiAgentMutation,
 } = aiAgentApi;

@@ -105,6 +105,7 @@ export const API_AI_AGENT_PATHS = {
     // Step 2.1: (add a file‐upload separate endpoint here)
     // Step 3+4: (template/integration patches can go here)
     UPDATE_FINAL: (id: string) => ({ path: `/ai-agent/${id}/final`, method: "PATCH" }),
+    PUBLISH: (id: string) => ({ path: `/template-engine/agents/${id}/publish`, method: "PATCH", }),
 
     // full CRUD
     GET_ALL: { path: "/template-engine/agents", method: "GET" },

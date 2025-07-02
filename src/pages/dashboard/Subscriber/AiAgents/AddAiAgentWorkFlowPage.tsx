@@ -29,6 +29,7 @@ import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 import { useGenerateCustomerTokenMutation } from '@/store/api/integrationAppApi';
 import { useCreateAgentNodeMutation } from '@/store/api/agentNodeApi';
 import { useCreateTemplateQuestionMutation } from '@/store/api/templateQuestionApi';
+import DeploySuccessModal from './components/DeploySuccessModal';
 
 const template1ChannelKeys = [
     'whatsapp',
@@ -181,7 +182,9 @@ const AddAiAgentWorkFlowPage = () => {
             data: {
                 text: '',
                 label: 'Deployment',
-                onThreeDots: () => { console.log('deployment called') },
+                onThreeDots: () => {
+                    setDialogStates(prev => ({ ...prev, deployment: true }));
+                },
             },
             className: 'qualified-lead-conversion-2'
         }
@@ -200,12 +203,14 @@ const AddAiAgentWorkFlowPage = () => {
         crm: false,
         record: false,
         qualified: false,
+        deployment: false,
     });
     const [nodeStatus, setNodeStatus] = useState({
         whatsapp: false,
         configure: false,
         crm: false,
         qualified: false,
+        deployment: false,
     });
 
     const waitForIntegrationIframeLoad = (): Promise<void> => {
@@ -483,7 +488,8 @@ const AddAiAgentWorkFlowPage = () => {
                             }
                         }).unwrap();
 
-                        setDialogStates((d) => ({ ...d, configure: false }))
+                        handleDialogSubmit('configure');
+
 
                         console.log("✔️ Created TQ:", tq);
                         console.log("✔️ Created AgentNode:", node);
@@ -522,6 +528,7 @@ const AddAiAgentWorkFlowPage = () => {
                                             config: active,
                                             nodeCatalogId: "550d9531-4884-4afd-b315-1371523d742d",  //"key": "crm_sync",
                                         }).unwrap();
+                                        handleDialogSubmit('crm');
                                         console.log("✅ Agent Node Created:", created);
                                     } catch (err) {
                                         console.error("❌ Failed to create agent node:", err);
@@ -559,6 +566,15 @@ const AddAiAgentWorkFlowPage = () => {
                     } catch (err) {
                         console.error("❌ Failed to create qualified‐node:", err);
                     }
+                }}
+            />
+
+            <DeploySuccessModal
+                open={dialogStates.deployment}
+                onClose={() => setDialogStates(prev => ({ ...prev, deployment: false }))}
+                onSubmit={() => {
+                    // mark node done & close
+                    handleDialogSubmit('deployment');
                 }}
             />
 
