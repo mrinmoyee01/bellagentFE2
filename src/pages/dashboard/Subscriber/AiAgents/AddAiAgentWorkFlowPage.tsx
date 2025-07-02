@@ -30,6 +30,7 @@ import { useGenerateCustomerTokenMutation } from '@/store/api/integrationAppApi'
 import { useCreateAgentNodeMutation } from '@/store/api/agentNodeApi';
 import { useCreateTemplateQuestionMutation } from '@/store/api/templateQuestionApi';
 import DeploySuccessModal from './components/DeploySuccessModal';
+import { usePublishAiAgentMutation } from '@/store/api/aiAgentApi';
 
 const template1ChannelKeys = [
     'whatsapp',
@@ -86,6 +87,7 @@ const AddAiAgentWorkFlowPage = () => {
     const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
     const [createTemplateQuestion] = useCreateTemplateQuestionMutation();
+    const [publishAiAgent] = usePublishAiAgentMutation();
     const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([])
 
     // const allChannels = useMemo(() => {
@@ -182,8 +184,13 @@ const AddAiAgentWorkFlowPage = () => {
             data: {
                 text: '',
                 label: 'Deployment',
-                onThreeDots: () => {
-                    setDialogStates(prev => ({ ...prev, deployment: true }));
+                onThreeDots: async () => {
+                    try {
+                        await publishAiAgent(id!).unwrap();
+                        setDialogStates(prev => ({ ...prev, deployment: true }));
+                    } catch (err) {
+                        console.error('❌ Failed to publish agent:', err);
+                    }
                 },
             },
             className: 'qualified-lead-conversion-2'
@@ -573,8 +580,7 @@ const AddAiAgentWorkFlowPage = () => {
                 open={dialogStates.deployment}
                 onClose={() => setDialogStates(prev => ({ ...prev, deployment: false }))}
                 onSubmit={() => {
-                    // mark node done & close
-                    handleDialogSubmit('deployment');
+                    navigate(`${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
                 }}
             />
 
