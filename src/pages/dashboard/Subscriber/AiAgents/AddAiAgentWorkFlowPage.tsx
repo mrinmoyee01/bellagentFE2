@@ -153,7 +153,7 @@ const AddAiAgentWorkFlowPage = () => {
             data: {
                 label: 'Analyzer Config',
                 text: '',
-                onThreeDots: () => { setDialogStates((d) => ({ ...d, configure: true })) },
+                onThreeDots: () => { if (dialogStates.inputChannel) setDialogStates((d) => ({ ...d, configure: true })) },
             },
             className: 'configure-your-ai-analyzer'
         },
@@ -161,7 +161,7 @@ const AddAiAgentWorkFlowPage = () => {
             id: '3',
             type: 'textNode',
             position: { x: 560, y: 200 },
-            data: { label: 'CRM Automation', text: '', onThreeDots: () => { setDialogStates((d) => ({ ...d, crm: true })) }, },
+            data: { label: 'CRM Automation', text: '', onThreeDots: () => { if (dialogStates.configure) setDialogStates((d) => ({ ...d, crm: true })) }, },
             className: 'automate-crm-record'
         },
         {
@@ -171,7 +171,7 @@ const AddAiAgentWorkFlowPage = () => {
             data: {
                 text: '',
                 label: 'Qualification',
-                onThreeDots: () => { setDialogStates((d) => ({ ...d, qualified: true })) },
+                onThreeDots: () => { if (dialogStates.crm) setDialogStates((d) => ({ ...d, qualified: true })) },
             },
             className: 'qualified-lead-conversion'
         },
@@ -183,11 +183,13 @@ const AddAiAgentWorkFlowPage = () => {
                 text: '',
                 label: 'Deployment',
                 onThreeDots: async () => {
-                    try {
-                        await publishAiAgent(id!).unwrap();
-                        setDialogStates(prev => ({ ...prev, deployment: true }));
-                    } catch (err) {
-                        console.error('❌ Failed to publish agent:', err);
+                    if (dialogStates.qualified) {
+                        try {
+                            await publishAiAgent(id!).unwrap();
+                            setDialogStates(prev => ({ ...prev, deployment: true }));
+                        } catch (err) {
+                            console.error('❌ Failed to publish agent:', err);
+                        }
                     }
                 },
             },
