@@ -6,7 +6,7 @@ export const DashboardLayout = ({ children }: { children: ReactNode }) => {
         <div className="flex">
             <SideNavbar />
 
-            <div className="w-full max-h-screen overflow-auto px-8 pb-10">
+            <div className="w-full max-h-screen overflow-auto px-8 py-6">
 
                 {/*<div className="flex justify-between items-stretch sticky top-0 z-10 bg-background border-b border-[var(--gray-300)] dark:border-[var(--gray-600)] h-[72px] px-2 mb-4">
                     <div className="flex items-center">
@@ -21,11 +21,11 @@ export const DashboardLayout = ({ children }: { children: ReactNode }) => {
                 </div>*/}
 
                 {/* Main Content */}
-                <div className="flex">
-                    <div className="w-full max-h-screen overflow-auto px-8 pt-4 pb-8">
+                {/* <div className="flex"> */}
+                    {/* <div className="w-full max-h-screen overflow-auto px-8 pt-4 pb-8"> */}
                         {children}
-                    </div>
-                </div>
+                    {/* </div> */}
+                {/* </div> */}
             </div>
         </div>
     );
