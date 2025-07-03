@@ -8,7 +8,12 @@ import { toast } from "react-toastify";
 import { envConfig } from "@/configs/env";
 import type { RootState } from "@/store/store";
 import { logout } from "./authSlice";
-import { pagePaths } from "@/configs/pagePaths";
+// import { pagePaths } from "@/configs/pagePaths";
+
+export type FetchArgsWithSkipToast = FetchArgs & {
+    /** if true, suppress _all_ toast calls (error & success) */
+    skipToast?: boolean;
+};
 
 const rawBaseQuery = fetchBaseQuery({
     baseUrl: envConfig.API_BASE_URL,
@@ -21,11 +26,7 @@ const rawBaseQuery = fetchBaseQuery({
     },
 });
 
-export const baseQueryWithToast = async (
-    args: string | FetchArgs,
-    api: BaseQueryApi,
-    extraOptions: object
-) => {
+export const baseQueryWithToast = async (args: string | FetchArgsWithSkipToast, api: BaseQueryApi, extraOptions: object) => {
     // delegate to RTK Query’s built-in fetchBaseQuery
     // const result = await rawBaseQuery(args, api, extraOptions);
 
@@ -57,10 +58,10 @@ export const baseQueryWithToast = async (
 
         if (err.status === 401) {
             api.dispatch(logout());
-            window.setTimeout(() => {
-                // redirect to login page
-                window.location.href = pagePaths.auth.login
-            }, 100)
+            // window.setTimeout(() => {
+            //     // redirect to login page
+            //     // window.location.href = pagePaths.auth.login
+            // }, 100)
         }
         if (message) toast.error(message);
     }

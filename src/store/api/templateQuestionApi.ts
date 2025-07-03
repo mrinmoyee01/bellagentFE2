@@ -55,6 +55,7 @@ export const templateQuestionApi = apiSlice.injectEndpoints({
         url: API_MASTER_DATA_PATHS.TEMPLATE_QUESTIONS.CREATE.path,
         method: API_MASTER_DATA_PATHS.TEMPLATE_QUESTIONS.CREATE.method,
         body,
+        skipToast: true
       }),
       transformResponse: (res: ApiResponse<iTemplateQuestion>) => {
         if (!res.success) throw new Error(res.message);
