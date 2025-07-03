@@ -6,7 +6,8 @@ import type {
 } from "@reduxjs/toolkit/query";
 import { toast } from "react-toastify";
 import { envConfig } from "@/configs/env";
-import { persistor, type RootState } from "@/store/store";
+// import { type RootState } from "@/store/store";   // commented to ignore circular dependency
+import { cookieStorage } from "@/store/cookieStorage.ts";
 import { logout } from "./authSlice";
 // import { pagePaths } from "@/configs/pagePaths";
 
@@ -18,7 +19,7 @@ export type FetchArgsWithSkipToast = FetchArgs & {
 const rawBaseQuery = fetchBaseQuery({
     baseUrl: envConfig.API_BASE_URL,
     prepareHeaders: (headers, { getState }) => {
-        const token = (getState() as RootState).auth.token;
+        const token = (getState() as any)?.auth?.token || '';
         if (token) {
             headers.set("Authorization", `Bearer ${token}`);
         }
@@ -57,7 +58,8 @@ export const baseQueryWithToast = async (args: string | FetchArgsWithSkipToast, 
                     : "An unexpected error occurred";
 
         if (err.status === 401) {
-            await persistor.purge();
+            // await persistor.purge();
+            await cookieStorage.removeItem("auth");
             api.dispatch(logout());
             // window.setTimeout(() => {
             //     // redirect to login page
