@@ -7,6 +7,8 @@ import type {
 import { toast } from "react-toastify";
 import { envConfig } from "@/configs/env";
 import type { RootState } from "@/store/store";
+import { logout } from "./authSlice";
+import { pagePaths } from "@/configs/pagePaths";
 
 const rawBaseQuery = fetchBaseQuery({
     baseUrl: envConfig.API_BASE_URL,
@@ -34,7 +36,7 @@ export const baseQueryWithToast = async (
         skipToast = args.skipToast;
         // strip it off before forwarding to fetchBaseQuery
         const { skipToast: _, ...rest } = args;
-        if(_) console.log(_)
+        if (_) console.log(_)
         realArgs = rest;
     }
 
@@ -53,6 +55,13 @@ export const baseQueryWithToast = async (
                     ? err.error
                     : "An unexpected error occurred";
 
+        if (err.status === 401) {
+            api.dispatch(logout());
+            window.setTimeout(() => {
+                // redirect to login page
+                window.location.href = pagePaths.auth.login
+            }, 100)
+        }
         if (message) toast.error(message);
     }
     // — SUCCESS CASE (mutations only) —
