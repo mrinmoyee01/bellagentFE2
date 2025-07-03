@@ -6,7 +6,7 @@ import type {
 } from "@reduxjs/toolkit/query";
 import { toast } from "react-toastify";
 import { envConfig } from "@/configs/env";
-import type { RootState } from "@/store/store";
+import { persistor, type RootState } from "@/store/store";
 import { logout } from "./authSlice";
 // import { pagePaths } from "@/configs/pagePaths";
 
@@ -57,6 +57,7 @@ export const baseQueryWithToast = async (args: string | FetchArgsWithSkipToast, 
                     : "An unexpected error occurred";
 
         if (err.status === 401) {
+            await persistor.purge();
             api.dispatch(logout());
             // window.setTimeout(() => {
             //     // redirect to login page
