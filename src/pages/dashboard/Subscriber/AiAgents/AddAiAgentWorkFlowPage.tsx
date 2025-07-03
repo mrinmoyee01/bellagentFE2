@@ -463,7 +463,6 @@ const AddAiAgentWorkFlowPage = () => {
                 },
                 {
                     element: '.configure-your-ai-analyzer',
-                    position: 'top',
                     intro: `
                         <div>
                         <img src="https://picsum.photos/seed/ai/400/200" alt="AI" style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;" />
@@ -516,7 +515,7 @@ const AddAiAgentWorkFlowPage = () => {
         const timeout = setTimeout(() => {
             intro.start();
             localStorage.setItem('intro_seen', 'true');
-        }, 500);
+        }, 300);
 
         return () => {
             clearTimeout(timeout);
