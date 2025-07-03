@@ -219,7 +219,7 @@ const AddAiAgentWorkFlowPage = () => {
                     }
                 },
             },
-            className: 'qualified-lead-conversion-2'
+            className: 'deployment'
         }
     ]);
 
@@ -356,73 +356,168 @@ const AddAiAgentWorkFlowPage = () => {
         // }, [handleConnect, integrationApp.integrations]);
     }, []);
 
+
     useEffect(() => {
         if (loading || hasRunIntro.current) return;
 
+        const alreadySeen = localStorage.getItem('intro_seen');
+        if (alreadySeen) return;
+
         hasRunIntro.current = true;
 
-        // Inject custom styles
+        // Inject MUI-style overrides
         const style = document.createElement('style');
-        style.innerHTML = `/* Intro.js custom styles */`;
+        style.innerHTML = `
+            .introjs-tooltip {
+                border-radius: 12px !important;
+                padding: 14px !important;
+                background-color: #f5f5f5 !important;
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1) !important;
+                color: #333 !important;
+                font-family: 'Roboto', 'Helvetica', 'Arial', sans-serif !important;
+            }
+
+            .introjs-tooltiptext {
+                padding: 0 !important;
+                text-align: center !important;
+            }
+
+            .introjs-progressbar {
+                display: none !important;
+            }
+
+            .introjs-helperLayer {
+                border-radius: 12px !important;
+            }
+
+            .introjs-tooltipbuttons {
+                justify-content: space-between !important;
+                padding-top: 16px !important;
+            }
+
+            .introjs-button {
+                border-radius: 8px !important;
+                padding: 6px 16px !important;
+                font-weight: 600 !important;
+                font-size: 14px !important;
+                text-transform: none !important;
+                text-shadow: 0px 0px 0px !important;
+            }
+
+            .introjs-button.introjs-nextbutton,
+            .introjs-button.introjs-donebutton {
+                background-color: var(--brand-600); !important;
+                color: white !important;
+            }
+
+            .introjs-button.introjs-prevbutton {
+                background-color: #e0e0e0 !important;
+                color: #333 !important;
+            }
+
+            .introjs-skipbutton {
+                position: absolute;
+                top: 0;
+                right: 0;
+                display: inline-block;
+                width: 30px;
+                height: 0px !important;
+                line-height: 12px !important;
+                color: #616161;
+                font-size: 22px;
+                cursor: pointer;
+                font-weight: 600;
+                text-align: center;
+                text-decoration: none;
+            }
+            
+            .introjs-progress {
+                box-sizing: content-box;
+                overflow: hidden;
+                height: 0px;
+                margin: 0px;
+                border-radius: 4px;
+                background-color: #e0e0e0;
+            }
+        `;
         document.head.appendChild(style);
 
-        // Start intro tour after a short delay
-        const timeout = setTimeout(() => {
-            introJs().setOptions({
-                showBullets: true,
-                showProgress: true,
-                nextLabel: "Next",
-                prevLabel: "Back",
-                doneLabel: "Finish",
-                steps: [
-                    {
-                        element: '.select-channel-node',
-                        intro: `
-                        <div style="text-align: center;">
-                            <h2><strong>Hi there!</strong></h2>
-                            <p style="margin: 0;">Select Channel</p>
-                        </div>
-                    `
-                    },
-                    {
-                        element: '.configure-your-ai-analyzer',
-                        intro: `
-                        <div style="text-align: center;">
-                            <img src="https://picsum.photos/seed/ai/400/200" alt="AI Example" style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;" />
-                            <p style="margin: 0;">Set your AI analyzer logic.</p>
-                        </div>
-                    `
-                    },
-                    {
-                        element: '.automate-crm-record',
-                        intro: `
-                        <div style="text-align: center;">
-                            <video controls style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;">
-                                <source src="https://samplelib.com/lib/preview/mp4/sample-5s.mp4" type="video/mp4" />
-                                Your browser does not support the video tag.
-                            </video>
-                            <p style="margin: 0;">Setup CRM automation here.</p>
-                        </div>
-                    `
-                    },
-                    {
-                        element: '.qualified-lead-conversion',
-                        intro: `
-                        <div style="text-align: center;">
-                            <h2><strong>Hi there!</strong></h2>
-                            <p style="margin: 0;">Drop Your Meeting Link</p>
-                        </div>
-                    `
-                    },
-                    {
-                        element: document.querySelector(".start-now-btn") as HTMLElement,
-                        intro: "Click here to launch the workflow after setting everything up."
-                    }
-                ]
-            }).start();
-        }, 800);
+        const intro = introJs();
 
-        // Cleanup both timeout and injected style
+        intro.setOptions({
+            showBullets: true,        // ✅ Show dots
+            showProgress: true,       // ✅ Show progress bar
+            nextLabel: "Next",
+            prevLabel: "Back",
+            doneLabel: "Finish",
+            steps: [
+                {
+                    element: '.select-channel-node',
+                    position: 'top',
+                    intro: `
+                        <div>
+                        <h2 style="margin: 0 0 8px 0; font-size: 20px; font-weight: 600;">Hi there!</h2>
+                        <p style="margin: 0; font-size: 16px;">Select Channel</p>
+                        </div>
+                    `,
+                },
+                {
+                    element: '.configure-your-ai-analyzer',
+                    position: 'top',
+                    intro: `
+                        <div>
+                        <img src="https://picsum.photos/seed/ai/400/200" alt="AI" style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;" />
+                        <p style="margin: 0; font-size: 16px;">Set your AI analyzer logic.</p>
+                        </div>
+                    `,
+                },
+                {
+                    element: '.automate-crm-record',
+                    position: 'top',
+                    intro: `
+                        <div>
+                        <video controls style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;">
+                            <source src="https://samplelib.com/lib/preview/mp4/sample-5s.mp4" type="video/mp4" />
+                            Your browser does not support the video tag.
+                        </video>
+                        <p style="margin: 0; font-size: 16px;">Setup CRM automation here.</p>
+                        </div>
+                    `,
+                },
+                {
+                    element: '.qualified-lead-conversion',
+                    position: 'top',
+                    intro: `
+                        <div>
+                        <h2 style="margin: 0 0 8px 0; font-size: 20px; font-weight: 600;">Hi there!</h2>
+                        <p style="margin: 0; font-size: 16px;">Drop Your Meeting Link</p>
+                        </div>
+                    `,
+                },
+                {
+                    element: '.deployment',
+                    position: 'top',
+                    intro: `
+                        <div>
+                        <h2 style="margin: 0 0 8px 0; font-size: 20px; font-weight: 600;">Hi there!</h2>
+                        <p style="margin: 0; font-size: 16px;">Your AI Agent is ready</p>
+                        </div>
+                    `,
+                },
+                {
+                    element: document.querySelector(".start-now-btn") as HTMLElement,
+                    intro: `
+                        <p style="margin: 0; font-size: 16px;">Click here to launch the workflow after setting everything up.</p>
+                    `,
+                }
+            ]
+        });
+
+        const timeout = setTimeout(() => {
+            intro.start();
+            localStorage.setItem('intro_seen', 'true');
+        }, 500);
+
         return () => {
             clearTimeout(timeout);
             document.head.removeChild(style);
