@@ -463,6 +463,7 @@ const AddAiAgentWorkFlowPage = () => {
                 },
                 {
                     element: '.configure-your-ai-analyzer',
+                    position: 'right',
                     intro: `
                         <div>
                         <img src="https://picsum.photos/seed/ai/400/200" alt="AI" style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;" />
@@ -472,7 +473,7 @@ const AddAiAgentWorkFlowPage = () => {
                 },
                 {
                     element: '.automate-crm-record',
-                    position: 'top',
+                    position: 'right',
                     intro: `
                         <div>
                         <video controls style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;">
