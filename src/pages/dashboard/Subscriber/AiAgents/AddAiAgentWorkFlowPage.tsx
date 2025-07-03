@@ -30,6 +30,7 @@ import { useGenerateCustomerTokenMutation } from '@/store/api/integrationAppApi'
 import { useCreateAgentNodeMutation } from '@/store/api/agentNodeApi';
 import { useCreateTemplateQuestionMutation } from '@/store/api/templateQuestionApi';
 import DeploySuccessModal from './components/DeploySuccessModal';
+import MapCrmModal from './components/MapCrmModal';
 
 const template1ChannelKeys = [
     'whatsapp',
@@ -98,6 +99,7 @@ const AddAiAgentWorkFlowPage = () => {
         record: false,
         qualified: false,
         deployment: false,
+        mapCrmData: false,
     });
     const [nodeStatus, setNodeStatus] = useState({
         inputChannel: false,
@@ -105,6 +107,7 @@ const AddAiAgentWorkFlowPage = () => {
         crm: false,
         qualified: false,
         deployment: false,
+        mapCrmData: false,
     });
 
     const nodeStatusRef = useRef(nodeStatus)
@@ -353,7 +356,6 @@ const AddAiAgentWorkFlowPage = () => {
 
     useEffect(() => {
         loadChannels();
-        // }, [handleConnect, integrationApp.integrations]);
     }, []);
 
     useEffect(() => {
@@ -600,6 +602,8 @@ const AddAiAgentWorkFlowPage = () => {
             <AutomateRecordDialog open={dialogStates.record} onClose={() => setDialogStates((d) => ({ ...d, record: false }))} onSubmit={() => setDialogStates((d) => ({ ...d, record: false }))} lead={{ name: 'John Doe', sourceChannel: 'WhatsApp', qualificationScore: 30, identifier: '+1 888 222 9999', summary: '' }} />
 
             <ConfirmationModal open={false} title="Confirm Delete" description="Are you sure you want to delete this node?" confirmText="Confirm" cancelText="Cancel" loading={false} onConfirm={() => { }} onCancel={() => { }} />
+
+            <MapCrmModal open={dialogStates.mapCrmData} onClose={() => setDialogStates((d) => ({ ...d, mapCrmData: false }))} onSubmit={() => { }} />
 
         </ReactFlowProvider>
     );

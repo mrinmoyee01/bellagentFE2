@@ -12,7 +12,7 @@ import { logout } from "./authSlice";
 // import { pagePaths } from "@/configs/pagePaths";
 
 export type FetchArgsWithSkipToast = FetchArgs & {
-    /** if true, suppress _all_ toast calls (error & success) */
+    /** if true, suppress toast calls (only success) */
     skipToast?: boolean;
 };
 
@@ -34,11 +34,8 @@ export const baseQueryWithToast = async (args: string | FetchArgsWithSkipToast, 
     let skipToast = false;
     let realArgs = args;
     if (typeof args === "object" && "skipToast" in args) {
-        // @ts-expect-error - we know skipToast is on there
-        skipToast = args.skipToast;
-        // strip it off before forwarding to fetchBaseQuery
-        const { skipToast: _, ...rest } = args;
-        if (_) console.log(_)
+        const { skipToast: _skipToast, ...rest } = args;
+        skipToast = _skipToast ?? false;
         realArgs = rest;
     }
 
