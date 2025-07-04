@@ -52,10 +52,10 @@ const RegisterWizard = () => {
             if (!ok) return;
             const { fullName, email, password } = getValues();
             await registerUser({ fullName, email, password }).unwrap();
+            navigate('/auth/login')
         } catch (error) {
             console.log(error)
         }
-        navigate('/auth/login')
     }
 
     const handleGoogleLogin = async () => {

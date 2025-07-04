@@ -17,8 +17,7 @@ import RolePage from "@/pages/role/rolePage";
 import UserPage from "@/pages/user/userPage";
 import Dag from "@/pages/auth/Dag";
 import AuditLogsPage from "@/pages/auditLogs/auditLogsPage";
-import AddAiAgentWorkFlowPage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlowPage.tsx";
-import AddAiAgentWorkFlowPage_Solution from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlowPage_Solution.tsx";
+import AddAiAgentWorkFlowTemplate1Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlowTemplate1Page";
 
 export const protectedRoutes: RouteObject[] = [
     {
@@ -133,8 +132,11 @@ export const protectedRoutes: RouteObject[] = [
                                         )
                                     },
                                     { path: "template/:id", element: <AddAiAgentTemplatePage /> },
-                                    { path: "workflow/:id", element: <AddAiAgentWorkFlowPage /> },
-                                    { path: "workflow2/:id", element: <AddAiAgentWorkFlowPage_Solution /> },
+
+                                    { path: "workflow/:id/template-1", element: <AddAiAgentWorkFlowTemplate1Page /> },
+                                    { path: "workflow/:id/template-2", element: <AddAiAgentWorkFlowTemplate1Page /> },
+
+                                    // { path: "workflow2/:id", element: <AddAiAgentWorkFlowPage_Solution /> },
                                     { path: "deploy/:id", element: <AddAiAgentDeploymentPage /> },
                                 ],
                             },

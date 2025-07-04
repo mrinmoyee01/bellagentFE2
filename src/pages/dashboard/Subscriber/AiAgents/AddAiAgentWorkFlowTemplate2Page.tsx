@@ -1,36 +1,26 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import {
-    applyNodeChanges,
-    ReactFlowProvider,
-} from '@xyflow/react';
+import { applyNodeChanges, ReactFlowProvider, } from '@xyflow/react';
 import type { Node } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import 'intro.js/introjs.css';
-
-import { ConfirmationModal } from '@/components/ConfirmationModal';
 import { pagePaths } from '@/configs/pagePaths';
-
-// import { useIntegrationApp } from '@integration-app/react';
 import type { Integration } from '@integration-app/sdk';
 import { IntegrationAppClient } from "@integration-app/sdk";
-
 import { WhatsAppLoginDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/WhatsAppLoginDialog.tsx";
 import { AutomateCrmDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateCrmDialog.tsx";
 import { QualifiedDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/QualifiedDialog.tsx";
 import { ConfigureAnalyzerDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/ConfigureAnalyzerDialog.tsx";
-import { AutomateRecordDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateRecordDialog.tsx";
 import { DagEngineCore } from "@/pages/dashboard/Subscriber/AiAgents/components/DagEngineCore.tsx";
 import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
 import introJs from "intro.js";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
-// import { useGetConnectorChannelsQuery } from '@/store/api/connectorChannelApi';
-// import { useGetTemplateAppsByTemplateQuery } from '@/store/api/templateAppApi';
 import { useGenerateCustomerTokenMutation } from '@/store/api/integrationAppApi';
 import { useCreateAgentNodeMutation } from '@/store/api/agentNodeApi';
 import { useCreateTemplateQuestionMutation } from '@/store/api/templateQuestionApi';
 import DeploySuccessModal from './components/DeploySuccessModal';
 import MapCrmModal from './components/MapCrmModal';
+import { predefinedCustomChannels } from '@/helpers/constants';
 
 const template1ChannelKeys = [
     'whatsapp',
@@ -41,53 +31,14 @@ const template1ChannelKeys = [
     'website_chatbot',
 ];
 
-const predefinedCustomChannels = [
-    {
-        label: 'Facebook',
-        value: 'facebook',
-        type: 'custom',
-        icon: '/images/icons/facebook-icon.svg',
-        onClick: () => console.log('Handle Facebook connection'),
-        status: false, // 🔴 not connected by default
-    },
-    {
-        label: 'Messenger',
-        value: 'messenger',
-        type: 'custom',
-        icon: '/images/icons/messenger-icon.svg',
-        onClick: () => console.log('Handle Messenger connection'),
-        status: false,
-    },
-    {
-        label: 'Instagram',
-        value: 'instagram',
-        type: 'custom',
-        icon: '/images/icons/instagram-icon.svg',
-        onClick: () => console.log('Handle Instagram connection'),
-        status: false,
-    },
-    {
-        label: 'Website Chatbot',
-        value: 'website_chatbot',
-        type: 'custom',
-        icon: '/images/icons/chatbot-icon.svg',
-        onClick: () => console.log('Handle Website Chatbot setup'),
-        status: false,
-    },
-];
 
-
-const AddAiAgentWorkFlowPage = () => {
+const AddAiAgentWorkFlowTemplate2Page = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const templateId = new URLSearchParams(location.search).get("templateId")!;
-    // const integrationCustomerId = new URLSearchParams(location.search).get("integrationCustomerId")!;
-    // const { data: connectorChannels = [], isLoading: channelsLoading, isError: channelsError, } = useGetConnectorChannelsQuery();
-    // const { data: connectorChannels = [], isLoading: channelsLoading, isError: channelsError, } = useGetTemplateAppsByTemplateQuery(templateId);
     const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
     const [createTemplateQuestion] = useCreateTemplateQuestionMutation();
-    // const [publishAiAgent] = usePublishAiAgentMutation();
     const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([])
 
     const [selectedChannel, setSelectedChannel] = useState<string>('');
@@ -111,25 +62,6 @@ const AddAiAgentWorkFlowPage = () => {
     });
 
     const nodeStatusRef = useRef(nodeStatus)
-
-    // const allChannels = useMemo(() => {
-    //     // Map your connectorChannels → the shape your dropdown expects
-    //     const apiChannels = connectorChannels.map((item) => ({
-    //         label: item.app.name,
-    //         value: item.app.key.toLowerCase(),
-    //         type: item.app.type,
-    //         icon: item.app.displayImage,
-    //         onClick: () => handleConnect(item.app.integrationAppId),
-    //         status: true,
-    //     }));
-
-    //     // merge and sort/filter by your template1ChannelKeys
-    //     const combined = [...predefinedCustomChannels, ...apiChannels];
-    //     return template1ChannelKeys
-    //         .map(key => combined.find(ch => ch.value === key))
-    //         .filter(Boolean) as typeof combined;
-    // }, [connectorChannels]);
-
 
 
     const hasRunIntro = useRef<boolean>(false);
@@ -316,26 +248,6 @@ const AddAiAgentWorkFlowPage = () => {
                 };
             })
 
-            // const integrationAppChannels = await Promise.all(
-            //     resp.items.map(async (integration: Integration) => {
-            //         const conns = await integrationApp.connections.find({
-            //             integrationId: integration.id,
-            //         });
-            //         const isConnected = conns.items.some((c) => !c.disconnected);
-
-            //         return {
-            //             label: integration.name,
-            //             value: integration.key,
-            //             type: 'integration_app',
-            //             icon: integration.logoUri,
-            //             onClick: () => handleConnect(integration.id, item.app.key.toLowerCase()),
-            //             status: isConnected, // ✅ green = connected
-            //         };
-            //     })
-            // );
-
-
-
             const allChannels = [...predefinedCustomChannels, ...integrationAppChannels];
 
             const filteredAndSorted = template1ChannelKeys
@@ -501,12 +413,6 @@ const AddAiAgentWorkFlowPage = () => {
                                 positive_scenarios: formData.trainPositive.split("\n"),
                                 negative_scenarios: formData.trainNegative.split("\n"),
                                 industry: formData.industry,
-                                // ideal_customer_profile: {
-                                //     company_size: "51-200 employees",
-                                //     location: "North America",
-                                //     use_case: "Sales automation"
-                                // },
-                                // custom_instructions: "Return a binary classification: Qualified or Not Qualified, with a short reasoning."
                             }
                         }).unwrap();
 
@@ -599,14 +505,10 @@ const AddAiAgentWorkFlowPage = () => {
                 }}
             />
 
-            <AutomateRecordDialog open={dialogStates.record} onClose={() => setDialogStates((d) => ({ ...d, record: false }))} onSubmit={() => setDialogStates((d) => ({ ...d, record: false }))} lead={{ name: 'John Doe', sourceChannel: 'WhatsApp', qualificationScore: 30, identifier: '+1 888 222 9999', summary: '' }} />
-
-            <ConfirmationModal open={false} title="Confirm Delete" description="Are you sure you want to delete this node?" confirmText="Confirm" cancelText="Cancel" loading={false} onConfirm={() => { }} onCancel={() => { }} />
-
             <MapCrmModal open={dialogStates.mapCrmData} onClose={() => setDialogStates((d) => ({ ...d, mapCrmData: false }))} onSubmit={() => { }} />
 
         </ReactFlowProvider>
     );
 };
 
-export default AddAiAgentWorkFlowPage;
+export default AddAiAgentWorkFlowTemplate2Page;
