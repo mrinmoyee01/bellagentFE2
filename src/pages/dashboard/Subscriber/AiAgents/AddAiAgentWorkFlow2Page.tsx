@@ -21,6 +21,12 @@ import { useCreateTemplateQuestionMutation } from '@/store/api/templateQuestionA
 import DeploySuccessModal from './components/DeploySuccessModal';
 import MapCrmModal from './components/MapCrmModal';
 import { predefinedCustomChannels } from '@/helpers/constants';
+import { EnrichWithLinkedInInsightModal } from './components/EnrichWithLinkedInInsightModal';
+import { EnrichWithLinkedInInsightTableModal } from './components/EnrichWithLinkedInInsightTableModal';
+import { LeadPreviewModal } from './components/LeadPreviewModal';
+import { MannualEntryModal } from './components/MannualEntryModal';
+import { PasteLinkModal } from './components/PasteLinkModal';
+import { UploadGoogleSheet } from './components/UploadGoogleSheet';
 
 const template1ChannelKeys = [
     'whatsapp',
@@ -506,6 +512,13 @@ const AddAiAgentWorkFlow2Page = () => {
             />
 
             <MapCrmModal open={dialogStates.mapCrmData} onClose={() => setDialogStates((d) => ({ ...d, mapCrmData: false }))} onSubmit={() => { }} />
+
+            <EnrichWithLinkedInInsightModal open={false} onClose={() => { }} onSubmit={() => { }} />
+            <EnrichWithLinkedInInsightTableModal open={false} onClose={() => { }} onSubmit={() => { }} />
+            <LeadPreviewModal open={false} onClose={() => { }} onSubmit={() => { }} />
+            <MannualEntryModal open={false} onClose={() => { }} onSubmit={() => { }} />
+            <PasteLinkModal open={false} onClose={() => { }} onSubmit={() => { }} />
+            <UploadGoogleSheet open={false} onClose={() => { }} onSubmit={() => { }} />
 
         </ReactFlowProvider>
     );
