@@ -17,6 +17,7 @@ export const integrationAppApi = apiSlice.injectEndpoints({
         url: API_INTEGRATION_APP_PATHS.GENERATE_CUSTOMER_TOKEN.path,
         method: API_INTEGRATION_APP_PATHS.GENERATE_CUSTOMER_TOKEN.method,
         body,
+        skipToast: true
       }),
       transformResponse: (res: ApiResponse<{ token: string }>) => {
         if (!res.success) throw new Error(res.message);

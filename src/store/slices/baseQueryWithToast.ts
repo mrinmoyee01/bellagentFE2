@@ -6,12 +6,20 @@ import type {
 } from "@reduxjs/toolkit/query";
 import { toast } from "react-toastify";
 import { envConfig } from "@/configs/env";
-import type { RootState } from "@/store/store";
+// import { type RootState } from "@/store/store";   // commented to ignore circular dependency
+import { cookieStorage } from "@/store/cookieStorage.ts";
+import { logout } from "./authSlice";
+// import { pagePaths } from "@/configs/pagePaths";
+
+export type FetchArgsWithSkipToast = FetchArgs & {
+    /** if true, suppress toast calls (only success) */
+    skipToast?: boolean;
+};
 
 const rawBaseQuery = fetchBaseQuery({
     baseUrl: envConfig.API_BASE_URL,
     prepareHeaders: (headers, { getState }) => {
-        const token = (getState() as RootState).auth.token;
+        const token = (getState() as any)?.auth?.token || '';
         if (token) {
             headers.set("Authorization", `Bearer ${token}`);
         }
@@ -19,22 +27,15 @@ const rawBaseQuery = fetchBaseQuery({
     },
 });
 
-export const baseQueryWithToast = async (
-    args: string | FetchArgs,
-    api: BaseQueryApi,
-    extraOptions: object
-) => {
+export const baseQueryWithToast = async (args: string | FetchArgsWithSkipToast, api: BaseQueryApi, extraOptions: object) => {
     // delegate to RTK Query’s built-in fetchBaseQuery
     // const result = await rawBaseQuery(args, api, extraOptions);
 
     let skipToast = false;
     let realArgs = args;
     if (typeof args === "object" && "skipToast" in args) {
-        // @ts-expect-error - we know skipToast is on there
-        skipToast = args.skipToast;
-        // strip it off before forwarding to fetchBaseQuery
-        const { skipToast: _, ...rest } = args;
-        if(_) console.log(_)
+        const { skipToast: _skipToast, ...rest } = args;
+        skipToast = _skipToast ?? false;
         realArgs = rest;
     }
 
@@ -53,6 +54,15 @@ export const baseQueryWithToast = async (
                     ? err.error
                     : "An unexpected error occurred";
 
+        if (err.status === 401) {
+            // await persistor.purge();
+            await cookieStorage.removeItem("auth");
+            api.dispatch(logout());
+            // window.setTimeout(() => {
+            //     // redirect to login page
+            //     // window.location.href = pagePaths.auth.login
+            // }, 100)
+        }
         if (message) toast.error(message);
     }
     // — SUCCESS CASE (mutations only) —

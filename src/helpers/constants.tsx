@@ -40,3 +40,39 @@ export const channelOptions = [
         icon: <img src="/images/icons/chatbot-icon.svg" alt="Website Chatbot" className="w-5 h-auto"/>,
     },
 ];
+
+
+export const predefinedCustomChannels = [
+    {
+        label: 'Facebook',
+        value: 'facebook',
+        type: 'custom',
+        icon: '/images/icons/facebook-icon.svg',
+        onClick: () => console.log('Handle Facebook connection'),
+        status: false, // 🔴 not connected by default
+    },
+    {
+        label: 'Messenger',
+        value: 'messenger',
+        type: 'custom',
+        icon: '/images/icons/messenger-icon.svg',
+        onClick: () => console.log('Handle Messenger connection'),
+        status: false,
+    },
+    {
+        label: 'Instagram',
+        value: 'instagram',
+        type: 'custom',
+        icon: '/images/icons/instagram-icon.svg',
+        onClick: () => console.log('Handle Instagram connection'),
+        status: false,
+    },
+    {
+        label: 'Website Chatbot',
+        value: 'website_chatbot',
+        type: 'custom',
+        icon: '/images/icons/chatbot-icon.svg',
+        onClick: () => console.log('Handle Website Chatbot setup'),
+        status: false,
+    },
+];

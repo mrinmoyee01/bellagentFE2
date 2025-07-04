@@ -30,6 +30,8 @@ import { useGenerateCustomerTokenMutation } from '@/store/api/integrationAppApi'
 import { useCreateAgentNodeMutation } from '@/store/api/agentNodeApi';
 import { useCreateTemplateQuestionMutation } from '@/store/api/templateQuestionApi';
 import DeploySuccessModal from './components/DeploySuccessModal';
+import MapCrmModal from './components/MapCrmModal';
+import { predefinedCustomChannels } from '@/helpers/constants';
 
 const template1ChannelKeys = [
     'whatsapp',
@@ -40,43 +42,8 @@ const template1ChannelKeys = [
     'website_chatbot',
 ];
 
-const predefinedCustomChannels = [
-    {
-        label: 'Facebook',
-        value: 'facebook',
-        type: 'custom',
-        icon: '/images/icons/facebook-icon.svg',
-        onClick: () => console.log('Handle Facebook connection'),
-        status: false, // 🔴 not connected by default
-    },
-    {
-        label: 'Messenger',
-        value: 'messenger',
-        type: 'custom',
-        icon: '/images/icons/messenger-icon.svg',
-        onClick: () => console.log('Handle Messenger connection'),
-        status: false,
-    },
-    {
-        label: 'Instagram',
-        value: 'instagram',
-        type: 'custom',
-        icon: '/images/icons/instagram-icon.svg',
-        onClick: () => console.log('Handle Instagram connection'),
-        status: false,
-    },
-    {
-        label: 'Website Chatbot',
-        value: 'website_chatbot',
-        type: 'custom',
-        icon: '/images/icons/chatbot-icon.svg',
-        onClick: () => console.log('Handle Website Chatbot setup'),
-        status: false,
-    },
-];
 
-
-const AddAiAgentWorkFlowPage = () => {
+const AddAiAgentWorkFlow1Page = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const templateId = new URLSearchParams(location.search).get("templateId")!;
@@ -98,6 +65,7 @@ const AddAiAgentWorkFlowPage = () => {
         record: false,
         qualified: false,
         deployment: false,
+        mapCrmData: false,
     });
     const [nodeStatus, setNodeStatus] = useState({
         inputChannel: false,
@@ -105,6 +73,7 @@ const AddAiAgentWorkFlowPage = () => {
         crm: false,
         qualified: false,
         deployment: false,
+        mapCrmData: false,
     });
 
     const nodeStatusRef = useRef(nodeStatus)
@@ -313,26 +282,6 @@ const AddAiAgentWorkFlowPage = () => {
                 };
             })
 
-            // const integrationAppChannels = await Promise.all(
-            //     resp.items.map(async (integration: Integration) => {
-            //         const conns = await integrationApp.connections.find({
-            //             integrationId: integration.id,
-            //         });
-            //         const isConnected = conns.items.some((c) => !c.disconnected);
-
-            //         return {
-            //             label: integration.name,
-            //             value: integration.key,
-            //             type: 'integration_app',
-            //             icon: integration.logoUri,
-            //             onClick: () => handleConnect(integration.id, item.app.key.toLowerCase()),
-            //             status: isConnected, // ✅ green = connected
-            //         };
-            //     })
-            // );
-
-
-
             const allChannels = [...predefinedCustomChannels, ...integrationAppChannels];
 
             const filteredAndSorted = template1ChannelKeys
@@ -353,7 +302,6 @@ const AddAiAgentWorkFlowPage = () => {
 
     useEffect(() => {
         loadChannels();
-        // }, [handleConnect, integrationApp.integrations]);
     }, []);
 
     useEffect(() => {
@@ -601,8 +549,10 @@ const AddAiAgentWorkFlowPage = () => {
 
             <ConfirmationModal open={false} title="Confirm Delete" description="Are you sure you want to delete this node?" confirmText="Confirm" cancelText="Cancel" loading={false} onConfirm={() => { }} onCancel={() => { }} />
 
+            <MapCrmModal open={dialogStates.mapCrmData} onClose={() => setDialogStates((d) => ({ ...d, mapCrmData: false }))} onSubmit={() => { }} />
+
         </ReactFlowProvider>
     );
 };
 
-export default AddAiAgentWorkFlowPage;
+export default AddAiAgentWorkFlow1Page;
