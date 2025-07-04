@@ -18,7 +18,8 @@ export const pagePaths = {
 
         addPersona: (id: string, integrationCustomerId: string) => `/dashboard/subscriber/ai-agents/add/persona/${id}?integrationCustomerId=${integrationCustomerId}`,
         addTemplate: (id: string, integrationCustomerId: string) => `/dashboard/subscriber/ai-agents/add/template/${id}?integrationCustomerId=${integrationCustomerId}`,
-        addWorkflow: (id: string, integrationCustomerId: string, templateId: string) => `/dashboard/subscriber/ai-agents/add/workflow/${id}?templateId=${templateId}&integrationCustomerId=${integrationCustomerId}`,
+        addWorkflow1: (id: string, integrationCustomerId: string, templateId: string) => `/dashboard/subscriber/ai-agents/add/workflow-1/${id}?templateId=${templateId}&integrationCustomerId=${integrationCustomerId}`,
+        addWorkflow2: (id: string, integrationCustomerId: string, templateId: string) => `/dashboard/subscriber/ai-agents/add/workflow-2/${id}?templateId=${templateId}&integrationCustomerId=${integrationCustomerId}`,
         addDeployment: (id: string | number) => `/dashboard/subscriber/ai-agents/add/deploy/${id}`,
     },
     notFound: "/404"

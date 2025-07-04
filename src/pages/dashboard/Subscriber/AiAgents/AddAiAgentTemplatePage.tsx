@@ -2,6 +2,7 @@ import SectionLazyLoader from "@/components/SectionLazyLoader";
 import { pagePaths } from "@/configs/pagePaths";
 import { useUpdateAiAgentTemplateMutation } from "@/store/api/aiAgentApi";
 import { useGetTemplatesQuery } from "@/store/api/templateApi";
+import type { iTemplate } from "@/types/templateTypes";
 import { useNavigate, useParams } from "react-router-dom";
 import { Fragment } from "react/jsx-runtime";
 
@@ -12,11 +13,17 @@ const AddAiAgentTemplatePage = () => {
     const [updateAiAgentTemplate, { isLoading: updatingTemplate }] = useUpdateAiAgentTemplateMutation();
     const { data: templates, isLoading } = useGetTemplatesQuery();
 
-    const handleSelectTemplate = async (templateId: string) => {
+    const handleSelectTemplate = async (template: iTemplate) => {
         if (!id) return;
         try {
+            const templateId = template.id
             await updateAiAgentTemplate({ id, changes: { agentId: id, templateId }, }).unwrap();
-            navigate(pagePaths.aiAgent.addWorkflow(id, integrationCustomerId, templateId));
+            
+            if (template.name === 'Inbound Lead Qualifier')
+                navigate(pagePaths.aiAgent.addWorkflow1(id, integrationCustomerId, templateId))
+            else if (template.name === 'LinkedIn Lead Researcher')
+                navigate(pagePaths.aiAgent.addWorkflow2(id, integrationCustomerId, templateId))
+
         } catch (err) {
             console.error("❌ Failed to set template to agent:", err);
         }
@@ -64,7 +71,7 @@ const AddAiAgentTemplatePage = () => {
                                     </div>
                                     <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
                                     <div className="flex items-center gap-2">
-                                        <button onClick={() => handleSelectTemplate(t.id)} type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Select</button>
+                                        <button onClick={() => handleSelectTemplate(t)} type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Select</button>
                                         <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Preview</button>
                                     </div>
                                 </div>
