@@ -518,8 +518,8 @@ const AddAiAgentWorkFlow2Page = () => {
             <LeadPreviewModal open={false} onClose={() => { }} onSubmit={() => { }} />
             <MannualEntryModal open={false} onClose={() => { }} onSubmit={() => { }} />
             <PasteLinkModal open={false} onClose={() => { }} onSubmit={() => { }} />
-            <UploadGoogleSheet open={modal.type === 'uploadGoogleSheet'} onClose={() => setModal({})} onSubmit={(url, prompt) => {
-                console.log({ url, prompt })
+            <UploadGoogleSheet open={modal.type === 'uploadGoogleSheet'} onClose={() => setModal({})} onSubmit={(companyList) => {
+                console.log({ companyList })
             }} />
 
         </ReactFlowProvider>
