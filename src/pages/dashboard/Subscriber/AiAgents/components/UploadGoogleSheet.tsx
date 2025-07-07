@@ -45,7 +45,7 @@ const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit }) =>
     const [getPresignedUrl] = useGetPresignedS3UrlMutation();
     const [uploading, setUploading] = useState(false);
 
-    const { register, handleSubmit, formState: { errors, isSubmitting }, } = useForm<FormValues>({
+    const { register, handleSubmit, watch, formState: { errors, isSubmitting }, } = useForm<FormValues>({
         resolver: zodResolver(uploadSchema),
         mode: 'onSubmit',
         defaultValues: {
@@ -58,21 +58,21 @@ const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit }) =>
         try {
             // extract the selected file
             const file = data.file[0];
-            if(file) {
-                const filename = file.name.replace(/\.[^.]+$/, '');      
-                const ext = file.name.split('.').pop()!;                 
-    
+            if (file) {
+                const filename = file.name.replace(/\.[^.]+$/, '');
+                const ext = file.name.split('.').pop()!;
+
                 // 4a. get presigned URL
                 const res = await getPresignedUrl({ filename_frontend: filename, extension: ext }).unwrap();
                 const { presignedUrl, publicUrl } = res.data;
-    
+
                 // 4b. upload to S3 via PUT
                 await fetch(presignedUrl, {
                     method: 'PUT',
                     headers: { 'Content-Type': file.type },
                     body: file,
                 });
-    
+
                 // 4c. notify parent with publicUrl and prompt
                 onSubmit(publicUrl, data.prompt);
                 onClose();
@@ -84,6 +84,10 @@ const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit }) =>
             setUploading(false);
         }
     });
+
+    // watch the 'file' field to show its name
+    const watchedFiles = watch('file');
+    const selectedFileName = watchedFiles?.length ? watchedFiles[0].name : '';
 
     return (<Dialog
         open={open}
@@ -116,6 +120,9 @@ const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit }) =>
                         </div>
                     </label>
                     {errors?.file && typeof errors.file.message === 'string' && (<p className="text-red-500 text-sm mt-1">{errors?.file?.message}</p>)}
+                    {selectedFileName && (
+                        <p className="text-gray-700 text-sm mt-1"> Selected file: <strong>{selectedFileName}</strong> </p>
+                    )}
                 </div>
                 <div className="flex gap-4 items-center mb-6">
                     <div className="w-1/2">
