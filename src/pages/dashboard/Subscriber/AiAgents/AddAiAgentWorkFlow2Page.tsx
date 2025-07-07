@@ -27,6 +27,7 @@ import { LeadPreviewModal } from './components/LeadPreviewModal';
 import { MannualEntryModal } from './components/MannualEntryModal';
 import { PasteLinkModal } from './components/PasteLinkModal';
 import UploadGoogleSheet from './components/UploadGoogleSheet';
+import { SummarizeAndScoreCompanyWithAi } from './components/SummarizeAndScoreCompanyWithAi';
 
 const template1ChannelKeys = [
     'whatsapp',
@@ -126,8 +127,7 @@ const AddAiAgentWorkFlow2Page = () => {
                 label: 'Let Ai Summarize & Score Company',
                 text: '',
                 onThreeDots: () => {
-                    if (nodeStatusRef.current.configure)
-                        setDialogStates((d) => ({ ...d, crm: true }))
+                    setModal({ type: 'scoringWithAi' })
                 },
             },
             className: 'automate-crm-record'
@@ -521,6 +521,15 @@ const AddAiAgentWorkFlow2Page = () => {
             <LeadPreviewModal open={false} onClose={() => { }} onSubmit={() => { }} />
 
             <MannualEntryModal open={false} onClose={() => { }} onSubmit={() => { }} />
+            
+            <SummarizeAndScoreCompanyWithAi
+                open={modal.type === 'scoringWithAi'}
+                onClose={() => setModal({})}
+                onSubmit={() => {
+                    console.log('companyList')
+                }}
+            />
+
 
             <PasteLinkModal
                 open={modal.type === 'pasteLink'}

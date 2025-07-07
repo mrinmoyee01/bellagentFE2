@@ -1,0 +1,100 @@
+import { Dialog, DialogTitle, DialogContent, } from '@mui/material';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useState } from 'react';
+
+interface ModalProps {
+    open: boolean;
+    onClose: () => void;
+    onSubmit: (prompt: string) => void;
+}
+
+const enrichSchema = z.object({
+    prompt: z
+        .string()
+        .min(1, 'Prompt description is required')
+        .max(1000, 'Prompt must be at most 1000 characters'),
+});
+type FormValues = z.infer<typeof enrichSchema>;
+
+export const SummarizeAndScoreCompanyWithAi: React.FC<ModalProps> = ({ onClose, onSubmit, open }) => {
+
+    const [submitting, setSubmitting] = useState(false);
+    const {
+        register,
+        handleSubmit,
+        formState: { errors, isSubmitting },
+    } = useForm<FormValues>({
+        resolver: zodResolver(enrichSchema),
+        defaultValues: {
+            prompt: `You are a virtual B2B market analyst.
+ 
+For the company data below, please:
+Summarize the company in 2–3 bullets (what they do, target market, unique aspect).
+Highlight notable executives if mentioned.
+Assign a priority score from 0 to 100 based on the following criteria:
+ 
+--- ICP Criteria (Editable) ---
+Industry: SaaS, AI, FinTech
+Company Size: 50–500 employees
+Location: North America or Western Europe
+Leadership: Presence of CEO, CMO, or VP Marketing on LinkedIn
+ 
+--- Company Data ---
+{{Company Name}}, {{Size}}, {{Industry}}, {{Executive Names}}, [Optional: LinkedIn bio snippets]`,
+        },
+    });
+
+    const onFormSubmit = handleSubmit(async (data) => {
+        setSubmitting(true);
+        try {
+            onSubmit(data.prompt);
+            onClose();
+        } finally {
+            setSubmitting(false);
+        }
+    });
+
+    return (
+        <Dialog
+            open={open}
+            onClose={onClose}
+            PaperProps={{
+                sx: {
+                    width: '100%',
+                    maxWidth: '984px',
+                    borderRadius: '10px',
+                },
+            }}
+        >
+            <DialogTitle>Let AI Summarize & Score Company</DialogTitle>
+            <DialogContent>
+                <form onSubmit={onFormSubmit} noValidate>
+                    <div className="mb-4">
+                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Prompt</label>
+                        <textarea
+                            {...register('prompt')}
+                            placeholder="Enter your Prompt"
+                            className="w-full h-54 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-gray-200 dark:bg-neutral-700 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                            disabled={submitting || isSubmitting}
+                        >
+                        </textarea>
+                        {errors.prompt && (<p className="text-red-500 text-sm mt-1"> {errors.prompt.message} </p>)}
+                    </div>
+
+
+                    <div className="flex justify-center">
+                        <button
+                            type="submit"
+                            disabled={submitting || isSubmitting}
+                            className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
+                        >
+                            {submitting || isSubmitting ? 'Saving…' : 'Save'}
+                        </button>
+                    </div>
+                </form>
+            </DialogContent>
+        </Dialog>
+    )
+}
