@@ -140,8 +140,7 @@ const AddAiAgentWorkFlow2Page = () => {
                 text: '',
                 label: 'Sync to CRM',
                 onThreeDots: () => {
-                    if (nodeStatusRef.current.crm)
-                        setDialogStates((d) => ({ ...d, qualified: true }))
+                    setModal({ type: 'syncCRM' })
                 },
             },
             className: 'qualified-lead-conversion'
@@ -442,8 +441,10 @@ const AddAiAgentWorkFlow2Page = () => {
                         label: ch.name,
                         img: typeof ch.logoUri === 'string' ? ch.logoUri : '',
                     }))}
-                open={dialogStates.crm}
-                onClose={() => setDialogStates((d) => ({ ...d, crm: false }))}
+                
+                open={modal.type === 'syncCRM'}
+                onClose={() => setModal({})}
+
                 onSubmit={async (crmId) => {
                     await integrationApp.integration(crmId).open({
                         onClose: async () => {
