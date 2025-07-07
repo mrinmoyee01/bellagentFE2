@@ -95,9 +95,9 @@ const AddAiAgentWorkFlow2Page = () => {
                 text: '',
                 dropdownOptions: [
                     { label: 'Upload a file', onClick: () => setModal({ type: 'uploadGoogleSheet' }) },
-                    { label: 'Paste a link', onClick: () => console.log('B selected') },
-                    { label: 'Connect a CRM', onClick: () => console.log('C selected') },
-                    { label: 'Mannual Entry', onClick: () => console.log('D selected') },
+                    { label: 'Paste a link', onClick: () => setModal({ type: 'pasteLink' }) },
+                    { label: 'Connect a CRM', onClick: () => setModal({ type: 'uploadGoogleSheet' }) },
+                    { label: 'Mannual Entry', onClick: () => setModal({ type: 'uploadGoogleSheet' }) },
                 ],
                 onThreeDots: () => {
                     console.log('dropdwon selected')
@@ -516,11 +516,24 @@ const AddAiAgentWorkFlow2Page = () => {
             <EnrichWithLinkedInInsightModal open={false} onClose={() => { }} onSubmit={() => { }} />
             <EnrichWithLinkedInInsightTableModal open={false} onClose={() => { }} onSubmit={() => { }} />
             <LeadPreviewModal open={false} onClose={() => { }} onSubmit={() => { }} />
+
             <MannualEntryModal open={false} onClose={() => { }} onSubmit={() => { }} />
-            <PasteLinkModal open={false} onClose={() => { }} onSubmit={() => { }} />
-            <UploadGoogleSheet open={modal.type === 'uploadGoogleSheet'} onClose={() => setModal({})} onSubmit={(companyList) => {
-                console.log({ companyList })
-            }} />
+
+            <PasteLinkModal
+                open={modal.type === 'pasteLink'}
+                onClose={() => setModal({})}
+                onSubmit={(companyList) => {
+                    console.log({ companyList })
+                }}
+            />
+
+            <UploadGoogleSheet
+                open={modal.type === 'uploadGoogleSheet'}
+                onClose={() => setModal({})}
+                onSubmit={(companyList) => {
+                    console.log({ companyList })
+                }}
+            />
 
         </ReactFlowProvider>
     );

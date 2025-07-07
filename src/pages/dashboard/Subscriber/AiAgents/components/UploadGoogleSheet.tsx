@@ -9,7 +9,7 @@ import { useGetGoogleSheetDataMutation } from '@/store/api/aiApis';
 interface ModalProps {
     open: boolean;
     onClose: () => void;
-    onSubmit: (companyList: any[]) => void;
+    onSubmit: (companyList: { company_name: string; link: string }[]) => void;
 }
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
