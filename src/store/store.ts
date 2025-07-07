@@ -1,8 +1,8 @@
 import { configureStore, combineReducers } from "@reduxjs/toolkit";
 import { persistReducer, persistStore } from "redux-persist";
 import authReducer from "@/store/slices/authSlice";
-import { apiSlice } from "@/store/slices/apiSlice.ts";
-import {cookieStorage} from "@/store/cookieStorage.ts";
+import { apiSlice, aiApiSlice } from "@/store/slices/apiSlice.ts";
+import { cookieStorage } from "@/store/cookieStorage.ts";
 import { envConfig } from "@/configs/env.ts";
 
 // Configure Redux Persist with custom cookie storage
@@ -16,6 +16,7 @@ const authPersistConfig = {
 const rootReducer = combineReducers({
     auth: persistReducer(authPersistConfig, authReducer),
     [apiSlice.reducerPath]: apiSlice.reducer,
+    [aiApiSlice.reducerPath]: aiApiSlice.reducer
 });
 
 // Create Redux store
@@ -25,7 +26,8 @@ export const store = configureStore({
         getDefaultMiddleware({
             serializableCheck: false,
         })
-        .concat(apiSlice.middleware),
+            .concat(apiSlice.middleware)
+            .concat(aiApiSlice.middleware),
 });
 
 // Persist instance for Redux Persist
