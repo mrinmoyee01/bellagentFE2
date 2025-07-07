@@ -47,7 +47,7 @@ const AddAiAgentWorkFlow2Page = () => {
     const [createTemplateQuestion] = useCreateTemplateQuestionMutation();
     const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([])
 
-    const [selectedChannel, setSelectedChannel] = useState<string>('');
+    const [selectedChannel] = useState<string>('');
     const [channelError, setChannelError] = useState<string | null>(null);
     const [dialogStates, setDialogStates] = useState({
         inputChannel: false,
@@ -86,33 +86,29 @@ const AddAiAgentWorkFlow2Page = () => {
     const [nodes, setNodes] = useState<Node[]>([
         {
             id: '1',
-            type: 'dropdownNode',
+            type: 'textNode',
             position: { x: 0, y: 200 },
             data: {
-                label: 'Select Channel',
-                channelOptions: channelOptions,
-                onChange: (value: string) => {
-                    setSelectedChannel(value);
-                    const selected = channelOptions.find((item) => item.value === value);
-                    if (selected?.onClick) selected.onClick();
-
-                    setNodes((prev) =>
-                        prev.map((node) =>
-                            node.id === '1'
-                                ? { ...node, data: { ...node.data, value } }
-                                : node
-                        )
-                    );
-                }
+                label: 'Loads Prospects',
+                text: '',
+                dropdownOptions: [
+                    { label: 'Upload a file', onClick: () => console.log('A selected') },
+                    { label: 'Paste a link', onClick: () => console.log('B selected') },
+                    { label: 'Connect a CRM', onClick: () => console.log('C selected') },
+                    { label: 'Mannual Entry', onClick: () => console.log('D selected') },
+                ],
+                onThreeDots: () => {
+                    console.log('working')
+                },
             },
-            className: 'select-channel-node',
+            className: 'configure-your-ai-analyzer'
         },
         {
             id: '2',
             type: 'textNode',
             position: { x: 280, y: 200 },
             data: {
-                label: 'Analyzer Config',
+                label: 'Enrich With Linked In Insights',
                 text: '',
                 onThreeDots: () => {
                     if (nodeStatusRef.current.inputChannel)
@@ -126,7 +122,9 @@ const AddAiAgentWorkFlow2Page = () => {
             type: 'textNode',
             position: { x: 560, y: 200 },
             data: {
-                label: 'CRM Automation', text: '', onThreeDots: () => {
+                label: 'Let Ai Summarize & Score Company',
+                text: '',
+                onThreeDots: () => {
                     if (nodeStatusRef.current.configure)
                         setDialogStates((d) => ({ ...d, crm: true }))
                 },
@@ -139,7 +137,7 @@ const AddAiAgentWorkFlow2Page = () => {
             position: { x: 840, y: 200 },
             data: {
                 text: '',
-                label: 'Qualified lead conversion ',
+                label: 'Sync to CRM',
                 onThreeDots: () => {
                     if (nodeStatusRef.current.crm)
                         setDialogStates((d) => ({ ...d, qualified: true }))
@@ -153,7 +151,7 @@ const AddAiAgentWorkFlow2Page = () => {
             position: { x: 1120, y: 200 },
             data: {
                 text: '',
-                label: 'Deployment',
+                label: 'Deploy',
                 onThreeDots: async () => {
                     if (nodeStatusRef.current.qualified) {
                         navigate(`${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`);

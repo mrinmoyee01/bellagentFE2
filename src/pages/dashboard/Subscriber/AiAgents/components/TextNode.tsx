@@ -2,12 +2,22 @@ import { Position, Handle, } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { useThreeDotTrigger } from '../hooks/useThreeDotTrigger';
 import { themeColor } from '@/helpers/constants';
-const TextNode = ({ id, data, className }: any) => {
+import { useRef, useState } from 'react';
+const TextNode = ({ data, className }: any) => {
 
+    // const Trigger = useThreeDotTrigger(() => data.onThreeDots?.(id));
 
-    const Trigger = useThreeDotTrigger(() => data.onThreeDots?.(id));
+    const [open, setOpen] = useState(false);
+
+    // toggle dropdown on three-dot click
+    const handleThreeDots = () => setOpen(prev => !prev);
+    const Trigger = useThreeDotTrigger(handleThreeDots);
+
+    // ref + position for the dropdown menu
+    const wrapperRef = useRef<HTMLDivElement>(null);
+
     return (
-        <div className={`flex flex-col justify-center bg-white hover:bg-[#F3E9FF] dark:bg-gray-800 hover:dark:bg-[#4f3d72] border border-[#9747FF] rounded rounded-[10px] px-4 py-3 pb-4 min-h-33 relative w-60 transition duration-300 hover:ring-2 transition duration-300 hover:ring-[#9747FF] ${className ?? ""}`}>
+        <div ref={wrapperRef} className={`flex flex-col justify-center bg-white hover:bg-[#F3E9FF] dark:bg-gray-800 hover:dark:bg-[#4f3d72] border border-[#9747FF] rounded rounded-[10px] px-4 py-3 pb-4 min-h-33 relative w-60 transition duration-300 hover:ring-2 transition duration-300 hover:ring-[#9747FF] ${className ?? ""}`}>
             <div className="inline-flex ml-auto absolute top-2 right-2">
                 {/* <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-white hover:dark:bg-gray-400" 
                 onClick={e => data.onRequestAdd?.(e, id)}>
@@ -35,6 +45,25 @@ const TextNode = ({ id, data, className }: any) => {
                     <img src="/images/icons/cross-white-icon.svg" alt="" className="w-4 mr-1" /> Failed
                 </span>} */}
             </div>
+            {open && (
+                <div
+                    className="absolute bg-white border rounded shadow z-10"
+                    style={{ top: 0, left: 0, minWidth: 120 }}
+                >
+                    {data.dropdownOptions?.map((opt: any) => (
+                        <div
+                            key={opt.label}
+                            onClick={() => {
+                                opt.onClick();
+                                setOpen(false);
+                            }}
+                            className="px-3 py-2 hover:bg-gray-100 cursor-pointer"
+                        >
+                            {opt.label}
+                        </div>
+                    ))}
+                </div>
+            )}
             <Handle type="source" position={Position.Right} style={{ background: themeColor, width: 10, height: 10, borderRadius: 7 }} />
             <Handle type="target" position={Position.Left} style={{ background: themeColor, width: 10, height: 10, borderRadius: 7 }} />
         </div>
