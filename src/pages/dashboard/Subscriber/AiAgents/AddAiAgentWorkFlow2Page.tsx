@@ -67,6 +67,8 @@ const AddAiAgentWorkFlow2Page = () => {
         mapCrmData: false,
     });
 
+    const [modal, setModal] = useState<{ type?: string, data?: any }>({})
+
     const nodeStatusRef = useRef(nodeStatus)
 
 
@@ -92,13 +94,13 @@ const AddAiAgentWorkFlow2Page = () => {
                 label: 'Loads Prospects',
                 text: '',
                 dropdownOptions: [
-                    { label: 'Upload a file', onClick: () => console.log('A selected') },
+                    { label: 'Upload a file', onClick: () => setModal({type: 'uploadGoogleSheet'}) },
                     { label: 'Paste a link', onClick: () => console.log('B selected') },
                     { label: 'Connect a CRM', onClick: () => console.log('C selected') },
                     { label: 'Mannual Entry', onClick: () => console.log('D selected') },
                 ],
                 onThreeDots: () => {
-                    console.log('working')
+                    console.log('dropdwon selected')
                 },
             },
             className: 'configure-your-ai-analyzer'
@@ -516,7 +518,7 @@ const AddAiAgentWorkFlow2Page = () => {
             <LeadPreviewModal open={false} onClose={() => { }} onSubmit={() => { }} />
             <MannualEntryModal open={false} onClose={() => { }} onSubmit={() => { }} />
             <PasteLinkModal open={false} onClose={() => { }} onSubmit={() => { }} />
-            <UploadGoogleSheet open={false} onClose={() => { }} onSubmit={() => { }} />
+            <UploadGoogleSheet open={modal.type === 'uploadGoogleSheet'} onClose={() => setModal({})} onSubmit={() => { }} />
 
         </ReactFlowProvider>
     );
