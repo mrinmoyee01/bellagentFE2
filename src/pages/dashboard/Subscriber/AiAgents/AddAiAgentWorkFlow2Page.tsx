@@ -113,8 +113,7 @@ const AddAiAgentWorkFlow2Page = () => {
                 label: 'Enrich With Linked In Insights',
                 text: '',
                 onThreeDots: () => {
-                    if (nodeStatusRef.current.inputChannel)
-                        setDialogStates((d) => ({ ...d, configure: true }))
+                    setModal({ type: 'enrichInsight' })
                 },
             },
             className: 'configure-your-ai-analyzer'
@@ -513,7 +512,11 @@ const AddAiAgentWorkFlow2Page = () => {
 
             <MapCrmModal open={dialogStates.mapCrmData} onClose={() => setDialogStates((d) => ({ ...d, mapCrmData: false }))} onSubmit={() => { }} />
 
-            <EnrichWithLinkedInInsightModal open={false} onClose={() => { }} onSubmit={() => { }} />
+            <EnrichWithLinkedInInsightModal
+                open={modal.type === 'enrichInsight'}
+                onClose={() => setModal({})}
+                onSubmit={() => { }}
+            />
             <EnrichWithLinkedInInsightTableModal open={false} onClose={() => { }} onSubmit={() => { }} />
             <LeadPreviewModal open={false} onClose={() => { }} onSubmit={() => { }} />
 

@@ -3,15 +3,15 @@ import '@xyflow/react/dist/style.css';
 import { useThreeDotTrigger } from '../hooks/useThreeDotTrigger';
 import { themeColor } from '@/helpers/constants';
 import { useRef, useState } from 'react';
-const TextNode = ({ data, className }: any) => {
+const TextNode = ({ id, data, className }: any) => {
 
-    // const Trigger = useThreeDotTrigger(() => data.onThreeDots?.(id));
+    const TriggerThreeDots = useThreeDotTrigger(() => data.onThreeDots?.(id));
 
     const [open, setOpen] = useState(false);
 
     // toggle dropdown on three-dot click
     const handleThreeDots = () => setOpen(prev => !prev);
-    const Trigger = useThreeDotTrigger(handleThreeDots);
+    const OpenOptions = useThreeDotTrigger(handleThreeDots);
 
     // ref + position for the dropdown menu
     const wrapperRef = useRef<HTMLDivElement>(null);
@@ -24,7 +24,7 @@ const TextNode = ({ data, className }: any) => {
                     <Plus size={16} className="text-gray-600 dark:text-white"/>
                 </button> */}
                 <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-white hover:dark:bg-gray-400">
-                    {Trigger}
+                    {Number(data?.dropdownOptions?.length) > 0 ? OpenOptions :TriggerThreeDots}
                 </button>
             </div>
             <h3 className="text-gray-900 dark:text-white text-sm font-semibold pr-5">{data.label}</h3>
