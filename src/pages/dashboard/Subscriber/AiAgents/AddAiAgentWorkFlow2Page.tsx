@@ -26,7 +26,7 @@ import { EnrichWithLinkedInInsightTableModal } from './components/EnrichWithLink
 import { LeadPreviewModal } from './components/LeadPreviewModal';
 import { MannualEntryModal } from './components/MannualEntryModal';
 import { PasteLinkModal } from './components/PasteLinkModal';
-import { UploadGoogleSheet } from './components/UploadGoogleSheet';
+import UploadGoogleSheet from './components/UploadGoogleSheet';
 
 const template1ChannelKeys = [
     'whatsapp',
@@ -94,7 +94,7 @@ const AddAiAgentWorkFlow2Page = () => {
                 label: 'Loads Prospects',
                 text: '',
                 dropdownOptions: [
-                    { label: 'Upload a file', onClick: () => setModal({type: 'uploadGoogleSheet'}) },
+                    { label: 'Upload a file', onClick: () => setModal({ type: 'uploadGoogleSheet' }) },
                     { label: 'Paste a link', onClick: () => console.log('B selected') },
                     { label: 'Connect a CRM', onClick: () => console.log('C selected') },
                     { label: 'Mannual Entry', onClick: () => console.log('D selected') },
@@ -518,7 +518,9 @@ const AddAiAgentWorkFlow2Page = () => {
             <LeadPreviewModal open={false} onClose={() => { }} onSubmit={() => { }} />
             <MannualEntryModal open={false} onClose={() => { }} onSubmit={() => { }} />
             <PasteLinkModal open={false} onClose={() => { }} onSubmit={() => { }} />
-            <UploadGoogleSheet open={modal.type === 'uploadGoogleSheet'} onClose={() => setModal({})} onSubmit={() => { }} />
+            <UploadGoogleSheet open={modal.type === 'uploadGoogleSheet'} onClose={() => setModal({})} onSubmit={(url, prompt) => {
+                console.log({ url, prompt })
+            }} />
 
         </ReactFlowProvider>
     );
