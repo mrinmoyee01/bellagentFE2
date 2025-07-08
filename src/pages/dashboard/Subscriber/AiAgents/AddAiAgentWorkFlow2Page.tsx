@@ -69,6 +69,7 @@ const AddAiAgentWorkFlow2Page = () => {
     });
 
     const [previewLeadData, setPreviewLeadData] = useState<{ company_name: string, link: string }[]>([])
+    const [companyListWithDetails, setCompanyListWithDetails] = useState<any[]>([])
     const [modal, setModal] = useState<{ type?: string, data?: any }>({})
 
     const nodeStatusRef = useRef(nodeStatus)
@@ -515,16 +516,42 @@ const AddAiAgentWorkFlow2Page = () => {
             <EnrichWithLinkedInInsightModal
                 open={modal.type === 'enrichInsight'}
                 onClose={() => setModal({})}
-                onSubmit={() => { }}
+                onSubmit={async () => {
+                    try {
+                        const resp = await createAgentNode({
+                            templateId,
+                            agentId: id!,
+                            nodeOrder: 2,
+                            isActive: true,
+                            nodeCatalogKey: "template_3_enrich_with_linkedIn_insights",
+                            config: {
+                                companyList: previewLeadData,
+                                isRunTimeProcess: true,
+                            },
+                        }).unwrap();
+                        // setCompanyListWithDetails(resp?.data as any[])
+                        setModal({ type: 'companyListTableWithDetails' })
+                    } catch (err) {
+                        console.error("❌ Failed to add preview node:", err);
+                    }
+
+                }}
             />
-            <EnrichWithLinkedInInsightTableModal open={false} onClose={() => { }} onSubmit={() => { }} />
+            <EnrichWithLinkedInInsightTableModal
+                open={modal.type === 'companyListTableWithDetails'}
+                onClose={() => setModal({})}
+                data={companyListWithDetails}
+                onSubmit={async () => {
+                    // setModal({ type: 'companyListTableWithDetails' })
+                }}
+            />
 
             {modal.type === 'previewLeads' && <LeadPreviewModal
                 open={modal.type === 'previewLeads'}
                 onClose={() => setModal({})}
                 data={previewLeadData}
-                onSubmit={() => {
-                    console.log('companyList')
+                onSubmit={async () => {
+                    setModal({ type: 'enrichInsight' })
                 }}
             />}
 
@@ -534,7 +561,7 @@ const AddAiAgentWorkFlow2Page = () => {
                 open={modal.type === 'scoringWithAi'}
                 onClose={() => setModal({})}
                 onSubmit={() => {
-                    console.log('companyList')
+                    setModal({ type: 'enrichInsight' })
                 }}
             />
 

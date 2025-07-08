@@ -10,6 +10,7 @@ interface ModalProps {
     open: boolean;
     onClose: () => void;
     onSubmit: () => void;
+    data: any[]
 }
 
 export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({ onClose, onSubmit, open }) => {

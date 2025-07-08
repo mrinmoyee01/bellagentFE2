@@ -13,7 +13,8 @@ export interface iAgentNode {
 export interface iCreateAgentNodeRequest {
     templateId: string;
     agentId: string;
-    nodeCatalogId: string;
+    nodeCatalogId?: string;
+    nodeCatalogKey?: string;
     nodeOrder: number;
     isActive?: boolean;
     config?: Record<string, any>;
