@@ -28,6 +28,7 @@ import { MannualEntryModal } from './components/MannualEntryModal';
 import { PasteLinkModal } from './components/PasteLinkModal';
 import UploadGoogleSheet from './components/UploadGoogleSheet';
 import { SummarizeAndScoreCompanyWithAi } from './components/SummarizeAndScoreCompanyWithAi';
+import { useAnalyzeCompaniesLeadMutation } from '@/store/api/aiApis';
 
 const template1ChannelKeys = [
     'whatsapp',
@@ -70,6 +71,7 @@ const AddAiAgentWorkFlow2Page = () => {
 
     const [previewLeadData, setPreviewLeadData] = useState<{ company_name: string, link: string }[]>([])
     const [enrichedCompanies, setEnrichedCompanies] = useState<any>([]);
+    const [analyzeCompaniesLead,] = useAnalyzeCompaniesLeadMutation();
 
     const [modal, setModal] = useState<{ type?: string, data?: any }>({})
 
@@ -564,11 +566,21 @@ const AddAiAgentWorkFlow2Page = () => {
             <SummarizeAndScoreCompanyWithAi
                 open={modal.type === 'scoringWithAi'}
                 onClose={() => setModal({})}
-                onSubmit={() => {
-                    console.log("final prompt:", prompt)
-                    // setModal({ type: 'enrichInsight' })
-                }}
                 data={enrichedCompanies}
+
+                onSubmit={async (prompt) => {
+                    try {
+                        const resp = await analyzeCompaniesLead({
+                            message_content: prompt,
+                            // ai_persona: "Market Analyst",
+                        }).unwrap();
+
+                        console.log("Companies-lead response:", resp);
+                        // setModal({ type: 'syncCRM', data: resp });
+                    } catch (err) {
+                        console.error("⚠️ scoring failed", err);
+                    }
+                }}
             />
 
 

@@ -15,6 +15,17 @@ export interface ExtractCompaniesResponse {
     company_list: Company[];
 }
 
+export interface CompaniesLeadRequest {
+    message_content: string | Record<string, any>;
+    ai_persona?: string;
+}
+
+export interface CompaniesLeadResponse {
+    status: "success" | "error";
+    data: any; // replace with your real shape if you know it
+    message?: string;
+}
+
 export const masterDataApi = aiApiSlice.injectEndpoints({
     endpoints: (builder) => ({
 
@@ -37,10 +48,22 @@ export const masterDataApi = aiApiSlice.injectEndpoints({
             },
         }),
 
+        analyzeCompaniesLead: builder.mutation<
+            CompaniesLeadResponse,
+            CompaniesLeadRequest
+        >({
+            query: (body) => ({
+                url: "/companies-lead",
+                method: "POST",
+                body,
+            }),
+        }),
+
     }),
 });
 
 export const {
 
     useGetGoogleSheetDataMutation,
+    useAnalyzeCompaniesLeadMutation,
 } = masterDataApi;
