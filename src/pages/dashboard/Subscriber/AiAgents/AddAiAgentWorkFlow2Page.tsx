@@ -161,7 +161,7 @@ const AddAiAgentWorkFlow2Page = () => {
                 text: '',
                 label: 'Deploy',
                 onThreeDots: async () => {
-                    setModal({ type: 'previewLeads', })
+                    navigate(pagePaths.aiAgent.addDeployment2(id!));
                 },
             },
             className: 'qualified-lead-conversion-2'

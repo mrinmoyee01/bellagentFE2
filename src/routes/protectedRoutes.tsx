@@ -13,6 +13,7 @@ import CompleteProfileWizard from "@/pages/dashboard/Subscriber/CompleteProfileP
 import { ProfileCompletionCheck } from "@/middleware/ProfileCompletionCheck";
 import AddAiAgentTemplatePage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentTemplatePage";
 import AddAiAgentDeploymentPage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentDeploymentPage";
+import AddAiAgentDeploymentPage2 from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentDeploymentPage2";
 import RolePage from "@/pages/role/rolePage";
 import UserPage from "@/pages/user/userPage";
 import Dag from "@/pages/auth/Dag";
@@ -137,8 +138,8 @@ export const protectedRoutes: RouteObject[] = [
                                     { path: "workflow-1/:id", element: <AddAiAgentWorkFlow1Page /> },
                                     { path: "workflow-2/:id", element: <AddAiAgentWorkFlow2Page /> },
 
-                                    // { path: "workflow2/:id", element: <AddAiAgentWorkFlowPage_Solution /> },
                                     { path: "deploy/:id", element: <AddAiAgentDeploymentPage /> },
+                                    { path: "deploy-2/:id", element: <AddAiAgentDeploymentPage2 /> },
                                 ],
                             },
                         ],
