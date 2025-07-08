@@ -546,8 +546,7 @@ const AddAiAgentWorkFlow2Page = () => {
                 onClose={() => setModal({})}
                 data={enrichedCompanies}
                 onSubmit={async () => {
-
-                    // setModal({ type: 'companyListTableWithDetails' })
+                    setModal({ type: 'scoringWithAi' })
                 }}
             />
 
