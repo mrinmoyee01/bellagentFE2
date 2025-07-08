@@ -154,7 +154,7 @@ const AddAiAgentWorkFlow2Page = () => {
                 text: '',
                 label: 'Deploy',
                 onThreeDots: async () => {
-                    setModal({ type: 'previewLeads', data: previewLeadData })
+                    setModal({ type: 'previewLeads', })
                 },
             },
             className: 'qualified-lead-conversion-2'
@@ -522,7 +522,7 @@ const AddAiAgentWorkFlow2Page = () => {
             {modal.type === 'previewLeads' && <LeadPreviewModal
                 open={modal.type === 'previewLeads'}
                 onClose={() => setModal({})}
-                data={modal.data || []}
+                data={previewLeadData}
                 onSubmit={() => {
                     console.log('companyList')
                 }}
@@ -544,7 +544,7 @@ const AddAiAgentWorkFlow2Page = () => {
                 onClose={() => setModal({})}
                 onSubmit={(companyList) => {
                     setPreviewLeadData(companyList)
-                    setModal({ type: 'previewLeads', data: previewLeadData })
+                    setModal({ type: 'previewLeads' })
                 }}
             />
 
@@ -552,7 +552,8 @@ const AddAiAgentWorkFlow2Page = () => {
                 open={modal.type === 'uploadGoogleSheet'}
                 onClose={() => setModal({})}
                 onSubmit={(companyList) => {
-                    console.log({ companyList })
+                    setPreviewLeadData(companyList)
+                    setModal({ type: 'previewLeads' })
                 }}
             />
 

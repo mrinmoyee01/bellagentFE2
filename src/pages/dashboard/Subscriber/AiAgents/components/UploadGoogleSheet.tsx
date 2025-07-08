@@ -80,13 +80,10 @@ const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit }) =>
                     ai_persona: data.prompt,
                 }).unwrap();
 
-                // 4c. notify parent with publicUrl and prompt
                 onSubmit(response.company_list);
-                onClose();
             }
         } catch (err) {
             console.error('Upload error', err);
-            // optionally show an error toast here
         } finally {
             setUploading(false);
         }
