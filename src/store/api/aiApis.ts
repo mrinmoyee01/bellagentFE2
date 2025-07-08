@@ -22,8 +22,7 @@ export interface CompaniesLeadRequest {
 
 export interface CompaniesLeadResponse {
     status: "success" | "error";
-    data: any; // replace with your real shape if you know it
-    message?: string;
+    enriched_companies: any[];
 }
 
 export const masterDataApi = aiApiSlice.injectEndpoints({

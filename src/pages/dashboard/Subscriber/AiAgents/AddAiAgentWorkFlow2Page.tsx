@@ -71,6 +71,7 @@ const AddAiAgentWorkFlow2Page = () => {
 
     const [previewLeadData, setPreviewLeadData] = useState<{ company_name: string, link: string }[]>([])
     const [enrichedCompanies, setEnrichedCompanies] = useState<any>([]);
+    const [enrichedCompaniesFromAi, setEnrichedCompaniesFromAi] = useState<any>([]);
     const [analyzeCompaniesLead,] = useAnalyzeCompaniesLeadMutation();
 
     const [modal, setModal] = useState<{ type?: string, data?: any }>({})
@@ -462,10 +463,14 @@ const AddAiAgentWorkFlow2Page = () => {
                                         const created = await createAgentNode({
                                             templateId,
                                             agentId: id!,
-                                            nodeOrder: 3,
+                                            nodeOrder: 4,
                                             isActive: true,
-                                            config: active,
-                                            nodeCatalogId: "550d9531-4884-4afd-b315-1371523d742d",  //"key": "crm_sync",
+                                            nodeCatalogKey: "template_3_sync_to_crm",
+                                            config: {
+                                                enrichedCompaniesFromAi,
+                                                isRunTimeProcess: true,
+                                                crmData: active,
+                                            },
                                         }).unwrap();
                                         handleDialogSubmit('crm');
                                         console.log("✅ Agent Node Created:", created);
@@ -534,7 +539,6 @@ const AddAiAgentWorkFlow2Page = () => {
                                 isRunTimeProcess: true,
                             },
                         }).unwrap();
-                        console.log(resp.enrichedCompanies, 'resppppppppppppp')
                         setEnrichedCompanies(resp.enrichedCompanies)
                         setModal({ type: 'companyListTableWithDetails' })
                     } catch (err) {
@@ -572,10 +576,8 @@ const AddAiAgentWorkFlow2Page = () => {
                     try {
                         const resp = await analyzeCompaniesLead({
                             message_content: prompt,
-                            // ai_persona: "Market Analyst",
                         }).unwrap();
-
-                        console.log("Companies-lead response:", resp);
+                        setEnrichedCompaniesFromAi(resp.enriched_companies)
                         setModal({})
                         // setModal({ type: 'syncCRM', data: resp });
                     } catch (err) {
