@@ -78,7 +78,7 @@ const AddAiAgentWorkFlow2Page = () => {
 
     const hasRunIntro = useRef<boolean>(false);
 
-   
+
 
     const fetchToken = useCallback(async (): Promise<string> => {
         const { token } = await generateToken({ customerId: id! }).unwrap();
@@ -521,7 +521,7 @@ const AddAiAgentWorkFlow2Page = () => {
                 onClose={() => setModal({})}
                 onSubmit={async () => {
                     try {
-                        const resp : any = await createAgentNode({
+                        const resp: any = await createAgentNode({
                             templateId,
                             agentId: id!,
                             nodeOrder: 2,
@@ -565,8 +565,10 @@ const AddAiAgentWorkFlow2Page = () => {
                 open={modal.type === 'scoringWithAi'}
                 onClose={() => setModal({})}
                 onSubmit={() => {
-                    setModal({ type: 'enrichInsight' })
+                    console.log("final prompt:", prompt)
+                    // setModal({ type: 'enrichInsight' })
                 }}
+                data={enrichedCompanies}
             />
 
 

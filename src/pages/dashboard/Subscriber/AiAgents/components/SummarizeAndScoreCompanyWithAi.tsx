@@ -2,49 +2,67 @@ import { Dialog, DialogTitle, DialogContent, } from '@mui/material';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface ModalProps {
     open: boolean;
     onClose: () => void;
     onSubmit: (prompt: string) => void;
+    data: any[];
 }
 
 const enrichSchema = z.object({
     prompt: z
         .string()
         .min(1, 'Prompt description is required')
-        .max(1000, 'Prompt must be at most 1000 characters'),
+        .max(5000, 'Prompt must be at most 5000 characters'),
 });
 type FormValues = z.infer<typeof enrichSchema>;
 
-export const SummarizeAndScoreCompanyWithAi: React.FC<ModalProps> = ({ onClose, onSubmit, open }) => {
+export const SummarizeAndScoreCompanyWithAi: React.FC<ModalProps> = ({ onClose, onSubmit, open, data }) => {
 
     const [submitting, setSubmitting] = useState(false);
-    const {
-        register,
-        handleSubmit,
-        formState: { errors, isSubmitting },
-    } = useForm<FormValues>({
+    const { register, handleSubmit, reset, formState: { errors, isSubmitting }, } = useForm<FormValues>({
         resolver: zodResolver(enrichSchema),
-        defaultValues: {
-            prompt: `You are a virtual B2B market analyst.
- 
+        defaultValues: { prompt: '' },
+    });
+
+    useEffect(() => {
+        if (!data?.length) return;
+
+        // 1) fixed header
+        const header = `You are a virtual B2B market analyst.
+
 For the company data below, please:
-Summarize the company in 2–3 bullets (what they do, target market, unique aspect).
-Highlight notable executives if mentioned.
-Assign a priority score from 0 to 100 based on the following criteria:
- 
+• Summarize each company in 2–3 bullets (what they do, target market, unique aspect).
+• Highlight notable executives if mentioned.
+• Assign a priority score from 0 to 100 based on the following criteria:
+
 --- ICP Criteria (Editable) ---
 Industry: SaaS, AI, FinTech
 Company Size: 50–500 employees
 Location: North America or Western Europe
 Leadership: Presence of CEO, CMO, or VP Marketing on LinkedIn
- 
+
 --- Company Data ---
-{{Company Name}}, {{Size}}, {{Industry}}, {{Executive Names}}, [Optional: LinkedIn bio snippets]`,
-        },
-    });
+`;
+
+        // 2) one line per company
+        const lines = data.map((row) => {
+            const e = row.enrichedData || {};
+            const size = e.staff_count_range?.from
+                ? `${e.staff_count_range.from}-${e.staff_count_range.to ?? ''} employees`
+                : `${e.staff_count ?? 'N/A'} employees`;
+            const industry = (e.industries || []).join(', ') || 'N/A';
+            // if you have an `executives` array on the API, use that:
+            const execs = Array.isArray(e.executives)
+                ? e.executives.map((x: any) => `${x.name} (${x.title})`).join('; ')
+                : 'N/A';
+            return `• ${e.name || row.company_name}: ${size}; Industry: ${industry}; Execs: ${execs}`;
+        }).join('\n');
+
+        reset({ prompt: header + lines });
+    }, [data, reset]);
 
     const onFormSubmit = handleSubmit(async (data) => {
         setSubmitting(true);
