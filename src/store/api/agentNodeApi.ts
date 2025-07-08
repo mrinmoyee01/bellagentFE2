@@ -37,6 +37,7 @@ export const agentNodeApi = apiSlice.injectEndpoints({
                 url: API_AGENT_NODE_PATHS.CREATE.path,
                 method: API_AGENT_NODE_PATHS.CREATE.method,
                 body,
+                skipToast: true
             }),
             transformResponse: (res: ApiResponse<iAgentNode>) => {
                 if (!res.success) throw new Error(res.message);

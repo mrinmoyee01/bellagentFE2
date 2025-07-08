@@ -64,7 +64,7 @@ export const EnrichWithLinkedInInsightModal: React.FC<ModalProps> = ({ onClose, 
                             {...register('process')}
                             placeholder="Enter your Prompt"
                             className="w-full h-54 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-gray-200 dark:bg-neutral-700 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-                            disabled={submitting || isSubmitting}
+                            disabled={true}
                         >
                         </textarea>
                         {errors.process && (<p className="text-red-500 text-sm mt-1"> {errors.process.message} </p>)}
