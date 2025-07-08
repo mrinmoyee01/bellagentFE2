@@ -113,7 +113,7 @@ const RegisterWizard = () => {
                                     <button
                                         type="button"
                                         onClick={handleGoogleLogin}
-                                        className="flex items-center justify-center gap-2 w-full py-2 min-h-11 bg-white text-gray-700 font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none border border-gray-300 mt-4"><img src="../images/icons/google-icon.svg" alt="" className="block h-6" /> Sign up with Google</button>
+                                        className="flex items-center justify-center gap-2 w-full py-2 min-h-11 bg-white text-gray-700 font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none border border-gray-300 mt-4"><img src="/images/icons/google-icon.svg" alt="" className="block h-6" /> Sign up with Google</button>
 
                                     <p className="block text-center text-gray-600 dark:text-white text-sm font-normal mt-8">Already have an account? <Link to={pagePaths.auth.login} className="text-brand-700 font-semibold cursor-pointer hover:underline">Login</Link></p>
                                 </div>
@@ -125,21 +125,21 @@ const RegisterWizard = () => {
                                 <Slider {...settings} className="register-slider">
                                     <div>
                                         <div className="block w-full rounded-[20px] overflow-hidden">
-                                            <img src="../images/register-image.png" alt="" className="w-full h-auto" />
+                                            <img src="/images/register-image.png" alt="" className="w-full h-auto" />
                                         </div>
                                         <h2 className="text-[24px] font-semibold text-white text-center mt-10">Introducing Proactifi</h2>
                                         <p className="text-sm font-normal text-brand-200 text-center mt-3">Powerful, self-serve product and growth analytics to help you convert, engage, and retain more users.</p>
                                     </div>
                                     <div>
                                         <div className="block w-full rounded-[20px] overflow-hidden">
-                                            <img src="../images/register-image-2.png" alt="" className="w-full h-auto" />
+                                            <img src="/images/register-image-2.png" alt="" className="w-full h-auto" />
                                         </div>
                                         <h2 className="text-[24px] font-semibold text-white text-center mt-10">Introducing Proactifi</h2>
                                         <p className="text-sm font-normal text-brand-200 text-center mt-3">Powerful, self-serve product and growth analytics to help you convert, engage, and retain more users.</p>
                                     </div>
                                     <div>
                                         <div className="block w-full rounded-[20px] overflow-hidden">
-                                            <img src="../images/register-image-3.png" alt="" className="w-full h-auto" />
+                                            <img src="/images/register-image-3.png" alt="" className="w-full h-auto" />
                                         </div>
                                         <h2 className="text-[24px] font-semibold text-white text-center mt-10">Introducing Proactifi</h2>
                                         <p className="text-sm font-normal text-brand-200 text-center mt-3">Powerful, self-serve product and growth analytics to help you convert, engage, and retain more users.</p>

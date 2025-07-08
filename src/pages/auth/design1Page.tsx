@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
-import { Dialog, DialogTitle, DialogContent, Select, MenuItem, } from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, Select, MenuItem, LinearProgress, } from '@mui/material';
 
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
@@ -12,17 +12,18 @@ import TableRow from '@mui/material/TableRow';
 function createData(
     srNo: string,
     companyName: string,
+    url: string,
 ) {
-  return { srNo, companyName };
+  return { srNo, companyName, url };
 }
 
 const rows = [
-  createData( '01', 'Dummy Company Name 1',),
-  createData( '02', 'Dummy Company Name 2',),
-  createData( '03', 'Dummy Company Name 3',),
-  createData( '04', 'Dummy Company Name 4',),
-  createData( '05', 'Dummy Company Name 5',),
-  createData( '06', 'Dummy Company Name 6',),
+  createData( '01', 'Dummy Company Name 1', 'https:/dummyna...'),
+  createData( '02', 'Dummy Company Name 2', 'https:/dummyna...'),
+  createData( '03', 'Dummy Company Name 3', 'https:/dummyna...'),
+  createData( '04', 'Dummy Company Name 4', 'https:/dummyna...'),
+  createData( '05', 'Dummy Company Name 5', 'https:/dummyna...'),
+  createData( '06', 'Dummy Company Name 6', 'https:/dummyna...'),
 ];
 
 
@@ -84,7 +85,8 @@ Please analyze the following message and determine the sender's intent, interest
     const [enrichLinkedinOpen, enrichLinkedinDialogOpen] = useState(false);
     const enrichLinkedinDialogClose = () => enrichLinkedinDialogOpen(false);
 
-    
+    const [documentUploadingOpen, documentUploadingDialogOpen] = useState(false);
+    const documentUploadingDialogClose = () => documentUploadingDialogOpen(false);
 
     
 
@@ -102,7 +104,7 @@ Please analyze the following message and determine the sender's intent, interest
                         </a>
                         <div className="block w-full relative mt-3">
                             <button className="inline-flex items-center justify-center w-11 h-full absolute top-0 left-0 bg-transparent outline-none">
-                                <img src="../images/search-icon-thin.svg" alt="" className="w-5.5 h-5.5 filter dark:brightness-0 dark:invert" />
+                                <img src="/images/search-icon-thin.svg" alt="" className="w-5.5 h-5.5 filter dark:brightness-0 dark:invert" />
                             </button>
                             <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11 shadow-xs" placeholder="Search" />
                         </div>
@@ -112,46 +114,70 @@ Please analyze the following message and determine the sender's intent, interest
                     <div className="block flex-1">
                         <a href=""
                             className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-800">
-                            <img src="../images/icons/dashboard-icon.svg" className="inline-block w-5" />
+                            <img src="/images/icons/dashboard-icon.svg" className="inline-block w-5" />
                             <span className="text-sm font-medium transition-opacity duration-300 pl-2.5">Dashboard</span>
                         </a>
 
                         <a href=""
                             className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-800">
-                            <img src="../images/icons/ai-agent-icon.svg" className="inline-block w-5" />
+                            <img src="/images/icons/ai-agent-icon.svg" className="inline-block w-5" />
                             <span className="text-sm font-medium transition-opacity duration-300 pl-2.5">My AI Agents</span>
                         </a>
 
                         <a href=""
                             className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-800">
-                            <img src="../images/icons/template-icon.svg" className="inline-block w-5" />
+                            <img src="/images/icons/template-icon.svg" className="inline-block w-5" />
                             <span className="text-sm font-medium transition-opacity duration-300 pl-2.5">Template Management</span>
                         </a>
 
                         <a href=""
                             className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-800">
-                            <img src="../images/icons/pie-chart-icon.svg" className="inline-block w-5" />
+                            <img src="/images/icons/pie-chart-icon.svg" className="inline-block w-5" />
                             <span className="text-sm font-medium transition-opacity duration-300 pl-2.5">Roles</span>
                         </a>
 
                         <a href=""
                             className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-800">
-                            <img src="../images/icons/users-icon.svg" className="inline-block w-5" />
+                            <img src="/images/icons/users-icon.svg" className="inline-block w-5" />
                             <span className="text-sm font-medium transition-opacity duration-300 pl-2.5">Users</span>
                         </a>
                     </div>
 
                     <div className="block mt-auto pt-3">
+                        <div className="bg-gray-100 dark:bg-[var(--gray-800)] p-4 -mx-4">
+                            <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">Credit Usage</span>
+                            <LinearProgress 
+                                variant="determinate"
+                                value={Number(100)}
+                                className="
+                                    !h-0.75
+                                    rounded-full
+                                    !bg-gray-300
+                                    my-1.25
+                                    [&>.MuiLinearProgress-bar]:rounded-full 
+                                    [&>.MuiLinearProgress-bar]:!bg-[#5FC859]
+                                "
+                            />
+                            <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">400 / 400</span>
+                            <button className="w-full py-2 px-3 mt-4 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Upgrade</button>
+                        </div>
                         <a href=""
                             className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-800">
-                            <img src="../images/icons/settings-icon.svg" className="inline-block w-5" />
+                            <img src="/images/icons/settings-icon.svg" className="inline-block w-5" />
                             <span className="text-sm font-medium transition-opacity duration-300 pl-2.5">Settings</span>
                         </a>
+                        <a href=""
+                            className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-800">
+                            <img src="/images/icons/need-help-icon.svg" className="inline-block w-5" />
+                            <span className="text-sm font-medium transition-opacity duration-300 pl-2.5">Need Help?</span>
+                        </a>
+
+                        
 
                         <div className="flex items-center border border-gray-200 dark:border-gray-500 rounded rounded-[12px] p-3 mt-4">
                             <div className="d-inline-block relative min-w-10 h-10">
                                 <div className="d-block w-full h-full rounded-full border border-1 border-gray-200 overflow-hidden">
-                                    <img src="../images/dummy/user-1.jpg" alt="" className="w-full h-full object-cover object-top object-center" />
+                                    <img src="/images/dummy/user-1.jpg" alt="" className="w-full h-full object-cover object-top object-center" />
                                 </div>
                                 <span className="w-3.5 h-3.5 bg-success-500 rounded rounded-full border-2 border-white absolute -bottom-[2px] -right-[2px]"></span>
                             </div>
@@ -161,7 +187,7 @@ Please analyze the following message and determine the sender's intent, interest
                                     <span className="text-gray-600 dark:text-gray-400 text-sm">olivia@untitledui.com</span>
                                 </div>
                                 <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-700">
-                                    <img src="../images/icons/up-down-arrow.svg" alt="" className="w-4" />
+                                    <img src="/images/icons/up-down-arrow.svg" alt="" className="w-4" />
                                 </button>
                             </div>
                         </div>
@@ -178,12 +204,12 @@ Please analyze the following message and determine the sender's intent, interest
                         <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Template 3</h2>
                         <div className="ml-auto">
                             <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200">
-                                <img src="../images/icons/dots-vertical.svg" alt="" className="w-5" />
+                                <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
                             </button>
                         </div>
                     </div>
                     <div className="flex flex-col h-full flex-1 w-full bg-[#F5F5F5] dark:bg-[#1e1e1e] px-8 pt-8 relative">
-                        <div className="absolute z-0 top-0 left-0 w-full h-full bg-[url('../images/dot-bg.svg')] bg-repeat opacity-100 dark:opacity-20"></div>
+                        <div className="absolute z-0 top-0 left-0 w-full h-full bg-[url('/images/dot-bg.svg')] bg-repeat opacity-100 dark:opacity-20"></div>
                         <div className="flex justify-end relative z-1">
                             <button type="button" className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none mr-2" onClick={() => googleSheetDialogOpen(true)}>Modals</button>
                             <button type="button" className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none mr-2" onClick={() => manualEntryDialogOpen(true)}>Modal-2</button>
@@ -197,7 +223,7 @@ Please analyze the following message and determine the sender's intent, interest
                                         <h3 className="text-gray-900 dark:text-white text-xs font-semibold pr-5">Select Channel</h3>
                                         <div className="inline-flex ml-auto absolute top-2 right-2">
                                             <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600" onClick={() => whatsappDialogOpen(true)}>
-                                                <img src="../images/icons/edit-dots-dark-icon.svg" alt="" className="w-3.5 dark:filter dark:brightness-0 dark:invert" />
+                                                <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-3.5 dark:filter dark:brightness-0 dark:invert" />
                                             </button>
                                         </div>
                                         <div className="flex">
@@ -211,7 +237,7 @@ Please analyze the following message and determine the sender's intent, interest
                                         <h3 className="text-gray-900 dark:text-white text-xs font-semibold pr-5">Configure your AI Analyzer</h3>
                                         <div className="inline-flex ml-auto absolute top-2 right-2">
                                             <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600" onClick={() => configureDialogOpen(true)}>
-                                                <img src="../images/icons/edit-dots-dark-icon.svg" alt="" className="w-3.5 dark:filter dark:brightness-0 dark:invert" />
+                                                <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-3.5 dark:filter dark:brightness-0 dark:invert" />
                                             </button>
                                         </div>
                                         <div className="mt-1.25">
@@ -224,7 +250,7 @@ Please analyze the following message and determine the sender's intent, interest
                                     <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-1.25 min-h-21 relative min-h-full">
                                         <div className="inline-flex ml-auto absolute top-2 right-2">
                                             <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600" onClick={() => automateDialogOpen(true)}>
-                                                <img src="../images/icons/edit-dots-dark-icon.svg" alt="" className="w-3.5 dark:filter dark:brightness-0 dark:invert" />
+                                                <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-3.5 dark:filter dark:brightness-0 dark:invert" />
                                             </button>
                                         </div>
                                         <div className="pt-4 pb-2 flex items-center">
@@ -238,7 +264,7 @@ Please analyze the following message and determine the sender's intent, interest
                                     <div className="flex flex-col justify-center bg-white dark:bg-gray-800 border border-[#9747FF] rounded rounded-[10px] px-4 py-1.25 min-h-21 relative min-h-full">
                                         <div className="inline-flex ml-auto absolute top-2 right-2">
                                             <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-600" onClick={() => qualifiedDialogOpen(true)}>
-                                                <img src="../images/icons/edit-dots-dark-icon.svg" alt="" className="w-3.5 dark:filter dark:brightness-0 dark:invert" />
+                                                <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-3.5 dark:filter dark:brightness-0 dark:invert" />
                                             </button>
                                         </div>
                                         <h3 className="text-gray-900 dark:text-white text-xs font-semibold pr-5">Qualified lead conversion</h3>
@@ -669,8 +695,6 @@ Please analyze the following message and determine the sender's intent, interest
                 </DialogContent>
             </Dialog>
 
-
-
             {/* QUALIFIED DIALOG */}
             <Dialog
                 open={qualifiedopen}
@@ -988,6 +1012,7 @@ Please analyze the following message and determine the sender's intent, interest
                                 <TableRow>
                                     <TableCell>Sr No.</TableCell>
                                     <TableCell>Company Name</TableCell>
+                                    <TableCell>URL</TableCell>
                                 </TableRow>
                                 </TableHead>
                                 <TableBody>
@@ -998,7 +1023,10 @@ Please analyze the following message and determine the sender's intent, interest
                                         <TableCell>
                                             {row.srNo}
                                         </TableCell>
-                                        <TableCell>{row.companyName}</TableCell>
+                                        <TableCell>{row.companyName}</TableCell>                                        
+                                        <TableCell>
+                                            <a href="" className="text-brand-600 hover:underline">{row.url}</a>
+                                        </TableCell>
                                     </TableRow>
                                 ))}
                                 </TableBody>
@@ -1143,23 +1171,60 @@ Please analyze the following message and determine the sender's intent, interest
                             </Table>
                         </TableContainer>
                     </div>
-                    
-                    
-                    
+
                     <div className="flex justify-center">
                         <button
                             type="submit"
                             className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none" 
                             onClick={() => {
-                                enrichLinkedinDialogOpen(true);
-                                linkedinDialogClose();
+                                documentUploadingDialogOpen(true);
+                                enrichLinkedinDialogClose();
                             }}
                             >Save</button>
                     </div>
                 </DialogContent>
             </Dialog>
 
-
+            {/* Document Uploading  DIALOG */}
+            <Dialog
+                open={documentUploadingOpen}
+                onClose={documentUploadingDialogClose}
+                PaperProps={{
+                    sx: {
+                        width: '100%',
+                        maxWidth: '980px',
+                        borderRadius: '10px',
+                    },
+                }}
+            >
+                <DialogContent>
+                    <div className="flex justify-center pt-6 pb-10">
+                        <div className="w-193 max-w-full">
+                            <div className="flex flex-col items-center">
+                                <span className="flex justify-center items-center bg-[#E5DDFF] w-24 md:w-31 h-24 md:h-31 rounded-full">
+                                    <img src="/images/icons/sand-clock-icon.svg" alt="" className="block max-w-12 md:max-w-14 h-auto"/>
+                                </span>
+                                <div className="w-164 max-w-full mt-10">
+                                    <span className="block text-[#8E8E8E] dark:text-gray-300 text-xs font-regular mb-2">Documentname.PDF <span className="font-semibold text-black dark:text-white">72%</span></span>
+                                    <LinearProgress 
+                                        variant="determinate"
+                                        value={Number(50)}
+                                        className="
+                                            !h-1.75
+                                            rounded-full
+                                            !bg-[#EDEDED]
+                                            [&>.MuiLinearProgress-bar]:rounded-full 
+                                            [&>.MuiLinearProgress-bar]:!bg-[#602CFB]
+                                        "
+                                    />
+                                </div>
+                            </div>
+                            <h2 className="text-gray-900 dark:text-gray-100 text-[22px] md:text-[28px] font-semibold text-center mt-8">Document Uploading Please Weight!</h2>
+                            <span className="block text-sm text-[#8E8E8E] dark:text-gray-200 text-center mt-3">Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. </span>
+                        </div>
+                    </div>
+                </DialogContent>
+            </Dialog>
 
 
             {/* <div className="mb-4">
