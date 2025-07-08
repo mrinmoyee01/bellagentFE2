@@ -576,6 +576,7 @@ const AddAiAgentWorkFlow2Page = () => {
                         }).unwrap();
 
                         console.log("Companies-lead response:", resp);
+                        setModal({})
                         // setModal({ type: 'syncCRM', data: resp });
                     } catch (err) {
                         console.error("⚠️ scoring failed", err);

@@ -53,7 +53,7 @@ export const masterDataApi = aiApiSlice.injectEndpoints({
             CompaniesLeadRequest
         >({
             query: (body) => ({
-                url: "/companies-lead",
+                url: "/multiple-companies-lead",
                 method: "POST",
                 body,
             }),

@@ -68,7 +68,7 @@ Leadership: Presence of CEO, CMO, or VP Marketing on LinkedIn
         setSubmitting(true);
         try {
             onSubmit(data.prompt);
-            onClose();
+            // onClose();
         } finally {
             setSubmitting(false);
         }
