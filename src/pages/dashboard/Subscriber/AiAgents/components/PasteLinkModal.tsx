@@ -51,7 +51,7 @@ export const PasteLinkModal: React.FC<ModalProps> = ({ onClose, onSubmit, open }
 
             // Pass back the company list
             onSubmit(response.company_list);
-            onClose();
+            // onClose();
         } catch (err) {
             console.error('Extraction error', err);
             // Optionally show toast here

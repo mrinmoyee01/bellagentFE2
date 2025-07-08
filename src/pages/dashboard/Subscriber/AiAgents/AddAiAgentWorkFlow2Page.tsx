@@ -68,6 +68,7 @@ const AddAiAgentWorkFlow2Page = () => {
         mapCrmData: false,
     });
 
+    const [previewLeadData, setPreviewLeadData] = useState<{ company_name: string, link: string }[]>([])
     const [modal, setModal] = useState<{ type?: string, data?: any }>({})
 
     const nodeStatusRef = useRef(nodeStatus)
@@ -153,9 +154,7 @@ const AddAiAgentWorkFlow2Page = () => {
                 text: '',
                 label: 'Deploy',
                 onThreeDots: async () => {
-                    if (nodeStatusRef.current.qualified) {
-                        navigate(`${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
-                    }
+                    setModal({ type: 'previewLeads', data: previewLeadData })
                 },
             },
             className: 'qualified-lead-conversion-2'
@@ -441,7 +440,7 @@ const AddAiAgentWorkFlow2Page = () => {
                         label: ch.name,
                         img: typeof ch.logoUri === 'string' ? ch.logoUri : '',
                     }))}
-                
+
                 open={modal.type === 'syncCRM'}
                 onClose={() => setModal({})}
 
@@ -519,10 +518,16 @@ const AddAiAgentWorkFlow2Page = () => {
                 onSubmit={() => { }}
             />
             <EnrichWithLinkedInInsightTableModal open={false} onClose={() => { }} onSubmit={() => { }} />
-            <LeadPreviewModal open={false} onClose={() => { }} onSubmit={() => { }} />
+            <LeadPreviewModal
+                open={modal.type === 'previewLeads'}
+                onClose={() => setModal({})}
+                onSubmit={() => {
+                    console.log('companyList')
+                }}
+            />
 
             <MannualEntryModal open={false} onClose={() => { }} onSubmit={() => { }} />
-            
+
             <SummarizeAndScoreCompanyWithAi
                 open={modal.type === 'scoringWithAi'}
                 onClose={() => setModal({})}
@@ -536,7 +541,8 @@ const AddAiAgentWorkFlow2Page = () => {
                 open={modal.type === 'pasteLink'}
                 onClose={() => setModal({})}
                 onSubmit={(companyList) => {
-                    console.log({ companyList })
+                    setPreviewLeadData(companyList)
+                    setModal({ type: 'previewLeads', data: previewLeadData })
                 }}
             />
 
