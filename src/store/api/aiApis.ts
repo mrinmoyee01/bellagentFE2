@@ -22,12 +22,19 @@ export const masterDataApi = aiApiSlice.injectEndpoints({
             ExtractCompaniesResponse,
             ExtractCompaniesRequest
         >({
-            query: ({ link, ai_persona }) => ({
-                url: "/extract-companies",
-                method: "POST",
-                body: { link, ai_persona },
-                // skipToast: true,
-            }),
+            query: ({ link, ai_persona }) => {
+
+                const formData = new FormData();
+                if (link) formData.append("link", link);
+                if (ai_persona) formData.append("ai_persona", ai_persona);
+
+                return {
+                    url: "/extract-companies",
+                    method: "POST",
+                    body: formData,
+                    // skipToast: true,
+                }
+            },
         }),
 
     }),

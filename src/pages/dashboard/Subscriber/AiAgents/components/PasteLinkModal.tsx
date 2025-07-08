@@ -72,7 +72,7 @@ export const PasteLinkModal: React.FC<ModalProps> = ({ onClose, onSubmit, open }
                 },
             }}
         >
-            <DialogTitle>Past a Link</DialogTitle>
+            <DialogTitle>Paste a Link</DialogTitle>
             <DialogContent>
                 <form onSubmit={onFormSubmit} noValidate>
                     <div className="mb-4">
