@@ -840,7 +840,7 @@ html.light {
 
 /* TABLE */
 .MuiTable-root{
-    @apply !border-separate border-spacing-y-[0_8px] w-full;
+    @apply !border-separate !border-spacing-y-[8px] w-full;
 }
 .MuiTable-root .MuiTableRow-head .MuiTableCell-head{
     @apply bg-[var(--brand-600)] text-white text-sm font-semibold border-0;

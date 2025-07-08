@@ -57,7 +57,19 @@ export const authRoutes: RouteObject[] = [
                     () => import("@/pages/auth/design1Page.tsx"),
                     (Comp) => withPageMeta(Comp, AUTH_PAGE_META.FORGOT_PASSWORD) as unknown as (props: unknown) => JSX.Element
                 ),
-            },            
+            },       
+            {
+                path: "design-2", element: lazyLoader(
+                    () => import("@/pages/auth/design2Page.tsx"),
+                    (Comp) => withPageMeta(Comp, AUTH_PAGE_META.FORGOT_PASSWORD) as unknown as (props: unknown) => JSX.Element
+                ),
+            },         
+            {
+                path: "design-3", element: lazyLoader(
+                    () => import("@/pages/auth/design3Page.tsx"),
+                    (Comp) => withPageMeta(Comp, AUTH_PAGE_META.FORGOT_PASSWORD) as unknown as (props: unknown) => JSX.Element
+                ),
+            },       
             {
                 path: "dag", element: lazyLoader(
                     () => import("@/pages/auth/Dag"),

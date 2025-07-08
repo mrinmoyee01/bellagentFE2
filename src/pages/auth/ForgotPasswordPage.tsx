@@ -37,7 +37,7 @@ const ForgotPasswordPage = () => {
 
     return (
         <>
-            <div className="min-h-screen flex flex-col items-center justify-center p-4 pt-15 bg-[url('../images/log-bg.svg')] dark:bg-[url('../images/dark-log-bg.svg')] bg-no-repeat bg-top bg-cente">
+            <div className="min-h-screen flex flex-col items-center justify-center p-4 pt-15 bg-[url('/images/log-bg.svg')] dark:bg-[url('/images/dark-log-bg.svg')] bg-no-repeat bg-top bg-cente">
                 <ThemeSwitcher2 className="fixed top-2 md:top-4 right-2 md:right-4"/>
                 <div className="w-full max-w-92 space-y-8">
                     <div className="text-center">

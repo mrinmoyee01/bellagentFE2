@@ -14,7 +14,7 @@ const DashboardPage = () => {
                         </a>
                         <div className="block w-full relative mt-3">
                             <button className="inline-flex items-center justify-center w-11 h-full absolute top-0 left-0 bg-transparent outline-none">
-                                <img src="../images/search-icon-thin.svg" alt="" className="w-5.5 h-5.5 filter dark:brightness-0 dark:invert" />
+                                <img src="/images/search-icon-thin.svg" alt="" className="w-5.5 h-5.5 filter dark:brightness-0 dark:invert" />
                             </button>
                             <input type="text" className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pl-11 shadow-xs" placeholder="Search" />
                         </div>
@@ -24,31 +24,31 @@ const DashboardPage = () => {
                     <div className="block flex-1">
                         <a href=""
                             className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-800">
-                            <img src="../images/icons/dashboard-icon.svg" className="inline-block w-5"/>
+                            <img src="/images/icons/dashboard-icon.svg" className="inline-block w-5"/>
                             <span className="text-sm font-medium transition-opacity duration-300 pl-2.5">Dashboard</span>
                         </a>
                         
                         <a href=""
                             className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-800">
-                            <img src="../images/icons/ai-agent-icon.svg" className="inline-block w-5"/>
+                            <img src="/images/icons/ai-agent-icon.svg" className="inline-block w-5"/>
                             <span className="text-sm font-medium transition-opacity duration-300 pl-2.5">My AI Agents</span>
                         </a>
                         
                         <a href=""
                             className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-800">
-                            <img src="../images/icons/template-icon.svg" className="inline-block w-5"/>
+                            <img src="/images/icons/template-icon.svg" className="inline-block w-5"/>
                             <span className="text-sm font-medium transition-opacity duration-300 pl-2.5">Template Management</span>
                         </a>
                         
                         <a href=""
                             className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-800">
-                            <img src="../images/icons/pie-chart-icon.svg" className="inline-block w-5"/>
+                            <img src="/images/icons/pie-chart-icon.svg" className="inline-block w-5"/>
                             <span className="text-sm font-medium transition-opacity duration-300 pl-2.5">Roles</span>
                         </a>
                         
                         <a href=""
                             className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-800">
-                            <img src="../images/icons/users-icon.svg" className="inline-block w-5"/>
+                            <img src="/images/icons/users-icon.svg" className="inline-block w-5"/>
                             <span className="text-sm font-medium transition-opacity duration-300 pl-2.5">Users</span>
                         </a>
                     </div>
@@ -56,14 +56,14 @@ const DashboardPage = () => {
                     <div className="block mt-auto pt-3">
                         <a href=""
                             className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-800">
-                            <img src="../images/icons/settings-icon.svg" className="inline-block w-5"/>
+                            <img src="/images/icons/settings-icon.svg" className="inline-block w-5"/>
                             <span className="text-sm font-medium transition-opacity duration-300 pl-2.5">Settings</span>
                         </a>
 
                         <div className="flex items-center border border-gray-200 dark:border-gray-500 rounded rounded-[12px] p-3 mt-4">
                             <div className="d-inline-block relative min-w-10 h-10">
                                 <div className="d-block w-full h-full rounded-full border border-1 border-gray-200 overflow-hidden">
-                                    <img src="../images/dummy/user-1.jpg" alt="" className="w-full h-full object-cover object-top object-center"/>
+                                    <img src="/images/dummy/user-1.jpg" alt="" className="w-full h-full object-cover object-top object-center"/>
                                 </div>
                                 <span className="w-3.5 h-3.5 bg-success-500 rounded rounded-full border-2 border-white absolute -bottom-[2px] -right-[2px]"></span>
                             </div>
@@ -73,7 +73,7 @@ const DashboardPage = () => {
                                     <span className="text-gray-600 dark:text-gray-400 text-sm overflow-hidden whitespace-nowrap text-ellipsis">olivia@untitledui.com</span>
                                 </div>
                                 <button className="flex items-center justify-center p-0 w-6 h-6 min-w-6 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-700">
-                                    <img src="../images/icons/up-down-arrow.svg" alt="" className="w-4" />
+                                    <img src="/images/icons/up-down-arrow.svg" alt="" className="w-4" />
                                 </button>
                             </div>
                         </div>
@@ -97,7 +97,7 @@ const DashboardPage = () => {
                                     <div className="flex items-center">
                                         <div className="d-inline-block relative min-w-10.5 h-10.5">
                                             <div className="d-block w-full h-full rounded-full border border-1 border-gray-200 overflow-hidden">
-                                                <img src="../images/dummy/user-2.png" alt="" className="w-full h-full object-cover object-top object-center"/>
+                                                <img src="/images/dummy/user-2.png" alt="" className="w-full h-full object-cover object-top object-center"/>
                                             </div>
                                         </div>
                                         <div className="flex w-full flex-nowrap items-start">
@@ -107,20 +107,20 @@ const DashboardPage = () => {
                                             </div>
                                             <div className="inline-flex ml-auto relative">
                                                 <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100">
-                                                    <img src="../images/icons/dots-vertical.svg" alt="" className="w-5" />
+                                                    <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
                                                 </button>
                                                 <div className="min-w-21 bg-white rounded rounded-[10px] shadow-lg absolute top-0 right-0">
                                                     <div className="">
                                                         <button className="flex w-full items-center text-xs text-gray-600 px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 first:rounded-t-[10px] last:rounded-b-[10px]">
-                                                        <img src="../images/icons/edit-icon.svg" alt="" className="w-3.5 mr-1.5"/>
+                                                        <img src="/images/icons/edit-icon.svg" alt="" className="w-3.5 mr-1.5"/>
                                                             <span>Edit</span>
                                                         </button>
                                                         <button className="flex w-full items-center text-xs text-gray-600 px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 first:rounded-t-[10px] last:rounded-b-[10px]">
-                                                            <img src="../images/icons/preview-icon.svg" alt="" className="w-3.5 mr-1.5"/>
+                                                            <img src="/images/icons/preview-icon.svg" alt="" className="w-3.5 mr-1.5"/>
                                                             <span>Preview</span>
                                                         </button>
                                                         <button className="flex w-full items-center text-xs text-[#FF1A1A] px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 first:rounded-t-[10px] last:rounded-b-[10px]">
-                                                            <img src="../images/icons/delete-icon.svg" alt="" className="w-3.5 mr-1.5"/>
+                                                            <img src="/images/icons/delete-icon.svg" alt="" className="w-3.5 mr-1.5"/>
                                                             <span>Delete</span>
                                                         </button>
                                                     </div>
@@ -143,7 +143,7 @@ const DashboardPage = () => {
                                     <div className="flex items-center">
                                         <div className="d-inline-block relative min-w-10.5 h-10.5">
                                             <div className="d-block w-full h-full rounded-full border border-1 border-gray-200 overflow-hidden">
-                                                <img src="../images/dummy/user-2.png" alt="" className="w-full h-full object-cover object-top object-center"/>
+                                                <img src="/images/dummy/user-2.png" alt="" className="w-full h-full object-cover object-top object-center"/>
                                             </div>
                                         </div>
                                         <div className="flex w-full flex-nowrap items-start">
@@ -152,7 +152,7 @@ const DashboardPage = () => {
                                                 <span className="text-gray-600 text-sm">olivia@untitledui.com</span>
                                             </div>
                                             <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-100">
-                                                <img src="../images/icons/dots-vertical.svg" alt="" className="w-5" />
+                                                <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
                                             </button>
                                         </div>
                                     </div>
@@ -178,20 +178,20 @@ const DashboardPage = () => {
                         <h2 className="text-gray-900 text-lg font-semibold pr-4">Start creating AI Agents</h2>
                         <div className="ml-auto">
                             <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200 hover:dark:bg-gray-700">
-                                <img src="../images/icons/dots-vertical.svg" alt="" className="w-5" />
+                                <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
                             </button>
                         </div>
                     </div>
                     <div className="flex items-start justify-center border-b-1 border-b-gray-200 py-5 gap-4">
                         <button type="button" className="py-2 px-3 min-h-11 bg-brand-500 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Agent Initialization</button>
-                        <img src="../images/icons/arrow-right.svg" alt="" className="w-5 self-center"/>
+                        <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center"/>
                         <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 hover:bg-[var(--brand-500)] text-gray-900 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Agent Persona</button>
-                        <img src="../images/icons/arrow-right.svg" alt="" className="w-5 self-center"/>
+                        <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center"/>
                         <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 hover:bg-[var(--brand-500)] text-gray-900 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Workflow</button>
                     </div>
                     <div className="mt-6">
                         <div className="d-block w-21 h-21 rounded-full border border-1 border-gray-200 overflow-hidden mb-8">
-                            <img src="../images/dummy/user-2.png" alt="" className="w-full h-full object-cover object-top object-center"/>
+                            <img src="/images/dummy/user-2.png" alt="" className="w-full h-full object-cover object-top object-center"/>
                         </div>
                         <div className="mb-4 max-w-1/3">
                             <label className="block text-sm text-gray-700 font-medium mb-1">Agent Name</label>
@@ -217,15 +217,15 @@ const DashboardPage = () => {
                         <h2 className="text-gray-900 text-lg font-semibold pr-4">Start creating AI Agents</h2>
                         <div className="ml-auto">
                             <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200 hover:dark:bg-gray-700">
-                                <img src="../images/icons/dots-vertical.svg" alt="" className="w-5" />
+                                <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
                             </button>
                         </div>
                     </div>
                     <div className="flex items-start justify-center border-b-1 border-b-gray-200 py-5 gap-4">
                         <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 hover:bg-[var(--brand-500)] text-gray-900 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Agent Initialization</button>
-                        <img src="../images/icons/arrow-right.svg" alt="" className="w-5 self-center"/>
+                        <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center"/>
                         <button type="button" className="py-2 px-3 min-h-11 bg-brand-500 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Agent Persona</button>
-                        <img src="../images/icons/arrow-right.svg" alt="" className="w-5 self-center"/>
+                        <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center"/>
                         <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 hover:bg-[var(--brand-500)] text-gray-900 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Workflow</button>
                     </div>
                     <div className="mt-6">
@@ -248,15 +248,15 @@ const DashboardPage = () => {
                         <h2 className="text-gray-900 text-lg font-semibold pr-4">Start creating AI Agents</h2>
                         <div className="ml-auto">
                             <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200 hover:dark:bg-gray-700">
-                                <img src="../images/icons/dots-vertical.svg" alt="" className="w-5" />
+                                <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
                             </button>
                         </div>
                     </div>
                     <div className="flex items-start justify-center border-b-1 border-b-gray-200 py-5 gap-4">
                         <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 hover:bg-[var(--brand-500)] text-gray-900 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Agent Initialization</button>
-                        <img src="../images/icons/arrow-right.svg" alt="" className="w-5 self-center"/>
+                        <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center"/>
                         <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 hover:bg-[var(--brand-500)] text-gray-900 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Agent Persona</button>
-                        <img src="../images/icons/arrow-right.svg" alt="" className="w-5 self-center"/>
+                        <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center"/>
                         <button type="button" className="py-2 px-3 min-h-11 bg-brand-500 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Workflow</button>
                     </div>
 
@@ -269,7 +269,7 @@ const DashboardPage = () => {
                                         <span className="w-full text-gray-600 text-sm text-center">Lorem Ipsum Doler sit</span>
                                         <div className="inline-flex ml-auto absolute top-0 -right-2">
                                             <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100">
-                                                <img src="../images/icons/dots-vertical.svg" alt="" className="w-5" />
+                                                <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
                                             </button>
                                         </div>
                                     </div>
@@ -288,7 +288,7 @@ const DashboardPage = () => {
                                         <span className="w-full text-gray-600 text-sm text-center">Lorem Ipsum Doler sit</span>
                                         <div className="inline-flex ml-auto absolute top-0 -right-2">
                                             <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100">
-                                                <img src="../images/icons/dots-vertical.svg" alt="" className="w-5" />
+                                                <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
                                             </button>
                                         </div>
                                     </div>
@@ -307,7 +307,7 @@ const DashboardPage = () => {
                                         <span className="w-full text-gray-600 text-sm text-center">Lorem Ipsum Doler sit</span>
                                         <div className="inline-flex ml-auto absolute top-0 -right-2">
                                             <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100">
-                                                <img src="../images/icons/dots-vertical.svg" alt="" className="w-5" />
+                                                <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
                                             </button>
                                         </div>
                                     </div>
@@ -326,7 +326,7 @@ const DashboardPage = () => {
                                         <span className="w-full text-gray-600 text-sm text-center">Lorem Ipsum Doler sit</span>
                                         <div className="inline-flex ml-auto absolute top-0 -right-2">
                                             <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100">
-                                                <img src="../images/icons/dots-vertical.svg" alt="" className="w-5" />
+                                                <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
                                             </button>
                                         </div>
                                     </div>
@@ -345,7 +345,7 @@ const DashboardPage = () => {
                                         <span className="w-full text-gray-600 text-sm text-center">Lorem Ipsum Doler sit</span>
                                         <div className="inline-flex ml-auto absolute top-0 -right-2">
                                             <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100">
-                                                <img src="../images/icons/dots-vertical.svg" alt="" className="w-5" />
+                                                <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
                                             </button>
                                         </div>
                                     </div>
@@ -370,7 +370,7 @@ const DashboardPage = () => {
                         <h2 className="text-gray-900 text-lg font-semibold pr-4">Template 3</h2>
                         <div className="ml-auto">
                             <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200">
-                                <img src="../images/icons/dots-vertical.svg" alt="" className="w-5" />
+                                <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
                             </button>
                         </div>
                     </div>
@@ -385,7 +385,7 @@ const DashboardPage = () => {
                                         <h3 className="text-gray-900 text-xs font-semibold pr-5">Select Channel</h3>
                                         <div className="inline-flex ml-auto absolute top-2 right-2">
                                             <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100">
-                                                <img src="../images/icons/dots-vertical.svg" alt="" className="w-3.5" />
+                                                <img src="/images/icons/dots-vertical.svg" alt="" className="w-3.5" />
                                             </button>
                                         </div>
                                         <div className="flex">

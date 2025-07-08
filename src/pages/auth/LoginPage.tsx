@@ -62,7 +62,7 @@ const LoginPage = () => {
 
     return (
         <>
-            <div className="min-h-screen flex flex-col items-center justify-center p-4 pt-15 bg-[url('../images/log-bg.svg')] dark:bg-[url('../images/dark-log-bg.svg')] bg-no-repeat bg-top bg-cente">
+            <div className="min-h-screen flex flex-col items-center justify-center p-4 pt-15 bg-[url('/images/log-bg.svg')] dark:bg-[url('/images/dark-log-bg.svg')] bg-no-repeat bg-top bg-cente">
                 <ThemeSwitcher2 className="fixed top-2 md:top-4 right-2 md:right-4" />
                 <div className="w-full max-w-90 space-y-8">
                     <div className="text-center">
@@ -120,7 +120,7 @@ const LoginPage = () => {
                                     <button
                                         type="button"
                                         onClick={handleGoogleLogin}
-                                        className="flex items-center justify-center gap-2 w-full py-2 min-h-11 bg-white text-gray-700 font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none border border-gray-300 mt-4"><img src="../images/icons/google-icon.svg" alt="" className="block h-6" /> Sign in with Google</button>
+                                        className="flex items-center justify-center gap-2 w-full py-2 min-h-11 bg-white text-gray-700 font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none border border-gray-300 mt-4"><img src="/images/icons/google-icon.svg" alt="" className="block h-6" /> Sign in with Google</button>
 
                                     <p className="block text-center text-gray-600 dark:text-white text-sm font-normal mt-8">Don't have an account? <Link to={pagePaths.auth.register} className="text-brand-700 font-semibold cursor-pointer hover:underline">Sign up</Link></p>
                                 </form>
