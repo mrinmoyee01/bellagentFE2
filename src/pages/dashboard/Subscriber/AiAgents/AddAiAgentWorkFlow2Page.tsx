@@ -69,13 +69,16 @@ const AddAiAgentWorkFlow2Page = () => {
     });
 
     const [previewLeadData, setPreviewLeadData] = useState<{ company_name: string, link: string }[]>([])
-    const [companyListWithDetails, setCompanyListWithDetails] = useState<any[]>([])
+    const [enrichedCompanies, setEnrichedCompanies] = useState<any>([]);
+
     const [modal, setModal] = useState<{ type?: string, data?: any }>({})
 
     const nodeStatusRef = useRef(nodeStatus)
 
 
     const hasRunIntro = useRef<boolean>(false);
+
+   
 
     const fetchToken = useCallback(async (): Promise<string> => {
         const { token } = await generateToken({ customerId: id! }).unwrap();
@@ -518,7 +521,7 @@ const AddAiAgentWorkFlow2Page = () => {
                 onClose={() => setModal({})}
                 onSubmit={async () => {
                     try {
-                        const resp = await createAgentNode({
+                        const resp : any = await createAgentNode({
                             templateId,
                             agentId: id!,
                             nodeOrder: 2,
@@ -529,7 +532,8 @@ const AddAiAgentWorkFlow2Page = () => {
                                 isRunTimeProcess: true,
                             },
                         }).unwrap();
-                        // setCompanyListWithDetails(resp?.data as any[])
+                        console.log(resp.enrichedCompanies, 'resppppppppppppp')
+                        setEnrichedCompanies(resp.enrichedCompanies)
                         setModal({ type: 'companyListTableWithDetails' })
                     } catch (err) {
                         console.error("❌ Failed to add preview node:", err);
@@ -540,8 +544,9 @@ const AddAiAgentWorkFlow2Page = () => {
             <EnrichWithLinkedInInsightTableModal
                 open={modal.type === 'companyListTableWithDetails'}
                 onClose={() => setModal({})}
-                data={companyListWithDetails}
+                data={enrichedCompanies}
                 onSubmit={async () => {
+
                     // setModal({ type: 'companyListTableWithDetails' })
                 }}
             />

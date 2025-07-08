@@ -5,6 +5,7 @@ import TableCell from '@mui/material/TableCell';
 import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
+import { Fragment } from 'react/jsx-runtime';
 
 interface ModalProps {
     open: boolean;
@@ -13,7 +14,7 @@ interface ModalProps {
     data: any[]
 }
 
-export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({ onClose, onSubmit, open }) => {
+export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({ onClose, onSubmit, open, data }) => {
     return (
         <Dialog
             open={open}
@@ -45,59 +46,38 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({ onCl
                                     <TableCell>Company Name</TableCell>
                                     <TableCell>Company Size</TableCell>
                                     <TableCell>Industry</TableCell>
-                                    <TableCell>Executive Team Member Names &amp; Titles</TableCell>
+                                    <TableCell> Funding </TableCell>
                                     <TableCell>LinkedIn Bio of the Company</TableCell>
                                 </TableRow>
                             </TableHead>
                             <TableBody>
-                                <TableRow>
-                                    <TableCell>01</TableCell>
-                                    <TableCell>Company Name 1</TableCell>
-                                    <TableCell>500+</TableCell>
-                                    <TableCell>SaaS / Technology</TableCell>
-                                    <TableCell>
-                                        - John Doe, CEO<br />
-                                        - Jane Smith, CTO<br />
-                                        - Adam Clark, CFO
-                                    </TableCell>
-                                    <TableCell>CloudNova builds scalable SaaS tools for modern enterprises, focused on automation, productivity, and collaboration.</TableCell>
-                                </TableRow>
-                                <TableRow>
-                                    <TableCell>02</TableCell>
-                                    <TableCell>Company Name 1</TableCell>
-                                    <TableCell>500+</TableCell>
-                                    <TableCell>SaaS / Technology</TableCell>
-                                    <TableCell>
-                                        - John Doe, CEO<br />
-                                        - Jane Smith, CTO<br />
-                                        - Adam Clark, CFO
-                                    </TableCell>
-                                    <TableCell>CloudNova builds scalable SaaS tools for modern enterprises, focused on automation, productivity, and collaboration.</TableCell>
-                                </TableRow>
-                                <TableRow>
-                                    <TableCell>03</TableCell>
-                                    <TableCell>Company Name 1</TableCell>
-                                    <TableCell>500+</TableCell>
-                                    <TableCell>SaaS / Technology</TableCell>
-                                    <TableCell>
-                                        - John Doe, CEO<br />
-                                        - Jane Smith, CTO<br />
-                                        - Adam Clark, CFO
-                                    </TableCell>
-                                    <TableCell>CloudNova builds scalable SaaS tools for modern enterprises, focused on automation, productivity, and collaboration.</TableCell>
-                                </TableRow>
-                                <TableRow>
-                                    <TableCell>04</TableCell>
-                                    <TableCell>Company Name 1</TableCell>
-                                    <TableCell>500+</TableCell>
-                                    <TableCell>SaaS / Technology</TableCell>
-                                    <TableCell>
-                                        - John Doe, CEO<br />
-                                        - Jane Smith, CTO<br />
-                                        - Adam Clark, CFO
-                                    </TableCell>
-                                    <TableCell>CloudNova builds scalable SaaS tools for modern enterprises, focused on automation, productivity, and collaboration.</TableCell>
-                                </TableRow>
+                                {
+                                    data?.map((row, idx) => {
+                                        const e = row.enrichedData || {};
+                                        return (
+                                            <TableRow key={idx}>
+                                                <TableCell>{idx + 1}</TableCell>
+                                                <TableCell>{row.company_name}</TableCell>
+                                                <TableCell>
+                                                    {e.staff_count ?? 'N/A'}
+                                                </TableCell>
+                                                <TableCell> {(e.industries || []).join(', ')} </TableCell>
+                                                <TableCell>
+                                                    {Number(e?.funding?.last_round?.lead_investors?.length) > 0 ? e?.funding?.last_round?.lead_investors?.map((inv: any, idx: number) => <Fragment key={idx}>
+                                                        <span>- {inv?.name?.text}</span> <br />
+                                                    </Fragment>) : "N/A"}
+                                                    {e?.funding?.last_round?.raised?.amount && <p>Amount : {e?.funding?.last_round?.raised?.amount} {e?.funding?.last_round?.raised?.currency} </p>}
+                                                    {/* {Array.isArray(e.executives)
+                                                        ? e.executives.map((ex: any) => `${ex.name}, ${ex.title}`).join('; ')
+                                                        : 'N/A'} */}
+                                                </TableCell>
+                                                <TableCell style={{ whiteSpace: 'pre-wrap' }}> {e.description} </TableCell>
+                                            </TableRow>
+                                        )
+                                    })
+                                }
+
+
                             </TableBody>
                         </Table>
                     </TableContainer>
