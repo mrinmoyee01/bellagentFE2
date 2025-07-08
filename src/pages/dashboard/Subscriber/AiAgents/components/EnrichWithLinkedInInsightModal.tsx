@@ -29,7 +29,7 @@ export const EnrichWithLinkedInInsightModal: React.FC<ModalProps> = ({ onClose, 
         resolver: zodResolver(enrichSchema),
         defaultValues: {
             process:
-                'Goal: Retrieve company size, industry, and executive leadership team, LinkedIn Bio from prospect list.',
+                'Goal: Retrieve company size, industry, and Funding Insights, LinkedIn Bio from prospect list.',
         },
     });
 
@@ -77,7 +77,7 @@ export const EnrichWithLinkedInInsightModal: React.FC<ModalProps> = ({ onClose, 
                             disabled={submitting || isSubmitting}
                             className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
                         >
-                            {submitting || isSubmitting ? 'Saving…' : 'Save'}
+                            {submitting || isSubmitting ? 'Saving…' : 'Next'}
                         </button>
                     </div>
                 </form>
