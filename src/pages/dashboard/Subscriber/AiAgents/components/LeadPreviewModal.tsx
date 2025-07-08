@@ -6,30 +6,20 @@ import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 
+interface Lead {
+    company_name: string;
+    link: string;
+}
+
 interface ModalProps {
     open: boolean;
     onClose: () => void;
     onSubmit: () => void;
+    data: Lead[];
 }
 
-function createData(
-    srNo: string,
-    companyName: string,
-) {
-    return { srNo, companyName };
-}
 
-const rows = [
-    createData('01', 'Dummy Company Name 1',),
-    createData('02', 'Dummy Company Name 2',),
-    createData('03', 'Dummy Company Name 3',),
-    createData('04', 'Dummy Company Name 4',),
-    createData('05', 'Dummy Company Name 5',),
-    createData('06', 'Dummy Company Name 6',),
-];
-
-
-export const LeadPreviewModal: React.FC<ModalProps> = ({ onClose, onSubmit, open }) => {
+export const LeadPreviewModal: React.FC<ModalProps> = ({ onClose, onSubmit, open, data }) => {
     return (
         <Dialog
             open={open}
@@ -59,17 +49,17 @@ export const LeadPreviewModal: React.FC<ModalProps> = ({ onClose, onSubmit, open
                                 <TableRow>
                                     <TableCell>Sr No.</TableCell>
                                     <TableCell>Company Name</TableCell>
+                                    <TableCell>Link</TableCell>
                                 </TableRow>
                             </TableHead>
                             <TableBody>
-                                {rows.map((row) => (
+                                {data.map((row, idx) => (
                                     <TableRow
-                                        key={row.srNo}
+                                        key={idx}
                                     >
-                                        <TableCell>
-                                            {row.srNo}
-                                        </TableCell>
-                                        <TableCell>{row.companyName}</TableCell>
+                                        <TableCell> {idx + 1} </TableCell>
+                                        <TableCell> {row.company_name} </TableCell>
+                                        <TableCell>{row.link}</TableCell>
                                     </TableRow>
                                 ))}
                             </TableBody>

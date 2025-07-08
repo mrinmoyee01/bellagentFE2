@@ -518,13 +518,15 @@ const AddAiAgentWorkFlow2Page = () => {
                 onSubmit={() => { }}
             />
             <EnrichWithLinkedInInsightTableModal open={false} onClose={() => { }} onSubmit={() => { }} />
-            <LeadPreviewModal
+
+            {modal.type === 'previewLeads' && <LeadPreviewModal
                 open={modal.type === 'previewLeads'}
                 onClose={() => setModal({})}
+                data={modal.data || []}
                 onSubmit={() => {
                     console.log('companyList')
                 }}
-            />
+            />}
 
             <MannualEntryModal open={false} onClose={() => { }} onSubmit={() => { }} />
 

@@ -95,21 +95,18 @@ export const PasteLinkModal: React.FC<ModalProps> = ({ onClose, onSubmit, open }
                             {...register('prompt')}
                             placeholder="Enter your prompt"
                             className="w-full h-54 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-500 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none">
-                            
+
                         </textarea>
-                            {errors.prompt && (<p className="text-red-500 text-sm mt-1"> {errors.prompt.message} </p>)}
+                        {errors.prompt && (<p className="text-red-500 text-sm mt-1"> {errors.prompt.message} </p>)}
 
                     </div>
                     <div className="flex justify-center">
                         <button
                             type="submit"
                             className="w-full max-w-73 py-2 px-4 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
-                            onClick={() => {
-                                // connectCRMDialogOpen(true);
-                                // onClose();
-                                // onSubmit()
-                            }}
-                        >Submit</button>
+                        >
+                            {submitting ? 'Processing ...' : 'Submit'}
+                        </button>
                     </div>
                 </form>
             </DialogContent>
