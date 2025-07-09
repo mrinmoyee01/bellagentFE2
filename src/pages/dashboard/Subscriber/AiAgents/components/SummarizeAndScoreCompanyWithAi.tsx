@@ -94,7 +94,10 @@ Leadership: Presence of CEO, CMO, or VP Marketing on LinkedIn
                         <textarea
                             {...register('prompt')}
                             placeholder="Enter your Prompt"
-                            className="w-full h-100 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-gray-200 dark:bg-neutral-700 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                            className="
+                            w-full h-100 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none
+                            
+                            disabled:bg-gray-200 disabled:dark:bg-neutral-700 disabled:opacity-60 disabled:cursor-not-allowed disabled:text-gray-600 disabled:dark:text-gray-400"
                             disabled={submitting || isSubmitting}
                         >
                         </textarea>
@@ -108,6 +111,9 @@ Leadership: Presence of CEO, CMO, or VP Marketing on LinkedIn
                             disabled={submitting || isSubmitting}
                             className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
                         >
+                            {/* {(submitting || isSubmitting) && (
+                                <div className="inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                            )} */}
                             {submitting || isSubmitting ? 'Saving…' : 'Save'}
                         </button>
                     </div>

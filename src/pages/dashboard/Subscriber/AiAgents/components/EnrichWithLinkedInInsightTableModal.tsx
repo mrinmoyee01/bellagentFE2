@@ -1,4 +1,4 @@
-import { Dialog, DialogTitle, DialogContent, } from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
@@ -38,8 +38,8 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({ onCl
             </DialogTitle>
             <DialogContent>
                 <div className="mb-4">
-                    <TableContainer>
-                        <Table>
+                    <TableContainer className="max-h-100">
+                        <Table stickyHeader aria-label="sticky table">
                             <TableHead>
                                 <TableRow>
                                     <TableCell className='text-nowrap'>Sr No.</TableCell>
@@ -90,13 +90,16 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({ onCl
                 </div>
 
                 <div className="flex justify-center">
-                    <button
-                        type="submit"
-                        className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
-                        onClick={onSubmit}
-                    >Save</button>
+                    
                 </div>
             </DialogContent>
+            <DialogActions className="!p-4 !pt-3 flex w-full !justify-center">
+                <button
+                    type="submit"
+                    className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
+                    onClick={onSubmit}
+                >Save</button>
+            </DialogActions>
         </Dialog>
     )
 }

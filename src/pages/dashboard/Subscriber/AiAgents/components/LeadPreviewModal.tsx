@@ -1,4 +1,4 @@
-import { Dialog, DialogTitle, DialogContent, } from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
@@ -42,45 +42,42 @@ export const LeadPreviewModal: React.FC<ModalProps> = ({ onClose, onSubmit, open
                 </div>
             </DialogTitle>
             <DialogContent>
-                <div className="mb-4">
-                    <TableContainer>
-                        <Table>
-                            <TableHead>
-                                <TableRow>
-                                    <TableCell className='text-nowrap'>Sr No.</TableCell>
-                                    <TableCell className='text-nowrap'>Company Name</TableCell>
-                                    <TableCell className='text-nowrap'>Link</TableCell>
+                <TableContainer className="max-h-100">
+                    <Table stickyHeader aria-label="sticky table">
+                        <TableHead>
+                            <TableRow>
+                                <TableCell className='text-nowrap'>Sr No.</TableCell>
+                                <TableCell className='text-nowrap'>Company Name</TableCell>
+                                <TableCell className='text-nowrap'>Link</TableCell>
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+                            {data.map((row, idx) => (
+                                <TableRow
+                                    key={idx}
+                                >
+                                    <TableCell>{idx + 1}</TableCell>
+                                    <TableCell>{row.company_name}</TableCell>
+                                    <TableCell>
+                                        <span className="block text-brand-600 w-auto max-w-40 overflow-hidden whitespace-nowrap text-ellipsis">{row.link}</span>
+                                    </TableCell>
                                 </TableRow>
-                            </TableHead>
-                            <TableBody>
-                                {data.map((row, idx) => (
-                                    <TableRow
-                                        key={idx}
-                                    >
-                                        <TableCell>{idx + 1}</TableCell>
-                                        <TableCell>{row.company_name}</TableCell>
-                                        <TableCell>
-                                            <span className="block text-brand-600 w-auto max-w-40 overflow-hidden whitespace-nowrap text-ellipsis">{row.link}</span>
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    </TableContainer>
-                </div>
-
-                <div className="flex justify-center">
-                    <button
-                        type="submit"
-                        className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
-                        onClick={() => {
-                            // linkedinDialogOpen(true);
-                            // previewLeadsDialogClose();
-                            onSubmit()
-                        }}
-                    >Save</button>
-                </div>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </TableContainer> 
             </DialogContent>
+            <DialogActions className="!p-4 !pt-3 flex w-full !justify-center">
+                <button
+                    type="submit"
+                    className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
+                    onClick={() => {
+                        // linkedinDialogOpen(true);
+                        // previewLeadsDialogClose();
+                        onSubmit()
+                    }}
+                >Save</button>
+            </DialogActions>
         </Dialog>
     )
 }
