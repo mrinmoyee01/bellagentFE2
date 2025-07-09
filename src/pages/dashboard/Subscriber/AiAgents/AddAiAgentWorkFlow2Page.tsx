@@ -106,7 +106,7 @@ const AddAiAgentWorkFlow2Page = () => {
                     { label: 'Upload a file', onClick: () => setModal({ type: 'uploadGoogleSheet' }) },
                     { label: 'Paste a link', onClick: () => setModal({ type: 'pasteLink' }) },
                     { label: 'Connect a CRM', onClick: () => setModal({ type: 'uploadGoogleSheet' }) },
-                    { label: 'Mannual Entry', onClick: () => setModal({ type: 'uploadGoogleSheet' }) },
+                    { label: 'Mannual Entry', onClick: () => setModal({ type: 'mannualEntry' }) },
                 ],
                 onThreeDots: () => {
                     console.log('dropdwon selected')
@@ -584,7 +584,13 @@ const AddAiAgentWorkFlow2Page = () => {
                 }}
             />}
 
-            <MannualEntryModal open={false} onClose={() => { }} onSubmit={() => { }} />
+            <MannualEntryModal open={modal.type === 'mannualEntry'}
+             onClose={() => setModal({})}
+               onSubmit={(companyList) => {
+                    setPreviewLeadData(companyList)
+                    setModal({ type: 'enrichInsight' })
+                }}
+            />
 
             <SummarizeAndScoreCompanyWithAi
                 open={modal.type === 'scoringWithAi'}

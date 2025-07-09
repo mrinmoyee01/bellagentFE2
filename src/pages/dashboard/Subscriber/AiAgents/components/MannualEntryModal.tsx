@@ -1,12 +1,62 @@
 import { Dialog, DialogTitle, DialogContent, } from '@mui/material';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useState } from 'react';
 
 interface ModalProps {
     open: boolean;
     onClose: () => void;
-    onSubmit: () => void;
+    onSubmit: (companyList: { company_name: string; link: string }[]) => void;
 }
 
+const mannualSchema = z.object({
+    company_name: z
+        .string()
+        .nonempty('Company Name is required'),
+    link: z
+        .string()
+        .nonempty('Link is required')
+        .url('Enter a valid URL'),
+});
+type FormValues = z.infer<typeof mannualSchema>;
+
 export const MannualEntryModal : React.FC<ModalProps> = ({ onClose, onSubmit, open }) => {
+
+     const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<FormValues>({
+    resolver: zodResolver(mannualSchema),
+  });
+
+   const [companyList, setCompanyList] = useState<FormValues[]>([]);
+   const [submitError, setSubmitError] = useState<string | null>(null); // Step 1: error state
+
+   
+  const handleAdd = (data: FormValues) => {
+    setCompanyList((prev) => [...prev, data]);
+    reset(); // clear form
+  };
+
+  const handleDelete = (index: number) => {
+    setCompanyList((prev) => prev.filter((_, i) => i !== index));
+  };
+
+   const handleFinalSubmit = () => {
+    // if (companyList.length === 0) return;
+      if (companyList.length === 0) {
+      setSubmitError('Please add at least one company before saving.'); // Step 2: show error
+      return;
+    }
+     setSubmitError(null); // clear previous error if any
+    onSubmit(companyList);
+    setCompanyList([]);
+    // onClose();
+  };
+
     return (
         <Dialog
             open={open}
@@ -22,70 +72,57 @@ export const MannualEntryModal : React.FC<ModalProps> = ({ onClose, onSubmit, op
             <DialogTitle>Manual Entry</DialogTitle>
             <DialogContent>
                 <div className="mb-4">
+                      <form onSubmit={handleSubmit(handleAdd)} className="mb-4">
                     <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Company Name</label>
                     <div className="flex gap-4">
                         <div className="flex-1">
                             <input
-                                name=""
+                                {...register('company_name')}
                                 type="text"
                                 placeholder="Company Name"
                                 className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 
         
                                         appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"/>
+                               {errors.company_name && (<p className="text-red-500 text-sm mt-1"> {errors.company_name.message} </p>)}
+                        </div>
+                         <div className="flex-1">
+                            <input
+                                {...register('link')}
+                                type="text"
+                                placeholder="Linkdin Url"
+                                className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 
+        
+                                        appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"/>
+                                {errors.link && (<p className="text-red-500 text-sm mt-1"> {errors.link.message} </p>)}
                         </div>
                         <button
                             type="submit"
                             className="w-auto sm:min-w-25 py-2 px-4 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Add</button>
                     </div>
+                    </form>
                 </div>
-                <div className="mb-4 relative">
+
+                  {/* Preview List */}
+                 {companyList.map((company, index) => (
+                <div className="mb-4 relative" key={index}>
                     <input
-                        name=""
                         type="text"
-                        placeholder="Dummy Company Name 1"
-                        className="w-full h-11 px-4 py-2 pr-11 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 
-        
-                                appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"/>
-                    <button className="absolute top-1 right-1 inline-flex justify-center items-center p-0 w-9 h-9 rounded-full cursor-pointer hover:bg-[var(--error-100)] transition duration-300">
-                        <img src="/images/icons/delete-icon-2.svg" alt="" className="w-5 h-auto" />
-                    </button>
-                </div>
-                <div className="mb-4 relative">
-                    <input
-                        name=""
-                        type="text"
-                        placeholder="Dummy Company Name 2"
-                        className="w-full h-11 px-4 py-2 pr-11 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 
-        
-                                appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"/>
-                    <button className="absolute top-1 right-1 inline-flex justify-center items-center p-0 w-9 h-9 rounded-full cursor-pointer hover:bg-[var(--error-100)] transition duration-300">
-                        <img src="/images/icons/delete-icon-2.svg" alt="" className="w-5 h-auto" />
-                    </button>
-                </div>
-                <div className="mb-4 relative">
-                    <input
-                        name=""
-                        type="text"
-                        placeholder="Dummy Company Name 3"
-                        className="w-full h-11 px-4 py-2 pr-11 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 
-        
-                                appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"/>
-                    <button className="absolute top-1 right-1 inline-flex justify-center items-center p-0 w-9 h-9 rounded-full cursor-pointer hover:bg-[var(--error-100)] transition duration-300">
-                        <img src="/images/icons/delete-icon-2.svg" alt="" className="w-5 h-auto" />
-                    </button>
-                </div>
-                <div className="mb-4 relative">
-                    <input
-                        name=""
-                        type="text"
+                        value={`${company.company_name} - ${company.link}`}
+                        disabled
                         placeholder="Dummy Company Name 4"
                         className="w-full h-11 px-4 py-2 pr-11 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 
         
                                 appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"/>
-                    <button className="absolute top-1 right-1 inline-flex justify-center items-center p-0 w-9 h-9 rounded-full cursor-pointer hover:bg-[var(--error-100)] transition duration-300">
+                    <button
+                     onClick={() => handleDelete(index)}
+                      className="absolute top-1 right-1 inline-flex justify-center items-center p-0 w-9 h-9 rounded-full cursor-pointer hover:bg-[var(--error-100)] transition duration-300">
                         <img src="/images/icons/delete-icon-2.svg" alt="" className="w-5 h-auto" />
                     </button>
                 </div>
+                  ))}
+                 {submitError && (
+                    <p className="text-red-500 text-center text-sm mb-2">{submitError}</p>
+                    )}
                 <div className="flex justify-center">
                     <button
                         type="submit"
@@ -93,7 +130,7 @@ export const MannualEntryModal : React.FC<ModalProps> = ({ onClose, onSubmit, op
                         onClick={() => {
                             // previewLeadsDialogOpen(true);
                             // manualEntryDialogClose();
-                            onSubmit()
+                            handleFinalSubmit()
                         }}
                     >Save</button>
                 </div>

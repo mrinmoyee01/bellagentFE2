@@ -46,6 +46,7 @@ const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit }) =>
     const [getPresignedUrl] = useGetPresignedS3UrlMutation();
     const [uploading, setUploading] = useState(false);
     const [extractData, { isLoading: extracting }] = useGetGoogleSheetDataMutation();
+    const [activeButton, setActiveButton] = useState<'addAll' | 'allowAgent'>('allowAgent');
 
     const { register, handleSubmit, watch, formState: { errors, isSubmitting }, } = useForm<FormValues>({
         resolver: zodResolver(uploadSchema),
@@ -131,22 +132,15 @@ const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit }) =>
                 <div className="flex gap-4 items-center mb-6">
                     <div className="w-1/2">
                         <button
-                            type="submit"
-                            className="w-full max-w-73 py-2 px-4 min-h-8 bg-[#E5DDFF] hover:bg-[#d7caff] [&.active]:bg-[var(--brand-600)] text-brand-600 [&.active]:text-white rounded-[8px] text-[11px] font-medium transition duration-300 cursor-pointer outline-none"
-                            onClick={() => {
-                                // pastLinkDialogOpen(true);
-                                // googleSheetDialogClose();
-                                // onSubmit()
-                            }}>Add all to prompt</button>
+                            type="button"
+                            className={`w-full max-w-73 py-2 px-4 min-h-8 bg-[#E5DDFF] hover:bg-[#d7caff] [&.active]:bg-[var(--brand-600)] text-brand-600 [&.active]:text-white rounded-[8px] text-[11px] font-medium transition duration-300 cursor-pointer outline-none ${activeButton === 'addAll' ? 'active' : ''}`}
+                            onClick={() => setActiveButton('addAll')}>Add all to prompt</button>
                     </div>
                     <div className="w-1/2">
                         <button
-                            type="submit"
-                            className="w-full max-w-73 py-2 px-4 min-h-8 bg-[#E5DDFF] hover:bg-[#d7caff] [&.active]:bg-[var(--brand-600)] text-brand-600 [&.active]:text-white rounded-[8px] text-[11px] font-medium transition duration-300 cursor-pointer outline-none active"
-                            onClick={() => {
-                                // pastLinkDialogOpen(true);
-                                // googleSheetDialogClose();
-                            }}>Allow agent to search</button>
+                            type="button"
+                            className={`w-full max-w-73 py-2 px-4 min-h-8 bg-[#E5DDFF] hover:bg-[#d7caff] [&.active]:bg-[var(--brand-600)] text-brand-600 [&.active]:text-white rounded-[8px] text-[11px] font-medium transition duration-300 cursor-pointer outline-none ${activeButton === 'allowAgent' ? 'active' : ''}`}
+                            onClick={() => setActiveButton('allowAgent')}>Allow agent to search</button>
                     </div>
                 </div>
                 <div className="mb-4">
