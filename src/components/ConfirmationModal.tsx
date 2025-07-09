@@ -37,7 +37,7 @@ export const ConfirmationModal = ({
         <DialogContent dividers>
             <Typography className="text-gray-600 dark:text-gray-200 text-center">{description}</Typography>
         </DialogContent>
-        <DialogActions className="flex !justify-center !px-4 !pb-5">
+        <DialogActions className="flex !justify-center !p-4 !pb-5">
             <button onClick={onCancel} disabled={loading} 
             className="py-1 px-3 min-h-9 bg-error-700 hover:bg-[var(--error-600)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">
                 {cancelText}

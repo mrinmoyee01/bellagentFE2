@@ -856,7 +856,7 @@ html.light {
     @apply border-1 border-gray-300 rounded-[10px];
 }
 .MuiTable-root .MuiTableRow-root .MuiTableCell-body{
-    @apply text-gray-500 dark:text-white text-sm font-semibold border-1 border-gray-300 dark:border-gray-500;
+    @apply text-gray-500 dark:text-white text-sm font-medium border-1 border-gray-300 dark:border-gray-500;
 }
 .MuiTable-root .MuiTableRow-root .MuiTableCell-body:not(:first-child){
     @apply border-l-0;

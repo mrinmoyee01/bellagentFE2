@@ -47,9 +47,9 @@ export const LeadPreviewModal: React.FC<ModalProps> = ({ onClose, onSubmit, open
                         <Table>
                             <TableHead>
                                 <TableRow>
-                                    <TableCell>Sr No.</TableCell>
-                                    <TableCell>Company Name</TableCell>
-                                    <TableCell>Link</TableCell>
+                                    <TableCell className='text-nowrap'>Sr No.</TableCell>
+                                    <TableCell className='text-nowrap'>Company Name</TableCell>
+                                    <TableCell className='text-nowrap'>Link</TableCell>
                                 </TableRow>
                             </TableHead>
                             <TableBody>
@@ -57,9 +57,11 @@ export const LeadPreviewModal: React.FC<ModalProps> = ({ onClose, onSubmit, open
                                     <TableRow
                                         key={idx}
                                     >
-                                        <TableCell> {idx + 1} </TableCell>
-                                        <TableCell> {row.company_name} </TableCell>
-                                        <TableCell>{row.link}</TableCell>
+                                        <TableCell>{idx + 1}</TableCell>
+                                        <TableCell>{row.company_name}</TableCell>
+                                        <TableCell>
+                                            <span className="block text-brand-600 w-auto max-w-40 overflow-hidden whitespace-nowrap text-ellipsis">{row.link}</span>
+                                        </TableCell>
                                     </TableRow>
                                 ))}
                             </TableBody>

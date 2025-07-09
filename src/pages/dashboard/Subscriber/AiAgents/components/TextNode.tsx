@@ -26,6 +26,24 @@ const TextNode = ({ id, data, className }: any) => {
                 <button className="flex items-center justify-center p-0 w-6 h-6 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-white hover:dark:bg-gray-400">
                     {Number(data?.dropdownOptions?.length) > 0 ? OpenOptions :TriggerThreeDots}
                 </button>
+                {open && (
+                    <div
+                        className="absolute bg-white border rounded shadow z-10 right-0 top-8 min-w-36"
+                    >
+                        {data.dropdownOptions?.map((opt: any) => (
+                            <div
+                                key={opt.label}
+                                onClick={() => {
+                                    opt.onClick();
+                                    setOpen(false);
+                                }}
+                                className="px-3 py-2 hover:bg-gray-100 cursor-pointer"
+                            >
+                                {opt.label}
+                            </div>
+                        ))}
+                    </div>
+                )}
             </div>
             <h3 className="text-gray-900 dark:text-white text-sm font-semibold pr-5">{data.label}</h3>
             <div title={data.text} className="text-gray-500 dark:text-white text-sm font-normal overflow-hidden whitespace-nowrap text-ellipsis mt-2">
@@ -45,25 +63,7 @@ const TextNode = ({ id, data, className }: any) => {
                     <img src="/images/icons/cross-white-icon.svg" alt="" className="w-4 mr-1" /> Failed
                 </span>} */}
             </div>
-            {open && (
-                <div
-                    className="absolute bg-white border rounded shadow z-10"
-                    style={{ top: 0, left: 0, minWidth: 120 }}
-                >
-                    {data.dropdownOptions?.map((opt: any) => (
-                        <div
-                            key={opt.label}
-                            onClick={() => {
-                                opt.onClick();
-                                setOpen(false);
-                            }}
-                            className="px-3 py-2 hover:bg-gray-100 cursor-pointer"
-                        >
-                            {opt.label}
-                        </div>
-                    ))}
-                </div>
-            )}
+            
             <Handle type="source" position={Position.Right} style={{ background: themeColor, width: 10, height: 10, borderRadius: 7 }} />
             <Handle type="target" position={Position.Left} style={{ background: themeColor, width: 10, height: 10, borderRadius: 7 }} />
         </div>

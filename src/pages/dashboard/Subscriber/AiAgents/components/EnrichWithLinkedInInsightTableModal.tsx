@@ -42,11 +42,11 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({ onCl
                         <Table>
                             <TableHead>
                                 <TableRow>
-                                    <TableCell>Sr No.</TableCell>
-                                    <TableCell>Company Name</TableCell>
-                                    <TableCell>Company Size</TableCell>
-                                    <TableCell>Industry</TableCell>
-                                    <TableCell> Funding </TableCell>
+                                    <TableCell className='text-nowrap'>Sr No.</TableCell>
+                                    <TableCell className='text-nowrap'>Company Name</TableCell>
+                                    <TableCell className='text-nowrap'>Company Size</TableCell>
+                                    <TableCell className='text-nowrap'>Industry</TableCell>
+                                    <TableCell className='text-nowrap'>Funding</TableCell>
                                     <TableCell>LinkedIn Bio of the Company</TableCell>
                                 </TableRow>
                             </TableHead>
@@ -61,17 +61,23 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({ onCl
                                                 <TableCell>
                                                     {e.staff_count ?? 'N/A'}
                                                 </TableCell>
-                                                <TableCell> {(e.industries || []).join(', ')} </TableCell>
                                                 <TableCell>
-                                                    {Number(e?.funding?.last_round?.lead_investors?.length) > 0 ? e?.funding?.last_round?.lead_investors?.map((inv: any, idx: number) => <Fragment key={idx}>
-                                                        <span>- {inv?.name?.text}</span> <br />
-                                                    </Fragment>) : "N/A"}
-                                                    {e?.funding?.last_round?.raised?.amount && <p>Amount : {e?.funding?.last_round?.raised?.amount} {e?.funding?.last_round?.raised?.currency} </p>}
-                                                    {/* {Array.isArray(e.executives)
-                                                        ? e.executives.map((ex: any) => `${ex.name}, ${ex.title}`).join('; ')
-                                                        : 'N/A'} */}
+                                                    <div className="flex flex-col min-w-30">
+                                                        {(e.industries || []).join(', ')}                                                    
+                                                    </div>
                                                 </TableCell>
-                                                <TableCell style={{ whiteSpace: 'pre-wrap' }}> {e.description} </TableCell>
+                                                <TableCell>
+                                                    <div className="flex flex-col gap-0.5 min-w-45">
+                                                        {Number(e?.funding?.last_round?.lead_investors?.length) > 0 ? e?.funding?.last_round?.lead_investors?.map((inv: any, idx: number) => <Fragment key={idx}>
+                                                            <span>- {inv?.name?.text}</span>
+                                                        </Fragment>) : "N/A"}
+                                                        {e?.funding?.last_round?.raised?.amount && <p>Amount : {e?.funding?.last_round?.raised?.amount} {e?.funding?.last_round?.raised?.currency} </p>}
+                                                        {/* {Array.isArray(e.executives)
+                                                            ? e.executives.map((ex: any) => `${ex.name}, ${ex.title}`).join('; ')
+                                                            : 'N/A'} */}
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell className="whitespace-pre-wrap">{e.description}</TableCell>
                                             </TableRow>
                                         )
                                     })
