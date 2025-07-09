@@ -48,40 +48,42 @@ Leadership: Presence of CEO, CMO, or VP Marketing on LinkedIn
 `;
 
         // 2) one line per company
-        const lines = data.filter((_, i) => i < 5).map((row) => {
-            const e = row.enrichedData || {};
+        const lines = data
+            // .filter((_, i) => i < 5)
+            .map((row) => {
+                const e = row.enrichedData || {};
 
-            const size = e.staff_count_range?.from
-                ? `${e.staff_count_range.from}-${e.staff_count_range.to ?? ''} employees`
-                : `${e.staff_count ?? 'N/A'} employees`;
+                const size = e.staff_count_range?.from
+                    ? `${e.staff_count_range.from}-${e.staff_count_range.to ?? ''} employees`
+                    : `${e.staff_count ?? 'N/A'} employees`;
 
-            const industry = (e.industries || []).join(', ') || 'N/A';
+                const industry = (e.industries || []).join(', ') || 'N/A';
 
-            // ✅ Replace execs with funding data
-            let fundingInfo = "Funding: N/A";
-            if (e?.funding?.last_round) {
-                const amount = e.funding.last_round.raised?.amount
-                    ? `${e.funding.last_round.raised.amount} ${e.funding.last_round.raised.currency}`
-                    : 'N/A';
-                const investors = Array.isArray(e.funding.last_round.lead_investors)
-                    ? e.funding.last_round.lead_investors.map((inv: any) => inv?.name?.text).filter(Boolean).join(', ')
-                    : 'N/A';
-                fundingInfo = `Funding: Amount - ${amount}; Lead Investors - ${investors || 'N/A'}`;
-            }
+                // ✅ Replace execs with funding data
+                let fundingInfo = "Funding: N/A";
+                if (e?.funding?.last_round) {
+                    const amount = e.funding.last_round.raised?.amount
+                        ? `${e.funding.last_round.raised.amount} ${e.funding.last_round.raised.currency}`
+                        : 'N/A';
+                    const investors = Array.isArray(e.funding.last_round.lead_investors)
+                        ? e.funding.last_round.lead_investors.map((inv: any) => inv?.name?.text).filter(Boolean).join(', ')
+                        : 'N/A';
+                    fundingInfo = `Funding: Amount - ${amount}; Lead Investors - ${investors || 'N/A'}`;
+                }
 
-            return `• ${e.name || row.company_name}: ${size}; Industry: ${industry}; ${fundingInfo}`;
-        }).join('\n');
+                return `• ${e.name || row.company_name}: ${size}; Industry: ${industry}; ${fundingInfo}`;
+            }).join('\n');
 
         reset({ prompt: header + lines });
     }, [data, reset]);
 
-   const onFormSubmit = handleSubmit(async (data) => {
-    setSubmitting(true); 
-    try {
-        await onSubmit(data.prompt); 
-    } finally {
-        setSubmitting(false); 
-    }
+    const onFormSubmit = handleSubmit(async (data) => {
+        setSubmitting(true);
+        try {
+            await onSubmit(data.prompt);
+        } finally {
+            setSubmitting(false);
+        }
     });
 
     return (
@@ -104,7 +106,10 @@ Leadership: Presence of CEO, CMO, or VP Marketing on LinkedIn
                         <textarea
                             {...register('prompt')}
                             placeholder="Enter your Prompt"
-                            className="w-full h-100 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-gray-200 dark:bg-neutral-700 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                            className="
+                            w-full h-100 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none
+                            
+                            disabled:bg-gray-200 disabled:dark:bg-neutral-700 disabled:opacity-60 disabled:cursor-not-allowed disabled:text-gray-600 disabled:dark:text-gray-400"
                             disabled={submitting || isSubmitting}
                         >
                         </textarea>
@@ -118,7 +123,7 @@ Leadership: Presence of CEO, CMO, or VP Marketing on LinkedIn
                             disabled={submitting || isSubmitting}
                             className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
                         >
-                             {(submitting || isSubmitting ) && (
+                            {(submitting || isSubmitting) && (
                                 <div className="inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                             )}
                             {submitting || isSubmitting ? 'Saving…' : 'Save'}

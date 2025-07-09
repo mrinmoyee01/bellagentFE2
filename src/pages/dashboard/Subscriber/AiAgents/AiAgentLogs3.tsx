@@ -110,7 +110,7 @@ const AiAgentLogs3 = () => {
                                         aria-haspopup="true"
                                         aria-expanded={open ? "true" : undefined}
                                     >
-                                        <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-5" />
+                                        <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-5 dark:brightness-1 dark:invert" />
                                     </button>
                                     <Menu
                                         anchorEl={anchorEl}
