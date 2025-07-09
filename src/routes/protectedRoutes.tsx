@@ -20,6 +20,7 @@ import Dag from "@/pages/auth/Dag";
 import AuditLogsPage from "@/pages/auditLogs/auditLogsPage";
 import AddAiAgentWorkFlow1Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow1Page";
 import AddAiAgentWorkFlow2Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow2Page";
+import AiAgentLogs3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentLogs3";
 
 export const protectedRoutes: RouteObject[] = [
     {
@@ -142,6 +143,7 @@ export const protectedRoutes: RouteObject[] = [
                                     { path: "deploy-2/:id", element: <AddAiAgentDeploymentPage2 /> },
                                 ],
                             },
+                            { path: "logs", element: <AiAgentLogs3 /> },
                         ],
                     },
                 ],

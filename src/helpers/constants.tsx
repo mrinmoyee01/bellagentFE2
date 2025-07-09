@@ -76,3 +76,10 @@ export const predefinedCustomChannels = [
         status: false,
     },
 ];
+
+export const NODE_STATUS = {
+    COMPLETED: 'COMPLETED',
+    PENDING: 'PENDING',
+    RUNNING: 'RUNNING',
+    FAILED: 'FAILED',
+}

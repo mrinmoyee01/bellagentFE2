@@ -20,7 +20,7 @@ import { useCreateAgentNodeMutation } from '@/store/api/agentNodeApi';
 import { useCreateTemplateQuestionMutation } from '@/store/api/templateQuestionApi';
 import DeploySuccessModal from './components/DeploySuccessModal';
 import MapCrmModal from './components/MapCrmModal';
-import { predefinedCustomChannels } from '@/helpers/constants';
+import { NODE_STATUS, predefinedCustomChannels } from '@/helpers/constants';
 import { EnrichWithLinkedInInsightModal } from './components/EnrichWithLinkedInInsightModal';
 import { EnrichWithLinkedInInsightTableModal } from './components/EnrichWithLinkedInInsightTableModal';
 import { LeadPreviewModal } from './components/LeadPreviewModal';
@@ -111,6 +111,7 @@ const AddAiAgentWorkFlow2Page = () => {
                 onThreeDots: () => {
                     console.log('dropdwon selected')
                 },
+                status: NODE_STATUS.PENDING,
             },
             className: 'configure-your-ai-analyzer'
         },
@@ -124,6 +125,7 @@ const AddAiAgentWorkFlow2Page = () => {
                 onThreeDots: () => {
                     setModal({ type: 'enrichInsight' })
                 },
+                status: NODE_STATUS.PENDING,
             },
             className: 'configure-your-ai-analyzer'
         },
@@ -137,6 +139,7 @@ const AddAiAgentWorkFlow2Page = () => {
                 onThreeDots: () => {
                     setModal({ type: 'scoringWithAi' })
                 },
+                status: NODE_STATUS.PENDING,
             },
             className: 'automate-crm-record'
         },
@@ -150,6 +153,7 @@ const AddAiAgentWorkFlow2Page = () => {
                 onThreeDots: () => {
                     setModal({ type: 'syncCRM' })
                 },
+                status: NODE_STATUS.PENDING,
             },
             className: 'qualified-lead-conversion'
         },
@@ -473,6 +477,13 @@ const AddAiAgentWorkFlow2Page = () => {
                                             },
                                         }).unwrap();
                                         handleDialogSubmit('crm');
+                                        setNodes(prevNodes =>
+                                            prevNodes.map(node =>
+                                                node.id === '4'
+                                                    ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
+                                                    : node
+                                            )
+                                        );
                                         console.log("✅ Agent Node Created:", created);
                                     } catch (err) {
                                         console.error("❌ Failed to create agent node:", err);
@@ -541,6 +552,14 @@ const AddAiAgentWorkFlow2Page = () => {
                         }).unwrap();
                         setEnrichedCompanies(resp.enrichedCompanies)
                         setModal({ type: 'companyListTableWithDetails' })
+                        setNodes(prevNodes =>
+                            prevNodes.map(node =>
+                                node.id === '2'
+                                    ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
+                                    : node
+                            )
+                        );
+
                     } catch (err) {
                         console.error("❌ Failed to add preview node:", err);
                     }
@@ -579,6 +598,13 @@ const AddAiAgentWorkFlow2Page = () => {
                         }).unwrap();
                         setEnrichedCompaniesFromAi(resp.enriched_companies)
                         setModal({})
+                        setNodes(prevNodes =>
+                            prevNodes.map(node =>
+                                node.id === '3'
+                                    ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
+                                    : node
+                            )
+                        );
                         // setModal({ type: 'syncCRM', data: resp });
                     } catch (err) {
                         console.error("⚠️ scoring failed", err);
@@ -593,6 +619,13 @@ const AddAiAgentWorkFlow2Page = () => {
                 onSubmit={(companyList) => {
                     setPreviewLeadData(companyList)
                     setModal({ type: 'previewLeads' })
+                    setNodes(prevNodes =>
+                        prevNodes.map(node =>
+                            node.id === '1'
+                                ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
+                                : node
+                        )
+                    );
                 }}
             />
 
@@ -602,6 +635,13 @@ const AddAiAgentWorkFlow2Page = () => {
                 onSubmit={(companyList) => {
                     setPreviewLeadData(companyList)
                     setModal({ type: 'previewLeads' })
+                    setNodes(prevNodes =>
+                        prevNodes.map(node =>
+                            node.id === '1'
+                                ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
+                                : node
+                        )
+                    );
                 }}
             />
 
