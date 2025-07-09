@@ -435,6 +435,7 @@ const AddAiAgentWorkFlow2Page = () => {
                                     : node
                             )
                         );
+                        handleDialogSubmit('enrichInsight');
 
                     } catch (err) {
                         console.error("❌ Failed to add preview node:", err);
@@ -524,6 +525,7 @@ const AddAiAgentWorkFlow2Page = () => {
                 onSubmit={(companyList) => {
                     setPreviewLeadData(companyList)
                     setModal({ type: 'previewLeads' })
+                    handleDialogSubmit('uploadGoogleSheet');
                     setNodes(prevNodes =>
                         prevNodes.map(node =>
                             node.id === '1'

@@ -31,9 +31,9 @@ export interface iUpdateAgentNodeRequest {
 
 
 export interface iEnrichedCompany {
-    status: string; // "success" | "failed" | etc
+    status: string; 
     crmSync?: {
-        status: string; // "success" | "failed" | etc
+        status: string;   
         response: any;
     };
     lead_data: {
@@ -42,10 +42,11 @@ export interface iEnrichedCompany {
             industry?: string;
             company_name: string;
             company_size?: string;
+            company_funding?: string;   
         };
         priority_score: number;
         confidence_score: number;
-        qualification_status: string; // "Qualified" | "Unqualified" | etc
+        qualification_status: string;
     };
     processed: boolean;
 }

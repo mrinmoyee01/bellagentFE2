@@ -45,12 +45,12 @@ const AiAgentLogs3 = () => {
                 <Table>
                     <TableHead>
                         <TableRow>
-                            <TableCell>Timestamp</TableCell>
+                            {/* <TableCell>Timestamp</TableCell> */}
 
                             <TableCell>Company</TableCell>
                             <TableCell>Industry</TableCell>
                             <TableCell>Size</TableCell>
-                            <TableCell>Executives Found</TableCell>
+                            <TableCell>Funding Insight</TableCell>
                             <TableCell>Synced to CRM</TableCell>
                             <TableCell>Priority Score</TableCell>
                             <TableCell>Enrichment Status</TableCell>
@@ -65,19 +65,19 @@ const AiAgentLogs3 = () => {
                             const company = lead.company_data?.company_name || "N/A";
                             const industry = lead.company_data?.industry || "N/A";
                             const size = lead.company_data?.company_size || "N/A";
-                            const executivesFound = "N/A";
+                            const fundingInsight = lead.company_data?.company_funding || "N/A";
                             const syncedCRM = item.crmSync?.status === "success" ? "Yes" : "No";
                             const priorityScore = lead.priority_score ?? "N/A";
                             const enrichmentStatus = item.processed ? "Complete" : "Pending";
                             const summary = Array.isArray(lead.summary) ? lead.summary.join(' ') : "N/A";
 
                             return <TableRow key={idx}>
-                                <TableCell> {'row.date'} <Chip label={'row.time'} className="mt-1" /> </TableCell>
+                                {/* <TableCell> {'row.date'} <Chip label={'row.time'} className="mt-1" /> </TableCell> */}
 
                                 <TableCell>{company}</TableCell>
                                 <TableCell>{industry}</TableCell>
                                 <TableCell>{size}</TableCell>
-                                <TableCell>{executivesFound}</TableCell>
+                                <TableCell>{fundingInsight}</TableCell>
 
                                 <TableCell>
                                     <Chip label={syncedCRM} color={syncedCRM === "Yes" ? "success" : "warning"} />
