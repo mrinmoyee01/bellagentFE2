@@ -1,7 +1,7 @@
 import { Position, Handle, } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { useThreeDotTrigger } from '../hooks/useThreeDotTrigger';
-import { themeColor } from '@/helpers/constants';
+import { NODE_STATUS, themeColor } from '@/helpers/constants';
 import { useRef, useState } from 'react';
 import { useClickAway } from '../hooks/useClickAway';
 const TextNode = ({ id, data, className }: any) => {
@@ -57,18 +57,21 @@ const TextNode = ({ id, data, className }: any) => {
                 {data.text || ' '}
             </div>
             <div className="pt-3 mt-auto">
+
+                {data.status === NODE_STATUS.COMPLETED ?
+                    <span className="inline-flex items-center bg-success-700 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
+                        <img src="/images/icons/circle-check-icon.svg" alt="" className="w-4 mr-1" />  Completed
+                    </span>
+                    : <span className="inline-flex items-center bg-warning-400 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
+                        <img src="/images/icons/info-white-icon.svg" alt="" className="w-4 mr-1" /> Pending
+                    </span>
+                }
                 {/* <span className="inline-flex items-center bg-blue text-white text-xs px-2.5 py-1.5 rounded-[10px]">
                     <img src="/images/icons/running-icon.svg" alt="" className="w-4 mr-1" /> Running
-                </span> */}
-                {/* <span className="inline-flex items-center bg-warning-400 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
-                    <img src="/images/icons/info-white-icon.svg" alt="" className="w-4 mr-1" /> Skipped
-                </span> */}
-                {/* {!data.error && <span className="inline-flex items-center bg-success-700 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
-                    <img src="/images/icons/circle-check-icon.svg" alt="" className="w-4 mr-1" />  Complete
-                </span>}
-                {data.error && <span className="inline-flex items-center bg-error-500 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
+                </span>
+                <span className="inline-flex items-center bg-error-500 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
                     <img src="/images/icons/cross-white-icon.svg" alt="" className="w-4 mr-1" /> Failed
-                </span>} */}
+                </span> */}
             </div>
 
             <Handle type="source" position={Position.Right} style={{ background: themeColor, width: 10, height: 10, borderRadius: 7 }} />
