@@ -22,6 +22,8 @@ export const pagePaths = {
         addWorkflow2: (id: string, integrationCustomerId: string, templateId: string) => `/dashboard/subscriber/ai-agents/add/workflow-2/${id}?templateId=${templateId}&integrationCustomerId=${integrationCustomerId}`,
         addDeployment: (id: string | number) => `/dashboard/subscriber/ai-agents/add/deploy/${id}`,
         addDeployment2: (id: string | number) => `/dashboard/subscriber/ai-agents/add/deploy-2/${id}`,
+        
+        showLogs3: (id: string | number) => `/dashboard/subscriber/ai-agents/logs-3/${id}`,
     },
     notFound: "/404"
 };

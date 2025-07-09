@@ -1,3 +1,4 @@
+import { useGetEnrichedCompaniesForAgentQuery } from '@/store/api/agentNodeApi';
 import { MenuItem, Chip, Menu, } from '@mui/material';
 
 import Table from '@mui/material/Table';
@@ -7,6 +8,7 @@ import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import { useState } from 'react';
+import { useParams } from 'react-router-dom';
 
 function createData(
     date: string,
@@ -34,6 +36,10 @@ const rows = [
 
 
 const AiAgentLogs3 = () => {
+    const { id } = useParams<{ id: string }>();
+    const { data: enrichedCompanies, isLoading, error } = useGetEnrichedCompaniesForAgentQuery(id!);
+    console.log({ enrichedCompanies, isLoading, error })
+
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const open = Boolean(anchorEl);
     const userDropdownClick = (event: React.MouseEvent<HTMLButtonElement>) => {

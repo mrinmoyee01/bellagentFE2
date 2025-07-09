@@ -1,7 +1,7 @@
 import { apiSlice } from "@/store/slices/apiSlice";
 import type { ApiResponse } from "@/types";
 import { API_AGENT_NODE_PATHS } from "@/configs/endpoints";
-import type { iAgentNode, iCreateAgentNodeRequest, iUpdateAgentNodeRequest } from "@/types/agentNodeTypes";
+import type { iAgentNode, iCreateAgentNodeRequest, iEnrichedCompany, iUpdateAgentNodeRequest } from "@/types/agentNodeTypes";
 
 export const agentNodeApi = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
@@ -71,6 +71,19 @@ export const agentNodeApi = apiSlice.injectEndpoints({
             },
             invalidatesTags: (_res, _err, id) => [{ type: "AgentNode" as const, id }],
         }),
+
+        getEnrichedCompaniesForAgent: builder.query<iEnrichedCompany[], string>({
+            query: (agentId) => ({
+                url: API_AGENT_NODE_PATHS.GET_ENRICHED_COMPANIES(agentId).path,
+                method: API_AGENT_NODE_PATHS.GET_ENRICHED_COMPANIES(agentId).method,
+            }),
+            transformResponse: (res: ApiResponse<iEnrichedCompany[]>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            providesTags: (_res, _err, agentId) => [{ type: "AgentNode" as const, id: agentId }],
+        }),
+
     }),
 });
 
@@ -80,4 +93,5 @@ export const {
     useCreateAgentNodeMutation,
     useUpdateAgentNodeMutation,
     useDeleteAgentNodeMutation,
+    useGetEnrichedCompaniesForAgentQuery,
 } = agentNodeApi;

@@ -2,8 +2,10 @@ import { useGetAiAgentsQuery, useDeleteAiAgentMutation } from "@/store/api/aiAge
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ConfirmationModal } from "@/components";
+import { pagePaths } from "@/configs/pagePaths";
 
 const AiAgentListPage = () => {
+
   const navigate = useNavigate();
 
   const { data: agents = [], isLoading, isError, refetch } = useGetAiAgentsQuery();
@@ -43,6 +45,10 @@ const AiAgentListPage = () => {
     }
   };
 
+  const handlePreview = (id: string) => {
+    navigate(pagePaths.aiAgent.showLogs3(id));
+  }
+
   useEffect(() => {
     function onClickOutside(e: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
@@ -53,7 +59,6 @@ const AiAgentListPage = () => {
     document.addEventListener("click", onClickOutside);
     return () => document.removeEventListener("click", onClickOutside);
   }, []);
-
 
   // if (isLoading) return <div className="p-8">Loading agents…</div>;
   if (isError) return <div className="p-8 text-red-600">Failed to load agents.</div>;
@@ -119,7 +124,7 @@ const AiAgentListPage = () => {
                               <img src="/images/icons/edit-icon.svg" alt="" className="w-3.5 mr-1.5" />
                               <span>Edit</span>
                             </button>
-                            <button className="flex w-full items-center text-xs text-gray-600 px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 first:rounded-t-[10px] last:rounded-b-[10px] outline-none">
+                            <button type="button" onClick={() => handlePreview(aa.id)} className="flex w-full items-center text-xs text-gray-600 px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 first:rounded-t-[10px] last:rounded-b-[10px] outline-none">
                               <img src="/images/icons/preview-icon.svg" alt="" className="w-3.5 mr-1.5" />
                               <span>Preview</span>
                             </button>
@@ -141,7 +146,7 @@ const AiAgentListPage = () => {
                   <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
                   <div className="flex items-center gap-2">
                     <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Edit</button>
-                    <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Preview</button>
+                    <button onClick={() => handlePreview(aa.id)} type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Preview</button>
                   </div>
                 </div>
               </div>

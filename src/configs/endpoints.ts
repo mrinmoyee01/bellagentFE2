@@ -152,4 +152,5 @@ export const API_AGENT_NODE_PATHS = {
     GET_ONE: (id: string) => ({ path: `/template-engine/agent-nodes/${id}`, method: "GET" }),
     UPDATE: (id: string) => ({ path: `/template-engine/agent-nodes/${id}`, method: "PATCH" }),
     DELETE: (id: string) => ({ path: `/template-engine/agent-nodes/${id}`, method: "DELETE" }),
+    GET_ENRICHED_COMPANIES: (id: string) => ({ path: `/template-engine/agent-nodes/${id}/enriched-companies`, method: "GET", }),
 } as const;

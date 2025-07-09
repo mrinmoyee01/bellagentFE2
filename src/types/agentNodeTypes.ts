@@ -28,3 +28,15 @@ export interface iUpdateAgentNodeRequest {
     isActive?: boolean;
     config?: Record<string, any>;
 }
+
+
+export interface iEnrichedCompany {
+    company_name: string;
+    link: string;
+    enrichedData?: Record<string, any>;
+    crmSync?: {
+        status: string;
+        response: any;
+    };
+    error?: string;
+}
