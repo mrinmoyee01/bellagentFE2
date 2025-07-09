@@ -44,7 +44,7 @@ interface DagEngineCoreProps {
     nodes: any[];
     setNodes: any;
     onNodesChange: any;
-    channelOptions: any[];
+    channelOptions?: any[];
 }
 
 export const DagEngineCore = ({ nodes, setNodes, onNodesChange, channelOptions }: DagEngineCoreProps) => {
@@ -124,7 +124,7 @@ export const DagEngineCore = ({ nodes, setNodes, onNodesChange, channelOptions }
                                 ...n,
                                 data: {
                                     ...n.data,
-                                    channelOptions: channelOptions.map(opt => ({
+                                    channelOptions: channelOptions?.map(opt => ({
                                         ...opt,
                                         status: opt.status, // ✅ propagate status into dropdown data
                                     }))

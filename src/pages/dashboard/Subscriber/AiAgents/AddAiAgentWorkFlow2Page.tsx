@@ -7,20 +7,17 @@ import 'intro.js/introjs.css';
 import { pagePaths } from '@/configs/pagePaths';
 import type { Integration } from '@integration-app/sdk';
 import { IntegrationAppClient } from "@integration-app/sdk";
-import { WhatsAppLoginDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/WhatsAppLoginDialog.tsx";
 import { AutomateCrmDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateCrmDialog.tsx";
 import { QualifiedDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/QualifiedDialog.tsx";
-import { ConfigureAnalyzerDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/ConfigureAnalyzerDialog.tsx";
 import { DagEngineCore } from "@/pages/dashboard/Subscriber/AiAgents/components/DagEngineCore.tsx";
 import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
 import introJs from "intro.js";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 import { useGenerateCustomerTokenMutation } from '@/store/api/integrationAppApi';
 import { useCreateAgentNodeMutation } from '@/store/api/agentNodeApi';
-import { useCreateTemplateQuestionMutation } from '@/store/api/templateQuestionApi';
 import DeploySuccessModal from './components/DeploySuccessModal';
 import MapCrmModal from './components/MapCrmModal';
-import { NODE_STATUS, predefinedCustomChannels } from '@/helpers/constants';
+import { NODE_STATUS } from '@/helpers/constants';
 import { EnrichWithLinkedInInsightModal } from './components/EnrichWithLinkedInInsightModal';
 import { EnrichWithLinkedInInsightTableModal } from './components/EnrichWithLinkedInInsightTableModal';
 import { LeadPreviewModal } from './components/LeadPreviewModal';
@@ -30,15 +27,6 @@ import UploadGoogleSheet from './components/UploadGoogleSheet';
 import { SummarizeAndScoreCompanyWithAi } from './components/SummarizeAndScoreCompanyWithAi';
 import { useAnalyzeCompaniesLeadMutation } from '@/store/api/aiApis';
 
-const template1ChannelKeys = [
-    'whatsapp',
-    'facebook',
-    'messenger',
-    'instagram',
-    'gmail',
-    'website_chatbot',
-];
-
 
 const AddAiAgentWorkFlow2Page = () => {
     const { id } = useParams<{ id: string }>();
@@ -46,27 +34,29 @@ const AddAiAgentWorkFlow2Page = () => {
     const templateId = new URLSearchParams(location.search).get("templateId")!;
     const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
-    const [createTemplateQuestion] = useCreateTemplateQuestionMutation();
     const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([])
 
     const [selectedChannel] = useState<string>('');
     const [channelError, setChannelError] = useState<string | null>(null);
     const [dialogStates, setDialogStates] = useState({
-        inputChannel: false,
-        configure: false,
-        crm: false,
-        record: false,
+        uploadGoogleSheet: false,
+        pasteLink: false,
+        mannualEntry: false,
+        enrichInsight: false,
+        scoringWithAi: false,
+        syncCRM: false,
         qualified: false,
         deployment: false,
-        mapCrmData: false,
     });
     const [nodeStatus, setNodeStatus] = useState({
-        inputChannel: false,
-        configure: false,
-        crm: false,
+        uploadGoogleSheet: false,
+        pasteLink: false,
+        mannualEntry: false,
+        enrichInsight: false,
+        scoringWithAi: false,
+        syncCRM: false,
         qualified: false,
         deployment: false,
-        mapCrmData: false,
     });
 
     const [previewLeadData, setPreviewLeadData] = useState<{ company_name: string, link: string }[]>([])
@@ -90,10 +80,8 @@ const AddAiAgentWorkFlow2Page = () => {
 
 
     const integrationApp = new IntegrationAppClient({ fetchToken });
-
-
     const [loading, setLoading] = useState<boolean>(true);
-    const [channelOptions, setChannelOptions] = useState<any[]>([]);
+
     const [nodes, setNodes] = useState<Node[]>([
         {
             id: '1',
@@ -178,59 +166,6 @@ const AddAiAgentWorkFlow2Page = () => {
     );
 
 
-    const waitForIntegrationIframeLoad = (): Promise<void> => {
-        return new Promise((resolve) => {
-            const checkIframe = () => {
-                const iframe = document.getElementById('__integration-app-popup') as HTMLIFrameElement;
-                if (iframe) {
-                    if (iframe.contentWindow?.document.readyState === 'complete') {
-                        resolve();
-                    } else {
-                        iframe.onload = () => resolve();
-                    }
-                } else {
-                    requestAnimationFrame(checkIframe);
-                }
-            };
-            checkIframe();
-        });
-    };
-    const handleConnect = async (integrationId: string, channelKey?: string) => {
-        setLoading(true);
-        await integrationApp.integration(integrationId).open({
-            onClose: async () => {
-                console.log('Integration UI closed')
-                console.log(channelKey)
-                try {
-                    const conns = await integrationApp.connections.find({ integrationId });
-                    const active = conns.items.find((c) => !c.disconnected);
-                    if (active) {
-                        try {
-                            await createAgentNode({
-                                templateId,
-                                agentId: id!,
-                                nodeOrder: 1,
-                                isActive: true,
-                                config: active,
-                                nodeCatalogId: "f6eda2cb-bf29-4fde-9bb9-d006cffe9cb2",  //"key": "select_channel",
-                            }).unwrap();
-                            console.log("✅ 1st Node is Created:");
-                            handleDialogSubmit('inputChannel')
-                        } catch (err) {
-                            console.error("❌ Failed to create agent node:", err);
-                        }
-                    }
-                    console.log("{ active, conns }:", { active, conns });
-                } catch (err) {
-                    console.error("Failed to fetch Gmail config:", err);
-                }
-            },
-        });
-        await waitForIntegrationIframeLoad();
-
-        setLoading(false);
-    };
-
     const handleDialogSubmit = (key: keyof typeof nodeStatus) => {
         setNodeStatus((prev) => ({ ...prev, [key]: true }));
         setDialogStates((prev) => ({ ...prev, [key]: false }));
@@ -251,24 +186,6 @@ const AddAiAgentWorkFlow2Page = () => {
         try {
             const { items } = await integrationApp.integrations.find({ limit: 10 });
             setAllIntegrationChannels(items)
-
-            const integrationAppChannels = items.map((item) => {
-                return {
-                    label: item.name,
-                    value: item.key,
-                    type: 'integration_app',
-                    icon: item.logoUri,
-                    onClick: () => handleConnect(item.id, item.key.toLowerCase()),
-                };
-            })
-
-            const allChannels = [...predefinedCustomChannels, ...integrationAppChannels];
-
-            const filteredAndSorted = template1ChannelKeys
-                .map((key) => allChannels.find((channel) => channel.value === key))
-                .filter(Boolean); // remove any undefined values
-
-            setChannelOptions(filteredAndSorted);
         } catch (err) {
             console.error('Couldn’t load integrations', err);
         } finally {
@@ -277,12 +194,16 @@ const AddAiAgentWorkFlow2Page = () => {
     };
 
     useEffect(() => {
+        loadChannels();
+    }, []);
+
+
+
+    useEffect(() => {
         nodeStatusRef.current = nodeStatus
     }, [nodeStatus])
 
-    useEffect(() => {
-        loadChannels();
-    }, []);
+
 
     useEffect(() => {
         if (loading || hasRunIntro.current) return;
@@ -391,56 +312,12 @@ const AddAiAgentWorkFlow2Page = () => {
                     </div>
                     <div className="flex flex-col h-full justify-center flex-1 items-center relative z-1">
                         <div className="w-full relative">
-                            <DagEngineCore nodes={nodes} setNodes={setNodes} onNodesChange={onNodesChange} channelOptions={channelOptions} />
+                            <DagEngineCore nodes={nodes} setNodes={setNodes} onNodesChange={onNodesChange} />
                         </div>
                     </div>
                 </div>
             )}
 
-            {/* DIALOGS */}
-            <WhatsAppLoginDialog open={dialogStates.inputChannel} onClose={() => setDialogStates((d) => ({ ...d, inputChannel: false }))} onSubmit={() => handleDialogSubmit('inputChannel')} />
-
-            <ConfigureAnalyzerDialog
-                open={dialogStates.configure}
-                onClose={() => setDialogStates((d) => ({ ...d, configure: false }))}
-                onSubmit={async (formData) => {
-                    // handleDialogSubmit('configure')
-                    try {
-                        // ➋ first create the TemplateQuestion
-                        const tq = await createTemplateQuestion({
-                            template_id: templateId,
-                            agent_id: id!,
-                            question: formData.questions
-                        }).unwrap();
-
-                        // const industryName = industries.find(i => i.id === formData.industry)?.name || "";
-                        const node = await createAgentNode({
-                            templateId,
-                            agentId: id!,
-                            nodeCatalogId: "8ac0f476-71d3-4c0d-8656-587580ba0510",
-                            nodeOrder: 2,
-                            isActive: true,
-                            config: {
-                                api_url: "https://py-staging.bellagent.ai/api/v1/qualify-lead",
-                                prompt: formData.prompt,
-                                icp_questions: formData.questions,
-                                positive_scenarios: formData.trainPositive.split("\n"),
-                                negative_scenarios: formData.trainNegative.split("\n"),
-                                industry: formData.industry,
-                            }
-                        }).unwrap();
-
-                        handleDialogSubmit('configure');
-
-
-                        console.log("✔️ Created TQ:", tq);
-                        console.log("✔️ Created AgentNode:", node);
-
-                    } catch (error) {
-                        console.error("❌ Error on submit:", error);
-                    }
-                }}
-            />
 
             <AutomateCrmDialog
                 options={allIntegrationChannels
@@ -476,7 +353,6 @@ const AddAiAgentWorkFlow2Page = () => {
                                                 crmData: active,
                                             },
                                         }).unwrap();
-                                        handleDialogSubmit('crm');
                                         setNodes(prevNodes =>
                                             prevNodes.map(node =>
                                                 node.id === '4'
@@ -532,7 +408,7 @@ const AddAiAgentWorkFlow2Page = () => {
                 }}
             />
 
-            <MapCrmModal open={dialogStates.mapCrmData} onClose={() => setDialogStates((d) => ({ ...d, mapCrmData: false }))} onSubmit={() => { }} />
+            <MapCrmModal open={false} onClose={() => { }} onSubmit={() => { }} />
 
             <EnrichWithLinkedInInsightModal
                 open={modal.type === 'enrichInsight'}
