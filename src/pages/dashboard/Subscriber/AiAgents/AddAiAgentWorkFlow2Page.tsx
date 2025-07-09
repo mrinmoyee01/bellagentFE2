@@ -585,10 +585,17 @@ const AddAiAgentWorkFlow2Page = () => {
             />}
 
             <MannualEntryModal open={modal.type === 'mannualEntry'}
-             onClose={() => setModal({})}
-               onSubmit={(companyList) => {
+                onClose={() => setModal({})}
+                onSubmit={(companyList) => {
                     setPreviewLeadData(companyList)
                     setModal({ type: 'enrichInsight' })
+                    setNodes(prevNodes =>
+                        prevNodes.map(node =>
+                            node.id === '1'
+                                ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
+                                : node
+                        )
+                    );
                 }}
             />
 
