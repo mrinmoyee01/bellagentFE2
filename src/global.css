@@ -870,3 +870,11 @@ html.light {
 .MuiTable-root .MuiTableRow-root .MuiTableCell-body:last-child{
     @apply rounded-tr-[10px] rounded-br-[10px];
 }
+
+
+.MuiChip-root.MuiChip-filled:not(.MuiChip-colorSuccess) {
+    @apply dark:bg-gray-700;
+}
+.MuiChip-filled:not(.MuiChip-colorSuccess) .MuiChip-label{
+    @apply dark:text-white;
+}
