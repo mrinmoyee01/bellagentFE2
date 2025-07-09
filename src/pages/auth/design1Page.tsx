@@ -1220,7 +1220,7 @@ Please analyze the following message and determine the sender's intent, interest
                                 </div>
                             </div>
                             <h2 className="text-gray-900 dark:text-gray-100 text-[22px] md:text-[28px] font-semibold text-center mt-8">Document Uploading Please Weight!</h2>
-                            <span className="block text-sm text-[#8E8E8E] dark:text-gray-200 text-center mt-3">Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. </span>
+                            <span className="block text-sm text-[#8E8E8E] dark:text-gray-200 text-center mt-3">Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged.</span>
                         </div>
                     </div>
                 </DialogContent>
