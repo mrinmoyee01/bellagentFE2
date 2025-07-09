@@ -167,7 +167,6 @@ const AddAiAgentWorkFlow2Page = () => {
                 onThreeDots: async () => {
                     navigate(pagePaths.aiAgent.addDeployment2(id!));
                 },
-                status: NODE_STATUS.PENDING,
             },
             className: 'qualified-lead-conversion-2'
         }
@@ -478,6 +477,13 @@ const AddAiAgentWorkFlow2Page = () => {
                                             },
                                         }).unwrap();
                                         handleDialogSubmit('crm');
+                                        setNodes(prevNodes =>
+                                            prevNodes.map(node =>
+                                                node.id === '4'
+                                                    ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
+                                                    : node
+                                            )
+                                        );
                                         console.log("✅ Agent Node Created:", created);
                                     } catch (err) {
                                         console.error("❌ Failed to create agent node:", err);
@@ -546,6 +552,14 @@ const AddAiAgentWorkFlow2Page = () => {
                         }).unwrap();
                         setEnrichedCompanies(resp.enrichedCompanies)
                         setModal({ type: 'companyListTableWithDetails' })
+                        setNodes(prevNodes =>
+                            prevNodes.map(node =>
+                                node.id === '2'
+                                    ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
+                                    : node
+                            )
+                        );
+
                     } catch (err) {
                         console.error("❌ Failed to add preview node:", err);
                     }
@@ -584,6 +598,13 @@ const AddAiAgentWorkFlow2Page = () => {
                         }).unwrap();
                         setEnrichedCompaniesFromAi(resp.enriched_companies)
                         setModal({})
+                        setNodes(prevNodes =>
+                            prevNodes.map(node =>
+                                node.id === '3'
+                                    ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
+                                    : node
+                            )
+                        );
                         // setModal({ type: 'syncCRM', data: resp });
                     } catch (err) {
                         console.error("⚠️ scoring failed", err);
