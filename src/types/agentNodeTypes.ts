@@ -31,12 +31,21 @@ export interface iUpdateAgentNodeRequest {
 
 
 export interface iEnrichedCompany {
-    company_name: string;
-    link: string;
-    enrichedData?: Record<string, any>;
+    status: string; // "success" | "failed" | etc
     crmSync?: {
-        status: string;
+        status: string; // "success" | "failed" | etc
         response: any;
     };
-    error?: string;
+    lead_data: {
+        summary: string[];
+        company_data: {
+            industry?: string;
+            company_name: string;
+            company_size?: string;
+        };
+        priority_score: number;
+        confidence_score: number;
+        qualification_status: string; // "Qualified" | "Unqualified" | etc
+    };
+    processed: boolean;
 }

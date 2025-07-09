@@ -1,3 +1,4 @@
+import SectionLazyLoader from '@/components/SectionLazyLoader';
 import { useGetEnrichedCompaniesForAgentQuery } from '@/store/api/agentNodeApi';
 import { MenuItem, Chip, Menu, } from '@mui/material';
 
@@ -10,35 +11,9 @@ import TableRow from '@mui/material/TableRow';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 
-function createData(
-    date: string,
-    time: string,
-    company: string,
-    industry: string,
-    size: string,
-    executivesFound: string,
-    syncedCRM: string,
-    priorityScore: string,
-    enrichmentStatus: string,
-    summary: string,
-) {
-    return { date, time, company, industry, size, executivesFound, syncedCRM, priorityScore, enrichmentStatus, summary };
-}
-
-const rows = [
-    createData('2025 Jun 09', '10:10', 'CloudPulse', 'SaaS', '120', 'CTO, CEO', 'Yes', '89', 'Complete', 'B2B SaaS with AI focus, growing rapidly'),
-    createData('2025 Jun 09', '10:10', 'CloudPulse', 'SaaS', '120', 'CTO, CEO', 'Yes', '89', 'Complete', 'B2B SaaS with AI focus, growing rapidly'),
-    createData('2025 Jun 09', '10:10', 'CloudPulse', 'SaaS', '120', 'CTO, CEO', 'Yes', '89', 'Complete', 'B2B SaaS with AI focus, growing rapidly'),
-    createData('2025 Jun 09', '10:10', 'CloudPulse', 'SaaS', '120', 'CTO, CEO', 'Yes', '89', 'Complete', 'B2B SaaS with AI focus, growing rapidly'),
-    createData('2025 Jun 09', '10:10', 'CloudPulse', 'SaaS', '120', 'CTO, CEO', 'Yes', '89', 'Complete', 'B2B SaaS with AI focus, growing rapidly'),
-    createData('2025 Jun 09', '10:10', 'CloudPulse', 'SaaS', '120', 'CTO, CEO', 'Yes', '89', 'Complete', 'B2B SaaS with AI focus, growing rapidly'),
-];
-
-
 const AiAgentLogs3 = () => {
     const { id } = useParams<{ id: string }>();
-    const { data: enrichedCompanies, isLoading, error } = useGetEnrichedCompaniesForAgentQuery(id!);
-    console.log({ enrichedCompanies, isLoading, error })
+    const { data: enrichedCompanies, isLoading } = useGetEnrichedCompaniesForAgentQuery(id!);
 
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const open = Boolean(anchorEl);
@@ -47,13 +22,18 @@ const AiAgentLogs3 = () => {
     };
     const handleClose = () => setAnchorEl(null);
 
+    if (isLoading)
+        return (<div className="min-h-[400px] flex items-center justify-center">
+            <SectionLazyLoader />
+        </div>)
+
     return (
         <>
             <div className="flex items-center border-b-1 border-b-gray-200 pb-5">
                 <h2 className="text-gray-900 text-lg font-semibold pr-4">LinkedIn Lead Researcher</h2>
                 <div className="ml-auto inline-flex items-start gap-2">
                     <select className="w-28 h-11 px-2 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        <option value="">Short By</option>
+                        <option value="">Sort By</option>
                         <option value="">Ascending</option>
                         <option value="">Descending</option>
                     </select>
@@ -66,6 +46,7 @@ const AiAgentLogs3 = () => {
                     <TableHead>
                         <TableRow>
                             <TableCell>Timestamp</TableCell>
+
                             <TableCell>Company</TableCell>
                             <TableCell>Industry</TableCell>
                             <TableCell>Size</TableCell>
@@ -78,36 +59,35 @@ const AiAgentLogs3 = () => {
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {rows.map((row) => (
-                            <TableRow>
+                        {enrichedCompanies?.map((item, idx) => {
+
+                            const lead = item.lead_data || {};
+                            const company = lead.company_data?.company_name || "N/A";
+                            const industry = lead.company_data?.industry || "N/A";
+                            const size = lead.company_data?.company_size || "N/A";
+                            const executivesFound = "N/A";
+                            const syncedCRM = item.crmSync?.status === "success" ? "Yes" : "No";
+                            const priorityScore = lead.priority_score ?? "N/A";
+                            const enrichmentStatus = item.processed ? "Complete" : "Pending";
+                            const summary = Array.isArray(lead.summary) ? lead.summary.join(' ') : "N/A";
+
+                            return <TableRow key={idx}>
+                                <TableCell> {'row.date'} <Chip label={'row.time'} className="mt-1" /> </TableCell>
+
+                                <TableCell>{company}</TableCell>
+                                <TableCell>{industry}</TableCell>
+                                <TableCell>{size}</TableCell>
+                                <TableCell>{executivesFound}</TableCell>
+
                                 <TableCell>
-                                    {row.date}
-                                    <Chip label={row.time} className="mt-1" />
+                                    <Chip label={syncedCRM} color={syncedCRM === "Yes" ? "success" : "warning"} />
                                 </TableCell>
+                                <TableCell>{priorityScore}</TableCell>
                                 <TableCell>
-                                    {row.company}
+                                    <Chip label={enrichmentStatus} color={enrichmentStatus === "Complete" ? "success" : "warning"} />
                                 </TableCell>
-                                <TableCell>
-                                    {row.industry}
-                                </TableCell>
-                                <TableCell>
-                                    {row.size}
-                                </TableCell>
-                                <TableCell>
-                                    {row.executivesFound}
-                                </TableCell>
-                                <TableCell>
-                                    <Chip label={row.syncedCRM} color="success" />
-                                </TableCell>
-                                <TableCell>
-                                    {row.priorityScore}
-                                </TableCell>
-                                <TableCell>
-                                    <Chip label={row.enrichmentStatus} color="success" />
-                                </TableCell>
-                                <TableCell>
-                                    {row.summary}
-                                </TableCell>
+
+                                <TableCell className="max-w-[250px] whitespace-pre-wrap">{summary}</TableCell>
                                 <TableCell>
                                     <button
                                         className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
@@ -125,14 +105,13 @@ const AiAgentLogs3 = () => {
                                         anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
                                         transformOrigin={{ vertical: "bottom", horizontal: "right" }}
                                     >
-                                        <MenuItem>Menu - 1</MenuItem>
-                                        <MenuItem>Menu - 2</MenuItem>
-                                        <MenuItem>Menu - 3</MenuItem>
-                                        <MenuItem>Menu - 4</MenuItem>
+                                        <MenuItem>Option - 1</MenuItem>
+                                        <MenuItem>Option - 2</MenuItem>
+                                        <MenuItem>Option - 3</MenuItem>
                                     </Menu>
                                 </TableCell>
                             </TableRow>
-                        ))}
+                        })}
                     </TableBody>
                 </Table>
             </TableContainer>
