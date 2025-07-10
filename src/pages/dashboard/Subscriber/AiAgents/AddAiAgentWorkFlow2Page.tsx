@@ -8,14 +8,12 @@ import { pagePaths } from '@/configs/pagePaths';
 import type { Integration } from '@integration-app/sdk';
 import { IntegrationAppClient } from "@integration-app/sdk";
 import { AutomateCrmDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateCrmDialog.tsx";
-import { QualifiedDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/QualifiedDialog.tsx";
 import { DagEngineCore } from "@/pages/dashboard/Subscriber/AiAgents/components/DagEngineCore.tsx";
 import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
 import introJs from "intro.js";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 import { useGenerateCustomerTokenMutation } from '@/store/api/integrationAppApi';
 import { useCreateAgentNodeMutation } from '@/store/api/agentNodeApi';
-import DeploySuccessModal from './components/DeploySuccessModal';
 import MapCrmModal from './components/MapCrmModal';
 import { NODE_STATUS } from '@/helpers/constants';
 import { EnrichWithLinkedInInsightModal } from './components/EnrichWithLinkedInInsightModal';
@@ -28,6 +26,23 @@ import { SummarizeAndScoreCompanyWithAi } from './components/SummarizeAndScoreCo
 import { useAnalyzeCompaniesLeadMutation } from '@/store/api/aiApis';
 
 
+const ALL_MODAL_TYPES = {
+    PASTE_LINK: 'PASTE_LINK',
+    MANNUAL_ENTRY: 'MANNUAL_ENTRY',
+    UPLOAD_GOOGLE_SHEET: 'UPLOAD_GOOGLE_SHEET',
+
+    PREVIEW_LEADS: 'PREVIEW_LEADS',
+
+    ENRICH_INSIGHT: 'ENRICH_INSIGHT',
+    COMPANY_LIST_TABLE_WITH_DETAILS: 'COMPANY_LIST_TABLE_WITH_DETAILS',
+    SCORING_WITH_AI: 'SCORING_WITH_AI',
+
+    SYNC_CRM: 'SYNC_CRM',
+} as const;
+
+export type ModalTypes = typeof ALL_MODAL_TYPES[keyof typeof ALL_MODAL_TYPES];
+
+
 const AddAiAgentWorkFlow2Page = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
@@ -36,27 +51,19 @@ const AddAiAgentWorkFlow2Page = () => {
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
     const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([])
 
-    const [selectedChannel] = useState<string>('');
     const [channelError, setChannelError] = useState<string | null>(null);
-    const [dialogStates, setDialogStates] = useState({
-        uploadGoogleSheet: false,
-        pasteLink: false,
-        mannualEntry: false,
-        enrichInsight: false,
-        scoringWithAi: false,
-        syncCRM: false,
-        qualified: false,
-        deployment: false,
-    });
-    const [nodeStatus, setNodeStatus] = useState({
-        uploadGoogleSheet: false,
-        pasteLink: false,
-        mannualEntry: false,
-        enrichInsight: false,
-        scoringWithAi: false,
-        syncCRM: false,
-        qualified: false,
-        deployment: false,
+    const [completedModals, setCompletedModals] = useState<{ [K in ModalTypes]: boolean }>({
+        PASTE_LINK: false,
+        MANNUAL_ENTRY: false,
+        UPLOAD_GOOGLE_SHEET: false,
+
+        PREVIEW_LEADS: false,
+
+        ENRICH_INSIGHT: false,
+        COMPANY_LIST_TABLE_WITH_DETAILS: false,
+        SCORING_WITH_AI: false,
+
+        SYNC_CRM: false,
     });
 
     const [previewLeadData, setPreviewLeadData] = useState<{ company_name: string, link: string }[]>([])
@@ -64,13 +71,9 @@ const AddAiAgentWorkFlow2Page = () => {
     const [enrichedCompaniesFromAi, setEnrichedCompaniesFromAi] = useState<any>([]);
     const [analyzeCompaniesLead,] = useAnalyzeCompaniesLeadMutation();
 
-    const [modal, setModal] = useState<{ type?: string, data?: any }>({})
-
-    const nodeStatusRef = useRef(nodeStatus)
-
-
+    const [modal, setModal] = useState<{ type?: ModalTypes, data?: any }>({})
+    const modalStatusRef = useRef(completedModals)
     const hasRunIntro = useRef<boolean>(false);
-
 
 
     const fetchToken = useCallback(async (): Promise<string> => {
@@ -91,10 +94,10 @@ const AddAiAgentWorkFlow2Page = () => {
                 label: 'Loads Prospects',
                 text: '',
                 dropdownOptions: [
-                    { label: 'Upload a file', onClick: () => setModal({ type: 'uploadGoogleSheet' }) },
-                    { label: 'Paste a link', onClick: () => setModal({ type: 'pasteLink' }) },
-                    { label: 'Connect a CRM', onClick: () => setModal({ type: 'uploadGoogleSheet' }) },
-                    { label: 'Mannual Entry', onClick: () => setModal({ type: 'mannualEntry' }) },
+                    { label: 'Upload a file', onClick: () => setModal({ type: ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET }) },
+                    { label: 'Paste a link', onClick: () => setModal({ type: ALL_MODAL_TYPES.PASTE_LINK }) },
+                    { label: 'Connect a CRM', onClick: () => setModal({ type: ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET }) },
+                    { label: 'Mannual Entry', onClick: () => setModal({ type: ALL_MODAL_TYPES.MANNUAL_ENTRY }) },
                 ],
                 onThreeDots: () => {
                     console.log('dropdwon selected')
@@ -111,7 +114,10 @@ const AddAiAgentWorkFlow2Page = () => {
                 label: 'Enrich With Linked In Insights',
                 text: '',
                 onThreeDots: () => {
-                    setModal({ type: 'enrichInsight' })
+                    const { UPLOAD_GOOGLE_SHEET, MANNUAL_ENTRY, PASTE_LINK, PREVIEW_LEADS } = modalStatusRef.current
+                    if ((UPLOAD_GOOGLE_SHEET || MANNUAL_ENTRY || PASTE_LINK) && PREVIEW_LEADS) {
+                        setModal({ type: ALL_MODAL_TYPES.ENRICH_INSIGHT })
+                    }
                 },
                 status: NODE_STATUS.PENDING,
             },
@@ -125,7 +131,10 @@ const AddAiAgentWorkFlow2Page = () => {
                 label: 'Let Ai Summarize & Score Company',
                 text: '',
                 onThreeDots: () => {
-                    setModal({ type: 'scoringWithAi' })
+                    const { ENRICH_INSIGHT } = modalStatusRef.current
+                    if (ENRICH_INSIGHT) {
+                        setModal({ type: ALL_MODAL_TYPES.SCORING_WITH_AI })
+                    }
                 },
                 status: NODE_STATUS.PENDING,
             },
@@ -139,7 +148,10 @@ const AddAiAgentWorkFlow2Page = () => {
                 text: '',
                 label: 'Sync to CRM',
                 onThreeDots: () => {
-                    setModal({ type: 'syncCRM' })
+                    const { SCORING_WITH_AI } = modalStatusRef.current
+                    if (SCORING_WITH_AI) {
+                        setModal({ type: ALL_MODAL_TYPES.SYNC_CRM })
+                    }
                 },
                 status: NODE_STATUS.PENDING,
             },
@@ -153,7 +165,11 @@ const AddAiAgentWorkFlow2Page = () => {
                 text: '',
                 label: 'Deploy',
                 onThreeDots: async () => {
-                    navigate(pagePaths.aiAgent.addDeployment2(id!));
+
+                    const { SYNC_CRM } = modalStatusRef.current
+                    if (SYNC_CRM) {
+                        navigate(pagePaths.aiAgent.addDeployment2(id!));
+                    }
                 },
             },
             className: 'qualified-lead-conversion-2'
@@ -166,20 +182,15 @@ const AddAiAgentWorkFlow2Page = () => {
     );
 
 
-    const handleDialogSubmit = (key: keyof typeof nodeStatus) => {
-        setNodeStatus((prev) => ({ ...prev, [key]: true }));
-        setDialogStates((prev) => ({ ...prev, [key]: false }));
-    };
-
     const handleStart = () => {
-        const allDone = Object.values(nodeStatus).every(Boolean);
-        if (!selectedChannel) setChannelError('Please select a connector channel before proceeding.');
+        // const allDone = Object.values(nodeStatus).every(Boolean);
+        // if (!selectedChannel) setChannelError('Please select a connector channel before proceeding.');
 
-        if (!allDone || !selectedChannel) {
-            return;
-        }
-        setChannelError(null);
-        navigate(`${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
+        // if (!allDone || !selectedChannel) {
+        //     return;
+        // }
+        // setChannelError(null);
+        // navigate(`${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
     };
 
     const loadChannels = async () => {
@@ -200,8 +211,8 @@ const AddAiAgentWorkFlow2Page = () => {
 
 
     useEffect(() => {
-        nodeStatusRef.current = nodeStatus
-    }, [nodeStatus])
+        modalStatusRef.current = completedModals
+    }, [completedModals])
 
 
 
@@ -319,6 +330,145 @@ const AddAiAgentWorkFlow2Page = () => {
             )}
 
 
+            <UploadGoogleSheet
+                open={modal.type === ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET}
+                onClose={() => setModal({})}
+                onSubmit={(companyList) => {
+                    setPreviewLeadData(companyList)
+                    setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS })
+                    setNodes(prevNodes =>
+                        prevNodes.map(node =>
+                            node.id === '1'
+                                ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
+                                : node
+                        )
+                    );
+                    setCompletedModals(prev => ({ ...prev, UPLOAD_GOOGLE_SHEET: true }))
+                }}
+            />
+
+
+            <PasteLinkModal
+                open={modal.type === ALL_MODAL_TYPES.PASTE_LINK}
+                onClose={() => setModal({})}
+                onSubmit={(companyList) => {
+                    setPreviewLeadData(companyList)
+                    setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS })
+                    setNodes(prevNodes =>
+                        prevNodes.map(node =>
+                            node.id === '1'
+                                ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
+                                : node
+                        )
+                    );
+                    setCompletedModals(prev => ({ ...prev, PASTE_LINK: true }))
+                }}
+            />
+
+
+            <MannualEntryModal open={modal.type === ALL_MODAL_TYPES.MANNUAL_ENTRY}
+                onClose={() => setModal({})}
+                onSubmit={(companyList) => {
+                    setPreviewLeadData(companyList)
+                    setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS })
+                    setNodes(prevNodes =>
+                        prevNodes.map(node =>
+                            node.id === '1'
+                                ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
+                                : node
+                        )
+                    );
+                    setCompletedModals(prev => ({ ...prev, MANNUAL_ENTRY: true }))
+                }}
+            />
+
+
+            {modal.type === ALL_MODAL_TYPES.PREVIEW_LEADS && <LeadPreviewModal
+                open={modal.type === ALL_MODAL_TYPES.PREVIEW_LEADS}
+                onClose={() => setModal({})}
+                data={previewLeadData}
+                onSubmit={async () => {
+                    setModal({ type: ALL_MODAL_TYPES.ENRICH_INSIGHT })
+                    setCompletedModals(prev => ({ ...prev, PREVIEW_LEADS: true }))
+                }}
+            />}
+
+
+            <EnrichWithLinkedInInsightModal
+                open={modal.type === ALL_MODAL_TYPES.ENRICH_INSIGHT}
+                onClose={() => setModal({})}
+                onSubmit={async () => {
+                    try {
+                        const resp: any = await createAgentNode({
+                            templateId,
+                            agentId: id!,
+                            nodeOrder: 2,
+                            isActive: true,
+                            nodeCatalogKey: "template_3_enrich_with_linkedIn_insights",
+                            config: {
+                                companyList: previewLeadData,
+                                isRunTimeProcess: true,
+                            },
+                        }).unwrap();
+                        setEnrichedCompanies(resp.enrichedCompanies)
+                        setModal({ type: ALL_MODAL_TYPES.COMPANY_LIST_TABLE_WITH_DETAILS })
+                        setCompletedModals(prev => ({ ...prev, ENRICH_INSIGHT: true }))
+                        setNodes(prevNodes =>
+                            prevNodes.map(node =>
+                                node.id === '2'
+                                    ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
+                                    : node
+                            )
+                        );
+
+                    } catch (err) {
+                        console.error("❌ Failed to add preview node:", err);
+                    }
+
+                }}
+            />
+
+            <EnrichWithLinkedInInsightTableModal
+                open={modal.type === ALL_MODAL_TYPES.COMPANY_LIST_TABLE_WITH_DETAILS}
+                onClose={() => setModal({})}
+                data={enrichedCompanies}
+                onSubmit={async () => {
+                    setModal({ type: ALL_MODAL_TYPES.SCORING_WITH_AI })
+                    setCompletedModals(prev => ({ ...prev, COMPANY_LIST_TABLE_WITH_DETAILS: true }))
+
+                }}
+            />
+
+
+            <SummarizeAndScoreCompanyWithAi
+                open={modal.type === ALL_MODAL_TYPES.SCORING_WITH_AI}
+                onClose={() => setModal({})}
+                data={enrichedCompanies}
+
+                onSubmit={async (prompt) => {
+                    try {
+                        const resp = await analyzeCompaniesLead({
+                            message_content: prompt,
+                        }).unwrap();
+                        setEnrichedCompaniesFromAi(resp.enriched_companies)
+                        setModal({})
+                        setNodes(prevNodes =>
+                            prevNodes.map(node =>
+                                node.id === '3'
+                                    ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
+                                    : node
+                            )
+                        );
+                        setCompletedModals(prev => ({ ...prev, SCORING_WITH_AI: true }))
+                        // setModal({ type: 'syncCRM', data: resp });
+                    } catch (err) {
+                        console.error("⚠️ scoring failed", err);
+                    }
+                }}
+            />
+
+
+
             <AutomateCrmDialog
                 options={allIntegrationChannels
                     .filter((ac) => !!['hubspot', 'salesforce', 'zoho-crm'].includes(ac.key))
@@ -329,7 +479,7 @@ const AddAiAgentWorkFlow2Page = () => {
                         img: typeof ch.logoUri === 'string' ? ch.logoUri : '',
                     }))}
 
-                open={modal.type === 'syncCRM'}
+                open={modal.type === ALL_MODAL_TYPES.SYNC_CRM}
                 onClose={() => setModal({})}
 
                 onSubmit={async (crmId) => {
@@ -360,6 +510,7 @@ const AddAiAgentWorkFlow2Page = () => {
                                                     : node
                                             )
                                         );
+                                        setCompletedModals(prev => ({ ...prev, SYNC_CRM: true }))
                                         console.log("✅ Agent Node Created:", created);
                                     } catch (err) {
                                         console.error("❌ Failed to create agent node:", err);
@@ -375,166 +526,8 @@ const AddAiAgentWorkFlow2Page = () => {
                 }}
             />
 
-            <QualifiedDialog
-                open={dialogStates.qualified}
-                onClose={() => setDialogStates((d) => ({ ...d, qualified: false }))}
-                onSubmit={async ({ link, note }) => {
-                    try {
-                        const created = await createAgentNode({
-                            templateId,
-                            agentId: id!,
-                            nodeOrder: 4,
-                            isActive: true,
-                            nodeCatalogId: "e53cc48d-4440-40a5-bcee-74cf2ac58298",
-                            config: {
-                                calendlyLink: link,
-                                tailorNoteForICP: note,
-                            },
-                        }).unwrap();
-                        console.log("✅ Agent Node (qualified) created:", created);
-                        // mark this node done & close dialog
-                        handleDialogSubmit('qualified');
-                    } catch (err) {
-                        console.error("❌ Failed to create qualified‐node:", err);
-                    }
-                }}
-            />
-
-            <DeploySuccessModal
-                open={dialogStates.deployment}
-                onClose={() => setDialogStates(prev => ({ ...prev, deployment: false }))}
-                onSubmit={() => {
-                    navigate(`${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
-                }}
-            />
 
             <MapCrmModal open={false} onClose={() => { }} onSubmit={() => { }} />
-
-            <EnrichWithLinkedInInsightModal
-                open={modal.type === 'enrichInsight'}
-                onClose={() => setModal({})}
-                onSubmit={async () => {
-                    try {
-                        const resp: any = await createAgentNode({
-                            templateId,
-                            agentId: id!,
-                            nodeOrder: 2,
-                            isActive: true,
-                            nodeCatalogKey: "template_3_enrich_with_linkedIn_insights",
-                            config: {
-                                companyList: previewLeadData,
-                                isRunTimeProcess: true,
-                            },
-                        }).unwrap();
-                        setEnrichedCompanies(resp.enrichedCompanies)
-                        setModal({ type: 'companyListTableWithDetails' })
-                        setNodes(prevNodes =>
-                            prevNodes.map(node =>
-                                node.id === '2'
-                                    ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
-                                    : node
-                            )
-                        );
-                        handleDialogSubmit('enrichInsight');
-
-                    } catch (err) {
-                        console.error("❌ Failed to add preview node:", err);
-                    }
-
-                }}
-            />
-            <EnrichWithLinkedInInsightTableModal
-                open={modal.type === 'companyListTableWithDetails'}
-                onClose={() => setModal({})}
-                data={enrichedCompanies}
-                onSubmit={async () => {
-                    setModal({ type: 'scoringWithAi' })
-                }}
-            />
-
-            {modal.type === 'previewLeads' && <LeadPreviewModal
-                open={modal.type === 'previewLeads'}
-                onClose={() => setModal({})}
-                data={previewLeadData}
-                onSubmit={async () => {
-                    setModal({ type: 'enrichInsight' })
-                }}
-            />}
-
-            <MannualEntryModal open={modal.type === 'mannualEntry'}
-                onClose={() => setModal({})}
-                onSubmit={(companyList) => {
-                    setPreviewLeadData(companyList)
-                    setModal({ type: 'enrichInsight' })
-                    setNodes(prevNodes =>
-                        prevNodes.map(node =>
-                            node.id === '1'
-                                ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
-                                : node
-                        )
-                    );
-                }}
-            />
-
-            <SummarizeAndScoreCompanyWithAi
-                open={modal.type === 'scoringWithAi'}
-                onClose={() => setModal({})}
-                data={enrichedCompanies}
-
-                onSubmit={async (prompt) => {
-                    try {
-                        const resp = await analyzeCompaniesLead({
-                            message_content: prompt,
-                        }).unwrap();
-                        setEnrichedCompaniesFromAi(resp.enriched_companies)
-                        setModal({})
-                        setNodes(prevNodes =>
-                            prevNodes.map(node =>
-                                node.id === '3'
-                                    ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
-                                    : node
-                            )
-                        );
-                        // setModal({ type: 'syncCRM', data: resp });
-                    } catch (err) {
-                        console.error("⚠️ scoring failed", err);
-                    }
-                }}
-            />
-
-
-            <PasteLinkModal
-                open={modal.type === 'pasteLink'}
-                onClose={() => setModal({})}
-                onSubmit={(companyList) => {
-                    setPreviewLeadData(companyList)
-                    setModal({ type: 'previewLeads' })
-                    setNodes(prevNodes =>
-                        prevNodes.map(node =>
-                            node.id === '1'
-                                ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
-                                : node
-                        )
-                    );
-                }}
-            />
-
-            <UploadGoogleSheet
-                open={modal.type === 'uploadGoogleSheet'}
-                onClose={() => setModal({})}
-                onSubmit={(companyList) => {
-                    setPreviewLeadData(companyList)
-                    setModal({ type: 'previewLeads' })
-                    handleDialogSubmit('uploadGoogleSheet');
-                    setNodes(prevNodes =>
-                        prevNodes.map(node =>
-                            node.id === '1'
-                                ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
-                                : node
-                        )
-                    );
-                }}
-            />
 
         </ReactFlowProvider>
     );
