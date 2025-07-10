@@ -12,8 +12,9 @@ interface ModalProps {
 
 const mannualSchema = z.object({
     company_name: z
-        .string()
-        .nonempty('Company Name is required'),
+    .string()
+    .trim()
+    .min(1, 'Company Name is required'), // This will fail on empty or space-only inputmpany Name is required'),
     link: z
         .string()
         .nonempty('Link is required')
@@ -35,11 +36,31 @@ export const MannualEntryModal : React.FC<ModalProps> = ({ onClose, onSubmit, op
    const [companyList, setCompanyList] = useState<FormValues[]>([]);
    const [submitError, setSubmitError] = useState<string | null>(null); // Step 1: error state
 
-   
-  const handleAdd = (data: FormValues) => {
-    setCompanyList((prev) => [...prev, data]);
-    reset(); // clear form
-  };
+
+const handleAdd = (data: FormValues) => {
+  setSubmitError(null);
+
+  // Trim input values
+  const newCompanyName = data.company_name.trim().toLowerCase();
+  const newLink = data.link.trim().toLowerCase();
+
+  // Check for duplicate
+  const isDuplicate = companyList.some(
+    (company) =>
+      company.company_name.trim().toLowerCase() === newCompanyName &&
+      company.link.trim().toLowerCase() === newLink
+  );
+
+  if (isDuplicate) {
+    setSubmitError('This company already exists.');
+    return;
+  }
+
+  // Add to list
+  setCompanyList((prev) => [...prev, data]);
+  reset(); // clear form
+};
+
 
   const handleDelete = (index: number) => {
     setCompanyList((prev) => prev.filter((_, i) => i !== index));

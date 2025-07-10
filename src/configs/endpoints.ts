@@ -109,7 +109,7 @@ export const API_AI_AGENT_PATHS = {
 
     // full CRUD
     GET_ALL: { path: "/template-engine/agents", method: "GET" },
-    GET_ONE: (id: string) => ({ path: `/ai-agent/${id}`, method: "GET" }),
+    GET_ONE: (id: string) => ({ path: `/template-engine/agents/${id}`, method: "GET" }),
     UPDATE: (id: string) => ({ path: `/ai-agent/${id}`, method: "PATCH" }),
     DELETE: (id: string) => ({ path: `/template-engine/agents/${id}`, method: "DELETE" }),
 } as const;

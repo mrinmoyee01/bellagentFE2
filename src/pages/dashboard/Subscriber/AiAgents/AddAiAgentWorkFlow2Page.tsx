@@ -104,7 +104,7 @@ const AddAiAgentWorkFlow2Page = () => {
                 },
                 status: NODE_STATUS.PENDING,
             },
-            className: 'configure-your-ai-analyzer'
+            className: 'select-channel-node'
         },
         {
             id: '2',

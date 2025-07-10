@@ -53,3 +53,15 @@ export interface iUpdateAiAgentRequest {
     calendyLink?: string;
     calendyNote?: string;
 }
+
+export const supportedFileTypes = [
+  '.pdf',
+  '.xls',
+  '.xlsx',
+  '.csv',
+  '.jpg',
+  '.jpeg',
+  '.doc',
+  '.docx',
+  '.txt'
+] as const;

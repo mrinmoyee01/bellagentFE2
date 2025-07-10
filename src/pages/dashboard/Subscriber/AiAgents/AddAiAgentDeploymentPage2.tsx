@@ -1,5 +1,5 @@
 import { useNavigate, useParams, } from "react-router-dom";
-import { usePublishAiAgentMutation, } from "@/store/api/aiAgentApi";
+import { useGetAiAgentQuery, usePublishAiAgentMutation, } from "@/store/api/aiAgentApi";
 import { useState } from "react";
 import DeploySuccessModal from "./components/DeploySuccessModal";
 import { pagePaths } from "@/configs/pagePaths";
@@ -7,6 +7,11 @@ import { pagePaths } from "@/configs/pagePaths";
 
 const AddAiAgentDeploymentPage2 = () => {
     const { id } = useParams<{ id: string }>();
+
+     const {data: agentInfo, isLoading, isError} = useGetAiAgentQuery(id!, {
+    skip: !id, // skip query if id is undefined
+  });
+
     const navigate = useNavigate();
     const [publishAiAgent] = usePublishAiAgentMutation();
     const [isSuccessOpen, setIsSuccessOpen] = useState(false)
@@ -21,6 +26,8 @@ const AddAiAgentDeploymentPage2 = () => {
         }
     };
 
+  if (isError) return <div className="p-8 text-red-600">Failed to load agents.</div>;
+
     
     return (
         <>
@@ -32,33 +39,37 @@ const AddAiAgentDeploymentPage2 = () => {
                     </button>
                 </div>
             </div>
+            {!isLoading && 
+            <>
             <div className="flex items-start justify-center border-b-1 border-b-gray-200 dark:border-b-gray-700 py-5 gap-4">
-                <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Agent Initialization</button>
-                <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert" />
-                <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Agent Persona</button>
-                <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert" />
-                <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Workflow</button>
-                <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert" />
-                <button type="button" className="py-2 px-3 min-h-11 bg-brand-500 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Deployment</button>
-            </div>
-
-            <div className="mt-20">
-                <div className="flex justify-center">
-                    <div className="d-block w-41 h-41 rounded-full border border-1 border-gray-200 overflow-hidden">
-                        <img src="/images/dummy/user-photo9.png" alt="" className="w-full h-full object-cover object-top object-center" />
+                    <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Agent Initialization</button>
+                    <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert" />
+                    <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Agent Persona</button>
+                    <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert" />
+                    <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Workflow</button>
+                    <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert" />
+                    <button type="button" className="py-2 px-3 min-h-11 bg-brand-500 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Deployment</button>
+                </div><div className="mt-20">
+                        <div className="flex justify-center">
+                            <div className="d-block w-41 h-41 rounded-full border border-1 border-gray-200 overflow-hidden">
+                                <img src={agentInfo?.profilePic} alt="" className="w-full h-full object-cover object-top object-center" />
+                            </div>
+                        </div>
+                        <div className="flex justify-between gap-4 mt-10">
+                            <button
+                                type="button"
+                                onClick={() => navigate(-1)}
+                                className="py-2 px-3 min-h-11 min-w-30 border border-gray-400 text-gray-600 font-semibold hover:bg-gray-300 hover:border-gray-300 hover:text-gray-800 dark:text-gray-400 rounded-[8px] transition cursor-pointer outline-none">Back</button>
+                            <button
+                                type="button"
+                                onClick={handleCreate}
+                                className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Create Agent</button>
+                        </div>
                     </div>
-                </div>
-                <div className="flex justify-between gap-4 mt-10">
-                    <button
-                        type="button"
-                        onClick={() => navigate(-1)}
-                        className="py-2 px-3 min-h-11 min-w-30 border border-gray-400 text-gray-600 font-semibold hover:bg-gray-300 hover:border-gray-300 hover:text-gray-800 dark:text-gray-400 rounded-[8px] transition cursor-pointer outline-none">Back</button>
-                    <button
-                        type="button"
-                        onClick={handleCreate}
-                        className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Create Agent</button>
-                </div>
-            </div>
+                    </>
+             }
+
+           
 
             <DeploySuccessModal
                 open={isSuccessOpen}
