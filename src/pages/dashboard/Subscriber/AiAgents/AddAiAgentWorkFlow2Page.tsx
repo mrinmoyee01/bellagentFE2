@@ -55,6 +55,11 @@ const AddAiAgentWorkFlow2Page = () => {
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
     const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([])
     const [dataType, setDataType] = useState('')
+    const [selectedProfileFields, setSelectedProfileFields] = useState<
+        Record<string, { enabled: boolean; selected: string[] }>
+    >({})
+
+
 
     const [channelError, setChannelError] = useState<string | null>(null);
     const [completedModals, setCompletedModals] = useState<{ [K in ModalTypes]: boolean }>({
@@ -404,7 +409,7 @@ const AddAiAgentWorkFlow2Page = () => {
                                 : node
                         )
                     );
-                    
+
                     if (dataType === 'Person Profile') setModal({ type: ALL_MODAL_TYPES.CANDIDATE_PROFILE_FIELDS })
                     else if (dataType === 'Business Profile') setModal({ type: ALL_MODAL_TYPES.COMPANY_PROFILE_FIELDS })
                 }}
@@ -415,7 +420,8 @@ const AddAiAgentWorkFlow2Page = () => {
                 open={modal.type === ALL_MODAL_TYPES.CANDIDATE_PROFILE_FIELDS}
                 // open={true}
                 onClose={() => setModal({})}
-                onSubmit={async () => {
+                onSubmit={async (config) => {
+                    setSelectedProfileFields(config);
                     const resp: any = await createAgentNode({
                         templateId,
                         agentId: id!,
@@ -444,7 +450,8 @@ const AddAiAgentWorkFlow2Page = () => {
             <CompanyLinkedInProfileFieldSelection
                 open={modal.type === ALL_MODAL_TYPES.COMPANY_PROFILE_FIELDS}
                 onClose={() => setModal({})}
-                onSubmit={async () => {
+                onSubmit={async (config) => {
+                    setSelectedProfileFields(config);
                     const resp: any = await createAgentNode({
                         templateId,
                         agentId: id!,
@@ -509,11 +516,13 @@ const AddAiAgentWorkFlow2Page = () => {
                 open={modal.type === ALL_MODAL_TYPES.COMPANY_LIST_TABLE_WITH_DETAILS}
                 onClose={() => setModal({})}
                 data={enrichedDataList}
+                selectedFields={selectedProfileFields}
                 onSubmit={async () => {
                     setModal({ type: ALL_MODAL_TYPES.SCORING_WITH_AI })
                     setCompletedModals(prev => ({ ...prev, COMPANY_LIST_TABLE_WITH_DETAILS: true }))
 
                 }}
+                
             />
 
 

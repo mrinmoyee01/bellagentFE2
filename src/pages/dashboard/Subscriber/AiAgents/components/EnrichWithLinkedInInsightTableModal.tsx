@@ -12,6 +12,8 @@ interface ModalProps {
     onClose: () => void;
     onSubmit: () => void;
     data: any[]
+    selectedFields: Record<string, { enabled: boolean; selected: string[] }>
+
 }
 
 export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({ onClose, onSubmit, open, data }) => {
@@ -63,7 +65,7 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({ onCl
                                                 </TableCell>
                                                 <TableCell>
                                                     <div className="flex flex-col min-w-30">
-                                                        {(e.industries || []).join(', ')}                                                    
+                                                        {(e.industries || []).join(', ')}
                                                     </div>
                                                 </TableCell>
                                                 <TableCell>
@@ -90,7 +92,7 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({ onCl
                 </div>
 
                 <div className="flex justify-center">
-                    
+
                 </div>
             </DialogContent>
             <DialogActions className="!p-4 !pt-3 flex w-full !justify-center">
