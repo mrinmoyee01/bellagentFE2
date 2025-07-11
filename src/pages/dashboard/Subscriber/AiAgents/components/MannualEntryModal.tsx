@@ -15,11 +15,12 @@ const mannualSchema = z.object({
   company_name: z
     .string()
     .trim()
-    .min(1, 'Company Name is required'), // This will fail on empty or space-only inputmpany Name is required'),
+    .min(1, 'Name is required'), // This will fail on empty or space-only inputmpany Name is required'),
   link: z
     .string()
     .nonempty('Link is required')
     .url('Enter a valid URL'),
+  profileType: z.enum(['person', 'business']),
 });
 type FormValues = z.infer<typeof mannualSchema>;
 
@@ -32,6 +33,9 @@ export const MannualEntryModal: React.FC<ModalProps> = ({ onClose, onSubmit, ope
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(mannualSchema),
+    defaultValues: {
+    profileType: 'person', // ✅ Set "person" as default
+  },
   });
 
   const [companyList, setCompanyList] = useState<FormValues[]>([]);
@@ -53,7 +57,7 @@ export const MannualEntryModal: React.FC<ModalProps> = ({ onClose, onSubmit, ope
     );
 
     if (isDuplicate) {
-      setSubmitError('This company already exists.');
+      setSubmitError('This Name and Link already exists.');
       return;
     }
 
@@ -70,7 +74,7 @@ export const MannualEntryModal: React.FC<ModalProps> = ({ onClose, onSubmit, ope
   const handleFinalSubmit = () => {
     // if (companyList.length === 0) return;
     if (companyList.length === 0) {
-      setSubmitError('Please add at least one company before saving.'); // Step 2: show error
+      setSubmitError('Please add at least one name before saving.'); // Step 2: show error
       return;
     }
     setSubmitError(null); // clear previous error if any
@@ -78,7 +82,7 @@ export const MannualEntryModal: React.FC<ModalProps> = ({ onClose, onSubmit, ope
     // setCompanyList([]);
 
     const leadDataList: LeadData[][] = companyList.map(({ company_name, link }) => [
-      { key: 'companyName', value: company_name, label: 'Company Name' },
+      { key: 'companyName', value: company_name, label: 'Name' },
       { key: 'link', value: link, label: 'Link' },
     ]);
 
@@ -102,13 +106,40 @@ export const MannualEntryModal: React.FC<ModalProps> = ({ onClose, onSubmit, ope
       <DialogContent>
         <div className="mb-4">
           <form onSubmit={handleSubmit(handleAdd)} className="mb-4">
-            <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Company Name</label>
+            {/* Profile Type Radio Buttons */}
+            <div className="mb-4">
+            <label className="block text-sm font-medium text-gray-700 dark:text-white mb-2">
+                Select Profile Type
+            </label>
+            <div className="flex space-x-6">
+                <label className="flex items-center space-x-2">
+                <input
+                    type="radio"
+                    value="person"
+                    {...register('profileType')}
+                    className="text-blue-600"
+                />
+                <span className="text-sm text-gray-700 dark:text-white">Person Profile</span>
+                </label>
+                <label className="flex items-center space-x-2">
+                <input
+                    type="radio"
+                    value="business"
+                    {...register('profileType')}
+                    className="text-blue-600"
+                />
+                <span className="text-sm text-gray-700 dark:text-white">Business Profile</span>
+                </label>
+            </div>
+            </div>
+
+            <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Name</label>
             <div className="flex gap-4">
               <div className="flex-1">
                 <input
                   {...register('company_name')}
                   type="text"
-                  placeholder="Company Name"
+                  placeholder="Name"
                   className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 
         
                                         appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"/>
