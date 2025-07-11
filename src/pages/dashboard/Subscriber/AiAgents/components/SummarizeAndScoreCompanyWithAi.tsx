@@ -49,7 +49,7 @@ Leadership: Presence of CEO, CMO, or VP Marketing on LinkedIn
 
         // 2) one line per company
         const lines = data
-            // .filter((_, i) => i < 5)
+            .filter((_, i) => i < 5)
             .map((row) => {
                 const e = row.enrichedData || {};
 

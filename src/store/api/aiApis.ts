@@ -22,8 +22,8 @@ export interface ExtractCompaniesResponse {
 }
 
 export interface CompaniesLeadRequest {
-    message_content: string | Record<string, any>;
-    ai_persona?: string;
+    message_data: string;
+    prompt?: string;
 }
 
 export interface CompaniesLeadResponse {

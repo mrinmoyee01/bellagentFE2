@@ -73,7 +73,7 @@ const AddAiAgentWorkFlow2Page = () => {
     });
 
     const [previewLeadData, setPreviewLeadData] = useState<LeadData[][]>([])
-    const [enrichedCompanies, setEnrichedCompanies] = useState<any>([]);
+    const [enrichedDataList, setEnrichedDataList] = useState<any>([]);
     const [enrichedCompaniesFromAi, setEnrichedCompaniesFromAi] = useState<any>([]);
     const [analyzeCompaniesLead,] = useAnalyzeCompaniesLeadMutation();
 
@@ -373,18 +373,18 @@ const AddAiAgentWorkFlow2Page = () => {
                 onClose={() => setModal({})}
                 data={previewLeadData}
                 onSubmit={async () => {
-                    await createAgentNode({
-                        templateId,
-                        agentId: id!,
-                        nodeOrder: 1,
-                        isActive: true,
-                        nodeCatalogKey: "template_3_loads_prospects",
-                        config: {
-                            previewLeadDataList: previewLeadData,
-                            isRunTimeProcess: true,
-                        },
-                    }).unwrap();
-                    setModal({ type: ALL_MODAL_TYPES.ENRICH_INSIGHT })
+                    // await createAgentNode({
+                    //     templateId,
+                    //     agentId: id!,
+                    //     nodeOrder: 1,
+                    //     isActive: true,
+                    //     nodeCatalogKey: "template_3_loads_prospects",
+                    //     config: {
+                    //         previewLeadDataList: previewLeadData,
+                    //         isRunTimeProcess: true,
+                    //     },
+                    // }).unwrap();
+                    setModal({ type: ALL_MODAL_TYPES.CANDIDATE_PROFILE_FIELDS })
                     setCompletedModals(prev => ({ ...prev, PREVIEW_LEADS: true }))
                     setNodes(prevNodes =>
                         prevNodes.map(node =>
@@ -399,17 +399,60 @@ const AddAiAgentWorkFlow2Page = () => {
 
             <CandidateLinkedInProfileFieldSelection
                 open={modal.type === ALL_MODAL_TYPES.CANDIDATE_PROFILE_FIELDS}
+                // open={true}
                 onClose={() => setModal({})}
-                onSubmit={(data) => {
-                    console.log(data, 'submitteddddddddddddd')
+                onSubmit={async () => {
+                    const resp: any = await createAgentNode({
+                        templateId,
+                        agentId: id!,
+                        nodeOrder: 2,
+                        isActive: true,
+                        nodeCatalogKey: "template_3_enrich_with_linkedIn_insights",
+                        config: {
+                            previewLeadDataList: previewLeadData,
+                            isRunTimeProcess: true,
+                            dataFetchType: 'user'
+                        },
+                    }).unwrap();
+                    setEnrichedDataList(resp.enrichedCompanies)
+                    setModal({ type: ALL_MODAL_TYPES.COMPANY_LIST_TABLE_WITH_DETAILS })
+                    setCompletedModals(prev => ({ ...prev, CANDIDATE_PROFILE_FIELDS: true }))
+                    setNodes(prevNodes =>
+                        prevNodes.map(node =>
+                            node.id === '2'
+                                ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
+                                : node
+                        )
+                    );
                 }}
             />
 
             <CompanyLinkedInProfileFieldSelection
                 open={modal.type === ALL_MODAL_TYPES.COMPANY_PROFILE_FIELDS}
                 onClose={() => setModal({})}
-                onSubmit={(data) => {
-                    console.log(data, 'submitteddddddddddddd')
+                onSubmit={async () => {
+                    const resp: any = await createAgentNode({
+                        templateId,
+                        agentId: id!,
+                        nodeOrder: 2,
+                        isActive: true,
+                        nodeCatalogKey: "template_3_enrich_with_linkedIn_insights",
+                        config: {
+                            previewLeadDataList: previewLeadData,
+                            isRunTimeProcess: true,
+                            dataFetchType: 'company'
+                        },
+                    }).unwrap();
+                    setEnrichedDataList(resp.enrichedCompanies)
+                    setModal({ type: ALL_MODAL_TYPES.COMPANY_LIST_TABLE_WITH_DETAILS })
+                    setCompletedModals(prev => ({ ...prev, COMPANY_PROFILE_FIELDS: true }))
+                    setNodes(prevNodes =>
+                        prevNodes.map(node =>
+                            node.id === '2'
+                                ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
+                                : node
+                        )
+                    );
                 }}
             />
 
@@ -430,7 +473,7 @@ const AddAiAgentWorkFlow2Page = () => {
                                 isRunTimeProcess: true,
                             },
                         }).unwrap();
-                        setEnrichedCompanies(resp.enrichedCompanies)
+                        setEnrichedDataList(resp.enrichedCompanies)
                         setModal({ type: ALL_MODAL_TYPES.COMPANY_LIST_TABLE_WITH_DETAILS })
                         setCompletedModals(prev => ({ ...prev, ENRICH_INSIGHT: true }))
                         setNodes(prevNodes =>
@@ -451,7 +494,7 @@ const AddAiAgentWorkFlow2Page = () => {
             <EnrichWithLinkedInInsightTableModal
                 open={modal.type === ALL_MODAL_TYPES.COMPANY_LIST_TABLE_WITH_DETAILS}
                 onClose={() => setModal({})}
-                data={enrichedCompanies}
+                data={enrichedDataList}
                 onSubmit={async () => {
                     setModal({ type: ALL_MODAL_TYPES.SCORING_WITH_AI })
                     setCompletedModals(prev => ({ ...prev, COMPANY_LIST_TABLE_WITH_DETAILS: true }))
@@ -462,13 +505,15 @@ const AddAiAgentWorkFlow2Page = () => {
 
             <SummarizeAndScoreCompanyWithAi
                 open={modal.type === ALL_MODAL_TYPES.SCORING_WITH_AI}
+                // open={true}
                 onClose={() => setModal({})}
-                data={enrichedCompanies}
+                data={enrichedDataList}
 
                 onSubmit={async (prompt) => {
                     try {
                         const resp = await analyzeCompaniesLead({
-                            message_content: prompt,
+                            prompt,
+                            message_data: JSON.stringify(enrichedDataList)
                         }).unwrap();
                         setEnrichedCompaniesFromAi(resp.enriched_companies)
                         setModal({})
