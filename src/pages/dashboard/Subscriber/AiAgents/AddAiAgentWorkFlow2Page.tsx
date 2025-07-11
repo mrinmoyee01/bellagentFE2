@@ -25,6 +25,7 @@ import UploadGoogleSheet from './components/UploadGoogleSheet';
 import { SummarizeAndScoreCompanyWithAi } from './components/SummarizeAndScoreCompanyWithAi';
 import { useAnalyzeCompaniesLeadMutation, type LeadData } from '@/store/api/aiApis';
 import CandidateLinkedInProfileFieldSelection from './components/CandidateLinkedInProfileFieldSelection';
+import CompanyLinkedInProfileFieldSelection from './components/CompanyLinkedInProfileFieldSelection';
 
 
 const ALL_MODAL_TYPES = {
@@ -34,6 +35,7 @@ const ALL_MODAL_TYPES = {
 
     PREVIEW_LEADS: 'PREVIEW_LEADS',
     CANDIDATE_PROFILE_FIELDS: 'CANDIDATE_PROFILE_FIELDS',
+    COMPANY_PROFILE_FIELDS: 'COMPANY_PROFILE_FIELDS',
 
     ENRICH_INSIGHT: 'ENRICH_INSIGHT',
     COMPANY_LIST_TABLE_WITH_DETAILS: 'COMPANY_LIST_TABLE_WITH_DETAILS',
@@ -60,6 +62,7 @@ const AddAiAgentWorkFlow2Page = () => {
         UPLOAD_GOOGLE_SHEET: false,
 
         PREVIEW_LEADS: false,
+        COMPANY_PROFILE_FIELDS: false,
         CANDIDATE_PROFILE_FIELDS: false,
 
         ENRICH_INSIGHT: false,
@@ -395,13 +398,18 @@ const AddAiAgentWorkFlow2Page = () => {
             />}
 
             <CandidateLinkedInProfileFieldSelection
+                open={false}
+                onClose={() => setModal({})}
+                onSubmit={(data) => {
+                    console.log(data, 'submitteddddddddddddd')
+                }}
+            />
+
+            <CompanyLinkedInProfileFieldSelection
                 open={true}
                 onClose={() => setModal({})}
                 onSubmit={(data) => {
                     console.log(data, 'submitteddddddddddddd')
-                    // setPreviewLeadData(previewLeadDataList)
-                    // setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS })
-                    // setCompletedModals(prev => ({ ...prev, MANNUAL_ENTRY: true }))
                 }}
             />
 
