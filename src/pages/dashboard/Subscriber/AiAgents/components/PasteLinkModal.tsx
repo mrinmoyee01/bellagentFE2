@@ -3,12 +3,12 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
-import { useGetGoogleSheetDataMutation } from '@/store/api/aiApis';
+import { useGetGoogleSheetDataMutation, type LeadData } from '@/store/api/aiApis';
 
 interface ModalProps {
     open: boolean;
     onClose: () => void;
-    onSubmit: (companyList: { company_name: string; link: string }[]) => void;
+    onSubmit: (dataList: LeadData[][]) => void;
 }
 
 const pasteSchema = z.object({

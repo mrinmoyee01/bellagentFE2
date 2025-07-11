@@ -10,9 +10,15 @@ export interface Company {
     link: string;
 }
 
+export interface LeadData {
+    key: string;
+    value: string;
+    label: string;
+}
+
 export interface ExtractCompaniesResponse {
     status: "success";
-    company_list: Company[];
+    company_list: LeadData[][];
 }
 
 export interface CompaniesLeadRequest {

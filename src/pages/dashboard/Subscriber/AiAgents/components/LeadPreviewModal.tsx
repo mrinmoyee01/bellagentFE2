@@ -1,3 +1,4 @@
+import React, { useMemo } from 'react';
 import { Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
@@ -5,21 +6,59 @@ import TableCell from '@mui/material/TableCell';
 import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
+import type { LeadData } from '@/store/api/aiApis';
 
-interface Lead {
-    company_name: string;
-    link: string;
+export interface LeadRow {
+    [key: string]: string;
 }
 
+// ModalProps now receives the raw company_list
 interface ModalProps {
     open: boolean;
     onClose: () => void;
     onSubmit: () => void;
-    data: Lead[];
+    data: LeadData[][];
 }
 
+export const LeadPreviewModal: React.FC<ModalProps> = ({
+    open,
+    onClose,
+    onSubmit,
+    data,
+}) => {
+    // Transform the nested array into an array of flat objects
+    const rows: LeadRow[] = useMemo(() => {
+        return data.map(fields =>
+            fields.reduce((acc, { key, value }) => {
+                acc[key] = value;
+                return acc;
+            }, {} as LeadRow)
+        );
+    }, [data]);
 
-export const LeadPreviewModal: React.FC<ModalProps> = ({ onClose, onSubmit, open, data }) => {
+    // Compute the unique list of columns (keys) in the order they appear
+    const columns: string[] = useMemo(() => {
+        const seen = new Set<string>();
+        data.forEach(fields =>
+            fields.forEach(({ key }) => {
+                if (!seen.has(key)) {
+                    seen.add(key);
+                }
+            })
+        );
+        return Array.from(seen);
+    }, [data]);
+
+    // Map each key to its human-readable label
+    const labels: Record<string, string> = useMemo(() => {
+        return data
+            .flat()
+            .reduce((acc, { key, label }) => {
+                acc[key] = label;
+                return acc;
+            }, {} as Record<string, string>);
+    }, [data]);
+
     return (
         <Dialog
             open={open}
@@ -35,49 +74,66 @@ export const LeadPreviewModal: React.FC<ModalProps> = ({ onClose, onSubmit, open
             <DialogTitle>
                 <div className="flex justify-center relative px-12">
                     Preview Leads
-                    <button type="button"
-                        className="w-auto py-2 px-2 min-h-9.5 min-w-9.5 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none inline-flex justify-center items-center absolute top-0; right-0">
+                    <button
+                        type="button"
+                        className="w-auto py-2 px-2 min-h-9.5 min-w-9.5 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none inline-flex justify-center items-center absolute top-0 right-0"
+                    >
                         <img src="/images/icons/link-icon.svg" alt="" className="w-5.5 h-auto" />
                     </button>
                 </div>
             </DialogTitle>
+
             <DialogContent>
                 <TableContainer className="max-h-100">
-                    <Table stickyHeader aria-label="sticky table">
+                    <Table stickyHeader aria-label="dynamic table">
                         <TableHead>
                             <TableRow>
-                                <TableCell className='text-nowrap'>Sr No.</TableCell>
-                                <TableCell className='text-nowrap'>Company Name</TableCell>
-                                <TableCell className='text-nowrap'>Link</TableCell>
+                                <TableCell className="text-nowrap">Sr No.</TableCell>
+                                {columns.map(key => (
+                                    <TableCell key={key} className="text-nowrap">
+                                        {labels[key] || key}
+                                    </TableCell>
+                                ))}
                             </TableRow>
                         </TableHead>
+
                         <TableBody>
-                            {data.map((row, idx) => (
-                                <TableRow
-                                    key={idx}
-                                >
+                            {rows.map((row, idx) => (
+                                <TableRow key={idx}>
                                     <TableCell>{idx + 1}</TableCell>
-                                    <TableCell>{row.company_name}</TableCell>
-                                    <TableCell>
-                                        <span className="block text-brand-600 w-auto max-w-40 overflow-hidden whitespace-nowrap text-ellipsis">{row.link}</span>
-                                    </TableCell>
+                                    {columns.map(key => (
+                                        <TableCell key={key}>
+                                            {/* If it's a link field, render as an anchor */}
+                                            {key === 'link' ? (
+                                                <a
+                                                    href={row[key]}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="text-brand-600 hover:underline block max-w-40 overflow-hidden whitespace-nowrap text-ellipsis"
+                                                >
+                                                    {row[key]}
+                                                </a>
+                                            ) : (
+                                                row[key]
+                                            )}
+                                        </TableCell>
+                                    ))}
                                 </TableRow>
                             ))}
                         </TableBody>
                     </Table>
-                </TableContainer> 
+                </TableContainer>
             </DialogContent>
+
             <DialogActions className="!p-4 !pt-3 flex w-full !justify-center">
                 <button
                     type="submit"
                     className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
-                    onClick={() => {
-                        // linkedinDialogOpen(true);
-                        // previewLeadsDialogClose();
-                        onSubmit()
-                    }}
-                >Save</button>
+                    onClick={onSubmit}
+                >
+                    Save
+                </button>
             </DialogActions>
         </Dialog>
-    )
-}
+    );
+};

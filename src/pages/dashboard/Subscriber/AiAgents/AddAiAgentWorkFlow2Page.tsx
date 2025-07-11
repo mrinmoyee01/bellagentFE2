@@ -18,12 +18,12 @@ import MapCrmModal from './components/MapCrmModal';
 import { NODE_STATUS } from '@/helpers/constants';
 import { EnrichWithLinkedInInsightModal } from './components/EnrichWithLinkedInInsightModal';
 import { EnrichWithLinkedInInsightTableModal } from './components/EnrichWithLinkedInInsightTableModal';
-import { LeadPreviewModal } from './components/LeadPreviewModal';
+import { LeadPreviewModal, } from './components/LeadPreviewModal';
 import { MannualEntryModal } from './components/MannualEntryModal';
 import { PasteLinkModal } from './components/PasteLinkModal';
 import UploadGoogleSheet from './components/UploadGoogleSheet';
 import { SummarizeAndScoreCompanyWithAi } from './components/SummarizeAndScoreCompanyWithAi';
-import { useAnalyzeCompaniesLeadMutation } from '@/store/api/aiApis';
+import { useAnalyzeCompaniesLeadMutation, type LeadData } from '@/store/api/aiApis';
 
 
 const ALL_MODAL_TYPES = {
@@ -66,7 +66,7 @@ const AddAiAgentWorkFlow2Page = () => {
         SYNC_CRM: false,
     });
 
-    const [previewLeadData, setPreviewLeadData] = useState<{ company_name: string, link: string }[]>([])
+    const [previewLeadData, setPreviewLeadData] = useState<LeadData[][]>([])
     const [enrichedCompanies, setEnrichedCompanies] = useState<any>([]);
     const [enrichedCompaniesFromAi, setEnrichedCompaniesFromAi] = useState<any>([]);
     const [analyzeCompaniesLead,] = useAnalyzeCompaniesLeadMutation();
@@ -333,8 +333,8 @@ const AddAiAgentWorkFlow2Page = () => {
             <UploadGoogleSheet
                 open={modal.type === ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET}
                 onClose={() => setModal({})}
-                onSubmit={(companyList) => {
-                    setPreviewLeadData(companyList)
+                onSubmit={(previewLeadDataList) => {
+                    setPreviewLeadData(previewLeadDataList)
                     setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS })
                     setNodes(prevNodes =>
                         prevNodes.map(node =>
@@ -351,8 +351,8 @@ const AddAiAgentWorkFlow2Page = () => {
             <PasteLinkModal
                 open={modal.type === ALL_MODAL_TYPES.PASTE_LINK}
                 onClose={() => setModal({})}
-                onSubmit={(companyList) => {
-                    setPreviewLeadData(companyList)
+                onSubmit={(previewLeadDataList) => {
+                    setPreviewLeadData(previewLeadDataList)
                     setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS })
                     setNodes(prevNodes =>
                         prevNodes.map(node =>
@@ -368,8 +368,8 @@ const AddAiAgentWorkFlow2Page = () => {
 
             <MannualEntryModal open={modal.type === ALL_MODAL_TYPES.MANNUAL_ENTRY}
                 onClose={() => setModal({})}
-                onSubmit={(companyList) => {
-                    setPreviewLeadData(companyList)
+                onSubmit={(previewLeadDataList) => {
+                    setPreviewLeadData(previewLeadDataList)
                     setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS })
                     setNodes(prevNodes =>
                         prevNodes.map(node =>
@@ -406,7 +406,7 @@ const AddAiAgentWorkFlow2Page = () => {
                             isActive: true,
                             nodeCatalogKey: "template_3_enrich_with_linkedIn_insights",
                             config: {
-                                companyList: previewLeadData,
+                                previewLeadDataList: previewLeadData,
                                 isRunTimeProcess: true,
                             },
                         }).unwrap();
