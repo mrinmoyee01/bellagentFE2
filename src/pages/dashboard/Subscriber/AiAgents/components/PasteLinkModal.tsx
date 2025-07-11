@@ -20,7 +20,7 @@ const pasteSchema = z.object({
         .string()
         .min(1, 'Prompt is required'),
     autoClean: z.boolean(),
-    profileType: z.enum(['person', 'business']),
+    type: z.enum(['Person Profile', 'Business Profile']),
 });
 type FormValues = z.infer<typeof pasteSchema>;
 
@@ -31,17 +31,13 @@ You will receive input data in the form of a spreadsheet or contact list. Your j
 1. Extract the required fields:
    - "Company Name"
    - "LinkedIn URL"
-
 2. Normalize the data:
    - Standardize capitalization (e.g., title case for company names)
    - Trim extra spaces
-
 3. Remove invalid entries:
    - Exclude rows where "Company Name" is missing, empty, or contains only whitespace
-
 4. Deduplicate records:
    - Use a case-insensitive match on "Company Name" to remove duplicates
-
 5. Ignore all extra columns not listed above
 
 Return only the cleaned list of valid company names and their LinkedIn URLs.`;
@@ -63,20 +59,20 @@ export const PasteLinkModal: React.FC<ModalProps> = ({ onClose, onSubmit, open }
             link: '',
             prompt: DEFAULT_PROMPT,
             autoClean: false,
-            profileType: 'person', // ✅ default is "Person Profile"
+            type: 'Person Profile', // ✅ default is "Person Profile"
         },
     });
 
-      // Watch for autoClean toggle and clear prompt if true
-      const autoClean = watch('autoClean');
-    
-      useEffect(() => {
+    // Watch for autoClean toggle and clear prompt if true
+    const autoClean = watch('autoClean');
+
+    useEffect(() => {
         if (autoClean) {
-          setValue('prompt', '');
+            setValue('prompt', '');
         } else {
-      setValue('prompt', DEFAULT_PROMPT);
-    }
-      }, [autoClean, setValue]);
+            setValue('prompt', DEFAULT_PROMPT);
+        }
+    }, [autoClean, setValue]);
 
 
     const onFormSubmit = handleSubmit(async (data) => {
@@ -85,7 +81,8 @@ export const PasteLinkModal: React.FC<ModalProps> = ({ onClose, onSubmit, open }
             // Call the extract-api with link and prompt
             const response = await extractData({
                 link: data.link,
-                prompt : data.prompt,
+                prompt: data.prompt,
+                type: data.type,
             }).unwrap();
 
             // Pass back the company list
@@ -115,8 +112,8 @@ export const PasteLinkModal: React.FC<ModalProps> = ({ onClose, onSubmit, open }
             <DialogContent>
                 <form onSubmit={onFormSubmit} noValidate>
                     <div className="flex justify-between items-center mb-2">
-          </div>
-           <div className="mb-4">
+                    </div>
+                    <div className="mb-4">
                         <div>
                             <input
                                 {...register('link')}
@@ -130,50 +127,50 @@ export const PasteLinkModal: React.FC<ModalProps> = ({ onClose, onSubmit, open }
                         </div>
                     </div>
                     {/* Profile Type Radio Buttons */}
-                        <div className="mb-4">
+                    <div className="mb-4">
                         <label className="block text-sm font-medium text-gray-700 dark:text-white mb-2">
                             Select Profile Type
                         </label>
                         <div className="flex space-x-6">
                             <label className="flex items-center space-x-2">
-                            <input
-                                type="radio"
-                                value="person"
-                                {...register('profileType')}
-                                className="text-blue-600"
-                            />
-                            <span className="text-sm text-gray-700 dark:text-white">Person Profile</span>
+                                <input
+                                    type="radio"
+                                    value="Person Profile"
+                                    {...register('type')}
+                                    className="text-blue-600"
+                                />
+                                <span className="text-sm text-gray-700 dark:text-white">Person Profile</span>
                             </label>
                             <label className="flex items-center space-x-2">
-                            <input
-                                type="radio"
-                                value="business"
-                                {...register('profileType')}
-                                className="text-blue-600"
-                            />
-                            <span className="text-sm text-gray-700 dark:text-white">Business Profile</span>
+                                <input
+                                    type="radio"
+                                    value="Business Profile"
+                                    {...register('type')}
+                                    className="text-blue-600"
+                                />
+                                <span className="text-sm text-gray-700 dark:text-white">Business Profile</span>
                             </label>
                         </div>
-                        </div>
-                     <div className="flex justify-between items-center mb-2">
-                    {/* <div className="mb-4"> */}
+                    </div>
+                    <div className="flex justify-between items-center mb-2">
+                        {/* <div className="mb-4"> */}
                         <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Prompt</label>
-                                                    {/* Toggle Switch */}
+                        {/* Toggle Switch */}
                         <label className="flex items-center cursor-pointer space-x-2">
                             <span className="text-sm text-gray-700 dark:text-white">Auto Clean</span>
                             <div className="relative">
-                            <input
-                                type="checkbox"
-                                {...register('autoClean')}
-                                disabled={submitting}
-                                className="sr-only peer"
-                            />
-                            <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-500 rounded-full peer dark:bg-neutral-600 peer-checked:bg-blue-600 transition-all"></div>
-                            <div className="absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform peer-checked:translate-x-full" />
+                                <input
+                                    type="checkbox"
+                                    {...register('autoClean')}
+                                    disabled={submitting}
+                                    className="sr-only peer"
+                                />
+                                <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-500 rounded-full peer dark:bg-neutral-600 peer-checked:bg-blue-600 transition-all"></div>
+                                <div className="absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform peer-checked:translate-x-full" />
                             </div>
                         </label>
-                  </div>
-           <div className="mb-4">
+                    </div>
+                    <div className="mb-4">
                         <textarea
                             {...register('prompt')}
                             placeholder="Enter your prompt"

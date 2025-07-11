@@ -41,7 +41,7 @@ const uploadSchema = z.object({
         ),
     prompt: z.string().min(1, 'Prompt is required'),
     autoClean: z.boolean(),
-    profileType: z.enum(['person', 'business']),
+    type: z.enum(['Person Profile', 'Business Profile']),
 });
 type FormValues = z.infer<typeof uploadSchema>;
 
@@ -79,7 +79,7 @@ const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit }) =>
         defaultValues: {
       prompt: DEFAULT_PROMPT,
       autoClean: false,
-      profileType: 'person', // ✅ default is "Person Profile"
+      type: 'Person Profile', // ✅ default is "Person Profile"
     },
   });
 
@@ -117,6 +117,7 @@ const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit }) =>
                 const response = await extractData({
                     link: publicUrl,
                     prompt : data.prompt,
+                    type: data.type
                 }).unwrap();
 
                 onSubmit(response.company_list);
@@ -192,8 +193,8 @@ const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit }) =>
                             <label className="flex items-center space-x-2">
                             <input
                                 type="radio"
-                                value="person"
-                                {...register('profileType')}
+                                value="Person Profile"
+                                {...register('type')}
                                 className="text-blue-600"
                             />
                             <span className="text-sm text-gray-700 dark:text-white">Person Profile</span>
@@ -201,8 +202,8 @@ const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit }) =>
                             <label className="flex items-center space-x-2">
                             <input
                                 type="radio"
-                                value="business"
-                                {...register('profileType')}
+                                value="Business Profile"
+                                {...register('type')}
                                 className="text-blue-600"
                             />
                             <span className="text-sm text-gray-700 dark:text-white">Business Profile</span>
