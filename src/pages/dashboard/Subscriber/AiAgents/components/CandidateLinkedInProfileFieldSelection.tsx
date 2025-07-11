@@ -64,29 +64,37 @@ const sections: SectionConfig[] = [
         key: 'experience',
         label: 'Experience',
         fields: [
-            { key: 'experiences', label: 'Experiences Array' },
+            { key: 'company.name', label: 'Company Name' },
+            { key: 'position', label: 'Position' },
+            { key: 'start', label: 'Start Date' },
+            { key: 'end', label: 'End Date' },
+            { key: 'location', label: 'Location' },
+            { key: 'employmentType', label: 'Employment Type' },
+            { key: 'skills', label: 'Skills' },
         ],
     },
     {
         key: 'education',
         label: 'Education',
         fields: [
-            { key: 'educations', label: 'Educations Array' },
+            { key: 'educations[0].school.full_name', label: 'School Name' },
+            { key: 'degree', label: 'Degree' },
+            { key: 'major', label: 'Major' },
+            { key: 'description', label: 'Description' },
+            { key: 'start', label: 'Start Date' },
+            { key: 'end', label: 'End Date' },
+            { key: 'skills', label: 'Education Skills' },
         ],
     },
     {
         key: 'skills',
         label: 'Skills',
-        fields: [
-            { key: 'skills', label: 'Skills Array' },
-        ],
+        fields: [{ key: 'skills', label: 'Skills Array' }],
     },
     {
         key: 'languages',
         label: 'Languages',
-        fields: [
-            { key: 'languages', label: 'Languages Array' },
-        ],
+        fields: [{ key: 'languages', label: 'Languages Array' }],
     },
     {
         key: 'customCta',
@@ -113,7 +121,6 @@ export const CandidateLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
     onClose,
     onSubmit,
 }) => {
-    // Initialize state: section enabled + all fields selected
     const [sectionState, setSectionState] = useState<
         Record<string, { enabled: boolean; selected: Set<string> }>
     >(() => {
