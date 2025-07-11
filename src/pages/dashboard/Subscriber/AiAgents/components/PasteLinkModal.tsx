@@ -2,7 +2,7 @@ import { Dialog, DialogTitle, DialogContent, } from '@mui/material';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useGetGoogleSheetDataMutation, type LeadData } from '@/store/api/aiApis';
 
 interface ModalProps {
@@ -19,8 +19,32 @@ const pasteSchema = z.object({
     prompt: z
         .string()
         .min(1, 'Prompt is required'),
+    autoClean: z.boolean(),
+    profileType: z.enum(['person', 'business']),
 });
 type FormValues = z.infer<typeof pasteSchema>;
+
+const DEFAULT_PROMPT = `You are an AI assistant that helps clean and prepare raw company data for enrichment.
+
+You will receive input data in the form of a spreadsheet or contact list. Your job is to process this data according to the following rules:
+
+1. Extract the required fields:
+   - "Company Name"
+   - "LinkedIn URL"
+
+2. Normalize the data:
+   - Standardize capitalization (e.g., title case for company names)
+   - Trim extra spaces
+
+3. Remove invalid entries:
+   - Exclude rows where "Company Name" is missing, empty, or contains only whitespace
+
+4. Deduplicate records:
+   - Use a case-insensitive match on "Company Name" to remove duplicates
+
+5. Ignore all extra columns not listed above
+
+Return only the cleaned list of valid company names and their LinkedIn URLs.`;
 
 
 export const PasteLinkModal: React.FC<ModalProps> = ({ onClose, onSubmit, open }) => {
@@ -31,14 +55,29 @@ export const PasteLinkModal: React.FC<ModalProps> = ({ onClose, onSubmit, open }
     const {
         register,
         handleSubmit,
+        setValue, watch,
         formState: { errors },
     } = useForm<FormValues>({
         resolver: zodResolver(pasteSchema),
         defaultValues: {
             link: '',
-            prompt: `You are an AI assistant that helps clean and prepare raw company data for enrichment. You will receive input data in the form of a spreadsheet or contact list. Your job is to: 1. Extract required field: "Company Name", "LinkedIn URL" 2. Normalize capitalization and spacing 3. Remove rows where "Company Name" is missing or empty 4. Deduplicate records using Company Name case-insensitive match 5. Ignore all extra columns Return only the cleaned list of valid company names`,
+            prompt: DEFAULT_PROMPT,
+            autoClean: false,
+            profileType: 'person', // ✅ default is "Person Profile"
         },
     });
+
+      // Watch for autoClean toggle and clear prompt if true
+      const autoClean = watch('autoClean');
+    
+      useEffect(() => {
+        if (autoClean) {
+          setValue('prompt', '');
+        } else {
+      setValue('prompt', DEFAULT_PROMPT);
+    }
+      }, [autoClean, setValue]);
+
 
     const onFormSubmit = handleSubmit(async (data) => {
         setSubmitting(true);
@@ -75,8 +114,9 @@ export const PasteLinkModal: React.FC<ModalProps> = ({ onClose, onSubmit, open }
             <DialogTitle>Paste a Link</DialogTitle>
             <DialogContent>
                 <form onSubmit={onFormSubmit} noValidate>
-                    <div className="mb-4">
-                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Link</label>
+                    <div className="flex justify-between items-center mb-2">
+          </div>
+           <div className="mb-4">
                         <div>
                             <input
                                 {...register('link')}
@@ -89,8 +129,51 @@ export const PasteLinkModal: React.FC<ModalProps> = ({ onClose, onSubmit, open }
                             {errors.link && (<p className="text-red-500 text-sm mt-1"> {errors.link.message} </p>)}
                         </div>
                     </div>
-                    <div className="mb-4">
+                    {/* Profile Type Radio Buttons */}
+                        <div className="mb-4">
+                        <label className="block text-sm font-medium text-gray-700 dark:text-white mb-2">
+                            Select Profile Type
+                        </label>
+                        <div className="flex space-x-6">
+                            <label className="flex items-center space-x-2">
+                            <input
+                                type="radio"
+                                value="person"
+                                {...register('profileType')}
+                                className="text-blue-600"
+                            />
+                            <span className="text-sm text-gray-700 dark:text-white">Person Profile</span>
+                            </label>
+                            <label className="flex items-center space-x-2">
+                            <input
+                                type="radio"
+                                value="business"
+                                {...register('profileType')}
+                                className="text-blue-600"
+                            />
+                            <span className="text-sm text-gray-700 dark:text-white">Business Profile</span>
+                            </label>
+                        </div>
+                        </div>
+                     <div className="flex justify-between items-center mb-2">
+                    {/* <div className="mb-4"> */}
                         <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Prompt</label>
+                                                    {/* Toggle Switch */}
+                        <label className="flex items-center cursor-pointer space-x-2">
+                            <span className="text-sm text-gray-700 dark:text-white">Auto Clean</span>
+                            <div className="relative">
+                            <input
+                                type="checkbox"
+                                {...register('autoClean')}
+                                disabled={submitting}
+                                className="sr-only peer"
+                            />
+                            <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-500 rounded-full peer dark:bg-neutral-600 peer-checked:bg-blue-600 transition-all"></div>
+                            <div className="absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform peer-checked:translate-x-full" />
+                            </div>
+                        </label>
+                  </div>
+           <div className="mb-4">
                         <textarea
                             {...register('prompt')}
                             placeholder="Enter your prompt"
