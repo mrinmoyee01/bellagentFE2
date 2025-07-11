@@ -398,7 +398,7 @@ const AddAiAgentWorkFlow2Page = () => {
             />}
 
             <CandidateLinkedInProfileFieldSelection
-                open={true}
+                open={modal.type === ALL_MODAL_TYPES.CANDIDATE_PROFILE_FIELDS}
                 onClose={() => setModal({})}
                 onSubmit={(data) => {
                     console.log(data, 'submitteddddddddddddd')
@@ -406,7 +406,7 @@ const AddAiAgentWorkFlow2Page = () => {
             />
 
             <CompanyLinkedInProfileFieldSelection
-                open={false}
+                open={modal.type === ALL_MODAL_TYPES.COMPANY_PROFILE_FIELDS}
                 onClose={() => setModal({})}
                 onSubmit={(data) => {
                     console.log(data, 'submitteddddddddddddd')
