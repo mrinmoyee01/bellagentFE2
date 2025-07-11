@@ -13,7 +13,7 @@ import {
     Button,
     Divider,
     Box,
-    Grid,
+    Grid,          // MUI v7 new Grid with size prop
 } from '@mui/material';
 
 interface FieldOption {
@@ -33,7 +33,6 @@ interface ModalProps {
     onSubmit: (config: Record<string, { enabled: boolean; selected: string[] }>) => void;
 }
 
-// Define all company sections and fields
 const sections: SectionConfig[] = [
     {
         key: 'basicInfo',
@@ -92,7 +91,7 @@ const sections: SectionConfig[] = [
         label: 'Funding & Investment',
         fields: [
             { key: 'funding_last_round_type', label: 'Funding.Last_round.Type' },
-            { key: 'funding_last_round_announced_on', label: 'Funding.Last_round.Annnounced_on' },
+            { key: 'funding_last_round_announced_on', label: 'Funding.Last_round.Announced_on' },
             { key: 'funding_last_round_raised_amount', label: 'Funding.Last_round.Raised.Amount' },
             { key: 'funding_rounds', label: 'Funding.Rounds' },
             { key: 'crunchbase_url', label: 'Crunchbase_url' },
@@ -113,7 +112,7 @@ export const CompanyLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
     onClose,
     onSubmit,
 }) => {
-    // Initialize state: each section enabled + all fields selected
+    // initialize each section enabled + all fields selected
     const [sectionState, setSectionState] = useState<
         Record<string, { enabled: boolean; selected: Set<string> }>
     >(() => {
@@ -127,7 +126,7 @@ export const CompanyLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
         return init;
     });
 
-    // Toggle entire section on/off
+    // toggle section on/off
     const handleToggleSection =
         (secKey: string) => (e: React.ChangeEvent<HTMLInputElement>) => {
             setSectionState(prev => ({
@@ -139,7 +138,7 @@ export const CompanyLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
             }));
         };
 
-    // Toggle individual field
+    // toggle individual field
     const handleToggleField =
         (secKey: string, fieldKey: string) =>
             (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -155,12 +154,12 @@ export const CompanyLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
                 });
             };
 
-    // On Save, serialize state into plain arrays
+    // collect and submit
     const handleSave = () => {
         const result: Record<string, { enabled: boolean; selected: string[] }> = {};
-        Object.entries(sectionState).forEach(([key, { enabled, selected }]) => {
+        for (const [key, { enabled, selected }] of Object.entries(sectionState)) {
             result[key] = { enabled, selected: Array.from(selected) };
-        });
+        }
         onSubmit(result);
     };
 
@@ -178,7 +177,7 @@ export const CompanyLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
 
                 {sections.map(sec => (
                     <Box key={sec.key} mt={3}>
-                        {/* Section header with switch */}
+                        {/* section header */}
                         <Box display="flex" alignItems="center" justifyContent="space-between">
                             <Typography variant="h6">{sec.label}</Typography>
                             <Switch
@@ -187,12 +186,12 @@ export const CompanyLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
                             />
                         </Box>
 
-                        {/* Responsive grid of checkboxes */}
+                        {/* two items per row */}
                         <Grid container spacing={1} sx={{ ml: 1 }}>
                             {sec.fields.map(field => (
                                 <Grid
                                     key={field.key}
-                                    size={{ xs: 12, sm: 6, md: 4, lg: 3 }}
+                                    size={6}           /* each takes half width */
                                 >
                                     <FormControlLabel
                                         control={
