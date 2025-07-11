@@ -8,7 +8,7 @@ import { useGetGoogleSheetDataMutation, type LeadData } from '@/store/api/aiApis
 interface ModalProps {
     open: boolean;
     onClose: () => void;
-    onSubmit: (dataList: LeadData[][]) => void;
+    onSubmit: (dataList: LeadData[][], type: string) => void;
 }
 
 const pasteSchema = z.object({
@@ -86,7 +86,7 @@ export const PasteLinkModal: React.FC<ModalProps> = ({ onClose, onSubmit, open }
             }).unwrap();
 
             // Pass back the company list
-            onSubmit(response.company_list);
+            onSubmit(response.company_list , data.type);
             // onClose();
         } catch (err) {
             console.error('Extraction error', err);

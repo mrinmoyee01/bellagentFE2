@@ -8,7 +8,7 @@ import type { LeadData } from '@/store/api/aiApis';
 interface ModalProps {
   open: boolean;
   onClose: () => void;
-  onSubmit: (dataList: LeadData[][]) => void;
+  onSubmit: (dataList: LeadData[][], type : string ) => void;
 }
 
 const mannualSchema = z.object({
@@ -20,7 +20,7 @@ const mannualSchema = z.object({
     .string()
     .nonempty('Link is required')
     .url('Enter a valid URL'),
-  profileType: z.enum(['person', 'business']),
+  type: z.enum(['Person Profile', 'Business Profile']),
 });
 type FormValues = z.infer<typeof mannualSchema>;
 
@@ -34,8 +34,8 @@ export const MannualEntryModal: React.FC<ModalProps> = ({ onClose, onSubmit, ope
   } = useForm<FormValues>({
     resolver: zodResolver(mannualSchema),
     defaultValues: {
-    profileType: 'person', // ✅ Set "person" as default
-  },
+      type: 'Person Profile', // ✅ default is "Person Profile"
+    },
   });
 
   const [companyList, setCompanyList] = useState<FormValues[]>([]);
@@ -86,7 +86,8 @@ export const MannualEntryModal: React.FC<ModalProps> = ({ onClose, onSubmit, ope
       { key: 'link', value: link, label: 'Link' },
     ]);
 
-    onSubmit(leadDataList);
+    const profileType = companyList[0].type;
+    onSubmit(leadDataList, profileType);
     setCompanyList([]);
   };
 
@@ -108,29 +109,29 @@ export const MannualEntryModal: React.FC<ModalProps> = ({ onClose, onSubmit, ope
           <form onSubmit={handleSubmit(handleAdd)} className="mb-4">
             {/* Profile Type Radio Buttons */}
             <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 dark:text-white mb-2">
+              <label className="block text-sm font-medium text-gray-700 dark:text-white mb-2">
                 Select Profile Type
-            </label>
-            <div className="flex space-x-6">
+              </label>
+              <div className="flex space-x-6">
                 <label className="flex items-center space-x-2">
-                <input
+                  <input
                     type="radio"
-                    value="person"
-                    {...register('profileType')}
+                    value="Person Profile"
+                    {...register('type')}
                     className="text-blue-600"
-                />
-                <span className="text-sm text-gray-700 dark:text-white">Person Profile</span>
+                  />
+                  <span className="text-sm text-gray-700 dark:text-white">Person Profile</span>
                 </label>
                 <label className="flex items-center space-x-2">
-                <input
+                  <input
                     type="radio"
-                    value="business"
-                    {...register('profileType')}
+                    value="Business Profile"
+                    {...register('type')}
                     className="text-blue-600"
-                />
-                <span className="text-sm text-gray-700 dark:text-white">Business Profile</span>
+                  />
+                  <span className="text-sm text-gray-700 dark:text-white">Business Profile</span>
                 </label>
-            </div>
+              </div>
             </div>
 
             <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Name</label>

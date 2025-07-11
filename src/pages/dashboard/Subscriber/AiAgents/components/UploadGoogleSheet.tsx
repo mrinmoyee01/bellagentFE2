@@ -10,7 +10,7 @@ import { supportedFileTypes } from '@/types/aiAgentTypes';
 interface ModalProps {
     open: boolean;
     onClose: () => void;
-    onSubmit: (dataList: LeadData[][]) => void;
+    onSubmit: (dataList: LeadData[][], type: string) => void;
 }
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
@@ -120,7 +120,7 @@ const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit }) =>
                     type: data.type
                 }).unwrap();
 
-                onSubmit(response.company_list);
+                onSubmit(response.company_list, data.type);
             }
         } catch (err) {
             console.error('Upload error', err);

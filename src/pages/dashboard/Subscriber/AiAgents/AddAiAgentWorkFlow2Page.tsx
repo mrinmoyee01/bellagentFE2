@@ -54,6 +54,7 @@ const AddAiAgentWorkFlow2Page = () => {
     const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
     const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([])
+    const [dataType, setDataType] = useState('')
 
     const [channelError, setChannelError] = useState<string | null>(null);
     const [completedModals, setCompletedModals] = useState<{ [K in ModalTypes]: boolean }>({
@@ -78,8 +79,10 @@ const AddAiAgentWorkFlow2Page = () => {
     const [analyzeCompaniesLead,] = useAnalyzeCompaniesLeadMutation();
 
     const [modal, setModal] = useState<{ type?: ModalTypes, data?: any }>({})
-    const modalStatusRef = useRef(completedModals)
     const hasRunIntro = useRef<boolean>(false);
+
+    const modalStatusRef = useRef(completedModals)
+    const dataTypeRef = useRef(dataType)
 
 
     const fetchToken = useCallback(async (): Promise<string> => {
@@ -122,7 +125,8 @@ const AddAiAgentWorkFlow2Page = () => {
                 onThreeDots: () => {
                     const { UPLOAD_GOOGLE_SHEET, MANNUAL_ENTRY, PASTE_LINK, PREVIEW_LEADS } = modalStatusRef.current
                     if ((UPLOAD_GOOGLE_SHEET || MANNUAL_ENTRY || PASTE_LINK) && PREVIEW_LEADS) {
-                        setModal({ type: ALL_MODAL_TYPES.ENRICH_INSIGHT })
+                        if (dataTypeRef.current === 'Person Profile') setModal({ type: ALL_MODAL_TYPES.CANDIDATE_PROFILE_FIELDS })
+                        else if (dataTypeRef.current === 'Business Profile') setModal({ type: ALL_MODAL_TYPES.COMPANY_PROFILE_FIELDS })
                     }
                 },
                 status: NODE_STATUS.PENDING,
@@ -137,8 +141,8 @@ const AddAiAgentWorkFlow2Page = () => {
                 label: 'Let Ai Summarize & Score Company',
                 text: '',
                 onThreeDots: () => {
-                    const { ENRICH_INSIGHT } = modalStatusRef.current
-                    if (ENRICH_INSIGHT) {
+                    const { CANDIDATE_PROFILE_FIELDS, COMPANY_PROFILE_FIELDS } = modalStatusRef.current
+                    if (COMPANY_PROFILE_FIELDS || CANDIDATE_PROFILE_FIELDS) {
                         setModal({ type: ALL_MODAL_TYPES.SCORING_WITH_AI })
                     }
                 },
@@ -219,6 +223,10 @@ const AddAiAgentWorkFlow2Page = () => {
     useEffect(() => {
         modalStatusRef.current = completedModals
     }, [completedModals])
+
+    useEffect(() => {
+        dataTypeRef.current = dataType
+    }, [dataType])
 
 
 
@@ -339,7 +347,8 @@ const AddAiAgentWorkFlow2Page = () => {
             <UploadGoogleSheet
                 open={modal.type === ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET}
                 onClose={() => setModal({})}
-                onSubmit={(previewLeadDataList) => {
+                onSubmit={(previewLeadDataList, type) => {
+                    setDataType(type)
                     setPreviewLeadData(previewLeadDataList)
                     setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS })
                     setCompletedModals(prev => ({ ...prev, UPLOAD_GOOGLE_SHEET: true }))
@@ -350,7 +359,8 @@ const AddAiAgentWorkFlow2Page = () => {
             <PasteLinkModal
                 open={modal.type === ALL_MODAL_TYPES.PASTE_LINK}
                 onClose={() => setModal({})}
-                onSubmit={(previewLeadDataList) => {
+                onSubmit={(previewLeadDataList, type) => {
+                    setDataType(type)
                     setPreviewLeadData(previewLeadDataList)
                     setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS })
                     setCompletedModals(prev => ({ ...prev, PASTE_LINK: true }))
@@ -360,8 +370,9 @@ const AddAiAgentWorkFlow2Page = () => {
 
             <MannualEntryModal open={modal.type === ALL_MODAL_TYPES.MANNUAL_ENTRY}
                 onClose={() => setModal({})}
-                onSubmit={(previewLeadDataList) => {
+                onSubmit={(previewLeadDataList, type) => {
                     setPreviewLeadData(previewLeadDataList)
+                    setDataType(type)
                     setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS })
                     setCompletedModals(prev => ({ ...prev, MANNUAL_ENTRY: true }))
                 }}
