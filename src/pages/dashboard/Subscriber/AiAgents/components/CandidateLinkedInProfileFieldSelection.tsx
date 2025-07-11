@@ -133,6 +133,7 @@ export const CandidateLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
         });
         return init;
     });
+    const [isLoading, setIsLoading] = useState(false);
 
     const handleToggleSection =
         (secKey: string) => (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -160,12 +161,17 @@ export const CandidateLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
                 });
             };
 
-    const handleSave = () => {
-        const result: Record<string, { enabled: boolean; selected: string[] }> = {};
-        for (const [key, { enabled, selected }] of Object.entries(sectionState)) {
-            result[key] = { enabled, selected: Array.from(selected) };
+    const handleSave = async () => {
+        setIsLoading(true);
+        try {
+            const result: Record<string, { enabled: boolean; selected: string[] }> = {};
+            for (const [key, { enabled, selected }] of Object.entries(sectionState)) {
+                result[key] = { enabled, selected: Array.from(selected) };
+            }
+            await onSubmit(result);
+        } finally {
+            setIsLoading(false);
         }
-        onSubmit(result);
     };
 
     return (
@@ -212,9 +218,12 @@ export const CandidateLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
                 ))}
             </DialogContent>
             <DialogActions>
-                <Button onClick={onClose}>Cancel</Button>
-                <Button variant="contained" onClick={handleSave}>
-                    Save
+                <Button disabled={isLoading} onClick={onClose}>Cancel</Button>
+                <Button disabled={isLoading} variant="contained" onClick={handleSave}>
+                    {(isLoading) && (
+                        <div className="inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    )}
+                    {isLoading ? 'Saving…' : 'Save'}
                 </Button>
             </DialogActions>
         </Dialog>

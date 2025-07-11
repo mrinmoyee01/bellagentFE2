@@ -395,7 +395,7 @@ const AddAiAgentWorkFlow2Page = () => {
                     //         isRunTimeProcess: true,
                     //     },
                     // }).unwrap();
-                    setModal({ type: ALL_MODAL_TYPES.CANDIDATE_PROFILE_FIELDS })
+
                     setCompletedModals(prev => ({ ...prev, PREVIEW_LEADS: true }))
                     setNodes(prevNodes =>
                         prevNodes.map(node =>
@@ -404,6 +404,9 @@ const AddAiAgentWorkFlow2Page = () => {
                                 : node
                         )
                     );
+                    
+                    if (dataType === 'Person Profile') setModal({ type: ALL_MODAL_TYPES.CANDIDATE_PROFILE_FIELDS })
+                    else if (dataType === 'Business Profile') setModal({ type: ALL_MODAL_TYPES.COMPANY_PROFILE_FIELDS })
                 }}
 
             />}
