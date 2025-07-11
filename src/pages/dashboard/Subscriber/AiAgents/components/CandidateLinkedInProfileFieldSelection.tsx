@@ -175,6 +175,7 @@ export const CandidateLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
 
                 {sections.map(sec => (
                     <Box key={sec.key} mt={3}>
+                        {/* Section header with toggle */}
                         <Box display="flex" alignItems="center" justifyContent="space-between">
                             <Typography variant="h6">{sec.label}</Typography>
                             <Switch
@@ -183,9 +184,13 @@ export const CandidateLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
                             />
                         </Box>
 
-                        <Grid container spacing={1} ml={1}>
+                        {/* Fields grid */}
+                        <Grid container spacing={1} sx={{ ml: 1 }}>
                             {sec.fields.map(field => (
-                                <Grid item xs={12} sm={6} md={4} lg={3} key={field.key}>
+                                <Grid
+                                    size={{ xs: 12, sm: 6, md: 4, lg: 3 }}
+                                    key={field.key}
+                                >
                                     <FormControlLabel
                                         control={
                                             <Checkbox
@@ -208,9 +213,7 @@ export const CandidateLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
 
             <DialogActions>
                 <Button onClick={onClose}>Cancel</Button>
-                <Button variant="contained" onClick={handleSave}>
-                    Save
-                </Button>
+                <Button variant="contained" onClick={handleSave}>Save</Button>
             </DialogActions>
         </Dialog>
     );
