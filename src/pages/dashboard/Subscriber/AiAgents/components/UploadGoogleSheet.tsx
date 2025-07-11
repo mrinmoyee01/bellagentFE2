@@ -4,13 +4,13 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useGetPresignedS3UrlMutation } from '@/store/api/masterDataApi';
 import { useState } from 'react';
-import { useGetGoogleSheetDataMutation } from '@/store/api/aiApis';
+import { useGetGoogleSheetDataMutation, type LeadData } from '@/store/api/aiApis';
 import { supportedFileTypes } from '@/types/aiAgentTypes';
 
 interface ModalProps {
     open: boolean;
     onClose: () => void;
-    onSubmit: (companyList: { company_name: string; link: string }[]) => void;
+    onSubmit: (dataList: LeadData[][]) => void;
 }
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
