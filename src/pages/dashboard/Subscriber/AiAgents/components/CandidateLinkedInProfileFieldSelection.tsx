@@ -1,3 +1,5 @@
+// CandidateLinkedInProfileFieldSelection.tsx
+
 import React, { useState } from 'react';
 import {
     Dialog,
@@ -36,75 +38,72 @@ const sections: SectionConfig[] = [
         key: 'basicInfo',
         label: 'Basic Info',
         fields: [
-            { key: 'fullName', label: 'Full Name' },
-            { key: 'firstName', label: 'First Name' },
-            { key: 'lastName', label: 'Last Name' },
+            { key: 'id', label: 'LinkedIn ID' },
+            { key: 'public_id', label: 'Public ID' },
+            { key: 'url', label: 'Profile URL' },
+            { key: 'first_name', label: 'First Name' },
+            { key: 'last_name', label: 'Last Name' },
+            { key: 'full_name', label: 'Full Name' },
             { key: 'headline', label: 'Headline' },
             { key: 'location', label: 'Location' },
             { key: 'country', label: 'Country' },
             { key: 'connections', label: 'Connections' },
             { key: 'followers', label: 'Followers' },
-            { key: 'linkedinUrl', label: 'LinkedIn URL' },
+            { key: 'summary', label: 'Summary' },
         ],
     },
     {
         key: 'profilePics',
         label: 'Profile Pictures',
         fields: [
-            { key: 'field', label: 'Field' },
-            { key: 'profilePictureUrls', label: 'Profile Picture URLs' },
-            { key: 'backgroundImages', label: 'Background Images' },
+            { key: 'profile_picture', label: 'Profile Picture URLs' },
+            { key: 'background_picture', label: 'Background Picture URLs' },
         ],
     },
     {
         key: 'experience',
         label: 'Experience',
         fields: [
-            { key: 'companyName', label: 'Company Name' },
-            { key: 'position', label: 'Position' },
-            { key: 'startDate', label: 'Start Date' },
-            { key: 'endDate', label: 'End Date' },
-            { key: 'locationExp', label: 'Location' },
-            { key: 'employmentType', label: 'Employment Type' },
-            { key: 'skillsExp', label: 'Skills' },
+            { key: 'experiences', label: 'Experiences Array' },
         ],
     },
     {
         key: 'education',
         label: 'Education',
         fields: [
-            { key: 'schoolName', label: 'School Name' },
-            { key: 'degree', label: 'Degree' },
-            { key: 'major', label: 'Major' },
-            { key: 'descriptionEdu', label: 'Description' },
-            { key: 'startDateEdu', label: 'Start Date' },
-            { key: 'endDateEdu', label: 'End Date' },
-            { key: 'skillsEdu', label: 'Education Skills' },
+            { key: 'educations', label: 'Educations Array' },
         ],
     },
     {
         key: 'skills',
         label: 'Skills',
         fields: [
-            { key: 'skillsList', label: 'Skills' },
+            { key: 'skills', label: 'Skills Array' },
+        ],
+    },
+    {
+        key: 'languages',
+        label: 'Languages',
+        fields: [
+            { key: 'languages', label: 'Languages Array' },
         ],
     },
     {
         key: 'customCta',
         label: 'Custom CTA / Link',
         fields: [
-            { key: 'ctaText', label: 'Text' },
-            { key: 'ctaUrl', label: 'URL' },
+            { key: 'link.text', label: 'Link Text' },
+            { key: 'link.href', label: 'Link URL' },
         ],
     },
     {
         key: 'accountInfo',
         label: 'Account Info',
         fields: [
-            { key: 'premiumStatus', label: 'Premium Status' },
-            { key: 'creatorMode', label: 'Creator Mode' },
-            { key: 'openToWork', label: 'Open to Work' },
-            { key: 'hiring', label: 'Hiring' },
+            { key: 'is_premium', label: 'Premium Status' },
+            { key: 'is_creator', label: 'Creator Mode' },
+            { key: 'is_open_to_work', label: 'Open to Work' },
+            { key: 'is_hiring', label: 'Hiring' },
         ],
     },
 ];
@@ -114,6 +113,7 @@ export const CandidateLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
     onClose,
     onSubmit,
 }) => {
+    // Initialize state: section enabled + all fields selected
     const [sectionState, setSectionState] = useState<
         Record<string, { enabled: boolean; selected: Set<string> }>
     >(() => {
@@ -155,16 +155,15 @@ export const CandidateLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
 
     const handleSave = () => {
         const result: Record<string, { enabled: boolean; selected: string[] }> = {};
-        Object.entries(sectionState).forEach(([key, { enabled, selected }]) => {
+        for (const [key, { enabled, selected }] of Object.entries(sectionState)) {
             result[key] = { enabled, selected: Array.from(selected) };
-        });
+        }
         onSubmit(result);
     };
 
     return (
         <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
             <DialogTitle>Enrich With LinkedIn Insights</DialogTitle>
-
             <DialogContent dividers>
                 <Typography variant="body2" gutterBottom>
                     Process
@@ -175,7 +174,6 @@ export const CandidateLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
 
                 {sections.map(sec => (
                     <Box key={sec.key} mt={3}>
-                        {/* Section header with toggle */}
                         <Box display="flex" alignItems="center" justifyContent="space-between">
                             <Typography variant="h6">{sec.label}</Typography>
                             <Switch
@@ -184,13 +182,9 @@ export const CandidateLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
                             />
                         </Box>
 
-                        {/* Fields grid */}
                         <Grid container spacing={1} sx={{ ml: 1 }}>
                             {sec.fields.map(field => (
-                                <Grid
-                                    size={{ xs: 12, sm: 6, md: 4, lg: 3 }}
-                                    key={field.key}
-                                >
+                                <Grid key={field.key} size={6}>
                                     <FormControlLabel
                                         control={
                                             <Checkbox
@@ -210,14 +204,14 @@ export const CandidateLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
                     </Box>
                 ))}
             </DialogContent>
-
             <DialogActions>
                 <Button onClick={onClose}>Cancel</Button>
-                <Button variant="contained" onClick={handleSave}>Save</Button>
+                <Button variant="contained" onClick={handleSave}>
+                    Save
+                </Button>
             </DialogActions>
         </Dialog>
     );
 };
 
-
-export default CandidateLinkedInProfileFieldSelection
+export default CandidateLinkedInProfileFieldSelection;
