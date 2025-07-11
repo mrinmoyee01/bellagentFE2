@@ -2,7 +2,7 @@ import { aiApiSlice } from "@/store/slices/apiSlice";
 
 export interface ExtractCompaniesRequest {
     link?: string;
-    ai_persona?: string;
+    prompt ?: string;
 }
 
 export interface Company {
@@ -38,11 +38,11 @@ export const masterDataApi = aiApiSlice.injectEndpoints({
             ExtractCompaniesResponse,
             ExtractCompaniesRequest
         >({
-            query: ({ link, ai_persona }) => {
+            query: ({ link, prompt }) => {
 
                 const formData = new FormData();
                 if (link) formData.append("link", link);
-                if (ai_persona) formData.append("ai_persona", ai_persona);
+                if (prompt) formData.append("prompt ", prompt);
 
                 return {
                     url: "/extract-companies",

@@ -46,7 +46,7 @@ export const PasteLinkModal: React.FC<ModalProps> = ({ onClose, onSubmit, open }
             // Call the extract-api with link and prompt
             const response = await extractData({
                 link: data.link,
-                ai_persona: data.prompt,
+                prompt : data.prompt,
             }).unwrap();
 
             // Pass back the company list

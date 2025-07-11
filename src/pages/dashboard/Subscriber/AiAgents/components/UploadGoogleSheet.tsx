@@ -99,7 +99,7 @@ const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit }) =>
 
                 const response = await extractData({
                     link: publicUrl,
-                    ai_persona: data.prompt,
+                    prompt : data.prompt,
                 }).unwrap();
 
                 onSubmit(response.company_list);

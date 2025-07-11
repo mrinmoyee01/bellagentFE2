@@ -336,13 +336,6 @@ const AddAiAgentWorkFlow2Page = () => {
                 onSubmit={(previewLeadDataList) => {
                     setPreviewLeadData(previewLeadDataList)
                     setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS })
-                    setNodes(prevNodes =>
-                        prevNodes.map(node =>
-                            node.id === '1'
-                                ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
-                                : node
-                        )
-                    );
                     setCompletedModals(prev => ({ ...prev, UPLOAD_GOOGLE_SHEET: true }))
                 }}
             />
@@ -354,13 +347,6 @@ const AddAiAgentWorkFlow2Page = () => {
                 onSubmit={(previewLeadDataList) => {
                     setPreviewLeadData(previewLeadDataList)
                     setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS })
-                    setNodes(prevNodes =>
-                        prevNodes.map(node =>
-                            node.id === '1'
-                                ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
-                                : node
-                        )
-                    );
                     setCompletedModals(prev => ({ ...prev, PASTE_LINK: true }))
                 }}
             />
@@ -371,13 +357,6 @@ const AddAiAgentWorkFlow2Page = () => {
                 onSubmit={(previewLeadDataList) => {
                     setPreviewLeadData(previewLeadDataList)
                     setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS })
-                    setNodes(prevNodes =>
-                        prevNodes.map(node =>
-                            node.id === '1'
-                                ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
-                                : node
-                        )
-                    );
                     setCompletedModals(prev => ({ ...prev, MANNUAL_ENTRY: true }))
                 }}
             />
@@ -388,9 +367,28 @@ const AddAiAgentWorkFlow2Page = () => {
                 onClose={() => setModal({})}
                 data={previewLeadData}
                 onSubmit={async () => {
+                    const resp: any = await createAgentNode({
+                        templateId,
+                        agentId: id!,
+                        nodeOrder: 1,
+                        isActive: true,
+                        nodeCatalogKey: "template_3_loads_prospects",
+                        config: {
+                            previewLeadDataList: previewLeadData,
+                            isRunTimeProcess: true,
+                        },
+                    }).unwrap();
                     setModal({ type: ALL_MODAL_TYPES.ENRICH_INSIGHT })
                     setCompletedModals(prev => ({ ...prev, PREVIEW_LEADS: true }))
+                    setNodes(prevNodes =>
+                        prevNodes.map(node =>
+                            node.id === '1'
+                                ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
+                                : node
+                        )
+                    );
                 }}
+
             />}
 
 
