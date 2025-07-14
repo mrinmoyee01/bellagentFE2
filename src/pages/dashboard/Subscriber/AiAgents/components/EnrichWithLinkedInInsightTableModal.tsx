@@ -64,7 +64,7 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
                         <TableHead>
                             <TableRow>
                                 <TableCell>Sr No.</TableCell>
-                                <TableCell>Company Name</TableCell>
+                                <TableCell> Name</TableCell>
                                 {columns.map((col) => (
                                     <TableCell key={col.key} className="text-nowrap">
                                         {col.label}
@@ -92,7 +92,7 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
                                         const displayValue = Array.isArray(rawValue)
                                             ? rawValue.join(', ')
                                             : rawValue ?? '-';
-                                            
+
                                         return <TableCell key={col.key}>{displayValue}</TableCell>;
                                     })}
                                 </TableRow>

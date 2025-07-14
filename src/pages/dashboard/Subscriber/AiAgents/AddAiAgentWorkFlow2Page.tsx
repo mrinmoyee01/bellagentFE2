@@ -461,7 +461,6 @@ const AddAiAgentWorkFlow2Page = () => {
                             dataFetchType: 'company'
                         },
                     }).unwrap();
-                    console.log(resp.data)
                     setEnrichedDataList(resp.data)
                     setModal({ type: ALL_MODAL_TYPES.COMPANY_LIST_TABLE_WITH_DETAILS })
                     setCompletedModals(prev => ({ ...prev, COMPANY_PROFILE_FIELDS: true }))
@@ -486,7 +485,6 @@ const AddAiAgentWorkFlow2Page = () => {
                     setCompletedModals(prev => ({ ...prev, COMPANY_LIST_TABLE_WITH_DETAILS: true }))
 
                 }}
-                
             />
 
 
