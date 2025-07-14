@@ -14,7 +14,7 @@ interface ModalProps {
 const enrichSchema = z.object({
     prompt: z
         .string()
-        .min(1, 'Prompt description is required')
+        // .min(1, 'Prompt description is required')
         .max(5000, 'Prompt must be at most 5000 characters'),
 });
 type FormValues = z.infer<typeof enrichSchema>;
@@ -29,23 +29,25 @@ export const SummarizeAndScoreCompanyWithAi: React.FC<ModalProps> = ({ onClose, 
 
     useEffect(() => {
         if (!data?.length) return;
+        const header = ''
+
 
         // 1) fixed header
-        const header = `You are a virtual B2B market analyst.
+//         const header = `You are a virtual B2B market analyst.
 
-For the company data below, please:
-• Summarize each company in 2–3 bullets (what they do, target market, unique aspect).
-• Highlight notable executives if mentioned.
-• Assign a priority score from 0 to 100 based on the following criteria:
+// For the company data below, please:
+// • Summarize each company in 2–3 bullets (what they do, target market, unique aspect).
+// • Highlight notable executives if mentioned.
+// • Assign a priority score from 0 to 100 based on the following criteria:
 
---- ICP Criteria ---
-Industry: SaaS, AI, FinTech
-Company Size: 50–500 employees
-Location: North America or Western Europe
-Leadership: Presence of CEO, CMO, or VP Marketing on LinkedIn
-
-`;
+// --- ICP Criteria ---
+// Industry: SaaS, AI, FinTech
+// Company Size: 50–500 employees
+// Location: North America or Western Europe
+// Leadership: Presence of CEO, CMO, or VP Marketing on LinkedIn
 // --- Few Company Data as example ---
+
+// `;
 
         // 2) one line per company
         const lines = ''
