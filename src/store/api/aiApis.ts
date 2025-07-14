@@ -43,8 +43,8 @@ export const masterDataApi = aiApiSlice.injectEndpoints({
 
                 const formData = new FormData();
                 if (link) formData.append("link", link);
-                if (prompt) formData.append("prompt ", prompt);
-                if (type) formData.append("type ", type);
+                if (prompt) formData.append("prompt", prompt);
+                if (type) formData.append("type", type);
 
                 return {
                     url: "/extract-companies",
