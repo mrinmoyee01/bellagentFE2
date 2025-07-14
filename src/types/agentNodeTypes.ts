@@ -30,23 +30,32 @@ export interface iUpdateAgentNodeRequest {
 }
 
 
+export interface ICompanyDataField {
+    key: string;
+    label: string;
+    value: string | null | string[];
+}
+
+export interface ILeadData {
+    summary: string[] | null;
+    company_data: ICompanyDataField[];
+    priority_score: number;
+    confidence_score: number;
+    qualification_status: string;
+}
+
+export interface ICrmSyncResponse {
+    launchedFlowRunIds: string[];
+}
+
+export interface ICrmSync {
+    status: string;
+    response: ICrmSyncResponse;
+}
+
 export interface iEnrichedCompany {
-    status: string; 
-    crmSync?: {
-        status: string;   
-        response: any;
-    };
-    lead_data: {
-        summary: string[];
-        company_data: {
-            industry?: string;
-            company_name: string;
-            company_size?: string;
-            company_funding?: string;   
-        };
-        priority_score: number;
-        confidence_score: number;
-        qualification_status: string;
-    };
+    status: string;
+    crmSync?: ICrmSync;
+    lead_data: ILeadData;
     processed: boolean;
 }

@@ -497,7 +497,7 @@ const AddAiAgentWorkFlow2Page = () => {
                 onSubmit={async (prompt) => {
                     try {
                         const resp = await analyzeCompaniesLead({
-                            prompt,
+                            prompt: prompt + "& ignore which data has err in the array",
                             message_data: JSON.stringify(enrichedDataList)
                         }).unwrap();
                         setEnrichedCompaniesFromAi(resp.enriched_companies)

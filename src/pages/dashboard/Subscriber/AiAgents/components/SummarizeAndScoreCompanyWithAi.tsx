@@ -44,35 +44,35 @@ Company Size: 50–500 employees
 Location: North America or Western Europe
 Leadership: Presence of CEO, CMO, or VP Marketing on LinkedIn
 
---- Few Company Data as example ---
 `;
+// --- Few Company Data as example ---
 
         // 2) one line per company
-        const lines = data
-            .filter((_, i) => i < 5)
-            .map((row) => {
-                const e = row.enrichedData || {};
+        const lines = ''
+            // data.filter((_, i) => i < 5)
+            // .map((row) => {
+            //     const e = row.enrichedData || {};
 
-                const size = e.staff_count_range?.from
-                    ? `${e.staff_count_range.from}-${e.staff_count_range.to ?? ''} employees`
-                    : `${e.staff_count ?? 'N/A'} employees`;
+            //     const size = e.staff_count_range?.from
+            //         ? `${e.staff_count_range.from}-${e.staff_count_range.to ?? ''} employees`
+            //         : `${e.staff_count ?? 'N/A'} employees`;
 
-                const industry = (e.industries || []).join(', ') || 'N/A';
+            //     const industry = (e.industries || []).join(', ') || 'N/A';
 
-                // ✅ Replace execs with funding data
-                let fundingInfo = "Funding: N/A";
-                if (e?.funding?.last_round) {
-                    const amount = e.funding.last_round.raised?.amount
-                        ? `${e.funding.last_round.raised.amount} ${e.funding.last_round.raised.currency}`
-                        : 'N/A';
-                    const investors = Array.isArray(e.funding.last_round.lead_investors)
-                        ? e.funding.last_round.lead_investors.map((inv: any) => inv?.name?.text).filter(Boolean).join(', ')
-                        : 'N/A';
-                    fundingInfo = `Funding: Amount - ${amount}; Lead Investors - ${investors || 'N/A'}`;
-                }
+            //     // ✅ Replace execs with funding data
+            //     let fundingInfo = "Funding: N/A";
+            //     if (e?.funding?.last_round) {
+            //         const amount = e.funding.last_round.raised?.amount
+            //             ? `${e.funding.last_round.raised.amount} ${e.funding.last_round.raised.currency}`
+            //             : 'N/A';
+            //         const investors = Array.isArray(e.funding.last_round.lead_investors)
+            //             ? e.funding.last_round.lead_investors.map((inv: any) => inv?.name?.text).filter(Boolean).join(', ')
+            //             : 'N/A';
+            //         fundingInfo = `Funding: Amount - ${amount}; Lead Investors - ${investors || 'N/A'}`;
+            //     }
 
-                return `• ${e.name || row.company_name}: ${size}; Industry: ${industry}; ${fundingInfo}`;
-            }).join('\n');
+            //     return `• ${e.name || row.company_name}: ${size}; Industry: ${industry}; ${fundingInfo}`;
+            // }).join('\n');
 
         reset({ prompt: header + lines });
     }, [data, reset]);

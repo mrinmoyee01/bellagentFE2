@@ -1,31 +1,68 @@
+// AiAgentLogs3.tsx
+
+import React, { useMemo, useState } from 'react';
+import { useParams } from 'react-router-dom';
 import SectionLazyLoader from '@/components/SectionLazyLoader';
 import { useGetEnrichedCompaniesForAgentQuery } from '@/store/api/agentNodeApi';
-import { MenuItem, Chip, Menu, } from '@mui/material';
+import {
+    Table, TableBody, TableCell, TableContainer,
+    TableHead, TableRow, Chip, Menu, MenuItem
+} from '@mui/material';
 
-import Table from '@mui/material/Table';
-import TableBody from '@mui/material/TableBody';
-import TableCell from '@mui/material/TableCell';
-import TableContainer from '@mui/material/TableContainer';
-import TableHead from '@mui/material/TableHead';
-import TableRow from '@mui/material/TableRow';
-import { useState } from 'react';
-import { useParams } from 'react-router-dom';
-
-const AiAgentLogs3 = () => {
+const AiAgentLogs3: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const { data: enrichedCompanies, isLoading } = useGetEnrichedCompaniesForAgentQuery(id!);
 
-    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-    const open = Boolean(anchorEl);
-    const userDropdownClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-        setAnchorEl(event.currentTarget);
-    };
-    const handleClose = () => setAnchorEl(null);
+    // build columns only once per change to enrichedCompanies
+    const columns = useMemo(() => {
+        if (!enrichedCompanies || !enrichedCompanies.length) return [];
 
-    if (isLoading)
-        return (<div className="min-h-[400px] flex items-center justify-center">
-            <SectionLazyLoader />
-        </div>)
+        // we want to preserve first-seen order
+        const seen = new Set<string>();
+        const keyToLabel = new Map<string, string>();
+        const order: string[] = [];
+
+        enrichedCompanies.forEach(item => {
+            item.lead_data.company_data.forEach(({ key, label }) => {
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    keyToLabel.set(key, label);
+                    order.push(key);
+                }
+            });
+        });
+
+        // extra fields
+        const extras: Array<[string, string]> = [
+            ['priority_score', 'Priority Score'],
+            ['confidence_score', 'Confidence Score'],
+            ['qualification_status', 'Qualification Status'],
+            ['crmSync.status', 'CRM Sync Status'],
+            ['processed', 'Processed'],
+        ];
+        extras.forEach(([key, label]) => {
+            if (!seen.has(key)) {
+                seen.add(key);
+                keyToLabel.set(key, label);
+                order.push(key);
+            }
+        });
+
+        return order.map(key => ({ key, label: keyToLabel.get(key)! }));
+    }, [enrichedCompanies]);
+
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+    const actionMenuOpen = Boolean(anchorEl);
+    const openActionMenu = (e: React.MouseEvent<HTMLElement>) => setAnchorEl(e.currentTarget);
+    const closeActionMenu = () => setAnchorEl(null);
+
+    if (isLoading) {
+        return (
+            <div className="min-h-[400px] flex items-center justify-center">
+                <SectionLazyLoader />
+            </div>
+        );
+    }
 
     return (
         <>
@@ -41,82 +78,88 @@ const AiAgentLogs3 = () => {
                     <button type="button" className="w-auto py-2 px-2 min-h-11 min-w-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none inline-flex justify-center items-center"><img className="w-5.5 h-auto" src="/images/icons/link-icon.svg" alt="" /></button>
                 </div>
             </div>
+
             <TableContainer>
-                <Table>
+                <Table stickyHeader>
                     <TableHead>
                         <TableRow>
-                            {/* <TableCell>Timestamp</TableCell> */}
-
-                            <TableCell>Company</TableCell>
-                            <TableCell>Industry</TableCell>
-                            <TableCell>Size</TableCell>
-                            <TableCell>Funding Insight</TableCell>
-                            <TableCell>Synced to CRM</TableCell>
-                            <TableCell>Priority Score</TableCell>
-                            <TableCell>Enrichment Status</TableCell>
-                            <TableCell>Summary</TableCell>
+                            {columns.map(col => (
+                                <TableCell key={col.key}>{col.label}</TableCell>
+                            ))}
                             <TableCell>Action</TableCell>
                         </TableRow>
                     </TableHead>
+
                     <TableBody>
-                        {enrichedCompanies?.map((item, idx) => {
+                        {enrichedCompanies?.map((item, rowIndex) => {
+                            const lead = item.lead_data;
+                            return (
+                                <TableRow key={rowIndex}>
+                                    {columns.map(col => {
+                                        let raw: any = null;
 
-                            const lead = item.lead_data || {};
-                            const company = lead.company_data?.company_name || "N/A";
-                            const industry = lead.company_data?.industry || "N/A";
-                            const size = lead.company_data?.company_size || "N/A";
-                            const fundingInsight = lead.company_data?.company_funding || "N/A";
-                            const syncedCRM = item.crmSync?.status === "success" ? "Yes" : "No";
-                            const priorityScore = lead.priority_score ?? "N/A";
-                            const enrichmentStatus = item.processed ? "Complete" : "Pending";
-                            const summary = Array.isArray(lead.summary) ? lead.summary.join(' ') : "N/A";
+                                        if (col.key.includes('.')) {
+                                            // handle nested crmSync.status
+                                            if (col.key === 'crmSync.status') {
+                                                raw = item.crmSync?.status;
+                                            }
+                                        } else if (
+                                            ['priority_score', 'confidence_score', 'qualification_status'].includes(col.key)
+                                        ) {
+                                            raw = (lead as any)[col.key];
+                                        } else if (col.key === 'processed') {
+                                            raw = item.processed;
+                                        } else {
+                                            // everything else comes from company_data array
+                                            const entry = lead.company_data?.find((e: any) => e.key === col.key);
+                                            raw = entry?.value;
+                                        }
 
-                            return <TableRow key={idx}>
-                                {/* <TableCell> {'row.date'} <Chip label={'row.time'} className="mt-1" /> </TableCell> */}
+                                        let display: React.ReactNode = '–';
+                                        if (Array.isArray(raw)) {
+                                            display = raw.join(', ');
+                                        } else if (raw !== null && raw !== undefined) {
+                                            display = String(raw);
+                                        }
 
-                                <TableCell>{company}</TableCell>
-                                <TableCell>{industry}</TableCell>
-                                <TableCell>{size}</TableCell>
-                                <TableCell>{fundingInsight}</TableCell>
+                                        // for CRM Sync and Processed, use a Chip
+                                        if (col.key === 'crmSync.status') {
+                                            const success = raw === 'success';
+                                            display = <Chip label={success ? 'Success' : 'Failed'} color={success ? 'success' : 'error'} />;
+                                        } else if (col.key === 'processed') {
+                                            const done = Boolean(raw);
+                                            display = <Chip label={done ? 'Yes' : 'No'} color={done ? 'success' : 'warning'} />;
+                                        }
 
-                                <TableCell>
-                                    <Chip label={syncedCRM} color={syncedCRM === "Yes" ? "success" : "warning"} />
-                                </TableCell>
-                                <TableCell>{priorityScore}</TableCell>
-                                <TableCell>
-                                    <Chip label={enrichmentStatus} color={enrichmentStatus === "Complete" ? "success" : "warning"} />
-                                </TableCell>
+                                        return <TableCell key={col.key} className="whitespace-pre-wrap">{display}</TableCell>;
+                                    })}
 
-                                <TableCell className="max-w-[250px] whitespace-pre-wrap">{summary}</TableCell>
-                                <TableCell>
-                                    <button
-                                        className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
-                                        onClick={userDropdownClick}
-                                        aria-controls={open ? "basic-menu" : undefined}
-                                        aria-haspopup="true"
-                                        aria-expanded={open ? "true" : undefined}
-                                    >
-                                        <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-5 dark:brightness-1 dark:invert" />
-                                    </button>
-                                    <Menu
-                                        anchorEl={anchorEl}
-                                        open={open}
-                                        onClose={handleClose}
-                                        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-                                        transformOrigin={{ vertical: "bottom", horizontal: "right" }}
-                                    >
-                                        <MenuItem>Option - 1</MenuItem>
-                                        <MenuItem>Option - 2</MenuItem>
-                                        <MenuItem>Option - 3</MenuItem>
-                                    </Menu>
-                                </TableCell>
-                            </TableRow>
+                                    <TableCell>
+                                        <button
+                                            onClick={openActionMenu}
+                                            className="p-1 rounded hover:bg-gray-100"
+                                        >
+                                            ⋮
+                                        </button>
+                                        <Menu
+                                            anchorEl={anchorEl}
+                                            open={actionMenuOpen}
+                                            onClose={closeActionMenu}
+                                            anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                                            transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+                                        >
+                                            <MenuItem onClick={closeActionMenu}>Resync</MenuItem>
+                                            <MenuItem onClick={closeActionMenu}>View Details</MenuItem>
+                                        </Menu>
+                                    </TableCell>
+                                </TableRow>
+                            );
                         })}
                     </TableBody>
                 </Table>
             </TableContainer>
         </>
-    )
-}
+    );
+};
 
-export default AiAgentLogs3
+export default AiAgentLogs3;
