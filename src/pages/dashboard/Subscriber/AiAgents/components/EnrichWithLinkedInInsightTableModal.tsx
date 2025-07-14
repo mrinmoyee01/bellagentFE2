@@ -64,7 +64,6 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
                         <TableHead>
                             <TableRow>
                                 <TableCell>Sr No.</TableCell>
-                                <TableCell> Name</TableCell>
                                 {columns.map((col) => (
                                     <TableCell key={col.key} className="text-nowrap">
                                         {col.label}
@@ -76,7 +75,6 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
                             {data.map((row, idx) => (
                                 <TableRow key={idx}>
                                     <TableCell>{idx + 1}</TableCell>
-                                    <TableCell>{row.name}</TableCell>
                                     {columns.map((col) => {
                                         let rawValue = get(row.enrichedData, col.key);
 
