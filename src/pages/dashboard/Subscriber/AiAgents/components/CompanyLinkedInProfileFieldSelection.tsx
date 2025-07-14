@@ -1,5 +1,3 @@
-// CompanyLinkedInProfileFieldSelection.tsx
-
 import React, { useState } from 'react';
 import {
     Dialog,
@@ -51,8 +49,8 @@ const sections: SectionConfig[] = [
         key: 'branding',
         label: 'Branding',
         fields: [
-            { key: 'logo0_url', label: 'Logo[0].Url (Primary Image)' },
-            { key: 'background_cover0_url', label: 'Background_cover[0].Url' },
+            { key: 'logo[0].url', label: 'Logo[0].Url (Primary Image)' },
+            { key: 'background_cover[0].url', label: 'Background_cover[0].Url' },
         ],
     },
     {
@@ -68,32 +66,32 @@ const sections: SectionConfig[] = [
         label: 'Staff & Location',
         fields: [
             { key: 'staff_count', label: 'Staff_count' },
-            { key: 'staff_count_range_from', label: 'Staff_count_range.From' },
-            { key: 'staff_count_range_to', label: 'Staff_count_range.To' },
-            {
-                key: 'locations0_city_country_postal_first_line',
-                label: 'Locations[0].City, Country, Postal_code, First_line',
-            },
+            { key: 'staff_count_range.from', label: 'Staff_count_range.From' },
+            { key: 'staff_count_range.to', label: 'Staff_count_range.To' },
+            { key: 'locations[0].city', label: 'Locations[0].City' },
+            { key: 'locations[0].country', label: 'Locations[0].Country' },
+            { key: 'locations[0].postal_code', label: 'Locations[0].Postal_code' },
+            { key: 'locations[0].first_line', label: 'Locations[0].First_line' },
         ],
     },
     {
         key: 'headquarters',
         label: 'Headquarters',
         fields: [
-            { key: 'headquarter_city', label: 'Headquarter.City' },
-            { key: 'headquarter_country', label: 'Headquarter.Country' },
-            { key: 'headquarter_postal_code', label: 'Headquarter.Postal_code' },
-            { key: 'headquarter_geographic_area', label: 'Headquarter.Geographic_area' },
+            { key: 'headquarter.city', label: 'Headquarter.City' },
+            { key: 'headquarter.country', label: 'Headquarter.Country' },
+            { key: 'headquarter.postal_code', label: 'Headquarter.Postal_code' },
+            { key: 'headquarter.geographic_area', label: 'Headquarter.Geographic_area' },
         ],
     },
     {
         key: 'funding',
         label: 'Funding & Investment',
         fields: [
-            { key: 'funding_last_round_type', label: 'Funding.Last_round.Type' },
-            { key: 'funding_last_round_announced_on', label: 'Funding.Last_round.Announced_on' },
-            { key: 'funding_last_round_raised_amount', label: 'Funding.Last_round.Raised.Amount' },
-            { key: 'funding_rounds', label: 'Funding.Rounds' },
+            { key: 'funding.last_round.type', label: 'Funding.Last_round.Type' },
+            { key: 'funding.last_round.announced_on', label: 'Funding.Last_round.Announced_on' },
+            { key: 'funding.last_round.raised.amount', label: 'Funding.Last_round.Raised.Amount' },
+            { key: 'funding.rounds', label: 'Funding.Rounds' },
             { key: 'crunchbase_url', label: 'Crunchbase_url' },
         ],
     },

@@ -16,7 +16,6 @@ import { useGenerateCustomerTokenMutation } from '@/store/api/integrationAppApi'
 import { useCreateAgentNodeMutation } from '@/store/api/agentNodeApi';
 import MapCrmModal from './components/MapCrmModal';
 import { NODE_STATUS } from '@/helpers/constants';
-import { EnrichWithLinkedInInsightModal } from './components/EnrichWithLinkedInInsightModal';
 import { EnrichWithLinkedInInsightTableModal } from './components/EnrichWithLinkedInInsightTableModal';
 import { LeadPreviewModal, } from './components/LeadPreviewModal';
 import { MannualEntryModal } from './components/MannualEntryModal';
@@ -37,7 +36,6 @@ const ALL_MODAL_TYPES = {
     CANDIDATE_PROFILE_FIELDS: 'CANDIDATE_PROFILE_FIELDS',
     COMPANY_PROFILE_FIELDS: 'COMPANY_PROFILE_FIELDS',
 
-    ENRICH_INSIGHT: 'ENRICH_INSIGHT',
     COMPANY_LIST_TABLE_WITH_DETAILS: 'COMPANY_LIST_TABLE_WITH_DETAILS',
     SCORING_WITH_AI: 'SCORING_WITH_AI',
 
@@ -71,7 +69,6 @@ const AddAiAgentWorkFlow2Page = () => {
         COMPANY_PROFILE_FIELDS: false,
         CANDIDATE_PROFILE_FIELDS: false,
 
-        ENRICH_INSIGHT: false,
         COMPANY_LIST_TABLE_WITH_DETAILS: false,
         SCORING_WITH_AI: false,
 
@@ -464,6 +461,7 @@ const AddAiAgentWorkFlow2Page = () => {
                             dataFetchType: 'company'
                         },
                     }).unwrap();
+                    console.log(resp.data)
                     setEnrichedDataList(resp.data)
                     setModal({ type: ALL_MODAL_TYPES.COMPANY_LIST_TABLE_WITH_DETAILS })
                     setCompletedModals(prev => ({ ...prev, COMPANY_PROFILE_FIELDS: true }))
@@ -477,40 +475,6 @@ const AddAiAgentWorkFlow2Page = () => {
                 }}
             />
 
-
-            <EnrichWithLinkedInInsightModal
-                open={modal.type === ALL_MODAL_TYPES.ENRICH_INSIGHT}
-                onClose={() => setModal({})}
-                onSubmit={async () => {
-                    try {
-                        const resp: any = await createAgentNode({
-                            templateId,
-                            agentId: id!,
-                            nodeOrder: 2,
-                            isActive: true,
-                            nodeCatalogKey: "template_3_enrich_with_linkedIn_insights",
-                            config: {
-                                previewLeadDataList: previewLeadData,
-                                isRunTimeProcess: true,
-                            },
-                        }).unwrap();
-                        setEnrichedDataList(resp.enrichedCompanies)
-                        setModal({ type: ALL_MODAL_TYPES.COMPANY_LIST_TABLE_WITH_DETAILS })
-                        setCompletedModals(prev => ({ ...prev, ENRICH_INSIGHT: true }))
-                        setNodes(prevNodes =>
-                            prevNodes.map(node =>
-                                node.id === '2'
-                                    ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
-                                    : node
-                            )
-                        );
-
-                    } catch (err) {
-                        console.error("❌ Failed to add preview node:", err);
-                    }
-
-                }}
-            />
 
             <EnrichWithLinkedInInsightTableModal
                 open={modal.type === ALL_MODAL_TYPES.COMPANY_LIST_TABLE_WITH_DETAILS}

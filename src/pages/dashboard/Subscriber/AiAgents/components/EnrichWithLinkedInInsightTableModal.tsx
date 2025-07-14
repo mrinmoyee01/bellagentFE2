@@ -18,7 +18,7 @@ interface ModalProps {
     open: boolean;
     onClose: () => void;
     onSubmit: () => void;
-    data: Array<{ company_name: string; enrichedData: any }>;
+    data: Array<{ name: string; enrichedData?: any }>;
     selectedFields: Record<string, { enabled: boolean; selected: string[] }>;
 }
 
@@ -76,12 +76,23 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
                             {data.map((row, idx) => (
                                 <TableRow key={idx}>
                                     <TableCell>{idx + 1}</TableCell>
-                                    <TableCell>{row.company_name}</TableCell>
+                                    <TableCell>{row.name}</TableCell>
                                     {columns.map((col) => {
-                                        const rawValue = get(row.enrichedData, col.key);
+                                        let rawValue = get(row.enrichedData, col.key);
+
+                                        if (rawValue && typeof rawValue === 'object' && !Array.isArray(rawValue)) {
+                                            // detect a date-like object
+                                            if ('year' in rawValue && 'month' in rawValue && 'day' in rawValue) {
+                                                rawValue = `${rawValue.day}-${rawValue.month}-${rawValue.year}`;
+                                            } else {
+                                                rawValue = JSON.stringify(rawValue);
+                                            }
+                                        }
+
                                         const displayValue = Array.isArray(rawValue)
                                             ? rawValue.join(', ')
-                                            : rawValue ?? 'N/A';
+                                            : rawValue ?? '-';
+                                            
                                         return <TableCell key={col.key}>{displayValue}</TableCell>;
                                     })}
                                 </TableRow>
