@@ -434,7 +434,7 @@ const AddAiAgentWorkFlow2Page = () => {
                             dataFetchType: 'user'
                         },
                     }).unwrap();
-                    setEnrichedDataList(resp.enrichedCompanies)
+                    setEnrichedDataList(resp.data)
                     setModal({ type: ALL_MODAL_TYPES.COMPANY_LIST_TABLE_WITH_DETAILS })
                     setCompletedModals(prev => ({ ...prev, CANDIDATE_PROFILE_FIELDS: true }))
                     setNodes(prevNodes =>
@@ -464,7 +464,7 @@ const AddAiAgentWorkFlow2Page = () => {
                             dataFetchType: 'company'
                         },
                     }).unwrap();
-                    setEnrichedDataList(resp.enrichedCompanies)
+                    setEnrichedDataList(resp.data)
                     setModal({ type: ALL_MODAL_TYPES.COMPANY_LIST_TABLE_WITH_DETAILS })
                     setCompletedModals(prev => ({ ...prev, COMPANY_PROFILE_FIELDS: true }))
                     setNodes(prevNodes =>

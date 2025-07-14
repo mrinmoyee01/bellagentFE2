@@ -1,22 +1,50 @@
-import { Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
-import Table from '@mui/material/Table';
-import TableBody from '@mui/material/TableBody';
-import TableCell from '@mui/material/TableCell';
-import TableContainer from '@mui/material/TableContainer';
-import TableHead from '@mui/material/TableHead';
-import TableRow from '@mui/material/TableRow';
-import { Fragment } from 'react/jsx-runtime';
+import React from 'react';
+import { get } from 'lodash';
+import {
+    Dialog,
+    DialogTitle,
+    DialogContent,
+    DialogActions,
+    Table,
+    TableHead,
+    TableBody,
+    TableRow,
+    TableCell,
+    TableContainer,
+    Button,
+} from '@mui/material';
 
 interface ModalProps {
     open: boolean;
     onClose: () => void;
     onSubmit: () => void;
-    data: any[]
-    selectedFields: Record<string, { enabled: boolean; selected: string[] }>
-
+    data: Array<{ company_name: string; enrichedData: any }>;
+    selectedFields: Record<string, { enabled: boolean; selected: string[] }>;
 }
 
-export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({ onClose, onSubmit, open, data }) => {
+const labelMap: Record<string, string> = {
+    'staff_count': 'Company Size',
+    'industries': 'Industry',
+    'funding.last_round.raised.amount': 'Funding Amount',
+    'funding.last_round.lead_investors': 'Lead Investors',
+    'description': 'LinkedIn Bio',
+};
+
+export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
+    open,
+    onClose,
+    onSubmit,
+    data,
+    selectedFields,
+}) => {
+    const columns = Object.entries(selectedFields)
+        .filter(([_, cfg]) => cfg.enabled)
+        .flatMap(([_, cfg]) => cfg.selected)
+        .map((key) => ({
+            key,
+            label: labelMap[key] ?? key,
+        }));
+
     return (
         <Dialog
             open={open}
@@ -29,79 +57,47 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({ onCl
                 },
             }}
         >
-            <DialogTitle>
-                <div className="flex justify-center relative px-12">
-                    Enrich With LinkedIn Insights
-                    <button type="button"
-                        className="w-auto py-2 px-2 min-h-9.5 min-w-9.5 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none inline-flex justify-center items-center absolute top-0; right-0">
-                        <img src="/images/icons/link-icon.svg" alt="" className="w-5.5 h-auto" />
-                    </button>
-                </div>
-            </DialogTitle>
+            <DialogTitle>Enrich With LinkedIn Insights</DialogTitle>
             <DialogContent>
-                <div className="mb-4">
-                    <TableContainer className="max-h-100">
-                        <Table stickyHeader aria-label="sticky table">
-                            <TableHead>
-                                <TableRow>
-                                    <TableCell className='text-nowrap'>Sr No.</TableCell>
-                                    <TableCell className='text-nowrap'>Company Name</TableCell>
-                                    <TableCell className='text-nowrap'>Company Size</TableCell>
-                                    <TableCell className='text-nowrap'>Industry</TableCell>
-                                    <TableCell className='text-nowrap'>Funding</TableCell>
-                                    <TableCell>LinkedIn Bio of the Company</TableCell>
+                <TableContainer sx={{ maxHeight: 400 }}>
+                    <Table stickyHeader>
+                        <TableHead>
+                            <TableRow>
+                                <TableCell>Sr No.</TableCell>
+                                <TableCell>Company Name</TableCell>
+                                {columns.map((col) => (
+                                    <TableCell key={col.key} className="text-nowrap">
+                                        {col.label}
+                                    </TableCell>
+                                ))}
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+                            {data.map((row, idx) => (
+                                <TableRow key={idx}>
+                                    <TableCell>{idx + 1}</TableCell>
+                                    <TableCell>{row.company_name}</TableCell>
+                                    {columns.map((col) => {
+                                        const rawValue = get(row.enrichedData, col.key);
+                                        const displayValue = Array.isArray(rawValue)
+                                            ? rawValue.join(', ')
+                                            : rawValue ?? 'N/A';
+                                        return <TableCell key={col.key}>{displayValue}</TableCell>;
+                                    })}
                                 </TableRow>
-                            </TableHead>
-                            <TableBody>
-                                {
-                                    data?.map((row, idx) => {
-                                        const e = row.enrichedData || {};
-                                        return (
-                                            <TableRow key={idx}>
-                                                <TableCell>{idx + 1}</TableCell>
-                                                <TableCell>{row.company_name}</TableCell>
-                                                <TableCell>
-                                                    {e.staff_count ?? 'N/A'}
-                                                </TableCell>
-                                                <TableCell>
-                                                    <div className="flex flex-col min-w-30">
-                                                        {(e.industries || []).join(', ')}
-                                                    </div>
-                                                </TableCell>
-                                                <TableCell>
-                                                    <div className="flex flex-col gap-0.5 min-w-45">
-                                                        {Number(e?.funding?.last_round?.lead_investors?.length) > 0 ? e?.funding?.last_round?.lead_investors?.map((inv: any, idx: number) => <Fragment key={idx}>
-                                                            <span>- {inv?.name?.text}</span>
-                                                        </Fragment>) : "N/A"}
-                                                        {e?.funding?.last_round?.raised?.amount && <p>Amount : {e?.funding?.last_round?.raised?.amount} {e?.funding?.last_round?.raised?.currency} </p>}
-                                                        {/* {Array.isArray(e.executives)
-                                                            ? e.executives.map((ex: any) => `${ex.name}, ${ex.title}`).join('; ')
-                                                            : 'N/A'} */}
-                                                    </div>
-                                                </TableCell>
-                                                <TableCell className="whitespace-pre-wrap">{e.description}</TableCell>
-                                            </TableRow>
-                                        )
-                                    })
-                                }
-
-
-                            </TableBody>
-                        </Table>
-                    </TableContainer>
-                </div>
-
-                <div className="flex justify-center">
-
-                </div>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </TableContainer>
             </DialogContent>
-            <DialogActions className="!p-4 !pt-3 flex w-full !justify-center">
-                <button
-                    type="submit"
-                    className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
-                    onClick={onSubmit}
-                >Save</button>
+            <DialogActions sx={{ justifyContent: 'center', p: 2 }}>
+                <Button onClick={onClose}>Cancel</Button>
+                <Button variant="contained" onClick={onSubmit}>
+                    Save
+                </Button>
             </DialogActions>
         </Dialog>
-    )
-}
+    );
+};
+
+export default EnrichWithLinkedInInsightTableModal;

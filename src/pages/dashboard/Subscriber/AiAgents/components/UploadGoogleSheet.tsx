@@ -39,33 +39,14 @@ const uploadSchema = z.object({
             },
             'Max file size is 5MB'
         ),
-    prompt: z.string().min(1, 'Prompt is required'),
+    prompt: z.string(),
+    // .min(1, 'Prompt is required'),
     autoClean: z.boolean(),
     type: z.enum(['Person Profile', 'Business Profile']),
 });
 type FormValues = z.infer<typeof uploadSchema>;
 
-const DEFAULT_PROMPT = `You are an AI assistant that helps clean and prepare raw company data for enrichment.
-
-You will receive input data in the form of a spreadsheet or contact list. Your task is to process this data according to the following rules:
-
-1. Extract the required fields only:
-- "Company Name"
-- "LinkedIn URL"
-
-2. Normalize the data:
-- Trim extra spaces
-- Standardize capitalization (e.g., title case for company names)
-
-3. Remove invalid entries:
-- Eliminate any rows where the "Company Name" is missing, empty, or contains only spaces
-
-4. Deduplicate records:
-- Use a case-insensitive match on "Company Name" to remove duplicates
-
-5. Ignore all other columns in the original data
-
-Return only the cleaned list of valid company names and LinkedIn URLs.`;
+const DEFAULT_PROMPT = ``;
 
 const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit }) => {
     const [getPresignedUrl] = useGetPresignedS3UrlMutation();
@@ -77,22 +58,22 @@ const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit }) =>
         resolver: zodResolver(uploadSchema),
         mode: 'onSubmit',
         defaultValues: {
-      prompt: DEFAULT_PROMPT,
-      autoClean: false,
-      type: 'Person Profile', // ✅ default is "Person Profile"
-    },
-  });
+            prompt: DEFAULT_PROMPT,
+            autoClean: false,
+            type: 'Person Profile', // ✅ default is "Person Profile"
+        },
+    });
 
-  // Watch for autoClean toggle and clear prompt if true
-  const autoClean = watch('autoClean');
+    // Watch for autoClean toggle and clear prompt if true
+    const autoClean = watch('autoClean');
 
-  useEffect(() => {
-    if (autoClean) {
-      setValue('prompt', '');
-    } else {
-      setValue('prompt', DEFAULT_PROMPT);
-    }
-  }, [autoClean, setValue]);
+    useEffect(() => {
+        if (autoClean) {
+            setValue('prompt', '');
+        } else {
+            setValue('prompt', DEFAULT_PROMPT);
+        }
+    }, [autoClean, setValue]);
 
     const onFormSubmit = handleSubmit(async (data) => {
         setUploading(true);
@@ -116,7 +97,7 @@ const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit }) =>
 
                 const response = await extractData({
                     link: publicUrl,
-                    prompt : data.prompt,
+                    prompt: data.prompt,
                     type: data.type
                 }).unwrap();
 
@@ -151,7 +132,7 @@ const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit }) =>
                     <label htmlFor="" className="flex justify-center items-center min-h-32 rounded rounded-[10px] overflow-hidden cursor-pointer border-2 border-brand-600 border-dashed relative w-full transition duration-300">
                         <input type="file"
                             // accept=".xls,.xlsx"
-                             accept={supportedFileTypes.join(',')}
+                            accept={supportedFileTypes.join(',')}
                             {...register('file')}
                             disabled={isSubmitting || uploading || extracting}
                             className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
@@ -185,12 +166,12 @@ const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit }) =>
                 </div> */}
 
                 {/* Profile Type Radio Buttons */}
-                        <div className="mb-4">
-                        <label className="block text-sm font-medium text-gray-700 dark:text-white mb-2">
-                            Select Profile Type
-                        </label>
-                        <div className="flex space-x-6">
-                            <label className="flex items-center space-x-2">
+                <div className="mb-4">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-white mb-2">
+                        Select Profile Type
+                    </label>
+                    <div className="flex space-x-6">
+                        <label className="flex items-center space-x-2">
                             <input
                                 type="radio"
                                 value="Person Profile"
@@ -198,8 +179,8 @@ const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit }) =>
                                 className="text-blue-600"
                             />
                             <span className="text-sm text-gray-700 dark:text-white">Person Profile</span>
-                            </label>
-                            <label className="flex items-center space-x-2">
+                        </label>
+                        <label className="flex items-center space-x-2">
                             <input
                                 type="radio"
                                 value="Business Profile"
@@ -207,27 +188,27 @@ const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit }) =>
                                 className="text-blue-600"
                             />
                             <span className="text-sm text-gray-700 dark:text-white">Business Profile</span>
-                            </label>
-                        </div>
-                        </div>
-                                    
-                     <div className="flex justify-between items-center mb-2">
+                        </label>
+                    </div>
+                </div>
+
+                <div className="flex justify-between items-center mb-2">
                     <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Instruction</label>
-                       {/* Toggle Switch */}
-          <label className="flex items-center cursor-pointer space-x-2">
-            <span className="text-sm text-gray-700 dark:text-white">Auto Clean</span>
-            <div className="relative">
-              <input
-                type="checkbox"
-                {...register('autoClean')}
-                disabled={isSubmitting || uploading || extracting}
-                className="sr-only peer"
-              />
-              <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-500 rounded-full peer dark:bg-neutral-600 peer-checked:bg-blue-600 transition-all"></div>
-              <div className="absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform peer-checked:translate-x-full" />
-            </div>
-          </label>
-          </div>
+                    {/* Toggle Switch */}
+                    <label className="flex items-center cursor-pointer space-x-2">
+                        <span className="text-sm text-gray-700 dark:text-white">Auto Clean</span>
+                        <div className="relative">
+                            <input
+                                type="checkbox"
+                                {...register('autoClean')}
+                                disabled={isSubmitting || uploading || extracting}
+                                className="sr-only peer"
+                            />
+                            <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-500 rounded-full peer dark:bg-neutral-600 peer-checked:bg-blue-600 transition-all"></div>
+                            <div className="absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform peer-checked:translate-x-full" />
+                        </div>
+                    </label>
+                </div>
                 <div className="mb-4">
                     <textarea
                         placeholder="Enter your prompt"

@@ -17,30 +17,15 @@ const pasteSchema = z.object({
         .nonempty('Link is required')
         .url('Enter a valid URL'),
     prompt: z
-        .string()
-        .min(1, 'Prompt is required'),
+        .string(),
+    // .min(1, 'Prompt is required'),
     autoClean: z.boolean(),
     type: z.enum(['Person Profile', 'Business Profile']),
 });
 type FormValues = z.infer<typeof pasteSchema>;
 
-const DEFAULT_PROMPT = `You are an AI assistant that helps clean and prepare raw company data for enrichment.
+const DEFAULT_PROMPT = ``;
 
-You will receive input data in the form of a spreadsheet or contact list. Your job is to process this data according to the following rules:
-
-1. Extract the required fields:
-   - "Company Name"
-   - "LinkedIn URL"
-2. Normalize the data:
-   - Standardize capitalization (e.g., title case for company names)
-   - Trim extra spaces
-3. Remove invalid entries:
-   - Exclude rows where "Company Name" is missing, empty, or contains only whitespace
-4. Deduplicate records:
-   - Use a case-insensitive match on "Company Name" to remove duplicates
-5. Ignore all extra columns not listed above
-
-Return only the cleaned list of valid company names and their LinkedIn URLs.`;
 
 
 export const PasteLinkModal: React.FC<ModalProps> = ({ onClose, onSubmit, open }) => {
@@ -86,7 +71,7 @@ export const PasteLinkModal: React.FC<ModalProps> = ({ onClose, onSubmit, open }
             }).unwrap();
 
             // Pass back the company list
-            onSubmit(response.company_list , data.type);
+            onSubmit(response.company_list, data.type);
             // onClose();
         } catch (err) {
             console.error('Extraction error', err);
