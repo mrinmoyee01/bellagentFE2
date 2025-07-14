@@ -38,8 +38,8 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
     selectedFields,
 }) => {
     const columns = Object.entries(selectedFields)
-        .filter(([_, cfg]) => cfg.enabled)
-        .flatMap(([_, cfg]) => cfg.selected)
+        .filter(([, cfg]) => cfg.enabled)
+        .flatMap(([, cfg]) => cfg.selected)
         .map((key) => ({
             key,
             label: labelMap[key] ?? key,
