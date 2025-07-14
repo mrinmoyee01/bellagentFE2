@@ -497,8 +497,10 @@ const AddAiAgentWorkFlow2Page = () => {
                 onSubmit={async (prompt) => {
                     try {
                         const resp = await analyzeCompaniesLead({
-                            prompt: prompt + "& ignore which data has err in the array",
-                            message_data: JSON.stringify(enrichedDataList)
+                            prompt: prompt + `
+                            + ignore that which has err in the data. 
+                            & give us only these selected fields from the data as per format specified => + ${JSON.stringify(selectedProfileFields)}`,
+                            message_data: JSON.stringify(enrichedDataList.filter((s: any) => !!s.enrichedData))
                         }).unwrap();
                         setEnrichedCompaniesFromAi(resp.enriched_companies)
                         setModal({})

@@ -45,6 +45,21 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
             label: labelMap[key] ?? key,
         }));
 
+    const rowsWithData = data.filter((row) => {
+        return columns.some(({ key }) => {
+            let raw = get(row.enrichedData, key);
+            if (raw == null) return false;
+            if (Array.isArray(raw)) return raw.length > 0;
+            if (typeof raw === 'object') {
+                // date‐like or other object
+                if ('year' in raw && 'month' in raw && 'day' in raw) return true;
+                return Object.keys(raw).length > 0;
+            }
+            // string or number
+            return String(raw).trim() !== '';
+        });
+    });
+
     return (
         <Dialog
             open={open}
@@ -72,14 +87,13 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                            {data.map((row, idx) => (
-                                <TableRow key={idx}>
-                                    <TableCell>{idx + 1}</TableCell>
+                            {rowsWithData.map((row, rowIdx) => (
+                                <TableRow key={rowIdx}>
+                                    <TableCell>{rowIdx + 1}</TableCell>
                                     {columns.map((col) => {
                                         let rawValue = get(row.enrichedData, col.key);
 
                                         if (rawValue && typeof rawValue === 'object' && !Array.isArray(rawValue)) {
-                                            // detect a date-like object
                                             if ('year' in rawValue && 'month' in rawValue && 'day' in rawValue) {
                                                 rawValue = `${rawValue.day}-${rawValue.month}-${rawValue.year}`;
                                             } else {
