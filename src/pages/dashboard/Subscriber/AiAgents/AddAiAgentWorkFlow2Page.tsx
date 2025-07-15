@@ -504,8 +504,8 @@ const AddAiAgentWorkFlow2Page = () => {
                             prompt,
                             selected_field: Object
                                 .entries(selectedProfileFields)
-                                .filter(([_, section]) => section.enabled)
-                                .flatMap(([_, section]) => section.selected.map(s => s.key)),
+                                .filter(([, section]) => section.enabled)
+                                .flatMap(([, section]) => section.selected.map(s => s.key)),
                             message_data: enrichedDataList.filter((s: any) => !!s.enrichedData)
                         }).unwrap();
                         setEnrichedCompaniesFromAi(resp)
