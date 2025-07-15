@@ -1,45 +1,6 @@
 import React from "react";
 import { Dialog, DialogTitle, DialogContent, } from "@mui/material";
 
-// const data = [
-//     {
-//         "status": "success",
-//         "lead_data": {
-//             "qualification_status": "Qualified",
-//             "company_data": [
-//                 {
-//                     "key": "fullName",
-//                     "value": "Sundar  Pichai ",
-//                     "label": "Full Name"
-//                 },
-//                 {
-//                     "key": "headline",
-//                     "value": "CEO at Google",
-//                     "label": "Headline"
-//                 }
-//             ]
-//         }
-//     },
-//     {
-//         "status": "success",
-//         "lead_data": {
-//             "qualification_status": "Qualified",
-//             "company_data": [
-//                 {
-//                     "key": "fullName",
-//                     "value": "Aisha Malik",
-//                     "label": "Full Name"
-//                 },
-//                 {
-//                     "key": "headline",
-//                     "value": "Service-focused IT Manager with expertise in troubleshooting and user experience",
-//                     "label": "Headline"
-//                 }
-//             ]
-//         }
-//     }
-// ]
-
 interface CompanyField {
     key: string;
     label: string;
@@ -49,28 +10,35 @@ interface CompanyField {
 interface Lead {
     status: string;
     lead_data: {
-        qualification_status: string;
+        qualification_status: boolean;
         company_data: CompanyField[];
     };
 }
 
+// change this to match whatever shape you actually receive:
+interface IncomingData {
+    status: string;
+    examples: Record<string, string | number>;
+    enriched_companies: Lead[];
+}
+
 interface MapCrmModalProps {
     open: boolean;
-    data: Lead[];
+    data: IncomingData;
     onClose: () => void;
     onSubmit: () => void;
 }
 
-// interface MapCrmModalProps {
-//     open: boolean;
-//     // data: any[];
-//     onClose: () => void;
-//     onSubmit: () => void;
-// }
+interface ExampleField {
+    label: string;
+    value: string | number;
+}
 
-const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit , data }) => {
+const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data }) => {
 
-    const fields = data[0]?.lead_data.company_data ?? [];
+    const fields: ExampleField[] = Object.entries(data.examples).map(
+        ([label, value]) => ({ label, value })
+    );
 
     return (
         <Dialog
@@ -88,17 +56,17 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit , dat
             <DialogContent>
                 <div className="block mb-6">
 
-                    {fields.map(field => (
+                    {fields.map(({ label, value }) => (
                         <div
-                            key={field.key}
+                            key={label}
                             className="flex gap-3 items-start py-3.5 border-b-1 border-b-gray-200 dark:border-b-gray-700"
                         >
                             {/* left column: dynamic label + value */}
                             <div className="inline-flex flex-wrap w-[60%]">
                                 <span className="inline-flex align-start text-gray-700 dark:text-white text-sm font-semibold pt-3">
-                                    <span className="mr-1"> {field.label} </span>
+                                    <span className="mr-1"> {label} </span>
                                     <span className="text-gray-500 dark:text-gray-300 font-normal">
-                                       {`(Eg: ${field.value})`}
+                                        {`(Eg: ${value})`}
                                     </span>
                                 </span>
                             </div>
@@ -108,7 +76,7 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit , dat
                                 <select
                                     className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                                 >
-                                    <option value="">{field.label}</option>
+                                    <option value="">{label}</option>
                                     {/* you can later replace these options with real CRM fields */}
                                 </select>
                             </div>

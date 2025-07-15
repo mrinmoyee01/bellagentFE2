@@ -25,6 +25,7 @@ export interface ExtractCompaniesResponse {
 export interface CompaniesLeadRequest {
     message_data: string;
     prompt?: string;
+    selected_field: string[]
 }
 
 export interface CompaniesLeadResponse {

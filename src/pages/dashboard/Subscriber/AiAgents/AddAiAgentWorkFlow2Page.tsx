@@ -81,7 +81,7 @@ const AddAiAgentWorkFlow2Page = () => {
 
     const [previewLeadData, setPreviewLeadData] = useState<LeadData[][]>([])
     const [enrichedDataList, setEnrichedDataList] = useState<any>([]);
-    const [enrichedCompaniesFromAi, setEnrichedCompaniesFromAi] = useState<any>([]);
+    const [enrichedCompaniesFromAi, setEnrichedCompaniesFromAi] = useState<any>({ enriched_companies: [], examples: {} });
     const [analyzeCompaniesLead,] = useAnalyzeCompaniesLeadMutation();
 
     const [modal, setModal] = useState<{ type?: ModalTypes, data?: any }>({})
@@ -501,12 +501,14 @@ const AddAiAgentWorkFlow2Page = () => {
                 onSubmit={async (prompt) => {
                     try {
                         const resp = await analyzeCompaniesLead({
-                            prompt: prompt + `
-                            + ignore that which has err in the data. 
-                            & give us only these selected fields from the data as per format specified => + ${JSON.stringify(selectedProfileFields)}`,
+                            prompt,
+                            selected_field: Object
+                                .entries(selectedProfileFields)
+                                .filter(([_, section]) => section.enabled)
+                                .flatMap(([_, section]) => section.selected),
                             message_data: enrichedDataList.filter((s: any) => !!s.enrichedData)
                         }).unwrap();
-                        setEnrichedCompaniesFromAi(resp.enriched_companies)
+                        setEnrichedCompaniesFromAi(resp)
                         setModal({})
                         setNodes(prevNodes =>
                             prevNodes.map(node =>
@@ -516,7 +518,6 @@ const AddAiAgentWorkFlow2Page = () => {
                             )
                         );
                         setCompletedModals(prev => ({ ...prev, SCORING_WITH_AI: true }))
-                        // setModal({ type: 'syncCRM', data: resp });
                     } catch (err) {
                         console.error("⚠️ scoring failed", err);
                     }
@@ -554,7 +555,7 @@ const AddAiAgentWorkFlow2Page = () => {
                                             isActive: true,
                                             nodeCatalogKey: "template_3_sync_to_crm",
                                             config: {
-                                                enrichedCompaniesFromAi,
+                                                enrichedCompaniesFromAi: enrichedCompaniesFromAi.enriched_companies,
                                                 isRunTimeProcess: true,
                                                 crmData: active,
                                             },
@@ -584,16 +585,15 @@ const AddAiAgentWorkFlow2Page = () => {
             />
 
 
-            <MapCrmModal
+            {ALL_MODAL_TYPES.MAP_WITH_CRM && <MapCrmModal
                 open={modal.type === ALL_MODAL_TYPES.MAP_WITH_CRM}
-                // open={true}
                 onClose={() => setModal({})}
                 onSubmit={() => {
                     setCompletedModals(prev => ({ ...prev, MAP_WITH_CRM: true }))
                     setModal({})
                 }}
                 data={enrichedCompaniesFromAi}
-            />
+            />}
 
         </ReactFlowProvider>
     );
