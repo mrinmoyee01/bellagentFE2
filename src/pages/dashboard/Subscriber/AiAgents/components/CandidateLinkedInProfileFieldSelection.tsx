@@ -1,4 +1,3 @@
-import React, { useState } from 'react';
 import {
     Dialog,
     DialogTitle,
@@ -10,6 +9,10 @@ import {
     Checkbox,
     Box,
 } from '@mui/material';
+import { useForm, Controller, type SubmitHandler } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+
 
 interface FieldOption {
     key: string;
@@ -113,30 +116,42 @@ const sections: SectionConfig[] = [
     },
 ];
 
+
+const errPath = sections[0].key
+
+const formSchema = z
+    .object(
+        Object.fromEntries(
+            sections.map((sec) => [sec.key, z.boolean()])
+        ) as { [K in typeof sections[number]['key']]: z.ZodType<boolean> }
+    )
+    .refine(
+        (vals) => Object.values(vals).some(Boolean),
+        { message: 'Please enable at least one section', path: [errPath], }
+    );
+
+type FormValues = z.infer<typeof formSchema>;
+
 export const CandidateLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
     open,
     onClose,
     onSubmit,
 }) => {
-    const [enabledSections, setEnabledSections] = useState<Record<string, boolean>>(
-        () => Object.fromEntries(sections.map(s => [s.key, true]))
-    );
-    const [isSaving, setIsSaving] = useState(false);
+    const { control, handleSubmit, formState: { isValid, errors, isSubmitting }, trigger, } = useForm<FormValues>({
+        resolver: zodResolver(formSchema),
+        mode: 'onChange',
+        defaultValues: Object.fromEntries(sections.map((sec) => [sec.key, true])) as FormValues,
+    });
 
-    const toggle = (key: string) => setEnabledSections(prev => ({ ...prev, [key]: !prev[key] }));
-
-    const save = async () => {
-        setIsSaving(true);
-        const result: Record<string, { enabled: boolean; selected: string[] }> = {};
+    const onFormSubmit: SubmitHandler<FormValues> = async (vals) => {
+        const cfg: Record<string, { enabled: boolean; selected: string[] }> = {};
         for (const sec of sections) {
-            const enabled = enabledSections[sec.key];
-            result[sec.key] = {
-                enabled,
-                selected: enabled ? sec.fields.map(f => f.key) : []
+            cfg[sec.key] = {
+                enabled: vals[sec.key],
+                selected: vals[sec.key] ? sec.fields.map((f) => f.key) : [],
             };
         }
-        await onSubmit(result);
-        setIsSaving(false);
+        await onSubmit(cfg);
     };
 
     return (
@@ -158,10 +173,20 @@ export const CandidateLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
                     <Box key={sec.key} className="[&:not(:last-child)]:border-b-1 border-[#B9B9B9] dark:border-gray-700 py-4">
                         <Box display="flex gap-2" alignItems="center" className="mb-4">
                             <Typography variant="h6" className="inline-flex text-gray-900 dark:text-white !text-[18px] !font-semibold !mr-4">{sec.label}</Typography>
-                            <Switch
-                                checked={enabledSections[sec.key]}
-                                onChange={() => toggle(sec.key)}
-                                className="sm-circle"
+                            <Controller
+                                name={sec.key as keyof FormValues}
+                                control={control}
+                                render={({ field }) => (
+                                    <Switch
+                                        {...field}
+                                        checked={field.value}
+                                        onChange={(_, v) => {
+                                            field.onChange(v)
+                                            trigger()
+                                        }}
+                                        className="sm-circle"
+                                    />
+                                )}
                             />
                         </Box>
 
@@ -178,17 +203,21 @@ export const CandidateLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
                         </Box>
                     </Box>
                 ))}
+                {errors?.[errPath]?.message && (<Typography align="right" color="error" sx={{ width: '100%', mt: 2 }}> {errors?.[errPath]?.message} </Typography>)}
             </DialogContent>
             <DialogActions className="flex !justify-between sm:!justify-end !p-4 !pb-5">
-                <button disabled={isSaving} onClick={onClose}
+                <button disabled={isSubmitting} onClick={onClose}
                     className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer mr-6">Cancel</button>
-                <button disabled={isSaving} onClick={save}
+                <button
+                    onClick={handleSubmit(onFormSubmit)}
+                    disabled={!isValid || isSubmitting}
+
                     className="min-w-25 sm:min-w-40 max-w-full py-2 px-4 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
                 >
-                    {(isSaving) && (
+                    {(isSubmitting) && (
                         <div className="inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                     )}
-                    {isSaving ? 'Saving…' : 'Save'}
+                    {isSubmitting ? 'Saving…' : 'Save'}
                 </button>
             </DialogActions>
         </Dialog>
