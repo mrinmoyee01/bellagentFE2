@@ -1,5 +1,3 @@
-// CandidateLinkedInProfileFieldSelection.tsx
-
 import React, { useState } from 'react';
 import {
     Dialog,
@@ -10,10 +8,7 @@ import {
     Switch,
     FormControlLabel,
     Checkbox,
-    Button,
-    Divider,
     Box,
-    Grid,
 } from '@mui/material';
 
 interface FieldOption {
@@ -123,61 +118,29 @@ export const CandidateLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
     onClose,
     onSubmit,
 }) => {
-    const [sectionState, setSectionState] = useState<
-        Record<string, { enabled: boolean; selected: Set<string> }>
-    >(() => {
-        const init: Record<string, { enabled: boolean; selected: Set<string> }> = {};
-        sections.forEach(sec => {
-            init[sec.key] = {
-                enabled: true,
-                selected: new Set(sec.fields.map(f => f.key)),
+    const [enabledSections, setEnabledSections] = useState<Record<string, boolean>>(
+        () => Object.fromEntries(sections.map(s => [s.key, true]))
+    );
+    const [isSaving, setIsSaving] = useState(false);
+
+    const toggle = (key: string) => setEnabledSections(prev => ({ ...prev, [key]: !prev[key] }));
+
+    const save = async () => {
+        setIsSaving(true);
+        const result: Record<string, { enabled: boolean; selected: string[] }> = {};
+        for (const sec of sections) {
+            const enabled = enabledSections[sec.key];
+            result[sec.key] = {
+                enabled,
+                selected: enabled ? sec.fields.map(f => f.key) : []
             };
-        });
-        return init;
-    });
-    const [isLoading, setIsLoading] = useState(false);
-
-    const handleToggleSection =
-        (secKey: string) => (e: React.ChangeEvent<HTMLInputElement>) => {
-            setSectionState(prev => ({
-                ...prev,
-                [secKey]: {
-                    ...prev[secKey],
-                    enabled: e.target.checked,
-                },
-            }));
-        };
-
-    const handleToggleField =
-        (secKey: string, fieldKey: string) =>
-            (e: React.ChangeEvent<HTMLInputElement>) => {
-                setSectionState(prev => {
-                    const curr = prev[secKey];
-                    const selected = new Set(curr.selected);
-                    if (e.target.checked) selected.add(fieldKey);
-                    else selected.delete(fieldKey);
-                    return {
-                        ...prev,
-                        [secKey]: { ...curr, selected },
-                    };
-                });
-            };
-
-    const handleSave = async () => {
-        setIsLoading(true);
-        try {
-            const result: Record<string, { enabled: boolean; selected: string[] }> = {};
-            for (const [key, { enabled, selected }] of Object.entries(sectionState)) {
-                result[key] = { enabled, selected: Array.from(selected) };
-            }
-            await onSubmit(result);
-        } finally {
-            setIsLoading(false);
         }
+        await onSubmit(result);
+        setIsSaving(false);
     };
 
     return (
-        <Dialog open={open} onClose={onClose} 
+        <Dialog open={open} onClose={onClose}
             PaperProps={{
                 sx: {
                     width: '100%',
@@ -196,8 +159,8 @@ export const CandidateLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
                         <Box display="flex gap-2" alignItems="center" className="mb-4">
                             <Typography variant="h6" className="inline-flex text-gray-900 dark:text-white !text-[18px] !font-semibold !mr-4">{sec.label}</Typography>
                             <Switch
-                                checked={sectionState[sec.key].enabled}
-                                onChange={handleToggleSection(sec.key)}
+                                checked={enabledSections[sec.key]}
+                                onChange={() => toggle(sec.key)}
                                 className="sm-circle"
                             />
                         </Box>
@@ -206,16 +169,7 @@ export const CandidateLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
                             {sec.fields.map(field => (
                                 <Box key={field.key} className="inline-flex max-w-1/2 sm:max-w-1/3 md:max-w-1/4 lg:max-w-1/5 basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/5 px-4">
                                     <FormControlLabel
-                                        control={
-                                            <Checkbox
-                                                size="small"
-                                                disabled={!sectionState[sec.key].enabled}
-                                                checked={sectionState[sec.key].selected.has(field.key)}
-                                                onChange={handleToggleField(sec.key, field.key)}
-                                                className="circle-check"
-                                            />
-                                        }
-                                        // label={field.label}
+                                        control={<Checkbox size="small" checked={true} className="circle-check" />}
                                         label={<span className="text-black dark:text-white text-sm leading-[22px] font-normal">{field.label}</span>}
                                         className='checkbox-formlabel'
                                     />
@@ -226,15 +180,15 @@ export const CandidateLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
                 ))}
             </DialogContent>
             <DialogActions className="flex !justify-between sm:!justify-end !p-4 !pb-5">
-                <button disabled={isLoading} onClick={onClose}
-                className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer mr-6">Cancel</button>
-                <button disabled={isLoading} onClick={handleSave}
+                <button disabled={isSaving} onClick={onClose}
+                    className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer mr-6">Cancel</button>
+                <button disabled={isSaving} onClick={save}
                     className="min-w-25 sm:min-w-40 max-w-full py-2 px-4 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
                 >
-                    {(isLoading) && (
+                    {(isSaving) && (
                         <div className="inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                     )}
-                    {isLoading ? 'Saving…' : 'Save'}
+                    {isSaving ? 'Saving…' : 'Save'}
                 </button>
             </DialogActions>
         </Dialog>
