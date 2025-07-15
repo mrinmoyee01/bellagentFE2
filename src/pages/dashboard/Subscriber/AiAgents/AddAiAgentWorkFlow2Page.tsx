@@ -23,7 +23,7 @@ import { PasteLinkModal } from './components/PasteLinkModal';
 import UploadGoogleSheet from './components/UploadGoogleSheet';
 import { SummarizeAndScoreCompanyWithAi } from './components/SummarizeAndScoreCompanyWithAi';
 import { useAnalyzeCompaniesLeadMutation, type LeadData } from '@/store/api/aiApis';
-import CandidateLinkedInProfileFieldSelection from './components/CandidateLinkedInProfileFieldSelection';
+import CandidateLinkedInProfileFieldSelection, { type FieldOption } from './components/CandidateLinkedInProfileFieldSelection';
 import CompanyLinkedInProfileFieldSelection from './components/CompanyLinkedInProfileFieldSelection';
 
 
@@ -57,7 +57,7 @@ const AddAiAgentWorkFlow2Page = () => {
     const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([])
     const [dataType, setDataType] = useState('')
     const [selectedProfileFields, setSelectedProfileFields] = useState<
-        Record<string, { enabled: boolean; selected: string[] }>
+        Record<string, { enabled: boolean; selected: FieldOption[] }>
     >({})
 
 
@@ -505,7 +505,7 @@ const AddAiAgentWorkFlow2Page = () => {
                             selected_field: Object
                                 .entries(selectedProfileFields)
                                 .filter(([_, section]) => section.enabled)
-                                .flatMap(([_, section]) => section.selected),
+                                .flatMap(([_, section]) => section.selected.map(s => s.key)),
                             message_data: enrichedDataList.filter((s: any) => !!s.enrichedData)
                         }).unwrap();
                         setEnrichedCompaniesFromAi(resp)

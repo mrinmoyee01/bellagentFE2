@@ -26,7 +26,7 @@ interface SectionConfig {
 interface ModalProps {
     open: boolean;
     onClose: () => void;
-    onSubmit: (config: Record<string, { enabled: boolean; selected: string[] }>) => void;
+    onSubmit: (config: Record<string, { enabled: boolean; selected: FieldOption[] }>) => void;
 }
 
 const sections: SectionConfig[] = [

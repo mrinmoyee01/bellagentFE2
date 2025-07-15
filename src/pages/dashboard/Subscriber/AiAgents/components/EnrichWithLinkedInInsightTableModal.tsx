@@ -13,22 +13,15 @@ import {
     TableContainer,
     Button,
 } from '@mui/material';
+import type { FieldOption } from './CandidateLinkedInProfileFieldSelection';
 
 interface ModalProps {
     open: boolean;
     onClose: () => void;
     onSubmit: () => void;
     data: Array<{ name: string; enrichedData?: any }>;
-    selectedFields: Record<string, { enabled: boolean; selected: string[] }>;
+    selectedFields: Record<string, { enabled: boolean; selected: FieldOption[] }>;
 }
-
-const labelMap: Record<string, string> = {
-    'staff_count': 'Company Size',
-    'industries': 'Industry',
-    'funding.last_round.raised.amount': 'Funding Amount',
-    'funding.last_round.lead_investors': 'Lead Investors',
-    'description': 'LinkedIn Bio',
-};
 
 export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
     open,
@@ -37,28 +30,29 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
     data,
     selectedFields,
 }) => {
-    const columns = Object.entries(selectedFields)
-        .filter(([, cfg]) => cfg.enabled)
-        .flatMap(([, cfg]) => cfg.selected)
-        .map((key) => ({
-            key,
-            label: labelMap[key] ?? key,
-        }));
+    const columns = Object.values(selectedFields)
+        .filter((cfg) => cfg.enabled)
+        .flatMap((cfg) =>
+            cfg.selected.map((f) => ({
+                key: f.key,
+                label: f.label,
+            }))
+        );
 
-    const rowsWithData = data.filter((row) => {
-        return columns.some(({ key }) => {
-            let raw = get(row.enrichedData, key);
-            if (raw == null) return false;
-            if (Array.isArray(raw)) return raw.length > 0;
-            if (typeof raw === 'object') {
-                // date‐like or other object
-                if ('year' in raw && 'month' in raw && 'day' in raw) return true;
-                return Object.keys(raw).length > 0;
-            }
-            // string or number
-            return String(raw).trim() !== '';
-        });
-    });
+    const rowsWithData = data
+        .filter((row) => row.enrichedData)            // must have enrichedData
+        .filter((row) =>
+            columns.some(({ key }) => {
+                const raw = get(row.enrichedData, key);
+                if (raw == null) return false;
+                if (Array.isArray(raw)) return raw.length > 0;
+                if (typeof raw === "object") {
+                    if ("year" in raw && "month" in raw && "day" in raw) return true;
+                    return Object.keys(raw).length > 0;
+                }
+                return String(raw).trim() !== "";
+            })
+        );
 
     return (
         <Dialog

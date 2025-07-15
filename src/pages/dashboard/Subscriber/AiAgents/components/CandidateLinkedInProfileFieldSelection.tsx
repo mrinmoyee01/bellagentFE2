@@ -14,7 +14,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 
 
-interface FieldOption {
+export interface FieldOption {
     key: string;
     label: string;
 }
@@ -28,7 +28,7 @@ interface SectionConfig {
 interface ModalProps {
     open: boolean;
     onClose: () => void;
-    onSubmit: (config: Record<string, { enabled: boolean; selected: string[] }>) => void;
+    onSubmit: (config: Record<string, { enabled: boolean; selected: FieldOption[] }>) => void;
 }
 
 const sections: SectionConfig[] = [
@@ -59,8 +59,8 @@ const sections: SectionConfig[] = [
         key: 'visuals',
         label: 'Pictures',
         fields: [
-            { key: 'profile_picture', label: 'Profile Picture URLs' },
-            { key: 'background_picture', label: 'Background Picture URLs' },
+            { key: 'profile_picture[0].url', label: 'Profile Picture URLs' },
+            { key: 'background_picture[0].url', label: 'Background Picture URLs' },
         ],
     },
     {
@@ -144,11 +144,11 @@ export const CandidateLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
     });
 
     const onFormSubmit: SubmitHandler<FormValues> = async (vals) => {
-        const cfg: Record<string, { enabled: boolean; selected: string[] }> = {};
+        const cfg: Record<string, { enabled: boolean; selected: FieldOption[] }> = {};
         for (const sec of sections) {
             cfg[sec.key] = {
                 enabled: vals[sec.key],
-                selected: vals[sec.key] ? sec.fields.map((f) => f.key) : [],
+                selected: vals[sec.key] ? sec.fields : [],
             };
         }
         await onSubmit(cfg);
