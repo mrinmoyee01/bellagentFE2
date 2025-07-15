@@ -132,7 +132,7 @@ export const CompanyLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
         ) as FormValues,
     });
 
-    const onFormSubmit: SubmitHandler<FormValues> = (vals) => {
+    const onFormSubmit: SubmitHandler<FormValues> = async (vals) => {
         const cfg: Record<string, { enabled: boolean; selected: FieldOption[] }> = {};
         sections.forEach((sec) => {
             const enabled = vals[sec.key];
@@ -141,7 +141,7 @@ export const CompanyLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
                 selected: enabled ? sec.fields : [],
             };
         });
-        onSubmit(cfg);
+        await onSubmit(cfg);
     };
 
     return (
