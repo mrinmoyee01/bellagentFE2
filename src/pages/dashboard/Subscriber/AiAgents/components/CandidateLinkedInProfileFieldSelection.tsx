@@ -1,4 +1,6 @@
-import React from 'react';
+// CandidateLinkedInProfileFieldSelection.tsx
+
+import React, { useState } from 'react';
 import {
     Dialog,
     DialogTitle,
@@ -13,9 +15,6 @@ import {
     Box,
     Grid,
 } from '@mui/material';
-import { useForm, Controller, type SubmitHandler } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
 
 interface FieldOption {
     key: string;
@@ -119,131 +118,124 @@ const sections: SectionConfig[] = [
     },
 ];
 
-const SectionSchema = z.object({
-    key: z.string(),
-    enabled: z.boolean(),
-    selected: z.array(z.string()),
-});
-const FormSchema = z
-    .object({
-        sections: z.array(SectionSchema),
-    })
-    .superRefine((form, ctx) => {
-        // require at least one field in any enabled section
-        const totalSelected = form.sections.reduce((sum, sec) => {
-            return sec.enabled ? sum + sec.selected.length : sum;
-        }, 0);
-        if (totalSelected < 1) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                message: 'Please select at least one field overall.',
-                path: ['sections'],
-            });
-        }
-    });
-
-type FormValues = z.infer<typeof FormSchema>;
-
 export const CandidateLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
     open,
     onClose,
     onSubmit,
 }) => {
-
-    const {
-        control,
-        handleSubmit,
-        formState: { isSubmitting, isValid },
-    } = useForm<FormValues>({
-        resolver: zodResolver(FormSchema),
-        mode: 'onChange',
-        defaultValues: {
-            sections: sections.map((sec) => ({
-                key: sec.key,
+    const [sectionState, setSectionState] = useState<
+        Record<string, { enabled: boolean; selected: Set<string> }>
+    >(() => {
+        const init: Record<string, { enabled: boolean; selected: Set<string> }> = {};
+        sections.forEach(sec => {
+            init[sec.key] = {
                 enabled: true,
-                selected: sec.fields.map((f) => f.key),
-            })),
-        },
-    });
-
-    const onFormSubmit: SubmitHandler<FormValues> = async (values) => {
-        const config: Record<string, { enabled: boolean; selected: string[] }> = {};
-        values.sections.forEach(({ key, enabled, selected }) => {
-            config[key] = { enabled, selected };
+                selected: new Set(sec.fields.map(f => f.key)),
+            };
         });
-        return await onSubmit(config);
+        return init;
+    });
+    const [isLoading, setIsLoading] = useState(false);
+
+    const handleToggleSection =
+        (secKey: string) => (e: React.ChangeEvent<HTMLInputElement>) => {
+            setSectionState(prev => ({
+                ...prev,
+                [secKey]: {
+                    ...prev[secKey],
+                    enabled: e.target.checked,
+                },
+            }));
+        };
+
+    const handleToggleField =
+        (secKey: string, fieldKey: string) =>
+            (e: React.ChangeEvent<HTMLInputElement>) => {
+                setSectionState(prev => {
+                    const curr = prev[secKey];
+                    const selected = new Set(curr.selected);
+                    if (e.target.checked) selected.add(fieldKey);
+                    else selected.delete(fieldKey);
+                    return {
+                        ...prev,
+                        [secKey]: { ...curr, selected },
+                    };
+                });
+            };
+
+    const handleSave = async () => {
+        setIsLoading(true);
+        try {
+            const result: Record<string, { enabled: boolean; selected: string[] }> = {};
+            for (const [key, { enabled, selected }] of Object.entries(sectionState)) {
+                result[key] = { enabled, selected: Array.from(selected) };
+            }
+            await onSubmit(result);
+        } finally {
+            setIsLoading(false);
+        }
     };
 
-
     return (
-        <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
+        <Dialog open={open} onClose={onClose} 
+            PaperProps={{
+                sx: {
+                    width: '100%',
+                    maxWidth: '1280px',
+                    borderRadius: '10px',
+                },
+            }}
+        >
             <DialogTitle>Enrich With LinkedIn Insights</DialogTitle>
             <DialogContent dividers>
-                <Typography variant="body2" gutterBottom>
-                    Process
-                </Typography>
-                <Typography variant="subtitle2" gutterBottom>
-                    Choose Your User LinkedIn Insights
-                </Typography>
+                <Typography component="span" className="block text-gray-700 dark:text-gray-100 !text-sm !font-medium leading-[24px]">Process</Typography>
+                <Typography component="span" className="block text-black dark:text-white !text-sm leading-[16px] !mt-2">Choose Your User LinkedIn Insights</Typography>
 
-                {sections.map((sec, idx) => (
-                    <Box key={sec.key} mt={3}>
-                        <Box display="flex" alignItems="center" justifyContent="space-between">
-                            <Typography variant="h6">{sec.label}</Typography>
-                            <Controller
-                                name={`sections.${idx}.enabled`}
-                                control={control}
-                                render={({ field }) => (
-                                    <Switch {...field} checked={field.value} />
-                                )}
+                {sections.map(sec => (
+                    <Box key={sec.key} className="[&:not(:last-child)]:border-b-1 border-[#B9B9B9] dark:border-gray-700 py-4">
+                        <Box display="flex gap-2" alignItems="center" className="mb-4">
+                            <Typography variant="h6" className="inline-flex text-gray-900 dark:text-white !text-[18px] !font-semibold !mr-4">{sec.label}</Typography>
+                            <Switch
+                                checked={sectionState[sec.key].enabled}
+                                onChange={handleToggleSection(sec.key)}
+                                className="sm-circle"
                             />
                         </Box>
 
-                        <Grid container spacing={1} sx={{ ml: 1 }}>
-                            {sec.fields.map(fieldOpt => (
-                                <Grid key={fieldOpt.key} size={6}>
-                                    <Controller
-                                        name={`sections.${idx}.selected`}
-                                        control={control}
-                                        render={({ field }) => {
-                                            const isChecked = field.value.includes(fieldOpt.key);
-                                            return (
-                                                <FormControlLabel
-                                                    control={
-                                                        <Checkbox
-                                                            size="small"
-                                                            disabled={!control._getWatch().sections[idx].enabled}
-                                                            checked={isChecked}
-                                                            onChange={() => {
-                                                                if (isChecked) {
-                                                                    field.onChange(field.value.filter((k) => k !== fieldOpt.key));
-                                                                } else {
-                                                                    field.onChange([...field.value, fieldOpt.key]);
-                                                                }
-                                                            }}
-                                                        />
-                                                    }
-                                                    label={fieldOpt.label}
-                                                />
-                                            );
-                                        }}
+                        <Box className="flex flex-wrap -mx-4">
+                            {sec.fields.map(field => (
+                                <Box key={field.key} className="inline-flex max-w-1/2 sm:max-w-1/3 md:max-w-1/4 lg:max-w-1/5 basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/5 px-4">
+                                    <FormControlLabel
+                                        control={
+                                            <Checkbox
+                                                size="small"
+                                                disabled={!sectionState[sec.key].enabled}
+                                                checked={sectionState[sec.key].selected.has(field.key)}
+                                                onChange={handleToggleField(sec.key, field.key)}
+                                                className="circle-check"
+                                            />
+                                        }
+                                        // label={field.label}
+                                        label={<span className="text-black dark:text-white text-sm leading-[22px] font-normal">{field.label}</span>}
+                                        className='checkbox-formlabel'
                                     />
-                                </Grid>
+                                </Box>
                             ))}
-                        </Grid>
-
-                        <Divider sx={{ my: 2 }} />
+                        </Box>
                     </Box>
                 ))}
             </DialogContent>
-            <DialogActions>
-                <Button disabled={isSubmitting} onClick={onClose}>Cancel</Button>
-                <Button disabled={!isValid || isSubmitting} variant="contained" onClick={handleSubmit(onFormSubmit)}>
-                    {(isSubmitting) && (
+            <DialogActions className="flex !justify-between sm:!justify-end !p-4 !pb-5">
+                <button disabled={isLoading} onClick={onClose}
+                className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer mr-6">Cancel</button>
+                <button disabled={isLoading} onClick={handleSave}
+                    className="min-w-25 sm:min-w-40 max-w-full py-2 px-4 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
+                >
+                    {(isLoading) && (
                         <div className="inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                     )}
-                    {isSubmitting ? 'Saving…' : 'Save'}
-                </Button>
+                    {isLoading ? 'Saving…' : 'Save'}
+                </button>
             </DialogActions>
         </Dialog>
     );

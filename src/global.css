@@ -741,6 +741,9 @@ html.light {
     .MuiDialog-paper {
       @apply bg-white dark:bg-gray-800;
     }
+    .MuiDialogContent-root{
+        @apply dark:border-gray-600;
+    }
     .MuiDialogTitle-root{
       @apply text-gray-900 dark:text-white text-lg font-semibold text-center;
     }
@@ -758,6 +761,41 @@ html.light {
             }
         }
     }
+}
+
+/* ROUNDED CIRCLE SWITCH */
+.MuiSwitch-root.sm-circle{
+    @apply w-6 h-4 p-0;
+}
+.MuiSwitch-root.sm-circle .MuiSwitch-switchBase{
+    @apply px-0.5 py-0.75;
+}
+.MuiSwitch-root.sm-circle .MuiSwitch-switchBase .MuiSwitch-track{
+    @apply rounded-full;
+}
+/* .MuiSwitch-root.sm-circle .MuiSwitch-switchBase .MuiTouchRipple-root, */
+.MuiSwitch-root.sm-circle .MuiSwitch-switchBase .MuiSwitch-thumb{
+    @apply w-2.5 h-2.5 bg-[#EBEBEB];
+}
+.MuiSwitch-root.sm-circle .MuiSwitch-switchBase.Mui-checked{
+    @apply transform translate-x-[9px];
+}
+.MuiSwitch-root.sm-circle .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track{
+    @apply bg-[var(--brand-600)] opacity-100;
+}
+
+/* CIRCLE CHECKBOX */
+.MuiFormControlLabel-root.checkbox-formlabel{
+    @apply m-0 items-start;
+}
+.MuiCheckbox-root.circle-check{
+    @apply before:content-[''] before:w-3.5 before:h-3.5 before:rounded-full before:border-2 before:border-gray-300 dark:before:border-gray-400 -top-1;
+}
+.MuiCheckbox-root.circle-check.Mui-checked{
+    @apply before:bg-[url('/images/icons/tick-white-icon.svg')] before:bg-no-repeat before:bg-[length:14px_auto] before:bg-center before:bg-[#B8A1FF] before:border-0;
+}
+.MuiCheckbox-root.circle-check svg{
+    @apply opacity-100 hidden;
 }
 
 /* SLICK SLIDER REGISTER PAGE */
