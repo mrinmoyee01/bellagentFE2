@@ -11,7 +11,6 @@ import { SubscriberOutlet } from "@/routes/outlets/SubscriberOutlet.tsx";
 import AdminDashboardPage from "@/pages/dashboard/Admin/AdminDashboardPage";
 import CompleteProfileWizard from "@/pages/dashboard/Subscriber/CompleteProfilePage";
 import { ProfileCompletionCheck } from "@/middleware/ProfileCompletionCheck";
-import AddAiAgentTemplatePage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentTemplatePage";
 import AddAiAgentDeploymentPage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentDeploymentPage";
 import AddAiAgentDeploymentPage2 from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentDeploymentPage2";
 import RolePage from "@/pages/role/rolePage";
@@ -122,6 +121,14 @@ export const protectedRoutes: RouteObject[] = [
                                     {
                                         index: true,
                                         element: lazyLoader(
+                                            () => import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentTemplatePage"),
+                                            (Comp: React.ComponentType<any>) =>
+                                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                        )
+                                    },
+                                    {
+                                        path: "initialization",
+                                        element: lazyLoader(
                                             () => import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentInitializationPage"),
                                             (Comp: React.ComponentType<any>) =>
                                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
@@ -135,7 +142,6 @@ export const protectedRoutes: RouteObject[] = [
                                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                                         )
                                     },
-                                    { path: "template/:id", element: <AddAiAgentTemplatePage /> },
 
                                     { path: "workflow-1/:id", element: <AddAiAgentWorkFlow1Page /> },
                                     { path: "workflow-2/:id", element: <AddAiAgentWorkFlow2Page /> },

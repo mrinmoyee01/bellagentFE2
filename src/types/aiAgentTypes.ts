@@ -1,3 +1,5 @@
+import type { iTemplate } from "./templateTypes";
+
 export interface iAiAgent {
     id: string;
     userId: string;
@@ -16,6 +18,7 @@ export interface iAiAgent {
     isPublish: boolean;
     createdAt: string;
     updatedAt: string;
+    template: iTemplate
 }
 
 export interface iCreateAiAgentStepOneRequest {

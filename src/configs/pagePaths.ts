@@ -15,14 +15,16 @@ export const pagePaths = {
     aiAgent: {
         list: "/dashboard/subscriber/ai-agents",
         add: "/dashboard/subscriber/ai-agents/add",
+        
+        initialization: (templateId: string) => `/dashboard/subscriber/ai-agents/add/initialization?templateId=${templateId}`,
+        addPersona: (id: string) => `/dashboard/subscriber/ai-agents/add/persona/${id}`,
 
-        addPersona: (id: string, integrationCustomerId: string) => `/dashboard/subscriber/ai-agents/add/persona/${id}?integrationCustomerId=${integrationCustomerId}`,
-        addTemplate: (id: string, integrationCustomerId: string) => `/dashboard/subscriber/ai-agents/add/template/${id}?integrationCustomerId=${integrationCustomerId}`,
-        addWorkflow1: (id: string, integrationCustomerId: string, templateId: string) => `/dashboard/subscriber/ai-agents/add/workflow-1/${id}?templateId=${templateId}&integrationCustomerId=${integrationCustomerId}`,
-        addWorkflow2: (id: string, integrationCustomerId: string, templateId: string) => `/dashboard/subscriber/ai-agents/add/workflow-2/${id}?templateId=${templateId}&integrationCustomerId=${integrationCustomerId}`,
+        addWorkflow1: (id: string, templateId: string) => `/dashboard/subscriber/ai-agents/add/workflow-1/${id}?templateId=${templateId}`,
+        addWorkflow2: (id: string, templateId: string) => `/dashboard/subscriber/ai-agents/add/workflow-2/${id}?templateId=${templateId}`,
+        
         addDeployment: (id: string | number) => `/dashboard/subscriber/ai-agents/add/deploy/${id}`,
         addDeployment2: (id: string | number) => `/dashboard/subscriber/ai-agents/add/deploy-2/${id}`,
-        
+
         showLogs3: (id: string | number) => `/dashboard/subscriber/ai-agents/logs-3/${id}`,
     },
     notFound: "/404"

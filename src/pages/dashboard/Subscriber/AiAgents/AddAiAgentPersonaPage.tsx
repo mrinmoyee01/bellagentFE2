@@ -5,6 +5,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { CustomTextArea } from "@/components";
 import { useUpdateAiAgentPersonaMutation } from "@/store/api/aiAgentApi";
 import { pagePaths } from "@/configs/pagePaths";
+import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
+import SectionLazyLoader from "@/components/SectionLazyLoader";
 
 const personaSchema = z.object({
     personaDescription: z
@@ -16,8 +18,12 @@ type PersonaFormValues = z.infer<typeof personaSchema>;
 
 const AddAiAgentPersonaPage = () => {
     const { id } = useParams<{ id: string }>();
+
+    const { data: agentInfo, isLoading: isLoadingDetails } = useGetAiAgentQuery(id!, {
+        skip: !id, // skip query if id is undefined
+    });
+
     const navigate = useNavigate();
-    const integrationCustomerId = new URLSearchParams(location.search).get("integrationCustomerId")!;
     const [updatePersona, { isLoading }] = useUpdateAiAgentPersonaMutation();
 
     const {
@@ -40,12 +46,21 @@ const AddAiAgentPersonaPage = () => {
                 changes: { persona: data.personaDescription, agentId: id! },
             }).unwrap();
 
-            // console.log("Updated persona:", result);
-            navigate(pagePaths.aiAgent.addTemplate(id!, integrationCustomerId));
+            const templateName = agentInfo?.template?.name || ''
+            const templateId = agentInfo?.template?.id || ''
+            if (templateName === 'Inbound Lead Qualifier')
+                navigate(pagePaths.aiAgent.addWorkflow1(id!, templateId))
+            else if (templateName === 'LinkedIn Lead Researcher')
+                navigate(pagePaths.aiAgent.addWorkflow2(id!, templateId))
+            // navigate(pagePaths.aiAgent.addTemplate(id!));
         } catch (err) {
             console.error(err);
         }
     };
+
+    if (isLoadingDetails) return <div className="min-h-[400px] flex items-center justify-center">
+        <SectionLazyLoader />
+    </div>
 
 
     return (

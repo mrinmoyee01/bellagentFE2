@@ -1,35 +1,28 @@
 import SectionLazyLoader from "@/components/SectionLazyLoader";
 import { pagePaths } from "@/configs/pagePaths";
-import { useUpdateAiAgentTemplateMutation } from "@/store/api/aiAgentApi";
 import { useGetTemplatesQuery } from "@/store/api/templateApi";
 import type { iTemplate } from "@/types/templateTypes";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Fragment } from "react/jsx-runtime";
 
 const AddAiAgentTemplatePage = () => {
-    const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
-    const integrationCustomerId = new URLSearchParams(location.search).get("integrationCustomerId")!;
-    const [updateAiAgentTemplate, { isLoading: updatingTemplate }] = useUpdateAiAgentTemplateMutation();
     const { data: templates, isLoading } = useGetTemplatesQuery();
 
     const handleSelectTemplate = async (template: iTemplate) => {
-        if (!id) return;
         try {
             const templateId = template.id
-            await updateAiAgentTemplate({ id, changes: { agentId: id, templateId }, }).unwrap();
-            
             if (template.name === 'Inbound Lead Qualifier')
-                navigate(pagePaths.aiAgent.addWorkflow1(id, integrationCustomerId, templateId))
+                navigate(pagePaths.aiAgent.initialization(templateId))
             else if (template.name === 'LinkedIn Lead Researcher')
-                navigate(pagePaths.aiAgent.addWorkflow2(id, integrationCustomerId, templateId))
+                navigate(pagePaths.aiAgent.initialization(templateId))
 
         } catch (err) {
             console.error("❌ Failed to set template to agent:", err);
         }
     };
 
-    if (isLoading || updatingTemplate) return <div className="min-h-[400px] flex items-center justify-center">
+    if (isLoading) return <div className="min-h-[400px] flex items-center justify-center">
         <SectionLazyLoader />
     </div>
 
