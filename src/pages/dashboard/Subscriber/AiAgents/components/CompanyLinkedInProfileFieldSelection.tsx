@@ -1,4 +1,3 @@
-import React, { useState } from 'react';
 import {
     Dialog,
     DialogTitle,
@@ -11,6 +10,9 @@ import {
     Button,
     Box,
 } from '@mui/material';
+import { useForm, Controller, type SubmitHandler } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod'
 
 interface FieldOption {
     key: string;
@@ -103,67 +105,43 @@ const sections: SectionConfig[] = [
     },
 ];
 
+const formSchema = z
+    .object(
+        Object.fromEntries(
+            sections.map((sec) => [sec.key, z.boolean()])
+        ) as Record<typeof sections[number]['key'], z.ZodType<boolean>>
+    )
+    .refine((vals) => Object.values(vals).some(Boolean), {
+        message: 'Please enable at least one section',
+        // assign error to the first section to make it show up
+        path: [sections[0].key],
+    });
+
+type FormValues = z.infer<typeof formSchema>;
+
 export const CompanyLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
     open,
     onClose,
     onSubmit,
 }) => {
-    // initialize each section enabled + all fields selected
-    const [sectionState, setSectionState] = useState<
-        Record<string, { enabled: boolean; selected: Set<string> }>
-    >(() => {
-        const init: Record<string, { enabled: boolean; selected: Set<string> }> = {};
-        sections.forEach(sec => {
-            init[sec.key] = {
-                enabled: true,
-                selected: new Set(sec.fields.map(f => f.key)),
-            };
-        });
-        return init;
+    const { control, handleSubmit, formState: { isValid, errors, isSubmitting }, trigger, } = useForm<FormValues>({
+        resolver: zodResolver(formSchema),
+        mode: 'onChange',
+        defaultValues: Object.fromEntries(
+            sections.map((sec) => [sec.key, true])
+        ) as FormValues,
     });
 
-    const [isLoading, setIsLoading] = useState(false);
-
-    // toggle section on/off
-    const handleToggleSection =
-        (secKey: string) => (e: React.ChangeEvent<HTMLInputElement>) => {
-            setSectionState(prev => ({
-                ...prev,
-                [secKey]: {
-                    ...prev[secKey],
-                    enabled: e.target.checked,
-                },
-            }));
-        };
-
-    // toggle individual field
-    const handleToggleField =
-        (secKey: string, fieldKey: string) =>
-            (e: React.ChangeEvent<HTMLInputElement>) => {
-                setSectionState(prev => {
-                    const curr = prev[secKey];
-                    const selected = new Set(curr.selected);
-                    if (e.target.checked) selected.add(fieldKey);
-                    else selected.delete(fieldKey);
-                    return {
-                        ...prev,
-                        [secKey]: { ...curr, selected },
-                    };
-                });
+    const onFormSubmit: SubmitHandler<FormValues> = (vals) => {
+        const cfg: Record<string, { enabled: boolean; selected: FieldOption[] }> = {};
+        sections.forEach((sec) => {
+            const enabled = vals[sec.key];
+            cfg[sec.key] = {
+                enabled,
+                selected: enabled ? sec.fields : [],
             };
-
-    // collect and submit
-    const handleSave = async () => {
-        setIsLoading(true);
-        try {
-            const result: Record<string, { enabled: boolean; selected: string[] }> = {};
-            for (const [key, { enabled, selected }] of Object.entries(sectionState)) {
-                result[key] = { enabled, selected: Array.from(selected) };
-            }
-            // await onSubmit(result);
-        } finally {
-            setIsLoading(false);
-        }
+        });
+        onSubmit(cfg);
     };
 
     return (
@@ -187,10 +165,19 @@ export const CompanyLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
                         {/* section header */}
                         <Box display="flex gap-2" alignItems="center" className="mb-4">
                             <Typography variant="h6" className="inline-flex text-gray-900 dark:text-white !text-[18px] !font-semibold !mr-4">{sec.label}</Typography>
-                            <Switch
-                                checked={sectionState[sec.key].enabled}
-                                onChange={handleToggleSection(sec.key)}
-                                className="sm-circle"
+                            <Controller
+                                name={sec.key as keyof FormValues}
+                                control={control}
+                                render={({ field }) => (
+                                    <Switch
+                                        {...field}
+                                        checked={field.value}
+                                        onChange={(_, v) => {
+                                            field.onChange(v);
+                                            trigger();
+                                        }}
+                                    />
+                                )}
                             />
                         </Box>
 
@@ -209,15 +196,16 @@ export const CompanyLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
                         </Box>
                     </Box>
                 ))}
+                {errors[sections[0].key]?.message && (<Typography color="error" align="right" sx={{ mt: 2 }}> {errors[sections[0].key]?.message} </Typography>)}
             </DialogContent>
 
             <DialogActions>
-                <Button onClick={onClose}>Cancel</Button>
-                <Button variant="contained" onClick={handleSave} >
-                    {(isLoading) && (
+                <Button disabled={isSubmitting} onClick={onClose}>Cancel</Button>
+                <Button variant="contained" onClick={handleSubmit(onFormSubmit)} disabled={!isValid || isSubmitting} >
+                    {(isSubmitting) && (
                         <div className="inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                     )}
-                    {isLoading ? 'Saving…' : 'Save'}
+                    {isSubmitting ? 'Saving…' : 'Save'}
                 </Button>
             </DialogActions>
         </Dialog>
