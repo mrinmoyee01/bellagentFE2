@@ -65,9 +65,9 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
                             <div className="inline-flex flex-wrap w-[60%]">
                                 <span className="inline-flex align-start text-gray-700 dark:text-white text-sm font-semibold pt-3">
                                     <span className="mr-1"> {label} </span>
-                                    <span className="text-gray-500 dark:text-gray-300 font-normal">
+                                    {value && <span className="text-gray-500 dark:text-gray-300 font-normal">
                                         {`(Eg: ${value})`}
-                                    </span>
+                                    </span>}
                                 </span>
                             </div>
 

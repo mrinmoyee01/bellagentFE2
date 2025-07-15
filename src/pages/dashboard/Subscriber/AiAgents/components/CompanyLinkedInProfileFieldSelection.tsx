@@ -40,9 +40,9 @@ const sections: SectionConfig[] = [
             { key: 'tagline', label: 'Tagline' },
             { key: 'description', label: 'Description' },
             { key: 'type', label: 'Type' },
-            { key: 'url', label: 'Url' },
+            { key: 'url', label: 'LinkedIn URL' },
             { key: 'website', label: 'Website' },
-            { key: 'public_id', label: 'Public_id' },
+            { key: 'public_id', label: 'Public id' },
         ],
     },
     {

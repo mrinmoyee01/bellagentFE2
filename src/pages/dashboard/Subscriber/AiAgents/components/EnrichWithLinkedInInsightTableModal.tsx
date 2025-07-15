@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { get } from 'lodash';
 import {
     Dialog,
@@ -14,6 +14,7 @@ import {
     Button,
 } from '@mui/material';
 import type { FieldOption } from './CandidateLinkedInProfileFieldSelection';
+const THRESHOLD = 50;
 
 interface ModalProps {
     open: boolean;
@@ -30,6 +31,12 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
     data,
     selectedFields,
 }) => {
+
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [expandedCells, setExpandedCells] = useState<Record<string, boolean>>({});
+    const toggleCell = (id: string) =>
+        setExpandedCells((prev) => ({ ...prev, [id]: !prev[id] }));
+
     const columns = Object.values(selectedFields)
         .filter((cfg) => cfg.enabled)
         .flatMap((cfg) =>
@@ -53,6 +60,15 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
                 return String(raw).trim() !== "";
             })
         );
+
+    const handleSave = async () => {
+        setIsSubmitting(true);
+        try {
+            await onSubmit();
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
 
     return (
         <Dialog
@@ -95,11 +111,25 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
                                             }
                                         }
 
-                                        const displayValue = Array.isArray(rawValue)
+                                        const text = Array.isArray(rawValue)
                                             ? rawValue.join(', ')
                                             : rawValue ?? '-';
 
-                                        return <TableCell key={col.key}>{displayValue}</TableCell>;
+                                        const cellId = `${rowIdx}-${col.key}`;
+                                        const isLong = text.length > THRESHOLD;
+                                        const isExpanded = !!expandedCells[cellId];
+                                        const displayText = isLong && !isExpanded
+                                            ? text.slice(0, THRESHOLD) + '…'
+                                            : text;
+
+                                        return <TableCell key={col.key}>
+                                            {displayText}
+                                            {isLong && (
+                                                <Button size="small" onClick={() => toggleCell(cellId)} >
+                                                    {isExpanded ? 'Show less' : 'Show more'}
+                                                </Button>
+                                            )}
+                                        </TableCell>;
                                     })}
                                 </TableRow>
                             ))}
@@ -109,8 +139,8 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
             </DialogContent>
             <DialogActions sx={{ justifyContent: 'center', p: 2 }}>
                 <Button onClick={onClose}>Cancel</Button>
-                <Button variant="contained" onClick={onSubmit}>
-                    Save
+                <Button variant="contained" onClick={handleSave}>
+                    {isSubmitting ? 'Saving…' : 'Save'}
                 </Button>
             </DialogActions>
         </Dialog>
