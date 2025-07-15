@@ -47,58 +47,58 @@ const sections: SectionConfig[] = [
         key: 'branding',
         label: 'Branding',
         fields: [
-            { key: 'logo[0].url', label: 'Logo[0].Url (Primary Image)' },
-            { key: 'background_cover[0].url', label: 'Background_cover[0].Url' },
+            { key: 'logo[0].url', label: 'Primary Logo' },
+            { key: 'background_cover[0].url', label: 'Background Cover Image' },
         ],
     },
     {
         key: 'industry',
         label: 'Industry & Specialties',
         fields: [
-            { key: 'industries', label: 'Industries (Array)' },
-            { key: 'specialities', label: 'Specialities' },
+            { key: 'industries', label: 'Industries' },
+            { key: 'specialities', label: 'Specialties' },
         ],
     },
     {
         key: 'staffLocation',
         label: 'Staff & Location',
         fields: [
-            { key: 'staff_count', label: 'Staff_count' },
-            { key: 'staff_count_range.from', label: 'Staff_count_range.From' },
-            { key: 'staff_count_range.to', label: 'Staff_count_range.To' },
-            { key: 'locations[0].city', label: 'Locations[0].City' },
-            { key: 'locations[0].country', label: 'Locations[0].Country' },
-            { key: 'locations[0].postal_code', label: 'Locations[0].Postal_code' },
-            { key: 'locations[0].first_line', label: 'Locations[0].First_line' },
+            { key: 'staff_count', label: 'Number of Employees' },
+            { key: 'staff_count_range.from', label: 'Staff Range (Min)' },
+            { key: 'staff_count_range.to', label: 'Staff Range (Max)' },
+            { key: 'locations[0].city', label: 'City' },
+            { key: 'locations[0].country', label: 'Country' },
+            { key: 'locations[0].postal_code', label: 'Postal Code' },
+            { key: 'locations[0].first_line', label: 'Street Address' },
         ],
     },
     {
         key: 'headquarters',
         label: 'Headquarters',
         fields: [
-            { key: 'headquarter.city', label: 'Headquarter.City' },
-            { key: 'headquarter.country', label: 'Headquarter.Country' },
-            { key: 'headquarter.postal_code', label: 'Headquarter.Postal_code' },
-            { key: 'headquarter.geographic_area', label: 'Headquarter.Geographic_area' },
+            { key: 'headquarter.city', label: 'HQ City' },
+            { key: 'headquarter.country', label: 'HQ Country' },
+            { key: 'headquarter.postal_code', label: 'HQ Postal Code' },
+            { key: 'headquarter.geographic_area', label: 'HQ Region' },
         ],
     },
     {
         key: 'funding',
         label: 'Funding & Investment',
         fields: [
-            { key: 'funding.last_round.type', label: 'Funding.Last_round.Type' },
-            { key: 'funding.last_round.announced_on', label: 'Funding.Last_round.Announced_on' },
-            { key: 'funding.last_round.raised.amount', label: 'Funding.Last_round.Raised.Amount' },
-            { key: 'funding.rounds', label: 'Funding.Rounds' },
-            { key: 'crunchbase_url', label: 'Crunchbase_url' },
+            { key: 'funding.last_round.type', label: 'Last Round Type' },
+            { key: 'funding.last_round.announced_on', label: 'Last Round Date' },
+            { key: 'funding.last_round.raised.amount', label: 'Amount Raised' },
+            { key: 'funding.rounds', label: 'All Funding Rounds' },
+            { key: 'crunchbase_url', label: 'Crunchbase Profile' },
         ],
     },
     {
         key: 'followersReach',
         label: 'Followers & Reach',
         fields: [
-            { key: 'followers_count', label: 'Followers_count' },
-            { key: 'claimable', label: 'Claimable' },
+            { key: 'followers_count', label: 'Followers Count' },
+            { key: 'claimable', label: 'Claimable Profile' },
         ],
     },
 ];
@@ -160,7 +160,7 @@ export const CompanyLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
             for (const [key, { enabled, selected }] of Object.entries(sectionState)) {
                 result[key] = { enabled, selected: Array.from(selected) };
             }
-            await onSubmit(result);
+            // await onSubmit(result);
         } finally {
             setIsLoading(false);
         }
@@ -199,15 +199,7 @@ export const CompanyLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
                             {sec.fields.map(field => (
                                 <Box key={field.key} className="inline-flex max-w-1/2 sm:max-w-1/3 md:max-w-1/4 lg:max-w-1/5 basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/5 px-4">
                                     <FormControlLabel
-                                        control={
-                                            <Checkbox
-                                                size="small"
-                                                disabled={!sectionState[sec.key].enabled}
-                                                checked={sectionState[sec.key].selected.has(field.key)}
-                                                onChange={handleToggleField(sec.key, field.key)}
-                                                className="circle-check"
-                                            />
-                                        }
+                                        control={<Checkbox size="small" checked={true} className="circle-check" />}
                                         // label={field.label}
                                         label={<span className="text-black dark:text-white text-sm leading-[22px] font-normal">{field.label}</span>}
                                         className='checkbox-formlabel'
