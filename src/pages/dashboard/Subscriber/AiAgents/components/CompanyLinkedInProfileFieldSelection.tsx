@@ -176,6 +176,7 @@ export const CompanyLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
                                             field.onChange(v);
                                             trigger();
                                         }}
+                                        className="sm-circle"
                                     />
                                 )}
                             />
