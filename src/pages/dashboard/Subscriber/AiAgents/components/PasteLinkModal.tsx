@@ -158,7 +158,7 @@ export const PasteLinkModal: React.FC<ModalProps> = ({ onClose, onSubmit, open }
                     <div className="mb-4">
                         <textarea
                             {...register('prompt')}
-                            placeholder="Enter your prompt"
+                            placeholder="Want to tidy things up? Ask AI to filter, remove columns, or sort by experience — LinkedIn URL stays no matter what"
                             className="w-full h-54 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-500 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none">
 
                         </textarea>

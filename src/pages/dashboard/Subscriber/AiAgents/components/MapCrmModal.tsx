@@ -1,13 +1,77 @@
 import React from "react";
 import { Dialog, DialogTitle, DialogContent, } from "@mui/material";
 
+// const data = [
+//     {
+//         "status": "success",
+//         "lead_data": {
+//             "qualification_status": "Qualified",
+//             "company_data": [
+//                 {
+//                     "key": "fullName",
+//                     "value": "Sundar  Pichai ",
+//                     "label": "Full Name"
+//                 },
+//                 {
+//                     "key": "headline",
+//                     "value": "CEO at Google",
+//                     "label": "Headline"
+//                 }
+//             ]
+//         }
+//     },
+//     {
+//         "status": "success",
+//         "lead_data": {
+//             "qualification_status": "Qualified",
+//             "company_data": [
+//                 {
+//                     "key": "fullName",
+//                     "value": "Aisha Malik",
+//                     "label": "Full Name"
+//                 },
+//                 {
+//                     "key": "headline",
+//                     "value": "Service-focused IT Manager with expertise in troubleshooting and user experience",
+//                     "label": "Headline"
+//                 }
+//             ]
+//         }
+//     }
+// ]
+
+interface CompanyField {
+    key: string;
+    label: string;
+    value: string | number;
+}
+
+interface Lead {
+    status: string;
+    lead_data: {
+        qualification_status: string;
+        company_data: CompanyField[];
+    };
+}
+
 interface MapCrmModalProps {
     open: boolean;
+    data: Lead[];
     onClose: () => void;
     onSubmit: () => void;
 }
 
-const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit }) => {
+// interface MapCrmModalProps {
+//     open: boolean;
+//     // data: any[];
+//     onClose: () => void;
+//     onSubmit: () => void;
+// }
+
+const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit , data }) => {
+
+    const fields = data[0]?.lead_data.company_data ?? [];
+
     return (
         <Dialog
             open={open}
@@ -24,7 +88,35 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit }) =>
             <DialogContent>
                 <div className="block mb-6">
 
-                    <div className="flex gap-3 items-start py-3.5 border-b-1 border-b-gray-200 dark:border-b-gray-700">
+                    {fields.map(field => (
+                        <div
+                            key={field.key}
+                            className="flex gap-3 items-start py-3.5 border-b-1 border-b-gray-200 dark:border-b-gray-700"
+                        >
+                            {/* left column: dynamic label + value */}
+                            <div className="inline-flex flex-wrap w-[60%]">
+                                <span className="inline-flex align-start text-gray-700 dark:text-white text-sm font-semibold pt-3">
+                                    <span className="mr-1"> {field.label} </span>
+                                    <span className="text-gray-500 dark:text-gray-300 font-normal">
+                                       {`(Eg: ${field.value})`}
+                                    </span>
+                                </span>
+                            </div>
+
+                            {/* right column: static select */}
+                            <div className="inline-flex w-[40%]">
+                                <select
+                                    className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                >
+                                    <option value="">{field.label}</option>
+                                    {/* you can later replace these options with real CRM fields */}
+                                </select>
+                            </div>
+                        </div>
+                    ))}
+
+
+                    {/* <div className="flex gap-3 items-start py-3.5 border-b-1 border-b-gray-200 dark:border-b-gray-700">
                         <div className="inline-flex flex-wrap w-[60%]">
                             <span className="inline-flex align-start text-gray-700 dark:text-white text-sm font-semibold pt-3">
                                 <span className="mr-1">Name (if available)</span>
@@ -92,7 +184,7 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit }) =>
                                 <option value="">Lead’s Message</option>
                             </select>
                         </div>
-                    </div>
+                    </div> */}
                 </div>
 
                 <div className="flex justify-center">

@@ -28,6 +28,7 @@ import CompanyLinkedInProfileFieldSelection from './components/CompanyLinkedInPr
 
 
 const ALL_MODAL_TYPES = {
+
     PASTE_LINK: 'PASTE_LINK',
     MANNUAL_ENTRY: 'MANNUAL_ENTRY',
     UPLOAD_GOOGLE_SHEET: 'UPLOAD_GOOGLE_SHEET',
@@ -40,6 +41,8 @@ const ALL_MODAL_TYPES = {
     SCORING_WITH_AI: 'SCORING_WITH_AI',
 
     SYNC_CRM: 'SYNC_CRM',
+    MAP_WITH_CRM: 'MAP_WITH_CRM',
+
 } as const;
 
 export type ModalTypes = typeof ALL_MODAL_TYPES[keyof typeof ALL_MODAL_TYPES];
@@ -73,6 +76,7 @@ const AddAiAgentWorkFlow2Page = () => {
         SCORING_WITH_AI: false,
 
         SYNC_CRM: false,
+        MAP_WITH_CRM: false,
     });
 
     const [previewLeadData, setPreviewLeadData] = useState<LeadData[][]>([])
@@ -500,7 +504,7 @@ const AddAiAgentWorkFlow2Page = () => {
                             prompt: prompt + `
                             + ignore that which has err in the data. 
                             & give us only these selected fields from the data as per format specified => + ${JSON.stringify(selectedProfileFields)}`,
-                            message_data: JSON.stringify(enrichedDataList.filter((s: any) => !!s.enrichedData))
+                            message_data: enrichedDataList.filter((s: any) => !!s.enrichedData)
                         }).unwrap();
                         setEnrichedCompaniesFromAi(resp.enriched_companies)
                         setModal({})
@@ -563,6 +567,7 @@ const AddAiAgentWorkFlow2Page = () => {
                                             )
                                         );
                                         setCompletedModals(prev => ({ ...prev, SYNC_CRM: true }))
+                                        setModal({ type: ALL_MODAL_TYPES.MAP_WITH_CRM })
                                         console.log("✅ Agent Node Created:", created);
                                     } catch (err) {
                                         console.error("❌ Failed to create agent node:", err);
@@ -579,7 +584,16 @@ const AddAiAgentWorkFlow2Page = () => {
             />
 
 
-            <MapCrmModal open={false} onClose={() => { }} onSubmit={() => { }} />
+            <MapCrmModal
+                open={modal.type === ALL_MODAL_TYPES.MAP_WITH_CRM}
+                // open={true}
+                onClose={() => setModal({})}
+                onSubmit={() => {
+                    setCompletedModals(prev => ({ ...prev, MAP_WITH_CRM: true }))
+                    setModal({})
+                }}
+                data={enrichedCompaniesFromAi}
+            />
 
         </ReactFlowProvider>
     );
