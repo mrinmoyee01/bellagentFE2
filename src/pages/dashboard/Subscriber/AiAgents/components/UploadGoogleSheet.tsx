@@ -15,34 +15,34 @@ interface ModalProps {
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
+const getExtension = (fileName: string) => {
+  return fileName.slice(((fileName.lastIndexOf('.') - 1) >>> 0) + 1).toLowerCase();
+};
+
+
 const uploadSchema = z.object({
-    file: z
-        .any()
-        .refine((files: FileList) => files?.length === 1, 'File is required')
-        .refine(
+        file: z
+            .any()
+            .refine((files: FileList) => files?.length === 1, 'File is required')
+            .refine(
             (files: FileList) => {
                 const file = files[0];
-                return (
-                    file &&
-                    (
-                        file.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' ||
-                        file.type === 'application/vnd.ms-excel'
-                    )
-                );
+                if (!file) return false;
+                const extension =  getExtension(file.name);
+                return supportedFileTypes.includes(extension as any);
             },
-            'Only Excel files (.xls, .xlsx) are accepted'
-        )
-        .refine(
+            `Supported file types are: ${supportedFileTypes.join(', ')}`
+            )
+            .refine(
             (files: FileList) => {
                 const file = files[0];
                 return file && file.size <= MAX_FILE_SIZE;
             },
             'Max file size is 5MB'
-        ),
-    prompt: z.string(),
-    // .min(1, 'Prompt is required'),
-    autoClean: z.boolean(),
-    type: z.enum(['Person Profile', 'Business Profile']),
+            ),
+        prompt: z.string(),
+        autoClean: z.boolean(),
+        type: z.enum(['Person Profile', 'Business Profile']),
 });
 type FormValues = z.infer<typeof uploadSchema>;
 
