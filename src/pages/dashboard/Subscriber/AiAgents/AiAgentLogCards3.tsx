@@ -15,37 +15,6 @@ import SectionLazyLoader from '@/components/SectionLazyLoader';
 import { useNavigate, useParams } from 'react-router-dom';
 import { pagePaths } from '@/configs/pagePaths';
 
-// define the shape of an agent item
-interface Agent {
-    id: number;
-    name: string;
-    avatarUrl: string;
-    runId: string;
-    timestamp?: string;
-    duration?: string;
-    status: 'success' | 'running' | 'failed';
-}
-
-const mockAgents: Agent[] = [
-    {
-        id: 1,
-        name: 'Name 1',
-        avatarUrl: '/images/user1.jpg',
-        runId: 'version V1',
-        timestamp: '10 Jan 25, 10:00AM',
-        status: 'success',
-    },
-    {
-        id: 2,
-        name: 'Name 1',
-        avatarUrl: '/images/user1.jpg',
-        runId: 'version V2',
-        duration: '3hr 45min',
-        status: 'running',
-    },
-    // ...more agents
-];
-
 const AiAgentLogCards3: React.FC = () => {
 
     const { id: agentId } = useParams();
@@ -62,7 +31,10 @@ const AiAgentLogCards3: React.FC = () => {
             <Grid container spacing={3}>
                 {nodes && nodes.length > 0 ? (
                     nodes.map((node) => (
-                        <Grid item size={{ xs: 12, sm: 6, md: 4 }} key={node.id}>
+                        <Grid
+                            size={{ xs: 12, sm: 6, md: 4 }}
+                            key={node.id}
+                        >
                             <Card>
                                 {/* Node name and order */}
                                 <CardHeader
@@ -88,14 +60,16 @@ const AiAgentLogCards3: React.FC = () => {
                                     <Typography variant="caption" display="block" mt={1}>
                                         Created: {new Date(node.createdAt).toLocaleString()}
                                     </Typography>
-                                    <Button onClick={()  => navigate(pagePaths.aiAgent.showLogsTable3(node.id))} variant='contained'>View </Button>
+                                    <Button onClick={() => navigate(pagePaths.aiAgent.showLogsTable3(node.id))} variant='contained'>View </Button>
 
                                 </CardContent>
                             </Card>
                         </Grid>
                     ))
                 ) : (
-                    <Grid item size={{ xs: 12 }}>
+                    <Grid
+                        size={12}
+                    >
                         <Typography textAlign="center">
                             No CRM sync nodes found.
                         </Typography>
