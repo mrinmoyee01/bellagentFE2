@@ -167,7 +167,7 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
                         type="submit"
                         className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
                         onClick={onSubmit}
-                        disabled={hasFields}
+                        disabled={!hasFields}
                     >Submit</button>
                 </div>
             </DialogContent>
