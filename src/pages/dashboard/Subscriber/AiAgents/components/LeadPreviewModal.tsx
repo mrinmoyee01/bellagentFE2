@@ -76,12 +76,12 @@ export const LeadPreviewModal: React.FC<ModalProps> = ({
             <DialogTitle className="pb-0">
                 <div className="flex justify-center relative px-12 pb-4 pt-1 border-b-1 border-[#B9B9B9]">
                     Preview Leads
-                    <button
+                    {/* <button
                         type="button"
                         className="w-auto py-2 px-2 min-h-9.5 min-w-9.5 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none inline-flex justify-center items-center absolute top-0 right-0"
                     >
                         <img src="/images/icons/link-icon.svg" alt="" className="w-5.5 h-auto" />
-                    </button>
+                    </button> */}
                 </div>
             </DialogTitle>
 
