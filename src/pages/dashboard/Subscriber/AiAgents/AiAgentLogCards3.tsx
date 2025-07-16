@@ -1,14 +1,4 @@
 import React from 'react';
-import {
-    Box,
-    Grid,
-    Card,
-    CardHeader,
-    CardContent,
-    Chip,
-    Button,
-    Typography,
-} from '@mui/material';
 // use lucide-react for all icons
 import { useGetCrmSyncNodesByAgentQuery } from '@/store/api/agentNodeApi';
 import SectionLazyLoader from '@/components/SectionLazyLoader';
