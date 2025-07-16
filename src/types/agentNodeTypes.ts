@@ -1,7 +1,7 @@
 export interface iAgentNode {
     id: string;
     template: { id: string; name: string };
-    agent: { id: string; name: string };
+    agent: { id: string; name: string, profilePic : string };
     nodeCatalog: { id: string; key: string; name: string; type: string };
     nodeOrder: number;
     isActive: boolean;
