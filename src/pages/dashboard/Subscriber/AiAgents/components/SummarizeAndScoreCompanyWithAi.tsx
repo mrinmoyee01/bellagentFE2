@@ -9,6 +9,7 @@ interface ModalProps {
     onClose: () => void;
     onSubmit: (prompt: string) => void;
     data: any[];
+    dataType: string;
 }
 
 const enrichSchema = z.object({
@@ -19,8 +20,8 @@ const enrichSchema = z.object({
 });
 type FormValues = z.infer<typeof enrichSchema>;
 
-export const SummarizeAndScoreCompanyWithAi: React.FC<ModalProps> = ({ onClose, onSubmit, open, data }) => {
-
+export const SummarizeAndScoreCompanyWithAi: React.FC<ModalProps> = ({ onClose, onSubmit, open, data, dataType }) => {
+          
     const [submitting, setSubmitting] = useState(false);
     const { register, handleSubmit, reset, formState: { errors, isSubmitting }, } = useForm<FormValues>({
         resolver: zodResolver(enrichSchema),
@@ -87,6 +88,50 @@ export const SummarizeAndScoreCompanyWithAi: React.FC<ModalProps> = ({ onClose, 
             setSubmitting(false);
         }
     });
+
+    useEffect(() => {
+         if (!data?.length) return;
+         
+    const businessPrompt = `You are a virtual B2B market analyst.
+
+For the company data below, please:
+
+Summarize the company in 2–3 bullets (what they do, target market, unique aspect).
+Highlight notable executives if mentioned.
+Assign a confidence score from 0 to 100 based on the following ICP criteria:
+
+--- Ideal Customer Profile (ICP) Criteria (Editable) ---
+
+Industry: SaaS, AI, FinTech
+Company Size: 50–500 employees
+Location: North America or Western Europe
+Leadership: Presence of CEO, CMO, or VP Marketing on LinkedIn`;
+
+    const personPrompt = `You are a virtual B2B market analyst reviewing public LinkedIn user profiles.
+
+For the profile data below, please:
+
+Summarize the individual in 2–3 bullets:
+    • Current role and title
+    • Employer and industry focus
+    • Key responsibilities or areas of expertise (if available)
+
+Highlight notable achievements or past companies if mentioned.
+
+Assign a confidence score (0–100) based on alignment with the following Ideal Customer Profile (ICP) criteria:
+
+--- Ideal Customer Profile (ICP) Criteria (Editable) ---
+
+Industry: SaaS, AI, FinTech
+Role: AI/ML Engineer
+Location: North America or Western Europe
+Employer: Amazon, Google, or Meta`;
+
+    // Dynamically set prompt value when modal opens or dataType changes
+   const prompt = dataType === 'Business Profile' ? businessPrompt : personPrompt;
+
+        reset({ prompt }); // ✅ sets initial value to form and textarea
+        }, [dataType, data, reset]);
 
     return (
         <Dialog

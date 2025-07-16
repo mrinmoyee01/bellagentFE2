@@ -85,9 +85,7 @@ const sections: SectionConfig[] = [
     {
         key: 'skills',
         label: 'Skills',
-        fields: [
-            { key: 'skills', label: 'Skills Array' },
-        ],
+        fields: [{ key: 'skills', label: 'Skills Array' }],
     },
     {
         key: 'experience',
@@ -116,18 +114,17 @@ const sections: SectionConfig[] = [
     },
 ];
 
+const errPath = sections[0].key;
 
-const errPath = sections[0].key
-
-const formSchema = z
+    const formSchema = z
     .object(
-        Object.fromEntries(
-            sections.map((sec) => [sec.key, z.boolean()])
-        ) as { [K in typeof sections[number]['key']]: z.ZodType<boolean> }
+        Object.fromEntries(sections.map((sec) => [sec.key, z.boolean()])) as {
+            [K in typeof sections[number]['key']]: z.ZodType<boolean>;
+        }
     )
     .refine(
         (vals) => Object.values(vals).some(Boolean),
-        { message: 'Please enable at least one section', path: [errPath], }
+        { message: 'Please enable at least one section', path: [errPath] }
     );
 
 type FormValues = z.infer<typeof formSchema>;
@@ -137,7 +134,12 @@ export const CandidateLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
     onClose,
     onSubmit,
 }) => {
-    const { control, handleSubmit, formState: { isValid, errors, isSubmitting }, trigger, } = useForm<FormValues>({
+    const {
+        control,
+        handleSubmit,
+        formState: { isValid, errors, isSubmitting },
+        trigger,
+    } = useForm<FormValues>({
         resolver: zodResolver(formSchema),
         mode: 'onChange',
         defaultValues: Object.fromEntries(sections.map((sec) => [sec.key, true])) as FormValues,
@@ -155,7 +157,9 @@ export const CandidateLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
     };
 
     return (
-        <Dialog open={open} onClose={onClose}
+        <Dialog
+            open={open}
+            onClose={onClose}
             PaperProps={{
                 sx: {
                     width: '100%',
@@ -169,52 +173,70 @@ export const CandidateLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
                 <Typography component="span" className="block text-gray-700 dark:text-gray-100 !text-sm !font-medium leading-[24px]">Process</Typography>
                 <Typography component="span" className="block text-black dark:text-white !text-sm leading-[16px] !mt-2">Choose Your User LinkedIn Insights</Typography>
 
-                {sections.map(sec => (
-                    <Box key={sec.key} className="[&:not(:last-child)]:border-b-1 border-[#B9B9B9] dark:border-gray-700 py-4">
-                        <Box display="flex gap-2" alignItems="center" className="mb-4">
-                            <Typography variant="h6" className="inline-flex text-gray-900 dark:text-white !text-[18px] !font-semibold !mr-4">{sec.label}</Typography>
-                            <Controller
-                                name={sec.key as keyof FormValues}
-                                control={control}
-                                render={({ field }) => (
+                {sections.map((sec) => (
+                    <Controller
+                        key={sec.key}
+                        name={sec.key as keyof FormValues}
+                        control={control}
+                        render={({ field }) => (
+                            <Box className="[&:not(:last-child)]:border-b-1 border-[#B9B9B9] dark:border-gray-700 py-4">
+                                <Box display="flex" gap={2} alignItems="center" className="mb-4">
+                                    <Typography variant="h6" className="inline-flex text-gray-900 dark:text-white !text-[18px] !font-semibold !mr-4">
+                                        {sec.label}
+                                    </Typography>
                                     <Switch
                                         {...field}
                                         checked={field.value}
                                         onChange={(_, v) => {
-                                            field.onChange(v)
-                                            trigger()
+                                            field.onChange(v);
+                                            trigger(); // Validate when toggled
                                         }}
                                         className="sm-circle"
                                     />
-                                )}
-                            />
-                        </Box>
-
-                        <Box className="flex flex-wrap -mx-4">
-                            {sec.fields.map(field => (
-                                <Box key={field.key} className="inline-flex max-w-1/2 sm:max-w-1/3 md:max-w-1/4 lg:max-w-1/5 basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/5 px-4">
-                                    <FormControlLabel
-                                        control={<Checkbox size="small" checked={true} className="circle-check" />}
-                                        label={<span className="text-black dark:text-white text-sm leading-[22px] font-normal">{field.label}</span>}
-                                        className='checkbox-formlabel'
-                                    />
                                 </Box>
-                            ))}
-                        </Box>
-                    </Box>
+
+                                {field.value && (
+                                    <Box className="flex flex-wrap -mx-4 mt-2">
+                                        {sec.fields.map((fieldItem) => (
+                                            <Box
+                                                key={fieldItem.key}
+                                                className="inline-flex max-w-1/2 sm:max-w-1/3 md:max-w-1/4 lg:max-w-1/5 basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/5 px-4"
+                                            >
+                                                <FormControlLabel
+                                                    control={<Checkbox size="small" checked className="circle-check" />}
+                                                    label={<span className="text-black dark:text-white text-sm leading-[22px] font-normal">{fieldItem.label}</span>}
+                                                    className="checkbox-formlabel"
+                                                />
+                                            </Box>
+                                        ))}
+                                    </Box>
+                                )}
+                            </Box>
+                        )}
+                    />
                 ))}
-                {errors?.[errPath]?.message && (<Typography align="right" color="error" sx={{ width: '100%', mt: 2 }}> {errors?.[errPath]?.message} </Typography>)}
+
+                {errors?.[errPath]?.message && (
+                    <Typography align="right" color="error" sx={{ width: '100%', mt: 2 }}>
+                        {errors?.[errPath]?.message}
+                    </Typography>
+                )}
             </DialogContent>
+
             <DialogActions className="flex !justify-between sm:!justify-end !p-4 !pb-5">
-                <button disabled={isSubmitting} onClick={onClose}
-                    className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer mr-6">Cancel</button>
+                <button
+                    disabled={isSubmitting}
+                    onClick={onClose}
+                    className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer mr-6"
+                >
+                    Cancel
+                </button>
                 <button
                     onClick={handleSubmit(onFormSubmit)}
                     disabled={!isValid || isSubmitting}
-
                     className="min-w-25 sm:min-w-40 max-w-full py-2 px-4 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
                 >
-                    {(isSubmitting) && (
+                    {isSubmitting && (
                         <div className="inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                     )}
                     {isSubmitting ? 'Saving…' : 'Save'}

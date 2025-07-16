@@ -150,7 +150,7 @@ export const MannualEntryModal: React.FC<ModalProps> = ({ onClose, onSubmit, ope
                 <input
                   {...register('link')}
                   type="text"
-                  placeholder="Linkdin Url"
+                  placeholder="LinkedIn Url"
                   className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 
         
                                         appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"/>
