@@ -26,7 +26,7 @@ export const pagePaths = {
         addDeployment2: (id: string | number) => `/dashboard/subscriber/ai-agents/add/deploy-2/${id}`,
 
         showLogCard3: (id: string | number) => `/dashboard/subscriber/ai-agents/logs-card-3/${id}`,
-        showLogsTable3: (id: string | number) => `/dashboard/subscriber/ai-agents/logs-card-3/${id}`,
+        showLogsTable3: (id: string | number) => `/dashboard/subscriber/ai-agents/logs-table-3/${id}`,
     },
     notFound: "/404"
 };

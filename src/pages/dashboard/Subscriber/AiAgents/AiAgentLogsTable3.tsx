@@ -1,5 +1,3 @@
-// AiAgentLogs3.tsx
-
 import React, { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import SectionLazyLoader from '@/components/SectionLazyLoader';
@@ -9,7 +7,7 @@ import {
     TableHead, TableRow, Chip, Menu, MenuItem
 } from '@mui/material';
 
-const AiAgentLogs3: React.FC = () => {
+const AiAgentLogsTable3: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const { data: enrichedCompanies, isLoading } = useGetEnrichedCompaniesForAgentQuery(id!);
 
@@ -162,4 +160,4 @@ const AiAgentLogs3: React.FC = () => {
     );
 };
 
-export default AiAgentLogs3;
+export default AiAgentLogsTable3;

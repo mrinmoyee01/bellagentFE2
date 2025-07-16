@@ -19,8 +19,8 @@ import Dag from "@/pages/auth/Dag";
 import AuditLogsPage from "@/pages/auditLogs/auditLogsPage";
 import AddAiAgentWorkFlow1Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow1Page";
 import AddAiAgentWorkFlow2Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow2Page";
-import AiAgentLogs3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentLogs3";
 import AiAgentLogCards3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentLogCards3";
+import AiAgentLogsTable3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentLogsTable3";
 
 export const protectedRoutes: RouteObject[] = [
     {
@@ -151,7 +151,7 @@ export const protectedRoutes: RouteObject[] = [
                                 ],
                             },
                             { path: "logs-card-3/:id", element: <AiAgentLogCards3 /> },
-                            { path: "logs-table-3/:id", element: <AiAgentLogs3 /> },
+                            { path: "logs-table-3/:id", element: <AiAgentLogsTable3 /> },
                         ],
                     },
                 ],
