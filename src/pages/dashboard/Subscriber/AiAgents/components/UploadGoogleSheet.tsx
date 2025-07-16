@@ -17,33 +17,33 @@ interface ModalProps {
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
 const getExtension = (fileName: string) => {
-  return fileName.slice(((fileName.lastIndexOf('.') - 1) >>> 0) + 1).toLowerCase();
+    return fileName.slice(((fileName.lastIndexOf('.') - 1) >>> 0) + 1).toLowerCase();
 };
 
 
 const uploadSchema = z.object({
-        file: z
-            .any()
-            .refine((files: FileList) => files?.length === 1, 'File is required')
-            .refine(
+    file: z
+        .any()
+        .refine((files: FileList) => files?.length === 1, 'File is required')
+        .refine(
             (files: FileList) => {
                 const file = files[0];
                 if (!file) return false;
-                const extension =  getExtension(file.name);
+                const extension = getExtension(file.name);
                 return supportedFileTypes.includes(extension as any);
             },
             `Supported file types are: ${supportedFileTypes.join(', ')}`
-            )
-            .refine(
+        )
+        .refine(
             (files: FileList) => {
                 const file = files[0];
                 return file && file.size <= MAX_FILE_SIZE;
             },
             'Max file size is 5MB'
-            ),
-        prompt: z.string(),
-        autoClean: z.boolean(),
-        type: z.enum(['Person Profile', 'Business Profile']),
+        ),
+    prompt: z.string(),
+    autoClean: z.boolean(),
+    type: z.enum(['Person Profile', 'Business Profile']),
 });
 type FormValues = z.infer<typeof uploadSchema>;
 
@@ -202,14 +202,14 @@ const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit }) =>
                             <div className="relative">
                                 <input
                                     type="checkbox"
-                                    {...register('autoClean')}
-                                    disabled={isSubmitting || uploading || extracting}
+                                    // {...register('autoClean')}
+                                    // disabled={isSubmitting || uploading || extracting}
                                     className="sr-only peer"
                                 />
                                 <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-500 rounded-full peer dark:bg-neutral-600 peer-checked:bg-blue-600 transition-all"></div>
                                 <div className="absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform peer-checked:translate-x-full" />
                             </div>
-                        </label>                        
+                        </label>
                         <Tooltip title="We'll clean up your data by fixing capitalization and spacing, removing rows with missing company names, and merging duplicates based on company name (ignoring case differences)." placement="left-start" arrow>
                             <span className="inline-flex justify-center items-center text-gray-600 hover:text-[var(--brand-700)] dark:text-gray-300 dark:hover:text-[var(--brand-500)] cursor-pointer outline-none ml-2"
                             >

@@ -11,7 +11,6 @@ import {
     TableRow,
     TableCell,
     TableContainer,
-    Button,
 } from '@mui/material';
 import type { FieldOption } from './CandidateLinkedInProfileFieldSelection';
 const THRESHOLD = 40;
@@ -70,6 +69,44 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
         }
     };
 
+    const handleDownloadCSV = () => {
+        const csvHeaders = ['Sr No.', ...columns.map(col => col.label)];
+        const csvRows = rowsWithData.map((row, rowIdx) => {
+            const rowData = columns.map((col) => {
+                let value = get(row.enrichedData, col.key);
+
+                if (value && typeof value === 'object' && !Array.isArray(value)) {
+                    if ('year' in value && 'month' in value && 'day' in value) {
+                        value = `${value.day}-${value.month}-${value.year}`;
+                    } else {
+                        value = JSON.stringify(value);
+                    }
+                }
+
+                return Array.isArray(value) ? value.join(', ') : value ?? '-';
+            });
+
+            return [rowIdx + 1, ...rowData];
+        });
+
+        const csvContent =
+            [csvHeaders, ...csvRows]
+                .map(row => row.map(field => `"${String(field).replace(/"/g, '""')}"`).join(','))
+                .join('\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', 'enriched_linkedin_data.csv');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
+
+    const hasData = rowsWithData.length > 0;
+
     return (
         <Dialog
             open={open}
@@ -82,7 +119,18 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
                 },
             }}
         >
-            <DialogTitle>Enrich With LinkedIn Insights</DialogTitle>
+            <DialogTitle>
+                <div className="flex justify-center relative px-12">
+                    Enrich With LinkedIn Insights
+                    <button
+                        onClick={handleDownloadCSV}
+                        type="button"
+                        className="w-auto py-2 px-2 min-h-9.5 min-w-9.5 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none inline-flex justify-center items-center absolute top-0 right-0"
+                    >
+                        <img src="/images/icons/link-icon.svg" alt="" className="w-5.5 h-auto" />
+                    </button>
+                </div>
+            </DialogTitle>
             <DialogContent>
                 <TableContainer sx={{ maxHeight: 400 }}>
                     <Table stickyHeader>
@@ -97,50 +145,58 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                            {rowsWithData.map((row, rowIdx) => (
-                                <TableRow key={rowIdx}>
-                                    <TableCell className="text-nowrap">{rowIdx + 1}</TableCell>
-                                    {columns.map((col) => {
-                                        let rawValue = get(row.enrichedData, col.key);
+                            {hasData ? (
+                                rowsWithData.map((row, rowIdx) => (
+                                    <TableRow key={rowIdx}>
+                                        <TableCell className="text-nowrap">{rowIdx + 1}</TableCell>
+                                        {columns.map((col) => {
+                                            let rawValue = get(row.enrichedData, col.key);
 
-                                        if (rawValue && typeof rawValue === 'object' && !Array.isArray(rawValue)) {
-                                            if ('year' in rawValue && 'month' in rawValue && 'day' in rawValue) {
-                                                rawValue = `${rawValue.day}-${rawValue.month}-${rawValue.year}`;
-                                            } else {
-                                                rawValue = JSON.stringify(rawValue);
+                                            if (rawValue && typeof rawValue === 'object' && !Array.isArray(rawValue)) {
+                                                if ('year' in rawValue && 'month' in rawValue && 'day' in rawValue) {
+                                                    rawValue = `${rawValue.day}-${rawValue.month}-${rawValue.year}`;
+                                                } else {
+                                                    rawValue = JSON.stringify(rawValue);
+                                                }
                                             }
-                                        }
 
-                                        const text = Array.isArray(rawValue)
-                                            ? rawValue.join(', ')
-                                            : rawValue ?? '-';
+                                            const text = Array.isArray(rawValue)
+                                                ? rawValue.join(', ')
+                                                : rawValue ?? '-';
 
-                                        const cellId = `${rowIdx}-${col.key}`;
-                                        const isLong = text.length > THRESHOLD;
-                                        const isExpanded = !!expandedCells[cellId];
-                                        const displayText = isLong && !isExpanded
-                                            ? text.slice(0, THRESHOLD) + '…'
-                                            : text;
+                                            const cellId = `${rowIdx}-${col.key}`;
+                                            const isLong = text.length > THRESHOLD;
+                                            const isExpanded = !!expandedCells[cellId];
+                                            const displayText = isLong && !isExpanded
+                                                ? text.slice(0, THRESHOLD) + '…'
+                                                : text;
 
-                                        return <TableCell key={col.key}>
-                                            {isLong ? (
-                                                <>
-                                                    <div className="min-w-60 max-w-80 break-words">
-                                                        {displayText}
-                                                        &nbsp;<button onClick={() => toggleCell(cellId)} className="text-[12px] text-brand-600 font-semibold">
-                                                            {isExpanded ? 'Less' : 'More '}
-                                                        </button>
-                                                    </div>
-                                                </>
+                                            return <TableCell key={col.key}>
+                                                {isLong ? (
+                                                    <>
+                                                        <div className="min-w-60 max-w-80 break-words">
+                                                            {displayText}
+                                                            &nbsp;<button onClick={() => toggleCell(cellId)} className="text-[12px] text-brand-600 font-semibold">
+                                                                {isExpanded ? 'Less' : 'More '}
+                                                            </button>
+                                                        </div>
+                                                    </>
                                                 ) : (
-                                                <div className="min-w-40">
-                                                {displayText}
-                                                </div>
-                                            )}                                            
-                                        </TableCell>;
-                                    })}
+                                                    <div className="min-w-40">
+                                                        {displayText}
+                                                    </div>
+                                                )}
+                                            </TableCell>;
+                                        })}
+                                    </TableRow>
+                                ))
+                            ) : (
+                                <TableRow>
+                                    <TableCell colSpan={columns.length + 1} align="center">
+                                        No enriched data available to display.
+                                    </TableCell>
                                 </TableRow>
-                            ))}
+                            )}
                         </TableBody>
                     </Table>
                 </TableContainer>

@@ -152,5 +152,7 @@ export const API_AGENT_NODE_PATHS = {
     GET_ONE: (id: string) => ({ path: `/template-engine/agent-nodes/${id}`, method: "GET" }),
     UPDATE: (id: string) => ({ path: `/template-engine/agent-nodes/${id}`, method: "PATCH" }),
     DELETE: (id: string) => ({ path: `/template-engine/agent-nodes/${id}`, method: "DELETE" }),
-    GET_ENRICHED_COMPANIES: (id: string) => ({ path: `/template-engine/agent-nodes/${id}/enriched-companies`, method: "GET", }),
+
+    GET_ENRICHED_COMPANIES: (agentNodeId: string) => ({ path: `/template-engine/agent-nodes/${agentNodeId}/enriched-companies`, method: "GET", }),
+    GET_CRM_SYNC_NODES_BY_AGENT: (agentId: string) => ({ path: `/template-engine/agent-nodes/agent/${agentId}/crm-sync-nodes`, method: "GET", }),
 } as const;

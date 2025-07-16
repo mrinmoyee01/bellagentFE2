@@ -7,12 +7,11 @@ import {
     Switch,
     FormControlLabel,
     Checkbox,
-    Button,
     Box,
 } from '@mui/material';
 import { useForm, Controller, type SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod'
+import * as z from 'zod';
 
 interface FieldOption {
     key: string;
@@ -107,15 +106,15 @@ const sections: SectionConfig[] = [
 
 const formSchema = z
     .object(
-        Object.fromEntries(
-            sections.map((sec) => [sec.key, z.boolean()])
-        ) as Record<typeof sections[number]['key'], z.ZodType<boolean>>
+        Object.fromEntries(sections.map(sec => [sec.key, z.boolean()])) as Record<typeof sections[number]['key'], z.ZodType<boolean>>
     )
-    .refine((vals) => Object.values(vals).some(Boolean), {
-        message: 'Please enable at least one section',
-        // assign error to the first section to make it show up
-        path: [sections[0].key],
-    });
+    .refine(
+        (vals) => Object.values(vals).some(Boolean),
+        {
+            message: 'Please enable at least one section',
+            path: [sections[0].key],
+        }
+    );
 
 type FormValues = z.infer<typeof formSchema>;
 
@@ -124,12 +123,15 @@ export const CompanyLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
     onClose,
     onSubmit,
 }) => {
-    const { control, handleSubmit, formState: { isValid, errors, isSubmitting }, trigger, } = useForm<FormValues>({
+    const {
+        control,
+        handleSubmit,
+        formState: { isValid, errors, isSubmitting },
+        trigger,
+    } = useForm<FormValues>({
         resolver: zodResolver(formSchema),
         mode: 'onChange',
-        defaultValues: Object.fromEntries(
-            sections.map((sec) => [sec.key, true])
-        ) as FormValues,
+        defaultValues: Object.fromEntries(sections.map(sec => [sec.key, true])) as FormValues,
     });
 
     const onFormSubmit: SubmitHandler<FormValues> = async (vals) => {
@@ -145,7 +147,9 @@ export const CompanyLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
     };
 
     return (
-        <Dialog open={open} onClose={onClose}
+        <Dialog
+            open={open}
+            onClose={onClose}
             PaperProps={{
                 sx: {
                     width: '100%',
@@ -157,54 +161,80 @@ export const CompanyLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
             <DialogTitle>Enrich With LinkedIn Insights</DialogTitle>
 
             <DialogContent dividers>
-                <Typography component="span" className="block text-gray-700 dark:text-gray-100 !text-sm !font-medium leading-[24px]">Process</Typography>
-                <Typography component="span" className="block text-black dark:text-white !text-sm leading-[16px] !mt-2">Choose Your Company LinkedIn Insights</Typography>
+                <Typography component="span" className="block text-gray-700 dark:text-gray-100 !text-sm !font-medium leading-[24px]">
+                    Process
+                </Typography>
+                <Typography component="span" className="block text-black dark:text-white !text-sm leading-[16px] !mt-2">
+                    Choose Your Company LinkedIn Insights
+                </Typography>
 
-                {sections.map(sec => (
-                    <Box key={sec.key} className="[&:not(:last-child)]:border-b-1 border-[#B9B9B9] dark:border-gray-700 py-4">
-                        {/* section header */}
-                        <Box display="flex gap-2" alignItems="center" className="mb-4">
-                            <Typography variant="h6" className="inline-flex text-gray-900 dark:text-white !text-[18px] !font-semibold !mr-4">{sec.label}</Typography>
-                            <Controller
-                                name={sec.key as keyof FormValues}
-                                control={control}
-                                render={({ field }) => (
+                {sections.map((sec) => (
+                    <Controller
+                        key={sec.key}
+                        name={sec.key as keyof FormValues}
+                        control={control}
+                        render={({ field }) => (
+                            <Box className="[&:not(:last-child)]:border-b-1 border-[#B9B9B9] dark:border-gray-700 py-4">
+                                {/* Section Header */}
+                                <Box display="flex" gap={2} alignItems="center" className="mb-4">
+                                    <Typography variant="h6" className="inline-flex text-gray-900 dark:text-white !text-[18px] !font-semibold !mr-4">
+                                        {sec.label}
+                                    </Typography>
                                     <Switch
                                         {...field}
                                         checked={field.value}
-                                        onChange={(_, v) => {
-                                            field.onChange(v);
+                                        onChange={(_, checked) => {
+                                            field.onChange(checked);
                                             trigger();
                                         }}
                                         className="sm-circle"
                                     />
-                                )}
-                            />
-                        </Box>
-
-                        {/* two items per row */}
-                        <Box className="flex flex-wrap -mx-4">
-                            {sec.fields.map(field => (
-                                <Box key={field.key} className="inline-flex max-w-1/2 sm:max-w-1/3 md:max-w-1/4 lg:max-w-1/5 basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/5 px-4">
-                                    <FormControlLabel
-                                        control={<Checkbox size="small" checked={true} className="circle-check" />}
-                                        // label={field.label}
-                                        label={<span className="text-black dark:text-white text-sm leading-[22px] font-normal">{field.label}</span>}
-                                        className='checkbox-formlabel'
-                                    />
                                 </Box>
-                            ))}
-                        </Box>
-                    </Box>
+
+                                {/* Fields - only shown if section enabled */}
+                                {field.value && (
+                                    <Box className="flex flex-wrap -mx-4">
+                                        {sec.fields.map((fieldItem) => (
+                                            <Box
+                                                key={fieldItem.key}
+                                                className="inline-flex max-w-1/2 sm:max-w-1/3 md:max-w-1/4 lg:max-w-1/5 basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/5 px-4"
+                                            >
+                                                <FormControlLabel
+                                                    control={<Checkbox size="small" checked className="circle-check" />}
+                                                    label={
+                                                        <span className="text-black dark:text-white text-sm leading-[22px] font-normal">
+                                                            {fieldItem.label}
+                                                        </span>
+                                                    }
+                                                    className="checkbox-formlabel"
+                                                />
+                                            </Box>
+                                        ))}
+                                    </Box>
+                                )}
+                            </Box>
+                        )}
+                    />
                 ))}
-                {errors[sections[0].key]?.message && (<Typography color="error" align="right" sx={{ mt: 2 }}> {errors[sections[0].key]?.message} </Typography>)}
+
+                {errors[sections[0].key]?.message && (
+                    <Typography color="error" align="right" sx={{ mt: 2 }}>
+                        {errors[sections[0].key]?.message}
+                    </Typography>
+                )}
             </DialogContent>
 
             <DialogActions className="flex !justify-between sm:!justify-end !p-4 !pb-5">
-                <button disabled={isSubmitting} onClick={onClose} className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer mr-6">Cancel</button>
-                <button onClick={handleSubmit(onFormSubmit)} disabled={!isValid || isSubmitting} className="inline-flex items-center justify-center min-w-25 sm:min-w-40 max-w-full py-2 px-4 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">
-                    {(isSubmitting) && (
-                        <div className="inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                <button disabled={isSubmitting} onClick={onClose} className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer mr-6">
+                    Cancel
+                </button>
+                <button
+                    onClick={handleSubmit(onFormSubmit)}
+                    disabled={!isValid || isSubmitting}
+                    className="inline-flex items-center justify-center min-w-25 sm:min-w-40 max-w-full py-2 px-4 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
+                >
+                    {isSubmitting && (
+                        <div className="inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                     )}
                     {isSubmitting ? 'Saving…' : 'Save'}
                 </button>

@@ -8,7 +8,7 @@ import type { LeadData } from '@/store/api/aiApis';
 interface ModalProps {
   open: boolean;
   onClose: () => void;
-  onSubmit: (dataList: LeadData[][], type : string ) => void;
+  onSubmit: (dataList: LeadData[][], type: string) => void;
 }
 
 const mannualSchema = z.object({
