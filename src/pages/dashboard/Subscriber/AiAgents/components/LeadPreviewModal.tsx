@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, DialogActions, Typography } from '@mui/material';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
@@ -59,6 +59,8 @@ export const LeadPreviewModal: React.FC<ModalProps> = ({
             }, {} as Record<string, string>);
     }, [data]);
 
+    const isSubmitDisabled = rows.length === 0;
+
     return (
         <Dialog
             open={open}
@@ -84,50 +86,55 @@ export const LeadPreviewModal: React.FC<ModalProps> = ({
             </DialogTitle>
 
             <DialogContent>
-                <TableContainer className="max-h-100">
-                    <Table stickyHeader aria-label="dynamic table">
-                        <TableHead>
-                            <TableRow>
-                                <TableCell className="text-nowrap">Sr No.</TableCell>
-                                {columns.map(key => (
-                                    <TableCell key={key} className="text-nowrap">
-                                        {labels[key] || key}
-                                    </TableCell>
-                                ))}
-                            </TableRow>
-                        </TableHead>
-
-                        <TableBody>
-                            {rows.map((row, idx) => (
-                                <TableRow key={idx}>
-                                    <TableCell>{idx + 1}</TableCell>
+                {isSubmitDisabled ? (
+                    <Typography variant="body1" className="text-center text-red-600 py-8" > Minimum 1 record is required </Typography>
+                ) : (
+                    <TableContainer className="max-h-100">
+                        <Table stickyHeader aria-label="dynamic table">
+                            <TableHead>
+                                <TableRow>
+                                    <TableCell className="text-nowrap">Sr No.</TableCell>
                                     {columns.map(key => (
-                                        <TableCell key={key}>
-                                            {/* If it's a link field, render as an anchor */}
-                                            {key === 'link' ? (
-                                                <a
-                                                    href={row[key]}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="text-brand-600 hover:underline block max-w-40 overflow-hidden whitespace-nowrap text-ellipsis"
-                                                >
-                                                    {row[key]}
-                                                </a>
-                                            ) : (
-                                                row[key]
-                                            )}
+                                        <TableCell key={key} className="text-nowrap">
+                                            {labels[key] || key}
                                         </TableCell>
                                     ))}
                                 </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </TableContainer>
+                            </TableHead>
+
+                            <TableBody>
+                                {rows.map((row, idx) => (
+                                    <TableRow key={idx}>
+                                        <TableCell>{idx + 1}</TableCell>
+                                        {columns.map(key => (
+                                            <TableCell key={key}>
+                                                {/* If it's a link field, render as an anchor */}
+                                                {key === 'link' ? (
+                                                    <a
+                                                        href={row[key]}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="text-brand-600 hover:underline block max-w-40 overflow-hidden whitespace-nowrap text-ellipsis"
+                                                    >
+                                                        {row[key]}
+                                                    </a>
+                                                ) : (
+                                                    row[key]
+                                                )}
+                                            </TableCell>
+                                        ))}
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </TableContainer>
+                )}
             </DialogContent>
 
             <DialogActions className="!p-4 !pt-3 flex w-full !justify-center">
                 <button
                     type="submit"
+                    disabled={isSubmitDisabled}
                     className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
                     onClick={onSubmit}
                 >
