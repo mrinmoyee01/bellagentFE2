@@ -146,8 +146,8 @@ export const PasteLinkModal: React.FC<ModalProps> = ({ onClose, onSubmit, open }
                             <div className="relative">
                                 <input
                                     type="checkbox"
-                                    {...register('autoClean')}
-                                    disabled={submitting}
+                                    // {...register('autoClean')}
+                                    // disabled={submitting}
                                     className="sr-only peer"
                                 />
                                 <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-500 rounded-full peer dark:bg-neutral-600 peer-checked:bg-blue-600 transition-all"></div>

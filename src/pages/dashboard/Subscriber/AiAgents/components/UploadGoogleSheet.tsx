@@ -200,8 +200,8 @@ const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit }) =>
                         <div className="relative">
                             <input
                                 type="checkbox"
-                                {...register('autoClean')}
-                                disabled={isSubmitting || uploading || extracting}
+                                // {...register('autoClean')}
+                                // disabled={isSubmitting || uploading || extracting}
                                 className="sr-only peer"
                             />
                             <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-500 rounded-full peer dark:bg-neutral-600 peer-checked:bg-blue-600 transition-all"></div>

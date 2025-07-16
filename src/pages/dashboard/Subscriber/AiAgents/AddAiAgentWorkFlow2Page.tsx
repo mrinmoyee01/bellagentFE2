@@ -497,7 +497,7 @@ const AddAiAgentWorkFlow2Page = () => {
                 // open={true}
                 onClose={() => setModal({})}
                 data={enrichedDataList}
-
+                dataType={dataType}
                 onSubmit={async (prompt) => {
                     try {
                         const resp = await analyzeCompaniesLead({
