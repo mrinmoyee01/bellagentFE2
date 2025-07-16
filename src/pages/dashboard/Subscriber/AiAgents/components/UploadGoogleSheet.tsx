@@ -1,4 +1,4 @@
-import { Dialog, DialogTitle, DialogContent, } from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, Tooltip, } from '@mui/material';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -6,6 +6,7 @@ import { useGetPresignedS3UrlMutation } from '@/store/api/masterDataApi';
 import { useEffect, useState } from 'react';
 import { useGetGoogleSheetDataMutation, type LeadData } from '@/store/api/aiApis';
 import { supportedFileTypes } from '@/types/aiAgentTypes';
+import { Info } from 'lucide-react';
 
 interface ModalProps {
     open: boolean;
@@ -194,20 +195,28 @@ const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit }) =>
 
                 <div className="flex justify-between items-center mb-2">
                     <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Instruction</label>
-                    {/* Toggle Switch */}
-                    <label className="flex items-center cursor-pointer space-x-2">
-                        <span className="text-sm text-gray-700 dark:text-white">Auto Clean</span>
-                        <div className="relative">
-                            <input
-                                type="checkbox"
-                                {...register('autoClean')}
-                                disabled={isSubmitting || uploading || extracting}
-                                className="sr-only peer"
-                            />
-                            <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-500 rounded-full peer dark:bg-neutral-600 peer-checked:bg-blue-600 transition-all"></div>
-                            <div className="absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform peer-checked:translate-x-full" />
-                        </div>
-                    </label>
+                    <div className="inline-flex items-center">
+                        {/* Toggle Switch */}
+                        <label className="flex items-center cursor-pointer space-x-2">
+                            <span className="text-sm text-gray-700 dark:text-white">Auto Clean</span>
+                            <div className="relative">
+                                <input
+                                    type="checkbox"
+                                    {...register('autoClean')}
+                                    disabled={isSubmitting || uploading || extracting}
+                                    className="sr-only peer"
+                                />
+                                <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-500 rounded-full peer dark:bg-neutral-600 peer-checked:bg-blue-600 transition-all"></div>
+                                <div className="absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform peer-checked:translate-x-full" />
+                            </div>
+                        </label>                        
+                        <Tooltip title="We'll clean up your data by fixing capitalization and spacing, removing rows with missing company names, and merging duplicates based on company name (ignoring case differences)." placement="left-start" arrow>
+                            <span className="inline-flex justify-center items-center text-gray-600 hover:text-[var(--brand-700)] dark:text-gray-300 dark:hover:text-[var(--brand-500)] cursor-pointer outline-none ml-2"
+                            >
+                                <Info size={24} />
+                            </span>
+                        </Tooltip>
+                    </div>
                 </div>
                 <div className="mb-4">
                     <textarea

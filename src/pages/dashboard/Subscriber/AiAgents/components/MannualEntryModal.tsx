@@ -98,70 +98,69 @@ export const MannualEntryModal: React.FC<ModalProps> = ({ onClose, onSubmit, ope
       PaperProps={{
         sx: {
           width: '100%',
-          maxWidth: '598px',
+          maxWidth: '700px',
           borderRadius: '10px',
         },
       }}
     >
       <DialogTitle>Manual Entry</DialogTitle>
       <DialogContent>
-        <div className="mb-4">
-          <form onSubmit={handleSubmit(handleAdd)} className="mb-4">
-            {/* Profile Type Radio Buttons */}
-            <div className="mb-4">
-              <label className="block text-sm font-medium text-gray-700 dark:text-white mb-2">
-                Select Profile Type
+        <form onSubmit={handleSubmit(handleAdd)}>
+          {/* Profile Type Radio Buttons */}
+          <div className="mb-4">
+            <label className="block text-sm font-medium text-gray-700 dark:text-white mb-2">
+              Select Profile Type
+            </label>
+            <div className="flex space-x-6">
+              <label className="flex items-center space-x-2">
+                <input
+                  type="radio"
+                  value="Person Profile"
+                  {...register('type')}
+                  className="text-blue-600"
+                />
+                <span className="text-sm text-gray-700 dark:text-white">Person Profile</span>
               </label>
-              <div className="flex space-x-6">
-                <label className="flex items-center space-x-2">
-                  <input
-                    type="radio"
-                    value="Person Profile"
-                    {...register('type')}
-                    className="text-blue-600"
-                  />
-                  <span className="text-sm text-gray-700 dark:text-white">Person Profile</span>
-                </label>
-                <label className="flex items-center space-x-2">
-                  <input
-                    type="radio"
-                    value="Business Profile"
-                    {...register('type')}
-                    className="text-blue-600"
-                  />
-                  <span className="text-sm text-gray-700 dark:text-white">Business Profile</span>
-                </label>
-              </div>
+              <label className="flex items-center space-x-2">
+                <input
+                  type="radio"
+                  value="Business Profile"
+                  {...register('type')}
+                  className="text-blue-600"
+                />
+                <span className="text-sm text-gray-700 dark:text-white">Business Profile</span>
+              </label>
             </div>
+          </div>
 
-            <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Name</label>
-            <div className="flex gap-4">
-              <div className="flex-1">
-                <input
-                  {...register('company_name')}
-                  type="text"
-                  placeholder="Name"
-                  className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 
-        
-                                        appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"/>
-                {errors.company_name && (<p className="text-red-500 text-sm mt-1"> {errors.company_name.message} </p>)}
-              </div>
-              <div className="flex-1">
-                <input
-                  {...register('link')}
-                  type="text"
-                  placeholder="Linkdin Url"
-                  className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 
-        
-                                        appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"/>
-                {errors.link && (<p className="text-red-500 text-sm mt-1"> {errors.link.message} </p>)}
-              </div>
-              <button
-                type="submit"
-                className="w-auto sm:min-w-25 py-2 px-4 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Add</button>
+          <div className="flex flex-col items-end sm:items-start sm:flex-row flex-wrap gap-4 mb-4">
+            <div className="w-full flex-1">
+              <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Name</label>
+              <input
+                {...register('company_name')}
+                type="text"
+                placeholder="Name"
+                className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 
+      
+                                      appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"/>
+              {errors.company_name && (<p className="text-red-500 text-sm mt-1"> {errors.company_name.message} </p>)}
             </div>
-          </form>
-        </div>
+            <div className="w-full flex-1">
+              <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Linkdin URL</label>
+              <input
+                {...register('link')}
+                type="text"
+                placeholder="Linkdin Url"
+                className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 
+      
+                                      appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"/>
+              {errors.link && (<p className="text-red-500 text-sm mt-1"> {errors.link.message} </p>)}
+            </div>
+            <button
+              type="submit"
+              className="w-auto sm:min-w-25 py-2 px-4 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none mt-0 sm:mt-5.75">Add</button>
+          </div>
+        </form>
 
         {/* Preview List */}
         {companyList.map((company, index) => (
@@ -184,7 +183,7 @@ export const MannualEntryModal: React.FC<ModalProps> = ({ onClose, onSubmit, ope
         {submitError && (
           <p className="text-red-500 text-center text-sm mb-2">{submitError}</p>
         )}
-        <div className="flex justify-center">
+        <div className="flex justify-center mt-8">
           <button
             type="submit"
             className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"

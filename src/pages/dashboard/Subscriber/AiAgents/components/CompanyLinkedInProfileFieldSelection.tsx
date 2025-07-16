@@ -200,14 +200,14 @@ export const CompanyLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
                 {errors[sections[0].key]?.message && (<Typography color="error" align="right" sx={{ mt: 2 }}> {errors[sections[0].key]?.message} </Typography>)}
             </DialogContent>
 
-            <DialogActions>
-                <Button disabled={isSubmitting} onClick={onClose}>Cancel</Button>
-                <Button variant="contained" onClick={handleSubmit(onFormSubmit)} disabled={!isValid || isSubmitting} >
+            <DialogActions className="flex !justify-between sm:!justify-end !p-4 !pb-5">
+                <button disabled={isSubmitting} onClick={onClose} className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer mr-6">Cancel</button>
+                <button onClick={handleSubmit(onFormSubmit)} disabled={!isValid || isSubmitting} className="inline-flex items-center justify-center min-w-25 sm:min-w-40 max-w-full py-2 px-4 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">
                     {(isSubmitting) && (
                         <div className="inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                     )}
                     {isSubmitting ? 'Saving…' : 'Save'}
-                </Button>
+                </button>
             </DialogActions>
         </Dialog>
     );

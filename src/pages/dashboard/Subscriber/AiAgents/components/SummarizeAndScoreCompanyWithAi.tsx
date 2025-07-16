@@ -123,7 +123,7 @@ export const SummarizeAndScoreCompanyWithAi: React.FC<ModalProps> = ({ onClose, 
                         <button
                             type="submit"
                             disabled={submitting || isSubmitting}
-                            className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
+                            className="inline-flex items-center justify-center w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
                         >
                             {(submitting || isSubmitting) && (
                                 <div className="inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>

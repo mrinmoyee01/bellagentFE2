@@ -66,13 +66,13 @@ export const LeadPreviewModal: React.FC<ModalProps> = ({
             PaperProps={{
                 sx: {
                     width: '100%',
-                    maxWidth: '598px',
+                    maxWidth: '796px',
                     borderRadius: '10px',
                 },
             }}
         >
-            <DialogTitle>
-                <div className="flex justify-center relative px-12">
+            <DialogTitle className="pb-0">
+                <div className="flex justify-center relative px-12 pb-4 pt-1 border-b-1 border-[#B9B9B9]">
                     Preview Leads
                     <button
                         type="button"
@@ -83,9 +83,9 @@ export const LeadPreviewModal: React.FC<ModalProps> = ({
                 </div>
             </DialogTitle>
 
-            <DialogContent>
+            <DialogContent className="!py-0">
                 <TableContainer className="max-h-100">
-                    <Table stickyHeader aria-label="dynamic table">
+                    <Table stickyHeader aria-label="dynamic table" className="default">
                         <TableHead>
                             <TableRow>
                                 <TableCell className="text-nowrap">Sr No.</TableCell>
@@ -109,12 +109,12 @@ export const LeadPreviewModal: React.FC<ModalProps> = ({
                                                     href={row[key]}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="text-brand-600 hover:underline block max-w-40 overflow-hidden whitespace-nowrap text-ellipsis"
+                                                    className="text-brand-600 hover:underline block break-all"
                                                 >
                                                     {row[key]}
                                                 </a>
                                             ) : (
-                                                row[key]
+                                                <div className="min-w-30">{row[key]}</div>
                                             )}
                                         </TableCell>
                                     ))}
@@ -125,14 +125,16 @@ export const LeadPreviewModal: React.FC<ModalProps> = ({
                 </TableContainer>
             </DialogContent>
 
-            <DialogActions className="!p-4 !pt-3 flex w-full !justify-center">
-                <button
-                    type="submit"
-                    className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
-                    onClick={onSubmit}
-                >
-                    Save
-                </button>
+            <DialogActions className="!px-6 !pt-4 !pb-0  ">
+                <div className="flex w-full !justify-center border-t-1 border-[#B9B9B9] py-4">
+                    <button
+                        type="submit"
+                        className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
+                        onClick={onSubmit}
+                    >
+                        Save
+                    </button>
+                </div>
             </DialogActions>
         </Dialog>
     );

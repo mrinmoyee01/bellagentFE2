@@ -35,7 +35,7 @@ const TextNode = ({ id, data, className }: any) => {
                 </button>
                 {open && (
                     <div
-                        className="absolute bg-white border rounded shadow z-10 right-0 top-8 min-w-36"
+                        className="absolute bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-500 rounded shadow z-10 right-0 top-8 min-w-36"
                     >
                         {data.dropdownOptions?.map((opt: any) => (
                             <div
@@ -44,7 +44,7 @@ const TextNode = ({ id, data, className }: any) => {
                                     opt.onClick();
                                     setOpen(false);
                                 }}
-                                className="px-3 py-2 hover:bg-gray-100 cursor-pointer"
+                                className="px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 cursor-pointer"
                             >
                                 {opt.label}
                             </div>

@@ -14,7 +14,7 @@ import {
     Button,
 } from '@mui/material';
 import type { FieldOption } from './CandidateLinkedInProfileFieldSelection';
-const THRESHOLD = 50;
+const THRESHOLD = 40;
 
 interface ModalProps {
     open: boolean;
@@ -88,7 +88,7 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
                     <Table stickyHeader>
                         <TableHead>
                             <TableRow>
-                                <TableCell>Sr No.</TableCell>
+                                <TableCell className="text-nowrap">Sr No.</TableCell>
                                 {columns.map((col) => (
                                     <TableCell key={col.key} className="text-nowrap">
                                         {col.label}
@@ -99,7 +99,7 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
                         <TableBody>
                             {rowsWithData.map((row, rowIdx) => (
                                 <TableRow key={rowIdx}>
-                                    <TableCell>{rowIdx + 1}</TableCell>
+                                    <TableCell className="text-nowrap">{rowIdx + 1}</TableCell>
                                     {columns.map((col) => {
                                         let rawValue = get(row.enrichedData, col.key);
 
@@ -123,12 +123,20 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
                                             : text;
 
                                         return <TableCell key={col.key}>
-                                            {displayText}
-                                            {isLong && (
-                                                <Button size="small" onClick={() => toggleCell(cellId)} >
-                                                    {isExpanded ? 'Show less' : 'Show more'}
-                                                </Button>
-                                            )}
+                                            {isLong ? (
+                                                <>
+                                                    <div className="min-w-60 max-w-80 break-words">
+                                                        {displayText}
+                                                        &nbsp;<button onClick={() => toggleCell(cellId)} className="text-[12px] text-brand-600 font-semibold">
+                                                            {isExpanded ? 'Less' : 'More '}
+                                                        </button>
+                                                    </div>
+                                                </>
+                                                ) : (
+                                                <div className="min-w-40">
+                                                {displayText}
+                                                </div>
+                                            )}                                            
                                         </TableCell>;
                                     })}
                                 </TableRow>
@@ -138,10 +146,10 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
                 </TableContainer>
             </DialogContent>
             <DialogActions sx={{ justifyContent: 'center', p: 2 }}>
-                <Button onClick={onClose}>Cancel</Button>
-                <Button variant="contained" onClick={handleSave}>
+                <button onClick={onClose} className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer mr-6">Cancel</button>
+                <button onClick={handleSave} className="inline-flex items-center justify-center min-w-25 sm:min-w-40 max-w-full py-2 px-4 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">
                     {isSubmitting ? 'Saving…' : 'Save'}
-                </Button>
+                </button>
             </DialogActions>
         </Dialog>
     );

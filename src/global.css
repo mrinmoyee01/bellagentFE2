@@ -877,36 +877,52 @@ html.light {
 }
 
 /* TABLE */
-.MuiTable-root{
+.MuiTable-root:not(.default){
     @apply !border-separate !border-spacing-y-[8px] w-full;
 }
-.MuiTable-root .MuiTableRow-head .MuiTableCell-head{
+.MuiTable-root:not(.default) .MuiTableRow-head .MuiTableCell-head{
     @apply bg-[var(--brand-600)] text-white text-sm font-semibold border-0;
 }
-.MuiTable-root .MuiTableRow-head .MuiTableCell-head:first-child{
+.MuiTable-root:not(.default) .MuiTableRow-head .MuiTableCell-head:first-child{
     @apply rounded-tl-[10px] rounded-bl-[10px];
 }
-.MuiTable-root .MuiTableRow-head .MuiTableCell-head:last-child{
+.MuiTable-root:not(.default) .MuiTableRow-head .MuiTableCell-head:last-child{
     @apply rounded-tr-[10px] rounded-br-[10px];
 }
 
-.MuiTable-root .MuiTableRow-root{
-    @apply border-1 border-gray-300 rounded-[10px];
+.MuiTable-root:not(.default) .MuiTableRow-root{
+    @apply border-1 border-gray-300 rounded-[10px] align-top;
 }
-.MuiTable-root .MuiTableRow-root .MuiTableCell-body{
+.MuiTable-root:not(.default) .MuiTableRow-root .MuiTableCell-body{
     @apply text-gray-500 dark:text-white text-sm font-medium border-1 border-gray-300 dark:border-gray-500;
 }
-.MuiTable-root .MuiTableRow-root .MuiTableCell-body:not(:first-child){
+.MuiTable-root:not(.default) .MuiTableRow-root .MuiTableCell-body:not(:first-child){
     @apply border-l-0;
 }
-.MuiTable-root .MuiTableRow-root .MuiTableCell-body:not(:last-child){
+.MuiTable-root:not(.default) .MuiTableRow-root .MuiTableCell-body:not(:last-child){
     @apply border-r-0;
 }
-.MuiTable-root .MuiTableRow-root .MuiTableCell-body:first-child{
+.MuiTable-root:not(.default) .MuiTableRow-root .MuiTableCell-body:first-child{
     @apply rounded-tl-[10px] rounded-bl-[10px];
 }
-.MuiTable-root .MuiTableRow-root .MuiTableCell-body:last-child{
+.MuiTable-root:not(.default) .MuiTableRow-root .MuiTableCell-body:last-child{
     @apply rounded-tr-[10px] rounded-br-[10px];
+}
+
+.MuiTable-root.default .MuiTableRow-root .MuiTableCell-body,
+.MuiTable-root.default .MuiTableRow-root .MuiTableCell-head{
+    @apply p-3 text-gray-800 dark:text-white;
+}
+.MuiTable-root.default .MuiTableRow-root .MuiTableCell-head{
+    @apply font-semibold;
+}
+.MuiTable-root.default .MuiTableRow-root .MuiTableCell-body:first-child,
+.MuiTable-root.default .MuiTableRow-root .MuiTableCell-head:first-child{
+    @apply pl-0;
+}
+.MuiTable-root.default .MuiTableRow-root .MuiTableCell-body:last-child,
+.MuiTable-root.default .MuiTableRow-root .MuiTableCell-head:last-child{
+    @apply pr-0;
 }
 
 
