@@ -40,6 +40,8 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
         ([label, value]) => ({ label, value })
     );
 
+    const hasFields = fields.length > 0;
+
     return (
         <Dialog
             open={open}
@@ -55,8 +57,8 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
             <DialogTitle>Automate CRM</DialogTitle>
             <DialogContent>
                 <div className="block mb-6">
-
-                    {fields.map(({ label, value }) => (
+                   {hasFields ? (
+                      fields.map(({ label, value }) => (
                         <div
                             key={label}
                             className="flex gap-3 items-start py-3.5 border-b-1 border-b-gray-200 dark:border-b-gray-700"
@@ -81,7 +83,12 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
                                 </select>
                             </div>
                         </div>
-                    ))}
+                        ))
+                        ) : (
+                        <p className="text-center text-gray-600 dark:text-gray-300 py-4">
+                            No example fields available to map.
+                        </p>
+                        )}
 
 
                     {/* <div className="flex gap-3 items-start py-3.5 border-b-1 border-b-gray-200 dark:border-b-gray-700">
@@ -160,6 +167,7 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
                         type="submit"
                         className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
                         onClick={onSubmit}
+                        disabled={hasFields}
                     >Submit</button>
                 </div>
             </DialogContent>

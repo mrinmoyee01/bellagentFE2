@@ -106,6 +106,7 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
         document.body.removeChild(link);
     };
 
+    const hasData = rowsWithData.length > 0;
 
     return (
         <Dialog
@@ -145,7 +146,8 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                            {rowsWithData.map((row, rowIdx) => (
+                          {hasData ? (
+                             rowsWithData.map((row, rowIdx) => (
                                 <TableRow key={rowIdx}>
                                     <TableCell>{rowIdx + 1}</TableCell>
                                     {columns.map((col) => {
@@ -180,14 +182,21 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
                                         </TableCell>;
                                     })}
                                 </TableRow>
-                            ))}
+                                ))
+                            ) : (
+                                <TableRow>
+                                    <TableCell colSpan={columns.length + 1} align="center">
+                                        No enriched data available to display.
+                                    </TableCell>
+                                </TableRow>
+                            )}
                         </TableBody>
                     </Table>
                 </TableContainer>
             </DialogContent>
             <DialogActions sx={{ justifyContent: 'center', p: 2 }}>
                 <Button onClick={onClose}>Cancel</Button>
-                <Button variant="contained" onClick={handleSave}>
+                <Button variant="contained" onClick={handleSave} disabled={!hasData || isSubmitting}>
                     {isSubmitting ? 'Saving…' : 'Save'}
                 </Button>
             </DialogActions>
