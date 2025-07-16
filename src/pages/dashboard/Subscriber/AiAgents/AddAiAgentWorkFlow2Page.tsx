@@ -386,8 +386,8 @@ const AddAiAgentWorkFlow2Page = () => {
 
 
             {modal.type === ALL_MODAL_TYPES.PREVIEW_LEADS && <LeadPreviewModal
-                // open={modal.type === ALL_MODAL_TYPES.PREVIEW_LEADS}
-                open={true}
+                open={modal.type === ALL_MODAL_TYPES.PREVIEW_LEADS}
+                // open={true}
                 onClose={() => setModal({})}
                 data={previewLeadData}
                 onSubmit={async () => {
