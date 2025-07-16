@@ -84,6 +84,36 @@ export const agentNodeApi = apiSlice.injectEndpoints({
             providesTags: (_res, _err, agentId) => [{ type: "AgentNode" as const, id: agentId }],
         }),
 
+        // 6️⃣ Fetch CRM‐sync nodes for a given agent
+        getCrmSyncNodesByAgent: builder.query<iAgentNode[], string>({
+            query: (agentId) => ({
+                url: API_AGENT_NODE_PATHS.GET_CRM_SYNC_NODES_BY_AGENT(agentId).path,
+                method: API_AGENT_NODE_PATHS.GET_CRM_SYNC_NODES_BY_AGENT(agentId).method,
+            }),
+            transformResponse: (res: ApiResponse<iAgentNode[]>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            providesTags: (_res, _err, agentId) => [
+                { type: "AgentNode" as const, id: agentId },
+            ],
+        }),
+
+        // 7️⃣ Fetch enriched companies for a specific CRM‐sync agent‐node
+        getEnrichedCompaniesForAgentNode: builder.query<iEnrichedCompany[], string>({
+            query: (agentNodeId) => ({
+                url: API_AGENT_NODE_PATHS.GET_ENRICHED_COMPANIES(agentNodeId).path,
+                method: API_AGENT_NODE_PATHS.GET_ENRICHED_COMPANIES(agentNodeId).method,
+            }),
+            transformResponse: (res: ApiResponse<iEnrichedCompany[]>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            providesTags: (_res, _err, agentNodeId) => [
+                { type: "AgentNode" as const, id: agentNodeId },
+            ],
+        }),
+
     }),
 });
 
@@ -94,4 +124,7 @@ export const {
     useUpdateAgentNodeMutation,
     useDeleteAgentNodeMutation,
     useGetEnrichedCompaniesForAgentQuery,
+
+    useGetCrmSyncNodesByAgentQuery,
+    useGetEnrichedCompaniesForAgentNodeQuery,
 } = agentNodeApi;

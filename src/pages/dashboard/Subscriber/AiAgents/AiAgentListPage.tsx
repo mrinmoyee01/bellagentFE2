@@ -46,7 +46,7 @@ const AiAgentListPage = () => {
   };
 
   const handlePreview = (id: string) => {
-    navigate(pagePaths.aiAgent.showLogs3(id));
+    navigate(pagePaths.aiAgent.showLogCard3(id));
   }
 
   useEffect(() => {
