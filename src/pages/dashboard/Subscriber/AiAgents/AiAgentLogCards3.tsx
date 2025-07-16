@@ -18,6 +18,9 @@ import {
 } from '@mui/material';
 // use lucide-react for all icons
 import { Search, MoreVertical, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useGetCrmSyncNodesByAgentQuery } from '@/store/api/agentNodeApi';
+import SectionLazyLoader from '@/components/SectionLazyLoader';
+import { useParams } from 'react-router-dom';
 
 // define the shape of an agent item
 interface Agent {
@@ -50,13 +53,20 @@ const mockAgents: Agent[] = [
     // ...more agents
 ];
 
-const AgentsDashboard: React.FC = () => {
+const AiAgentLogCards3: React.FC = () => {
     const [searchText, setSearchText] = React.useState('');
     const [sortBy, setSortBy] = React.useState('date');
     const [page, setPage] = React.useState(3);
 
+    const { id: agentId } = useParams();
+    const { data: nodes, isLoading, isError, error, } = useGetCrmSyncNodesByAgentQuery(agentId!);
+
     // filter & sort logic would go here...
     const filteredAgents = mockAgents;
+
+    if (isLoading) return <div className="min-h-[400px] flex items-center justify-center">
+        <SectionLazyLoader />
+    </div>
 
     return (
         <Box p={4}>
@@ -159,4 +169,4 @@ const AgentsDashboard: React.FC = () => {
 };
 
 
-export default AgentsDashboard
+export default AiAgentLogCards3
