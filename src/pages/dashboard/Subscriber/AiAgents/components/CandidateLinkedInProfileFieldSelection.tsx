@@ -234,7 +234,7 @@ export const CandidateLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
                 <button
                     onClick={handleSubmit(onFormSubmit)}
                     disabled={!isValid || isSubmitting}
-                    className="min-w-25 sm:min-w-40 max-w-full py-2 px-4 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
+                    className="inline-flex items-center justify-center min-w-25 sm:min-w-40 max-w-full py-2 px-4 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
                 >
                     {isSubmitting && (
                         <div className="inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>

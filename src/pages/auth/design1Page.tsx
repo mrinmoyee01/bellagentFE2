@@ -532,9 +532,9 @@ Please analyze the following message and determine the sender's intent, interest
 
                         <div className="flex gap-3 items-start py-3.5 border-b-1 border-b-gray-200 dark:border-b-gray-700">
                             <div className="inline-flex flex-wrap w-[60%]">
-                                <span className="inline-flex align-start text-gray-700 dark:text-white text-sm font-semibold pt-3">
+                                <span className="inline-flex flex-wrap align-start text-gray-700 dark:text-white text-sm font-semibold pt-3">
                                     <span className="mr-1">Name (if available)</span>
-                                    <span className="text-gray-500 dark:text-gray-300 font-normal">John Doe</span>
+                                    <span className="text-gray-500 dark:text-gray-300 font-normal break-all">http://localhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/design</span>
                                 </span>
                             </div>
                             <div className="inline-flex w-[40%]">
@@ -590,7 +590,7 @@ Please analyze the following message and determine the sender's intent, interest
                             <div className="inline-flex w-[60%]">
                                 <span className="inline-flex flex-wrap align-start text-gray-700 dark:text-white text-sm font-semibold pt-3">
                                     <span className="mr-1">Summary of the lead's message</span>
-                                    <span className="text-gray-500 dark:text-gray-300 font-normal">Based on your defined qualifications, the agent analyzes the conversation and delivers a highly relevant summary of the lead.</span>
+                                    <span className="text-gray-500 dark:text-gray-300 font-normal break-all">http://localhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/design</span>
                                 </span>
                             </div>
                             <div className="inline-flex w-[40%]">
