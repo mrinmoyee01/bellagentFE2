@@ -115,7 +115,15 @@ const AiAgentLogsTable3: React.FC = () => {
 
                                         let display: React.ReactNode = '–';
                                         if (Array.isArray(raw)) {
-                                            display = raw.join(', ');
+                                            if (raw.every(item => typeof item !== 'object')) {
+                                                display = (raw as any[]).join(', ');
+                                            } else {
+                                                // array of objects – stringify each or pick a field
+                                                display = (raw as object[])
+                                                    .map(obj => JSON.stringify(obj))
+                                                    .join('; ');
+                                            }
+                                            // display = raw.join(', ');
                                         } else if (raw !== null && raw !== undefined) {
                                             display = String(raw);
                                         }
