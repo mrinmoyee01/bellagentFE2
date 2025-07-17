@@ -141,7 +141,7 @@ const AiAgentListPage = () => {
                     </div>
                   </div>
                   <div className="flex items-start gap-2 mt-4">
-                    <span className="text-gray-600 dark:text-white text-sm bg-gray-100 dark:bg-gray-600 rounded rounded-[20px] px-3 py-2.5">Inbound Lead Qualifier</span>
+                    <span className="text-gray-600 dark:text-white text-sm bg-gray-100 dark:bg-gray-600 rounded rounded-[20px] px-3 py-2.5"> {aa?.template?.name}  </span>
                   </div>
                   <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
                   <div className="flex items-center gap-2">
