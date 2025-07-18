@@ -525,7 +525,11 @@ const AddAiAgentWorkFlow1Page = () => {
             )}
 
             {/* DIALOGS */}
-            <WhatsAppLoginDialog open={dialogStates.inputChannel} onClose={() => setDialogStates((d) => ({ ...d, inputChannel: false }))} onSubmit={() => handleDialogSubmit('inputChannel')} />
+            <WhatsAppLoginDialog
+                open={dialogStates.inputChannel}
+                onClose={() => setDialogStates((d) => ({ ...d, inputChannel: false }))}
+                onSubmit={() => handleDialogSubmit('inputChannel')}
+            />
 
             <ConfigureAnalyzerDialog
                 open={dialogStates.configure}
@@ -670,9 +674,24 @@ const AddAiAgentWorkFlow1Page = () => {
                 }}
             />
 
-            <AutomateRecordDialog open={dialogStates.record} onClose={() => setDialogStates((d) => ({ ...d, record: false }))} onSubmit={() => setDialogStates((d) => ({ ...d, record: false }))} lead={{ name: 'John Doe', sourceChannel: 'WhatsApp', qualificationScore: 30, identifier: '+1 888 222 9999', summary: '' }} />
+            <AutomateRecordDialog
+                open={dialogStates.record}
+                onClose={() => setDialogStates((d) => ({ ...d, record: false }))}
+                onSubmit={() => setDialogStates((d) => ({ ...d, record: false }))}
+                lead={{ name: 'John Doe', sourceChannel: 'WhatsApp', qualificationScore: 30, identifier: '+1 888 222 9999', summary: '' }}
+            />
 
-            <ConfirmationModal open={false} title="Confirm Delete" description="Are you sure you want to delete this node?" confirmText="Confirm" cancelText="Cancel" loading={false} onConfirm={() => { }} onCancel={() => { }} />
+            <ConfirmationModal
+                open={false}
+                title="Confirm Delete"
+                description="Are you sure you want to delete this node?"
+                confirmText="Confirm"
+                cancelText="Cancel"
+                loading={false}
+                onConfirm={() => { }}
+                onCancel={() => { }}
+            />
+
 
             {/* <MapCrmModal open={dialogStates.mapCrmData} onClose={() => setDialogStates((d) => ({ ...d, mapCrmData: false }))} onSubmit={() => { }} /> */}
 
