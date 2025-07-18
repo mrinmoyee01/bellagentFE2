@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Dialog, DialogTitle, DialogContent, } from "@mui/material";
 import { hubspotFields, salesforceFields, zohoFields } from "@/helpers/constants";
 
@@ -28,24 +28,27 @@ interface MapCrmModalProps {
     selectedCRM: string;
     data: IncomingData;
     onClose: () => void;
-    onSubmit: () => void;
-}
-
-interface ExampleField {
-    label: string;
-    value: string | number;
+     onSubmit: (syncDataSet: Record<string, string>) => void;
 }
 
 const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data, selectedCRM }) => {
+    const [mapping, setMapping] = useState<Record<string, string>>({});
+
+
     let options: { label: string, value: string, }[] = []
     if (selectedCRM === 'hubspot') options = hubspotFields
     else if (selectedCRM === 'salesforce') options = salesforceFields
     else if (selectedCRM === 'zoho-crm') options = zohoFields
 
 
-    const fields: ExampleField[] = Object.entries(data.examples).map(
+
+    const fields = Object.entries(data.examples).map(
         ([label, value]) => ({ label, value })
     );
+
+    const handleSelect = (label: string, value: string) => {
+        setMapping(prev => ({ ...prev, [label]: value }));
+    };
 
     const hasFields = fields.length > 0;
 
@@ -83,12 +86,14 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
                                 {/* right column: static select */}
                                 <div className="inline-flex w-[40%]">
                                     <select
+                                        onChange={e => handleSelect(label, e.target.value)}
+                                        value={mapping[label] || ''}
                                         className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                                     >
                                         <option value="">Select Field</option>
-                                        {options.map(({ value }) => (
+                                        {options.map(({ value, label }) => (
                                             <option key={value} value={value}>
-                                                {value}
+                                                {label}
                                             </option>
                                         ))}
                                     </select>
@@ -129,7 +134,7 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
                     <button
                         type="submit"
                         className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
-                        onClick={onSubmit}
+                        onClick={() => onSubmit(mapping)}
                         disabled={!hasFields}
                     >Submit</button>
                 </div>

@@ -150,6 +150,7 @@ export const PasteLinkModal: React.FC<ModalProps> = ({ onClose, onSubmit, open }
                                 <div className="relative">
                                     <input
                                         type="checkbox"
+                                        defaultChecked={true}
                                         // {...register('autoClean')}
                                         // disabled={submitting}
                                         className="sr-only peer"

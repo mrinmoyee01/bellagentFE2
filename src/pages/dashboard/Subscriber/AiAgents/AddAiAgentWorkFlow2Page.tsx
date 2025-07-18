@@ -552,6 +552,7 @@ const AddAiAgentWorkFlow2Page = () => {
                                 const active = conns.items.find((c) => !c.disconnected);
                                 if (active) {
                                     setCrmData(active)
+                                    setSelectedCRM(active.integration?.key || '')
                                     setModal({ type: ALL_MODAL_TYPES.MAP_WITH_CRM })
                                 }
                                 console.log("{ active, conns }:", { active, conns });
@@ -568,7 +569,7 @@ const AddAiAgentWorkFlow2Page = () => {
             {ALL_MODAL_TYPES.MAP_WITH_CRM && <MapCrmModal
                 open={modal.type === ALL_MODAL_TYPES.MAP_WITH_CRM}
                 onClose={() => setModal({})}
-                onSubmit={async () => {
+                onSubmit={async (mapping) => {
                     setCompletedModals(prev => ({ ...prev, MAP_WITH_CRM: true }))
                     setModal({})
                     try {
@@ -583,7 +584,7 @@ const AddAiAgentWorkFlow2Page = () => {
                                 isRunTimeProcess: true,
                                 crmData: crmData,
                                 crm: selectedCRM,
-                                syncDataSet: [],
+                                syncDataSet: mapping,
                                 profileType: dataType
                             },
                         }).unwrap();
@@ -595,7 +596,6 @@ const AddAiAgentWorkFlow2Page = () => {
                             )
                         );
                         setCompletedModals(prev => ({ ...prev, SYNC_CRM: true }))
-                        setSelectedCRM(crmData?.integration?.key || '')
                         console.log("✅ Agent Node Created:", created);
                     } catch (err) {
                         console.error("❌ Failed to create agent node:", err);
