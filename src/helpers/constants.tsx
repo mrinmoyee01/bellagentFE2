@@ -115,33 +115,31 @@ export const hubspotFields = [
 
 
 
-export const salesForceFields = [
-    { label: 'Last Name', value: 'LastName' },
-    { label: 'First Name', value: 'FirstName' },
-    { label: 'Full Name', value: 'Name' },
-    { label: 'Phone', value: 'Phone' },
-    { label: 'Email', value: 'Email' },
-    { label: 'User ID', value: 'Id' },
-    { label: 'Other Street', value: 'OtherStreet' },
-    { label: 'Other City', value: 'OtherCity' },
-    { label: 'Other State', value: 'OtherState' },
-    { label: 'Other Postal Code', value: 'OtherPostalCode' },
-    { label: 'Other Country', value: 'OtherCountry' },
-    { label: 'Mailing Street', value: 'MailingStreet' },
-    { label: 'Mailing City', value: 'MailingCity' },
-    { label: 'Mailing State', value: 'MailingState' },
-    { label: 'Mailing Postal Code', value: 'MailingPostalCode' },
-    { label: 'Mailing Country', value: 'MailingCountry' },
-    { label: 'Fax', value: 'Fax' },
-    { label: 'Mobile Phone', value: 'MobilePhone' },
-    { label: 'Home Phone', value: 'HomePhone' },
-    { label: 'Other Phone', value: 'OtherPhone' },
-    { label: 'Job Title', value: 'Title' },
-    { label: 'Department', value: 'Department' },
-    { label: 'Photo URL', value: 'PhotoUrl' },
-    { label: 'Lead Source', value: 'LeadSource' },
-    { label: 'Salutation', value: 'Salutation' },
+export const salesforceFields = [
+    { label: 'Last Name', value: 'last_name' },
+    { label: 'First Name', value: 'first_name' },
+    { label: 'Phone', value: 'phone' },
+    { label: 'Email', value: 'email' },
+    { label: 'Other City', value: 'other_city' },
+    { label: 'Other State', value: 'other_state' },
+    { label: 'Other Postal Code', value: 'other_postal_code' },
+    { label: 'Other Country', value: 'other_country' },
+    { label: 'Mailing Street', value: 'mailing_city' },
+    { label: 'Mailing State', value: 'maiiling_state' },
+    { label: 'Mailing City', value: 'mailing_city' },
+    { label: 'Mailing Postal Code', value: 'mailing_postal_code' },
+    { label: 'Mailing Country', value: 'mailing_country' },
+    { label: 'Fax', value: 'fax' },
+    { label: 'Mobile Phone', value: 'phone' },
+    { label: 'Home Phone', value: 'phone' },
+    { label: 'Other Phone', value: 'phone' },
+    { label: 'Job Title', value: 'title' },
+    { label: 'Department', value: 'department' },
+    { label: 'Photo URL', value: 'photo_url' },
+    { label: 'Other Street', value: 'other_street' },
+    { label: 'Salutation', value: 'salutation' },
 ];
+
 
 
 // All Zoho CRM Contact fields extracted from your mapping
