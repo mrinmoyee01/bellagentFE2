@@ -29,9 +29,8 @@ export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({
         setValue(e.target.value)
     }
 
-    const handleSubmit = () => {
-        onSubmit(value)
-        onClose()
+    const handleSubmit = async () => {
+        await onSubmit(value)
     }
 
     return (
