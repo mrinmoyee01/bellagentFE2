@@ -31,7 +31,7 @@ import { useCreateAgentNodeMutation } from '@/store/api/agentNodeApi';
 import { useCreateTemplateQuestionMutation } from '@/store/api/templateQuestionApi';
 import DeploySuccessModal from './components/DeploySuccessModal';
 // import MapCrmModal from './components/MapCrmModal';
-import { predefinedCustomChannels } from '@/helpers/constants';
+import { NODE_STATUS, predefinedCustomChannels } from '@/helpers/constants';
 
 const template1ChannelKeys = [
     'whatsapp',
@@ -119,6 +119,7 @@ const AddAiAgentWorkFlow1Page = () => {
             data: {
                 label: 'Select Channel',
                 channelOptions: channelOptions,
+                status: NODE_STATUS.PENDING,
                 onChange: (value: string) => {
                     setSelectedChannel(value);
                     const selected = channelOptions.find((item) => item.value === value);
@@ -142,6 +143,7 @@ const AddAiAgentWorkFlow1Page = () => {
             data: {
                 label: 'Analyzer Config',
                 text: '',
+                status: NODE_STATUS.PENDING,
                 onThreeDots: () => {
                     if (nodeStatusRef.current.inputChannel)
                         setDialogStates((d) => ({ ...d, configure: true }))
@@ -154,7 +156,9 @@ const AddAiAgentWorkFlow1Page = () => {
             type: 'textNode',
             position: { x: 560, y: 200 },
             data: {
-                label: 'CRM Automation', text: '', onThreeDots: () => {
+                label: 'CRM Automation',
+                status: NODE_STATUS.PENDING,
+                text: '', onThreeDots: () => {
                     if (nodeStatusRef.current.configure)
                         setDialogStates((d) => ({ ...d, crm: true }))
                 },
@@ -167,6 +171,7 @@ const AddAiAgentWorkFlow1Page = () => {
             position: { x: 840, y: 200 },
             data: {
                 text: '',
+                status: NODE_STATUS.PENDING,
                 label: 'Qualified lead conversion ',
                 onThreeDots: () => {
                     if (nodeStatusRef.current.crm)
@@ -232,10 +237,17 @@ const AddAiAgentWorkFlow1Page = () => {
                                 nodeOrder: 1,
                                 isActive: true,
                                 config: active,
-                                nodeCatalogId: "f6eda2cb-bf29-4fde-9bb9-d006cffe9cb2",  //"key": "select_channel",
+                                nodeCatalogKey: "select_channel",  //"key": "select_channel",
                             }).unwrap();
                             console.log("✅ 1st Node is Created:");
                             handleDialogSubmit('inputChannel')
+                            setNodes(prevNodes =>
+                                prevNodes.map(node =>
+                                    node.id === '1'
+                                        ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
+                                        : node
+                                )
+                            );
                         } catch (err) {
                             console.error("❌ Failed to create agent node:", err);
                         }
@@ -532,7 +544,7 @@ const AddAiAgentWorkFlow1Page = () => {
                         const node = await createAgentNode({
                             templateId,
                             agentId: id!,
-                            nodeCatalogId: "8ac0f476-71d3-4c0d-8656-587580ba0510",
+                            nodeCatalogKey: "ai_qualify",
                             nodeOrder: 2,
                             isActive: true,
                             config: {
@@ -552,6 +564,13 @@ const AddAiAgentWorkFlow1Page = () => {
                         }).unwrap();
 
                         handleDialogSubmit('configure');
+                        setNodes(prevNodes =>
+                            prevNodes.map(node =>
+                                node.id === '2'
+                                    ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
+                                    : node
+                            )
+                        );
 
 
                         console.log("✔️ Created TQ:", tq);
@@ -583,16 +602,22 @@ const AddAiAgentWorkFlow1Page = () => {
                                 const active = conns.items.find((c) => !c.disconnected);
                                 if (active) {
                                     try {
-                                        const created = await createAgentNode({
+                                        await createAgentNode({
                                             templateId,
                                             agentId: id!,
                                             nodeOrder: 3,
                                             isActive: true,
                                             config: active,
-                                            nodeCatalogId: "550d9531-4884-4afd-b315-1371523d742d",  //"key": "crm_sync",
+                                            nodeCatalogKey: "crm_sync",  //"key": "crm_sync",
                                         }).unwrap();
                                         handleDialogSubmit('crm');
-                                        console.log("✅ Agent Node Created:", created);
+                                        setNodes(prevNodes =>
+                                            prevNodes.map(node =>
+                                                node.id === '3'
+                                                    ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
+                                                    : node
+                                            )
+                                        );
                                     } catch (err) {
                                         console.error("❌ Failed to create agent node:", err);
                                     }
@@ -612,20 +637,25 @@ const AddAiAgentWorkFlow1Page = () => {
                 onClose={() => setDialogStates((d) => ({ ...d, qualified: false }))}
                 onSubmit={async ({ link, note }) => {
                     try {
-                        const created = await createAgentNode({
+                        await createAgentNode({
                             templateId,
                             agentId: id!,
                             nodeOrder: 4,
                             isActive: true,
-                            nodeCatalogId: "e53cc48d-4440-40a5-bcee-74cf2ac58298",
+                            nodeCatalogId: "calendly_booking",
                             config: {
                                 calendlyLink: link,
                                 tailorNoteForICP: note,
                             },
                         }).unwrap();
-                        console.log("✅ Agent Node (qualified) created:", created);
-                        // mark this node done & close dialog
                         handleDialogSubmit('qualified');
+                        setNodes(prevNodes =>
+                            prevNodes.map(node =>
+                                node.id === '4'
+                                    ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
+                                    : node
+                            )
+                        );
                     } catch (err) {
                         console.error("❌ Failed to create qualified‐node:", err);
                     }

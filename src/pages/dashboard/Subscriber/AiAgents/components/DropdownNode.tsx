@@ -2,7 +2,7 @@ import { type JSX, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Handle, type NodeProps, Position } from '@xyflow/react';
 import { useThreeDotTrigger } from '../hooks/useThreeDotTrigger';
-import { themeColor } from '@/helpers/constants';
+import { NODE_STATUS, themeColor } from '@/helpers/constants';
 
 interface ChannelOption {
     label: string;
@@ -15,6 +15,7 @@ interface ChannelOption {
 interface DropdownNodeData {
     label: string;
     value?: string;
+    status?: string;
     error?: boolean;
     channelOptions?: ChannelOption[];
     onChange?: (value: string) => void;
@@ -143,18 +144,7 @@ export const DropdownNode = ({ data, className }: Props) => {
                 <span className="text-xs">▼</span>
             </div>
 
-            {/* Status Badge */}
-            {/* <div className="pt-3 mt-auto">
-                {!data.error ? (
-                    <span className="inline-flex items-center bg-success-700 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
-                        <img src="/images/icons/circle-check-icon.svg" alt="" className="w-4 mr-1" /> Complete
-                    </span>
-                ) : (
-                    <span className="inline-flex items-center bg-error-500 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
-                        <img src="/images/icons/cross-white-icon.svg" alt="" className="w-4 mr-1" /> Failed
-                    </span>
-                )}
-            </div> */}
+            
 
             {/* Dropdown Options */}
             {open &&
@@ -187,6 +177,18 @@ export const DropdownNode = ({ data, className }: Props) => {
                 )}
 
             {/* Connector handle */}
+
+            {data.status === NODE_STATUS.COMPLETED &&
+                <span className="inline-flex items-center bg-success-700 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
+                    <img src="/images/icons/circle-check-icon.svg" alt="" className="w-4 mr-1" />  Completed
+                </span>
+            }
+            {
+                data.status === NODE_STATUS.PENDING &&
+                <span className="inline-flex items-center bg-warning-400 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
+                    <img src="/images/icons/info-white-icon.svg" alt="" className="w-4 mr-1" /> Pending
+                </span>
+            }
             <Handle
                 type="source"
                 position={Position.Right}
