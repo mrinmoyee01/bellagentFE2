@@ -1,7 +1,6 @@
 import { API_INDUSTRY_DEFAULTS_PATHS } from "@/configs/endpoints";
 import { apiSlice } from "@/store/slices/apiSlice";
 import type { ApiResponse } from "@/types";
-// TODO: import real types from your masterDataTypes file
 import type {
     iIndustryDefault,
     iCreateIndustryDefaultsRequest,

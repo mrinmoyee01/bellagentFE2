@@ -1,19 +1,22 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
     Dialog,
     DialogContent,
-    Box,
-    Typography,
-    TextField,
+    FormControl,
+    InputLabel,
     Select,
     MenuItem,
-    InputLabel,
-    FormControl,
+    Typography,
+    Box,
     Button,
+    TextField,
 } from '@mui/material';
 import { useForm, Controller } from 'react-hook-form';
 import { useGetIndustriesQuery } from '@/store/api/masterDataApi';
 import SectionLazyLoader from '@/components/SectionLazyLoader';
+import {
+    useGetIndustryDefaultsByIndustryQuery,
+} from '@/store/api/industryDefaultsApi';  // <-- import this
 
 interface FormValues {
     industry: string;
@@ -22,6 +25,7 @@ interface FormValues {
     positiveScenarios: string;
     negativeScenarios: string;
     knowledgeNotes: string;
+    knowledgeSource: string;
     upload?: FileList;
     confidenceThreshold: number;
 }
@@ -37,15 +41,18 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
     onClose,
     onSubmit,
 }) => {
-    const { data: industries = [], isLoading: loadingIndustries, } = useGetIndustriesQuery();
+    // fetch all industries
+    const { data: industries = [], isLoading: loadingIndustries } = useGetIndustriesQuery();
 
-    const { control, handleSubmit, watch } = useForm<FormValues>({
+    // init form
+    const { control, handleSubmit, watch, setValue } = useForm<FormValues>({
         defaultValues: {
             industry: '',
             icpQuestions: '',
             icpCriteria: '',
             positiveScenarios: '',
             negativeScenarios: '',
+            knowledgeSource: '',
             knowledgeNotes: '',
             upload: undefined as any,
             confidenceThreshold: 85,
@@ -54,7 +61,29 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
 
     const uploadedFile = watch('upload')?.[0];
 
-    if (loadingIndustries) return <div className="min-h-[400px] flex items-center justify-center">
+    // watch industry change
+    const selectedIndustryId = watch('industry');
+
+    // fetch defaults for selected industry
+    const {
+        data: defaults,
+        isLoading: loadingDefaults,
+    } = useGetIndustryDefaultsByIndustryQuery(selectedIndustryId, {
+        skip: !selectedIndustryId,    // skip until an industry is chosen
+    });
+
+    // when defaults arrive, populate the form
+    useEffect(() => {
+        if (defaults) {
+            setValue('icpQuestions', defaults.icpQuestions.join('\n'));
+            setValue('icpCriteria', defaults.icpProfile.join('\n'));
+            setValue('positiveScenarios', defaults.positiveScenarios.join('\n'));
+            setValue('negativeScenarios', defaults.negativeScenarios.join('\n'));
+        }
+    }, [defaults, setValue]);
+
+    // if industries still loading, you may show a loader...
+    if (loadingIndustries || (loadingDefaults && selectedIndustryId)) return <div className="min-h-[400px] flex items-center justify-center">
         <SectionLazyLoader />
     </div>
 
@@ -100,7 +129,7 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
                                         label="Select"
                                     >
                                         {industries.map((ind) => (
-                                            <MenuItem key={ind.id} value={ind.name}>
+                                            <MenuItem key={ind.id} value={ind.id}>
                                                 {ind.name}
                                             </MenuItem>
                                         ))}
@@ -219,6 +248,25 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
                         />
                         {' '}
                         {uploadedFile ? uploadedFile?.name : '<no file uploaded>'}
+                        <br />
+                        <Controller
+                            name="knowledgeSource"
+                            control={control}
+                            render={({ field }) => (
+                                <TextField
+                                    {...field}
+                                    variant="standard"
+                                    size="small"
+                                    multiline
+                                    rows={2}
+                                    sx={{
+                                        display: 'inline-block',
+                                        width: 500,
+                                        verticalAlign: 'top',
+                                    }}
+                                />
+                            )}
+                        />
                         <br /><br />
 
                         {`Utilize the additional knowledge source uploaded to assist with handling the conversation. This knowledge can include product details, industry-specific insights, customer pain points, or any other relevant data that will help you ask the right questions and qualify the lead.`}
@@ -248,7 +296,7 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
                         <br /><br />
 
                         {`Post-Conversation Evaluation:
-Provide a qualification status {qualified/unqualified} based on the lead's responses and your evaluation.
+Provide a qualification status qualified/unqualified based on the lead's responses and your evaluation.
 Share the confidence score (0-100) and provide a brief summary explaining the reasoning behind your qualification decision.`}
                     </Typography>
 

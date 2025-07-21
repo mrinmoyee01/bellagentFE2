@@ -159,10 +159,10 @@ export const API_AGENT_NODE_PATHS = {
 
 
 export const API_INDUSTRY_DEFAULTS_PATHS = {
-    GET_ALL: { path: "/api/master-data/industry-defaults", method: "GET" },
-    GET_ONE: (id: string) => ({ path: `/api/master-data/industry-defaults/${id}`, method: "GET", }),
-    CREATE: { path: "/api/master-data/industry-defaults", method: "POST" },
-    UPDATE: (id: string) => ({ path: `/api/master-data/industry-defaults/${id}`, method: "PATCH", }),
-    DELETE: (id: string) => ({ path: `/api/master-data/industry-defaults/${id}`, method: "DELETE", }),
-    BY_INDUSTRY: (industryId: string) => ({ path: `/api/master-data/industry-defaults/by-industry/${industryId}`, method: "GET", }),
+    GET_ALL: { path: "/master-data/industry-defaults", method: "GET" },
+    GET_ONE: (id: string) => ({ path: `/master-data/industry-defaults/${id}`, method: "GET", }),
+    CREATE: { path: "/master-data/industry-defaults", method: "POST" },
+    UPDATE: (id: string) => ({ path: `/master-data/industry-defaults/${id}`, method: "PATCH", }),
+    DELETE: (id: string) => ({ path: `/master-data/industry-defaults/${id}`, method: "DELETE", }),
+    BY_INDUSTRY: (industryId: string) => ({ path: `/master-data/industry-defaults/by-industry/${industryId}`, method: "GET", }),
 } as const;
