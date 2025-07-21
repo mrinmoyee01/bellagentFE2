@@ -12,20 +12,37 @@ import {
     TextField,
 } from '@mui/material';
 import { useForm, Controller } from 'react-hook-form';
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useGetIndustriesQuery } from '@/store/api/masterDataApi';
 import { useGetIndustryDefaultsByIndustryQuery, } from '@/store/api/industryDefaultsApi';
 
-interface FormValues {
-    industry: string;
-    icpQuestions: string;
-    icpCriteria: string;
-    positiveScenarios: string;
-    negativeScenarios: string;
-    knowledgeNotes: string;
-    knowledgeSource: string;
-    upload?: FileList;
-    confidenceThreshold: number;
-}
+const configureAnalyzerSchema = z.object({
+    industry: z.string().nonempty('Industry is required'),
+    icpQuestions: z
+        .string()
+        .nonempty('At least one ICP question is required'),
+    icpCriteria: z
+        .string()
+        .nonempty('ICP criteria must not be empty'),
+    positiveScenarios: z
+        .string()
+        .nonempty('Positive scenarios must not be empty'),
+    negativeScenarios: z
+        .string()
+        .nonempty('Negative scenarios must not be empty'),
+    knowledgeSource: z
+        .string()
+        .nonempty('Knowledge source must not be empty'),
+    upload: z
+        .any()
+        .optional(),
+    confidenceThreshold: z
+        .number({ invalid_type_error: 'Confidence must be a number' })
+        .min(0, 'Min is 0')
+        .max(100, 'Max is 100'),
+});
+type FormValues = z.infer<typeof configureAnalyzerSchema>;
 
 export interface ConfigureAnalyzerDialogProps {
     open: boolean;
@@ -42,23 +59,27 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
     const { data: industries = [], } = useGetIndustriesQuery();
 
     // init form
-    const { control, handleSubmit, watch, setValue } = useForm<FormValues>({
+    const {
+        control,
+        handleSubmit,
+        watch,
+        setValue,
+        formState: { errors },
+    } = useForm<FormValues>({
+        resolver: zodResolver(configureAnalyzerSchema),
         defaultValues: {
             industry: '',
             icpQuestions: '',
             icpCriteria: '',
             positiveScenarios: '',
             negativeScenarios: '',
-            knowledgeSource: '',
-            knowledgeNotes: 'Utilize the additional knowledge source uploaded to assist with handling the conversation. This knowledge can include product details, industry-specific insights, customer pain points, or any other relevant data that will help you ask the right questions and qualify the lead.',
+            knowledgeSource: 'Utilize the additional knowledge source uploaded to assist with handling the conversation. This knowledge can include product details, industry-specific insights, customer pain points, or any other relevant data that will help you ask the right questions and qualify the lead.',
             upload: undefined as any,
             confidenceThreshold: 85,
         },
     });
 
     const uploadedFile = watch('upload')?.[0];
-
-    // watch industry change
     const selectedIndustryId = watch('industry');
 
     // fetch defaults for selected industry
