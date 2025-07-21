@@ -28,7 +28,6 @@ import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 // import { useGetTemplateAppsByTemplateQuery } from '@/store/api/templateAppApi';
 import { useGenerateCustomerTokenMutation } from '@/store/api/integrationAppApi';
 import { useCreateAgentNodeMutation } from '@/store/api/agentNodeApi';
-import { useCreateTemplateQuestionMutation } from '@/store/api/templateQuestionApi';
 import DeploySuccessModal from './components/DeploySuccessModal';
 // import MapCrmModal from './components/MapCrmModal';
 import { NODE_STATUS, predefinedCustomChannels } from '@/helpers/constants';
@@ -47,13 +46,8 @@ const AddAiAgentWorkFlow1Page = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const templateId = new URLSearchParams(location.search).get("templateId")!;
-    // const integrationCustomerId = new URLSearchParams(location.search).get("integrationCustomerId")!;
-    // const { data: connectorChannels = [], isLoading: channelsLoading, isError: channelsError, } = useGetConnectorChannelsQuery();
-    // const { data: connectorChannels = [], isLoading: channelsLoading, isError: channelsError, } = useGetTemplateAppsByTemplateQuery(templateId);
     const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
-    const [createTemplateQuestion] = useCreateTemplateQuestionMutation();
-    // const [publishAiAgent] = usePublishAiAgentMutation();
     const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([])
 
     const [selectedChannel, setSelectedChannel] = useState<string>('');
@@ -532,20 +526,10 @@ const AddAiAgentWorkFlow1Page = () => {
             />
 
             <ConfigureAnalyzerDialog
-                // open={dialogStates.configure}
-                open={true}
+                open={dialogStates.configure}
                 onClose={() => setDialogStates((d) => ({ ...d, configure: false }))}
-                onSubmit={async (formData) => {
-                    // handleDialogSubmit('configure')
+                onSubmit={async (prompt, formData) => {
                     try {
-                        // ➋ first create the TemplateQuestion
-                        const tq = await createTemplateQuestion({
-                            template_id: templateId,
-                            agent_id: id!,
-                            question: formData.questions
-                        }).unwrap();
-
-                        // const industryName = industries.find(i => i.id === formData.industry)?.name || "";
                         const node = await createAgentNode({
                             templateId,
                             agentId: id!,
@@ -553,18 +537,8 @@ const AddAiAgentWorkFlow1Page = () => {
                             nodeOrder: 2,
                             isActive: true,
                             config: {
-                                api_url: "https://py-staging.bellagent.ai/api/v1/qualify-lead",
-                                prompt: formData.prompt,
-                                icp_questions: formData.questions,
-                                positive_scenarios: formData.trainPositive.split("\n"),
-                                negative_scenarios: formData.trainNegative.split("\n"),
-                                industry: formData.industry,
-                                // ideal_customer_profile: {
-                                //     company_size: "51-200 employees",
-                                //     location: "North America",
-                                //     use_case: "Sales automation"
-                                // },
-                                // custom_instructions: "Return a binary classification: Qualified or Not Qualified, with a short reasoning."
+                                prompt ,
+                                formData,
                             }
                         }).unwrap();
 
@@ -578,7 +552,6 @@ const AddAiAgentWorkFlow1Page = () => {
                         );
 
 
-                        console.log("✔️ Created TQ:", tq);
                         console.log("✔️ Created AgentNode:", node);
 
                     } catch (error) {

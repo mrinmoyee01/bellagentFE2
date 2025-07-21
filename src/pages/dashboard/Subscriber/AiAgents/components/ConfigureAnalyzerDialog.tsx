@@ -13,10 +13,7 @@ import {
 } from '@mui/material';
 import { useForm, Controller } from 'react-hook-form';
 import { useGetIndustriesQuery } from '@/store/api/masterDataApi';
-import SectionLazyLoader from '@/components/SectionLazyLoader';
-import {
-    useGetIndustryDefaultsByIndustryQuery,
-} from '@/store/api/industryDefaultsApi';  // <-- import this
+import { useGetIndustryDefaultsByIndustryQuery, } from '@/store/api/industryDefaultsApi';
 
 interface FormValues {
     industry: string;
@@ -42,7 +39,7 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
     onSubmit,
 }) => {
     // fetch all industries
-    const { data: industries = [], isLoading: loadingIndustries } = useGetIndustriesQuery();
+    const { data: industries = [], } = useGetIndustriesQuery();
 
     // init form
     const { control, handleSubmit, watch, setValue } = useForm<FormValues>({
@@ -67,7 +64,6 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
     // fetch defaults for selected industry
     const {
         data: defaults,
-        isLoading: loadingDefaults,
         isError: errorDefaults,
     } = useGetIndustryDefaultsByIndustryQuery(selectedIndustryId, {
         skip: !selectedIndustryId,    // skip until an industry is chosen
@@ -123,12 +119,6 @@ Share the confidence score (0-100) and provide a brief summary explaining the re
     };
 
 
-
-    // if industries still loading, you may show a loader...
-    if (loadingIndustries || (loadingDefaults && selectedIndustryId))
-        return <div className="min-h-[400px] flex items-center justify-center">
-            <SectionLazyLoader />
-        </div>
 
     return (
         <Dialog
@@ -277,7 +267,7 @@ Share the confidence score (0-100) and provide a brief summary explaining the re
 
                         {/* Knowledge Source upload */}
                         Knowledge Source:{' '}
-                        <Controller
+                        {uploadedFile ? uploadedFile?.name : <Controller
                             name="upload"
                             control={control}
                             render={({ field }) => (
@@ -288,9 +278,7 @@ Share the confidence score (0-100) and provide a brief summary explaining the re
                                     style={{ display: 'inline-block', verticalAlign: 'middle' }}
                                 />
                             )}
-                        />
-                        {' '}
-                        {uploadedFile ? uploadedFile?.name : '<no file uploaded>'}
+                        />}
                         <br />
                         <Controller
                             name="knowledgeSource"
