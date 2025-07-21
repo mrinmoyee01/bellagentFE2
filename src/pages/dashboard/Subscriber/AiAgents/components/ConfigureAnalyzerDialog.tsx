@@ -13,10 +13,21 @@ import {
 } from '@mui/material';
 import { useForm, Controller } from 'react-hook-form';
 
+interface FormValues {
+    industry: string;
+    icpQuestions: string;
+    icpCriteria: string;
+    positiveScenarios: string;
+    negativeScenarios: string;
+    knowledgeNotes: string;
+    upload?: FileList;
+    confidenceThreshold: number;
+}
+
 export interface ConfigureAnalyzerDialogProps {
     open: boolean;
     onClose: () => void;
-    onSubmit: (data: any) => void;
+    onSubmit: (data: FormValues) => void;
 }
 
 export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = ({
@@ -34,17 +45,12 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
     const { control, handleSubmit, watch } = useForm({
         defaultValues: {
             industry: '',
-            question1: '',
-            question2: '',
-            question3: '',
-            question4: '',
-            question5: '',
-            question6: '',
+            icpQuestions: '',
             icpCriteria: '',
             positiveScenarios: '',
             negativeScenarios: '',
             knowledgeNotes: '',
-            upload: null,
+            upload: undefined as any,
             confidenceThreshold: 85,
         },
     });
@@ -104,9 +110,8 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
                         <br /><br />
 
                         ICP Questions:
-                        <br />
                         <Box component="span" sx={{ ml: 2 }}>
-                            <Box  sx={{ mb: 1 }}>
+                            <Box sx={{ mb: 1 }}>
                                 <Controller
                                     name={`icpQuestions`}
                                     control={control}
@@ -116,6 +121,9 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
                                             variant="standard"
                                             size="small"
                                             placeholder={`Question `}
+                                            multiline
+                                            minRows={3}
+                                            maxRows={6}
                                             sx={{
                                                 display: 'inline-block',
                                                 width: 360,
@@ -209,7 +217,7 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
                             )}
                         />
                         {' '}
-                        {uploadedFile ? uploadedFile.name : '<no file uploaded>'}
+                        {uploadedFile ? uploadedFile?.name : '<no file uploaded>'}
                         <br /><br />
 
                         {`Utilize the additional knowledge source uploaded to assist with handling the conversation. This knowledge can include product details, industry-specific insights, customer pain points, or any other relevant data that will help you ask the right questions and qualify the lead.`}
