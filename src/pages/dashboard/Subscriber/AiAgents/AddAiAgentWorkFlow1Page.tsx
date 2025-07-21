@@ -620,7 +620,7 @@ const AddAiAgentWorkFlow1Page = () => {
                             agentId: id!,
                             nodeOrder: 4,
                             isActive: true,
-                            nodeCatalogId: "calendly_booking",
+                            nodeCatalogKey: "calendly_booking",
                             config: {
                                 calendlyLink: link,
                                 tailorNoteForICP: note,
