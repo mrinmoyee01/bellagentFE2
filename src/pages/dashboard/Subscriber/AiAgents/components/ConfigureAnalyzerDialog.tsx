@@ -68,17 +68,30 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
     const {
         data: defaults,
         isLoading: loadingDefaults,
+        isError: errorDefaults,
     } = useGetIndustryDefaultsByIndustryQuery(selectedIndustryId, {
         skip: !selectedIndustryId,    // skip until an industry is chosen
     });
 
     // when defaults arrive, populate the form
     useEffect(() => {
-        setValue('icpQuestions', defaults?.icpQuestions?.join('\n') || '');
-        setValue('icpCriteria', defaults?.icpProfile?.join('\n') || '');
-        setValue('positiveScenarios', defaults?.positiveScenarios?.join('\n') || '');
-        setValue('negativeScenarios', defaults?.negativeScenarios?.join('\n') || '');
-    }, [defaults, setValue]);
+        // If no industry selected OR API returned "not found", clear all four fields
+        if (!selectedIndustryId || errorDefaults) {
+            setValue('icpQuestions', '');
+            setValue('icpCriteria', '');
+            setValue('positiveScenarios', '');
+            setValue('negativeScenarios', '');
+            return;
+        }
+
+        // Otherwise if we have valid defaults, populate them
+        if (defaults) {
+            setValue('icpQuestions', defaults.icpQuestions.join('\n'));
+            setValue('icpCriteria', defaults.icpProfile.join('\n'));
+            setValue('positiveScenarios', defaults.positiveScenarios.join('\n'));
+            setValue('negativeScenarios', defaults.negativeScenarios.join('\n'));
+        }
+    }, [selectedIndustryId, defaults, errorDefaults, setValue]);
 
     // if industries still loading, you may show a loader...
     if (loadingIndustries || (loadingDefaults && selectedIndustryId)) return <div className="min-h-[400px] flex items-center justify-center">
