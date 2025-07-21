@@ -156,3 +156,13 @@ export const API_AGENT_NODE_PATHS = {
     GET_ENRICHED_COMPANIES: (agentNodeId: string) => ({ path: `/template-engine/agent-nodes/${agentNodeId}/enriched-companies`, method: "GET", }),
     GET_CRM_SYNC_NODES_BY_AGENT: (agentId: string) => ({ path: `/template-engine/agent-nodes/agent/${agentId}/crm-sync-nodes`, method: "GET", }),
 } as const;
+
+
+export const API_INDUSTRY_DEFAULTS_PATHS = {
+    GET_ALL: { path: "/api/master-data/industry-defaults", method: "GET" },
+    GET_ONE: (id: string) => ({ path: `/api/master-data/industry-defaults/${id}`, method: "GET", }),
+    CREATE: { path: "/api/master-data/industry-defaults", method: "POST" },
+    UPDATE: (id: string) => ({ path: `/api/master-data/industry-defaults/${id}`, method: "PATCH", }),
+    DELETE: (id: string) => ({ path: `/api/master-data/industry-defaults/${id}`, method: "DELETE", }),
+    BY_INDUSTRY: (industryId: string) => ({ path: `/api/master-data/industry-defaults/by-industry/${industryId}`, method: "GET", }),
+} as const;

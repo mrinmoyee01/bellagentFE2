@@ -96,3 +96,30 @@ export interface iUpdateIndustryRequest {
   description?: string;
   isActive?: boolean;
 }
+
+export interface iIndustryDefault {
+  id: string;
+  industryId: string;
+  icpQuestions: string[];
+  icpProfile: string[];
+  positiveScenarios: string[];
+  negativeScenarios: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface iCreateIndustryDefaultsRequest {
+  industryId: string;
+  icpQuestions: string[];
+  icpProfile: string[];
+  positiveScenarios: string[];
+  negativeScenarios: string[];
+}
+
+export interface iUpdateIndustryDefaultsRequest {
+  industryId?: string;
+  icpQuestions?: string[];
+  icpProfile?: string[];
+  positiveScenarios?: string[];
+  negativeScenarios?: string[];
+}
