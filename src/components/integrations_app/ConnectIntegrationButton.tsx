@@ -8,9 +8,9 @@ interface ConnectIntegrationButtonProps {
 }
 
 export const ConnectIntegrationButton: React.FC<ConnectIntegrationButtonProps> = ({
-                                                                                      onClose,
-                                                                                      children = 'Connect Integration',
-                                                                                  }) => {
+    onClose,
+    children = 'Connect Integration',
+}) => {
     const handleClick = async () => {
         try {
             const integrationApp = new IntegrationAppClient({

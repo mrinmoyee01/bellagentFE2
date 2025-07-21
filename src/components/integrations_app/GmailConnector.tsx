@@ -44,14 +44,13 @@ export const GmailConnector = () => {
                                 <div className="text-sm text-gray-700 font-medium">{conn.name}</div>
                             </div>
                             <span
-                                className={`text-xs font-semibold rounded-full px-3 py-1 ${
-                                    conn.disconnected
+                                className={`text-xs font-semibold rounded-full px-3 py-1 ${conn.disconnected
                                         ? 'bg-red-100 text-red-600'
                                         : 'bg-green-100 text-green-600'
-                                }`}
+                                    }`}
                             >
-                {conn.disconnected ? 'Disconnected' : 'Connected'}
-              </span>
+                                {conn.disconnected ? 'Disconnected' : 'Connected'}
+                            </span>
                         </div>
                     ))}
                 </div>

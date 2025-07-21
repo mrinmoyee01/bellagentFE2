@@ -64,7 +64,7 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
         handleSubmit,
         watch,
         setValue,
-        formState: { errors },
+        // formState: { errors },
     } = useForm<FormValues>({
         resolver: zodResolver(configureAnalyzerSchema),
         defaultValues: {
