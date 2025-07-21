@@ -53,7 +53,7 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
             positiveScenarios: '',
             negativeScenarios: '',
             knowledgeSource: '',
-            knowledgeNotes: '',
+            knowledgeNotes: 'Utilize the additional knowledge source uploaded to assist with handling the conversation. This knowledge can include product details, industry-specific insights, customer pain points, or any other relevant data that will help you ask the right questions and qualify the lead.',
             upload: undefined as any,
             confidenceThreshold: 85,
         },
@@ -279,8 +279,6 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
                             )}
                         />
                         <br /><br />
-
-                        {`Utilize the additional knowledge source uploaded to assist with handling the conversation. This knowledge can include product details, industry-specific insights, customer pain points, or any other relevant data that will help you ask the right questions and qualify the lead.`}
                         <br /><br />
 
                         {`Instructions:
