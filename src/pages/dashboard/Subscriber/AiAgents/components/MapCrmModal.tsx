@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import { Dialog, DialogTitle, DialogContent, } from "@mui/material";
+import { hubspotFields, salesforceFields, zohoFields } from "@/helpers/constants";
 
 interface CompanyField {
     key: string;
@@ -24,21 +25,30 @@ interface IncomingData {
 
 interface MapCrmModalProps {
     open: boolean;
+    selectedCRM: string;
     data: IncomingData;
     onClose: () => void;
-    onSubmit: () => void;
+     onSubmit: (syncDataSet: Record<string, string>) => void;
 }
 
-interface ExampleField {
-    label: string;
-    value: string | number;
-}
+const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data, selectedCRM }) => {
+    const [mapping, setMapping] = useState<Record<string, string>>({});
 
-const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data }) => {
 
-    const fields: ExampleField[] = Object.entries(data.examples).map(
+    let options: { label: string, value: string, }[] = []
+    if (selectedCRM === 'hubspot') options = hubspotFields
+    else if (selectedCRM === 'salesforce') options = salesforceFields
+    else if (selectedCRM === 'zoho-crm') options = zohoFields
+
+
+
+    const fields = Object.entries(data.examples).map(
         ([label, value]) => ({ label, value })
     );
+
+    const handleSelect = (label: string, value: string) => {
+        setMapping(prev => ({ ...prev, [label]: value }));
+    };
 
     const hasFields = fields.length > 0;
 
@@ -57,38 +67,44 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
             <DialogTitle>Automate CRM</DialogTitle>
             <DialogContent>
                 <div className="block mb-6">
-                   {hasFields ? (
-                      fields.map(({ label, value }) => (
-                        <div
-                            key={label}
-                            className="flex gap-3 items-start py-3.5 border-b-1 border-b-gray-200 dark:border-b-gray-700"
-                        >
-                            {/* left column: dynamic label + value */}
-                            <div className="inline-flex flex-wrap w-[60%]">
-                                <span className="inline-flex flex-col align-start text-gray-700 dark:text-white text-sm font-semibold pt-3">
-                                    <span className="mr-1"> {label} </span>
-                                    {value && <span className="text-gray-500 dark:text-gray-300 font-normal break-all">
-                                        {`(Eg: ${value})`}
-                                    </span>}
-                                </span>
-                            </div>
+                    {hasFields ? (
+                        fields.map(({ label, value }) => (
+                            <div
+                                key={label}
+                                className="flex gap-3 items-start py-3.5 border-b-1 border-b-gray-200 dark:border-b-gray-700"
+                            >
+                                {/* left column: dynamic label + value */}
+                                <div className="inline-flex flex-wrap w-[60%]">
+                                    <span className="inline-flex flex-col align-start text-gray-700 dark:text-white text-sm font-semibold pt-3">
+                                        <span className="mr-1"> {label} </span>
+                                        {value && <span className="text-gray-500 dark:text-gray-300 font-normal break-all">
+                                            {`(Eg: ${value})`}
+                                        </span>}
+                                    </span>
+                                </div>
 
-                            {/* right column: static select */}
-                            <div className="inline-flex w-[40%]">
-                                <select
-                                    className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                >
-                                    <option value="">{label}</option>
-                                    {/* you can later replace these options with real CRM fields */}
-                                </select>
+                                {/* right column: static select */}
+                                <div className="inline-flex w-[40%]">
+                                    <select
+                                        onChange={e => handleSelect(label, e.target.value)}
+                                        value={mapping[label] || ''}
+                                        className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    >
+                                        <option value="">Select Field</option>
+                                        {options.map(({ value, label }) => (
+                                            <option key={value} value={value}>
+                                                {label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
                             </div>
-                        </div>
                         ))
-                        ) : (
+                    ) : (
                         <p className="text-center text-gray-600 dark:text-gray-300 py-4">
                             No example fields available to map.
                         </p>
-                        )}
+                    )}
 
 
                     {/* <div className="flex gap-3 items-start py-3.5 border-b-1 border-b-gray-200 dark:border-b-gray-700">
@@ -99,74 +115,26 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
                             </span>
                         </div>
                         <div className="inline-flex w-[40%]">
-                            <select className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <option value="">Full Name</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div className="flex gap-3 items-start py-3.5 border-b-1 border-b-gray-200 dark:border-b-gray-700">
-                        <div className="inline-flex w-[60%]">
-                            <span className="inline-flex flex-wrap align-start text-gray-700 dark:text-white text-sm font-semibold pt-3">
-                                <span className="mr-1">Qualification score</span>
-                                <span className="text-gray-500 dark:text-gray-300 font-normal">30</span>
-                            </span>
-                        </div>
-                        <div className="inline-flex w-[40%]">
-                            <select className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <option value="">Qualification Score</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div className="flex gap-3 items-start py-3.5 border-b-1 border-b-gray-200 dark:border-b-gray-700">
-                        <div className="inline-flex w-[60%]">
-                            <span className="inline-flex flex-wrap align-start text-gray-700 dark:text-white text-sm font-semibold pt-3">
-                                <span className="mr-1">Source channel</span>
-                                <span className="text-gray-500 dark:text-gray-300 font-normal">WhatsApp</span>
-                            </span>
-                        </div>
-                        <div className="inline-flex w-[40%]">
-                            <select className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <option value="">Source Channel</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div className="flex gap-3 items-start py-3.5 border-b-1 border-b-gray-200 dark:border-b-gray-700">
-                        <div className="inline-flex w-[60%]">
-                            <span className="inline-flex flex-wrap align-start text-gray-700 dark:text-white text-sm font-semibold pt-3">
-                                <span className="mr-1">Unique identifiers (email or phone)</span>
-                                <span className="text-gray-500 dark:text-gray-300 font-normal">+1 888 222 9999</span>
-                            </span>
-                        </div>
-                        <div className="inline-flex w-[40%]">
-                            <select className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <option value="">Phone Number</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div className="flex gap-3 items-start py-3.5 border-b-1 border-b-gray-200 dark:border-b-gray-700">
-                        <div className="inline-flex w-[60%]">
-                            <span className="inline-flex flex-wrap align-start text-gray-700 dark:text-white text-sm font-semibold pt-3">
-                                <span className="mr-1">Summary of the lead's message</span>
-                                <span className="text-gray-500 dark:text-gray-300 font-normal">Based on your defined qualifications, the agent analyzes the conversation and delivers a highly relevant summary of the lead.</span>
-                            </span>
-                        </div>
-                        <div className="inline-flex w-[40%]">
-                            <select className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <option value="">Lead’s Message</option>
+                            <select
+                                className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            >
+                                <option value="">Select Field</option>
+                                {hubspotFields.map(({ value }) => (
+                                    <option key={value} value={value}>
+                                        {value}
+                                    </option>
+                                ))}
                             </select>
                         </div>
                     </div> */}
+
                 </div>
 
                 <div className="flex justify-center">
                     <button
                         type="submit"
                         className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
-                        onClick={onSubmit}
+                        onClick={() => onSubmit(mapping)}
                         disabled={!hasFields}
                     >Submit</button>
                 </div>

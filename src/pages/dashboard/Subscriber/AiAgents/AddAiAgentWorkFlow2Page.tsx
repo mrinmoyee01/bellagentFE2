@@ -5,7 +5,7 @@ import type { Node } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import 'intro.js/introjs.css';
 import { pagePaths } from '@/configs/pagePaths';
-import type { Integration } from '@integration-app/sdk';
+import type { Connection, Integration } from '@integration-app/sdk';
 import { IntegrationAppClient } from "@integration-app/sdk";
 import { AutomateCrmDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateCrmDialog.tsx";
 import { DagEngineCore } from "@/pages/dashboard/Subscriber/AiAgents/components/DagEngineCore.tsx";
@@ -56,6 +56,8 @@ const AddAiAgentWorkFlow2Page = () => {
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
     const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([])
     const [dataType, setDataType] = useState('')
+    const [crmData, setCrmData] = useState<Connection | undefined>()
+    const [selectedCRM, setSelectedCRM] = useState('')
     const [selectedProfileFields, setSelectedProfileFields] = useState<
         Record<string, { enabled: boolean; selected: FieldOption[] }>
     >({})
@@ -541,6 +543,7 @@ const AddAiAgentWorkFlow2Page = () => {
                 onClose={() => setModal({})}
 
                 onSubmit={async (crmId) => {
+                    setModal({})
                     await integrationApp.integration(crmId).open({
                         onClose: async () => {
                             console.log('Integration UI closed')
@@ -548,32 +551,9 @@ const AddAiAgentWorkFlow2Page = () => {
                                 const conns = await integrationApp.connections.find({ integrationId: crmId });
                                 const active = conns.items.find((c) => !c.disconnected);
                                 if (active) {
-                                    try {
-                                        const created = await createAgentNode({
-                                            templateId,
-                                            agentId: id!,
-                                            nodeOrder: 4,
-                                            isActive: true,
-                                            nodeCatalogKey: "template_3_sync_to_crm",
-                                            config: {
-                                                enrichedCompaniesFromAi: enrichedCompaniesFromAi.enriched_companies,
-                                                isRunTimeProcess: true,
-                                                crmData: active,
-                                            },
-                                        }).unwrap();
-                                        setNodes(prevNodes =>
-                                            prevNodes.map(node =>
-                                                node.id === '4'
-                                                    ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
-                                                    : node
-                                            )
-                                        );
-                                        setCompletedModals(prev => ({ ...prev, SYNC_CRM: true }))
-                                        setModal({ type: ALL_MODAL_TYPES.MAP_WITH_CRM })
-                                        console.log("✅ Agent Node Created:", created);
-                                    } catch (err) {
-                                        console.error("❌ Failed to create agent node:", err);
-                                    }
+                                    setCrmData(active)
+                                    setSelectedCRM(active.integration?.key || '')
+                                    setModal({ type: ALL_MODAL_TYPES.MAP_WITH_CRM })
                                 }
                                 console.log("{ active, conns }:", { active, conns });
                             } catch (err) {
@@ -589,11 +569,41 @@ const AddAiAgentWorkFlow2Page = () => {
             {ALL_MODAL_TYPES.MAP_WITH_CRM && <MapCrmModal
                 open={modal.type === ALL_MODAL_TYPES.MAP_WITH_CRM}
                 onClose={() => setModal({})}
-                onSubmit={() => {
+                onSubmit={async (mapping) => {
                     setCompletedModals(prev => ({ ...prev, MAP_WITH_CRM: true }))
                     setModal({})
+                    try {
+                        const created = await createAgentNode({
+                            templateId,
+                            agentId: id!,
+                            nodeOrder: 4,
+                            isActive: true,
+                            nodeCatalogKey: "template_3_sync_to_crm",
+                            config: {
+                                enrichedCompaniesFromAi: enrichedCompaniesFromAi.enriched_companies,
+                                isRunTimeProcess: true,
+                                crmData: crmData,
+                                crm: selectedCRM,
+                                syncDataSet: mapping,
+                                profileType: dataType
+                            },
+                        }).unwrap();
+                        setNodes(prevNodes =>
+                            prevNodes.map(node =>
+                                node.id === '4'
+                                    ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
+                                    : node
+                            )
+                        );
+                        setCompletedModals(prev => ({ ...prev, SYNC_CRM: true }))
+                        console.log("✅ Agent Node Created:", created);
+                    } catch (err) {
+                        console.error("❌ Failed to create agent node:", err);
+                    }
+
                 }}
                 data={enrichedCompaniesFromAi}
+                selectedCRM={selectedCRM}
             />}
 
         </ReactFlowProvider>
