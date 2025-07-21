@@ -33,7 +33,7 @@ interface FormValues {
 export interface ConfigureAnalyzerDialogProps {
     open: boolean;
     onClose: () => void;
-    onSubmit: (data: FormValues) => void;
+    onSubmit: (prompt: string, formData: FormValues) => void;
 }
 
 export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = ({
@@ -93,10 +93,42 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
         }
     }, [selectedIndustryId, defaults, errorDefaults, setValue]);
 
+    const onFormSubmit = (formData: FormValues) => {
+        const industryName = industries.find((ind) => ind.id === formData.industry)?.name || formData.industry;
+
+        const prompt = `You are a Sales Expert tasked with qualifying inbound sales leads based on the selected industry, Ideal Customer Profile (ICP), positive and negative scenarios, and an additional knowledge source provided to assist with conversation management. Your goal is to engage with the lead, ask 6-8 qualifying questions, and evaluate whether they are a good fit for your product or service.
+
+Industry: ${industryName}
+
+ICP Questions:
+${formData.icpQuestions}
+
+Ideal Customer Profile (ICP): ${formData.icpCriteria}
+Positive Scenarios: ${formData.positiveScenarios}
+Negative Scenarios: ${formData.negativeScenarios}
+
+Knowledge Source: ${formData.knowledgeSource}
+
+Instructions:
+• Positive Scenarios: If the lead fits your positive scenarios, mark them as qualified.
+• Negative Scenarios: If the lead fits the negative scenarios, mark them as unqualified.
+• Confidence Score: After evaluating the conversation, provide a confidence score based on the lead's responses and how well they align with the ICP.
+A confidence score of ${formData.confidenceThreshold} or higher means the lead is qualified, else unqualified.
+
+Post-Conversation Evaluation:
+Provide a qualification status {qualified/unqualified} based on the lead's responses and your evaluation.
+Share the confidence score (0-100) and provide a brief summary explaining the reasoning behind your qualification decision.`;
+
+        onSubmit(prompt, formData);
+    };
+
+
+
     // if industries still loading, you may show a loader...
-    if (loadingIndustries || (loadingDefaults && selectedIndustryId)) return <div className="min-h-[400px] flex items-center justify-center">
-        <SectionLazyLoader />
-    </div>
+    if (loadingIndustries || (loadingDefaults && selectedIndustryId))
+        return <div className="min-h-[400px] flex items-center justify-center">
+            <SectionLazyLoader />
+        </div>
 
     return (
         <Dialog
@@ -105,7 +137,7 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
             PaperProps={{ sx: { width: '100%', maxWidth: 900, borderRadius: 2 } }}
         >
             <DialogContent>
-                <form onSubmit={handleSubmit(onSubmit)}>
+                <form onSubmit={handleSubmit(onFormSubmit)}>
                     <Typography
                         component="div"
                         variant="body2"
@@ -316,6 +348,6 @@ Share the confidence score (0-100) and provide a brief summary explaining the re
                     </Box>
                 </form>
             </DialogContent>
-        </Dialog>
+        </Dialog >
     );
 };
