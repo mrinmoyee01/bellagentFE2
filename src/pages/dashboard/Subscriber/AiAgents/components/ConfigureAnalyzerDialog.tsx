@@ -1,83 +1,253 @@
-
-import { Dialog, DialogContent } from '@mui/material';
-import { useForm, } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { useGetIndustriesQuery } from '@/store/api/masterDataApi';
-// import { useGetIndustryQuestionsByIndustryIdQuery } from '@/store/api/industryQuestionApi';
-
-const configureSchema = z.object({
-    industry: z.string().min(1, 'Please select an industry'),
-    questions: z.string().min(1, 'At least one question is required'),
-    prompt: z.string().min(1, 'At least one question is required'),
-    icp: z.string().min(1, 'ICP is required'),
-    trainPositive: z.string().min(1, 'Positive example is required'),
-    trainNegative: z.string().min(1, 'Negative example is required'),
-});
-type ConfigureForm = z.infer<typeof configureSchema>;
-
+import React from 'react';
+import {
+    Dialog,
+    DialogContent,
+    Box,
+    Typography,
+    TextField,
+    Select,
+    MenuItem,
+    InputLabel,
+    FormControl,
+    Button,
+} from '@mui/material';
+import { useForm, Controller } from 'react-hook-form';
 
 export interface ConfigureAnalyzerDialogProps {
     open: boolean;
     onClose: () => void;
-    onSubmit: (data: ConfigureForm) => void;
-    defaultValues?: Partial<ConfigureForm>;
+    onSubmit: (data: any) => void;
 }
 
 export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = ({
     open,
     onClose,
+    onSubmit,
 }) => {
-    const { data: industries = [], isLoading: loadingIndustries } = useGetIndustriesQuery();
+    // Mock industries list; replace with your API hook in real usage
+    const industries = [
+        { id: 'tech', name: 'Technology' },
+        { id: 'finance', name: 'Finance' },
+        { id: 'health', name: 'Healthcare' },
+    ];
 
-    console.log(industries, 'industries', loadingIndustries )
+    const { control, handleSubmit, watch } = useForm({
+        defaultValues: {
+            industry: '',
+            question1: '',
+            question2: '',
+            question3: '',
+            question4: '',
+            question5: '',
+            question6: '',
+            icpCriteria: '',
+            positiveScenarios: '',
+            negativeScenarios: '',
+            knowledgeNotes: '',
+            upload: null,
+            confidenceThreshold: 85,
+        },
+    });
 
-    // const selectedIndustryId = watch('industry');
-    // const { data: industryQuestions = [] } = useGetIndustryQuestionsByIndustryIdQuery(
-    //     selectedIndustryId ?? '',
-    //     { skip: !selectedIndustryId }
-    // );
-
-
+    const uploadedFile = watch('upload')?.[0];
 
     return (
         <Dialog
             open={open}
             onClose={onClose}
-            PaperProps={{
-                sx: {
-                    width: '100%',
-                    maxWidth: '1344px',
-                    borderRadius: '10px',
-                },
-            }}
+            PaperProps={{ sx: { width: '100%', maxWidth: 900, borderRadius: 2 } }}
         >
             <DialogContent>
-                <div className="flex flex-col lg:flex-row justify-between items-start mb-4">
-                    <button className="inline-flex items-center py-2 px-3 min-h-11 bg-brand-600 hover:bg-brand-400 text-sm text-white font-semibold rounded-[8px] transition cursor-pointer" > Instruct your agent </button>
+                <form onSubmit={handleSubmit(onSubmit)}>
+                    <Typography
+                        component="div"
+                        variant="body2"
+                        sx={{
+                            fontFamily: 'monospace',
+                            whiteSpace: 'pre-wrap',
+                            lineHeight: 1.5,
+                        }}
+                    >
+                        {`You are a Sales Expert tasked with qualifying inbound sales leads based on the selected industry, Ideal Customer Profile (ICP), positive and negative scenarios, and an additional knowledge source provided to assist with conversation management. Your goal is to engage with the lead, ask 6-8 qualifying questions, and evaluate whether they are a good fit for your product or service.`}
+                        <br /><br />
 
-                    <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 my-4 lg:hidden"></div>
-                    <div className="inline-flex flex-wrap gap-4 justify-end w-full lg:w-auto">
-                        <div className="inline-flex flex-col">
-                           
-                        </div>
-                    </div>
-                </div>
+                        {/* Industry inline select */}
+                        Industry:{' '}
+                        <Controller
+                            name="industry"
+                            control={control}
+                            rules={{ required: true }}
+                            render={({ field }) => (
+                                <FormControl
+                                    variant="standard"
+                                    sx={{
+                                        display: 'inline-block',
+                                        verticalAlign: 'middle',
+                                        minWidth: 180,
+                                    }}
+                                >
+                                    <InputLabel id="industry-label">Select</InputLabel>
+                                    <Select
+                                        {...field}
+                                        labelId="industry-label"
+                                        label="Select"
+                                    >
+                                        {industries.map((ind) => (
+                                            <MenuItem key={ind.id} value={ind.name}>
+                                                {ind.name}
+                                            </MenuItem>
+                                        ))}
+                                    </Select>
+                                </FormControl>
+                            )}
+                        />
+                        <br /><br />
 
-                <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 my-4 hidden lg:block"></div>
+                        ICP Questions:
+                        <br />
+                        <Box component="span" sx={{ ml: 2 }}>
+                            <Box  sx={{ mb: 1 }}>
+                                <Controller
+                                    name={`icpQuestions`}
+                                    control={control}
+                                    render={({ field }) => (
+                                        <TextField
+                                            {...field}
+                                            variant="standard"
+                                            size="small"
+                                            placeholder={`Question `}
+                                            sx={{
+                                                display: 'inline-block',
+                                                width: 360,
+                                                verticalAlign: 'middle',
+                                            }}
+                                        />
+                                    )}
+                                />
+                            </Box>
+                        </Box>
+                        <br />
 
-                <form >
+                        {/* ICP Criteria */}
+                        Ideal Customer Profile (ICP):{' '}
+                        <Controller
+                            name="icpCriteria"
+                            control={control}
+                            render={({ field }) => (
+                                <TextField
+                                    {...field}
+                                    variant="standard"
+                                    size="small"
+                                    multiline
+                                    rows={2}
+                                    sx={{
+                                        display: 'inline-block',
+                                        width: 500,
+                                        verticalAlign: 'top',
+                                    }}
+                                />
+                            )}
+                        />
+                        <br /><br />
 
+                        {/* Positive Scenarios */}
+                        Positive Scenarios:{' '}
+                        <Controller
+                            name="positiveScenarios"
+                            control={control}
+                            render={({ field }) => (
+                                <TextField
+                                    {...field}
+                                    variant="standard"
+                                    size="small"
+                                    multiline
+                                    rows={2}
+                                    sx={{
+                                        display: 'inline-block',
+                                        width: 500,
+                                        verticalAlign: 'top',
+                                    }}
+                                />
+                            )}
+                        />
+                        <br /><br />
 
+                        {/* Negative Scenarios */}
+                        Negative Scenarios:{' '}
+                        <Controller
+                            name="negativeScenarios"
+                            control={control}
+                            render={({ field }) => (
+                                <TextField
+                                    {...field}
+                                    variant="standard"
+                                    size="small"
+                                    multiline
+                                    rows={2}
+                                    sx={{
+                                        display: 'inline-block',
+                                        width: 500,
+                                        verticalAlign: 'top',
+                                    }}
+                                />
+                            )}
+                        />
+                        <br /><br />
 
-                    <div className="flex justify-center">
-                        <button
-                            type="submit"
-                            className="py-2 px-6 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer"
-                        >
+                        {/* Knowledge Source upload */}
+                        Knowledge Source:{' '}
+                        <Controller
+                            name="upload"
+                            control={control}
+                            render={({ field }) => (
+                                <input
+                                    type="file"
+                                    accept=".pdf"
+                                    onChange={(e) => field.onChange(e.target.files)}
+                                    style={{ display: 'inline-block', verticalAlign: 'middle' }}
+                                />
+                            )}
+                        />
+                        {' '}
+                        {uploadedFile ? uploadedFile.name : '<no file uploaded>'}
+                        <br /><br />
+
+                        {`Utilize the additional knowledge source uploaded to assist with handling the conversation. This knowledge can include product details, industry-specific insights, customer pain points, or any other relevant data that will help you ask the right questions and qualify the lead.`}
+                        <br /><br />
+
+                        {`Instructions:
+• Positive Scenarios: If the lead fits your positive scenarios, mark them as qualified.
+• Negative Scenarios: If the lead fits the negative scenarios, mark them as unqualified.
+• Confidence Score: After evaluating the conversation, provide a confidence score based on the lead's responses and how well they align with the ICP.`}
+                        <br />
+
+                        A confidence score of{' '}
+                        <Controller
+                            name="confidenceThreshold"
+                            control={control}
+                            render={({ field }) => (
+                                <TextField
+                                    {...field}
+                                    variant="standard"
+                                    size="small"
+                                    type="number"
+                                    sx={{ display: 'inline-block', width: 60, verticalAlign: 'middle' }}
+                                />
+                            )}
+                        />
+                        {' '}or higher means the lead is qualified, else unqualified.
+                        <br /><br />
+
+                        {`Post-Conversation Evaluation:
+Provide a qualification status {qualified/unqualified} based on the lead's responses and your evaluation.
+Share the confidence score (0-100) and provide a brief summary explaining the reasoning behind your qualification decision.`}
+                    </Typography>
+
+                    <Box textAlign="center" mt={3}>
+                        <Button variant="contained" type="submit">
                             Save
-                        </button>
-                    </div>
+                        </Button>
+                    </Box>
                 </form>
             </DialogContent>
         </Dialog>
