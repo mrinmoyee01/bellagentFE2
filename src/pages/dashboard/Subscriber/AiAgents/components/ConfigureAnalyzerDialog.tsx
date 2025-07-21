@@ -12,6 +12,8 @@ import {
     Button,
 } from '@mui/material';
 import { useForm, Controller } from 'react-hook-form';
+import { useGetIndustriesQuery } from '@/store/api/masterDataApi';
+import SectionLazyLoader from '@/components/SectionLazyLoader';
 
 interface FormValues {
     industry: string;
@@ -35,14 +37,9 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
     onClose,
     onSubmit,
 }) => {
-    // Mock industries list; replace with your API hook in real usage
-    const industries = [
-        { id: 'tech', name: 'Technology' },
-        { id: 'finance', name: 'Finance' },
-        { id: 'health', name: 'Healthcare' },
-    ];
+    const { data: industries = [], isLoading: loadingIndustries, } = useGetIndustriesQuery();
 
-    const { control, handleSubmit, watch } = useForm({
+    const { control, handleSubmit, watch } = useForm<FormValues>({
         defaultValues: {
             industry: '',
             icpQuestions: '',
@@ -56,6 +53,10 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
     });
 
     const uploadedFile = watch('upload')?.[0];
+
+    if (loadingIndustries) return <div className="min-h-[400px] flex items-center justify-center">
+        <SectionLazyLoader />
+    </div>
 
     return (
         <Dialog
