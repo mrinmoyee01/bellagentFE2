@@ -267,18 +267,33 @@ Share the confidence score (0-100) and provide a brief summary explaining the re
 
                         {/* Knowledge Source upload */}
                         Knowledge Source:{' '}
-                        {uploadedFile ? uploadedFile?.name : <Controller
+                        <Controller
                             name="upload"
                             control={control}
                             render={({ field }) => (
-                                <input
-                                    type="file"
-                                    accept=".pdf"
-                                    onChange={(e) => field.onChange(e.target.files)}
-                                    style={{ display: 'inline-block', verticalAlign: 'middle' }}
-                                />
+                                <>
+                                    {!uploadedFile ? (
+                                        <input
+                                            type="file"
+                                            accept=".pdf"
+                                            onChange={(e) => field.onChange(e.target.files)}
+                                            style={{ display: 'inline-block', verticalAlign: 'middle' }}
+                                        />
+                                    ) : (
+                                        <span className="inline-flex items-center space-x-2">
+                                            <Typography variant="body2">{uploadedFile.name}</Typography>
+                                            <Button
+                                                size="small"
+                                                color="secondary"
+                                                onClick={() => field.onChange(undefined)}
+                                            >
+                                                Remove File
+                                            </Button>
+                                        </span>
+                                    )}
+                                </>
                             )}
-                        />}
+                        />
                         <br />
                         <Controller
                             name="knowledgeSource"
