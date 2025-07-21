@@ -74,12 +74,10 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
 
     // when defaults arrive, populate the form
     useEffect(() => {
-        if (defaults) {
-            setValue('icpQuestions', defaults.icpQuestions.join('\n'));
-            setValue('icpCriteria', defaults.icpProfile.join('\n'));
-            setValue('positiveScenarios', defaults.positiveScenarios.join('\n'));
-            setValue('negativeScenarios', defaults.negativeScenarios.join('\n'));
-        }
+        setValue('icpQuestions', defaults?.icpQuestions?.join('\n') || '');
+        setValue('icpCriteria', defaults?.icpProfile?.join('\n') || '');
+        setValue('positiveScenarios', defaults?.positiveScenarios?.join('\n') || '');
+        setValue('negativeScenarios', defaults?.negativeScenarios?.join('\n') || '');
     }, [defaults, setValue]);
 
     // if industries still loading, you may show a loader...
