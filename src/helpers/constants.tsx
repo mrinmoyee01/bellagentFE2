@@ -140,7 +140,7 @@ export const userFieldsInCrm = {
         { label: 'Salutation', value: 'salutation' },
     ],
 
-    zoho: [
+    ['zoho-crm']: [
         { label: 'First Name', value: 'first_name' },
         { label: 'Last Name', value: 'last_name' },
         // { label: 'Full Name', value: 'full_name' },
@@ -243,7 +243,7 @@ export const companyFieldsInCrm = {
         { label: 'Industry', value: 'industry' }
     ],
 
-    zoho: [
+    ['zoho-crm']: [
         { label: 'Tag', value: 'tag[0]' },
         { label: 'Owner Name', value: 'user.name' },
         { label: 'Owner ID', value: 'user.id' },

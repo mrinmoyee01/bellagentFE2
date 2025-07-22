@@ -604,6 +604,7 @@ const AddAiAgentWorkFlow2Page = () => {
                 }}
                 data={enrichedCompaniesFromAi}
                 selectedCRM={selectedCRM}
+                selectionType={dataType}
             />}
 
         </ReactFlowProvider>
