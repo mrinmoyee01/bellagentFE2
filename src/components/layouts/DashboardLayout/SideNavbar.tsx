@@ -23,6 +23,11 @@ const menuItems = [
         icon: "/images/icons/ai-agent-icon.svg",
     },
     {
+        label: "Agent Performance",
+        path: " ",
+        icon: "/images/icons/agent-performance-icon.svg",
+    },
+    {
         label: "Template Management",
         path: "/dashboard/subscriber/templates-management",
         icon: "/images/icons/template-icon.svg",
