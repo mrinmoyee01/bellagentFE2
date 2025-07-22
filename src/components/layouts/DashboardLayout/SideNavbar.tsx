@@ -102,16 +102,16 @@ const SideNavbar = () => {
 
             {/* MENU */}
             <div className="pb-5 px-4 flex flex-col flex-1">
-                <div className="flex-1 space-y-1">
+                <div className="flex-1 space-y-0.5">
                     {menuItems.map(({ label, path, icon, exact }) => (
                         <Link
                             key={path}
                             to={path}
                             className={cn(
-                                "flex items-center p-3 rounded-[6px] text-sm font-medium transition duration-300",
+                                "flex items-center px-3 py-2 min-h-10 rounded-[6px] text-sm font-medium transition duration-300",
                                 isActive(path, exact)
-                                    ? "bg-gray-100 dark:bg-gray-800 text-foreground"
-                                    : "text-gray-800 dark:text-white hover:bg-gray-100 hover:dark:bg-gray-800"
+                                    ? "bg-gray-50 dark:bg-gray-800 text-foreground"
+                                    : "text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800"
                             )}
                         >
                             <img src={icon} alt={label} className="w-5" />
