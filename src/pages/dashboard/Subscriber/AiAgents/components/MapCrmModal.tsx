@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Dialog, DialogTitle, DialogContent, } from "@mui/material";
-import { hubspotFields, salesforceFields, zohoFields } from "@/helpers/constants";
+import { companyFieldsInCrm, userFieldsInCrm } from "@/helpers/constants";
 
 interface CompanyField {
     key: string;
@@ -28,17 +28,28 @@ interface MapCrmModalProps {
     selectedCRM: string;
     data: IncomingData;
     onClose: () => void;
-     onSubmit: (syncDataSet: Record<string, string>) => void;
+    onSubmit: (syncDataSet: Record<string, string>) => void;
+    selectionType: string
 }
 
-const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data, selectedCRM }) => {
+const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data, selectedCRM, selectionType }) => {
     const [mapping, setMapping] = useState<Record<string, string>>({});
 
+    type PersonKeys = keyof typeof userFieldsInCrm;     
+    type CompanyKeys = keyof typeof companyFieldsInCrm; 
 
-    let options: { label: string, value: string, }[] = []
-    if (selectedCRM === 'hubspot') options = hubspotFields
-    else if (selectedCRM === 'salesforce') options = salesforceFields
-    else if (selectedCRM === 'zoho-crm') options = zohoFields
+    let options: { label: string; value: string }[] = [];
+
+
+    if (selectionType === 'Person Profile') {
+        // here targetFields is definitely userFieldsInCrm
+        const key = selectedCRM as PersonKeys;
+        options = userFieldsInCrm[key] || [];
+    } else {
+        // here targetFields is definitely companyFieldsInCrm
+        const key = selectedCRM as CompanyKeys;
+        options = companyFieldsInCrm[key] || [];
+    }
 
 
 
