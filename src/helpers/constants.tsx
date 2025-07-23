@@ -170,7 +170,7 @@ export const userFieldsInCrm = {
 }
 
 export const companyFieldsInCrm = {
-    hubSpot: [
+    hubspot: [
         { label: 'About Us', value: 'about_us' },
         { label: 'Total Money Raised', value: 'total_money_raised' },
         { label: 'Number of Associated Contacts', value: 'num_associated_contacts' },
@@ -208,7 +208,7 @@ export const companyFieldsInCrm = {
         { label: 'Industry', value: 'industry' }
     ],
 
-    salesForce: [
+    salesforce: [
         { label: 'Channel Program Name', value: 'channel_program_name' },
         { label: 'Channel Program Level', value: 'channel_program_level' },
         { label: 'Jigsaw Company ID', value: 'jigsaw_company_id' },

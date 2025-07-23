@@ -35,8 +35,8 @@ interface MapCrmModalProps {
 const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data, selectedCRM, selectionType }) => {
     const [mapping, setMapping] = useState<Record<string, string>>({});
 
-    type PersonKeys = keyof typeof userFieldsInCrm;     // 'hubspot' | 'salesforce' | 'zoho-crm'
-    type CompanyKeys = keyof typeof companyFieldsInCrm;  // 'hubSpot' | 'salesForce' | 'zoho-crm'
+    type PersonKeys = keyof typeof userFieldsInCrm;     
+    type CompanyKeys = keyof typeof companyFieldsInCrm; 
 
     let options: { label: string; value: string }[] = [];
 
