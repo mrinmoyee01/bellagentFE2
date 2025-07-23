@@ -526,7 +526,8 @@ const AddAiAgentWorkFlow1Page = () => {
             />
 
             <ConfigureAnalyzerDialog
-                open={dialogStates.configure}
+                // open={dialogStates.configure}
+                open={true}
                 onClose={() => setDialogStates((d) => ({ ...d, configure: false }))}
                 onSubmit={async (prompt, formData) => {
                     try {

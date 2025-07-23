@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import {
     Dialog,
     DialogContent,
+    Tooltip,
 } from '@mui/material';
 import { useForm, Controller } from 'react-hook-form';
 import { z } from 'zod';
@@ -137,12 +138,12 @@ Share the confidence score (0-100) and provide a brief summary explaining the re
         <Dialog
             open={open}
             onClose={onClose}
-            PaperProps={{ sx: { width: '100%', maxWidth: 900, borderRadius: 2 } }}
+            PaperProps={{ sx: { width: '100%', maxWidth: 720, borderRadius: 2 } }}
         >
             <DialogContent>
-                <form onSubmit={handleSubmit(onFormSubmit)}>
+                <form onSubmit={handleSubmit(onFormSubmit)} className="border border-gray-300 dark:border-[#BABABA] rounded-md p-4">
                     {/* Prompt description */}
-                    <div style={{ fontFamily: 'monospace', whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>
+                    <div className="text-dark dark:text-white text-[15px] leading-[24px] font-semibold mb-8">
                         You are a Sales Expert tasked with qualifying inbound sales leads based on the selected industry,
                         Ideal Customer Profile (ICP), positive and negative scenarios, and an additional knowledge source
                         provided to assist with conversation management. Your goal is to engage with the lead, ask 6-8
@@ -150,13 +151,13 @@ Share the confidence score (0-100) and provide a brief summary explaining the re
                     </div>
 
                     {/* Industry */}
-                    <div style={{ marginTop: '1rem' }}>
-                        <label htmlFor="industry">Industry:</label>{' '}
+                    <div className="flex items-center mb-4">
+                        <label htmlFor="industry" className="block text-sm text-gray-700 dark:text-white font-medium mb-2 mr-3">Industry:</label>{' '}
                         <Controller
                             name="industry"
                             control={control}
                             render={({ field }) => (
-                                <select {...field} id="industry">
+                                <select {...field} id="industry" className="h-8 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                                     <option value="">Select</option>
                                     {industries.map(ind => (
                                         <option key={ind.id} value={ind.id}>
@@ -169,8 +170,8 @@ Share the confidence score (0-100) and provide a brief summary explaining the re
                     </div>
 
                     {/* ICP Questions */}
-                    <div style={{ marginTop: '1rem' }}>
-                        <label htmlFor="icpQuestions">ICP Questions:</label><br />
+                    <div className="flex flex-col mb-4">
+                        <label htmlFor="icpQuestions" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">ICP Questions:</label>
                         <Controller
                             name="icpQuestions"
                             control={control}
@@ -179,16 +180,16 @@ Share the confidence score (0-100) and provide a brief summary explaining the re
                                     {...field}
                                     id="icpQuestions"
                                     rows={3}
-                                    style={{ width: 360 }}
                                     placeholder="Question"
+                                    className="w-full max-w-full h-30 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                                 />
                             )}
                         />
                     </div>
 
                     {/* ICP Criteria */}
-                    <div style={{ marginTop: '1rem' }}>
-                        <label htmlFor="icpCriteria">Ideal Customer Profile (ICP):</label><br />
+                    <div className="flex flex-col mb-4">
+                        <label htmlFor="icpCriteria" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">Ideal Customer Profile (ICP):</label>
                         <Controller
                             name="icpCriteria"
                             control={control}
@@ -197,15 +198,15 @@ Share the confidence score (0-100) and provide a brief summary explaining the re
                                     {...field}
                                     id="icpCriteria"
                                     rows={2}
-                                    style={{ width: 500 }}
+                                    className="w-full max-w-full h-15 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                                 />
                             )}
                         />
                     </div>
 
                     {/* Positive Scenarios */}
-                    <div style={{ marginTop: '1rem' }}>
-                        <label htmlFor="positiveScenarios">Positive Scenarios:</label><br />
+                    <div className="flex flex-col mb-4">
+                        <label htmlFor="positiveScenarios" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">Positive Scenarios:</label>
                         <Controller
                             name="positiveScenarios"
                             control={control}
@@ -214,15 +215,15 @@ Share the confidence score (0-100) and provide a brief summary explaining the re
                                     {...field}
                                     id="positiveScenarios"
                                     rows={2}
-                                    style={{ width: 500 }}
+                                    className="w-full max-w-full h-15 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                                 />
                             )}
                         />
                     </div>
 
                     {/* Negative Scenarios */}
-                    <div style={{ marginTop: '1rem' }}>
-                        <label htmlFor="negativeScenarios">Negative Scenarios:</label><br />
+                    <div className="flex flex-col mb-4">
+                        <label htmlFor="negativeScenarios" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">Negative Scenarios:</label>
                         <Controller
                             name="negativeScenarios"
                             control={control}
@@ -231,31 +232,37 @@ Share the confidence score (0-100) and provide a brief summary explaining the re
                                     {...field}
                                     id="negativeScenarios"
                                     rows={2}
-                                    style={{ width: 500 }}
+                                    className="w-full max-w-full h-15 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                                 />
                             )}
                         />
                     </div>
 
                     {/* Knowledge Source upload */}
-                    <div style={{ marginTop: '1rem' }}>
-                        <label htmlFor="upload">Knowledge Source (PDF):</label>{' '}
+                    <div className="flex flex-wrap items-center mb-4">
+                        <label htmlFor="upload" className="block text-sm text-gray-700 dark:text-white font-medium mb-2 mr-3">Knowledge Source (PDF):</label>{' '}
                         <Controller
                             name="upload"
                             control={control}
                             render={({ field }) => (
                                 !uploadedFile ? (
-                                    <input
-                                        type="file"
-                                        id="upload"
-                                        accept=".pdf"
-                                        onChange={e => field.onChange(e.target.files)}
-                                    />
+                                    <Tooltip title="Upload your file" placement="top" arrow>
+                                        <label className="inline-flex gap-1.25 relative overflow-hidden mb-2 text-brand-600 text-sm font-semibold">
+                                            <input
+                                                type="file"
+                                                id="upload"
+                                                accept=".pdf"
+                                                onChange={e => field.onChange(e.target.files)}
+                                                className="absolute cursor-pointer bottom-0 right-0 w-100 h-100 opacity-0"
+                                            />
+                                            <img src="/images/icons/border-plus-icon.svg" alt="" className="w-5 h-auto"/>
+                                        </label>
+                                    </Tooltip>
                                 ) : (
-                                    <span>
-                                        {uploadedFile.name}{' '}
-                                        <button type="button" onClick={() => field.onChange(undefined)}>
-                                            Remove File
+                                    <span className="inline-flex items-center text-brand-600 dark:text-[var(--brand-400)] text-sm font-medium mb-2">
+                                        <span className="truncate max-w-[calc(100%-26px)]">{uploadedFile.name}{' '}</span>
+                                        <button type="button" onClick={() => field.onChange(undefined)} className="inline-flex justify-center items-center cursor-pointer dark:bg-gray-700 hover:bg-[var(--error-100)]/50 p-1.5 rounded-full ml-1">
+                                            <img src="/images/icons/delete-icon-2.svg" alt="" className="w-4 h-auto"/>
                                         </button>
                                     </span>
                                 )
@@ -264,8 +271,8 @@ Share the confidence score (0-100) and provide a brief summary explaining the re
                     </div>
 
                     {/* Knowledge Source text */}
-                    <div style={{ marginTop: '1rem' }}>
-                        <label htmlFor="knowledgeSource">Knowledge Source Text:</label><br />
+                    <div className="flex flex-col mb-4">
+                        <label htmlFor="knowledgeSource" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">Knowledge Source Text:</label>
                         <Controller
                             name="knowledgeSource"
                             control={control}
@@ -274,23 +281,29 @@ Share the confidence score (0-100) and provide a brief summary explaining the re
                                     {...field}
                                     id="knowledgeSource"
                                     rows={2}
-                                    style={{ width: 500 }}
+                                    className="w-full max-w-full h-25 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                                 />
                             )}
                         />
                     </div>
 
                     {/* Instructions block */}
-                    <div style={{ whiteSpace: 'pre-wrap', marginTop: '1.5rem' }}>
-                        Instructions:
-                        • Positive Scenarios: If the lead fits your positive scenarios, mark them as qualified.
-                        • Negative Scenarios: If the lead fits the negative scenarios, mark them as unqualified.
-                        • After evaluating the conversation, provide a confidence score and summary.
+                    <div className="mb-4 p-4 bg-gray-200/60 dark:bg-gray-600 rounded-[8px]">
+                        <h4 className="text-dark dark:text-white text-[18px] leading-[26px] font-semibold">Instructions:</h4>
+                        <p className="text-dark dark:text-white text-[14px] leading-[21px] mt-1">
+                            • Positive Scenarios: If the lead fits your positive scenarios, mark them as qualified.
+                        </p>
+                        <p className="text-dark dark:text-white text-[14px] leading-[21px] mt-1">
+                            • Negative Scenarios: If the lead fits the negative scenarios, mark them as unqualified.
+                        </p>
+                        <p className="text-dark dark:text-white text-[14px] leading-[21px] mt-1">
+                            • After evaluating the conversation, provide a confidence score and summary.
+                        </p>
                     </div>
 
                     {/* Confidence Threshold */}
-                    <div style={{ marginTop: '1rem' }}>
-                        <label htmlFor="confidenceThreshold">Confidence Threshold (%):</label>{' '}
+                    <div className="flex flex-wrap items-center mb-4">
+                        <label htmlFor="confidenceThreshold" className="text-sm text-gray-700 dark:text-white font-medium mr-2">Confidence Threshold (%):</label>{' '}
                         <Controller
                             name="confidenceThreshold"
                             control={control}
@@ -299,15 +312,15 @@ Share the confidence score (0-100) and provide a brief summary explaining the re
                                     {...field}
                                     id="confidenceThreshold"
                                     type="number"
-                                    style={{ width: 60 }}
+                                    className="w-15 h-8 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                                 />
                             )}
                         />
                     </div>
 
                     {/* Submit */}
-                    <div style={{ textAlign: 'center', marginTop: '2rem' }}>
-                        <button type="submit">Save</button>
+                    <div className="flex items-center justify-center mt-10">
+                        <button type="submit" className="inline-flex items-center justify-center py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none min-w-25 sm:min-w-50">Save</button>
                     </div>
                 </form>
             </DialogContent>
