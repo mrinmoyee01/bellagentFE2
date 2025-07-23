@@ -99,7 +99,7 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
                                     <select
                                         onChange={e => handleSelect(label, e.target.value)}
                                         value={mapping[label] || ''}
-                                        className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                        className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                                     >
                                         <option value="">Select Field</option>
                                         {options.map(({ value, label }) => (

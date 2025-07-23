@@ -118,22 +118,22 @@ const AiAgentListPage = () => {
                         <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
                       </span>
                       {openMenuId === aa.id && (
-                        <div className="min-w-21 bg-white rounded rounded-[10px] shadow-lg absolute top-0 right-0">
+                        <div className="min-w-21 bg-white dark:bg-gray-800 rounded rounded-[10px] shadow-lg absolute top-0 right-0">
                           <div className="">
-                            <button className="flex w-full items-center text-xs text-gray-600 px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 first:rounded-t-[10px] last:rounded-b-[10px] outline-none">
-                              <img src="/images/icons/edit-icon.svg" alt="" className="w-3.5 mr-1.5" />
+                            <button className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none">
+                              <img src="/images/icons/edit-icon.svg" alt="" className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert" />
                               <span>Edit</span>
                             </button>
-                            <button type="button" onClick={() => handlePreview(aa.id)} className="flex w-full items-center text-xs text-gray-600 px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 first:rounded-t-[10px] last:rounded-b-[10px] outline-none">
-                              <img src="/images/icons/preview-icon.svg" alt="" className="w-3.5 mr-1.5" />
+                            <button type="button" onClick={() => handlePreview(aa.id)} className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none">
+                              <img src="/images/icons/preview-icon.svg" alt="" className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert" />
                               <span>Preview</span>
                             </button>
                             <button
                               onClick={() => openConfirm(aa.id, aa.name)}
                               disabled={deletingIds.includes(aa.id)}
-                              className="flex w-full items-center text-xs text-[#FF1A1A] px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 first:rounded-t-[10px] last:rounded-b-[10px] outline-none">
+                              className="flex w-full items-center text-xs text-[#FF1A1A] px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none">
                               <img src="/images/icons/delete-icon.svg" alt="" className="w-3.5 mr-1.5" />
-                              <span>  {deletingIds.includes(aa.id) ? "Deleting…" : "Delete"} </span>
+                              <span>{deletingIds.includes(aa.id) ? "Deleting…" : "Delete"} </span>
                             </button>
                           </div>
                         </div>

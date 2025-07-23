@@ -223,6 +223,7 @@ html.light {
     }
     ::-webkit-scrollbar {
         width: 4px;
+        height: 4px;
     }
     ::-webkit-scrollbar-track {
         background-color: var(--gray-200);
@@ -894,7 +895,7 @@ html.light {
     @apply border-1 border-gray-300 rounded-[10px] align-top;
 }
 .MuiTable-root:not(.default) .MuiTableRow-root .MuiTableCell-body{
-    @apply text-gray-500 dark:text-white text-sm font-medium border-1 border-gray-300 dark:border-gray-500;
+    @apply text-gray-500 dark:text-white text-sm font-medium border-1 border-gray-300 dark:border-gray-600;
 }
 .MuiTable-root:not(.default) .MuiTableRow-root .MuiTableCell-body:not(:first-child){
     @apply border-l-0;
@@ -911,7 +912,7 @@ html.light {
 
 .MuiTable-root.default .MuiTableRow-root .MuiTableCell-body,
 .MuiTable-root.default .MuiTableRow-root .MuiTableCell-head{
-    @apply p-3 text-gray-800 dark:text-white;
+    @apply p-3 text-gray-800 dark:text-white bg-transparent dark:border-gray-700;
 }
 .MuiTable-root.default .MuiTableRow-root .MuiTableCell-head{
     @apply font-semibold;
@@ -931,4 +932,18 @@ html.light {
 }
 .MuiChip-filled:not(.MuiChip-colorSuccess) .MuiChip-label{
     @apply dark:text-white;
+}
+
+/* WORKFLOW INFO BOX */
+.introjs-tooltip{
+    @apply dark:!bg-gray-800;
+}
+.introjs-tooltipbuttons{
+    @apply dark:!border-gray-500;
+}
+.introjs-button{
+    @apply dark:!bg-gray-700 hover:dark:!bg-gray-500 dark:!border-gray-600 dark:!text-white dark:!text-shadow-none !outline-none !shadow-none transition duration-300 ease-out;
+}
+.introjs-button.introjs-disabled{
+    @apply opacity-50 hover:dark:!bg-gray-700;
 }
