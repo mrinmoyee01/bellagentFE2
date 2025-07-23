@@ -111,7 +111,7 @@ Employer: Amazon, Google, or Meta`;
                             {...register('prompt')}
                             placeholder="Enter your Prompt"
                             className="
-                            w-full h-100 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none
+                            w-full h-100 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none text-gray-800 dark:text-white
                             
                             disabled:bg-gray-200 disabled:dark:bg-neutral-700 disabled:opacity-60 disabled:cursor-not-allowed disabled:text-gray-600 disabled:dark:text-gray-400"
                             disabled={submitting || isSubmitting}

@@ -74,7 +74,7 @@ export const LeadPreviewModal: React.FC<ModalProps> = ({
             }}
         >
             <DialogTitle className="pb-0">
-                <div className="flex justify-center relative px-12 pb-4 pt-1 border-b-1 border-[#B9B9B9]">
+                <div className="flex justify-center relative px-12 pb-4 pt-1 border-b-1 border-[#B9B9B9] dark:border-gray-600">
                     Preview Leads
                     {/* <button
                         type="button"
@@ -114,7 +114,7 @@ export const LeadPreviewModal: React.FC<ModalProps> = ({
                                                         href={row[key]}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="text-brand-600 hover:underline block break-all"
+                                                        className="text-brand-600 dark:text-[var(--brand-500)] hover:underline block break-all"
                                                     >
                                                         {row[key]}
                                                     </a>
@@ -132,7 +132,7 @@ export const LeadPreviewModal: React.FC<ModalProps> = ({
             </DialogContent>
 
             <DialogActions className="!px-6 !pt-4 !pb-0  ">
-                <div className="flex w-full !justify-center border-t-1 border-[#B9B9B9] py-4">
+                <div className="flex w-full !justify-center border-t-1 border-[#B9B9B9] dark:border-gray-600 py-4">
                     <button
                         type="submit"
                         className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"

@@ -148,7 +148,7 @@ const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit }) =>
                     </label>
                     {errors?.file && typeof errors.file.message === 'string' && (<p className="text-red-500 text-sm mt-1">{errors?.file?.message}</p>)}
                     {selectedFileName && (
-                        <p className="text-gray-700 text-sm mt-1"> Selected file: <strong>{selectedFileName}</strong> </p>
+                        <p className="text-gray-700 dark:text-gray-200 text-xs mt-1.5"> Selected file: <strong>{selectedFileName}</strong> </p>
                     )}
                 </div>
                 {/* <div className="flex gap-4 items-center mb-6">
