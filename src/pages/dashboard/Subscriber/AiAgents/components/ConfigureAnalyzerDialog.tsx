@@ -142,185 +142,187 @@ Share the confidence score (0-100) and provide a brief summary explaining the re
         >
             <DialogContent>
                 <>
-                    <div className="flex justify-start pb-4 mb-4 border-b border-gray-300 dark:border-[#BABABA]">
-                        <button className="inline-flex items-center py-2 px-3 min-h-11 bg-brand-600 hover:bg-brand-400 text-sm text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">Instruct your Agent</button>
+                    <div className="flex justify-center pb-4 mb-4 border-b border-gray-300 dark:border-[#BABABA]">
+                        <h2 className="text-center text-brand-700 dark:text-text-brand-600 text-[20px] leading-[26px] font-bold">Instruct your Agent</h2>
                     </div>
                     <label htmlFor="prompt" className="block text-sm text-gray-700 dark:text-white font-medium mb-2 mr-3">Prompt:</label>{' '}
                     <form onSubmit={handleSubmit(onFormSubmit)} className="border border-gray-300 dark:border-[#BABABA] rounded-md p-4">
-                        {/* Prompt description */}
-                        <div className="text-dark dark:text-white text-[15px] leading-[24px] font-semibold mb-8">
-                            You are a Sales Expert tasked with qualifying inbound sales leads based on the selected industry,
-                            Ideal Customer Profile (ICP), positive and negative scenarios, and an additional knowledge source
-                            provided to assist with conversation management. Your goal is to engage with the lead, ask 6-8
-                            qualifying questions, and evaluate whether they are a good fit for your product or service.
-                        </div>
+                        <div className="max-h-[calc(100vh-320px)] overflow-auto">
+                            {/* Prompt description */}
+                            <div className="text-dark dark:text-white text-[15px] leading-[24px] font-semibold mb-8">
+                                You are a Sales Expert tasked with qualifying inbound sales leads based on the selected industry,
+                                Ideal Customer Profile (ICP), positive and negative scenarios, and an additional knowledge source
+                                provided to assist with conversation management. Your goal is to engage with the lead, ask 6-8
+                                qualifying questions, and evaluate whether they are a good fit for your product or service.
+                            </div>
 
-                        {/* Industry */}
-                        <div className="flex items-center mb-4">
-                            <label htmlFor="industry" className="block text-sm text-gray-700 dark:text-white font-medium mb-2 mr-3">Industry:</label>{' '}
-                            <Controller
-                                name="industry"
-                                control={control}
-                                render={({ field }) => (
-                                    <select {...field} id="industry" className="h-8 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                        <option value="">Select</option>
-                                        {industries.map(ind => (
-                                            <option key={ind.id} value={ind.id}>
-                                                {ind.name}
-                                            </option>
-                                        ))}
-                                    </select>
-                                )}
-                            />
-                        </div>
+                            {/* Industry */}
+                            <div className="flex items-center mb-4">
+                                <label htmlFor="industry" className="block text-sm text-gray-700 dark:text-white font-medium mb-2 mr-3">Industry:</label>{' '}
+                                <Controller
+                                    name="industry"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <select {...field} id="industry" className="h-8 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                            <option value="">Select</option>
+                                            {industries.map(ind => (
+                                                <option key={ind.id} value={ind.id}>
+                                                    {ind.name}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    )}
+                                />
+                            </div>
 
-                        {/* ICP Questions */}
-                        <div className="flex flex-col mb-4">
-                            <label htmlFor="icpQuestions" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">ICP Questions:</label>
-                            <Controller
-                                name="icpQuestions"
-                                control={control}
-                                render={({ field }) => (
-                                    <textarea
-                                        {...field}
-                                        id="icpQuestions"
-                                        rows={3}
-                                        placeholder="Question"
-                                        className="w-full max-w-full h-30 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-                                    />
-                                )}
-                            />
-                        </div>
+                            {/* ICP Questions */}
+                            <div className="flex flex-col mb-4">
+                                <label htmlFor="icpQuestions" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">ICP Questions:</label>
+                                <Controller
+                                    name="icpQuestions"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <textarea
+                                            {...field}
+                                            id="icpQuestions"
+                                            rows={3}
+                                            placeholder="Question"
+                                            className="w-full max-w-full h-30 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                                        />
+                                    )}
+                                />
+                            </div>
 
-                        {/* ICP Criteria */}
-                        <div className="flex flex-col mb-4">
-                            <label htmlFor="icpCriteria" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">Ideal Customer Profile (ICP):</label>
-                            <Controller
-                                name="icpCriteria"
-                                control={control}
-                                render={({ field }) => (
-                                    <textarea
-                                        {...field}
-                                        id="icpCriteria"
-                                        rows={2}
-                                        className="w-full max-w-full h-15 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-                                    />
-                                )}
-                            />
-                        </div>
+                            {/* ICP Criteria */}
+                            <div className="flex flex-col mb-4">
+                                <label htmlFor="icpCriteria" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">Ideal Customer Profile (ICP):</label>
+                                <Controller
+                                    name="icpCriteria"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <textarea
+                                            {...field}
+                                            id="icpCriteria"
+                                            rows={2}
+                                            className="w-full max-w-full h-15 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                                        />
+                                    )}
+                                />
+                            </div>
 
-                        {/* Positive Scenarios */}
-                        <div className="flex flex-col mb-4">
-                            <label htmlFor="positiveScenarios" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">Positive Scenarios:</label>
-                            <Controller
-                                name="positiveScenarios"
-                                control={control}
-                                render={({ field }) => (
-                                    <textarea
-                                        {...field}
-                                        id="positiveScenarios"
-                                        rows={2}
-                                        className="w-full max-w-full h-15 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-                                    />
-                                )}
-                            />
-                        </div>
+                            {/* Positive Scenarios */}
+                            <div className="flex flex-col mb-4">
+                                <label htmlFor="positiveScenarios" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">Positive Scenarios:</label>
+                                <Controller
+                                    name="positiveScenarios"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <textarea
+                                            {...field}
+                                            id="positiveScenarios"
+                                            rows={2}
+                                            className="w-full max-w-full h-15 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                                        />
+                                    )}
+                                />
+                            </div>
 
-                        {/* Negative Scenarios */}
-                        <div className="flex flex-col mb-4">
-                            <label htmlFor="negativeScenarios" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">Negative Scenarios:</label>
-                            <Controller
-                                name="negativeScenarios"
-                                control={control}
-                                render={({ field }) => (
-                                    <textarea
-                                        {...field}
-                                        id="negativeScenarios"
-                                        rows={2}
-                                        className="w-full max-w-full h-15 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-                                    />
-                                )}
-                            />
-                        </div>
+                            {/* Negative Scenarios */}
+                            <div className="flex flex-col mb-4">
+                                <label htmlFor="negativeScenarios" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">Negative Scenarios:</label>
+                                <Controller
+                                    name="negativeScenarios"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <textarea
+                                            {...field}
+                                            id="negativeScenarios"
+                                            rows={2}
+                                            className="w-full max-w-full h-15 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                                        />
+                                    )}
+                                />
+                            </div>
 
-                        {/* Knowledge Source upload */}
-                        <div className="flex flex-wrap items-center mb-4">
-                            <label htmlFor="upload" className="block text-sm text-gray-700 dark:text-white font-medium mb-2 mr-3">Knowledge Source (PDF):</label>{' '}
-                            <Controller
-                                name="upload"
-                                control={control}
-                                render={({ field }) => (
-                                    !uploadedFile ? (
-                                        <Tooltip title="Upload your file" placement="top" arrow>
-                                            <label className="inline-flex gap-1.25 relative overflow-hidden mb-2 text-brand-600 text-sm font-semibold">
-                                                <input
-                                                    type="file"
-                                                    id="upload"
-                                                    accept=".pdf"
-                                                    onChange={e => field.onChange(e.target.files)}
-                                                    className="absolute cursor-pointer bottom-0 right-0 w-100 h-100 opacity-0"
-                                                />
-                                                <img src="/images/icons/border-plus-icon.svg" alt="" className="w-5 h-auto"/>
-                                            </label>
-                                        </Tooltip>
-                                    ) : (
-                                        <span className="inline-flex items-center text-brand-600 dark:text-[var(--brand-400)] text-sm font-medium mb-2">
-                                            <span className="truncate max-w-[calc(100%-26px)]">{uploadedFile.name}{' '}</span>
-                                            <button type="button" onClick={() => field.onChange(undefined)} className="inline-flex justify-center items-center cursor-pointer dark:bg-gray-700 hover:bg-[var(--error-100)]/50 p-1.5 rounded-full ml-1">
-                                                <img src="/images/icons/delete-icon-2.svg" alt="" className="w-4 h-auto"/>
-                                            </button>
-                                        </span>
-                                    )
-                                )}
-                            />
-                        </div>
+                            {/* Knowledge Source upload */}
+                            <div className="flex flex-wrap items-center mb-4">
+                                <label htmlFor="upload" className="block text-sm text-gray-700 dark:text-white font-medium mb-2 mr-3">Knowledge Source (PDF):</label>{' '}
+                                <Controller
+                                    name="upload"
+                                    control={control}
+                                    render={({ field }) => (
+                                        !uploadedFile ? (
+                                            <Tooltip title="Upload your file" placement="top" arrow>
+                                                <label className="inline-flex gap-1.25 relative overflow-hidden mb-2 text-brand-600 text-sm font-semibold">
+                                                    <input
+                                                        type="file"
+                                                        id="upload"
+                                                        accept=".pdf"
+                                                        onChange={e => field.onChange(e.target.files)}
+                                                        className="absolute cursor-pointer bottom-0 right-0 w-100 h-100 opacity-0"
+                                                    />
+                                                    <img src="/images/icons/border-plus-icon.svg" alt="" className="w-5 h-auto"/>
+                                                </label>
+                                            </Tooltip>
+                                        ) : (
+                                            <span className="inline-flex items-center text-brand-600 dark:text-[var(--brand-400)] text-sm font-medium mb-2">
+                                                <span className="truncate max-w-[calc(100%-26px)]">{uploadedFile.name}{' '}</span>
+                                                <button type="button" onClick={() => field.onChange(undefined)} className="inline-flex justify-center items-center cursor-pointer dark:bg-gray-700 hover:bg-[var(--error-100)]/50 p-1.5 rounded-full ml-1">
+                                                    <img src="/images/icons/delete-icon-2.svg" alt="" className="w-4 h-auto"/>
+                                                </button>
+                                            </span>
+                                        )
+                                    )}
+                                />
+                            </div>
 
-                        {/* Knowledge Source text */}
-                        <div className="flex flex-col mb-4">
-                            <label htmlFor="knowledgeSource" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">Knowledge Source Text:</label>
-                            <Controller
-                                name="knowledgeSource"
-                                control={control}
-                                render={({ field }) => (
-                                    <textarea
-                                        {...field}
-                                        id="knowledgeSource"
-                                        rows={2}
-                                        className="w-full max-w-full h-25 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-                                    />
-                                )}
-                            />
-                        </div>
+                            {/* Knowledge Source text */}
+                            <div className="flex flex-col mb-4">
+                                <label htmlFor="knowledgeSource" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">Knowledge Source Text:</label>
+                                <Controller
+                                    name="knowledgeSource"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <textarea
+                                            {...field}
+                                            id="knowledgeSource"
+                                            rows={2}
+                                            className="w-full max-w-full h-25 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                                        />
+                                    )}
+                                />
+                            </div>
 
-                        {/* Instructions block */}
-                        <div className="mb-4 p-4 bg-gray-200/60 dark:bg-gray-600 rounded-[8px]">
-                            <h4 className="text-dark dark:text-white text-[18px] leading-[26px] font-semibold">Instructions:</h4>
-                            <p className="text-dark dark:text-white text-[14px] leading-[21px] mt-1">
-                                • Positive Scenarios: If the lead fits your positive scenarios, mark them as qualified.
-                            </p>
-                            <p className="text-dark dark:text-white text-[14px] leading-[21px] mt-1">
-                                • Negative Scenarios: If the lead fits the negative scenarios, mark them as unqualified.
-                            </p>
-                            <p className="text-dark dark:text-white text-[14px] leading-[21px] mt-1">
-                                • After evaluating the conversation, provide a confidence score and summary.
-                            </p>
-                        </div>
+                            {/* Instructions block */}
+                            <div className="mb-4 p-4 bg-gray-200/60 dark:bg-gray-600 rounded-[8px]">
+                                <h4 className="text-dark dark:text-white text-[18px] leading-[26px] font-semibold">Instructions:</h4>
+                                <p className="text-dark dark:text-white text-[14px] leading-[21px] mt-1">
+                                    • Positive Scenarios: If the lead fits your positive scenarios, mark them as qualified.
+                                </p>
+                                <p className="text-dark dark:text-white text-[14px] leading-[21px] mt-1">
+                                    • Negative Scenarios: If the lead fits the negative scenarios, mark them as unqualified.
+                                </p>
+                                <p className="text-dark dark:text-white text-[14px] leading-[21px] mt-1">
+                                    • After evaluating the conversation, provide a confidence score and summary.
+                                </p>
+                            </div>
 
-                        {/* Confidence Threshold */}
-                        <div className="flex flex-wrap items-center mb-4">
-                            <label htmlFor="confidenceThreshold" className="text-sm text-gray-700 dark:text-white font-medium mr-2">Confidence Threshold (%):</label>{' '}
-                            <Controller
-                                name="confidenceThreshold"
-                                control={control}
-                                render={({ field }) => (
-                                    <input
-                                        {...field}
-                                        id="confidenceThreshold"
-                                        type="number"
-                                        className="w-15 h-8 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                    />
-                                )}
-                            />
+                            {/* Confidence Threshold */}
+                            <div className="flex flex-wrap items-center mb-4">
+                                <label htmlFor="confidenceThreshold" className="text-sm text-gray-700 dark:text-white font-medium mr-2">Confidence Threshold (%):</label>{' '}
+                                <Controller
+                                    name="confidenceThreshold"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <input
+                                            {...field}
+                                            id="confidenceThreshold"
+                                            type="number"
+                                            className="w-15 h-8 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                        />
+                                    )}
+                                />
+                            </div>
                         </div>
 
                         {/* Submit */}
