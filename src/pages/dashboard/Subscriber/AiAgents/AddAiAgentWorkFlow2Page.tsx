@@ -32,6 +32,7 @@ const ALL_MODAL_TYPES = {
     PASTE_LINK: 'PASTE_LINK',
     MANNUAL_ENTRY: 'MANNUAL_ENTRY',
     UPLOAD_GOOGLE_SHEET: 'UPLOAD_GOOGLE_SHEET',
+    CONNECT_CRM: 'CONNECT_CRM',
 
     PREVIEW_LEADS: 'PREVIEW_LEADS',
     CANDIDATE_PROFILE_FIELDS: 'CANDIDATE_PROFILE_FIELDS',
@@ -69,6 +70,7 @@ const AddAiAgentWorkFlow2Page = () => {
         PASTE_LINK: false,
         MANNUAL_ENTRY: false,
         UPLOAD_GOOGLE_SHEET: false,
+        CONNECT_CRM: false,
 
         PREVIEW_LEADS: false,
         COMPANY_PROFILE_FIELDS: false,
@@ -113,7 +115,7 @@ const AddAiAgentWorkFlow2Page = () => {
                 dropdownOptions: [
                     { label: 'Upload a file', onClick: () => setModal({ type: ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET }) },
                     { label: 'Paste a link', onClick: () => setModal({ type: ALL_MODAL_TYPES.PASTE_LINK }) },
-                    { label: 'Connect a CRM', onClick: () => setModal({ type: ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET }) },
+                    { label: 'Connect a CRM', onClick: () => setModal({ type: ALL_MODAL_TYPES.CONNECT_CRM }) },
                     { label: 'Manual Entry', onClick: () => setModal({ type: ALL_MODAL_TYPES.MANNUAL_ENTRY }) },
                 ],
                 onThreeDots: () => {
@@ -375,6 +377,44 @@ const AddAiAgentWorkFlow2Page = () => {
                 }}
             />
 
+            <AutomateCrmDialog
+                options={allIntegrationChannels
+                    .filter((ac) => !!['hubspot', 'salesforce', 'zoho-crm'].includes(ac.key))
+                    .map((ch) => ({
+                        id: ch.id,
+                        value: ch.key,
+                        label: ch.name,
+                        img: typeof ch.logoUri === 'string' ? ch.logoUri : '',
+                    }))}
+
+                open={modal.type === ALL_MODAL_TYPES.CONNECT_CRM}
+                onClose={() => setModal({})}
+
+                onSubmit={async (crmId) => {
+                    setModal({})
+                    await integrationApp.integration(crmId).open({
+                        onClose: async () => {
+                            console.log('Integration UI closed')
+                            try {
+                                const conns = await integrationApp.connections.find({ integrationId: crmId });
+                                const active = conns.items.find((c) => !c.disconnected);
+                                console.log(active)
+                                console.log( 'selected CRM keyName => ' , active?.integration?.key  )
+                                // if (active) {
+                                //     setCrmData(active)
+                                //     setSelectedCRM(active.integration?.key || '')
+                                //     setModal({ type: ALL_MODAL_TYPES.MAP_WITH_CRM })
+                                // }
+                                // console.log("{ active, conns }:", { active, conns });
+                            } catch (err) {
+                                console.error("Failed to fetch Gmail config:", err);
+                            }
+                        },
+                    })
+
+                }}
+            />
+
 
             <MannualEntryModal open={modal.type === ALL_MODAL_TYPES.MANNUAL_ENTRY}
                 onClose={() => setModal({})}
@@ -393,18 +433,6 @@ const AddAiAgentWorkFlow2Page = () => {
                 onClose={() => setModal({})}
                 data={previewLeadData}
                 onSubmit={async () => {
-                    // await createAgentNode({
-                    //     templateId,
-                    //     agentId: id!,
-                    //     nodeOrder: 1,
-                    //     isActive: true,
-                    //     nodeCatalogKey: "template_3_loads_prospects",
-                    //     config: {
-                    //         previewLeadDataList: previewLeadData,
-                    //         isRunTimeProcess: true,
-                    //     },
-                    // }).unwrap();
-
                     setCompletedModals(prev => ({ ...prev, PREVIEW_LEADS: true }))
                     setNodes(prevNodes =>
                         prevNodes.map(node =>
