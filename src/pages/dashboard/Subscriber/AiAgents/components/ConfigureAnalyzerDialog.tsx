@@ -2,14 +2,6 @@ import React, { useEffect } from 'react';
 import {
     Dialog,
     DialogContent,
-    FormControl,
-    InputLabel,
-    Select,
-    MenuItem,
-    Typography,
-    Box,
-    Button,
-    TextField,
 } from '@mui/material';
 import { useForm, Controller } from 'react-hook-form';
 import { z } from 'zod';
@@ -149,229 +141,177 @@ Share the confidence score (0-100) and provide a brief summary explaining the re
         >
             <DialogContent>
                 <form onSubmit={handleSubmit(onFormSubmit)}>
-                    <Typography
-                        component="div"
-                        variant="body2"
-                        sx={{
-                            fontFamily: 'monospace',
-                            whiteSpace: 'pre-wrap',
-                            lineHeight: 1.5,
-                        }}
-                    >
-                        {`You are a Sales Expert tasked with qualifying inbound sales leads based on the selected industry, Ideal Customer Profile (ICP), positive and negative scenarios, and an additional knowledge source provided to assist with conversation management. Your goal is to engage with the lead, ask 6-8 qualifying questions, and evaluate whether they are a good fit for your product or service.`}
-                        <br /><br />
+                    {/* Prompt description */}
+                    <div style={{ fontFamily: 'monospace', whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>
+                        You are a Sales Expert tasked with qualifying inbound sales leads based on the selected industry,
+                        Ideal Customer Profile (ICP), positive and negative scenarios, and an additional knowledge source
+                        provided to assist with conversation management. Your goal is to engage with the lead, ask 6-8
+                        qualifying questions, and evaluate whether they are a good fit for your product or service.
+                    </div>
 
-                        {/* Industry inline select */}
-                        Industry:{' '}
+                    {/* Industry */}
+                    <div style={{ marginTop: '1rem' }}>
+                        <label htmlFor="industry">Industry:</label>{' '}
                         <Controller
                             name="industry"
                             control={control}
-                            rules={{ required: true }}
                             render={({ field }) => (
-                                <FormControl
-                                    variant="standard"
-                                    sx={{
-                                        display: 'inline-block',
-                                        verticalAlign: 'middle',
-                                        minWidth: 180,
-                                    }}
-                                >
-                                    <InputLabel id="industry-label">Select</InputLabel>
-                                    <Select
-                                        {...field}
-                                        labelId="industry-label"
-                                        label="Select"
-                                    >
-                                        {industries.map((ind) => (
-                                            <MenuItem key={ind.id} value={ind.id}>
-                                                {ind.name}
-                                            </MenuItem>
-                                        ))}
-                                    </Select>
-                                </FormControl>
+                                <select {...field} id="industry">
+                                    <option value="">Select</option>
+                                    {industries.map(ind => (
+                                        <option key={ind.id} value={ind.id}>
+                                            {ind.name}
+                                        </option>
+                                    ))}
+                                </select>
                             )}
                         />
-                        <br /><br />
+                    </div>
 
-                        ICP Questions:
-                        <Box component="span" sx={{ ml: 2 }}>
-                            <Box sx={{ mb: 1 }}>
-                                <Controller
-                                    name={`icpQuestions`}
-                                    control={control}
-                                    render={({ field }) => (
-                                        <TextField
-                                            {...field}
-                                            variant="standard"
-                                            size="small"
-                                            placeholder={`Question `}
-                                            multiline
-                                            minRows={3}
-                                            maxRows={6}
-                                            sx={{
-                                                display: 'inline-block',
-                                                width: 360,
-                                                verticalAlign: 'middle',
-                                            }}
-                                        />
-                                    )}
+                    {/* ICP Questions */}
+                    <div style={{ marginTop: '1rem' }}>
+                        <label htmlFor="icpQuestions">ICP Questions:</label><br />
+                        <Controller
+                            name="icpQuestions"
+                            control={control}
+                            render={({ field }) => (
+                                <textarea
+                                    {...field}
+                                    id="icpQuestions"
+                                    rows={3}
+                                    style={{ width: 360 }}
+                                    placeholder="Question"
                                 />
-                            </Box>
-                        </Box>
-                        <br />
+                            )}
+                        />
+                    </div>
 
-                        {/* ICP Criteria */}
-                        Ideal Customer Profile (ICP):{' '}
+                    {/* ICP Criteria */}
+                    <div style={{ marginTop: '1rem' }}>
+                        <label htmlFor="icpCriteria">Ideal Customer Profile (ICP):</label><br />
                         <Controller
                             name="icpCriteria"
                             control={control}
                             render={({ field }) => (
-                                <TextField
+                                <textarea
                                     {...field}
-                                    variant="standard"
-                                    size="small"
-                                    multiline
+                                    id="icpCriteria"
                                     rows={2}
-                                    sx={{
-                                        display: 'inline-block',
-                                        width: 500,
-                                        verticalAlign: 'top',
-                                    }}
+                                    style={{ width: 500 }}
                                 />
                             )}
                         />
-                        <br /><br />
+                    </div>
 
-                        {/* Positive Scenarios */}
-                        Positive Scenarios:{' '}
+                    {/* Positive Scenarios */}
+                    <div style={{ marginTop: '1rem' }}>
+                        <label htmlFor="positiveScenarios">Positive Scenarios:</label><br />
                         <Controller
                             name="positiveScenarios"
                             control={control}
                             render={({ field }) => (
-                                <TextField
+                                <textarea
                                     {...field}
-                                    variant="standard"
-                                    size="small"
-                                    multiline
+                                    id="positiveScenarios"
                                     rows={2}
-                                    sx={{
-                                        display: 'inline-block',
-                                        width: 500,
-                                        verticalAlign: 'top',
-                                    }}
+                                    style={{ width: 500 }}
                                 />
                             )}
                         />
-                        <br /><br />
+                    </div>
 
-                        {/* Negative Scenarios */}
-                        Negative Scenarios:{' '}
+                    {/* Negative Scenarios */}
+                    <div style={{ marginTop: '1rem' }}>
+                        <label htmlFor="negativeScenarios">Negative Scenarios:</label><br />
                         <Controller
                             name="negativeScenarios"
                             control={control}
                             render={({ field }) => (
-                                <TextField
+                                <textarea
                                     {...field}
-                                    variant="standard"
-                                    size="small"
-                                    multiline
+                                    id="negativeScenarios"
                                     rows={2}
-                                    sx={{
-                                        display: 'inline-block',
-                                        width: 500,
-                                        verticalAlign: 'top',
-                                    }}
+                                    style={{ width: 500 }}
                                 />
                             )}
                         />
-                        <br /><br />
+                    </div>
 
-                        {/* Knowledge Source upload */}
-                        Knowledge Source:{' '}
+                    {/* Knowledge Source upload */}
+                    <div style={{ marginTop: '1rem' }}>
+                        <label htmlFor="upload">Knowledge Source (PDF):</label>{' '}
                         <Controller
                             name="upload"
                             control={control}
                             render={({ field }) => (
-                                <>
-                                    {!uploadedFile ? (
-                                        <input
-                                            type="file"
-                                            accept=".pdf"
-                                            onChange={(e) => field.onChange(e.target.files)}
-                                            style={{ display: 'inline-block', verticalAlign: 'middle' }}
-                                        />
-                                    ) : (
-                                        <span className="inline-flex items-center space-x-2">
-                                            <Typography variant="body2">{uploadedFile.name}</Typography>
-                                            <Button
-                                                size="small"
-                                                color="secondary"
-                                                onClick={() => field.onChange(undefined)}
-                                            >
-                                                Remove File
-                                            </Button>
-                                        </span>
-                                    )}
-                                </>
+                                !uploadedFile ? (
+                                    <input
+                                        type="file"
+                                        id="upload"
+                                        accept=".pdf"
+                                        onChange={e => field.onChange(e.target.files)}
+                                    />
+                                ) : (
+                                    <span>
+                                        {uploadedFile.name}{' '}
+                                        <button type="button" onClick={() => field.onChange(undefined)}>
+                                            Remove File
+                                        </button>
+                                    </span>
+                                )
                             )}
                         />
-                        <br />
+                    </div>
+
+                    {/* Knowledge Source text */}
+                    <div style={{ marginTop: '1rem' }}>
+                        <label htmlFor="knowledgeSource">Knowledge Source Text:</label><br />
                         <Controller
                             name="knowledgeSource"
                             control={control}
                             render={({ field }) => (
-                                <TextField
+                                <textarea
                                     {...field}
-                                    variant="standard"
-                                    size="small"
-                                    multiline
+                                    id="knowledgeSource"
                                     rows={2}
-                                    sx={{
-                                        display: 'inline-block',
-                                        width: 500,
-                                        verticalAlign: 'top',
-                                    }}
+                                    style={{ width: 500 }}
                                 />
                             )}
                         />
-                        <br /><br />
-                        <br /><br />
+                    </div>
 
-                        {`Instructions:
-• Positive Scenarios: If the lead fits your positive scenarios, mark them as qualified.
-• Negative Scenarios: If the lead fits the negative scenarios, mark them as unqualified.
-• Confidence Score: After evaluating the conversation, provide a confidence score based on the lead's responses and how well they align with the ICP.`}
-                        <br />
+                    {/* Instructions block */}
+                    <div style={{ whiteSpace: 'pre-wrap', marginTop: '1.5rem' }}>
+                        Instructions:
+                        • Positive Scenarios: If the lead fits your positive scenarios, mark them as qualified.
+                        • Negative Scenarios: If the lead fits the negative scenarios, mark them as unqualified.
+                        • After evaluating the conversation, provide a confidence score and summary.
+                    </div>
 
-                        A confidence score of{' '}
+                    {/* Confidence Threshold */}
+                    <div style={{ marginTop: '1rem' }}>
+                        <label htmlFor="confidenceThreshold">Confidence Threshold (%):</label>{' '}
                         <Controller
                             name="confidenceThreshold"
                             control={control}
                             render={({ field }) => (
-                                <TextField
+                                <input
                                     {...field}
-                                    variant="standard"
-                                    size="small"
+                                    id="confidenceThreshold"
                                     type="number"
-                                    sx={{ display: 'inline-block', width: 60, verticalAlign: 'middle' }}
+                                    style={{ width: 60 }}
                                 />
                             )}
                         />
-                        {' '}or higher means the lead is qualified, else unqualified.
-                        <br /><br />
+                    </div>
 
-                        {`Post-Conversation Evaluation:
-Provide a qualification status qualified/unqualified based on the lead's responses and your evaluation.
-Share the confidence score (0-100) and provide a brief summary explaining the reasoning behind your qualification decision.`}
-                    </Typography>
-
-                    <Box textAlign="center" mt={3}>
-                        <Button variant="contained" type="submit">
-                            Save
-                        </Button>
-                    </Box>
+                    {/* Submit */}
+                    <div style={{ textAlign: 'center', marginTop: '2rem' }}>
+                        <button type="submit">Save</button>
+                    </div>
                 </form>
             </DialogContent>
-        </Dialog >
+        </Dialog>
     );
+
 };
