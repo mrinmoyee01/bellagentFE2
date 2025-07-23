@@ -35,8 +35,8 @@ interface MapCrmModalProps {
 const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data, selectedCRM, selectionType }) => {
     const [mapping, setMapping] = useState<Record<string, string>>({});
 
-    type PersonKeys = keyof typeof userFieldsInCrm;     
-    type CompanyKeys = keyof typeof companyFieldsInCrm; 
+    type PersonKeys = keyof typeof userFieldsInCrm;
+    type CompanyKeys = keyof typeof companyFieldsInCrm;
 
     let options: { label: string; value: string }[] = [];
 
@@ -79,65 +79,53 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
             <DialogContent>
                 <div className="block mb-6">
                     {hasFields ? (
-                        fields.map(({ label, value }) => (
-                            <div
-                                key={label}
-                                className="flex gap-3 items-start py-3.5 border-b-1 border-b-gray-200 dark:border-b-gray-700"
-                            >
-                                {/* left column: dynamic label + value */}
-                                <div className="inline-flex flex-wrap w-[60%]">
-                                    <span className="inline-flex flex-col align-start text-gray-700 dark:text-white text-sm font-semibold pt-3">
-                                        <span className="mr-1"> {label} </span>
-                                        {value && <span className="text-gray-500 dark:text-gray-300 font-normal break-all">
-                                            {`(Eg: ${value})`}
-                                        </span>}
-                                    </span>
-                                </div>
+                        fields.map(({ label, value }) => {
+                            const selectedValues = Object.values(mapping).filter(v => v);
 
-                                {/* right column: static select */}
-                                <div className="inline-flex w-[40%]">
-                                    <select
-                                        onChange={e => handleSelect(label, e.target.value)}
-                                        value={mapping[label] || ''}
-                                        className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                    >
-                                        <option value="">Select Field</option>
-                                        {options.map(({ value, label }) => (
-                                            <option key={value} value={value}>
-                                                {label}
-                                            </option>
-                                        ))}
-                                    </select>
+                            // filter options: keep the one already selected here, plus any that are not selected elsewhere
+                            const fieldOptions = options.filter(opt =>
+                                opt.value === mapping[label] || !selectedValues.includes(opt.value)
+                            );
+
+                            return (
+                                <div
+                                    key={label}
+                                    className="flex gap-3 items-start py-3.5 border-b-1 border-b-gray-200 dark:border-b-gray-700"
+                                >
+                                    {/* left column: dynamic label + value */}
+                                    <div className="inline-flex flex-wrap w-[60%]">
+                                        <span className="inline-flex flex-col align-start text-gray-700 dark:text-white text-sm font-semibold pt-3">
+                                            <span className="mr-1"> {label} </span>
+                                            {value && <span className="text-gray-500 dark:text-gray-300 font-normal break-all">
+                                                {`(Eg: ${value})`}
+                                            </span>}
+                                        </span>
+                                    </div>
+
+                                    {/* right column: static select */}
+                                    <div className="inline-flex w-[40%]">
+                                        <select
+                                            onChange={e => handleSelect(label, e.target.value)}
+                                            value={mapping[label] || ''}
+                                            className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                        >
+                                            <option value="">Select Field</option>
+                                            {fieldOptions.map(({ value, label }) => (
+                                                <option key={value} value={value}>
+                                                    {label}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
                                 </div>
-                            </div>
-                        ))
+                            )
+                        })
                     ) : (
                         <p className="text-center text-gray-600 dark:text-gray-300 py-4">
                             No example fields available to map.
                         </p>
                     )}
 
-
-                    {/* <div className="flex gap-3 items-start py-3.5 border-b-1 border-b-gray-200 dark:border-b-gray-700">
-                        <div className="inline-flex flex-wrap w-[60%]">
-                            <span className="inline-flex align-start text-gray-700 dark:text-white text-sm font-semibold pt-3">
-                                <span className="mr-1">Name (if available)</span>
-                                <span className="text-gray-500 dark:text-gray-300 font-normal">John Doe</span>
-                            </span>
-                        </div>
-                        <div className="inline-flex w-[40%]">
-                            <select
-                                className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                            >
-                                <option value="">Select Field</option>
-                                {hubspotFields.map(({ value }) => (
-                                    <option key={value} value={value}>
-                                        {value}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-                    </div> */}
 
                 </div>
 
