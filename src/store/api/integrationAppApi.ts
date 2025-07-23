@@ -4,7 +4,7 @@ import type { ApiResponse } from "@/types";
 import type {
   iGenerateCustomerTokenRequest,
   iGenerateCustomerTokenResponse,
-  iCrmSyncCallbackResponse,
+  // iCrmSyncCallbackResponse,
   iCrmSyncCallbackRequest,
 } from "@/types/integrationAppTypes";
 
@@ -29,7 +29,7 @@ export const integrationAppApi = apiSlice.injectEndpoints({
 
 
     crmSyncCallback: builder.mutation<
-      iCrmSyncCallbackResponse,
+      any,
       iCrmSyncCallbackRequest
     >({
       query: (body) => ({
@@ -38,9 +38,8 @@ export const integrationAppApi = apiSlice.injectEndpoints({
         body,
         skipToast: true,
       }),
-      transformResponse: (res: ApiResponse<iCrmSyncCallbackResponse>) => {
-        if (!res.success) throw new Error(res.message);
-        return res.data;
+      transformResponse: (res: ApiResponse<any>) => {
+        return res;
       },
     }),
 

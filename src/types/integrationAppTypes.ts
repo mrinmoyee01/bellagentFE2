@@ -16,7 +16,7 @@ export interface iCrmSyncCallbackRequest {
 
 
 export interface iCrmSyncCallbackResponse {
-  token: string;
+  
 }
 
 

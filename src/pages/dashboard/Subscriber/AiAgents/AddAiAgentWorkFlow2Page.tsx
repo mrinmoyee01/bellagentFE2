@@ -404,10 +404,31 @@ const AddAiAgentWorkFlow2Page = () => {
                                 console.log(active)
                                 console.log('selected CRM keyName => ', active?.integration?.key)
 
-                                await crmSyncCallback({
+                                const { records } = await crmSyncCallback({
                                     customer_internal_id: id!,               // your customer ID from useParams
                                     crm_selection: active?.integration?.key!
                                 }).unwrap();
+
+
+                                const previewMatrix: LeadData[][] = records.map((rec: any) => {
+                                    return Object.entries(rec.fields).map(([key, raw]) => {
+                                        let value: string | number;
+
+                                        if (raw === null || raw === undefined) {
+                                            value = '';
+                                        } else if (typeof raw === 'object') {
+                                            // nested object: প্রথমে name প্রপার্টি চেষ্টা, নাহলে stringify
+                                            value = (raw as any).name ?? JSON.stringify(raw);
+                                        } else {
+                                            value = raw as string | number;
+                                        }
+
+                                        return { key, value, label: key };
+                                    });
+                                });
+
+                                setPreviewLeadData(previewMatrix);
+                                setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS });
 
                                 // if (active) {
                                 //     setCrmData(active)
@@ -416,7 +437,7 @@ const AddAiAgentWorkFlow2Page = () => {
                                 // }
                                 // console.log("{ active, conns }:", { active, conns });
                             } catch (err) {
-                                console.error("Failed to fetch Gmail config:", err);
+                                console.error("Failed:", err);
                             }
                         },
                     })
