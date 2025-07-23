@@ -7,9 +7,18 @@ import {
     TableHead, TableRow, Chip, Menu, MenuItem
 } from '@mui/material';
 
+const THRESHOLD = 40;
+
 const AiAgentLogsTable3: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const { data: enrichedCompanies, isLoading } = useGetEnrichedCompaniesForAgentQuery(id!);
+
+    const [expandedCells, setExpandedCells] = useState<{ [key: string]: boolean }>({});
+
+    const toggleCell = (cellId: string) => {
+        setExpandedCells(prev => ({ ...prev, [cellId]: !prev[cellId] }));
+    };
+
 
     // build columns only once per change to enrichedCompanies
     const columns = useMemo(() => {
@@ -62,7 +71,46 @@ const AiAgentLogsTable3: React.FC = () => {
         );
     }
 
-    return (
+    const downloadCSV = () => {
+    if (!enrichedCompanies || enrichedCompanies.length === 0) return;
+
+    const headers = columns.map(col => `"${col.label}"`).join(',');
+    const rows = enrichedCompanies.map((item) => {
+        const lead = item.lead_data as any;
+        return columns.map(col => {
+            let value: any = '';
+
+            if (col.key.includes('.')) {
+                if (col.key === 'crmSync.status') {
+                    value = item.crmSync?.status ?? '';
+                }
+            } else if (['priority_score', 'confidence_score', 'qualification_status'].includes(col.key)) {
+                value = lead[col.key] ?? '';
+            } else if (col.key === 'processed') {
+                value = item.processed ?? '';
+            } else {
+                const entry = lead.company_data?.find((e: any) => e.key === col.key);
+                value = entry?.value ?? '';
+            }
+
+            return `"${String(value).replace(/"/g, '""')}"`;
+        }).join(',');
+    });
+
+    const csvContent = [headers, ...rows].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'enriched_companies.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+};
+
+
+     return (
         <>
             <div className="flex items-center border-b-1 border-b-gray-200 pb-5">
                 <h2 className="text-gray-900 text-lg font-semibold pr-4">LinkedIn Lead Researcher</h2>
@@ -73,7 +121,7 @@ const AiAgentLogsTable3: React.FC = () => {
                         <option value="">Descending</option>
                     </select>
                     <button type="button" className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none inline-flex gap-1"><img src="/images/icons/filter-icon.svg" alt="" className="w-5 h-auto" /> Filter</button>
-                    <button type="button" className="w-auto py-2 px-2 min-h-11 min-w-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none inline-flex justify-center items-center"><img className="w-5.5 h-auto" src="/images/icons/link-icon.svg" alt="" /></button>
+                    <button type="button" className="w-auto py-2 px-2 min-h-11 min-w-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none inline-flex justify-center items-center"><img className="w-5.5 h-auto" src="/images/icons/link-icon.svg" alt=""  onClick={downloadCSV} /></button>
                 </div>
             </div>
 
@@ -90,51 +138,66 @@ const AiAgentLogsTable3: React.FC = () => {
 
                     <TableBody>
                         {enrichedCompanies?.map((item, rowIndex) => {
-                            const lead = item.lead_data;
+                            const lead = item.lead_data as any;
                             return (
                                 <TableRow key={rowIndex}>
                                     {columns.map(col => {
+                                        const cellId = `${rowIndex}-${col.key}`;
                                         let raw: any = null;
 
                                         if (col.key.includes('.')) {
-                                            // handle nested crmSync.status
                                             if (col.key === 'crmSync.status') {
                                                 raw = item.crmSync?.status;
                                             }
                                         } else if (
                                             ['priority_score', 'confidence_score', 'qualification_status'].includes(col.key)
                                         ) {
-                                            raw = (lead as any)[col.key];
+                                            raw = lead[col.key];
                                         } else if (col.key === 'processed') {
                                             raw = item.processed;
                                         } else {
-                                            // everything else comes from company_data array
                                             const entry = lead.company_data?.find((e: any) => e.key === col.key);
                                             raw = entry?.value;
                                         }
 
-                                        let display: React.ReactNode = '–';
-                                        if (Array.isArray(raw)) {
-                                            if (raw.every(item => typeof item !== 'object')) {
-                                                display = (raw as any[]).join(', ');
-                                            } else {
-                                                // array of objects – stringify each or pick a field
-                                                display = (raw as object[])
-                                                    .map(obj => JSON.stringify(obj))
-                                                    .join('; ');
-                                            }
-                                            // display = raw.join(', ');
-                                        } else if (raw !== null && raw !== undefined) {
-                                            display = String(raw);
-                                        }
+                                        const text = raw !== null && raw !== undefined ? String(raw) : '';
+                                        const isUrl = typeof text === 'string' && text.startsWith('http');
+                                        const isLong = text.length > THRESHOLD;
+                                        const isExpanded = !!expandedCells[cellId];
+                                        const displayText = isLong && !isExpanded ? text.slice(0, THRESHOLD) + '…' : text;
 
-                                        // for CRM Sync and Processed, use a Chip
+                                        let display: React.ReactNode = '–';
+
                                         if (col.key === 'crmSync.status') {
                                             const success = raw === 'success';
                                             display = <Chip label={success ? 'Success' : 'Failed'} color={success ? 'success' : 'error'} />;
                                         } else if (col.key === 'processed') {
                                             const done = Boolean(raw);
                                             display = <Chip label={done ? 'Yes' : 'No'} color={done ? 'success' : 'warning'} />;
+                                        } else if (isUrl) {
+                                            display = (
+                                                <button
+                                                className="text-brand-600 font-semibold underline text-sm cursor-pointer"
+                                                onClick={() => window.open(text, '_blank')}
+                                                >
+                                                    Preview
+                                                </button>
+                                            );
+                                        } else if (isLong) {
+                                            display = (
+                                                <div className="min-w-60 max-w-80 break-words">
+                                                    {displayText}
+                                                    &nbsp;
+                                                    <button
+                                                        onClick={() => toggleCell(cellId)}
+                                                        className="text-[12px] text-blue-600 font-semibold"
+                                                    >
+                                                        {isExpanded ? 'Less' : 'More'}
+                                                    </button>
+                                                </div>
+                                            );
+                                        } else {
+                                            display = text || '–';
                                         }
 
                                         return <TableCell key={col.key} className="whitespace-pre-wrap">{display}</TableCell>;
@@ -169,3 +232,4 @@ const AiAgentLogsTable3: React.FC = () => {
 };
 
 export default AiAgentLogsTable3;
+

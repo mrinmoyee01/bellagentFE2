@@ -171,8 +171,18 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
                                                 ? text.slice(0, THRESHOLD) + '…'
                                                 : text;
 
+                                            // Check if this is a LinkedIn URL
+                                            const isLinkedInUrl = typeof text === 'string' && text.includes('linkedin.com');
+
                                             return <TableCell key={col.key}>
-                                                {isLong ? (
+                                                {isLinkedInUrl ? (
+                                                    <button
+                                                        className="text-brand-600 font-semibold underline text-sm cursor-pointer"
+                                                        onClick={() => window.open(text, '_blank')}
+                                                    >
+                                                        Preview
+                                                    </button>
+                                                ) :isLong ? (
                                                     <>
                                                         <div className="min-w-60 max-w-80 break-words">
                                                             {displayText}
