@@ -5,6 +5,7 @@ import { companyFieldsInCrm, userFieldsInCrm } from "@/helpers/constants";
 interface CompanyField {
     key: string;
     label: string;
+    ansType: string;
     value: string | number;
 }
 
@@ -38,7 +39,7 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
     type PersonKeys = keyof typeof userFieldsInCrm;
     type CompanyKeys = keyof typeof companyFieldsInCrm;
 
-    let options: { label: string; value: string }[] = [];
+    let options: { label: string; value: string, fieldType: string }[] = [];
 
 
     if (selectionType === 'Person Profile') {
@@ -51,11 +52,42 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
         options = companyFieldsInCrm[key] || [];
     }
 
+    // const examples = data.enriched_companies[0]?.lead_data.company_data || [];
+    const examples = (() => {
+        const map = new Map<string, {
+            key: string;
+            label: string;
+            value: any;
+            ansType: string;
+        }>();
 
+        data.enriched_companies.forEach(company => {
+            company.lead_data.company_data.forEach(field => {
+                // if we haven't recorded this key yet, and the value is non-null/non-empty, take it
+                if (!map.has(field.key) && field.value != null && field.value !== '') {
+                    map.set(field.key, {
+                        key: field.key,
+                        label: field.label,
+                        value: field.value,
+                        ansType: field.ansType
+                    });
+                }
+            });
+        });
 
-    const fields = Object.entries(data.examples).map(
-        ([label, value]) => ({ label, value })
-    );
+        return Array.from(map.values());
+    })();
+
+    const fields = examples.map(({ key, label, value, ansType }) => ({
+        key,
+        label,
+        value,
+        ansType
+    }));
+
+    // const fields = Object.entries(data.examples).map(
+    //     ([label, value]) => ({ label, value })
+    // );
 
     const handleSelect = (label: string, value: string) => {
         setMapping(prev => ({ ...prev, [label]: value }));
@@ -79,17 +111,18 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
             <DialogContent>
                 <div className="block mb-6">
                     {hasFields ? (
-                        fields.map(({ label, value }) => {
+                        fields.map(({ key, label, value, ansType }) => {
                             const selectedValues = Object.values(mapping).filter(v => v);
 
                             // filter options: keep the one already selected here, plus any that are not selected elsewhere
-                            const fieldOptions = options.filter(opt =>
-                                opt.value === mapping[label] || !selectedValues.includes(opt.value)
+                            const typeOptions = options.filter(opt => opt.fieldType === ansType);
+                            const fieldOptions = typeOptions.filter(opt =>
+                                opt.value === mapping[key] || !selectedValues.includes(opt.value)
                             );
 
                             return (
                                 <div
-                                    key={label}
+                                    key={key}
                                     className="flex gap-3 items-start py-3.5 border-b-1 border-b-gray-200 dark:border-b-gray-700"
                                 >
                                     {/* left column: dynamic label + value */}
