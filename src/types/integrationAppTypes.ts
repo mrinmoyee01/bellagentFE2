@@ -10,7 +10,8 @@ export interface iGenerateCustomerTokenResponse {
 
 
 export interface iCrmSyncCallbackRequest {
-  customerId: string;
+  customer_internal_id: string;
+  crm_selection: string;
 }
 
 

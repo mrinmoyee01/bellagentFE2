@@ -48,4 +48,7 @@ export const integrationAppApi = apiSlice.injectEndpoints({
   }),
 });
 
-export const { useGenerateCustomerTokenMutation } = integrationAppApi;
+export const {
+  useGenerateCustomerTokenMutation,
+  useCrmSyncCallbackMutation
+} = integrationAppApi;

@@ -12,7 +12,7 @@ import { DagEngineCore } from "@/pages/dashboard/Subscriber/AiAgents/components/
 import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
 import introJs from "intro.js";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
-import { useGenerateCustomerTokenMutation } from '@/store/api/integrationAppApi';
+import { useGenerateCustomerTokenMutation, useCrmSyncCallbackMutation } from '@/store/api/integrationAppApi';
 import { useCreateAgentNodeMutation } from '@/store/api/agentNodeApi';
 import MapCrmModal from './components/MapCrmModal';
 import { NODE_STATUS } from '@/helpers/constants';
@@ -54,6 +54,8 @@ const AddAiAgentWorkFlow2Page = () => {
     const navigate = useNavigate();
     const templateId = new URLSearchParams(location.search).get("templateId")!;
     const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
+    const [crmSyncCallback] = useCrmSyncCallbackMutation();
+
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
     const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([])
     const [dataType, setDataType] = useState('')
@@ -62,6 +64,7 @@ const AddAiAgentWorkFlow2Page = () => {
     const [selectedProfileFields, setSelectedProfileFields] = useState<
         Record<string, { enabled: boolean; selected: FieldOption[] }>
     >({})
+
 
 
 
@@ -399,7 +402,13 @@ const AddAiAgentWorkFlow2Page = () => {
                                 const conns = await integrationApp.connections.find({ integrationId: crmId });
                                 const active = conns.items.find((c) => !c.disconnected);
                                 console.log(active)
-                                console.log( 'selected CRM keyName => ' , active?.integration?.key  )
+                                console.log('selected CRM keyName => ', active?.integration?.key)
+
+                                await crmSyncCallback({
+                                    customer_internal_id: id!,               // your customer ID from useParams
+                                    crm_selection: active?.integration?.key!
+                                }).unwrap();
+
                                 // if (active) {
                                 //     setCrmData(active)
                                 //     setSelectedCRM(active.integration?.key || '')
