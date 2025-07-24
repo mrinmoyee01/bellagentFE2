@@ -68,7 +68,7 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
                     map.set(field.key, {
                         key: field.key,
                         label: field.label,
-                        value: field.value,
+                        value: JSON.stringify(field.value),
                         ansType: field.ansType
                     });
                 }

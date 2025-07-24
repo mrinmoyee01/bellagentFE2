@@ -45,6 +45,7 @@ const ALL_MODAL_TYPES = {
     SYNC_CRM: 'SYNC_CRM',
     MAP_WITH_CRM: 'MAP_WITH_CRM',
 
+    PROGRESS_LOADER: 'PROGRESS_LOADER'
 } as const;
 
 export type ModalTypes = typeof ALL_MODAL_TYPES[keyof typeof ALL_MODAL_TYPES];
@@ -85,6 +86,7 @@ const AddAiAgentWorkFlow2Page = () => {
 
         SYNC_CRM: false,
         MAP_WITH_CRM: false,
+        PROGRESS_LOADER: false
     });
 
     const [previewLeadData, setPreviewLeadData] = useState<LeadData[][]>([])
@@ -404,7 +406,7 @@ const AddAiAgentWorkFlow2Page = () => {
                                 const active = conns.items.find((c) => !c.disconnected);
                                 console.log(active)
                                 console.log('selected CRM keyName => ', active?.integration?.key)
-                                if(!active?.integration?.key) return console.log('key is missing')
+                                if (!active?.integration?.key) return console.log('key is missing')
 
                                 const { records } = await crmSyncCallback({
                                     customer_internal_id: id!,               // your customer ID from useParams
@@ -666,7 +668,7 @@ const AddAiAgentWorkFlow2Page = () => {
                 selectionType={dataType}
             />}
 
-            <DataProcessingLoaderModal open={true} onClose={() => setModal({})} progress={0} />
+            <DataProcessingLoaderModal open={modal.type === ALL_MODAL_TYPES.PROGRESS_LOADER} onClose={() => setModal({})} progress={0} />
 
         </ReactFlowProvider>
     );

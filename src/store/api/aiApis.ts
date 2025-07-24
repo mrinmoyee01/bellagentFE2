@@ -67,6 +67,18 @@ export const masterDataApi = aiApiSlice.injectEndpoints({
             }),
         }),
 
+
+        // analyzeCompaniesLead: builder.mutation<
+        //     CompaniesLeadResponse,
+        //     CompaniesLeadRequest
+        // >({
+        //     query: (body) => ({
+        //         url: "/multiple-companies-lead",
+        //         method: "POST",
+        //         body,
+        //     }),
+        // }),
+
     }),
 });
 
