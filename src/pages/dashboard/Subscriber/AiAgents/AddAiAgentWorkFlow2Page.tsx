@@ -666,7 +666,7 @@ const AddAiAgentWorkFlow2Page = () => {
                 selectionType={dataType}
             />}
 
-            <DataProcessingLoaderModal open={true} onClose={() => setModal({})} />
+            <DataProcessingLoaderModal open={true} onClose={() => setModal({})} progress={0} />
 
         </ReactFlowProvider>
     );

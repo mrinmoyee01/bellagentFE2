@@ -5,10 +5,11 @@ import { Dialog, DialogContent, LinearProgress, } from '@mui/material';
 interface CustomProps extends CustomModalProps {
     title?: string
     subTitle?: string
+    progress: number
 }
 
 const DataProcessingLoaderModal: React.FC<CustomProps> = (props) => {
-    const { open, onClose, title, subTitle } = props
+    const { open, onClose, title, subTitle, progress } = props
     return (
         <Dialog
             open={open}
@@ -29,10 +30,10 @@ const DataProcessingLoaderModal: React.FC<CustomProps> = (props) => {
                                 <img src="/images/icons/sand-clock-icon.svg" alt="" className="block max-w-12 md:max-w-14 h-auto animate-spin" />
                             </span>
                             <div className="w-164 max-w-full mt-10">
-                                <span className="block text-[#8E8E8E] dark:text-gray-300 text-xs font-regular mb-2"> {'Progress : '}<span className="font-semibold text-black dark:text-white"> 72% </span></span>
+                                <span className="block text-[#8E8E8E] dark:text-gray-300 text-xs font-regular mb-2"> {'Progress : '}<span className="font-semibold text-black dark:text-white">  {progress}% </span></span>
                                 <LinearProgress
                                     variant="determinate"
-                                    value={Number(50)}
+                                    value={Number(progress)}
                                     className="!h-1.75 rounded-full !bg-[#EDEDED] [&>.MuiLinearProgress-bar]:rounded-full  [&>.MuiLinearProgress-bar]:!bg-[#602CFB]"
                                 />
                             </div>
