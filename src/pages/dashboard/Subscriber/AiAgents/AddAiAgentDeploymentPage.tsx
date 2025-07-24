@@ -100,7 +100,7 @@ const AddAiAgentDeploymentPage = () => {
 
             <DeploySuccessModal
                 open={isSuccessOpen}
-                onClose={() => setIsSuccessOpen(false)}
+                onClose={() => {}}
                 onSubmit={() => navigate(pagePaths.aiAgent.list)}
             />
 

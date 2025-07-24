@@ -72,45 +72,45 @@ const AiAgentLogsTable3: React.FC = () => {
     }
 
     const downloadCSV = () => {
-    if (!enrichedCompanies || enrichedCompanies.length === 0) return;
+        if (!enrichedCompanies || enrichedCompanies.length === 0) return;
 
-    const headers = columns.map(col => `"${col.label}"`).join(',');
-    const rows = enrichedCompanies.map((item) => {
-        const lead = item.lead_data as any;
-        return columns.map(col => {
-            let value: any = '';
+        const headers = columns.map(col => `"${col.label}"`).join(',');
+        const rows = enrichedCompanies.map((item) => {
+            const lead = item.lead_data as any;
+            return columns.map(col => {
+                let value: any = '';
 
-            if (col.key.includes('.')) {
-                if (col.key === 'crmSync.status') {
-                    value = item.crmSync?.status ?? '';
+                if (col.key.includes('.')) {
+                    if (col.key === 'crmSync.status') {
+                        value = item.crmSync?.status ?? '';
+                    }
+                } else if (['priority_score', 'confidence_score', 'qualification_status'].includes(col.key)) {
+                    value = lead[col.key] ?? '';
+                } else if (col.key === 'processed') {
+                    value = item.processed ?? '';
+                } else {
+                    const entry = lead.company_data?.find((e: any) => e.key === col.key);
+                    value = entry?.value ?? '';
                 }
-            } else if (['priority_score', 'confidence_score', 'qualification_status'].includes(col.key)) {
-                value = lead[col.key] ?? '';
-            } else if (col.key === 'processed') {
-                value = item.processed ?? '';
-            } else {
-                const entry = lead.company_data?.find((e: any) => e.key === col.key);
-                value = entry?.value ?? '';
-            }
 
-            return `"${String(value).replace(/"/g, '""')}"`;
-        }).join(',');
-    });
+                return `"${String(value).replace(/"/g, '""')}"`;
+            }).join(',');
+        });
 
-    const csvContent = [headers, ...rows].join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
+        const csvContent = [headers, ...rows].join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
 
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', 'enriched_companies.csv');
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-};
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', 'enriched_companies.csv');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
 
 
-     return (
+    return (
         <>
             <div className="flex items-center border-b-1 border-b-gray-200 pb-5">
                 <h2 className="text-gray-900 text-lg font-semibold pr-4">LinkedIn Lead Researcher</h2>
@@ -121,7 +121,7 @@ const AiAgentLogsTable3: React.FC = () => {
                         <option value="">Descending</option>
                     </select>
                     <button type="button" className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none inline-flex gap-1"><img src="/images/icons/filter-icon.svg" alt="" className="w-5 h-auto" /> Filter</button>
-                    <button type="button" className="w-auto py-2 px-2 min-h-11 min-w-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none inline-flex justify-center items-center"><img className="w-5.5 h-auto" src="/images/icons/link-icon.svg" alt=""  onClick={downloadCSV} /></button>
+                    <button type="button" className="w-auto py-2 px-2 min-h-11 min-w-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none inline-flex justify-center items-center"><img className="w-5.5 h-auto" src="/images/icons/link-icon.svg" alt="" onClick={downloadCSV} /></button>
                 </div>
             </div>
 
@@ -160,7 +160,23 @@ const AiAgentLogsTable3: React.FC = () => {
                                             raw = entry?.value;
                                         }
 
-                                        const text = raw !== null && raw !== undefined ? String(raw) : '';
+                                        // const text = raw !== null && raw !== undefined ? String(raw) : '';
+                                        let text: string;
+                                        if (raw === null || raw === undefined) {
+                                            text = '';
+                                        } else if (Array.isArray(raw)) {
+                                            text = raw
+                                                .map(item =>
+                                                    typeof item === 'object'
+                                                        ? JSON.stringify(item)
+                                                        : String(item)
+                                                )
+                                                .join(', ');
+                                        } else if (typeof raw === 'object') {
+                                            text = JSON.stringify(raw);
+                                        } else {
+                                            text = String(raw);
+                                        }
                                         const isUrl = typeof text === 'string' && text.startsWith('http');
                                         const isLong = text.length > THRESHOLD;
                                         const isExpanded = !!expandedCells[cellId];
@@ -177,8 +193,8 @@ const AiAgentLogsTable3: React.FC = () => {
                                         } else if (isUrl) {
                                             display = (
                                                 <button
-                                                className="text-brand-600 font-semibold underline text-sm cursor-pointer"
-                                                onClick={() => window.open(text, '_blank')}
+                                                    className="text-brand-600 font-semibold underline text-sm cursor-pointer"
+                                                    onClick={() => window.open(text, '_blank')}
                                                 >
                                                     Preview
                                                 </button>
