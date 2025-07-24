@@ -90,6 +90,7 @@ const AddAiAgentWorkFlow2Page = () => {
     const [enrichedDataList, setEnrichedDataList] = useState<any>([]);
     const [enrichedCompaniesFromAi, setEnrichedCompaniesFromAi] = useState<any>({ enriched_companies: [], examples: {} });
     const [taskId, setTaskId] = useState<string | null>(null);
+    const [syncLoading, setSyncLoading] = useState<boolean>(false);
 
     const [analyzeCompaniesLead,] = useAnalyzeCompaniesLeadMutation();
     const { refetch: checkStatus } = useCheckAnalyzeCompaniesLeadStatusQuery(taskId!, { skip: !taskId, });
@@ -344,13 +345,13 @@ const AddAiAgentWorkFlow2Page = () => {
         <ReactFlowProvider>
             <div className="flex items-center pb-5">
                 <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">LinkedIn Lead Researcher</h2>
-                <div className="ml-auto">
+                {/* <div className="ml-auto">
                     <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200">
                         <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
                     </button>
-                </div>
+                </div> */}
             </div>
-            {(loadingToken || creatingAgentNode) ? (
+            {(loadingToken || creatingAgentNode || syncLoading) ? (
                 <div className="min-h-[400px] flex items-center justify-center">
                     <SectionLazyLoader />
                 </div>
@@ -425,6 +426,7 @@ const AddAiAgentWorkFlow2Page = () => {
                         onClose: async () => {
                             console.log('Integration UI closed')
                             try {
+                                setSyncLoading(true);
                                 const conns = await integrationApp.connections.find({ integrationId: crmId });
                                 const active = conns.items.find((c) => !c.disconnected);
                                 console.log(active)
@@ -464,6 +466,8 @@ const AddAiAgentWorkFlow2Page = () => {
                                 // console.log("{ active, conns }:", { active, conns });
                             } catch (err) {
                                 console.error("Failed:", err);
+                            } finally {
+                                setSyncLoading(false);
                             }
                         },
                     })

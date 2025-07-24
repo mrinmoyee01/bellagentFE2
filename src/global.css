@@ -930,7 +930,7 @@ html.light {
   to { transform: rotate(360deg); }
 }
 .animate-spin {
-  animation: spin 2.5s linear infinite;
+  animation: spin 5s linear infinite;
 }
 
 
