@@ -35,6 +35,7 @@ interface MapCrmModalProps {
 
 const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data, selectedCRM, selectionType }) => {
     const [mapping, setMapping] = useState<Record<string, string>>({});
+    const [errorMsg, setErrorMsg] = useState<string>('');
 
     type PersonKeys = keyof typeof userFieldsInCrm;
     type CompanyKeys = keyof typeof companyFieldsInCrm;
@@ -62,7 +63,15 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
     // );
 
     const handleSelect = (fieldKey: string, value: string) => {
+        setErrorMsg('');
         setMapping(prev => ({ ...prev, [fieldKey]: value }));
+    };
+
+    const handleSubmitClick = () => {
+        if (!Object.values(mapping).some(v => v)) return setErrorMsg('Minimum 1 field mapping is required')
+
+        const filtered = Object.fromEntries(Object.entries(mapping).filter(([_, v]) => v))
+        onSubmit(filtered);
     };
 
     const hasFields = fields.length > 0;
@@ -134,13 +143,29 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
 
                 </div>
 
-                <div className="flex justify-center">
+                {/* <div className="flex justify-center">
                     <button
                         type="submit"
                         className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
                         onClick={() => onSubmit(mapping)}
                         disabled={!hasFields}
                     >Submit</button>
+                </div> */}
+
+                {errorMsg && (
+                    <div className="text-red-500 text-sm mb-2 text-center">
+                        {errorMsg}
+                    </div>
+                )}
+                <div className="flex justify-center">
+                    <button
+                        type="button"
+                        className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
+                        onClick={handleSubmitClick}
+                        disabled={!hasFields}
+                    >
+                        Submit
+                    </button>
                 </div>
             </DialogContent>
         </Dialog>
