@@ -26,7 +26,7 @@ const DataProcessingLoaderModal: React.FC<CustomProps> = (props) => {
                     <div className="w-193 max-w-full">
                         <div className="flex flex-col items-center">
                             <span className="flex justify-center items-center bg-[#E5DDFF] w-24 md:w-31 h-24 md:h-31 rounded-full">
-                                <img src="/images/icons/sand-clock-icon.svg" alt="" className="block max-w-12 md:max-w-14 h-auto" />
+                                <img src="/images/icons/sand-clock-icon.svg" alt="" className="block max-w-12 md:max-w-14 h-auto animate-spin" />
                             </span>
                             <div className="w-164 max-w-full mt-10">
                                 <span className="block text-[#8E8E8E] dark:text-gray-300 text-xs font-regular mb-2"> {'Progress : '}<span className="font-semibold text-black dark:text-white"> 72% </span></span>

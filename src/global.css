@@ -926,6 +926,13 @@ html.light {
     @apply pr-0;
 }
 
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.animate-spin {
+  animation: spin 2.5s linear infinite;
+}
+
 
 .MuiChip-root.MuiChip-filled:not(.MuiChip-colorSuccess) {
     @apply dark:bg-gray-700;
