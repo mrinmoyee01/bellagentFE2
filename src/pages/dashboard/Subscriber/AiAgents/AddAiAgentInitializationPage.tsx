@@ -45,7 +45,7 @@ const AddAiAgentInitializationPage = () => {
     const [uploading, setUploading] = useState(false);
 
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
-    const [previewUrl, setPreviewUrl] = useState<string>(avatarList[0]);
+    const [previewUrl, setPreviewUrl] = useState<string>(avatarList[1]);
 
     const { register, handleSubmit, formState: { errors, isSubmitting }, } = useForm<InitFormValues>({
         resolver: zodResolver(initSchema),
@@ -121,7 +121,7 @@ const AddAiAgentInitializationPage = () => {
                     </button>
                 </div> */}
             </div>
-            <div className="flex items-start justify-center border-b-1 border-b-gray-200 dark:border-b-gray-700 py-5 gap-4">                
+            <div className="flex items-start justify-center border-b-1 border-b-gray-200 dark:border-b-gray-700 py-5 gap-4">
                 <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Select Your Agent</button>
                 <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert" />
                 <button type="button" className="py-2 px-3 min-h-11 bg-brand-500 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Agent Initialization</button>
