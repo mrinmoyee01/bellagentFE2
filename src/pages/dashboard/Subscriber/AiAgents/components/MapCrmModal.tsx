@@ -89,8 +89,8 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
     //     ([label, value]) => ({ label, value })
     // );
 
-    const handleSelect = (label: string, value: string) => {
-        setMapping(prev => ({ ...prev, [label]: value }));
+    const handleSelect = (fieldKey: string, value: string) => {
+        setMapping(prev => ({ ...prev, [fieldKey]: value }));
     };
 
     const hasFields = fields.length > 0;
@@ -113,10 +113,9 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
                     {hasFields ? (
                         fields.map(({ key, label, value, ansType }) => {
                             const selectedValues = Object.values(mapping).filter(v => v);
-
-                            // filter options: keep the one already selected here, plus any that are not selected elsewhere
                             const typeOptions = options.filter(opt => opt.fieldType === ansType);
                             const fieldOptions = typeOptions.filter(opt =>
+                                // ✅ now we consistently use mapping[key]
                                 opt.value === mapping[key] || !selectedValues.includes(opt.value)
                             );
 
@@ -138,8 +137,9 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
                                     {/* right column: static select */}
                                     <div className="inline-flex w-[40%]">
                                         <select
-                                            onChange={e => handleSelect(label, e.target.value)}
-                                            value={mapping[label] || ''}
+                                            // onChange={e => handleSelect(label, e.target.value)}
+                                            onChange={e => handleSelect(key, e.target.value)}
+                                            value={mapping[key] || ''}
                                             className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                                         >
                                             <option value="">Select Field</option>
