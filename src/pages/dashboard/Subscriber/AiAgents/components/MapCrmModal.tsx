@@ -52,38 +52,10 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
         options = companyFieldsInCrm[key] || [];
     }
 
-    // const examples = data.enriched_companies[0]?.lead_data.company_data || [];
-    const examples = (() => {
-        const map = new Map<string, {
-            key: string;
-            label: string;
-            value: any;
-            ansType: string;
-        }>();
-
-        data.enriched_companies.forEach(company => {
-            company.lead_data.company_data.forEach(field => {
-                // if we haven't recorded this key yet, and the value is non-null/non-empty, take it
-                if (!map.has(field.key) && field.value != null && field.value !== '') {
-                    map.set(field.key, {
-                        key: field.key,
-                        label: field.label,
-                        value: JSON.stringify(field.value),
-                        ansType: field.ansType
-                    });
-                }
-            });
-        });
-
-        return Array.from(map.values());
-    })();
-
-    const fields = examples.map(({ key, label, value, ansType }) => ({
-        key,
-        label,
-        value,
-        ansType
-    }));
+    const fields = data.enriched_companies[0]?.lead_data.company_data.map(field => ({
+        ...field,
+        value: data.examples[field.key] ?? ''
+    })) || [];
 
     // const fields = Object.entries(data.examples).map(
     //     ([label, value]) => ({ label, value })
