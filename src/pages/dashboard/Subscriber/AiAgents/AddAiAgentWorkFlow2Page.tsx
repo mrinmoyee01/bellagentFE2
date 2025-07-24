@@ -25,6 +25,7 @@ import { SummarizeAndScoreCompanyWithAi } from './components/SummarizeAndScoreCo
 import { useAnalyzeCompaniesLeadMutation, type LeadData } from '@/store/api/aiApis';
 import CandidateLinkedInProfileFieldSelection, { type FieldOption } from './components/CandidateLinkedInProfileFieldSelection';
 import CompanyLinkedInProfileFieldSelection from './components/CompanyLinkedInProfileFieldSelection';
+import DataProcessingLoaderModal from './components/DataProcessingLoaderModal';
 
 
 const ALL_MODAL_TYPES = {
@@ -664,6 +665,8 @@ const AddAiAgentWorkFlow2Page = () => {
                 selectedCRM={selectedCRM}
                 selectionType={dataType}
             />}
+
+            <DataProcessingLoaderModal open={true} onClose={() => setModal({})} />
 
         </ReactFlowProvider>
     );
