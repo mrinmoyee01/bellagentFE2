@@ -18,8 +18,8 @@ export interface LeadData {
 }
 
 export interface ExtractCompaniesResponse {
-    status: "success";
-    company_list: LeadData[][];
+    task_id: string
+    // company_list: LeadData[][];
 }
 
 export interface CompaniesLeadRequest {
@@ -68,16 +68,9 @@ export const masterDataApi = aiApiSlice.injectEndpoints({
         }),
 
 
-        // analyzeCompaniesLead: builder.mutation<
-        //     CompaniesLeadResponse,
-        //     CompaniesLeadRequest
-        // >({
-        //     query: (body) => ({
-        //         url: "/multiple-companies-lead",
-        //         method: "POST",
-        //         body,
-        //     }),
-        // }),
+        checkAnalyzeCompaniesLeadStatus: builder.query<any, string>({
+            query: (id) => ({ url: `/extract-companies/status/${id}`, method: "GET", }),
+        }),
 
     }),
 });
@@ -86,4 +79,5 @@ export const {
 
     useGetGoogleSheetDataMutation,
     useAnalyzeCompaniesLeadMutation,
+    useCheckAnalyzeCompaniesLeadStatusQuery,
 } = masterDataApi;

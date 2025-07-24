@@ -22,7 +22,7 @@ import { MannualEntryModal } from './components/MannualEntryModal';
 import { PasteLinkModal } from './components/PasteLinkModal';
 import UploadGoogleSheet from './components/UploadGoogleSheet';
 import { SummarizeAndScoreCompanyWithAi } from './components/SummarizeAndScoreCompanyWithAi';
-import { useAnalyzeCompaniesLeadMutation, type LeadData } from '@/store/api/aiApis';
+import { useAnalyzeCompaniesLeadMutation, useCheckAnalyzeCompaniesLeadStatusQuery, type LeadData } from '@/store/api/aiApis';
 import CandidateLinkedInProfileFieldSelection, { type FieldOption } from './components/CandidateLinkedInProfileFieldSelection';
 import CompanyLinkedInProfileFieldSelection from './components/CompanyLinkedInProfileFieldSelection';
 import DataProcessingLoaderModal from './components/DataProcessingLoaderModal';
@@ -67,9 +67,6 @@ const AddAiAgentWorkFlow2Page = () => {
         Record<string, { enabled: boolean; selected: FieldOption[] }>
     >({})
 
-
-
-
     const [channelError, setChannelError] = useState<string | null>(null);
     const [completedModals, setCompletedModals] = useState<{ [K in ModalTypes]: boolean }>({
         PASTE_LINK: false,
@@ -92,7 +89,12 @@ const AddAiAgentWorkFlow2Page = () => {
     const [previewLeadData, setPreviewLeadData] = useState<LeadData[][]>([])
     const [enrichedDataList, setEnrichedDataList] = useState<any>([]);
     const [enrichedCompaniesFromAi, setEnrichedCompaniesFromAi] = useState<any>({ enriched_companies: [], examples: {} });
+    const [taskId, setTaskId] = useState<string | null>(null);
+
     const [analyzeCompaniesLead,] = useAnalyzeCompaniesLeadMutation();
+    const { refetch: checkStatus } = useCheckAnalyzeCompaniesLeadStatusQuery(taskId!, { skip: !taskId, });
+
+    const [taskProgress, setTaskProgress] = useState<number>(0);
 
     const [modal, setModal] = useState<{ type?: ModalTypes, data?: any }>({})
     const hasRunIntro = useRef<boolean>(false);
@@ -231,6 +233,25 @@ const AddAiAgentWorkFlow2Page = () => {
     }, [integrationApp]);
 
     useEffect(() => {
+        let intervalId: NodeJS.Timeout;
+        if (modal.type === ALL_MODAL_TYPES.PROGRESS_LOADER && taskId) {
+            intervalId = setInterval(async () => {
+                const statusRes = await checkStatus().unwrap();
+                setTaskProgress(statusRes.progress);
+                if (statusRes.progress === 100) {
+                    clearInterval(intervalId);
+                    setPreviewLeadData(statusRes.company_list);
+                    setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS });
+                }
+            }, 5000);
+        }
+        return () => {
+            if (intervalId) clearInterval(intervalId);
+        };
+
+    }, [modal.type, taskId]);
+
+    useEffect(() => {
         loadChannels();
     }, []);
 
@@ -363,10 +384,11 @@ const AddAiAgentWorkFlow2Page = () => {
             <UploadGoogleSheet
                 open={modal.type === ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET}
                 onClose={() => setModal({})}
-                onSubmit={(previewLeadDataList, type) => {
+                onSubmit={(response, type) => {
                     setDataType(type)
-                    setPreviewLeadData(previewLeadDataList)
-                    setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS })
+                    setTaskProgress(0)
+                    setTaskId(response.task_id);
+                    setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
                     setCompletedModals(prev => ({ ...prev, UPLOAD_GOOGLE_SHEET: true }))
                 }}
             />
@@ -375,10 +397,11 @@ const AddAiAgentWorkFlow2Page = () => {
             <PasteLinkModal
                 open={modal.type === ALL_MODAL_TYPES.PASTE_LINK}
                 onClose={() => setModal({})}
-                onSubmit={(previewLeadDataList, type) => {
+                onSubmit={(response, type) => {
                     setDataType(type)
-                    setPreviewLeadData(previewLeadDataList)
-                    setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS })
+                    setTaskProgress(0)
+                    setTaskId(response.task_id);
+                    setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
                     setCompletedModals(prev => ({ ...prev, PASTE_LINK: true }))
                 }}
             />
@@ -668,7 +691,7 @@ const AddAiAgentWorkFlow2Page = () => {
                 selectionType={dataType}
             />}
 
-            <DataProcessingLoaderModal open={modal.type === ALL_MODAL_TYPES.PROGRESS_LOADER} onClose={() => setModal({})} progress={0} />
+            <DataProcessingLoaderModal open={modal.type === ALL_MODAL_TYPES.PROGRESS_LOADER} onClose={() => setModal({})} progress={taskProgress} />
 
         </ReactFlowProvider>
     );
