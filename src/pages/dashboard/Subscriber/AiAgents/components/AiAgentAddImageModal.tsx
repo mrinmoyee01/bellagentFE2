@@ -39,7 +39,7 @@ const AiAgentAddImageModal: React.FC<CustomProps> = (props) => {
             PaperProps={{ sx: { width: '100%', maxWidth: 944, borderRadius: 2 } }}
         >
             <DialogTitle className="text-lg font-semibold">
-                Select Avatar
+                Select Ai Avatar
                 <span className="absolute top-4 right-4 cursor-pointer" onClick={onClose}>
                     <img src="/images/icons/cross-icon.svg" alt="" className="w-5 h-auto dark:filter dark:brightness-0 dark:invert" />
                 </span>
