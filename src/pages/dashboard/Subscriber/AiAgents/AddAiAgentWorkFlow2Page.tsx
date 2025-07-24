@@ -101,7 +101,7 @@ const AddAiAgentWorkFlow2Page = () => {
     const fetchToken = useCallback(async (): Promise<string> => {
         const { token } = await generateToken({ customerId: id! }).unwrap();
         return token;
-    }, [id]);
+    }, [id, generateToken])
 
 
     const integrationApp = new IntegrationAppClient({ fetchToken });
@@ -216,20 +216,20 @@ const AddAiAgentWorkFlow2Page = () => {
         // navigate(`${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
     };
 
-    const loadChannels = async () => {
+    const loadChannels = useCallback(async () => {
         try {
             const { items } = await integrationApp.integrations.find({ limit: 10 });
-            setAllIntegrationChannels(items)
+            setAllIntegrationChannels(items);
         } catch (err) {
-            console.error('Couldn’t load integrations', err);
+            console.error("Couldn’t load integrations", err);
         } finally {
             setLoading(false);
         }
-    };
+    }, [integrationApp]);
 
     useEffect(() => {
         loadChannels();
-    }, []);
+    }, [loadChannels]);
 
 
 
@@ -403,10 +403,11 @@ const AddAiAgentWorkFlow2Page = () => {
                                 const active = conns.items.find((c) => !c.disconnected);
                                 console.log(active)
                                 console.log('selected CRM keyName => ', active?.integration?.key)
+                                if(!active?.integration?.key) return console.log('key is missing')
 
                                 const { records } = await crmSyncCallback({
                                     customer_internal_id: id!,               // your customer ID from useParams
-                                    crm_selection: active?.integration?.key!
+                                    crm_selection: active?.integration?.key
                                 }).unwrap();
 
 

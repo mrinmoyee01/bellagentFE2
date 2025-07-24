@@ -16,7 +16,16 @@ export interface iCrmSyncCallbackRequest {
 
 
 export interface iCrmSyncCallbackResponse {
-  
+  job_id: string;
+  records: Array<{
+    id: string;
+    uri: string;
+    name: string;
+    fields: Record<string, unknown>;
+    createdTime: string;
+    updatedTime: string;
+    unifiedFields: Record<string, unknown>;
+  }>;
 }
 
 
