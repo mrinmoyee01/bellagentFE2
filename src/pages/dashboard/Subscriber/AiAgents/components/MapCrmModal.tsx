@@ -70,7 +70,7 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
     const handleSubmitClick = () => {
         if (!Object.values(mapping).some(v => v)) return setErrorMsg('Minimum 1 field mapping is required')
 
-        const filtered = Object.fromEntries(Object.entries(mapping).filter(([_, v]) => v))
+        const filtered = Object.fromEntries(Object.entries(mapping).filter(([, v]) => v))
         onSubmit(filtered);
     };
 
