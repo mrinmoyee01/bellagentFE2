@@ -229,7 +229,7 @@ const AddAiAgentWorkFlow2Page = () => {
 
     useEffect(() => {
         loadChannels();
-    }, [loadChannels]);
+    }, []);
 
 
 
@@ -418,7 +418,6 @@ const AddAiAgentWorkFlow2Page = () => {
                                         if (raw === null || raw === undefined) {
                                             value = '';
                                         } else if (typeof raw === 'object') {
-                                            // nested object: প্রথমে name প্রপার্টি চেষ্টা, নাহলে stringify
                                             value = (raw as any).name ?? JSON.stringify(raw);
                                         } else {
                                             value = raw as string | number;
