@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect } from 'react';
 import {
     Dialog,
     DialogTitle,
@@ -9,7 +9,11 @@ import {
     MenuItem,
     Typography,
     Button,
+    FormHelperText,
 } from '@mui/material';
+import { useForm, Controller, type SubmitHandler } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 
 interface ModalProps {
     open: boolean;
@@ -122,25 +126,49 @@ const useCaseData: BusinessFunction[] = [
                 key: 'abm_target_list_prioritisation',
                 label: 'ABM Target List Prioritisation',
                 description:
-                    'The AI will evaluate accounts based on your Ideal Customer Profile (ICP) criteria and prioritize them for your Account-Based Marketing (ABM) campaign.\n\nPlease upload LinkedIn Business Profile data in Next Node',
+                    'The AI will evaluate accounts based on your Ideal Customer Profile (ICP) criteria and prioritize them for your Account-Based Marketing (ABM) campaign.\n\nPlease upload LinkedIn Business Profile data in the next node.',
             },
         ],
     },
 ];
 
+const schema = z.object({
+    businessFunction: z.string().nonempty('Please select a Business Function'),
+    useCaseType: z.string().nonempty('Please select a Use Case Type'),
+});
+
+type FormValues = z.infer<typeof schema>;
+
 const UseCaseModal: React.FC<ModalProps> = ({ open, onClose, onSubmit }) => {
-    const [businessFunction, setBusinessFunction] = useState<string>('');
-    const [useCaseType, setUseCaseType] = useState<string>('');
+    const {
+        control,
+        handleSubmit,
+        formState: { errors },
+        watch,
+        setValue,
+        reset,
+    } = useForm<FormValues>({
+        resolver: zodResolver(schema),
+        defaultValues: {
+            businessFunction: '',
+            useCaseType: '',
+        },
+    });
 
-    const selectedBF = useCaseData.find((bf) => bf.key === businessFunction);
-    const selectedType = selectedBF?.types.find((t) => t.key === useCaseType);
+    // Watch selections
+    const bfKey = watch('businessFunction');
+    const ucKey = watch('useCaseType');
+    const selectedBF = useCaseData.find((bf) => bf.key === bfKey);
+    const selectedType = selectedBF?.types.find((t) => t.key === ucKey);
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!businessFunction || !useCaseType) return;
-        onSubmit(businessFunction, useCaseType);
-        setBusinessFunction('');
-        setUseCaseType('');
+    // Clear useCaseType when businessFunction changes
+    useEffect(() => {
+        setValue('useCaseType', '');
+    }, [bfKey, setValue]);
+
+    const onSubmitInternal: SubmitHandler<FormValues> = (data) => {
+        onSubmit(data.businessFunction, data.useCaseType);
+        reset();
     };
 
     return (
@@ -157,43 +185,57 @@ const UseCaseModal: React.FC<ModalProps> = ({ open, onClose, onSubmit }) => {
         >
             <DialogTitle>Use Case</DialogTitle>
             <DialogContent>
-                <form noValidate onSubmit={handleSubmit}>
+                <form noValidate onSubmit={handleSubmit(onSubmitInternal)}>
                     {/* Business Function */}
-                    <FormControl fullWidth margin="normal">
-                        <InputLabel id="bf-label">Business Function</InputLabel>
-                        <Select
-                            labelId="bf-label"
-                            value={businessFunction}
-                            label="Business Function"
-                            onChange={(e) => {
-                                setBusinessFunction(e.target.value);
-                                setUseCaseType('');
-                            }}
-                        >
-                            {useCaseData.map((bf) => (
-                                <MenuItem key={bf.key} value={bf.key}>
-                                    {bf.label}
-                                </MenuItem>
-                            ))}
-                        </Select>
-                    </FormControl>
+                    <Controller
+                        name="businessFunction"
+                        control={control}
+                        render={({ field }) => (
+                            <FormControl fullWidth margin="normal" error={!!errors.businessFunction}>
+                                <InputLabel id="bf-label">Business Function</InputLabel>
+                                <Select
+                                    {...field}
+                                    labelId="bf-label"
+                                    label="Business Function"
+                                >
+                                    {useCaseData.map((bf) => (
+                                        <MenuItem key={bf.key} value={bf.key}>
+                                            {bf.label}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                                <FormHelperText>{errors.businessFunction?.message}</FormHelperText>
+                            </FormControl>
+                        )}
+                    />
 
                     {/* Use Case Type */}
-                    <FormControl fullWidth margin="normal" disabled={!selectedBF}>
-                        <InputLabel id="uc-label">Use Case Type</InputLabel>
-                        <Select
-                            labelId="uc-label"
-                            value={useCaseType}
-                            label="Use Case Type"
-                            onChange={(e) => setUseCaseType(e.target.value)}
-                        >
-                            {selectedBF?.types.map((type) => (
-                                <MenuItem key={type.key} value={type.key}>
-                                    {type.label}
-                                </MenuItem>
-                            ))}
-                        </Select>
-                    </FormControl>
+                    <Controller
+                        name="useCaseType"
+                        control={control}
+                        render={({ field }) => (
+                            <FormControl
+                                fullWidth
+                                margin="normal"
+                                disabled={!bfKey}
+                                error={!!errors.useCaseType}
+                            >
+                                <InputLabel id="uc-label">Use Case Type</InputLabel>
+                                <Select
+                                    {...field}
+                                    labelId="uc-label"
+                                    label="Use Case Type"
+                                >
+                                    {selectedBF?.types.map((type) => (
+                                        <MenuItem key={type.key} value={type.key}>
+                                            {type.label}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                                <FormHelperText>{errors.useCaseType?.message}</FormHelperText>
+                            </FormControl>
+                        )}
+                    />
 
                     {/* Action Execution */}
                     {selectedType && (
@@ -204,12 +246,7 @@ const UseCaseModal: React.FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 
                     {/* Submit Button */}
                     <div style={{ marginTop: 24, display: 'flex', justifyContent: 'center' }}>
-                        <Button
-                            type="submit"
-                            variant="contained"
-                            fullWidth
-                            disabled={!selectedType}
-                        >
+                        <Button type="submit" variant="contained" fullWidth>
                             Submit
                         </Button>
                     </div>
