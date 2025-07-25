@@ -912,7 +912,7 @@ html.light {
 
 .MuiTable-root.default .MuiTableRow-root .MuiTableCell-body,
 .MuiTable-root.default .MuiTableRow-root .MuiTableCell-head{
-    @apply p-3 text-gray-800 dark:text-white bg-transparent dark:border-gray-700;
+    @apply p-3 text-gray-800 dark:text-white bg-white dark:bg-gray-800 dark:border-gray-700;
 }
 .MuiTable-root.default .MuiTableRow-root .MuiTableCell-head{
     @apply font-semibold;
