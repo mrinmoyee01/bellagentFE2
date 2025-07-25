@@ -390,7 +390,6 @@ const AddAiAgentWorkFlow3Page = () => {
                 </div>
             )}
 
-            <UseCaseModal open={true} onClose={() => { }} />
 
             <UploadGoogleSheet
                 open={modal.type === ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET}
@@ -706,6 +705,9 @@ const AddAiAgentWorkFlow3Page = () => {
             />}
 
             <DataProcessingLoaderModal open={modal.type === ALL_MODAL_TYPES.PROGRESS_LOADER} onClose={() => setModal({})} progress={taskProgress} />
+
+            <UseCaseModal open={true} onClose={() => { }} />
+
 
         </ReactFlowProvider>
     );
