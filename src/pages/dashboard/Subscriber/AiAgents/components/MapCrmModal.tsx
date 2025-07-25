@@ -5,6 +5,7 @@ import { companyFieldsInCrm, userFieldsInCrm } from "@/helpers/constants";
 interface CompanyField {
     key: string;
     label: string;
+    ansType: string;
     value: string | number;
 }
 
@@ -34,11 +35,12 @@ interface MapCrmModalProps {
 
 const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data, selectedCRM, selectionType }) => {
     const [mapping, setMapping] = useState<Record<string, string>>({});
+    const [errorMsg, setErrorMsg] = useState<string>('');
 
     type PersonKeys = keyof typeof userFieldsInCrm;
     type CompanyKeys = keyof typeof companyFieldsInCrm;
 
-    let options: { label: string; value: string }[] = [];
+    let options: { label: string; value: string, fieldType: string }[] = [];
 
 
     if (selectionType === 'Person Profile') {
@@ -51,14 +53,25 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
         options = companyFieldsInCrm[key] || [];
     }
 
+    const fields = data.enriched_companies[0]?.lead_data.company_data.map(field => ({
+        ...field,
+        value: data.examples[field.key] ?? ''
+    })) || [];
 
+    // const fields = Object.entries(data.examples).map(
+    //     ([label, value]) => ({ label, value })
+    // );
 
-    const fields = Object.entries(data.examples).map(
-        ([label, value]) => ({ label, value })
-    );
+    const handleSelect = (fieldKey: string, value: string) => {
+        setErrorMsg('');
+        setMapping(prev => ({ ...prev, [fieldKey]: value }));
+    };
 
-    const handleSelect = (label: string, value: string) => {
-        setMapping(prev => ({ ...prev, [label]: value }));
+    const handleSubmitClick = () => {
+        if (!Object.values(mapping).some(v => v)) return setErrorMsg('Minimum 1 field mapping is required')
+
+        const filtered = Object.fromEntries(Object.entries(mapping).filter(([, v]) => v))
+        onSubmit(filtered);
     };
 
     const hasFields = fields.length > 0;
@@ -79,17 +92,17 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
             <DialogContent>
                 <div className="block mb-6">
                     {hasFields ? (
-                        fields.map(({ label, value }) => {
+                        fields.map(({ key, label, value, ansType }) => {
                             const selectedValues = Object.values(mapping).filter(v => v);
-
-                            // filter options: keep the one already selected here, plus any that are not selected elsewhere
-                            const fieldOptions = options.filter(opt =>
-                                opt.value === mapping[label] || !selectedValues.includes(opt.value)
+                            const typeOptions = options.filter(opt => opt.fieldType === ansType);
+                            const fieldOptions = typeOptions.filter(opt =>
+                                // ✅ now we consistently use mapping[key]
+                                opt.value === mapping[key] || !selectedValues.includes(opt.value)
                             );
 
                             return (
                                 <div
-                                    key={label}
+                                    key={key}
                                     className="flex gap-3 items-start py-3.5 border-b-1 border-b-gray-200 dark:border-b-gray-700"
                                 >
                                     {/* left column: dynamic label + value */}
@@ -105,8 +118,9 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
                                     {/* right column: static select */}
                                     <div className="inline-flex w-[40%]">
                                         <select
-                                            onChange={e => handleSelect(label, e.target.value)}
-                                            value={mapping[label] || ''}
+                                            // onChange={e => handleSelect(label, e.target.value)}
+                                            onChange={e => handleSelect(key, e.target.value)}
+                                            value={mapping[key] || ''}
                                             className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                                         >
                                             <option value="">Select Field</option>
@@ -129,13 +143,29 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
 
                 </div>
 
-                <div className="flex justify-center">
+                {/* <div className="flex justify-center">
                     <button
                         type="submit"
                         className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
                         onClick={() => onSubmit(mapping)}
                         disabled={!hasFields}
                     >Submit</button>
+                </div> */}
+
+                {errorMsg && (
+                    <div className="text-red-500 text-sm mb-2 text-center">
+                        {errorMsg}
+                    </div>
+                )}
+                <div className="flex justify-center">
+                    <button
+                        type="button"
+                        className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
+                        onClick={handleSubmitClick}
+                        disabled={!hasFields}
+                    >
+                        Submit
+                    </button>
                 </div>
             </DialogContent>
         </Dialog>

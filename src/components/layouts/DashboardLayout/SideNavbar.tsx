@@ -27,11 +27,11 @@ const menuItems = [
         path: " ",
         icon: "/images/icons/agent-performance-icon.svg",
     },
-    {
-        label: "Template Management",
-        path: "/dashboard/subscriber/templates-management",
-        icon: "/images/icons/template-icon.svg",
-    },
+    // {
+    //     label: "Template Management",
+    //     path: "/dashboard/subscriber/templates-management",
+    //     icon: "/images/icons/template-icon.svg",
+    // },
     {
         label: "Roles",
         path: "/dashboard/subscriber/roles",

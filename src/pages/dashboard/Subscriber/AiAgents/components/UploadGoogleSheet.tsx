@@ -4,14 +4,14 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useGetPresignedS3UrlMutation } from '@/store/api/masterDataApi';
 import { useEffect, useState } from 'react';
-import { useGetGoogleSheetDataMutation, type LeadData } from '@/store/api/aiApis';
+import { useGetGoogleSheetDataMutation, } from '@/store/api/aiApis';
 import { supportedFileTypes } from '@/types/aiAgentTypes';
 import { Info } from 'lucide-react';
 
 interface ModalProps {
     open: boolean;
     onClose: () => void;
-    onSubmit: (dataList: LeadData[][], type: string) => void;
+    onSubmit: (resp: { task_id: string }, type: string) => void;
 }
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
@@ -102,7 +102,7 @@ const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit }) =>
                     type: data.type
                 }).unwrap();
 
-                onSubmit(response.company_list, data.type);
+                onSubmit(response, data.type);
             }
         } catch (err) {
             console.error('Upload error', err);

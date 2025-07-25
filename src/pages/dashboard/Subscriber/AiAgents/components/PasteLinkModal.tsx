@@ -3,13 +3,13 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
-import { useGetGoogleSheetDataMutation, type LeadData } from '@/store/api/aiApis';
+import { useGetGoogleSheetDataMutation, } from '@/store/api/aiApis';
 import { Info } from 'lucide-react';
 
 interface ModalProps {
     open: boolean;
     onClose: () => void;
-    onSubmit: (dataList: LeadData[][], type: string) => void;
+    onSubmit: (resp: { task_id: string }, type: string) => void;
 }
 
 const pasteSchema = z.object({
@@ -72,7 +72,7 @@ export const PasteLinkModal: React.FC<ModalProps> = ({ onClose, onSubmit, open }
             }).unwrap();
 
             // Pass back the company list
-            onSubmit(response.company_list, data.type);
+            onSubmit(response, data.type);
             // onClose();
         } catch (err) {
             console.error('Extraction error', err);

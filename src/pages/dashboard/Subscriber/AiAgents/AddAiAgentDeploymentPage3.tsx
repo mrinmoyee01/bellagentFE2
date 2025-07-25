@@ -5,7 +5,7 @@ import DeploySuccessModal from "./components/DeploySuccessModal";
 import { pagePaths } from "@/configs/pagePaths";
 // import { pagePaths } from "@/configs/pagePaths";
 
-const AddAiAgentDeploymentPage2 = () => {
+const AddAiAgentDeploymentPage3 = () => {
     const { id } = useParams<{ id: string }>();
 
     const { data: agentInfo, isLoading, isError } = useGetAiAgentQuery(id!, {
@@ -33,11 +33,11 @@ const AddAiAgentDeploymentPage2 = () => {
         <>
             <div className="flex items-center border-b-1 border-b-gray-200 dark:border-b-gray-700 pb-5">
                 <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Start creating AI Agents</h2>
-                <div className="ml-auto">
+                {/* <div className="ml-auto">
                     <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200 hover:dark:bg-gray-700">
                         <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
                     </button>
-                </div>
+                </div> */}
             </div>
             {!isLoading &&
                 <>
@@ -75,7 +75,7 @@ const AddAiAgentDeploymentPage2 = () => {
 
             <DeploySuccessModal
                 open={isSuccessOpen}
-                onClose={() => setIsSuccessOpen(false)}
+                onClose={() => {}}
                 onSubmit={() => navigate(pagePaths.aiAgent.list)}
             />
 
@@ -83,4 +83,4 @@ const AddAiAgentDeploymentPage2 = () => {
     );
 };
 
-export default AddAiAgentDeploymentPage2
+export default AddAiAgentDeploymentPage3

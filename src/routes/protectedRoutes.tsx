@@ -12,13 +12,12 @@ import AdminDashboardPage from "@/pages/dashboard/Admin/AdminDashboardPage";
 import CompleteProfileWizard from "@/pages/dashboard/Subscriber/CompleteProfilePage";
 import { ProfileCompletionCheck } from "@/middleware/ProfileCompletionCheck";
 import AddAiAgentDeploymentPage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentDeploymentPage";
-import AddAiAgentDeploymentPage2 from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentDeploymentPage2";
+import AddAiAgentDeploymentPage3 from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentDeploymentPage3";
 import RolePage from "@/pages/role/rolePage";
 import UserPage from "@/pages/user/userPage";
-import Dag from "@/pages/auth/Dag";
 import AuditLogsPage from "@/pages/auditLogs/auditLogsPage";
 import AddAiAgentWorkFlow1Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow1Page";
-import AddAiAgentWorkFlow2Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow2Page";
+import AddAiAgentWorkFlow3Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow3Page";
 import AiAgentLogCards3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentLogCards3";
 import AiAgentLogsTable3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentLogsTable3";
 
@@ -104,7 +103,6 @@ export const protectedRoutes: RouteObject[] = [
                     },
                     { path: "complete-profile",
                         element: <ProfileCompletionCheck> <CompleteProfileWizard /> </ProfileCompletionCheck> },
-                    { path: "dag", element: <Dag />  },
                     {
                         path: "ai-agents",
                         children: [
@@ -144,10 +142,10 @@ export const protectedRoutes: RouteObject[] = [
                                     },
 
                                     { path: "workflow-1/:id", element: <AddAiAgentWorkFlow1Page /> },
-                                    { path: "workflow-2/:id", element: <AddAiAgentWorkFlow2Page /> },
+                                    { path: "workflow-3/:id", element: <AddAiAgentWorkFlow3Page /> },
 
                                     { path: "deploy/:id", element: <AddAiAgentDeploymentPage /> },
-                                    { path: "deploy-2/:id", element: <AddAiAgentDeploymentPage2 /> },
+                                    { path: "deploy-3/:id", element: <AddAiAgentDeploymentPage3 /> },
                                 ],
                             },
                             { path: "logs-card-3/:id", element: <AiAgentLogCards3 /> },

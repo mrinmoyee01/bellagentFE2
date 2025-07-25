@@ -31,11 +31,11 @@ const AddAiAgentTemplatePage = () => {
         <>
             <div className="flex items-center border-b-1 border-b-gray-200 dark:border-b-gray-700 pb-5">
                 <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Start creating AI Agents</h2>
-                <div className="ml-auto">
+                {/* <div className="ml-auto">
                     <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200 hover:dark:bg-gray-700">
                         <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
                     </button>
-                </div>
+                </div> */}
             </div>
             <div className="flex items-start justify-center border-b-1 border-b-gray-200 dark:border-b-gray-700 py-5 gap-4">
                 <button type="button" className="py-2 px-3 min-h-11 bg-brand-500 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Select Your Agent</button>
@@ -58,16 +58,16 @@ const AddAiAgentTemplatePage = () => {
                                     <div className="flex flex-col items-center relative px-9 gap-1 min-h-30">
                                         <h2 className="text-gray-900 dark:text-white text-lg font-semibold text-center w-full"> {t.name} </h2>
                                         <span className="w-full text-gray-600 dark:text-gray-300 text-sm text-center">Lorem Ipsum Doler sit</span>
-                                        <div className="inline-flex ml-auto absolute top-0 -right-2">
+                                        {/* <div className="inline-flex ml-auto absolute top-0 -right-2">
                                             <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-700">
                                                 <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
                                             </button>
-                                        </div>
+                                        </div> */}
                                     </div>
                                     <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
                                     <div className="flex items-center gap-2">
                                         <button onClick={() => handleSelectTemplate(t)} type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Select</button>
-                                        <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Preview</button>
+                                        {/* <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Preview</button> */}
                                     </div>
                                 </div>
                             </div>

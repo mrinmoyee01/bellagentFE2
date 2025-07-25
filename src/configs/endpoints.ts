@@ -143,6 +143,7 @@ export const API_CONNECTOR_CHANNELS = {
 
 export const API_INTEGRATION_APP_PATHS = {
     GENERATE_CUSTOMER_TOKEN: { path: "/integration-app/customer-token", method: "POST" },
+    CRM_SYNC_CALLBACK: { path: "/integration-app/initiate-crm-sync ", method: "POST" },
 } as const;
 
 

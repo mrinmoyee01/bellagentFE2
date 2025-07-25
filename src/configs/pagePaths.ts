@@ -20,10 +20,10 @@ export const pagePaths = {
         addPersona: (id: string) => `/dashboard/subscriber/ai-agents/add/persona/${id}`,
 
         addWorkflow1: (id: string, templateId: string) => `/dashboard/subscriber/ai-agents/add/workflow-1/${id}?templateId=${templateId}`,
-        addWorkflow2: (id: string, templateId: string) => `/dashboard/subscriber/ai-agents/add/workflow-2/${id}?templateId=${templateId}`,
+        addWorkflow3: (id: string, templateId: string) => `/dashboard/subscriber/ai-agents/add/workflow-3/${id}?templateId=${templateId}`,
         
         addDeployment: (id: string | number) => `/dashboard/subscriber/ai-agents/add/deploy/${id}`,
-        addDeployment2: (id: string | number) => `/dashboard/subscriber/ai-agents/add/deploy-2/${id}`,
+        addDeployment3: (id: string | number) => `/dashboard/subscriber/ai-agents/add/deploy-3/${id}`,
 
         showLogCard3: (id: string | number) => `/dashboard/subscriber/ai-agents/logs-card-3/${id}`,
         showLogsTable3: (id: string | number) => `/dashboard/subscriber/ai-agents/logs-table-3/${id}`,
