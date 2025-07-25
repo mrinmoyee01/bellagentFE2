@@ -52,7 +52,7 @@ const ALL_MODAL_TYPES = {
 export type ModalTypes = typeof ALL_MODAL_TYPES[keyof typeof ALL_MODAL_TYPES];
 
 
-const AddAiAgentWorkFlow2Page = () => {
+const AddAiAgentWorkFlow3Page = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const templateId = new URLSearchParams(location.search).get("templateId")!;
@@ -709,4 +709,4 @@ const AddAiAgentWorkFlow2Page = () => {
     );
 };
 
-export default AddAiAgentWorkFlow2Page;
+export default AddAiAgentWorkFlow3Page;

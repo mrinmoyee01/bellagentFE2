@@ -5,7 +5,7 @@ import DeploySuccessModal from "./components/DeploySuccessModal";
 import { pagePaths } from "@/configs/pagePaths";
 // import { pagePaths } from "@/configs/pagePaths";
 
-const AddAiAgentDeploymentPage2 = () => {
+const AddAiAgentDeploymentPage3 = () => {
     const { id } = useParams<{ id: string }>();
 
     const { data: agentInfo, isLoading, isError } = useGetAiAgentQuery(id!, {
@@ -83,4 +83,4 @@ const AddAiAgentDeploymentPage2 = () => {
     );
 };
 
-export default AddAiAgentDeploymentPage2
+export default AddAiAgentDeploymentPage3
