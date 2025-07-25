@@ -31,6 +31,7 @@ import { useCreateAgentNodeMutation } from '@/store/api/agentNodeApi';
 import DeploySuccessModal from './components/DeploySuccessModal';
 // import MapCrmModal from './components/MapCrmModal';
 import { NODE_STATUS, predefinedCustomChannels } from '@/helpers/constants';
+import { toast } from 'react-toastify';
 
 const template1ChannelKeys = [
     'whatsapp',
@@ -141,6 +142,8 @@ const AddAiAgentWorkFlow1Page = () => {
                 onThreeDots: () => {
                     if (nodeStatusRef.current.inputChannel)
                         setDialogStates((d) => ({ ...d, configure: true }))
+                    else toast.warning("Please complete the previous step before proceeding.");
+
                 },
             },
             className: 'configure-your-ai-analyzer'
@@ -155,6 +158,7 @@ const AddAiAgentWorkFlow1Page = () => {
                 text: '', onThreeDots: () => {
                     if (nodeStatusRef.current.configure)
                         setDialogStates((d) => ({ ...d, crm: true }))
+                    else toast.warning("Please complete the previous step before proceeding.");
                 },
             },
             className: 'automate-crm-record'
@@ -170,6 +174,7 @@ const AddAiAgentWorkFlow1Page = () => {
                 onThreeDots: () => {
                     if (nodeStatusRef.current.crm)
                         setDialogStates((d) => ({ ...d, qualified: true }))
+                    else toast.warning("Please complete the previous step before proceeding.");
                 },
             },
             className: 'qualified-lead-conversion'
@@ -184,7 +189,7 @@ const AddAiAgentWorkFlow1Page = () => {
                 onThreeDots: async () => {
                     if (nodeStatusRef.current.qualified) {
                         navigate(`${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
-                    }
+                    } else toast.warning("Please complete the previous step before proceeding.");
                 },
             },
             className: 'deployment'
@@ -537,7 +542,7 @@ const AddAiAgentWorkFlow1Page = () => {
                             nodeOrder: 2,
                             isActive: true,
                             config: {
-                                prompt ,
+                                prompt,
                                 formData,
                             }
                         }).unwrap();

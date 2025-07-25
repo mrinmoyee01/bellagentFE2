@@ -26,6 +26,7 @@ import { useAnalyzeCompaniesLeadMutation, useCheckAnalyzeCompaniesLeadStatusQuer
 import CandidateLinkedInProfileFieldSelection, { type FieldOption } from './components/CandidateLinkedInProfileFieldSelection';
 import CompanyLinkedInProfileFieldSelection from './components/CompanyLinkedInProfileFieldSelection';
 import DataProcessingLoaderModal from './components/DataProcessingLoaderModal';
+import { toast } from "react-toastify";
 
 
 const ALL_MODAL_TYPES = {
@@ -146,6 +147,8 @@ const AddAiAgentWorkFlow2Page = () => {
                     if ((UPLOAD_GOOGLE_SHEET || MANNUAL_ENTRY || PASTE_LINK) && PREVIEW_LEADS) {
                         if (dataTypeRef.current === 'Person Profile') setModal({ type: ALL_MODAL_TYPES.CANDIDATE_PROFILE_FIELDS })
                         else if (dataTypeRef.current === 'Business Profile') setModal({ type: ALL_MODAL_TYPES.COMPANY_PROFILE_FIELDS })
+                    } else {
+                        toast.warning("Please complete the previous step before proceeding.");
                     }
                 },
                 status: NODE_STATUS.PENDING,
@@ -163,6 +166,8 @@ const AddAiAgentWorkFlow2Page = () => {
                     const { CANDIDATE_PROFILE_FIELDS, COMPANY_PROFILE_FIELDS } = modalStatusRef.current
                     if (COMPANY_PROFILE_FIELDS || CANDIDATE_PROFILE_FIELDS) {
                         setModal({ type: ALL_MODAL_TYPES.SCORING_WITH_AI })
+                    } else {
+                        toast.warning("Please complete the previous step before proceeding.");
                     }
                 },
                 status: NODE_STATUS.PENDING,
@@ -180,6 +185,8 @@ const AddAiAgentWorkFlow2Page = () => {
                     const { SCORING_WITH_AI } = modalStatusRef.current
                     if (SCORING_WITH_AI) {
                         setModal({ type: ALL_MODAL_TYPES.SYNC_CRM })
+                    } else {
+                        toast.warning("Please complete the previous step before proceeding.");
                     }
                 },
                 status: NODE_STATUS.PENDING,
@@ -194,10 +201,11 @@ const AddAiAgentWorkFlow2Page = () => {
                 text: '',
                 label: 'Deploy',
                 onThreeDots: async () => {
-
                     const { SYNC_CRM } = modalStatusRef.current
                     if (SYNC_CRM) {
                         navigate(pagePaths.aiAgent.addDeployment2(id!));
+                    } else {
+                        toast.warning("Please complete the previous step before proceeding.");
                     }
                 },
             },
