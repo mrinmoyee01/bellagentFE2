@@ -5,6 +5,7 @@ import { Dialog, DialogTitle, DialogContent, } from '@mui/material';
 interface ModalProps {
     open: boolean;
     onClose: () => void;
+    onSubmit: (businessFunction: string, useCaseType: string) => void;
 }
 
 const useCaseData: Record<string, { types: string[]; actions: Record<string, string> }> = {
@@ -71,9 +72,17 @@ const useCaseData: Record<string, { types: string[]; actions: Record<string, str
     },
 };
 
-const UseCaseModal: React.FC<ModalProps> = ({ onClose, open }) => {
+const UseCaseModal: React.FC<ModalProps> = ({ onClose, open, onSubmit }) => {
     const [businessFunction, setBusinessFunction] = useState<string>('');
     const [useCaseType, setUseCaseType] = useState<string>('');
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!businessFunction || !useCaseType) return;
+        onSubmit(businessFunction, useCaseType);
+        setBusinessFunction('');
+        setUseCaseType('');
+    };
 
     return (
         <Dialog
@@ -89,7 +98,7 @@ const UseCaseModal: React.FC<ModalProps> = ({ onClose, open }) => {
         >
             <DialogTitle>Use Case</DialogTitle>
             <DialogContent>
-                <form noValidate>
+                <form noValidate onSubmit={handleSubmit}>
                     {/* 4. Business Function dropdown */}
                     <FormControl fullWidth margin="normal">
                         <InputLabel id="business-function-label">Business Function</InputLabel>
@@ -136,6 +145,7 @@ const UseCaseModal: React.FC<ModalProps> = ({ onClose, open }) => {
                     <div className="flex justify-center mt-8">
                         <button
                             type="submit"
+                            disabled={!(businessFunction && useCaseType)}
                             className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
                         > Submit </button>
                     </div>

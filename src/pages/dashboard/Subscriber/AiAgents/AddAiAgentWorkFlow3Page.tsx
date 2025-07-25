@@ -32,6 +32,7 @@ import UseCaseModal from './components/UseCaseModal';
 
 const ALL_MODAL_TYPES = {
 
+    USE_CASE: 'USE_CASE',
     PASTE_LINK: 'PASTE_LINK',
     MANNUAL_ENTRY: 'MANNUAL_ENTRY',
     UPLOAD_GOOGLE_SHEET: 'UPLOAD_GOOGLE_SHEET',
@@ -75,6 +76,7 @@ const AddAiAgentWorkFlow3Page = () => {
         MANNUAL_ENTRY: false,
         UPLOAD_GOOGLE_SHEET: false,
         CONNECT_CRM: false,
+        USE_CASE: false,
 
         PREVIEW_LEADS: false,
         COMPANY_PROFILE_FIELDS: false,
@@ -123,14 +125,9 @@ const AddAiAgentWorkFlow3Page = () => {
             data: {
                 label: 'Loads Prospects',
                 text: '',
-                dropdownOptions: [
-                    { label: 'Upload a file', onClick: () => setModal({ type: ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET }) },
-                    { label: 'Paste a link', onClick: () => setModal({ type: ALL_MODAL_TYPES.PASTE_LINK }) },
-                    { label: 'Connect a CRM', onClick: () => setModal({ type: ALL_MODAL_TYPES.CONNECT_CRM }) },
-                    { label: 'Manual Entry', onClick: () => setModal({ type: ALL_MODAL_TYPES.MANNUAL_ENTRY }) },
-                ],
+                dropdownOptions: [],
                 onThreeDots: () => {
-                    console.log('dropdwon selected')
+                    setModal({ type: ALL_MODAL_TYPES.USE_CASE });
                 },
                 status: NODE_STATUS.PENDING,
             },
@@ -706,7 +703,33 @@ const AddAiAgentWorkFlow3Page = () => {
 
             <DataProcessingLoaderModal open={modal.type === ALL_MODAL_TYPES.PROGRESS_LOADER} onClose={() => setModal({})} progress={taskProgress} />
 
-            <UseCaseModal open={true} onClose={() => { }} />
+            <UseCaseModal
+                open={modal.type === ALL_MODAL_TYPES.USE_CASE}
+                onClose={() => setModal({})}
+                onSubmit={(businessFunction, useCaseType) => {
+                    console.log({ businessFunction, useCaseType })
+                    setCompletedModals(prev => ({ ...prev, USE_CASE: true }));
+                    setModal({});
+                    setNodes(nodes =>
+                        nodes.map(n => {
+                            if (n.id !== '1') return n;
+                            return {
+                                ...n,
+                                data: {
+                                    ...n.data,
+                                    dropdownOptions: [
+                                        { label: 'Upload a file', onClick: () => setModal({ type: ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET }) },
+                                        { label: 'Paste a link', onClick: () => setModal({ type: ALL_MODAL_TYPES.PASTE_LINK }) },
+                                        { label: 'Connect a CRM', onClick: () => setModal({ type: ALL_MODAL_TYPES.CONNECT_CRM }) },
+                                        { label: 'Manual Entry', onClick: () => setModal({ type: ALL_MODAL_TYPES.MANNUAL_ENTRY }) },
+                                    ]
+                                }
+                            };
+                        })
+                    );
+                }}
+            />
+
 
 
         </ReactFlowProvider>
