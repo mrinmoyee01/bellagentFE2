@@ -27,6 +27,7 @@ import CandidateLinkedInProfileFieldSelection, { type FieldOption } from './comp
 import CompanyLinkedInProfileFieldSelection from './components/CompanyLinkedInProfileFieldSelection';
 import DataProcessingLoaderModal from './components/DataProcessingLoaderModal';
 import { toast } from "react-toastify";
+import UseCaseModal from './components/UseCaseModal';
 
 
 const ALL_MODAL_TYPES = {
@@ -389,6 +390,7 @@ const AddAiAgentWorkFlow3Page = () => {
                 </div>
             )}
 
+            <UseCaseModal open={true} onClose={() => { }} />
 
             <UploadGoogleSheet
                 open={modal.type === ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET}
