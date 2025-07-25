@@ -203,7 +203,7 @@ const AddAiAgentWorkFlow3Page = () => {
                 onThreeDots: async () => {
                     const { SYNC_CRM } = modalStatusRef.current
                     if (SYNC_CRM) {
-                        navigate(pagePaths.aiAgent.addDeployment2(id!));
+                        navigate(pagePaths.aiAgent.addDeployment3(id!));
                     } else {
                         toast.warning("Please complete the previous step before proceeding.");
                     }
