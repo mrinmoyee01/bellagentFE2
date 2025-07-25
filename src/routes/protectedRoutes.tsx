@@ -15,7 +15,6 @@ import AddAiAgentDeploymentPage from "@/pages/dashboard/Subscriber/AiAgents/AddA
 import AddAiAgentDeploymentPage2 from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentDeploymentPage2";
 import RolePage from "@/pages/role/rolePage";
 import UserPage from "@/pages/user/userPage";
-import Dag from "@/pages/auth/Dag";
 import AuditLogsPage from "@/pages/auditLogs/auditLogsPage";
 import AddAiAgentWorkFlow1Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow1Page";
 import AddAiAgentWorkFlow2Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow2Page";
@@ -104,7 +103,6 @@ export const protectedRoutes: RouteObject[] = [
                     },
                     { path: "complete-profile",
                         element: <ProfileCompletionCheck> <CompleteProfileWizard /> </ProfileCompletionCheck> },
-                    { path: "dag", element: <Dag />  },
                     {
                         path: "ai-agents",
                         children: [
