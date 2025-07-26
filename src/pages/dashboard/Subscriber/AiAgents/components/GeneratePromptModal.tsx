@@ -122,13 +122,15 @@ const GeneratePromptModal: React.FC<ModalProps> = ({ open, onClose, selectedUseC
                         )}
                     />
 
-                    {/* Action Execution */}
-                    {selectedType && (
-                        <>
-                            <Typography variant="body2" sx={{ mt: 2 }}>
-                                <span style={{ fontWeight: 'bold' }}> Action : </span> {selectedType.description}
-                            </Typography>
-                        </>
+                    {selectedType?.prompt && (
+                        <Typography
+                            variant="body2"
+                            component="pre"
+                            sx={{ mt: 2, p: 2, bgcolor: 'grey.100', whiteSpace: 'pre-wrap', fontFamily: 'monospace' }}
+                        >
+                            <strong>AI Prompt (Template):</strong>{'\n'}
+                            {selectedType.prompt}
+                        </Typography>
                     )}
 
                     {/* Submit Button */}
