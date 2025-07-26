@@ -284,7 +284,8 @@ const AddAiAgentWorkFlow3Page = () => {
 
                 if (percent === 100) {
                     clearInterval(intervalId);
-                    setEnrichedDataList(result?.outputData?.enrichedCompanies || []);
+                    console.log("Node run completed:", result);
+                    setEnrichedDataList(result?.data?.outputData?.enrichedCompanies || []);
                     setModal({ type: ALL_MODAL_TYPES.COMPANY_LIST_TABLE_WITH_DETAILS });
                     setCompletedModals(prev => ({ ...prev, COMPANY_PROFILE_FIELDS: true }));
                     setNodes(prevNodes =>

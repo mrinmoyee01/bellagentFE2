@@ -31,6 +31,9 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
     selectedFields,
 }) => {
 
+    console.log("Selected Fields:", selectedFields);
+    console.log("Data:", data);
+
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [expandedCells, setExpandedCells] = useState<Record<string, boolean>>({});
     const toggleCell = (id: string) =>
