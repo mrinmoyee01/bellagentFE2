@@ -18,6 +18,7 @@ import { useForm, Controller, type SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useCaseData } from '@/helpers/constants';
+import { useUpdatePromptMutation } from '@/store/api/aiApis';
 
 
 interface ModalProps {
@@ -29,12 +30,14 @@ interface ModalProps {
 const schema = z.object({
     businessFunction: z.string().nonempty('Please select a Business Function'),
     useCaseType: z.string().nonempty('Please select a Use Case Type'),
+    instruction: z.string().nonempty('Please enter an instruction'),
 });
 
 type FormValues = z.infer<typeof schema>;
 
 
 const GeneratePromptModal: React.FC<ModalProps> = ({ open, onClose, selectedUseCase }) => {
+    const [updatePrompt, { isLoading: isUpdating }] = useUpdatePromptMutation();
     const {
         control,
         handleSubmit,
@@ -46,12 +49,12 @@ const GeneratePromptModal: React.FC<ModalProps> = ({ open, onClose, selectedUseC
         defaultValues: {
             businessFunction: selectedUseCase?.businessFunction ?? '',
             useCaseType: selectedUseCase?.useCaseType ?? '',
+            instruction: '',
         },
     });
 
     const [editing, setEditing] = useState(false)
     const [askUpdate, setAskUpdate] = useState(true)
-    const [instruction, setInstruction] = useState('')
 
     // Watch selections
     const bfKey = watch('businessFunction');
@@ -59,8 +62,22 @@ const GeneratePromptModal: React.FC<ModalProps> = ({ open, onClose, selectedUseC
     const selectedBF = useCaseData.find((bf) => bf.key === bfKey);
     const selectedType = selectedBF?.types.find((t) => t.key === ucKey);
 
-    const onSubmitInternal: SubmitHandler<FormValues> = () => {
-        reset();
+    const [currentPrompt, setCurrentPrompt] = useState(selectedType?.prompt ?? '');
+
+
+    const onGenerate: SubmitHandler<FormValues> = async ({ instruction, businessFunction, useCaseType }) => {
+        try {
+            const { newPrompt } = await updatePrompt({
+                oldPrompt: currentPrompt,
+                userInstruction: instruction,
+            }).unwrap();
+            setCurrentPrompt(newPrompt);
+            setEditing(false);
+            setAskUpdate(true);
+            reset({ businessFunction, useCaseType, instruction: '' });
+        } catch (err) {
+            console.error('Failed to update prompt', err);
+        }
     };
 
     return (
@@ -77,7 +94,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({ open, onClose, selectedUseC
         >
             <DialogTitle>Generate Prompt </DialogTitle>
             <DialogContent>
-                <form noValidate onSubmit={handleSubmit(onSubmitInternal)}>
+                <form onSubmit={handleSubmit(onGenerate)} noValidate>
                     {/* Business Function */}
                     <Controller
                         name="businessFunction"
@@ -129,14 +146,14 @@ const GeneratePromptModal: React.FC<ModalProps> = ({ open, onClose, selectedUseC
                         )}
                     />
 
-                    {selectedType?.prompt && (
+                    {currentPrompt && (
                         <Typography
                             variant="body2"
                             component="pre"
                             sx={{ mt: 2, p: 2, bgcolor: 'grey.100', whiteSpace: 'pre-wrap', fontFamily: 'monospace' }}
                         >
                             <strong>AI Prompt (Template):</strong>{'\n'}
-                            {selectedType.prompt}
+                            {currentPrompt}
                         </Typography>
                     )}
 
@@ -155,22 +172,36 @@ const GeneratePromptModal: React.FC<ModalProps> = ({ open, onClose, selectedUseC
                     )}
 
                     {editing && (
-                        <Box>
-                            <TextField
-                                label="Your instruction"
-                                multiline
-                                fullWidth
-                                minRows={3}
-                                value={instruction}
-                                onChange={e => setInstruction(e.target.value)}
-                                placeholder="E.g. please make it more concise"
+                        <Box >
+                            <Controller
+                                name="instruction"
+                                control={control}
+                                render={({ field }) => (
+                                    <TextField
+                                        {...field}
+                                        label="Your instruction"
+                                        multiline
+                                        fullWidth
+                                        minRows={3}
+                                        placeholder="E.g. please make it more concise"
+                                        error={!!errors.instruction}
+                                        helperText={errors.instruction?.message}
+                                        sx={{ mt: 2 }}
+                                    />
+                                )}
                             />
-                            <Box textAlign="right" sx={{ mt: 1 }}>
+                            <Stack direction="row" spacing={1} justifyContent="flex-end" sx={{ mt: 2 }}>
+                                <Button variant="outlined" onClick={() => { setEditing(false); setAskUpdate(true); reset({ ...watch(), instruction: '' }); }}>
+                                    Cancel
+                                </Button>
                                 <Button
+                                    type="submit"
                                     variant="contained"
-                                    disabled={!instruction.trim()}
-                                > Generate Prompt </Button>
-                            </Box>
+                                    disabled={isUpdating}
+                                >
+                                    {isUpdating ? 'Updating…' : 'Generate Prompt'}
+                                </Button>
+                            </Stack>
                         </Box>
                     )}
 
