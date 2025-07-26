@@ -272,3 +272,103 @@ export const companyFieldsInCrm = {
         { label: 'Industry', value: 'industry', fieldType: 'string' },
     ]
 };
+
+
+export const useCaseData = [
+    {
+        key: 'sales_intelligence',
+        label: 'Sales Intelligence',
+        types: [
+            {
+                key: 'decision_maker_mapping',
+                label: 'Decision-Maker Mapping',
+                description:
+                    'The AI will tag the profile as a decision-maker based on their role, title, and alignment with your Ideal Customer Profile (ICP), such as seniority level and industry.',
+            },
+            {
+                key: 'meeting_prep_dossiers',
+                label: 'Meeting Prep Dossiers',
+                description:
+                    'The AI will generate a concise summary based on the profile shared for the upcoming meeting, highlighting relevant details such as the person’s role, experience, and key skills.',
+            },
+            {
+                key: 'personalised_outreach_templates',
+                label: 'Personalised Outreach Templates',
+                description:
+                    'The AI will generate a personalized outreach message based on the profile data, referencing the person’s role or expertise, and suggesting a meeting or call to discuss your product or service.',
+            },
+            {
+                key: 'ideal_customer_profile_refinement',
+                label: 'Ideal Customer Profile Refinement',
+                description:
+                    'The AI will assess the profile against your Ideal Customer Profile (ICP) criteria, including industry, role, and location, and tag it as “ICP Fit” or “Not Fit” accordingly.',
+            },
+        ],
+    },
+    {
+        key: 'talent_acquisition',
+        label: 'Talent Acquisition',
+        types: [
+            {
+                key: 'passive_candidate_fit_tagging',
+                label: 'Passive Candidate Fit Tagging',
+                description:
+                    'The AI will evaluate the candidate’s profile against the job description criteria and tag it as “Fit” or “Not Fit” based on their experience, skills, and qualifications.',
+            },
+            {
+                key: 'interview_prep_dossiers',
+                label: 'Interview Prep Dossiers',
+                description:
+                    'The AI will generate a summary of the candidate’s profile for the interviewer, including their current role, relevant experience, and key skills or certifications.',
+            },
+            {
+                key: 'team_fit_analysis',
+                label: 'Team-Fit Analysis',
+                description:
+                    'The AI will assess the candidate’s profile to determine their cultural fit with your company’s values, tagging them as “Cultural Fit” or “Not Fit” based on alignment.',
+            },
+        ],
+    },
+    {
+        key: 'product_research',
+        label: 'Product Research',
+        types: [
+            {
+                key: 'competitor_feature_landscape',
+                label: 'Competitor Feature Landscape',
+                description:
+                    'The AI will generate a concise summary of the company, outlining key information such as their specialties, market position, and product offerings.',
+            },
+            {
+                key: 'integration_opportunity_discovery',
+                label: 'Integration Opportunity Discovery',
+                description:
+                    'The AI will evaluate the company’s product offerings and identify potential integration opportunities with your own product suite or services.',
+            },
+        ],
+    },
+    {
+        key: 'operations_intelligence',
+        label: 'Operations Intelligence',
+        types: [
+            {
+                key: 'vendor_partner_vetting',
+                label: 'Vendor & Partner Vetting',
+                description:
+                    'The AI will generate a risk profile for the vendor, including their company size, funding stage, and overall stability to assess their suitability as a partner.',
+            },
+        ],
+    },
+    {
+        key: 'marketing_insights',
+        label: 'Marketing Insights',
+        types: [
+            {
+                key: 'abm_target_list_prioritisation',
+                label: 'ABM Target List Prioritisation',
+                description:
+                    'The AI will evaluate accounts based on your Ideal Customer Profile (ICP) criteria and prioritize them for your Account-Based Marketing (ABM) campaign.\n\nPlease upload LinkedIn Business Profile data in the next node.',
+            },
+        ],
+    },
+];

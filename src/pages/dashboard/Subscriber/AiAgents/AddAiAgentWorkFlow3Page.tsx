@@ -28,6 +28,7 @@ import CompanyLinkedInProfileFieldSelection from './components/CompanyLinkedInPr
 import DataProcessingLoaderModal from './components/DataProcessingLoaderModal';
 import { toast } from "react-toastify";
 import UseCaseModal from './components/UseCaseModal';
+import GeneratePromptModal from './components/GeneratePromptModal';
 
 
 const ALL_MODAL_TYPES = {
@@ -752,6 +753,8 @@ const AddAiAgentWorkFlow3Page = () => {
                     );
                 }}
             />
+
+            <GeneratePromptModal open={true} onClose={() => { }} />
 
 
 
