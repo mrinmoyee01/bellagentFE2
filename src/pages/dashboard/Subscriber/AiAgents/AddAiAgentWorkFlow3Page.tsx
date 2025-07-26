@@ -775,7 +775,7 @@ const AddAiAgentWorkFlow3Page = () => {
                 selectionType={dataType}
             />}
 
-            <DataProcessingLoaderModal open={modal.type === ALL_MODAL_TYPES.PROGRESS_LOADER} onClose={() => setModal({})} progress={taskProgress} />
+            <DataProcessingLoaderModal open={modal.type === ALL_MODAL_TYPES.PROGRESS_LOADER} onClose={() => { }} progress={taskProgress} />
 
             <UseCaseModal
                 open={modal.type === ALL_MODAL_TYPES.USE_CASE}
