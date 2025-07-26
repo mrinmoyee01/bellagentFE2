@@ -13,7 +13,7 @@ import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
 import introJs from "intro.js";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 import { useGenerateCustomerTokenMutation, useCrmSyncCallbackMutation } from '@/store/api/integrationAppApi';
-import { useCreateAgentNodeMutation } from '@/store/api/agentNodeApi';
+import { useCreateAgentNodeMutation, useCheckFlowNodeRunStatusQuery } from '@/store/api/agentNodeApi';
 import MapCrmModal from './components/MapCrmModal';
 import { NODE_STATUS } from '@/helpers/constants';
 import { EnrichWithLinkedInInsightTableModal } from './components/EnrichWithLinkedInInsightTableModal';
@@ -62,8 +62,16 @@ const AddAiAgentWorkFlow3Page = () => {
     const templateId = new URLSearchParams(location.search).get("templateId")!;
     const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
     const [crmSyncCallback] = useCrmSyncCallbackMutation();
+    const [nodeRunId, setNodeRunId] = useState('')
+
 
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
+    const { data: _flowNodeStatus, refetch: checkFlowNodeRunStatus } = useCheckFlowNodeRunStatusQuery(nodeRunId, {
+        skip: !nodeRunId,
+    });
+
+
+
     const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([])
     const [dataType, setDataType] = useState('')
     const [customerToken, setCustomerToken] = useState('')
@@ -255,6 +263,7 @@ const AddAiAgentWorkFlow3Page = () => {
                     clearInterval(intervalId);
                     setPreviewLeadData(statusRes.company_list);
                     setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS });
+                    setTaskId(null)
                 }
             }, 5000);
         }
@@ -263,6 +272,38 @@ const AddAiAgentWorkFlow3Page = () => {
         };
 
     }, [modal.type, taskId]);
+
+    useEffect(() => {
+        let intervalId: NodeJS.Timeout;
+
+        if (modal.type === ALL_MODAL_TYPES.PROGRESS_LOADER && nodeRunId) {
+            intervalId = setInterval(async () => {
+                const result = await checkFlowNodeRunStatus().unwrap();
+                const percent = result?.data?.percentage ?? 0;
+                setTaskProgress(percent);
+
+                if (percent === 100) {
+                    clearInterval(intervalId);
+                    setEnrichedDataList(result?.outputData?.enrichedCompanies || []);
+                    setModal({ type: ALL_MODAL_TYPES.COMPANY_LIST_TABLE_WITH_DETAILS });
+                    setCompletedModals(prev => ({ ...prev, COMPANY_PROFILE_FIELDS: true }));
+                    setNodes(prevNodes =>
+                        prevNodes.map(node =>
+                            node.id === '2'
+                                ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
+                                : node
+                        )
+                    );
+                    setNodeRunId('')
+                }
+            }, 5000);
+        }
+
+        return () => {
+            if (intervalId) clearInterval(intervalId);
+        };
+    }, [modal.type, nodeRunId]);
+
 
     useEffect(() => {
         loadChannels();
@@ -538,8 +579,12 @@ const AddAiAgentWorkFlow3Page = () => {
                             dataFetchType: 'user'
                         },
                     }).unwrap();
-                    setEnrichedDataList(resp.data)
-                    setModal({ type: ALL_MODAL_TYPES.COMPANY_LIST_TABLE_WITH_DETAILS })
+                    // setEnrichedDataList(resp.data)
+                    // setModal({ type: ALL_MODAL_TYPES.COMPANY_LIST_TABLE_WITH_DETAILS })
+                    setNodeRunId(resp.nodeRunId);
+                    setTaskProgress(0);
+                    setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER })
+
                     setCompletedModals(prev => ({ ...prev, CANDIDATE_PROFILE_FIELDS: true }))
                     setNodes(prevNodes =>
                         prevNodes.map(node =>
@@ -548,6 +593,7 @@ const AddAiAgentWorkFlow3Page = () => {
                                 : node
                         )
                     );
+
                 }}
             />
 
@@ -568,8 +614,9 @@ const AddAiAgentWorkFlow3Page = () => {
                             dataFetchType: 'company'
                         },
                     }).unwrap();
-                    setEnrichedDataList(resp.data)
-                    setModal({ type: ALL_MODAL_TYPES.COMPANY_LIST_TABLE_WITH_DETAILS })
+                    setNodeRunId(resp.nodeRunId);
+                    setTaskProgress(0);
+                    setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
                     setCompletedModals(prev => ({ ...prev, COMPANY_PROFILE_FIELDS: true }))
                     setNodes(prevNodes =>
                         prevNodes.map(node =>

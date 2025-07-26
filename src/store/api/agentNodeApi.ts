@@ -114,6 +114,18 @@ export const agentNodeApi = apiSlice.injectEndpoints({
             ],
         }),
 
+        checkFlowNodeRunStatus: builder.query<any, string>({
+            query: (nodeRunId) => ({
+                url: API_AGENT_NODE_PATHS.CHECK_NODE_RUN_STATUS(nodeRunId).path,
+                method: API_AGENT_NODE_PATHS.CHECK_NODE_RUN_STATUS(nodeRunId).method,
+            }),
+            // Enable polling
+            keepUnusedDataFor: 0, // Don't cache the data
+            providesTags: (_res, _err, nodeRunId) => [
+                { type: "AgentNode" as const, id: nodeRunId },
+            ],
+        }),
+
     }),
 });
 
@@ -127,4 +139,6 @@ export const {
 
     useGetCrmSyncNodesByAgentQuery,
     useGetEnrichedCompaniesForAgentNodeQuery,
+
+    useCheckFlowNodeRunStatusQuery,
 } = agentNodeApi;
