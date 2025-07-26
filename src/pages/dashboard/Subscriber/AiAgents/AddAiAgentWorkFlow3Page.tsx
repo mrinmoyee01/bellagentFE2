@@ -64,6 +64,7 @@ const AddAiAgentWorkFlow3Page = () => {
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
     const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([])
     const [dataType, setDataType] = useState('')
+    const [customerToken, setCustomerToken] = useState('')
     const [crmData, setCrmData] = useState<Connection | undefined>()
     const [selectedCRM, setSelectedCRM] = useState('')
     const [selectedProfileFields, setSelectedProfileFields] = useState<
@@ -110,6 +111,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
     const fetchToken = useCallback(async (): Promise<string> => {
         const { token } = await generateToken({ customerId: id! }).unwrap();
+        setCustomerToken(token)
         return token;
     }, [id, generateToken])
 
@@ -597,6 +599,26 @@ const AddAiAgentWorkFlow3Page = () => {
                 dataType={dataType}
                 onSubmit={async (prompt) => {
                     try {
+                        createAgentNode({
+                            templateId,
+                            agentId: id!,
+                            nodeOrder: 3,
+                            isActive: true,
+                            nodeCatalogKey: "template_3_let_ai_summarize_and_score_company",
+                            config: {
+                                isRunTimeProcess: true,
+                                data: {
+                                    message_data: enrichedDataList.filter((s: any) => !!s.enrichedData),
+                                    selected_field: Object
+                                        .entries(selectedProfileFields)
+                                        .filter(([, section]) => section.enabled)
+                                        .flatMap(([, section]) => section.selected.map(s => s.key)),
+                                    prompt,
+                                },
+                                api_url: "https://py-staging.bellagent.ai/api/v1/multiple-companies-lead",
+                            },
+                        }).unwrap();
+
                         const resp = await analyzeCompaniesLead({
                             prompt,
                             selected_field: Object
@@ -679,7 +701,8 @@ const AddAiAgentWorkFlow3Page = () => {
                                 crmData: crmData,
                                 crm: selectedCRM,
                                 syncDataSet: mapping,
-                                profileType: dataType
+                                profileType: dataType,
+                                CustomerToken: customerToken,
                             },
                         }).unwrap();
                         setNodes(prevNodes =>
