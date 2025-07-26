@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
     Dialog,
     DialogTitle,
@@ -10,6 +10,9 @@ import {
     Typography,
     Button,
     FormHelperText,
+    Box,
+    Stack,
+    TextField,
 } from '@mui/material';
 import { useForm, Controller, type SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -45,6 +48,10 @@ const GeneratePromptModal: React.FC<ModalProps> = ({ open, onClose, selectedUseC
             useCaseType: selectedUseCase?.useCaseType ?? '',
         },
     });
+
+    const [editing, setEditing] = useState(false)
+    const [askUpdate, setAskUpdate] = useState(true)
+    const [instruction, setInstruction] = useState('')
 
     // Watch selections
     const bfKey = watch('businessFunction');
@@ -131,6 +138,40 @@ const GeneratePromptModal: React.FC<ModalProps> = ({ open, onClose, selectedUseC
                             <strong>AI Prompt (Template):</strong>{'\n'}
                             {selectedType.prompt}
                         </Typography>
+                    )}
+
+                    {askUpdate && !editing && (
+                        <Box>
+                            <Typography>Do you want to update the prompt?</Typography>
+                            <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
+                                <Button variant="outlined" onClick={() => setEditing(true)}>
+                                    Yes
+                                </Button>
+                                <Button variant="outlined" onClick={() => setAskUpdate(false)}>
+                                    No
+                                </Button>
+                            </Stack>
+                        </Box>
+                    )}
+
+                    {editing && (
+                        <Box>
+                            <TextField
+                                label="Your instruction"
+                                multiline
+                                fullWidth
+                                minRows={3}
+                                value={instruction}
+                                onChange={e => setInstruction(e.target.value)}
+                                placeholder="E.g. please make it more concise"
+                            />
+                            <Box textAlign="right" sx={{ mt: 1 }}>
+                                <Button
+                                    variant="contained"
+                                    disabled={!instruction.trim()}
+                                > Generate Prompt </Button>
+                            </Box>
+                        </Box>
                     )}
 
                     {/* Submit Button */}
