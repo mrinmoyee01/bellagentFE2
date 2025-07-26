@@ -33,6 +33,14 @@ export interface CompaniesLeadResponse {
     enriched_companies: any[];
 }
 
+export interface UpdatePromptRequest {
+    oldPrompt: string;
+    userInstruction: string;
+}
+export interface UpdatePromptResponse {
+    newPrompt: string;
+}
+
 export const masterDataApi = aiApiSlice.injectEndpoints({
     endpoints: (builder) => ({
 
@@ -60,11 +68,7 @@ export const masterDataApi = aiApiSlice.injectEndpoints({
             CompaniesLeadResponse,
             CompaniesLeadRequest
         >({
-            query: (body) => ({
-                url: "/multiple-companies-lead",
-                method: "POST",
-                body,
-            }),
+            query: (body) => ({ url: "/multiple-companies-lead", method: "POST", body, }),
         }),
 
 
@@ -72,12 +76,16 @@ export const masterDataApi = aiApiSlice.injectEndpoints({
             query: (id) => ({ url: `/extract-companies/status/${id}`, method: "GET", }),
         }),
 
+        updatePrompt: builder.mutation<UpdatePromptResponse, UpdatePromptRequest>({
+            query: (body) => ({ url: '/update-prompt', method: 'POST', body, }),
+        }),
+
     }),
 });
 
 export const {
-
     useGetGoogleSheetDataMutation,
     useAnalyzeCompaniesLeadMutation,
     useCheckAnalyzeCompaniesLeadStatusQuery,
+    useUpdatePromptMutation,
 } = masterDataApi;
