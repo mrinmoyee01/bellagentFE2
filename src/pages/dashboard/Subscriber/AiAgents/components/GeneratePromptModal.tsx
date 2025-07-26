@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import {
     Dialog,
     DialogTitle,
@@ -16,9 +16,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useCaseData } from '@/helpers/constants';
 
+
 interface ModalProps {
     open: boolean;
     onClose: () => void;
+    selectedUseCase: { businessFunction?: string; useCaseType?: string; }
 }
 
 const schema = z.object({
@@ -28,19 +30,19 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>;
 
-const GeneratePromptModal: React.FC<ModalProps> = ({ open, onClose,  }) => {
+
+const GeneratePromptModal: React.FC<ModalProps> = ({ open, onClose, selectedUseCase }) => {
     const {
         control,
         handleSubmit,
         formState: { errors },
         watch,
-        setValue,
         reset,
     } = useForm<FormValues>({
         resolver: zodResolver(schema),
         defaultValues: {
-            businessFunction: '',
-            useCaseType: '',
+            businessFunction: selectedUseCase?.businessFunction ?? '',
+            useCaseType: selectedUseCase?.useCaseType ?? '',
         },
     });
 
@@ -49,11 +51,6 @@ const GeneratePromptModal: React.FC<ModalProps> = ({ open, onClose,  }) => {
     const ucKey = watch('useCaseType');
     const selectedBF = useCaseData.find((bf) => bf.key === bfKey);
     const selectedType = selectedBF?.types.find((t) => t.key === ucKey);
-
-    // Clear useCaseType when businessFunction changes
-    useEffect(() => {
-        setValue('useCaseType', '');
-    }, [bfKey, setValue]);
 
     const onSubmitInternal: SubmitHandler<FormValues> = () => {
         reset();
@@ -71,7 +68,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({ open, onClose,  }) => {
                 },
             }}
         >
-            <DialogTitle>Use Case</DialogTitle>
+            <DialogTitle>Generate Prompt </DialogTitle>
             <DialogContent>
                 <form noValidate onSubmit={handleSubmit(onSubmitInternal)}>
                     {/* Business Function */}
@@ -127,9 +124,11 @@ const GeneratePromptModal: React.FC<ModalProps> = ({ open, onClose,  }) => {
 
                     {/* Action Execution */}
                     {selectedType && (
-                        <Typography variant="body2" sx={{ mt: 2 }}>
-                            {selectedType.description}
-                        </Typography>
+                        <>
+                            <Typography variant="body2" sx={{ mt: 2 }}>
+                                <span style={{ fontWeight: 'bold' }}> Action : </span> {selectedType.description}
+                            </Typography>
+                        </>
                     )}
 
                     {/* Submit Button */}

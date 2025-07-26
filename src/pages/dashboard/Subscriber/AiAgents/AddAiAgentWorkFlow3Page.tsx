@@ -44,6 +44,7 @@ const ALL_MODAL_TYPES = {
     COMPANY_PROFILE_FIELDS: 'COMPANY_PROFILE_FIELDS',
 
     COMPANY_LIST_TABLE_WITH_DETAILS: 'COMPANY_LIST_TABLE_WITH_DETAILS',
+    GENERATE_PROMPT: 'GENERATE_PROMPT',
     SCORING_WITH_AI: 'SCORING_WITH_AI',
 
     SYNC_CRM: 'SYNC_CRM',
@@ -71,6 +72,7 @@ const AddAiAgentWorkFlow3Page = () => {
     const [selectedProfileFields, setSelectedProfileFields] = useState<
         Record<string, { enabled: boolean; selected: FieldOption[] }>
     >({})
+    const [selectedUseCase, setSelectedUseCase] = useState<{ businessFunction?: string; useCaseType?: string; }>({});
 
     const [channelError, setChannelError] = useState<string | null>(null);
     const [completedModals, setCompletedModals] = useState<{ [K in ModalTypes]: boolean }>({
@@ -85,6 +87,7 @@ const AddAiAgentWorkFlow3Page = () => {
         CANDIDATE_PROFILE_FIELDS: false,
 
         COMPANY_LIST_TABLE_WITH_DETAILS: false,
+        GENERATE_PROMPT: false,
         SCORING_WITH_AI: false,
 
         SYNC_CRM: false,
@@ -166,7 +169,7 @@ const AddAiAgentWorkFlow3Page = () => {
                 onThreeDots: () => {
                     const { CANDIDATE_PROFILE_FIELDS, COMPANY_PROFILE_FIELDS } = modalStatusRef.current
                     if (COMPANY_PROFILE_FIELDS || CANDIDATE_PROFILE_FIELDS) {
-                        setModal({ type: ALL_MODAL_TYPES.SCORING_WITH_AI })
+                        setModal({ type: ALL_MODAL_TYPES.GENERATE_PROMPT })
                     } else {
                         toast.warning("Please complete the previous step before proceeding.");
                     }
@@ -585,7 +588,7 @@ const AddAiAgentWorkFlow3Page = () => {
                 data={enrichedDataList}
                 selectedFields={selectedProfileFields}
                 onSubmit={async () => {
-                    setModal({ type: ALL_MODAL_TYPES.SCORING_WITH_AI })
+                    setModal({ type: ALL_MODAL_TYPES.GENERATE_PROMPT })
                     setCompletedModals(prev => ({ ...prev, COMPANY_LIST_TABLE_WITH_DETAILS: true }))
 
                 }}
@@ -731,7 +734,7 @@ const AddAiAgentWorkFlow3Page = () => {
                 open={modal.type === ALL_MODAL_TYPES.USE_CASE}
                 onClose={() => setModal({})}
                 onSubmit={(businessFunction, useCaseType) => {
-                    console.log({ businessFunction, useCaseType })
+                    setSelectedUseCase({ businessFunction, useCaseType })
                     setCompletedModals(prev => ({ ...prev, USE_CASE: true }));
                     setModal({});
                     setNodes(nodes =>
@@ -754,9 +757,11 @@ const AddAiAgentWorkFlow3Page = () => {
                 }}
             />
 
-            <GeneratePromptModal open={true} onClose={() => { }} />
-
-
+            {modal.type === ALL_MODAL_TYPES.GENERATE_PROMPT && <GeneratePromptModal
+                open={modal.type === ALL_MODAL_TYPES.GENERATE_PROMPT}
+                onClose={() => setModal({})}
+                selectedUseCase={selectedUseCase}
+            />}
 
         </ReactFlowProvider>
     );
