@@ -55,6 +55,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({ open, onClose, selectedUseC
 
     const [editing, setEditing] = useState(false)
     const [askUpdate, setAskUpdate] = useState(true)
+    const [modifyCount, setModifyCount] = useState(0)
 
     // Watch selections
     const bfKey = watch('businessFunction');
@@ -74,6 +75,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({ open, onClose, selectedUseC
             setCurrentPrompt(newPrompt);
             setEditing(false);
             setAskUpdate(true);
+            setModifyCount(c => c + 1)
             reset({ businessFunction, useCaseType, instruction: '' });
         } catch (err) {
             console.error('Failed to update prompt', err);
@@ -157,7 +159,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({ open, onClose, selectedUseC
                         </Typography>
                     )}
 
-                    {askUpdate && !editing && (
+                    {askUpdate && !editing && modifyCount < 4 && (
                         <Box>
                             <Typography>Do you want to update the prompt?</Typography>
                             <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
@@ -203,6 +205,12 @@ const GeneratePromptModal: React.FC<ModalProps> = ({ open, onClose, selectedUseC
                                 </Button>
                             </Stack>
                         </Box>
+                    )}
+
+                    {modifyCount >= 4 && !editing && (
+                        <Typography color="error" sx={{ mt: 2 }}>
+                            You’ve reached the maximum of 4 prompt modifications.
+                        </Typography>
                     )}
 
                     {/* Submit Button */}
