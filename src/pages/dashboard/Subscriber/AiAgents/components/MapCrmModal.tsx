@@ -130,7 +130,7 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
                 }
             }}
         >
-            <DialogTitle onClick={callSetupApi}>Automate CRM</DialogTitle>
+            <DialogTitle>Automate CRM</DialogTitle>
             <DialogContent>
                 <div className="block mb-6">
                     {hasFields ? (
