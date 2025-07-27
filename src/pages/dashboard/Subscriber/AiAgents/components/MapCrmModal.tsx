@@ -2,10 +2,10 @@ import React, { useEffect, useState, } from "react";
 import { Dialog, DialogTitle, DialogContent, } from "@mui/material";
 
 interface CrmFieldDef {
-  type: "string" | "number" | "boolean" | string;
-  title?: string;
-  // any other keys are fine, we don’t care about them
-  [key: string]: any;
+    type: "string" | "number" | "boolean" | string;
+    title?: string;
+    // any other keys are fine, we don’t care about them
+    [key: string]: any;
 }
 type CrmPropsMap = Record<string, CrmFieldDef>;
 
