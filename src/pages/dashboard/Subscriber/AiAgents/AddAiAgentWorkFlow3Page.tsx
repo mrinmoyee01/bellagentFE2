@@ -321,7 +321,7 @@ const AddAiAgentWorkFlow3Page = () => {
                                 : node
                         )
                     );
-                    setEnrichedCompaniesFromAi(result?.data?.outputData?.enriched_companies || []);
+                    setEnrichedCompaniesFromAi(result?.data?.outputData);
                 }
             }, 5000);
         }
