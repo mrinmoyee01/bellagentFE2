@@ -4,33 +4,594 @@ import SectionLazyLoader from '@/components/SectionLazyLoader';
 import { useGetEnrichedCompaniesForAgentQuery } from '@/store/api/agentNodeApi';
 import {
     Table, TableBody, TableCell, TableContainer,
-    TableHead, TableRow, Chip, Menu, MenuItem
+    TableHead, TableRow, Chip, Menu, MenuItem, Radio, RadioGroup, FormControlLabel, Box
 } from '@mui/material';
 
 const THRESHOLD = 40;
 
 const AiAgentLogsTable3: React.FC = () => {
     const { id } = useParams<{ id: string }>();
-    const { data: enrichedCompanies, isLoading } = useGetEnrichedCompaniesForAgentQuery(id!);
+    // const { data: enrichedCompanies, isLoading } = useGetEnrichedCompaniesForAgentQuery(id!);
+
+    const enrichedCompanies = [
+        {
+            "id": "4faa4050-35cb-4e6e-88e8-f043e2a7f803",
+            "nodeKey": "template_3_sync_to_crm",
+            "status": "success",
+            "inputData": [
+                {
+                    "status": "success",
+                    "lead_data": {
+                        "company_data": [
+                            {
+                                "key": "Company Name",
+                                "label": "Company Name",
+                                "value": "Microsoft",
+                                "ansType": "string"
+                            },
+                            {
+                                "key": "LinkedIn URL",
+                                "label": "Linkedin Url",
+                                "value": "https://www.linkedin.com/company/microsoft",
+                                "ansType": "string"
+                            },
+                            {
+                                "key": "Company Size",
+                                "label": "Company Size",
+                                "value": "233992",
+                                "ansType": "integer"
+                            },
+                            {
+                                "key": "Industries",
+                                "label": "Industries",
+                                "value": "Software Development",
+                                "ansType": "string"
+                            },
+                            {
+                                "key": "Specialties",
+                                "label": "Specialties",
+                                "value": [
+                                    "Business Software",
+                                    "Developer Tools",
+                                    "Home & Educational Software",
+                                    "Tablets",
+                                    "Search",
+                                    "Advertising",
+                                    "Servers",
+                                    "Windows Operating System",
+                                    "Windows Applications & Platforms",
+                                    "Smartphones",
+                                    "Cloud Computing",
+                                    "Quantum Computing",
+                                    "Future of Work",
+                                    "Productivity",
+                                    "AI",
+                                    "Artificial Intelligence",
+                                    "Machine Learning",
+                                    "Laptops",
+                                    "Mixed Reality",
+                                    "Virtual Reality",
+                                    "Gaming",
+                                    "Developers",
+                                    "IT Professional"
+                                ],
+                                "ansType": "string"
+                            },
+                            {
+                                "key": "Headquarter Location",
+                                "label": "Headquarter Location",
+                                "value": "Redmond, US",
+                                "ansType": "string"
+                            }
+                        ],
+                        "qualification_status": true
+                    }
+                },
+                {
+                    "status": "success",
+                    "lead_data": {
+                        "company_data": [
+                            {
+                                "key": "LinkedIn URL",
+                                "label": "Linkedin Url",
+                                "value": "https://www.linkedin.com/company/google",
+                                "ansType": "string"
+                            },
+                            {
+                                "key": "Full Name",
+                                "label": "Full Name",
+                                "value": "Google",
+                                "ansType": "string"
+                            },
+                            {
+                                "key": "Company Size",
+                                "label": "Company Size",
+                                "value": "312993",
+                                "ansType": "integer"
+                            }
+                        ],
+                        "qualification_status": true
+                    }
+                },
+                {
+                    "status": "success",
+                    "lead_data": {
+                        "company_data": [
+                            {
+                                "key": "Specialties",
+                                "label": "Specialties",
+                                "value": [
+                                    "e-Commerce",
+                                    "Retail",
+                                    "Operations",
+                                    "Internet"
+                                ],
+                                "ansType": "string"
+                            }
+                        ],
+                        "qualification_status": true
+                    }
+                },
+                {
+                    "status": "success",
+                    "lead_data": {
+                        "company_data": [
+                            {
+                                "key": "Company Name",
+                                "label": "Company Name",
+                                "value": "Meta",
+                                "ansType": "string"
+                            },
+                            {
+                                "key": "LinkedIn URL",
+                                "label": "Linkedin Url",
+                                "value": "https://www.linkedin.com/company/meta",
+                                "ansType": "string"
+                            },
+                            {
+                                "key": "Specialties",
+                                "label": "Specialties",
+                                "value": [
+                                    "Connectivity",
+                                    "Artificial Intelligence",
+                                    "Virtual Reality",
+                                    "Machine Learning",
+                                    "Social Media",
+                                    "Augmented Reality",
+                                    "Marketing Science",
+                                    "Mobile Connectivity",
+                                    "Open Compute",
+                                    "Metaverse"
+                                ],
+                                "ansType": "string"
+                            }
+                        ],
+                        "qualification_status": false
+                    }
+                },
+                {
+                    "status": "success",
+                    "lead_data": {
+                        "company_data": [
+                            {
+                                "key": "Integration Opportunities",
+                                "label": "Integration Opportunities",
+                                "value": "Yes",
+                                "ansType": "string"
+                            },
+                            {
+                                "key": "Reasoning",
+                                "label": "Reasoning",
+                                "value": "The company is a strategy partner and official authorized solution developer for Amazon Alexa connection kit, which indicates potential for integration with any smart home or IoT products within our suite.",
+                                "ansType": "string"
+                            }
+                        ],
+                        "qualification_status": false
+                    }
+                },
+                {
+                    "status": "success",
+                    "lead_data": {
+                        "company_data": [
+                            {
+                                "key": "Qualification Opportunity",
+                                "label": "Qualification Opportunity",
+                                "value": "No",
+                                "ansType": "string"
+                            },
+                            {
+                                "key": "Reasoning",
+                                "label": "Reasoning",
+                                "value": "No specialties mentioned; however, they focus on cybersecurity services like Security Awareness Training and Breach Monitoring, which have potential integration opportunities, but further alignment with [insert product context] is needed.",
+                                "ansType": "string"
+                            }
+                        ],
+                        "qualification_status": false
+                    }
+                },
+                {
+                    "status": "success",
+                    "lead_data": {
+                        "company_data": [
+                            {
+                                "key": "Potential Integration Opportunity",
+                                "label": "Potential Integration Opportunity",
+                                "value": "No",
+                                "ansType": "string"
+                            },
+                            {
+                                "key": "Reasoning",
+                                "label": "Reasoning",
+                                "value": "The description lacks specific specialties related to integration with our product suite.",
+                                "ansType": "string"
+                            }
+                        ],
+                        "qualification_status": false
+                    }
+                },
+                {
+                    "status": "success",
+                    "lead_data": {
+                        "company_data": [
+                            {
+                                "key": "Partnership Opportunity",
+                                "label": "Partnership Opportunity",
+                                "value": "No",
+                                "ansType": "string"
+                            },
+                            {
+                                "key": "Reasoning",
+                                "label": "Reasoning",
+                                "value": "Nexgen Systems' specialties do not explicitly indicate a focus on integrations with external product suites despite their software development capabilities.",
+                                "ansType": "string"
+                            }
+                        ],
+                        "qualification_status": true
+                    }
+                }
+            ],
+            "outputData": {
+                "enrichedCompanies": [
+                    {
+                        "status": "success",
+                        "crmSync": {
+                            "status": "success",
+                            "response": {
+                                "output": {
+                                    "id": "127887151839"
+                                }
+                            }
+                        },
+                        "lead_data": {
+                            "company_data": [
+                                {
+                                    "key": "Company Name",
+                                    "label": "Company Name",
+                                    "value": "Microsoft",
+                                    "ansType": "string"
+                                },
+                                {
+                                    "key": "LinkedIn URL",
+                                    "label": "Linkedin Url",
+                                    "value": "https://www.linkedin.com/company/microsoft",
+                                    "ansType": "string"
+                                },
+                                {
+                                    "key": "Company Size",
+                                    "label": "Company Size",
+                                    "value": "233992",
+                                    "ansType": "integer"
+                                },
+                                {
+                                    "key": "Industries",
+                                    "label": "Industries",
+                                    "value": "Software Development",
+                                    "ansType": "string"
+                                },
+                                {
+                                    "key": "Specialties",
+                                    "label": "Specialties",
+                                    "value": [
+                                        "Business Software",
+                                        "Developer Tools",
+                                        "Home & Educational Software",
+                                        "Tablets",
+                                        "Search",
+                                        "Advertising",
+                                        "Servers",
+                                        "Windows Operating System",
+                                        "Windows Applications & Platforms",
+                                        "Smartphones",
+                                        "Cloud Computing",
+                                        "Quantum Computing",
+                                        "Future of Work",
+                                        "Productivity",
+                                        "AI",
+                                        "Artificial Intelligence",
+                                        "Machine Learning",
+                                        "Laptops",
+                                        "Mixed Reality",
+                                        "Virtual Reality",
+                                        "Gaming",
+                                        "Developers",
+                                        "IT Professional"
+                                    ],
+                                    "ansType": "string"
+                                },
+                                {
+                                    "key": "Headquarter Location",
+                                    "label": "Headquarter Location",
+                                    "value": "Redmond, US",
+                                    "ansType": "string"
+                                }
+                            ],
+                            "qualification_status": true
+                        },
+                        "processed": true
+                    },
+                    {
+                        "status": "success",
+                        "crmSync": {
+                            "status": "success",
+                            "response": {
+                                "output": {
+                                    "id": "128069336792"
+                                }
+                            }
+                        },
+                        "lead_data": {
+                            "company_data": [
+                                {
+                                    "key": "LinkedIn URL",
+                                    "label": "Linkedin Url",
+                                    "value": "https://www.linkedin.com/company/google",
+                                    "ansType": "string"
+                                },
+                                {
+                                    "key": "Full Name",
+                                    "label": "Full Name",
+                                    "value": "Google",
+                                    "ansType": "string"
+                                },
+                                {
+                                    "key": "Company Size",
+                                    "label": "Company Size",
+                                    "value": "312993",
+                                    "ansType": "integer"
+                                }
+                            ],
+                            "qualification_status": true
+                        },
+                        "processed": true
+                    },
+                    {
+                        "status": "success",
+                        "crmSync": {
+                            "status": "success",
+                            "response": {
+                                "output": {
+                                    "id": "127995410111"
+                                }
+                            }
+                        },
+                        "lead_data": {
+                            "company_data": [
+                                {
+                                    "key": "Specialties",
+                                    "label": "Specialties",
+                                    "value": [
+                                        "e-Commerce",
+                                        "Retail",
+                                        "Operations",
+                                        "Internet"
+                                    ],
+                                    "ansType": "string"
+                                }
+                            ],
+                            "qualification_status": true
+                        },
+                        "processed": true
+                    },
+                    {
+                        "status": "success",
+                        "crmSync": {
+                            "status": "success",
+                            "response": {
+                                "output": {
+                                    "id": "127997208311"
+                                }
+                            }
+                        },
+                        "lead_data": {
+                            "company_data": [
+                                {
+                                    "key": "Company Name",
+                                    "label": "Company Name",
+                                    "value": "Meta",
+                                    "ansType": "string"
+                                },
+                                {
+                                    "key": "LinkedIn URL",
+                                    "label": "Linkedin Url",
+                                    "value": "https://www.linkedin.com/company/meta",
+                                    "ansType": "string"
+                                },
+                                {
+                                    "key": "Specialties",
+                                    "label": "Specialties",
+                                    "value": [
+                                        "Connectivity",
+                                        "Artificial Intelligence",
+                                        "Virtual Reality",
+                                        "Machine Learning",
+                                        "Social Media",
+                                        "Augmented Reality",
+                                        "Marketing Science",
+                                        "Mobile Connectivity",
+                                        "Open Compute",
+                                        "Metaverse"
+                                    ],
+                                    "ansType": "string"
+                                }
+                            ],
+                            "qualification_status": false
+                        },
+                        "processed": true
+                    },
+                    {
+                        "status": "success",
+                        "crmSync": {
+                            "status": "success",
+                            "response": {
+                                "output": {
+                                    "id": "127995410112"
+                                }
+                            }
+                        },
+                        "lead_data": {
+                            "company_data": [
+                                {
+                                    "key": "Integration Opportunities",
+                                    "label": "Integration Opportunities",
+                                    "value": "Yes",
+                                    "ansType": "string"
+                                },
+                                {
+                                    "key": "Reasoning",
+                                    "label": "Reasoning",
+                                    "value": "The company is a strategy partner and official authorized solution developer for Amazon Alexa connection kit, which indicates potential for integration with any smart home or IoT products within our suite.",
+                                    "ansType": "string"
+                                }
+                            ],
+                            "qualification_status": false
+                        },
+                        "processed": true
+                    },
+                    {
+                        "status": "success",
+                        "crmSync": {
+                            "status": "success",
+                            "response": {
+                                "output": {
+                                    "id": "128069336793"
+                                }
+                            }
+                        },
+                        "lead_data": {
+                            "company_data": [
+                                {
+                                    "key": "Qualification Opportunity",
+                                    "label": "Qualification Opportunity",
+                                    "value": "No",
+                                    "ansType": "string"
+                                },
+                                {
+                                    "key": "Reasoning",
+                                    "label": "Reasoning",
+                                    "value": "No specialties mentioned; however, they focus on cybersecurity services like Security Awareness Training and Breach Monitoring, which have potential integration opportunities, but further alignment with [insert product context] is needed.",
+                                    "ansType": "string"
+                                }
+                            ],
+                            "qualification_status": false
+                        },
+                        "processed": true
+                    },
+                    {
+                        "status": "success",
+                        "crmSync": {
+                            "status": "success",
+                            "response": {
+                                "output": {
+                                    "id": "128074735352"
+                                }
+                            }
+                        },
+                        "lead_data": {
+                            "company_data": [
+                                {
+                                    "key": "Potential Integration Opportunity",
+                                    "label": "Potential Integration Opportunity",
+                                    "value": "No",
+                                    "ansType": "string"
+                                },
+                                {
+                                    "key": "Reasoning",
+                                    "label": "Reasoning",
+                                    "value": "The description lacks specific specialties related to integration with our product suite.",
+                                    "ansType": "string"
+                                }
+                            ],
+                            "qualification_status": false
+                        },
+                        "processed": true
+                    },
+                    {
+                        "status": "success",
+                        "crmSync": {
+                            "status": "success",
+                            "response": {
+                                "output": {
+                                    "id": "128002607833"
+                                }
+                            }
+                        },
+                        "lead_data": {
+                            "company_data": [
+                                {
+                                    "key": "Partnership Opportunity",
+                                    "label": "Partnership Opportunity",
+                                    "value": "No",
+                                    "ansType": "string"
+                                },
+                                {
+                                    "key": "Reasoning",
+                                    "label": "Reasoning",
+                                    "value": "Nexgen Systems' specialties do not explicitly indicate a focus on integrations with external product suites despite their software development capabilities.",
+                                    "ansType": "string"
+                                }
+                            ],
+                            "qualification_status": true
+                        },
+                        "processed": true
+                    }
+                ]
+            },
+            "errorMessage": null,
+            "startedAt": "2025-07-27T11:23:43.222Z",
+            "finishedAt": "2025-07-27T11:23:52.847Z",
+            "percentage": 100,
+            "createdAt": "2025-07-27T11:23:43.223Z",
+            "updatedAt": "2025-07-27T11:23:52.849Z"
+        }
+    ]
 
     const [expandedCells, setExpandedCells] = useState<{ [key: string]: boolean }>({});
+    const [dataSource, setDataSource] = useState<'input' | 'output'>('output'); // Default to Output Data
 
     const toggleCell = (cellId: string) => {
         setExpandedCells(prev => ({ ...prev, [cellId]: !prev[cellId] }));
     };
 
-
-    // build columns only once per change to enrichedCompanies
-    const columns = useMemo(() => {
+    const currentData = useMemo(() => {
         if (!enrichedCompanies || !enrichedCompanies.length) return [];
 
-        // we want to preserve first-seen order
+        const firstItem = enrichedCompanies[0];
+        if (dataSource === 'input') {
+            return firstItem.inputData || [];
+        } else {
+            return firstItem.outputData?.enrichedCompanies || [];
+        }
+    }, [enrichedCompanies, dataSource]);
+
+    const columns = useMemo(() => {
+        if (!currentData || !currentData.length) return [];
+
         const seen = new Set<string>();
         const keyToLabel = new Map<string, string>();
         const order: string[] = [];
 
-        enrichedCompanies.forEach(item => {
-            item.lead_data.company_data.forEach(({ key, label }) => {
+        currentData.forEach(item => {
+            item.lead_data?.company_data?.forEach(({ key, label }: any) => {
                 if (!seen.has(key)) {
                     seen.add(key);
                     keyToLabel.set(key, label);
@@ -39,55 +600,67 @@ const AiAgentLogsTable3: React.FC = () => {
             });
         });
 
-        // extra fields
-        const extras: Array<[string, string]> = [
-            ['priority_score', 'Priority Score'],
-            ['confidence_score', 'Confidence Score'],
-            ['qualification_status', 'Qualification Status'],
-            ['crmSync.status', 'CRM Sync Status'],
-            ['processed', 'Processed'],
-        ];
-        extras.forEach(([key, label]) => {
-            if (!seen.has(key)) {
-                seen.add(key);
-                keyToLabel.set(key, label);
-                order.push(key);
-            }
-        });
+        if (dataSource === 'output') {
+            const extras: Array<[string, string]> = [
+                ['priority_score', 'Priority Score'],
+                ['confidence_score', 'Confidence Score'],
+                ['qualification_status', 'Qualification Status'],
+                ['crmSync.status', 'CRM Sync Status'],
+                ['processed', 'Processed'],
+            ];
+            extras.forEach(([key, label]) => {
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    keyToLabel.set(key, label);
+                    order.push(key);
+                }
+            });
+        } else {
+            const inputExtras: Array<[string, string]> = [
+                ['qualification_status', 'Qualification Status'],
+            ];
+            inputExtras.forEach(([key, label]) => {
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    keyToLabel.set(key, label);
+                    order.push(key);
+                }
+            });
+        }
 
         return order.map(key => ({ key, label: keyToLabel.get(key)! }));
-    }, [enrichedCompanies]);
+    }, [currentData, dataSource]);
 
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const actionMenuOpen = Boolean(anchorEl);
     const openActionMenu = (e: React.MouseEvent<HTMLElement>) => setAnchorEl(e.currentTarget);
     const closeActionMenu = () => setAnchorEl(null);
 
-    if (isLoading) {
-        return (
-            <div className="min-h-[400px] flex items-center justify-center">
-                <SectionLazyLoader />
-            </div>
-        );
-    }
+    // if (isLoading) {
+    //     return (
+    //         <div className="min-h-[400px] flex items-center justify-center">
+    //             <SectionLazyLoader />
+    //         </div>
+    //     );
+    // }
 
     const downloadCSV = () => {
-        if (!enrichedCompanies || enrichedCompanies.length === 0) return;
+        if (!currentData || currentData.length === 0) return;
 
         const headers = columns.map(col => `"${col.label}"`).join(',');
-        const rows = enrichedCompanies.map((item) => {
+        const rows = currentData.map((item) => {
             const lead = item.lead_data as any;
             return columns.map(col => {
                 let value: any = '';
 
                 if (col.key.includes('.')) {
-                    if (col.key === 'crmSync.status') {
-                        value = item.crmSync?.status ?? '';
+                    if (col.key === 'crmSync.status' && dataSource === 'output') {
+                        value = (item as any).crmSync?.status ?? '';
                     }
                 } else if (['priority_score', 'confidence_score', 'qualification_status'].includes(col.key)) {
                     value = lead[col.key] ?? '';
-                } else if (col.key === 'processed') {
-                    value = item.processed ?? '';
+                } else if (col.key === 'processed' && dataSource === 'output') {
+                    value = (item as any).processed ?? '';
                 } else {
                     const entry = lead.company_data?.find((e: any) => e.key === col.key);
                     value = entry?.value ?? '';
@@ -103,17 +676,39 @@ const AiAgentLogsTable3: React.FC = () => {
 
         const link = document.createElement('a');
         link.href = url;
-        link.setAttribute('download', 'enriched_companies.csv');
+        link.setAttribute('download', `${dataSource}_data_companies.csv`);
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
     };
 
-
     return (
         <>
             <div className="flex items-center border-b-1 border-b-gray-200 pb-5">
                 <h2 className="text-gray-900 text-lg font-semibold pr-4">LinkedIn Lead Researcher</h2>
+
+                <Box className="mr-auto">
+                    <RadioGroup
+                        row
+                        value={dataSource}
+                        onChange={(e) => setDataSource(e.target.value as 'input' | 'output')}
+                        className="ml-4"
+                    >
+                        <FormControlLabel
+                            value="input"
+                            control={<Radio size="small" />}
+                            label="Input Data"
+                            className="text-gray-700"
+                        />
+                        <FormControlLabel
+                            value="output"
+                            control={<Radio size="small" />}
+                            label="Output Data"
+                            className="text-gray-700"
+                        />
+                    </RadioGroup>
+                </Box>
+
                 <div className="ml-auto inline-flex items-start gap-2">
                     <select className="w-28 h-11 px-2 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                         <option value="">Sort By</option>
@@ -137,7 +732,7 @@ const AiAgentLogsTable3: React.FC = () => {
                     </TableHead>
 
                     <TableBody>
-                        {enrichedCompanies?.map((item, rowIndex) => {
+                        {currentData?.map((item, rowIndex) => {
                             const lead = item.lead_data as any;
                             return (
                                 <TableRow key={rowIndex}>
@@ -146,15 +741,15 @@ const AiAgentLogsTable3: React.FC = () => {
                                         let raw: any = null;
 
                                         if (col.key.includes('.')) {
-                                            if (col.key === 'crmSync.status') {
-                                                raw = item.crmSync?.status;
+                                            if (col.key === 'crmSync.status' && dataSource === 'output') {
+                                                raw = (item as any).crmSync?.status;
                                             }
                                         } else if (
                                             ['priority_score', 'confidence_score', 'qualification_status'].includes(col.key)
                                         ) {
                                             raw = lead[col.key];
-                                        } else if (col.key === 'processed') {
-                                            raw = item.processed;
+                                        } else if (col.key === 'processed' && dataSource === 'output') {
+                                            raw = (item as any).processed;
                                         } else {
                                             const entry = lead.company_data?.find((e: any) => e.key === col.key);
                                             raw = entry?.value;
@@ -184,10 +779,10 @@ const AiAgentLogsTable3: React.FC = () => {
 
                                         let display: React.ReactNode = '–';
 
-                                        if (col.key === 'crmSync.status') {
+                                        if (col.key === 'crmSync.status' && dataSource === 'output') {
                                             const success = raw === 'success';
-                                            display = <Chip label={success ? 'Success' : 'Failed'} color={success ? 'success' : 'error'} />;
-                                        } else if (col.key === 'processed') {
+                                            display = <Chip label={success ? 'Success' : raw || 'Pending'} color={success ? 'success' : 'warning'} />;
+                                        } else if (col.key === 'processed' && dataSource === 'output') {
                                             const done = Boolean(raw);
                                             display = <Chip label={done ? 'Yes' : 'No'} color={done ? 'success' : 'warning'} />;
                                         } else if (isUrl) {
@@ -248,4 +843,3 @@ const AiAgentLogsTable3: React.FC = () => {
 };
 
 export default AiAgentLogsTable3;
-
