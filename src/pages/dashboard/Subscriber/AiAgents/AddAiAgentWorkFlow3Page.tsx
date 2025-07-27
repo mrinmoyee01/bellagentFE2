@@ -66,7 +66,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
 
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
-    const { data: _flowNodeStatus, refetch: checkFlowNodeRunStatus } = useCheckFlowNodeRunStatusQuery(nodeRunId, {
+    const { refetch: checkFlowNodeRunStatus } = useCheckFlowNodeRunStatusQuery(nodeRunId, {
         skip: !nodeRunId,
     });
     const { refetch: checkAiDataFetchStatus } = useCheckFlowNodeRunStatusQuery(aiDataSyncRunId, {
