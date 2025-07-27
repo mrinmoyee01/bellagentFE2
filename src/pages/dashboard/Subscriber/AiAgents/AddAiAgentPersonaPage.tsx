@@ -1,9 +1,10 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
+import { useEffect } from "react";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CustomTextArea } from "@/components";
-import { useUpdateAiAgentPersonaMutation } from "@/store/api/aiAgentApi";
+import { useUpdateAiAgentPersonaMutation, useUpdateAiAgentMutation } from "@/store/api/aiAgentApi";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
@@ -18,17 +19,22 @@ type PersonaFormValues = z.infer<typeof personaSchema>;
 
 const AddAiAgentPersonaPage = () => {
     const { id } = useParams<{ id: string }>();
+    const agentId = new URLSearchParams(location.search).get("agentId")!;
 
-    const { data: agentInfo, isLoading: isLoadingDetails } = useGetAiAgentQuery(id!, {
-        skip: !id, // skip query if id is undefined
+    const Id = agentId ? agentId : id;
+
+    const { data: agentInfo, isLoading: isLoadingDetails } = useGetAiAgentQuery(Id!, {
+        skip: !Id , // skip query if id is undefined
     });
 
     const navigate = useNavigate();
     const [updatePersona, { isLoading }] = useUpdateAiAgentPersonaMutation();
+    const [updateAiAgentDetail, {isLoading : updatingDetail}] = useUpdateAiAgentMutation();
 
     const {
         register,
         handleSubmit,
+        reset,
         formState: { errors },
     } = useForm<PersonaFormValues>({
         resolver: zodResolver(personaSchema),
@@ -39,12 +45,29 @@ const AddAiAgentPersonaPage = () => {
         },
     });
 
+    useEffect(() => {
+        if(agentId && agentInfo){
+            reset({ personaDescription: agentInfo.persona || "" });
+        }
+    },[agentId, agentInfo, reset]);
+
     const onSubmit = async (data: PersonaFormValues) => {
         try {
-            await updatePersona({
-                id: id!,
-                changes: { persona: data.personaDescription, agentId: id! },
-            }).unwrap();
+            if (agentId) {
+                // PATCH - updating existing agent
+                await updateAiAgentDetail({
+                    id: agentId,
+                    changes: { persona: data.personaDescription },
+                }).unwrap();
+            } else {
+                // POST - creating new persona
+                await updatePersona({
+                    id: id!,
+                    changes: { persona: data.personaDescription, agentId: id! },
+                }).unwrap();
+            }
+
+            reset();
 
             const templateName = agentInfo?.template?.name || ''
             const templateId = agentInfo?.template?.id || ''
@@ -74,8 +97,15 @@ const AddAiAgentPersonaPage = () => {
                 </div> */}
             </div>
             <div className="flex items-start justify-center border-b-1 border-b-gray-200 dark:border-b-gray-700 py-5 gap-4">
-                <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Select Your Agent</button>
-                <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert" />
+                {
+                    !agentId  && (
+                        <>
+                            <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Select Your Agent</button>
+                            <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert" />
+                        </>
+                    ) 
+                }
+                
                 <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Agent Initialization</button>
                 <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert" />
                 <button type="button" className="py-2 px-3 min-h-11 bg-brand-500 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Agent Persona</button>
@@ -97,12 +127,12 @@ const AddAiAgentPersonaPage = () => {
                 <div className="flex items-center justify-center">
                     <button
                         type="submit"
-                        disabled={isLoading}
+                        disabled={agentId ? updatingDetail : isLoading}
                         className="inline-flex items-center justify-center py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none min-w-90">
-                        {(isLoading) && (
+                        {(agentId ? updatingDetail : isLoading) && (
                             <div className="inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                         )}
-                        {isLoading ? "Saving…" : "Next"}
+                        {(agentId ? updatingDetail : isLoading) ? "Saving…" : "Next"}
                     </button>
                 </div>
             </form>

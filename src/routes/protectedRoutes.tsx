@@ -168,9 +168,9 @@ export const protectedRoutes: RouteObject[] = [
                                         )
                                     },
                                     {
-                                        path: "persona/:id",
+                                        path: "persona",
                                         element: lazyLoader(
-                                            () => import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentTemplatePage"),
+                                            () => import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentPersonaPage"),
                                             (Comp: React.ComponentType<any>) =>
                                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                                         )

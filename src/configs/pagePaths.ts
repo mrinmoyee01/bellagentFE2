@@ -30,6 +30,7 @@ export const pagePaths = {
         showLogsTable3: (id: string | number) => `/dashboard/subscriber/ai-agents/logs-table-3/${id}`,
 
         editAiAgent: (id: string | number, templateId: string) => `/dashboard/subscriber/ai-agents/edit/initialization?agentId=${id}&templateId=${templateId}`,
+        editPersona: (id: string | number) => `/dashboard/subscriber/ai-agents/edit/persona?agentId=${id}`,
     },
     notFound: "/404"
 };

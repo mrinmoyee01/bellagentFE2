@@ -8,6 +8,7 @@ type Props = React.InputHTMLAttributes<HTMLInputElement> & {
   type?: string;
   placeholder?: string;
   errMsg?: string;
+  disabled?:boolean;
 };
 
 const CustomInput = (props: Props) => {
@@ -17,6 +18,7 @@ const CustomInput = (props: Props) => {
     type = 'text',
     placeholder = '',
     errMsg,
+    disabled = false,
     ...restProps
   } = props;
 
@@ -42,6 +44,7 @@ const CustomInput = (props: Props) => {
           name={name}
           type={inputType}
           placeholder={placeholder || label}
+          disabled={disabled}
           className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
           {...restProps}
         />
