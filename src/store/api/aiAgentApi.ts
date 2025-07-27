@@ -17,9 +17,9 @@ export const aiAgentApi = apiSlice.injectEndpoints({
                 url: API_AI_AGENT_PATHS.GET_ALL.path,
                 method: API_AI_AGENT_PATHS.GET_ALL.method,
             }),
-            transformResponse: (res: ApiResponse<iAiAgent[]>) => {
+            transformResponse: (res: ApiResponse<{data: iAiAgent[]}>) => {
                 if (!res.success) throw new Error(res.message);
-                return res.data;
+                return res.data.data;
             },
             providesTags: ["AiAgent"],
         }),
