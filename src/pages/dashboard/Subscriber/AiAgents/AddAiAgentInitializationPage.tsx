@@ -4,7 +4,7 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CustomInput, CustomTextArea } from "@/components";
 import { useForm } from "react-hook-form";
-import { useCreateAiAgentStepOneMutation, useUpdateAiAgentTemplateMutation } from "@/store/api/aiAgentApi";
+import { useCreateAiAgentStepOneMutation, useGetAiAgentQuery, useUpdateAiAgentTemplateMutation } from "@/store/api/aiAgentApi";
 import { pagePaths } from "@/configs/pagePaths";
 import AiAgentAddImageModal from './components/AiAgentAddImageModal';
 import { useGetPresignedS3UrlMutation } from '@/store/api/masterDataApi';
@@ -39,6 +39,12 @@ type InitFormValues = z.infer<typeof initSchema>;
 const AddAiAgentInitializationPage = () => {
     const [updateAiAgentTemplate, { isLoading: updatingTemplate }] = useUpdateAiAgentTemplateMutation();
     const templateId = new URLSearchParams(location.search).get("templateId")!;
+    const agentId = new URLSearchParams(location.search).get("agentId")!;
+
+     const {data : aiAgentDetail, isFetching: isFetchingAgentDetail} = useGetAiAgentQuery(agentId, {
+        skip: agentId === undefined
+     });
+
     const navigate = useNavigate();
     const [createStepOne, { isLoading }] = useCreateAiAgentStepOneMutation();
     const [getUploadUrl] = useGetPresignedS3UrlMutation();
@@ -47,7 +53,7 @@ const AddAiAgentInitializationPage = () => {
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string>(avatarList[1]);
 
-    const { register, handleSubmit, formState: { errors, isSubmitting }, } = useForm<InitFormValues>({
+    const { register, handleSubmit,reset, formState: { errors, isSubmitting }, } = useForm<InitFormValues>({
         resolver: zodResolver(initSchema),
         mode: "onSubmit",
         reValidateMode: "onChange",
@@ -111,10 +117,27 @@ const AddAiAgentInitializationPage = () => {
         };
     }, [previewUrl]);
 
+    useEffect(() => {
+        if (aiAgentDetail) {
+            setPreviewUrl(aiAgentDetail.profilePic || avatarList[1]);
+            setSelectedFile(null);
+            reset({
+                agentName: aiAgentDetail.name,
+                agentDescription: aiAgentDetail.description,
+            });
+        } else {
+            reset({
+                agentName: "",
+                agentDescription: "",
+            });
+            setSelectedFile(null);
+        }
+    }, [agentId, aiAgentDetail, reset]);
+ 
     return (
         <>
             <div className="flex items-center border-b-1 border-b-gray-200 dark:border-b-gray-700 pb-5">
-                <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Start creating AI Agents</h2>
+                <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">{agentId ? "Edit AI Agent" : "Start creating AI Agents"}</h2>
                 {/* <div className="ml-auto">
                     <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200 hover:dark:bg-gray-700">
                         <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
@@ -122,8 +145,13 @@ const AddAiAgentInitializationPage = () => {
                 </div> */}
             </div>
             <div className="flex items-start justify-center border-b-1 border-b-gray-200 dark:border-b-gray-700 py-5 gap-4">
-                <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Select Your Agent</button>
-                <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert" />
+                {
+                    agentId == undefined && ( 
+                    <>
+                        <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Select Your Agent</button>
+                        <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert" />
+                    </>
+                )}  
                 <button type="button" className="py-2 px-3 min-h-11 bg-brand-500 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Agent Initialization</button>
                 <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert" />
                 <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Agent Persona</button>
@@ -168,6 +196,7 @@ const AddAiAgentInitializationPage = () => {
                             label="Agent Name"
                             {...register("agentName")}
                             errMsg={errors.agentName?.message}
+                            disabled={isFetchingAgentDetail || agentId !== undefined}
                         />
                     </div>
                     <div className="mb-4">

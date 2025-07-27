@@ -1,4 +1,4 @@
-import { useGetAiAgentsQuery, useDeleteAiAgentMutation } from "@/store/api/aiAgentApi";
+import { useGetAiAgentsQuery, useDeleteAiAgentMutation, useLazyGetAiAgentQuery } from "@/store/api/aiAgentApi";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ConfirmationModal } from "@/components";
@@ -10,6 +10,7 @@ const AiAgentListPage = () => {
 
   const { data: agents = [], isLoading, isError, refetch } = useGetAiAgentsQuery();
   const [deleteAiAgent] = useDeleteAiAgentMutation();
+  const [getAIAgentById] = useLazyGetAiAgentQuery();
   const [deletingIds, setDeletingIds] = useState<string[]>([]);
 
 
@@ -47,6 +48,13 @@ const AiAgentListPage = () => {
 
   const handlePreview = (id: string) => {
     navigate(pagePaths.aiAgent.showLogCard3(id));
+  }
+
+  const handleEdit =  async(id: string) => {
+    const res = await getAIAgentById(id).unwrap();
+    if(res && res?.template?.id){
+      navigate(pagePaths.aiAgent.editAiAgent(id, res?.template?.id || ''));
+    }
   }
 
   useEffect(() => {
@@ -145,7 +153,7 @@ const AiAgentListPage = () => {
                   </div>
                   <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
                   <div className="flex items-center gap-2">
-                    <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Edit</button>
+                    <button onClick={() => handleEdit(aa.id)} type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Edit</button>
                     <button onClick={() => handlePreview(aa.id)} type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">Preview</button>
                   </div>
                 </div>

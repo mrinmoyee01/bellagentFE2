@@ -148,6 +148,41 @@ export const protectedRoutes: RouteObject[] = [
                                     { path: "deploy-3/:id", element: <AddAiAgentDeploymentPage3 /> },
                                 ],
                             },
+                            {
+                                path: "edit",
+                                children: [
+                                    // {
+                                    //     index: true,
+                                    //     element: lazyLoader(
+                                    //         () => import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentTemplatePage"),
+                                    //         (Comp: React.ComponentType<any>) =>
+                                    //             withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                    //     )
+                                    // },
+                                    {
+                                        path: "initialization",
+                                        element: lazyLoader(
+                                            () => import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentInitializationPage"),
+                                            (Comp: React.ComponentType<any>) =>
+                                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                        )
+                                    },
+                                    {
+                                        path: "persona/:id",
+                                        element: lazyLoader(
+                                            () => import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentTemplatePage"),
+                                            (Comp: React.ComponentType<any>) =>
+                                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                        )
+                                    },
+
+                                    { path: "workflow-1/:id", element: <AddAiAgentWorkFlow1Page /> },
+                                    { path: "workflow-3/:id", element: <AddAiAgentWorkFlow1Page /> },
+
+                                    { path: "deploy/:id", element: <AddAiAgentWorkFlow1Page /> },
+                                    { path: "deploy-3/:id", element: <AddAiAgentWorkFlow1Page /> },
+                                ],
+                            },
                             { path: "logs-card-3/:id", element: <AiAgentLogCards3 /> },
                             { path: "logs-table-3/:id", element: <AiAgentLogsTable3 /> },
                         ],

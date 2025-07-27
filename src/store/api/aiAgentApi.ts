@@ -149,6 +149,7 @@ export const aiAgentApi = apiSlice.injectEndpoints({
 export const {
     useGetAiAgentsQuery,
     useGetAiAgentQuery,
+    useLazyGetAiAgentQuery,
     useCreateAiAgentStepOneMutation,
     useUpdateAiAgentPersonaMutation,
     useUpdateAiAgentTemplateMutation,
