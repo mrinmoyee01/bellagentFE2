@@ -42,9 +42,10 @@ const AddAiAgentInitializationPage = () => {
     
     const [updateAiAgentTemplate, { isLoading: updatingTemplate }] = useUpdateAiAgentTemplateMutation();
     const [updateAiAgentDetail, {isLoading : updatingDetail}] = useUpdateAiAgentMutation();
+    console.log("Agent : ", agentId);
 
      const {data : aiAgentDetail, isFetching: isFetchingAgentDetail} = useGetAiAgentQuery(agentId, {
-        skip: agentId === undefined
+        skip: !agentId
      });
 
     const navigate = useNavigate();
@@ -205,7 +206,7 @@ const AddAiAgentInitializationPage = () => {
                             label="Agent Name"
                             {...register("agentName")}
                             errMsg={errors.agentName?.message}
-                            disabled={isFetchingAgentDetail || agentId !== undefined}
+                            disabled={ agentId !== null}
                         />
                     </div>
                     <div className="mb-4">

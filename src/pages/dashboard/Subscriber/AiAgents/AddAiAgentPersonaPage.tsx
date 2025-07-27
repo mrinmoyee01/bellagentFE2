@@ -72,9 +72,9 @@ const AddAiAgentPersonaPage = () => {
             const templateName = agentInfo?.template?.name || ''
             const templateId = agentInfo?.template?.id || ''
             if (templateName === 'Inbound Lead Qualifier')
-                navigate(pagePaths.aiAgent.addWorkflow1(id!, templateId))
+                navigate(pagePaths.aiAgent.addWorkflow1(Id!, templateId))
             else if (templateName === 'LinkedIn Lead Researcher')
-                navigate(pagePaths.aiAgent.addWorkflow3(id!, templateId))
+                navigate(pagePaths.aiAgent.addWorkflow3(Id!, templateId))
             // navigate(pagePaths.aiAgent.addTemplate(id!));
         } catch (err) {
             console.error(err);
