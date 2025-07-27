@@ -69,7 +69,7 @@ const AddAiAgentWorkFlow3Page = () => {
     const { data: _flowNodeStatus, refetch: checkFlowNodeRunStatus } = useCheckFlowNodeRunStatusQuery(nodeRunId, {
         skip: !nodeRunId,
     });
-    const { data: dataFetchedFromAi, refetch: checkAiDataFetchStatus } = useCheckFlowNodeRunStatusQuery(aiDataSyncRunId, {
+    const { refetch: checkAiDataFetchStatus } = useCheckFlowNodeRunStatusQuery(aiDataSyncRunId, {
         skip: !aiDataSyncRunId,
     });
 
@@ -236,7 +236,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
 
     const handleStart = () => {
-       
+
     };
 
     const loadChannels = useCallback(async () => {
@@ -309,7 +309,6 @@ const AddAiAgentWorkFlow3Page = () => {
                 const result = await checkAiDataFetchStatus().unwrap();
                 const percent = result?.data?.percentage ?? 0;
                 setTaskProgress(percent);
-                console.log({ dataFetchedFromAi, result }, '{ dataFetchedFromAi, result }')
                 if (percent === 100) {
                     clearInterval(intervalId);
                     setAiDataSyncRunId('');
