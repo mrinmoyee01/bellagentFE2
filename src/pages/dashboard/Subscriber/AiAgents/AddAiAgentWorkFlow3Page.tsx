@@ -22,7 +22,7 @@ import { MannualEntryModal } from './components/MannualEntryModal';
 import { PasteLinkModal } from './components/PasteLinkModal';
 import UploadGoogleSheet from './components/UploadGoogleSheet';
 // import { SummarizeAndScoreCompanyWithAi } from './components/SummarizeAndScoreCompanyWithAi';
-import { useAnalyzeCompaniesLeadMutation, useCheckAnalyzeCompaniesLeadStatusQuery, type LeadData } from '@/store/api/aiApis';
+import { useCheckAnalyzeCompaniesLeadStatusQuery, type LeadData } from '@/store/api/aiApis';
 import CandidateLinkedInProfileFieldSelection, { type FieldOption } from './components/CandidateLinkedInProfileFieldSelection';
 import CompanyLinkedInProfileFieldSelection from './components/CompanyLinkedInProfileFieldSelection';
 import DataProcessingLoaderModal from './components/DataProcessingLoaderModal';
@@ -199,8 +199,8 @@ const AddAiAgentWorkFlow3Page = () => {
                 text: '',
                 label: 'Sync to CRM',
                 onThreeDots: () => {
-                    const { SCORING_WITH_AI } = modalStatusRef.current
-                    if (SCORING_WITH_AI) {
+                    const { GENERATE_PROMPT } = modalStatusRef.current
+                    if (GENERATE_PROMPT) {
                         setModal({ type: ALL_MODAL_TYPES.SYNC_CRM })
                     } else {
                         toast.warning("Please complete the previous step before proceeding.");
@@ -330,7 +330,7 @@ const AddAiAgentWorkFlow3Page = () => {
                                 : node
                         )
                     );
-                    setEnrichedCompaniesFromAi(result?.data?.outputData?.enrichedCompanies || []);
+                    setEnrichedCompaniesFromAi(result?.data?.outputData?.enriched_companies || []);
                 }
             }, 5000);
         }
@@ -769,7 +769,7 @@ const AddAiAgentWorkFlow3Page = () => {
             />
 
 
-            {ALL_MODAL_TYPES.MAP_WITH_CRM && <MapCrmModal
+            {modal.type === ALL_MODAL_TYPES.MAP_WITH_CRM && <MapCrmModal
                 open={modal.type === ALL_MODAL_TYPES.MAP_WITH_CRM}
                 onClose={() => setModal({})}
                 onSubmit={async (mapping) => {
