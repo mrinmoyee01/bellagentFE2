@@ -1,6 +1,13 @@
 import React, { useEffect, useState, } from "react";
 import { Dialog, DialogTitle, DialogContent, } from "@mui/material";
-import { companyFieldsInCrm, userFieldsInCrm } from "@/helpers/constants";
+
+interface CrmFieldDef {
+  type: "string" | "number" | "boolean" | string;
+  title?: string;
+  // any other keys are fine, we don’t care about them
+  [key: string]: any;
+}
+type CrmPropsMap = Record<string, CrmFieldDef>;
 
 interface CompanyField {
     key: string;
@@ -37,11 +44,11 @@ interface MapCrmModalProps {
 const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data, selectedCRM, selectionType, customerToken }) => {
     const [mapping, setMapping] = useState<Record<string, string>>({});
     const [errorMsg, setErrorMsg] = useState<string>('');
+    const [fieldsInCrm, setFieldsInCrm] = useState<{ key: string; title: string; type: string }[]>([]);
 
-    type PersonKeys = keyof typeof userFieldsInCrm;
-    type CompanyKeys = keyof typeof companyFieldsInCrm;
+    // type PersonKeys = keyof typeof userFieldsInCrm;
+    // type CompanyKeys = keyof typeof companyFieldsInCrm;
 
-    let options: { label: string; value: string, fieldType: string }[] = [];
 
     const callSetupApi = async () => {
         if (!customerToken) throw new Error("Customer token not available");
@@ -50,7 +57,20 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
         const url2 = `https://api.integration.app/connections/${selectedCRM}/data-sources/${selectionType === 'Business Profile' ? 'companies' : 'contacts'}?autoCreate=true`;
 
         await fetch(url1, { method: 'POST', headers: { Authorization: `Bearer ${customerToken}`, }, });
-        await fetch(url2, { method: 'GET', headers: { Authorization: `Bearer ${customerToken}`, }, });
+        const res2 = await fetch(url2, { method: 'GET', headers: { Authorization: `Bearer ${customerToken}`, }, });
+
+        const crmJson = await res2.json();
+        // pull out only the simple string fields
+        const props = crmJson.collectionSpec.fieldsSchema.properties as CrmPropsMap;
+
+        const simpleStringFields = Object.entries(props)
+            .filter(([_, def]) => ['string', 'number', 'boolean'].includes(def.type) && Number(Object.keys(def).length) === 2)
+            .map(([key, def]: [string, any]) => ({
+                key,
+                title: def.title || key,
+                type: def.type,
+            }));
+        setFieldsInCrm(simpleStringFields);
     };
 
     useEffect(() => {
@@ -58,15 +78,22 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
     }, [])
 
 
-    if (selectionType === 'Business Profile') {
-        // here targetFields is definitely companyFieldsInCrm
-        const key = selectedCRM as CompanyKeys;
-        options = companyFieldsInCrm[key] || [];
-    } else {
-        // here targetFields is definitely userFieldsInCrm
-        const key = selectedCRM as PersonKeys;
-        options = userFieldsInCrm[key] || [];
-    }
+    // let options: { label: string; value: string, fieldType: string }[] = [];
+    // if (selectionType === 'Business Profile') {
+    //     // here targetFields is definitely companyFieldsInCrm
+    //     const key = selectedCRM as CompanyKeys;
+    //     options = companyFieldsInCrm[key] || [];
+    // } else {
+    //     // here targetFields is definitely userFieldsInCrm
+    //     const key = selectedCRM as PersonKeys;
+    //     options = userFieldsInCrm[key] || [];
+    // }
+
+    const options = fieldsInCrm.map(f => ({
+        label: f.title,
+        value: f.key,
+        fieldType: f.type,
+    }));
 
     const fields = data.enriched_companies[0]?.lead_data.company_data.map(field => ({
         ...field,
