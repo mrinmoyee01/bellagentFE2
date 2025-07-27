@@ -112,6 +112,8 @@ export const API_AI_AGENT_PATHS = {
     GET_ONE: (id: string) => ({ path: `/template-engine/agents/${id}`, method: "GET" }),
     UPDATE: (id: string) => ({ path: `/ai-agent/${id}`, method: "PATCH" }),
     DELETE: (id: string) => ({ path: `/template-engine/agents/${id}`, method: "DELETE" }),
+
+    GET_LOG: (id: string) => ({ path: `/flow-runs/agent/${id}`, method: "GET" }),
 } as const;
 
 

@@ -7,6 +7,7 @@ import type {
     iUpdateFinalStepRequest,
     iUpdateAiAgentRequest,
     iUpdateTemplateRequest,
+    iFlowRun,
 } from "@/types/aiAgentTypes";
 import type { ApiResponse } from "@/types";
 
@@ -143,6 +144,18 @@ export const aiAgentApi = apiSlice.injectEndpoints({
             },
             invalidatesTags: (_res, _err, id) => [{ type: "AiAgent" as const, id }],
         }),
+
+        getLogAiAgent: builder.query<iFlowRun[], string>({
+            query: (id) => ({
+                url: API_AI_AGENT_PATHS.GET_LOG(id).path,
+                method: API_AI_AGENT_PATHS.GET_LOG(id).method,
+            }),
+            transformResponse: (res: ApiResponse<iFlowRun[]>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            providesTags: (_res, _err, id) => [{ type: "AiAgent" as const, id}]
+        })
     }),
 });
 
@@ -156,4 +169,5 @@ export const {
     useUpdateAiAgentMutation,
     useDeleteAiAgentMutation,
     usePublishAiAgentMutation,
+    useGetLogAiAgentQuery
 } = aiAgentApi;
