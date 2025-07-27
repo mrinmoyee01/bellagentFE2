@@ -682,6 +682,8 @@ const AddAiAgentWorkFlow3Page = () => {
                                     setCrmData(active)
                                     setSelectedCRM(active.integration?.key || '')
                                     setModal({ type: ALL_MODAL_TYPES.MAP_WITH_CRM })
+                                    const { token } = await generateToken({ customerId: id! }).unwrap();
+                                    setCustomerToken(token)
                                 }
                                 console.log("{ active, conns }:", { active, conns });
                             } catch (err) {
@@ -697,6 +699,7 @@ const AddAiAgentWorkFlow3Page = () => {
             {modal.type === ALL_MODAL_TYPES.MAP_WITH_CRM && <MapCrmModal
                 open={modal.type === ALL_MODAL_TYPES.MAP_WITH_CRM}
                 onClose={() => setModal({})}
+                customerToken={customerToken}
                 onSubmit={async (mapping) => {
                     setCompletedModals(prev => ({ ...prev, MAP_WITH_CRM: true }))
                     setModal({})

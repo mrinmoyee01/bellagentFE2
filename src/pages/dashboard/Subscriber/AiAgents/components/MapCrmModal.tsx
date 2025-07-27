@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState, } from "react";
 import { Dialog, DialogTitle, DialogContent, } from "@mui/material";
 import { companyFieldsInCrm, userFieldsInCrm } from "@/helpers/constants";
 
@@ -6,7 +6,7 @@ interface CompanyField {
     key: string;
     label: string;
     ansType: string;
-    value: string | number;
+    value: string | number | any[];
 }
 
 interface Lead {
@@ -31,9 +31,10 @@ interface MapCrmModalProps {
     onClose: () => void;
     onSubmit: (syncDataSet: Record<string, string>) => void;
     selectionType: string
+    customerToken?: string
 }
 
-const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data, selectedCRM, selectionType }) => {
+const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data, selectedCRM, selectionType, customerToken }) => {
     const [mapping, setMapping] = useState<Record<string, string>>({});
     const [errorMsg, setErrorMsg] = useState<string>('');
 
@@ -42,15 +43,29 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
 
     let options: { label: string; value: string, fieldType: string }[] = [];
 
+    const callSetupApi = async () => {
+        if (!customerToken) throw new Error("Customer token not available");
 
-    if (selectionType === 'Person Profile') {
-        // here targetFields is definitely userFieldsInCrm
-        const key = selectedCRM as PersonKeys;
-        options = userFieldsInCrm[key] || [];
-    } else {
+        const url1 = `https://api.integration.app/connections/${selectedCRM}/data-sources/${selectionType === 'Business Profile' ? 'companies' : 'contacts'}/setup`;
+        const url2 = `https://api.integration.app/connections/${selectedCRM}/data-sources/${selectionType === 'Business Profile' ? 'companies' : 'contacts'}?autoCreate=true`;
+
+        await fetch(url1, { method: 'POST', headers: { Authorization: `Bearer ${customerToken}`, }, });
+        await fetch(url2, { method: 'GET', headers: { Authorization: `Bearer ${customerToken}`, }, });
+    };
+
+    useEffect(() => {
+        callSetupApi()
+    }, [])
+
+
+    if (selectionType === 'Business Profile') {
         // here targetFields is definitely companyFieldsInCrm
         const key = selectedCRM as CompanyKeys;
         options = companyFieldsInCrm[key] || [];
+    } else {
+        // here targetFields is definitely userFieldsInCrm
+        const key = selectedCRM as PersonKeys;
+        options = userFieldsInCrm[key] || [];
     }
 
     const fields = data.enriched_companies[0]?.lead_data.company_data.map(field => ({
@@ -88,7 +103,7 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data
                 }
             }}
         >
-            <DialogTitle>Automate CRM</DialogTitle>
+            <DialogTitle onClick={callSetupApi}>Automate CRM</DialogTitle>
             <DialogContent>
                 <div className="block mb-6">
                     {hasFields ? (
