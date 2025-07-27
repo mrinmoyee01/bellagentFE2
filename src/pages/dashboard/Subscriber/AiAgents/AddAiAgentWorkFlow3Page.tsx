@@ -21,7 +21,7 @@ import { LeadPreviewModal, } from './components/LeadPreviewModal';
 import { MannualEntryModal } from './components/MannualEntryModal';
 import { PasteLinkModal } from './components/PasteLinkModal';
 import UploadGoogleSheet from './components/UploadGoogleSheet';
-import { SummarizeAndScoreCompanyWithAi } from './components/SummarizeAndScoreCompanyWithAi';
+// import { SummarizeAndScoreCompanyWithAi } from './components/SummarizeAndScoreCompanyWithAi';
 import { useAnalyzeCompaniesLeadMutation, useCheckAnalyzeCompaniesLeadStatusQuery, type LeadData } from '@/store/api/aiApis';
 import CandidateLinkedInProfileFieldSelection, { type FieldOption } from './components/CandidateLinkedInProfileFieldSelection';
 import CompanyLinkedInProfileFieldSelection from './components/CompanyLinkedInProfileFieldSelection';
@@ -63,12 +63,17 @@ const AddAiAgentWorkFlow3Page = () => {
     const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
     const [crmSyncCallback] = useCrmSyncCallbackMutation();
     const [nodeRunId, setNodeRunId] = useState('')
+    const [aiDataSyncRunId, setAiDataSyncRunId] = useState('')
 
 
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
     const { data: _flowNodeStatus, refetch: checkFlowNodeRunStatus } = useCheckFlowNodeRunStatusQuery(nodeRunId, {
         skip: !nodeRunId,
     });
+    const { data: dataFetchedFromAi, refetch: checkAiDataFetchStatus } = useCheckFlowNodeRunStatusQuery(aiDataSyncRunId, {
+        skip: !aiDataSyncRunId,
+    });
+
 
 
 
@@ -109,7 +114,7 @@ const AddAiAgentWorkFlow3Page = () => {
     const [taskId, setTaskId] = useState<string | null>(null);
     const [syncLoading, setSyncLoading] = useState<boolean>(false);
 
-    const [analyzeCompaniesLead,] = useAnalyzeCompaniesLeadMutation();
+
     const { refetch: checkStatus } = useCheckAnalyzeCompaniesLeadStatusQuery(taskId!, { skip: !taskId, });
 
     const [taskProgress, setTaskProgress] = useState<number>(0);
@@ -303,6 +308,37 @@ const AddAiAgentWorkFlow3Page = () => {
             if (intervalId) clearInterval(intervalId);
         };
     }, [modal.type, nodeRunId]);
+
+    useEffect(() => {
+        let intervalId: NodeJS.Timeout;
+
+        if (modal.type === ALL_MODAL_TYPES.PROGRESS_LOADER && aiDataSyncRunId) {
+            intervalId = setInterval(async () => {
+                const result = await checkAiDataFetchStatus().unwrap();
+                const percent = result?.data?.percentage ?? 0;
+                setTaskProgress(percent);
+                console.log({ dataFetchedFromAi, result }, '{ dataFetchedFromAi, result }')
+                if (percent === 100) {
+                    clearInterval(intervalId);
+                    setAiDataSyncRunId('');
+                    setModal({});
+                    setCompletedModals(prev => ({ ...prev, GENERATE_PROMPT: true }));
+                    setNodes(prevNodes =>
+                        prevNodes.map(node =>
+                            node.id === '3'
+                                ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
+                                : node
+                        )
+                    );
+                    setEnrichedCompaniesFromAi(result?.data?.outputData?.enrichedCompanies || []);
+                }
+            }, 5000);
+        }
+
+        return () => {
+            if (intervalId) clearInterval(intervalId);
+        };
+    }, [modal.type, aiDataSyncRunId]);
 
 
     useEffect(() => {
@@ -642,7 +678,7 @@ const AddAiAgentWorkFlow3Page = () => {
             />
 
 
-            <SummarizeAndScoreCompanyWithAi
+            {/* <SummarizeAndScoreCompanyWithAi
                 open={modal.type === ALL_MODAL_TYPES.SCORING_WITH_AI}
                 // open={true}
                 onClose={() => setModal({})}
@@ -692,7 +728,7 @@ const AddAiAgentWorkFlow3Page = () => {
                         console.error("⚠️ scoring failed", err);
                     }
                 }}
-            />
+            /> */}
 
 
 
@@ -808,6 +844,34 @@ const AddAiAgentWorkFlow3Page = () => {
                 open={modal.type === ALL_MODAL_TYPES.GENERATE_PROMPT}
                 onClose={() => setModal({})}
                 selectedUseCase={selectedUseCase}
+                onSubmit={async (prompt) => {
+                    try {
+                        const resp: any = await createAgentNode({
+                            templateId,
+                            agentId: id!,
+                            nodeOrder: 3,
+                            isActive: true,
+                            nodeCatalogKey: "template_3_let_ai_summarize_and_score_company",
+                            config: {
+                                isRunTimeProcess: true,
+                                data: {
+                                    message_data: enrichedDataList.filter((s: any) => !!s.enrichedData),
+                                    selected_field: Object
+                                        .entries(selectedProfileFields)
+                                        .filter(([, section]) => section.enabled)
+                                        .flatMap(([, section]) => section.selected.map(s => s.key)),
+                                    prompt,
+                                },
+                                api_url: "https://py-staging.bellagent.ai/api/v1/multiple-companies-lead",
+                            },
+                        }).unwrap();
+                        setAiDataSyncRunId(resp.nodeRunId);
+                        setTaskProgress(0);
+                        setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER })
+                    } catch (err) {
+                        console.error("⚠️ scoring failed", err);
+                    }
+                }}
             />}
 
         </ReactFlowProvider>

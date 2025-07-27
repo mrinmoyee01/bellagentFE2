@@ -25,6 +25,7 @@ interface ModalProps {
     open: boolean;
     onClose: () => void;
     selectedUseCase: { businessFunction?: string; useCaseType?: string; }
+    onSubmit: (finalPrompt: string) => void;
 }
 
 const schema = z.object({
@@ -36,7 +37,7 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>;
 
 
-const GeneratePromptModal: React.FC<ModalProps> = ({ open, onClose, selectedUseCase }) => {
+const GeneratePromptModal: React.FC<ModalProps> = ({ open, onClose, selectedUseCase, onSubmit }) => {
     const [updatePrompt, { isLoading: isUpdating }] = useUpdatePromptMutation();
     const {
         control,
@@ -81,6 +82,10 @@ const GeneratePromptModal: React.FC<ModalProps> = ({ open, onClose, selectedUseC
             console.error('Failed to update prompt', err);
         }
     };
+
+    const handlePromptSubmission = async () => {
+        await onSubmit(currentPrompt)
+    }
 
     return (
         <Dialog
@@ -215,7 +220,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({ open, onClose, selectedUseC
 
                     {/* Submit Button */}
                     <div style={{ marginTop: 24, display: 'flex', justifyContent: 'center' }}>
-                        <Button type="submit" variant="contained" fullWidth>
+                        <Button onClick={handlePromptSubmission} type="button" variant="contained" fullWidth>
                             Submit
                         </Button>
                     </div>
