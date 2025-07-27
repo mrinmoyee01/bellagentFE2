@@ -21,7 +21,6 @@ import { LeadPreviewModal, } from './components/LeadPreviewModal';
 import { MannualEntryModal } from './components/MannualEntryModal';
 import { PasteLinkModal } from './components/PasteLinkModal';
 import UploadGoogleSheet from './components/UploadGoogleSheet';
-// import { SummarizeAndScoreCompanyWithAi } from './components/SummarizeAndScoreCompanyWithAi';
 import { useCheckAnalyzeCompaniesLeadStatusQuery, type LeadData } from '@/store/api/aiApis';
 import CandidateLinkedInProfileFieldSelection, { type FieldOption } from './components/CandidateLinkedInProfileFieldSelection';
 import CompanyLinkedInProfileFieldSelection from './components/CompanyLinkedInProfileFieldSelection';
@@ -237,14 +236,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
 
     const handleStart = () => {
-        // const allDone = Object.values(nodeStatus).every(Boolean);
-        // if (!selectedChannel) setChannelError('Please select a connector channel before proceeding.');
-
-        // if (!allDone || !selectedChannel) {
-        //     return;
-        // }
-        // setChannelError(null);
-        // navigate(`${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
+       
     };
 
     const loadChannels = useCallback(async () => {
@@ -543,16 +535,8 @@ const AddAiAgentWorkFlow3Page = () => {
                                         return { key, value, label: key };
                                     });
                                 });
-
                                 setPreviewLeadData(previewMatrix);
                                 setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS });
-
-                                // if (active) {
-                                //     setCrmData(active)
-                                //     setSelectedCRM(active.integration?.key || '')
-                                //     setModal({ type: ALL_MODAL_TYPES.MAP_WITH_CRM })
-                                // }
-                                // console.log("{ active, conns }:", { active, conns });
                             } catch (err) {
                                 console.error("Failed:", err);
                             } finally {
@@ -578,7 +562,6 @@ const AddAiAgentWorkFlow3Page = () => {
 
             {modal.type === ALL_MODAL_TYPES.PREVIEW_LEADS && <LeadPreviewModal
                 open={modal.type === ALL_MODAL_TYPES.PREVIEW_LEADS}
-                // open={true}
                 onClose={() => setModal({})}
                 data={previewLeadData}
                 onSubmit={async () => {
@@ -599,7 +582,6 @@ const AddAiAgentWorkFlow3Page = () => {
 
             <CandidateLinkedInProfileFieldSelection
                 open={modal.type === ALL_MODAL_TYPES.CANDIDATE_PROFILE_FIELDS}
-                // open={true}
                 onClose={() => setModal({})}
                 onSubmit={async (config) => {
                     setSelectedProfileFields(config);
@@ -615,8 +597,6 @@ const AddAiAgentWorkFlow3Page = () => {
                             dataFetchType: 'user'
                         },
                     }).unwrap();
-                    // setEnrichedDataList(resp.data)
-                    // setModal({ type: ALL_MODAL_TYPES.COMPANY_LIST_TABLE_WITH_DETAILS })
                     setNodeRunId(resp.nodeRunId);
                     setTaskProgress(0);
                     setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER })
@@ -676,60 +656,6 @@ const AddAiAgentWorkFlow3Page = () => {
 
                 }}
             />
-
-
-            {/* <SummarizeAndScoreCompanyWithAi
-                open={modal.type === ALL_MODAL_TYPES.SCORING_WITH_AI}
-                // open={true}
-                onClose={() => setModal({})}
-                data={enrichedDataList}
-                dataType={dataType}
-                onSubmit={async (prompt) => {
-                    try {
-                        createAgentNode({
-                            templateId,
-                            agentId: id!,
-                            nodeOrder: 3,
-                            isActive: true,
-                            nodeCatalogKey: "template_3_let_ai_summarize_and_score_company",
-                            config: {
-                                isRunTimeProcess: true,
-                                data: {
-                                    message_data: enrichedDataList.filter((s: any) => !!s.enrichedData),
-                                    selected_field: Object
-                                        .entries(selectedProfileFields)
-                                        .filter(([, section]) => section.enabled)
-                                        .flatMap(([, section]) => section.selected.map(s => s.key)),
-                                    prompt,
-                                },
-                                api_url: "https://py-staging.bellagent.ai/api/v1/multiple-companies-lead",
-                            },
-                        }).unwrap();
-
-                        const resp = await analyzeCompaniesLead({
-                            prompt,
-                            selected_field: Object
-                                .entries(selectedProfileFields)
-                                .filter(([, section]) => section.enabled)
-                                .flatMap(([, section]) => section.selected.map(s => s.key)),
-                            message_data: enrichedDataList.filter((s: any) => !!s.enrichedData)
-                        }).unwrap();
-                        setEnrichedCompaniesFromAi(resp)
-                        setModal({})
-                        setNodes(prevNodes =>
-                            prevNodes.map(node =>
-                                node.id === '3'
-                                    ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
-                                    : node
-                            )
-                        );
-                        setCompletedModals(prev => ({ ...prev, SCORING_WITH_AI: true }))
-                    } catch (err) {
-                        console.error("⚠️ scoring failed", err);
-                    }
-                }}
-            /> */}
-
 
 
             <AutomateCrmDialog
