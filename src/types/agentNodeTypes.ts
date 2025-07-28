@@ -26,6 +26,7 @@ export interface iUpdateAgentNodeRequest {
     nodeCatalogId?: string;
     nodeOrder?: number;
     isActive?: boolean;
+    nodeCatalogKey?: string;
     config?: Record<string, any>;
 }
 

@@ -158,8 +158,9 @@ export const API_AGENT_NODE_PATHS = {
 
     GET_ENRICHED_COMPANIES: (agentNodeId: string) => ({ path: `/template-engine/agent-nodes/${agentNodeId}/enriched-companies`, method: "GET", }),
     GET_CRM_SYNC_NODES_BY_AGENT: (agentId: string) => ({ path: `/template-engine/agent-nodes/agent/${agentId}/crm-sync-nodes`, method: "GET", }),
-    
+
     CHECK_NODE_RUN_STATUS: (runId: string) => ({ path: `/template-engine/flow-node-runs/${runId}`, method: "GET", }),
+    GET_NODES_BY_AGENT: (agentId: string) => ({ path: `/template-engine/agent-nodes/agent/${agentId}`, method: 'GET', }),
 } as const;
 
 

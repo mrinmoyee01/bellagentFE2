@@ -126,6 +126,18 @@ export const agentNodeApi = apiSlice.injectEndpoints({
             ],
         }),
 
+        getAllNodesForAgent: builder.query<iAgentNode[], string>({
+            query: (agentId) => ({
+                url: API_AGENT_NODE_PATHS.GET_NODES_BY_AGENT(agentId).path,
+                method: API_AGENT_NODE_PATHS.GET_NODES_BY_AGENT(agentId).method,
+            }),
+            transformResponse: (res: ApiResponse<iAgentNode[]>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            providesTags: (_res, _err, agentId) => [{ type: "AgentNode" as const, id: agentId }],
+        }),
+
     }),
 });
 
@@ -141,4 +153,5 @@ export const {
     useGetEnrichedCompaniesForAgentNodeQuery,
 
     useCheckFlowNodeRunStatusQuery,
+    useGetAllNodesForAgentQuery,
 } = agentNodeApi;

@@ -13,7 +13,7 @@ import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
 import introJs from "intro.js";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 import { useGenerateCustomerTokenMutation, useCrmSyncCallbackMutation } from '@/store/api/integrationAppApi';
-import { useCreateAgentNodeMutation, useCheckFlowNodeRunStatusQuery } from '@/store/api/agentNodeApi';
+import { useCreateAgentNodeMutation, useCheckFlowNodeRunStatusQuery, useUpdateAgentNodeMutation, useGetAllNodesForAgentQuery } from '@/store/api/agentNodeApi';
 import MapCrmModal from './components/MapCrmModal';
 import { NODE_STATUS } from '@/helpers/constants';
 import { EnrichWithLinkedInInsightTableModal } from './components/EnrichWithLinkedInInsightTableModal';
@@ -66,15 +66,13 @@ const AddAiAgentWorkFlow3Page = () => {
     const [aiDataSyncRunId, setAiDataSyncRunId] = useState('')
 
 
+
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
-    const { refetch: checkFlowNodeRunStatus } = useCheckFlowNodeRunStatusQuery(nodeRunId, {
-        skip: !nodeRunId,
-    });
-    const { refetch: checkAiDataFetchStatus } = useCheckFlowNodeRunStatusQuery(aiDataSyncRunId, {
-        skip: !aiDataSyncRunId,
-    });
+    const [updateAgentNode] = useUpdateAgentNodeMutation();
 
-
+    const { refetch: checkFlowNodeRunStatus } = useCheckFlowNodeRunStatusQuery(nodeRunId, { skip: !nodeRunId, });
+    const { refetch: checkAiDataFetchStatus } = useCheckFlowNodeRunStatusQuery(aiDataSyncRunId, { skip: !aiDataSyncRunId, });
+    const { data: allAgentNodes } = useGetAllNodesForAgentQuery(id!, { skip: !id, });
 
 
     const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([])
@@ -135,6 +133,13 @@ const AddAiAgentWorkFlow3Page = () => {
 
     const integrationApp = new IntegrationAppClient({ fetchToken });
     const [loading, setLoading] = useState<boolean>(true);
+
+    const ALL_DROPDOWN_OPTIONS = [
+        { label: 'Upload a file', onClick: () => setModal({ type: ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET }) },
+        { label: 'Paste a link', onClick: () => setModal({ type: ALL_MODAL_TYPES.PASTE_LINK }) },
+        { label: 'Connect a CRM', onClick: () => setModal({ type: ALL_MODAL_TYPES.CONNECT_CRM }) },
+        { label: 'Manual Entry', onClick: () => setModal({ type: ALL_MODAL_TYPES.MANNUAL_ENTRY }) },
+    ]
 
     const [nodes, setNodes] = useState<Node[]>([
         {
@@ -261,6 +266,28 @@ const AddAiAgentWorkFlow3Page = () => {
                     clearInterval(intervalId);
                     setPreviewLeadData(statusRes.company_list);
                     setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS });
+                    const nodeId = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_loads_prospects")?.id
+                    if (nodeId) {
+                        updateAgentNode({
+                            id: nodeId,
+                            changes: {
+                                templateId,
+                                agentId: id!,
+                                nodeOrder: 1,
+                                isActive: true,
+                                nodeCatalogKey: "template_3_loads_prospects",
+                                config: {
+                                    isRunTimeProcess: true,
+                                    nodeData: {
+                                        dataType,
+                                        taskId,
+                                        previewLeadData: statusRes.company_list,
+                                        completedModal: [ALL_MODAL_TYPES.PASTE_LINK, ALL_MODAL_TYPES.USE_CASE],
+                                    }
+                                },
+                            },
+                        }).unwrap();
+                    }
                     setTaskId(null)
                 }
             }, 5000);
@@ -462,16 +489,52 @@ const AddAiAgentWorkFlow3Page = () => {
                 </div>
             )}
 
+            <UseCaseModal
+                open={modal.type === ALL_MODAL_TYPES.USE_CASE}
+                onClose={() => setModal({})}
+                onSubmit={(businessFunction, useCaseType) => {
+                    setSelectedUseCase({ businessFunction, useCaseType })
+                    setCompletedModals(prev => ({ ...prev, USE_CASE: true }));
+                    setModal({});
+                    setNodes(nodes =>
+                        nodes.map(n => {
+                            if (n.id !== '1') return n;
+                            return {
+                                ...n,
+                                data: { ...n.data, dropdownOptions: ALL_DROPDOWN_OPTIONS }
+                            };
+                        })
+                    );
+                }}
+            />
+
 
             <UploadGoogleSheet
                 open={modal.type === ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET}
                 onClose={() => setModal({})}
-                onSubmit={(response, type) => {
+                onSubmit={async (response, type) => {
                     setDataType(type)
                     setTaskProgress(0)
                     setTaskId(response.task_id);
                     setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
                     setCompletedModals(prev => ({ ...prev, UPLOAD_GOOGLE_SHEET: true }))
+                    const resp: any = await createAgentNode({
+                        templateId,
+                        agentId: id!,
+                        nodeOrder: 1,
+                        isActive: true,
+                        nodeCatalogKey: "template_3_loads_prospects",
+                        config: {
+                            isRunTimeProcess: true,
+                            nodeData: {
+                                dataType: type,
+                                selectedUseCase,
+                                taskId: response.task_id,
+                                completedModal: [ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET, ALL_MODAL_TYPES.USE_CASE],
+                            }
+                        },
+                    }).unwrap();
+                    setFlowRunId(resp.flowRunId);
                 }}
             />
 
@@ -479,12 +542,29 @@ const AddAiAgentWorkFlow3Page = () => {
             <PasteLinkModal
                 open={modal.type === ALL_MODAL_TYPES.PASTE_LINK}
                 onClose={() => setModal({})}
-                onSubmit={(response, type) => {
+                onSubmit={async (response, type) => {
                     setDataType(type)
                     setTaskProgress(0)
                     setTaskId(response.task_id);
                     setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
                     setCompletedModals(prev => ({ ...prev, PASTE_LINK: true }))
+                    const resp: any = await createAgentNode({
+                        templateId,
+                        agentId: id!,
+                        nodeOrder: 1,
+                        isActive: true,
+                        nodeCatalogKey: "template_3_loads_prospects",
+                        config: {
+                            isRunTimeProcess: true,
+                            nodeData: {
+                                dataType: type,
+                                selectedUseCase,
+                                taskId: response.task_id,
+                                completedModal: [ALL_MODAL_TYPES.PASTE_LINK, ALL_MODAL_TYPES.USE_CASE],
+                            }
+                        },
+                    }).unwrap();
+                    setFlowRunId(resp.flowRunId);
                 }}
             />
 
@@ -551,11 +631,29 @@ const AddAiAgentWorkFlow3Page = () => {
 
             <MannualEntryModal open={modal.type === ALL_MODAL_TYPES.MANNUAL_ENTRY}
                 onClose={() => setModal({})}
-                onSubmit={(previewLeadDataList, type) => {
+                onSubmit={async (previewLeadDataList, type) => {
                     setPreviewLeadData(previewLeadDataList)
                     setDataType(type)
                     setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS })
                     setCompletedModals(prev => ({ ...prev, MANNUAL_ENTRY: true }))
+
+                    const resp: any = await createAgentNode({
+                        templateId,
+                        agentId: id!,
+                        nodeOrder: 1,
+                        isActive: true,
+                        nodeCatalogKey: "template_3_loads_prospects",
+                        config: {
+                            isRunTimeProcess: true,
+                            nodeData: {
+                                dataType: type,
+                                selectedUseCase,
+                                completedModal: [ALL_MODAL_TYPES.MANNUAL_ENTRY, ALL_MODAL_TYPES.USE_CASE],
+                                previewLeadData: previewLeadDataList,
+                            }
+                        },
+                    }).unwrap();
+                    setFlowRunId(resp.flowRunId);
                 }}
             />
 
@@ -658,6 +756,42 @@ const AddAiAgentWorkFlow3Page = () => {
                 }}
             />
 
+            {modal.type === ALL_MODAL_TYPES.GENERATE_PROMPT && <GeneratePromptModal
+                open={modal.type === ALL_MODAL_TYPES.GENERATE_PROMPT}
+                onClose={() => setModal({})}
+                selectedUseCase={selectedUseCase}
+                onSubmit={async (prompt) => {
+                    try {
+                        const resp: any = await createAgentNode({
+                            templateId,
+                            agentId: id!,
+                            nodeOrder: 3,
+                            isActive: true,
+                            nodeCatalogKey: "template_3_let_ai_summarize_and_score_company",
+                            config: {
+                                isRunTimeProcess: true,
+                                api_url: "https://py-staging.bellagent.ai/api/v1/multiple-companies-lead",
+                                flowRunId,
+                                data: {
+                                    message_data: enrichedDataList.filter((s: any) => !!s.enrichedData),
+                                    selected_field: Object
+                                        .entries(selectedProfileFields)
+                                        .filter(([, section]) => section.enabled)
+                                        .flatMap(([, section]) => section.selected.map(s => s.key)),
+                                    prompt,
+                                },
+                            },
+                        }).unwrap();
+                        setAiDataSyncRunId(resp.nodeRunId);
+                        setFlowRunId(resp.flowRunId);
+                        setTaskProgress(0);
+                        setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER })
+                    } catch (err) {
+                        console.error("⚠️ scoring failed", err);
+                    }
+                }}
+            />}
+
 
             <AutomateCrmDialog
                 options={allIntegrationChannels
@@ -743,69 +877,6 @@ const AddAiAgentWorkFlow3Page = () => {
             />}
 
             <DataProcessingLoaderModal open={modal.type === ALL_MODAL_TYPES.PROGRESS_LOADER} onClose={() => { }} progress={taskProgress} />
-
-            <UseCaseModal
-                open={modal.type === ALL_MODAL_TYPES.USE_CASE}
-                onClose={() => setModal({})}
-                onSubmit={(businessFunction, useCaseType) => {
-                    setSelectedUseCase({ businessFunction, useCaseType })
-                    setCompletedModals(prev => ({ ...prev, USE_CASE: true }));
-                    setModal({});
-                    setNodes(nodes =>
-                        nodes.map(n => {
-                            if (n.id !== '1') return n;
-                            return {
-                                ...n,
-                                data: {
-                                    ...n.data,
-                                    dropdownOptions: [
-                                        { label: 'Upload a file', onClick: () => setModal({ type: ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET }) },
-                                        { label: 'Paste a link', onClick: () => setModal({ type: ALL_MODAL_TYPES.PASTE_LINK }) },
-                                        { label: 'Connect a CRM', onClick: () => setModal({ type: ALL_MODAL_TYPES.CONNECT_CRM }) },
-                                        { label: 'Manual Entry', onClick: () => setModal({ type: ALL_MODAL_TYPES.MANNUAL_ENTRY }) },
-                                    ]
-                                }
-                            };
-                        })
-                    );
-                }}
-            />
-
-            {modal.type === ALL_MODAL_TYPES.GENERATE_PROMPT && <GeneratePromptModal
-                open={modal.type === ALL_MODAL_TYPES.GENERATE_PROMPT}
-                onClose={() => setModal({})}
-                selectedUseCase={selectedUseCase}
-                onSubmit={async (prompt) => {
-                    try {
-                        const resp: any = await createAgentNode({
-                            templateId,
-                            agentId: id!,
-                            nodeOrder: 3,
-                            isActive: true,
-                            nodeCatalogKey: "template_3_let_ai_summarize_and_score_company",
-                            config: {
-                                isRunTimeProcess: true,
-                                api_url: "https://py-staging.bellagent.ai/api/v1/multiple-companies-lead",
-                                flowRunId,
-                                data: {
-                                    message_data: enrichedDataList.filter((s: any) => !!s.enrichedData),
-                                    selected_field: Object
-                                        .entries(selectedProfileFields)
-                                        .filter(([, section]) => section.enabled)
-                                        .flatMap(([, section]) => section.selected.map(s => s.key)),
-                                    prompt,
-                                },
-                            },
-                        }).unwrap();
-                        setAiDataSyncRunId(resp.nodeRunId);
-                        setFlowRunId(resp.flowRunId);
-                        setTaskProgress(0);
-                        setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER })
-                    } catch (err) {
-                        console.error("⚠️ scoring failed", err);
-                    }
-                }}
-            />}
 
         </ReactFlowProvider>
     );

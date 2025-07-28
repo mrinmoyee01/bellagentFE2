@@ -176,9 +176,11 @@ export const protectedRoutes: RouteObject[] = [
                                         )
                                     },
 
-                                    { path: "workflow-3/:id", element: <AddAiAgentWorkFlow1Page /> },
+                                    { path: "workflow-1/:id", element: <AddAiAgentWorkFlow1Page /> },
+                                    { path: "workflow-3/:id", element: <AddAiAgentWorkFlow3Page /> },
 
-                                    { path: "deploy-3/:id", element: <AddAiAgentWorkFlow1Page /> },
+                                    { path: "deploy/:id", element: <AddAiAgentDeploymentPage /> },
+                                    { path: "deploy-3/:id", element: <AddAiAgentDeploymentPage3 /> },
                                 ],
                             },
                             { path: "logs-card-3/:id", element: <AiAgentLogCards3 /> },
