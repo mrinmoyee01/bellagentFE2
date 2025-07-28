@@ -4,6 +4,7 @@ import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { toast } from "react-toastify";
 
 // Zod schema for HubSpot field creation
 const hubspotSchema = z.object({
@@ -91,9 +92,6 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
 
     // State for new-option form
     const [addLoading, setAddLoading] = useState<boolean>(false);
-    const [addError, setAddError] = useState<string>("");
-    const [addSuccess, setAddSuccess] = useState<string>("");
-
     const isHubspot = selectedCRM === "hubspot";
     const isZoho = selectedCRM === "zoho-crm";
 
@@ -153,13 +151,12 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
 
     // handle adding a new option
     const handleAddOption: SubmitHandler<any> = async (formData) => {
+        if (isLoading) return
         if (!customerToken) {
-            setAddError("Customer token missing");
+            toast.error("Customer token missing");
             return;
         }
         setAddLoading(true);
-        setAddError("");
-        setAddSuccess("");
         try {
             const actionName =
                 selectionType === "Business Profile"
@@ -212,14 +209,13 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                 const errorText = await res.text();
                 throw new Error(errorText || "Failed to add option");
             }
-
-            setAddSuccess("Option added successfully");
+            toast.success("Option added successfully");
             reset();
             // reload latest options
             await callSetupApi();
         } catch (err: any) {
             console.error(err);
-            setAddError(err.message || "Error adding option");
+            toast.error(err.message || "Error adding option");
         } finally {
             setAddLoading(false);
         }
@@ -297,8 +293,6 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                                             <select {...register("type")} className="w-full border px-3 py-2 rounded">
                                                 <option value="">Select type</option>
                                                 <option value="string">String</option>
-                                                <option value="number">Number</option>
-                                                <option value="boolean">Boolean</option>
                                             </select>
                                             {errors.type && <p className="text-red-500 text-sm">{errors.type.message}</p>}
                                         </div>
@@ -307,8 +301,6 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                                             <select {...register("fieldType")} className="w-full border px-3 py-2 rounded">
                                                 <option value="">Select field type</option>
                                                 <option value="text">Text</option>
-                                                <option value="number">Number</option>
-                                                <option value="boolean">Boolean</option>
                                             </select>
                                             {errors.fieldType && (
                                                 <p className="text-red-500 text-sm">{errors.fieldType.message}</p>
@@ -376,8 +368,6 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                                         </div>
                                     </>
                                 )}
-                                {addError && <p className="text-red-500 text-sm">{addError}</p>}
-                                {addSuccess && <p className="text-green-600 text-sm">{addSuccess}</p>}
                                 <button
                                     type="submit"
                                     disabled={addLoading}
