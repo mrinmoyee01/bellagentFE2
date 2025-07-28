@@ -670,7 +670,7 @@ const AddAiAgentWorkFlow3Page = () => {
                                 dataType: type,
                                 selectedUseCase,
                                 taskId: response.task_id,
-                                completedModal: [ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET, ALL_MODAL_TYPES.USE_CASE],
+                                completedModal: [ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET, ALL_MODAL_TYPES.USE_CASE, ALL_MODAL_TYPES.PREVIEW_LEADS],
                                 completedNodeId: 1,
                             }
                         },
@@ -702,7 +702,7 @@ const AddAiAgentWorkFlow3Page = () => {
                                 dataType: type,
                                 selectedUseCase,
                                 taskId: response.task_id,
-                                completedModal: [ALL_MODAL_TYPES.PASTE_LINK, ALL_MODAL_TYPES.USE_CASE],
+                                completedModal: [ALL_MODAL_TYPES.PASTE_LINK, ALL_MODAL_TYPES.USE_CASE, ALL_MODAL_TYPES.PREVIEW_LEADS],
                                 completedNodeId: 1,
                             }
                         },
@@ -792,7 +792,7 @@ const AddAiAgentWorkFlow3Page = () => {
                             nodeData: {
                                 dataType: type,
                                 selectedUseCase,
-                                completedModal: [ALL_MODAL_TYPES.MANNUAL_ENTRY, ALL_MODAL_TYPES.USE_CASE],
+                                completedModal: [ALL_MODAL_TYPES.MANNUAL_ENTRY, ALL_MODAL_TYPES.USE_CASE, ALL_MODAL_TYPES.PREVIEW_LEADS],
                                 previewLeadData: previewLeadDataList,
                                 completedNodeId: 1,
                             }
