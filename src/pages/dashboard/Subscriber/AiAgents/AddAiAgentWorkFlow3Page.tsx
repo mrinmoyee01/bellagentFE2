@@ -722,6 +722,7 @@ const AddAiAgentWorkFlow3Page = () => {
                             nodeData: {
                                 completedModal: [ALL_MODAL_TYPES.CANDIDATE_PROFILE_FIELDS],
                                 config,
+                                completedNodeId: 2
                             }
                         },
                     }).unwrap();
@@ -760,6 +761,7 @@ const AddAiAgentWorkFlow3Page = () => {
                             nodeData: {
                                 completedModal: [ALL_MODAL_TYPES.COMPANY_PROFILE_FIELDS],
                                 config,
+                                completedNodeId: 2
                             }
                         },
                     }).unwrap();
@@ -816,7 +818,7 @@ const AddAiAgentWorkFlow3Page = () => {
                                 },
                                 nodeData: {
                                     completedModal: [ALL_MODAL_TYPES.GENERATE_PROMPT],
-                                    prompt
+                                    prompt,
                                 }
                             },
                         }).unwrap();
@@ -896,6 +898,7 @@ const AddAiAgentWorkFlow3Page = () => {
                                 nodeData: {
                                     completedModal: [ALL_MODAL_TYPES.MAP_WITH_CRM],
                                     mapping,
+                                    completedNodeId: 4
                                 }
                             },
                         }).unwrap();
