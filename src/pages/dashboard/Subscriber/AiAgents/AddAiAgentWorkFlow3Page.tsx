@@ -449,6 +449,21 @@ const AddAiAgentWorkFlow3Page = () => {
         };
     }, [loading]);
 
+
+    useEffect(() => {
+        if (!allAgentNodes) return;
+        const total = allAgentNodes.length;
+        setNodes(nodes =>
+            nodes.map((node, index) => ({
+                ...node,
+                data: {
+                    ...node.data,
+                    status: index < total - 1 ? NODE_STATUS.COMPLETED : NODE_STATUS.PENDING,
+                },
+            }))
+        );
+    }, [allAgentNodes]);
+
     return (
         <ReactFlowProvider>
             <div className="flex items-center pb-5">
