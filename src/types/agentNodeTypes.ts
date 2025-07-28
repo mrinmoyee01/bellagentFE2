@@ -59,3 +59,30 @@ export interface iEnrichedCompany {
     lead_data: ILeadData;
     processed: boolean;
 }
+
+export interface iInputField {
+  key: string;
+  label: string;
+  value: string;
+  ansType: string;
+}
+
+export interface iFlowNodeRunData {
+  id: string;
+  nodeKey: string;
+  status: string;
+  inputData: iInputField[][];
+  outputData: any; // Use a more specific type if known
+  errorMessage: string | null;
+  startedAt: string;
+  finishedAt: string | null;
+  percentage: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface iFlowNodeRunResponse {
+  success: boolean;
+  message: string;
+  data: iFlowNodeRunData;
+}

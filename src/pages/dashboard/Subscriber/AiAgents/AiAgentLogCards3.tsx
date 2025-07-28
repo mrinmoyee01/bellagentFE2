@@ -4,11 +4,12 @@ import { useGetCrmSyncNodesByAgentQuery } from '@/store/api/agentNodeApi';
 import SectionLazyLoader from '@/components/SectionLazyLoader';
 import { useNavigate, useParams } from 'react-router-dom';
 import { pagePaths } from '@/configs/pagePaths';
+import { useGetLogAiAgentQuery } from '@/store/api/aiAgentApi';
 
 const AiAgentLogCards3: React.FC = () => {
 
     const { id: agentId } = useParams();
-    const { data: nodes, isLoading, } = useGetCrmSyncNodesByAgentQuery(agentId!);
+    const { data: nodes, isLoading, } = useGetLogAiAgentQuery(agentId!);
     const navigate = useNavigate();
 
     if (isLoading) return <div className="min-h-[400px] flex items-center justify-center">
@@ -19,7 +20,7 @@ const AiAgentLogCards3: React.FC = () => {
         <>
             <div className="flex flex-wrap -m-4">
                 {nodes && nodes.length > 0 ? (
-                    nodes.map((node) => (
+                    nodes.map((node ) => (
                         <div className="flex flex-col w-1/3 p-4">
                             <div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-5.5">
                                 <div className="flex items-start">
@@ -32,7 +33,7 @@ const AiAgentLogCards3: React.FC = () => {
                                         <div className="inline-flex flex-col pl-2 pr-2 gap-1">
                                             <span className="text-gray-900 dark:text-white text-lg font-semibold">{node.agent.name}</span>
                                             <span className="text-gray-600 dark:text-gray-300 text-sm">{`Run Id: ${node.id}`}</span>
-                                            <span className="text-success-700 text-sm font-semibold">{node.config.crmData.name}</span>
+                                            <span className="text-success-700 text-sm font-semibold">{node.agent.name}</span>
                                         </div>
                                         <div className='ml-auto'>
                                             <span
@@ -62,7 +63,7 @@ const AiAgentLogCards3: React.FC = () => {
                                 <div className="flex items-start gap-2 mt-4">
                                     <span className="text-gray-600 dark:text-white text-sm text-center bg-gray-100 dark:bg-gray-600 rounded rounded-full px-3 py-2.5 flex-1"> {new Date(node.createdAt).toLocaleString()}</span>
                                     <span 
-                                    className={`text-sm text-center  rounded rounded-full px-3 py-2.5 flex-1 ${node.isActive ? 'bg-success-100 dark:bg-[var(--success-200)] text-success-700 dark:text-[var(--success-900)]' : 'bg-gray-100 dark:bg-gray-600 text-gray-600 dark:text-white'}`}>{node.isActive ? 'Active' : 'Inactive'}</span>
+                                    className={`text-sm text-center  rounded rounded-full px-3 py-2.5 flex-1 ${node.agent.isPublished ? 'bg-success-100 dark:bg-[var(--success-200)] text-success-700 dark:text-[var(--success-900)]' : 'bg-gray-100 dark:bg-gray-600 text-gray-600 dark:text-white'}`}>{node.agent.isPublished ? 'Active' : 'Inactive'}</span>
                                 </div>
                                 <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
                                 <div className="flex items-center gap-2">
