@@ -651,7 +651,8 @@ const AddAiAgentWorkFlow3Page = () => {
                     setTaskId(response.task_id);
                     setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
                     setCompletedModals(prev => ({ ...prev, UPLOAD_GOOGLE_SHEET: true }))
-                    const resp: any = await createAgentNode({
+
+                    const nodePayload = {
                         templateId,
                         agentId: id!,
                         nodeOrder: 1,
@@ -667,9 +668,16 @@ const AddAiAgentWorkFlow3Page = () => {
                                 completedNodeId: 1,
                             }
                         },
-                    }).unwrap();
+                    }
+
+                    const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_loads_prospects")
+                    if (existing) {
+                        await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                    } else {
+                        const resp: any = await createAgentNode(nodePayload).unwrap();
+                        setFlowRunId(resp.flowRunId);
+                    }
                     await getAllNodes().unwrap();
-                    setFlowRunId(resp.flowRunId);
                 }}
             />
 
@@ -683,7 +691,8 @@ const AddAiAgentWorkFlow3Page = () => {
                     setTaskId(response.task_id);
                     setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
                     setCompletedModals(prev => ({ ...prev, PASTE_LINK: true }))
-                    const resp: any = await createAgentNode({
+
+                    const nodePayload = {
                         templateId,
                         agentId: id!,
                         nodeOrder: 1,
@@ -699,9 +708,16 @@ const AddAiAgentWorkFlow3Page = () => {
                                 completedNodeId: 1,
                             }
                         },
-                    }).unwrap();
+                    }
+
+                    const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_loads_prospects")
+                    if (existing) {
+                        await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                    } else {
+                        const resp: any = await createAgentNode(nodePayload).unwrap();
+                        setFlowRunId(resp.flowRunId);
+                    }
                     await getAllNodes().unwrap();
-                    setFlowRunId(resp.flowRunId);
                 }}
             />
 
@@ -774,7 +790,7 @@ const AddAiAgentWorkFlow3Page = () => {
                     setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS })
                     setCompletedModals(prev => ({ ...prev, MANNUAL_ENTRY: true }))
 
-                    const resp: any = await createAgentNode({
+                    const nodePayload = {
                         templateId,
                         agentId: id!,
                         nodeOrder: 1,
@@ -790,9 +806,17 @@ const AddAiAgentWorkFlow3Page = () => {
                                 completedNodeId: 1,
                             }
                         },
-                    }).unwrap();
+                    }
+                    const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_loads_prospects")
+                    if (existing) {
+                        await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                    } else {
+                        const resp: any = await createAgentNode(nodePayload).unwrap();
+                        setFlowRunId(resp.flowRunId);
+                    }
+
                     await getAllNodes().unwrap();
-                    setFlowRunId(resp.flowRunId);
+
                 }}
             />
 
@@ -815,7 +839,7 @@ const AddAiAgentWorkFlow3Page = () => {
                 onClose={() => setModal({})}
                 onSubmit={async (config) => {
                     setSelectedProfileFields(config);
-                    const resp: any = await createAgentNode({
+                    const nodePayload = {
                         templateId,
                         agentId: id!,
                         nodeOrder: 2,
@@ -832,22 +856,20 @@ const AddAiAgentWorkFlow3Page = () => {
                                 completedNodeId: 2,
                             }
                         },
-                    }).unwrap();
-                    getAllNodes().unwrap();
-                    setNodeRunId(resp.nodeRunId);
-                    setFlowRunId(resp.flowRunId);
+                    }
+                    const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_enrich_with_linkedIn_insights")
+                    if (existing) {
+                        await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                    } else {
+                        const resp: any = await createAgentNode(nodePayload).unwrap();
+                        setNodeRunId(resp.nodeRunId);
+                        setFlowRunId(resp.flowRunId);
+                    }
+                    await getAllNodes().unwrap();
+
                     setTaskProgress(0);
                     setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER })
-
                     setCompletedModals(prev => ({ ...prev, CANDIDATE_PROFILE_FIELDS: true }))
-                    setNodes(prevNodes =>
-                        prevNodes.map(node =>
-                            node.id === '2'
-                                ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
-                                : node
-                        )
-                    );
-
                 }}
             />
 
@@ -856,7 +878,7 @@ const AddAiAgentWorkFlow3Page = () => {
                 onClose={() => setModal({})}
                 onSubmit={async (config) => {
                     setSelectedProfileFields(config);
-                    const resp: any = await createAgentNode({
+                    const nodePayload = {
                         templateId,
                         agentId: id!,
                         nodeOrder: 2,
@@ -873,9 +895,18 @@ const AddAiAgentWorkFlow3Page = () => {
                                 completedNodeId: 2,
                             }
                         },
-                    }).unwrap();
-                    getAllNodes().unwrap();
-                    setNodeRunId(resp.nodeRunId);
+                    }
+
+                    const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_enrich_with_linkedIn_insights")
+                    if (existing) {
+                        await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                    } else {
+                        const resp: any = await createAgentNode(nodePayload).unwrap();
+                        setNodeRunId(resp.nodeRunId);
+                        setFlowRunId(resp.flowRunId);
+                    }
+                    await getAllNodes().unwrap();
+
                     setTaskProgress(0);
                     setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
                     setCompletedModals(prev => ({ ...prev, COMPANY_PROFILE_FIELDS: true }))
@@ -909,7 +940,7 @@ const AddAiAgentWorkFlow3Page = () => {
                 onSubmit={async (prompt) => {
                     setGeneratedPrompt(prompt)
                     try {
-                        const resp: any = await createAgentNode({
+                        const nodePayload = {
                             templateId,
                             agentId: id!,
                             nodeOrder: 3,
@@ -934,10 +965,19 @@ const AddAiAgentWorkFlow3Page = () => {
                                     prompt,
                                 }
                             },
-                        }).unwrap();
-                        getAllNodes().unwrap();
-                        setAiDataSyncRunId(resp.nodeRunId);
-                        setFlowRunId(resp.flowRunId);
+                        }
+
+                        const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_let_ai_summarize_and_score_company")
+                        if (existing) {
+                            await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                        } else {
+                            const resp: any = await createAgentNode(nodePayload).unwrap();
+                            setAiDataSyncRunId(resp.nodeRunId);
+                            setFlowRunId(resp.flowRunId);
+                        }
+                        await getAllNodes().unwrap();
+
+
                         setTaskProgress(0);
                         setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER })
                     } catch (err) {
@@ -995,7 +1035,7 @@ const AddAiAgentWorkFlow3Page = () => {
                     setModal({})
                     setMapping(mapping)
                     try {
-                        const created = await createAgentNode({
+                        const nodePayload = {
                             templateId,
                             agentId: id!,
                             nodeOrder: 4,
@@ -1011,22 +1051,22 @@ const AddAiAgentWorkFlow3Page = () => {
                                 profileType: dataType,
                                 CustomerToken: customerToken,
                                 nodeData: {
-                                    completedModal: [ALL_MODAL_TYPES.MAP_WITH_CRM],
+                                    completedModal: [ALL_MODAL_TYPES.MAP_WITH_CRM, ALL_MODAL_TYPES.SYNC_CRM],
                                     mapping,
                                     completedNodeId: 4
                                 }
                             },
-                        }).unwrap();
+                        }
                         getAllNodes().unwrap();
-                        setNodes(prevNodes =>
-                            prevNodes.map(node =>
-                                node.id === '4'
-                                    ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
-                                    : node
-                            )
-                        );
+
+                        const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_let_ai_summarize_and_score_company")
+                        if (existing) {
+                            await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                        } else {
+                            await createAgentNode(nodePayload).unwrap();
+                        }
+                        await getAllNodes().unwrap();
                         setCompletedModals(prev => ({ ...prev, SYNC_CRM: true }))
-                        console.log("✅ Agent Node Created:", created);
                     } catch (err) {
                         console.error("❌ Failed to create agent node:", err);
                     }
