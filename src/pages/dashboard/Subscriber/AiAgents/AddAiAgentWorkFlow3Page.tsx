@@ -449,9 +449,20 @@ const AddAiAgentWorkFlow3Page = () => {
         };
     }, [loading]);
 
-
+    console.log(completedModals, 'completedModals')
     useEffect(() => {
-        if (!allAgentNodes) return;
+        if (!allAgentNodes?.length) return;
+
+        const completedFromApi = allAgentNodes.flatMap(n => n.config?.nodeData?.completedModal || []);
+        setCompletedModals(prev => {
+            const next = { ...prev };
+            completedFromApi.forEach(modalType => {
+                if (modalType in next) next[modalType as keyof typeof next] = true;
+            });
+            return next;
+        });
+
+
         const total = allAgentNodes.length;
         setNodes(nodes =>
             nodes.map((node, index) => ({
