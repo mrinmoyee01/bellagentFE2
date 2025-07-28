@@ -61,6 +61,7 @@ const AddAiAgentWorkFlow3Page = () => {
     const templateId = new URLSearchParams(location.search).get("templateId")!;
     const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
     const [crmSyncCallback] = useCrmSyncCallbackMutation();
+    const [flowRunId, setFlowRunId] = useState('')
     const [nodeRunId, setNodeRunId] = useState('')
     const [aiDataSyncRunId, setAiDataSyncRunId] = useState('')
 
@@ -597,6 +598,7 @@ const AddAiAgentWorkFlow3Page = () => {
                         },
                     }).unwrap();
                     setNodeRunId(resp.nodeRunId);
+                    setFlowRunId(resp.flowRunId);
                     setTaskProgress(0);
                     setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER })
 
@@ -711,6 +713,7 @@ const AddAiAgentWorkFlow3Page = () => {
                             isActive: true,
                             nodeCatalogKey: "template_3_sync_to_crm",
                             config: {
+                                flowRunId,
                                 enrichedCompaniesFromAi: enrichedCompaniesFromAi.enriched_companies,
                                 isRunTimeProcess: true,
                                 crmData: crmData,
@@ -782,6 +785,8 @@ const AddAiAgentWorkFlow3Page = () => {
                             nodeCatalogKey: "template_3_let_ai_summarize_and_score_company",
                             config: {
                                 isRunTimeProcess: true,
+                                api_url: "https://py-staging.bellagent.ai/api/v1/multiple-companies-lead",
+                                flowRunId,
                                 data: {
                                     message_data: enrichedDataList.filter((s: any) => !!s.enrichedData),
                                     selected_field: Object
@@ -790,10 +795,10 @@ const AddAiAgentWorkFlow3Page = () => {
                                         .flatMap(([, section]) => section.selected.map(s => s.key)),
                                     prompt,
                                 },
-                                api_url: "https://py-staging.bellagent.ai/api/v1/multiple-companies-lead",
                             },
                         }).unwrap();
                         setAiDataSyncRunId(resp.nodeRunId);
+                        setFlowRunId(resp.flowRunId);
                         setTaskProgress(0);
                         setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER })
                     } catch (err) {
