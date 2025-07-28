@@ -575,6 +575,18 @@ const AddAiAgentWorkFlow3Page = () => {
                     break;
             }
         });
+
+        const firstStepNode = allAgentNodes.find(n => n.config?.nodeData?.completedNodeId === 1);
+        if (!firstStepNode) return;
+
+        setNodes(current =>
+            current.map(node =>
+                node.id === '1'
+                    ? { ...node, data: { ...node.data, dropdownOptions: ALL_DROPDOWN_OPTIONS } }
+                    : node
+            ))
+
+
     }, [allAgentNodes]);
 
     return (
