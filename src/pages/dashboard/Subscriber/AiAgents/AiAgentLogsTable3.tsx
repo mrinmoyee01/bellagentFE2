@@ -4,7 +4,8 @@ import SectionLazyLoader from '@/components/SectionLazyLoader';
 import { useGetEnrichedCompaniesForAgentQuery } from '@/store/api/agentNodeApi';
 import {
     Table, TableBody, TableCell, TableContainer,
-    TableHead, TableRow, Chip, Menu, MenuItem, Radio, RadioGroup, FormControlLabel, Box
+    TableHead, TableRow, Chip, Menu, MenuItem, Radio, RadioGroup, FormControlLabel, Box,
+    Dialog, DialogTitle, DialogContent, DialogActions, Button, Select, FormControl, InputLabel
 } from '@mui/material';
 
 const THRESHOLD = 40;
@@ -567,6 +568,15 @@ const AiAgentLogsTable3: React.FC = () => {
 
     const [expandedCells, setExpandedCells] = useState<{ [key: string]: boolean }>({});
     const [dataSource, setDataSource] = useState<'input' | 'output'>('output'); // Default to Output Data
+    const [actionOpenModal, setActionModal] = useState<boolean>(false);
+
+    // Modal states
+    const [viewModalOpen, setViewModalOpen] = useState(false);
+    const [statusModalOpen, setStatusModalOpen] = useState(false);
+    const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+    const [selectedItem, setSelectedItem] = useState<any>(null);
+    const [selectedRowIndex, setSelectedRowIndex] = useState<number>(0);
+    const [newStatus, setNewStatus] = useState('');
 
     const toggleCell = (cellId: string) => {
         setExpandedCells(prev => ({ ...prev, [cellId]: !prev[cellId] }));
@@ -635,6 +645,41 @@ const AiAgentLogsTable3: React.FC = () => {
     const actionMenuOpen = Boolean(anchorEl);
     const openActionMenu = (e: React.MouseEvent<HTMLElement>) => setAnchorEl(e.currentTarget);
     const closeActionMenu = () => setAnchorEl(null);
+
+    // Modal handlers
+    const handleViewClick = (item: any, rowIndex: number) => {
+        setSelectedItem(item);
+        setSelectedRowIndex(rowIndex);
+        setViewModalOpen(true);
+        closeActionMenu();
+    };
+
+    const handleStatusClick = (item: any, rowIndex: number) => {
+        setSelectedItem(item);
+        setSelectedRowIndex(rowIndex);
+        setNewStatus(item.lead_data?.qualification_status ? 'qualified' : 'unqualified');
+        setStatusModalOpen(true);
+        closeActionMenu();
+    };
+
+    const handleDeleteClick = (item: any, rowIndex: number) => {
+        setSelectedItem(item);
+        setSelectedRowIndex(rowIndex);
+        setDeleteModalOpen(true);
+        closeActionMenu();
+    };
+
+    const handleStatusChange = () => {
+        // Handle status change logic here
+        console.log('Status changed to:', newStatus, 'for item:', selectedItem);
+        setStatusModalOpen(false);
+    };
+
+    const handleDeleteConfirm = () => {
+        // Handle delete logic here
+        console.log('Deleted item:', selectedItem);
+        setDeleteModalOpen(false);
+    };
 
     // if (isLoading) {
     //     return (
@@ -828,8 +873,9 @@ const AiAgentLogsTable3: React.FC = () => {
                                             anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
                                             transformOrigin={{ vertical: 'top', horizontal: 'right' }}
                                         >
-                                            <MenuItem onClick={closeActionMenu}>Resync</MenuItem>
-                                            <MenuItem onClick={closeActionMenu}>View Details</MenuItem>
+                                            <MenuItem onClick={() => handleViewClick(item, rowIndex)}>View</MenuItem>
+                                            <MenuItem onClick={() => handleStatusClick(item, rowIndex)}>Change Status</MenuItem>
+                                            <MenuItem onClick={() => handleDeleteClick(item, rowIndex)}>Delete</MenuItem>
                                         </Menu>
                                     </TableCell>
                                 </TableRow>
@@ -838,6 +884,93 @@ const AiAgentLogsTable3: React.FC = () => {
                     </TableBody>
                 </Table>
             </TableContainer>
+
+            {/* View Modal */}
+            <Dialog open={viewModalOpen} onClose={() => setViewModalOpen(false)} maxWidth="md" fullWidth>
+                <DialogTitle>View Details - Row {selectedRowIndex + 1}</DialogTitle>
+                <DialogContent>
+                    {selectedItem && (
+                        <div className="space-y-4">
+                            {selectedItem.lead_data?.company_data?.map((data: any, index: number) => (
+                                <div key={index} className="border-b pb-2">
+                                    <strong>{data.label}:</strong>
+                                    <div className="mt-1">
+                                        {Array.isArray(data.value) 
+                                            ? data.value.join(', ')
+                                            : String(data.value || '–')
+                                        }
+                                    </div>
+                                </div>
+                            ))}
+                            <div className="border-b pb-2">
+                                <strong>Qualification Status:</strong>
+                                <div className="mt-1">
+                                    {selectedItem.lead_data?.qualification_status ? 'Qualified' : 'Not Qualified'}
+                                </div>
+                            </div>
+                            {dataSource === 'output' && (
+                                <>
+                                    <div className="border-b pb-2">
+                                        <strong>CRM Sync Status:</strong>
+                                        <div className="mt-1">{selectedItem.crmSync?.status || 'Pending'}</div>
+                                    </div>
+                                    <div className="border-b pb-2">
+                                        <strong>Processed:</strong>
+                                        <div className="mt-1">{selectedItem.processed ? 'Yes' : 'No'}</div>
+                                    </div>
+                                </>
+                            )}
+                        </div>
+                    )}
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={() => setViewModalOpen(false)}>Close</Button>
+                </DialogActions>
+            </Dialog>
+
+            {/* Change Status Modal */}
+            <Dialog open={statusModalOpen} onClose={() => setStatusModalOpen(false)} maxWidth="sm" fullWidth>
+                <DialogTitle>Change Status - Row {selectedRowIndex + 1}</DialogTitle>
+                <DialogContent>
+                    <div className="mt-4">
+                        <FormControl fullWidth>
+                            <InputLabel>Status</InputLabel>
+                            <Select
+                                value={newStatus}
+                                label="Status"
+                                onChange={(e) => setNewStatus(e.target.value)}
+                            >
+                                <MenuItem value="qualified">Qualified</MenuItem>
+                                <MenuItem value="unqualified">Not Qualified</MenuItem>
+                                <MenuItem value="pending">Pending Review</MenuItem>
+                            </Select>
+                        </FormControl>
+                    </div>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={() => setStatusModalOpen(false)}>Cancel</Button>
+                    <Button onClick={handleStatusChange} variant="contained">Update Status</Button>
+                </DialogActions>
+            </Dialog>
+
+            {/* Delete Modal */}
+            <Dialog open={deleteModalOpen} onClose={() => setDeleteModalOpen(false)} maxWidth="sm" fullWidth>
+                <DialogTitle>Confirm Delete - Row {selectedRowIndex + 1}</DialogTitle>
+                <DialogContent>
+                    <div className="mt-4">
+                        <p>Are you sure you want to delete this item? This action cannot be undone.</p>
+                        {selectedItem?.lead_data?.company_data?.find((d: any) => d.key === 'Company Name')?.value && (
+                            <p className="mt-2 font-semibold">
+                                Company: {selectedItem.lead_data.company_data.find((d: any) => d.key === 'Company Name')?.value}
+                            </p>
+                        )}
+                    </div>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={() => setDeleteModalOpen(false)}>Cancel</Button>
+                    <Button onClick={handleDeleteConfirm} variant="contained" color="error">Delete</Button>
+                </DialogActions>
+            </Dialog>
         </>
     );
 };
