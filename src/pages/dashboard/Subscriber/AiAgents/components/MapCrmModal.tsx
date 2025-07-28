@@ -105,7 +105,7 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
         formState: { errors },
         reset,
     } = useForm<HubspotFormValues & ZohoFormValues>({
-        resolver: zodResolver(schema),
+        resolver: zodResolver(schema as any),
     });
 
     const callSetupApi = async () => {
