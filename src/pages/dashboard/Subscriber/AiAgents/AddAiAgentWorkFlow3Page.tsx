@@ -282,7 +282,8 @@ const AddAiAgentWorkFlow3Page = () => {
                                         dataType,
                                         taskId,
                                         previewLeadData: statusRes.company_list,
-                                        completedModal: [ALL_MODAL_TYPES.PASTE_LINK, ALL_MODAL_TYPES.USE_CASE],
+                                        completedModal: [ALL_MODAL_TYPES.PASTE_LINK, ALL_MODAL_TYPES.USE_CASE, ALL_MODAL_TYPES.PREVIEW_LEADS],
+                                        completedNodeId: 1
                                     }
                                 },
                             },
@@ -312,6 +313,36 @@ const AddAiAgentWorkFlow3Page = () => {
                     setEnrichedDataList(result?.data?.outputData?.enrichedCompanies || []);
                     setModal({ type: ALL_MODAL_TYPES.COMPANY_LIST_TABLE_WITH_DETAILS });
                     setCompletedModals(prev => ({ ...prev, COMPANY_PROFILE_FIELDS: true }));
+                    const nodeId = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_enrich_with_linkedIn_insights")?.id
+                    if (nodeId) {
+                        updateAgentNode({
+                            id: nodeId,
+                            changes: {
+                                templateId,
+                                agentId: id!,
+                                nodeOrder: 2,
+                                isActive: true,
+                                nodeCatalogKey: "template_3_enrich_with_linkedIn_insights",
+
+                                config: {
+                                    previewLeadDataList: previewLeadData,
+                                    isRunTimeProcess: true,
+                                    dataFetchType: dataType === 'Person Profile' ? 'user' : 'company',
+                                    nodeData: {
+                                        completedModal: [
+                                            dataType === 'Person Profile'
+                                                ? ALL_MODAL_TYPES.CANDIDATE_PROFILE_FIELDS
+                                                : ALL_MODAL_TYPES.COMPANY_PROFILE_FIELDS
+                                        ],
+                                        selectedProfileFields,
+                                        completedNodeId: 2,
+                                        nodeRunId,
+                                    }
+                                },
+
+                            },
+                        }).unwrap();
+                    }
                     setNodes(prevNodes =>
                         prevNodes.map(node =>
                             node.id === '2'
@@ -449,7 +480,6 @@ const AddAiAgentWorkFlow3Page = () => {
         };
     }, [loading]);
 
-    console.log(completedModals, 'completedModals')
     useEffect(() => {
         if (!allAgentNodes?.length) return;
 
@@ -721,8 +751,9 @@ const AddAiAgentWorkFlow3Page = () => {
                             dataFetchType: 'user',
                             nodeData: {
                                 completedModal: [ALL_MODAL_TYPES.CANDIDATE_PROFILE_FIELDS],
-                                config,
-                                completedNodeId: 2
+                                selectedProfileFields: config,
+                                dataType: 'Person Profile',
+                                completedNodeId: 2,
                             }
                         },
                     }).unwrap();
@@ -760,8 +791,9 @@ const AddAiAgentWorkFlow3Page = () => {
                             dataFetchType: 'company',
                             nodeData: {
                                 completedModal: [ALL_MODAL_TYPES.COMPANY_PROFILE_FIELDS],
-                                config,
-                                completedNodeId: 2
+                                selectedProfileFields: config,
+                                dataType: 'Business Profile',
+                                completedNodeId: 2,
                             }
                         },
                     }).unwrap();
@@ -818,6 +850,7 @@ const AddAiAgentWorkFlow3Page = () => {
                                 },
                                 nodeData: {
                                     completedModal: [ALL_MODAL_TYPES.GENERATE_PROMPT],
+                                    selectedUseCase,
                                     prompt,
                                 }
                             },
