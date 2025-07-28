@@ -269,7 +269,7 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                     </div>
                 ) : (
                     <>
-                        <div className="mb-6 p-4 border border-gray-200 rounded">
+                        {(isHubspot || isZoho) && <div className="mb-6 p-4 border border-gray-200 rounded">
                             <h3 className="text-lg font-semibold mb-4">Add Option</h3>
                             <form onSubmit={handleSubmit(handleAddOption)} className="space-y-4">
                                 {isHubspot && (
@@ -386,7 +386,7 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                                     {addLoading ? "Adding..." : "Add Option"}
                                 </button>
                             </form>
-                        </div>
+                        </div>}
                         <div className="block mb-6">
                             {fields.length > 0 ? (
                                 fields.map(({ key, label, value, ansType }) => {
