@@ -73,7 +73,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
     const { refetch: checkFlowNodeRunStatus } = useCheckFlowNodeRunStatusQuery(nodeRunId, { skip: !nodeRunId, });
     const { refetch: checkAiDataFetchStatus } = useCheckFlowNodeRunStatusQuery(aiDataSyncRunId, { skip: !aiDataSyncRunId, });
-    const { data: allAgentNodes } = useGetAllNodesForAgentQuery(id!, { skip: !id, });
+    const { refetch: getAllNodes, data: allAgentNodes } = useGetAllNodesForAgentQuery(id!, { skip: !id, });
 
 
     const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([])
@@ -629,6 +629,7 @@ const AddAiAgentWorkFlow3Page = () => {
                             }
                         },
                     }).unwrap();
+                    getAllNodes().unwrap();
                     setFlowRunId(resp.flowRunId);
                 }}
             />
@@ -659,6 +660,7 @@ const AddAiAgentWorkFlow3Page = () => {
                             }
                         },
                     }).unwrap();
+                    getAllNodes().unwrap();
                     setFlowRunId(resp.flowRunId);
                 }}
             />
@@ -748,6 +750,7 @@ const AddAiAgentWorkFlow3Page = () => {
                             }
                         },
                     }).unwrap();
+                    getAllNodes().unwrap();
                     setFlowRunId(resp.flowRunId);
                 }}
             />
@@ -796,6 +799,7 @@ const AddAiAgentWorkFlow3Page = () => {
                             }
                         },
                     }).unwrap();
+                    getAllNodes().unwrap();
                     setNodeRunId(resp.nodeRunId);
                     setFlowRunId(resp.flowRunId);
                     setTaskProgress(0);
@@ -836,6 +840,7 @@ const AddAiAgentWorkFlow3Page = () => {
                             }
                         },
                     }).unwrap();
+                    getAllNodes().unwrap();
                     setNodeRunId(resp.nodeRunId);
                     setTaskProgress(0);
                     setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
@@ -895,6 +900,7 @@ const AddAiAgentWorkFlow3Page = () => {
                                 }
                             },
                         }).unwrap();
+                        getAllNodes().unwrap();
                         setAiDataSyncRunId(resp.nodeRunId);
                         setFlowRunId(resp.flowRunId);
                         setTaskProgress(0);
@@ -975,6 +981,7 @@ const AddAiAgentWorkFlow3Page = () => {
                                 }
                             },
                         }).unwrap();
+                        getAllNodes().unwrap();
                         setNodes(prevNodes =>
                             prevNodes.map(node =>
                                 node.id === '4'
