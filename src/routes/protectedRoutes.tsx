@@ -48,16 +48,16 @@ export const protectedRoutes: RouteObject[] = [
                         element: <AdminDashboardPage />
                     },
                     // add more admin-only pages
-                    { 
-                        path: "roles", 
+                    {
+                        path: "roles",
                         element: <RolePage />
                     },
-                    { 
-                        path: "users", 
+                    {
+                        path: "users",
                         element: <UserPage />
                     },
-                    { 
-                        path: "audit-logs", 
+                    {
+                        path: "audit-logs",
                         element: <AuditLogsPage />
                     },
                 ],
@@ -66,47 +66,55 @@ export const protectedRoutes: RouteObject[] = [
                 path: "subscriber",
                 element: <SubscriberOutlet />,
                 children: [
-                    { index: true,
+                    {
+                        index: true,
                         element: lazyLoader(
                             () => import("@/pages/dashboard/Subscriber/SubscriberDashboardPage"),
                             (Comp: React.ComponentType<any>) =>
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         )
                     },
-                    { path: 'templates-management',
+                    {
+                        path: 'templates-management',
                         element: lazyLoader(
                             () => import("@/pages/dashboard/Subscriber/SubscriberTemplatesManagementPage"),
                             (Comp: React.ComponentType<any>) =>
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         )
                     },
-                    { path: 'roles',
+                    {
+                        path: 'roles',
                         element: lazyLoader(
                             () => import("@/pages/dashboard/Subscriber/SubscriberRolesPage"),
                             (Comp: React.ComponentType<any>) =>
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         )
                     },
-                    { path: 'users',
+                    {
+                        path: 'users',
                         element: lazyLoader(
                             () => import("@/pages/dashboard/Subscriber/SubscriberUsersPage"),
                             (Comp: React.ComponentType<any>) =>
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         )
                     },
-                    { path: 'settings',
+                    {
+                        path: 'settings',
                         element: lazyLoader(
                             () => import("@/pages/dashboard/Subscriber/SubscriberSettingsPage"),
                             (Comp: React.ComponentType<any>) =>
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         )
                     },
-                    { path: "complete-profile",
-                        element: <ProfileCompletionCheck> <CompleteProfileWizard /> </ProfileCompletionCheck> },
+                    {
+                        path: "complete-profile",
+                        element: <ProfileCompletionCheck> <CompleteProfileWizard /> </ProfileCompletionCheck>
+                    },
                     {
                         path: "ai-agents",
                         children: [
-                            { index: true,
+                            {
+                                index: true,
                                 element: lazyLoader(
                                     () => import("@/pages/dashboard/Subscriber/AiAgents/AiAgentListPage"),
                                     (Comp: React.ComponentType<any>) =>
@@ -152,7 +160,7 @@ export const protectedRoutes: RouteObject[] = [
                                 path: "edit",
                                 children: [
                                     {
-                                        path: "initialization",
+                                        path: "initialization/:id",
                                         element: lazyLoader(
                                             () => import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentInitializationPage"),
                                             (Comp: React.ComponentType<any>) =>
@@ -160,7 +168,7 @@ export const protectedRoutes: RouteObject[] = [
                                         )
                                     },
                                     {
-                                        path: "persona",
+                                        path: "persona/:id",
                                         element: lazyLoader(
                                             () => import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentPersonaPage"),
                                             (Comp: React.ComponentType<any>) =>
@@ -168,10 +176,8 @@ export const protectedRoutes: RouteObject[] = [
                                         )
                                     },
 
-                                    { path: "workflow-1/:id", element: <AddAiAgentWorkFlow1Page /> },
                                     { path: "workflow-3/:id", element: <AddAiAgentWorkFlow1Page /> },
 
-                                    { path: "deploy/:id", element: <AddAiAgentWorkFlow1Page /> },
                                     { path: "deploy-3/:id", element: <AddAiAgentWorkFlow1Page /> },
                                 ],
                             },

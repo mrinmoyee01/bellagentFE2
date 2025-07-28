@@ -29,8 +29,8 @@ export const pagePaths = {
         showLogCard3: (id: string | number) => `/dashboard/subscriber/ai-agents/logs-card-3/${id}`,
         showLogsTable3: (id: string | number) => `/dashboard/subscriber/ai-agents/logs-table-3/${id}`,
 
-        editAiAgent: (id: string | number, templateId: string) => `/dashboard/subscriber/ai-agents/edit/initialization?agentId=${id}&templateId=${templateId}`,
-        editPersona: (id: string | number) => `/dashboard/subscriber/ai-agents/edit/persona?agentId=${id}`,
+        editAiAgent: (id: string | number) => `/dashboard/subscriber/ai-agents/edit/initialization/${id}?`,
+        editPersona: (id: string | number) => `/dashboard/subscriber/ai-agents/edit/persona/${id}?agentId=${id}`,
     },
     notFound: "/404"
 };

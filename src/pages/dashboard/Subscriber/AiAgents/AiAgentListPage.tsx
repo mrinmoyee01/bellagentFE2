@@ -50,10 +50,10 @@ const AiAgentListPage = () => {
     navigate(pagePaths.aiAgent.showLogCard3(id));
   }
 
-  const handleEdit =  async(id: string) => {
+  const handleEdit = async (id: string) => {
     const res = await getAIAgentById(id).unwrap();
-    if(res && res?.template?.id){
-      navigate(pagePaths.aiAgent.editAiAgent(id, res?.template?.id || ''));
+    if (res && res?.template?.id) {
+      navigate(pagePaths.aiAgent.editAiAgent(id));
     }
   }
 
@@ -128,7 +128,7 @@ const AiAgentListPage = () => {
                       {openMenuId === aa.id && (
                         <div className="min-w-21 bg-white dark:bg-gray-800 rounded rounded-[10px] shadow-lg absolute top-0 right-0">
                           <div className="">
-                            <button className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none">
+                            <button onClick={() => handleEdit(aa.id)} className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none">
                               <img src="/images/icons/edit-icon.svg" alt="" className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert" />
                               <span>Edit</span>
                             </button>

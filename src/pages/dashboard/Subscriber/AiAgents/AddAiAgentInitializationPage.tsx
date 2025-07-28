@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CustomInput, CustomTextArea } from "@/components";
@@ -38,15 +38,12 @@ type InitFormValues = z.infer<typeof initSchema>;
 
 const AddAiAgentInitializationPage = () => {
     const templateId = new URLSearchParams(location.search).get("templateId")!;
-    const agentId = new URLSearchParams(location.search).get("agentId")!;
+    const { id } = useParams<{ id: string }>();
     
     const [updateAiAgentTemplate, { isLoading: updatingTemplate }] = useUpdateAiAgentTemplateMutation();
     const [updateAiAgentDetail, {isLoading : updatingDetail}] = useUpdateAiAgentMutation();
-    console.log("Agent : ", agentId);
 
-     const {data : aiAgentDetail,} = useGetAiAgentQuery(agentId, {
-        skip: !agentId
-     });
+     const {data : aiAgentDetail,} = useGetAiAgentQuery(id!, { skip: !id });
 
     const navigate = useNavigate();
     const [createStepOne, { isLoading }] = useCreateAiAgentStepOneMutation();
@@ -98,16 +95,16 @@ const AddAiAgentInitializationPage = () => {
             }
             
             // Check if we're updating an existing agent
-            if (agentId) {
+            if (id) {
                 await updateAiAgentDetail({
-                    id: agentId,
+                    id: id,
                     changes: {
                         description: data.agentDescription,
                         profilePic: avatarUrl,
                     }
                 }).unwrap();
                 
-                navigate(pagePaths.aiAgent.editPersona(agentId));
+                navigate(pagePaths.aiAgent.editPersona(id));
             } else {
                 const newAgent = await createStepOne({
                     name: data.agentName,
@@ -148,16 +145,16 @@ const AddAiAgentInitializationPage = () => {
             });
             setSelectedFile(null);
         }
-    }, [agentId, aiAgentDetail, reset]);
+    }, [id, aiAgentDetail, reset]);
  
     return (
         <>
             <div className="flex items-center border-b-1 border-b-gray-200 dark:border-b-gray-700 pb-5">
-                <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">{agentId ? "Edit AI Agent" : "Start creating AI Agents"}</h2>
+                <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">{id ? "Edit AI Agent" : "Start creating AI Agents"}</h2>
             </div>
             <div className="flex items-start justify-center border-b-1 border-b-gray-200 dark:border-b-gray-700 py-5 gap-4">
                 {
-                    agentId == undefined && ( 
+                    !id && ( 
                     <>
                         <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Select Your Agent</button>
                         <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert" />
@@ -206,7 +203,7 @@ const AddAiAgentInitializationPage = () => {
                             label="Agent Name"
                             {...register("agentName")}
                             errMsg={errors.agentName?.message}
-                            disabled={ agentId !== null}
+                            disabled={!!id}
                         />
                     </div>
                     <div className="mb-4">
@@ -223,7 +220,7 @@ const AddAiAgentInitializationPage = () => {
                             {(isSubmitting || uploading || isLoading || updatingTemplate || updatingDetail) && (
                                 <div className="inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                             )}
-                            {uploading ? "Uploading…" : (isLoading || updatingTemplate || updatingDetail) ? "Saving…" : agentId ? "Update" : "Next"}
+                            {uploading ? "Uploading…" : (isLoading || updatingTemplate || updatingDetail) ? "Saving…" : id ? "Update" : "Next"}
                         </button>
                     </div>
                 </div>
