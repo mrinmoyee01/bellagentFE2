@@ -20,6 +20,7 @@ import AddAiAgentWorkFlow1Page from "@/pages/dashboard/Subscriber/AiAgents/AddAi
 import AddAiAgentWorkFlow3Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow3Page";
 import AiAgentLogCards3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentLogCards3";
 import AiAgentLogsTable3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentLogsTable3";
+import AddAiAgentWorkFlow5Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow5Page";
 
 export const protectedRoutes: RouteObject[] = [
     {
@@ -143,6 +144,7 @@ export const protectedRoutes: RouteObject[] = [
 
                                     { path: "workflow-1/:id", element: <AddAiAgentWorkFlow1Page /> },
                                     { path: "workflow-3/:id", element: <AddAiAgentWorkFlow3Page /> },
+                                    { path: "workflow-5/:id", element: <AddAiAgentWorkFlow5Page /> },
 
                                     { path: "deploy/:id", element: <AddAiAgentDeploymentPage /> },
                                     { path: "deploy-3/:id", element: <AddAiAgentDeploymentPage3 /> },

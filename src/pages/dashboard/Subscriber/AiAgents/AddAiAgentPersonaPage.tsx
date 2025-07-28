@@ -75,6 +75,8 @@ const AddAiAgentPersonaPage = () => {
                 navigate(pagePaths.aiAgent.addWorkflow1(Id!, templateId))
             else if (templateName === 'LinkedIn Lead Researcher')
                 navigate(pagePaths.aiAgent.addWorkflow3(Id!, templateId))
+            else if (templateName === 'Intercom Auto-Responder for AI-Driven Customer Support')
+                navigate(pagePaths.aiAgent.addWorkflow5(Id!, templateId))
             // navigate(pagePaths.aiAgent.addTemplate(id!));
         } catch (err) {
             console.error(err);

@@ -6,6 +6,11 @@ export interface ExtractCompaniesRequest {
     type: string;
 }
 
+export interface ExtractKnowledgeBase {
+    link?: string;
+    prompt?: string;
+}
+
 export interface Company {
     company_name: string;
     link: string;

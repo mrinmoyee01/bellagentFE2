@@ -22,6 +22,7 @@ export const pagePaths = {
 
         addWorkflow1: (id: string, templateId: string) => `/dashboard/subscriber/ai-agents/add/workflow-1/${id}?templateId=${templateId}`,
         addWorkflow3: (id: string, templateId: string) => `/dashboard/subscriber/ai-agents/add/workflow-3/${id}?templateId=${templateId}`,
+        addWorkflow5: (id: string, templateId: string) => `/dashboard/subscriber/ai-agents/add/workflow-5/${id}?templateId=${templateId}`,
         
         addDeployment: (id: string | number) => `/dashboard/subscriber/ai-agents/add/deploy/${id}`,
         addDeployment3: (id: string | number) => `/dashboard/subscriber/ai-agents/add/deploy-3/${id}`,
