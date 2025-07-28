@@ -692,7 +692,11 @@ const AddAiAgentWorkFlow3Page = () => {
                         config: {
                             previewLeadDataList: previewLeadData,
                             isRunTimeProcess: true,
-                            dataFetchType: 'user'
+                            dataFetchType: 'user',
+                            nodeData: {
+                                completedModal: [ALL_MODAL_TYPES.CANDIDATE_PROFILE_FIELDS],
+                                config,
+                            }
                         },
                     }).unwrap();
                     setNodeRunId(resp.nodeRunId);
@@ -726,7 +730,11 @@ const AddAiAgentWorkFlow3Page = () => {
                         config: {
                             previewLeadDataList: previewLeadData,
                             isRunTimeProcess: true,
-                            dataFetchType: 'company'
+                            dataFetchType: 'company',
+                            nodeData: {
+                                completedModal: [ALL_MODAL_TYPES.COMPANY_PROFILE_FIELDS],
+                                config,
+                            }
                         },
                     }).unwrap();
                     setNodeRunId(resp.nodeRunId);
@@ -780,6 +788,10 @@ const AddAiAgentWorkFlow3Page = () => {
                                         .flatMap(([, section]) => section.selected.map(s => s.key)),
                                     prompt,
                                 },
+                                nodeData: {
+                                    completedModal: [ALL_MODAL_TYPES.GENERATE_PROMPT],
+                                    prompt
+                                }
                             },
                         }).unwrap();
                         setAiDataSyncRunId(resp.nodeRunId);
@@ -855,6 +867,10 @@ const AddAiAgentWorkFlow3Page = () => {
                                 syncDataSet: mapping,
                                 profileType: dataType,
                                 CustomerToken: customerToken,
+                                nodeData: {
+                                    completedModal: [ALL_MODAL_TYPES.MAP_WITH_CRM],
+                                    mapping,
+                                }
                             },
                         }).unwrap();
                         setNodes(prevNodes =>
