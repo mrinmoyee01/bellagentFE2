@@ -394,9 +394,10 @@ const AddAiAgentWorkFlow3Page = () => {
                                         prompt : generatedPrompt,
                                     },
                                     nodeData: {
-                                        completedModal: [ALL_MODAL_TYPES.GENERATE_PROMPT],
                                         selectedUseCase,
                                         prompt : generatedPrompt,
+                                        enrichedCompaniesFromAi: result?.data?.outputData,
+                                        completedModal: [ALL_MODAL_TYPES.GENERATE_PROMPT],
                                     }
                                 },
 
