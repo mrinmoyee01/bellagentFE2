@@ -262,176 +262,176 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
         >
             <DialogTitle>Automate CRM</DialogTitle>
             <DialogContent>
-                {/* Add Option Form */}
-                <div className="mb-6 p-4 border border-gray-200 rounded">
-                    <h3 className="text-lg font-semibold mb-4">Add Option</h3>
-                    <form onSubmit={handleSubmit(handleAddOption)} className="space-y-4">
-                        {isHubspot && (
-                            <>
-                                <div>
-                                    <label className="block text-sm font-medium mb-1">Key</label>
-                                    <input
-                                        {...register("name")}
-                                        className="w-full border px-3 py-2 rounded"
-                                        placeholder="e.g. custom_field_key"
-                                    />
-                                    {errors.name && <p className="text-red-500 text-sm">{errors.name.message}</p>}
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium mb-1">Label</label>
-                                    <input
-                                        {...register("label")}
-                                        className="w-full border px-3 py-2 rounded"
-                                        placeholder="e.g. Custom Field"
-                                    />
-                                    {errors.label && <p className="text-red-500 text-sm">{errors.label.message}</p>}
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium mb-1">Type</label>
-                                    <select {...register("type")} className="w-full border px-3 py-2 rounded">
-                                        <option value="">Select type</option>
-                                        <option value="string">String</option>
-                                        <option value="number">Number</option>
-                                        <option value="boolean">Boolean</option>
-                                    </select>
-                                    {errors.type && <p className="text-red-500 text-sm">{errors.type.message}</p>}
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium mb-1">Field Type</label>
-                                    <select {...register("fieldType")} className="w-full border px-3 py-2 rounded">
-                                        <option value="">Select field type</option>
-                                        <option value="text">Text</option>
-                                        <option value="number">Number</option>
-                                        <option value="boolean">Boolean</option>
-                                    </select>
-                                    {errors.fieldType && (
-                                        <p className="text-red-500 text-sm">{errors.fieldType.message}</p>
-                                    )}
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium mb-1">Description</label>
-                                    <textarea
-                                        {...register("description")}
-                                        className="w-full border px-3 py-2 rounded"
-                                        rows={2}
-                                        placeholder="Optional description"
-                                    />
-                                </div>
-                            </>
-                        )}
-                        {isZoho && (
-                            <>
-                                <div>
-                                    <label className="block text-sm font-medium mb-1">API Name</label>
-                                    <input
-                                        {...register("api_name")}
-                                        className="w-full border px-3 py-2 rounded"
-                                        placeholder="Custom_Text_Field__c"
-                                    />
-                                    {errors.api_name && (
-                                        <p className="text-red-500 text-sm">{errors.api_name.message}</p>
-                                    )}
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium mb-1">Field Label</label>
-                                    <input
-                                        {...register("field_label")}
-                                        className="w-full border px-3 py-2 rounded"
-                                        placeholder="Custom Text Field"
-                                    />
-                                    {errors.field_label && (
-                                        <p className="text-red-500 text-sm">{errors.field_label.message}</p>
-                                    )}
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium mb-1">Data Type</label>
-                                    <select {...register("data_type")} className="w-full border px-3 py-2 rounded">
-                                        <option value="">Select data type</option>
-                                        <option value="text">Text</option>
-                                        <option value="integer">Integer</option>
-                                        <option value="email">Email</option>
-                                        <option value="phone">Phone</option>
-                                    </select>
-                                    {errors.data_type && (
-                                        <p className="text-red-500 text-sm">{errors.data_type.message}</p>
-                                    )}
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium mb-1">Length</label>
-                                    <input
-                                        type="number"
-                                        {...register("length", { valueAsNumber: true })}
-                                        className="w-full border px-3 py-2 rounded"
-                                        placeholder="Between 10 and 250"
-                                    />
-                                    {errors.length && (
-                                        <p className="text-red-500 text-sm">{errors.length.message}</p>
-                                    )}
-                                </div>
-                            </>
-                        )}
-                        {addError && <p className="text-red-500 text-sm">{addError}</p>}
-                        {addSuccess && <p className="text-green-600 text-sm">{addSuccess}</p>}
-                        <button
-                            type="submit"
-                            disabled={addLoading}
-                            className="bg-brand-600 text-white py-2 px-4 rounded hover:bg-brand-500"
-                        >
-                            {addLoading ? "Adding..." : "Add Option"}
-                        </button>
-                    </form>
-                </div>
-
                 {/* Existing Mapping Section */}
                 {isLoading ? (
                     <div className="min-h-[400px] flex items-center justify-center">
                         <SectionLazyLoader />
                     </div>
                 ) : (
-                    <div className="block mb-6">
-                        {fields.length > 0 ? (
-                            fields.map(({ key, label, value, ansType }) => {
-                                const selectedValues = Object.values(mapping).filter((v) => v);
-                                const typeOptions = options.filter((opt) => opt.fieldType === ansType);
-                                const fieldOptions = typeOptions.filter(
-                                    (opt) => opt.value === mapping[key] || !selectedValues.includes(opt.value)
-                                );
-                                return (
-                                    <div
-                                        key={key}
-                                        className="flex gap-3 items-start py-3.5 border-b-1 border-b-gray-200 dark:border-b-gray-700"
-                                    >
-                                        <div className="inline-flex flex-wrap w-[60%]">
-                                            <span className="inline-flex flex-col align-start text-gray-700 dark:text-white text-sm font-semibold pt-3">
-                                                <span className="mr-1"> {label} </span>
-                                                {value && <span className="text-gray-500 dark:text-gray-300 font-normal break-all">
-                                                    {`(Eg: ${value})`}
-                                                </span>}
-                                            </span>
+                    <>
+                        <div className="mb-6 p-4 border border-gray-200 rounded">
+                            <h3 className="text-lg font-semibold mb-4">Add Option</h3>
+                            <form onSubmit={handleSubmit(handleAddOption)} className="space-y-4">
+                                {isHubspot && (
+                                    <>
+                                        <div>
+                                            <label className="block text-sm font-medium mb-1">Key</label>
+                                            <input
+                                                {...register("name")}
+                                                className="w-full border px-3 py-2 rounded"
+                                                placeholder="e.g. custom_field_key"
+                                            />
+                                            {errors.name && <p className="text-red-500 text-sm">{errors.name.message}</p>}
                                         </div>
-                                        <div className="inline-flex w-[40%]">
-                                            <select
-                                                onChange={(e) => handleSelect(key, e.target.value)}
-                                                value={mapping[key] || ""}
-                                                className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                            >
-                                                <option value="">Select Field</option>
-                                                {fieldOptions.map((opt) => (
-                                                    <option key={opt.value} value={opt.value}>
-                                                        {opt.label}
-                                                    </option>
-                                                ))}
+                                        <div>
+                                            <label className="block text-sm font-medium mb-1">Label</label>
+                                            <input
+                                                {...register("label")}
+                                                className="w-full border px-3 py-2 rounded"
+                                                placeholder="e.g. Custom Field"
+                                            />
+                                            {errors.label && <p className="text-red-500 text-sm">{errors.label.message}</p>}
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium mb-1">Type</label>
+                                            <select {...register("type")} className="w-full border px-3 py-2 rounded">
+                                                <option value="">Select type</option>
+                                                <option value="string">String</option>
+                                                <option value="number">Number</option>
+                                                <option value="boolean">Boolean</option>
                                             </select>
+                                            {errors.type && <p className="text-red-500 text-sm">{errors.type.message}</p>}
                                         </div>
-                                    </div>
-                                );
-                            })
-                        ) : (
-                            <p className="text-center text-gray-600 dark:text-gray-300 py-4">
-                                No example fields available to map.
-                            </p>
-                        )}
-                    </div>
+                                        <div>
+                                            <label className="block text-sm font-medium mb-1">Field Type</label>
+                                            <select {...register("fieldType")} className="w-full border px-3 py-2 rounded">
+                                                <option value="">Select field type</option>
+                                                <option value="text">Text</option>
+                                                <option value="number">Number</option>
+                                                <option value="boolean">Boolean</option>
+                                            </select>
+                                            {errors.fieldType && (
+                                                <p className="text-red-500 text-sm">{errors.fieldType.message}</p>
+                                            )}
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium mb-1">Description</label>
+                                            <textarea
+                                                {...register("description")}
+                                                className="w-full border px-3 py-2 rounded"
+                                                rows={2}
+                                                placeholder="Optional description"
+                                            />
+                                        </div>
+                                    </>
+                                )}
+                                {isZoho && (
+                                    <>
+                                        <div>
+                                            <label className="block text-sm font-medium mb-1">API Name</label>
+                                            <input
+                                                {...register("api_name")}
+                                                className="w-full border px-3 py-2 rounded"
+                                                placeholder="Custom_Text_Field__c"
+                                            />
+                                            {errors.api_name && (
+                                                <p className="text-red-500 text-sm">{errors.api_name.message}</p>
+                                            )}
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium mb-1">Field Label</label>
+                                            <input
+                                                {...register("field_label")}
+                                                className="w-full border px-3 py-2 rounded"
+                                                placeholder="Custom Text Field"
+                                            />
+                                            {errors.field_label && (
+                                                <p className="text-red-500 text-sm">{errors.field_label.message}</p>
+                                            )}
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium mb-1">Data Type</label>
+                                            <select {...register("data_type")} className="w-full border px-3 py-2 rounded">
+                                                <option value="">Select data type</option>
+                                                <option value="text">Text</option>
+                                                <option value="integer">Integer</option>
+                                                <option value="email">Email</option>
+                                                <option value="phone">Phone</option>
+                                            </select>
+                                            {errors.data_type && (
+                                                <p className="text-red-500 text-sm">{errors.data_type.message}</p>
+                                            )}
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium mb-1">Length</label>
+                                            <input
+                                                type="number"
+                                                {...register("length", { valueAsNumber: true })}
+                                                className="w-full border px-3 py-2 rounded"
+                                                placeholder="Between 10 and 250"
+                                            />
+                                            {errors.length && (
+                                                <p className="text-red-500 text-sm">{errors.length.message}</p>
+                                            )}
+                                        </div>
+                                    </>
+                                )}
+                                {addError && <p className="text-red-500 text-sm">{addError}</p>}
+                                {addSuccess && <p className="text-green-600 text-sm">{addSuccess}</p>}
+                                <button
+                                    type="submit"
+                                    disabled={addLoading}
+                                    className="bg-brand-600 text-white py-2 px-4 rounded hover:bg-brand-500"
+                                >
+                                    {addLoading ? "Adding..." : "Add Option"}
+                                </button>
+                            </form>
+                        </div>
+                        <div className="block mb-6">
+                            {fields.length > 0 ? (
+                                fields.map(({ key, label, value, ansType }) => {
+                                    const selectedValues = Object.values(mapping).filter((v) => v);
+                                    const typeOptions = options.filter((opt) => opt.fieldType === ansType);
+                                    const fieldOptions = typeOptions.filter(
+                                        (opt) => opt.value === mapping[key] || !selectedValues.includes(opt.value)
+                                    );
+                                    return (
+                                        <div
+                                            key={key}
+                                            className="flex gap-3 items-start py-3.5 border-b-1 border-b-gray-200 dark:border-b-gray-700"
+                                        >
+                                            <div className="inline-flex flex-wrap w-[60%]">
+                                                <span className="inline-flex flex-col align-start text-gray-700 dark:text-white text-sm font-semibold pt-3">
+                                                    <span className="mr-1"> {label} </span>
+                                                    {value && <span className="text-gray-500 dark:text-gray-300 font-normal break-all">
+                                                        {`(Eg: ${value})`}
+                                                    </span>}
+                                                </span>
+                                            </div>
+                                            <div className="inline-flex w-[40%]">
+                                                <select
+                                                    onChange={(e) => handleSelect(key, e.target.value)}
+                                                    value={mapping[key] || ""}
+                                                    className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                >
+                                                    <option value="">Select Field</option>
+                                                    {fieldOptions.map((opt) => (
+                                                        <option key={opt.value} value={opt.value}>
+                                                            {opt.label}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </div>
+                                        </div>
+                                    );
+                                })
+                            ) : (
+                                <p className="text-center text-gray-600 dark:text-gray-300 py-4">
+                                    No example fields available to map.
+                                </p>
+                            )}
+                        </div>
+                    </>
                 )}
 
                 {errorMsg && <div className="text-red-500 text-sm text-center mb-2">{errorMsg}</div>}
