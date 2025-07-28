@@ -13,7 +13,7 @@ import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
 import introJs from "intro.js";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 import { useGenerateCustomerTokenMutation, useCrmSyncCallbackMutation } from '@/store/api/integrationAppApi';
-import { useCreateAgentNodeMutation, useCheckFlowNodeRunStatusQuery, useUpdateAgentNodeMutation, useGetAllNodesForAgentQuery } from '@/store/api/agentNodeApi';
+import { useCreateAgentNodeMutation, useCheckFlowNodeRunStatusQuery, useGetAllNodesForAgentQuery } from '@/store/api/agentNodeApi';
 import MapCrmModal from './components/MapCrmModal';
 import { NODE_STATUS } from '@/helpers/constants';
 import { EnrichWithLinkedInInsightTableModal } from './components/EnrichWithLinkedInInsightTableModal';
@@ -66,13 +66,13 @@ const AddAiAgentWorkFlow3Page = () => {
     const [flowRunId, setFlowRunId] = useState('')
     const [nodeRunId, setNodeRunId] = useState('')
     const [aiDataSyncRunId, setAiDataSyncRunId] = useState('')
-    const [_generatedPrompt, setGeneratedPrompt] = useState('')
+    const [, setGeneratedPrompt] = useState('')
     const isEdit = location.pathname.includes('/edit');
 
 
 
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
-    const [_updateAgentNode] = useUpdateAgentNodeMutation();
+    // const [updateAgentNode] = useUpdateAgentNodeMutation();
 
     const { refetch: checkFlowNodeRunStatus } = useCheckFlowNodeRunStatusQuery(nodeRunId, { skip: !nodeRunId, });
     const { refetch: checkAiDataFetchStatus } = useCheckFlowNodeRunStatusQuery(aiDataSyncRunId, { skip: !aiDataSyncRunId, });
