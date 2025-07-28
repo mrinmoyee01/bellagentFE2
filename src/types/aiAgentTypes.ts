@@ -6,6 +6,7 @@ export interface iAiAgent {
     name: string;
     description: string;
     personaDescription?: string;
+    persona?: string;
     inboundLeadTemplate?: { id: string; name: string };
     connectorChannel?: { id: string; name: string };
     integrationCustomerId: string
@@ -48,7 +49,8 @@ export interface iUpdateFinalStepRequest {
 export interface iUpdateAiAgentRequest {
     name?: string;
     description?: string;
-    personaDescription?: string;
+    profilePic?: string;
+    persona?: string;
     inboundLeadTemplate?: string;
     connectorChannel?: string;
     crmMailId?: string;
