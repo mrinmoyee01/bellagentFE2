@@ -23,6 +23,7 @@ import { toast } from 'react-toastify';
 
 interface ModalProps {
     open: boolean;
+    isEdit: boolean;
     onClose: () => void;
     selectedUseCase: { businessFunction?: string; useCaseType?: string };
     onSubmit: (finalPrompt: string) => Promise<void>;
@@ -42,6 +43,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
     onClose,
     selectedUseCase,
     onSubmit,
+    isEdit
 }) => {
     const [updatePrompt, { isLoading: isUpdating }] =
         useUpdatePromptMutation();
@@ -156,6 +158,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
                                 fullWidth
                                 margin="normal"
                                 error={!!errors.businessFunction}
+                                disabled={!!isEdit}
                             >
                                 <InputLabel id="bf-label">Business Function</InputLabel>
                                 <Select {...field} labelId="bf-label" label="Business Function">
@@ -180,7 +183,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
                             <FormControl
                                 fullWidth
                                 margin="normal"
-                                disabled={!bfKey}
+                                disabled={!!isEdit || !bfKey}
                                 error={!!errors.useCaseType}
                             >
                                 <InputLabel id="uc-label">Use Case Type</InputLabel>
@@ -217,7 +220,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
                     )}
 
                     {/* Ask if user wants to update the prompt */}
-                    {askUpdate && !editing && modifyCount < 4 && (
+                    {!isEdit && askUpdate && !editing && modifyCount < 4 && (
                         <Box>
                             <Typography>Do you want to update the prompt?</Typography>
                             <Stack direction="row" spacing={1} sx={{ mt: 1 }}>

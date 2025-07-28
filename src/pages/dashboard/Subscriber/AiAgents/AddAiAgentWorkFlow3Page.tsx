@@ -528,7 +528,7 @@ const AddAiAgentWorkFlow3Page = () => {
                     ...node,
                     data: {
                         ...node.data,
-                        status: completedSteps.has(step) ? NODE_STATUS.COMPLETED : NODE_STATUS.PENDING,
+                        status: completedSteps.has(step) ? NODE_STATUS.COMPLETED : (step < 5 ? NODE_STATUS.PENDING : undefined),
                     },
                 };
             })
@@ -972,6 +972,7 @@ const AddAiAgentWorkFlow3Page = () => {
             {modal.type === ALL_MODAL_TYPES.GENERATE_PROMPT && <GeneratePromptModal
                 open={modal.type === ALL_MODAL_TYPES.GENERATE_PROMPT}
                 onClose={() => setModal({})}
+                isEdit={isEdit}
                 selectedUseCase={selectedUseCase}
                 onSubmit={async (prompt) => {
                     setGeneratedPrompt(prompt)
