@@ -391,11 +391,11 @@ const AddAiAgentWorkFlow3Page = () => {
                                             .entries(selectedProfileFields)
                                             .filter(([, section]) => section.enabled)
                                             .flatMap(([, section]) => section.selected.map(s => s.key)),
-                                        prompt : generatedPrompt,
+                                        prompt: generatedPrompt,
                                     },
                                     nodeData: {
                                         selectedUseCase,
-                                        prompt : generatedPrompt,
+                                        prompt: generatedPrompt,
                                         enrichedCompaniesFromAi: result?.data?.outputData,
                                         completedModal: [ALL_MODAL_TYPES.GENERATE_PROMPT],
                                     }
@@ -526,16 +526,21 @@ const AddAiAgentWorkFlow3Page = () => {
             return next;
         });
 
+        const completedSteps = new Set<number>(
+            allAgentNodes.map(n => n.config?.nodeData?.completedNodeId)
+        );
 
-        const total = allAgentNodes.length;
         setNodes(nodes =>
-            nodes.map((node, index) => ({
-                ...node,
-                data: {
-                    ...node.data,
-                    status: index < total - 1 ? NODE_STATUS.COMPLETED : NODE_STATUS.PENDING,
-                },
-            }))
+            nodes.map(node => {
+                const step = Number(node.id);
+                return {
+                    ...node,
+                    data: {
+                        ...node.data,
+                        status: completedSteps.has(step) ? NODE_STATUS.COMPLETED : NODE_STATUS.PENDING,
+                    },
+                };
+            })
         );
     }, [allAgentNodes]);
 
