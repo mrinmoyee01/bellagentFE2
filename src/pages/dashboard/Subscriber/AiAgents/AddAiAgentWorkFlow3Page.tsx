@@ -64,6 +64,7 @@ const AddAiAgentWorkFlow3Page = () => {
     const [flowRunId, setFlowRunId] = useState('')
     const [nodeRunId, setNodeRunId] = useState('')
     const [aiDataSyncRunId, setAiDataSyncRunId] = useState('')
+    const [generatedPrompt, setGeneratedPrompt] = useState('')
 
 
 
@@ -370,6 +371,38 @@ const AddAiAgentWorkFlow3Page = () => {
                 setTaskProgress(percent);
                 if (percent === 100) {
                     clearInterval(intervalId);
+                    const nodeId = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_enrich_with_linkedIn_insights")?.id
+                    if (nodeId) {
+                        updateAgentNode({
+                            id: nodeId,
+                            changes: {
+                                templateId,
+                                agentId: id!,
+                                nodeOrder: 3,
+                                isActive: true,
+                                nodeCatalogKey: "template_3_let_ai_summarize_and_score_company",
+                                config: {
+                                    isRunTimeProcess: true,
+                                    api_url: "https://py-staging.bellagent.ai/api/v1/multiple-companies-lead",
+                                    flowRunId,
+                                    data: {
+                                        message_data: enrichedDataList.filter((s: any) => !!s.enrichedData),
+                                        selected_field: Object
+                                            .entries(selectedProfileFields)
+                                            .filter(([, section]) => section.enabled)
+                                            .flatMap(([, section]) => section.selected.map(s => s.key)),
+                                        prompt : generatedPrompt,
+                                    },
+                                    nodeData: {
+                                        completedModal: [ALL_MODAL_TYPES.GENERATE_PROMPT],
+                                        selectedUseCase,
+                                        prompt : generatedPrompt,
+                                    }
+                                },
+
+                            },
+                        }).unwrap();
+                    }
                     setAiDataSyncRunId('');
                     setModal({});
                     setCompletedModals(prev => ({ ...prev, GENERATE_PROMPT: true }));
@@ -829,6 +862,7 @@ const AddAiAgentWorkFlow3Page = () => {
                 onClose={() => setModal({})}
                 selectedUseCase={selectedUseCase}
                 onSubmit={async (prompt) => {
+                    setGeneratedPrompt(prompt)
                     try {
                         const resp: any = await createAgentNode({
                             templateId,
