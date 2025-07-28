@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import SectionLazyLoader from '@/components/SectionLazyLoader';
-import { useGetEnrichedCompaniesForAgentQuery } from '@/store/api/agentNodeApi';
+// import { useParams } from 'react-router-dom';
+// import SectionLazyLoader from '@/components/SectionLazyLoader';
+// import { useGetEnrichedCompaniesForAgentQuery } from '@/store/api/agentNodeApi';
 import {
     Table, TableBody, TableCell, TableContainer,
     TableHead, TableRow, Chip, Menu, MenuItem, Radio, RadioGroup, FormControlLabel, Box
@@ -14,7 +14,7 @@ import DeleteModal from './components/DeleteTemplateLogModal';
 const THRESHOLD = 40;
 
 const AiAgentLogsTable3: React.FC = () => {
-    const { id } = useParams<{ id: string }>();
+    // const { id } = useParams<{ id: string }>();
     // const { data: enrichedCompanies, isLoading } = useGetEnrichedCompaniesForAgentQuery(id!);
 
     const enrichedCompanies = [
@@ -571,7 +571,7 @@ const AiAgentLogsTable3: React.FC = () => {
 
     const [expandedCells, setExpandedCells] = useState<{ [key: string]: boolean }>({});
     const [dataSource, setDataSource] = useState<'input' | 'output'>('output'); // Default to Output Data
-    const [actionOpenModal, setActionModal] = useState<boolean>(false);
+    // const [actionOpenModal, setActionModal] = useState<boolean>(false);
 
     // Modal states
     const [viewModalOpen, setViewModalOpen] = useState(false);

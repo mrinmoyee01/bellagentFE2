@@ -17,7 +17,7 @@ interface StatusModalProps {
 const StatusModal: React.FC<StatusModalProps> = ({ 
     open, 
     onClose, 
-    selectedItem, 
+    // selectedItem, 
     selectedRowIndex, 
     newStatus, 
     setNewStatus, 

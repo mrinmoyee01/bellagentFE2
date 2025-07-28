@@ -44,7 +44,7 @@ const AddAiAgentInitializationPage = () => {
     const [updateAiAgentDetail, {isLoading : updatingDetail}] = useUpdateAiAgentMutation();
     console.log("Agent : ", agentId);
 
-     const {data : aiAgentDetail, isFetching: isFetchingAgentDetail} = useGetAiAgentQuery(agentId, {
+     const {data : aiAgentDetail,} = useGetAiAgentQuery(agentId, {
         skip: !agentId
      });
 

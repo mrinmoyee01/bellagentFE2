@@ -16,7 +16,7 @@ const hubspotSchema = z.object({
     fieldType: z.enum(["text", "number", "boolean"], {
         errorMap: () => ({ message: "Field type is required" }),
     }),
-    description: z.string().optional(),
+    description: z.string().nonempty("Description is required"),
 });
 
 // Zod schema for Zoho CRM field creation
@@ -212,6 +212,7 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
             }
             toast.success("Option added successfully");
             reset();
+            setShowAddFieldForm(false)
             // reload latest options
             await callSetupApi();
         } catch (err: any) {
@@ -326,7 +327,7 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                                                         {...register("description")}
                                                         className="w-full border px-3 py-2 rounded"
                                                         rows={2}
-                                                        placeholder="Optional description"
+                                                        placeholder="Description"
                                                     />
                                                 </div>
                                             </>
@@ -360,9 +361,6 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                                                     <select {...register("data_type")} className="w-full border px-3 py-2 rounded">
                                                         <option value="">Select data type</option>
                                                         <option value="text">Text</option>
-                                                        <option value="integer">Integer</option>
-                                                        <option value="email">Email</option>
-                                                        <option value="phone">Phone</option>
                                                     </select>
                                                     {errors.data_type && (
                                                         <p className="text-red-500 text-sm">{errors.data_type.message}</p>
@@ -393,7 +391,7 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                                 </div>}
                             </>
                         }
-                        <div className="block mb-6">
+                        {!showAddFieldForm && <div className="block mb-6">
                             {fields.length > 0 ? (
                                 fields.map(({ key, label, value, ansType }) => {
                                     const selectedValues = Object.values(mapping).filter((v) => v);
@@ -436,22 +434,26 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                                     No example fields available to map.
                                 </p>
                             )}
+                        </div>}
+                    </>
+                )}
+                {!showAddFieldForm && (
+                    <>
+                        {errorMsg && <div className="text-red-500 text-sm text-center mb-2">{errorMsg}</div>}
+
+                        <div className="flex justify-center">
+                            <button
+                                type="button"
+                                className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
+                                onClick={handleSubmitClick}
+                                disabled={isLoading || fields.length === 0}
+                            >
+                                Submit
+                            </button>
                         </div>
                     </>
                 )}
 
-                {errorMsg && <div className="text-red-500 text-sm text-center mb-2">{errorMsg}</div>}
-
-                <div className="flex justify-center">
-                    <button
-                        type="button"
-                        className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
-                        onClick={handleSubmitClick}
-                        disabled={isLoading || fields.length === 0}
-                    >
-                        Submit
-                    </button>
-                </div>
             </DialogContent>
         </Dialog>
     );
