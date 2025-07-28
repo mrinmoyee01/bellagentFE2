@@ -345,13 +345,6 @@ const AddAiAgentWorkFlow3Page = () => {
                             },
                         }).unwrap();
                     }
-                    // setNodes(prevNodes =>
-                    //     prevNodes.map(node =>
-                    //         node.id === '2'
-                    //             ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
-                    //             : node
-                    //     )
-                    // );
                     setNodeRunId('')
                 }
             }, 5000);
@@ -675,7 +668,7 @@ const AddAiAgentWorkFlow3Page = () => {
                             }
                         },
                     }).unwrap();
-                    getAllNodes().unwrap();
+                    await getAllNodes().unwrap();
                     setFlowRunId(resp.flowRunId);
                 }}
             />
@@ -707,7 +700,7 @@ const AddAiAgentWorkFlow3Page = () => {
                             }
                         },
                     }).unwrap();
-                    getAllNodes().unwrap();
+                    await getAllNodes().unwrap();
                     setFlowRunId(resp.flowRunId);
                 }}
             />
@@ -798,7 +791,7 @@ const AddAiAgentWorkFlow3Page = () => {
                             }
                         },
                     }).unwrap();
-                    getAllNodes().unwrap();
+                    await getAllNodes().unwrap();
                     setFlowRunId(resp.flowRunId);
                 }}
             />
