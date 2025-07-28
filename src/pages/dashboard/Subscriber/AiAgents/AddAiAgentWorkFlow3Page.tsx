@@ -561,7 +561,6 @@ const AddAiAgentWorkFlow3Page = () => {
                     if (nd.crmData) setCrmData(nd.crmData);
                     if (nd.crm) setSelectedCRM(nd.crm);
                     if (nd.mapping) setMapping(nd.mapping)
-                    if (nd.CustomerToken) setCustomerToken(nd.CustomerToken);
                     break;
 
                 default:
@@ -1057,9 +1056,7 @@ const AddAiAgentWorkFlow3Page = () => {
                                 }
                             },
                         }
-                        getAllNodes().unwrap();
-
-                        const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_let_ai_summarize_and_score_company")
+                        const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_sync_to_crm")
                         if (existing) {
                             await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
                         } else {
