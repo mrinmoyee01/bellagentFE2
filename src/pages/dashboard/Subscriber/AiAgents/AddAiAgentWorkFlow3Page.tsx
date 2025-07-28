@@ -64,12 +64,12 @@ const AddAiAgentWorkFlow3Page = () => {
     const [flowRunId, setFlowRunId] = useState('')
     const [nodeRunId, setNodeRunId] = useState('')
     const [aiDataSyncRunId, setAiDataSyncRunId] = useState('')
-    const [generatedPrompt, setGeneratedPrompt] = useState('')
+    const [_generatedPrompt, setGeneratedPrompt] = useState('')
 
 
 
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
-    const [updateAgentNode] = useUpdateAgentNodeMutation();
+    const [_updateAgentNode] = useUpdateAgentNodeMutation();
 
     const { refetch: checkFlowNodeRunStatus } = useCheckFlowNodeRunStatusQuery(nodeRunId, { skip: !nodeRunId, });
     const { refetch: checkAiDataFetchStatus } = useCheckFlowNodeRunStatusQuery(aiDataSyncRunId, { skip: !aiDataSyncRunId, });
@@ -268,29 +268,29 @@ const AddAiAgentWorkFlow3Page = () => {
                     clearInterval(intervalId);
                     setPreviewLeadData(statusRes.company_list);
                     setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS });
-                    const nodeId = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_loads_prospects")?.id
-                    if (nodeId) {
-                        updateAgentNode({
-                            id: nodeId,
-                            changes: {
-                                templateId,
-                                agentId: id!,
-                                nodeOrder: 1,
-                                isActive: true,
-                                nodeCatalogKey: "template_3_loads_prospects",
-                                config: {
-                                    isRunTimeProcess: true,
-                                    nodeData: {
-                                        dataType,
-                                        taskId,
-                                        previewLeadData: statusRes.company_list,
-                                        completedModal: [ALL_MODAL_TYPES.PASTE_LINK, ALL_MODAL_TYPES.USE_CASE, ALL_MODAL_TYPES.PREVIEW_LEADS],
-                                        completedNodeId: 1
-                                    }
-                                },
-                            },
-                        }).unwrap();
-                    }
+                    // const nodeId = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_loads_prospects")?.id
+                    // if (nodeId) {
+                    //     updateAgentNode({
+                    //         id: nodeId,
+                    //         changes: {
+                    //             templateId,
+                    //             agentId: id!,
+                    //             nodeOrder: 1,
+                    //             isActive: true,
+                    //             nodeCatalogKey: "template_3_loads_prospects",
+                    //             config: {
+                    //                 isRunTimeProcess: true,
+                    //                 nodeData: {
+                    //                     dataType,
+                    //                     taskId,
+                    //                     previewLeadData: statusRes.company_list,
+                    //                     completedModal: [ALL_MODAL_TYPES.PASTE_LINK, ALL_MODAL_TYPES.USE_CASE, ALL_MODAL_TYPES.PREVIEW_LEADS],
+                    //                     completedNodeId: 1
+                    //                 }
+                    //             },
+                    //         },
+                    //     }).unwrap();
+                    // }
                     setTaskId(null)
                 }
             }, 5000);
@@ -315,36 +315,36 @@ const AddAiAgentWorkFlow3Page = () => {
                     setEnrichedDataList(result?.data?.outputData?.enrichedCompanies || []);
                     setModal({ type: ALL_MODAL_TYPES.COMPANY_LIST_TABLE_WITH_DETAILS });
                     setCompletedModals(prev => ({ ...prev, COMPANY_PROFILE_FIELDS: true }));
-                    const nodeId = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_enrich_with_linkedIn_insights")?.id
-                    if (nodeId) {
-                        updateAgentNode({
-                            id: nodeId,
-                            changes: {
-                                templateId,
-                                agentId: id!,
-                                nodeOrder: 2,
-                                isActive: true,
-                                nodeCatalogKey: "template_3_enrich_with_linkedIn_insights",
+                    // const nodeId = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_enrich_with_linkedIn_insights")?.id
+                    // if (nodeId) {
+                    //     updateAgentNode({
+                    //         id: nodeId,
+                    //         changes: {
+                    //             templateId,
+                    //             agentId: id!,
+                    //             nodeOrder: 2,
+                    //             isActive: true,
+                    //             nodeCatalogKey: "template_3_enrich_with_linkedIn_insights",
 
-                                config: {
-                                    previewLeadDataList: previewLeadData,
-                                    isRunTimeProcess: true,
-                                    dataFetchType: dataType === 'Person Profile' ? 'user' : 'company',
-                                    nodeData: {
-                                        completedModal: [
-                                            dataType === 'Person Profile'
-                                                ? ALL_MODAL_TYPES.CANDIDATE_PROFILE_FIELDS
-                                                : ALL_MODAL_TYPES.COMPANY_PROFILE_FIELDS
-                                        ],
-                                        selectedProfileFields,
-                                        completedNodeId: 2,
-                                        nodeRunId,
-                                    }
-                                },
+                    //             config: {
+                    //                 previewLeadDataList: previewLeadData,
+                    //                 isRunTimeProcess: true,
+                    //                 dataFetchType: dataType === 'Person Profile' ? 'user' : 'company',
+                    //                 nodeData: {
+                    //                     completedModal: [
+                    //                         dataType === 'Person Profile'
+                    //                             ? ALL_MODAL_TYPES.CANDIDATE_PROFILE_FIELDS
+                    //                             : ALL_MODAL_TYPES.COMPANY_PROFILE_FIELDS
+                    //                     ],
+                    //                     selectedProfileFields,
+                    //                     completedNodeId: 2,
+                    //                     nodeRunId,
+                    //                 }
+                    //             },
 
-                            },
-                        }).unwrap();
-                    }
+                    //         },
+                    //     }).unwrap();
+                    // }
                     setNodeRunId('')
                 }
             }, 5000);
@@ -365,39 +365,39 @@ const AddAiAgentWorkFlow3Page = () => {
                 setTaskProgress(percent);
                 if (percent === 100) {
                     clearInterval(intervalId);
-                    const nodeId = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_enrich_with_linkedIn_insights")?.id
-                    if (nodeId) {
-                        updateAgentNode({
-                            id: nodeId,
-                            changes: {
-                                templateId,
-                                agentId: id!,
-                                nodeOrder: 3,
-                                isActive: true,
-                                nodeCatalogKey: "template_3_let_ai_summarize_and_score_company",
-                                config: {
-                                    isRunTimeProcess: true,
-                                    api_url: "https://py-staging.bellagent.ai/api/v1/multiple-companies-lead",
-                                    flowRunId,
-                                    data: {
-                                        message_data: enrichedDataList.filter((s: any) => !!s.enrichedData),
-                                        selected_field: Object
-                                            .entries(selectedProfileFields)
-                                            .filter(([, section]) => section.enabled)
-                                            .flatMap(([, section]) => section.selected.map(s => s.key)),
-                                        prompt: generatedPrompt,
-                                    },
-                                    nodeData: {
-                                        selectedUseCase,
-                                        prompt: generatedPrompt,
-                                        enrichedCompaniesFromAi: result?.data?.outputData,
-                                        completedModal: [ALL_MODAL_TYPES.GENERATE_PROMPT],
-                                    }
-                                },
+                    // const nodeId = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_enrich_with_linkedIn_insights")?.id
+                    // if (nodeId) {
+                    //     updateAgentNode({
+                    //         id: nodeId,
+                    //         changes: {
+                    //             templateId,
+                    //             agentId: id!,
+                    //             nodeOrder: 3,
+                    //             isActive: true,
+                    //             nodeCatalogKey: "template_3_let_ai_summarize_and_score_company",
+                    //             config: {
+                    //                 isRunTimeProcess: true,
+                    //                 api_url: "https://py-staging.bellagent.ai/api/v1/multiple-companies-lead",
+                    //                 flowRunId,
+                    //                 data: {
+                    //                     message_data: enrichedDataList.filter((s: any) => !!s.enrichedData),
+                    //                     selected_field: Object
+                    //                         .entries(selectedProfileFields)
+                    //                         .filter(([, section]) => section.enabled)
+                    //                         .flatMap(([, section]) => section.selected.map(s => s.key)),
+                    //                     prompt: generatedPrompt,
+                    //                 },
+                    //                 nodeData: {
+                    //                     selectedUseCase,
+                    //                     prompt: generatedPrompt,
+                    //                     enrichedCompaniesFromAi: result?.data?.outputData,
+                    //                     completedModal: [ALL_MODAL_TYPES.GENERATE_PROMPT],
+                    //                 }
+                    //             },
 
-                            },
-                        }).unwrap();
-                    }
+                    //         },
+                    //     }).unwrap();
+                    // }
                     setAiDataSyncRunId('');
                     setModal({});
                     setCompletedModals(prev => ({ ...prev, GENERATE_PROMPT: true }));
