@@ -29,6 +29,7 @@ interface ModalProps {
     open: boolean;
     onClose: () => void;
     onSubmit: (config: Record<string, { enabled: boolean; selected: FieldOption[] }>) => void;
+    isEdit: boolean;
 }
 
 const sections: SectionConfig[] = [
@@ -116,7 +117,7 @@ const sections: SectionConfig[] = [
 
 const errPath = sections[0].key;
 
-    const formSchema = z
+const formSchema = z
     .object(
         Object.fromEntries(sections.map((sec) => [sec.key, z.boolean()])) as {
             [K in typeof sections[number]['key']]: z.ZodType<boolean>;
@@ -133,6 +134,7 @@ export const CandidateLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
     open,
     onClose,
     onSubmit,
+    isEdit,
 }) => {
     const {
         control,
@@ -192,6 +194,7 @@ export const CandidateLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
                                             trigger(); // Validate when toggled
                                         }}
                                         className="sm-circle"
+                                        disabled={!!isEdit}
                                     />
                                 </Box>
 

@@ -28,6 +28,7 @@ import DataProcessingLoaderModal from './components/DataProcessingLoaderModal';
 import { toast } from "react-toastify";
 import UseCaseModal from './components/UseCaseModal';
 import GeneratePromptModal from './components/GeneratePromptModal';
+import { useLocation } from 'react-router-dom';
 
 
 const ALL_MODAL_TYPES = {
@@ -57,6 +58,7 @@ export type ModalTypes = typeof ALL_MODAL_TYPES[keyof typeof ALL_MODAL_TYPES];
 
 const AddAiAgentWorkFlow3Page = () => {
     const { id } = useParams<{ id: string }>();
+    const location = useLocation();
     const navigate = useNavigate();
     const templateId = new URLSearchParams(location.search).get("templateId")!;
     const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
@@ -65,6 +67,7 @@ const AddAiAgentWorkFlow3Page = () => {
     const [nodeRunId, setNodeRunId] = useState('')
     const [aiDataSyncRunId, setAiDataSyncRunId] = useState('')
     const [_generatedPrompt, setGeneratedPrompt] = useState('')
+    const isEdit = location.pathname.includes('/edit');
 
 
 
@@ -137,10 +140,10 @@ const AddAiAgentWorkFlow3Page = () => {
     const [loading, setLoading] = useState<boolean>(true);
 
     const ALL_DROPDOWN_OPTIONS = [
-        { label: 'Upload a file', onClick: () => setModal({ type: ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET }) },
-        { label: 'Paste a link', onClick: () => setModal({ type: ALL_MODAL_TYPES.PASTE_LINK }) },
-        { label: 'Connect a CRM', onClick: () => setModal({ type: ALL_MODAL_TYPES.CONNECT_CRM }) },
-        { label: 'Manual Entry', onClick: () => setModal({ type: ALL_MODAL_TYPES.MANNUAL_ENTRY }) },
+        { key: ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET, label: 'Upload a file', onClick: () => setModal({ type: ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET }) },
+        { key: ALL_MODAL_TYPES.PASTE_LINK, label: 'Paste a link', onClick: () => setModal({ type: ALL_MODAL_TYPES.PASTE_LINK }) },
+        { key: ALL_MODAL_TYPES.CONNECT_CRM, label: 'Connect a CRM', onClick: () => setModal({ type: ALL_MODAL_TYPES.CONNECT_CRM }) },
+        { key: ALL_MODAL_TYPES.MANNUAL_ENTRY, label: 'Manual Entry', onClick: () => setModal({ type: ALL_MODAL_TYPES.MANNUAL_ENTRY }) },
     ]
 
     const [nodes, setNodes] = useState<Node[]>([
@@ -429,7 +432,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
 
     useEffect(() => {
-        if (loading || hasRunIntro.current) return;
+        if (loading || hasRunIntro.current || isEdit) return;
 
         hasRunIntro.current = true;
 
@@ -504,14 +507,15 @@ const AddAiAgentWorkFlow3Page = () => {
     useEffect(() => {
         if (!allAgentNodes?.length) return;
 
-        const completedFromApi = allAgentNodes.flatMap(n => n.config?.nodeData?.completedModal || []);
-        setCompletedModals(prev => {
-            const next = { ...prev };
-            completedFromApi.forEach(modalType => {
-                if (modalType in next) next[modalType as keyof typeof next] = true;
-            });
-            return next;
-        });
+        //marking completed modals as completed
+        // const completedFromApi = allAgentNodes.flatMap(n => n.config?.nodeData?.completedModal || []);
+        // setCompletedModals(prev => {
+        //     const next = { ...prev };
+        //     completedFromApi.forEach(modalType => {
+        //         if (modalType in next) next[modalType as keyof typeof next] = true;
+        //     });
+        //     return next;
+        // });
 
         const completedSteps = new Set<number>(
             allAgentNodes.map(n => n.config?.nodeData?.completedNodeId)
@@ -570,11 +574,22 @@ const AddAiAgentWorkFlow3Page = () => {
 
         const firstStepNode = allAgentNodes.find(n => n.config?.nodeData?.completedNodeId === 1);
         if (!firstStepNode) return;
+        const sourceModal = firstStepNode?.config?.nodeData?.sourceModal
+        if (isEdit && (!completedModals.PASTE_LINK && !completedModals.UPLOAD_GOOGLE_SHEET && !completedModals.MANNUAL_ENTRY && !completedModals.CONNECT_CRM))
+            setModal({ type: sourceModal })
 
         setNodes(current =>
             current.map(node =>
                 node.id === '1'
-                    ? { ...node, data: { ...node.data, dropdownOptions: ALL_DROPDOWN_OPTIONS } }
+                    ? {
+                        ...node,
+                        data: {
+                            ...node.data,
+                            dropdownOptions: isEdit
+                                ? ALL_DROPDOWN_OPTIONS.filter(o => o.key === sourceModal)
+                                : ALL_DROPDOWN_OPTIONS
+                        }
+                    }
                     : node
             ))
 
@@ -644,6 +659,7 @@ const AddAiAgentWorkFlow3Page = () => {
             <UploadGoogleSheet
                 open={modal.type === ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET}
                 onClose={() => setModal({})}
+                isEdit={isEdit}
                 onSubmit={async (response, type) => {
                     setDataType(type)
                     setTaskProgress(0)
@@ -665,6 +681,7 @@ const AddAiAgentWorkFlow3Page = () => {
                                 taskId: response.task_id,
                                 completedModal: [ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET, ALL_MODAL_TYPES.USE_CASE, ALL_MODAL_TYPES.PREVIEW_LEADS],
                                 completedNodeId: 1,
+                                sourceModal: ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET,
                             }
                         },
                     }
@@ -686,6 +703,7 @@ const AddAiAgentWorkFlow3Page = () => {
             <PasteLinkModal
                 open={modal.type === ALL_MODAL_TYPES.PASTE_LINK}
                 onClose={() => setModal({})}
+                isEdit={isEdit}
                 onSubmit={async (response, type) => {
                     setDataType(type)
                     setTaskProgress(0)
@@ -707,6 +725,7 @@ const AddAiAgentWorkFlow3Page = () => {
                                 taskId: response.task_id,
                                 completedModal: [ALL_MODAL_TYPES.PASTE_LINK, ALL_MODAL_TYPES.USE_CASE, ALL_MODAL_TYPES.PREVIEW_LEADS],
                                 completedNodeId: 1,
+                                sourceModal: ALL_MODAL_TYPES.PASTE_LINK,
                             }
                         },
                     }
@@ -787,6 +806,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
 
             <MannualEntryModal open={modal.type === ALL_MODAL_TYPES.MANNUAL_ENTRY}
+                isEdit={isEdit}
                 onClose={() => setModal({})}
                 onSubmit={async (previewLeadDataList, type) => {
                     setPreviewLeadData(previewLeadDataList)
@@ -808,6 +828,7 @@ const AddAiAgentWorkFlow3Page = () => {
                                 completedModal: [ALL_MODAL_TYPES.MANNUAL_ENTRY, ALL_MODAL_TYPES.USE_CASE, ALL_MODAL_TYPES.PREVIEW_LEADS],
                                 previewLeadData: previewLeadDataList,
                                 completedNodeId: 1,
+                                sourceModal: ALL_MODAL_TYPES.MANNUAL_ENTRY,
                             }
                         },
                     }
@@ -843,6 +864,7 @@ const AddAiAgentWorkFlow3Page = () => {
             <CandidateLinkedInProfileFieldSelection
                 open={modal.type === ALL_MODAL_TYPES.CANDIDATE_PROFILE_FIELDS}
                 onClose={() => setModal({})}
+                isEdit={isEdit}
                 onSubmit={async (config) => {
                     setSelectedProfileFields(config);
                     const nodePayload = {
@@ -886,6 +908,7 @@ const AddAiAgentWorkFlow3Page = () => {
             <CompanyLinkedInProfileFieldSelection
                 open={modal.type === ALL_MODAL_TYPES.COMPANY_PROFILE_FIELDS}
                 onClose={() => setModal({})}
+                isEdit={isEdit}
                 onSubmit={async (config) => {
                     setSelectedProfileFields(config);
                     const nodePayload = {

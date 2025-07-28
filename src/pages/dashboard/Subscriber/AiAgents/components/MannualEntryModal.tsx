@@ -9,6 +9,7 @@ interface ModalProps {
   open: boolean;
   onClose: () => void;
   onSubmit: (dataList: LeadData[][], type: string) => void;
+  isEdit: boolean;
 }
 
 const mannualSchema = z.object({
@@ -24,7 +25,7 @@ const mannualSchema = z.object({
 });
 type FormValues = z.infer<typeof mannualSchema>;
 
-export const MannualEntryModal: React.FC<ModalProps> = ({ onClose, onSubmit, open }) => {
+export const MannualEntryModal: React.FC<ModalProps> = ({ onClose, onSubmit, open, isEdit }) => {
 
   const {
     register,
@@ -118,6 +119,7 @@ export const MannualEntryModal: React.FC<ModalProps> = ({ onClose, onSubmit, ope
                   value="Person Profile"
                   {...register('type')}
                   className="text-blue-600"
+                  disabled={isEdit}
                 />
                 <span className="text-sm text-gray-700 dark:text-white">Person Profile</span>
               </label>
@@ -127,6 +129,7 @@ export const MannualEntryModal: React.FC<ModalProps> = ({ onClose, onSubmit, ope
                   value="Business Profile"
                   {...register('type')}
                   className="text-blue-600"
+                  disabled={isEdit}
                 />
                 <span className="text-sm text-gray-700 dark:text-white">Business Profile</span>
               </label>

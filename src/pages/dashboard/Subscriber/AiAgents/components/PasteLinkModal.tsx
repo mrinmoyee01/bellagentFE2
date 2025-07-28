@@ -10,6 +10,7 @@ interface ModalProps {
     open: boolean;
     onClose: () => void;
     onSubmit: (resp: { task_id: string }, type: string) => void;
+    isEdit: boolean;
 }
 
 const pasteSchema = z.object({
@@ -29,7 +30,7 @@ const DEFAULT_PROMPT = ``;
 
 
 
-export const PasteLinkModal: React.FC<ModalProps> = ({ onClose, onSubmit, open }) => {
+export const PasteLinkModal: React.FC<ModalProps> = ({ onClose, onSubmit, open, isEdit }) => {
 
     const [extractData, { isLoading }] = useGetGoogleSheetDataMutation();
     const [submitting, setSubmitting] = useState(false);
@@ -124,6 +125,8 @@ export const PasteLinkModal: React.FC<ModalProps> = ({ onClose, onSubmit, open }
                                     value="Person Profile"
                                     {...register('type')}
                                     className="text-blue-600"
+                                    disabled={isEdit}
+
                                 />
                                 <span className="text-sm text-gray-700 dark:text-white">Person Profile</span>
                             </label>
@@ -133,6 +136,8 @@ export const PasteLinkModal: React.FC<ModalProps> = ({ onClose, onSubmit, open }
                                     value="Business Profile"
                                     {...register('type')}
                                     className="text-blue-600"
+                                    disabled={isEdit}
+
                                 />
                                 <span className="text-sm text-gray-700 dark:text-white">Business Profile</span>
                             </label>

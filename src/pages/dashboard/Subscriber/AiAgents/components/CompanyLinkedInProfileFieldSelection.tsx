@@ -28,6 +28,7 @@ interface ModalProps {
     open: boolean;
     onClose: () => void;
     onSubmit: (config: Record<string, { enabled: boolean; selected: FieldOption[] }>) => void;
+    isEdit: boolean;
 }
 
 const sections: SectionConfig[] = [
@@ -122,6 +123,7 @@ export const CompanyLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
     open,
     onClose,
     onSubmit,
+    isEdit,
 }) => {
     const {
         control,
@@ -188,6 +190,7 @@ export const CompanyLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
                                             trigger();
                                         }}
                                         className="sm-circle"
+                                        disabled={!!isEdit}
                                     />
                                 </Box>
 
