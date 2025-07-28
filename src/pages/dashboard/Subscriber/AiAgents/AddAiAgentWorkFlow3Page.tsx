@@ -109,6 +109,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
     const [previewLeadData, setPreviewLeadData] = useState<LeadData[][]>([])
     const [enrichedDataList, setEnrichedDataList] = useState<any>([]);
+    const [, setMapping] = useState<any>([]);
     const [enrichedCompaniesFromAi, setEnrichedCompaniesFromAi] = useState<any>({ enriched_companies: [], examples: {} });
     const [taskId, setTaskId] = useState<string | null>(null);
     const [syncLoading, setSyncLoading] = useState<boolean>(false);
@@ -344,13 +345,13 @@ const AddAiAgentWorkFlow3Page = () => {
                             },
                         }).unwrap();
                     }
-                    setNodes(prevNodes =>
-                        prevNodes.map(node =>
-                            node.id === '2'
-                                ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
-                                : node
-                        )
-                    );
+                    // setNodes(prevNodes =>
+                    //     prevNodes.map(node =>
+                    //         node.id === '2'
+                    //             ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
+                    //             : node
+                    //     )
+                    // );
                     setNodeRunId('')
                 }
             }, 5000);
@@ -407,13 +408,6 @@ const AddAiAgentWorkFlow3Page = () => {
                     setAiDataSyncRunId('');
                     setModal({});
                     setCompletedModals(prev => ({ ...prev, GENERATE_PROMPT: true }));
-                    setNodes(prevNodes =>
-                        prevNodes.map(node =>
-                            node.id === '3'
-                                ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
-                                : node
-                        )
-                    );
                     setEnrichedCompaniesFromAi(result?.data?.outputData);
                 }
             }, 5000);
@@ -542,6 +536,45 @@ const AddAiAgentWorkFlow3Page = () => {
                 };
             })
         );
+
+        allAgentNodes.forEach(apiNode => {
+            const nd = apiNode.config?.nodeData;
+            if (!nd) return;
+
+            switch (apiNode.nodeCatalog.key) {
+                // 1️⃣ “Loads Prospects” → sets dataType, previewLeadData & selectedUseCase
+                case "template_3_loads_prospects":
+                    if (nd.dataType) setDataType(nd.dataType);
+                    if (nd.previewLeadData) setPreviewLeadData(nd.previewLeadData);
+                    if (nd.selectedUseCase) setSelectedUseCase(nd.selectedUseCase);
+                    break;
+
+                // 2️⃣ “Enrich With LinkedIn Insights” → sets selectedProfileFields & nodeRunId
+                case "template_3_enrich_with_linkedIn_insights":
+                    if (nd.selectedProfileFields) setSelectedProfileFields(nd.selectedProfileFields);
+                    if (nd.nodeRunId) setNodeRunId(nd.nodeRunId);
+                    break;
+
+                // 3️⃣ “Let AI Summarize & Score Company” → sets generatedPrompt, flowRunId & enrichedCompaniesFromAi
+                case "template_3_let_ai_summarize_and_score_company":
+                    if (nd.prompt) setGeneratedPrompt(nd.prompt);
+                    if (nd.flowRunId) setFlowRunId(nd.flowRunId);
+                    if (nd.enrichedCompaniesFromAi) setEnrichedCompaniesFromAi(nd.enrichedCompaniesFromAi);
+                    if (nd.nodeRunId) setAiDataSyncRunId(nd.nodeRunId);
+                    break;
+
+                // 4️⃣ “Sync to CRM” → sets crmData, selectedCRM, mapping & customerToken
+                case "template_3_sync_to_crm":
+                    if (nd.crmData) setCrmData(nd.crmData);
+                    if (nd.crm) setSelectedCRM(nd.crm);
+                    if (nd.mapping) setMapping(nd.mapping)
+                    if (nd.CustomerToken) setCustomerToken(nd.CustomerToken);
+                    break;
+
+                default:
+                    break;
+            }
+        });
     }, [allAgentNodes]);
 
     return (
@@ -765,13 +798,6 @@ const AddAiAgentWorkFlow3Page = () => {
                 data={previewLeadData}
                 onSubmit={async () => {
                     setCompletedModals(prev => ({ ...prev, PREVIEW_LEADS: true }))
-                    setNodes(prevNodes =>
-                        prevNodes.map(node =>
-                            node.id === '1'
-                                ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
-                                : node
-                        )
-                    );
 
                     if (dataType === 'Person Profile') setModal({ type: ALL_MODAL_TYPES.CANDIDATE_PROFILE_FIELDS })
                     else if (dataType === 'Business Profile') setModal({ type: ALL_MODAL_TYPES.COMPANY_PROFILE_FIELDS })
@@ -898,6 +924,7 @@ const AddAiAgentWorkFlow3Page = () => {
                                 },
                                 nodeData: {
                                     completedModal: [ALL_MODAL_TYPES.GENERATE_PROMPT],
+                                    completedNodeId: 3,
                                     selectedUseCase,
                                     prompt,
                                 }
@@ -961,6 +988,7 @@ const AddAiAgentWorkFlow3Page = () => {
                 onSubmit={async (mapping) => {
                     setCompletedModals(prev => ({ ...prev, MAP_WITH_CRM: true }))
                     setModal({})
+                    setMapping(mapping)
                     try {
                         const created = await createAgentNode({
                             templateId,
