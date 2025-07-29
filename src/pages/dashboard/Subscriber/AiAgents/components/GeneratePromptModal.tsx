@@ -20,6 +20,7 @@ import { z } from 'zod';
 import { useCaseData } from '@/helpers/constants';
 import { useUpdatePromptMutation } from '@/store/api/aiApis';
 import { toast } from 'react-toastify';
+import { Grid } from '@mui/material';
 
 interface ModalProps {
     open: boolean;
@@ -149,57 +150,63 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
             <DialogTitle>Generate AI Prompt</DialogTitle>
             <DialogContent>
                 <form onSubmit={handleSubmit(onGenerate)} noValidate>
-                    {/* Business Function selector */}
-                    <Controller
-                        name="businessFunction"
-                        control={control}
-                        render={({ field }) => (
-                            <FormControl
-                                fullWidth
-                                margin="normal"
-                                error={!!errors.businessFunction}
-                                disabled={true}
-                            >
-                                <InputLabel id="bf-label">Business Function</InputLabel>
-                                <Select {...field} labelId="bf-label" label="Business Function">
-                                    {useCaseData.map((bf) => (
-                                        <MenuItem key={bf.key} value={bf.key}>
-                                            {bf.label}
-                                        </MenuItem>
-                                    ))}
-                                </Select>
-                                <FormHelperText>
-                                    {errors.businessFunction?.message}
-                                </FormHelperText>
-                            </FormControl>
-                        )}
-                    />
+                    <Grid container spacing={2}>
+                        <Grid size={{ xs: 6 }}>
+                            {/* Business Function selector */}
+                            <Controller
+                                name="businessFunction"
+                                control={control}
+                                render={({ field }) => (
+                                    <FormControl
+                                        fullWidth
+                                        margin="normal"
+                                        error={!!errors.businessFunction}
+                                        disabled={true}
+                                    >
+                                        <InputLabel id="bf-label">Business Function</InputLabel>
+                                        <Select {...field} labelId="bf-label" label="Business Function">
+                                            {useCaseData.map((bf) => (
+                                                <MenuItem key={bf.key} value={bf.key}>
+                                                    {bf.label}
+                                                </MenuItem>
+                                            ))}
+                                        </Select>
+                                        <FormHelperText>
+                                            {errors.businessFunction?.message}
+                                        </FormHelperText>
+                                    </FormControl>
+                                )}
+                            />
+                        </Grid>
 
-                    {/* Use Case Type selector */}
-                    <Controller
-                        name="useCaseType"
-                        control={control}
-                        render={({ field }) => (
-                            <FormControl
-                                fullWidth
-                                margin="normal"
-                                disabled={true}
-                                error={!!errors.useCaseType}
-                            >
-                                <InputLabel id="uc-label">Use Case Type</InputLabel>
-                                <Select {...field} labelId="uc-label" label="Use Case Type">
-                                    {selectedBF?.types.map((type) => (
-                                        <MenuItem key={type.key} value={type.key}>
-                                            {type.label}
-                                        </MenuItem>
-                                    ))}
-                                </Select>
-                                <FormHelperText>
-                                    {errors.useCaseType?.message}
-                                </FormHelperText>
-                            </FormControl>
-                        )}
-                    />
+                        <Grid size={{ xs: 6 }}>
+                            {/* Use Case Type selector */}
+                            <Controller
+                                name="useCaseType"
+                                control={control}
+                                render={({ field }) => (
+                                    <FormControl
+                                        fullWidth
+                                        margin="normal"
+                                        disabled={true}
+                                        error={!!errors.useCaseType}
+                                    >
+                                        <InputLabel id="uc-label">Use Case Type</InputLabel>
+                                        <Select {...field} labelId="uc-label" label="Use Case Type">
+                                            {selectedBF?.types.map((type) => (
+                                                <MenuItem key={type.key} value={type.key}>
+                                                    {type.label}
+                                                </MenuItem>
+                                            ))}
+                                        </Select>
+                                        <FormHelperText>
+                                            {errors.useCaseType?.message}
+                                        </FormHelperText>
+                                    </FormControl>
+                                )}
+                            />
+                        </Grid>
+                    </Grid>
 
                     {/* Display current prompt */}
                     {currentPrompt && (
@@ -214,7 +221,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
                                 fontFamily: 'monospace',
                             }}
                         >
-                            <strong>AI Prompt (Template):</strong>{'\n'}
+                            <strong>Prompt :</strong>{'\n'}
                             {currentPrompt}
                         </Typography>
                     )}
