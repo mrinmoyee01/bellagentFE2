@@ -15,6 +15,7 @@ import { toast } from "react-toastify";
 import CreateKnowledgeBase from './components/CreateKnowledgeBase';
 import { InstructAgentModal } from './components/InstructAgentModal';
 import { WebhookListenerModal } from './components/WebhookListenerModal';
+import { NODE_STATUS } from '@/helpers/constants';
 
 
 
@@ -36,7 +37,7 @@ const AddAiAgentWorkFlow5Page = () => {
     const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
  
 
-    const [dataType, setDataType] = useState('')
+    // const [dataType, setDataType] = useState('')
    
 
     const [channelError, setChannelError] = useState<string | null>(null);
@@ -55,7 +56,7 @@ const AddAiAgentWorkFlow5Page = () => {
     const hasRunIntro = useRef<boolean>(false);
 
     const modalStatusRef = useRef(completedModals)
-    const dataTypeRef = useRef(dataType)
+    // const dataTypeRef = useRef(dataType)
 
 
     const fetchToken = useCallback(async (): Promise<string> => {
@@ -80,7 +81,7 @@ const AddAiAgentWorkFlow5Page = () => {
                 onThreeDots: () => {
                     setModal({ type: ALL_MODAL_TYPES.CREATE_KNOWLWDGE_BASE });
                 },
-                // status: NODE_STATUS.PENDING,
+                status: NODE_STATUS.PENDING,
             },
             className: 'select-channel-node'
         },
@@ -99,7 +100,7 @@ const AddAiAgentWorkFlow5Page = () => {
                     //     toast.warning("Please complete the previous step before proceeding.");
                     // }
                 },
-                // status: NODE_STATUS.PENDING,
+                status: NODE_STATUS.PENDING,
             },
             className: 'webhook-listener'
         },
@@ -119,7 +120,7 @@ const AddAiAgentWorkFlow5Page = () => {
                     //     toast.warning("Please complete the previous step before proceeding.");
                     // }
                 },
-                // status: NODE_STATUS.PENDING,
+                status: NODE_STATUS.PENDING,
             },
             className: 'instruct-your-ai-agent'
         },
@@ -138,7 +139,7 @@ const AddAiAgentWorkFlow5Page = () => {
                     //     toast.warning("Please complete the previous step before proceeding.");
                     // }
                 },
-                // status: NODE_STATUS.PENDING,
+                status: NODE_STATUS.PENDING,
             },
             className: 'deploy'
         },
@@ -179,9 +180,9 @@ const AddAiAgentWorkFlow5Page = () => {
         modalStatusRef.current = completedModals
     }, [completedModals])
 
-    useEffect(() => {
-        dataTypeRef.current = dataType
-    }, [dataType])
+    // useEffect(() => {
+    //     dataTypeRef.current = dataType
+    // }, [dataType])
 
 
 
@@ -260,11 +261,7 @@ const AddAiAgentWorkFlow5Page = () => {
         <ReactFlowProvider>
             <div className="flex items-center pb-5">
                 <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Intercom Auto-Responder for AI-Driven Customer Support</h2>
-                {/* <div className="ml-auto">
-                    <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200">
-                        <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
-                    </button>
-                </div> */}
+                
             </div>
             {(loadingToken) ? (
                 <div className="min-h-[400px] flex items-center justify-center">
@@ -303,7 +300,6 @@ const AddAiAgentWorkFlow5Page = () => {
                 onSubmit={() => {
                     setTaskProgress(0)
                     // setTaskId(response.task_id);
-                    // setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
                     setCompletedModals(prev => ({ ...prev, CREATE_KNOWLWDGE_BASE: true }))
                 }}
             />
@@ -311,11 +307,11 @@ const AddAiAgentWorkFlow5Page = () => {
             <WebhookListenerModal
                 open={modal.type === ALL_MODAL_TYPES.WEBHOOK_LISTENER}
                 onClose={() => setModal({})}
-                onSubmit={(response, type) => {
-                    setDataType(type)
+                onSubmit={() => {
+                   
                     setTaskProgress(0)
                     // setTaskId(response.task_id);
-                    setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
+                    // setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
                     setCompletedModals(prev => ({ ...prev, WEBHOOK_LISTENER: true }))
                 }}
             />
@@ -323,11 +319,11 @@ const AddAiAgentWorkFlow5Page = () => {
             <InstructAgentModal
                 open={modal.type === ALL_MODAL_TYPES.INSTRUCT_AGENT}
                 onClose={() => setModal({})}
-                onSubmit={(response, type) => {
-                    setDataType(type)
+                onSubmit={() => {
+                    
                     setTaskProgress(0)
                     // setTaskId(response.task_id);
-                    setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
+                    // setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
                     setCompletedModals(prev => ({ ...prev, INSTRUCT_AGENT: true }))
                 }}
             />

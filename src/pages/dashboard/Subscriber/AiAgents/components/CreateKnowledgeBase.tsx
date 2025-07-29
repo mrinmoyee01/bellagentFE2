@@ -147,7 +147,7 @@ const CreateKnowledgeBase: React.FC<ModalProps> = ({ open, onClose, onSubmit }) 
              
 
                 <div className="flex justify-between items-center mb-2">
-                    <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Text</label>
+                    <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Instruction</label>
                    
                 </div>
                 <div className="mb-4">
