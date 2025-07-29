@@ -151,13 +151,13 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
             // cast and extract only simple fields
             const props = crmJson.collectionSpec.fieldsSchema
                 .properties as CrmPropsMap;
+            // after—allow all basic‐typed fields for Salesforce
             const simpleStringFields = Object.entries(props)
-                .filter(([, def]) => ['string', 'number', 'boolean'].includes(def.type) && Number(Object.keys(def).length) === 2)
-                .map(([key, def]: [string, any]) => ({
-                    key,
-                    title: def.title || key,
-                    type: def.type,
-                }));
+                .filter(([, def]) =>
+                    ['string', 'number', 'boolean'].includes(def.type) && isSalesforce ? true : Object.keys(def).length === 2
+                )
+                .map(([key, def]) => ({ key, title: def.title || key, type: def.type }));
+
             setFieldsInCrm(simpleStringFields);
         } catch (err) {
             console.error("Error loading CRM fields", err);
@@ -403,8 +403,8 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                                                         <select {...register("type")} className="w-full border px-3 py-2 rounded">
                                                             <option value="">Select type</option>
                                                             <option value="text">Text</option>
-                                                            <option value="number">Number</option>
-                                                            <option value="boolean">Boolean</option>
+                                                            {/* <option value="number">Number</option>
+                                                            <option value="boolean">Boolean</option> */}
                                                         </select>
                                                         {errors.type && <p className="text-red-500 text-sm">{errors.type.message}</p>}
                                                     </div>
@@ -413,8 +413,8 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                                                         <select {...register("fieldType")} className="w-full border px-3 py-2 rounded">
                                                             <option value="">Select field type</option>
                                                             <option value="string">String</option>
-                                                            <option value="number">Number</option>
-                                                            <option value="boolean">Boolean</option>
+                                                            {/* <option value="number">Number</option>
+                                                            <option value="boolean">Boolean</option> */}
                                                         </select>
                                                         {errors.fieldType && <p className="text-red-500 text-sm">{errors.fieldType.message}</p>}
                                                     </div>
