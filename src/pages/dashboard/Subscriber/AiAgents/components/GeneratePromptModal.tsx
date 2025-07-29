@@ -55,7 +55,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
     onClose,
     selectedUseCase,
     onSubmit,
-    isEdit,
+    // isEdit,
 }) => {
     // RTK Query mutation
     const [updatePrompt, { isLoading: isUpdating }] =
@@ -350,7 +350,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
                 )}
 
                 {/* final submit */}
-                {!isEdit && (
+                {
                     <Box sx={{ mt: 3 }}>
                         <Button
                             fullWidth
@@ -360,7 +360,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
                             Submit Prompt
                         </Button>
                     </Box>
-                )}
+                }
             </DialogContent>
         </Dialog>
     );
