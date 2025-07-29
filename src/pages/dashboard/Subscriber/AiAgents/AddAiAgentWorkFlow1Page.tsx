@@ -35,9 +35,9 @@ import { toast } from 'react-toastify';
 
 const template1ChannelKeys = [
     'whatsapp',
-    'facebook',
-    'messenger',
-    'instagram',
+    'facebook-messenger',
+    // 'messenger',
+    'instagram-messenger',
     'gmail',
     'website_chatbot',
 ];
@@ -92,7 +92,7 @@ const AddAiAgentWorkFlow1Page = () => {
     // }, [connectorChannels]);
 
 
-
+    
     const hasRunIntro = useRef<boolean>(false);
 
     const fetchToken = useCallback(async (): Promise<string> => {
@@ -282,6 +282,8 @@ const AddAiAgentWorkFlow1Page = () => {
         try {
             const { items } = await integrationApp.integrations.find({ limit: 10 });
             setAllIntegrationChannels(items)
+
+            console.log("items : ", items);
 
             const integrationAppChannels = items.map((item) => {
                 return {
