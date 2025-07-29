@@ -16,7 +16,7 @@ const hubspotSchema = z.object({
     fieldType: z.enum(["text", "number", "boolean"], {
         errorMap: () => ({ message: "Field type is required" }),
     }),
-    description: z.string().nonempty("Description is required"),
+    description: z.string().optional(), // Made optional
 });
 
 // Zod schema for Zoho CRM field creation
@@ -33,7 +33,7 @@ const zohoSchema = z.object({
         .max(250, "Max length is 250"),
 });
 
-// 1) add Salesforce schema alongside existing ones
+// Updated Salesforce schema with optional description
 const salesforceSchema = z.object({
     name: z.string().nonempty("Key is required"),
     label: z.string().nonempty("Label is required"),
@@ -43,9 +43,18 @@ const salesforceSchema = z.object({
     fieldType: z.enum(["string", "number", "boolean"], {
         errorMap: () => ({ message: "Field type is required" }),
     }),
-    description: z.string().nonempty("Description is required"),
+    description: z.string().optional(), // Made optional
 });
 
+// Utility function to slugify text
+const slugify = (text: string): string => {
+    return text
+        .toLowerCase()
+        .trim()
+        .replace(/[^\w\s-]/g, '') // Remove special characters
+        .replace(/[\s_-]+/g, '_') // Replace spaces, underscores, and hyphens with single underscore
+        .replace(/^_+|_+$/g, ''); // Remove leading/trailing underscores
+};
 
 type HubspotFormValues = z.infer<typeof hubspotSchema>;
 type ZohoFormValues = z.infer<typeof zohoSchema>;
@@ -125,9 +134,35 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
         handleSubmit,
         formState: { errors },
         reset,
+        setValue,
+        watch,
     } = useForm<HubspotFormValues & ZohoFormValues & SalesForceFormValues>({
         resolver: zodResolver(schema as any),
+        defaultValues: {
+            type: "string" as any,
+            fieldType: (isHubspot || isSalesforce ? "text" : "string") as any,
+            data_type: "text" as any,
+            length: 50,
+        },
     });
+
+    // Watch label changes and auto-generate key/api_name
+    const labelValue = watch("label");
+    const fieldLabelValue = watch("field_label");
+
+    useEffect(() => {
+        if (labelValue && (isHubspot || isSalesforce)) {
+            const slugifiedKey = slugify(labelValue);
+            setValue("name", slugifiedKey);
+        }
+    }, [labelValue, isHubspot, isSalesforce, setValue]);
+
+    useEffect(() => {
+        if (fieldLabelValue && isZoho) {
+            const slugifiedKey = slugify(fieldLabelValue) + "__c";
+            setValue("api_name", slugifiedKey);
+        }
+    }, [fieldLabelValue, isZoho, setValue]);
 
     const callSetupApi = async () => {
         if (!customerToken) throw new Error("Customer token not available");
@@ -226,7 +261,7 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                     groupName,
                     type: formData.type,
                     fieldType: formData.fieldType,
-                    description: formData.description || "",
+                    description: formData.description || "", // Will be empty string if not provided
                     // only companies need hasUniqueValue
                     ...(selectionType === "Business Profile" && { hasUniqueValue: false }),
                 };
@@ -311,7 +346,7 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                                         className="bg-brand-600 text-white py-2 px-4 rounded hover:bg-brand-500"
                                         onClick={() => setShowAddFieldForm(prev => !prev)}
                                     >
-                                        {showAddFieldForm ? 'Hide Form' : 'Add field option(s)'}
+                                        {showAddFieldForm ? 'Back' : 'Add field option(s)'}
                                     </button>
                                 </div>
 
@@ -323,34 +358,46 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                                                 <>
                                                     {/* HubSpot fields */}
                                                     <div>
-                                                        <label className="block text-sm font-medium mb-1">Key</label>
-                                                        <input {...register("name")} className="w-full border px-3 py-2 rounded" placeholder="e.g. custom_field_key" />
-                                                        {errors.name && <p className="text-red-500 text-sm">{errors.name.message}</p>}
-                                                    </div>
-                                                    <div>
-                                                        <label className="block text-sm font-medium mb-1">Label</label>
+                                                        <label className="block text-sm font-medium mb-1">
+                                                            Label <span className="text-red-500">*</span>
+                                                        </label>
                                                         <input {...register("label")} className="w-full border px-3 py-2 rounded" placeholder="e.g. Custom Field" />
                                                         {errors.label && <p className="text-red-500 text-sm">{errors.label.message}</p>}
                                                     </div>
                                                     <div>
-                                                        <label className="block text-sm font-medium mb-1">Type</label>
+                                                        <label className="block text-sm font-medium mb-1">
+                                                            Key <span className="text-red-500">*</span>
+                                                        </label>
+                                                        <input 
+                                                            {...register("name")} 
+                                                            className="w-full border px-3 py-2 rounded bg-gray-50 text-gray-700" 
+                                                            placeholder="e.g. custom_field_key"
+                                                        />
+                                                        {errors.name && <p className="text-red-500 text-sm">{errors.name.message}</p>}
+                                                    </div>
+                                                    <div>
+                                                        <label className="block text-sm font-medium mb-1">
+                                                            Type <span className="text-red-500">*</span>
+                                                        </label>
                                                         <select {...register("type")} className="w-full border px-3 py-2 rounded">
-                                                            <option value="">Select type</option>
                                                             <option value="string">String</option>
                                                         </select>
                                                         {errors.type && <p className="text-red-500 text-sm">{errors.type.message}</p>}
                                                     </div>
                                                     <div>
-                                                        <label className="block text-sm font-medium mb-1">Field Type</label>
+                                                        <label className="block text-sm font-medium mb-1">
+                                                            Field Type <span className="text-red-500">*</span>
+                                                        </label>
                                                         <select {...register("fieldType")} className="w-full border px-3 py-2 rounded">
-                                                            <option value="">Select field type</option>
                                                             <option value="text">Text</option>
                                                         </select>
                                                         {errors.fieldType && <p className="text-red-500 text-sm">{errors.fieldType.message}</p>}
                                                     </div>
                                                     <div>
-                                                        <label className="block text-sm font-medium mb-1">Description</label>
-                                                        <textarea {...register("description")} className="w-full border px-3 py-2 rounded" rows={2} placeholder="Description" />
+                                                        <label className="block text-sm font-medium mb-1">
+                                                            Description <span className="text-xs text-gray-500">(optional)</span>
+                                                        </label>
+                                                        <textarea {...register("description")} className="w-full border px-3 py-2 rounded" rows={2} placeholder="Optional description" />
                                                         {errors.description && <p className="text-red-500 text-sm">{errors.description.message}</p>}
                                                     </div>
                                                 </>
@@ -360,25 +407,36 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                                                 <>
                                                     {/* Zoho fields */}
                                                     <div>
-                                                        <label className="block text-sm font-medium mb-1">API Name</label>
-                                                        <input {...register("api_name")} className="w-full border px-3 py-2 rounded" placeholder="Custom_Text_Field__c" />
-                                                        {errors.api_name && <p className="text-red-500 text-sm">{errors.api_name.message}</p>}
-                                                    </div>
-                                                    <div>
-                                                        <label className="block text-sm font-medium mb-1">Field Label</label>
+                                                        <label className="block text-sm font-medium mb-1">
+                                                            Field Label <span className="text-red-500">*</span>
+                                                        </label>
                                                         <input {...register("field_label")} className="w-full border px-3 py-2 rounded" placeholder="Custom Text Field" />
                                                         {errors.field_label && <p className="text-red-500 text-sm">{errors.field_label.message}</p>}
                                                     </div>
                                                     <div>
-                                                        <label className="block text-sm font-medium mb-1">Data Type</label>
+                                                        <label className="block text-sm font-medium mb-1">
+                                                            API Name <span className="text-red-500">*</span>
+                                                        </label>
+                                                        <input 
+                                                            {...register("api_name")} 
+                                                            className="w-full border px-3 py-2 rounded bg-gray-50 text-gray-700" 
+                                                            placeholder="Custom_Text_Field__c"
+                                                        />
+                                                        {errors.api_name && <p className="text-red-500 text-sm">{errors.api_name.message}</p>}
+                                                    </div>
+                                                    <div>
+                                                        <label className="block text-sm font-medium mb-1">
+                                                            Data Type <span className="text-red-500">*</span>
+                                                        </label>
                                                         <select {...register("data_type")} className="w-full border px-3 py-2 rounded">
-                                                            <option value="">Select data type</option>
                                                             <option value="text">Text</option>
                                                         </select>
                                                         {errors.data_type && <p className="text-red-500 text-sm">{errors.data_type.message}</p>}
                                                     </div>
                                                     <div>
-                                                        <label className="block text-sm font-medium mb-1">Length</label>
+                                                        <label className="block text-sm font-medium mb-1">
+                                                            Length <span className="text-red-500">*</span>
+                                                        </label>
                                                         <input type="number" {...register("length", { valueAsNumber: true })} className="w-full border px-3 py-2 rounded" placeholder="Between 10 and 250" />
                                                         {errors.length && <p className="text-red-500 text-sm">{errors.length.message}</p>}
                                                     </div>
@@ -389,19 +447,28 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                                                 <>
                                                     {/* Salesforce fields */}
                                                     <div>
-                                                        <label className="block text-sm font-medium mb-1">Key</label>
-                                                        <input {...register("name")} className="w-full border px-3 py-2 rounded" placeholder="e.g. custom_field_key" />
-                                                        {errors.name && <p className="text-red-500 text-sm">{errors.name.message}</p>}
-                                                    </div>
-                                                    <div>
-                                                        <label className="block text-sm font-medium mb-1">Label</label>
+                                                        <label className="block text-sm font-medium mb-1">
+                                                            Label <span className="text-red-500">*</span>
+                                                        </label>
                                                         <input {...register("label")} className="w-full border px-3 py-2 rounded" placeholder="e.g. Custom Field" />
                                                         {errors.label && <p className="text-red-500 text-sm">{errors.label.message}</p>}
                                                     </div>
                                                     <div>
-                                                        <label className="block text-sm font-medium mb-1">Type</label>
+                                                        <label className="block text-sm font-medium mb-1">
+                                                            Key <span className="text-red-500">*</span>
+                                                        </label>
+                                                        <input 
+                                                            {...register("name")} 
+                                                            className="w-full border px-3 py-2 rounded bg-gray-50 text-gray-700" 
+                                                            placeholder="e.g. custom_field_key"
+                                                        />
+                                                        {errors.name && <p className="text-red-500 text-sm">{errors.name.message}</p>}
+                                                    </div>
+                                                    <div>
+                                                        <label className="block text-sm font-medium mb-1">
+                                                            Type <span className="text-red-500">*</span>
+                                                        </label>
                                                         <select {...register("type")} className="w-full border px-3 py-2 rounded">
-                                                            <option value="">Select type</option>
                                                             <option value="text">Text</option>
                                                             {/* <option value="number">Number</option>
                                                             <option value="boolean">Boolean</option> */}
@@ -409,9 +476,10 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                                                         {errors.type && <p className="text-red-500 text-sm">{errors.type.message}</p>}
                                                     </div>
                                                     <div>
-                                                        <label className="block text-sm font-medium mb-1">Field Type</label>
+                                                        <label className="block text-sm font-medium mb-1">
+                                                            Field Type <span className="text-red-500">*</span>
+                                                        </label>
                                                         <select {...register("fieldType")} className="w-full border px-3 py-2 rounded">
-                                                            <option value="">Select field type</option>
                                                             <option value="string">String</option>
                                                             {/* <option value="number">Number</option>
                                                             <option value="boolean">Boolean</option> */}
@@ -419,8 +487,10 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                                                         {errors.fieldType && <p className="text-red-500 text-sm">{errors.fieldType.message}</p>}
                                                     </div>
                                                     <div>
-                                                        <label className="block text-sm font-medium mb-1">Description</label>
-                                                        <textarea {...register("description")} className="w-full border px-3 py-2 rounded" rows={2} placeholder="Description" />
+                                                        <label className="block text-sm font-medium mb-1">
+                                                            Description <span className="text-xs text-gray-500">(optional)</span>
+                                                        </label>
+                                                        <textarea {...register("description")} className="w-full border px-3 py-2 rounded" rows={2} placeholder="Optional description" />
                                                         {errors.description && <p className="text-red-500 text-sm">{errors.description.message}</p>}
                                                     </div>
                                                 </>

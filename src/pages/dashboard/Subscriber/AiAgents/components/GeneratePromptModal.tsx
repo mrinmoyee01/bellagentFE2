@@ -50,6 +50,30 @@ interface Message {
     text: string;
 }
 
+// Typing animation component
+const TypingAnimation: React.FC = () => (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+        <motion.div
+            animate={{ opacity: [0, 1, 0] }}
+            transition={{ duration: 1.4, repeat: Infinity, delay: 0 }}
+        >
+            <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: 'grey.500' }} />
+        </motion.div>
+        <motion.div
+            animate={{ opacity: [0, 1, 0] }}
+            transition={{ duration: 1.4, repeat: Infinity, delay: 0.2 }}
+        >
+            <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: 'grey.500' }} />
+        </motion.div>
+        <motion.div
+            animate={{ opacity: [0, 1, 0] }}
+            transition={{ duration: 1.4, repeat: Infinity, delay: 0.4 }}
+        >
+            <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: 'grey.500' }} />
+        </motion.div>
+    </Box>
+);
+
 const GeneratePromptModal: React.FC<ModalProps> = ({
     open,
     onClose,
@@ -94,64 +118,150 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
     const [askUpdate, setAskUpdate] = useState(true);
     const [inputValue, setInputValue] = useState('');
     const [modifyCount, setModifyCount] = useState(0);
+    const [showTyping, setShowTyping] = useState(false);
+    const [hasAgreedToPrompt, setHasAgreedToPrompt] = useState(false);
+    const [showInitialMessages, setShowInitialMessages] = useState(false);
+    const [showSatisfactionDialog, setShowSatisfactionDialog] = useState(false);
     const scrollRef = useRef<HTMLDivElement>(null);
 
     // initialize chat when modal opens or use case changes
     useEffect(() => {
         if (!open) return;
-        reset({ businessFunction: bfKey, useCaseType: ucKey });
-        const initial = selectedType?.prompt ?? '';
-        setMessages([{ sender: 'assistant', text: initial }]);
+        
+        // Reset all states
+        setMessages([]);
         setAskUpdate(true);
         setInputValue('');
         setModifyCount(0);
-    }, [open, selectedType, bfKey, ucKey, reset]);
+        setHasAgreedToPrompt(false);
+        setShowInitialMessages(true);
+        
+        // Clear any existing timeouts
+        const timeouts: NodeJS.Timeout[] = [];
+        
+        // Show first message after delay
+        timeouts.push(setTimeout(() => {
+            setMessages([{ sender: 'assistant', text: 'Hi, I am your AI assistant!' }]);
+            
+            // Show second message after another delay
+            timeouts.push(setTimeout(() => {
+                setMessages(prev => {
+                    // Only add if not already present
+                    if (prev.length === 1) {
+                        return [...prev, { 
+                            sender: 'assistant', 
+                            text: 'Based on your use case, I have prepared this prompt for you:' 
+                        }];
+                    }
+                    return prev;
+                });
+                
+                // Show the actual prompt as third message
+                timeouts.push(setTimeout(() => {
+                    const initial = selectedType?.prompt ?? '';
+                    setMessages(prev => {
+                        // Only add if not already present
+                        if (prev.length === 2) {
+                            return [...prev, { 
+                                sender: 'assistant', 
+                                text: initial 
+                            }];
+                        }
+                        return prev;
+                    });
+                    setShowInitialMessages(false);
+                }, 1000));
+            }, 1500));
+        }, 500));
+        
+        // Cleanup timeouts on unmount or dependencies change
+        return () => {
+            timeouts.forEach(timeout => clearTimeout(timeout));
+        };
+    }, [open, selectedType?.prompt]); // Only depend on open and the actual prompt value
 
-    // auto-scroll on new messages or question bubble
+    // separate effect for form reset
     useEffect(() => {
-        scrollRef.current?.scrollTo({
-            top: scrollRef.current.scrollHeight,
-            behavior: 'smooth',
-        });
-    }, [messages, askUpdate]);
+        if (open && (bfKey || ucKey)) {
+            reset({ businessFunction: bfKey, useCaseType: ucKey });
+        }
+    }, [open, bfKey, ucKey, reset]);
 
     // user chooses to update
     const handleUpdateYes = () => {
         setAskUpdate(false);
     };
-    // user chooses not to update
+    
+    // user chooses not to update (agrees with current prompt)
     const handleUpdateNo = () => {
         setAskUpdate(false);
+        setHasAgreedToPrompt(true);
+        setShowSatisfactionDialog(false);
+        toast.info('You can submit the prompt now');
     };
 
     // send instruction and get AI response
     const handleSend = async () => {
         const instruction = inputValue.trim();
         if (!instruction || modifyCount >= 4) return;
+        
         // add user message
         setMessages(msgs => [...msgs, { sender: 'user', text: instruction }]);
         setInputValue('');
+        setShowTyping(true);
+        
+        // Force scroll after adding user message
+        setTimeout(() => {
+            if (scrollRef.current) {
+                scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+            }
+        }, 50);
+        
         try {
+            // Get the last assistant message that's not the intro messages
+            const assistantMessages = messages.filter(m => m.sender === 'assistant');
+            const currentPrompt = assistantMessages[assistantMessages.length - 1]?.text || '';
+            
             const { newPrompt } = await updatePrompt({
-                oldPrompt: messages[messages.length - 1].text,
+                oldPrompt: currentPrompt,
                 userInstruction: instruction,
             }).unwrap();
-            // add assistant response
-            setMessages(msgs => [
-                ...msgs,
-                { sender: 'assistant', text: newPrompt },
-            ]);
-            setModifyCount(c => c + 1);
-            toast.success('Prompt updated');
+            
+            // simulate typing delay
+            setTimeout(() => {
+                setShowTyping(false);
+                // add assistant response
+                setMessages(msgs => [
+                    ...msgs,
+                    { sender: 'assistant', text: newPrompt },
+                ]);
+                setModifyCount(c => c + 1);
+                toast.success('Prompt updated');
+                
+                // Show satisfaction dialog after response
+                setShowSatisfactionDialog(true);
+                
+                // Force scroll after adding assistant message
+                setTimeout(() => {
+                    if (scrollRef.current) {
+                        scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+                    }
+                }, 50);
+            }, 1000);
         } catch (err) {
             console.error(err);
+            setShowTyping(false);
             toast.error('Failed to update prompt');
         }
     };
 
     // final submit
     const handleSubmitFinal = useCallback(async () => {
-        await onSubmit(messages[messages.length - 1].text);
+        // Get the last assistant message which contains the most recent prompt
+        const assistantMessages = messages.filter(m => m.sender === 'assistant');
+        const finalPrompt = assistantMessages[assistantMessages.length - 1]?.text || '';
+        
+        await onSubmit(finalPrompt);
     }, [messages, onSubmit]);
 
     return (
@@ -263,45 +373,98 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
                         </motion.div>
                     ))}
 
-                    {/* system question bubble */}
-                    {askUpdate && (
+                    {/* typing animation */}
+                    {showTyping && (
                         <motion.div
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.3, delay: messages.length * 0.1 }}
+                            transition={{ duration: 0.3 }}
                         >
                             <Box
                                 sx={{
                                     display: 'flex',
-                                    justifyContent: 'center',
+                                    justifyContent: 'flex-start',
+                                    mb: 1,
+                                }}
+                            >
+                                <Box
+                                    sx={{
+                                        p: 1,
+                                        borderRadius: 1,
+                                        bgcolor: 'grey.200',
+                                    }}
+                                >
+                                    <TypingAnimation />
+                                </Box>
+                            </Box>
+                        </motion.div>
+                    )}
+
+                    {/* system question bubble */}
+                    {askUpdate && messages.length > 0 && !showInitialMessages && (
+                        <motion.div
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.3, delay: 0.2 }}
+                        >
+                            <Box
+                                sx={{
+                                    display: 'flex',
+                                    justifyContent: 'flex-start',
                                     mb: 1,
                                 }}
                             >
                                 <Box
                                     sx={{
                                         maxWidth: '75%',
-                                        p: 1.5,
+                                        p: 2,
                                         borderRadius: 1,
-                                        bgcolor: 'rgba(0,0,0,0.05)',
-                                        textAlign: 'center',
+                                        bgcolor: 'grey.200',
                                     }}
                                 >
-                                    <Typography variant="body2">
+                                    <Typography variant="body2" sx={{ mb: 1.5 }}>
                                         Do you want to update the prompt?
                                     </Typography>
                                     <Box
                                         sx={{
                                             display: 'flex',
                                             justifyContent: 'center',
-                                            gap: 1,
-                                            mt: 1,
+                                            gap: 2,
                                         }}
                                     >
-                                        <Button size="small" variant="outlined" onClick={handleUpdateYes}>
-                                            Yes
+                                        <Button 
+                                            size="small" 
+                                            variant="outlined"
+                                            onClick={handleUpdateYes}
+                                            sx={{
+                                                minWidth: 80,
+                                                textTransform: 'none',
+                                                borderColor: 'primary.main',
+                                                color: 'primary.main',
+                                                '&:hover': {
+                                                    borderColor: 'primary.dark',
+                                                    bgcolor: 'primary.light',
+                                                }
+                                            }}
+                                        >
+                                            YES
                                         </Button>
-                                        <Button size="small" variant="outlined" onClick={handleUpdateNo}>
-                                            No
+                                        <Button 
+                                            size="small" 
+                                            variant="outlined"
+                                            onClick={handleUpdateNo}
+                                            sx={{
+                                                minWidth: 80,
+                                                textTransform: 'none',
+                                                borderColor: 'primary.main',
+                                                color: 'primary.main',
+                                                '&:hover': {
+                                                    borderColor: 'primary.dark',
+                                                    bgcolor: 'primary.light',
+                                                }
+                                            }}
+                                        >
+                                            NO
                                         </Button>
                                     </Box>
                                 </Box>
@@ -310,19 +473,15 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
                     )}
                 </Box>
 
-                {/* input area, only after "Yes" */}
-                {!askUpdate && (
+                {/* input area - hidden when satisfaction dialog is showing */}
+                {!askUpdate && !hasAgreedToPrompt && modifyCount < 4 && !showSatisfactionDialog && (
                     <Box sx={{ mt: 2, display: 'flex', alignItems: 'center' }}>
                         <TextField
                             fullWidth
-                            placeholder={
-                                modifyCount >= 4
-                                    ? 'Modification limit reached'
-                                    : 'Type your instruction…'
-                            }
+                            placeholder="Type your instruction…"
                             value={inputValue}
                             onChange={e => setInputValue(e.target.value)}
-                            disabled={isUpdating || modifyCount >= 4}
+                            disabled={isUpdating || showTyping}
                             onKeyDown={e => {
                                 if (e.key === 'Enter' && !e.shiftKey) {
                                     e.preventDefault();
@@ -333,7 +492,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
                         <IconButton
                             onClick={handleSend}
                             disabled={
-                                !inputValue.trim() || isUpdating || modifyCount >= 4
+                                !inputValue.trim() || isUpdating || showTyping
                             }
                             sx={{ ml: 1 }}
                         >
@@ -342,25 +501,103 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
                     </Box>
                 )}
 
+                {/* Satisfaction dialog - shows after response */}
+                {showSatisfactionDialog && (
+                    <Box 
+                        sx={{ 
+                            mt: 2, 
+                            p: 2, 
+                            bgcolor: 'grey.100',
+                            borderRadius: 1,
+                            textAlign: 'center'
+                        }}
+                    >
+                        <Typography variant="body2" sx={{ mb: 1.5, color: 'text.primary' }}>
+                            Are you satisfied with this prompt?
+                        </Typography>
+                        <Box
+                            sx={{
+                                display: 'flex',
+                                justifyContent: 'center',
+                                gap: 2,
+                            }}
+                        >
+                            <Button 
+                                variant="outlined"
+                                onClick={() => {
+                                    setHasAgreedToPrompt(true);
+                                    setShowSatisfactionDialog(false);
+                                }}
+                                sx={{
+                                    minWidth: 100,
+                                    textTransform: 'none',
+                                    borderColor: 'primary.main',
+                                    color: 'primary.main',
+                                    '&:hover': {
+                                        borderColor: 'primary.dark',
+                                        bgcolor: 'primary.light',
+                                    }
+                                }}
+                            >
+                                YES
+                            </Button>
+                            <Button 
+                                variant="outlined"
+                                onClick={() => {
+                                    if (modifyCount < 4) {
+                                        setShowSatisfactionDialog(false);
+                                    } else {
+                                        toast.warning('Modification limit reached');
+                                    }
+                                }}
+                                disabled={modifyCount >= 4}
+                                sx={{
+                                    minWidth: 100,
+                                    textTransform: 'none',
+                                    borderColor: modifyCount >= 4 ? 'grey.400' : 'primary.main',
+                                    color: modifyCount >= 4 ? 'grey.400' : 'primary.main',
+                                    '&:hover': {
+                                        borderColor: modifyCount >= 4 ? 'grey.400' : 'primary.dark',
+                                        bgcolor: modifyCount >= 4 ? 'transparent' : 'primary.light',
+                                    },
+                                    '&.Mui-disabled': {
+                                        borderColor: 'grey.400',
+                                        color: 'grey.400',
+                                    }
+                                }}
+                            >
+                                NO
+                            </Button>
+                        </Box>
+                    </Box>
+                )}
+
                 {/* modification limit notice */}
                 {modifyCount >= 4 && !askUpdate && (
                     <Typography color="error" sx={{ mt: 1 }}>
-                        You’ve reached the maximum of 4 prompt modifications.
+                        You've reached the maximum of 4 prompt modifications.
                     </Typography>
                 )}
 
-                {/* final submit */}
-                {
-                    <Box sx={{ mt: 3 }}>
-                        <Button
-                            fullWidth
-                            variant="contained"
-                            onClick={handleSubmitFinal}
+                {/* final submit - only enabled when user agrees */}
+                <Box sx={{ mt: 3 }}>
+                    <Button
+                        fullWidth
+                        variant="contained"
+                        onClick={handleSubmitFinal}
+                        disabled={!hasAgreedToPrompt}
+                    >
+                        Submit Prompt
+                    </Button>
+                    {!hasAgreedToPrompt && (
+                        <Typography 
+                            variant="caption" 
+                            sx={{ display: 'block', textAlign: 'center', mt: 1, color: 'text.secondary' }}
                         >
-                            Submit Prompt
-                        </Button>
-                    </Box>
-                }
+                            Please confirm you want to use this prompt before submitting
+                        </Typography>
+                    )}
+                </Box>
             </DialogContent>
         </Dialog>
     );
