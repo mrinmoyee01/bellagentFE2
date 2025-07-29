@@ -899,6 +899,7 @@ const AddAiAgentWorkFlow3Page = () => {
                             previewLeadDataList: previewLeadData,
                             isRunTimeProcess: true,
                             dataFetchType: 'user',
+                            flowRunId,
                             nodeData: {
                                 completedModal: [ALL_MODAL_TYPES.CANDIDATE_PROFILE_FIELDS],
                                 selectedProfileFields: config,
@@ -918,7 +919,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
                     const resp: any = await createAgentNode(nodePayload).unwrap();
                     setNodeRunId(resp.nodeRunId);
-                    setFlowRunId(resp.flowRunId);
+                    // setFlowRunId(resp.flowRunId);
                     await getAllNodes().unwrap();
 
                     setTaskProgress(0);
@@ -943,6 +944,7 @@ const AddAiAgentWorkFlow3Page = () => {
                             previewLeadDataList: previewLeadData,
                             isRunTimeProcess: true,
                             dataFetchType: 'company',
+                            flowRunId,
                             nodeData: {
                                 completedModal: [ALL_MODAL_TYPES.COMPANY_PROFILE_FIELDS],
                                 selectedProfileFields: config,
@@ -962,7 +964,7 @@ const AddAiAgentWorkFlow3Page = () => {
                     // }
                     const resp: any = await createAgentNode(nodePayload).unwrap();
                     setNodeRunId(resp.nodeRunId);
-                    setFlowRunId(resp.flowRunId);
+                    // setFlowRunId(resp.flowRunId);
                     await getAllNodes().unwrap();
 
                     setTaskProgress(0);
@@ -1036,7 +1038,7 @@ const AddAiAgentWorkFlow3Page = () => {
                         // }
                         const resp: any = await createAgentNode(nodePayload).unwrap();
                         setAiDataSyncRunId(resp.nodeRunId);
-                        setFlowRunId(resp.flowRunId);
+                        // setFlowRunId(resp.flowRunId);
                         await getAllNodes().unwrap();
 
 

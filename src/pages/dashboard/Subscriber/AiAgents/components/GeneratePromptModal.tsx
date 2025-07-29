@@ -25,6 +25,7 @@ import { Send } from 'lucide-react'; // icon from lucide-react
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { motion } from 'framer-motion'; // for animations
 import { useCaseData } from '@/helpers/constants';
 import { useUpdatePromptMutation } from '@/store/api/aiApis';
 import { toast } from 'react-toastify';
@@ -88,8 +89,9 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
         [selectedBF, ucKey]
     );
 
-    // chat messages state
+    // chat state
     const [messages, setMessages] = useState<Message[]>([]);
+    const [askUpdate, setAskUpdate] = useState(true);
     const [inputValue, setInputValue] = useState('');
     const [modifyCount, setModifyCount] = useState(0);
     const scrollRef = useRef<HTMLDivElement>(null);
@@ -100,17 +102,27 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
         reset({ businessFunction: bfKey, useCaseType: ucKey });
         const initial = selectedType?.prompt ?? '';
         setMessages([{ sender: 'assistant', text: initial }]);
+        setAskUpdate(true);
         setInputValue('');
         setModifyCount(0);
     }, [open, selectedType, bfKey, ucKey, reset]);
 
-    // auto-scroll on new messages
+    // auto-scroll on new messages or question bubble
     useEffect(() => {
         scrollRef.current?.scrollTo({
             top: scrollRef.current.scrollHeight,
             behavior: 'smooth',
         });
-    }, [messages]);
+    }, [messages, askUpdate]);
+
+    // user chooses to update
+    const handleUpdateYes = () => {
+        setAskUpdate(false);
+    };
+    // user chooses not to update
+    const handleUpdateNo = () => {
+        setAskUpdate(false);
+    };
 
     // send instruction and get AI response
     const handleSend = async () => {
@@ -151,7 +163,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
             <DialogTitle>Generate AI Prompt</DialogTitle>
             <DialogContent>
                 {/* selectors side by side */}
-                <Grid container spacing={2} mt={2}>
+                <Grid container spacing={2} sx={{ mt: 2 }}>
                     <Grid size={{ xs: 6 }}>
                         <Controller
                             name="businessFunction"
@@ -210,74 +222,128 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
                     sx={{
                         mt: 2,
                         p: 2,
-                        height: 250,
+                        height: 300,
                         overflowY: 'auto',
                         bgcolor: 'grey.100',
                         borderRadius: 1,
                     }}
                 >
                     {messages.map((msg, idx) => (
-                        <Box
+                        <motion.div
                             key={idx}
-                            sx={{
-                                display: 'flex',
-                                justifyContent:
-                                    msg.sender === 'user' ? 'flex-end' : 'flex-start',
-                                mb: 1,
-                            }}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.3, delay: idx * 0.1 }}
                         >
                             <Box
                                 sx={{
-                                    maxWidth: '75%',
-                                    p: 1,
-                                    borderRadius: 1,
-                                    bgcolor:
-                                        msg.sender === 'user' ? 'primary.light' : 'grey.200',
+                                    display: 'flex',
+                                    justifyContent:
+                                        msg.sender === 'user' ? 'flex-end' : 'flex-start',
+                                    mb: 1,
                                 }}
                             >
-                                <Typography
-                                    variant="body2"
-                                    sx={{ whiteSpace: 'pre-wrap' }}
+                                <Box
+                                    sx={{
+                                        maxWidth: '75%',
+                                        p: 1,
+                                        borderRadius: 1,
+                                        bgcolor:
+                                            msg.sender === 'user' ? 'primary.light' : 'grey.200',
+                                    }}
                                 >
-                                    {msg.text}
-                                </Typography>
+                                    <Typography
+                                        variant="body2"
+                                        sx={{ whiteSpace: 'pre-wrap' }}
+                                    >
+                                        {msg.text}
+                                    </Typography>
+                                </Box>
                             </Box>
-                        </Box>
+                        </motion.div>
                     ))}
+
+                    {/* system question bubble */}
+                    {askUpdate && (
+                        <motion.div
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.3, delay: messages.length * 0.1 }}
+                        >
+                            <Box
+                                sx={{
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    mb: 1,
+                                }}
+                            >
+                                <Box
+                                    sx={{
+                                        maxWidth: '75%',
+                                        p: 1.5,
+                                        borderRadius: 1,
+                                        bgcolor: 'rgba(0,0,0,0.05)',
+                                        textAlign: 'center',
+                                    }}
+                                >
+                                    <Typography variant="body2">
+                                        Do you want to update the prompt?
+                                    </Typography>
+                                    <Box
+                                        sx={{
+                                            display: 'flex',
+                                            justifyContent: 'center',
+                                            gap: 1,
+                                            mt: 1,
+                                        }}
+                                    >
+                                        <Button size="small" variant="outlined" onClick={handleUpdateYes}>
+                                            Yes
+                                        </Button>
+                                        <Button size="small" variant="outlined" onClick={handleUpdateNo}>
+                                            No
+                                        </Button>
+                                    </Box>
+                                </Box>
+                            </Box>
+                        </motion.div>
+                    )}
                 </Box>
 
-                {/* input area */}
-                <Box sx={{ mt: 2, display: 'flex', alignItems: 'center' }}>
-                    <TextField
-                        fullWidth
-                        placeholder={
-                            modifyCount >= 4
-                                ? 'Modification limit reached'
-                                : 'Type your instruction…'
-                        }
-                        value={inputValue}
-                        onChange={e => setInputValue(e.target.value)}
-                        disabled={isUpdating || modifyCount >= 4}
-                        onKeyDown={e => {
-                            if (e.key === 'Enter' && !e.shiftKey) {
-                                e.preventDefault();
-                                handleSend();
+                {/* input area, only after "Yes" */}
+                {!askUpdate && (
+                    <Box sx={{ mt: 2, display: 'flex', alignItems: 'center' }}>
+                        <TextField
+                            fullWidth
+                            placeholder={
+                                modifyCount >= 4
+                                    ? 'Modification limit reached'
+                                    : 'Type your instruction…'
                             }
-                        }}
-                    />
-                    <IconButton
-                        onClick={handleSend}
-                        disabled={
-                            !inputValue.trim() || isUpdating || modifyCount >= 4
-                        }
-                        sx={{ ml: 1 }}
-                    >
-                        {/* lucide-react Send icon */}
-                        <Send size={20} />
-                    </IconButton>
-                </Box>
+                            value={inputValue}
+                            onChange={e => setInputValue(e.target.value)}
+                            disabled={isUpdating || modifyCount >= 4}
+                            onKeyDown={e => {
+                                if (e.key === 'Enter' && !e.shiftKey) {
+                                    e.preventDefault();
+                                    handleSend();
+                                }
+                            }}
+                        />
+                        <IconButton
+                            onClick={handleSend}
+                            disabled={
+                                !inputValue.trim() || isUpdating || modifyCount >= 4
+                            }
+                            sx={{ ml: 1 }}
+                        >
+                            <Send size={20} />
+                        </IconButton>
+                    </Box>
+                )}
 
-                {modifyCount >= 4 && (
+                {/* modification limit notice */}
+                {modifyCount >= 4 && !askUpdate && (
                     <Typography color="error" sx={{ mt: 1 }}>
                         You’ve reached the maximum of 4 prompt modifications.
                     </Typography>
