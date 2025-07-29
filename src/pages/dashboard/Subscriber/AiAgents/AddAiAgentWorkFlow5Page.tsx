@@ -14,6 +14,7 @@ import { PasteLinkModal } from './components/PasteLinkModal';
 import DataProcessingLoaderModal from './components/DataProcessingLoaderModal';
 import { toast } from "react-toastify";
 import CreateKnowledgeBase from './components/CreateKnowledgeBase';
+import { InstructAgentModal } from './components/InstructAgentModal';
 
 
 
@@ -21,6 +22,7 @@ const ALL_MODAL_TYPES = {
 
     CREATE_KNOWLWDGE_BASE: 'CREATE_KNOWLWDGE_BASE',
     PASTE_LINK: 'PASTE_LINK',
+    INSTRUCT_AGENT: 'INSTRUCT_AGENT',
     PROGRESS_LOADER: 'PROGRESS_LOADER',
     GENERATE_PROMPT: 'GENERATE_PROMPT',
 } as const;
@@ -39,6 +41,7 @@ const AddAiAgentWorkFlow5Page = () => {
 
     const [channelError, setChannelError] = useState<string | null>(null);
     const [completedModals, setCompletedModals] = useState<{ [K in ModalTypes]: boolean }>({
+        INSTRUCT_AGENT: false,
         PASTE_LINK: false,
         CREATE_KNOWLWDGE_BASE: false,
         PROGRESS_LOADER: false,
@@ -89,12 +92,12 @@ const AddAiAgentWorkFlow5Page = () => {
                 label: 'Webhook listener',
                 text: '',
                 onThreeDots: () => {
-                    const { CREATE_KNOWLWDGE_BASE } = modalStatusRef.current
-                    if (CREATE_KNOWLWDGE_BASE) {
-                        if (dataTypeRef.current === 'Person Profile') setModal({ type: ALL_MODAL_TYPES.PASTE_LINK })
-                    } else {
-                        toast.warning("Please complete the previous step before proceeding.");
-                    }
+                    // const { CREATE_KNOWLWDGE_BASE } = modalStatusRef.current
+                    // if (CREATE_KNOWLWDGE_BASE) {
+                         setModal({ type: ALL_MODAL_TYPES.PASTE_LINK })
+                    // } else {
+                    //     toast.warning("Please complete the previous step before proceeding.");
+                    // }
                 },
                 // status: NODE_STATUS.PENDING,
             },
@@ -108,6 +111,7 @@ const AddAiAgentWorkFlow5Page = () => {
                 label: 'Instruct your AI Agent',
                 text: '',
                 onThreeDots: () => {
+                     setModal({ type: ALL_MODAL_TYPES.INSTRUCT_AGENT })
                     // const { CANDIDATE_PROFILE_FIELDS, COMPANY_PROFILE_FIELDS } = modalStatusRef.current
                     // if (COMPANY_PROFILE_FIELDS || CANDIDATE_PROFILE_FIELDS) {
                     //     setModal({ type: ALL_MODAL_TYPES.GENERATE_PROMPT })
@@ -304,7 +308,6 @@ const AddAiAgentWorkFlow5Page = () => {
                 }}
             />
 
-
             <PasteLinkModal
                 open={modal.type === ALL_MODAL_TYPES.PASTE_LINK}
                 onClose={() => setModal({})}
@@ -314,6 +317,18 @@ const AddAiAgentWorkFlow5Page = () => {
                     // setTaskId(response.task_id);
                     setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
                     setCompletedModals(prev => ({ ...prev, PASTE_LINK: true }))
+                }}
+            />
+
+            <InstructAgentModal
+                open={modal.type === ALL_MODAL_TYPES.INSTRUCT_AGENT}
+                onClose={() => setModal({})}
+                onSubmit={(response, type) => {
+                    setDataType(type)
+                    setTaskProgress(0)
+                    // setTaskId(response.task_id);
+                    setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
+                    setCompletedModals(prev => ({ ...prev, INSTRUCT_AGENT: true }))
                 }}
             />
 
