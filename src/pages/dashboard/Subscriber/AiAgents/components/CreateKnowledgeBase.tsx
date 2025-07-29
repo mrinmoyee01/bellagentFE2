@@ -5,11 +5,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useGetPresignedS3UrlMutation } from '@/store/api/masterDataApi';
 import {  useState } from 'react';
 import { supportedFileTypes } from '@/types/aiAgentTypes';
+import { useUploadKnowledgeBaseDataMutation } from '@/store/api/aiApis';
 
 interface ModalProps {
     open: boolean;
     onClose: () => void;
-    onSubmit: (resp: { link: string; prompt: string }) => void;
+     onSubmit: (resp: { task_id: string }) => void;
 }
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
@@ -50,7 +51,7 @@ const DEFAULT_PROMPT = ``;
 const CreateKnowledgeBase: React.FC<ModalProps> = ({ open, onClose, onSubmit }) => {
     const [getPresignedUrl] = useGetPresignedS3UrlMutation();
     const [uploading, setUploading] = useState(false);
-    // const [extractData, { isLoading: extracting }] = useGetGoogleSheetDataMutation();
+    const [extractData, { isLoading: extracting }] = useUploadKnowledgeBaseDataMutation();
     // const [activeButton, setActiveButton] = useState<'addAll' | 'allowAgent'>('allowAgent');
 
     const { register, handleSubmit, watch, formState: { errors, isSubmitting }, } = useForm<FormValues>({
@@ -85,10 +86,12 @@ const CreateKnowledgeBase: React.FC<ModalProps> = ({ open, onClose, onSubmit }) 
                     body: file,
                 });
 
-                const response = {
-                    link: publicUrl,
-                    prompt: data.prompt,
-                }
+
+
+               const response = await extractData({
+                link: publicUrl,
+                prompt: data.prompt,
+                }).unwrap();
 
                 onSubmit(response);
             }
@@ -123,7 +126,7 @@ const CreateKnowledgeBase: React.FC<ModalProps> = ({ open, onClose, onSubmit }) 
                             // accept=".xls,.xlsx"
                             accept={supportedFileTypes.join(',')}
                             {...register('file')}
-                            disabled={isSubmitting || uploading }
+                            disabled={isSubmitting || uploading || extracting }
                             className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                         />
                         <div className="flex flex-col items-center">
@@ -152,7 +155,7 @@ const CreateKnowledgeBase: React.FC<ModalProps> = ({ open, onClose, onSubmit }) 
                         placeholder="Type..."
                         className="w-full h-54 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-500 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                         {...register('prompt')}
-                        disabled={isSubmitting || uploading }
+                        disabled={isSubmitting || uploading || extracting }
                     >
                     </textarea>
                     {errors.prompt && (<p className="text-red-500 text-sm mt-1">{errors.prompt.message}</p>)}
@@ -163,16 +166,16 @@ const CreateKnowledgeBase: React.FC<ModalProps> = ({ open, onClose, onSubmit }) 
                             type="button"
                             className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer"
                             onClick={onClose}
-                            disabled={isSubmitting || uploading }
+                            disabled={isSubmitting || uploading || extracting }
                         >Cancel</button>
                     </div>
                     <div className="w-1/2">
                         <button
                             type="submit"
                             className="w-full max-w-73 py-2 px-4 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] font-medium transition duration-300 cursor-pointer outline-none"
-                            disabled={isSubmitting || uploading }
+                            disabled={isSubmitting || uploading || extracting }
                         >
-                            {uploading  ? 'Processing…' : 'Next'}
+                            {uploading || extracting  ? 'Processing…' : 'Next'}
                         </button>
                     </div>
                 </div>

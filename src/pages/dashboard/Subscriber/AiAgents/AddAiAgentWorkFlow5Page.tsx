@@ -10,18 +10,18 @@ import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
 import introJs from "intro.js";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 import { useGenerateCustomerTokenMutation } from '@/store/api/integrationAppApi';
-import { PasteLinkModal } from './components/PasteLinkModal';
 import DataProcessingLoaderModal from './components/DataProcessingLoaderModal';
 import { toast } from "react-toastify";
 import CreateKnowledgeBase from './components/CreateKnowledgeBase';
 import { InstructAgentModal } from './components/InstructAgentModal';
+import { WebhookListenerModal } from './components/WebhookListenerModal';
 
 
 
 const ALL_MODAL_TYPES = {
 
     CREATE_KNOWLWDGE_BASE: 'CREATE_KNOWLWDGE_BASE',
-    PASTE_LINK: 'PASTE_LINK',
+    WEBHOOK_LISTENER: 'WEBHOOK_LISTENER',
     INSTRUCT_AGENT: 'INSTRUCT_AGENT',
     PROGRESS_LOADER: 'PROGRESS_LOADER',
     GENERATE_PROMPT: 'GENERATE_PROMPT',
@@ -42,7 +42,7 @@ const AddAiAgentWorkFlow5Page = () => {
     const [channelError, setChannelError] = useState<string | null>(null);
     const [completedModals, setCompletedModals] = useState<{ [K in ModalTypes]: boolean }>({
         INSTRUCT_AGENT: false,
-        PASTE_LINK: false,
+        WEBHOOK_LISTENER: false,
         CREATE_KNOWLWDGE_BASE: false,
         PROGRESS_LOADER: false,
         GENERATE_PROMPT: false,
@@ -94,7 +94,7 @@ const AddAiAgentWorkFlow5Page = () => {
                 onThreeDots: () => {
                     // const { CREATE_KNOWLWDGE_BASE } = modalStatusRef.current
                     // if (CREATE_KNOWLWDGE_BASE) {
-                         setModal({ type: ALL_MODAL_TYPES.PASTE_LINK })
+                         setModal({ type: ALL_MODAL_TYPES.WEBHOOK_LISTENER })
                     // } else {
                     //     toast.warning("Please complete the previous step before proceeding.");
                     // }
@@ -217,7 +217,7 @@ const AddAiAgentWorkFlow5Page = () => {
                         element: '.webhook-listener',
                         intro: `
                         <div style="text-align: center;">
-                            <img src="https://picsum.photos/seed/ai/400/200" alt="AI Example" style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;" />
+                            <img src="/images/temp5-node2.png" alt="AI Example" style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;" />
                         </div>
                     `
                     },
@@ -308,15 +308,15 @@ const AddAiAgentWorkFlow5Page = () => {
                 }}
             />
 
-            <PasteLinkModal
-                open={modal.type === ALL_MODAL_TYPES.PASTE_LINK}
+            <WebhookListenerModal
+                open={modal.type === ALL_MODAL_TYPES.WEBHOOK_LISTENER}
                 onClose={() => setModal({})}
                 onSubmit={(response, type) => {
                     setDataType(type)
                     setTaskProgress(0)
                     // setTaskId(response.task_id);
                     setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
-                    setCompletedModals(prev => ({ ...prev, PASTE_LINK: true }))
+                    setCompletedModals(prev => ({ ...prev, WEBHOOK_LISTENER: true }))
                 }}
             />
 
