@@ -793,6 +793,27 @@ const AddAiAgentWorkFlow3Page = () => {
                                 });
                                 setPreviewLeadData(previewMatrix);
                                 setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS });
+                                const nodePayload = {
+                                    templateId,
+                                    agentId: id!,
+                                    nodeOrder: 1,
+                                    isActive: true,
+                                    nodeCatalogKey: "template_3_loads_prospects",
+                                    config: {
+                                        isRunTimeProcess: true,
+                                        nodeData: {
+                                            selectedUseCase,
+                                            completedModal: [ALL_MODAL_TYPES.CONNECT_CRM, ALL_MODAL_TYPES.USE_CASE, ALL_MODAL_TYPES.PREVIEW_LEADS],
+                                            sourceModal: ALL_MODAL_TYPES.CONNECT_CRM,
+                                            previewLeadData: previewMatrix,
+                                            completedNodeId: 1,
+                                        }
+                                    },
+                                }
+                                const resp: any = await createAgentNode(nodePayload).unwrap();
+                                setFlowRunId(resp.flowRunId);
+                                await getAllNodes().unwrap();
+
                             } catch (err) {
                                 console.error("Failed:", err);
                             } finally {
