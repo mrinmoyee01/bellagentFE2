@@ -1,4 +1,10 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, {
+    useState,
+    useEffect,
+    useMemo,
+    useCallback,
+    useRef,
+} from 'react';
 import {
     Dialog,
     DialogTitle,
@@ -7,20 +13,21 @@ import {
     InputLabel,
     Select,
     MenuItem,
-    Typography,
-    Button,
     FormHelperText,
     Box,
-    Stack,
+    Grid,
+    Typography,
     TextField,
+    IconButton,
+    Button,
 } from '@mui/material';
-import { useForm, Controller, type SubmitHandler } from 'react-hook-form';
+import { Send } from 'lucide-react'; // icon from lucide-react
+import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useCaseData } from '@/helpers/constants';
 import { useUpdatePromptMutation } from '@/store/api/aiApis';
 import { toast } from 'react-toastify';
-import { Grid } from '@mui/material';
 
 interface ModalProps {
     open: boolean;
@@ -30,284 +37,264 @@ interface ModalProps {
     onSubmit: (finalPrompt: string) => Promise<void>;
 }
 
-// Validation schema
+// schema only for selectors
 const schema = z.object({
-    businessFunction: z.string().nonempty('Please select a Business Function'),
-    useCaseType: z.string().nonempty('Please select a Use Case Type'),
-    instruction: z.string().nonempty('Please enter an instruction'),
+    businessFunction: z.string().nonempty(),
+    useCaseType: z.string().nonempty(),
 });
-
 type FormValues = z.infer<typeof schema>;
+
+interface Message {
+    sender: 'user' | 'assistant';
+    text: string;
+}
 
 const GeneratePromptModal: React.FC<ModalProps> = ({
     open,
     onClose,
     selectedUseCase,
     onSubmit,
-    isEdit
+    isEdit,
 }) => {
+    // RTK Query mutation
     const [updatePrompt, { isLoading: isUpdating }] =
         useUpdatePromptMutation();
 
-    // react-hook-form setup with Zod resolver
+    // react-hook-form setup for selectors
     const {
         control,
-        handleSubmit,
-        formState: { errors },
         watch,
         reset,
+        formState: { errors },
     } = useForm<FormValues>({
         resolver: zodResolver(schema),
         defaultValues: {
             businessFunction: selectedUseCase.businessFunction ?? '',
             useCaseType: selectedUseCase.useCaseType ?? '',
-            instruction: '',
         },
     });
 
-    // Watch dropdown values
+    // watch dropdowns
     const bfKey = watch('businessFunction');
     const ucKey = watch('useCaseType');
 
-    // Memoize selected business function and type lookup
+    // lookup selected use case data
     const selectedBF = useMemo(
-        () => useCaseData.find((bf) => bf.key === bfKey),
+        () => useCaseData.find(bf => bf.key === bfKey),
         [bfKey]
     );
     const selectedType = useMemo(
-        () => selectedBF?.types.find((t) => t.key === ucKey),
+        () => selectedBF?.types.find(t => t.key === ucKey),
         [selectedBF, ucKey]
     );
 
-    // Current prompt state
-    const [currentPrompt, setCurrentPrompt] = useState(
-        () => selectedType?.prompt ?? ''
-    );
-    const [editing, setEditing] = useState(false);
-    const [askUpdate, setAskUpdate] = useState(true);
+    // chat messages state
+    const [messages, setMessages] = useState<Message[]>([]);
+    const [inputValue, setInputValue] = useState('');
     const [modifyCount, setModifyCount] = useState(0);
-    const [isSubmittingPrompt, setIsSubmittingPrompt] = useState(false);
+    const scrollRef = useRef<HTMLDivElement>(null);
 
-    // Reset form and prompt when modal opens or selected use case changes
+    // initialize chat when modal opens or use case changes
     useEffect(() => {
         if (!open) return;
-        reset({
-            businessFunction: bfKey,
-            useCaseType: ucKey,
-            instruction: '',
-        });
-        setCurrentPrompt(selectedType?.prompt ?? '');
-        setEditing(false);
-        setAskUpdate(true);
+        reset({ businessFunction: bfKey, useCaseType: ucKey });
+        const initial = selectedType?.prompt ?? '';
+        setMessages([{ sender: 'assistant', text: initial }]);
+        setInputValue('');
         setModifyCount(0);
     }, [open, selectedType, bfKey, ucKey, reset]);
 
-    // Handle "Generate Prompt" submission
-    const onGenerate: SubmitHandler<FormValues> = async ({
-        instruction,
-        businessFunction,
-        useCaseType,
-    }) => {
+    // auto-scroll on new messages
+    useEffect(() => {
+        scrollRef.current?.scrollTo({
+            top: scrollRef.current.scrollHeight,
+            behavior: 'smooth',
+        });
+    }, [messages]);
+
+    // send instruction and get AI response
+    const handleSend = async () => {
+        const instruction = inputValue.trim();
+        if (!instruction || modifyCount >= 4) return;
+        // add user message
+        setMessages(msgs => [...msgs, { sender: 'user', text: instruction }]);
+        setInputValue('');
         try {
             const { newPrompt } = await updatePrompt({
-                oldPrompt: currentPrompt,
+                oldPrompt: messages[messages.length - 1].text,
                 userInstruction: instruction,
             }).unwrap();
-            setCurrentPrompt(newPrompt);
-            setEditing(false);
-            setAskUpdate(true);
-            setModifyCount((c) => c + 1);
-            reset({ businessFunction, useCaseType, instruction: '' });
-            toast.success('New prompt generated');
+            // add assistant response
+            setMessages(msgs => [
+                ...msgs,
+                { sender: 'assistant', text: newPrompt },
+            ]);
+            setModifyCount(c => c + 1);
+            toast.success('Prompt updated');
         } catch (err) {
-            console.error('Failed to update prompt', err);
+            console.error(err);
             toast.error('Failed to update prompt');
         }
     };
 
-    // Handle final "Submit" button
-    const handlePromptSubmission = useCallback(async () => {
-        setIsSubmittingPrompt(true);
-        try {
-            await onSubmit(currentPrompt);
-        } finally {
-            setIsSubmittingPrompt(false);
-        }
-    }, [onSubmit, currentPrompt]);
+    // final submit
+    const handleSubmitFinal = useCallback(async () => {
+        await onSubmit(messages[messages.length - 1].text);
+    }, [messages, onSubmit]);
 
     return (
         <Dialog
             open={open}
             onClose={onClose}
-            PaperProps={{
-                sx: {
-                    width: '100%',
-                    maxWidth: '598px',
-                    borderRadius: '10px',
-                },
-            }}
+            PaperProps={{ sx: { width: '100%', maxWidth: 600, borderRadius: 2 } }}
         >
             <DialogTitle>Generate AI Prompt</DialogTitle>
             <DialogContent>
-                <form onSubmit={handleSubmit(onGenerate)} noValidate>
-                    <Grid container spacing={2}>
-                        <Grid size={{ xs: 6 }}>
-                            {/* Business Function selector */}
-                            <Controller
-                                name="businessFunction"
-                                control={control}
-                                render={({ field }) => (
-                                    <FormControl
-                                        fullWidth
-                                        margin="normal"
-                                        error={!!errors.businessFunction}
-                                        disabled={true}
-                                    >
-                                        <InputLabel id="bf-label">Business Function</InputLabel>
-                                        <Select {...field} labelId="bf-label" label="Business Function">
-                                            {useCaseData.map((bf) => (
-                                                <MenuItem key={bf.key} value={bf.key}>
-                                                    {bf.label}
-                                                </MenuItem>
-                                            ))}
-                                        </Select>
-                                        <FormHelperText>
-                                            {errors.businessFunction?.message}
-                                        </FormHelperText>
-                                    </FormControl>
-                                )}
-                            />
-                        </Grid>
-
-                        <Grid size={{ xs: 6 }}>
-                            {/* Use Case Type selector */}
-                            <Controller
-                                name="useCaseType"
-                                control={control}
-                                render={({ field }) => (
-                                    <FormControl
-                                        fullWidth
-                                        margin="normal"
-                                        disabled={true}
-                                        error={!!errors.useCaseType}
-                                    >
-                                        <InputLabel id="uc-label">Use Case Type</InputLabel>
-                                        <Select {...field} labelId="uc-label" label="Use Case Type">
-                                            {selectedBF?.types.map((type) => (
-                                                <MenuItem key={type.key} value={type.key}>
-                                                    {type.label}
-                                                </MenuItem>
-                                            ))}
-                                        </Select>
-                                        <FormHelperText>
-                                            {errors.useCaseType?.message}
-                                        </FormHelperText>
-                                    </FormControl>
-                                )}
-                            />
-                        </Grid>
+                {/* selectors side by side */}
+                <Grid container spacing={2} mt={2}>
+                    <Grid size={{ xs: 6 }}>
+                        <Controller
+                            name="businessFunction"
+                            control={control}
+                            render={({ field }) => (
+                                <FormControl
+                                    fullWidth
+                                    error={!!errors.businessFunction}
+                                    disabled
+                                >
+                                    <InputLabel>Business Function</InputLabel>
+                                    <Select {...field} label="Business Function">
+                                        {useCaseData.map(bf => (
+                                            <MenuItem key={bf.key} value={bf.key}>
+                                                {bf.label}
+                                            </MenuItem>
+                                        ))}
+                                    </Select>
+                                    <FormHelperText>
+                                        {errors.businessFunction?.message}
+                                    </FormHelperText>
+                                </FormControl>
+                            )}
+                        />
                     </Grid>
+                    <Grid size={{ xs: 6 }}>
+                        <Controller
+                            name="useCaseType"
+                            control={control}
+                            render={({ field }) => (
+                                <FormControl
+                                    fullWidth
+                                    error={!!errors.useCaseType}
+                                    disabled
+                                >
+                                    <InputLabel>Use Case Type</InputLabel>
+                                    <Select {...field} label="Use Case Type">
+                                        {selectedBF?.types.map(t => (
+                                            <MenuItem key={t.key} value={t.key}>
+                                                {t.label}
+                                            </MenuItem>
+                                        ))}
+                                    </Select>
+                                    <FormHelperText>
+                                        {errors.useCaseType?.message}
+                                    </FormHelperText>
+                                </FormControl>
+                            )}
+                        />
+                    </Grid>
+                </Grid>
 
-                    {/* Display current prompt */}
-                    {currentPrompt && (
-                        <Typography
-                            variant="body2"
-                            component="pre"
+                {/* chat history container */}
+                <Box
+                    ref={scrollRef}
+                    sx={{
+                        mt: 2,
+                        p: 2,
+                        height: 250,
+                        overflowY: 'auto',
+                        bgcolor: 'grey.100',
+                        borderRadius: 1,
+                    }}
+                >
+                    {messages.map((msg, idx) => (
+                        <Box
+                            key={idx}
                             sx={{
-                                mt: 2,
-                                p: 2,
-                                bgcolor: 'grey.100',
-                                whiteSpace: 'pre-wrap',
-                                fontFamily: 'monospace',
+                                display: 'flex',
+                                justifyContent:
+                                    msg.sender === 'user' ? 'flex-end' : 'flex-start',
+                                mb: 1,
                             }}
                         >
-                            <strong>Prompt :</strong>{'\n'}
-                            {currentPrompt}
-                        </Typography>
-                    )}
-
-                    {/* Ask if user wants to update the prompt */}
-                    {!isEdit && askUpdate && !editing && modifyCount < 4 && (
-                        <Box>
-                            <Typography>Do you want to update the prompt?</Typography>
-                            <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
-                                <Button variant="outlined" onClick={() => setEditing(true)}>
-                                    Yes
-                                </Button>
-                                <Button variant="outlined" onClick={() => setAskUpdate(false)}>
-                                    No
-                                </Button>
-                            </Stack>
-                        </Box>
-                    )}
-
-                    {/* Instruction input for updating prompt */}
-                    {editing && (
-                        <Box>
-                            <Controller
-                                name="instruction"
-                                control={control}
-                                render={({ field }) => (
-                                    <TextField
-                                        {...field}
-                                        label="Instruction"
-                                        multiline
-                                        fullWidth
-                                        minRows={3}
-                                        placeholder="e.g. Please make it more concise"
-                                        error={!!errors.instruction}
-                                        helperText={errors.instruction?.message}
-                                        sx={{ mt: 2 }}
-                                    />
-                                )}
-                            />
-                            <Stack
-                                direction="row"
-                                spacing={1}
-                                justifyContent="flex-end"
-                                sx={{ mt: 2 }}
+                            <Box
+                                sx={{
+                                    maxWidth: '75%',
+                                    p: 1,
+                                    borderRadius: 1,
+                                    bgcolor:
+                                        msg.sender === 'user' ? 'primary.light' : 'grey.200',
+                                }}
                             >
-                                <Button
-                                    variant="outlined"
-                                    onClick={() => {
-                                        setEditing(false);
-                                        setAskUpdate(true);
-                                        reset({
-                                            businessFunction: bfKey,
-                                            useCaseType: ucKey,
-                                            instruction: '',
-                                        });
-                                    }}
+                                <Typography
+                                    variant="body2"
+                                    sx={{ whiteSpace: 'pre-wrap' }}
                                 >
-                                    Cancel
-                                </Button>
-                                <Button type="submit" variant="contained" disabled={isUpdating}>
-                                    {isUpdating ? 'Updating…' : 'Generate Prompt'}
-                                </Button>
-                            </Stack>
+                                    {msg.text}
+                                </Typography>
+                            </Box>
                         </Box>
-                    )}
+                    ))}
+                </Box>
 
-                    {/* Show error when modification limit reached */}
-                    {modifyCount >= 4 && !editing && (
-                        <Typography color="error" sx={{ mt: 2 }}>
-                            You’ve reached the maximum of 4 prompt modifications.
-                        </Typography>
-                    )}
+                {/* input area */}
+                <Box sx={{ mt: 2, display: 'flex', alignItems: 'center' }}>
+                    <TextField
+                        fullWidth
+                        placeholder={
+                            modifyCount >= 4
+                                ? 'Modification limit reached'
+                                : 'Type your instruction…'
+                        }
+                        value={inputValue}
+                        onChange={e => setInputValue(e.target.value)}
+                        disabled={isUpdating || modifyCount >= 4}
+                        onKeyDown={e => {
+                            if (e.key === 'Enter' && !e.shiftKey) {
+                                e.preventDefault();
+                                handleSend();
+                            }
+                        }}
+                    />
+                    <IconButton
+                        onClick={handleSend}
+                        disabled={
+                            !inputValue.trim() || isUpdating || modifyCount >= 4
+                        }
+                        sx={{ ml: 1 }}
+                    >
+                        {/* lucide-react Send icon */}
+                        <Send size={20} />
+                    </IconButton>
+                </Box>
 
-                    {/* Final Submit button */}
+                {modifyCount >= 4 && (
+                    <Typography color="error" sx={{ mt: 1 }}>
+                        You’ve reached the maximum of 4 prompt modifications.
+                    </Typography>
+                )}
+
+                {/* final submit */}
+                {!isEdit && (
                     <Box sx={{ mt: 3 }}>
                         <Button
-                            onClick={handlePromptSubmission}
-                            type="button"
-                            variant="contained"
                             fullWidth
-                            disabled={isSubmittingPrompt}
+                            variant="contained"
+                            onClick={handleSubmitFinal}
                         >
-                            {isSubmittingPrompt ? 'Submitting…' : 'Submit'}
+                            Submit Prompt
                         </Button>
                     </Box>
-                </form>
+                )}
             </DialogContent>
         </Dialog>
     );
