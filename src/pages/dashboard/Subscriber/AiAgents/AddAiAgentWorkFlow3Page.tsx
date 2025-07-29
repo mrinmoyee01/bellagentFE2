@@ -13,7 +13,7 @@ import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
 import introJs from "intro.js";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 import { useGenerateCustomerTokenMutation, useCrmSyncCallbackMutation } from '@/store/api/integrationAppApi';
-import { useCreateAgentNodeMutation, useCheckFlowNodeRunStatusQuery, useGetAllNodesForAgentQuery } from '@/store/api/agentNodeApi';
+import { useCreateAgentNodeMutation, useCheckFlowNodeRunStatusQuery, useGetAllNodesForAgentQuery, useUpdateAgentNodeMutation } from '@/store/api/agentNodeApi';
 import MapCrmModal from './components/MapCrmModal';
 import { NODE_STATUS } from '@/helpers/constants';
 import { EnrichWithLinkedInInsightTableModal } from './components/EnrichWithLinkedInInsightTableModal';
@@ -72,7 +72,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
 
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
-    // const [updateAgentNode] = useUpdateAgentNodeMutation();
+    const [updateAgentNode] = useUpdateAgentNodeMutation();
 
     const { refetch: checkFlowNodeRunStatus } = useCheckFlowNodeRunStatusQuery(nodeRunId, { skip: !nodeRunId, });
     const { refetch: checkAiDataFetchStatus } = useCheckFlowNodeRunStatusQuery(aiDataSyncRunId, { skip: !aiDataSyncRunId, });
@@ -686,15 +686,17 @@ const AddAiAgentWorkFlow3Page = () => {
                         },
                     }
 
-                    // const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_loads_prospects")
-                    // if (existing) {
-                    //     await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-                    // } else {
-                    //     const resp: any = await createAgentNode(nodePayload).unwrap();
-                    //     setFlowRunId(resp.flowRunId);
-                    // }
-                    const resp: any = await createAgentNode(nodePayload).unwrap();
-                    setFlowRunId(resp.flowRunId);
+                    const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_loads_prospects")
+                    if (existing) {
+                        const resp: any = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                        setFlowRunId(resp.flowRunId);
+                    } else {
+                        const resp: any = await createAgentNode(nodePayload).unwrap();
+                        setFlowRunId(resp.flowRunId);
+                    }
+
+                    // const resp: any = await createAgentNode(nodePayload).unwrap();
+                    // setFlowRunId(resp.flowRunId);
                     await getAllNodes().unwrap();
                 }}
             />
@@ -730,16 +732,17 @@ const AddAiAgentWorkFlow3Page = () => {
                         },
                     }
 
-                    // const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_loads_prospects")
-                    // if (existing) {
-                    //     await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-                    // } else {
-                    //     const resp: any = await createAgentNode(nodePayload).unwrap();
-                    //     setFlowRunId(resp.flowRunId);
-                    // }
+                    const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_loads_prospects")
+                    if (existing) {
+                        const resp: any = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                        setFlowRunId(resp.flowRunId);
+                    } else {
+                        const resp: any = await createAgentNode(nodePayload).unwrap();
+                        setFlowRunId(resp.flowRunId);
+                    }
 
-                    const resp: any = await createAgentNode(nodePayload).unwrap();
-                    setFlowRunId(resp.flowRunId);
+                    // const resp: any = await createAgentNode(nodePayload).unwrap();
+                    // setFlowRunId(resp.flowRunId);
                     await getAllNodes().unwrap();
                 }}
             />
@@ -854,16 +857,17 @@ const AddAiAgentWorkFlow3Page = () => {
                             }
                         },
                     }
-                    // const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_loads_prospects")
-                    // if (existing) {
-                    //     await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-                    // } else {
-                    //     const resp: any = await createAgentNode(nodePayload).unwrap();
-                    //     setFlowRunId(resp.flowRunId);
-                    // }
+                    const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_loads_prospects")
+                    if (existing) {
+                        const resp: any = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                        setFlowRunId(resp.flowRunId);
+                    } else {
+                        const resp: any = await createAgentNode(nodePayload).unwrap();
+                        setFlowRunId(resp.flowRunId);
+                    }
 
-                    const resp: any = await createAgentNode(nodePayload).unwrap();
-                    setFlowRunId(resp.flowRunId);
+                    // const resp: any = await createAgentNode(nodePayload).unwrap();
+                    // setFlowRunId(resp.flowRunId);
                     await getAllNodes().unwrap();
 
                 }}
@@ -908,17 +912,18 @@ const AddAiAgentWorkFlow3Page = () => {
                             }
                         },
                     }
-                    // const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_enrich_with_linkedIn_insights")
-                    // if (existing) {
-                    //     await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-                    // } else {
-                    //     const resp: any = await createAgentNode(nodePayload).unwrap();
-                    //     setNodeRunId(resp.nodeRunId);
-                    //     setFlowRunId(resp.flowRunId);
-                    // }
+                    const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_enrich_with_linkedIn_insights")
+                    if (existing) {
+                        const resp: any = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                        setNodeRunId(resp.nodeRunId);
+                    } else {
+                        const resp: any = await createAgentNode(nodePayload).unwrap();
+                        setNodeRunId(resp.nodeRunId);
+                        // setFlowRunId(resp.flowRunId);
+                    }
 
-                    const resp: any = await createAgentNode(nodePayload).unwrap();
-                    setNodeRunId(resp.nodeRunId);
+                    // const resp: any = await createAgentNode(nodePayload).unwrap();
+                    // setNodeRunId(resp.nodeRunId);
                     // setFlowRunId(resp.flowRunId);
                     await getAllNodes().unwrap();
 
@@ -954,16 +959,17 @@ const AddAiAgentWorkFlow3Page = () => {
                         },
                     }
 
-                    // const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_enrich_with_linkedIn_insights")
-                    // if (existing) {
-                    //     await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-                    // } else {
-                    //     const resp: any = await createAgentNode(nodePayload).unwrap();
-                    //     setNodeRunId(resp.nodeRunId);
-                    //     setFlowRunId(resp.flowRunId);
-                    // }
-                    const resp: any = await createAgentNode(nodePayload).unwrap();
-                    setNodeRunId(resp.nodeRunId);
+                    const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_enrich_with_linkedIn_insights")
+                    if (existing) {
+                        const resp: any = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                        setNodeRunId(resp.nodeRunId);
+                    } else {
+                        const resp: any = await createAgentNode(nodePayload).unwrap();
+                        setNodeRunId(resp.nodeRunId);
+                        // setFlowRunId(resp.flowRunId);
+                    }
+                    // const resp: any = await createAgentNode(nodePayload).unwrap();
+                    // setNodeRunId(resp.nodeRunId);
                     // setFlowRunId(resp.flowRunId);
                     await getAllNodes().unwrap();
 
@@ -1028,16 +1034,17 @@ const AddAiAgentWorkFlow3Page = () => {
                             },
                         }
 
-                        // const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_let_ai_summarize_and_score_company")
-                        // if (existing) {
-                        //     await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-                        // } else {
-                        //     const resp: any = await createAgentNode(nodePayload).unwrap();
-                        //     setAiDataSyncRunId(resp.nodeRunId);
-                        //     setFlowRunId(resp.flowRunId);
-                        // }
-                        const resp: any = await createAgentNode(nodePayload).unwrap();
-                        setAiDataSyncRunId(resp.nodeRunId);
+                        const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_let_ai_summarize_and_score_company")
+                        if (existing) {
+                            const resp: any = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                            setAiDataSyncRunId(resp.nodeRunId);
+                        } else {
+                            const resp: any = await createAgentNode(nodePayload).unwrap();
+                            setAiDataSyncRunId(resp.nodeRunId);
+                            // setFlowRunId(resp.flowRunId);
+                        }
+                        // const resp: any = await createAgentNode(nodePayload).unwrap();
+                        // setAiDataSyncRunId(resp.nodeRunId);
                         // setFlowRunId(resp.flowRunId);
                         await getAllNodes().unwrap();
 
@@ -1121,13 +1128,14 @@ const AddAiAgentWorkFlow3Page = () => {
                                 }
                             },
                         }
-                        // const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_sync_to_crm")
-                        // if (existing) {
-                        //     await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-                        // } else {
-                        //     await createAgentNode(nodePayload).unwrap();
-                        // }
-                        await createAgentNode(nodePayload).unwrap();
+                        const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_sync_to_crm")
+                        if (existing) {
+                            await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                        } else {
+                            await createAgentNode(nodePayload).unwrap();
+                        }
+
+                        // await createAgentNode(nodePayload).unwrap();
                         await getAllNodes().unwrap();
                         setCompletedModals(prev => ({ ...prev, SYNC_CRM: true }))
                     } catch (err) {
