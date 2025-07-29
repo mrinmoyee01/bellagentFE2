@@ -158,7 +158,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
                                 fullWidth
                                 margin="normal"
                                 error={!!errors.businessFunction}
-                                disabled={!!isEdit}
+                                disabled={true}
                             >
                                 <InputLabel id="bf-label">Business Function</InputLabel>
                                 <Select {...field} labelId="bf-label" label="Business Function">
@@ -183,7 +183,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
                             <FormControl
                                 fullWidth
                                 margin="normal"
-                                disabled={!!isEdit || !bfKey}
+                                disabled={true}
                                 error={!!errors.useCaseType}
                             >
                                 <InputLabel id="uc-label">Use Case Type</InputLabel>
