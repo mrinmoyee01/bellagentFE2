@@ -792,6 +792,7 @@ const AddAiAgentWorkFlow3Page = () => {
                                     });
                                 });
                                 setPreviewLeadData(previewMatrix);
+                                setCompletedModals(prev => ({ ...prev, CONNECT_CRM: true }))
                                 setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS });
                                 const nodePayload = {
                                     templateId,
