@@ -1,22 +1,41 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import {
     Box,
+    Button,
     CircularProgress,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+    Paper,
     Table,
     TableBody,
     TableCell,
     TableContainer,
     TableHead,
     TableRow,
-    Typography,
-    Paper
+    Typography
 } from '@mui/material';
 import { useGetFlowNodeRunQuery } from '@/store/api/agentNodeApi';
 
 const AiAgentLogsTable3: React.FC = () => {
     const { nodeId: flowNodeRunId } = useParams<{ nodeId: string }>();
     const { data: run, isLoading, isError } = useGetFlowNodeRunQuery(flowNodeRunId!);
+
+    // Modal state
+    const [modalOpen, setModalOpen] = useState(false);
+    const [modalKey, setModalKey] = useState<string>('');
+    const [modalValue, setModalValue] = useState<string>('');
+
+    // Show more handler
+    const handleShowMore = (key: string, fullValue: any) => {
+        setModalKey(key);
+        setModalValue(typeof fullValue === 'object' ? JSON.stringify(fullValue, null, 2) : String(fullValue));
+        setModalOpen(true);
+    };
+
+    const handleClose = () => setModalOpen(false);
 
     if (isLoading) {
         return (
@@ -40,34 +59,72 @@ const AiAgentLogsTable3: React.FC = () => {
     const entries = Object.entries(run);
 
     return (
-        <TableContainer component={Paper} sx={{ mt: 2 }}>
-            <Table>
-                <TableHead>
-                    <TableRow>
-                        {entries.map(([key]) => (
-                            <TableCell key={key} sx={{ fontWeight: 'bold' }}>
-                                {key}
-                            </TableCell>
-                        ))}
-                    </TableRow>
-                </TableHead>
-                <TableBody>
-                    <TableRow>
-                        {entries.map(([key, value]) => {
-                            let display: React.ReactNode;
-                            if (value === null || value === undefined) {
-                                display = '–';
-                            } else if (typeof value === 'object') {
-                                display = <pre style={{ margin: 0 }}>{JSON.stringify(value, null, 2)}</pre>;
-                            } else {
-                                display = String(value);
-                            }
-                            return <TableCell key={key}>{display}</TableCell>;
-                        })}
-                    </TableRow>
-                </TableBody>
-            </Table>
-        </TableContainer>
+        <>
+            <TableContainer component={Paper} sx={{ mt: 2 }}>
+                <Table>
+                    <TableHead>
+                        <TableRow>
+                            {entries.map(([key]) => (
+                                <TableCell key={key} sx={{ fontWeight: 'bold' }}>
+                                    {key}
+                                </TableCell>
+                            ))}
+                        </TableRow>
+                    </TableHead>
+                    <TableBody>
+                        <TableRow>
+                            {entries.map(([key, value]) => {
+                                // Prepare the stringified version
+                                const rawString =
+                                    value === null || value === undefined
+                                        ? ''
+                                        : typeof value === 'object'
+                                            ? JSON.stringify(value, null, 2)
+                                            : String(value);
+
+                                // Decide if we need "Show more"
+                                const isLong = rawString.length > 100;
+                                const displayText = isLong ? rawString.slice(0, 100) + '…' : rawString;
+
+                                return (
+                                    <TableCell key={key} sx={{ whiteSpace: 'pre-wrap', maxWidth: 300, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                        {rawString === '' ? (
+                                            '–'
+                                        ) : (
+                                            <>
+                                                <Typography component="span">{displayText}</Typography>
+                                                {isLong && (
+                                                    <Button
+                                                        size="small"
+                                                        onClick={() => handleShowMore(key, value)}
+                                                        sx={{ ml: 1, textTransform: 'none' }}
+                                                    >
+                                                        Show more
+                                                    </Button>
+                                                )}
+                                            </>
+                                        )}
+                                    </TableCell>
+                                );
+                            })}
+                        </TableRow>
+                    </TableBody>
+                </Table>
+            </TableContainer>
+
+            {/* Show More Modal */}
+            <Dialog open={modalOpen} onClose={handleClose} fullWidth maxWidth="md">
+                <DialogTitle>{modalKey}</DialogTitle>
+                <DialogContent dividers>
+                    <Box component="pre" sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all', m: 0 }}>
+                        {modalValue}
+                    </Box>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={handleClose}>Close</Button>
+                </DialogActions>
+            </Dialog>
+        </>
     );
 };
 
