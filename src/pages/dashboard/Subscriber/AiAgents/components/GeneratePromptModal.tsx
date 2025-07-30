@@ -36,6 +36,7 @@ interface ModalProps {
     onClose: () => void;
     selectedUseCase: { businessFunction?: string; useCaseType?: string };
     onSubmit: (finalPrompt: string) => Promise<void>;
+    AiAgentName: string;
 }
 
 // schema only for selectors
@@ -79,6 +80,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
     onClose,
     selectedUseCase,
     onSubmit,
+    AiAgentName
     // isEdit,
 }) => {
     // RTK Query mutation
@@ -141,7 +143,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
         
         // Show first message after delay
         timeouts.push(setTimeout(() => {
-            setMessages([{ sender: 'assistant', text: 'Hi, I am your AI assistant!' }]);
+            setMessages([{ sender: 'assistant', text: `Hi, I am ${AiAgentName}, your AI assistant!` }]);
             
             // Show second message after another delay
             timeouts.push(setTimeout(() => {
