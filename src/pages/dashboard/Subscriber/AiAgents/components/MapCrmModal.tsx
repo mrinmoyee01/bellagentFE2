@@ -44,6 +44,11 @@ const salesforceSchema = z.object({
         errorMap: () => ({ message: "Field type is required" }),
     }),
     description: z.string().optional(), // Made optional
+    length: z
+        .number({ invalid_type_error: "Length must be a number" })
+        .int("Length must be an integer")
+        .min(10, "Min length is 10")
+        .max(255, "Max length is 255"),
 });
 
 // Utility function to slugify text
@@ -189,7 +194,7 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
             // after—allow all basic‐typed fields for Salesforce
             const simpleStringFields = Object.entries(props)
                 .filter(([, def]) =>
-                    ['string', 'number', 'boolean'].includes(def.type) && isSalesforce ? true : Object.keys(def).length === 2
+                    ['string', 'number', 'boolean',].includes(def.type) && isSalesforce ? true : Object.keys(def).length === 2
                 )
                 .map(([key, def]) => ({ key, title: def.title || key, type: def.type }));
 
@@ -251,19 +256,16 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                     ],
                 };
             } else if (isSalesforce) {
-                const groupName =
-                    selectionType === "Business Profile"
-                        ? "Company"
-                        : "Contact";
+                // const isCompany = selectionType === "Business Profile";
+                // const groupName = isCompany ? "Company" : "Contact";
                 body = {
                     name: formData.name,
                     label: formData.label,
-                    groupName,
-                    type: formData.type,
-                    fieldType: formData.fieldType,
-                    description: formData.description || "", // Will be empty string if not provided
-                    // only companies need hasUniqueValue
-                    ...(selectionType === "Business Profile" && { hasUniqueValue: false }),
+                    fieldType: "Text", // Salesforce always expects capitalized string
+                    description: formData.description || "",
+                    length: String(formData.length), // Salesforce expects length as string
+                    // groupName not required in Salesforce call as per the curl you shared
+                    // groupName,
                 };
             } else {
                 throw new Error("Unsupported CRM");
@@ -368,9 +370,9 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                                                         <label className="block text-sm font-medium mb-1">
                                                             Key <span className="text-red-500">*</span>
                                                         </label>
-                                                        <input 
-                                                            {...register("name")} 
-                                                            className="w-full border px-3 py-2 rounded bg-gray-50 text-gray-700" 
+                                                        <input
+                                                            {...register("name")}
+                                                            className="w-full border px-3 py-2 rounded bg-gray-50 text-gray-700"
                                                             placeholder="e.g. custom_field_key"
                                                         />
                                                         {errors.name && <p className="text-red-500 text-sm">{errors.name.message}</p>}
@@ -417,9 +419,9 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                                                         <label className="block text-sm font-medium mb-1">
                                                             API Name <span className="text-red-500">*</span>
                                                         </label>
-                                                        <input 
-                                                            {...register("api_name")} 
-                                                            className="w-full border px-3 py-2 rounded bg-gray-50 text-gray-700" 
+                                                        <input
+                                                            {...register("api_name")}
+                                                            className="w-full border px-3 py-2 rounded bg-gray-50 text-gray-700"
                                                             placeholder="Custom_Text_Field__c"
                                                         />
                                                         {errors.api_name && <p className="text-red-500 text-sm">{errors.api_name.message}</p>}
@@ -457,12 +459,24 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                                                         <label className="block text-sm font-medium mb-1">
                                                             Key <span className="text-red-500">*</span>
                                                         </label>
-                                                        <input 
-                                                            {...register("name")} 
-                                                            className="w-full border px-3 py-2 rounded bg-gray-50 text-gray-700" 
+                                                        <input
+                                                            {...register("name")}
+                                                            className="w-full border px-3 py-2 rounded bg-gray-50 text-gray-700"
                                                             placeholder="e.g. custom_field_key"
                                                         />
                                                         {errors.name && <p className="text-red-500 text-sm">{errors.name.message}</p>}
+                                                    </div>
+                                                    <div>
+                                                        <label className="block text-sm font-medium mb-1">
+                                                            Length <span className="text-red-500">*</span>
+                                                        </label>
+                                                        <input
+                                                            type="number"
+                                                            {...register("length", { valueAsNumber: true })}
+                                                            className="w-full border px-3 py-2 rounded"
+                                                            placeholder="e.g. 100"
+                                                        />
+                                                        {errors.length && <p className="text-red-500 text-sm">{errors.length.message}</p>}
                                                     </div>
                                                     <div>
                                                         <label className="block text-sm font-medium mb-1">
