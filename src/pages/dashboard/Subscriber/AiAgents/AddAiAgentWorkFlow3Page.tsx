@@ -29,6 +29,7 @@ import { toast } from "react-toastify";
 import UseCaseModal from './components/UseCaseModal';
 import GeneratePromptModal from './components/GeneratePromptModal';
 import { useLocation } from 'react-router-dom';
+import { useGetAiAgentQuery } from '@/store/api/aiAgentApi';
 
 
 const ALL_MODAL_TYPES = {
@@ -69,7 +70,9 @@ const AddAiAgentWorkFlow3Page = () => {
     const [, setGeneratedPrompt] = useState('')
     const isEdit = location.pathname.includes('/edit');
 
-
+    const {data: AgentData } = useGetAiAgentQuery(id!, {
+        skip: !id,
+    })
 
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
     const [updateAgentNode] = useUpdateAgentNodeMutation();
@@ -1004,6 +1007,7 @@ const AddAiAgentWorkFlow3Page = () => {
                 onClose={() => setModal({})}
                 isEdit={isEdit}
                 selectedUseCase={selectedUseCase}
+                AiAgentName={AgentData?.name || ""}
                 onSubmit={async (prompt) => {
                     setGeneratedPrompt(prompt)
                     try {
