@@ -291,7 +291,7 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
             await callSetupApi();
         } catch (err: any) {
             console.error(err);
-            toast.error(err.message || "Error adding option");
+            toast.error("Error adding option");
         } finally {
             setAddLoading(false);
         }
