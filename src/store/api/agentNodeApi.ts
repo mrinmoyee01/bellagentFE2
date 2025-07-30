@@ -1,7 +1,7 @@
 import { apiSlice } from "@/store/slices/apiSlice";
 import type { ApiResponse } from "@/types";
 import { API_AGENT_NODE_PATHS } from "@/configs/endpoints";
-import type { iAgentNode, iCreateAgentNodeRequest, iEnrichedCompany, iFlowNodeRunResponse, iUpdateAgentNodeRequest } from "@/types/agentNodeTypes";
+import type { iAgentNode, iCreateAgentNodeRequest, iEnrichedCompany, iFlowNodeRunData, iFlowNodeRunResponse, iUpdateAgentNodeRequest } from "@/types/agentNodeTypes";
 
 export const agentNodeApi = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
@@ -139,6 +139,18 @@ export const agentNodeApi = apiSlice.injectEndpoints({
             providesTags: (_res, _err, agentId) => [{ type: "AgentNode" as const, id: agentId }],
         }),
 
+        getFlowNodeRun: builder.query<iFlowNodeRunData, string>({
+            query: id => ({
+                url: API_AGENT_NODE_PATHS.CHECK_NODE_RUN_STATUS(id).path,
+                method: API_AGENT_NODE_PATHS.CHECK_NODE_RUN_STATUS(id).method,
+            }),
+            transformResponse: (res: ApiResponse<iFlowNodeRunData>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            providesTags: (_res, _err, id) => [{ type: "FlowNodeRun" as const, id }],
+        }),
+
     }),
 });
 
@@ -155,4 +167,5 @@ export const {
 
     useCheckFlowNodeRunStatusQuery,
     useGetAllNodesForAgentQuery,
+    useGetFlowNodeRunQuery
 } = agentNodeApi;
