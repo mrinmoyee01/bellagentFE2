@@ -20,6 +20,7 @@ import AddAiAgentWorkFlow1Page from "@/pages/dashboard/Subscriber/AiAgents/AddAi
 import AddAiAgentWorkFlow3Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow3Page";
 import AiAgentRunsCards3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentRunsCards3";
 import AiAgentLogsTable3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentLogsTable3";
+import AiAgentRunNodesCards3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentRunNodesCards3";
 
 export const protectedRoutes: RouteObject[] = [
     {
@@ -184,7 +185,7 @@ export const protectedRoutes: RouteObject[] = [
                                 ],
                             },
                             { path: "runs-3/:agentId", element: <AiAgentRunsCards3 /> },
-                            { path: "runs-3/:rundId/nodes/:agentId", element: <AiAgentRunsCards3 /> },
+                            { path: "runs-3/:rundId/nodes/:agentId", element: <AiAgentRunNodesCards3 /> },
 
                             { path: "runs-3/:rundId/node-logs/:nodeId/:agentId", element: <AiAgentLogsTable3 /> },
                         ],

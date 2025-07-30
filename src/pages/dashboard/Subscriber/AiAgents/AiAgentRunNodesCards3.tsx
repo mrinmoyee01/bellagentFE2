@@ -1,0 +1,89 @@
+import React from 'react';
+// use lucide-react for all icons
+// import { useGetCrmSyncNodesByAgentQuery } from '@/store/api/agentNodeApi';
+import SectionLazyLoader from '@/components/SectionLazyLoader';
+import { useNavigate, useParams } from 'react-router-dom';
+import { pagePaths } from '@/configs/pagePaths';
+import { useGetLogAiAgentQuery } from '@/store/api/aiAgentApi';
+
+const AiAgentRunNodesCards3: React.FC = () => {
+
+    const { agentId } = useParams();
+    const { data: nodes, isLoading, } = useGetLogAiAgentQuery(agentId!);
+    const navigate = useNavigate();
+
+    if (isLoading) return <div className="min-h-[400px] flex items-center justify-center">
+        <SectionLazyLoader />
+    </div>
+
+    return (
+        <>
+            <div className="flex flex-wrap -m-4">
+                {nodes && nodes.length > 0 ? (
+                    nodes.map((node, idx) => (
+                        <div key={idx} className="flex flex-col w-1/3 p-4">
+                            <div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-5.5">
+                                <div className="flex items-start">
+                                    <div className="d-inline-block relative min-w-10.5 h-10.5">
+                                        <div className="d-block w-full h-full rounded-full border border-1 border-gray-200 overflow-hidden">
+                                            <img src={node.agent.profilePic ?? "/images/dummy/user-2.png"} alt="" className="w-full h-full object-cover object-top object-center" />
+                                        </div>
+                                    </div>
+                                    <div className="flex w-full flex-nowrap items-start relative">
+                                        <div className="inline-flex flex-col pl-2 pr-2 gap-1">
+                                            <span className="text-gray-900 dark:text-white text-lg font-semibold">{node.agent.name}</span>
+                                            <span className="text-gray-600 dark:text-gray-300 text-sm">{`Run Id: ${node.id}`}</span>
+                                            <span className="text-success-700 text-sm font-semibold">{node.agent.name}</span>
+                                        </div>
+                                        <div className='ml-auto'>
+                                            <span
+                                                className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-700">
+                                                <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
+                                            </span>
+                                            <div className="min-w-21 bg-white rounded rounded-[10px] shadow-lg absolute top-0 right-0 hidden">
+                                                <div className="">
+                                                    <button className="flex w-full items-center text-xs text-gray-600 px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 first:rounded-t-[10px] last:rounded-b-[10px] outline-none">
+                                                        <img src="/images/icons/edit-icon.svg" alt="" className="w-3.5 mr-1.5" />
+                                                        <span>Edit</span>
+                                                    </button>
+                                                    <button type="button" className="flex w-full items-center text-xs text-gray-600 px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 first:rounded-t-[10px] last:rounded-b-[10px] outline-none">
+                                                        <img src="/images/icons/preview-icon.svg" alt="" className="w-3.5 mr-1.5" />
+                                                        <span>Preview</span>
+                                                    </button>
+                                                    <button
+                                                        className="flex w-full items-center text-xs text-[#FF1A1A] px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 first:rounded-t-[10px] last:rounded-b-[10px] outline-none">
+                                                        <img src="/images/icons/delete-icon.svg" alt="" className="w-3.5 mr-1.5" />
+                                                        <span>Delete</span>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="flex items-start gap-2 mt-4">
+                                    <span className="text-gray-600 dark:text-white text-sm text-center bg-gray-100 dark:bg-gray-600 rounded rounded-full px-3 py-2.5 flex-1"> {new Date(node.createdAt).toLocaleString()}</span>
+                                    <span
+                                        className={`text-sm text-center  rounded rounded-full px-3 py-2.5 flex-1 ${node.agent.isPublished ? 'bg-success-100 dark:bg-[var(--success-200)] text-success-700 dark:text-[var(--success-900)]' : 'bg-gray-100 dark:bg-gray-600 text-gray-600 dark:text-white'}`}>{node.agent.isPublished ? 'Active' : 'Inactive'}</span>
+                                </div>
+                                <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
+                                <div className="flex items-center gap-2">
+                                    <button onClick={() => navigate(pagePaths.aiAgent.showRunNodesCard3(node.id, agentId!))} className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">View </button>
+                                </div>
+
+                            </div>
+                        </div>
+                    ))
+                ) : (
+                    <div className='flex flex-col w-full p-4'>
+                        <span className="text-lg font-semibold text-center">
+                            No CRM sync nodes found.
+                        </span>
+                    </div>
+                )}
+            </div>
+        </>
+    );
+};
+
+
+export default AiAgentRunNodesCards3
