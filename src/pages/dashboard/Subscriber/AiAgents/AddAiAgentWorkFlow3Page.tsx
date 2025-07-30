@@ -70,7 +70,7 @@ const AddAiAgentWorkFlow3Page = () => {
     const [, setGeneratedPrompt] = useState('')
     const isEdit = location.pathname.includes('/edit');
 
-    const {data: AgentData } = useGetAiAgentQuery(id!, {
+    const { data: AgentData } = useGetAiAgentQuery(id!, {
         skip: !id,
     })
 
@@ -83,7 +83,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
 
     const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([])
-    const [dataType, setDataType] = useState('')
+    const [dataType, setDataType] = useState('Person Profile')
     const [customerToken, setCustomerToken] = useState('')
     const [crmData, setCrmData] = useState<Connection | undefined>()
     const [selectedCRM, setSelectedCRM] = useState('')
@@ -659,10 +659,11 @@ const AddAiAgentWorkFlow3Page = () => {
             />
 
 
-            <UploadGoogleSheet
+            {modal.type === ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET && <UploadGoogleSheet
                 open={modal.type === ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET}
                 onClose={() => setModal({})}
                 isEdit={isEdit}
+                initialType={dataType as 'Person Profile' | 'Business Profile'}
                 onSubmit={async (response, type) => {
                     setDataType(type)
                     setTaskProgress(0)
@@ -702,11 +703,12 @@ const AddAiAgentWorkFlow3Page = () => {
                     // setFlowRunId(resp.flowRunId);
                     await getAllNodes().unwrap();
                 }}
-            />
+            />}
 
 
-            <PasteLinkModal
+            {modal.type === ALL_MODAL_TYPES.PASTE_LINK && <PasteLinkModal
                 open={modal.type === ALL_MODAL_TYPES.PASTE_LINK}
+                initialType={dataType as 'Person Profile' | 'Business Profile'}
                 onClose={() => setModal({})}
                 isEdit={isEdit}
                 onSubmit={async (response, type) => {
@@ -748,7 +750,7 @@ const AddAiAgentWorkFlow3Page = () => {
                     // setFlowRunId(resp.flowRunId);
                     await getAllNodes().unwrap();
                 }}
-            />
+            />}
 
             <AutomateCrmDialog
                 options={allIntegrationChannels
@@ -833,9 +835,10 @@ const AddAiAgentWorkFlow3Page = () => {
             />
 
 
-            <MannualEntryModal open={modal.type === ALL_MODAL_TYPES.MANNUAL_ENTRY}
+            {modal.type === ALL_MODAL_TYPES.MANNUAL_ENTRY && <MannualEntryModal open={modal.type === ALL_MODAL_TYPES.MANNUAL_ENTRY}
                 isEdit={isEdit}
                 onClose={() => setModal({})}
+                initialType={dataType as 'Person Profile' | 'Business Profile'}
                 onSubmit={async (previewLeadDataList, type) => {
                     setPreviewLeadData(previewLeadDataList)
                     setDataType(type)
@@ -874,7 +877,7 @@ const AddAiAgentWorkFlow3Page = () => {
                     await getAllNodes().unwrap();
 
                 }}
-            />
+            />}
 
 
             {modal.type === ALL_MODAL_TYPES.PREVIEW_LEADS && <LeadPreviewModal
