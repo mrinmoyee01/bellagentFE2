@@ -19,6 +19,30 @@ import {
 } from '@mui/material';
 import { useGetFlowNodeRunQuery } from '@/store/api/agentNodeApi';
 
+const flattenObject = (obj: any, parentKey = ''): [string, string][] => {
+    if (obj === null || obj === undefined) {
+        return [[parentKey, '']];
+    }
+    if (typeof obj !== 'object') {
+        return [[parentKey, String(obj)]];
+    }
+
+    const entries: [string, string][] = [];
+    for (const [key, value] of Object.entries(obj)) {
+        const newKey = parentKey ? `${parentKey}.${key}` : key;
+        if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+            // recurse into plain objects
+            entries.push(...flattenObject(value, newKey));
+        } else if (Array.isArray(value)) {
+            // arrays: stringify
+            entries.push([newKey, JSON.stringify(value)]);
+        } else {
+            entries.push([newKey, String(value)]);
+        }
+    }
+    return entries;
+};
+
 const AiAgentLogsTable3: React.FC = () => {
     const { nodeId: flowNodeRunId } = useParams<{ nodeId: string }>();
     const { data: run, isLoading, isError } = useGetFlowNodeRunQuery(flowNodeRunId!);
@@ -26,20 +50,34 @@ const AiAgentLogsTable3: React.FC = () => {
     // Modal state
     const [modalOpen, setModalOpen] = useState(false);
     const [modalKey, setModalKey] = useState<string>('');
-    const [modalValue, setModalValue] = useState<string>('');
+    const [modalValue, setModalValue] = useState<any>(null);
 
     // Show data handler
     const handleShowData = (key: string, fullValue: any) => {
         setModalKey(key);
-        setModalValue(
-            typeof fullValue === 'object'
-                ? JSON.stringify(fullValue, null, 2)
-                : String(fullValue)
-        );
+        setModalValue(fullValue);
         setModalOpen(true);
     };
-
     const handleClose = () => setModalOpen(false);
+
+    // Download CSV of the modalValue
+    const handleDownloadCsv = () => {
+        const flat = flattenObject(modalValue);
+        // build CSV string
+        const csvLines = [['Field', 'Value'], ...flat].map(
+            ([k, v]) => `"${k.replace(/"/g, '""')}","${v.replace(/"/g, '""')}"`
+        );
+        const csv = csvLines.join('\r\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.setAttribute('download', `${modalKey}.csv`);
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    };
 
     if (isLoading) {
         return (
@@ -149,10 +187,13 @@ const AiAgentLogsTable3: React.FC = () => {
                         component="pre"
                         sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all', m: 0 }}
                     >
-                        {modalValue}
+                        {typeof modalValue === 'object'
+                            ? JSON.stringify(modalValue, null, 2)
+                            : String(modalValue)}
                     </Box>
                 </DialogContent>
                 <DialogActions>
+                    <Button onClick={handleDownloadCsv}>Download CSV</Button>
                     <Button onClick={handleClose}>Close</Button>
                 </DialogActions>
             </Dialog>
