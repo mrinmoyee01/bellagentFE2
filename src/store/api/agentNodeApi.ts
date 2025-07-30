@@ -151,6 +151,18 @@ export const agentNodeApi = apiSlice.injectEndpoints({
             providesTags: (_res, _err, id) => [{ type: "FlowNodeRun" as const, id }],
         }),
 
+        getFlowNodeRunsByFlowRun: builder.query<iFlowNodeRunData[], string>({
+            query: flowRunId => ({
+                url: API_AGENT_NODE_PATHS.GET_BY_FLOW_RUN(flowRunId).path,
+                method: API_AGENT_NODE_PATHS.GET_BY_FLOW_RUN(flowRunId).method,
+            }),
+            transformResponse: (res: ApiResponse<iFlowNodeRunData[]>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            providesTags: (_res, _err, flowRunId) => [{ type: "FlowNodeRun" as const, id: flowRunId }],
+        }),
+
     }),
 });
 
@@ -167,5 +179,6 @@ export const {
 
     useCheckFlowNodeRunStatusQuery,
     useGetAllNodesForAgentQuery,
-    useGetFlowNodeRunQuery
+    useGetFlowNodeRunQuery,
+    useGetFlowNodeRunsByFlowRunQuery,
 } = agentNodeApi;
