@@ -20,6 +20,7 @@ const AiAgentListPage = () => {
     data: paged,
     isLoading,
     isError,
+    isFetching,
     refetch
   } = useGetAiAgentsQuery({ page, limit, search, sortBy, sortOrder });
   const agents = paged?.data || [];
@@ -137,7 +138,7 @@ const AiAgentListPage = () => {
           />
         </Box>
         <div className="flex flex-wrap -m-4">
-          {isLoading
+          {isLoading || isFetching
             ? Array.from({ length: 6 }).map((_, index) => <SkeletonCard key={index} />)
             : agents.map(aa => (
               <div key={aa.id} className="flex flex-col w-1/3 p-4">
