@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ConfirmationModal } from "@/components";
 import { pagePaths } from "@/configs/pagePaths";
-import { Pagination, Box } from "@mui/material";
+import { Pagination, Box, TextField, InputAdornment } from "@mui/material";
+import { Search as SearchIcon } from "lucide-react";
 
 const AiAgentListPage = () => {
 
@@ -117,15 +118,24 @@ const AiAgentListPage = () => {
       </div>
 
       <div className="pt-8">
-        <div className="flex flex-wrap items-center gap-4 mb-6">
-          <input
-            type="text"
+        <Box mb={6} display="flex" justifyContent="center">
+          <TextField
+            variant="outlined"
             placeholder="Search agents"
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-            className="border rounded px-3 py-2 flex-grow"
+            size="small"
+            sx={{ width: 400 }}
+            fullWidth
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon />
+                </InputAdornment>
+              ),
+            }}
           />
-        </div>
+        </Box>
         <div className="flex flex-wrap -m-4">
           {isLoading
             ? Array.from({ length: 6 }).map((_, index) => <SkeletonCard key={index} />)
