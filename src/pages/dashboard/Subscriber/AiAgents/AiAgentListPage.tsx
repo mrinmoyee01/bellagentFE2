@@ -3,12 +3,23 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ConfirmationModal } from "@/components";
 import { pagePaths } from "@/configs/pagePaths";
+import { Pagination, Box } from "@mui/material";
 
 const AiAgentListPage = () => {
 
   const navigate = useNavigate();
 
-  const { data: agents = [], isLoading, isError, refetch } = useGetAiAgentsQuery();
+  const [page, setPage] = useState(1);
+  const limit = 12;
+  const {
+    data: paged,
+    isLoading,
+    isError,
+    refetch
+  } = useGetAiAgentsQuery({ page, limit });
+  const agents = paged?.data || [];
+  const totalPages = paged?.pagination?.totalPages || 0;
+
   const [deleteAiAgent] = useDeleteAiAgentMutation();
   const [getAIAgentById] = useLazyGetAiAgentQuery();
   const [deletingIds, setDeletingIds] = useState<string[]>([]);
@@ -160,6 +171,14 @@ const AiAgentListPage = () => {
               </div>
             ))}
         </div>
+          <Box display="flex" justifyContent="center" mt={4}>
+            <Pagination
+              count={totalPages}
+              page={page}
+              onChange={(_, v) => setPage(v)}
+              color="primary"
+            />
+          </Box>
       </div>
 
       <ConfirmationModal
