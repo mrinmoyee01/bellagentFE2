@@ -18,7 +18,7 @@ import UserPage from "@/pages/user/userPage";
 import AuditLogsPage from "@/pages/auditLogs/auditLogsPage";
 import AddAiAgentWorkFlow1Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow1Page";
 import AddAiAgentWorkFlow3Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow3Page";
-import AiAgentLogCards3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentLogCards3";
+import AiAgentRunsCards3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentRunsCards3";
 import AiAgentLogsTable3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentLogsTable3";
 
 export const protectedRoutes: RouteObject[] = [
@@ -183,8 +183,8 @@ export const protectedRoutes: RouteObject[] = [
                                     { path: "deploy-3/:id", element: <AddAiAgentDeploymentPage3 /> },
                                 ],
                             },
-                            { path: "runs-3/:agentId", element: <AiAgentLogCards3 /> },
-                            { path: "runs-3/:rundId/nodes/:agentId", element: <AiAgentLogCards3 /> },
+                            { path: "runs-3/:agentId", element: <AiAgentRunsCards3 /> },
+                            { path: "runs-3/:rundId/nodes/:agentId", element: <AiAgentRunsCards3 /> },
 
                             { path: "runs-3/:rundId/node-logs/:nodeId/:agentId", element: <AiAgentLogsTable3 /> },
                         ],

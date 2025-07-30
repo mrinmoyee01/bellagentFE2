@@ -6,9 +6,9 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { pagePaths } from '@/configs/pagePaths';
 import { useGetLogAiAgentQuery } from '@/store/api/aiAgentApi';
 
-const AiAgentLogCards3: React.FC = () => {
+const AiAgentRunsCards3: React.FC = () => {
 
-    const { id: agentId } = useParams();
+    const { agentId } = useParams();
     const { data: nodes, isLoading, } = useGetLogAiAgentQuery(agentId!);
     const navigate = useNavigate();
 
@@ -67,7 +67,7 @@ const AiAgentLogCards3: React.FC = () => {
                                 </div>
                                 <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
                                 <div className="flex items-center gap-2">
-                                    <button onClick={() => navigate(pagePaths.aiAgent.showLogsTable3(node.id))} className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">View </button>
+                                    <button onClick={() => navigate(pagePaths.aiAgent.showRunNodesCard3(node.id, agentId!))} className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none">View </button>
                                 </div>
 
                             </div>
@@ -86,4 +86,4 @@ const AiAgentLogCards3: React.FC = () => {
 };
 
 
-export default AiAgentLogCards3
+export default AiAgentRunsCards3

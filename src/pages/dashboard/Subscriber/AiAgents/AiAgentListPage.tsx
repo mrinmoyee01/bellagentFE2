@@ -47,7 +47,7 @@ const AiAgentListPage = () => {
   };
 
   const handlePreview = (id: string) => {
-    navigate(pagePaths.aiAgent.showLogCard3(id));
+    navigate(pagePaths.aiAgent.showRunsCard3(id));
   }
 
   const handleEdit = async (id: string) => {
