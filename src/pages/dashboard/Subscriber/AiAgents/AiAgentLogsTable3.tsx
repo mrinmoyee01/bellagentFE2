@@ -28,10 +28,14 @@ const AiAgentLogsTable3: React.FC = () => {
     const [modalKey, setModalKey] = useState<string>('');
     const [modalValue, setModalValue] = useState<string>('');
 
-    // Show more handler
-    const handleShowMore = (key: string, fullValue: any) => {
+    // Show data handler
+    const handleShowData = (key: string, fullValue: any) => {
         setModalKey(key);
-        setModalValue(typeof fullValue === 'object' ? JSON.stringify(fullValue, null, 2) : String(fullValue));
+        setModalValue(
+            typeof fullValue === 'object'
+                ? JSON.stringify(fullValue, null, 2)
+                : String(fullValue)
+        );
         setModalOpen(true);
     };
 
@@ -74,7 +78,7 @@ const AiAgentLogsTable3: React.FC = () => {
                     <TableBody>
                         <TableRow>
                             {entries.map(([key, value]) => {
-                                // Prepare the stringified version
+                                // stringify any non-primitive
                                 const rawString =
                                     value === null || value === undefined
                                         ? ''
@@ -82,12 +86,37 @@ const AiAgentLogsTable3: React.FC = () => {
                                             ? JSON.stringify(value, null, 2)
                                             : String(value);
 
-                                // Decide if we need "Show more"
+                                // special case: inputData/outputData always get Show data btn
+                                if (key === 'inputData' || key === 'outputData') {
+                                    return (
+                                        <TableCell key={key}>
+                                            <Button
+                                                size="small"
+                                                onClick={() => handleShowData(key, value)}
+                                                sx={{ textTransform: 'none' }}
+                                            >
+                                                Show data
+                                            </Button>
+                                        </TableCell>
+                                    );
+                                }
+
+                                // for everything else, truncate at 100 chars
                                 const isLong = rawString.length > 100;
-                                const displayText = isLong ? rawString.slice(0, 100) + '…' : rawString;
+                                const displayText = isLong
+                                    ? rawString.slice(0, 100) + '…'
+                                    : rawString;
 
                                 return (
-                                    <TableCell key={key} sx={{ whiteSpace: 'pre-wrap', maxWidth: 300, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                    <TableCell
+                                        key={key}
+                                        sx={{
+                                            whiteSpace: 'pre-wrap',
+                                            maxWidth: 300,
+                                            overflow: 'hidden',
+                                            textOverflow: 'ellipsis'
+                                        }}
+                                    >
                                         {rawString === '' ? (
                                             '–'
                                         ) : (
@@ -96,7 +125,7 @@ const AiAgentLogsTable3: React.FC = () => {
                                                 {isLong && (
                                                     <Button
                                                         size="small"
-                                                        onClick={() => handleShowMore(key, value)}
+                                                        onClick={() => handleShowData(key, value)}
                                                         sx={{ ml: 1, textTransform: 'none' }}
                                                     >
                                                         Show more
@@ -112,11 +141,14 @@ const AiAgentLogsTable3: React.FC = () => {
                 </Table>
             </TableContainer>
 
-            {/* Show More Modal */}
+            {/* Modal to show full data */}
             <Dialog open={modalOpen} onClose={handleClose} fullWidth maxWidth="md">
                 <DialogTitle>{modalKey}</DialogTitle>
                 <DialogContent dividers>
-                    <Box component="pre" sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all', m: 0 }}>
+                    <Box
+                        component="pre"
+                        sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all', m: 0 }}
+                    >
                         {modalValue}
                     </Box>
                 </DialogContent>
