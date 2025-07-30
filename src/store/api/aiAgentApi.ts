@@ -14,17 +14,14 @@ import type { ApiResponse } from "@/types";
 export const aiAgentApi = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
         getAiAgents: builder.query<
-            {
-                data: iAiAgent[];
-                pagination: { total: number; page: number; limit: number; totalPages: number };
-            },
-            { page?: number; limit?: number; search?: string }
+            { data: iAiAgent[]; pagination: { total: number; page: number; limit: number; totalPages: number } },
+            { page?: number; limit?: number; search?: string; sortBy?: string; sortOrder?: "ASC" | "DESC" } // Modified: add sortBy & sortOrder types
         >({
-            query: ({ page = 1, limit = 10, search }) => {
+            query: ({ page = 1, limit = 10, search, sortBy, sortOrder }) => {
                 let url = `${API_AI_AGENT_PATHS.GET_ALL.path}?page=${page}&limit=${limit}`;
-                if (search) {
-                    url += `&search=${encodeURIComponent(search)}`;
-                }
+                if (search) url += `&search=${encodeURIComponent(search)}`;
+                if (sortBy) url += `&sortBy=${encodeURIComponent(sortBy)}`;      // Added
+                if (sortOrder) url += `&sortOrder=${encodeURIComponent(sortOrder)}`; // Added
                 return { url, method: API_AI_AGENT_PATHS.GET_ALL.method };
             },
             transformResponse: (res: ApiResponse<{ data: iAiAgent[]; pagination: any }>) => {

@@ -10,13 +10,17 @@ const AiAgentListPage = () => {
   const navigate = useNavigate();
 
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");              // Added: search term state
+  const [sortBy,] = useState("createdAt");     // Added: sort by field state
+  const [sortOrder,] = useState<"ASC" | "DESC">("DESC"); // Added: sort order state
+
   const limit = 12;
   const {
     data: paged,
     isLoading,
     isError,
     refetch
-  } = useGetAiAgentsQuery({ page, limit });
+  } = useGetAiAgentsQuery({ page, limit, search, sortBy, sortOrder });
   const agents = paged?.data || [];
   const totalPages = paged?.pagination?.totalPages || 0;
 
@@ -113,6 +117,15 @@ const AiAgentListPage = () => {
       </div>
 
       <div className="pt-8">
+        <div className="flex flex-wrap items-center gap-4 mb-6">
+          <input
+            type="text"
+            placeholder="Search agents"
+            value={search}
+            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+            className="border rounded px-3 py-2 flex-grow"
+          />
+        </div>
         <div className="flex flex-wrap -m-4">
           {isLoading
             ? Array.from({ length: 6 }).map((_, index) => <SkeletonCard key={index} />)
@@ -171,14 +184,14 @@ const AiAgentListPage = () => {
               </div>
             ))}
         </div>
-          <Box display="flex" justifyContent="center" mt={4}>
-            <Pagination
-              count={totalPages}
-              page={page}
-              onChange={(_, v) => setPage(v)}
-              color="primary"
-            />
-          </Box>
+        <Box display="flex" justifyContent="center" mt={4}>
+          <Pagination
+            count={totalPages}
+            page={page}
+            onChange={(_, v) => setPage(v)}
+            color="primary"
+          />
+        </Box>
       </div>
 
       <ConfirmationModal
