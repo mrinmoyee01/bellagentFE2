@@ -12,9 +12,10 @@ import {
     LinearProgress,
 } from '@mui/material';
 import { useGetFlowNodeRunsByFlowRunQuery } from '@/store/api/agentNodeApi';
+import { pagePaths } from '@/configs/pagePaths';
 
 const AiAgentRunNodesCards3: React.FC = () => {
-    const { rundId } = useParams<{ rundId: string }>();
+    const { rundId, agentId } = useParams<{ rundId: string, agentId: string }>();
     const navigate = useNavigate();
     const { data: runs, isLoading, isError } = useGetFlowNodeRunsByFlowRunQuery(rundId!);
 
@@ -82,7 +83,7 @@ const AiAgentRunNodesCards3: React.FC = () => {
                                     size="small"
                                     variant="contained"
                                     color="primary"
-                                    onClick={() => navigate(`/template-engine/flow-node-runs/${run.id}`)}
+                                    onClick={() => navigate(pagePaths.aiAgent.showNodeLogsTable3(rundId!, run.id, agentId!))}
                                 >
                                     View Details
                                 </Button>
