@@ -183,8 +183,10 @@ export const protectedRoutes: RouteObject[] = [
                                     { path: "deploy-3/:id", element: <AddAiAgentDeploymentPage3 /> },
                                 ],
                             },
-                            { path: "logs-card-3/:id", element: <AiAgentLogCards3 /> },
-                            { path: "logs-table-3/:id", element: <AiAgentLogsTable3 /> },
+                            { path: "runs-3/:agentId", element: <AiAgentLogCards3 /> },
+                            { path: "runs-3/:rundId/nodes/:agentId", element: <AiAgentLogCards3 /> },
+
+                            { path: "runs-3/:rundId/node-logs/:nodeId/:agentId", element: <AiAgentLogsTable3 /> },
                         ],
                     },
                 ],
