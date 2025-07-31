@@ -28,6 +28,11 @@ export const protectedRoutes: RouteObject[] = [
                 index: true,
                 element: <Navigate to="/dashboard/subscriber" replace />
             },
+            // MOVE complete-profile to TOP LEVEL to avoid outlet conflicts
+            {
+                path: "complete-profile",
+                element: <ProfileCompletionCheck> <CompleteProfileWizard /> </ProfileCompletionCheck>
+            },
             {
                 path: "manager",
                 element: lazyLoader(
@@ -48,7 +53,6 @@ export const protectedRoutes: RouteObject[] = [
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         )
                     },
-                    // add more admin-only pages
                     {
                         path: "roles",
                         element: lazyLoader(
@@ -90,9 +94,9 @@ export const protectedRoutes: RouteObject[] = [
                         )
                     },
                     {
-                        path: "managers",
+                        path: "subscribers",
                         element: lazyLoader(
-                            () => import("@/pages/dashboard/Admin/AdminManagerPage"),
+                            () => import("@/pages/dashboard/Admin/AdminSubscriberPage"),
                             (Comp: React.ComponentType<any>) =>
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         )
@@ -143,10 +147,7 @@ export const protectedRoutes: RouteObject[] = [
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         )
                     },
-                    {
-                        path: "complete-profile",
-                        element: <ProfileCompletionCheck> <CompleteProfileWizard /> </ProfileCompletionCheck>
-                    },
+                    // REMOVED complete-profile from here since it's now at top level
                     {
                         path: "ai-agents",
                         children: [
@@ -185,10 +186,8 @@ export const protectedRoutes: RouteObject[] = [
                                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                                         )
                                     },
-
                                     { path: "workflow-1/:id", element: <AddAiAgentWorkFlow1Page /> },
                                     { path: "workflow-3/:id", element: <AddAiAgentWorkFlow3Page /> },
-
                                     { path: "deploy/:id", element: <AddAiAgentDeploymentPage /> },
                                     { path: "deploy-3/:id", element: <AddAiAgentDeploymentPage3 /> },
                                 ],
@@ -212,17 +211,14 @@ export const protectedRoutes: RouteObject[] = [
                                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                                         )
                                     },
-
                                     { path: "workflow-1/:id", element: <AddAiAgentWorkFlow1Page /> },
                                     { path: "workflow-3/:id", element: <AddAiAgentWorkFlow3Page /> },
-
                                     { path: "deploy/:id", element: <AddAiAgentDeploymentPage /> },
                                     { path: "deploy-3/:id", element: <AddAiAgentDeploymentPage3 /> },
                                 ],
                             },
                             { path: "runs-3/:agentId", element: <AiAgentRunsCards3 /> },
                             { path: "runs-3/:rundId/nodes/:agentId", element: <AiAgentRunNodesCards3 /> },
-
                             { path: "runs-3/:rundId/node-logs/:nodeId/:agentId", element: <AiAgentLogsTable3 /> },
                         ],
                     },
