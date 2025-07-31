@@ -72,6 +72,7 @@ const AddAiAgentWorkFlow1Page = () => {
     const { refetch: getAllNodes, data: allAgentNodes } = useGetAllNodesForAgentQuery(id!, { skip: !id });
     const isEdit = location.pathname.includes("/edit");
     const [modal, setModal] = useState<{ type?: ModalTypes; data?: any }>({});
+    const [updatedPrompt, setUpdatedPrompt] = useState("");
 
     const [selectedChannel, setSelectedChannel] = useState<string>("");
     const [channelError, setChannelError] = useState<string | null>(null);
@@ -547,14 +548,13 @@ const AddAiAgentWorkFlow1Page = () => {
             const nd = apiNode.config?.nodeData;
             if (!nd) return;
 
-            switch (
-                apiNode.nodeCatalog.key
+            switch (apiNode.nodeCatalog.key) {
                 // 1️⃣ “Loads Prospects” → sets dataType, previewLeadData & selectedUseCase
-                // case "template_3_loads_prospects":
-                //     if (nd.dataType) setDataType(nd.dataType);
-                //     if (nd.previewLeadData) setPreviewLeadData(nd.previewLeadData);
-                //     if (nd.selectedUseCase) setSelectedUseCase(nd.selectedUseCase);
-                //     break;
+                case "ai_qualify":
+                    if (nd.updatedPrompt) setUpdatedPrompt(nd.updatedPrompt);
+                    // if (nd.previewLeadData) setPreviewLeadData(nd.previewLeadData);
+                    // if (nd.selectedUseCase) setSelectedUseCase(nd.selectedUseCase);
+                    break;
 
                 // // 2️⃣ “Enrich With LinkedIn Insights” → sets selectedProfileFields & nodeRunId
                 // case "template_3_enrich_with_linkedIn_insights":
@@ -577,9 +577,8 @@ const AddAiAgentWorkFlow1Page = () => {
                 //     if (nd.mapping) setMapping(nd.mapping);
                 //     break;
 
-                // default:
-                //     break;
-            ) {
+                default:
+                    break;
             }
         });
 
@@ -654,9 +653,11 @@ const AddAiAgentWorkFlow1Page = () => {
                                 nodeData: {
                                     completedModal: ["INSTRUCT_YOUR_AGENT"],
                                     completedNodeId: 2,
+                                    setUpdatedPrompt: prompt,
                                 },
                             },
                         };
+                        setUpdatedPrompt(prompt);
                         const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "ai_qualify");
                         if (existing) {
                             await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
