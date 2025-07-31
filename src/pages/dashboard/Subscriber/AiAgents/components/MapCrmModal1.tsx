@@ -56,9 +56,9 @@ const slugify = (text: string): string => {
     return text
         .toLowerCase()
         .trim()
-        .replace(/[^\w\s-]/g, '') // Remove special characters
-        .replace(/[\s_-]+/g, '_') // Replace spaces, underscores, and hyphens with single underscore
-        .replace(/^_+|_+$/g, ''); // Remove leading/trailing underscores
+        .replace(/[^\w\s-]/g, "") // Remove special characters
+        .replace(/[\s_-]+/g, "_") // Replace spaces, underscores, and hyphens with single underscore
+        .replace(/^_+|_+$/g, ""); // Remove leading/trailing underscores
 };
 
 type HubspotFormValues = z.infer<typeof hubspotSchema>;
@@ -103,21 +103,11 @@ interface MapCrmModalProps {
     customerToken?: string;
 }
 
-const MapCrmModal: React.FC<MapCrmModalProps> = ({
-    open,
-    onClose,
-    onSubmit,
-    data,
-    selectedCRM,
-    selectionType,
-    customerToken,
-}) => {
+const MapCrmModal1: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, data, selectedCRM, selectionType, customerToken }) => {
     const [mapping, setMapping] = useState<Record<string, string>>({});
     const [showAddFieldForm, setShowAddFieldForm] = useState(false);
     const [errorMsg, setErrorMsg] = useState<string>("");
-    const [fieldsInCrm, setFieldsInCrm] = useState<
-        { key: string; title: string; type: string }[]
-    >([]);
+    const [fieldsInCrm, setFieldsInCrm] = useState<{ key: string; title: string; type: string }[]>([]);
     const [isLoading, setIsLoading] = useState<boolean>(true);
 
     // State for new-option form
@@ -127,13 +117,7 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
     const isSalesforce = selectedCRM === "salesforce";
 
     // choose the appropriate schema based on CRM
-    const schema = isHubspot
-        ? hubspotSchema
-        : isZoho
-            ? zohoSchema
-            : isSalesforce
-                ? salesforceSchema
-                : hubspotSchema;
+    const schema = isHubspot ? hubspotSchema : isZoho ? zohoSchema : isSalesforce ? salesforceSchema : hubspotSchema;
     const {
         register,
         handleSubmit,
@@ -189,13 +173,10 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
             const crmJson = await res2.json();
 
             // cast and extract only simple fields
-            const props = crmJson.collectionSpec.fieldsSchema
-                .properties as CrmPropsMap;
+            const props = crmJson.collectionSpec.fieldsSchema.properties as CrmPropsMap;
             // after—allow all basic‐typed fields for Salesforce
             const simpleStringFields = Object.entries(props)
-                .filter(([, def]) =>
-                    ['string', 'number', 'boolean',].includes(def.type) && isSalesforce ? true : Object.keys(def).length === 2
-                )
+                .filter(([, def]) => (["string", "number", "boolean"].includes(def.type) && isSalesforce ? true : Object.keys(def).length === 2))
                 .map(([key, def]) => ({ key, title: def.title || key, type: def.type }));
 
             setFieldsInCrm(simpleStringFields);
@@ -214,26 +195,20 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
 
     // handle adding a new option
     const handleAddOption: SubmitHandler<any> = async (formData) => {
-        if (isLoading) return
+        if (isLoading) return;
         if (!customerToken) {
             toast.error("Customer token missing");
             return;
         }
         setAddLoading(true);
         try {
-            const actionName =
-                selectionType === "Business Profile"
-                    ? "create-crm--companies-fields"
-                    : "create-crm-fields";
+            const actionName = selectionType === "Business Profile" ? "create-crm--companies-fields" : "create-crm-fields";
             const url = `https://api.integration.app/connections/${selectedCRM}/actions/${actionName}/run`;
 
             let body: any;
             if (isHubspot) {
                 // HubSpot expects flat object
-                const groupName =
-                    selectionType === "Business Profile"
-                        ? "companyinformation"
-                        : "contactinformation";
+                const groupName = selectionType === "Business Profile" ? "companyinformation" : "contactinformation";
                 body = {
                     name: formData.name,
                     label: formData.label,
@@ -286,7 +261,7 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
             }
             toast.success("Option added successfully");
             reset();
-            setShowAddFieldForm(false)
+            setShowAddFieldForm(false);
             // reload latest options
             await callSetupApi();
         } catch (err: any) {
@@ -320,18 +295,12 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
         if (!Object.values(mapping).some((v) => v)) {
             return setErrorMsg("Minimum 1 field mapping is required");
         }
-        const filtered = Object.fromEntries(
-            Object.entries(mapping).filter(([, v]) => v)
-        );
+        const filtered = Object.fromEntries(Object.entries(mapping).filter(([, v]) => v));
         onSubmit(filtered);
     };
 
     return (
-        <Dialog
-            open={open}
-            onClose={onClose}
-            PaperProps={{ sx: { width: "100%", maxWidth: "784px", borderRadius: "10px" } }}
-        >
+        <Dialog open={open} onClose={onClose} PaperProps={{ sx: { width: "100%", maxWidth: "784px", borderRadius: "10px" } }}>
             <DialogTitle>Automate CRM</DialogTitle>
             <DialogContent>
                 {isLoading ? (
@@ -346,9 +315,8 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                                     <button
                                         type="button"
                                         className="bg-brand-600 text-white py-2 px-4 rounded hover:bg-brand-500"
-                                        onClick={() => setShowAddFieldForm(prev => !prev)}
-                                    >
-                                        {showAddFieldForm ? 'Back' : 'Add field option(s)'}
+                                        onClick={() => setShowAddFieldForm((prev) => !prev)}>
+                                        {showAddFieldForm ? "Back" : "Add field option(s)"}
                                     </button>
                                 </div>
 
@@ -363,7 +331,11 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                                                         <label className="block text-sm font-medium mb-1">
                                                             Label <span className="text-red-500">*</span>
                                                         </label>
-                                                        <input {...register("label")} className="w-full border px-3 py-2 rounded" placeholder="e.g. Custom Field" />
+                                                        <input
+                                                            {...register("label")}
+                                                            className="w-full border px-3 py-2 rounded"
+                                                            placeholder="e.g. Custom Field"
+                                                        />
                                                         {errors.label && <p className="text-red-500 text-sm">{errors.label.message}</p>}
                                                     </div>
                                                     <div>
@@ -399,7 +371,12 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                                                         <label className="block text-sm font-medium mb-1">
                                                             Description <span className="text-xs text-gray-500">(optional)</span>
                                                         </label>
-                                                        <textarea {...register("description")} className="w-full border px-3 py-2 rounded" rows={2} placeholder="Optional description" />
+                                                        <textarea
+                                                            {...register("description")}
+                                                            className="w-full border px-3 py-2 rounded"
+                                                            rows={2}
+                                                            placeholder="Optional description"
+                                                        />
                                                         {errors.description && <p className="text-red-500 text-sm">{errors.description.message}</p>}
                                                     </div>
                                                 </>
@@ -412,7 +389,11 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                                                         <label className="block text-sm font-medium mb-1">
                                                             Field Label <span className="text-red-500">*</span>
                                                         </label>
-                                                        <input {...register("field_label")} className="w-full border px-3 py-2 rounded" placeholder="Custom Text Field" />
+                                                        <input
+                                                            {...register("field_label")}
+                                                            className="w-full border px-3 py-2 rounded"
+                                                            placeholder="Custom Text Field"
+                                                        />
                                                         {errors.field_label && <p className="text-red-500 text-sm">{errors.field_label.message}</p>}
                                                     </div>
                                                     <div>
@@ -439,7 +420,12 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                                                         <label className="block text-sm font-medium mb-1">
                                                             Length <span className="text-red-500">*</span>
                                                         </label>
-                                                        <input type="number" {...register("length", { valueAsNumber: true })} className="w-full border px-3 py-2 rounded" placeholder="Between 10 and 250" />
+                                                        <input
+                                                            type="number"
+                                                            {...register("length", { valueAsNumber: true })}
+                                                            className="w-full border px-3 py-2 rounded"
+                                                            placeholder="Between 10 and 250"
+                                                        />
                                                         {errors.length && <p className="text-red-500 text-sm">{errors.length.message}</p>}
                                                     </div>
                                                 </>
@@ -452,7 +438,11 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                                                         <label className="block text-sm font-medium mb-1">
                                                             Label <span className="text-red-500">*</span>
                                                         </label>
-                                                        <input {...register("label")} className="w-full border px-3 py-2 rounded" placeholder="e.g. Custom Field" />
+                                                        <input
+                                                            {...register("label")}
+                                                            className="w-full border px-3 py-2 rounded"
+                                                            placeholder="e.g. Custom Field"
+                                                        />
                                                         {errors.label && <p className="text-red-500 text-sm">{errors.label.message}</p>}
                                                     </div>
                                                     <div>
@@ -504,7 +494,12 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                                                         <label className="block text-sm font-medium mb-1">
                                                             Description <span className="text-xs text-gray-500">(optional)</span>
                                                         </label>
-                                                        <textarea {...register("description")} className="w-full border px-3 py-2 rounded" rows={2} placeholder="Optional description" />
+                                                        <textarea
+                                                            {...register("description")}
+                                                            className="w-full border px-3 py-2 rounded"
+                                                            rows={2}
+                                                            placeholder="Optional description"
+                                                        />
                                                         {errors.description && <p className="text-red-500 text-sm">{errors.description.message}</p>}
                                                     </div>
                                                 </>
@@ -513,8 +508,7 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                                             <button
                                                 type="submit"
                                                 disabled={addLoading}
-                                                className="bg-brand-600 text-white py-2 px-4 rounded hover:bg-brand-500"
-                                            >
+                                                className="bg-brand-600 text-white py-2 px-4 rounded hover:bg-brand-500">
                                                 {addLoading ? "Adding..." : "Add Option"}
                                             </button>
                                         </form>
@@ -527,16 +521,13 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                             <div className="block mb-6">
                                 {fields.length > 0 ? (
                                     fields.map(({ key, label, value, ansType }) => {
-                                        const selectedValues = Object.values(mapping).filter(v => v);
-                                        const typeOptions = options.filter(opt => opt.fieldType === ansType);
+                                        const selectedValues = Object.values(mapping).filter((v) => v);
+                                        const typeOptions = options.filter((opt) => opt.fieldType === ansType);
                                         const fieldOptions = typeOptions.filter(
-                                            opt => opt.value === mapping[key] || !selectedValues.includes(opt.value)
+                                            (opt) => opt.value === mapping[key] || !selectedValues.includes(opt.value)
                                         );
                                         return (
-                                            <div
-                                                key={key}
-                                                className="flex gap-3 items-start py-3.5 border-b border-gray-200 dark:border-gray-700"
-                                            >
+                                            <div key={key} className="flex gap-3 items-start py-3.5 border-b border-gray-200 dark:border-gray-700">
                                                 <div className="inline-flex flex-wrap w-[60%]">
                                                     <span className="inline-flex flex-col text-gray-700 dark:text-white text-sm font-semibold pt-3">
                                                         {label}
@@ -549,12 +540,11 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                                                 </div>
                                                 <div className="inline-flex w-[40%]">
                                                     <select
-                                                        onChange={e => handleSelect(key, e.target.value)}
+                                                        onChange={(e) => handleSelect(key, e.target.value)}
                                                         value={mapping[key] || ""}
-                                                        className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                                    >
+                                                        className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                                                         <option value="">Select Field</option>
-                                                        {fieldOptions.map(opt => (
+                                                        {fieldOptions.map((opt) => (
                                                             <option key={opt.value} value={opt.value}>
                                                                 {opt.label}
                                                             </option>
@@ -565,9 +555,7 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
                                         );
                                     })
                                 ) : (
-                                    <p className="text-center text-gray-600 dark:text-gray-300 py-4">
-                                        No example fields available to map.
-                                    </p>
+                                    <p className="text-center text-gray-600 dark:text-gray-300 py-4">No example fields available to map.</p>
                                 )}
                             </div>
                         )}
@@ -576,16 +564,13 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
 
                 {!showAddFieldForm && (
                     <>
-                        {errorMsg && (
-                            <div className="text-red-500 text-sm text-center mb-2">{errorMsg}</div>
-                        )}
+                        {errorMsg && <div className="text-red-500 text-sm text-center mb-2">{errorMsg}</div>}
                         <div className="flex justify-center">
                             <button
                                 type="button"
                                 className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] transition"
                                 onClick={handleSubmitClick}
-                                disabled={isLoading || fields.length === 0}
-                            >
+                                disabled={isLoading || fields.length === 0}>
                                 Submit
                             </button>
                         </div>
@@ -594,7 +579,6 @@ const MapCrmModal: React.FC<MapCrmModalProps> = ({
             </DialogContent>
         </Dialog>
     );
-
 };
 
-export default MapCrmModal;
+export default MapCrmModal1;

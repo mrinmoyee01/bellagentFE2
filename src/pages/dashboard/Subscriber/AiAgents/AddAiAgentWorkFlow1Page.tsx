@@ -13,7 +13,7 @@ import type { Integration } from "@integration-app/sdk";
 import { IntegrationAppClient } from "@integration-app/sdk";
 
 import { WhatsAppLoginDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/WhatsAppLoginDialog.tsx";
-import { AutomateCrmDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateCrmDialog.tsx";
+import { AutomateCrmDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateCrmDialog";
 import { QualifiedDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/QualifiedDialog.tsx";
 import { ConfigureAnalyzerDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/ConfigureAnalyzerDialog.tsx";
 import { AutomateRecordDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateRecordDialog.tsx";
@@ -28,6 +28,7 @@ import { useCreateAgentNodeMutation, useGetAllNodesForAgentQuery, useUpdateAgent
 // import MapCrmModal from './components/MapCrmModal';
 import { NODE_STATUS, predefinedCustomChannels } from "@/helpers/constants";
 import { toast } from "react-toastify";
+import { useEvaluateLeadMutation } from "@/store/api/aiApisViaBackend";
 
 const template1ChannelKeys = [
     "whatsapp",
@@ -73,6 +74,7 @@ const AddAiAgentWorkFlow1Page = () => {
     const isEdit = location.pathname.includes("/edit");
     const [modal, setModal] = useState<{ type?: ModalTypes; data?: any }>({});
     const [updatedPrompt, setUpdatedPrompt] = useState("");
+    const [evaluateLead, { isLoading: evaluatingLead }] = useEvaluateLeadMutation();
 
     const [selectedChannel, setSelectedChannel] = useState<string>("");
     const [channelError, setChannelError] = useState<string | null>(null);
@@ -115,24 +117,6 @@ const AddAiAgentWorkFlow1Page = () => {
     });
 
     const nodeStatusRef = useRef(nodeStatus);
-
-    // const allChannels = useMemo(() => {
-    //     // Map your connectorChannels → the shape your dropdown expects
-    //     const apiChannels = connectorChannels.map((item) => ({
-    //         label: item.app.name,
-    //         value: item.app.key.toLowerCase(),
-    //         type: item.app.type,
-    //         icon: item.app.displayImage,
-    //         onClick: () => handleConnect(item.app.integrationAppId),
-    //         status: true,
-    //     }));
-
-    //     // merge and sort/filter by your template1ChannelKeys
-    //     const combined = [...predefinedCustomChannels, ...apiChannels];
-    //     return template1ChannelKeys
-    //         .map(key => combined.find(ch => ch.value === key))
-    //         .filter(Boolean) as typeof combined;
-    // }, [connectorChannels]);
 
     const hasRunIntro = useRef<boolean>(false);
 
@@ -718,6 +702,8 @@ const AddAiAgentWorkFlow1Page = () => {
                                             await createAgentNode(nodePayload).unwrap();
                                         }
                                         await getAllNodes().unwrap();
+                                        const resp = await evaluateLead({ prompt: updatedPrompt }).unwrap();
+                                        console.log(resp);
                                     } catch (err) {
                                         console.error("❌ Failed to create agent node:", err);
                                     }

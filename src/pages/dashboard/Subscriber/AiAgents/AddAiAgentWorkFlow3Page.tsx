@@ -19,7 +19,6 @@ import {
     useGetAllNodesForAgentQuery,
     useUpdateAgentNodeMutation,
 } from "@/store/api/agentNodeApi";
-import MapCrmModal from "./components/MapCrmModal";
 import { NODE_STATUS } from "@/helpers/constants";
 import { EnrichWithLinkedInInsightTableModal } from "./components/EnrichWithLinkedInInsightTableModal";
 import { LeadPreviewModal } from "./components/LeadPreviewModal";
@@ -35,6 +34,7 @@ import UseCaseModal from "./components/UseCaseModal";
 import GeneratePromptModal from "./components/GeneratePromptModal";
 import { useLocation } from "react-router-dom";
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
+import MapCrmModal3 from "./components/MapCrmModal3";
 
 const ALL_MODAL_TYPES = {
     USE_CASE: "USE_CASE",
@@ -1073,7 +1073,10 @@ const AddAiAgentWorkFlow3Page = () => {
             />
 
             {modal.type === ALL_MODAL_TYPES.MAP_WITH_CRM && (
-                <MapCrmModal
+                <MapCrmModal3
+                    data={enrichedCompaniesFromAi}
+                    selectedCRM={selectedCRM}
+                    selectionType={dataType}
                     open={modal.type === ALL_MODAL_TYPES.MAP_WITH_CRM}
                     onClose={() => setModal({})}
                     customerToken={customerToken}
@@ -1118,9 +1121,6 @@ const AddAiAgentWorkFlow3Page = () => {
                             console.error("❌ Failed to create agent node:", err);
                         }
                     }}
-                    data={enrichedCompaniesFromAi}
-                    selectedCRM={selectedCRM}
-                    selectionType={dataType}
                 />
             )}
 
