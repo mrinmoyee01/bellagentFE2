@@ -2,21 +2,37 @@ import { apiSlice } from "@/store/slices/apiSlice";
 import type { ApiResponse } from "@/types";
 
 interface evaluateLeadInput {
-    prompt: string
+    prompt: string;
+}
+
+interface ExtractedValues {
+    fullname: string;
+    email: string;
+    phone: string;
+    company: string;
+    jobtitle: string;
+    budget: string;
+    region: string;
+    companySize: string;
+    lead_score: number;
+}
+
+interface LeadData {
+    qualification_status: string;
+    confidence_score: number;
+    summary: string[];
+    extracted_values: ExtractedValues;
 }
 
 interface evaluateLeadOutPut {
-    prompt: string
+    status: string;
+    lead_data: LeadData;
 }
 
 export const aiApisViaBackend = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
-
-        // Create a new industry default
-        evaluateLead: builder.mutation<
-            evaluateLeadOutPut,
-            evaluateLeadInput
-        >({
+        // Evaluate lead via AI backend
+        evaluateLead: builder.mutation<evaluateLeadOutPut, evaluateLeadInput>({
             query: (body) => ({
                 url: `/ai-api/lead-evaluation`,
                 method: 'POST',
@@ -47,12 +63,11 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
         //         { type: "IndustryDefaults" as const, id },
         //     ],
         // }),
-
     }),
     overrideExisting: false,
 });
 
-// Export the auto-generated hook for the "evaluateLead" mutation
+// Auto-generated hook for the evaluateLead mutation
 export const {
     useEvaluateLeadMutation,
 } = aiApisViaBackend;
