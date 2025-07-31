@@ -687,6 +687,7 @@ const AddAiAgentWorkFlow1Page = () => {
                 open={dialogStates.crm}
                 onClose={() => setDialogStates((d) => ({ ...d, crm: false }))}
                 onSubmit={async (crmId) => {
+                    handleDialogSubmit("crm");
                     await integrationApp.integration(crmId).open({
                         onClose: async () => {
                             console.log("Integration UI closed");
@@ -716,7 +717,6 @@ const AddAiAgentWorkFlow1Page = () => {
                                             await createAgentNode(nodePayload).unwrap();
                                         }
                                         await getAllNodes().unwrap();
-                                        handleDialogSubmit("crm");
                                     } catch (err) {
                                         console.error("❌ Failed to create agent node:", err);
                                     }
