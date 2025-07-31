@@ -10,6 +10,7 @@ interface ModalProps {
   onClose: () => void;
   onSubmit: (dataList: LeadData[][], type: string) => void;
   isEdit: boolean;
+  initialType?: 'Person Profile' | 'Business Profile';
 }
 
 const mannualSchema = z.object({
@@ -25,7 +26,7 @@ const mannualSchema = z.object({
 });
 type FormValues = z.infer<typeof mannualSchema>;
 
-export const MannualEntryModal: React.FC<ModalProps> = ({ onClose, onSubmit, open, isEdit }) => {
+export const MannualEntryModal: React.FC<ModalProps> = ({ onClose, onSubmit, open, isEdit, initialType }) => {
 
   const {
     register,
@@ -35,7 +36,7 @@ export const MannualEntryModal: React.FC<ModalProps> = ({ onClose, onSubmit, ope
   } = useForm<FormValues>({
     resolver: zodResolver(mannualSchema),
     defaultValues: {
-      type: 'Person Profile', // ✅ default is "Person Profile"
+      type: isEdit && initialType ? initialType : 'Person Profile',
     },
   });
 

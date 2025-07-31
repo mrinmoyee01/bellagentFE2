@@ -14,8 +14,9 @@ import AddAiAgentDeploymentPage from "@/pages/dashboard/Subscriber/AiAgents/AddA
 import AddAiAgentDeploymentPage3 from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentDeploymentPage3";
 import AddAiAgentWorkFlow1Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow1Page";
 import AddAiAgentWorkFlow3Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow3Page";
-import AiAgentLogCards3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentLogCards3";
+import AiAgentRunsCards3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentRunsCards3";
 import AiAgentLogsTable3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentLogsTable3";
+import AiAgentRunNodesCards3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentRunNodesCards3";
 
 export const protectedRoutes: RouteObject[] = [
     {
@@ -219,8 +220,10 @@ export const protectedRoutes: RouteObject[] = [
                                     { path: "deploy-3/:id", element: <AddAiAgentDeploymentPage3 /> },
                                 ],
                             },
-                            { path: "logs-card-3/:id", element: <AiAgentLogCards3 /> },
-                            { path: "logs-table-3/:id", element: <AiAgentLogsTable3 /> },
+                            { path: "runs-3/:agentId", element: <AiAgentRunsCards3 /> },
+                            { path: "runs-3/:rundId/nodes/:agentId", element: <AiAgentRunNodesCards3 /> },
+
+                            { path: "runs-3/:rundId/node-logs/:nodeId/:agentId", element: <AiAgentLogsTable3 /> },
                         ],
                     },
                 ],

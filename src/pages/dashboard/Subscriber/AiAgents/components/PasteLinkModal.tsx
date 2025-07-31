@@ -11,6 +11,7 @@ interface ModalProps {
     onClose: () => void;
     onSubmit: (resp: { task_id: string }, type: string) => void;
     isEdit: boolean;
+    initialType?: 'Person Profile' | 'Business Profile';
 }
 
 const pasteSchema = z.object({
@@ -30,7 +31,7 @@ const DEFAULT_PROMPT = ``;
 
 
 
-export const PasteLinkModal: React.FC<ModalProps> = ({ onClose, onSubmit, open, isEdit }) => {
+export const PasteLinkModal: React.FC<ModalProps> = ({ onClose, onSubmit, open, isEdit, initialType }) => {
 
     const [extractData, { isLoading }] = useGetGoogleSheetDataMutation();
     const [submitting, setSubmitting] = useState(false);
@@ -46,7 +47,7 @@ export const PasteLinkModal: React.FC<ModalProps> = ({ onClose, onSubmit, open, 
             link: '',
             prompt: DEFAULT_PROMPT,
             autoClean: false,
-            type: 'Person Profile', // ✅ default is "Person Profile"
+            type: isEdit && initialType ? initialType : 'Person Profile',
         },
     });
 

@@ -10,7 +10,7 @@ import AiAgentAddImageModal from './components/AiAgentAddImageModal';
 import { useGetPresignedS3UrlMutation } from '@/store/api/masterDataApi';
 
 const avatarList = [
-    "https://proactifi.s3.us-east-1.amazonaws.com/user-photo-1/1750796707433-5058.jpg",
+    "https://proactifi.s3.us-east-1.amazonaws.com/chinese_man/1753871493942-2534.jpg",
     "https://proactifi.s3.us-east-1.amazonaws.com/user-photo-2/1750796676645-2301.jpg",
     "https://proactifi.s3.us-east-1.amazonaws.com/user-photo-3/1750796627849-1504.jpg",
     "https://proactifi.s3.us-east-1.amazonaws.com/user-photo-4/1750796575089-8232.jpg",
