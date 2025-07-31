@@ -257,6 +257,7 @@ const AddAiAgentWorkFlow1Page = () => {
                                         completedModal: ["SELECT_CHANNEL"],
                                         completedNodeId: 1,
                                         sourceModal: "SELECT_CHANNEL",
+                                        selectedChannel,
                                     },
                                 },
                             };
@@ -546,10 +547,9 @@ const AddAiAgentWorkFlow1Page = () => {
                     break;
 
                 // // 2️⃣ “Enrich With LinkedIn Insights” → sets selectedProfileFields & nodeRunId
-                // case "template_3_enrich_with_linkedIn_insights":
-                //     if (nd.selectedProfileFields) setSelectedProfileFields(nd.selectedProfileFields);
-                //     if (nd.nodeRunId) setNodeRunId(nd.nodeRunId);
-                //     break;
+                case "select_channel":
+                    if (nd.selectedChannel) setSelectedChannel(nd.selectedChannel);
+                    break;
 
                 // // 3️⃣ “Let AI Summarize & Score Company” → sets generatedPrompt, flowRunId & enrichedCompaniesFromAi
                 // case "template_3_let_ai_summarize_and_score_company":
