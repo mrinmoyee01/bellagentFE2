@@ -954,3 +954,9 @@ html.light {
 .introjs-button.introjs-disabled{
     @apply opacity-50 hover:dark:!bg-gray-700;
 }
+.text-wrap-force{
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    word-break: break-word;
+	    white-space: normal;
+}

@@ -13,6 +13,7 @@ interface ModalProps {
     onClose: () => void;
     onSubmit: (resp: { task_id: string }, type: string) => void;
     isEdit: boolean;
+    initialType?: 'Person Profile' | 'Business Profile';
 }
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
@@ -50,7 +51,7 @@ type FormValues = z.infer<typeof uploadSchema>;
 
 const DEFAULT_PROMPT = ``;
 
-const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit, isEdit }) => {
+const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit, isEdit, initialType }) => {
     const [getPresignedUrl] = useGetPresignedS3UrlMutation();
     const [uploading, setUploading] = useState(false);
     const [extractData, { isLoading: extracting }] = useGetGoogleSheetDataMutation();
@@ -62,7 +63,7 @@ const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit, isEd
         defaultValues: {
             prompt: DEFAULT_PROMPT,
             autoClean: false,
-            type: 'Person Profile', // ✅ default is "Person Profile"
+            type: isEdit && initialType ? initialType : 'Person Profile',
         },
     });
 

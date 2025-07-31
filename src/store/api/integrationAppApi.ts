@@ -37,6 +37,7 @@ export const integrationAppApi = apiSlice.injectEndpoints({
         method: API_INTEGRATION_APP_PATHS.CRM_SYNC_CALLBACK.method,
         body,
         skipToast: true,
+        timeout:300000
       }),
       transformResponse: (res: ApiResponse<any>) => {
         return res;

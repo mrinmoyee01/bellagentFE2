@@ -13,14 +13,23 @@ import type { ApiResponse } from "@/types";
 
 export const aiAgentApi = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
-        getAiAgents: builder.query<iAiAgent[], void>({
-            query: () => ({
-                url: API_AI_AGENT_PATHS.GET_ALL.path,
-                method: API_AI_AGENT_PATHS.GET_ALL.method,
-            }),
-            transformResponse: (res: ApiResponse<{data: iAiAgent[]}>) => {
+        getAiAgents: builder.query<
+            { data: iAiAgent[]; pagination: { total: number; page: number; limit: number; totalPages: number } },
+            { page?: number; limit?: number; search?: string; sortBy?: string; sortOrder?: "ASC" | "DESC" } // Modified: add sortBy & sortOrder types
+        >({
+            query: ({ page = 1, limit = 10, search, sortBy, sortOrder }) => {
+                let url = `${API_AI_AGENT_PATHS.GET_ALL.path}?page=${page}&limit=${limit}`;
+                if (search) url += `&search=${encodeURIComponent(search)}`;
+                if (sortBy) url += `&sortBy=${encodeURIComponent(sortBy)}`;      // Added
+                if (sortOrder) url += `&sortOrder=${encodeURIComponent(sortOrder)}`; // Added
+                return { url, method: API_AI_AGENT_PATHS.GET_ALL.method };
+            },
+            transformResponse: (res: ApiResponse<{ data: iAiAgent[]; pagination: any }>) => {
                 if (!res.success) throw new Error(res.message);
-                return res.data.data;
+                return {
+                    data: res.data.data,
+                    pagination: res.data.pagination,
+                };
             },
             providesTags: ["AiAgent"],
         }),
@@ -154,7 +163,7 @@ export const aiAgentApi = apiSlice.injectEndpoints({
                 if (!res.success) throw new Error(res.message);
                 return res.data;
             },
-            providesTags: (_res, _err, id) => [{ type: "AiAgent" as const, id}]
+            providesTags: (_res, _err, id) => [{ type: "AiAgent" as const, id }]
         })
     }),
 });

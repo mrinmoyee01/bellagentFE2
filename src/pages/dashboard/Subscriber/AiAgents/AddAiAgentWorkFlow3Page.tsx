@@ -13,7 +13,7 @@ import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
 import introJs from "intro.js";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 import { useGenerateCustomerTokenMutation, useCrmSyncCallbackMutation } from '@/store/api/integrationAppApi';
-import { useCreateAgentNodeMutation, useCheckFlowNodeRunStatusQuery, useGetAllNodesForAgentQuery } from '@/store/api/agentNodeApi';
+import { useCreateAgentNodeMutation, useCheckFlowNodeRunStatusQuery, useGetAllNodesForAgentQuery, useUpdateAgentNodeMutation } from '@/store/api/agentNodeApi';
 import MapCrmModal from './components/MapCrmModal';
 import { NODE_STATUS } from '@/helpers/constants';
 import { EnrichWithLinkedInInsightTableModal } from './components/EnrichWithLinkedInInsightTableModal';
@@ -29,6 +29,7 @@ import { toast } from "react-toastify";
 import UseCaseModal from './components/UseCaseModal';
 import GeneratePromptModal from './components/GeneratePromptModal';
 import { useLocation } from 'react-router-dom';
+import { useGetAiAgentQuery } from '@/store/api/aiAgentApi';
 
 
 const ALL_MODAL_TYPES = {
@@ -69,10 +70,12 @@ const AddAiAgentWorkFlow3Page = () => {
     const [, setGeneratedPrompt] = useState('')
     const isEdit = location.pathname.includes('/edit');
 
-
+    const { data: AgentData } = useGetAiAgentQuery(id!, {
+        skip: !id,
+    })
 
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
-    // const [updateAgentNode] = useUpdateAgentNodeMutation();
+    const [updateAgentNode] = useUpdateAgentNodeMutation();
 
     const { refetch: checkFlowNodeRunStatus } = useCheckFlowNodeRunStatusQuery(nodeRunId, { skip: !nodeRunId, });
     const { refetch: checkAiDataFetchStatus } = useCheckFlowNodeRunStatusQuery(aiDataSyncRunId, { skip: !aiDataSyncRunId, });
@@ -80,7 +83,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
 
     const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([])
-    const [dataType, setDataType] = useState('')
+    const [dataType, setDataType] = useState('Person Profile')
     const [customerToken, setCustomerToken] = useState('')
     const [crmData, setCrmData] = useState<Connection | undefined>()
     const [selectedCRM, setSelectedCRM] = useState('')
@@ -656,10 +659,11 @@ const AddAiAgentWorkFlow3Page = () => {
             />
 
 
-            <UploadGoogleSheet
+            {modal.type === ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET && <UploadGoogleSheet
                 open={modal.type === ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET}
                 onClose={() => setModal({})}
                 isEdit={isEdit}
+                initialType={dataType as 'Person Profile' | 'Business Profile'}
                 onSubmit={async (response, type) => {
                     setDataType(type)
                     setTaskProgress(0)
@@ -686,22 +690,25 @@ const AddAiAgentWorkFlow3Page = () => {
                         },
                     }
 
-                    // const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_loads_prospects")
-                    // if (existing) {
-                    //     await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-                    // } else {
-                    //     const resp: any = await createAgentNode(nodePayload).unwrap();
-                    //     setFlowRunId(resp.flowRunId);
-                    // }
-                    const resp: any = await createAgentNode(nodePayload).unwrap();
-                    setFlowRunId(resp.flowRunId);
+                    const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_loads_prospects")
+                    if (existing) {
+                        const resp: any = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                        setFlowRunId(resp.flowRunId);
+                    } else {
+                        const resp: any = await createAgentNode(nodePayload).unwrap();
+                        setFlowRunId(resp.flowRunId);
+                    }
+
+                    // const resp: any = await createAgentNode(nodePayload).unwrap();
+                    // setFlowRunId(resp.flowRunId);
                     await getAllNodes().unwrap();
                 }}
-            />
+            />}
 
 
-            <PasteLinkModal
+            {modal.type === ALL_MODAL_TYPES.PASTE_LINK && <PasteLinkModal
                 open={modal.type === ALL_MODAL_TYPES.PASTE_LINK}
+                initialType={dataType as 'Person Profile' | 'Business Profile'}
                 onClose={() => setModal({})}
                 isEdit={isEdit}
                 onSubmit={async (response, type) => {
@@ -730,19 +737,20 @@ const AddAiAgentWorkFlow3Page = () => {
                         },
                     }
 
-                    // const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_loads_prospects")
-                    // if (existing) {
-                    //     await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-                    // } else {
-                    //     const resp: any = await createAgentNode(nodePayload).unwrap();
-                    //     setFlowRunId(resp.flowRunId);
-                    // }
+                    const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_loads_prospects")
+                    if (existing) {
+                        const resp: any = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                        setFlowRunId(resp.flowRunId);
+                    } else {
+                        const resp: any = await createAgentNode(nodePayload).unwrap();
+                        setFlowRunId(resp.flowRunId);
+                    }
 
-                    const resp: any = await createAgentNode(nodePayload).unwrap();
-                    setFlowRunId(resp.flowRunId);
+                    // const resp: any = await createAgentNode(nodePayload).unwrap();
+                    // setFlowRunId(resp.flowRunId);
                     await getAllNodes().unwrap();
                 }}
-            />
+            />}
 
             <AutomateCrmDialog
                 options={allIntegrationChannels
@@ -792,7 +800,29 @@ const AddAiAgentWorkFlow3Page = () => {
                                     });
                                 });
                                 setPreviewLeadData(previewMatrix);
+                                setCompletedModals(prev => ({ ...prev, CONNECT_CRM: true }))
                                 setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS });
+                                const nodePayload = {
+                                    templateId,
+                                    agentId: id!,
+                                    nodeOrder: 1,
+                                    isActive: true,
+                                    nodeCatalogKey: "template_3_loads_prospects",
+                                    config: {
+                                        isRunTimeProcess: true,
+                                        nodeData: {
+                                            selectedUseCase,
+                                            completedModal: [ALL_MODAL_TYPES.CONNECT_CRM, ALL_MODAL_TYPES.USE_CASE, ALL_MODAL_TYPES.PREVIEW_LEADS],
+                                            sourceModal: ALL_MODAL_TYPES.CONNECT_CRM,
+                                            previewLeadData: previewMatrix,
+                                            completedNodeId: 1,
+                                        }
+                                    },
+                                }
+                                const resp: any = await createAgentNode(nodePayload).unwrap();
+                                setFlowRunId(resp.flowRunId);
+                                await getAllNodes().unwrap();
+
                             } catch (err) {
                                 console.error("Failed:", err);
                             } finally {
@@ -805,9 +835,10 @@ const AddAiAgentWorkFlow3Page = () => {
             />
 
 
-            <MannualEntryModal open={modal.type === ALL_MODAL_TYPES.MANNUAL_ENTRY}
+            {modal.type === ALL_MODAL_TYPES.MANNUAL_ENTRY && <MannualEntryModal open={modal.type === ALL_MODAL_TYPES.MANNUAL_ENTRY}
                 isEdit={isEdit}
                 onClose={() => setModal({})}
+                initialType={dataType as 'Person Profile' | 'Business Profile'}
                 onSubmit={async (previewLeadDataList, type) => {
                     setPreviewLeadData(previewLeadDataList)
                     setDataType(type)
@@ -832,20 +863,21 @@ const AddAiAgentWorkFlow3Page = () => {
                             }
                         },
                     }
-                    // const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_loads_prospects")
-                    // if (existing) {
-                    //     await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-                    // } else {
-                    //     const resp: any = await createAgentNode(nodePayload).unwrap();
-                    //     setFlowRunId(resp.flowRunId);
-                    // }
+                    const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_loads_prospects")
+                    if (existing) {
+                        const resp: any = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                        setFlowRunId(resp.flowRunId);
+                    } else {
+                        const resp: any = await createAgentNode(nodePayload).unwrap();
+                        setFlowRunId(resp.flowRunId);
+                    }
 
-                    const resp: any = await createAgentNode(nodePayload).unwrap();
-                    setFlowRunId(resp.flowRunId);
+                    // const resp: any = await createAgentNode(nodePayload).unwrap();
+                    // setFlowRunId(resp.flowRunId);
                     await getAllNodes().unwrap();
 
                 }}
-            />
+            />}
 
 
             {modal.type === ALL_MODAL_TYPES.PREVIEW_LEADS && <LeadPreviewModal
@@ -877,6 +909,7 @@ const AddAiAgentWorkFlow3Page = () => {
                             previewLeadDataList: previewLeadData,
                             isRunTimeProcess: true,
                             dataFetchType: 'user',
+                            flowRunId,
                             nodeData: {
                                 completedModal: [ALL_MODAL_TYPES.CANDIDATE_PROFILE_FIELDS],
                                 selectedProfileFields: config,
@@ -885,18 +918,19 @@ const AddAiAgentWorkFlow3Page = () => {
                             }
                         },
                     }
-                    // const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_enrich_with_linkedIn_insights")
-                    // if (existing) {
-                    //     await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-                    // } else {
-                    //     const resp: any = await createAgentNode(nodePayload).unwrap();
-                    //     setNodeRunId(resp.nodeRunId);
-                    //     setFlowRunId(resp.flowRunId);
-                    // }
+                    const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_enrich_with_linkedIn_insights")
+                    if (existing) {
+                        const resp: any = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                        setNodeRunId(resp.nodeRunId);
+                    } else {
+                        const resp: any = await createAgentNode(nodePayload).unwrap();
+                        setNodeRunId(resp.nodeRunId);
+                        // setFlowRunId(resp.flowRunId);
+                    }
 
-                    const resp: any = await createAgentNode(nodePayload).unwrap();
-                    setNodeRunId(resp.nodeRunId);
-                    setFlowRunId(resp.flowRunId);
+                    // const resp: any = await createAgentNode(nodePayload).unwrap();
+                    // setNodeRunId(resp.nodeRunId);
+                    // setFlowRunId(resp.flowRunId);
                     await getAllNodes().unwrap();
 
                     setTaskProgress(0);
@@ -921,6 +955,7 @@ const AddAiAgentWorkFlow3Page = () => {
                             previewLeadDataList: previewLeadData,
                             isRunTimeProcess: true,
                             dataFetchType: 'company',
+                            flowRunId,
                             nodeData: {
                                 completedModal: [ALL_MODAL_TYPES.COMPANY_PROFILE_FIELDS],
                                 selectedProfileFields: config,
@@ -930,17 +965,18 @@ const AddAiAgentWorkFlow3Page = () => {
                         },
                     }
 
-                    // const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_enrich_with_linkedIn_insights")
-                    // if (existing) {
-                    //     await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-                    // } else {
-                    //     const resp: any = await createAgentNode(nodePayload).unwrap();
-                    //     setNodeRunId(resp.nodeRunId);
-                    //     setFlowRunId(resp.flowRunId);
-                    // }
-                    const resp: any = await createAgentNode(nodePayload).unwrap();
-                    setNodeRunId(resp.nodeRunId);
-                    setFlowRunId(resp.flowRunId);
+                    const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_enrich_with_linkedIn_insights")
+                    if (existing) {
+                        const resp: any = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                        setNodeRunId(resp.nodeRunId);
+                    } else {
+                        const resp: any = await createAgentNode(nodePayload).unwrap();
+                        setNodeRunId(resp.nodeRunId);
+                        // setFlowRunId(resp.flowRunId);
+                    }
+                    // const resp: any = await createAgentNode(nodePayload).unwrap();
+                    // setNodeRunId(resp.nodeRunId);
+                    // setFlowRunId(resp.flowRunId);
                     await getAllNodes().unwrap();
 
                     setTaskProgress(0);
@@ -974,6 +1010,7 @@ const AddAiAgentWorkFlow3Page = () => {
                 onClose={() => setModal({})}
                 isEdit={isEdit}
                 selectedUseCase={selectedUseCase}
+                AiAgentName={AgentData?.name || ""}
                 onSubmit={async (prompt) => {
                     setGeneratedPrompt(prompt)
                     try {
@@ -1004,17 +1041,18 @@ const AddAiAgentWorkFlow3Page = () => {
                             },
                         }
 
-                        // const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_let_ai_summarize_and_score_company")
-                        // if (existing) {
-                        //     await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-                        // } else {
-                        //     const resp: any = await createAgentNode(nodePayload).unwrap();
-                        //     setAiDataSyncRunId(resp.nodeRunId);
-                        //     setFlowRunId(resp.flowRunId);
-                        // }
-                        const resp: any = await createAgentNode(nodePayload).unwrap();
-                        setAiDataSyncRunId(resp.nodeRunId);
-                        setFlowRunId(resp.flowRunId);
+                        const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_let_ai_summarize_and_score_company")
+                        if (existing) {
+                            const resp: any = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                            setAiDataSyncRunId(resp.nodeRunId);
+                        } else {
+                            const resp: any = await createAgentNode(nodePayload).unwrap();
+                            setAiDataSyncRunId(resp.nodeRunId);
+                            // setFlowRunId(resp.flowRunId);
+                        }
+                        // const resp: any = await createAgentNode(nodePayload).unwrap();
+                        // setAiDataSyncRunId(resp.nodeRunId);
+                        // setFlowRunId(resp.flowRunId);
                         await getAllNodes().unwrap();
 
 
@@ -1097,13 +1135,14 @@ const AddAiAgentWorkFlow3Page = () => {
                                 }
                             },
                         }
-                        // const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_sync_to_crm")
-                        // if (existing) {
-                        //     await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-                        // } else {
-                        //     await createAgentNode(nodePayload).unwrap();
-                        // }
-                        await createAgentNode(nodePayload).unwrap();
+                        const existing = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_sync_to_crm")
+                        if (existing) {
+                            await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                        } else {
+                            await createAgentNode(nodePayload).unwrap();
+                        }
+
+                        // await createAgentNode(nodePayload).unwrap();
                         await getAllNodes().unwrap();
                         setCompletedModals(prev => ({ ...prev, SYNC_CRM: true }))
                     } catch (err) {
