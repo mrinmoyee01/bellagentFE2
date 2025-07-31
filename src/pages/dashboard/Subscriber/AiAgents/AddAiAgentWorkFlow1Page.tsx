@@ -78,6 +78,7 @@ const AddAiAgentWorkFlow1Page = () => {
     const [evaluateLead, { data: leadEvaluation, isLoading: evaluatingLead }] = useEvaluateLeadMutation();
     const [customerToken, setCustomerToken] = useState("");
     const [selectedCRM, setSelectedCRM] = useState("");
+    const [crmActiveConnection, setCrmActiveConnection] = useState<any>(null);
 
     const [selectedChannel, setSelectedChannel] = useState<string>("");
     const [channelError, setChannelError] = useState<string | null>(null);
@@ -696,6 +697,7 @@ const AddAiAgentWorkFlow1Page = () => {
                                                 nodeData: {
                                                     completedModal: ["CRM_AUTOMATION"],
                                                     completedNodeId: 3,
+                                                    active,
                                                 },
                                             },
                                         };
@@ -705,6 +707,7 @@ const AddAiAgentWorkFlow1Page = () => {
                                         } else {
                                             await createAgentNode(nodePayload).unwrap();
                                         }
+                                        setCrmActiveConnection(active);
                                         await getAllNodes().unwrap();
                                         const { token } = await generateToken({ customerId: id! }).unwrap();
                                         await evaluateLead({ prompt: updatedPrompt }).unwrap();
@@ -766,24 +769,36 @@ const AddAiAgentWorkFlow1Page = () => {
                 lead={{ name: "John Doe", sourceChannel: "WhatsApp", qualificationScore: 30, identifier: "+1 888 222 9999", summary: "" }}
             />
 
-            <ConfirmationModal
-                open={false}
-                title="Confirm Delete"
-                description="Are you sure you want to delete this node?"
-                confirmText="Confirm"
-                cancelText="Cancel"
-                loading={false}
-                onConfirm={() => {}}
-                onCancel={() => {}}
-            />
-
             {dialogStates.mapCrmData && leadEvaluation?.lead_data && (
                 <MapCrmModal1
                     customerToken={customerToken}
                     selectedCRM={selectedCRM}
                     open={dialogStates.mapCrmData}
                     onClose={() => {}}
-                    onSubmit={() => {}}
+                    onSubmit={async (mapping) => {
+                        const nodePayload = {
+                            templateId,
+                            agentId: id!,
+                            nodeOrder: 3,
+                            isActive: true,
+                            nodeCatalogKey: "crm_sync", //"key": "crm_sync",
+                            config: {
+                                active: crmActiveConnection,
+                                mapping,
+                                nodeData: {
+                                    completedModal: ["CRM_AUTOMATION"],
+                                    completedNodeId: 3,
+                                    mapping,
+                                    active: crmActiveConnection,
+                                },
+                            },
+                        };
+                        const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "crm_sync");
+                        if (existing) {
+                            await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                            await getAllNodes().unwrap();
+                        }
+                    }}
                     selectionType={"Business Profile"}
                     data={leadEvaluation.lead_data}
                 />
