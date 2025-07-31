@@ -14,7 +14,6 @@ import {
   DialogActions,
   IconButton,
 } from "@mui/material";
-import AdminLayout from "@/components/layouts/DashboardLayout/AdminSideNavbar";
 import {
   useGetRolesQuery,
   useCreateRoleMutation,
@@ -131,11 +130,11 @@ const RolePage = () => {
   };
 
   return (
-    <AdminLayout>
+    <>
       <Typography variant="h4" gutterBottom>
         Role Management
       </Typography>
-      
+
       <Box display="flex" justifyContent="flex-end" mb={2}>
         <Button onClick={() => { setSelectedRole(null); setShowModal(true); }}>
           Create Role
@@ -207,7 +206,7 @@ const RolePage = () => {
           availablePermissions={groupedPermissions}
         />
       )}
-    </AdminLayout>
+    </>
   );
 };
 

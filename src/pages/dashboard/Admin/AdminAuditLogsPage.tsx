@@ -1,5 +1,4 @@
 import { Typography, Box } from "@mui/material";
-import AdminLayout from "@/components/layouts/DashboardLayout/AdminSideNavbar";
 
 const AuditLogsPage = () => {
   // ✅ Mocked Audit Logs
@@ -12,7 +11,7 @@ const AuditLogsPage = () => {
   ];
 
   return (
-    <AdminLayout>
+    <>
       <Typography variant="h4" gutterBottom>
         Audit Logs
       </Typography>
@@ -41,7 +40,7 @@ const AuditLogsPage = () => {
           </table>
         )}
       </Box>
-    </AdminLayout>
+    </>
   );
 };
 

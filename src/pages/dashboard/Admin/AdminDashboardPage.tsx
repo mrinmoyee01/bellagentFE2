@@ -13,7 +13,6 @@ import {
   useTheme,
 } from "@mui/material";
 import { Users, ShoppingCart, Package, DollarSign } from "lucide-react";
-import AdminLayout from "@/components/layouts/DashboardLayout/AdminSideNavbar";
 
 export default function AdminDashboardPage() {
   const theme = useTheme();
@@ -32,11 +31,11 @@ export default function AdminDashboardPage() {
   ];
 
   return (
-    <AdminLayout title="Dynamic" showLogout={true}>
+    <>
       <Typography variant="h4" gutterBottom>
         Admin Dashboard
       </Typography>
-      
+
       <Grid container spacing={2}>
         {stats.map(({ icon, label, value }) => (
           <Grid key={label} size={{ xs: 12, sm: 6, md: 3 }}>
@@ -96,6 +95,6 @@ export default function AdminDashboardPage() {
           </Table>
         </TableContainer>
       </Box>
-    </AdminLayout>
+    </>
   );
 }

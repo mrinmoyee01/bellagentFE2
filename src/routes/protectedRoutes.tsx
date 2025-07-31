@@ -1,3 +1,4 @@
+
 import { Navigate, type RouteObject } from "react-router-dom";
 import AuthMiddleware from "@/middleware/AuthMiddleware.tsx";
 import { lazyLoader } from "@/hocs/lazyLoader.tsx";
@@ -28,11 +29,14 @@ export const protectedRoutes: RouteObject[] = [
                 index: true,
                 element: <Navigate to="/dashboard/subscriber" replace />
             },
-            // MOVE complete-profile to TOP LEVEL to avoid outlet conflicts
+            // Top-level complete-profile route (no layout conflicts)
             {
                 path: "complete-profile",
-                element: <ProfileCompletionCheck> <CompleteProfileWizard /> </ProfileCompletionCheck>
+                element: <ProfileCompletionCheck>
+                    <CompleteProfileWizard />
+                </ProfileCompletionCheck>
             },
+            // Manager route
             {
                 path: "manager",
                 element: lazyLoader(
@@ -41,6 +45,7 @@ export const protectedRoutes: RouteObject[] = [
                         withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                 )
             },
+            // Admin routes with proper outlet
             {
                 path: "admin",
                 element: <AdminOutlet />,
@@ -103,6 +108,7 @@ export const protectedRoutes: RouteObject[] = [
                     },
                 ],
             },
+            // Subscriber routes with proper outlet
             {
                 path: "subscriber",
                 element: <SubscriberOutlet />,
@@ -147,7 +153,7 @@ export const protectedRoutes: RouteObject[] = [
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         )
                     },
-                    // REMOVED complete-profile from here since it's now at top level
+                    // AI Agents routes
                     {
                         path: "ai-agents",
                         children: [
@@ -224,6 +230,7 @@ export const protectedRoutes: RouteObject[] = [
                     },
                 ],
             },
+            // Catch-all redirect
             { path: "*", element: <Navigate to={pagePaths.dashboard.root} replace /> },
         ],
     },

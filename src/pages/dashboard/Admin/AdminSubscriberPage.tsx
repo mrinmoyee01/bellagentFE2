@@ -1,7 +1,6 @@
 // AdminSubscriberPage.tsx
 import { Typography, Box, Paper } from "@mui/material";
 import { Users, Activity, TrendingUp, Calendar } from "lucide-react";
-import AdminLayout from "@/components/layouts/DashboardLayout/AdminSideNavbar";
 
 const AdminSubscriberPage = () => {
   // Sample subscriber stats
@@ -33,7 +32,7 @@ const AdminSubscriberPage = () => {
   ];
 
   return (
-    <AdminLayout>
+    <>
       <Typography variant="h4" gutterBottom>
         Subscriber Management
       </Typography>
@@ -76,7 +75,7 @@ const AdminSubscriberPage = () => {
             </Typography>
           </Paper>
         </Box>
-        
+
         <Box sx={{ flex: '1 1 300px', minWidth: '300px' }}>
           <Paper elevation={2} sx={{ p: 3, height: 400 }}>
             <Typography variant="h6" gutterBottom>
@@ -85,7 +84,7 @@ const AdminSubscriberPage = () => {
             <Typography color="text.secondary" paragraph>
               Latest subscriber actions and engagement metrics.
             </Typography>
-            
+
             <Box sx={{ mt: 2 }}>
               {[1, 2, 3, 4].map((item) => (
                 <Box key={item} sx={{ py: 1, borderBottom: '1px solid #eee' }}>
@@ -101,7 +100,7 @@ const AdminSubscriberPage = () => {
           </Paper>
         </Box>
       </Box>
-    </AdminLayout>
+    </>
   );
 };
 

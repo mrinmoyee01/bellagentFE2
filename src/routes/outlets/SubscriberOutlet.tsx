@@ -1,4 +1,3 @@
-// SubscriberOutlet.tsx
 import { Outlet, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -15,6 +14,7 @@ export const SubscriberOutlet = () => {
     const {
         data: response,
         isLoading,
+        error
     } = useGetMeQuery(undefined, {
         skip: !token,
     });
@@ -32,14 +32,14 @@ export const SubscriberOutlet = () => {
             
             setHasCheckedAuth(true);
 
-            // Handle profile not found FIRST - redirect to top-level route
+            // Handle profile not found - redirect to complete-profile
             if (!success && status === 'PROFILE_NOT_FOUND') {
                 console.log('Subscriber: Profile not found, redirecting to complete profile');
                 navigate('/dashboard/complete-profile', { replace: true });
                 return;
             }
 
-            // If successful response with user data
+            // Handle successful response
             if (success && user) {
                 // Check if admin user accidentally ended up here
                 if ((user.isAdmin || user.role === 'admin') && !window.location.pathname.startsWith('/dashboard/admin')) {
@@ -57,8 +57,19 @@ export const SubscriberOutlet = () => {
         }
     }, [response, navigate, token, hasCheckedAuth]);
 
+    useEffect(() => {
+        if (error && !hasCheckedAuth) {
+            setHasCheckedAuth(true);
+            const errorStatus = (error as any)?.status;
+            if (errorStatus === 401 || errorStatus === 403) {
+                navigate('/auth/login', { replace: true });
+            }
+        }
+    }, [error, navigate, hasCheckedAuth]);
+
+    // Show loading while checking authentication
     if (isLoading || !hasCheckedAuth) {
-        return <SectionLazyLoader/>;
+        return <SectionLazyLoader />;
     }
 
     return (

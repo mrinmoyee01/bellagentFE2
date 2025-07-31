@@ -1,4 +1,3 @@
-// AdminOutlet.tsx
 import { Outlet, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -33,14 +32,14 @@ export const AdminOutlet = () => {
             
             setHasCheckedAuth(true);
             
-            // Handle profile not found FIRST - redirect to top-level route
+            // Handle profile not found - redirect to complete-profile
             if (!success && status === 'PROFILE_NOT_FOUND') {
                 console.log('Admin: Profile not found, redirecting to complete profile');
                 navigate('/dashboard/complete-profile', { replace: true });
                 return;
             }
 
-            // If successful response with user data
+            // Handle successful response
             if (success && user) {
                 // Check admin permissions
                 if (!user.isAdmin && user.role !== 'admin') {
@@ -68,8 +67,9 @@ export const AdminOutlet = () => {
         }
     }, [error, navigate, hasCheckedAuth]);
 
+    // Show loading while checking authentication
     if (isLoading || !hasCheckedAuth) {
-        return <SectionLazyLoader/>;
+        return <SectionLazyLoader />;
     }
 
     return (

@@ -1,13 +1,12 @@
 import { Typography, Box, Paper, Divider } from "@mui/material";
-import AdminLayout from "@/components/layouts/DashboardLayout/AdminSideNavbar";
 
 const SettingPage = () => {
   return (
-    <AdminLayout>
+    <>
       <Typography variant="h4" gutterBottom>
         Settings
       </Typography>
-      
+
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         {/* General Settings */}
         <Paper elevation={2} sx={{ p: 3 }}>
@@ -51,7 +50,7 @@ const SettingPage = () => {
           </Typography>
         </Paper>
       </Box>
-    </AdminLayout>
+    </>
   );
 };
 
