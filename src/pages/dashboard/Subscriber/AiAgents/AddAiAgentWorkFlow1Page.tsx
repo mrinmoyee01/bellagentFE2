@@ -24,7 +24,7 @@ import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 // import { useGetConnectorChannelsQuery } from '@/store/api/connectorChannelApi';
 // import { useGetTemplateAppsByTemplateQuery } from '@/store/api/templateAppApi';
 import { useGenerateCustomerTokenMutation } from "@/store/api/integrationAppApi";
-import { useCreateAgentNodeMutation, useGetAllNodesForAgentQuery } from "@/store/api/agentNodeApi";
+import { useCreateAgentNodeMutation, useGetAllNodesForAgentQuery, useUpdateAgentNodeMutation } from "@/store/api/agentNodeApi";
 // import MapCrmModal from './components/MapCrmModal';
 import { NODE_STATUS, predefinedCustomChannels } from "@/helpers/constants";
 import { toast } from "react-toastify";
@@ -38,14 +38,40 @@ const template1ChannelKeys = [
     "website_chatbot",
 ];
 
+const ALL_MODAL_TYPES = {
+    USE_CASE: "USE_CASE",
+    PASTE_LINK: "PASTE_LINK",
+    MANNUAL_ENTRY: "MANNUAL_ENTRY",
+    UPLOAD_GOOGLE_SHEET: "UPLOAD_GOOGLE_SHEET",
+    CONNECT_CRM: "CONNECT_CRM",
+
+    PREVIEW_LEADS: "PREVIEW_LEADS",
+    CANDIDATE_PROFILE_FIELDS: "CANDIDATE_PROFILE_FIELDS",
+    COMPANY_PROFILE_FIELDS: "COMPANY_PROFILE_FIELDS",
+
+    COMPANY_LIST_TABLE_WITH_DETAILS: "COMPANY_LIST_TABLE_WITH_DETAILS",
+    GENERATE_PROMPT: "GENERATE_PROMPT",
+    SCORING_WITH_AI: "SCORING_WITH_AI",
+
+    SYNC_CRM: "SYNC_CRM",
+    MAP_WITH_CRM: "MAP_WITH_CRM",
+
+    PROGRESS_LOADER: "PROGRESS_LOADER",
+} as const;
+
+export type ModalTypes = (typeof ALL_MODAL_TYPES)[keyof typeof ALL_MODAL_TYPES];
+
 const AddAiAgentWorkFlow1Page = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const templateId = new URLSearchParams(location.search).get("templateId")!;
     const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
+    const [updateAgentNode] = useUpdateAgentNodeMutation();
     const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([]);
-    const { refetch: getAllNodes, data: _allAgentNodes } = useGetAllNodesForAgentQuery(id!, { skip: !id });
+    const { refetch: getAllNodes, data: allAgentNodes } = useGetAllNodesForAgentQuery(id!, { skip: !id });
+    const isEdit = location.pathname.includes("/edit");
+    const [modal, setModal] = useState<{ type?: ModalTypes; data?: any }>({});
 
     const [selectedChannel, setSelectedChannel] = useState<string>("");
     const [channelError, setChannelError] = useState<string | null>(null);
@@ -65,6 +91,26 @@ const AddAiAgentWorkFlow1Page = () => {
         qualified: false,
         deployment: false,
         mapCrmData: false,
+    });
+
+    const [completedModals, setCompletedModals] = useState<{ [K in ModalTypes]: boolean }>({
+        PASTE_LINK: false,
+        MANNUAL_ENTRY: false,
+        UPLOAD_GOOGLE_SHEET: false,
+        CONNECT_CRM: false,
+        USE_CASE: false,
+
+        PREVIEW_LEADS: false,
+        COMPANY_PROFILE_FIELDS: false,
+        CANDIDATE_PROFILE_FIELDS: false,
+
+        COMPANY_LIST_TABLE_WITH_DETAILS: false,
+        GENERATE_PROMPT: false,
+        SCORING_WITH_AI: false,
+
+        SYNC_CRM: false,
+        MAP_WITH_CRM: false,
+        PROGRESS_LOADER: false,
     });
 
     const nodeStatusRef = useRef(nodeStatus);
@@ -209,7 +255,7 @@ const AddAiAgentWorkFlow1Page = () => {
                     const active = conns.items.find((c) => !c.disconnected);
                     if (active) {
                         try {
-                            await createAgentNode({
+                            const nodePayload = {
                                 templateId,
                                 agentId: id!,
                                 nodeOrder: 1,
@@ -217,14 +263,20 @@ const AddAiAgentWorkFlow1Page = () => {
                                 nodeCatalogKey: "select_channel", //"key": "select_channel",
                                 config: {
                                     active,
-                                    isRunTimeProcess: false,
                                     nodeData: {
                                         completedModal: ["SELECT_CHANNEL"],
                                         completedNodeId: 1,
                                         sourceModal: "SELECT_CHANNEL",
                                     },
                                 },
-                            }).unwrap();
+                            };
+
+                            const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_loads_prospects");
+                            if (existing) {
+                                await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                            } else {
+                                await createAgentNode(nodePayload).unwrap();
+                            }
                             await getAllNodes();
                             handleDialogSubmit("inputChannel");
                             setNodes((prevNodes) =>
@@ -462,6 +514,87 @@ const AddAiAgentWorkFlow1Page = () => {
             document.head.removeChild(style);
         };
     }, [loading]);
+
+    useEffect(() => {
+        if (!allAgentNodes?.length) return;
+
+        //marking completed modals as completed
+        // const completedFromApi = allAgentNodes.flatMap(n => n.config?.nodeData?.completedModal || []);
+        // setCompletedModals(prev => {
+        //     const next = { ...prev };
+        //     completedFromApi.forEach(modalType => {
+        //         if (modalType in next) next[modalType as keyof typeof next] = true;
+        //     });
+        //     return next;
+        // });
+
+        const completedSteps = new Set<number>(allAgentNodes.map((n) => n.config?.nodeData?.completedNodeId));
+
+        setNodes((nodes) =>
+            nodes.map((node) => {
+                const step = Number(node.id);
+                return {
+                    ...node,
+                    data: {
+                        ...node.data,
+                        status: completedSteps.has(step) ? NODE_STATUS.COMPLETED : step < 5 ? NODE_STATUS.PENDING : undefined,
+                    },
+                };
+            })
+        );
+
+        allAgentNodes.forEach((apiNode) => {
+            const nd = apiNode.config?.nodeData;
+            if (!nd) return;
+
+            switch (
+                apiNode.nodeCatalog.key
+                // 1️⃣ “Loads Prospects” → sets dataType, previewLeadData & selectedUseCase
+                // case "template_3_loads_prospects":
+                //     if (nd.dataType) setDataType(nd.dataType);
+                //     if (nd.previewLeadData) setPreviewLeadData(nd.previewLeadData);
+                //     if (nd.selectedUseCase) setSelectedUseCase(nd.selectedUseCase);
+                //     break;
+
+                // // 2️⃣ “Enrich With LinkedIn Insights” → sets selectedProfileFields & nodeRunId
+                // case "template_3_enrich_with_linkedIn_insights":
+                //     if (nd.selectedProfileFields) setSelectedProfileFields(nd.selectedProfileFields);
+                //     if (nd.nodeRunId) setNodeRunId(nd.nodeRunId);
+                //     break;
+
+                // // 3️⃣ “Let AI Summarize & Score Company” → sets generatedPrompt, flowRunId & enrichedCompaniesFromAi
+                // case "template_3_let_ai_summarize_and_score_company":
+                //     if (nd.prompt) setGeneratedPrompt(nd.prompt);
+                //     if (nd.flowRunId) setFlowRunId(nd.flowRunId);
+                //     if (nd.enrichedCompaniesFromAi) setEnrichedCompaniesFromAi(nd.enrichedCompaniesFromAi);
+                //     if (nd.nodeRunId) setAiDataSyncRunId(nd.nodeRunId);
+                //     break;
+
+                // // 4️⃣ “Sync to CRM” → sets crmData, selectedCRM, mapping & customerToken
+                // case "template_3_sync_to_crm":
+                //     if (nd.crmData) setCrmData(nd.crmData);
+                //     if (nd.crm) setSelectedCRM(nd.crm);
+                //     if (nd.mapping) setMapping(nd.mapping);
+                //     break;
+
+                // default:
+                //     break;
+            ) {
+            }
+        });
+
+        const firstStepNode = allAgentNodes.find((n) => n.config?.nodeData?.completedNodeId === 1);
+        if (!firstStepNode) return;
+        const sourceModal = firstStepNode?.config?.nodeData?.sourceModal;
+        if (
+            isEdit &&
+            !completedModals.PASTE_LINK &&
+            !completedModals.UPLOAD_GOOGLE_SHEET &&
+            !completedModals.MANNUAL_ENTRY &&
+            !completedModals.CONNECT_CRM
+        )
+            setModal({ type: sourceModal });
+    }, [allAgentNodes]);
 
     return (
         <ReactFlowProvider>
