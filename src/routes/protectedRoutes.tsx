@@ -8,14 +8,10 @@ import { PROTECTED_PAGE_META } from "@/configs/meta.ts";
 import type { JSX } from "react";
 import { AdminOutlet } from "@/routes/outlets/AdminOutlet.tsx";
 import { SubscriberOutlet } from "@/routes/outlets/SubscriberOutlet.tsx";
-import AdminDashboardPage from "@/pages/dashboard/Admin/AdminDashboardPage";
 import CompleteProfileWizard from "@/pages/dashboard/Subscriber/CompleteProfilePage";
 import { ProfileCompletionCheck } from "@/middleware/ProfileCompletionCheck";
 import AddAiAgentDeploymentPage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentDeploymentPage";
 import AddAiAgentDeploymentPage3 from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentDeploymentPage3";
-import RolePage from "@/pages/role/rolePage";
-import UserPage from "@/pages/user/userPage";
-import AuditLogsPage from "@/pages/auditLogs/auditLogsPage";
 import AddAiAgentWorkFlow1Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow1Page";
 import AddAiAgentWorkFlow3Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow3Page";
 import AiAgentLogCards3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentLogCards3";
@@ -45,20 +41,60 @@ export const protectedRoutes: RouteObject[] = [
                 children: [
                     {
                         index: true,
-                        element: <AdminDashboardPage />
+                        element: lazyLoader(
+                            () => import("@/pages/dashboard/Admin/AdminDashboardPage"),
+                            (Comp: React.ComponentType<any>) =>
+                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        )
                     },
                     // add more admin-only pages
                     {
                         path: "roles",
-                        element: <RolePage />
+                        element: lazyLoader(
+                            () => import("@/pages/dashboard/Admin/AdminRolePage"),
+                            (Comp: React.ComponentType<any>) =>
+                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        )
                     },
                     {
                         path: "users",
-                        element: <UserPage />
+                        element: lazyLoader(
+                            () => import("@/pages/dashboard/Admin/AdminUserPage"),
+                            (Comp: React.ComponentType<any>) =>
+                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        )
                     },
                     {
                         path: "audit-logs",
-                        element: <AuditLogsPage />
+                        element: lazyLoader(
+                            () => import("@/pages/dashboard/Admin/AdminAuditLogsPage"),
+                            (Comp: React.ComponentType<any>) =>
+                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        )
+                    },
+                    {
+                        path: "settings",
+                        element: lazyLoader(
+                            () => import("@/pages/dashboard/Admin/AdminSettingPage"),
+                            (Comp: React.ComponentType<any>) =>
+                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        )
+                    },
+                    {
+                        path: "managers",
+                        element: lazyLoader(
+                            () => import("@/pages/dashboard/Admin/AdminManagerPage"),
+                            (Comp: React.ComponentType<any>) =>
+                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        )
+                    },
+                    {
+                        path: "managers",
+                        element: lazyLoader(
+                            () => import("@/pages/dashboard/Admin/AdminManagerPage"),
+                            (Comp: React.ComponentType<any>) =>
+                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        )
                     },
                 ],
             },
