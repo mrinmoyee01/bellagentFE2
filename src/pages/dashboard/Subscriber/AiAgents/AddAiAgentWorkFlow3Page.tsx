@@ -1058,8 +1058,8 @@ const AddAiAgentWorkFlow3Page = () => {
                                 const active = conns.items.find((c) => !c.disconnected);
                                 if (active) {
                                     setCrmData(active);
-                                    setSelectedCRM(active.integration?.key || "");
                                     setModal({ type: ALL_MODAL_TYPES.MAP_WITH_CRM });
+                                    setSelectedCRM(active.integration?.key || "");
                                     const { token } = await generateToken({ customerId: id! }).unwrap();
                                     setCustomerToken(token);
                                 }

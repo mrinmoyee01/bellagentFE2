@@ -29,6 +29,7 @@ import { useCreateAgentNodeMutation, useGetAllNodesForAgentQuery, useUpdateAgent
 import { NODE_STATUS, predefinedCustomChannels } from "@/helpers/constants";
 import { toast } from "react-toastify";
 import { useEvaluateLeadMutation } from "@/store/api/aiApisViaBackend";
+import MapCrmModal1 from "./components/MapCrmModal1";
 
 const template1ChannelKeys = [
     "whatsapp",
@@ -74,7 +75,9 @@ const AddAiAgentWorkFlow1Page = () => {
     const isEdit = location.pathname.includes("/edit");
     const [modal, setModal] = useState<{ type?: ModalTypes; data?: any }>({});
     const [updatedPrompt, setUpdatedPrompt] = useState("");
-    const [evaluateLead, { isLoading: evaluatingLead }] = useEvaluateLeadMutation();
+    const [evaluateLead, { data: leadEvaluation, isLoading: evaluatingLead }] = useEvaluateLeadMutation();
+    const [customerToken, setCustomerToken] = useState("");
+    const [selectedCRM, setSelectedCRM] = useState("");
 
     const [selectedChannel, setSelectedChannel] = useState<string>("");
     const [channelError, setChannelError] = useState<string | null>(null);
@@ -122,6 +125,7 @@ const AddAiAgentWorkFlow1Page = () => {
 
     const fetchToken = useCallback(async (): Promise<string> => {
         const { token } = await generateToken({ customerId: id! }).unwrap();
+        setCustomerToken(token);
         return token;
     }, [id]);
 
@@ -589,7 +593,7 @@ const AddAiAgentWorkFlow1Page = () => {
                     </button>
                 </div> */}
             </div>
-            {loadingToken || creatingAgentNode ? (
+            {loadingToken || creatingAgentNode || evaluatingLead ? (
                 <div className="min-h-[400px] flex items-center justify-center">
                     <SectionLazyLoader />
                 </div>
@@ -702,8 +706,11 @@ const AddAiAgentWorkFlow1Page = () => {
                                             await createAgentNode(nodePayload).unwrap();
                                         }
                                         await getAllNodes().unwrap();
-                                        const resp = await evaluateLead({ prompt: updatedPrompt }).unwrap();
-                                        console.log(resp);
+                                        const { token } = await generateToken({ customerId: id! }).unwrap();
+                                        await evaluateLead({ prompt: updatedPrompt }).unwrap();
+                                        setSelectedCRM(active.integration?.key || "");
+                                        setCustomerToken(token);
+                                        setDialogStates((d) => ({ ...d, mapCrmData: true }));
                                     } catch (err) {
                                         console.error("❌ Failed to create agent node:", err);
                                     }
@@ -770,7 +777,17 @@ const AddAiAgentWorkFlow1Page = () => {
                 onCancel={() => {}}
             />
 
-            {/* <MapCrmModal open={dialogStates.mapCrmData} onClose={() => setDialogStates((d) => ({ ...d, mapCrmData: false }))} onSubmit={() => { }} /> */}
+            {dialogStates.mapCrmData && leadEvaluation?.lead_data && (
+                <MapCrmModal1
+                    customerToken={customerToken}
+                    selectedCRM={selectedCRM}
+                    open={dialogStates.mapCrmData}
+                    onClose={() => {}}
+                    onSubmit={() => {}}
+                    selectionType={"Business Profile"}
+                    data={leadEvaluation.lead_data}
+                />
+            )}
         </ReactFlowProvider>
     );
 };

@@ -17,14 +17,14 @@ interface ExtractedValues {
     lead_score: number;
 }
 
-interface LeadData {
+export interface LeadData {
     qualification_status: string;
     confidence_score: number;
     summary: string[];
     extracted_values: ExtractedValues;
 }
 
-interface evaluateLeadOutPut {
+export interface evaluateLeadOutPut {
     status: string;
     lead_data: LeadData;
 }

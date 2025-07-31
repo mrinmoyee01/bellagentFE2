@@ -5,6 +5,7 @@ import { useForm, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "react-toastify";
+import type { LeadData } from "@/store/api/aiApisViaBackend";
 
 // Zod schema for HubSpot field creation
 const hubspotSchema = z.object({
@@ -79,24 +80,10 @@ interface CompanyField {
     value: string | number | any[];
 }
 
-interface Lead {
-    status: string;
-    lead_data: {
-        qualification_status: boolean;
-        company_data: CompanyField[];
-    };
-}
-
-interface IncomingData {
-    status: string;
-    examples: Record<string, string | number>;
-    enriched_companies: Lead[];
-}
-
 interface MapCrmModalProps {
     open: boolean;
     selectedCRM: string;
-    data: IncomingData;
+    data: LeadData;
     onClose: () => void;
     onSubmit: (syncDataSet: Record<string, string>) => void;
     selectionType: string;
@@ -280,11 +267,13 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, dat
     }));
 
     // incoming example fields to map
-    const fields =
-        data.enriched_companies[0]?.lead_data.company_data.map((field) => ({
-            ...field,
-            value: data.examples[field.key] ?? "",
-        })) || [];
+    const fields: CompanyField[] = Object.entries(data.extracted_values).map(([key, val]) => ({
+        key,
+        label: key,
+        // ansType: typeof val as "string" | "number" | "boolean",
+        ansType: typeof val,
+        value: val,
+    }));
 
     const handleSelect = (fieldKey: string, value: string) => {
         setErrorMsg("");
@@ -522,6 +511,7 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, dat
                                 {fields.length > 0 ? (
                                     fields.map(({ key, label, value, ansType }) => {
                                         const selectedValues = Object.values(mapping).filter((v) => v);
+                                        // const typeOptions = options.filter((opt) => opt.fieldType === ansType);
                                         const typeOptions = options.filter((opt) => opt.fieldType === ansType);
                                         const fieldOptions = typeOptions.filter(
                                             (opt) => opt.value === mapping[key] || !selectedValues.includes(opt.value)
