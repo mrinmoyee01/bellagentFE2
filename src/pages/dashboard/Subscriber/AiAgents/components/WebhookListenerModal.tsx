@@ -2,83 +2,54 @@ import { Dialog, DialogTitle, DialogContent } from '@mui/material';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useState } from 'react';
-import { useUploadKnowledgeBaseDataMutation, } from '@/store/api/aiApis';
-// import { Info } from 'lucide-react';
+import { useState } from 'react';
 
 interface ModalProps {
     open: boolean;
     onClose: () => void;
-    onSubmit: (resp: { task_id: string }) => void;
+    onSubmit: (resp: any) => void;
+    webhookLink?: string; 
 }
 
 const pasteSchema = z.object({
     link: z
         .string()
         .nonempty('Link is required')
-        .url('Enter a valid URL'),
-    prompt: z
-        .string(),
-    // .min(1, 'Prompt is required'),
-    autoClean: z.boolean(),
-    type: z.enum(['Person Profile', 'Business Profile']),
+        .url('Enter a valid URL')
 });
 type FormValues = z.infer<typeof pasteSchema>;
 
-const DEFAULT_PROMPT = ``;
 
 
 
-export const WebhookListenerModal: React.FC<ModalProps> = ({ onClose, onSubmit, open }) => {
 
-    const [extractData, { isLoading }] = useUploadKnowledgeBaseDataMutation();
+export const WebhookListenerModal: React.FC<ModalProps> = ({ onClose, onSubmit, open, webhookLink  }) => {
+
+    // const [extractData, { isLoading }] = useUploadKnowledgeBaseDataMutation();
     const [submitting, setSubmitting] = useState(false);
 
     const {
         register,
         handleSubmit,
-        setValue, watch,
         formState: { errors },
     } = useForm<FormValues>({
         resolver: zodResolver(pasteSchema),
         defaultValues: {
-            link: '',
-            prompt: DEFAULT_PROMPT,
-            autoClean: false,
-            type: 'Person Profile', // ✅ default is "Person Profile"
+            link: webhookLink,
         },
     });
-
-    // Watch for autoClean toggle and clear prompt if true
-    const autoClean = watch('autoClean');
-
-    useEffect(() => {
-        if (autoClean) {
-            setValue('prompt', '');
-        } else {
-            setValue('prompt', DEFAULT_PROMPT);
-        }
-    }, [autoClean, setValue]);
 
 
     const onFormSubmit = handleSubmit(async (data) => {
         setSubmitting(true);
         try {
-            // Call the extract-api with link and prompt
-            const response = await extractData({
-                link: data.link,
-            }).unwrap();
-
-            // Pass back the company list
-            onSubmit(response);
-            // onClose();
+            onSubmit({ link: data.link });
         } catch (err) {
-            console.error('Extraction error', err);
-            // Optionally show toast here
+            console.error('Error:', err);
         } finally {
             setSubmitting(false);
         }
-    });
+        });
 
     return (
         <Dialog
@@ -106,7 +77,8 @@ export const WebhookListenerModal: React.FC<ModalProps> = ({ onClose, onSubmit, 
                                 {...register('link')}
                                 type="text"
                                 placeholder="Paste URL here"
-                                disabled={submitting || isLoading}
+                                disabled={submitting }
+                                readOnly
                                 className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 
         
                                     appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"/>
@@ -127,3 +99,5 @@ export const WebhookListenerModal: React.FC<ModalProps> = ({ onClose, onSubmit, 
         </Dialog>
     )
 }
+
+

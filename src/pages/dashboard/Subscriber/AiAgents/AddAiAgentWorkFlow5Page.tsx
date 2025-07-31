@@ -1,21 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {  useParams } from 'react-router-dom';
+import {  useNavigate, useParams } from 'react-router-dom';
 import { applyNodeChanges, ReactFlowProvider, } from '@xyflow/react';
 import type { Node } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import 'intro.js/introjs.css';
-import { IntegrationAppClient } from "@integration-app/sdk";
 import { DagEngineCore } from "@/pages/dashboard/Subscriber/AiAgents/components/DagEngineCore.tsx";
 import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
 import introJs from "intro.js";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
-import { useGenerateCustomerTokenMutation } from '@/store/api/integrationAppApi';
-import DataProcessingLoaderModal from './components/DataProcessingLoaderModal';
+// import DataProcessingLoaderModal from './components/DataProcessingLoaderModal';
 import { toast } from "react-toastify";
 import CreateKnowledgeBase from './components/CreateKnowledgeBase';
 import { InstructAgentModal } from './components/InstructAgentModal';
 import { WebhookListenerModal } from './components/WebhookListenerModal';
 import { NODE_STATUS } from '@/helpers/constants';
+import { useCreateAgentNodeMutation } from '@/store/api/agentNodeApi';
+import { pagePaths } from '@/configs/pagePaths';
 
 
 
@@ -24,8 +24,6 @@ const ALL_MODAL_TYPES = {
     CREATE_KNOWLWDGE_BASE: 'CREATE_KNOWLWDGE_BASE',
     WEBHOOK_LISTENER: 'WEBHOOK_LISTENER',
     INSTRUCT_AGENT: 'INSTRUCT_AGENT',
-    PROGRESS_LOADER: 'PROGRESS_LOADER',
-    GENERATE_PROMPT: 'GENERATE_PROMPT',
 } as const;
 
 export type ModalTypes = typeof ALL_MODAL_TYPES[keyof typeof ALL_MODAL_TYPES];
@@ -33,9 +31,11 @@ export type ModalTypes = typeof ALL_MODAL_TYPES[keyof typeof ALL_MODAL_TYPES];
 
 const AddAiAgentWorkFlow5Page = () => {
     const { id } = useParams<{ id: string }>();
- 
-    const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
- 
+    const navigate = useNavigate();
+    const templateId = new URLSearchParams(location.search).get("templateId")!;
+    const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
+    const [response, setResponse] = useState<any>();
+    const webhookLink = 'https://www.linkedin.com/company/google/';
 
     // const [dataType, setDataType] = useState('')
    
@@ -45,12 +45,10 @@ const AddAiAgentWorkFlow5Page = () => {
         INSTRUCT_AGENT: false,
         WEBHOOK_LISTENER: false,
         CREATE_KNOWLWDGE_BASE: false,
-        PROGRESS_LOADER: false,
-        GENERATE_PROMPT: false,
     });
 
 
-    const [taskProgress, setTaskProgress] = useState<number>(0);
+    // const [taskProgress, setTaskProgress] = useState<number>(0);
 
     const [modal, setModal] = useState<{ type?: ModalTypes, data?: any }>({})
     const hasRunIntro = useRef<boolean>(false);
@@ -59,15 +57,7 @@ const AddAiAgentWorkFlow5Page = () => {
     // const dataTypeRef = useRef(dataType)
 
 
-    const fetchToken = useCallback(async (): Promise<string> => {
-        const { token } = await generateToken({ customerId: id! }).unwrap();
-        // setCustomerToken(token)
-        return token;
-    }, [id, generateToken])
 
-
-    const integrationApp = new IntegrationAppClient({ fetchToken });
-    const [loading, setLoading] = useState<boolean>(true);
 
     const [nodes, setNodes] = useState<Node[]>([
         {
@@ -93,12 +83,12 @@ const AddAiAgentWorkFlow5Page = () => {
                 label: 'Webhook listener',
                 text: '',
                 onThreeDots: () => {
-                    // const { CREATE_KNOWLWDGE_BASE } = modalStatusRef.current
-                    // if (CREATE_KNOWLWDGE_BASE) {
+                    const { CREATE_KNOWLWDGE_BASE } = modalStatusRef.current
+                    if (CREATE_KNOWLWDGE_BASE) {
                          setModal({ type: ALL_MODAL_TYPES.WEBHOOK_LISTENER })
-                    // } else {
-                    //     toast.warning("Please complete the previous step before proceeding.");
-                    // }
+                    } else {
+                        toast.warning("Please complete the previous step before proceeding.");
+                    }
                 },
                 status: NODE_STATUS.PENDING,
             },
@@ -112,13 +102,12 @@ const AddAiAgentWorkFlow5Page = () => {
                 label: 'Instruct your AI Agent',
                 text: '',
                 onThreeDots: () => {
-                     setModal({ type: ALL_MODAL_TYPES.INSTRUCT_AGENT })
-                    // const { CANDIDATE_PROFILE_FIELDS, COMPANY_PROFILE_FIELDS } = modalStatusRef.current
-                    // if (COMPANY_PROFILE_FIELDS || CANDIDATE_PROFILE_FIELDS) {
-                    //     setModal({ type: ALL_MODAL_TYPES.GENERATE_PROMPT })
-                    // } else {
-                    //     toast.warning("Please complete the previous step before proceeding.");
-                    // }
+                    const { WEBHOOK_LISTENER } = modalStatusRef.current
+                    if (WEBHOOK_LISTENER) {
+                        setModal({ type: ALL_MODAL_TYPES.INSTRUCT_AGENT })
+                    } else {
+                        toast.warning("Please complete the previous step before proceeding.");
+                    }
                 },
                 status: NODE_STATUS.PENDING,
             },
@@ -131,14 +120,14 @@ const AddAiAgentWorkFlow5Page = () => {
             data: {
                 text: '',
                 label: 'Deploy',
-                onThreeDots: () => {
-                    // const { GENERATE_PROMPT } = modalStatusRef.current
-                    // if (GENERATE_PROMPT) {
-                    //     setModal({ type: ALL_MODAL_TYPES.SYNC_CRM })
-                    // } else {
-                    //     toast.warning("Please complete the previous step before proceeding.");
-                    // }
-                },
+                onThreeDots: async () => {
+                        const { INSTRUCT_AGENT } = modalStatusRef.current
+                        if (INSTRUCT_AGENT) {
+                            navigate(pagePaths.aiAgent.addDeployment3(id!));
+                        } else {
+                            toast.warning("Please complete the previous step before proceeding.");
+                        }
+                                },
                 status: NODE_STATUS.PENDING,
             },
             className: 'deploy'
@@ -155,24 +144,6 @@ const AddAiAgentWorkFlow5Page = () => {
 
     };
 
-    const loadChannels = useCallback(async () => {
-        try {
-            const { items } = await integrationApp.integrations.find({ limit: 10 });
-            // setAllIntegrationChannels(items);
-            console.log(items)
-        } catch (err) {
-            console.error("Couldn’t load integrations", err);
-        } finally {
-            setLoading(false);
-        }
-    }, [integrationApp]);
-
-  
-
-
-    useEffect(() => {
-        loadChannels();
-    }, []);
 
 
 
@@ -187,7 +158,7 @@ const AddAiAgentWorkFlow5Page = () => {
 
 
     useEffect(() => {
-        if (loading || hasRunIntro.current) return;
+        if (hasRunIntro.current) return;
 
         hasRunIntro.current = true;
 
@@ -255,7 +226,7 @@ const AddAiAgentWorkFlow5Page = () => {
             clearTimeout(timeout);
             document.head.removeChild(style);
         };
-    }, [loading]);
+    }, []);
 
     return (
         <ReactFlowProvider>
@@ -263,7 +234,7 @@ const AddAiAgentWorkFlow5Page = () => {
                 <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Intercom Auto-Responder for AI-Driven Customer Support</h2>
                 
             </div>
-            {(loadingToken) ? (
+            {(creatingAgentNode) ? (
                 <div className="min-h-[400px] flex items-center justify-center">
                     <SectionLazyLoader />
                 </div>
@@ -297,40 +268,87 @@ const AddAiAgentWorkFlow5Page = () => {
             <CreateKnowledgeBase
                 open={modal.type === ALL_MODAL_TYPES.CREATE_KNOWLWDGE_BASE}
                 onClose={() => setModal({})}
-                onSubmit={() => {
-                    setTaskProgress(0)
-                    // setTaskId(response.task_id);
+                onSubmit={async (data) => {
+                    const resp: any = await createAgentNode({
+                        templateId,
+                        agentId: id!,
+                        nodeOrder: 1,
+                        isActive: true,
+                        nodeCatalogKey: "template_5_create_knowledge_base",
+                        config: {
+                            link: data?.link,
+                            prompt: data?.prompt
+                        },
+                    }).unwrap();
+                    // setNodeRunId(resp.nodeRunId);
+                    // setFlowRunId(resp.flowRunId);
+                    setResponse(resp);
                     setCompletedModals(prev => ({ ...prev, CREATE_KNOWLWDGE_BASE: true }))
+                    setNodes(prevNodes =>
+                        prevNodes.map(node =>
+                            node.id === '1'
+                                ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
+                                : node
+                        )
+                    );
+                    setModal({});
                 }}
             />
 
             <WebhookListenerModal
                 open={modal.type === ALL_MODAL_TYPES.WEBHOOK_LISTENER}
                 onClose={() => setModal({})}
+                webhookLink={webhookLink}
                 onSubmit={() => {
-                   
-                    setTaskProgress(0)
-                    // setTaskId(response.task_id);
-                    // setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
                     setCompletedModals(prev => ({ ...prev, WEBHOOK_LISTENER: true }))
+                    setNodes(prevNodes =>
+                        prevNodes.map(node =>
+                            node.id === '2'
+                                ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
+                                : node
+                        )
+                    );
+                    setModal({});
                 }}
             />
 
             <InstructAgentModal
                 open={modal.type === ALL_MODAL_TYPES.INSTRUCT_AGENT}
                 onClose={() => setModal({})}
-                onSubmit={() => {
+                onSubmit={async (data) => {
+                    const resp: any = await createAgentNode({
+                        templateId,
+                        agentId: id!,
+                        nodeOrder: 3,
+                        isActive: true,
+                        nodeCatalogKey: "template_5_instruct_your_ai_agent",
+                        config: {
+                            prompt: data.prompt,
+                            l1Checked: data.l1Checked,
+                            l2Checked: data.l2Checked,
+                            l3Checked: data.l3Checked,
+                            l1Value: data.l1Value,
+                            l2Value: data.l2Value,
+                            l3Value: data.l3Value,
+                        },
+                    }).unwrap();
                     
-                    setTaskProgress(0)
-                    // setTaskId(response.task_id);
-                    // setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
-                    setCompletedModals(prev => ({ ...prev, INSTRUCT_AGENT: true }))
+                      setResponse(resp);
+                      setCompletedModals(prev => ({ ...prev, INSTRUCT_AGENT: true }))
+                      setNodes(prevNodes =>
+                        prevNodes.map(node =>
+                            node.id === '3'
+                                ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
+                                : node
+                        )
+                        );
+                       setModal({});
                 }}
             />
 
            
 
-            <DataProcessingLoaderModal open={modal.type === ALL_MODAL_TYPES.PROGRESS_LOADER} onClose={() => { }} progress={taskProgress} />
+            {/* <DataProcessingLoaderModal open={modal.type === ALL_MODAL_TYPES.PROGRESS_LOADER} onClose={() => { }} progress={taskProgress} /> */}
 
           
 

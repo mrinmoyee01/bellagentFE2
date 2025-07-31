@@ -6,11 +6,6 @@ export interface ExtractCompaniesRequest {
     type: string;
 }
 
-export interface ExtractKnowledgeBaseRequest {
-    link?: string;
-    prompt?: string;
-}
-
 export interface Company {
     company_name: string;
     link: string;
@@ -27,9 +22,6 @@ export interface ExtractCompaniesResponse {
     // company_list: LeadData[][];
 }
 
-export interface ExtractKnowledgeBaseResponse {
-    task_id: string
-}
 
 export interface CompaniesLeadRequest {
     message_data: string;
@@ -73,20 +65,6 @@ export const masterDataApi = aiApiSlice.injectEndpoints({
             },
         }),
 
-            // 🔹 New alias for this page
-    uploadKnowledgeBaseData: builder.mutation<ExtractKnowledgeBaseResponse, ExtractKnowledgeBaseRequest>({
-      query: ({ link, prompt }) => {
-        const formData = new FormData();
-        if (link) formData.append("link", link);
-        if (prompt) formData.append("prompt", prompt);
-
-        return {
-          url: "/extract-knowledge-base",
-          method: "POST",
-          body: formData,
-        };
-      },
-    }),
 
         analyzeCompaniesLead: builder.mutation<
             CompaniesLeadResponse,
@@ -109,7 +87,6 @@ export const masterDataApi = aiApiSlice.injectEndpoints({
 
 export const {
     useGetGoogleSheetDataMutation,
-    useUploadKnowledgeBaseDataMutation,
     useAnalyzeCompaniesLeadMutation,
     useCheckAnalyzeCompaniesLeadStatusQuery,
     useUpdatePromptMutation,

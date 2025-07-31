@@ -2,12 +2,21 @@ import { Dialog, DialogTitle, DialogContent } from '@mui/material';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
+interface ModalResponse {
+  prompt?: string;
+  l1Checked: boolean;
+  l2Checked: boolean;
+  l3Checked: boolean;
+  l1Value?: string;
+  l2Value?: string;
+  l3Value?: string;
+}
 interface ModalProps {
   open: boolean;
   onClose: () => void;
-  onSubmit: (resp: { task_id: string }) => void;
+  onSubmit: (resp: ModalResponse) => void;
 }
 
 const pasteSchema = z
@@ -35,23 +44,11 @@ const pasteSchema = z
 
 type FormValues = z.infer<typeof pasteSchema>;
 
-const DEFAULT_PROMPT = `
-  <div>You are an AI customer support assistant.</div>
-  <div>Given the user's message and the knowledge base, write a clear and friendly response that:</div>
-  <div>1. Addresses the question directly using relevant info.</div>
-  <div>2. Avoids hallucinations or assumptions.</div>
-  <div>--- Incoming Message ---</div>
-  <div>{{Customer Message}}</div>
-  <div>--- Matched Knowledge Snippets ---</div>
-  <div>{{Top 3 KB Results}}</div>
-  <div>--- Response Format ---</div>
-  <div>Hi {{Customer Name}},</div>
-  <div>Thanks for reaching out! [Contextual answer here.]</div>
-  <div>Let me know if you have any more questions!</div>
-`;
 
 export const InstructAgentModal: React.FC<ModalProps> = ({ onClose, onSubmit, open }) => {
   const [submitting, setSubmitting] = useState(false);
+  const promptRef = useRef<HTMLDivElement>(null);
+
 
   const {
     register,
@@ -61,7 +58,7 @@ export const InstructAgentModal: React.FC<ModalProps> = ({ onClose, onSubmit, op
   } = useForm<FormValues>({
     resolver: zodResolver(pasteSchema),
     defaultValues: {
-      prompt: DEFAULT_PROMPT,
+      prompt: '',
       l1Checked: false,
       l2Checked: false,
       l3Checked: false,
@@ -78,8 +75,20 @@ export const InstructAgentModal: React.FC<ModalProps> = ({ onClose, onSubmit, op
   const onFormSubmit = handleSubmit(async (data) => {
     setSubmitting(true);
     try {
+      
+     console.log('Full HTML:', promptRef.current?.innerHTML);
       console.log('Form submitted with:', data);
-      onSubmit({ task_id: 'dummy-task-id' }); // Replace with real logic
+      const response: ModalResponse = {
+        prompt: promptRef.current?.innerHTML,
+        l1Checked: data.l1Checked,
+        l2Checked: data.l2Checked,
+        l3Checked: data.l3Checked,
+        l1Value: data.l1Value,
+        l2Value: data.l2Value,
+        l3Value: data.l3Value,
+
+      }
+      onSubmit(response); // Replace with real logic
     } catch (err) {
       console.error('Submission error', err);
     } finally {
@@ -97,12 +106,26 @@ export const InstructAgentModal: React.FC<ModalProps> = ({ onClose, onSubmit, op
               Prompt
             </label>
             <div
-              contentEditable={true}
+               ref={promptRef}
               className="w-full h-[334px] px-4 py-2 pr-10 border border-gray-300 rounded-md bg-white
                 dark:bg-neutral-700 text-gray-500 dark:text-white focus:outline-none focus:ring-2
                 focus:ring-blue-500 resize-none text-sm !leading-[37px] overflow-x-hidden overflow-y-auto"
-              dangerouslySetInnerHTML={{ __html: DEFAULT_PROMPT }}
-            />
+            >
+            <div>You are an AI customer support assistant.</div>
+            <div>Given the user's message and the knowledge base, write a clear and friendly response that:</div>
+            <div>1. Addresses the question directly using relevant info.</div>
+            <div>2. Avoids hallucinations or assumptions.</div>
+            <div>--- Incoming Message ---</div>
+            <div><span contentEditable={true}>{'{{Customer Message}}'}</span></div>
+            <div>--- Matched Knowledge Snippets ---</div>
+            <div><span contentEditable={true}>{'{{Top 3 KB Results}}'}</span></div>
+            <div>--- Response Format ---</div>
+            <div>
+              Hi <span contentEditable={true}>{'{{Customer Name}}'}</span>,
+            </div>
+            <div>Thanks for reaching out! [Contextual answer here.]</div>
+            <div>Let me know if you have any more questions!</div>
+            </div>
           </div>
 
 
