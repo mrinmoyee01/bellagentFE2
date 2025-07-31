@@ -140,8 +140,17 @@ Share the confidence score (0-100) and provide a brief summary explaining the re
                                     render={({ field }) => (
                                         <select
                                             {...field}
+                                            disabled={!!isEdit}
                                             id="industry"
-                                            className="h-8 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                            // className="h-8 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+
+                                            className={
+                                                "h-8 px-1.5 py-1.5 text-[14px] border rounded-md " +
+                                                (isEdit
+                                                    ? "bg-gray-100 dark:bg-gray-700 cursor-not-allowed"
+                                                    : "border-gray-300 dark:border-[#BABABA] bg-white dark:bg-gray-800") +
+                                                " text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                            }>
                                             <option value="">Select</option>
                                             {industries.map((ind) => (
                                                 <option key={ind.id} value={ind.id}>
