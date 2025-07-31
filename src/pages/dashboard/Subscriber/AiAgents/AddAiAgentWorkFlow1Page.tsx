@@ -271,7 +271,7 @@ const AddAiAgentWorkFlow1Page = () => {
                                 },
                             };
 
-                            const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_loads_prospects");
+                            const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "select_channel");
                             if (existing) {
                                 await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
                             } else {
@@ -642,7 +642,7 @@ const AddAiAgentWorkFlow1Page = () => {
                 onClose={() => setDialogStates((d) => ({ ...d, configure: false }))}
                 onSubmit={async (prompt, formData) => {
                     try {
-                        const node = await createAgentNode({
+                        const nodePayload = {
                             templateId,
                             agentId: id!,
                             nodeCatalogKey: "ai_qualify",
@@ -651,15 +651,24 @@ const AddAiAgentWorkFlow1Page = () => {
                             config: {
                                 prompt,
                                 formData,
+                                nodeData: {
+                                    completedModal: ["INSTRUCT_YOUR_AGENT"],
+                                    completedNodeId: 2,
+                                },
                             },
-                        }).unwrap();
+                        };
+                        const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "ai_qualify");
+                        if (existing) {
+                            await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                        } else {
+                            await createAgentNode(nodePayload).unwrap();
+                        }
+                        await getAllNodes().unwrap();
 
                         handleDialogSubmit("configure");
-                        setNodes((prevNodes) =>
-                            prevNodes.map((node) => (node.id === "2" ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } } : node))
-                        );
-
-                        console.log("✔️ Created AgentNode:", node);
+                        // setNodes((prevNodes) =>
+                        //     prevNodes.map((node) => (node.id === "2" ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } } : node))
+                        // );
                     } catch (error) {
                         console.error("❌ Error on submit:", error);
                     }
