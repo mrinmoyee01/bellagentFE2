@@ -4,10 +4,7 @@ import { applyNodeChanges, ReactFlowProvider } from "@xyflow/react";
 import type { Node } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import "intro.js/introjs.css";
-
-import { ConfirmationModal } from "@/components/ConfirmationModal";
 import { pagePaths } from "@/configs/pagePaths";
-
 // import { useIntegrationApp } from '@integration-app/react';
 import type { Integration } from "@integration-app/sdk";
 import { IntegrationAppClient } from "@integration-app/sdk";
