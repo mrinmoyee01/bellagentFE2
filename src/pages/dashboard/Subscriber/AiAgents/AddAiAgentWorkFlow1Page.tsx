@@ -735,7 +735,7 @@ const AddAiAgentWorkFlow1Page = () => {
                 onClose={() => setDialogStates((d) => ({ ...d, qualified: false }))}
                 onSubmit={async ({ link, note }) => {
                     try {
-                        await createAgentNode({
+                        const nodePayload = {
                             templateId,
                             agentId: id!,
                             nodeOrder: 4,
@@ -744,12 +744,21 @@ const AddAiAgentWorkFlow1Page = () => {
                             config: {
                                 calendlyLink: link,
                                 tailorNoteForICP: note,
+                                nodeData: {
+                                    completedModal: ["QUALIFIED_LEAD_CONVERSION"],
+                                    completedNodeId: 4,
+                                },
                             },
-                        }).unwrap();
+                        };
+
+                        const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "calendly_booking");
+                        if (existing) {
+                            await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                        } else {
+                            await createAgentNode(nodePayload).unwrap();
+                        }
+                        await getAllNodes().unwrap();
                         handleDialogSubmit("qualified");
-                        setNodes((prevNodes) =>
-                            prevNodes.map((node) => (node.id === "4" ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } } : node))
-                        );
                     } catch (err) {
                         console.error("❌ Failed to create qualified‐node:", err);
                     }
