@@ -1,18 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import {
-    applyNodeChanges,
-    ReactFlowProvider,
-} from '@xyflow/react';
-import type { Node } from '@xyflow/react';
-import '@xyflow/react/dist/style.css';
-import 'intro.js/introjs.css';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { applyNodeChanges, ReactFlowProvider } from "@xyflow/react";
+import type { Node } from "@xyflow/react";
+import "@xyflow/react/dist/style.css";
+import "intro.js/introjs.css";
 
-import { ConfirmationModal } from '@/components/ConfirmationModal';
-import { pagePaths } from '@/configs/pagePaths';
+import { ConfirmationModal } from "@/components/ConfirmationModal";
+import { pagePaths } from "@/configs/pagePaths";
 
 // import { useIntegrationApp } from '@integration-app/react';
-import type { Integration } from '@integration-app/sdk';
+import type { Integration } from "@integration-app/sdk";
 import { IntegrationAppClient } from "@integration-app/sdk";
 
 import { WhatsAppLoginDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/WhatsAppLoginDialog.tsx";
@@ -26,22 +23,20 @@ import introJs from "intro.js";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 // import { useGetConnectorChannelsQuery } from '@/store/api/connectorChannelApi';
 // import { useGetTemplateAppsByTemplateQuery } from '@/store/api/templateAppApi';
-import { useGenerateCustomerTokenMutation } from '@/store/api/integrationAppApi';
-import { useCreateAgentNodeMutation } from '@/store/api/agentNodeApi';
-import DeploySuccessModal from './components/DeploySuccessModal';
+import { useGenerateCustomerTokenMutation } from "@/store/api/integrationAppApi";
+import { useCreateAgentNodeMutation, useGetAllNodesForAgentQuery } from "@/store/api/agentNodeApi";
 // import MapCrmModal from './components/MapCrmModal';
-import { NODE_STATUS, predefinedCustomChannels } from '@/helpers/constants';
-import { toast } from 'react-toastify';
+import { NODE_STATUS, predefinedCustomChannels } from "@/helpers/constants";
+import { toast } from "react-toastify";
 
 const template1ChannelKeys = [
-    'whatsapp',
-    'facebook-messenger',
+    "whatsapp",
+    "facebook-messenger",
     // 'messenger',
-    'instagram-messenger',
-    'gmail',
-    'website_chatbot',
+    "instagram-messenger",
+    "gmail",
+    "website_chatbot",
 ];
-
 
 const AddAiAgentWorkFlow1Page = () => {
     const { id } = useParams<{ id: string }>();
@@ -49,9 +44,10 @@ const AddAiAgentWorkFlow1Page = () => {
     const templateId = new URLSearchParams(location.search).get("templateId")!;
     const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
-    const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([])
+    const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([]);
+    const { refetch: getAllNodes, data: _allAgentNodes } = useGetAllNodesForAgentQuery(id!, { skip: !id });
 
-    const [selectedChannel, setSelectedChannel] = useState<string>('');
+    const [selectedChannel, setSelectedChannel] = useState<string>("");
     const [channelError, setChannelError] = useState<string | null>(null);
     const [dialogStates, setDialogStates] = useState({
         inputChannel: false,
@@ -71,7 +67,7 @@ const AddAiAgentWorkFlow1Page = () => {
         mapCrmData: false,
     });
 
-    const nodeStatusRef = useRef(nodeStatus)
+    const nodeStatusRef = useRef(nodeStatus);
 
     // const allChannels = useMemo(() => {
     //     // Map your connectorChannels → the shape your dropdown expects
@@ -91,8 +87,6 @@ const AddAiAgentWorkFlow1Page = () => {
     //         .filter(Boolean) as typeof combined;
     // }, [connectorChannels]);
 
-
-    
     const hasRunIntro = useRef<boolean>(false);
 
     const fetchToken = useCallback(async (): Promise<string> => {
@@ -100,19 +94,17 @@ const AddAiAgentWorkFlow1Page = () => {
         return token;
     }, [id]);
 
-
     const integrationApp = new IntegrationAppClient({ fetchToken });
-
 
     const [loading, setLoading] = useState<boolean>(true);
     const [channelOptions, setChannelOptions] = useState<any[]>([]);
     const [nodes, setNodes] = useState<Node[]>([
         {
-            id: '1',
-            type: 'dropdownNode',
+            id: "1",
+            type: "dropdownNode",
             position: { x: 0, y: 200 },
             data: {
-                label: 'Select Channel',
+                label: "Select Channel",
                 channelOptions: channelOptions,
                 status: NODE_STATUS.PENDING,
                 onChange: (value: string) => {
@@ -120,94 +112,81 @@ const AddAiAgentWorkFlow1Page = () => {
                     const selected = channelOptions.find((item) => item.value === value);
                     if (selected?.onClick) selected.onClick();
 
-                    setNodes((prev) =>
-                        prev.map((node) =>
-                            node.id === '1'
-                                ? { ...node, data: { ...node.data, value } }
-                                : node
-                        )
-                    );
-                }
+                    setNodes((prev) => prev.map((node) => (node.id === "1" ? { ...node, data: { ...node.data, value } } : node)));
+                },
             },
-            className: 'select-channel-node',
+            className: "select-channel-node",
         },
         {
-            id: '2',
-            type: 'textNode',
+            id: "2",
+            type: "textNode",
             position: { x: 280, y: 200 },
             data: {
-                label: 'Analyzer Config',
-                text: '',
+                label: "Analyzer Config",
+                text: "",
                 status: NODE_STATUS.PENDING,
                 onThreeDots: () => {
-                    if (nodeStatusRef.current.inputChannel)
-                        setDialogStates((d) => ({ ...d, configure: true }))
+                    if (nodeStatusRef.current.inputChannel) setDialogStates((d) => ({ ...d, configure: true }));
                     else toast.warning("Please complete the previous step before proceeding.");
-
                 },
             },
-            className: 'configure-your-ai-analyzer'
+            className: "configure-your-ai-analyzer",
         },
         {
-            id: '3',
-            type: 'textNode',
+            id: "3",
+            type: "textNode",
             position: { x: 560, y: 200 },
             data: {
-                label: 'CRM Automation',
+                label: "CRM Automation",
                 status: NODE_STATUS.PENDING,
-                text: '', onThreeDots: () => {
-                    if (nodeStatusRef.current.configure)
-                        setDialogStates((d) => ({ ...d, crm: true }))
+                text: "",
+                onThreeDots: () => {
+                    if (nodeStatusRef.current.configure) setDialogStates((d) => ({ ...d, crm: true }));
                     else toast.warning("Please complete the previous step before proceeding.");
                 },
             },
-            className: 'automate-crm-record'
+            className: "automate-crm-record",
         },
         {
-            id: '4',
-            type: 'textNode',
+            id: "4",
+            type: "textNode",
             position: { x: 840, y: 200 },
             data: {
-                text: '',
+                text: "",
                 status: NODE_STATUS.PENDING,
-                label: 'Qualified lead conversion ',
+                label: "Qualified lead conversion ",
                 onThreeDots: () => {
-                    if (nodeStatusRef.current.crm)
-                        setDialogStates((d) => ({ ...d, qualified: true }))
+                    if (nodeStatusRef.current.crm) setDialogStates((d) => ({ ...d, qualified: true }));
                     else toast.warning("Please complete the previous step before proceeding.");
                 },
             },
-            className: 'qualified-lead-conversion'
+            className: "qualified-lead-conversion",
         },
         {
-            id: '5',
-            type: 'textNode',
+            id: "5",
+            type: "textNode",
             position: { x: 1120, y: 200 },
             data: {
-                text: '',
-                label: 'Deployment',
+                text: "",
+                label: "Deployment",
                 onThreeDots: async () => {
                     if (nodeStatusRef.current.qualified) {
                         navigate(`${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
                     } else toast.warning("Please complete the previous step before proceeding.");
                 },
             },
-            className: 'deployment'
-        }
+            className: "deployment",
+        },
     ]);
 
-    const onNodesChange = useCallback(
-        (changes: any) => setNodes((nds) => applyNodeChanges(changes, nds)),
-        []
-    );
-
+    const onNodesChange = useCallback((changes: any) => setNodes((nds) => applyNodeChanges(changes, nds)), []);
 
     const waitForIntegrationIframeLoad = (): Promise<void> => {
         return new Promise((resolve) => {
             const checkIframe = () => {
-                const iframe = document.getElementById('__integration-app-popup') as HTMLIFrameElement;
+                const iframe = document.getElementById("__integration-app-popup") as HTMLIFrameElement;
                 if (iframe) {
-                    if (iframe.contentWindow?.document.readyState === 'complete') {
+                    if (iframe.contentWindow?.document.readyState === "complete") {
                         resolve();
                     } else {
                         iframe.onload = () => resolve();
@@ -223,8 +202,8 @@ const AddAiAgentWorkFlow1Page = () => {
         setLoading(true);
         await integrationApp.integration(integrationId).open({
             onClose: async () => {
-                console.log('Integration UI closed')
-                console.log(channelKey)
+                console.log("Integration UI closed");
+                console.log(channelKey);
                 try {
                     const conns = await integrationApp.connections.find({ integrationId });
                     const active = conns.items.find((c) => !c.disconnected);
@@ -235,17 +214,21 @@ const AddAiAgentWorkFlow1Page = () => {
                                 agentId: id!,
                                 nodeOrder: 1,
                                 isActive: true,
-                                config: active,
-                                nodeCatalogKey: "select_channel",  //"key": "select_channel",
+                                nodeCatalogKey: "select_channel", //"key": "select_channel",
+                                config: {
+                                    active,
+                                    isRunTimeProcess: false,
+                                    nodeData: {
+                                        completedModal: ["SELECT_CHANNEL"],
+                                        completedNodeId: 1,
+                                        sourceModal: "SELECT_CHANNEL",
+                                    },
+                                },
                             }).unwrap();
-                            console.log("✅ 1st Node is Created:");
-                            handleDialogSubmit('inputChannel')
-                            setNodes(prevNodes =>
-                                prevNodes.map(node =>
-                                    node.id === '1'
-                                        ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
-                                        : node
-                                )
+                            await getAllNodes();
+                            handleDialogSubmit("inputChannel");
+                            setNodes((prevNodes) =>
+                                prevNodes.map((node) => (node.id === "1" ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } } : node))
                             );
                         } catch (err) {
                             console.error("❌ Failed to create agent node:", err);
@@ -269,7 +252,7 @@ const AddAiAgentWorkFlow1Page = () => {
 
     const handleStart = () => {
         const allDone = Object.values(nodeStatus).every(Boolean);
-        if (!selectedChannel) setChannelError('Please select a connector channel before proceeding.');
+        if (!selectedChannel) setChannelError("Please select a connector channel before proceeding.");
 
         if (!allDone || !selectedChannel) {
             return;
@@ -281,51 +264,48 @@ const AddAiAgentWorkFlow1Page = () => {
     const loadChannels = async () => {
         try {
             const { items } = await integrationApp.integrations.find({ limit: 50 });
-            setAllIntegrationChannels(items)
+            setAllIntegrationChannels(items);
 
             const integrationAppChannels = items.map((item) => {
                 return {
                     label: item.name,
                     value: item.key,
-                    type: 'integration_app',
+                    type: "integration_app",
                     icon: item.logoUri,
                     onClick: () => handleConnect(item.id, item.key.toLowerCase()),
                 };
-            })
+            });
 
             const allChannels = [...predefinedCustomChannels, ...integrationAppChannels];
 
-            const filteredAndSorted = template1ChannelKeys
-                .map((key) => allChannels.find((channel) => channel.value === key))
-                .filter(Boolean); // remove any undefined values
+            const filteredAndSorted = template1ChannelKeys.map((key) => allChannels.find((channel) => channel.value === key)).filter(Boolean); // remove any undefined values
 
             setChannelOptions(filteredAndSorted);
         } catch (err) {
-            console.error('Couldn’t load integrations', err);
+            console.error("Couldn’t load integrations", err);
         } finally {
             setLoading(false);
         }
     };
 
     useEffect(() => {
-        nodeStatusRef.current = nodeStatus
-    }, [nodeStatus])
+        nodeStatusRef.current = nodeStatus;
+    }, [nodeStatus]);
 
     useEffect(() => {
         loadChannels();
     }, []);
 
-
     useEffect(() => {
         if (loading || hasRunIntro.current) return;
 
-        const alreadySeen = localStorage.getItem('intro_seen');
+        const alreadySeen = localStorage.getItem("intro_seen");
         if (alreadySeen) return;
 
         hasRunIntro.current = true;
 
         // Inject MUI-style overrides
-        const style = document.createElement('style');
+        const style = document.createElement("style");
         style.innerHTML = `
             .introjs-tooltip {
                 border-radius: 12px !important;
@@ -404,15 +384,15 @@ const AddAiAgentWorkFlow1Page = () => {
         const intro = introJs();
 
         intro.setOptions({
-            showBullets: true,        // ✅ Show dots
-            showProgress: true,       // ✅ Show progress bar
+            showBullets: true, // ✅ Show dots
+            showProgress: true, // ✅ Show progress bar
             nextLabel: "Next",
             prevLabel: "Back",
             doneLabel: "Finish",
             steps: [
                 {
-                    element: '.select-channel-node',
-                    position: 'top',
+                    element: ".select-channel-node",
+                    position: "top",
                     intro: `
                         <div>
                         <h2 style="margin: 0 0 8px 0; font-size: 20px; font-weight: 600;">Hi there!</h2>
@@ -421,8 +401,8 @@ const AddAiAgentWorkFlow1Page = () => {
                     `,
                 },
                 {
-                    element: '.configure-your-ai-analyzer',
-                    position: 'right',
+                    element: ".configure-your-ai-analyzer",
+                    position: "right",
                     intro: `
                         <div>
                         <img src="https://picsum.photos/seed/ai/400/200" alt="AI" style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;" />
@@ -431,8 +411,8 @@ const AddAiAgentWorkFlow1Page = () => {
                     `,
                 },
                 {
-                    element: '.automate-crm-record',
-                    position: 'right',
+                    element: ".automate-crm-record",
+                    position: "right",
                     intro: `
                         <div>
                         <video controls style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;">
@@ -444,8 +424,8 @@ const AddAiAgentWorkFlow1Page = () => {
                     `,
                 },
                 {
-                    element: '.qualified-lead-conversion',
-                    position: 'top',
+                    element: ".qualified-lead-conversion",
+                    position: "top",
                     intro: `
                         <div>
                         <h2 style="margin: 0 0 8px 0; font-size: 20px; font-weight: 600;">Hi there!</h2>
@@ -454,8 +434,8 @@ const AddAiAgentWorkFlow1Page = () => {
                     `,
                 },
                 {
-                    element: '.deployment',
-                    position: 'top',
+                    element: ".deployment",
+                    position: "top",
                     intro: `
                         <div>
                         <h2 style="margin: 0 0 8px 0; font-size: 20px; font-weight: 600;">Hi there!</h2>
@@ -468,13 +448,13 @@ const AddAiAgentWorkFlow1Page = () => {
                     intro: `
                         <p style="margin: 0; font-size: 16px;">Click here to launch the workflow after setting everything up.</p>
                     `,
-                }
-            ]
+                },
+            ],
         });
 
         const timeout = setTimeout(() => {
             intro.start();
-            localStorage.setItem('intro_seen', 'true');
+            localStorage.setItem("intro_seen", "true");
         }, 300);
 
         return () => {
@@ -493,7 +473,7 @@ const AddAiAgentWorkFlow1Page = () => {
                     </button>
                 </div> */}
             </div>
-            {(loadingToken || creatingAgentNode) ? (
+            {loadingToken || creatingAgentNode ? (
                 <div className="min-h-[400px] flex items-center justify-center">
                     <SectionLazyLoader />
                 </div>
@@ -504,16 +484,10 @@ const AddAiAgentWorkFlow1Page = () => {
                         <button
                             onClick={handleStart}
                             type="button"
-                            className="start-now-btn py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-                        >
+                            className="start-now-btn py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">
                             Start Now
                         </button>
-                        <AutoCloseModal
-                            open={!!channelError}
-                            message={channelError}
-                            type={'error'}
-                            onClose={() => setChannelError(null)}
-                        />
+                        <AutoCloseModal open={!!channelError} message={channelError} type={"error"} onClose={() => setChannelError(null)} />
                     </div>
                     <div className="flex flex-col h-full justify-center flex-1 items-center relative z-1">
                         <div className="w-full relative">
@@ -527,7 +501,7 @@ const AddAiAgentWorkFlow1Page = () => {
             <WhatsAppLoginDialog
                 open={dialogStates.inputChannel}
                 onClose={() => setDialogStates((d) => ({ ...d, inputChannel: false }))}
-                onSubmit={() => handleDialogSubmit('inputChannel')}
+                onSubmit={() => handleDialogSubmit("inputChannel")}
             />
 
             <ConfigureAnalyzerDialog
@@ -544,21 +518,15 @@ const AddAiAgentWorkFlow1Page = () => {
                             config: {
                                 prompt,
                                 formData,
-                            }
+                            },
                         }).unwrap();
 
-                        handleDialogSubmit('configure');
-                        setNodes(prevNodes =>
-                            prevNodes.map(node =>
-                                node.id === '2'
-                                    ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
-                                    : node
-                            )
+                        handleDialogSubmit("configure");
+                        setNodes((prevNodes) =>
+                            prevNodes.map((node) => (node.id === "2" ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } } : node))
                         );
 
-
                         console.log("✔️ Created AgentNode:", node);
-
                     } catch (error) {
                         console.error("❌ Error on submit:", error);
                     }
@@ -567,19 +535,19 @@ const AddAiAgentWorkFlow1Page = () => {
 
             <AutomateCrmDialog
                 options={allIntegrationChannels
-                    .filter((ac) => !!['hubspot', 'salesforce', 'zoho-crm'].includes(ac.key))
+                    .filter((ac) => !!["hubspot", "salesforce", "zoho-crm"].includes(ac.key))
                     .map((ch) => ({
                         id: ch.id,
                         value: ch.key,
                         label: ch.name,
-                        img: typeof ch.logoUri === 'string' ? ch.logoUri : '',
+                        img: typeof ch.logoUri === "string" ? ch.logoUri : "",
                     }))}
                 open={dialogStates.crm}
                 onClose={() => setDialogStates((d) => ({ ...d, crm: false }))}
                 onSubmit={async (crmId) => {
                     await integrationApp.integration(crmId).open({
                         onClose: async () => {
-                            console.log('Integration UI closed')
+                            console.log("Integration UI closed");
                             try {
                                 const conns = await integrationApp.connections.find({ integrationId: crmId });
                                 const active = conns.items.find((c) => !c.disconnected);
@@ -591,14 +559,12 @@ const AddAiAgentWorkFlow1Page = () => {
                                             nodeOrder: 3,
                                             isActive: true,
                                             config: active,
-                                            nodeCatalogKey: "crm_sync",  //"key": "crm_sync",
+                                            nodeCatalogKey: "crm_sync", //"key": "crm_sync",
                                         }).unwrap();
-                                        handleDialogSubmit('crm');
-                                        setNodes(prevNodes =>
-                                            prevNodes.map(node =>
-                                                node.id === '3'
-                                                    ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
-                                                    : node
+                                        handleDialogSubmit("crm");
+                                        setNodes((prevNodes) =>
+                                            prevNodes.map((node) =>
+                                                node.id === "3" ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } } : node
                                             )
                                         );
                                     } catch (err) {
@@ -610,8 +576,7 @@ const AddAiAgentWorkFlow1Page = () => {
                                 console.error("Failed to fetch Gmail config:", err);
                             }
                         },
-                    })
-
+                    });
                 }}
             />
 
@@ -631,13 +596,9 @@ const AddAiAgentWorkFlow1Page = () => {
                                 tailorNoteForICP: note,
                             },
                         }).unwrap();
-                        handleDialogSubmit('qualified');
-                        setNodes(prevNodes =>
-                            prevNodes.map(node =>
-                                node.id === '4'
-                                    ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } }
-                                    : node
-                            )
+                        handleDialogSubmit("qualified");
+                        setNodes((prevNodes) =>
+                            prevNodes.map((node) => (node.id === "4" ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } } : node))
                         );
                     } catch (err) {
                         console.error("❌ Failed to create qualified‐node:", err);
@@ -645,19 +606,11 @@ const AddAiAgentWorkFlow1Page = () => {
                 }}
             />
 
-            <DeploySuccessModal
-                open={dialogStates.deployment}
-                onClose={() => setDialogStates(prev => ({ ...prev, deployment: false }))}
-                onSubmit={() => {
-                    navigate(`${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
-                }}
-            />
-
             <AutomateRecordDialog
                 open={dialogStates.record}
                 onClose={() => setDialogStates((d) => ({ ...d, record: false }))}
                 onSubmit={() => setDialogStates((d) => ({ ...d, record: false }))}
-                lead={{ name: 'John Doe', sourceChannel: 'WhatsApp', qualificationScore: 30, identifier: '+1 888 222 9999', summary: '' }}
+                lead={{ name: "John Doe", sourceChannel: "WhatsApp", qualificationScore: 30, identifier: "+1 888 222 9999", summary: "" }}
             />
 
             <ConfirmationModal
@@ -667,13 +620,11 @@ const AddAiAgentWorkFlow1Page = () => {
                 confirmText="Confirm"
                 cancelText="Cancel"
                 loading={false}
-                onConfirm={() => { }}
-                onCancel={() => { }}
+                onConfirm={() => {}}
+                onCancel={() => {}}
             />
 
-
             {/* <MapCrmModal open={dialogStates.mapCrmData} onClose={() => setDialogStates((d) => ({ ...d, mapCrmData: false }))} onSubmit={() => { }} /> */}
-
         </ReactFlowProvider>
     );
 };
