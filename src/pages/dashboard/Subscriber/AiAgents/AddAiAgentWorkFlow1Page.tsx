@@ -695,20 +695,28 @@ const AddAiAgentWorkFlow1Page = () => {
                                 const active = conns.items.find((c) => !c.disconnected);
                                 if (active) {
                                     try {
-                                        await createAgentNode({
+                                        const nodePayload = {
                                             templateId,
                                             agentId: id!,
                                             nodeOrder: 3,
                                             isActive: true,
-                                            config: active,
                                             nodeCatalogKey: "crm_sync", //"key": "crm_sync",
-                                        }).unwrap();
+                                            config: {
+                                                active,
+                                                nodeData: {
+                                                    completedModal: ["CRM_AUTOMATION"],
+                                                    completedNodeId: 3,
+                                                },
+                                            },
+                                        };
+                                        const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "crm_sync");
+                                        if (existing) {
+                                            await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                                        } else {
+                                            await createAgentNode(nodePayload).unwrap();
+                                        }
+                                        await getAllNodes().unwrap();
                                         handleDialogSubmit("crm");
-                                        setNodes((prevNodes) =>
-                                            prevNodes.map((node) =>
-                                                node.id === "3" ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } } : node
-                                            )
-                                        );
                                     } catch (err) {
                                         console.error("❌ Failed to create agent node:", err);
                                     }
