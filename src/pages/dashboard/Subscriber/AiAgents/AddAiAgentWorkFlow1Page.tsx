@@ -280,10 +280,8 @@ const AddAiAgentWorkFlow1Page = () => {
 
     const loadChannels = async () => {
         try {
-            const { items } = await integrationApp.integrations.find({ limit: 10 });
+            const { items } = await integrationApp.integrations.find({ limit: 50 });
             setAllIntegrationChannels(items)
-
-            console.log("items : ", items);
 
             const integrationAppChannels = items.map((item) => {
                 return {
