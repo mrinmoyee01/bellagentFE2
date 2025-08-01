@@ -78,6 +78,7 @@ const AddAiAgentWorkFlow1Page = () => {
     const [customerToken, setCustomerToken] = useState("");
     const [selectedCRM, setSelectedCRM] = useState("");
     const [crmActiveConnection, setCrmActiveConnection] = useState<any>(null);
+    const [formDataNode2, setFormDataNode2] = useState<any>({});
 
     const [selectedChannel, setSelectedChannel] = useState<string>("");
     const [channelError, setChannelError] = useState<string | null>(null);
@@ -549,29 +550,13 @@ const AddAiAgentWorkFlow1Page = () => {
                 // 1️⃣ “Loads Prospects” → sets dataType, previewLeadData & selectedUseCase
                 case "ai_qualify":
                     if (nd.updatedPrompt) setUpdatedPrompt(nd.updatedPrompt);
-                    // if (nd.previewLeadData) setPreviewLeadData(nd.previewLeadData);
-                    // if (nd.selectedUseCase) setSelectedUseCase(nd.selectedUseCase);
+                    if (nd.formData) setFormDataNode2(nd.formDataNode2);
                     break;
 
                 // // 2️⃣ “Enrich With LinkedIn Insights” → sets selectedProfileFields & nodeRunId
                 case "select_channel":
                     if (nd.selectedChannel) setSelectedChannel(nd.selectedChannel);
                     break;
-
-                // // 3️⃣ “Let AI Summarize & Score Company” → sets generatedPrompt, flowRunId & enrichedCompaniesFromAi
-                // case "template_3_let_ai_summarize_and_score_company":
-                //     if (nd.prompt) setGeneratedPrompt(nd.prompt);
-                //     if (nd.flowRunId) setFlowRunId(nd.flowRunId);
-                //     if (nd.enrichedCompaniesFromAi) setEnrichedCompaniesFromAi(nd.enrichedCompaniesFromAi);
-                //     if (nd.nodeRunId) setAiDataSyncRunId(nd.nodeRunId);
-                //     break;
-
-                // // 4️⃣ “Sync to CRM” → sets crmData, selectedCRM, mapping & customerToken
-                // case "template_3_sync_to_crm":
-                //     if (nd.crmData) setCrmData(nd.crmData);
-                //     if (nd.crm) setSelectedCRM(nd.crm);
-                //     if (nd.mapping) setMapping(nd.mapping);
-                //     break;
 
                 default:
                     break;
