@@ -71,8 +71,8 @@ const AddAiAgentWorkFlow1Page = () => {
     const [updateAgentNode] = useUpdateAgentNodeMutation();
     const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([]);
     const { refetch: getAllNodes, data: allAgentNodes } = useGetAllNodesForAgentQuery(id!, { skip: !id });
-    const isEdit = location.pathname.includes("/edit");
-    const [modal, setModal] = useState<{ type?: ModalTypes; data?: any }>({});
+    // const isEdit = location.pathname.includes("/edit");
+    // const [modal, setModal] = useState<{ type?: ModalTypes; data?: any }>({});
     const [updatedPrompt, setUpdatedPrompt] = useState("");
     const [evaluateLead, { data: leadEvaluation, isLoading: evaluatingLead }] = useEvaluateLeadMutation();
     const [customerToken, setCustomerToken] = useState("");
@@ -99,25 +99,25 @@ const AddAiAgentWorkFlow1Page = () => {
         mapCrmData: false,
     });
 
-    const [completedModals, setCompletedModals] = useState<{ [K in ModalTypes]: boolean }>({
-        PASTE_LINK: false,
-        MANNUAL_ENTRY: false,
-        UPLOAD_GOOGLE_SHEET: false,
-        CONNECT_CRM: false,
-        USE_CASE: false,
+    // const [completedModals, setCompletedModals] = useState<{ [K in ModalTypes]: boolean }>({
+    //     PASTE_LINK: false,
+    //     MANNUAL_ENTRY: false,
+    //     UPLOAD_GOOGLE_SHEET: false,
+    //     CONNECT_CRM: false,
+    //     USE_CASE: false,
 
-        PREVIEW_LEADS: false,
-        COMPANY_PROFILE_FIELDS: false,
-        CANDIDATE_PROFILE_FIELDS: false,
+    //     PREVIEW_LEADS: false,
+    //     COMPANY_PROFILE_FIELDS: false,
+    //     CANDIDATE_PROFILE_FIELDS: false,
 
-        COMPANY_LIST_TABLE_WITH_DETAILS: false,
-        GENERATE_PROMPT: false,
-        SCORING_WITH_AI: false,
+    //     COMPANY_LIST_TABLE_WITH_DETAILS: false,
+    //     GENERATE_PROMPT: false,
+    //     SCORING_WITH_AI: false,
 
-        SYNC_CRM: false,
-        MAP_WITH_CRM: false,
-        PROGRESS_LOADER: false,
-    });
+    //     SYNC_CRM: false,
+    //     MAP_WITH_CRM: false,
+    //     PROGRESS_LOADER: false,
+    // });
 
     const nodeStatusRef = useRef(nodeStatus);
 
@@ -253,10 +253,10 @@ const AddAiAgentWorkFlow1Page = () => {
                                 config: {
                                     active,
                                     nodeData: {
-                                        completedModal: ["SELECT_CHANNEL"],
+                                        completedModal: ["inputChannel"],
                                         completedNodeId: 1,
-                                        sourceModal: "SELECT_CHANNEL",
                                         selectedChannel,
+                                        active,
                                     },
                                 },
                             };
@@ -269,14 +269,10 @@ const AddAiAgentWorkFlow1Page = () => {
                             }
                             await getAllNodes();
                             handleDialogSubmit("inputChannel");
-                            setNodes((prevNodes) =>
-                                prevNodes.map((node) => (node.id === "1" ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } } : node))
-                            );
                         } catch (err) {
                             console.error("❌ Failed to create agent node:", err);
                         }
                     }
-                    console.log("{ active, conns }:", { active, conns });
                 } catch (err) {
                     console.error("Failed to fetch Gmail config:", err);
                 }
@@ -693,11 +689,11 @@ const AddAiAgentWorkFlow1Page = () => {
                                         } else {
                                             await createAgentNode(nodePayload).unwrap();
                                         }
-                                        setCrmActiveConnection(active);
                                         await getAllNodes().unwrap();
-                                        const { token } = await generateToken({ customerId: id! }).unwrap();
+                                        setCrmActiveConnection(active);
                                         await evaluateLead({ prompt: updatedPrompt }).unwrap();
                                         setSelectedCRM(active.integration?.key || "");
+                                        const { token } = await generateToken({ customerId: id! }).unwrap();
                                         setCustomerToken(token);
                                         setDialogStates((d) => ({ ...d, mapCrmData: true }));
                                     } catch (err) {
