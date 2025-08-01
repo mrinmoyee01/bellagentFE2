@@ -236,7 +236,7 @@ const AddAiAgentWorkFlow5Page = () => {
                     ...node,
                     data: {
                         ...node.data,
-                        status: completedSteps.has(step) ? NODE_STATUS.COMPLETED : step < 5 ? NODE_STATUS.PENDING : undefined,
+                        status: completedSteps.has(step) ? NODE_STATUS.COMPLETED : step < 4 ? NODE_STATUS.PENDING : undefined,
                     },
                 };
             })
