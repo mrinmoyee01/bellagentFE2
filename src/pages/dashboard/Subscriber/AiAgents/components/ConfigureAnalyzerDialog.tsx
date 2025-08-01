@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { Dialog, DialogContent, Tooltip } from "@mui/material";
-import { useForm, Controller } from "react-hook-form";
+import { useForm, Controller, type Resolver, type SubmitHandler } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useGetIndustriesQuery } from "@/store/api/masterDataApi";
@@ -15,9 +15,13 @@ const configureAnalyzerSchema = z.object({
     negativeScenarios: z.string().nonempty("Negative scenarios must not be empty"),
     knowledgeSource: z.string().nonempty("Knowledge source must not be empty"),
     upload: z.any().optional(),
-    confidenceThreshold: z.number({ invalid_type_error: "Confidence must be a number" }).min(0, "Min is 0").max(100, "Max is 100"),
+    confidenceThreshold: z.preprocess((val) => {
+        if (typeof val === "string") return parseFloat(val);
+        return val;
+    }, z.number({ invalid_type_error: "Confidence must be a number" }).min(0, "Min is 0").max(100, "Max is 100")),
 });
 type FormValues = z.infer<typeof configureAnalyzerSchema>;
+const resolver = zodResolver(configureAnalyzerSchema) as Resolver<FormValues>;
 
 export interface ConfigureAnalyzerDialogProps {
     open: boolean;
@@ -52,7 +56,8 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
         setValue,
         // formState: { errors },
     } = useForm<FormValues>({
-        resolver: zodResolver(configureAnalyzerSchema),
+        // resolver: zodResolver(configureAnalyzerSchema),
+        resolver,
         defaultValues: {
             industry: "",
             icpQuestions: "",
@@ -94,7 +99,7 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
         }
     }, [selectedIndustryId, defaults, errorDefaults, setValue]);
 
-    const onFormSubmit = (formData: FormValues) => {
+    const onFormSubmit: SubmitHandler<FormValues> = (formData) => {
         const industryName = industries.find((ind) => ind.id === formData.industry)?.name || formData.industry;
 
         const prompt = `${firstLine}
@@ -311,8 +316,8 @@ ${postConversionEvaluation2}
                                     render={({ field }) => (
                                         <textarea
                                             {...field}
-                                            id="knowledgeSource"
                                             rows={2}
+                                            onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => field.onChange(e.target.value)}
                                             className="w-full max-w-full h-25 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                                         />
                                     )}
@@ -333,9 +338,10 @@ ${postConversionEvaluation2}
                                         render={({ field }) => (
                                             <input
                                                 {...field}
-                                                id="confidenceThreshold"
                                                 type="number"
                                                 className="w-15 h-8 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                onChange={(e: React.ChangeEvent<HTMLInputElement>) => field.onChange(e.target.valueAsNumber)}
+                                                value={field.value}
                                             />
                                         )}
                                     />
