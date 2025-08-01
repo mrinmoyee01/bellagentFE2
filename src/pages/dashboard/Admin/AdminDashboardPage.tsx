@@ -1,17 +1,18 @@
+import * as React from "react";
 import {
   Box,
-  Grid,
-  Paper,
   TableContainer,
   Table,
   TableHead,
   TableRow,
   TableCell,
   TableBody,
-  Button,
   Typography,
   useTheme,
+  Chip,
 } from "@mui/material";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
 import { Users, ShoppingCart, Package, DollarSign } from "lucide-react";
 
 export default function AdminDashboardPage() {
@@ -30,36 +31,46 @@ export default function AdminDashboardPage() {
     { name: "Oscar Rhys", email: "oscar@example.com", title: "Software Engineer", status: "Active", role: "Owner" },
   ];
 
+  const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+  const open = Boolean(anchorEl);
+  const userDropdownClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+  const handleClose = () => setAnchorEl(null);
+
   return (
     <>
-      <Typography variant="h4" gutterBottom>
-        Admin Dashboard
-      </Typography>
+      <div className="flex items-center border-b-1 border-b-gray-200 pb-5">
+        <h2 className="text-gray-900 text-lg font-semibold pr-4">Admin Dashboard</h2>
+        {/* <div className="ml-auto"></div> */}
+      </div>
 
-      <Grid container spacing={2}>
-        {stats.map(({ icon, label, value }) => (
-          <Grid key={label} size={{ xs: 12, sm: 6, md: 3 }}>
-            <Paper elevation={1} sx={{ p: 2, display: "flex", alignItems: "center", gap: 2 }}>
-              {icon}
-              <Box>
-                <Typography variant="h6">{value}</Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {label}
-                </Typography>
-              </Box>
-            </Paper>
-          </Grid>
-        ))}
-      </Grid>
+      <div className="mt-4">
+        <div className="flex flex-wrap -m-2">
+          {stats.map(({ icon, label, value }) => (
+            <div key={label} className="w-1/4 p-2 flex flex-col">
+              <div className="flex items-start border border-[var(--brand-700)]/20 shadow-sm rounded-md p-4 gap-3 bg-[var(--brand-600)]/5">
+                <span className="inline-flex justify-center items-center bg-[var(--brand-600)]/10 w-12 h-12 rounded-full">{icon}</span>
+                <Box>
+                  <Typography variant="h6" className="!font-bold !text-gray-900 !text-[22px] !leading-[28px]">{value}</Typography>
+                  <Typography variant="body2" className="!text-[12px] !font-semibold !text-[var(--brand-600)] !mt-1">
+                    {label}
+                  </Typography>
+                </Box>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
 
       {/* User table */}
-      <Box sx={{ mt: 4 }}>
-        <TableContainer component={Paper} elevation={1}>
+      <Box className="mt-4">
+        <TableContainer>
           <Table>
             <TableHead>
               <TableRow>
-                {["Name", "Email", "Title", "Status", "Role", "Actions"].map(h => (
-                  <TableCell key={h} sx={{ fontWeight: "bold" }}>
+                {["Name", "Email", "Title", "Status", "Role", "Actions"].map((h, idx) => (
+                  <TableCell key={h} align={idx === 5 ? "right" : "left"}>
                     {h}
                   </TableCell>
                 ))}
@@ -72,22 +83,29 @@ export default function AdminDashboardPage() {
                   <TableCell>{u.email}</TableCell>
                   <TableCell>{u.title}</TableCell>
                   <TableCell>
-                    <Typography
-                      variant="caption"
-                      sx={{
-                        px: 1,
-                        py: 0.5,
-                        bgcolor: "success.light",
-                        color: "success.main",
-                        borderRadius: 1,
-                      }}
-                    >
-                      {u.status}
-                    </Typography>
+                    <Chip label={u.status} color="success" />
                   </TableCell>
                   <TableCell>{u.role}</TableCell>
-                  <TableCell>
-                    <Button size="small">Edit</Button>
+                  <TableCell align="right">
+                    <button
+                      className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+                      onClick={userDropdownClick}
+                      aria-controls={open ? "basic-menu" : undefined}
+                      aria-haspopup="true"
+                      aria-expanded={open ? "true" : undefined}
+                    >
+                      <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-5 dark:brightness-1 dark:invert" />
+                    </button>
+                    <Menu
+                      anchorEl={anchorEl}
+                      open={open}
+                      onClose={handleClose}
+                      anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+                      transformOrigin={{ vertical: "bottom", horizontal: "right" }}
+                    >
+                      <MenuItem>EDIT</MenuItem>
+                      <MenuItem className="danger">DELETE</MenuItem>
+                    </Menu>
                   </TableCell>
                 </TableRow>
               ))}

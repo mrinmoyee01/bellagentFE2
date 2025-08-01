@@ -2,18 +2,28 @@ import { useState } from "react";
 import { useSelector } from "react-redux";
 import {
   Box,
+  Grid,
+  Paper,
+  TableContainer,
+  Table,
+  TableHead,
+  TableRow,
+  TableCell,
+  TableBody,
+  Button,
+  IconButton,
+  Typography,
+  useTheme,
+  Chip,
   Menu,
   MenuItem,
-  Typography,
   Dialog,
   DialogTitle,
   DialogContent,
   DialogActions,
-  Paper,
-  IconButton,
+  CircularProgress
 } from "@mui/material";
 import { MoreVertical, Plus, UserPlus } from "lucide-react";
-import { Button } from "@/components/ui/ButtonVariants";
 import type { RootState } from "@/store/store";
 import {
   useGetUsersQuery,
@@ -106,163 +116,165 @@ const AdminUserPage = () => {
   };
 
   return (
-    <Box className="space-y-6">
-      {/* Header Section */}
-      <Box className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <Typography variant="h4" className="font-bold text-foreground">
-            User Management
-          </Typography>
-          <Typography variant="body2" className="text-muted-foreground mt-1">
-            Manage system users and their permissions
-          </Typography>
-        </div>
-        <Button 
+    <>
+      <div className="flex items-center border-b-1 border-b-gray-200 pb-5">
+        <h2 className="text-gray-900 text-lg font-semibold pr-4">User Management<small className="block w-full  font-normal text-[13px] leading-[17px] mt-1">Manage system users and their permissions</small></h2>
+        <div className="ml-auto">
+          <button className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none" 
           onClick={() => { 
             setSelectedUser(null); 
             setShowModal(true); 
           }}
-          className="flex items-center gap-2"
-        >
-          <UserPlus size={18} />
-          Add New User
-        </Button>
-      </Box>
-
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Paper elevation={1} className="p-4">
-          <Typography variant="h6" className="text-primary font-semibold">
-            {users.length}
-          </Typography>
-          <Typography variant="body2" className="text-muted-foreground">
-            Total Users
-          </Typography>
-        </Paper>
-        <Paper elevation={1} className="p-4">
-          <Typography variant="h6" className="text-success font-semibold">
-            {users.filter((u: any) => u.isActive !== false).length}
-          </Typography>
-          <Typography variant="body2" className="text-muted-foreground">
-            Active Users
-          </Typography>
-        </Paper>
-        <Paper elevation={1} className="p-4">
-          <Typography variant="h6" className="text-info font-semibold">
-            {roles.length}
-          </Typography>
-          <Typography variant="body2" className="text-muted-foreground">
-            Available Roles
-          </Typography>
-        </Paper>
+          >
+            <UserPlus size={18} />
+            Add New User
+          </button>
+        </div>
       </div>
 
-      {/* Users Table */}
-      <Paper elevation={2} className="overflow-hidden">
-        <div className="p-4 border-b bg-muted/50">
-          <Typography variant="h6" className="font-semibold">
-            Users List
-          </Typography>
+      <div className="mt-4">
+        <div className="flex flex-wrap -m-2">
+            <div className="w-1/4 p-2 flex flex-col">
+              <div className="flex items-start border border-[var(--brand-700)]/20 shadow-sm rounded-md p-4 gap-3 bg-[var(--brand-600)]/5">
+                {/* <span className="inline-flex justify-center items-center bg-[var(--brand-600)]/10 w-12 h-12 rounded-full">{icon}</span> */}
+                <Box>
+                  <Typography variant="h6" className="!font-bold !text-gray-900 !text-[22px] !leading-[28px]">{users.length}</Typography>
+                  <Typography variant="body2" className="!text-[12px] !font-semibold !text-[var(--brand-600)] !mt-1">
+                    Total Users
+                  </Typography>
+                </Box>
+              </div>
+            </div>
+
+            <div className="w-1/4 p-2 flex flex-col">
+              <div className="flex items-start border border-[var(--brand-700)]/20 shadow-sm rounded-md p-4 gap-3 bg-[var(--brand-600)]/5">
+                {/* <span className="inline-flex justify-center items-center bg-[var(--brand-600)]/10 w-12 h-12 rounded-full">{icon}</span> */}
+                <Box>
+                  <Typography variant="h6" className="!font-bold !text-gray-900 !text-[22px] !leading-[28px]">{users.filter((u: any) => u.isActive !== false).length}</Typography>
+                  <Typography variant="body2" className="!text-[12px] !font-semibold !text-[var(--brand-600)] !mt-1">
+                    Active Users
+                  </Typography>
+                </Box>
+              </div>
+            </div>
+
+            <div className="w-1/4 p-2 flex flex-col">
+              <div className="flex items-start border border-[var(--brand-700)]/20 shadow-sm rounded-md p-4 gap-3 bg-[var(--brand-600)]/5">
+                {/* <span className="inline-flex justify-center items-center bg-[var(--brand-600)]/10 w-12 h-12 rounded-full">{icon}</span> */}
+                <Box>
+                  <Typography variant="h6" className="!font-bold !text-gray-900 !text-[22px] !leading-[28px]">{roles.length}</Typography>
+                  <Typography variant="body2" className="!text-[12px] !font-semibold !text-[var(--brand-600)] !mt-1">
+                    Available Roles
+                  </Typography>
+                </Box>
+              </div>
+            </div>
         </div>
-        
-        <div className="overflow-x-auto">
+      </div>
+
+      {/* User table */}
+      <Box className="mt-8">
+        <div className="flex items-center pb-2">
+          <h2 className="text-gray-900 text-lg font-semibold pr-4">Users List</h2>
+        </div>
+        <TableContainer>
+          
           {isLoading ? (
-            <Box className="p-8 text-center">
-              <Typography>Loading users...</Typography>
-            </Box>
-          ) : users.length === 0 ? (
-            <Box className="p-8 text-center">
-              <UserPlus size={48} className="mx-auto text-muted-foreground mb-4" />
-              <Typography variant="h6" className="text-muted-foreground mb-2">
-                No users found
-              </Typography>
-              <Typography variant="body2" className="text-muted-foreground mb-4">
-                Get started by adding your first user
-              </Typography>
-              <Button onClick={() => { setSelectedUser(null); setShowModal(true); }}>
-                Add First User
-              </Button>
-            </Box>
-          ) : (
-            <table className="w-full">
-              <thead className="bg-muted/30">
-                <tr>
-                  <th className="py-3 px-4 text-left font-medium text-muted-foreground">
-                    Full Name
-                  </th>
-                  <th className="py-3 px-4 text-left font-medium text-muted-foreground">
-                    Email
-                  </th>
-                  <th className="py-3 px-4 text-left font-medium text-muted-foreground">
-                    Phone
-                  </th>
-                  <th className="py-3 px-4 text-left font-medium text-muted-foreground">
-                    Role
-                  </th>
-                  <th className="py-3 px-4 text-left font-medium text-muted-foreground">
-                    Status
-                  </th>
-                  <th className="py-3 px-4 text-right font-medium text-muted-foreground">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {users.map((u: any, index: number) => (
-                  <tr 
-                    key={u.id} 
-                    className={`border-b hover:bg-muted/50 transition-colors ${
-                      index % 2 === 0 ? 'bg-background' : 'bg-muted/20'
-                    }`}
-                  >
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                          <span className="text-sm font-medium text-primary">
-                            {u?.user_metadata?.fullName?.charAt(0)?.toUpperCase() || u?.email?.charAt(0)?.toUpperCase()}
+              <div className="py-8 flex gap-2 justify-center items-center text-brand-700 text-[18px] font-semibold">
+                <CircularProgress size="24px" color="inherit" sx={{ color: 'theme(colors.brand.700)' }}/> Loading users...
+              </div>
+            ) : users.length === 0 ? (
+              <Box className="p-8 text-center">
+                <UserPlus size={48} className="mx-auto text-muted-foreground mb-4" />
+                <Typography variant="h6" className="text-muted-foreground mb-2">
+                  No users found
+                </Typography>
+                <Typography variant="body2" className="text-muted-foreground mb-4">
+                  Get started by adding your first user
+                </Typography>
+                <button onClick={() => { setSelectedUser(null); setShowModal(true); }} className="text-brand-700 text-[14px] font-semibold mt-3 py-1.5 px-3 rounded-md cursor-pointer outline-none bg-[var(--brand-700)]/5 hover:bg-[var(--brand-700)]/10">
+                  Add First User
+                </button>
+              </Box>
+            ) : (
+              <Table>
+                <TableHead>
+                  <TableRow>
+                    <TableCell>
+                      Full Name
+                    </TableCell>
+                    <TableCell>
+                      Email
+                    </TableCell>
+                    <TableCell>
+                      Phone
+                    </TableCell>
+                    <TableCell>
+                      Role
+                    </TableCell>
+                    <TableCell>
+                      Status
+                    </TableCell>
+                    <TableCell align="right">
+                      Actions
+                    </TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {users.map((u: any, index: number) => (
+                    <TableRow 
+                      key={u.id} 
+                      className={`border-b hover:bg-muted/50 transition-colors ${
+                        index % 2 === 0 ? 'bg-background' : 'bg-muted/20'
+                      }`}
+                    >
+                      <TableCell>
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                            <span className="text-sm font-medium text-primary">
+                              {u?.user_metadata?.fullName?.charAt(0)?.toUpperCase() || u?.email?.charAt(0)?.toUpperCase()}
+                            </span>
+                          </div>
+                          <span className="font-medium">
+                            {u?.user_metadata?.fullName || 'N/A'}
                           </span>
                         </div>
-                        <span className="font-medium">
-                          {u?.user_metadata?.fullName || 'N/A'}
+                      </TableCell>
+                      <TableCell>
+                        {u?.email}
+                      </TableCell>
+                      <TableCell>
+                        {u?.user_metadata?.phone || u?.phone || '-'}
+                      </TableCell>
+                      <TableCell>
+                        <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary">
+                          {roles.find(role => role.id === u?.app_roles?.[0])?.name || 'No Role'}
                         </span>
-                      </div>
-                    </td>
-                    <td className="py-3 px-4 text-muted-foreground">
-                      {u?.email}
-                    </td>
-                    <td className="py-3 px-4 text-muted-foreground">
-                      {u?.user_metadata?.phone || u?.phone || '-'}
-                    </td>
-                    <td className="py-3 px-4">
-                      <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary">
-                        {roles.find(role => role.id === u?.app_roles?.[0])?.name || 'No Role'}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4">
-                      <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                        u.isActive !== false 
-                          ? 'bg-success/10 text-success' 
-                          : 'bg-destructive/10 text-destructive'
-                      }`}>
-                        {u.isActive !== false ? 'Active' : 'Inactive'}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4 text-right">
-                      <IconButton 
-                        onClick={(e) => handleMenuOpen(e, u)}
-                        size="small"
-                        className="hover:bg-muted"
-                      >
-                        <MoreVertical size={16} />
-                      </IconButton>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
-      </Paper>
+                      </TableCell>
+                      <TableCell>
+                        <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                          u.isActive !== false 
+                            ? 'bg-success/10 text-success' 
+                            : 'bg-destructive/10 text-destructive'
+                        }`}>
+                          {u.isActive !== false ? 'Active' : 'Inactive'}
+                        </span>
+                      </TableCell>
+                      <TableCell align="right">
+                        <button
+                          className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+                          onClick={(e) => handleMenuOpen(e, u)}
+                        >
+                          <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-5 dark:brightness-1 dark:invert" />
+                        </button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+        </TableContainer>
+      </Box>
 
       {/* Create/Update User Modal */}
       {showModal && (
@@ -285,15 +297,11 @@ const AdminUserPage = () => {
         transformOrigin={{ horizontal: 'right', vertical: 'top' }}
         anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
       >
-        <MenuItem onClick={handleEdit} className="flex items-center gap-2">
-          <span>Edit User</span>
-        </MenuItem>
+        <MenuItem onClick={handleEdit}>Edit User</MenuItem>
         <MenuItem 
           onClick={handleDeleteClick} 
-          className="flex items-center gap-2 text-destructive hover:text-destructive"
-        >
-          <span>Delete User</span>
-        </MenuItem>
+          className="danger"
+        >Delete User</MenuItem>
       </Menu>
 
       {/* Delete Confirmation Dialog */}
@@ -328,7 +336,7 @@ const AdminUserPage = () => {
           </Button>
         </DialogActions>
       </Dialog>
-    </Box>
+    </>
   );
 };
 
