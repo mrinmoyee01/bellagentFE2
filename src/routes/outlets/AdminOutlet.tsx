@@ -4,7 +4,7 @@ import { useSelector } from 'react-redux';
 import { useGetMeQuery } from '@/store/api/authApi';
 import type { RootState } from "@/store/store.ts";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
-import AdminLayout from "@/components/layouts/DashboardLayout/AdminLayout";
+import AdminLayout from "@/components/layouts/DashboardLayout/AdminSideNavbar";
 
 export const AdminOutlet = () => {
     const navigate = useNavigate();
