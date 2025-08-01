@@ -4,16 +4,13 @@ import { applyNodeChanges, ReactFlowProvider } from "@xyflow/react";
 import type { Node } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import "intro.js/introjs.css";
-
-import { ConfirmationModal } from "@/components/ConfirmationModal";
 import { pagePaths } from "@/configs/pagePaths";
-
 // import { useIntegrationApp } from '@integration-app/react';
 import type { Integration } from "@integration-app/sdk";
 import { IntegrationAppClient } from "@integration-app/sdk";
 
 import { WhatsAppLoginDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/WhatsAppLoginDialog.tsx";
-import { AutomateCrmDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateCrmDialog.tsx";
+import { AutomateCrmDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateCrmDialog";
 import { QualifiedDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/QualifiedDialog.tsx";
 import { ConfigureAnalyzerDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/ConfigureAnalyzerDialog.tsx";
 import { AutomateRecordDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateRecordDialog.tsx";
@@ -28,6 +25,8 @@ import { useCreateAgentNodeMutation, useGetAllNodesForAgentQuery, useUpdateAgent
 // import MapCrmModal from './components/MapCrmModal';
 import { NODE_STATUS, predefinedCustomChannels } from "@/helpers/constants";
 import { toast } from "react-toastify";
+import { useEvaluateLeadMutation } from "@/store/api/aiApisViaBackend";
+import MapCrmModal1 from "./components/MapCrmModal1";
 
 const template1ChannelKeys = [
     "whatsapp",
@@ -61,6 +60,8 @@ const ALL_MODAL_TYPES = {
 
 export type ModalTypes = (typeof ALL_MODAL_TYPES)[keyof typeof ALL_MODAL_TYPES];
 
+const selectionType = "Business Profile";
+
 const AddAiAgentWorkFlow1Page = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
@@ -73,6 +74,10 @@ const AddAiAgentWorkFlow1Page = () => {
     const isEdit = location.pathname.includes("/edit");
     const [modal, setModal] = useState<{ type?: ModalTypes; data?: any }>({});
     const [updatedPrompt, setUpdatedPrompt] = useState("");
+    const [evaluateLead, { data: leadEvaluation, isLoading: evaluatingLead }] = useEvaluateLeadMutation();
+    const [customerToken, setCustomerToken] = useState("");
+    const [selectedCRM, setSelectedCRM] = useState("");
+    const [crmActiveConnection, setCrmActiveConnection] = useState<any>(null);
 
     const [selectedChannel, setSelectedChannel] = useState<string>("");
     const [channelError, setChannelError] = useState<string | null>(null);
@@ -116,28 +121,11 @@ const AddAiAgentWorkFlow1Page = () => {
 
     const nodeStatusRef = useRef(nodeStatus);
 
-    // const allChannels = useMemo(() => {
-    //     // Map your connectorChannels → the shape your dropdown expects
-    //     const apiChannels = connectorChannels.map((item) => ({
-    //         label: item.app.name,
-    //         value: item.app.key.toLowerCase(),
-    //         type: item.app.type,
-    //         icon: item.app.displayImage,
-    //         onClick: () => handleConnect(item.app.integrationAppId),
-    //         status: true,
-    //     }));
-
-    //     // merge and sort/filter by your template1ChannelKeys
-    //     const combined = [...predefinedCustomChannels, ...apiChannels];
-    //     return template1ChannelKeys
-    //         .map(key => combined.find(ch => ch.value === key))
-    //         .filter(Boolean) as typeof combined;
-    // }, [connectorChannels]);
-
     const hasRunIntro = useRef<boolean>(false);
 
     const fetchToken = useCallback(async (): Promise<string> => {
         const { token } = await generateToken({ customerId: id! }).unwrap();
+        setCustomerToken(token);
         return token;
     }, [id]);
 
@@ -268,6 +256,7 @@ const AddAiAgentWorkFlow1Page = () => {
                                         completedModal: ["SELECT_CHANNEL"],
                                         completedNodeId: 1,
                                         sourceModal: "SELECT_CHANNEL",
+                                        selectedChannel,
                                     },
                                 },
                             };
@@ -557,10 +546,9 @@ const AddAiAgentWorkFlow1Page = () => {
                     break;
 
                 // // 2️⃣ “Enrich With LinkedIn Insights” → sets selectedProfileFields & nodeRunId
-                // case "template_3_enrich_with_linkedIn_insights":
-                //     if (nd.selectedProfileFields) setSelectedProfileFields(nd.selectedProfileFields);
-                //     if (nd.nodeRunId) setNodeRunId(nd.nodeRunId);
-                //     break;
+                case "select_channel":
+                    if (nd.selectedChannel) setSelectedChannel(nd.selectedChannel);
+                    break;
 
                 // // 3️⃣ “Let AI Summarize & Score Company” → sets generatedPrompt, flowRunId & enrichedCompaniesFromAi
                 // case "template_3_let_ai_summarize_and_score_company":
@@ -605,7 +593,7 @@ const AddAiAgentWorkFlow1Page = () => {
                     </button>
                 </div> */}
             </div>
-            {loadingToken || creatingAgentNode ? (
+            {loadingToken || creatingAgentNode || evaluatingLead ? (
                 <div className="min-h-[400px] flex items-center justify-center">
                     <SectionLazyLoader />
                 </div>
@@ -705,9 +693,11 @@ const AddAiAgentWorkFlow1Page = () => {
                                             nodeCatalogKey: "crm_sync", //"key": "crm_sync",
                                             config: {
                                                 active,
+                                                selectedCRM: active.integration?.key || "",
                                                 nodeData: {
                                                     completedModal: ["CRM_AUTOMATION"],
                                                     completedNodeId: 3,
+                                                    active,
                                                 },
                                             },
                                         };
@@ -717,7 +707,13 @@ const AddAiAgentWorkFlow1Page = () => {
                                         } else {
                                             await createAgentNode(nodePayload).unwrap();
                                         }
+                                        setCrmActiveConnection(active);
                                         await getAllNodes().unwrap();
+                                        const { token } = await generateToken({ customerId: id! }).unwrap();
+                                        await evaluateLead({ prompt: updatedPrompt }).unwrap();
+                                        setSelectedCRM(active.integration?.key || "");
+                                        setCustomerToken(token);
+                                        setDialogStates((d) => ({ ...d, mapCrmData: true }));
                                     } catch (err) {
                                         console.error("❌ Failed to create agent node:", err);
                                     }
@@ -773,18 +769,44 @@ const AddAiAgentWorkFlow1Page = () => {
                 lead={{ name: "John Doe", sourceChannel: "WhatsApp", qualificationScore: 30, identifier: "+1 888 222 9999", summary: "" }}
             />
 
-            <ConfirmationModal
-                open={false}
-                title="Confirm Delete"
-                description="Are you sure you want to delete this node?"
-                confirmText="Confirm"
-                cancelText="Cancel"
-                loading={false}
-                onConfirm={() => {}}
-                onCancel={() => {}}
-            />
-
-            {/* <MapCrmModal open={dialogStates.mapCrmData} onClose={() => setDialogStates((d) => ({ ...d, mapCrmData: false }))} onSubmit={() => { }} /> */}
+            {dialogStates.mapCrmData && leadEvaluation?.lead_data && (
+                <MapCrmModal1
+                    customerToken={customerToken}
+                    selectedCRM={selectedCRM}
+                    open={dialogStates.mapCrmData}
+                    onClose={() => {}}
+                    onSubmit={async (mapping) => {
+                        const nodePayload = {
+                            templateId,
+                            agentId: id!,
+                            nodeOrder: 3,
+                            isActive: true,
+                            nodeCatalogKey: "crm_sync", //"key": "crm_sync",
+                            config: {
+                                active: crmActiveConnection,
+                                mapping,
+                                selectedCRM,
+                                selectionType,
+                                nodeData: {
+                                    completedModal: ["CRM_AUTOMATION"],
+                                    completedNodeId: 3,
+                                    mapping,
+                                    active: crmActiveConnection,
+                                    selectionType,
+                                },
+                            },
+                        };
+                        const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "crm_sync");
+                        if (existing) {
+                            await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                            await getAllNodes().unwrap();
+                        }
+                        handleDialogSubmit("mapCrmData");
+                    }}
+                    selectionType={selectionType}
+                    data={leadEvaluation.lead_data}
+                />
+            )}
         </ReactFlowProvider>
     );
 };

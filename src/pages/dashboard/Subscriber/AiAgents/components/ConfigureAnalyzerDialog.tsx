@@ -1,39 +1,21 @@
-import React, { useEffect } from 'react';
-import {
-    Dialog,
-    DialogContent,
-    Tooltip,
-} from '@mui/material';
-import { useForm, Controller } from 'react-hook-form';
-import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useGetIndustriesQuery } from '@/store/api/masterDataApi';
-import { useGetIndustryDefaultsByIndustryQuery, } from '@/store/api/industryDefaultsApi';
+import React, { useEffect } from "react";
+import { Dialog, DialogContent, Tooltip } from "@mui/material";
+import { useForm, Controller } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useGetIndustriesQuery } from "@/store/api/masterDataApi";
+import { useGetIndustryDefaultsByIndustryQuery } from "@/store/api/industryDefaultsApi";
 
 const configureAnalyzerSchema = z.object({
-    industry: z.string().nonempty('Industry is required'),
-    icpQuestions: z
-        .string()
-        .nonempty('At least one ICP question is required'),
-    icpCriteria: z
-        .string()
-        .nonempty('ICP criteria must not be empty'),
-    positiveScenarios: z
-        .string()
-        .nonempty('Positive scenarios must not be empty'),
-    negativeScenarios: z
-        .string()
-        .nonempty('Negative scenarios must not be empty'),
-    knowledgeSource: z
-        .string()
-        .nonempty('Knowledge source must not be empty'),
-    upload: z
-        .any()
-        .optional(),
-    confidenceThreshold: z
-        .number({ invalid_type_error: 'Confidence must be a number' })
-        .min(0, 'Min is 0')
-        .max(100, 'Max is 100'),
+    industry: z.string().nonempty("Industry is required"),
+    icpQuestions: z.string().nonempty("At least one ICP question is required"),
+    icpCriteria: z.string().nonempty("ICP criteria must not be empty"),
+    positiveScenarios: z.string().nonempty("Positive scenarios must not be empty"),
+    qualificationStatus: z.string().nonempty("Qualification Status must not be empty"),
+    negativeScenarios: z.string().nonempty("Negative scenarios must not be empty"),
+    knowledgeSource: z.string().nonempty("Knowledge source must not be empty"),
+    upload: z.any().optional(),
+    confidenceThreshold: z.number({ invalid_type_error: "Confidence must be a number" }).min(0, "Min is 0").max(100, "Max is 100"),
 });
 type FormValues = z.infer<typeof configureAnalyzerSchema>;
 
@@ -43,14 +25,25 @@ export interface ConfigureAnalyzerDialogProps {
     onSubmit: (prompt: string, formData: FormValues) => void;
 }
 
-export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = ({
-    open,
-    onClose,
-    onSubmit,
-}) => {
-    // fetch all industries
-    const { data: industries = [], } = useGetIndustriesQuery();
+const firstLine =
+    "You are a Sales Expert tasked with qualifying inbound sales leads based on the selected industry, Ideal Customer Profile (ICP), positive and negative scenarios, and an additional knowledge source provided to assist with conversation management. Your goal is to engage with the lead, ask 6-8 qualifying questions, and evaluate whether they are a good fit for your product or service.";
+const knowledgeSrcTxt =
+    "Utilize the additional knowledge source uploaded to assist with handling the conversation. This knowledge can include product details, industry-specific insights, customer pain points, or any other relevant data that will help you ask the right questions and qualify the lead.";
+const instruction1 = `• First, match the lead's conversation with the Ideal Customer Profile (ICP) criteria — this is the top priority and deciding factor for qualifying the lead.`;
+const instruction2 = `• Then, evaluate whether the lead fits any of the positive or negative scenarios based on the conversation.`;
+const instruction3 = `• Use both ICP criteria and Positive Negative scenario signals to assign a confidence score from 0 to 100.`;
+const instruction4_1 = `• If the confidence score is`;
+const instruction4_2 = `or higher, mark the lead as qualified else mark the lead as unqualified.`;
+const instruction5 = `• Only Qualified lead will be updated in the CRM and canlendly link will be sent.`;
 
+const postConversionEvaluation1_1 = `Provide a qualification status`;
+const postConversionEvaluation1_2 = `based on the lead's responses and your evaluation.`;
+const postConversionEvaluation2 = `Share the confidence score (0-100) and provide a brief summary explaining the reasoning behind your qualification decision."`;
+
+export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = ({ open, onClose, onSubmit }) => {
+    // fetch all industries
+    const { data: industries = [] } = useGetIndustriesQuery();
+    const isEdit = location.pathname.includes("/edit");
     // init form
     const {
         control,
@@ -61,111 +54,129 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
     } = useForm<FormValues>({
         resolver: zodResolver(configureAnalyzerSchema),
         defaultValues: {
-            industry: '',
-            icpQuestions: '',
-            icpCriteria: '',
-            positiveScenarios: '',
-            negativeScenarios: '',
-            knowledgeSource: 'Utilize the additional knowledge source uploaded to assist with handling the conversation. This knowledge can include product details, industry-specific insights, customer pain points, or any other relevant data that will help you ask the right questions and qualify the lead.',
+            industry: "",
+            icpQuestions: "",
+            icpCriteria: "",
+            positiveScenarios: "",
+            negativeScenarios: "",
+            knowledgeSource: knowledgeSrcTxt,
             upload: undefined as any,
             confidenceThreshold: 85,
+            qualificationStatus: "qualified/unqualified",
         },
     });
 
-    const uploadedFile = watch('upload')?.[0];
-    const selectedIndustryId = watch('industry');
+    const uploadedFile = watch("upload")?.[0];
+    const selectedIndustryId = watch("industry");
 
     // fetch defaults for selected industry
-    const {
-        data: defaults,
-        isError: errorDefaults,
-    } = useGetIndustryDefaultsByIndustryQuery(selectedIndustryId, {
-        skip: !selectedIndustryId,    // skip until an industry is chosen
+    const { data: defaults, isError: errorDefaults } = useGetIndustryDefaultsByIndustryQuery(selectedIndustryId, {
+        skip: !selectedIndustryId, // skip until an industry is chosen
     });
 
     // when defaults arrive, populate the form
     useEffect(() => {
         // If no industry selected OR API returned "not found", clear all four fields
         if (!selectedIndustryId || errorDefaults) {
-            setValue('icpQuestions', '');
-            setValue('icpCriteria', '');
-            setValue('positiveScenarios', '');
-            setValue('negativeScenarios', '');
+            setValue("icpQuestions", "");
+            setValue("icpCriteria", "");
+            setValue("positiveScenarios", "");
+            setValue("negativeScenarios", "");
             return;
         }
 
         // Otherwise if we have valid defaults, populate them
         if (defaults) {
-            setValue('icpQuestions', defaults.icpQuestions.join('\n'));
-            setValue('icpCriteria', defaults.icpProfile.join('\n'));
-            setValue('positiveScenarios', defaults.positiveScenarios.join('\n'));
-            setValue('negativeScenarios', defaults.negativeScenarios.join('\n'));
+            setValue("icpQuestions", defaults.icpQuestions.join("\n"));
+            setValue("icpCriteria", defaults.icpProfile.join("\n"));
+            setValue("positiveScenarios", defaults.positiveScenarios.join("\n"));
+            setValue("negativeScenarios", defaults.negativeScenarios.join("\n"));
         }
     }, [selectedIndustryId, defaults, errorDefaults, setValue]);
 
     const onFormSubmit = (formData: FormValues) => {
         const industryName = industries.find((ind) => ind.id === formData.industry)?.name || formData.industry;
 
-        const prompt = `You are a Sales Expert tasked with qualifying inbound sales leads based on the selected industry, Ideal Customer Profile (ICP), positive and negative scenarios, and an additional knowledge source provided to assist with conversation management. Your goal is to engage with the lead, ask 6-8 qualifying questions, and evaluate whether they are a good fit for your product or service.
+        const prompt = `${firstLine}
 
-Industry: ${industryName}
+Industry: 
+${industryName}
+
 
 ICP Questions:
 ${formData.icpQuestions}
 
-Ideal Customer Profile (ICP): ${formData.icpCriteria}
-Positive Scenarios: ${formData.positiveScenarios}
-Negative Scenarios: ${formData.negativeScenarios}
 
-Knowledge Source: ${formData.knowledgeSource}
+Ideal Customer Profile (ICP): ${formData.icpCriteria}
+Positive Scenarios: 
+${formData.positiveScenarios}
+
+
+Negative Scenarios: 
+${formData.negativeScenarios}
+
+
+Knowledge Source: 
+${formData.knowledgeSource}
+
 
 Instructions:
-• Positive Scenarios: If the lead fits your positive scenarios, mark them as qualified.
-• Negative Scenarios: If the lead fits the negative scenarios, mark them as unqualified.
-• Confidence Score: After evaluating the conversation, provide a confidence score based on the lead's responses and how well they align with the ICP.
-A confidence score of ${formData.confidenceThreshold} or higher means the lead is qualified, else unqualified.
+${instruction1}
+${instruction2}
+${instruction3}
+${instruction4_1}  ${formData.confidenceThreshold} ${instruction4_2}
+${instruction5}
+
 
 Post-Conversation Evaluation:
-Provide a qualification status {qualified/unqualified} based on the lead's responses and your evaluation.
-Share the confidence score (0-100) and provide a brief summary explaining the reasoning behind your qualification decision.`;
+${postConversionEvaluation1_1} ${formData.qualificationStatus} ${postConversionEvaluation1_2}
+${postConversionEvaluation2}
+`;
 
         onSubmit(prompt, formData);
     };
 
-
-
     return (
-        <Dialog
-            open={open}
-            onClose={onClose}
-            PaperProps={{ sx: { width: '100%', maxWidth: 720, borderRadius: 2 } }}
-        >
+        <Dialog open={open} onClose={onClose} PaperProps={{ sx: { width: "100%", maxWidth: 720, borderRadius: 2 } }}>
             <DialogContent>
                 <>
                     <div className="flex justify-center pb-4 mb-4 border-b border-gray-300 dark:border-[#BABABA]">
-                        <h2 className="text-center text-brand-700 dark:text-text-brand-600 text-[20px] leading-[26px] font-bold">Instruct your Agent</h2>
+                        <h2 className="text-center text-brand-700 dark:text-text-brand-600 text-[20px] leading-[26px] font-bold">
+                            Instruct your Agent
+                        </h2>
                     </div>
-                    <label htmlFor="prompt" className="block text-sm text-gray-700 dark:text-white font-medium mb-2 mr-3">Prompt:</label>{' '}
+                    <label htmlFor="prompt" className="block text-sm text-gray-700 dark:text-white font-medium mb-2 mr-3">
+                        Prompt:
+                    </label>{" "}
                     <form onSubmit={handleSubmit(onFormSubmit)} className="border border-gray-300 dark:border-[#BABABA] rounded-md p-4">
                         <div className="max-h-[calc(100vh-320px)] overflow-auto">
                             {/* Prompt description */}
-                            <div className="text-dark dark:text-white text-[15px] leading-[24px] font-semibold mb-8">
-                                You are a Sales Expert tasked with qualifying inbound sales leads based on the selected industry,
-                                Ideal Customer Profile (ICP), positive and negative scenarios, and an additional knowledge source
-                                provided to assist with conversation management. Your goal is to engage with the lead, ask 6-8
-                                qualifying questions, and evaluate whether they are a good fit for your product or service.
-                            </div>
+                            <div className="text-dark dark:text-white text-[15px] leading-[24px] font-semibold mb-8">{firstLine}</div>
 
                             {/* Industry */}
                             <div className="flex items-center mb-4">
-                                <label htmlFor="industry" className="block text-sm text-gray-700 dark:text-white font-medium mb-2 mr-3">Industry:</label>{' '}
+                                <label htmlFor="industry" className="block text-sm text-gray-700 dark:text-white font-medium mb-2 mr-3">
+                                    Industry:
+                                </label>{" "}
                                 <Controller
                                     name="industry"
                                     control={control}
                                     render={({ field }) => (
-                                        <select {...field} id="industry" className="h-8 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                        <select
+                                            {...field}
+                                            disabled={!!isEdit}
+                                            id="industry"
+                                            // className="h-8 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+
+                                            className={
+                                                "h-8 px-1.5 py-1.5 text-[14px] border rounded-md " +
+                                                (isEdit
+                                                    ? "bg-gray-100 dark:bg-gray-700 cursor-not-allowed"
+                                                    : "border-gray-300 dark:border-[#BABABA] bg-white dark:bg-gray-800") +
+                                                " text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                            }>
                                             <option value="">Select</option>
-                                            {industries.map(ind => (
+                                            {industries.map((ind) => (
                                                 <option key={ind.id} value={ind.id}>
                                                     {ind.name}
                                                 </option>
@@ -177,7 +188,9 @@ Share the confidence score (0-100) and provide a brief summary explaining the re
 
                             {/* ICP Questions */}
                             <div className="flex flex-col mb-4">
-                                <label htmlFor="icpQuestions" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">ICP Questions:</label>
+                                <label htmlFor="icpQuestions" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
+                                    ICP Questions:
+                                </label>
                                 <Controller
                                     name="icpQuestions"
                                     control={control}
@@ -195,7 +208,9 @@ Share the confidence score (0-100) and provide a brief summary explaining the re
 
                             {/* ICP Criteria */}
                             <div className="flex flex-col mb-4">
-                                <label htmlFor="icpCriteria" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">Ideal Customer Profile (ICP):</label>
+                                <label htmlFor="icpCriteria" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
+                                    Ideal Customer Profile (ICP):
+                                </label>
                                 <Controller
                                     name="icpCriteria"
                                     control={control}
@@ -212,7 +227,9 @@ Share the confidence score (0-100) and provide a brief summary explaining the re
 
                             {/* Positive Scenarios */}
                             <div className="flex flex-col mb-4">
-                                <label htmlFor="positiveScenarios" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">Positive Scenarios:</label>
+                                <label htmlFor="positiveScenarios" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
+                                    Positive Scenarios:
+                                </label>
                                 <Controller
                                     name="positiveScenarios"
                                     control={control}
@@ -229,7 +246,9 @@ Share the confidence score (0-100) and provide a brief summary explaining the re
 
                             {/* Negative Scenarios */}
                             <div className="flex flex-col mb-4">
-                                <label htmlFor="negativeScenarios" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">Negative Scenarios:</label>
+                                <label htmlFor="negativeScenarios" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
+                                    Negative Scenarios:
+                                </label>
                                 <Controller
                                     name="negativeScenarios"
                                     control={control}
@@ -246,11 +265,13 @@ Share the confidence score (0-100) and provide a brief summary explaining the re
 
                             {/* Knowledge Source upload */}
                             <div className="flex flex-wrap items-center mb-4">
-                                <label htmlFor="upload" className="block text-sm text-gray-700 dark:text-white font-medium mb-2 mr-3">Knowledge Source (PDF):</label>{' '}
+                                <label htmlFor="upload" className="block text-sm text-gray-700 dark:text-white font-medium mb-2 mr-3">
+                                    Knowledge Source (PDF):
+                                </label>{" "}
                                 <Controller
                                     name="upload"
                                     control={control}
-                                    render={({ field }) => (
+                                    render={({ field }) =>
                                         !uploadedFile ? (
                                             <Tooltip title="Upload your file" placement="top" arrow>
                                                 <label className="inline-flex gap-1.25 relative overflow-hidden mb-2 text-brand-600 text-sm font-semibold">
@@ -258,27 +279,32 @@ Share the confidence score (0-100) and provide a brief summary explaining the re
                                                         type="file"
                                                         id="upload"
                                                         accept=".pdf"
-                                                        onChange={e => field.onChange(e.target.files)}
+                                                        onChange={(e) => field.onChange(e.target.files)}
                                                         className="absolute cursor-pointer bottom-0 right-0 w-100 h-100 opacity-0"
                                                     />
-                                                    <img src="/images/icons/border-plus-icon.svg" alt="" className="w-5 h-auto"/>
+                                                    <img src="/images/icons/border-plus-icon.svg" alt="" className="w-5 h-auto" />
                                                 </label>
                                             </Tooltip>
                                         ) : (
                                             <span className="inline-flex items-center text-brand-600 dark:text-[var(--brand-400)] text-sm font-medium mb-2">
-                                                <span className="truncate max-w-[calc(100%-26px)]">{uploadedFile.name}{' '}</span>
-                                                <button type="button" onClick={() => field.onChange(undefined)} className="inline-flex justify-center items-center cursor-pointer dark:bg-gray-700 hover:bg-[var(--error-100)]/50 p-1.5 rounded-full ml-1">
-                                                    <img src="/images/icons/delete-icon-2.svg" alt="" className="w-4 h-auto"/>
+                                                <span className="truncate max-w-[calc(100%-26px)]">{uploadedFile.name} </span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => field.onChange(undefined)}
+                                                    className="inline-flex justify-center items-center cursor-pointer dark:bg-gray-700 hover:bg-[var(--error-100)]/50 p-1.5 rounded-full ml-1">
+                                                    <img src="/images/icons/delete-icon-2.svg" alt="" className="w-4 h-auto" />
                                                 </button>
                                             </span>
                                         )
-                                    )}
+                                    }
                                 />
                             </div>
 
                             {/* Knowledge Source text */}
                             <div className="flex flex-col mb-4">
-                                <label htmlFor="knowledgeSource" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">Knowledge Source Text:</label>
+                                <label htmlFor="knowledgeSource" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
+                                    Knowledge Source Text:
+                                </label>
                                 <Controller
                                     name="knowledgeSource"
                                     control={control}
@@ -296,43 +322,61 @@ Share the confidence score (0-100) and provide a brief summary explaining the re
                             {/* Instructions block */}
                             <div className="mb-4 p-4 bg-gray-200/60 dark:bg-gray-600 rounded-[8px]">
                                 <h4 className="text-dark dark:text-white text-[18px] leading-[26px] font-semibold">Instructions:</h4>
-                                <p className="text-dark dark:text-white text-[14px] leading-[21px] mt-1">
-                                    • Positive Scenarios: If the lead fits your positive scenarios, mark them as qualified.
-                                </p>
-                                <p className="text-dark dark:text-white text-[14px] leading-[21px] mt-1">
-                                    • Negative Scenarios: If the lead fits the negative scenarios, mark them as unqualified.
-                                </p>
-                                <p className="text-dark dark:text-white text-[14px] leading-[21px] mt-1">
-                                    • After evaluating the conversation, provide a confidence score and summary.
-                                </p>
+                                <p className="text-dark dark:text-white text-[14px] leading-[21px] mt-1"> {instruction1} </p>
+                                <p className="text-dark dark:text-white text-[14px] leading-[21px] mt-1"> {instruction2} </p>
+                                <p className="text-dark dark:text-white text-[14px] leading-[21px] mt-1"> {instruction3} </p>
+                                <div className="text-dark dark:text-white text-[14px] leading-[21px] mt-1">
+                                    {instruction4_1}
+                                    <Controller
+                                        name="confidenceThreshold"
+                                        control={control}
+                                        render={({ field }) => (
+                                            <input
+                                                {...field}
+                                                id="confidenceThreshold"
+                                                type="number"
+                                                className="w-15 h-8 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                            />
+                                        )}
+                                    />
+                                    {instruction4_2}
+                                </div>
+                                <p className="text-dark dark:text-white text-[14px] leading-[21px] mt-1"> {instruction5} </p>
                             </div>
 
-                            {/* Confidence Threshold */}
-                            <div className="flex flex-wrap items-center mb-4">
-                                <label htmlFor="confidenceThreshold" className="text-sm text-gray-700 dark:text-white font-medium mr-2">Confidence Threshold (%):</label>{' '}
-                                <Controller
-                                    name="confidenceThreshold"
-                                    control={control}
-                                    render={({ field }) => (
-                                        <input
-                                            {...field}
-                                            id="confidenceThreshold"
-                                            type="number"
-                                            className="w-15 h-8 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                        />
-                                    )}
-                                />
+                            <div className="mb-4 p-4 bg-gray-200/60 dark:bg-gray-600 rounded-[8px]">
+                                <h4 className="text-dark dark:text-white text-[18px] leading-[26px] font-semibold">Post-Conversation Evaluation:</h4>
+                                <p className="text-dark dark:text-white text-[14px] leading-[21px] mt-1">
+                                    {postConversionEvaluation1_1}
+                                    <Controller
+                                        name="qualificationStatus"
+                                        control={control}
+                                        render={({ field }) => (
+                                            <input
+                                                {...field}
+                                                id="qualificationStatus"
+                                                className="w-15 h-8 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                style={{ width: "10rem" }}
+                                            />
+                                        )}
+                                    />
+                                    {postConversionEvaluation1_2}
+                                </p>
+                                <p className="text-dark dark:text-white text-[14px] leading-[21px] mt-1"> {postConversionEvaluation2} </p>
                             </div>
                         </div>
 
                         {/* Submit */}
                         <div className="flex items-center justify-center mt-10">
-                            <button type="submit" className="inline-flex items-center justify-center py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none min-w-25 sm:min-w-50">Save</button>
+                            <button
+                                type="submit"
+                                className="inline-flex items-center justify-center py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none min-w-25 sm:min-w-50">
+                                Save
+                            </button>
                         </div>
                     </form>
                 </>
             </DialogContent>
         </Dialog>
     );
-
 };
