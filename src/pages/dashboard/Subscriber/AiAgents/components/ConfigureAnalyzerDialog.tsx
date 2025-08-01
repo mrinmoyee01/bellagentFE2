@@ -11,6 +11,7 @@ const configureAnalyzerSchema = z.object({
     icpQuestions: z.string().nonempty("At least one ICP question is required"),
     icpCriteria: z.string().nonempty("ICP criteria must not be empty"),
     positiveScenarios: z.string().nonempty("Positive scenarios must not be empty"),
+    qualificationStatus: z.string().nonempty("Qualification Status must not be empty"),
     negativeScenarios: z.string().nonempty("Negative scenarios must not be empty"),
     knowledgeSource: z.string().nonempty("Knowledge source must not be empty"),
     upload: z.any().optional(),
@@ -35,7 +36,8 @@ const instruction4_1 = `• If the confidence score is`;
 const instruction4_2 = `or higher, mark the lead as qualified else mark the lead as unqualified.`;
 const instruction5 = `• Only Qualified lead will be updated in the CRM and canlendly link will be sent.`;
 
-const postConversionEvaluation1 = `Provide a qualification status {qualified/unqualified} based on the lead's responses and your evaluation.`;
+const postConversionEvaluation1_1 = `Provide a qualification status`;
+const postConversionEvaluation1_2 = `based on the lead's responses and your evaluation.`;
 const postConversionEvaluation2 = `Share the confidence score (0-100) and provide a brief summary explaining the reasoning behind your qualification decision."`;
 
 export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = ({ open, onClose, onSubmit }) => {
@@ -60,6 +62,7 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
             knowledgeSource: knowledgeSrcTxt,
             upload: undefined as any,
             confidenceThreshold: 85,
+            qualificationStatus: "qualified/unqualified",
         },
     });
 
@@ -96,16 +99,26 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
 
         const prompt = `${firstLine}
 
-Industry: ${industryName}
+Industry: 
+${industryName}
+
 
 ICP Questions:
 ${formData.icpQuestions}
 
-Ideal Customer Profile (ICP): ${formData.icpCriteria}
-Positive Scenarios: ${formData.positiveScenarios}
-Negative Scenarios: ${formData.negativeScenarios}
 
-Knowledge Source: ${formData.knowledgeSource}
+Ideal Customer Profile (ICP): ${formData.icpCriteria}
+Positive Scenarios: 
+${formData.positiveScenarios}
+
+
+Negative Scenarios: 
+${formData.negativeScenarios}
+
+
+Knowledge Source: 
+${formData.knowledgeSource}
+
 
 Instructions:
 ${instruction1}
@@ -113,11 +126,10 @@ ${instruction2}
 ${instruction3}
 ${instruction4_1}  ${formData.confidenceThreshold} ${instruction4_2}
 ${instruction5}
-• Confidence Score: After evaluating the conversation, provide a confidence score based on the lead's responses and how well they align with the ICP.
-A confidence score of ${formData.confidenceThreshold} or higher means the lead is qualified, else unqualified.
+
 
 Post-Conversation Evaluation:
-${postConversionEvaluation1}
+${postConversionEvaluation1_1} ${formData.qualificationStatus} ${postConversionEvaluation1_2}
 ${postConversionEvaluation2}
 `;
 
@@ -334,7 +346,22 @@ ${postConversionEvaluation2}
 
                             <div className="mb-4 p-4 bg-gray-200/60 dark:bg-gray-600 rounded-[8px]">
                                 <h4 className="text-dark dark:text-white text-[18px] leading-[26px] font-semibold">Post-Conversation Evaluation:</h4>
-                                <p className="text-dark dark:text-white text-[14px] leading-[21px] mt-1"> {postConversionEvaluation1} </p>
+                                <p className="text-dark dark:text-white text-[14px] leading-[21px] mt-1">
+                                    {postConversionEvaluation1_1}
+                                    <Controller
+                                        name="qualificationStatus"
+                                        control={control}
+                                        render={({ field }) => (
+                                            <input
+                                                {...field}
+                                                id="qualificationStatus"
+                                                className="w-15 h-8 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                style={{ width: "10rem" }}
+                                            />
+                                        )}
+                                    />
+                                    {postConversionEvaluation1_2}
+                                </p>
                                 <p className="text-dark dark:text-white text-[14px] leading-[21px] mt-1"> {postConversionEvaluation2} </p>
                             </div>
                         </div>
