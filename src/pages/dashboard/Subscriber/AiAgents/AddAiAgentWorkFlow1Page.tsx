@@ -71,7 +71,7 @@ const AddAiAgentWorkFlow1Page = () => {
     const [updateAgentNode] = useUpdateAgentNodeMutation();
     const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([]);
     const { refetch: getAllNodes, data: allAgentNodes } = useGetAllNodesForAgentQuery(id!, { skip: !id });
-    // const isEdit = location.pathname.includes("/edit");
+    const isEdit = location.pathname.includes("/edit");
     // const [modal, setModal] = useState<{ type?: ModalTypes; data?: any }>({});
     const [updatedPrompt, setUpdatedPrompt] = useState("");
     const [evaluateLead, { data: leadEvaluation, isLoading: evaluatingLead }] = useEvaluateLeadMutation();
@@ -143,6 +143,10 @@ const AddAiAgentWorkFlow1Page = () => {
                 channelOptions: channelOptions,
                 status: NODE_STATUS.PENDING,
                 onChange: (value: string) => {
+                    if (isEdit) {
+                        toast.warning("Cannot change channel in edit mode");
+                        return;
+                    }
                     setSelectedChannel(value);
                     const selected = channelOptions.find((item) => item.value === value);
                     if (selected?.onClick) selected.onClick();
@@ -234,6 +238,10 @@ const AddAiAgentWorkFlow1Page = () => {
         });
     };
     const handleConnect = async (integrationId: string, channelKey?: string) => {
+        if (isEdit) {
+            toast.warning("Cannot change channel in edit mode");
+            return;
+        }
         setLoading(true);
         await integrationApp.integration(integrationId).open({
             onClose: async () => {
@@ -288,8 +296,6 @@ const AddAiAgentWorkFlow1Page = () => {
         setDialogStates((prev) => ({ ...prev, [key]: false }));
     };
 
-    console.log({ nodeStatus, dialogStates });
-
     const handleStart = () => {
         const allDone = Object.values(nodeStatus).every(Boolean);
         if (!selectedChannel) setChannelError("Please select a connector channel before proceeding.");
@@ -312,7 +318,13 @@ const AddAiAgentWorkFlow1Page = () => {
                     value: item.key,
                     type: "integration_app",
                     icon: item.logoUri,
-                    onClick: () => handleConnect(item.id, item.key.toLowerCase()),
+                    onClick: () => {
+                        if (isEdit) {
+                            toast.warning("Cannot change channel in edit mode");
+                            return;
+                        }
+                        return handleConnect(item.id, item.key.toLowerCase());
+                    },
                 };
             });
 
