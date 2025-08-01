@@ -20,7 +20,6 @@ import { pagePaths } from '@/configs/pagePaths';
 
 
 const ALL_MODAL_TYPES = {
-
     CREATE_KNOWLWDGE_BASE: 'CREATE_KNOWLWDGE_BASE',
     WEBHOOK_LISTENER: 'WEBHOOK_LISTENER',
     INSTRUCT_AGENT: 'INSTRUCT_AGENT',
@@ -128,7 +127,7 @@ const AddAiAgentWorkFlow5Page = () => {
                             toast.warning("Please complete the previous step before proceeding.");
                         }
                                 },
-                status: NODE_STATUS.PENDING,
+                // status: NODE_STATUS.PENDING,
             },
             className: 'deploy'
         },
