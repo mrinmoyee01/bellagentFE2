@@ -1,6 +1,7 @@
-import { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { useMemo, useState } from "react";
+import { Button } from "@/components/ui/ButtonVariants";
+import { MoreVertical, Bell } from "lucide-react";
+import CreateOrUpdateRoleModal from "@/components/Admin/role/modals/CreateOrUpdateRoleModal";
 import {
   AppBar,
   Avatar,
@@ -13,114 +14,139 @@ import {
   ListItemButton,
   ListItemIcon,
   ListItemText,
-  Menu,
-  MenuItem,
+  Paper,
   Toolbar,
   Typography,
+  useTheme,
+  Menu,
+  MenuItem,
   Dialog,
   DialogTitle,
   DialogContent,
   DialogActions,
-  useTheme,
-  Paper,
 } from "@mui/material";
-import { Bell, MoreVertical } from "lucide-react";
-import { Button } from "@/components/ui/ButtonVariants";
+import { useNavigate, useLocation } from "react-router-dom";
 import adminMenuList from "@/configs/menuConfig";
 import type { RootState } from "@/store/store";
+import { useSelector } from "react-redux";
 import {
-  useGetUsersQuery,
-  useCreateUserMutation,
-  useUpdateUserMutation,
-  useDeleteUserMutation,
-} from "@/store/api/userApi";
-import { useGetRolesQuery } from "@/store/api/rolePermissionApi";
-import CreateOrUpdateUserModal from "./CreateOrUpdateUserModal";
+  useGetRolesQuery,
+  useCreateRoleMutation,
+  useUpdateRoleMutation,
+  useDeleteRoleMutation,
+  useGetPermissionsQuery,
+} from "@/store/api/rolePermissionApi";
 
 const drawerWidth = 240;
 
-const UserPage = () => {
-  const theme = useTheme();
-  const navigate = useNavigate();
+const RolePage = () => {
   const location = useLocation();
-  const user = useSelector((state: RootState) => state.auth.user);
-
   const [showModal, setShowModal] = useState(false);
-  const [selectedUser, setSelectedUser] = useState<any | null>(null);
+  const [selectedRole, setSelectedRole] = useState<any | null>(null);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [menuUser, setMenuUser] = useState<any | null>(null);
+  const [menuRole, setMenuRole] = useState<any | null>(null);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
-  const { data: users = [], isLoading, refetch } = useGetUsersQuery();
-  const { data: roles = [] } = useGetRolesQuery();
+  const theme = useTheme();
+  const navigate = useNavigate();
+  const user = useSelector((st: RootState) => st.auth.user);
 
-  // console.log(users)
+  const { data: roles = [], isLoading, refetch } = useGetRolesQuery();
+  const { data: permissions = [] } = useGetPermissionsQuery();
+  const [createRole] = useCreateRoleMutation();
+  const [updateRole] = useUpdateRoleMutation();
+  const [deleteRole] = useDeleteRoleMutation();
 
-  const [createUser] = useCreateUserMutation();
-  const [updateUser] = useUpdateUserMutation();
-  const [deleteUser] = useDeleteUserMutation();
+  const groupedPermissions = useMemo(() => {
+    const grouped: Record<string, { uiName: string; slug: string; permissions: any[] }> = {};
 
-  const handleSave = async (userData: {
+    permissions.forEach((perm) => {
+      const match = perm.slug.match(/^admin_([a-z]+)_/);
+      if (!match) return;
+
+      const baseKey = `admin_${match[1]}`;
+      const uiName = match[1].charAt(0).toUpperCase() + match[1].slice(1);
+
+      if (!grouped[baseKey]) {
+        grouped[baseKey] = {
+          uiName,
+          slug: baseKey,
+          permissions: [],
+        };
+      }
+
+      grouped[baseKey].permissions.push(perm);
+    });
+
+    return Object.values(grouped);
+  }, [permissions]);
+
+  const handleSave = async (roleData: {
     id?: number;
-    fullName: string;
-    email: string;
-    phone?: string;
-    password?: string;
-    role: string;
+    name: string;
+    slug?: string;
+    description?: string;
+    permission_ids: string[];
   }) => {
-    try {
-      const normalizedData = {
-        ...userData,
-        phone: userData.phone ?? "",
-        isActive: true,
-      };
+    const payload = {
+      name: roleData.name,
+      slug: roleData.slug,
+      description: roleData.description,
+      permission_ids: roleData.permission_ids,
+    };
 
-      if (userData.id) {
-        const { id, ...changes } = normalizedData;
-        await updateUser({ id: String(id), changes }).unwrap();
+    try {
+      if (roleData.id) {
+        const { slug, ...updatePayload } = payload;
+        await updateRole({ id: String(roleData.id), changes: updatePayload }).unwrap();
+        console.log(slug)
       } else {
-        await createUser(normalizedData).unwrap();
+        await createRole(payload).unwrap();
       }
       await refetch();
     } catch (err) {
-      alert("Error saving user");
+      alert("Error saving role");
       console.error(err);
     } finally {
       setShowModal(false);
-      setSelectedUser(null);
+      setSelectedRole(null);
     }
   };
 
-  const handleMenuOpen = (event: React.MouseEvent<HTMLButtonElement>, user: any) => {
+  const handleMenuClick = (event: React.MouseEvent<HTMLElement>, role: any) => {
     setAnchorEl(event.currentTarget);
-    setMenuUser(user);
+    setMenuRole(role);
   };
 
   const handleMenuClose = () => {
     setAnchorEl(null);
-    setMenuUser(null);
+    setMenuRole(null);
   };
 
   const handleEdit = () => {
-    setSelectedUser(menuUser);
+    if (!menuRole?.id) return;
+    setSelectedRole({ id: menuRole.id });
     setShowModal(true);
     handleMenuClose();
   };
 
   const handleDeleteClick = () => {
+    console.log("menuRole ==============>>>>>>>  ", menuRole)
     setConfirmDeleteOpen(true);
   };
 
   const handleConfirmDelete = async () => {
-    if (!menuUser?.id) return;
+    console.log("menuRole 222222222  ==============>>>>>>>  ", menuRole)
+    if (!menuRole?.id) return;
     try {
-      await deleteUser(String(menuUser.id)).unwrap();
+      await deleteRole(String(menuRole.id)).unwrap();
       await refetch();
-    } catch (err) {
-      console.error("Error deleting user:", err);
+    } catch (error) {
+      alert("Error deleting role.");
+      console.error(error);
     } finally {
       setConfirmDeleteOpen(false);
-      setMenuUser(null);
+      setMenuRole(null);
       handleMenuClose();
     }
   };
@@ -173,40 +199,32 @@ const UserPage = () => {
 
         <Toolbar />
         <Box sx={{ p: 3 }}>
-          <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-            <Typography variant="h4">User Management</Typography>
-            <Button onClick={() => { setSelectedUser(null); setShowModal(true); }}>Add New User</Button>
+          <Typography variant="h4" gutterBottom>
+            Role Management
+          </Typography>
+          <Box display="flex" justifyContent="flex-end" mb={2}>
+            <Button onClick={() => { setSelectedRole(null); setShowModal(true); }}>Create Role</Button>
           </Box>
 
           <Paper elevation={2} sx={{ p: 2 }}>
             {isLoading ? (
-              <Typography>Loading users...</Typography>
-            ) : users.length === 0 ? (
-              <Typography color="text.secondary">No users found.</Typography>
+              <Typography>Loading roles...</Typography>
+            ) : roles.length === 0 ? (
+              <Typography color="text.secondary">No roles found.</Typography>
             ) : (
               <table className="w-full text-left">
                 <thead>
                   <tr className="border-b">
-                    <th className="py-2 px-4">Full Name</th>
-                    <th className="py-2 px-4">Email</th>
-                    <th className="py-2 px-4">Phone</th>
-                    <th className="py-2 px-4">Role</th>
+                    <th className="py-2 px-4">Role Name</th>
                     <th className="py-2 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {users.map((u: any) => (
-                    <tr key={u.id} className="border-b hover:bg-gray-50 dark:hover:bg-neutral-700">
-                      <td className="py-2 px-4">{u?.user_metadata?.fullName}</td>
-                      <td className="py-2 px-4">{u?.email}</td>
-                      <td className="py-2 px-4">{u?.user_metadata?.phone || u?.phone}</td>
-                      <td className="py-2 px-4">
-                        {
-                          roles.find(role => role.id === u?.app_roles?.[0])?.name || "-"
-                        }
-                      </td>
+                  {roles.map((role) => (
+                    <tr key={role.id} className="border-b hover:bg-gray-50 dark:hover:bg-neutral-700">
+                      <td className="py-2 px-4">{role.name}</td>
                       <td className="py-2 px-4 text-right">
-                        <IconButton onClick={(e) => handleMenuOpen(e, u)}>
+                        <IconButton onClick={(e) => handleMenuClick(e, role)}>
                           <MoreVertical size={18} />
                         </IconButton>
                       </td>
@@ -217,15 +235,6 @@ const UserPage = () => {
             )}
           </Paper>
 
-          {showModal && (
-            <CreateOrUpdateUserModal
-              onClose={() => { setShowModal(false); setSelectedUser(null); }}
-              onSave={handleSave}
-              user={selectedUser}
-              roles={roles}
-            />
-          )}
-
           <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleMenuClose}>
             <MenuItem onClick={handleEdit}>Edit</MenuItem>
             <MenuItem onClick={handleDeleteClick}>Delete</MenuItem>
@@ -235,7 +244,7 @@ const UserPage = () => {
             <DialogTitle>Confirm Delete</DialogTitle>
             <DialogContent>
               <Typography>
-                Are you sure you want to delete user "{menuUser?.user_metadata?.fullName}"?
+                Are you sure you want to delete {menuRole?.name ? `the role "${menuRole.name}"` : "this role"}?
               </Typography>
             </DialogContent>
             <DialogActions>
@@ -249,8 +258,20 @@ const UserPage = () => {
           </Dialog>
         </Box>
       </Box>
+
+      {showModal && (
+        <CreateOrUpdateRoleModal
+          onClose={() => {
+            setShowModal(false);
+            setSelectedRole(null);
+          }}
+          onSave={handleSave}
+          role={selectedRole}
+          availablePermissions={groupedPermissions}
+        />
+      )}
     </Box>
   );
 };
 
-export default UserPage;
+export default RolePage;

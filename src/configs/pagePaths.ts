@@ -16,22 +16,29 @@ export const pagePaths = {
         list: "/dashboard/subscriber/ai-agents",
         add: "/dashboard/subscriber/ai-agents/add",
         edit: "/dashboard/subscriber/ai-agents/edit",
-        
+
         initialization: (templateId: string) => `/dashboard/subscriber/ai-agents/add/initialization?templateId=${templateId}`,
         addPersona: (id: string) => `/dashboard/subscriber/ai-agents/add/persona/${id}`,
+
+        editAiAgent: (id: string | number) => `/dashboard/subscriber/ai-agents/edit/initialization/${id}?`,
+        editPersona: (id: string | number) => `/dashboard/subscriber/ai-agents/edit/persona/${id}?agentId=${id}`,
 
         addWorkflow1: (id: string, templateId: string) => `/dashboard/subscriber/ai-agents/add/workflow-1/${id}?templateId=${templateId}`,
         addWorkflow3: (id: string, templateId: string) => `/dashboard/subscriber/ai-agents/add/workflow-3/${id}?templateId=${templateId}`,
         addWorkflow5: (id: string, templateId: string) => `/dashboard/subscriber/ai-agents/add/workflow-5/${id}?templateId=${templateId}`,
         
+
+        editWorkflow1: (id: string, templateId: string) => `/dashboard/subscriber/ai-agents/edit/workflow-1/${id}?templateId=${templateId}`,
+        editWorkflow3: (id: string, templateId: string) => `/dashboard/subscriber/ai-agents/edit/workflow-3/${id}?templateId=${templateId}`,
+
         addDeployment: (id: string | number) => `/dashboard/subscriber/ai-agents/add/deploy/${id}`,
         addDeployment3: (id: string | number) => `/dashboard/subscriber/ai-agents/add/deploy-3/${id}`,
 
-        showLogCard3: (id: string | number) => `/dashboard/subscriber/ai-agents/logs-card-3/${id}`,
-        showLogsTable3: (id: string | number) => `/dashboard/subscriber/ai-agents/logs-table-3/${id}`,
+        showRunsCard3: (agentId: string) => `/dashboard/subscriber/ai-agents/runs-3/${agentId}`,
+        showRunNodesCard3: (rundId: string, agentId: string) => `/dashboard/subscriber/ai-agents/runs-3/${rundId}/nodes/${agentId}`,
+        showNodeLogsTable3: (rundId: string, nodeId: string, agentId: string) => `/dashboard/subscriber/ai-agents/runs-3/${rundId}/node-logs/${nodeId}/${agentId}`,
 
-        editAiAgent: (id: string | number, templateId: string) => `/dashboard/subscriber/ai-agents/edit/initialization?agentId=${id}&templateId=${templateId}`,
-        editPersona: (id: string | number) => `/dashboard/subscriber/ai-agents/edit/persona?agentId=${id}`,
+
     },
     notFound: "/404"
 };

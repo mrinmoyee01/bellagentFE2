@@ -3,12 +3,29 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ConfirmationModal } from "@/components";
 import { pagePaths } from "@/configs/pagePaths";
+import { Pagination, Box, TextField, InputAdornment } from "@mui/material";
+import { Search as SearchIcon } from "lucide-react";
 
 const AiAgentListPage = () => {
 
   const navigate = useNavigate();
 
-  const { data: agents = [], isLoading, isError, refetch } = useGetAiAgentsQuery();
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");              // Added: search term state
+  const [sortBy,] = useState("createdAt");     // Added: sort by field state
+  const [sortOrder,] = useState<"ASC" | "DESC">("DESC"); // Added: sort order state
+
+  const limit = 12;
+  const {
+    data: paged,
+    isLoading,
+    isError,
+    isFetching,
+    refetch
+  } = useGetAiAgentsQuery({ page, limit, search, sortBy, sortOrder });
+  const agents = paged?.data || [];
+  const totalPages = paged?.pagination?.totalPages || 0;
+
   const [deleteAiAgent] = useDeleteAiAgentMutation();
   const [getAIAgentById] = useLazyGetAiAgentQuery();
   const [deletingIds, setDeletingIds] = useState<string[]>([]);
@@ -47,13 +64,13 @@ const AiAgentListPage = () => {
   };
 
   const handlePreview = (id: string) => {
-    navigate(pagePaths.aiAgent.showLogCard3(id));
+    navigate(pagePaths.aiAgent.showRunsCard3(id));
   }
 
-  const handleEdit =  async(id: string) => {
+  const handleEdit = async (id: string) => {
     const res = await getAIAgentById(id).unwrap();
-    if(res && res?.template?.id){
-      navigate(pagePaths.aiAgent.editAiAgent(id, res?.template?.id || ''));
+    if (res && res?.template?.id) {
+      navigate(pagePaths.aiAgent.editAiAgent(id));
     }
   }
 
@@ -102,8 +119,26 @@ const AiAgentListPage = () => {
       </div>
 
       <div className="pt-8">
+        <Box mb={6} display="flex" justifyContent="center">
+          <TextField
+            variant="outlined"
+            placeholder="Search agents"
+            value={search}
+            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+            size="small"
+            sx={{ width: 400 }}
+            fullWidth
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon />
+                </InputAdornment>
+              ),
+            }}
+          />
+        </Box>
         <div className="flex flex-wrap -m-4">
-          {isLoading
+          {isLoading || isFetching
             ? Array.from({ length: 6 }).map((_, index) => <SkeletonCard key={index} />)
             : agents.map(aa => (
               <div key={aa.id} className="flex flex-col w-1/3 p-4">
@@ -128,7 +163,7 @@ const AiAgentListPage = () => {
                       {openMenuId === aa.id && (
                         <div className="min-w-21 bg-white dark:bg-gray-800 rounded rounded-[10px] shadow-lg absolute top-0 right-0">
                           <div className="">
-                            <button className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none">
+                            <button onClick={() => handleEdit(aa.id)} className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none">
                               <img src="/images/icons/edit-icon.svg" alt="" className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert" />
                               <span>Edit</span>
                             </button>
@@ -160,6 +195,14 @@ const AiAgentListPage = () => {
               </div>
             ))}
         </div>
+        <Box display="flex" justifyContent="center" mt={4}>
+          <Pagination
+            count={totalPages}
+            page={page}
+            onChange={(_, v) => setPage(v)}
+            color="primary"
+          />
+        </Box>
       </div>
 
       <ConfirmationModal

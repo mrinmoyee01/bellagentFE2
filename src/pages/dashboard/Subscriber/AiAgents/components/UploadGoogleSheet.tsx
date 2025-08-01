@@ -12,6 +12,8 @@ interface ModalProps {
     open: boolean;
     onClose: () => void;
     onSubmit: (resp: { task_id: string }, type: string) => void;
+    isEdit: boolean;
+    initialType?: 'Person Profile' | 'Business Profile';
 }
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
@@ -49,7 +51,7 @@ type FormValues = z.infer<typeof uploadSchema>;
 
 const DEFAULT_PROMPT = ``;
 
-const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit }) => {
+const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit, isEdit, initialType }) => {
     const [getPresignedUrl] = useGetPresignedS3UrlMutation();
     const [uploading, setUploading] = useState(false);
     const [extractData, { isLoading: extracting }] = useGetGoogleSheetDataMutation();
@@ -61,7 +63,7 @@ const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit }) =>
         defaultValues: {
             prompt: DEFAULT_PROMPT,
             autoClean: false,
-            type: 'Person Profile', // ✅ default is "Person Profile"
+            type: isEdit && initialType ? initialType : 'Person Profile',
         },
     });
 
@@ -178,6 +180,8 @@ const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit }) =>
                                 value="Person Profile"
                                 {...register('type')}
                                 className="text-blue-600"
+                                disabled={isEdit}
+
                             />
                             <span className="text-sm text-gray-700 dark:text-white">Person Profile</span>
                         </label>
@@ -187,6 +191,8 @@ const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit }) =>
                                 value="Business Profile"
                                 {...register('type')}
                                 className="text-blue-600"
+                                disabled={isEdit}
+
                             />
                             <span className="text-sm text-gray-700 dark:text-white">Business Profile</span>
                         </label>

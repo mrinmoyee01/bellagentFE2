@@ -8,19 +8,16 @@ import { PROTECTED_PAGE_META } from "@/configs/meta.ts";
 import type { JSX } from "react";
 import { AdminOutlet } from "@/routes/outlets/AdminOutlet.tsx";
 import { SubscriberOutlet } from "@/routes/outlets/SubscriberOutlet.tsx";
-import AdminDashboardPage from "@/pages/dashboard/Admin/AdminDashboardPage";
 import CompleteProfileWizard from "@/pages/dashboard/Subscriber/CompleteProfilePage";
 import { ProfileCompletionCheck } from "@/middleware/ProfileCompletionCheck";
 import AddAiAgentDeploymentPage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentDeploymentPage";
 import AddAiAgentDeploymentPage3 from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentDeploymentPage3";
-import RolePage from "@/pages/role/rolePage";
-import UserPage from "@/pages/user/userPage";
-import AuditLogsPage from "@/pages/auditLogs/auditLogsPage";
 import AddAiAgentWorkFlow1Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow1Page";
 import AddAiAgentWorkFlow3Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow3Page";
-import AiAgentLogCards3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentLogCards3";
+import AiAgentRunsCards3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentRunsCards3";
 import AiAgentLogsTable3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentLogsTable3";
 import AddAiAgentWorkFlow5Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow5Page";
+import AiAgentRunNodesCards3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentRunNodesCards3";
 
 export const protectedRoutes: RouteObject[] = [
     {
@@ -46,20 +43,60 @@ export const protectedRoutes: RouteObject[] = [
                 children: [
                     {
                         index: true,
-                        element: <AdminDashboardPage />
+                        element: lazyLoader(
+                            () => import("@/pages/dashboard/Admin/AdminDashboardPage"),
+                            (Comp: React.ComponentType<any>) =>
+                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        )
                     },
                     // add more admin-only pages
-                    { 
-                        path: "roles", 
-                        element: <RolePage />
+                    {
+                        path: "roles",
+                        element: lazyLoader(
+                            () => import("@/pages/dashboard/Admin/AdminRolePage"),
+                            (Comp: React.ComponentType<any>) =>
+                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        )
                     },
-                    { 
-                        path: "users", 
-                        element: <UserPage />
+                    {
+                        path: "users",
+                        element: lazyLoader(
+                            () => import("@/pages/dashboard/Admin/AdminUserPage"),
+                            (Comp: React.ComponentType<any>) =>
+                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        )
                     },
-                    { 
-                        path: "audit-logs", 
-                        element: <AuditLogsPage />
+                    {
+                        path: "audit-logs",
+                        element: lazyLoader(
+                            () => import("@/pages/dashboard/Admin/AdminAuditLogsPage"),
+                            (Comp: React.ComponentType<any>) =>
+                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        )
+                    },
+                    {
+                        path: "settings",
+                        element: lazyLoader(
+                            () => import("@/pages/dashboard/Admin/AdminSettingPage"),
+                            (Comp: React.ComponentType<any>) =>
+                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        )
+                    },
+                    {
+                        path: "managers",
+                        element: lazyLoader(
+                            () => import("@/pages/dashboard/Admin/AdminManagerPage"),
+                            (Comp: React.ComponentType<any>) =>
+                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        )
+                    },
+                    {
+                        path: "managers",
+                        element: lazyLoader(
+                            () => import("@/pages/dashboard/Admin/AdminManagerPage"),
+                            (Comp: React.ComponentType<any>) =>
+                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        )
                     },
                 ],
             },
@@ -67,47 +104,55 @@ export const protectedRoutes: RouteObject[] = [
                 path: "subscriber",
                 element: <SubscriberOutlet />,
                 children: [
-                    { index: true,
+                    {
+                        index: true,
                         element: lazyLoader(
                             () => import("@/pages/dashboard/Subscriber/SubscriberDashboardPage"),
                             (Comp: React.ComponentType<any>) =>
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         )
                     },
-                    { path: 'templates-management',
+                    {
+                        path: 'templates-management',
                         element: lazyLoader(
                             () => import("@/pages/dashboard/Subscriber/SubscriberTemplatesManagementPage"),
                             (Comp: React.ComponentType<any>) =>
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         )
                     },
-                    { path: 'roles',
+                    {
+                        path: 'roles',
                         element: lazyLoader(
                             () => import("@/pages/dashboard/Subscriber/SubscriberRolesPage"),
                             (Comp: React.ComponentType<any>) =>
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         )
                     },
-                    { path: 'users',
+                    {
+                        path: 'users',
                         element: lazyLoader(
                             () => import("@/pages/dashboard/Subscriber/SubscriberUsersPage"),
                             (Comp: React.ComponentType<any>) =>
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         )
                     },
-                    { path: 'settings',
+                    {
+                        path: 'settings',
                         element: lazyLoader(
                             () => import("@/pages/dashboard/Subscriber/SubscriberSettingsPage"),
                             (Comp: React.ComponentType<any>) =>
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         )
                     },
-                    { path: "complete-profile",
-                        element: <ProfileCompletionCheck> <CompleteProfileWizard /> </ProfileCompletionCheck> },
+                    {
+                        path: "complete-profile",
+                        element: <ProfileCompletionCheck> <CompleteProfileWizard /> </ProfileCompletionCheck>
+                    },
                     {
                         path: "ai-agents",
                         children: [
-                            { index: true,
+                            {
+                                index: true,
                                 element: lazyLoader(
                                     () => import("@/pages/dashboard/Subscriber/AiAgents/AiAgentListPage"),
                                     (Comp: React.ComponentType<any>) =>
@@ -154,7 +199,7 @@ export const protectedRoutes: RouteObject[] = [
                                 path: "edit",
                                 children: [
                                     {
-                                        path: "initialization",
+                                        path: "initialization/:id",
                                         element: lazyLoader(
                                             () => import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentInitializationPage"),
                                             (Comp: React.ComponentType<any>) =>
@@ -162,7 +207,7 @@ export const protectedRoutes: RouteObject[] = [
                                         )
                                     },
                                     {
-                                        path: "persona",
+                                        path: "persona/:id",
                                         element: lazyLoader(
                                             () => import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentPersonaPage"),
                                             (Comp: React.ComponentType<any>) =>
@@ -171,14 +216,16 @@ export const protectedRoutes: RouteObject[] = [
                                     },
 
                                     { path: "workflow-1/:id", element: <AddAiAgentWorkFlow1Page /> },
-                                    { path: "workflow-3/:id", element: <AddAiAgentWorkFlow1Page /> },
+                                    { path: "workflow-3/:id", element: <AddAiAgentWorkFlow3Page /> },
 
-                                    { path: "deploy/:id", element: <AddAiAgentWorkFlow1Page /> },
-                                    { path: "deploy-3/:id", element: <AddAiAgentWorkFlow1Page /> },
+                                    { path: "deploy/:id", element: <AddAiAgentDeploymentPage /> },
+                                    { path: "deploy-3/:id", element: <AddAiAgentDeploymentPage3 /> },
                                 ],
                             },
-                            { path: "logs-card-3/:id", element: <AiAgentLogCards3 /> },
-                            { path: "logs-table-3/:id", element: <AiAgentLogsTable3 /> },
+                            { path: "runs-3/:agentId", element: <AiAgentRunsCards3 /> },
+                            { path: "runs-3/:rundId/nodes/:agentId", element: <AiAgentRunNodesCards3 /> },
+
+                            { path: "runs-3/:rundId/node-logs/:nodeId/:agentId", element: <AiAgentLogsTable3 /> },
                         ],
                     },
                 ],

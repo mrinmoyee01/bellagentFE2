@@ -9,6 +9,8 @@ interface ModalProps {
   open: boolean;
   onClose: () => void;
   onSubmit: (dataList: LeadData[][], type: string) => void;
+  isEdit: boolean;
+  initialType?: 'Person Profile' | 'Business Profile';
 }
 
 const mannualSchema = z.object({
@@ -24,7 +26,7 @@ const mannualSchema = z.object({
 });
 type FormValues = z.infer<typeof mannualSchema>;
 
-export const MannualEntryModal: React.FC<ModalProps> = ({ onClose, onSubmit, open }) => {
+export const MannualEntryModal: React.FC<ModalProps> = ({ onClose, onSubmit, open, isEdit, initialType }) => {
 
   const {
     register,
@@ -34,7 +36,7 @@ export const MannualEntryModal: React.FC<ModalProps> = ({ onClose, onSubmit, ope
   } = useForm<FormValues>({
     resolver: zodResolver(mannualSchema),
     defaultValues: {
-      type: 'Person Profile', // ✅ default is "Person Profile"
+      type: isEdit && initialType ? initialType : 'Person Profile',
     },
   });
 
@@ -118,6 +120,7 @@ export const MannualEntryModal: React.FC<ModalProps> = ({ onClose, onSubmit, ope
                   value="Person Profile"
                   {...register('type')}
                   className="text-blue-600"
+                  disabled={isEdit}
                 />
                 <span className="text-sm text-gray-700 dark:text-white">Person Profile</span>
               </label>
@@ -127,6 +130,7 @@ export const MannualEntryModal: React.FC<ModalProps> = ({ onClose, onSubmit, ope
                   value="Business Profile"
                   {...register('type')}
                   className="text-blue-600"
+                  disabled={isEdit}
                 />
                 <span className="text-sm text-gray-700 dark:text-white">Business Profile</span>
               </label>

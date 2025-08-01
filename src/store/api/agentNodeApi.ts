@@ -1,7 +1,7 @@
 import { apiSlice } from "@/store/slices/apiSlice";
 import type { ApiResponse } from "@/types";
 import { API_AGENT_NODE_PATHS } from "@/configs/endpoints";
-import type { iAgentNode, iCreateAgentNodeRequest, iEnrichedCompany, iFlowNodeRunResponse, iUpdateAgentNodeRequest } from "@/types/agentNodeTypes";
+import type { iAgentNode, iCreateAgentNodeRequest, iEnrichedCompany, iFlowNodeRunData, iFlowNodeRunResponse, iUpdateAgentNodeRequest } from "@/types/agentNodeTypes";
 
 export const agentNodeApi = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
@@ -52,6 +52,7 @@ export const agentNodeApi = apiSlice.injectEndpoints({
                 url: API_AGENT_NODE_PATHS.UPDATE(id).path,
                 method: API_AGENT_NODE_PATHS.UPDATE(id).method,
                 body: changes,
+                skipToast: true,
             }),
             transformResponse: (res: ApiResponse<iAgentNode>) => {
                 if (!res.success) throw new Error(res.message);
@@ -126,6 +127,42 @@ export const agentNodeApi = apiSlice.injectEndpoints({
             ],
         }),
 
+        getAllNodesForAgent: builder.query<iAgentNode[], string>({
+            query: (agentId) => ({
+                url: API_AGENT_NODE_PATHS.GET_NODES_BY_AGENT(agentId).path,
+                method: API_AGENT_NODE_PATHS.GET_NODES_BY_AGENT(agentId).method,
+            }),
+            transformResponse: (res: ApiResponse<iAgentNode[]>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            providesTags: (_res, _err, agentId) => [{ type: "AgentNode" as const, id: agentId }],
+        }),
+
+        getFlowNodeRun: builder.query<iFlowNodeRunData, string>({
+            query: id => ({
+                url: API_AGENT_NODE_PATHS.CHECK_NODE_RUN_STATUS(id).path,
+                method: API_AGENT_NODE_PATHS.CHECK_NODE_RUN_STATUS(id).method,
+            }),
+            transformResponse: (res: ApiResponse<iFlowNodeRunData>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            providesTags: (_res, _err, id) => [{ type: "FlowNodeRun" as const, id }],
+        }),
+
+        getFlowNodeRunsByFlowRun: builder.query<iFlowNodeRunData[], string>({
+            query: flowRunId => ({
+                url: API_AGENT_NODE_PATHS.GET_BY_FLOW_RUN(flowRunId).path,
+                method: API_AGENT_NODE_PATHS.GET_BY_FLOW_RUN(flowRunId).method,
+            }),
+            transformResponse: (res: ApiResponse<iFlowNodeRunData[]>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            providesTags: (_res, _err, flowRunId) => [{ type: "FlowNodeRun" as const, id: flowRunId }],
+        }),
+
     }),
 });
 
@@ -141,4 +178,7 @@ export const {
     useGetEnrichedCompaniesForAgentNodeQuery,
 
     useCheckFlowNodeRunStatusQuery,
+    useGetAllNodesForAgentQuery,
+    useGetFlowNodeRunQuery,
+    useGetFlowNodeRunsByFlowRunQuery,
 } = agentNodeApi;
