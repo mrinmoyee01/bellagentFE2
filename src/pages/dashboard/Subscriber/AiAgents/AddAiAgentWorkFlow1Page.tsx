@@ -569,18 +569,6 @@ const AddAiAgentWorkFlow1Page = () => {
                     break;
             }
         });
-
-        const firstStepNode = allAgentNodes.find((n) => n.config?.nodeData?.completedNodeId === 1);
-        if (!firstStepNode) return;
-        const sourceModal = firstStepNode?.config?.nodeData?.sourceModal;
-        if (
-            isEdit &&
-            !completedModals.PASTE_LINK &&
-            !completedModals.UPLOAD_GOOGLE_SHEET &&
-            !completedModals.MANNUAL_ENTRY &&
-            !completedModals.CONNECT_CRM
-        )
-            setModal({ type: sourceModal });
     }, [allAgentNodes]);
 
     return (
@@ -639,9 +627,10 @@ const AddAiAgentWorkFlow1Page = () => {
                                 prompt,
                                 formData,
                                 nodeData: {
-                                    completedModal: ["INSTRUCT_YOUR_AGENT"],
+                                    completedModal: ["configure"],
                                     completedNodeId: 2,
-                                    setUpdatedPrompt: prompt,
+                                    updatedPrompt: prompt,
+                                    formData,
                                 },
                             },
                         };
@@ -653,11 +642,7 @@ const AddAiAgentWorkFlow1Page = () => {
                             await createAgentNode(nodePayload).unwrap();
                         }
                         await getAllNodes().unwrap();
-
                         handleDialogSubmit("configure");
-                        // setNodes((prevNodes) =>
-                        //     prevNodes.map((node) => (node.id === "2" ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } } : node))
-                        // );
                     } catch (error) {
                         console.error("❌ Error on submit:", error);
                     }
@@ -695,7 +680,8 @@ const AddAiAgentWorkFlow1Page = () => {
                                                 active,
                                                 selectedCRM: active.integration?.key || "",
                                                 nodeData: {
-                                                    completedModal: ["CRM_AUTOMATION"],
+                                                    selectedCRM: active.integration?.key || "",
+                                                    completedModal: ["mapCrmData"],
                                                     completedNodeId: 3,
                                                     active,
                                                 },
@@ -742,7 +728,7 @@ const AddAiAgentWorkFlow1Page = () => {
                                 calendlyLink: link,
                                 tailorNoteForICP: note,
                                 nodeData: {
-                                    completedModal: ["QUALIFIED_LEAD_CONVERSION"],
+                                    completedModal: ["qualified"],
                                     completedNodeId: 4,
                                 },
                             },
@@ -788,7 +774,7 @@ const AddAiAgentWorkFlow1Page = () => {
                                 selectedCRM,
                                 selectionType,
                                 nodeData: {
-                                    completedModal: ["CRM_AUTOMATION"],
+                                    completedModal: ["mapCrmData"],
                                     completedNodeId: 3,
                                     mapping,
                                     active: crmActiveConnection,
