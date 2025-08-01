@@ -37,6 +37,7 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
                 url: `/ai-api/lead-evaluation`,
                 method: 'POST',
                 body,
+                skipToast: true,
             }),
             transformResponse: (res: ApiResponse<evaluateLeadOutPut>) => {
                 if (!res.success) throw new Error(res.message);
