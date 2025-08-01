@@ -191,7 +191,7 @@ const AddAiAgentWorkFlow1Page = () => {
                 status: NODE_STATUS.PENDING,
                 label: "Qualified lead conversion ",
                 onThreeDots: () => {
-                    if (nodeStatusRef.current.crm) setDialogStates((d) => ({ ...d, qualified: true }));
+                    if (nodeStatusRef.current.mapCrmData) setDialogStates((d) => ({ ...d, qualified: true }));
                     else toast.warning("Please complete the previous step before proceeding.");
                 },
             },
@@ -287,6 +287,8 @@ const AddAiAgentWorkFlow1Page = () => {
         setNodeStatus((prev) => ({ ...prev, [key]: true }));
         setDialogStates((prev) => ({ ...prev, [key]: false }));
     };
+
+    console.log({ nodeStatus, dialogStates });
 
     const handleStart = () => {
         const allDone = Object.values(nodeStatus).every(Boolean);
@@ -504,15 +506,13 @@ const AddAiAgentWorkFlow1Page = () => {
     useEffect(() => {
         if (!allAgentNodes?.length) return;
 
-        //marking completed modals as completed
-        // const completedFromApi = allAgentNodes.flatMap(n => n.config?.nodeData?.completedModal || []);
-        // setCompletedModals(prev => {
-        //     const next = { ...prev };
-        //     completedFromApi.forEach(modalType => {
-        //         if (modalType in next) next[modalType as keyof typeof next] = true;
-        //     });
-        //     return next;
-        // });
+        // marking completed modals as completed
+        const completedFromApi = allAgentNodes.flatMap((n) => n.config?.nodeData?.completedModal || []);
+        completedFromApi.forEach((modalType) => {
+            if (modalType in nodeStatus) {
+                handleDialogSubmit(modalType as keyof typeof nodeStatus);
+            }
+        });
 
         const completedSteps = new Set<number>(allAgentNodes.map((n) => n.config?.nodeData?.completedNodeId));
 
@@ -770,7 +770,7 @@ const AddAiAgentWorkFlow1Page = () => {
                                 selectedCRM,
                                 selectionType,
                                 nodeData: {
-                                    completedModal: ["mapCrmData"],
+                                    completedModal: ["mapCrmData", "crm"],
                                     completedNodeId: 3,
                                     mapping,
                                     active: crmActiveConnection,
