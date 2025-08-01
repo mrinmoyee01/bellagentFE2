@@ -25,13 +25,15 @@ const ALL_MODAL_TYPES = {
 
 export type ModalTypes = (typeof ALL_MODAL_TYPES)[keyof typeof ALL_MODAL_TYPES];
 
+const webhookLink = "https://www.linkedin.com/company/google/";
+
 const AddAiAgentWorkFlow5Page = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const templateId = new URLSearchParams(location.search).get("templateId")!;
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
-    const [response, setResponse] = useState<any>();
-    const webhookLink = "https://www.linkedin.com/company/google/";
+    const [response1, setResponse1] = useState<any>();
+    const [response2, setResponse2] = useState<any>();
     const { refetch: getAllNodes, data: allAgentNodes } = useGetAllNodesForAgentQuery(id!, { skip: !id });
     const [updateAgentNode] = useUpdateAgentNodeMutation();
 
@@ -330,10 +332,10 @@ const AddAiAgentWorkFlow5Page = () => {
                     const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_5_create_knowledge_base");
                     if (existing) {
                         const resp = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-                        setResponse(resp);
+                        setResponse1(resp);
                     } else {
                         const resp = await createAgentNode(nodePayload).unwrap();
-                        setResponse(resp);
+                        setResponse1(resp);
                     }
                     await getAllNodes().unwrap();
 
@@ -359,21 +361,21 @@ const AddAiAgentWorkFlow5Page = () => {
                         isActive: true,
                         nodeCatalogKey: "template_5_webhook_Listener",
                         config: {
-                            response,
+                            response: response1,
                             nodeData: {
                                 completedModal: [ALL_MODAL_TYPES.WEBHOOK_LISTENER],
                                 completedNodeId: 2,
-                                response,
+                                response: response1,
                             },
                         },
                     };
                     const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_5_webhook_Listener");
                     if (existing) {
                         const resp = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-                        setResponse(resp);
+                        setResponse2(resp);
                     } else {
                         const resp = await createAgentNode(nodePayload).unwrap();
-                        setResponse(resp);
+                        setResponse2(resp);
                     }
                     await getAllNodes().unwrap();
                 }}
@@ -394,20 +396,19 @@ const AddAiAgentWorkFlow5Page = () => {
                             l1: { checked: data.l1Checked, value: data.l1Value },
                             l2: { checked: data.l2Checked, value: data.l2Value },
                             l3: { checked: data.l3Checked, value: data.l3Value },
+                            response: response2,
                             nodeData: {
                                 completedModal: [ALL_MODAL_TYPES.INSTRUCT_AGENT],
                                 completedNodeId: 3,
-                                response,
+                                response: response2,
                             },
                         },
                     };
                     const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_5_create_knowledge_base");
                     if (existing) {
-                        const resp = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-                        setResponse(resp);
+                        await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
                     } else {
-                        const resp = await createAgentNode(nodePayload).unwrap();
-                        setResponse(resp);
+                        await createAgentNode(nodePayload).unwrap();
                     }
                     await getAllNodes().unwrap();
 
