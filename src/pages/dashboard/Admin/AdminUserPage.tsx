@@ -177,103 +177,103 @@ const AdminUserPage = () => {
         <div className="flex items-center pb-2">
           <h2 className="text-gray-900 text-lg font-semibold pr-4">Users List</h2>
         </div>
-        <TableContainer>
           
-          {isLoading ? (
-              <div className="py-8 flex gap-2 justify-center items-center text-brand-700 text-[18px] font-semibold">
-                <CircularProgress size="24px" color="inherit" sx={{ color: 'theme(colors.brand.700)' }}/> Loading users...
-              </div>
-            ) : users.length === 0 ? (
-              <Box className="p-8 text-center">
-                <UserPlus size={48} className="mx-auto text-muted-foreground mb-4" />
-                <Typography variant="h6" className="text-muted-foreground mb-2">
-                  No users found
-                </Typography>
-                <Typography variant="body2" className="text-muted-foreground mb-4">
-                  Get started by adding your first user
-                </Typography>
-                <button onClick={() => { setSelectedUser(null); setShowModal(true); }} className="text-brand-700 text-[14px] font-semibold mt-3 py-1.5 px-3 rounded-md cursor-pointer outline-none bg-[var(--brand-700)]/5 hover:bg-[var(--brand-700)]/10">
-                  Add First User
-                </button>
-              </Box>
-            ) : (
-              <Table>
-                <TableHead>
-                  <TableRow>
+        {isLoading ? (
+          <div className="py-8 flex gap-2 justify-center items-center text-brand-700 text-[18px] font-semibold">
+            <CircularProgress size="24px" color="inherit" sx={{ color: 'theme(colors.brand.700)' }}/> Loading users...
+          </div>
+          ) : users.length === 0 ? (
+          <Box className="p-8 text-center">
+            <UserPlus size={48} className="mx-auto text-muted-foreground mb-4" />
+            <Typography variant="h6" className="text-muted-foreground mb-2">
+              No users found
+            </Typography>
+            <Typography variant="body2" className="text-muted-foreground mb-4">
+              Get started by adding your first user
+            </Typography>
+            <button onClick={() => { setSelectedUser(null); setShowModal(true); }} className="text-brand-700 text-[14px] font-semibold mt-3 py-1.5 px-3 rounded-md cursor-pointer outline-none bg-[var(--brand-700)]/5 hover:bg-[var(--brand-700)]/10">
+              Add First User
+            </button>
+          </Box>
+        ) : (
+          <TableContainer>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableCell>
+                    Full Name
+                  </TableCell>
+                  <TableCell>
+                    Email
+                  </TableCell>
+                  <TableCell>
+                    Phone
+                  </TableCell>
+                  <TableCell>
+                    Role
+                  </TableCell>
+                  <TableCell>
+                    Status
+                  </TableCell>
+                  <TableCell align="right">
+                    Actions
+                  </TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {users.map((u: any, index: number) => (
+                  <TableRow 
+                    key={u.id} 
+                    className={`border-b hover:bg-muted/50 transition-colors ${
+                      index % 2 === 0 ? 'bg-background' : 'bg-muted/20'
+                    }`}
+                  >
                     <TableCell>
-                      Full Name
-                    </TableCell>
-                    <TableCell>
-                      Email
-                    </TableCell>
-                    <TableCell>
-                      Phone
-                    </TableCell>
-                    <TableCell>
-                      Role
-                    </TableCell>
-                    <TableCell>
-                      Status
-                    </TableCell>
-                    <TableCell align="right">
-                      Actions
-                    </TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {users.map((u: any, index: number) => (
-                    <TableRow 
-                      key={u.id} 
-                      className={`border-b hover:bg-muted/50 transition-colors ${
-                        index % 2 === 0 ? 'bg-background' : 'bg-muted/20'
-                      }`}
-                    >
-                      <TableCell>
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                            <span className="text-sm font-medium text-primary">
-                              {u?.user_metadata?.fullName?.charAt(0)?.toUpperCase() || u?.email?.charAt(0)?.toUpperCase()}
-                            </span>
-                          </div>
-                          <span className="font-medium">
-                            {u?.user_metadata?.fullName || 'N/A'}
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                          <span className="text-sm font-medium text-primary">
+                            {u?.user_metadata?.fullName?.charAt(0)?.toUpperCase() || u?.email?.charAt(0)?.toUpperCase()}
                           </span>
                         </div>
-                      </TableCell>
-                      <TableCell>
-                        {u?.email}
-                      </TableCell>
-                      <TableCell>
-                        {u?.user_metadata?.phone || u?.phone || '-'}
-                      </TableCell>
-                      <TableCell>
-                        <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary">
-                          {roles.find(role => role.id === u?.app_roles?.[0])?.name || 'No Role'}
+                        <span className="font-medium">
+                          {u?.user_metadata?.fullName || 'N/A'}
                         </span>
-                      </TableCell>
-                      <TableCell>
-                        <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                          u.isActive !== false 
-                            ? 'bg-success/10 text-success' 
-                            : 'bg-destructive/10 text-destructive'
-                        }`}>
-                          {u.isActive !== false ? 'Active' : 'Inactive'}
-                        </span>
-                      </TableCell>
-                      <TableCell align="right">
-                        <button
-                          className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
-                          onClick={(e) => handleMenuOpen(e, u)}
-                        >
-                          <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-5 dark:brightness-1 dark:invert" />
-                        </button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-        </TableContainer>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      {u?.email}
+                    </TableCell>
+                    <TableCell>
+                      {u?.user_metadata?.phone || u?.phone || '-'}
+                    </TableCell>
+                    <TableCell>
+                      <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary">
+                        {roles.find(role => role.id === u?.app_roles?.[0])?.name || 'No Role'}
+                      </span>
+                    </TableCell>
+                    <TableCell>
+                      <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                        u.isActive !== false 
+                          ? 'bg-success/10 text-success' 
+                          : 'bg-destructive/10 text-destructive'
+                      }`}>
+                        {u.isActive !== false ? 'Active' : 'Inactive'}
+                      </span>
+                    </TableCell>
+                    <TableCell align="right">
+                      <button
+                        className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+                        onClick={(e) => handleMenuOpen(e, u)}
+                      >
+                        <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-5 dark:brightness-1 dark:invert" />
+                      </button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        )}
       </Box>
 
       {/* Create/Update User Modal */}
@@ -294,8 +294,8 @@ const AdminUserPage = () => {
         anchorEl={anchorEl} 
         open={Boolean(anchorEl)} 
         onClose={handleMenuClose}
-        transformOrigin={{ horizontal: 'right', vertical: 'top' }}
-        anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
+        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+        transformOrigin={{ vertical: "bottom", horizontal: "right" }}
       >
         <MenuItem onClick={handleEdit}>Edit User</MenuItem>
         <MenuItem 

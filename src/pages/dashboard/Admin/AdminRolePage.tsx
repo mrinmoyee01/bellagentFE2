@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/ButtonVariants";
-import { MoreVertical } from "lucide-react";
+import { MoreVertical, UserPlus } from "lucide-react";
 import CreateOrUpdateRoleModal from "@/components/Admin/role/modals/CreateOrUpdateRoleModal";
 import {
   Box,
@@ -13,6 +13,13 @@ import {
   DialogContent,
   DialogActions,
   IconButton,
+  TableContainer,
+  Table,
+  TableHead,
+  TableRow,
+  TableCell,
+  TableBody,
+  CircularProgress,
 } from "@mui/material";
 import {
   useGetRolesQuery,
@@ -131,49 +138,60 @@ const RolePage = () => {
 
   return (
     <>
-      <Typography variant="h4" gutterBottom>
-        Role Management
-      </Typography>
-
-      <Box display="flex" justifyContent="flex-end" mb={2}>
-        <Button onClick={() => { setSelectedRole(null); setShowModal(true); }}>
+    <div className="flex items-center border-b-1 border-b-gray-200 pb-5">
+      <h2 className="text-gray-900 text-lg font-semibold pr-4">Role Management</h2>
+      <div className="ml-auto">
+        <button className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none" 
+        onClick={() => { setSelectedRole(null); setShowModal(true); }}
+        >
           Create Role
-        </Button>
-      </Box>
+        </button>
+      </div>
+    </div>
 
-      <Paper elevation={2} sx={{ p: 2 }}>
-        {isLoading ? (
-          <Typography>Loading roles...</Typography>
+    <Box className="mt-4">
+      {isLoading ? (
+          <div className="py-8 flex gap-2 justify-center items-center text-brand-700 text-[18px] font-semibold">
+            <CircularProgress size="24px" color="inherit" sx={{ color: 'theme(colors.brand.700)' }}/> Loading roles...
+          </div>
         ) : roles.length === 0 ? (
           <Typography color="text.secondary">No roles found.</Typography>
         ) : (
-          <table className="w-full text-left">
-            <thead>
-              <tr className="border-b">
-                <th className="py-2 px-4">Role Name</th>
-                <th className="py-2 px-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {roles.map((role) => (
-                <tr key={role.id} className="border-b hover:bg-gray-50 dark:hover:bg-neutral-700">
-                  <td className="py-2 px-4">{role.name}</td>
-                  <td className="py-2 px-4 text-right">
-                    <IconButton onClick={(e) => handleMenuClick(e, role)}>
-                      <MoreVertical size={18} />
-                    </IconButton>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </Paper>
+          <TableContainer>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableCell>Role Name</TableCell>
+                  <TableCell align="right">Actions</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {roles.map((role) => (
+                  <TableRow key={role.id}>
+                    <TableCell>{role.name}</TableCell>
+                    <TableCell align="right">
+                      <button
+                        className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+                        onClick={(e) => handleMenuClick(e, role)}
+                      >
+                        <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-5 dark:brightness-1 dark:invert" />
+                      </button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        )}      
+    </Box>
 
       {/* Context Menu */}
-      <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleMenuClose}>
+      <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleMenuClose}
+        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+        transformOrigin={{ vertical: "bottom", horizontal: "right" }}
+      >
         <MenuItem onClick={handleEdit}>Edit</MenuItem>
-        <MenuItem onClick={handleDeleteClick}>Delete</MenuItem>
+        <MenuItem onClick={handleDeleteClick} className="danger">Delete</MenuItem>
       </Menu>
 
       {/* Delete Confirmation Dialog */}
