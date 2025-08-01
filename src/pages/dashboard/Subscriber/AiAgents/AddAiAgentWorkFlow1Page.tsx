@@ -60,6 +60,8 @@ const ALL_MODAL_TYPES = {
 
 export type ModalTypes = (typeof ALL_MODAL_TYPES)[keyof typeof ALL_MODAL_TYPES];
 
+const selectionType = "Business Profile";
+
 const AddAiAgentWorkFlow1Page = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
@@ -691,6 +693,7 @@ const AddAiAgentWorkFlow1Page = () => {
                                             nodeCatalogKey: "crm_sync", //"key": "crm_sync",
                                             config: {
                                                 active,
+                                                selectedCRM: active.integration?.key || "",
                                                 nodeData: {
                                                     completedModal: ["CRM_AUTOMATION"],
                                                     completedNodeId: 3,
@@ -782,11 +785,14 @@ const AddAiAgentWorkFlow1Page = () => {
                             config: {
                                 active: crmActiveConnection,
                                 mapping,
+                                selectedCRM,
+                                selectionType,
                                 nodeData: {
                                     completedModal: ["CRM_AUTOMATION"],
                                     completedNodeId: 3,
                                     mapping,
                                     active: crmActiveConnection,
+                                    selectionType,
                                 },
                             },
                         };
@@ -795,8 +801,9 @@ const AddAiAgentWorkFlow1Page = () => {
                             await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
                             await getAllNodes().unwrap();
                         }
+                        handleDialogSubmit("mapCrmData");
                     }}
-                    selectionType={"Business Profile"}
+                    selectionType={selectionType}
                     data={leadEvaluation.lead_data}
                 />
             )}
