@@ -91,17 +91,17 @@ export const protectedRoutes: RouteObject[] = [
                         )
                     },
                     {
-                        path: "managers",
+                        path: "user-subscriptions",
                         element: lazyLoader(
-                            () => import("@/pages/dashboard/Admin/AdminManagerPage"),
+                            () => import("@/pages/dashboard/Admin/AdminUserSubscriptionPage"),
                             (Comp: React.ComponentType<any>) =>
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         )
                     },
                     {
-                        path: "subscribers",
+                        path: "plans",
                         element: lazyLoader(
-                            () => import("@/pages/dashboard/Admin/AdminSubscriberPage"),
+                            () => import("@/pages/dashboard/Admin/AdminPlanPage"),
                             (Comp: React.ComponentType<any>) =>
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         )

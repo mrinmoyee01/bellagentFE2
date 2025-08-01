@@ -12,7 +12,7 @@ interface AdminLayoutProps {
     showLogout?: boolean;
 }
 
-const AdminLayout = ({ children, title = "Admin Panel", showLogout = false }: AdminLayoutProps) => {
+const AdminLayout = ({ children, title = "Admin Panel", showLogout = true }: AdminLayoutProps) => {
     const navigate = useNavigate();
     const location = useLocation();
     const dispatch = useDispatch();
