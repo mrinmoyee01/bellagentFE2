@@ -145,10 +145,6 @@ const AddAiAgentWorkFlow1Page = () => {
                 channelOptions: channelOptions,
                 status: NODE_STATUS.PENDING,
                 onChange: (value: string) => {
-                    if (isEdit) {
-                        toast.warning("Cannot change channel in edit mode");
-                        return;
-                    }
                     setSelectedChannel(value);
                     const selected = channelOptions.find((item) => item.value === value);
                     if (selected?.onClick) selected.onClick();
@@ -240,10 +236,6 @@ const AddAiAgentWorkFlow1Page = () => {
         });
     };
     const handleConnect = async (integrationId: string, channelKey?: string) => {
-        if (isEdit) {
-            toast.warning("Cannot change channel in edit mode");
-            return;
-        }
         setLoading(true);
         await integrationApp.integration(integrationId).open({
             onClose: async () => {
@@ -279,6 +271,7 @@ const AddAiAgentWorkFlow1Page = () => {
                             }
                             await getAllNodes();
                             handleDialogSubmit("inputChannel");
+                            setSelectedChannel(selectedChannel || channelKey || "");
                         } catch (err) {
                             console.error("❌ Failed to create agent node:", err);
                         }
@@ -321,10 +314,6 @@ const AddAiAgentWorkFlow1Page = () => {
                     type: "integration_app",
                     icon: item.logoUri,
                     onClick: () => {
-                        if (isEdit) {
-                            toast.warning("Cannot change channel in edit mode");
-                            return;
-                        }
                         return handleConnect(item.id, item.key.toLowerCase());
                     },
                 };
@@ -341,6 +330,23 @@ const AddAiAgentWorkFlow1Page = () => {
             setLoading(false);
         }
     };
+
+    useEffect(() => {
+        if (!isEdit || !selectedChannel || channelOptions.length === 0) return;
+
+        // if we already only have the one we want, bail out
+        if (channelOptions.length === 1 && channelOptions[0].value === selectedChannel) {
+            return;
+        }
+
+        // otherwise filter down to just the saved channel
+        const filtered = channelOptions.filter((o) => o.value === selectedChannel);
+
+        setChannelOptions(filtered);
+
+        // and inject it into your React-Flow node so the UI shows the selected value
+        setNodes((ns) => ns.map((n) => (n.id === "1" ? { ...n, data: { ...n.data, value: selectedChannel } } : n)));
+    }, [isEdit, selectedChannel, channelOptions]);
 
     useEffect(() => {
         nodeStatusRef.current = nodeStatus;
