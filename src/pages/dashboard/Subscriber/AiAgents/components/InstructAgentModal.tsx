@@ -7,9 +7,9 @@ import { useRef, useState, useEffect } from "react";
 interface ModalResponse {
     promptHtml: string;
     threshold: string;
-    level1: string;
-    level2: string;
-    level3: string;
+    level1?: string;
+    level2?: string;
+    level3?: string;
 }
 
 interface ModalProps {
@@ -27,9 +27,9 @@ const instructSchema = z.object({
             const n = parseFloat(s);
             return !isNaN(n) && n >= 0 && n <= 1;
         }, "Must be between 0 and 1"),
-    level1: z.string().nonempty("Level 1 is required"),
-    level2: z.string().nonempty("Level 2 is required"),
-    level3: z.string().nonempty("Level 3 is required"),
+    level1: z.string().optional(),
+    level2: z.string().optional(),
+    level3: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof instructSchema>;
@@ -63,13 +63,15 @@ const InstructAgentModal: React.FC<ModalProps> = ({ open, onClose, onSubmit }) =
     const onFormSubmit = handleSubmit(async (data) => {
         setSubmitting(true);
         try {
-            onSubmit({
+            const payload: ModalResponse = {
                 promptHtml: promptRef.current?.innerHTML ?? "",
                 threshold: data.threshold,
-                level1: data.level1,
-                level2: data.level2,
-                level3: data.level3,
-            });
+            };
+            if (data.level1?.trim()) payload.level1 = data.level1.trim();
+            if (data.level2?.trim()) payload.level2 = data.level2.trim();
+            if (data.level3?.trim()) payload.level3 = data.level3.trim();
+
+            onSubmit(payload);
         } finally {
             setSubmitting(false);
         }
