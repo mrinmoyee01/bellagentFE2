@@ -72,7 +72,7 @@ const AddAiAgentWorkFlow3Page = () => {
     const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
     const [crmSyncCallback] = useCrmSyncCallbackMutation();
     const [initiateCrmSync] = useInitiateCrmSyncMutation();
-    const [jobId, setJobId] = useState<string | null>(null);
+    const [connectCRMJobId, setConnectCRMJobId] = useState<string | null>(null);
     const [flowRunId, setFlowRunId] = useState("");
     const [nodeRunId, setNodeRunId] = useState("");
     const [aiDataSyncRunId, setAiDataSyncRunId] = useState("");
@@ -80,8 +80,8 @@ const AddAiAgentWorkFlow3Page = () => {
     const isEdit = location.pathname.includes("/edit");
 
     const { data: AgentData } = useGetAiAgentQuery(id!, { skip: !id });
-    const { data: syncResult, isFetching } = useGetCrmSyncResultQuery(jobId!, {
-        skip: !jobId,
+    const { data: syncResult, isFetching } = useGetCrmSyncResultQuery(connectCRMJobId!, {
+        skip: !connectCRMJobId,
         pollingInterval: 5000,
     });
 
@@ -262,6 +262,57 @@ const AddAiAgentWorkFlow3Page = () => {
             setLoading(false);
         }
     }, [integrationApp]);
+
+    useEffect(async () => {
+        if (Number(syncResult?.data?.records?.length) > 0 && syncResult?.data?.total_length) {
+            if (Number(syncResult?.data?.records?.length) === Number(syncResult?.data?.total_length)) {
+                const matrix: LeadData[][] = syncResult?.data?.records?.map((record: any) =>
+                    Object.entries(record).map(([key, raw]) => ({
+                        key,
+                        label: key, // or any nicer label you compute
+                        value: raw == null ? "" : JSON.stringify(raw),
+                    }))
+                );
+
+                setPreviewLeadData(matrix);
+                setCompletedModals((prev) => ({ ...prev, CONNECT_CRM: true }));
+                setConnectCRMJobId(null);
+                setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS });
+
+                const nodePayload = {
+                    templateId,
+                    agentId: id!,
+                    nodeOrder: 1,
+                    isActive: true,
+                    nodeCatalogKey: "template_3_loads_prospects",
+                    config: {
+                        isRunTimeProcess: true,
+                        nodeData: {
+                            selectedUseCase,
+                            completedModal: [ALL_MODAL_TYPES.CONNECT_CRM, ALL_MODAL_TYPES.USE_CASE, ALL_MODAL_TYPES.PREVIEW_LEADS],
+                            sourceModal: ALL_MODAL_TYPES.CONNECT_CRM,
+                            previewLeadData: matrix,
+                            completedNodeId: 1,
+                        },
+                    },
+                };
+
+                const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_loads_prospects");
+                if (existing) {
+                    const resp: any = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                    setFlowRunId(resp.flowRunId);
+                } else {
+                    const resp: any = await createAgentNode(nodePayload).unwrap();
+                    setFlowRunId(resp.flowRunId);
+                }
+
+                await getAllNodes().unwrap();
+            } else {
+                const percent = Math.floor((Number(syncResult?.data?.records?.length) / Number(syncResult?.data?.total_length)) * 100);
+                setTaskProgress(percent);
+            }
+        }
+    }, [syncResult]);
 
     useEffect(() => {
         let intervalId: NodeJS.Timeout;
@@ -597,7 +648,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
     useEffect(() => {
         if (syncResult?.status === "complete") {
-            setJobId(null);
+            setConnectCRMJobId(null);
             setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS });
             setCompletedModals((prev) => ({ ...prev, CONNECT_CRM: true }));
             // you can also save that data into your node here…
@@ -776,52 +827,15 @@ const AddAiAgentWorkFlow3Page = () => {
                                 console.log(active);
                                 console.log("selected CRM keyName => ", active?.integration?.key);
                                 if (!active?.integration?.key) return console.log("key is missing");
-
-                                const { jobId } = await initiateCrmSync({
-                                    customer_internal_id: id!, // your customer ID from useParams
-                                    crm_selection: active?.integration?.key,
-                                }).unwrap();
-                                setJobId(jobId);
                                 setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
 
-                                // const previewMatrix: LeadData[][] = records.map((rec: any) => {
-                                //     return Object.entries(rec.fields).map(([key, raw]) => {
-                                //         let value: string | number;
-
-                                //         if (raw === null || raw === undefined) {
-                                //             value = "";
-                                //         } else if (typeof raw === "object") {
-                                //             value = (raw as any).name ?? JSON.stringify(raw);
-                                //         } else {
-                                //             value = raw as string | number;
-                                //         }
-
-                                //         return { key, value, label: key };
-                                //     });
-                                // });
-                                // setPreviewLeadData(previewMatrix);
-                                // setCompletedModals((prev) => ({ ...prev, CONNECT_CRM: true }));
-                                // setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS });
-                                // const nodePayload = {
-                                //     templateId,
-                                //     agentId: id!,
-                                //     nodeOrder: 1,
-                                //     isActive: true,
-                                //     nodeCatalogKey: "template_3_loads_prospects",
-                                //     config: {
-                                //         isRunTimeProcess: true,
-                                //         nodeData: {
-                                //             selectedUseCase,
-                                //             completedModal: [ALL_MODAL_TYPES.CONNECT_CRM, ALL_MODAL_TYPES.USE_CASE, ALL_MODAL_TYPES.PREVIEW_LEADS],
-                                //             sourceModal: ALL_MODAL_TYPES.CONNECT_CRM,
-                                //             previewLeadData: previewMatrix,
-                                //             completedNodeId: 1,
-                                //         },
-                                //     },
-                                // };
-                                // const resp: any = await createAgentNode(nodePayload).unwrap();
-                                // setFlowRunId(resp.flowRunId);
-                                // await getAllNodes().unwrap();
+                                setTimeout(async () => {
+                                    const { jobId } = await initiateCrmSync({
+                                        customer_internal_id: id!, // your customer ID from useParams
+                                        crm_selection: active?.integration?.key || "",
+                                    }).unwrap();
+                                    setConnectCRMJobId(jobId);
+                                }, 15000);
                             } catch (err) {
                                 console.error("Failed:", err);
                             } finally {

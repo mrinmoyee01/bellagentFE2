@@ -63,7 +63,7 @@ export const integrationAppApi = apiSlice.injectEndpoints({
     }),
 
     getCrmSyncResult: builder.query<
-      { status: "pending" | "complete"; data?: any[] },
+      any,
       string
     >({
       query: (jobId) => ({
@@ -71,13 +71,6 @@ export const integrationAppApi = apiSlice.injectEndpoints({
         method: "GET",
         skipToast: true,
       }),
-      transformResponse: (res: ApiResponse<{ status: string; result?: any[] }>) => {
-        if (!res.success) throw new Error(res.message);
-        return {
-          status: res.data.status as "pending" | "complete",
-          data: res.data.result,
-        };
-      },
     }),
 
 
