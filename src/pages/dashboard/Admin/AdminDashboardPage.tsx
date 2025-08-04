@@ -64,7 +64,7 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* User table */}
-      <Box className="mt-4">
+      <div className="mt-4">
         <TableContainer>
           <Table>
             <TableHead>
@@ -79,14 +79,18 @@ export default function AdminDashboardPage() {
             <TableBody>
               {users.map((u, i) => (
                 <TableRow key={i}>
-                  <TableCell>{u.name}</TableCell>
-                  <TableCell>{u.email}</TableCell>
-                  <TableCell>{u.title}</TableCell>
-                  <TableCell>
-                    <Chip label={u.status} color="success" />
+                  <TableCell className="!align-middle">{u.name}</TableCell>
+                  <TableCell className="!align-middle">{u.email}</TableCell>
+                  <TableCell className="!align-middle">{u.title}</TableCell>
+                  <TableCell className="!align-middle">
+                    <Chip label={u.status} color="success" size="small"/>
                   </TableCell>
-                  <TableCell>{u.role}</TableCell>
-                  <TableCell align="right">
+                  <TableCell className="!align-middle">
+                    <span className="inline-flex items-center font-semibold text-brand-700">
+                      {u.role}
+                    </span>
+                  </TableCell>
+                  <TableCell className="!align-middle" align="right">
                     <button
                       className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
                       onClick={userDropdownClick}
@@ -112,7 +116,7 @@ export default function AdminDashboardPage() {
             </TableBody>
           </Table>
         </TableContainer>
-      </Box>
+      </div>
     </>
   );
 }

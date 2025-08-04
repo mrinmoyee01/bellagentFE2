@@ -228,7 +228,7 @@ const AdminUserPage = () => {
                       index % 2 === 0 ? 'bg-background' : 'bg-muted/20'
                     }`}
                   >
-                    <TableCell>
+                    <TableCell className="!align-middle">
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
                           <span className="text-sm font-medium text-primary">
@@ -240,27 +240,33 @@ const AdminUserPage = () => {
                         </span>
                       </div>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="!align-middle">
                       {u?.email}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="!align-middle">
                       {u?.user_metadata?.phone || u?.phone || '-'}
                     </TableCell>
-                    <TableCell>
-                      <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary">
+                    <TableCell className="!align-middle">
+                      <span className={`inline-flex items-center font-semibold ${!roles.find(role => role.id === u?.app_roles?.[0])?.name ? 'text-error-500' : 'text-brand-700'}
+  `}>
                         {roles.find(role => role.id === u?.app_roles?.[0])?.name || 'No Role'}
                       </span>
                     </TableCell>
-                    <TableCell>
-                      <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                    <TableCell className="!align-middle">
+                      <Chip 
+                        label={u.isActive !== false ? 'Active' : 'Inactive'} 
+                        color={u.isActive !== false ? 'success' : 'error'}
+                        size="small"
+                      />
+                      {/* <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
                         u.isActive !== false 
                           ? 'bg-success/10 text-success' 
                           : 'bg-destructive/10 text-destructive'
                       }`}>
                         {u.isActive !== false ? 'Active' : 'Inactive'}
-                      </span>
+                      </span> */}
                     </TableCell>
-                    <TableCell align="right">
+                    <TableCell className="!align-middle" align="right">
                       <button
                         className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
                         onClick={(e) => handleMenuOpen(e, u)}

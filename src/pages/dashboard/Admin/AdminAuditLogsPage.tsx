@@ -1,4 +1,15 @@
-import { Typography, Box } from "@mui/material";
+import { 
+  Typography, 
+  Box,
+  TableContainer,
+  Table,
+  TableHead,
+  TableRow,
+  TableCell,
+  TableBody,
+  useTheme,
+  Chip,
+} from "@mui/material";
 
 const AuditLogsPage = () => {
   // ✅ Mocked Audit Logs
@@ -12,34 +23,37 @@ const AuditLogsPage = () => {
 
   return (
     <>
-      <Typography variant="h4" gutterBottom>
-        Audit Logs
-      </Typography>
+      <div className="flex items-center border-b-1 border-b-gray-200 pb-5">
+        <h2 className="text-gray-900 text-lg font-semibold pr-4">Audit Logs</h2>
+        {/* <div className="ml-auto"></div> */}
+      </div>
 
-      <Box className="bg-white dark:bg-neutral-800 rounded shadow p-4">
+      <div className="mt-4">
         {auditLogs.length === 0 ? (
           <Typography color="text.secondary">No audit logs found.</Typography>
         ) : (
-          <table className="w-full text-left">
-            <thead>
-              <tr className="border-b">
-                <th className="py-2 px-4">Timestamp</th>
-                <th className="py-2 px-4">User</th>
-                <th className="py-2 px-4">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {auditLogs.map((log, index) => (
-                <tr key={index} className="border-b hover:bg-gray-50 dark:hover:bg-neutral-700">
-                  <td className="py-2 px-4">{log.timestamp}</td>
-                  <td className="py-2 px-4">{log.user}</td>
-                  <td className="py-2 px-4">{log.action}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <TableContainer>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableCell>Timestamp</TableCell>
+                  <TableCell>User</TableCell>
+                  <TableCell>Action</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {auditLogs.map((log, index) => (
+                <TableRow key={index}>
+                  <TableCell className="!align-middle">{log.timestamp}</TableCell>
+                  <TableCell className="!align-middle">{log.user}</TableCell>
+                  <TableCell className="!align-middle">{log.action}</TableCell>
+                </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
         )}
-      </Box>
+      </div>
     </>
   );
 };

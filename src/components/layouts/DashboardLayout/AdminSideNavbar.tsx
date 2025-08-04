@@ -135,7 +135,7 @@ const AdminLayout = ({ children, title = "Admin Panel", showLogout = true }: Adm
             
 
             {/* Main Content Area */}
-            <main className="w-full max-h-screen overflow-auto px-8 py-6">
+            <main className="w-full max-h-screen overflow-auto px-8 py-6 flex flex-col">
                 {children}
             </main>
         </div>

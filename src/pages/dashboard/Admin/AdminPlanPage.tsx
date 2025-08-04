@@ -33,73 +33,66 @@ const AdminSubscriberPage = () => {
 
   return (
     <>
-      <Typography variant="h4" gutterBottom>
-        Subscriber Management
-      </Typography>
+      <div className="flex items-center border-b-1 border-b-gray-200 pb-5">
+        <h2 className="text-gray-900 text-lg font-semibold pr-4">Subscriber Management<small className="block w-full  font-normal text-[13px] leading-[17px] mt-1">Monitor and manage your subscriber base, track growth metrics, and analyze engagement patterns.</small></h2>
+        {/* <div className="ml-auto"></div> */}
+      </div>
 
-      <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
-        Monitor and manage your subscriber base, track growth metrics, and analyze engagement patterns.
-      </Typography>
-
-      {/* Stats Grid */}
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, mb: 4 }}>
-        {subscriberStats.map((stat, index) => (
-          <Box key={index} sx={{ flex: '1 1 200px', minWidth: '200px' }}>
-            <Paper elevation={2} sx={{ p: 3, height: '100%' }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-                {stat.icon}
-                <Typography variant="h6" sx={{ ml: 1 }}>
-                  {stat.value}
-                </Typography>
-              </Box>
-              <Typography variant="body2" color="text.primary" gutterBottom>
-                {stat.title}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                {stat.trend}
-              </Typography>
-            </Paper>
-          </Box>
-        ))}
-      </Box>
-
-      {/* Main Content Areas */}
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
-        <Box sx={{ flex: '2 1 400px', minWidth: '400px' }}>
-          <Paper elevation={2} sx={{ p: 3, height: 400 }}>
-            <Typography variant="h6" gutterBottom>
-              Subscriber Activity
-            </Typography>
-            <Typography color="text.secondary">
-              Subscriber activity chart and analytics will be displayed here.
-            </Typography>
-          </Paper>
-        </Box>
-
-        <Box sx={{ flex: '1 1 300px', minWidth: '300px' }}>
-          <Paper elevation={2} sx={{ p: 3, height: 400 }}>
-            <Typography variant="h6" gutterBottom>
-              Recent Activity
-            </Typography>
-            <Typography color="text.secondary" paragraph>
-              Latest subscriber actions and engagement metrics.
-            </Typography>
-
-            <Box sx={{ mt: 2 }}>
-              {[1, 2, 3, 4].map((item) => (
-                <Box key={item} sx={{ py: 1, borderBottom: '1px solid #eee' }}>
-                  <Typography variant="body2">
-                    Subscriber activity #{item}
+      <div className="mt-4">
+        {/* Stats */}
+        <div className="flex flex-wrap -m-2">
+          {subscriberStats.map((stat, index) => (
+            <div key={index} className="w-1/4 p-2 flex flex-col">
+              <div className="flex items-start border border-[var(--brand-700)]/20 shadow-sm rounded-md p-4 gap-3 bg-[var(--brand-600)]/5">
+                <span className="inline-flex justify-center items-center bg-[var(--brand-600)]/10 w-12 h-12 rounded-full">{stat.icon}</span>
+                <Box>
+                  <Typography variant="h6" className="!font-bold !text-gray-900 !text-[22px] !leading-[28px]">{stat.value}</Typography>
+                  <Typography variant="body2" className="!text-[12px] !font-semibold !text-[var(--brand-600)] !mt-1">
+                    {stat.title}
                   </Typography>
-                  <Typography variant="caption" color="text.secondary">
-                    2 hours ago
+                  <Typography variant="body2" className="!text-[12px] !font-semibold !text-gray-800 !mt-1">
+                    {stat.trend}
                   </Typography>
                 </Box>
-              ))}
-            </Box>
-          </Paper>
-        </Box>
-      </Box>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-4 flex">
+          <div className="w-3/4 pr-6">
+            <div className="border border-gray-200 dark:border-gray-700 rounded-[10px] p-4 min-h-50 h-full">
+              <div className="py-15 flex flex-col flex-1 items-center justify-center text-center max-w-140 mx-auto">
+                <h2 className="text-brand-700 text-[20px] leading-[26px] font-bold text-brand-700">Subscriber Activity</h2>
+                <p className="text-gray-800 text-[15px] leading-[20px] mt-2">Subscriber activity chart and analytics will be displayed here.</p>
+              </div>
+
+            </div>
+          </div> 
+          <div className="w-1/4">
+            <div className="border border-gray-200 dark:border-gray-700 rounded-[10px] p-4 min-h-50 h-full">
+              <h2 className="text-gray-900 text-lg font-semibold">Recent Activity<small className="block w-full  font-normal text-[13px] leading-[17px] mt-1">Latest subscriber actions and engagement metrics.</small></h2>
+
+              <div className="flex flex-col mt-6 relative
+                before:absolute before:top-0.75 before:left-1 before:w-0.5 before:h-full before:border-l before:border-gray-200
+              ">
+                {[1, 2, 3, 4].map((item) => (
+                  <div key={item} className="flex flex-col relative pl-6 mt-4 [&:first-child]:m-0
+                    before:w-2 before:h-2 before:bg-white before:border-[3px] before:border-white before:rounded-full before:absolute before:top-1.25 before:left-0 before:ring-[1.5px] before:ring-[var(--brand-700)]
+                  ">
+                    <h3 className="text-gray-700 text-[14px] leading-[18px] font-semibold">
+                      Subscriber activity #{item}
+                    </h3>
+                    <span className="text-gray-600 text-[11px] leading-[13px] mt-1">
+                      2 hours ago
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </>
   );
 };

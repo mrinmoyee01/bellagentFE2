@@ -940,6 +940,9 @@ html.light {
 .MuiChip-filled:not(.MuiChip-colorSuccess) .MuiChip-label{
     @apply dark:text-white;
 }
+.MuiChip-root.MuiChip-filled.MuiChip-colorError{
+    @apply bg-[var(--error-500)];
+}
 
 /* WORKFLOW INFO BOX */
 .introjs-tooltip{
