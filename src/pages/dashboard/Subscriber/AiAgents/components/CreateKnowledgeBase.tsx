@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supportedFileTypes } from "@/types/aiAgentTypes";
 
 interface ModalResponse {
@@ -15,6 +15,7 @@ interface ModalProps {
     open: boolean;
     onClose: () => void;
     onSubmit: (resp: ModalResponse) => void;
+    initialData?: { link: string; prompt: string };
 }
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
@@ -43,7 +44,7 @@ const uploadSchema = z.object({
 });
 type FormValues = z.infer<typeof uploadSchema>;
 
-const CreateKnowledgeBase: React.FC<ModalProps> = ({ open, onClose, onSubmit }) => {
+const CreateKnowledgeBase: React.FC<ModalProps> = ({ open, onClose, onSubmit, initialData }) => {
     const [getPresignedUrl] = useGetPresignedS3UrlMutation();
     const [uploading, setUploading] = useState(false);
 
@@ -51,12 +52,13 @@ const CreateKnowledgeBase: React.FC<ModalProps> = ({ open, onClose, onSubmit }) 
         register,
         handleSubmit,
         watch,
+        reset,
         formState: { errors, isSubmitting },
     } = useForm<FormValues>({
         resolver: zodResolver(uploadSchema),
         mode: "onSubmit",
         defaultValues: {
-            prompt: "",
+            prompt: initialData?.prompt ?? "",
         },
     });
 
@@ -93,6 +95,10 @@ const CreateKnowledgeBase: React.FC<ModalProps> = ({ open, onClose, onSubmit }) 
             setUploading(false);
         }
     });
+
+    useEffect(() => {
+        reset({ prompt: initialData?.prompt ?? "" });
+    }, [initialData]);
 
     // watch the 'file' field to show its name
     const watchedFiles = watch("file");

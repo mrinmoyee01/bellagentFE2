@@ -38,8 +38,6 @@ const AddAiAgentWorkFlow5Page = () => {
     const { refetch: getAllNodes, data: allAgentNodes } = useGetAllNodesForAgentQuery(id!, { skip: !id });
     const [updateAgentNode] = useUpdateAgentNodeMutation();
 
-    // const [dataType, setDataType] = useState('')
-
     const [channelError, setChannelError] = useState<string | null>(null);
     const [completedModals, setCompletedModals] = useState<{ [K in ModalTypes]: boolean }>({
         INSTRUCT_AGENT: false,
@@ -47,13 +45,10 @@ const AddAiAgentWorkFlow5Page = () => {
         CREATE_KNOWLWDGE_BASE: false,
     });
 
-    // const [taskProgress, setTaskProgress] = useState<number>(0);
-
     const [modal, setModal] = useState<{ type?: ModalTypes; data?: any }>({});
     const hasRunIntro = useRef<boolean>(false);
 
     const modalStatusRef = useRef(completedModals);
-    // const dataTypeRef = useRef(dataType)
 
     const [nodes, setNodes] = useState<Node[]>([
         {
@@ -294,6 +289,7 @@ const AddAiAgentWorkFlow5Page = () => {
             <CreateKnowledgeBase
                 open={modal.type === ALL_MODAL_TYPES.CREATE_KNOWLWDGE_BASE}
                 onClose={() => setModal({})}
+                initialData={formDataNode1}
                 onSubmit={async (data) => {
                     const nodePayload = {
                         templateId,
