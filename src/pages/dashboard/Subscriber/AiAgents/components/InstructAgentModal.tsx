@@ -7,12 +7,9 @@ import { useRef, useState, useEffect } from "react";
 interface ModalResponse {
     promptHtml: string;
     threshold: string;
-    l1Checked: boolean;
-    l2Checked: boolean;
-    l3Checked: boolean;
-    l1Value?: string;
-    l2Value?: string;
-    l3Value?: string;
+    level1: string;
+    level2: string;
+    level3: string;
 }
 
 interface ModalProps {
@@ -21,88 +18,58 @@ interface ModalProps {
     onSubmit: (resp: ModalResponse) => void;
 }
 
-// 1) Schema includes `threshold` plus toggles & their values
-const pasteSchema = z
-    .object({
-        threshold: z
-            .string()
-            .regex(/^\d*\.?\d+$/, "Must be a number")
-            .refine((s) => {
-                const n = parseFloat(s);
-                return !isNaN(n) && n >= 0 && n <= 1;
-            }, "Must be between 0 and 1"),
-        l1Checked: z.boolean(),
-        l2Checked: z.boolean(),
-        l3Checked: z.boolean(),
-        l1Value: z.string().optional(),
-        l2Value: z.string().optional(),
-        l3Value: z.string().optional(),
-    })
-    .refine((d) => !d.l1Checked || !!d.l1Value?.trim(), {
-        path: ["l1Value"],
-        message: "Level 1 text is required",
-    })
-    .refine((d) => !d.l2Checked || !!d.l2Value?.trim(), {
-        path: ["l2Value"],
-        message: "Level 2 text is required",
-    })
-    .refine((d) => !d.l3Checked || !!d.l3Value?.trim(), {
-        path: ["l3Value"],
-        message: "Level 3 text is required",
-    });
+// Schema now only has threshold + level1/2/3, all required
+const instructSchema = z.object({
+    threshold: z
+        .string()
+        .regex(/^\d*\.?\d+$/, "Must be a number")
+        .refine((s) => {
+            const n = parseFloat(s);
+            return !isNaN(n) && n >= 0 && n <= 1;
+        }, "Must be between 0 and 1"),
+    level1: z.string().nonempty("Level 1 is required"),
+    level2: z.string().nonempty("Level 2 is required"),
+    level3: z.string().nonempty("Level 3 is required"),
+});
 
-type FormValues = z.infer<typeof pasteSchema>;
+type FormValues = z.infer<typeof instructSchema>;
 
-export const InstructAgentModal: React.FC<ModalProps> = ({ open, onClose, onSubmit }) => {
+const InstructAgentModal: React.FC<ModalProps> = ({ open, onClose, onSubmit }) => {
     const [submitting, setSubmitting] = useState(false);
     const promptRef = useRef<HTMLDivElement>(null);
 
     const {
         register,
         handleSubmit,
-        watch,
         reset,
         formState: { errors },
     } = useForm<FormValues>({
-        resolver: zodResolver(pasteSchema),
+        resolver: zodResolver(instructSchema),
         defaultValues: {
             threshold: "0.7",
-            l1Checked: false,
-            l2Checked: false,
-            l3Checked: false,
-            l1Value: "",
-            l2Value: "",
-            l3Value: "",
+            level1: "",
+            level2: "",
+            level3: "",
         },
     });
 
-    // Reset form when modal opens
+    // Reset on open
     useEffect(() => {
         if (open) {
-            reset({
-                threshold: "0.7",
-                l1Checked: false,
-                l2Checked: false,
-                l3Checked: false,
-                l1Value: "",
-                l2Value: "",
-                l3Value: "",
-            });
+            reset({ threshold: "0.7", level1: "", level2: "", level3: "" });
         }
     }, [open, reset]);
-
-    const l1Checked = watch("l1Checked");
-    const l2Checked = watch("l2Checked");
-    const l3Checked = watch("l3Checked");
 
     const onFormSubmit = handleSubmit(async (data) => {
         setSubmitting(true);
         try {
-            const response: ModalResponse = {
+            onSubmit({
                 promptHtml: promptRef.current?.innerHTML ?? "",
-                ...data,
-            };
-            onSubmit(response);
+                threshold: data.threshold,
+                level1: data.level1,
+                level2: data.level2,
+                level3: data.level3,
+            });
         } finally {
             setSubmitting(false);
         }
@@ -113,7 +80,7 @@ export const InstructAgentModal: React.FC<ModalProps> = ({ open, onClose, onSubm
             <DialogTitle>Instruct your AI Agent</DialogTitle>
             <DialogContent>
                 <form onSubmit={onFormSubmit} noValidate className="w-full">
-                    {/* Instructions + editable threshold */}
+                    {/* Prompt block with editable threshold */}
                     <div className="mb-6">
                         <div ref={promptRef} className="w-full px-4 py-2 border rounded bg-white dark:bg-neutral-700 text-sm leading-relaxed">
                             <div>You are an AI customer support assistant.</div>
@@ -135,82 +102,25 @@ export const InstructAgentModal: React.FC<ModalProps> = ({ open, onClose, onSubm
                         {errors.threshold && <p className="text-red-500 text-sm mt-1">{errors.threshold.message}</p>}
                     </div>
 
-                    {/* Level 1 Toggle */}
+                    {/* Level 1 */}
                     <div className="mb-6">
-                        <label className="inline-flex items-center gap-x-3 mb-2 cursor-pointer">
-                            <span className="text-sm font-medium">Level 1</span>
-                            <input type="checkbox" {...register("l1Checked")} className="sr-only peer" />
-                            <div
-                                className="relative w-11 h-6 bg-gray-200 rounded-full peer-checked:bg-blue-600
-                              peer-focus:ring-4 peer-focus:ring-blue-300 dark:bg-gray-700 dark:peer-focus:ring-blue-800
-                              after:content-[''] after:absolute after:top-[2px] after:left-[2px]
-                              after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all
-                              peer-checked:after:translate-x-full peer-checked:after:border-white"
-                            />
-                        </label>
-                        {l1Checked && (
-                            <>
-                                <input
-                                    type="text"
-                                    {...register("l1Value")}
-                                    placeholder="Type Level 1..."
-                                    className="w-full px-3 py-2 border rounded"
-                                />
-                                {errors.l1Value && <p className="text-red-500 text-sm mt-1">{errors.l1Value.message}</p>}
-                            </>
-                        )}
+                        <label className="block text-sm font-medium mb-1">Level 1</label>
+                        <input type="text" {...register("level1")} placeholder="Type Level 1..." className="w-full px-3 py-2 border rounded" />
+                        {errors.level1 && <p className="text-red-500 text-sm mt-1">{errors.level1.message}</p>}
                     </div>
 
-                    {/* Level 2 Toggle */}
+                    {/* Level 2 */}
                     <div className="mb-6">
-                        <label className="inline-flex items-center gap-x-3 mb-2 cursor-pointer">
-                            <span className="text-sm font-medium">Level 2</span>
-                            <input type="checkbox" {...register("l2Checked")} className="sr-only peer" />
-                            <div
-                                className="relative w-11 h-6 bg-gray-200 rounded-full peer-checked:bg-blue-600
-                              peer-focus:ring-4 peer-focus:ring-blue-300 dark:bg-gray-700 dark:peer-focus:ring-blue-800
-                              after:content-[''] after:absolute after:top-[2px] after:left-[2px]
-                              after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all
-                              peer-checked:after:translate-x-full peer-checked:after:border-white"
-                            />
-                        </label>
-                        {l2Checked && (
-                            <>
-                                <input
-                                    type="text"
-                                    {...register("l2Value")}
-                                    placeholder="Type Level 2..."
-                                    className="w-full px-3 py-2 border rounded"
-                                />
-                                {errors.l2Value && <p className="text-red-500 text-sm mt-1">{errors.l2Value.message}</p>}
-                            </>
-                        )}
+                        <label className="block text-sm font-medium mb-1">Level 2</label>
+                        <input type="text" {...register("level2")} placeholder="Type Level 2..." className="w-full px-3 py-2 border rounded" />
+                        {errors.level2 && <p className="text-red-500 text-sm mt-1">{errors.level2.message}</p>}
                     </div>
 
-                    {/* Level 3 Toggle */}
+                    {/* Level 3 */}
                     <div className="mb-6">
-                        <label className="inline-flex items-center gap-x-3 mb-2 cursor-pointer">
-                            <span className="text-sm font-medium">Level 3</span>
-                            <input type="checkbox" {...register("l3Checked")} className="sr-only peer" />
-                            <div
-                                className="relative w-11 h-6 bg-gray-200 rounded-full peer-checked:bg-blue-600
-                              peer-focus:ring-4 peer-focus:ring-blue-300 dark:bg-gray-700 dark:peer-focus:ring-blue-800
-                              after:content-[''] after:absolute after:top-[2px] after:left-[2px]
-                              after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all
-                              peer-checked:after:translate-x-full peer-checked:after:border-white"
-                            />
-                        </label>
-                        {l3Checked && (
-                            <>
-                                <input
-                                    type="text"
-                                    {...register("l3Value")}
-                                    placeholder="Type Level 3..."
-                                    className="w-full px-3 py-2 border rounded"
-                                />
-                                {errors.l3Value && <p className="text-red-500 text-sm mt-1">{errors.l3Value.message}</p>}
-                            </>
-                        )}
+                        <label className="block text-sm font-medium mb-1">Level 3</label>
+                        <input type="text" {...register("level3")} placeholder="Type Level 3..." className="w-full px-3 py-2 border rounded" />
+                        {errors.level3 && <p className="text-red-500 text-sm mt-1">{errors.level3.message}</p>}
                     </div>
 
                     <div className="flex justify-center pb-6">
