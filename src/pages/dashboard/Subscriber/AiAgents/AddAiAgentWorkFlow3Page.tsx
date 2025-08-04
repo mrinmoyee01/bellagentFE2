@@ -263,55 +263,61 @@ const AddAiAgentWorkFlow3Page = () => {
         }
     }, [integrationApp]);
 
-    useEffect(async () => {
-        if (Number(syncResult?.data?.records?.length) > 0 && syncResult?.data?.total_length) {
-            if (Number(syncResult?.data?.records?.length) === Number(syncResult?.data?.total_length)) {
-                const matrix: LeadData[][] = syncResult?.data?.records?.map((record: any) =>
-                    Object.entries(record).map(([key, raw]) => ({
-                        key,
-                        label: key, // or any nicer label you compute
-                        value: raw == null ? "" : JSON.stringify(raw),
-                    }))
-                );
+    useEffect(() => {
+        if (!syncResult) return;
 
-                setPreviewLeadData(matrix);
-                setCompletedModals((prev) => ({ ...prev, CONNECT_CRM: true }));
-                setConnectCRMJobId(null);
-                setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS });
+        const handleSyncResult = async () => {
+            if (Number(syncResult.data.records.length) > 0 && syncResult.data.total_length) {
+                if (syncResult.data.records.length === syncResult.data.total_length) {
+                    const matrix: LeadData[][] = syncResult?.data?.records?.map((record: any) =>
+                        Object.entries(record).map(([key, raw]) => ({
+                            key,
+                            label: key, // or any nicer label you compute
+                            value: raw == null ? "" : JSON.stringify(raw),
+                        }))
+                    );
 
-                const nodePayload = {
-                    templateId,
-                    agentId: id!,
-                    nodeOrder: 1,
-                    isActive: true,
-                    nodeCatalogKey: "template_3_loads_prospects",
-                    config: {
-                        isRunTimeProcess: true,
-                        nodeData: {
-                            selectedUseCase,
-                            completedModal: [ALL_MODAL_TYPES.CONNECT_CRM, ALL_MODAL_TYPES.USE_CASE, ALL_MODAL_TYPES.PREVIEW_LEADS],
-                            sourceModal: ALL_MODAL_TYPES.CONNECT_CRM,
-                            previewLeadData: matrix,
-                            completedNodeId: 1,
+                    setPreviewLeadData(matrix);
+                    setCompletedModals((prev) => ({ ...prev, CONNECT_CRM: true }));
+                    setConnectCRMJobId(null);
+                    setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS });
+
+                    const nodePayload = {
+                        templateId,
+                        agentId: id!,
+                        nodeOrder: 1,
+                        isActive: true,
+                        nodeCatalogKey: "template_3_loads_prospects",
+                        config: {
+                            isRunTimeProcess: true,
+                            nodeData: {
+                                selectedUseCase,
+                                completedModal: [ALL_MODAL_TYPES.CONNECT_CRM, ALL_MODAL_TYPES.USE_CASE, ALL_MODAL_TYPES.PREVIEW_LEADS],
+                                sourceModal: ALL_MODAL_TYPES.CONNECT_CRM,
+                                previewLeadData: matrix,
+                                completedNodeId: 1,
+                            },
                         },
-                    },
-                };
+                    };
 
-                const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_loads_prospects");
-                if (existing) {
-                    const resp: any = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-                    setFlowRunId(resp.flowRunId);
+                    const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_loads_prospects");
+                    if (existing) {
+                        const resp: any = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                        setFlowRunId(resp.flowRunId);
+                    } else {
+                        const resp: any = await createAgentNode(nodePayload).unwrap();
+                        setFlowRunId(resp.flowRunId);
+                    }
+
+                    await getAllNodes().unwrap();
                 } else {
-                    const resp: any = await createAgentNode(nodePayload).unwrap();
-                    setFlowRunId(resp.flowRunId);
+                    const percent = Math.floor((syncResult.data.records.length / syncResult.data.total_length) * 100);
+                    setTaskProgress(percent);
                 }
-
-                await getAllNodes().unwrap();
-            } else {
-                const percent = Math.floor((Number(syncResult?.data?.records?.length) / Number(syncResult?.data?.total_length)) * 100);
-                setTaskProgress(percent);
             }
-        }
+        };
+
+        handleSyncResult();
     }, [syncResult]);
 
     useEffect(() => {
