@@ -1,5 +1,4 @@
 import { Outlet } from "react-router-dom";
-import { DashboardLayout } from "@/components/layouts/DashboardLayout";
 import {PageTransition} from "@/components/PageTransition.tsx";
 
 /**

@@ -2,11 +2,9 @@ import * as React from "react";
 import { type ReactNode } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
-import { Bell, LogOut } from "lucide-react";
 import adminMenuList from "@/configs/menuConfig";
 import type { RootState } from "@/store/store";
 import { logout } from "@/store/slices/authSlice";
-import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";

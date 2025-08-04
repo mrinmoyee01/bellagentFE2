@@ -26,12 +26,12 @@ export const AdminOutlet = () => {
         }
 
         if (response && !hasCheckedAuth) {
-            const success = (response as any)?.success;
-            const user = (response as any)?.data?.user;
+            const success = response.success;
+            const user = response.data;
             const status = (response as any)?.meta?.error?.status;
-            
+
             setHasCheckedAuth(true);
-            
+
             // Handle profile not found - redirect to complete-profile
             if (!success && status === 'PROFILE_NOT_FOUND') {
                 console.log('Admin: Profile not found, redirecting to complete profile');
@@ -42,7 +42,7 @@ export const AdminOutlet = () => {
             // Handle successful response
             if (success && user) {
                 // Check admin permissions
-                if (!user.isAdmin && user.role !== 'admin') {
+                if (user.role !== 'admin') {
                     console.log('User is not admin, redirecting to subscriber dashboard');
                     navigate('/dashboard/subscriber', { replace: true });
                     return;

@@ -29,7 +29,7 @@ export const SubscriberOutlet = () => {
             const success = (response as any)?.success;
             const user = (response as any)?.data?.user;
             const status = (response as any)?.meta?.error?.status;
-            
+
             setHasCheckedAuth(true);
 
             // Handle profile not found - redirect to complete-profile
@@ -42,7 +42,7 @@ export const SubscriberOutlet = () => {
             // Handle successful response
             if (success && user) {
                 // Check if admin user accidentally ended up here
-                if ((user.isAdmin || user.role === 'admin') && !window.location.pathname.startsWith('/dashboard/admin')) {
+                if ((user.isAdmin || user.role === 'admin')) {
                     console.log('Admin user detected, redirecting to admin dashboard');
                     navigate('/dashboard/admin', { replace: true });
                     return;
