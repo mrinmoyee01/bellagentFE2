@@ -11,7 +11,7 @@ import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 // import DataProcessingLoaderModal from './components/DataProcessingLoaderModal';
 import { toast } from "react-toastify";
 import CreateKnowledgeBase from "./components/CreateKnowledgeBase";
-import { InstructAgentModal } from "./components/InstructAgentModal";
+import InstructAgentModal from "./components/InstructAgentModal";
 import { WebhookListenerModal } from "./components/WebhookListenerModal";
 import { NODE_STATUS } from "@/helpers/constants";
 import { useCreateAgentNodeMutation, useGetAllNodesForAgentQuery, useUpdateAgentNodeMutation } from "@/store/api/agentNodeApi";
@@ -35,6 +35,12 @@ const AddAiAgentWorkFlow5Page = () => {
     const [response1, setResponse1] = useState<any>();
     const [response2, setResponse2] = useState<any>();
     const [formDataNode1, setFormDataNode1] = useState<any>(null);
+    const [formDataNode3, setFormDataNode3] = useState<{
+        threshold: string;
+        level1?: string;
+        level2?: string;
+        level3?: string;
+    } | null>(null);
     const { refetch: getAllNodes, data: allAgentNodes } = useGetAllNodesForAgentQuery(id!, { skip: !id });
     const [updateAgentNode] = useUpdateAgentNodeMutation();
 
@@ -243,13 +249,9 @@ const AddAiAgentWorkFlow5Page = () => {
                     if (nd.formData) setFormDataNode1(nd.formData);
                     break;
 
-                // case "template_5_webhook_Listener":
-                //     if (nd.formData) setQualifiedData(nd.formData);
-                //     break;
-
-                // case "template_5_instruct_your_ai_agent":
-                //     if (nd.formData) setQualifiedData(nd.formData);
-                //     break;
+                case "template_5_instruct_your_ai_agent":
+                    if (nd.formData) setFormDataNode3(nd.formData as typeof formDataNode3);
+                    break;
 
                 default:
                     break;
@@ -361,7 +363,8 @@ const AddAiAgentWorkFlow5Page = () => {
             <InstructAgentModal
                 open={modal.type === ALL_MODAL_TYPES.INSTRUCT_AGENT}
                 onClose={() => setModal({})}
-                onSubmit={async (data) => {
+                initialData={formDataNode3}
+                onSubmit={async (data: any) => {
                     const nodePayload = {
                         templateId,
                         agentId: id!,

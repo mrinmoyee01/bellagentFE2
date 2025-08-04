@@ -15,6 +15,12 @@ interface ModalProps {
     open: boolean;
     onClose: () => void;
     onSubmit: (resp: ModalResponse) => void;
+    initialData?: {
+        threshold: string;
+        level1?: string;
+        level2?: string;
+        level3?: string;
+    } | null;
 }
 
 const instructSchema = z.object({
@@ -31,7 +37,7 @@ const instructSchema = z.object({
 });
 type FormValues = z.infer<typeof instructSchema>;
 
-export default function InstructAgentModal({ open, onClose, onSubmit }: ModalProps) {
+export default function InstructAgentModal({ open, onClose, onSubmit, initialData }: ModalProps) {
     const [submitting, setSubmitting] = useState(false);
     const {
         register,
@@ -67,6 +73,17 @@ export default function InstructAgentModal({ open, onClose, onSubmit }: ModalPro
             setSubmitting(false);
         }
     });
+
+    useEffect(() => {
+        if (open && initialData) {
+            reset({
+                threshold: initialData.threshold,
+                level1: initialData.level1 ?? "",
+                level2: initialData.level2 ?? "",
+                level3: initialData.level3 ?? "",
+            });
+        }
+    }, [open, initialData]);
 
     return (
         <Dialog open={open} onClose={onClose}>
