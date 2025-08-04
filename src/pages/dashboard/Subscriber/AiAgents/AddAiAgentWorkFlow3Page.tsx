@@ -777,10 +777,12 @@ const AddAiAgentWorkFlow3Page = () => {
                                 console.log("selected CRM keyName => ", active?.integration?.key);
                                 if (!active?.integration?.key) return console.log("key is missing");
 
-                                const result = await crmSyncCallback({
+                                const { jobId } = await initiateCrmSync({
                                     customer_internal_id: id!, // your customer ID from useParams
                                     crm_selection: active?.integration?.key,
                                 }).unwrap();
+                                setJobId(jobId);
+                                setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
 
                                 // const previewMatrix: LeadData[][] = records.map((rec: any) => {
                                 //     return Object.entries(rec.fields).map(([key, raw]) => {

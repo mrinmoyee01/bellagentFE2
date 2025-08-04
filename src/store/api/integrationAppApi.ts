@@ -45,33 +45,39 @@ export const integrationAppApi = apiSlice.injectEndpoints({
     }),
 
 
-    initiateCrmSync: builder.mutation<{ jobId: string }, { crm_selection: string; customer_internal_id: string }>({
-      query: body => ({
-        url: API_INTEGRATION_APP_PATHS.CRM_SYNC_CALLBACK.path,
-        method: API_INTEGRATION_APP_PATHS.CRM_SYNC_CALLBACK.method,
+    initiateCrmSync: builder.mutation<
+      { jobId: string },
+      { crm_selection: string; customer_internal_id: string }
+    >({
+      query: (body) => ({
+        url: "/integration-app/initiate-crm-sync",
+        method: "POST",
         body,
         skipToast: true,
       }),
-      transformResponse: (res: ApiResponse<{ jobId: string }>) => {
-        if (!res.success) throw new Error("failed to start CRM sync");
-        return { jobId: res.data.jobId };
-      }
+      transformResponse: (res: ApiResponse<{ job_id: string }>) => {
+        if (!res.success) throw new Error(res.message);
+        // map snake_case → camelCase
+        return { jobId: res.data.job_id };
+      },
     }),
 
-
-     getCrmSyncResult: builder.query<
+    getCrmSyncResult: builder.query<
       { status: "pending" | "complete"; data?: any[] },
       string
     >({
-      query: jobId => ({
+      query: (jobId) => ({
         url: `/integration-app/crm-sync-result/${jobId}`,
         method: "GET",
-        skipToast: true
+        skipToast: true,
       }),
-      transformResponse: (res: ApiResponse<any>) => {
-        if (!res.success) throw new Error("failed to fetch CRM sync status");
-        return { status: res.data.status as any, data: res.data.result };
-      }
+      transformResponse: (res: ApiResponse<{ status: string; result?: any[] }>) => {
+        if (!res.success) throw new Error(res.message);
+        return {
+          status: res.data.status as "pending" | "complete",
+          data: res.data.result,
+        };
+      },
     }),
 
 
