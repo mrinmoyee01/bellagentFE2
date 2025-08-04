@@ -555,7 +555,13 @@ const AddAiAgentWorkFlow1Page = () => {
 
                 // // 2️⃣ “Enrich With LinkedIn Insights” → sets selectedProfileFields & nodeRunId
                 case "select_channel":
-                    if (nd.selectedChannel) setSelectedChannel(nd.selectedChannel);
+                    if (nd.selectedChannel) {
+                        setSelectedChannel(nd.selectedChannel);
+                        setNodes((prev) =>
+                            prev.map((node) => (node.id === "1" ? { ...node, data: { ...node.data, value: nd.selectedChannel } } : node))
+                        );
+                    }
+
                     break;
 
                 default:
