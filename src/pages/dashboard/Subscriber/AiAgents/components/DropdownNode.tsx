@@ -1,8 +1,8 @@
-import { type JSX, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { Handle, type NodeProps, Position } from '@xyflow/react';
-import { useThreeDotTrigger } from '../hooks/useThreeDotTrigger';
-import { NODE_STATUS, themeColor } from '@/helpers/constants';
+import { type JSX, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { Handle, type NodeProps, Position } from "@xyflow/react";
+import { useThreeDotTrigger } from "../hooks/useThreeDotTrigger";
+import { NODE_STATUS, themeColor } from "@/helpers/constants";
 
 interface ChannelOption {
     label: string;
@@ -18,15 +18,15 @@ interface DropdownNodeData {
     status?: string;
     error?: boolean;
     channelOptions?: ChannelOption[];
-    onChange?: (value: string) => void;
+    onChange?: (value: string, opt: any) => void;
     onThreeDots?: () => void;
 }
 
 type Props = {
     className?: string;
-} & Pick<NodeProps, 'selected' | 'id' | 'type' | 'dragHandle' | 'isConnectable'> & {
-    data: DropdownNodeData;
-};
+} & Pick<NodeProps, "selected" | "id" | "type" | "dragHandle" | "isConnectable"> & {
+        data: DropdownNodeData;
+    };
 
 export const DropdownNode = ({ data, className }: Props) => {
     const Trigger = useThreeDotTrigger(() => data?.onThreeDots?.());
@@ -38,12 +38,12 @@ export const DropdownNode = ({ data, className }: Props) => {
     const wrapperRef = useRef<HTMLDivElement>(null);
     const dropdownRef = useRef<HTMLDivElement>(null);
 
-    const selectedOption = data.channelOptions?.find(opt => opt.value === data.value);
+    const selectedOption = data.channelOptions?.find((opt) => opt.value === data.value);
 
-    const handleSelect = (value: string) => {
-        const selected = data.channelOptions?.find(opt => opt.value === value);
+    const handleSelect = (value: string, opt: any) => {
+        const selected = data.channelOptions?.find((opt) => opt.value === value);
         selected?.onClick?.();
-        data.onChange?.(value);
+        data.onChange?.(value, opt);
         setOpen(false);
     };
 
@@ -62,17 +62,13 @@ export const DropdownNode = ({ data, className }: Props) => {
     // Outside click handler
     useEffect(() => {
         const handleOutsideClick = (e: MouseEvent) => {
-            if (
-                open &&
-                !wrapperRef.current?.contains(e.target as Node) &&
-                !dropdownRef.current?.contains(e.target as Node)
-            ) {
+            if (open && !wrapperRef.current?.contains(e.target as Node) && !dropdownRef.current?.contains(e.target as Node)) {
                 setOpen(false);
             }
         };
-        document.addEventListener('click', handleOutsideClick, true);
+        document.addEventListener("click", handleOutsideClick, true);
         return () => {
-            document.removeEventListener('click', handleOutsideClick, true);
+            document.removeEventListener("click", handleOutsideClick, true);
         };
     }, [open]);
 
@@ -85,13 +81,13 @@ export const DropdownNode = ({ data, className }: Props) => {
         };
 
         calculateScale();
-        window.addEventListener('resize', calculateScale);
-        return () => window.removeEventListener('resize', calculateScale);
+        window.addEventListener("resize", calculateScale);
+        return () => window.removeEventListener("resize", calculateScale);
     }, []);
     useEffect(() => {
         if (!wrapperRef.current) return;
 
-        const observer = new ResizeObserver(entries => {
+        const observer = new ResizeObserver((entries) => {
             for (const entry of entries) {
                 const width = entry.contentRect.width;
                 const newScale = Math.max(0.75, Math.min(width / 240, 1.3)); // clamp between 0.75 and 1.3
@@ -111,14 +107,17 @@ export const DropdownNode = ({ data, className }: Props) => {
     return (
         <div
             ref={wrapperRef}
-            className={`flex flex-col justify-center bg-white hover:bg-[#F3E9FF] dark:bg-gray-800 hover:dark:bg-[#4f3d72] border border-[#9747FF] rounded-[10px] px-4 py-3 pb-4 min-h-33 relative w-60 transition hover:ring-2 hover:ring-[#9747FF] duration-300 ${className ?? ''}`}
-        >
+            className={`flex flex-col justify-center bg-white hover:bg-[#F3E9FF] dark:bg-gray-800 hover:dark:bg-[#4f3d72] border border-[#9747FF] rounded-[10px] px-4 py-3 pb-4 min-h-33 relative w-60 transition hover:ring-2 hover:ring-[#9747FF] duration-300 ${
+                className ?? ""
+            }`}>
             {/* Three dot menu */}
-            {data?.onThreeDots && <div className="absolute top-2 right-2">
-                <button className="w-6 h-6 flex items-center justify-center rounded-full hover:bg-white dark:hover:bg-gray-400 transition">
-                    {Trigger}
-                </button>
-            </div>}
+            {data?.onThreeDots && (
+                <div className="absolute top-2 right-2">
+                    <button className="w-6 h-6 flex items-center justify-center rounded-full hover:bg-white dark:hover:bg-gray-400 transition">
+                        {Trigger}
+                    </button>
+                </div>
+            )}
 
             {/* Label */}
             <h3 className="text-sm font-semibold text-gray-900 dark:text-white pr-5">{data.label}</h3>
@@ -130,21 +129,18 @@ export const DropdownNode = ({ data, className }: Props) => {
                 onClick={(e) => {
                     e.stopPropagation();
                     setOpen((prev) => !prev);
-                }}
-            >
+                }}>
                 <span className="flex items-center gap-2 text-md font-semibold text-gray-900 dark:text-white">
                     {/* <span className={`w-2 h-2 rounded-full ${selectedOption?.status ? 'bg-green-500' : 'bg-red-500'}`} ></span> */}
-                    {selectedOption?.icon && typeof selectedOption.icon === 'string' ? (
+                    {selectedOption?.icon && typeof selectedOption.icon === "string" ? (
                         <img src={selectedOption.icon} alt={selectedOption.label} style={{ width: iconSize, height: iconSize }} />
                     ) : (
                         selectedOption?.icon
                     )}
-                    <span style={{ fontSize }}>{selectedOption?.label || 'Select Channel'}</span>
+                    <span style={{ fontSize }}>{selectedOption?.label || "Select Channel"}</span>
                 </span>
                 <span className="text-xs">▼</span>
             </div>
-
-            
 
             {/* Dropdown Options */}
             {open &&
@@ -156,15 +152,13 @@ export const DropdownNode = ({ data, className }: Props) => {
                             top: dropdownPos.top,
                             left: dropdownPos.left,
                             width: dropdownPos.width,
-                        }}
-                    >
+                        }}>
                         {data.channelOptions?.map((opt) => (
                             <div
                                 key={opt.value}
-                                onClick={() => handleSelect(opt.value)}
-                                className="flex items-center px-3 py-2 gap-2 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-900 dark:text-white"
-                            >
-                                {typeof opt.icon === 'string' ? (
+                                onClick={() => handleSelect(opt.value, opt)}
+                                className="flex items-center px-3 py-2 gap-2 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-900 dark:text-white">
+                                {typeof opt.icon === "string" ? (
                                     <img src={opt.icon} alt={opt.label} style={{ width: iconSize, height: iconSize }} />
                                 ) : (
                                     opt.icon
@@ -178,22 +172,17 @@ export const DropdownNode = ({ data, className }: Props) => {
 
             {/* Connector handle */}
 
-            {data.status === NODE_STATUS.COMPLETED &&
+            {data.status === NODE_STATUS.COMPLETED && (
                 <span className="inline-flex items-center bg-success-700 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
-                    <img src="/images/icons/circle-check-icon.svg" alt="" className="w-4 mr-1" />  Completed
+                    <img src="/images/icons/circle-check-icon.svg" alt="" className="w-4 mr-1" /> Completed
                 </span>
-            }
-            {
-                data.status === NODE_STATUS.PENDING &&
+            )}
+            {data.status === NODE_STATUS.PENDING && (
                 <span className="inline-flex items-center bg-warning-400 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
                     <img src="/images/icons/info-white-icon.svg" alt="" className="w-4 mr-1" /> Pending
                 </span>
-            }
-            <Handle
-                type="source"
-                position={Position.Right}
-                style={{ background: themeColor, width: 10, height: 10, borderRadius: 7 }}
-            />
+            )}
+            <Handle type="source" position={Position.Right} style={{ background: themeColor, width: 10, height: 10, borderRadius: 7 }} />
         </div>
     );
 };

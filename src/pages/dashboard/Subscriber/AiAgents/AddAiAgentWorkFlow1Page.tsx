@@ -264,7 +264,7 @@ const AddAiAgentWorkFlow1Page = () => {
                                     nodeData: {
                                         completedModal: ["inputChannel"],
                                         completedNodeId: 1,
-                                        selectedChannel,
+                                        selectedChannel: selectedChannel || channelKey,
                                         active,
                                     },
                                 },
