@@ -12,12 +12,7 @@ import { DagEngineCore } from "@/pages/dashboard/Subscriber/AiAgents/components/
 import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
 import introJs from "intro.js";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
-import {
-    useGenerateCustomerTokenMutation,
-    useCrmSyncCallbackMutation,
-    useInitiateCrmSyncMutation,
-    useGetCrmSyncResultQuery,
-} from "@/store/api/integrationAppApi";
+import { useGenerateCustomerTokenMutation, useInitiateCrmSyncMutation, useGetCrmSyncResultQuery } from "@/store/api/integrationAppApi";
 import {
     useCreateAgentNodeMutation,
     useCheckFlowNodeRunStatusQuery,
@@ -70,7 +65,6 @@ const AddAiAgentWorkFlow3Page = () => {
     const navigate = useNavigate();
     const templateId = new URLSearchParams(location.search).get("templateId")!;
     const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
-    const [crmSyncCallback] = useCrmSyncCallbackMutation();
     const [initiateCrmSync] = useInitiateCrmSyncMutation();
     const [connectCRMJobId, setConnectCRMJobId] = useState<string | null>(null);
     const [flowRunId, setFlowRunId] = useState("");
@@ -78,9 +72,10 @@ const AddAiAgentWorkFlow3Page = () => {
     const [aiDataSyncRunId, setAiDataSyncRunId] = useState("");
     const [, setGeneratedPrompt] = useState("");
     const isEdit = location.pathname.includes("/edit");
+    const crmSyncTimer = useRef<number>(0);
 
     const { data: AgentData } = useGetAiAgentQuery(id!, { skip: !id });
-    const { data: syncResult, isFetching } = useGetCrmSyncResultQuery(connectCRMJobId!, {
+    const { data: syncResult } = useGetCrmSyncResultQuery(connectCRMJobId!, {
         skip: !connectCRMJobId,
         pollingInterval: 5000,
     });
@@ -661,6 +656,14 @@ const AddAiAgentWorkFlow3Page = () => {
         }
     }, [syncResult]);
 
+    useEffect(() => {
+        return () => {
+            if (crmSyncTimer.current) {
+                clearTimeout(crmSyncTimer.current);
+            }
+        };
+    }, []);
+
     return (
         <ReactFlowProvider>
             <div className="flex items-center pb-5">
@@ -835,9 +838,9 @@ const AddAiAgentWorkFlow3Page = () => {
                                 if (!active?.integration?.key) return console.log("key is missing");
                                 setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
 
-                                setTimeout(async () => {
+                                crmSyncTimer.current = window.setTimeout(async () => {
                                     const { jobId } = await initiateCrmSync({
-                                        customer_internal_id: id!, // your customer ID from useParams
+                                        customer_internal_id: id!,
                                         crm_selection: active?.integration?.key || "",
                                     }).unwrap();
                                     setConnectCRMJobId(jobId);
