@@ -78,7 +78,7 @@ const AddAiAgentWorkFlow1Page = () => {
     const [customerToken, setCustomerToken] = useState("");
     const [selectedCRM, setSelectedCRM] = useState("");
     const [crmActiveConnection, setCrmActiveConnection] = useState<any>(null);
-    const [formDataNode2, setFormDataNode2] = useState<any>({});
+    const [formDataNode2, setFormDataNode2] = useState<any>(null);
 
     const [selectedChannel, setSelectedChannel] = useState<string>("");
     const [channelError, setChannelError] = useState<string | null>(null);
@@ -550,7 +550,7 @@ const AddAiAgentWorkFlow1Page = () => {
                 // 1️⃣ “Loads Prospects” → sets dataType, previewLeadData & selectedUseCase
                 case "ai_qualify":
                     if (nd.updatedPrompt) setUpdatedPrompt(nd.updatedPrompt);
-                    if (nd.formData) setFormDataNode2(nd.formDataNode2);
+                    if (nd.formData) setFormDataNode2(nd.formData);
                     break;
 
                 // // 2️⃣ “Enrich With LinkedIn Insights” → sets selectedProfileFields & nodeRunId
@@ -613,6 +613,7 @@ const AddAiAgentWorkFlow1Page = () => {
 
             <ConfigureAnalyzerDialog
                 open={dialogStates.configure}
+                initialData={formDataNode2}
                 onClose={() => setDialogStates((d) => ({ ...d, configure: false }))}
                 onSubmit={async (prompt, formData) => {
                     try {

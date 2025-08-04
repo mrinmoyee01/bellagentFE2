@@ -27,6 +27,7 @@ export interface ConfigureAnalyzerDialogProps {
     open: boolean;
     onClose: () => void;
     onSubmit: (prompt: string, formData: FormValues) => void;
+    initialData?: FormValues;
 }
 
 const firstLine =
@@ -44,7 +45,7 @@ const postConversionEvaluation1_1 = `Provide a qualification status`;
 const postConversionEvaluation1_2 = `based on the lead's responses and your evaluation.`;
 const postConversionEvaluation2 = `Share the confidence score (0-100) and provide a brief summary explaining the reasoning behind your qualification decision."`;
 
-export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = ({ open, onClose, onSubmit }) => {
+export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = ({ open, onClose, onSubmit, initialData }) => {
     // fetch all industries
     const { data: industries = [] } = useGetIndustriesQuery();
     const isEdit = location.pathname.includes("/edit");
@@ -54,6 +55,7 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
         handleSubmit,
         watch,
         setValue,
+        reset,
         // formState: { errors },
     } = useForm<FormValues>({
         // resolver: zodResolver(configureAnalyzerSchema),
@@ -98,6 +100,12 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
             setValue("negativeScenarios", defaults.negativeScenarios.join("\n"));
         }
     }, [selectedIndustryId, defaults, errorDefaults, setValue]);
+
+    useEffect(() => {
+        if (initialData && open) {
+            reset(initialData);
+        }
+    }, [initialData, open]);
 
     const onFormSubmit: SubmitHandler<FormValues> = (formData) => {
         const industryName = industries.find((ind) => ind.id === formData.industry)?.name || formData.industry;
