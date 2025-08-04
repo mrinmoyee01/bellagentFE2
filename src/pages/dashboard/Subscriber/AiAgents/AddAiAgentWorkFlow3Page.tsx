@@ -12,7 +12,12 @@ import { DagEngineCore } from "@/pages/dashboard/Subscriber/AiAgents/components/
 import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
 import introJs from "intro.js";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
-import { useGenerateCustomerTokenMutation, useCrmSyncCallbackMutation } from "@/store/api/integrationAppApi";
+import {
+    useGenerateCustomerTokenMutation,
+    useCrmSyncCallbackMutation,
+    useInitiateCrmSyncMutation,
+    useGetCrmSyncResultQuery,
+} from "@/store/api/integrationAppApi";
 import {
     useCreateAgentNodeMutation,
     useCheckFlowNodeRunStatusQuery,
@@ -66,14 +71,18 @@ const AddAiAgentWorkFlow3Page = () => {
     const templateId = new URLSearchParams(location.search).get("templateId")!;
     const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
     const [crmSyncCallback] = useCrmSyncCallbackMutation();
+    const [initiateCrmSync] = useInitiateCrmSyncMutation();
+    const [jobId, setJobId] = useState<string | null>(null);
     const [flowRunId, setFlowRunId] = useState("");
     const [nodeRunId, setNodeRunId] = useState("");
     const [aiDataSyncRunId, setAiDataSyncRunId] = useState("");
     const [, setGeneratedPrompt] = useState("");
     const isEdit = location.pathname.includes("/edit");
 
-    const { data: AgentData } = useGetAiAgentQuery(id!, {
-        skip: !id,
+    const { data: AgentData } = useGetAiAgentQuery(id!, { skip: !id });
+    const { data: syncResult, isFetching } = useGetCrmSyncResultQuery(jobId!, {
+        skip: !jobId,
+        pollingInterval: 5000,
     });
 
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
@@ -586,6 +595,15 @@ const AddAiAgentWorkFlow3Page = () => {
         );
     }, [allAgentNodes]);
 
+    useEffect(() => {
+        if (syncResult?.status === "complete") {
+            setJobId(null);
+            setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS });
+            setCompletedModals((prev) => ({ ...prev, CONNECT_CRM: true }));
+            // you can also save that data into your node here…
+        }
+    }, [syncResult]);
+
     return (
         <ReactFlowProvider>
             <div className="flex items-center pb-5">
@@ -759,49 +777,49 @@ const AddAiAgentWorkFlow3Page = () => {
                                 console.log("selected CRM keyName => ", active?.integration?.key);
                                 if (!active?.integration?.key) return console.log("key is missing");
 
-                                const { records } = await crmSyncCallback({
+                                const result = await crmSyncCallback({
                                     customer_internal_id: id!, // your customer ID from useParams
                                     crm_selection: active?.integration?.key,
                                 }).unwrap();
 
-                                const previewMatrix: LeadData[][] = records.map((rec: any) => {
-                                    return Object.entries(rec.fields).map(([key, raw]) => {
-                                        let value: string | number;
+                                // const previewMatrix: LeadData[][] = records.map((rec: any) => {
+                                //     return Object.entries(rec.fields).map(([key, raw]) => {
+                                //         let value: string | number;
 
-                                        if (raw === null || raw === undefined) {
-                                            value = "";
-                                        } else if (typeof raw === "object") {
-                                            value = (raw as any).name ?? JSON.stringify(raw);
-                                        } else {
-                                            value = raw as string | number;
-                                        }
+                                //         if (raw === null || raw === undefined) {
+                                //             value = "";
+                                //         } else if (typeof raw === "object") {
+                                //             value = (raw as any).name ?? JSON.stringify(raw);
+                                //         } else {
+                                //             value = raw as string | number;
+                                //         }
 
-                                        return { key, value, label: key };
-                                    });
-                                });
-                                setPreviewLeadData(previewMatrix);
-                                setCompletedModals((prev) => ({ ...prev, CONNECT_CRM: true }));
-                                setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS });
-                                const nodePayload = {
-                                    templateId,
-                                    agentId: id!,
-                                    nodeOrder: 1,
-                                    isActive: true,
-                                    nodeCatalogKey: "template_3_loads_prospects",
-                                    config: {
-                                        isRunTimeProcess: true,
-                                        nodeData: {
-                                            selectedUseCase,
-                                            completedModal: [ALL_MODAL_TYPES.CONNECT_CRM, ALL_MODAL_TYPES.USE_CASE, ALL_MODAL_TYPES.PREVIEW_LEADS],
-                                            sourceModal: ALL_MODAL_TYPES.CONNECT_CRM,
-                                            previewLeadData: previewMatrix,
-                                            completedNodeId: 1,
-                                        },
-                                    },
-                                };
-                                const resp: any = await createAgentNode(nodePayload).unwrap();
-                                setFlowRunId(resp.flowRunId);
-                                await getAllNodes().unwrap();
+                                //         return { key, value, label: key };
+                                //     });
+                                // });
+                                // setPreviewLeadData(previewMatrix);
+                                // setCompletedModals((prev) => ({ ...prev, CONNECT_CRM: true }));
+                                // setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS });
+                                // const nodePayload = {
+                                //     templateId,
+                                //     agentId: id!,
+                                //     nodeOrder: 1,
+                                //     isActive: true,
+                                //     nodeCatalogKey: "template_3_loads_prospects",
+                                //     config: {
+                                //         isRunTimeProcess: true,
+                                //         nodeData: {
+                                //             selectedUseCase,
+                                //             completedModal: [ALL_MODAL_TYPES.CONNECT_CRM, ALL_MODAL_TYPES.USE_CASE, ALL_MODAL_TYPES.PREVIEW_LEADS],
+                                //             sourceModal: ALL_MODAL_TYPES.CONNECT_CRM,
+                                //             previewLeadData: previewMatrix,
+                                //             completedNodeId: 1,
+                                //         },
+                                //     },
+                                // };
+                                // const resp: any = await createAgentNode(nodePayload).unwrap();
+                                // setFlowRunId(resp.flowRunId);
+                                // await getAllNodes().unwrap();
                             } catch (err) {
                                 console.error("Failed:", err);
                             } finally {
