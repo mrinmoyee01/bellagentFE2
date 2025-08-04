@@ -79,6 +79,7 @@ const AddAiAgentWorkFlow1Page = () => {
     const [selectedCRM, setSelectedCRM] = useState("");
     const [crmActiveConnection, setCrmActiveConnection] = useState<any>(null);
     const [formDataNode2, setFormDataNode2] = useState<any>(null);
+    const [qualifiedData, setQualifiedData] = useState<{ link: string; note: string } | null>(null);
 
     const [selectedChannel, setSelectedChannel] = useState<string>("");
     const [channelError, setChannelError] = useState<string | null>(null);
@@ -553,6 +554,10 @@ const AddAiAgentWorkFlow1Page = () => {
                     if (nd.formData) setFormDataNode2(nd.formData);
                     break;
 
+                case "calendly_booking":
+                    if (nd.formData) setQualifiedData(nd.formData);
+                    break;
+
                 // // 2️⃣ “Enrich With LinkedIn Insights” → sets selectedProfileFields & nodeRunId
                 case "select_channel":
                     if (nd.selectedChannel) {
@@ -716,7 +721,8 @@ const AddAiAgentWorkFlow1Page = () => {
             <QualifiedDialog
                 open={dialogStates.qualified}
                 onClose={() => setDialogStates((d) => ({ ...d, qualified: false }))}
-                onSubmit={async ({ link, note }) => {
+                initialData={qualifiedData}
+                onSubmit={async (formData) => {
                     try {
                         const nodePayload = {
                             templateId,
@@ -725,11 +731,13 @@ const AddAiAgentWorkFlow1Page = () => {
                             isActive: true,
                             nodeCatalogKey: "calendly_booking",
                             config: {
-                                calendlyLink: link,
-                                tailorNoteForICP: note,
+                                calendlyLink: formData.link,
+                                tailorNoteForICP: formData.note,
+                                formData,
                                 nodeData: {
                                     completedModal: ["qualified"],
                                     completedNodeId: 4,
+                                    formData,
                                 },
                             },
                         };
@@ -740,6 +748,7 @@ const AddAiAgentWorkFlow1Page = () => {
                         } else {
                             await createAgentNode(nodePayload).unwrap();
                         }
+                        setQualifiedData(formData);
                         await getAllNodes().unwrap();
                         handleDialogSubmit("qualified");
                     } catch (err) {
