@@ -1,4 +1,5 @@
-import { Dialog, DialogTitle, DialogContent } from "@mui/material";
+import { Dialog, DialogTitle, DialogContent, Tooltip, Checkbox, FormControlLabel } from "@mui/material";
+import { Info } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -39,6 +40,10 @@ type FormValues = z.infer<typeof instructSchema>;
 
 export default function InstructAgentModal({ open, onClose, onSubmit, initialData }: ModalProps) {
     const [submitting, setSubmitting] = useState(false);
+    const [showLevel1, setShowLevel1] = useState(false);
+    const [showLevel2, setShowLevel2] = useState(false);
+    const [showLevel3, setShowLevel3] = useState(false);
+
     const {
         register,
         handleSubmit,
@@ -54,44 +59,40 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
         },
     });
 
-    // reset when opened
+    // Reset form and show-checks on open or when initialData changes
     useEffect(() => {
         if (open) {
-            reset({ threshold: "0.7", level1: "", level2: "", level3: "" });
+            reset({
+                threshold: initialData?.threshold ?? "0.7",
+                level1: initialData?.level1 ?? "",
+                level2: initialData?.level2 ?? "",
+                level3: initialData?.level3 ?? "",
+            });
+            setShowLevel1(Boolean(initialData?.level1));
+            setShowLevel2(Boolean(initialData?.level2));
+            setShowLevel3(Boolean(initialData?.level3));
         }
-    }, [open, reset]);
+    }, [open, initialData, reset]);
 
     const onFormSubmit = handleSubmit((data) => {
-        try {
-            setSubmitting(true);
-            const payload: ModalResponse = { threshold: data.threshold };
-            if (data.level1?.trim()) payload.level1 = data.level1.trim();
-            if (data.level2?.trim()) payload.level2 = data.level2.trim();
-            if (data.level3?.trim()) payload.level3 = data.level3.trim();
-            onSubmit(payload);
-        } finally {
-            setSubmitting(false);
-        }
+        setSubmitting(true);
+        const payload: ModalResponse = { threshold: data.threshold };
+        if (showLevel1 && data.level1?.trim()) payload.level1 = data.level1.trim();
+        if (showLevel2 && data.level2?.trim()) payload.level2 = data.level2.trim();
+        if (showLevel3 && data.level3?.trim()) payload.level3 = data.level3.trim();
+        onSubmit(payload);
+        setSubmitting(false);
     });
 
-    useEffect(() => {
-        if (open && initialData) {
-            reset({
-                threshold: initialData.threshold,
-                level1: initialData.level1 ?? "",
-                level2: initialData.level2 ?? "",
-                level3: initialData.level3 ?? "",
-            });
-        }
-    }, [open, initialData]);
+    const randomTooltip = (level: number) => `This is some random tip for Level ${level}.`;
 
     return (
-        <Dialog open={open} onClose={onClose}>
+        <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
             <DialogTitle>Instruct your AI Agent</DialogTitle>
             <DialogContent>
-                <form onSubmit={onFormSubmit} noValidate className="space-y-4 pt-2">
-                    {/* threshold */}
-                    <div className="mb-6">
+                <form onSubmit={onFormSubmit} noValidate className="space-y-6 pt-2">
+                    {/* Threshold Block */}
+                    <div>
                         <div className="w-full px-4 py-2 border rounded bg-white dark:bg-neutral-700 text-sm leading-relaxed">
                             <div>You are an AI customer support assistant.</div>
                             <div>Given the user's message and the knowledge base, write a clear and friendly response that:</div>
@@ -99,8 +100,8 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
                             <div>2. Avoids hallucinations or assumptions.</div>
                             <div>
                                 If top Pinecone match has a confidence score above{" "}
-                                <input type="text" {...register("threshold")} className="inline w-12 px-1 mx-1 border rounded text-sm" /> reply to the
-                                user.
+                                <input type="text" {...register("threshold")} className="inline w-12 px-1 mx-1 border rounded text-sm" />
+                                reply to the user.
                             </div>
                             <div>Give Top 3 match results to the query from the Knowledge base</div>
                             <div>---</div>
@@ -112,23 +113,65 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
                         {errors.threshold && <p className="text-red-500 text-sm mt-1">{errors.threshold.message}</p>}
                     </div>
 
-                    {/* level1 */}
-                    <div className="mb-6">
-                        <label className="block text-sm font-medium mb-1">Level 1</label>
-                        <input type="text" {...register("level1")} placeholder="Type Level 1..." className="w-full px-3 py-2 border rounded" />
+                    {/* Level 1 */}
+                    <div className="flex items-center space-x-2">
+                        <FormControlLabel
+                            control={<Checkbox checked={showLevel1} onChange={(e) => setShowLevel1(e.target.checked)} />}
+                            label={
+                                <div className="flex items-center space-x-1">
+                                    <span>Level 1</span>
+                                    <Tooltip title={randomTooltip(1)}>
+                                        <Info size={16} />
+                                    </Tooltip>
+                                </div>
+                            }
+                        />
                     </div>
+                    {showLevel1 && (
+                        <div>
+                            <input type="text" {...register("level1")} placeholder="Type Level 1..." className="w-full px-3 py-2 border rounded" />
+                        </div>
+                    )}
 
-                    {/* level2 */}
-                    <div className="mb-6">
-                        <label className="block text-sm font-medium mb-1">Level 2</label>
-                        <input type="text" {...register("level2")} placeholder="Type Level 2..." className="w-full px-3 py-2 border rounded" />
+                    {/* Level 2 */}
+                    <div className="flex items-center space-x-2">
+                        <FormControlLabel
+                            control={<Checkbox checked={showLevel2} onChange={(e) => setShowLevel2(e.target.checked)} />}
+                            label={
+                                <div className="flex items-center space-x-1">
+                                    <span>Level 2</span>
+                                    <Tooltip title={randomTooltip(2)}>
+                                        <Info size={16} />
+                                    </Tooltip>
+                                </div>
+                            }
+                        />
                     </div>
+                    {showLevel2 && (
+                        <div>
+                            <input type="text" {...register("level2")} placeholder="Type Level 2..." className="w-full px-3 py-2 border rounded" />
+                        </div>
+                    )}
 
-                    {/* level3 */}
-                    <div className="mb-6">
-                        <label className="block text-sm font-medium mb-1">Level 3</label>
-                        <input type="text" {...register("level3")} placeholder="Type Level 3..." className="w-full px-3 py-2 border rounded" />
+                    {/* Level 3 */}
+                    <div className="flex items-center space-x-2">
+                        <FormControlLabel
+                            control={<Checkbox checked={showLevel3} onChange={(e) => setShowLevel3(e.target.checked)} />}
+                            label={
+                                <div className="flex items-center space-x-1">
+                                    <span>Level 3</span>
+                                    <Tooltip title={randomTooltip(3)}>
+                                        <Info size={16} />
+                                    </Tooltip>
+                                </div>
+                            }
+                        />
                     </div>
+                    {showLevel3 && (
+                        <div>
+                            <input type="text" {...register("level3")} placeholder="Type Level 3..." className="w-full px-3 py-2 border rounded" />
+                        </div>
+                    )}
 
                     <button type="submit" disabled={isSubmitting || submitting} className="w-full py-2 bg-brand-600 text-white rounded">
                         {isSubmitting || submitting ? "Saving…" : "Save"}
