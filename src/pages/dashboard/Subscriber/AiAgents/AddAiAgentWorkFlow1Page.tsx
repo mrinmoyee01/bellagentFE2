@@ -27,6 +27,7 @@ import { NODE_STATUS, predefinedCustomChannels } from "@/helpers/constants";
 import { toast } from "react-toastify";
 import { useEvaluateLeadMutation } from "@/store/api/aiApisViaBackend";
 import MapCrmModal1 from "./components/MapCrmModal1";
+import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 
 const template1ChannelKeys = [
     "whatsapp",
@@ -75,6 +76,7 @@ const AddAiAgentWorkFlow1Page = () => {
     // const [modal, setModal] = useState<{ type?: ModalTypes; data?: any }>({});
     const [updatedPrompt, setUpdatedPrompt] = useState("");
     const [evaluateLead, { data: leadEvaluation, isLoading: evaluatingLead }] = useEvaluateLeadMutation();
+    const [getUploadUrl] = useGetPresignedS3UrlMutation();
     const [customerToken, setCustomerToken] = useState("");
     const [selectedCRM, setSelectedCRM] = useState("");
     const [crmActiveConnection, setCrmActiveConnection] = useState<any>(null);
@@ -628,6 +630,28 @@ const AddAiAgentWorkFlow1Page = () => {
                 onClose={() => setDialogStates((d) => ({ ...d, configure: false }))}
                 onSubmit={async (prompt, formData) => {
                     try {
+                        let fileUrl: string | undefined;
+                        if (formData.upload?.length) {
+                            const file: File = formData.upload[0];
+                            const baseName = file.name.replace(/\.[^.]+$/, "");
+                            const ext = file.name.split(".").pop()!;
+
+                            const {
+                                data: { presignedUrl, publicUrl },
+                            } = await getUploadUrl({
+                                filename_frontend: baseName,
+                                extension: ext,
+                            }).unwrap();
+
+                            const uploadRes = await fetch(presignedUrl, {
+                                method: "PUT",
+                                headers: { "Content-Type": file.type },
+                                body: file,
+                            });
+                            if (!uploadRes.ok) throw new Error("File upload failed");
+
+                            fileUrl = publicUrl; // S3 public URL
+                        }
                         const nodePayload = {
                             templateId,
                             agentId: id!,
@@ -637,11 +661,15 @@ const AddAiAgentWorkFlow1Page = () => {
                             config: {
                                 prompt,
                                 formData,
+                                knowledgeSourceFile: fileUrl,
                                 nodeData: {
                                     completedModal: ["configure"],
                                     completedNodeId: 2,
                                     updatedPrompt: prompt,
-                                    formData,
+                                    formData: {
+                                        ...formData,
+                                        knowledgeSourceFile: fileUrl,
+                                    },
                                 },
                             },
                         };

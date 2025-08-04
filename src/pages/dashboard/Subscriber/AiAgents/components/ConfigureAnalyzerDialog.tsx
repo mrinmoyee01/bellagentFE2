@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Dialog, DialogContent, Tooltip } from "@mui/material";
 import { useForm, Controller, type Resolver, type SubmitHandler } from "react-hook-form";
 import { z } from "zod";
@@ -47,6 +47,7 @@ const postConversionEvaluation2 = `Share the confidence score (0-100) and provid
 
 export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = ({ open, onClose, onSubmit, initialData }) => {
     // fetch all industries
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const { data: industries = [] } = useGetIndustriesQuery();
     const isEdit = location.pathname.includes("/edit");
     // init form
@@ -107,7 +108,8 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
         }
     }, [initialData, open]);
 
-    const onFormSubmit: SubmitHandler<FormValues> = (formData) => {
+    const onFormSubmit: SubmitHandler<FormValues> = async (formData) => {
+        setIsSubmitting(true);
         const industryName = industries.find((ind) => ind.id === formData.industry)?.name || formData.industry;
 
         const prompt = `${firstLine}
@@ -146,7 +148,8 @@ ${postConversionEvaluation1_1} ${formData.qualificationStatus} ${postConversionE
 ${postConversionEvaluation2}
 `;
 
-        onSubmit(prompt, formData);
+        await onSubmit(prompt, formData);
+        setIsSubmitting(false);
     };
 
     return (
@@ -384,8 +387,9 @@ ${postConversionEvaluation2}
                         <div className="flex items-center justify-center mt-10">
                             <button
                                 type="submit"
+                                disabled={isSubmitting}
                                 className="inline-flex items-center justify-center py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none min-w-25 sm:min-w-50">
-                                Save
+                                {isSubmitting ? "Saving" : "Save"}
                             </button>
                         </div>
                     </form>
