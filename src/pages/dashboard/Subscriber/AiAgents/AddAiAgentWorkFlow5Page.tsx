@@ -34,6 +34,7 @@ const AddAiAgentWorkFlow5Page = () => {
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
     const [response1, setResponse1] = useState<any>();
     const [response2, setResponse2] = useState<any>();
+    const [formDataNode1, setFormDataNode1] = useState<any>(null);
     const { refetch: getAllNodes, data: allAgentNodes } = useGetAllNodesForAgentQuery(id!, { skip: !id });
     const [updateAgentNode] = useUpdateAgentNodeMutation();
 
@@ -137,10 +138,6 @@ const AddAiAgentWorkFlow5Page = () => {
         modalStatusRef.current = completedModals;
     }, [completedModals]);
 
-    // useEffect(() => {
-    //     dataTypeRef.current = dataType
-    // }, [dataType])
-
     useEffect(() => {
         if (hasRunIntro.current) return;
 
@@ -218,14 +215,14 @@ const AddAiAgentWorkFlow5Page = () => {
         if (!allAgentNodes?.length) return;
 
         //marking completed modals as completed
-        // const completedFromApi = allAgentNodes.flatMap(n => n.config?.nodeData?.completedModal || []);
-        // setCompletedModals(prev => {
-        //     const next = { ...prev };
-        //     completedFromApi.forEach(modalType => {
-        //         if (modalType in next) next[modalType as keyof typeof next] = true;
-        //     });
-        //     return next;
-        // });
+        const completedFromApi = allAgentNodes.flatMap((n) => n.config?.nodeData?.completedModal || []);
+        setCompletedModals((prev) => {
+            const next = { ...prev };
+            completedFromApi.forEach((modalType) => {
+                if (modalType in next) next[modalType as keyof typeof next] = true;
+            });
+            return next;
+        });
 
         const completedSteps = new Set<number>(allAgentNodes.map((n) => n.config?.nodeData?.completedNodeId));
 
@@ -247,30 +244,16 @@ const AddAiAgentWorkFlow5Page = () => {
             if (!nd) return;
 
             switch (apiNode.nodeCatalog.key) {
-                // 1️⃣ “Loads Prospects” → sets dataType, previewLeadData & selectedUseCase
-                case "ai_qualify":
-                    // if (nd.previewLeadData) setPreviewLeadData(nd.previewLeadData);
-                    // if (nd.selectedUseCase) setSelectedUseCase(nd.selectedUseCase);
+                case "template_5_create_knowledge_base":
+                    if (nd.formData) setFormDataNode1(nd.formData);
                     break;
 
-                // // 2️⃣ “Enrich With LinkedIn Insights” → sets selectedProfileFields & nodeRunId
-                // case "select_channel":
-                //     if (nd.selectedChannel) setSelectedChannel(nd.selectedChannel);
+                // case "template_5_webhook_Listener":
+                //     if (nd.formData) setQualifiedData(nd.formData);
                 //     break;
 
-                // // 3️⃣ “Let AI Summarize & Score Company” → sets generatedPrompt, flowRunId & enrichedCompaniesFromAi
-                // case "template_3_let_ai_summarize_and_score_company":
-                //     if (nd.prompt) setGeneratedPrompt(nd.prompt);
-                //     if (nd.flowRunId) setFlowRunId(nd.flowRunId);
-                //     if (nd.enrichedCompaniesFromAi) setEnrichedCompaniesFromAi(nd.enrichedCompaniesFromAi);
-                //     if (nd.nodeRunId) setAiDataSyncRunId(nd.nodeRunId);
-                //     break;
-
-                // // 4️⃣ “Sync to CRM” → sets crmData, selectedCRM, mapping & customerToken
-                // case "template_3_sync_to_crm":
-                //     if (nd.crmData) setCrmData(nd.crmData);
-                //     if (nd.crm) setSelectedCRM(nd.crm);
-                //     if (nd.mapping) setMapping(nd.mapping);
+                // case "template_5_instruct_your_ai_agent":
+                //     if (nd.formData) setQualifiedData(nd.formData);
                 //     break;
 
                 default:
@@ -319,13 +302,11 @@ const AddAiAgentWorkFlow5Page = () => {
                         isActive: true,
                         nodeCatalogKey: "template_5_create_knowledge_base",
                         config: {
-                            link: data?.link,
-                            prompt: data?.prompt,
+                            formData: data,
                             nodeData: {
                                 completedModal: [ALL_MODAL_TYPES.CREATE_KNOWLWDGE_BASE],
                                 completedNodeId: 1,
-                                link: data?.link,
-                                prompt: data?.prompt,
+                                formData: data,
                             },
                         },
                     };
@@ -390,21 +371,19 @@ const AddAiAgentWorkFlow5Page = () => {
                         agentId: id!,
                         nodeOrder: 3,
                         isActive: true,
-                        nodeCatalogKey: "template_5_create_knowledge_base",
+                        nodeCatalogKey: "template_5_instruct_your_ai_agent",
                         config: {
-                            prompt: data.prompt,
-                            l1: { checked: data.l1Checked, value: data.l1Value },
-                            l2: { checked: data.l2Checked, value: data.l2Value },
-                            l3: { checked: data.l3Checked, value: data.l3Value },
+                            formData: data,
                             response: response2,
                             nodeData: {
                                 completedModal: [ALL_MODAL_TYPES.INSTRUCT_AGENT],
                                 completedNodeId: 3,
                                 response: response2,
+                                formData: data,
                             },
                         },
                     };
-                    const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_5_create_knowledge_base");
+                    const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_5_instruct_your_ai_agent");
                     if (existing) {
                         await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
                     } else {

@@ -556,7 +556,6 @@ const AddAiAgentWorkFlow1Page = () => {
             if (!nd) return;
 
             switch (apiNode.nodeCatalog.key) {
-                // 1️⃣ “Loads Prospects” → sets dataType, previewLeadData & selectedUseCase
                 case "ai_qualify":
                     if (nd.updatedPrompt) setUpdatedPrompt(nd.updatedPrompt);
                     if (nd.formData) setFormDataNode2(nd.formData);
@@ -566,7 +565,6 @@ const AddAiAgentWorkFlow1Page = () => {
                     if (nd.formData) setQualifiedData(nd.formData);
                     break;
 
-                // // 2️⃣ “Enrich With LinkedIn Insights” → sets selectedProfileFields & nodeRunId
                 case "select_channel":
                     if (nd.selectedChannel) {
                         setSelectedChannel(nd.selectedChannel);
