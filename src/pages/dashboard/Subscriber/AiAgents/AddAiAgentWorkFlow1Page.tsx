@@ -4,16 +4,13 @@ import { applyNodeChanges, ReactFlowProvider } from "@xyflow/react";
 import type { Node } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import "intro.js/introjs.css";
-
-import { ConfirmationModal } from "@/components/ConfirmationModal";
 import { pagePaths } from "@/configs/pagePaths";
-
 // import { useIntegrationApp } from '@integration-app/react';
 import type { Integration } from "@integration-app/sdk";
 import { IntegrationAppClient } from "@integration-app/sdk";
 
 import { WhatsAppLoginDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/WhatsAppLoginDialog.tsx";
-import { AutomateCrmDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateCrmDialog.tsx";
+import { AutomateCrmDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateCrmDialog";
 import { QualifiedDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/QualifiedDialog.tsx";
 import { ConfigureAnalyzerDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/ConfigureAnalyzerDialog.tsx";
 import { AutomateRecordDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateRecordDialog.tsx";
@@ -28,6 +25,9 @@ import { useCreateAgentNodeMutation, useGetAllNodesForAgentQuery, useUpdateAgent
 // import MapCrmModal from './components/MapCrmModal';
 import { NODE_STATUS, predefinedCustomChannels } from "@/helpers/constants";
 import { toast } from "react-toastify";
+import { useEvaluateLeadMutation } from "@/store/api/aiApisViaBackend";
+import MapCrmModal1 from "./components/MapCrmModal1";
+import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 
 const template1ChannelKeys = [
     "whatsapp",
@@ -38,28 +38,30 @@ const template1ChannelKeys = [
     "website_chatbot",
 ];
 
-const ALL_MODAL_TYPES = {
-    USE_CASE: "USE_CASE",
-    PASTE_LINK: "PASTE_LINK",
-    MANNUAL_ENTRY: "MANNUAL_ENTRY",
-    UPLOAD_GOOGLE_SHEET: "UPLOAD_GOOGLE_SHEET",
-    CONNECT_CRM: "CONNECT_CRM",
+// const ALL_MODAL_TYPES = {
+//     USE_CASE: "USE_CASE",
+//     PASTE_LINK: "PASTE_LINK",
+//     MANNUAL_ENTRY: "MANNUAL_ENTRY",
+//     UPLOAD_GOOGLE_SHEET: "UPLOAD_GOOGLE_SHEET",
+//     CONNECT_CRM: "CONNECT_CRM",
 
-    PREVIEW_LEADS: "PREVIEW_LEADS",
-    CANDIDATE_PROFILE_FIELDS: "CANDIDATE_PROFILE_FIELDS",
-    COMPANY_PROFILE_FIELDS: "COMPANY_PROFILE_FIELDS",
+//     PREVIEW_LEADS: "PREVIEW_LEADS",
+//     CANDIDATE_PROFILE_FIELDS: "CANDIDATE_PROFILE_FIELDS",
+//     COMPANY_PROFILE_FIELDS: "COMPANY_PROFILE_FIELDS",
 
-    COMPANY_LIST_TABLE_WITH_DETAILS: "COMPANY_LIST_TABLE_WITH_DETAILS",
-    GENERATE_PROMPT: "GENERATE_PROMPT",
-    SCORING_WITH_AI: "SCORING_WITH_AI",
+//     COMPANY_LIST_TABLE_WITH_DETAILS: "COMPANY_LIST_TABLE_WITH_DETAILS",
+//     GENERATE_PROMPT: "GENERATE_PROMPT",
+//     SCORING_WITH_AI: "SCORING_WITH_AI",
 
-    SYNC_CRM: "SYNC_CRM",
-    MAP_WITH_CRM: "MAP_WITH_CRM",
+//     SYNC_CRM: "SYNC_CRM",
+//     MAP_WITH_CRM: "MAP_WITH_CRM",
 
-    PROGRESS_LOADER: "PROGRESS_LOADER",
-} as const;
+//     PROGRESS_LOADER: "PROGRESS_LOADER",
+// } as const;
 
-export type ModalTypes = (typeof ALL_MODAL_TYPES)[keyof typeof ALL_MODAL_TYPES];
+// export type ModalTypes = (typeof ALL_MODAL_TYPES)[keyof typeof ALL_MODAL_TYPES];
+
+const selectionType = "Business Profile";
 
 const AddAiAgentWorkFlow1Page = () => {
     const { id } = useParams<{ id: string }>();
@@ -71,8 +73,15 @@ const AddAiAgentWorkFlow1Page = () => {
     const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([]);
     const { refetch: getAllNodes, data: allAgentNodes } = useGetAllNodesForAgentQuery(id!, { skip: !id });
     const isEdit = location.pathname.includes("/edit");
-    const [modal, setModal] = useState<{ type?: ModalTypes; data?: any }>({});
+    // const [modal, setModal] = useState<{ type?: ModalTypes; data?: any }>({});
     const [updatedPrompt, setUpdatedPrompt] = useState("");
+    const [evaluateLead, { data: leadEvaluation, isLoading: evaluatingLead }] = useEvaluateLeadMutation();
+    const [getUploadUrl] = useGetPresignedS3UrlMutation();
+    const [customerToken, setCustomerToken] = useState("");
+    const [selectedCRM, setSelectedCRM] = useState("");
+    const [crmActiveConnection, setCrmActiveConnection] = useState<any>(null);
+    const [formDataNode2, setFormDataNode2] = useState<any>(null);
+    const [qualifiedData, setQualifiedData] = useState<{ link: string; note: string } | null>(null);
 
     const [selectedChannel, setSelectedChannel] = useState<string>("");
     const [channelError, setChannelError] = useState<string | null>(null);
@@ -94,50 +103,33 @@ const AddAiAgentWorkFlow1Page = () => {
         mapCrmData: false,
     });
 
-    const [completedModals, setCompletedModals] = useState<{ [K in ModalTypes]: boolean }>({
-        PASTE_LINK: false,
-        MANNUAL_ENTRY: false,
-        UPLOAD_GOOGLE_SHEET: false,
-        CONNECT_CRM: false,
-        USE_CASE: false,
+    // const [completedModals, setCompletedModals] = useState<{ [K in ModalTypes]: boolean }>({
+    //     PASTE_LINK: false,
+    //     MANNUAL_ENTRY: false,
+    //     UPLOAD_GOOGLE_SHEET: false,
+    //     CONNECT_CRM: false,
+    //     USE_CASE: false,
 
-        PREVIEW_LEADS: false,
-        COMPANY_PROFILE_FIELDS: false,
-        CANDIDATE_PROFILE_FIELDS: false,
+    //     PREVIEW_LEADS: false,
+    //     COMPANY_PROFILE_FIELDS: false,
+    //     CANDIDATE_PROFILE_FIELDS: false,
 
-        COMPANY_LIST_TABLE_WITH_DETAILS: false,
-        GENERATE_PROMPT: false,
-        SCORING_WITH_AI: false,
+    //     COMPANY_LIST_TABLE_WITH_DETAILS: false,
+    //     GENERATE_PROMPT: false,
+    //     SCORING_WITH_AI: false,
 
-        SYNC_CRM: false,
-        MAP_WITH_CRM: false,
-        PROGRESS_LOADER: false,
-    });
+    //     SYNC_CRM: false,
+    //     MAP_WITH_CRM: false,
+    //     PROGRESS_LOADER: false,
+    // });
 
     const nodeStatusRef = useRef(nodeStatus);
-
-    // const allChannels = useMemo(() => {
-    //     // Map your connectorChannels → the shape your dropdown expects
-    //     const apiChannels = connectorChannels.map((item) => ({
-    //         label: item.app.name,
-    //         value: item.app.key.toLowerCase(),
-    //         type: item.app.type,
-    //         icon: item.app.displayImage,
-    //         onClick: () => handleConnect(item.app.integrationAppId),
-    //         status: true,
-    //     }));
-
-    //     // merge and sort/filter by your template1ChannelKeys
-    //     const combined = [...predefinedCustomChannels, ...apiChannels];
-    //     return template1ChannelKeys
-    //         .map(key => combined.find(ch => ch.value === key))
-    //         .filter(Boolean) as typeof combined;
-    // }, [connectorChannels]);
 
     const hasRunIntro = useRef<boolean>(false);
 
     const fetchToken = useCallback(async (): Promise<string> => {
         const { token } = await generateToken({ customerId: id! }).unwrap();
+        setCustomerToken(token);
         return token;
     }, [id]);
 
@@ -203,7 +195,7 @@ const AddAiAgentWorkFlow1Page = () => {
                 status: NODE_STATUS.PENDING,
                 label: "Qualified lead conversion ",
                 onThreeDots: () => {
-                    if (nodeStatusRef.current.crm) setDialogStates((d) => ({ ...d, qualified: true }));
+                    if (nodeStatusRef.current.mapCrmData) setDialogStates((d) => ({ ...d, qualified: true }));
                     else toast.warning("Please complete the previous step before proceeding.");
                 },
             },
@@ -265,9 +257,10 @@ const AddAiAgentWorkFlow1Page = () => {
                                 config: {
                                     active,
                                     nodeData: {
-                                        completedModal: ["SELECT_CHANNEL"],
+                                        completedModal: ["inputChannel"],
                                         completedNodeId: 1,
-                                        sourceModal: "SELECT_CHANNEL",
+                                        selectedChannel: selectedChannel || channelKey,
+                                        active,
                                     },
                                 },
                             };
@@ -280,14 +273,11 @@ const AddAiAgentWorkFlow1Page = () => {
                             }
                             await getAllNodes();
                             handleDialogSubmit("inputChannel");
-                            setNodes((prevNodes) =>
-                                prevNodes.map((node) => (node.id === "1" ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } } : node))
-                            );
+                            setSelectedChannel(selectedChannel || channelKey || "");
                         } catch (err) {
                             console.error("❌ Failed to create agent node:", err);
                         }
                     }
-                    console.log("{ active, conns }:", { active, conns });
                 } catch (err) {
                     console.error("Failed to fetch Gmail config:", err);
                 }
@@ -325,7 +315,9 @@ const AddAiAgentWorkFlow1Page = () => {
                     value: item.key,
                     type: "integration_app",
                     icon: item.logoUri,
-                    onClick: () => handleConnect(item.id, item.key.toLowerCase()),
+                    onClick: () => {
+                        return handleConnect(item.id, item.key.toLowerCase());
+                    },
                 };
             });
 
@@ -340,6 +332,23 @@ const AddAiAgentWorkFlow1Page = () => {
             setLoading(false);
         }
     };
+
+    useEffect(() => {
+        if (!isEdit || !selectedChannel || channelOptions.length === 0) return;
+
+        // if we already only have the one we want, bail out
+        if (channelOptions.length === 1 && channelOptions[0].value === selectedChannel) {
+            return;
+        }
+
+        // otherwise filter down to just the saved channel
+        const filtered = channelOptions.filter((o) => o.value === selectedChannel);
+
+        setChannelOptions(filtered);
+
+        // and inject it into your React-Flow node so the UI shows the selected value
+        setNodes((ns) => ns.map((n) => (n.id === "1" ? { ...n, data: { ...n.data, value: selectedChannel } } : n)));
+    }, [isEdit, selectedChannel, channelOptions]);
 
     useEffect(() => {
         nodeStatusRef.current = nodeStatus;
@@ -519,15 +528,13 @@ const AddAiAgentWorkFlow1Page = () => {
     useEffect(() => {
         if (!allAgentNodes?.length) return;
 
-        //marking completed modals as completed
-        // const completedFromApi = allAgentNodes.flatMap(n => n.config?.nodeData?.completedModal || []);
-        // setCompletedModals(prev => {
-        //     const next = { ...prev };
-        //     completedFromApi.forEach(modalType => {
-        //         if (modalType in next) next[modalType as keyof typeof next] = true;
-        //     });
-        //     return next;
-        // });
+        // marking completed modals as completed
+        const completedFromApi = allAgentNodes.flatMap((n) => n.config?.nodeData?.completedModal || []);
+        completedFromApi.forEach((modalType) => {
+            if (modalType in nodeStatus) {
+                handleDialogSubmit(modalType as keyof typeof nodeStatus);
+            }
+        });
 
         const completedSteps = new Set<number>(allAgentNodes.map((n) => n.config?.nodeData?.completedNodeId));
 
@@ -549,50 +556,29 @@ const AddAiAgentWorkFlow1Page = () => {
             if (!nd) return;
 
             switch (apiNode.nodeCatalog.key) {
-                // 1️⃣ “Loads Prospects” → sets dataType, previewLeadData & selectedUseCase
                 case "ai_qualify":
                     if (nd.updatedPrompt) setUpdatedPrompt(nd.updatedPrompt);
-                    // if (nd.previewLeadData) setPreviewLeadData(nd.previewLeadData);
-                    // if (nd.selectedUseCase) setSelectedUseCase(nd.selectedUseCase);
+                    if (nd.formData) setFormDataNode2(nd.formData);
                     break;
 
-                // // 2️⃣ “Enrich With LinkedIn Insights” → sets selectedProfileFields & nodeRunId
-                // case "template_3_enrich_with_linkedIn_insights":
-                //     if (nd.selectedProfileFields) setSelectedProfileFields(nd.selectedProfileFields);
-                //     if (nd.nodeRunId) setNodeRunId(nd.nodeRunId);
-                //     break;
+                case "calendly_booking":
+                    if (nd.formData) setQualifiedData(nd.formData);
+                    break;
 
-                // // 3️⃣ “Let AI Summarize & Score Company” → sets generatedPrompt, flowRunId & enrichedCompaniesFromAi
-                // case "template_3_let_ai_summarize_and_score_company":
-                //     if (nd.prompt) setGeneratedPrompt(nd.prompt);
-                //     if (nd.flowRunId) setFlowRunId(nd.flowRunId);
-                //     if (nd.enrichedCompaniesFromAi) setEnrichedCompaniesFromAi(nd.enrichedCompaniesFromAi);
-                //     if (nd.nodeRunId) setAiDataSyncRunId(nd.nodeRunId);
-                //     break;
+                case "select_channel":
+                    if (nd.selectedChannel) {
+                        setSelectedChannel(nd.selectedChannel);
+                        setNodes((prev) =>
+                            prev.map((node) => (node.id === "1" ? { ...node, data: { ...node.data, value: nd.selectedChannel } } : node))
+                        );
+                    }
 
-                // // 4️⃣ “Sync to CRM” → sets crmData, selectedCRM, mapping & customerToken
-                // case "template_3_sync_to_crm":
-                //     if (nd.crmData) setCrmData(nd.crmData);
-                //     if (nd.crm) setSelectedCRM(nd.crm);
-                //     if (nd.mapping) setMapping(nd.mapping);
-                //     break;
+                    break;
 
                 default:
                     break;
             }
         });
-
-        const firstStepNode = allAgentNodes.find((n) => n.config?.nodeData?.completedNodeId === 1);
-        if (!firstStepNode) return;
-        const sourceModal = firstStepNode?.config?.nodeData?.sourceModal;
-        if (
-            isEdit &&
-            !completedModals.PASTE_LINK &&
-            !completedModals.UPLOAD_GOOGLE_SHEET &&
-            !completedModals.MANNUAL_ENTRY &&
-            !completedModals.CONNECT_CRM
-        )
-            setModal({ type: sourceModal });
     }, [allAgentNodes]);
 
     return (
@@ -605,7 +591,7 @@ const AddAiAgentWorkFlow1Page = () => {
                     </button>
                 </div> */}
             </div>
-            {loadingToken || creatingAgentNode ? (
+            {loadingToken || creatingAgentNode || evaluatingLead ? (
                 <div className="min-h-[400px] flex items-center justify-center">
                     <SectionLazyLoader />
                 </div>
@@ -616,7 +602,8 @@ const AddAiAgentWorkFlow1Page = () => {
                         <button
                             onClick={handleStart}
                             type="button"
-                            className="start-now-btn py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">
+                            className="start-now-btn py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
+                        >
                             Start Now
                         </button>
                         <AutoCloseModal open={!!channelError} message={channelError} type={"error"} onClose={() => setChannelError(null)} />
@@ -638,9 +625,32 @@ const AddAiAgentWorkFlow1Page = () => {
 
             <ConfigureAnalyzerDialog
                 open={dialogStates.configure}
+                initialData={formDataNode2}
                 onClose={() => setDialogStates((d) => ({ ...d, configure: false }))}
                 onSubmit={async (prompt, formData) => {
                     try {
+                        let fileUrl: string | undefined;
+                        if (formData.upload?.length) {
+                            const file: File = formData.upload[0];
+                            const baseName = file.name.replace(/\.[^.]+$/, "");
+                            const ext = file.name.split(".").pop()!;
+
+                            const {
+                                data: { presignedUrl, publicUrl },
+                            } = await getUploadUrl({
+                                filename_frontend: baseName,
+                                extension: ext,
+                            }).unwrap();
+
+                            const uploadRes = await fetch(presignedUrl, {
+                                method: "PUT",
+                                headers: { "Content-Type": file.type },
+                                body: file,
+                            });
+                            if (!uploadRes.ok) throw new Error("File upload failed");
+
+                            fileUrl = publicUrl; // S3 public URL
+                        }
                         const nodePayload = {
                             templateId,
                             agentId: id!,
@@ -650,10 +660,15 @@ const AddAiAgentWorkFlow1Page = () => {
                             config: {
                                 prompt,
                                 formData,
+                                knowledgeSourceFile: fileUrl,
                                 nodeData: {
-                                    completedModal: ["INSTRUCT_YOUR_AGENT"],
+                                    completedModal: ["configure"],
                                     completedNodeId: 2,
-                                    setUpdatedPrompt: prompt,
+                                    updatedPrompt: prompt,
+                                    formData: {
+                                        ...formData,
+                                        knowledgeSourceFile: fileUrl,
+                                    },
                                 },
                             },
                         };
@@ -665,11 +680,7 @@ const AddAiAgentWorkFlow1Page = () => {
                             await createAgentNode(nodePayload).unwrap();
                         }
                         await getAllNodes().unwrap();
-
                         handleDialogSubmit("configure");
-                        // setNodes((prevNodes) =>
-                        //     prevNodes.map((node) => (node.id === "2" ? { ...node, data: { ...node.data, status: NODE_STATUS.COMPLETED } } : node))
-                        // );
                     } catch (error) {
                         console.error("❌ Error on submit:", error);
                     }
@@ -705,9 +716,12 @@ const AddAiAgentWorkFlow1Page = () => {
                                             nodeCatalogKey: "crm_sync", //"key": "crm_sync",
                                             config: {
                                                 active,
+                                                selectedCRM: active.integration?.key || "",
                                                 nodeData: {
-                                                    completedModal: ["CRM_AUTOMATION"],
+                                                    selectedCRM: active.integration?.key || "",
+                                                    completedModal: ["mapCrmData"],
                                                     completedNodeId: 3,
+                                                    active,
                                                 },
                                             },
                                         };
@@ -718,6 +732,12 @@ const AddAiAgentWorkFlow1Page = () => {
                                             await createAgentNode(nodePayload).unwrap();
                                         }
                                         await getAllNodes().unwrap();
+                                        setCrmActiveConnection(active);
+                                        await evaluateLead({ prompt: updatedPrompt }).unwrap();
+                                        setSelectedCRM(active.integration?.key || "");
+                                        const { token } = await generateToken({ customerId: id! }).unwrap();
+                                        setCustomerToken(token);
+                                        setDialogStates((d) => ({ ...d, mapCrmData: true }));
                                     } catch (err) {
                                         console.error("❌ Failed to create agent node:", err);
                                     }
@@ -734,7 +754,8 @@ const AddAiAgentWorkFlow1Page = () => {
             <QualifiedDialog
                 open={dialogStates.qualified}
                 onClose={() => setDialogStates((d) => ({ ...d, qualified: false }))}
-                onSubmit={async ({ link, note }) => {
+                initialData={qualifiedData}
+                onSubmit={async (formData) => {
                     try {
                         const nodePayload = {
                             templateId,
@@ -743,11 +764,13 @@ const AddAiAgentWorkFlow1Page = () => {
                             isActive: true,
                             nodeCatalogKey: "calendly_booking",
                             config: {
-                                calendlyLink: link,
-                                tailorNoteForICP: note,
+                                calendlyLink: formData.link,
+                                tailorNoteForICP: formData.note,
+                                formData,
                                 nodeData: {
-                                    completedModal: ["QUALIFIED_LEAD_CONVERSION"],
+                                    completedModal: ["qualified"],
                                     completedNodeId: 4,
+                                    formData,
                                 },
                             },
                         };
@@ -758,6 +781,7 @@ const AddAiAgentWorkFlow1Page = () => {
                         } else {
                             await createAgentNode(nodePayload).unwrap();
                         }
+                        setQualifiedData(formData);
                         await getAllNodes().unwrap();
                         handleDialogSubmit("qualified");
                     } catch (err) {
@@ -773,18 +797,44 @@ const AddAiAgentWorkFlow1Page = () => {
                 lead={{ name: "John Doe", sourceChannel: "WhatsApp", qualificationScore: 30, identifier: "+1 888 222 9999", summary: "" }}
             />
 
-            <ConfirmationModal
-                open={false}
-                title="Confirm Delete"
-                description="Are you sure you want to delete this node?"
-                confirmText="Confirm"
-                cancelText="Cancel"
-                loading={false}
-                onConfirm={() => {}}
-                onCancel={() => {}}
-            />
-
-            {/* <MapCrmModal open={dialogStates.mapCrmData} onClose={() => setDialogStates((d) => ({ ...d, mapCrmData: false }))} onSubmit={() => { }} /> */}
+            {dialogStates.mapCrmData && leadEvaluation?.lead_data && (
+                <MapCrmModal1
+                    customerToken={customerToken}
+                    selectedCRM={selectedCRM}
+                    open={dialogStates.mapCrmData}
+                    onClose={() => {}}
+                    onSubmit={async (mapping) => {
+                        const nodePayload = {
+                            templateId,
+                            agentId: id!,
+                            nodeOrder: 3,
+                            isActive: true,
+                            nodeCatalogKey: "crm_sync", //"key": "crm_sync",
+                            config: {
+                                active: crmActiveConnection,
+                                mapping,
+                                selectedCRM,
+                                selectionType,
+                                nodeData: {
+                                    completedModal: ["mapCrmData", "crm"],
+                                    completedNodeId: 3,
+                                    mapping,
+                                    active: crmActiveConnection,
+                                    selectionType,
+                                },
+                            },
+                        };
+                        const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "crm_sync");
+                        if (existing) {
+                            await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                            await getAllNodes().unwrap();
+                        }
+                        handleDialogSubmit("mapCrmData");
+                    }}
+                    selectionType={selectionType}
+                    data={leadEvaluation.lead_data}
+                />
+            )}
         </ReactFlowProvider>
     );
 };

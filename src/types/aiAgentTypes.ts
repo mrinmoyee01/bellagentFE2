@@ -64,8 +64,6 @@ export const supportedFileTypes = [
   '.xls',
   '.xlsx',
   '.csv',
-  '.jpg',
-  '.jpeg',
   '.doc',
   '.docx',
   '.txt'

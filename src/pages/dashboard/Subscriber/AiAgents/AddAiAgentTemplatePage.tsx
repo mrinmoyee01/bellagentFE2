@@ -16,6 +16,8 @@ const AddAiAgentTemplatePage = () => {
                 navigate(pagePaths.aiAgent.initialization(templateId))
             else if (template.name === 'LinkedIn Lead Researcher')
                 navigate(pagePaths.aiAgent.initialization(templateId))
+            else if (template.name === 'Intercom Auto-Responder for AI-Driven Customer Support')
+                navigate(pagePaths.aiAgent.initialization(templateId))
 
         } catch (err) {
             console.error("❌ Failed to set template to agent:", err);

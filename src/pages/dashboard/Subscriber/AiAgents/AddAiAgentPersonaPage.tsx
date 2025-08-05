@@ -71,7 +71,7 @@ const AddAiAgentPersonaPage = () => {
 
             const templateName = agentInfo?.template?.name || ''
             const templateId = agentInfo?.template?.id || ''
-
+          
             if (templateName === 'Inbound Lead Qualifier') {
                 if (agentId) navigate(pagePaths.aiAgent.editWorkflow1(Id!, templateId))
                 else navigate(pagePaths.aiAgent.addWorkflow1(Id!, templateId))
@@ -80,6 +80,11 @@ const AddAiAgentPersonaPage = () => {
             else if (templateName === 'LinkedIn Lead Researcher') {
                 if (agentId) navigate(pagePaths.aiAgent.editWorkflow3(Id!, templateId))
                 else navigate(pagePaths.aiAgent.addWorkflow3(Id!, templateId))
+            }
+
+             else if (templateName === 'Intercom Auto-Responder for AI-Driven Customer Support') {
+                if (agentId) navigate(pagePaths.aiAgent.editWorkflow5(Id!, templateId))
+                else navigate(pagePaths.aiAgent.addWorkflow5(Id!, templateId))
             }
 
             // navigate(pagePaths.aiAgent.addTemplate(id!));

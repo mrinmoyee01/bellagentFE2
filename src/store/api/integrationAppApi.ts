@@ -45,10 +45,42 @@ export const integrationAppApi = apiSlice.injectEndpoints({
     }),
 
 
+    initiateCrmSync: builder.mutation<
+      { jobId: string },
+      { crm_selection: string; customer_internal_id: string }
+    >({
+      query: (body) => ({
+        url: "/integration-app/initiate-crm-sync",
+        method: "POST",
+        body,
+        skipToast: true,
+      }),
+      transformResponse: (res: ApiResponse<{ job_id: string }>) => {
+        if (!res.success) throw new Error(res.message);
+        // map snake_case → camelCase
+        return { jobId: res.data.job_id };
+      },
+    }),
+
+    getCrmSyncResult: builder.query<
+      any,
+      string
+    >({
+      query: (jobId) => ({
+        url: `/integration-app/crm-sync-result/${jobId}`,
+        method: "GET",
+        skipToast: true,
+      }),
+    }),
+
+
   }),
 });
 
 export const {
   useGenerateCustomerTokenMutation,
-  useCrmSyncCallbackMutation
+  useCrmSyncCallbackMutation,
+
+  useInitiateCrmSyncMutation,
+  useGetCrmSyncResultQuery
 } = integrationAppApi;

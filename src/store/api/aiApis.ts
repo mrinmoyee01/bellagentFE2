@@ -22,6 +22,7 @@ export interface ExtractCompaniesResponse {
     // company_list: LeadData[][];
 }
 
+
 export interface CompaniesLeadRequest {
     message_data: string;
     prompt?: string;
@@ -63,6 +64,7 @@ export const masterDataApi = aiApiSlice.injectEndpoints({
                 }
             },
         }),
+
 
         analyzeCompaniesLead: builder.mutation<
             CompaniesLeadResponse,

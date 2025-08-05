@@ -12,14 +12,13 @@ import { DagEngineCore } from "@/pages/dashboard/Subscriber/AiAgents/components/
 import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
 import introJs from "intro.js";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
-import { useGenerateCustomerTokenMutation, useCrmSyncCallbackMutation } from "@/store/api/integrationAppApi";
+import { useGenerateCustomerTokenMutation, useInitiateCrmSyncMutation, useGetCrmSyncResultQuery } from "@/store/api/integrationAppApi";
 import {
     useCreateAgentNodeMutation,
     useCheckFlowNodeRunStatusQuery,
     useGetAllNodesForAgentQuery,
     useUpdateAgentNodeMutation,
 } from "@/store/api/agentNodeApi";
-import MapCrmModal from "./components/MapCrmModal";
 import { NODE_STATUS } from "@/helpers/constants";
 import { EnrichWithLinkedInInsightTableModal } from "./components/EnrichWithLinkedInInsightTableModal";
 import { LeadPreviewModal } from "./components/LeadPreviewModal";
@@ -35,6 +34,7 @@ import UseCaseModal from "./components/UseCaseModal";
 import GeneratePromptModal from "./components/GeneratePromptModal";
 import { useLocation } from "react-router-dom";
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
+import MapCrmModal3 from "./components/MapCrmModal3";
 
 const ALL_MODAL_TYPES = {
     USE_CASE: "USE_CASE",
@@ -65,15 +65,19 @@ const AddAiAgentWorkFlow3Page = () => {
     const navigate = useNavigate();
     const templateId = new URLSearchParams(location.search).get("templateId")!;
     const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
-    const [crmSyncCallback] = useCrmSyncCallbackMutation();
+    const [initiateCrmSync] = useInitiateCrmSyncMutation();
+    const [connectCRMJobId, setConnectCRMJobId] = useState<string | null>(null);
     const [flowRunId, setFlowRunId] = useState("");
     const [nodeRunId, setNodeRunId] = useState("");
     const [aiDataSyncRunId, setAiDataSyncRunId] = useState("");
     const [, setGeneratedPrompt] = useState("");
     const isEdit = location.pathname.includes("/edit");
+    const crmSyncTimer = useRef<number>(0);
 
-    const { data: AgentData } = useGetAiAgentQuery(id!, {
-        skip: !id,
+    const { data: AgentData } = useGetAiAgentQuery(id!, { skip: !id });
+    const { data: syncResult } = useGetCrmSyncResultQuery(connectCRMJobId!, {
+        skip: !connectCRMJobId,
+        pollingInterval: 5000,
     });
 
     const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
@@ -253,6 +257,63 @@ const AddAiAgentWorkFlow3Page = () => {
             setLoading(false);
         }
     }, [integrationApp]);
+
+    useEffect(() => {
+        if (!syncResult) return;
+
+        const handleSyncResult = async () => {
+            if (Number(syncResult.data.records.length) > 0 && syncResult.data.total_length) {
+                if (syncResult.data.records.length === syncResult.data.total_length) {
+                    const matrix: LeadData[][] = syncResult?.data?.records?.map((record: any) =>
+                        Object.entries(record).map(([key, raw]) => ({
+                            key,
+                            label: key, // or any nicer label you compute
+                            value: raw == null ? "" : JSON.stringify(raw),
+                        }))
+                    );
+
+                    setPreviewLeadData(matrix);
+                    setCompletedModals((prev) => ({ ...prev, CONNECT_CRM: true }));
+                    setConnectCRMJobId(null);
+                    setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS });
+
+                    const nodePayload = {
+                        templateId,
+                        agentId: id!,
+                        nodeOrder: 1,
+                        isActive: true,
+                        nodeCatalogKey: "template_3_loads_prospects",
+                        config: {
+                            isRunTimeProcess: true,
+                            nodeData: {
+                                selectedUseCase,
+                                completedModal: [ALL_MODAL_TYPES.CONNECT_CRM, ALL_MODAL_TYPES.USE_CASE, ALL_MODAL_TYPES.PREVIEW_LEADS],
+                                sourceModal: ALL_MODAL_TYPES.CONNECT_CRM,
+                                previewLeadData: matrix,
+                                completedNodeId: 1,
+                            },
+                        },
+                    };
+
+                    const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_loads_prospects");
+                    if (existing) {
+                        const resp: any = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                        setFlowRunId(resp.flowRunId);
+                    } else {
+                        const resp: any = await createAgentNode(nodePayload).unwrap();
+                        setFlowRunId(resp.flowRunId);
+                    }
+
+                    await getAllNodes().unwrap();
+                } else {
+                    const percent = Math.floor((syncResult.data.records.length / syncResult.data.total_length) * 100);
+                    setTaskProgress(percent);
+                }
+            }
+        };
+
+        handleSyncResult();
+    }, [syncResult]);
 
     useEffect(() => {
         let intervalId: NodeJS.Timeout;
@@ -586,6 +647,23 @@ const AddAiAgentWorkFlow3Page = () => {
         );
     }, [allAgentNodes]);
 
+    useEffect(() => {
+        if (syncResult?.status === "complete") {
+            setConnectCRMJobId(null);
+            setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS });
+            setCompletedModals((prev) => ({ ...prev, CONNECT_CRM: true }));
+            // you can also save that data into your node here…
+        }
+    }, [syncResult]);
+
+    useEffect(() => {
+        return () => {
+            if (crmSyncTimer.current) {
+                clearTimeout(crmSyncTimer.current);
+            }
+        };
+    }, []);
+
     return (
         <ReactFlowProvider>
             <div className="flex items-center pb-5">
@@ -607,7 +685,8 @@ const AddAiAgentWorkFlow3Page = () => {
                         <button
                             onClick={handleStart}
                             type="button"
-                            className="start-now-btn py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">
+                            className="start-now-btn py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
+                        >
                             Start Now
                         </button>
                         <AutoCloseModal open={!!channelError} message={channelError} type={"error"} onClose={() => setChannelError(null)} />
@@ -758,50 +837,15 @@ const AddAiAgentWorkFlow3Page = () => {
                                 console.log(active);
                                 console.log("selected CRM keyName => ", active?.integration?.key);
                                 if (!active?.integration?.key) return console.log("key is missing");
+                                setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
 
-                                const { records } = await crmSyncCallback({
-                                    customer_internal_id: id!, // your customer ID from useParams
-                                    crm_selection: active?.integration?.key,
-                                }).unwrap();
-
-                                const previewMatrix: LeadData[][] = records.map((rec: any) => {
-                                    return Object.entries(rec.fields).map(([key, raw]) => {
-                                        let value: string | number;
-
-                                        if (raw === null || raw === undefined) {
-                                            value = "";
-                                        } else if (typeof raw === "object") {
-                                            value = (raw as any).name ?? JSON.stringify(raw);
-                                        } else {
-                                            value = raw as string | number;
-                                        }
-
-                                        return { key, value, label: key };
-                                    });
-                                });
-                                setPreviewLeadData(previewMatrix);
-                                setCompletedModals((prev) => ({ ...prev, CONNECT_CRM: true }));
-                                setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS });
-                                const nodePayload = {
-                                    templateId,
-                                    agentId: id!,
-                                    nodeOrder: 1,
-                                    isActive: true,
-                                    nodeCatalogKey: "template_3_loads_prospects",
-                                    config: {
-                                        isRunTimeProcess: true,
-                                        nodeData: {
-                                            selectedUseCase,
-                                            completedModal: [ALL_MODAL_TYPES.CONNECT_CRM, ALL_MODAL_TYPES.USE_CASE, ALL_MODAL_TYPES.PREVIEW_LEADS],
-                                            sourceModal: ALL_MODAL_TYPES.CONNECT_CRM,
-                                            previewLeadData: previewMatrix,
-                                            completedNodeId: 1,
-                                        },
-                                    },
-                                };
-                                const resp: any = await createAgentNode(nodePayload).unwrap();
-                                setFlowRunId(resp.flowRunId);
-                                await getAllNodes().unwrap();
+                                crmSyncTimer.current = window.setTimeout(async () => {
+                                    const { jobId } = await initiateCrmSync({
+                                        customer_internal_id: id!,
+                                        crm_selection: active?.integration?.key || "",
+                                    }).unwrap();
+                                    setConnectCRMJobId(jobId);
+                                }, 15000);
                             } catch (err) {
                                 console.error("Failed:", err);
                             } finally {
@@ -1058,8 +1102,8 @@ const AddAiAgentWorkFlow3Page = () => {
                                 const active = conns.items.find((c) => !c.disconnected);
                                 if (active) {
                                     setCrmData(active);
-                                    setSelectedCRM(active.integration?.key || "");
                                     setModal({ type: ALL_MODAL_TYPES.MAP_WITH_CRM });
+                                    setSelectedCRM(active.integration?.key || "");
                                     const { token } = await generateToken({ customerId: id! }).unwrap();
                                     setCustomerToken(token);
                                 }
@@ -1073,7 +1117,10 @@ const AddAiAgentWorkFlow3Page = () => {
             />
 
             {modal.type === ALL_MODAL_TYPES.MAP_WITH_CRM && (
-                <MapCrmModal
+                <MapCrmModal3
+                    data={enrichedCompaniesFromAi}
+                    selectedCRM={selectedCRM}
+                    selectionType={dataType}
                     open={modal.type === ALL_MODAL_TYPES.MAP_WITH_CRM}
                     onClose={() => setModal({})}
                     customerToken={customerToken}
@@ -1118,9 +1165,6 @@ const AddAiAgentWorkFlow3Page = () => {
                             console.error("❌ Failed to create agent node:", err);
                         }
                     }}
-                    data={enrichedCompaniesFromAi}
-                    selectedCRM={selectedCRM}
-                    selectionType={dataType}
                 />
             )}
 
