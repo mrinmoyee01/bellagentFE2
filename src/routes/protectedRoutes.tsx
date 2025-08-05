@@ -147,6 +147,14 @@ export const protectedRoutes: RouteObject[] = [
                         ),
                     },
                     {
+                        path: "help-center",
+                        element: lazyLoader(
+                            () => import("@/pages/dashboard/Subscriber/HelpCenterPage"),
+                            (Comp: React.ComponentType<any>) =>
+                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        ),
+                    },
+                    {
                         path: "complete-profile",
                         element: (
                             <ProfileCompletionCheck>
