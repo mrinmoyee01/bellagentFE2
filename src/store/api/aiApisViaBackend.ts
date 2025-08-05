@@ -75,6 +75,6 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 // Auto-generated hook for the evaluateLead mutation
 export const {
     useEvaluateLeadMutation,
-    useCheckDocumentStatusQuery, // <-- auto-generated hook
+    useCheckDocumentStatusQuery,
     useLazyCheckDocumentStatusQuery,
 } = aiApisViaBackend;
