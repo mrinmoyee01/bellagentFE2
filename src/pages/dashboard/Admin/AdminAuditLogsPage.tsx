@@ -1,14 +1,11 @@
-import { 
-  Typography, 
-  Box,
+import {
+  Typography,
   TableContainer,
   Table,
   TableHead,
   TableRow,
   TableCell,
   TableBody,
-  useTheme,
-  Chip,
 } from "@mui/material";
 
 const AuditLogsPage = () => {
@@ -43,11 +40,11 @@ const AuditLogsPage = () => {
               </TableHead>
               <TableBody>
                 {auditLogs.map((log, index) => (
-                <TableRow key={index}>
-                  <TableCell className="!align-middle">{log.timestamp}</TableCell>
-                  <TableCell className="!align-middle">{log.user}</TableCell>
-                  <TableCell className="!align-middle">{log.action}</TableCell>
-                </TableRow>
+                  <TableRow key={index}>
+                    <TableCell className="!align-middle">{log.timestamp}</TableCell>
+                    <TableCell className="!align-middle">{log.user}</TableCell>
+                    <TableCell className="!align-middle">{log.action}</TableCell>
+                  </TableRow>
                 ))}
               </TableBody>
             </Table>

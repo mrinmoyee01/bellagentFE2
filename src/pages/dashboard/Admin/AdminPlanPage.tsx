@@ -1,5 +1,5 @@
 // AdminSubscriberPage.tsx
-import { Typography, Box, Paper } from "@mui/material";
+import { Typography, Box } from "@mui/material";
 import { Users, Activity, TrendingUp, Calendar } from "lucide-react";
 
 const AdminSubscriberPage = () => {

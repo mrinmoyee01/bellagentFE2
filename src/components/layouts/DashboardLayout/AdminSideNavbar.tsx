@@ -9,13 +9,13 @@ import { logout } from "@/store/slices/authSlice";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 
-interface AdminLayoutProps {
+interface AdminLayoutProps {    
     children: ReactNode;
     title?: string;
     showLogout?: boolean;
 }
 
-const AdminLayout = ({ children, title = "Admin Panel", showLogout = true }: AdminLayoutProps) => {
+const AdminLayout = ({ children, showLogout = true }: AdminLayoutProps) => {
     const navigate = useNavigate();
     const location = useLocation();
     const dispatch = useDispatch();

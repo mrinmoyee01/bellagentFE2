@@ -1,7 +1,5 @@
 
 // AdminManagerPage.tsx
-import { Typography, Paper } from "@mui/material";
-
 const AdminManagerPage = () => {
   return (
     <>

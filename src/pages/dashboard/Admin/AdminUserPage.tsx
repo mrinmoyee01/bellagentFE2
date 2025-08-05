@@ -1,9 +1,6 @@
 import { useState } from "react";
-import { useSelector } from "react-redux";
 import {
   Box,
-  Grid,
-  Paper,
   TableContainer,
   Table,
   TableHead,
@@ -11,9 +8,7 @@ import {
   TableCell,
   TableBody,
   Button,
-  IconButton,
   Typography,
-  useTheme,
   Chip,
   Menu,
   MenuItem,
@@ -23,8 +18,7 @@ import {
   DialogActions,
   CircularProgress
 } from "@mui/material";
-import { MoreVertical, Plus, UserPlus } from "lucide-react";
-import type { RootState } from "@/store/store";
+import { UserPlus } from "lucide-react";
 import {
   useGetUsersQuery,
   useCreateUserMutation,
@@ -35,7 +29,6 @@ import { useGetRolesQuery } from "@/store/api/rolePermissionApi";
 import CreateOrUpdateUserModal from "@/components/Admin/user/modals/CreateOrUpdateUserModal";
 
 const AdminUserPage = () => {
-  const user = useSelector((state: RootState) => state.auth.user);
 
   const [showModal, setShowModal] = useState(false);
   const [selectedUser, setSelectedUser] = useState<any | null>(null);
