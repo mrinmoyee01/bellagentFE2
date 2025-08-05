@@ -1,4 +1,4 @@
-import { Dialog, DialogTitle, DialogContent, DialogActions, Tooltip, Checkbox, FormControlLabel } from "@mui/material";
+import { Dialog, DialogTitle, DialogContent, Tooltip, Checkbox, FormControlLabel } from "@mui/material";
 import { Info } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -104,12 +104,15 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
     const randomTooltip = (level: number) => `This is some random tip for Level ${level}.`;
 
     return (
-        <Dialog open={open} onClose={onClose} fullWidth
+        <Dialog
+            open={open}
+            onClose={onClose}
+            fullWidth
             PaperProps={{
                 sx: {
-                    width: '100%',
-                    maxWidth: '700px',
-                    borderRadius: '10px',
+                    width: "100%",
+                    maxWidth: "700px",
+                    borderRadius: "10px",
                 },
             }}
         >
@@ -122,7 +125,11 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
                             <div className="w-full px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                                 <pre className="whitespace-pre-wrap break-words overflow-x-auto max-h-100 text-[15px] leading-[24px]">
                                     {promptPart1}{" "}
-                                    <input type="text" {...register("threshold")} className="inline w-16 px-2 py-0.5 mx-1 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />{" "}
+                                    <input
+                                        type="text"
+                                        {...register("threshold")}
+                                        className="inline w-16 px-2 py-0.5 mx-1 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    />{" "}
                                     {promptPart2}
                                 </pre>
                             </div>
@@ -132,7 +139,13 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
                         {/* Level 1 */}
                         <div className="mb-4 flex flex-col">
                             <FormControlLabel
-                                control={<Checkbox checked={showLevel1} onChange={(e) => setShowLevel1(e.target.checked)} className="dark:[&>svg]:!fill-gray-200 dark:[&.Mui-checked>svg]:!fill-[var(--brand-500)]"/>}
+                                control={
+                                    <Checkbox
+                                        checked={showLevel1}
+                                        onChange={(e) => setShowLevel1(e.target.checked)}
+                                        className="dark:[&>svg]:!fill-gray-200 dark:[&.Mui-checked>svg]:!fill-[var(--brand-500)]"
+                                    />
+                                }
                                 label={
                                     <div className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-white font-medium mb-1">
                                         <span>Level 1</span>
@@ -144,7 +157,12 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
                             />
                             {showLevel1 && (
                                 <div>
-                                    <input type="text" {...register("level1")} placeholder="Type Level 1..." className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                                    <input
+                                        type="text"
+                                        {...register("level1")}
+                                        placeholder="Type Level 1..."
+                                        className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    />
                                 </div>
                             )}
                         </div>
@@ -152,7 +170,13 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
                         {/* Level 2 */}
                         <div className="mb-4 flex flex-col">
                             <FormControlLabel
-                                control={<Checkbox checked={showLevel2} onChange={(e) => setShowLevel2(e.target.checked)} className="dark:[&>svg]:!fill-gray-200 dark:[&.Mui-checked>svg]:!fill-[var(--brand-500)]"/>}
+                                control={
+                                    <Checkbox
+                                        checked={showLevel2}
+                                        onChange={(e) => setShowLevel2(e.target.checked)}
+                                        className="dark:[&>svg]:!fill-gray-200 dark:[&.Mui-checked>svg]:!fill-[var(--brand-500)]"
+                                    />
+                                }
                                 label={
                                     <div className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-white font-medium mb-1">
                                         <span>Level 2</span>
@@ -164,7 +188,12 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
                             />
                             {showLevel2 && (
                                 <div>
-                                    <input type="text" {...register("level2")} placeholder="Type Level 2..." className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                                    <input
+                                        type="text"
+                                        {...register("level2")}
+                                        placeholder="Type Level 2..."
+                                        className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    />
                                 </div>
                             )}
                         </div>
@@ -172,7 +201,13 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
                         {/* Level 3 */}
                         <div className="mb-4 flex flex-col">
                             <FormControlLabel
-                                control={<Checkbox checked={showLevel3} onChange={(e) => setShowLevel3(e.target.checked)} className="dark:[&>svg]:!fill-gray-200 dark:[&.Mui-checked>svg]:!fill-[var(--brand-500)]"/>}
+                                control={
+                                    <Checkbox
+                                        checked={showLevel3}
+                                        onChange={(e) => setShowLevel3(e.target.checked)}
+                                        className="dark:[&>svg]:!fill-gray-200 dark:[&.Mui-checked>svg]:!fill-[var(--brand-500)]"
+                                    />
+                                }
                                 label={
                                     <div className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-white font-medium mb-1">
                                         <span>Level 3</span>
@@ -184,13 +219,22 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
                             />
                             {showLevel3 && (
                                 <div>
-                                    <input type="text" {...register("level3")} placeholder="Type Level 3..." className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                                    <input
+                                        type="text"
+                                        {...register("level3")}
+                                        placeholder="Type Level 3..."
+                                        className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    />
                                 </div>
                             )}
                         </div>
                     </div>
                     <div className="flex justify-center">
-                        <button type="submit" disabled={isSubmitting || submitting} className="w-full max-w-73 py-2 px-4 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">
+                        <button
+                            type="submit"
+                            disabled={isSubmitting || submitting}
+                            className="w-full max-w-73 py-2 px-4 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
+                        >
                             {isSubmitting || submitting ? "Saving…" : "Save"}
                         </button>
                     </div>
