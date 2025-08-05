@@ -47,6 +47,7 @@ type FormValues = z.infer<typeof uploadSchema>;
 const CreateKnowledgeBase: React.FC<ModalProps> = ({ open, onClose, onSubmit, initialData }) => {
     const [getPresignedUrl] = useGetPresignedS3UrlMutation();
     const [uploading, setUploading] = useState(false);
+    const isEdit = location.pathname.includes("/edit");
 
     const {
         register,
@@ -127,7 +128,7 @@ const CreateKnowledgeBase: React.FC<ModalProps> = ({ open, onClose, onSubmit, in
                                 // accept=".xls,.xlsx"
                                 accept={supportedFileTypes.join(",")}
                                 {...register("file")}
-                                disabled={isSubmitting || uploading}
+                                disabled={isSubmitting || uploading || isEdit}
                                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                             />
                             <div className="flex flex-col items-center">
@@ -157,7 +158,7 @@ const CreateKnowledgeBase: React.FC<ModalProps> = ({ open, onClose, onSubmit, in
                             placeholder="Type..."
                             className="w-full h-54 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-500 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                             {...register("prompt")}
-                            disabled={isSubmitting || uploading}></textarea>
+                            disabled={isSubmitting || uploading || isEdit}></textarea>
                         {errors.prompt && <p className="text-red-500 text-sm mt-1">{errors.prompt.message}</p>}
                     </div>
                     <div className="flex gap-4 items-center">
@@ -174,7 +175,7 @@ const CreateKnowledgeBase: React.FC<ModalProps> = ({ open, onClose, onSubmit, in
                             <button
                                 type="submit"
                                 className="w-full max-w-73 py-2 px-4 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] font-medium transition duration-300 cursor-pointer outline-none"
-                                disabled={isSubmitting || uploading}>
+                                disabled={isSubmitting || uploading || isEdit}>
                                 {uploading ? "Processing…" : "Next"}
                             </button>
                         </div>
