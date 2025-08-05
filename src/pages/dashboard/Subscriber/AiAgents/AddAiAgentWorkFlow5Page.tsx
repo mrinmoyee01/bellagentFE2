@@ -16,6 +16,7 @@ import { WebhookListenerModal } from "./components/WebhookListenerModal";
 import { NODE_STATUS } from "@/helpers/constants";
 import { useCreateAgentNodeMutation, useGetAllNodesForAgentQuery, useUpdateAgentNodeMutation } from "@/store/api/agentNodeApi";
 import { pagePaths } from "@/configs/pagePaths";
+import { envConfig } from "@/configs/env";
 
 const ALL_MODAL_TYPES = {
     CREATE_KNOWLWDGE_BASE: "CREATE_KNOWLWDGE_BASE",
@@ -24,8 +25,6 @@ const ALL_MODAL_TYPES = {
 } as const;
 
 export type ModalTypes = (typeof ALL_MODAL_TYPES)[keyof typeof ALL_MODAL_TYPES];
-
-const webhookLink = "https://www.linkedin.com/company/google/";
 
 const AddAiAgentWorkFlow5Page = () => {
     const { id } = useParams<{ id: string }>();
@@ -330,7 +329,7 @@ const AddAiAgentWorkFlow5Page = () => {
             <WebhookListenerModal
                 open={modal.type === ALL_MODAL_TYPES.WEBHOOK_LISTENER}
                 onClose={() => setModal({})}
-                webhookLink={webhookLink}
+                webhookLink={`${envConfig.API_BASE_URL}hooks/inbound/${id}`}
                 onSubmit={async () => {
                     setCompletedModals((prev) => ({ ...prev, WEBHOOK_LISTENER: true }));
                     setModal({});
