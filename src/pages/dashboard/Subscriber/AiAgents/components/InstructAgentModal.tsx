@@ -15,7 +15,7 @@ interface ModalResponse {
 interface ModalProps {
     open: boolean;
     onClose: () => void;
-    onSubmit: (resp: ModalResponse) => void;
+    onSubmit: (resp: ModalResponse, prompt: string) => void;
     initialData?: {
         threshold: string;
         level1?: string;
@@ -76,11 +76,26 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
 
     const onFormSubmit = handleSubmit((data) => {
         setSubmitting(true);
+
+        const prompt = `
+You are an AI customer support assistant.
+Given the user's message and the knowledge base, write a clear and friendly response that:
+1. Addresses the question directly using knowledgebase info.
+2. Avoids hallucinations or assumptions.
+3. If top Pinecone match has a confidence score above ${data.threshold} reply to the user.
+4. Give Top 3 match results to the query from the Knowledge base.
+
+--- Response Format ---
+Hi,
+Thanks for reaching out! [Contextual answer here. (AI generated)]
+Let me know if you have any more questions!
+`.trim();
+
         const payload: ModalResponse = { threshold: data.threshold };
         if (showLevel1 && data.level1?.trim()) payload.level1 = data.level1.trim();
         if (showLevel2 && data.level2?.trim()) payload.level2 = data.level2.trim();
         if (showLevel3 && data.level3?.trim()) payload.level3 = data.level3.trim();
-        onSubmit(payload);
+        onSubmit(payload, prompt);
         setSubmitting(false);
     });
 
@@ -99,11 +114,11 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
                             <div>1. Addresses the question directly using knowledgebase info.</div>
                             <div>2. Avoids hallucinations or assumptions.</div>
                             <div>
-                                If top Pinecone match has a confidence score above{" "}
+                                3. If top Pinecone match has a confidence score above{" "}
                                 <input type="text" {...register("threshold")} className="inline w-12 px-1 mx-1 border rounded text-sm" />
                                 reply to the user.
                             </div>
-                            <div>Give Top 3 match results to the query from the Knowledge base</div>
+                            <div>4. Give Top 3 match results to the query from the Knowledge base</div>
                             <div>---</div>
                             <div>--- Response Format ---</div>
                             <div>Hi,</div>

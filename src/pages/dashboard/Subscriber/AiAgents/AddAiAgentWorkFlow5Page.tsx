@@ -364,7 +364,7 @@ const AddAiAgentWorkFlow5Page = () => {
                 open={modal.type === ALL_MODAL_TYPES.INSTRUCT_AGENT}
                 onClose={() => setModal({})}
                 initialData={formDataNode3}
-                onSubmit={async (data: any) => {
+                onSubmit={async (formData: any, prompt: string) => {
                     const nodePayload = {
                         templateId,
                         agentId: id!,
@@ -372,13 +372,15 @@ const AddAiAgentWorkFlow5Page = () => {
                         isActive: true,
                         nodeCatalogKey: "template_5_instruct_your_ai_agent",
                         config: {
-                            formData: data,
+                            formData: formData,
                             response: response2,
+                            prompt,
                             nodeData: {
                                 completedModal: [ALL_MODAL_TYPES.INSTRUCT_AGENT],
                                 completedNodeId: 3,
                                 response: response2,
-                                formData: data,
+                                formData: formData,
+                                prompt,
                             },
                         },
                     };
