@@ -1,5 +1,4 @@
 import { Outlet } from "react-router-dom";
-import { DashboardLayout } from "@/components/layouts/DashboardLayout";
 import {PageTransition} from "@/components/PageTransition.tsx";
 
 /**
@@ -9,10 +8,8 @@ import {PageTransition} from "@/components/PageTransition.tsx";
  */
 export const DashboardMainOutlet = () => {
     return (
-        <DashboardLayout>
             <PageTransition>
                 <Outlet />
             </PageTransition>
-        </DashboardLayout>
     );
 };

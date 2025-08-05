@@ -1,18 +1,17 @@
+
 import { Outlet } from "react-router-dom";
-import { DashboardLayout } from "@/components/layouts/DashboardLayout";
-import {PageTransition} from "@/components/PageTransition.tsx";
+import { PageTransition } from "@/components/PageTransition.tsx";
 
 /**
- * AuthOutlet Layout:
- * - Wraps all authentication pages with a layout.
- * - Ensures the theme and branding consistency.
+ * DashboardMainOutlet:
+ * - Main dashboard outlet that doesn't impose any specific layout
+ * - Individual outlets (AdminOutlet, SubscriberOutlet) handle their own layouts
+ * - Only provides page transitions
  */
-export const DashboardOutlet = () => {
+export const DashboardMainOutlet = () => {
     return (
-        <DashboardLayout>
-            <PageTransition>
-                <Outlet />
-            </PageTransition>
-        </DashboardLayout>
+        <PageTransition>
+            <Outlet />
+        </PageTransition>
     );
 };
