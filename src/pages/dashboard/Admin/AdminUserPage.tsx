@@ -1,33 +1,25 @@
 import { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import { useSelector } from "react-redux";
 import {
-  AppBar,
-  Avatar,
   Box,
-  Divider,
-  Drawer,
-  IconButton,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
+  TableContainer,
+  Table,
+  TableHead,
+  TableRow,
+  TableCell,
+  TableBody,
+  Button,
+  Typography,
+  Chip,
   Menu,
   MenuItem,
-  Toolbar,
-  Typography,
   Dialog,
   DialogTitle,
   DialogContent,
   DialogActions,
+  CircularProgress,
   useTheme,
-  Paper,
 } from "@mui/material";
-import { Bell, MoreVertical } from "lucide-react";
-import { Button } from "@/components/ui/ButtonVariants";
-import adminMenuList from "@/configs/menuConfig";
-import type { RootState } from "@/store/store";
+import { UserPlus, Users, UserCheck, ListTodo } from "lucide-react";
 import {
   useGetUsersQuery,
   useCreateUserMutation,
@@ -37,24 +29,18 @@ import {
 import { useGetRolesQuery } from "@/store/api/rolePermissionApi";
 import CreateOrUpdateUserModal from "@/components/Admin/user/modals/CreateOrUpdateUserModal";
 
-const drawerWidth = 240;
-
-const UserPage = () => {
+const AdminUserPage = () => {
   const theme = useTheme();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const user = useSelector((state: RootState) => state.auth.user);
 
   const [showModal, setShowModal] = useState(false);
   const [selectedUser, setSelectedUser] = useState<any | null>(null);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [menuUser, setMenuUser] = useState<any | null>(null);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [confirmStatusChangeOpen, setConfirmStatusChangeOpen] = useState(false);
 
   const { data: users = [], isLoading, refetch } = useGetUsersQuery();
   const { data: roles = [] } = useGetRolesQuery();
-
-  // console.log(users)
 
   const [createUser] = useCreateUserMutation();
   const [updateUser] = useUpdateUserMutation();
@@ -107,6 +93,40 @@ const UserPage = () => {
     handleMenuClose();
   };
 
+  const handleChangeStatus = () => {
+    setConfirmStatusChangeOpen(true);
+  };
+
+  const handleConfirmStatusChange = async () => {
+    if (!menuUser?.id) return;
+
+    try {
+      const newStatus = menuUser.isActive !== false ? false : true;
+
+      // Include current user data to satisfy interface requirements
+      const updateData = {
+        fullName: menuUser?.user_metadata?.fullName || menuUser?.fullName || '',
+        email: menuUser?.email || '',
+        phone: menuUser?.user_metadata?.phone || menuUser?.phone || '',
+        role: menuUser?.app_roles?.[0] || '',
+        isActive: newStatus
+      };
+
+      await updateUser({
+        id: String(menuUser.id),
+        changes: updateData
+      }).unwrap();
+      await refetch();
+    } catch (err) {
+      alert("Error updating user status");
+      console.error(err);
+    } finally {
+      setConfirmStatusChangeOpen(false);
+      setMenuUser(null);
+      handleMenuClose();
+    }
+  };
+
   const handleDeleteClick = () => {
     setConfirmDeleteOpen(true);
   };
@@ -126,131 +146,272 @@ const UserPage = () => {
   };
 
   return (
-    <Box sx={{ display: "flex" }}>
-      <Drawer
-        variant="permanent"
-        sx={{
-          width: drawerWidth,
-          flexShrink: 0,
-          [`& .MuiDrawer-paper`]: {
-            width: drawerWidth,
-            boxSizing: "border-box",
-            bgcolor: theme.palette.background.paper,
-          },
-        }}
-      >
-        <Toolbar>
-          <Typography variant="h6">Admin Panel</Typography>
-        </Toolbar>
-        <Divider />
-        <List>
-          {adminMenuList.map(({ text, icon, to }) => (
-            <ListItem key={text} disablePadding>
-              <ListItemButton
-                onClick={() => navigate(to)}
-                selected={location.pathname === to}
-                sx={{ "&.Mui-selected": { backgroundColor: theme.palette.action.selected } }}
-              >
-                <ListItemIcon>{icon}</ListItemIcon>
-                <ListItemText primary={text} />
-              </ListItemButton>
-            </ListItem>
-          ))}
-        </List>
-      </Drawer>
+    <>
+      <div className="flex items-center pb-4">
+        <h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">User Management<small className="block w-full  font-normal text-[13px] leading-[17px] mt-1">Manage system users and their permissions</small></h2>
+        <div className="ml-auto">
+          <button className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
+            onClick={() => {
+              setSelectedUser(null);
+              setShowModal(true);
+            }}
+          >
+            <UserPlus size={18} />
+            Add New User
+          </button>
+        </div>
+      </div>
 
-      <Box component="main" sx={{ flexGrow: 1, bgcolor: theme.palette.background.default, minHeight: "100vh" }}>
-        <AppBar position="fixed" color="inherit" sx={{ zIndex: theme.zIndex.drawer + 1 }}>
-          <Toolbar sx={{ justifyContent: "space-between" }}>
-            <IconButton>
-              <Avatar alt={user?.email || "User"} src={`https://ui-avatars.com/api/?name=${user?.email}`} />
-            </IconButton>
-            <IconButton>
-              <Bell />
-            </IconButton>
-          </Toolbar>
-        </AppBar>
+      <div className="py-4">
+        <div className="flex flex-wrap -m-2">
+          <div className="w-1/4 p-2 flex flex-col">
+            <div className="card-box">
+              <span className="icon">
+                <Users size={28} color={theme.palette.primary.main} />
+              </span>
+              <Box>
+                <Typography variant="h6">{users.length}</Typography>
+                <Typography variant="body2" className="sub-nm">
+                  Total Users
+                </Typography>
+              </Box>
+            </div>
+          </div>
 
-        <Toolbar />
-        <Box sx={{ p: 3 }}>
-          <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-            <Typography variant="h4">User Management</Typography>
-            <Button onClick={() => { setSelectedUser(null); setShowModal(true); }}>Add New User</Button>
+          <div className="w-1/4 p-2 flex flex-col">
+            <div className="card-box">
+              <span className="icon">
+                <UserCheck size={28} color={theme.palette.primary.main} />
+              </span>
+              <Box>
+                <Typography variant="h6">{users.filter((u: any) => u.isActive !== false).length}</Typography>
+                <Typography variant="body2" className="sub-nm">
+                  Active Users
+                </Typography>
+              </Box>
+            </div>
+          </div>
+
+          <div className="w-1/4 p-2 flex flex-col">
+            <div className="card-box">
+              <span className="icon">
+                <ListTodo size={28} color={theme.palette.primary.main} />                
+              </span>
+              <Box>
+                <Typography variant="h6">{roles.length}</Typography>
+                <Typography variant="body2" className="sub-nm">
+                  Available Roles
+                </Typography>
+              </Box>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="wh-box mt-4">
+        <h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-3">Admin Users List</h3>
+
+        {/* User table */}
+        {isLoading ? (
+          <div className="py-8 flex gap-2 justify-center items-center text-brand-700 text-[18px] font-semibold">
+            <CircularProgress size="24px" color="inherit" sx={{ color: 'theme(colors.brand.700)' }} /> Loading users...
+          </div>
+        ) : users.length === 0 ? (
+          <Box className="p-8 text-center">
+            <UserPlus size={48} className="mx-auto text-muted-foreground mb-4" />
+            <Typography variant="h6" className="text-muted-foreground mb-2">
+              No users found
+            </Typography>
+            <Typography variant="body2" className="text-muted-foreground mb-4">
+              Get started by adding your first user
+            </Typography>
+            <button onClick={() => { setSelectedUser(null); setShowModal(true); }} className="text-brand-700 text-[14px] font-semibold mt-3 py-1.5 px-3 rounded-md cursor-pointer outline-none bg-[var(--brand-700)]/5 hover:bg-[var(--brand-700)]/10">
+              Add First User
+            </button>
           </Box>
+        ) : (
+          <TableContainer>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableCell>
+                    Full Name
+                  </TableCell>
+                  <TableCell>
+                    Email
+                  </TableCell>
+                  <TableCell>
+                    Phone
+                  </TableCell>
+                  <TableCell>
+                    Role
+                  </TableCell>
+                  <TableCell>
+                    Status
+                  </TableCell>
+                  <TableCell align="right">
+                    Actions
+                  </TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {users.map((u: any, index: number) => (
+                  <TableRow
+                    key={u.id}
+                    className={`border-b hover:bg-muted/50 transition-colors ${index % 2 === 0 ? 'bg-background' : 'bg-muted/20'
+                      }`}
+                  >
+                    <TableCell className="!align-middle">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                          <span className="text-sm font-medium text-primary">
+                            {u?.user_metadata?.fullName?.charAt(0)?.toUpperCase() || u?.email?.charAt(0)?.toUpperCase()}
+                          </span>
+                        </div>
+                        <span className="font-medium">
+                          {u?.user_metadata?.fullName || 'N/A'}
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="!align-middle">
+                      {u?.email}
+                    </TableCell>
+                    <TableCell className="!align-middle">
+                      {u?.user_metadata?.phone || u?.phone || '-'}
+                    </TableCell>
+                    <TableCell className="!align-middle">
+                      <span className={`inline-flex items-center font-semibold ${!roles.find(role => role.id === u?.app_roles?.[0])?.name ? 'text-error-500' : 'text-brand-700'}
+  `}>
+                        {roles.find(role => role.id === u?.app_roles?.[0])?.name || 'No Role'}
+                      </span>
+                    </TableCell>
+                    <TableCell className="!align-middle">
+                      <Chip
+                        label={u.isActive !== false ? 'Active' : 'Inactive'}
+                        color={u.isActive !== false ? 'success' : 'error'}
+                        size="small"
+                      />
+                      {/* <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                        u.isActive !== false 
+                          ? 'bg-success/10 text-success' 
+                          : 'bg-destructive/10 text-destructive'
+                      }`}>
+                        {u.isActive !== false ? 'Active' : 'Inactive'}
+                      </span> */}
+                    </TableCell>
+                    <TableCell className="!align-middle" align="right">
+                      <button
+                        className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+                        onClick={(e) => handleMenuOpen(e, u)}
+                      >
+                        <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-5 dark:brightness-1 dark:invert" />
+                      </button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        )}
+      </div>
 
-          <Paper elevation={2} sx={{ p: 2 }}>
-            {isLoading ? (
-              <Typography>Loading users...</Typography>
-            ) : users.length === 0 ? (
-              <Typography color="text.secondary">No users found.</Typography>
-            ) : (
-              <table className="w-full text-left">
-                <thead>
-                  <tr className="border-b">
-                    <th className="py-2 px-4">Full Name</th>
-                    <th className="py-2 px-4">Email</th>
-                    <th className="py-2 px-4">Phone</th>
-                    <th className="py-2 px-4">Role</th>
-                    <th className="py-2 px-4 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {users.map((u: any) => (
-                    <tr key={u.id} className="border-b hover:bg-gray-50 dark:hover:bg-neutral-700">
-                      <td className="py-2 px-4">{u?.user_metadata?.fullName}</td>
-                      <td className="py-2 px-4">{u?.email}</td>
-                      <td className="py-2 px-4">{u?.user_metadata?.phone || u?.phone}</td>
-                      <td className="py-2 px-4">
-                        {
-                          roles.find(role => role.id === u?.app_roles?.[0])?.name || "-"
-                        }
-                      </td>
-                      <td className="py-2 px-4 text-right">
-                        <IconButton onClick={(e) => handleMenuOpen(e, u)}>
-                          <MoreVertical size={18} />
-                        </IconButton>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </Paper>
+      {/* Create/Update User Modal */}
+      {showModal && (
+        <CreateOrUpdateUserModal
+          onClose={() => {
+            setShowModal(false);
+            setSelectedUser(null);
+          }}
+          onSave={handleSave}
+          user={selectedUser}
+          roles={roles}
+        />
+      )}
 
-          {showModal && (
-            <CreateOrUpdateUserModal
-              onClose={() => { setShowModal(false); setSelectedUser(null); }}
-              onSave={handleSave}
-              user={selectedUser}
-              roles={roles}
-            />
-          )}
+      {/* Context Menu */}
+      <Menu
+        anchorEl={anchorEl}
+        open={Boolean(anchorEl)}
+        onClose={handleMenuClose}
+        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+        transformOrigin={{ vertical: "bottom", horizontal: "right" }}
+      >
+        <MenuItem onClick={handleEdit}>Edit User</MenuItem>
+        <MenuItem onClick={handleChangeStatus}>Change Status</MenuItem>
+        <MenuItem
+          onClick={handleDeleteClick}
+          className="danger"
+        >Delete User</MenuItem>
+      </Menu>
 
-          <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleMenuClose}>
-            <MenuItem onClick={handleEdit}>Edit</MenuItem>
-            <MenuItem onClick={handleDeleteClick}>Delete</MenuItem>
-          </Menu>
+      {/* Status Change Confirmation Dialog */}
+      <Dialog
+        open={confirmStatusChangeOpen}
+        onClose={() => setConfirmStatusChangeOpen(false)}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle className="text-foreground">
+          Confirm Status Change
+        </DialogTitle>
+        <DialogContent>
+          <Typography className="text-muted-foreground">
+            Are you sure you want to {menuUser?.isActive !== false ? 'deactivate' : 'activate'} user{' '}
+            <strong>"{menuUser?.user_metadata?.fullName || menuUser?.email}"</strong>?
+          </Typography>
+        </DialogContent>
+        <DialogActions className="gap-2 p-4">
+          <Button
+            onClick={() => setConfirmStatusChangeOpen(false)}
+            variant="outlined"
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={handleConfirmStatusChange}
+            variant="contained"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground"
+          >
+            {menuUser?.isActive !== false ? 'Deactivate' : 'Activate'} User
+          </Button>
+        </DialogActions>
+      </Dialog>
 
-          <Dialog open={confirmDeleteOpen} onClose={() => setConfirmDeleteOpen(false)}>
-            <DialogTitle>Confirm Delete</DialogTitle>
-            <DialogContent>
-              <Typography>
-                Are you sure you want to delete user "{menuUser?.user_metadata?.fullName}"?
-              </Typography>
-            </DialogContent>
-            <DialogActions>
-              <Button onClick={() => setConfirmDeleteOpen(false)} variant="outline">
-                Cancel
-              </Button>
-              <Button color="error" onClick={handleConfirmDelete}>
-                Delete
-              </Button>
-            </DialogActions>
-          </Dialog>
-        </Box>
-      </Box>
-    </Box>
+      {/* Delete Confirmation Dialog */}
+      <Dialog
+        open={confirmDeleteOpen}
+        onClose={() => setConfirmDeleteOpen(false)}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle className="text-foreground">
+          Confirm Delete
+        </DialogTitle>
+        <DialogContent>
+          <Typography className="text-muted-foreground">
+            Are you sure you want to delete user <strong>"{menuUser?.user_metadata?.fullName || menuUser?.email}"</strong>?
+            This action cannot be undone.
+          </Typography>
+        </DialogContent>
+        <DialogActions className="gap-2 p-4">
+          <Button
+            onClick={() => setConfirmDeleteOpen(false)}
+            variant="outlined"
+          >
+            Cancel
+          </Button>
+          <Button
+            color="error"
+            onClick={handleConfirmDelete}
+            variant="contained"
+            className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+          >
+            Delete User
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </>
   );
 };
 
-export default UserPage;
+export default AdminUserPage;

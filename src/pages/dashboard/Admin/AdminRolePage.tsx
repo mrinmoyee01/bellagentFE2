@@ -1,34 +1,23 @@
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/ButtonVariants";
-import { MoreVertical, Bell } from "lucide-react";
 import CreateOrUpdateRoleModal from "@/components/Admin/role/modals/CreateOrUpdateRoleModal";
 import {
-  AppBar,
-  Avatar,
   Box,
-  Divider,
-  Drawer,
-  IconButton,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  Paper,
-  Toolbar,
   Typography,
-  useTheme,
   Menu,
   MenuItem,
   Dialog,
   DialogTitle,
   DialogContent,
   DialogActions,
+  TableContainer,
+  Table,
+  TableHead,
+  TableRow,
+  TableCell,
+  TableBody,
+  CircularProgress,
 } from "@mui/material";
-import { useNavigate, useLocation } from "react-router-dom";
-import adminMenuList from "@/configs/menuConfig";
-import type { RootState } from "@/store/store";
-import { useSelector } from "react-redux";
 import {
   useGetRolesQuery,
   useCreateRoleMutation,
@@ -37,19 +26,12 @@ import {
   useGetPermissionsQuery,
 } from "@/store/api/rolePermissionApi";
 
-const drawerWidth = 240;
-
 const RolePage = () => {
-  const location = useLocation();
   const [showModal, setShowModal] = useState(false);
   const [selectedRole, setSelectedRole] = useState<any | null>(null);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [menuRole, setMenuRole] = useState<any | null>(null);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
-
-  const theme = useTheme();
-  const navigate = useNavigate();
-  const user = useSelector((st: RootState) => st.auth.user);
 
   const { data: roles = [], isLoading, refetch } = useGetRolesQuery();
   const { data: permissions = [] } = useGetPermissionsQuery();
@@ -99,7 +81,7 @@ const RolePage = () => {
       if (roleData.id) {
         const { slug, ...updatePayload } = payload;
         await updateRole({ id: String(roleData.id), changes: updatePayload }).unwrap();
-        console.log(slug)
+        console.log(slug);
       } else {
         await createRole(payload).unwrap();
       }
@@ -131,12 +113,12 @@ const RolePage = () => {
   };
 
   const handleDeleteClick = () => {
-    console.log("menuRole ==============>>>>>>>  ", menuRole)
+    console.log("menuRole ==============>>>>>>>  ", menuRole);
     setConfirmDeleteOpen(true);
   };
 
   const handleConfirmDelete = async () => {
-    console.log("menuRole 222222222  ==============>>>>>>>  ", menuRole)
+    console.log("menuRole 222222222  ==============>>>>>>>  ", menuRole);
     if (!menuRole?.id) return;
     try {
       await deleteRole(String(menuRole.id)).unwrap();
@@ -152,113 +134,83 @@ const RolePage = () => {
   };
 
   return (
-    <Box sx={{ display: "flex" }}>
-      <Drawer
-        variant="permanent"
-        sx={{
-          width: drawerWidth,
-          flexShrink: 0,
-          [`& .MuiDrawer-paper`]: {
-            width: drawerWidth,
-            boxSizing: "border-box",
-            bgcolor: theme.palette.background.paper,
-          },
-        }}
+    <>
+    <div className="flex items-center pb-4">
+      <h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">Role Management</h2>
+      <div className="ml-auto">
+        <button className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none" 
+        onClick={() => { setSelectedRole(null); setShowModal(true); }}
+        >
+          Create Role
+        </button>
+      </div>
+    </div>
+
+      <div className="wh-box mt-4">
+        <h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-3">Role Management</h3>
+        {isLoading ? (
+          <div className="py-8 flex gap-2 justify-center items-center text-brand-700 text-[18px] font-semibold">
+            <CircularProgress size="24px" color="inherit" sx={{ color: 'theme(colors.brand.700)' }}/> Loading roles...
+          </div>
+        ) : roles.length === 0 ? (
+          <Typography color="text.secondary">No roles found.</Typography>
+        ) : (
+          <TableContainer>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableCell>Role Name</TableCell>
+                  <TableCell align="right">Actions</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {roles.map((role) => (
+                  <TableRow key={role.id}>
+                    <TableCell className="!align-middle">{role.name}</TableCell>
+                    <TableCell className="!align-middle" align="right">
+                      <button
+                        className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+                        onClick={(e) => handleMenuClick(e, role)}
+                      >
+                        <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-5 dark:brightness-1 dark:invert" />
+                      </button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        )}      
+      </div>
+
+      {/* Context Menu */}
+      <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleMenuClose}
+        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+        transformOrigin={{ vertical: "bottom", horizontal: "right" }}
       >
-        <Toolbar>
-          <Typography variant="h6">Admin Panel</Typography>
-        </Toolbar>
-        <Divider />
-        <List>
-          {adminMenuList.map(({ text, icon, to }) => (
-            <ListItem key={text} disablePadding>
-              <ListItemButton
-                onClick={() => navigate(to)}
-                selected={location.pathname === to}
-                sx={{ "&.Mui-selected": { backgroundColor: theme.palette.action.selected } }}
-              >
-                <ListItemIcon>{icon}</ListItemIcon>
-                <ListItemText primary={text} />
-              </ListItemButton>
-            </ListItem>
-          ))}
-        </List>
-      </Drawer>
+        <MenuItem onClick={handleEdit}>Edit</MenuItem>
+        <MenuItem onClick={handleDeleteClick} className="danger">Delete</MenuItem>
+      </Menu>
 
-      <Box component="main" sx={{ flexGrow: 1, bgcolor: theme.palette.background.default, minHeight: "100vh" }}>
-        <AppBar position="fixed" color="inherit" sx={{ zIndex: theme.zIndex.drawer + 1 }}>
-          <Toolbar sx={{ justifyContent: "space-between" }}>
-            <IconButton>
-              <Avatar alt={user?.email || "User"} src={`https://ui-avatars.com/api/?name=${user?.email}`} />
-            </IconButton>
-            <IconButton>
-              <Bell />
-            </IconButton>
-          </Toolbar>
-        </AppBar>
-
-        <Toolbar />
-        <Box sx={{ p: 3 }}>
-          <Typography variant="h4" gutterBottom>
-            Role Management
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={confirmDeleteOpen} onClose={() => setConfirmDeleteOpen(false)}>
+        <DialogTitle>Confirm Delete</DialogTitle>
+        <DialogContent>
+          <Typography>
+            Are you sure you want to delete {menuRole?.name ? `the role "${menuRole.name}"` : "this role"}?
           </Typography>
-          <Box display="flex" justifyContent="flex-end" mb={2}>
-            <Button onClick={() => { setSelectedRole(null); setShowModal(true); }}>Create Role</Button>
-          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setConfirmDeleteOpen(false)} variant="outline">
+            Cancel
+          </Button>
+          <Button color="error" onClick={handleConfirmDelete}>
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
 
-          <Paper elevation={2} sx={{ p: 2 }}>
-            {isLoading ? (
-              <Typography>Loading roles...</Typography>
-            ) : roles.length === 0 ? (
-              <Typography color="text.secondary">No roles found.</Typography>
-            ) : (
-              <table className="w-full text-left">
-                <thead>
-                  <tr className="border-b">
-                    <th className="py-2 px-4">Role Name</th>
-                    <th className="py-2 px-4 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {roles.map((role) => (
-                    <tr key={role.id} className="border-b hover:bg-gray-50 dark:hover:bg-neutral-700">
-                      <td className="py-2 px-4">{role.name}</td>
-                      <td className="py-2 px-4 text-right">
-                        <IconButton onClick={(e) => handleMenuClick(e, role)}>
-                          <MoreVertical size={18} />
-                        </IconButton>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </Paper>
-
-          <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleMenuClose}>
-            <MenuItem onClick={handleEdit}>Edit</MenuItem>
-            <MenuItem onClick={handleDeleteClick}>Delete</MenuItem>
-          </Menu>
-
-          <Dialog open={confirmDeleteOpen} onClose={() => setConfirmDeleteOpen(false)}>
-            <DialogTitle>Confirm Delete</DialogTitle>
-            <DialogContent>
-              <Typography>
-                Are you sure you want to delete {menuRole?.name ? `the role "${menuRole.name}"` : "this role"}?
-              </Typography>
-            </DialogContent>
-            <DialogActions>
-              <Button onClick={() => setConfirmDeleteOpen(false)} variant="outline">
-                Cancel
-              </Button>
-              <Button color="error" onClick={handleConfirmDelete}>
-                Delete
-              </Button>
-            </DialogActions>
-          </Dialog>
-        </Box>
-      </Box>
-
+      {/* Create/Update Modal */}
       {showModal && (
         <CreateOrUpdateRoleModal
           onClose={() => {
@@ -270,7 +222,7 @@ const RolePage = () => {
           availablePermissions={groupedPermissions}
         />
       )}
-    </Box>
+    </>
   );
 };
 

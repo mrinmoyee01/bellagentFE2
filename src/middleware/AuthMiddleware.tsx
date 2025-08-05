@@ -18,17 +18,17 @@ interface DecodedToken {
 }
 
 const AuthMiddleware = ({
-                            requireAuth = false,
-                            redirectPath,
-                            children,
-                        }: AuthMiddlewareProps) => {
+    requireAuth = false,
+    redirectPath,
+    children,
+}: AuthMiddlewareProps) => {
     const dispatch = useDispatch();
     const location = useLocation();
 
     const user = useSelector((state: RootState) => state.auth.user);
-
     const token = useSelector((state: RootState) => state.auth.token);
     const isAuthenticatedFromSlice = useSelector((state: RootState) => state.auth.isAuthenticated);
+
     const isTokenValid = useMemo(() => {
         if (!token) return false;
         try {
@@ -41,24 +41,27 @@ const AuthMiddleware = ({
 
     const isAuthenticated = isAuthenticatedFromSlice && user && isTokenValid;
 
-    // If not authenticated or invalid token
-    if (!requireAuth && isAuthenticated) {
-        return <Navigate to={redirectPath || pagePaths.auth.login} replace />;
+    // Handle invalid/expired tokens
+    if (!isTokenValid && token) {
+        dispatch(logout());
+        return <Navigate to={pagePaths.auth.login} replace />;
     }
 
+    // Public route: redirect authenticated users
+    if (!requireAuth && isAuthenticated) {
+        return <Navigate to={redirectPath || pagePaths.dashboard.root} replace />;
+    }
+
+    // Protected route: redirect unauthenticated users
     if (requireAuth && !isAuthenticated) {
         return <Navigate to={redirectPath || pagePaths.auth.login} replace />;
     }
 
-    // Protected route: redirect if authenticated
-    if (requireAuth && isAuthenticated) {
+    // Protected route with authenticated user: check role-based paths
+    if (requireAuth && isAuthenticated && user) {
         const result = getRolePathCorrection(user.role, location.pathname);
-        if (!result.isInPath) {
-            if (result.expectedPathByRole) {
-                return <Navigate to={result.expectedPathByRole} replace />;
-            } else {
-                dispatch(logout());
-            }
+        if (!result.isInPath && result.expectedPathByRole) {
+            return <Navigate to={result.expectedPathByRole} replace />;
         }
     }
 

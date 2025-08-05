@@ -1,202 +1,123 @@
-import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
-import type { RootState } from "@/store/store";
-
+import * as React from "react";
 import {
-    Box,
-    AppBar,
-    Toolbar,
-    Drawer,
-    List,
-    ListItem,
-    ListItemButton,
-    ListItemIcon,
-    ListItemText,
-    Divider,
-    Typography,
-    IconButton,
-    Avatar,
-    Grid,
-    Paper,
-    TableContainer,
-    Table,
-    TableHead,
-    TableRow,
-    TableCell,
-    TableBody,
-    Button,
+  Box,
+  TableContainer,
+  Table,
+  TableHead,
+  TableRow,
+  TableCell,
+  TableBody,
+  Typography,
+  useTheme,
+  Chip,
 } from "@mui/material";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import { Users, ShoppingCart, Package, DollarSign } from "lucide-react";
 
-import { useTheme } from "@mui/material/styles";
-
-import {
-    Users,
-    ShoppingCart,
-    Package,
-    DollarSign,
-    Bell,
-    LogOut,
-} from "lucide-react";
-
-import adminMenuList from "@/configs/menuConfig";
-import { logout } from "@/store/slices/authSlice";
-
-const drawerWidth = 240;
 export default function AdminDashboardPage() {
-    // const dispatch = useDispatch();
-    const navigate = useNavigate();
-    const dispatch = useDispatch();
-    const user = useSelector((st: RootState) => st.auth.user);
-    const theme = useTheme();
+  const theme = useTheme();
 
-    const handleLogout = () => {
-        dispatch(logout());
-    };
+  // sample data
+  const stats = [
+    { icon: <Users size={28} color={theme.palette.primary.main} />, label: "New Users", value: "8,267" },
+    { icon: <ShoppingCart size={28} color={theme.palette.primary.main} />, label: "Total Orders", value: "200,521" },
+    { icon: <Package size={28} color={theme.palette.primary.main} />, label: "Products Sold", value: "215,542" },
+    { icon: <DollarSign size={28} color={theme.palette.primary.main} />, label: "This Month", value: "$677.89" },
+  ];
 
-    // sample data
-    const stats = [
-        { icon: <Users size={28} color={theme.palette.primary.main} />, label: "New Users", value: "8,267" },
-        { icon: <ShoppingCart size={28} color={theme.palette.primary.main} />, label: "Total Orders", value: "200,521" },
-        { icon: <Package size={28} color={theme.palette.primary.main} />, label: "Products Sold", value: "215,542" },
-        { icon: <DollarSign size={28} color={theme.palette.primary.main} />, label: "This Month", value: "$677.89" },
-    ];
+  const users = [
+    { name: "John Doe", email: "john@example.com", title: "Software Engineer", status: "Active", role: "Owner" },
+    { name: "Oscar Rhys", email: "oscar@example.com", title: "Software Engineer", status: "Active", role: "Owner" },
+  ];
 
-    const users = [
-        { name: "John Doe", email: "john@example.com", title: "Software Engineer", status: "Active", role: "Owner" },
-        { name: "Oscar Rhys", email: "oscar@example.com", title: "Software Engineer", status: "Active", role: "Owner" },
-        // ...more rows
-    ];
+  const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+  const open = Boolean(anchorEl);
+  const userDropdownClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+  const handleClose = () => setAnchorEl(null);
 
-    return (
-        <Box sx={{ display: "flex" }}>
-            {/* Sidebar */}
-            <Drawer
-                variant="permanent"
-                sx={{
-                    width: drawerWidth,
-                    flexShrink: 0,
-                    [`& .MuiDrawer-paper`]: { width: drawerWidth, boxSizing: "border-box", bgcolor: theme.palette.background.paper },
-                }}
-            >
-                <Toolbar>
-                    <Typography variant="h6" noWrap>
-                        Dynamic
-                    </Typography>
-                </Toolbar>
-                <Divider />
-                <List>
-                    {adminMenuList.map(({ text, icon, to }) => (
-                        <ListItem key={text} disablePadding>
-                            <ListItemButton onClick={() => navigate(to)}>
-                                <ListItemIcon>{icon}</ListItemIcon>
-                                <ListItemText primary={text} />
-                            </ListItemButton>
-                        </ListItem>
-                    ))}
-                </List>
+  return (
+    <>
+      <div className="flex items-center pb-4">
+        <h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">Admin Dashboard</h2>
+        {/* <div className="ml-auto"></div> */}
+      </div>
 
-
-                {/* Push logout to bottom */}
-                <Box sx={{ flexGrow: 1 }} />
-
-                <Divider />
-                {/* Logout item */}
-                <List>
-                    <ListItem disablePadding>
-                        <ListItemButton onClick={handleLogout}>
-                            <ListItemIcon>
-                                <LogOut size={20} />
-                            </ListItemIcon>
-                            <ListItemText primary="Log Out" />
-                        </ListItemButton>
-                    </ListItem>
-                </List>
-            </Drawer>
-
-            <Box component="main" sx={{ flexGrow: 1, bgcolor: theme.palette.background.default }}>
-                <AppBar position="fixed" color="inherit" sx={{ zIndex: theme.zIndex.drawer + 1 }}>
-                    <Toolbar sx={{ justifyContent: "space-between" }}>
-                        <IconButton sx={{ ml: 1 }}>
-                            <Avatar alt={user?.email || ""} src={`https://ui-avatars.com/api/?name=${user?.email}`} />
-                        </IconButton>
-                        <Box>
-                            <IconButton>
-                                <Bell />
-                            </IconButton>
-
-                        </Box>
-                    </Toolbar>
-                </AppBar>
-
-                <Toolbar />
-                <Box sx={{ p: 3 }}>
-                    <Typography variant="h4" gutterBottom>
-                        Admin Dashboard
-                    </Typography>
-                    <Grid container spacing={2}>
-                        {stats.map(({ icon, label, value }) => (
-                            <Grid key={label} size={{ xs: 12, sm: 6, md: 3 }}>
-                                <Paper
-                                    elevation={1}
-                                    sx={{ p: 2, display: "flex", alignItems: "center", gap: 2 }}
-                                >
-                                    {icon}
-                                    <Box>
-                                        <Typography variant="h6">{value}</Typography>
-                                        <Typography variant="body2" color="text.secondary">
-                                            {label}
-                                        </Typography>
-                                    </Box>
-                                </Paper>
-                            </Grid>
-                        ))}
-                    </Grid>
-
-                    {/* User table */}
-                    <Box sx={{ mt: 4 }}>
-                        <TableContainer component={Paper} elevation={1}>
-                            <Table>
-                                <TableHead>
-                                    <TableRow>
-                                        {["Name", "Email", "Title", "Status", "Role", "Actions"].map(h => (
-                                            <TableCell key={h} sx={{ fontWeight: "bold" }}>
-                                                {h}
-                                            </TableCell>
-                                        ))}
-                                    </TableRow>
-                                </TableHead>
-                                <TableBody>
-                                    {users.map((u, i) => (
-                                        <TableRow key={i}>
-                                            <TableCell>{u.name}</TableCell>
-                                            <TableCell>{u.email}</TableCell>
-                                            <TableCell>{u.title}</TableCell>
-                                            <TableCell>
-                                                <Typography
-                                                    variant="caption"
-                                                    sx={{
-                                                        px: 1,
-                                                        py: 0.5,
-                                                        bgcolor: "success.light",
-                                                        color: "success.main",
-                                                        borderRadius: 1,
-                                                    }}
-                                                >
-                                                    {u.status}
-                                                </Typography>
-                                            </TableCell>
-                                            <TableCell>{u.role}</TableCell>
-                                            <TableCell>
-                                                <Button size="small">Edit</Button>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                        </TableContainer>
-                    </Box>
+      <div className="py-4">
+        <div className="flex flex-wrap -m-2">
+          {stats.map(({ icon, label, value }) => (
+            <div key={label} className="w-1/4 p-2 flex flex-col">
+              <div className="card-box">
+                <span className="icon">{icon}</span>
+                <Box>
+                  <Typography variant="h6">{value}</Typography>
+                  <Typography variant="body2" className="sub-nm">
+                    {label}
+                  </Typography>
                 </Box>
-            </Box>
-        </Box>
-    );
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="wh-box mt-4">
+        <h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-3">Admin Dashboard</h3>
+      {/* User table */}
+        <TableContainer>
+          <Table>
+            <TableHead>
+              <TableRow>
+                {["Name", "Email", "Title", "Status", "Role", "Actions"].map((h, idx) => (
+                  <TableCell key={h} align={idx === 5 ? "right" : "left"}>
+                    {h}
+                  </TableCell>
+                ))}
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {users.map((u, i) => (
+                <TableRow key={i}>
+                  <TableCell className="!align-middle">{u.name}</TableCell>
+                  <TableCell className="!align-middle">{u.email}</TableCell>
+                  <TableCell className="!align-middle">{u.title}</TableCell>
+                  <TableCell className="!align-middle">
+                    <Chip label={u.status} color="success" size="small"/>
+                  </TableCell>
+                  <TableCell className="!align-middle">
+                    <span className="inline-flex items-center font-semibold text-brand-700">
+                      {u.role}
+                    </span>
+                  </TableCell>
+                  <TableCell className="!align-middle" align="right">
+                    <button
+                      className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+                      onClick={userDropdownClick}
+                      aria-controls={open ? "basic-menu" : undefined}
+                      aria-haspopup="true"
+                      aria-expanded={open ? "true" : undefined}
+                    >
+                      <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-5 dark:brightness-1 dark:invert" />
+                    </button>
+                    <Menu
+                      anchorEl={anchorEl}
+                      open={open}
+                      onClose={handleClose}
+                      anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+                      transformOrigin={{ vertical: "bottom", horizontal: "right" }}
+                    >
+                      <MenuItem>EDIT</MenuItem>
+                      <MenuItem className="danger">DELETE</MenuItem>
+                    </Menu>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </div>
+    </>
+  );
 }
