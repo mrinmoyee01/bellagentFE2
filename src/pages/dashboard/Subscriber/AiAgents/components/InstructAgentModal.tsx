@@ -1,4 +1,4 @@
-import { Dialog, DialogTitle, DialogContent, Tooltip, Checkbox, FormControlLabel } from "@mui/material";
+import { Dialog, DialogTitle, DialogContent, DialogActions, Tooltip, Checkbox, FormControlLabel } from "@mui/material";
 import { Info } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -104,85 +104,96 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
     const randomTooltip = (level: number) => `This is some random tip for Level ${level}.`;
 
     return (
-        <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+        <Dialog open={open} onClose={onClose} fullWidth
+            PaperProps={{
+                sx: {
+                    width: '100%',
+                    maxWidth: '700px',
+                    borderRadius: '10px',
+                },
+            }}
+        >
             <DialogTitle>Instruct your AI Agent</DialogTitle>
-            <DialogContent>
-                <form onSubmit={onFormSubmit} noValidate className="space-y-6 pt-2">
-                    {/* Threshold Block */}
-                    <div>
-                        <div className="w-full px-4 py-2 border rounded bg-white dark:bg-neutral-700 text-sm leading-relaxed">
-                            <pre className="whitespace-pre-wrap break-words overflow-x-auto">
-                                {promptPart1}{" "}
-                                <input type="text" {...register("threshold")} className="inline w-12 px-1 mx-1 border rounded text-sm" />{" "}
-                                {promptPart2}
-                            </pre>
+            <DialogContent className="flex flex-col">
+                <form onSubmit={onFormSubmit} noValidate className="space-y-6 pt-2 flex flex-col flex-1 max-h-full overflow-hidden -mr-2">
+                    <div className="flex flex-col flex-1 overflow-auto pr-2">
+                        {/* Threshold Block */}
+                        <div className="mb-4">
+                            <div className="w-full px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <pre className="whitespace-pre-wrap break-words overflow-x-auto max-h-100 text-[15px] leading-[24px]">
+                                    {promptPart1}{" "}
+                                    <input type="text" {...register("threshold")} className="inline w-16 px-2 py-0.5 mx-1 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />{" "}
+                                    {promptPart2}
+                                </pre>
+                            </div>
+                            {errors.threshold && <p className="text-red-500 text-sm mt-1">{errors.threshold.message}</p>}
                         </div>
-                        {errors.threshold && <p className="text-red-500 text-sm mt-1">{errors.threshold.message}</p>}
-                    </div>
 
-                    {/* Level 1 */}
-                    <div className="flex items-center space-x-2">
-                        <FormControlLabel
-                            control={<Checkbox checked={showLevel1} onChange={(e) => setShowLevel1(e.target.checked)} />}
-                            label={
-                                <div className="flex items-center space-x-1">
-                                    <span>Level 1</span>
-                                    <Tooltip title={randomTooltip(1)}>
-                                        <Info size={16} />
-                                    </Tooltip>
+                        {/* Level 1 */}
+                        <div className="mb-4 flex flex-col">
+                            <FormControlLabel
+                                control={<Checkbox checked={showLevel1} onChange={(e) => setShowLevel1(e.target.checked)} className="dark:[&>svg]:!fill-gray-200 dark:[&.Mui-checked>svg]:!fill-[var(--brand-500)]"/>}
+                                label={
+                                    <div className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-white font-medium mb-1">
+                                        <span>Level 1</span>
+                                        <Tooltip title={randomTooltip(1)}>
+                                            <Info size={16} />
+                                        </Tooltip>
+                                    </div>
+                                }
+                            />
+                            {showLevel1 && (
+                                <div>
+                                    <input type="text" {...register("level1")} placeholder="Type Level 1..." className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
                                 </div>
-                            }
-                        />
-                    </div>
-                    {showLevel1 && (
-                        <div>
-                            <input type="text" {...register("level1")} placeholder="Type Level 1..." className="w-full px-3 py-2 border rounded" />
+                            )}
                         </div>
-                    )}
 
-                    {/* Level 2 */}
-                    <div className="flex items-center space-x-2">
-                        <FormControlLabel
-                            control={<Checkbox checked={showLevel2} onChange={(e) => setShowLevel2(e.target.checked)} />}
-                            label={
-                                <div className="flex items-center space-x-1">
-                                    <span>Level 2</span>
-                                    <Tooltip title={randomTooltip(2)}>
-                                        <Info size={16} />
-                                    </Tooltip>
+                        {/* Level 2 */}
+                        <div className="mb-4 flex flex-col">
+                            <FormControlLabel
+                                control={<Checkbox checked={showLevel2} onChange={(e) => setShowLevel2(e.target.checked)} className="dark:[&>svg]:!fill-gray-200 dark:[&.Mui-checked>svg]:!fill-[var(--brand-500)]"/>}
+                                label={
+                                    <div className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-white font-medium mb-1">
+                                        <span>Level 2</span>
+                                        <Tooltip title={randomTooltip(2)}>
+                                            <Info size={16} />
+                                        </Tooltip>
+                                    </div>
+                                }
+                            />
+                            {showLevel2 && (
+                                <div>
+                                    <input type="text" {...register("level2")} placeholder="Type Level 2..." className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
                                 </div>
-                            }
-                        />
-                    </div>
-                    {showLevel2 && (
-                        <div>
-                            <input type="text" {...register("level2")} placeholder="Type Level 2..." className="w-full px-3 py-2 border rounded" />
+                            )}
                         </div>
-                    )}
 
-                    {/* Level 3 */}
-                    <div className="flex items-center space-x-2">
-                        <FormControlLabel
-                            control={<Checkbox checked={showLevel3} onChange={(e) => setShowLevel3(e.target.checked)} />}
-                            label={
-                                <div className="flex items-center space-x-1">
-                                    <span>Level 3</span>
-                                    <Tooltip title={randomTooltip(3)}>
-                                        <Info size={16} />
-                                    </Tooltip>
+                        {/* Level 3 */}
+                        <div className="mb-4 flex flex-col">
+                            <FormControlLabel
+                                control={<Checkbox checked={showLevel3} onChange={(e) => setShowLevel3(e.target.checked)} className="dark:[&>svg]:!fill-gray-200 dark:[&.Mui-checked>svg]:!fill-[var(--brand-500)]"/>}
+                                label={
+                                    <div className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-white font-medium mb-1">
+                                        <span>Level 3</span>
+                                        <Tooltip title={randomTooltip(3)}>
+                                            <Info size={16} />
+                                        </Tooltip>
+                                    </div>
+                                }
+                            />
+                            {showLevel3 && (
+                                <div>
+                                    <input type="text" {...register("level3")} placeholder="Type Level 3..." className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
                                 </div>
-                            }
-                        />
-                    </div>
-                    {showLevel3 && (
-                        <div>
-                            <input type="text" {...register("level3")} placeholder="Type Level 3..." className="w-full px-3 py-2 border rounded" />
+                            )}
                         </div>
-                    )}
-
-                    <button type="submit" disabled={isSubmitting || submitting} className="w-full py-2 bg-brand-600 text-white rounded">
-                        {isSubmitting || submitting ? "Saving…" : "Save"}
-                    </button>
+                    </div>
+                    <div className="flex justify-center">
+                        <button type="submit" disabled={isSubmitting || submitting} className="w-full max-w-73 py-2 px-4 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">
+                            {isSubmitting || submitting ? "Saving…" : "Save"}
+                        </button>
+                    </div>
                 </form>
             </DialogContent>
         </Dialog>
