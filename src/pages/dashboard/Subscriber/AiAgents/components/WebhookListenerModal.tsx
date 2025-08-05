@@ -37,7 +37,8 @@ export const WebhookListenerModal: React.FC<ModalProps> = ({ open, onClose, onSu
                     maxWidth: "598px",
                     borderRadius: "10px",
                 },
-            }}>
+            }}
+        >
             <DialogTitle>Webhook listener</DialogTitle>
             <DialogContent>
                 {/* Static URL Display */}
@@ -69,7 +70,8 @@ export const WebhookListenerModal: React.FC<ModalProps> = ({ open, onClose, onSu
                     <button
                         onClick={handleNext}
                         disabled={submitting}
-                        className="w-full max-w-73 py-2 px-4 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">
+                        className="w-full max-w-73 py-2 px-4 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
+                    >
                         {submitting ? "Processing ..." : "Next"}
                     </button>
                 </div>
