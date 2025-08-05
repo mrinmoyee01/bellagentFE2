@@ -1,9 +1,5 @@
-import React from 'react'
-
 const settingPage = () => {
-  return (
-    <div>settingPage</div>
-  )
-}
+    return <div>settingPage</div>;
+};
 
-export default settingPage
+export default settingPage;
