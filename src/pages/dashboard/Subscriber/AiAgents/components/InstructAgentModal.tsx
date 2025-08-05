@@ -111,9 +111,9 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
                     {/* Threshold Block */}
                     <div>
                         <div className="w-full px-4 py-2 border rounded bg-white dark:bg-neutral-700 text-sm leading-relaxed">
-                            <pre>
+                            <pre className="whitespace-pre-wrap break-words overflow-x-auto">
                                 {promptPart1}{" "}
-                                <input type="text" {...register("threshold")} className="inline w-12 px-1 mx-1 border rounded text-sm" />
+                                <input type="text" {...register("threshold")} className="inline w-12 px-1 mx-1 border rounded text-sm" />{" "}
                                 {promptPart2}
                             </pre>
                         </div>
