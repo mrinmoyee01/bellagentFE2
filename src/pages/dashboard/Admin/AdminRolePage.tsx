@@ -135,8 +135,8 @@ const RolePage = () => {
 
   return (
     <>
-    <div className="flex items-center border-b-1 border-b-gray-200 pb-5">
-      <h2 className="text-gray-900 text-lg font-semibold pr-4">Role Management</h2>
+    <div className="flex items-center pb-4">
+      <h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">Role Management</h2>
       <div className="ml-auto">
         <button className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none" 
         onClick={() => { setSelectedRole(null); setShowModal(true); }}
@@ -146,8 +146,9 @@ const RolePage = () => {
       </div>
     </div>
 
-    <Box className="mt-4">
-      {isLoading ? (
+      <div className="wh-box mt-4">
+        <h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-3">Role Management</h3>
+        {isLoading ? (
           <div className="py-8 flex gap-2 justify-center items-center text-brand-700 text-[18px] font-semibold">
             <CircularProgress size="24px" color="inherit" sx={{ color: 'theme(colors.brand.700)' }}/> Loading roles...
           </div>
@@ -180,7 +181,7 @@ const RolePage = () => {
             </Table>
           </TableContainer>
         )}      
-    </Box>
+      </div>
 
       {/* Context Menu */}
       <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleMenuClose}

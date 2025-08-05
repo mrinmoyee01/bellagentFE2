@@ -145,8 +145,8 @@ const AdminUserPage = () => {
 
   return (
     <>
-      <div className="flex items-center border-b-1 border-b-gray-200 pb-5">
-        <h2 className="text-gray-900 text-lg font-semibold pr-4">User Management<small className="block w-full  font-normal text-[13px] leading-[17px] mt-1">Manage system users and their permissions</small></h2>
+      <div className="flex items-center pb-4">
+        <h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">User Management<small className="block w-full  font-normal text-[13px] leading-[17px] mt-1">Manage system users and their permissions</small></h2>
         <div className="ml-auto">
           <button className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
             onClick={() => {
@@ -160,7 +160,7 @@ const AdminUserPage = () => {
         </div>
       </div>
 
-      <div className="mt-4">
+      <div className="py-4">
         <div className="flex flex-wrap -m-2">
           <div className="w-1/4 p-2 flex flex-col">
             <div className="flex items-start border border-[var(--brand-700)]/20 shadow-sm rounded-md p-4 gap-3 bg-[var(--brand-600)]/5">
@@ -200,12 +200,10 @@ const AdminUserPage = () => {
         </div>
       </div>
 
-      {/* User table */}
-      <Box className="mt-8">
-        <div className="flex items-center pb-2">
-          <h2 className="text-gray-900 text-lg font-semibold pr-4">Users List</h2>
-        </div>
+      <div className="wh-box mt-4">
+        <h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-3">Admin Users List</h3>
 
+        {/* User table */}
         {isLoading ? (
           <div className="py-8 flex gap-2 justify-center items-center text-brand-700 text-[18px] font-semibold">
             <CircularProgress size="24px" color="inherit" sx={{ color: 'theme(colors.brand.700)' }} /> Loading users...
@@ -307,7 +305,7 @@ const AdminUserPage = () => {
             </Table>
           </TableContainer>
         )}
-      </Box>
+      </div>
 
       {/* Create/Update User Modal */}
       {showModal && (

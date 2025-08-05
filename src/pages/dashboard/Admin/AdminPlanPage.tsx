@@ -33,13 +33,12 @@ const AdminSubscriberPage = () => {
 
   return (
     <>
-      <div className="flex items-center border-b-1 border-b-gray-200 pb-5">
-        <h2 className="text-gray-900 text-lg font-semibold pr-4">Subscriber Management<small className="block w-full  font-normal text-[13px] leading-[17px] mt-1">Monitor and manage your subscriber base, track growth metrics, and analyze engagement patterns.</small></h2>
+      <div className="flex items-center pb-4">
+        <h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">Subscriber Management<small className="block w-full  font-normal text-[13px] leading-[17px] mt-1">Monitor and manage your subscriber base, track growth metrics, and analyze engagement patterns.</small></h2>
         {/* <div className="ml-auto"></div> */}
       </div>
-
-      <div className="mt-4">
-        {/* Stats */}
+      {/* Stats */}
+      <div className="py-4">
         <div className="flex flex-wrap -m-2">
           {subscriberStats.map((stat, index) => (
             <div key={index} className="w-1/4 p-2 flex flex-col">
@@ -58,10 +57,12 @@ const AdminSubscriberPage = () => {
             </div>
           ))}
         </div>
+      </div>
 
-        <div className="mt-4 flex">
+      <div className="mt-4">
+        <div className="flex">
           <div className="w-3/4 pr-6">
-            <div className="border border-gray-200 dark:border-gray-700 rounded-[10px] p-4 min-h-50 h-full">
+            <div className="wh-box min-h-50 h-full">
               <div className="py-15 flex flex-col flex-1 items-center justify-center text-center max-w-140 mx-auto">
                 <h2 className="text-brand-700 text-[20px] leading-[26px] font-bold text-brand-700">Subscriber Activity</h2>
                 <p className="text-gray-800 text-[15px] leading-[20px] mt-2">Subscriber activity chart and analytics will be displayed here.</p>
@@ -70,8 +71,8 @@ const AdminSubscriberPage = () => {
             </div>
           </div> 
           <div className="w-1/4">
-            <div className="border border-gray-200 dark:border-gray-700 rounded-[10px] p-4 min-h-50 h-full">
-              <h2 className="text-gray-900 text-lg font-semibold">Recent Activity<small className="block w-full  font-normal text-[13px] leading-[17px] mt-1">Latest subscriber actions and engagement metrics.</small></h2>
+            <div className="wh-box min-h-50 h-full">
+              <h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-3">Recent Activity<small className="block w-full  font-normal text-[13px] leading-[17px] mt-0.5">Latest subscriber actions and engagement metrics.</small></h3>
 
               <div className="flex flex-col mt-6 relative
                 before:absolute before:top-0.75 before:left-1 before:w-0.5 before:h-full before:border-l before:border-gray-200

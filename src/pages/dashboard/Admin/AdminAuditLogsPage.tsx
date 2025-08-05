@@ -20,12 +20,13 @@ const AuditLogsPage = () => {
 
   return (
     <>
-      <div className="flex items-center border-b-1 border-b-gray-200 pb-5">
-        <h2 className="text-gray-900 text-lg font-semibold pr-4">Audit Logs</h2>
+      <div className="flex items-center pb-4">
+        <h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">Audit Logs</h2>
         {/* <div className="ml-auto"></div> */}
       </div>
 
-      <div className="mt-4">
+      <div className="wh-box mt-4">
+        <h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-3">Audit Logs</h3>
         {auditLogs.length === 0 ? (
           <Typography color="text.secondary">No audit logs found.</Typography>
         ) : (

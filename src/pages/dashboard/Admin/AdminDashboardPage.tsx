@@ -40,17 +40,17 @@ export default function AdminDashboardPage() {
 
   return (
     <>
-      <div className="flex items-center border-b-1 border-b-gray-200 pb-5">
-        <h2 className="text-gray-900 text-lg font-semibold pr-4">Admin Dashboard</h2>
+      <div className="flex items-center pb-4">
+        <h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">Admin Dashboard</h2>
         {/* <div className="ml-auto"></div> */}
       </div>
 
-      <div className="mt-4">
+      <div className="py-4">
         <div className="flex flex-wrap -m-2">
           {stats.map(({ icon, label, value }) => (
             <div key={label} className="w-1/4 p-2 flex flex-col">
-              <div className="flex items-start border border-[var(--brand-700)]/20 shadow-sm rounded-md p-4 gap-3 bg-[var(--brand-600)]/5">
-                <span className="inline-flex justify-center items-center bg-[var(--brand-600)]/10 w-12 h-12 rounded-full">{icon}</span>
+              <div className="card-box">
+                <span className="icon">{icon}</span>
                 <Box>
                   <Typography variant="h6" className="!font-bold !text-gray-900 !text-[22px] !leading-[28px]">{value}</Typography>
                   <Typography variant="body2" className="!text-[12px] !font-semibold !text-[var(--brand-600)] !mt-1">
@@ -63,8 +63,9 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
+      <div className="wh-box mt-4">
+        <h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-3">Admin Dashboard</h3>
       {/* User table */}
-      <div className="mt-4">
         <TableContainer>
           <Table>
             <TableHead>

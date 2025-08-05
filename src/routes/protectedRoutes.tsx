@@ -103,6 +103,14 @@ export const protectedRoutes: RouteObject[] = [
                         ),
                     },
                     {
+                        path: "user-subscription-details",
+                        element: lazyLoader(
+                            () => import("@/pages/dashboard/Admin/AdminUserSubscriptionDetailsPage"),
+                            (Comp: React.ComponentType<any>) =>
+                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        )
+                    },
+                    {
                         path: "plans",
                         element: lazyLoader(
                             () => import("@/pages/dashboard/Admin/AdminPlanPage"),

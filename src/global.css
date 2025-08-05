@@ -882,7 +882,7 @@ html.light {
     @apply !border-separate !border-spacing-y-[8px] w-full;
 }
 .MuiTable-root:not(.default) .MuiTableRow-head .MuiTableCell-head{
-    @apply bg-[var(--brand-600)] text-white text-sm font-semibold border-0;
+    @apply bg-[var(--brand-600)] text-white text-sm font-semibold border-0 px-3 py-4;
 }
 .MuiTable-root:not(.default) .MuiTableRow-head .MuiTableCell-head:first-child{
     @apply rounded-tl-[10px] rounded-bl-[10px];
@@ -895,7 +895,7 @@ html.light {
     @apply border-1 border-gray-300 rounded-[10px] align-top;
 }
 .MuiTable-root:not(.default) .MuiTableRow-root .MuiTableCell-body{
-    @apply text-gray-500 dark:text-white text-sm font-medium border-1 border-gray-300 dark:border-gray-600;
+    @apply text-gray-500 dark:text-white text-sm font-medium border-1 border-gray-300 dark:border-gray-600 px-3 py-3.5;
 }
 .MuiTable-root:not(.default) .MuiTableRow-root .MuiTableCell-body:not(:first-child){
     @apply border-l-0;
@@ -962,4 +962,14 @@ html.light {
     word-wrap: break-word;
     word-break: break-word;
 	    white-space: normal;
+}
+
+.wh-box{
+    @apply bg-white dark:bg-gray-800 shadow-[0_4px_26px_0_rgba(0,0,0,0.05)] rounded-[10px] px-5 py-4;
+}
+.card-box{
+    @apply bg-white dark:bg-gray-800 flex items-start rounded-[10px] border border-[var(--brand-500)]/40 dark:border-[var(--brand-500)]/50 p-4 gap-3;
+}
+.card-box .icon{
+    @apply inline-flex justify-center items-center bg-[var(--brand-600)]/10 bg-white/10 w-12 h-12 rounded-full;
 }
