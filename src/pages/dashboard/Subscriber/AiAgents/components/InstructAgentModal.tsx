@@ -122,7 +122,7 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
                             <div className="w-full px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                                 <pre className="whitespace-pre-wrap break-words overflow-x-auto max-h-100 text-[15px] leading-[24px]">
                                     {promptPart1}{" "}
-                                    <input type="text" {...register("threshold")} className="inline w-12 px-1 mx-1  border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />{" "}
+                                    <input type="text" {...register("threshold")} className="inline w-16 px-2 py-0.5 mx-1 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />{" "}
                                     {promptPart2}
                                 </pre>
                             </div>
