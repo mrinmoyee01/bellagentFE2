@@ -16,7 +16,16 @@ export const SubscriberOutlet = () => {
         isLoading,
         error
     } = useGetMeQuery(undefined, {
-        skip: !token,
+        skip: !token || !token.trim(),
+    });
+
+    // Debug logging
+    console.log('SubscriberOutlet Debug:', {
+        token: token ? `${token.substring(0, 20)}...` : null,
+        response,
+        isLoading,
+        error,
+        hasCheckedAuth
     });
 
     useEffect(() => {
@@ -26,8 +35,8 @@ export const SubscriberOutlet = () => {
         }
 
         if (response && !hasCheckedAuth) {
-            const success = (response as any)?.success;
-            const user = (response as any)?.data?.user;
+            const success = response.success;
+            const user = response.data;
             const status = (response as any)?.meta?.error?.status;
 
             setHasCheckedAuth(true);
@@ -42,7 +51,7 @@ export const SubscriberOutlet = () => {
             // Handle successful response
             if (success && user) {
                 // Check if admin user accidentally ended up here
-                if ((user.isAdmin || user.role === 'admin')) {
+                if ((user.role === 'admin')) {
                     console.log('Admin user detected, redirecting to admin dashboard');
                     navigate('/dashboard/admin', { replace: true });
                     return;

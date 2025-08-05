@@ -10,13 +10,44 @@ export const AdminOutlet = () => {
     const navigate = useNavigate();
     const token = useSelector((state: RootState) => state.auth.token);
     const [hasCheckedAuth, setHasCheckedAuth] = useState(false);
+    const [shouldSkipQuery, setShouldSkipQuery] = useState(true);
+
+    // Only enable the query after a brief delay to ensure token is properly loaded
+    useEffect(() => {
+        if (token && token.trim()) {
+            const timer = setTimeout(() => {
+                setShouldSkipQuery(false);
+            }, 100); // Small delay to ensure token is properly set
+            return () => clearTimeout(timer);
+        } else {
+            setShouldSkipQuery(true);
+        }
+    }, [token]);
 
     const {
         data: response,
         isLoading,
         error
     } = useGetMeQuery(undefined, {
-        skip: !token,
+        skip: shouldSkipQuery,
+    });
+
+    // Debug logging
+    console.log('AdminOutlet Debug:', {
+        token: token ? `${token.substring(0, 20)}...` : null,
+        tokenDecoded: token ? (() => {
+            try {
+                const decoded = JSON.parse(atob(token.split('.')[1]));
+                return { role: decoded.role, exp: new Date(decoded.exp * 1000), sub: decoded.sub };
+            } catch (e) {
+                return 'Invalid token';
+            }
+        })() : null,
+        response,
+        isLoading,
+        error,
+        hasCheckedAuth,
+        shouldSkipQuery
     });
 
     useEffect(() => {

@@ -21,6 +21,10 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
     baseUrl,
     prepareHeaders: (headers, { getState }) => {
       const token = (getState() as any)?.auth?.token;
+      console.log('prepareHeaders Debug:', {
+        token: token ? `${token.substring(0, 20)}...` : null,
+        hasToken: !!token
+      });
       if (token) headers.set('Authorization', `Bearer ${token}`);
       return headers;
     },
@@ -44,6 +48,13 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
     // Error handling
     if ('error' in result) {
       const err = result.error as FetchBaseQueryError & { data?: any };
+      console.log('API Error Debug:', {
+        status: err.status,
+        data: err.data,
+        error: err,
+        url: typeof realArgs === 'string' ? realArgs : (realArgs as any)?.url
+      });
+      
       const message =
         err.data && typeof err.data === "object" && "message" in err.data
           ? (err.data as any).message
@@ -52,8 +63,12 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
             : "An unexpected error occurred";
 
       if (logUserOutOn401 && err.status === 401) {
+        console.log('Logging out due to 401 error');
         await cookieStorage.removeItem('auth');
         api.dispatch(logout());
+      }
+      if (err.status === 403) {
+        console.log('403 Forbidden Error:', err.data);
       }
       if (message) toast.error(message);
     }
