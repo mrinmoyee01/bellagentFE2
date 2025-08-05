@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Dialog, DialogTitle, DialogContent } from "@mui/material";
 import { Copy } from "lucide-react";
+import { toast } from "react-toastify";
 
 interface ModalProps {
     open: boolean;
@@ -20,10 +21,14 @@ export const WebhookListenerModal: React.FC<ModalProps> = ({ open, onClose, onSu
 }`;
 
     const copyUrl = () => {
-        if (webhookLink) navigator.clipboard.writeText(webhookLink);
+        if (webhookLink) {
+            navigator.clipboard.writeText(webhookLink);
+            toast.success("URL copied successfully");
+        }
     };
     const copyPayload = () => {
         navigator.clipboard.writeText(payloadString);
+        toast.success("Payload copied successfully");
     };
 
     // Handler for Next button click
