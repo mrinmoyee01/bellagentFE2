@@ -91,12 +91,12 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
     const onFormSubmit = handleSubmit((data) => {
         setSubmitting(true);
 
-        const prompt = `${promptPart1} ${data.threshold} ${promptPart2}`;
-
         const payload: ModalResponse = { threshold: data.threshold };
         if (showLevel1 && data.level1?.trim()) payload.level1 = data.level1.trim();
         if (showLevel2 && data.level2?.trim()) payload.level2 = data.level2.trim();
         if (showLevel3 && data.level3?.trim()) payload.level3 = data.level3.trim();
+
+        const prompt = `${promptPart1} ${data.threshold} ${promptPart2}`;
         onSubmit(payload, prompt);
         setSubmitting(false);
     });
