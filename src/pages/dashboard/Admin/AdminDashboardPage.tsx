@@ -52,8 +52,8 @@ export default function AdminDashboardPage() {
               <div className="card-box">
                 <span className="icon">{icon}</span>
                 <Box>
-                  <Typography variant="h6" className="!font-bold !text-gray-900 !text-[22px] !leading-[28px]">{value}</Typography>
-                  <Typography variant="body2" className="!text-[12px] !font-semibold !text-[var(--brand-600)] !mt-1">
+                  <Typography variant="h6">{value}</Typography>
+                  <Typography variant="body2" className="sub-nm">
                     {label}
                   </Typography>
                 </Box>

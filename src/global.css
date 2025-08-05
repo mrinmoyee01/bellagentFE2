@@ -965,11 +965,20 @@ html.light {
 }
 
 .wh-box{
-    @apply bg-white dark:bg-gray-800 shadow-[0_4px_26px_0_rgba(0,0,0,0.05)] rounded-[10px] px-5 py-4;
+    @apply bg-white dark:bg-gray-950/50 shadow-[0_4px_26px_0_rgba(0,0,0,0.05)] rounded-[10px] px-5 py-4;
 }
 .card-box{
-    @apply bg-white dark:bg-gray-800 flex items-start rounded-[10px] border border-[var(--brand-500)]/40 dark:border-[var(--brand-500)]/50 p-4 gap-3;
+    @apply bg-white dark:bg-gray-950/50 flex items-start rounded-[10px] border border-[var(--brand-500)]/40 p-4 gap-3;
 }
 .card-box .icon{
-    @apply inline-flex justify-center items-center bg-[var(--brand-600)]/10 bg-white/10 w-12 h-12 rounded-full;
+    @apply inline-flex justify-center items-center bg-[var(--brand-600)]/10 dark:bg-white/10 w-12 h-12 rounded-full;
+}
+.card-box h6{
+    @apply !font-bold !text-gray-900 dark:!text-gray-200 !text-[22px] !leading-[28px];
+}
+.card-box .sub-nm{
+    @apply !text-[12px] !font-semibold !text-[var(--brand-600)] !mt-1;
+}
+.card-box .sub-sub-nm{
+    @apply !text-[12px] !font-semibold !text-gray-800 dark:!text-gray-300 !mt-1;
 }

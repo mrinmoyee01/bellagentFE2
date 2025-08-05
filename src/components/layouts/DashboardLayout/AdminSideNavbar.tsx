@@ -8,7 +8,6 @@ import { logout } from "@/store/slices/authSlice";
 
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
-import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 
 interface AdminLayoutProps {    
     children: ReactNode;
@@ -54,7 +53,7 @@ const AdminLayout = ({ children, showLogout = true }: AdminLayoutProps) => {
                                 className="max-w-[140px] hidden dark:block"
                             />
                         </Link>
-                        <ThemeSwitcher2/>
+                        {/* <ThemeSwitcher2/> */}
                     </div>
                 </div>
                 {/* MENU */}
@@ -134,7 +133,7 @@ const AdminLayout = ({ children, showLogout = true }: AdminLayoutProps) => {
             
 
             {/* Main Content Area */}
-            <main className="w-full max-h-screen overflow-auto px-8 py-6 flex flex-col bg-[#FBFAFF] dark:bg-gray-900">
+            <main className="w-full max-h-screen overflow-auto px-8 py-6 flex flex-col">
                 {children}
             </main>
         </div>

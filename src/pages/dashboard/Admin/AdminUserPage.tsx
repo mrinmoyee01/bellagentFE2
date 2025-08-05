@@ -16,9 +16,10 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  CircularProgress
+  CircularProgress,
+  useTheme,
 } from "@mui/material";
-import { UserPlus } from "lucide-react";
+import { UserPlus, Users, UserCheck, ListTodo } from "lucide-react";
 import {
   useGetUsersQuery,
   useCreateUserMutation,
@@ -29,6 +30,7 @@ import { useGetRolesQuery } from "@/store/api/rolePermissionApi";
 import CreateOrUpdateUserModal from "@/components/Admin/user/modals/CreateOrUpdateUserModal";
 
 const AdminUserPage = () => {
+  const theme = useTheme();
 
   const [showModal, setShowModal] = useState(false);
   const [selectedUser, setSelectedUser] = useState<any | null>(null);
@@ -163,11 +165,13 @@ const AdminUserPage = () => {
       <div className="py-4">
         <div className="flex flex-wrap -m-2">
           <div className="w-1/4 p-2 flex flex-col">
-            <div className="flex items-start border border-[var(--brand-700)]/20 shadow-sm rounded-md p-4 gap-3 bg-[var(--brand-600)]/5">
-              {/* <span className="inline-flex justify-center items-center bg-[var(--brand-600)]/10 w-12 h-12 rounded-full">{icon}</span> */}
+            <div className="card-box">
+              <span className="icon">
+                <Users size={28} color={theme.palette.primary.main} />
+              </span>
               <Box>
-                <Typography variant="h6" className="!font-bold !text-gray-900 !text-[22px] !leading-[28px]">{users.length}</Typography>
-                <Typography variant="body2" className="!text-[12px] !font-semibold !text-[var(--brand-600)] !mt-1">
+                <Typography variant="h6">{users.length}</Typography>
+                <Typography variant="body2" className="sub-nm">
                   Total Users
                 </Typography>
               </Box>
@@ -175,11 +179,13 @@ const AdminUserPage = () => {
           </div>
 
           <div className="w-1/4 p-2 flex flex-col">
-            <div className="flex items-start border border-[var(--brand-700)]/20 shadow-sm rounded-md p-4 gap-3 bg-[var(--brand-600)]/5">
-              {/* <span className="inline-flex justify-center items-center bg-[var(--brand-600)]/10 w-12 h-12 rounded-full">{icon}</span> */}
+            <div className="card-box">
+              <span className="icon">
+                <UserCheck size={28} color={theme.palette.primary.main} />
+              </span>
               <Box>
-                <Typography variant="h6" className="!font-bold !text-gray-900 !text-[22px] !leading-[28px]">{users.filter((u: any) => u.isActive !== false).length}</Typography>
-                <Typography variant="body2" className="!text-[12px] !font-semibold !text-[var(--brand-600)] !mt-1">
+                <Typography variant="h6">{users.filter((u: any) => u.isActive !== false).length}</Typography>
+                <Typography variant="body2" className="sub-nm">
                   Active Users
                 </Typography>
               </Box>
@@ -187,11 +193,13 @@ const AdminUserPage = () => {
           </div>
 
           <div className="w-1/4 p-2 flex flex-col">
-            <div className="flex items-start border border-[var(--brand-700)]/20 shadow-sm rounded-md p-4 gap-3 bg-[var(--brand-600)]/5">
-              {/* <span className="inline-flex justify-center items-center bg-[var(--brand-600)]/10 w-12 h-12 rounded-full">{icon}</span> */}
+            <div className="card-box">
+              <span className="icon">
+                <ListTodo size={28} color={theme.palette.primary.main} />                
+              </span>
               <Box>
-                <Typography variant="h6" className="!font-bold !text-gray-900 !text-[22px] !leading-[28px]">{roles.length}</Typography>
-                <Typography variant="body2" className="!text-[12px] !font-semibold !text-[var(--brand-600)] !mt-1">
+                <Typography variant="h6">{roles.length}</Typography>
+                <Typography variant="body2" className="sub-nm">
                   Available Roles
                 </Typography>
               </Box>
