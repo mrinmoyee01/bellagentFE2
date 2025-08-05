@@ -64,7 +64,20 @@ export const WebhookListenerModal: React.FC<ModalProps> = ({ open, onClose, onSu
                             disabled
                             className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none"
                         />
-                        <button type="button" onClick={copyUrl} className="absolute top-2 right-2 p-1">
+                        <button
+                            type="button"
+                            onClick={copyUrl}
+                            className="
+                                absolute top-2 right-2
+                                p-1.5
+                                bg-gray-100 dark:bg-gray-700
+                                border border-gray-300 dark:border-gray-600
+                                rounded-full
+                                hover:bg-gray-200 dark:hover:bg-gray-600
+                                transition
+                            "
+                            title="Copy URL"
+                        >
                             <Copy size={16} className="text-gray-500 hover:text-gray-700" />
                         </button>
                     </div>
@@ -81,7 +94,20 @@ export const WebhookListenerModal: React.FC<ModalProps> = ({ open, onClose, onSu
                             rows={5}
                             className="w-full px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                         />
-                        <button type="button" onClick={copyPayload} className="absolute top-2 right-2 p-1">
+                        <button
+                            type="button"
+                            onClick={copyPayload}
+                            className="
+                                absolute top-2 right-2
+                                p-1.5
+                                bg-gray-100 dark:bg-gray-700
+                                border border-gray-300 dark:border-gray-600
+                                rounded-full
+                                hover:bg-gray-200 dark:hover:bg-gray-600
+                                transition
+                            "
+                            title="Copy Payload"
+                        >
                             <Copy size={16} className="text-gray-500 hover:text-gray-700" />
                         </button>
                     </div>
