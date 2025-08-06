@@ -67,7 +67,7 @@ const AddHelpDialog = ({ open, onClose, onSubmit, submitting }: AddHelpDialogPro
                             Message <span className="text-red-500">*</span>
                         </label>
                         <textarea
-                            {...register('message', { required: 'Description is required' })}
+                            {...register('message', { required: 'Message is required' })}
                             placeholder="Leave us a message..."
                             className="w-full min-h-[120px] px-4 py-2 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                         />

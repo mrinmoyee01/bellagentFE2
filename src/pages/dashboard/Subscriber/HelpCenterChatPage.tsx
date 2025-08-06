@@ -113,9 +113,11 @@ const HelpCenterChatPage = () => {
                 }}
               ></textarea>
               <button
-                className="absolute top-0 right-1 p-2 cursor-pointer outline-none"
+                className={`absolute top-0 right-1 p-2 outline-none ${
+                    isSending || inputValue.trim().length === 0 ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
+                }`}
                 onClick={handleSend}
-                disabled={isSending}
+                disabled={isSending || inputValue.trim().length === 0}
               >
                 <img src="/images/icons/send-icon.svg" alt="Send" className="w-6 h-auto" />
               </button>
