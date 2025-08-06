@@ -1,10 +1,12 @@
 import React, { useState } from "react";
 import { Dialog, DialogTitle, DialogContent } from "@mui/material";
+import { Copy } from "lucide-react";
+import { toast } from "react-toastify";
 
 interface ModalProps {
     open: boolean;
     onClose: () => void;
-    onSubmit: (data: { url: string | undefined; payload: { user_id: string; message: string } }) => void;
+    onSubmit: () => void;
     webhookLink?: string;
 }
 
@@ -12,18 +14,27 @@ export const WebhookListenerModal: React.FC<ModalProps> = ({ open, onClose, onSu
     // Local state for handling button disabled state
     const [submitting, setSubmitting] = useState(false);
 
+    const payloadString = `{
+    "message": "hi",
+    "user_id": 1234,
+    "user_name": "Souvik Mondal" // optional
+}`;
+
+    const copyUrl = () => {
+        if (webhookLink) {
+            navigator.clipboard.writeText(webhookLink);
+            toast.success("URL copied successfully");
+        }
+    };
+    const copyPayload = () => {
+        navigator.clipboard.writeText(payloadString);
+        toast.success("Payload copied successfully");
+    };
+
     // Handler for Next button click
     const handleNext = () => {
         setSubmitting(true);
-        // Static payload shown to user and sent back
-        const data = {
-            url: webhookLink,
-            payload: {
-                user_id: "123",
-                message: "abc",
-            },
-        };
-        onSubmit(data);
+        onSubmit();
         setSubmitting(false);
     };
 
@@ -44,25 +55,63 @@ export const WebhookListenerModal: React.FC<ModalProps> = ({ open, onClose, onSu
                 {/* Static URL Display */}
                 <div className="mb-4">
                     <label className="block text-sm font-medium text-gray-700 dark:text-white mb-2">URL</label>
-                    <input
-                        type="text"
-                        value={webhookLink ?? ""}
-                        readOnly
-                        disabled
-                        className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none"
-                    />
+
+                    <div className="relative">
+                        <input
+                            type="text"
+                            value={webhookLink ?? ""}
+                            readOnly
+                            disabled
+                            className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none"
+                        />
+                        <button
+                            type="button"
+                            onClick={copyUrl}
+                            className="
+                                absolute top-2 right-2
+                                p-1.5
+                                bg-gray-100 dark:bg-gray-700
+                                border border-gray-300 dark:border-gray-600
+                                rounded-full
+                                hover:bg-gray-200 dark:hover:bg-gray-600
+                                transition
+                            "
+                            title="Copy URL"
+                        >
+                            <Copy size={16} className="text-gray-500 hover:text-gray-700" />
+                        </button>
+                    </div>
                 </div>
 
                 {/* Static Payload Display */}
                 <div className="mb-4">
                     <label className="block text-sm font-medium text-gray-700 dark:text-white mb-2">Payload</label>
-                    <textarea
-                        value={JSON.stringify({ user_id: "123", message: "abc" }, null, 2)}
-                        readOnly
-                        disabled
-                        rows={5}
-                        className="w-full px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-                    />
+                    <div className="relative">
+                        <textarea
+                            value={payloadString}
+                            readOnly
+                            disabled
+                            rows={5}
+                            className="w-full px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                        />
+                        <button
+                            type="button"
+                            onClick={copyPayload}
+                            className="
+                                absolute top-2 right-2
+                                p-1.5
+                                bg-gray-100 dark:bg-gray-700
+                                border border-gray-300 dark:border-gray-600
+                                rounded-full
+                                hover:bg-gray-200 dark:hover:bg-gray-600
+                                transition
+                            "
+                            title="Copy Payload"
+                        >
+                            <Copy size={16} className="text-gray-500 hover:text-gray-700" />
+                        </button>
+                    </div>
+                    <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">`user_name` is optional</p>
                 </div>
 
                 {/* Next Button */}

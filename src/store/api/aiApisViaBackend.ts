@@ -5,6 +5,17 @@ interface evaluateLeadInput {
     prompt: string;
 }
 
+interface evaluateLeadInput {
+    prompt: string;
+}
+
+export interface DocumentStatusData {
+    status: string;
+    processedPages: number;
+    totalPages: number;
+    lastUpdated: string;
+}
+
 interface ExtractedValues {
     fullname: string;
     email: string;
@@ -35,7 +46,7 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
         evaluateLead: builder.mutation<evaluateLeadOutPut, evaluateLeadInput>({
             query: (body) => ({
                 url: `/ai-api/lead-evaluation`,
-                method: 'POST',
+                method: "POST",
                 body,
                 skipToast: true,
             }),
@@ -46,29 +57,24 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
             invalidatesTags: ["AiApisViaBackend"],
         }),
 
-        // Update an existing default by ID
-        // updateIndustryDefault: builder.mutation<
-        //     iIndustryDefault,
-        //     { id: string; changes: iUpdateIndustryDefaultsRequest }
-        // >({
-        //     query: ({ id, changes }) => ({
-        //         url: API_INDUSTRY_DEFAULTS_PATHS.UPDATE(id).path,
-        //         method: API_INDUSTRY_DEFAULTS_PATHS.UPDATE(id).method,
-        //         body: changes,
-        //     }),
-        //     transformResponse: (res: ApiResponse<iIndustryDefault>) => {
-        //         if (!res.success) throw new Error(res.message);
-        //         return res.data;
-        //     },
-        //     invalidatesTags: (_result, _error, { id }) => [
-        //         { type: "IndustryDefaults" as const, id },
-        //     ],
-        // }),
+        checkDocumentStatus: builder.query<DocumentStatusData, string>({
+            query: (agentId) => ({
+                url: `/ai-api/check-document-status?agent_id=${agentId}`,
+                method: "GET",
+                skipToast: true,
+            }),
+            transformResponse: (res: ApiResponse<DocumentStatusData>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            providesTags: (_result, _error, agentId) => [{ type: "AiApisViaBackend" as const, id: `docStatus-${agentId}` }],
+        }),
     }),
-    overrideExisting: false,
 });
 
 // Auto-generated hook for the evaluateLead mutation
 export const {
     useEvaluateLeadMutation,
+    useCheckDocumentStatusQuery,
+    useLazyCheckDocumentStatusQuery,
 } = aiApisViaBackend;

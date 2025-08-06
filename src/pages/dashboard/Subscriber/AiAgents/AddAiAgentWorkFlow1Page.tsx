@@ -61,7 +61,7 @@ const template1ChannelKeys = [
 
 // export type ModalTypes = (typeof ALL_MODAL_TYPES)[keyof typeof ALL_MODAL_TYPES];
 
-const selectionType = "Business Profile";
+const selectionType = "Person Profile";
 
 const AddAiAgentWorkFlow1Page = () => {
     const { id } = useParams<{ id: string }>();
@@ -210,7 +210,7 @@ const AddAiAgentWorkFlow1Page = () => {
                 label: "Deployment",
                 onThreeDots: async () => {
                     if (nodeStatusRef.current.qualified) {
-                        navigate(`${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
+                        navigate(`${pagePaths.aiAgent.addDeployment3(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
                     } else toast.warning("Please complete the previous step before proceeding.");
                 },
             },
