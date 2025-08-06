@@ -1,7 +1,21 @@
-// src/pages/dashboard/Subscriber/AiAgents/AiAgentConversationListPage.tsx
 import React, { useState } from "react";
 import { useParams } from "react-router-dom";
-import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, Pagination } from "@mui/material";
+import {
+    Box,
+    Paper,
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableHead,
+    TableRow,
+    Typography,
+    Pagination,
+    IconButton,
+    Menu,
+    MenuItem,
+} from "@mui/material";
+import { MoreVertical } from "lucide-react";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
 import { useListInboundMessagesQuery, type InboundMessage } from "@/store/api/hooksApi";
 
@@ -9,6 +23,21 @@ const AiAgentConversationListPage: React.FC = () => {
     const { agentId } = useParams<{ agentId: string }>();
     const [page, setPage] = useState(1);
     const limit = 10;
+
+    // track which row's menu is open
+    const [anchorEls, setAnchorEls] = useState<Record<string, HTMLElement | null>>({});
+
+    const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, id: string) => {
+        setAnchorEls((prev) => ({ ...prev, [id]: event.currentTarget }));
+    };
+    const handleMenuClose = (id: string) => {
+        setAnchorEls((prev) => ({ ...prev, [id]: null }));
+    };
+
+    const handleDetails = (id: string) => {
+        console.log("Details", id);
+        handleMenuClose(id);
+    };
 
     const { data, isLoading, isError } = useListInboundMessagesQuery({
         page,
@@ -61,17 +90,20 @@ const AiAgentConversationListPage: React.FC = () => {
                                 <strong>Status</strong>
                             </TableCell>
                             <TableCell>
-                                <strong>Human?</strong>
+                                <strong>Transfered To Human</strong>
                             </TableCell>
                             <TableCell>
                                 <strong>Created At</strong>
+                            </TableCell>
+                            <TableCell align="right">
+                                <strong>Action</strong>
                             </TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
                         {items.length === 0 ? (
                             <TableRow>
-                                <TableCell colSpan={6} align="center">
+                                <TableCell colSpan={7} align="center">
                                     No data available.
                                 </TableCell>
                             </TableRow>
@@ -84,6 +116,20 @@ const AiAgentConversationListPage: React.FC = () => {
                                     <TableCell>{msg.status}</TableCell>
                                     <TableCell>{msg.transferToHuman ? "Yes" : "No"}</TableCell>
                                     <TableCell>{new Date(msg.createdAt).toLocaleString()}</TableCell>
+                                    <TableCell align="right">
+                                        <IconButton size="small" onClick={(e) => handleMenuOpen(e, msg.id)}>
+                                            <MoreVertical />
+                                        </IconButton>
+                                        <Menu
+                                            anchorEl={anchorEls[msg.id]}
+                                            open={Boolean(anchorEls[msg.id])}
+                                            onClose={() => handleMenuClose(msg.id)}
+                                            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+                                            transformOrigin={{ vertical: "top", horizontal: "right" }}
+                                        >
+                                            <MenuItem onClick={() => handleDetails(msg.id)}>Details</MenuItem>
+                                        </Menu>
+                                    </TableCell>
                                 </TableRow>
                             ))
                         )}
