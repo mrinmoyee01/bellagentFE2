@@ -22,6 +22,8 @@ const AdminLayout = ({ children, showLogout = true }: AdminLayoutProps) => {
     const dispatch = useDispatch();
     const user = useSelector((state: RootState) => state.auth.user);
     const { hasPermission, hasAnyPermission } = usePermissions();
+    
+    const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
 
     const filteredMenuList = useMemo(() => {
         return adminMenuList.filter((menuItem) => {
@@ -31,7 +33,7 @@ const AdminLayout = ({ children, showLogout = true }: AdminLayoutProps) => {
             if (menuItem.permissions && menuItem.permissions.length > 0) {
                 return hasAnyPermission(menuItem.permissions);
             }
-            // If no permission requirements, show the item
+            // If no permission requirements, show the item (like Dashboard)
             return true;
         });
     }, [hasPermission, hasAnyPermission]);
@@ -40,8 +42,10 @@ const AdminLayout = ({ children, showLogout = true }: AdminLayoutProps) => {
         await performLogout(dispatch);
     };
 
-
-    const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+    // Don't render if user is not available
+    if (!user) {
+        return <div>Loading...</div>;
+    }
     const open = Boolean(anchorEl);
     const userDropdownClick = (event: React.MouseEvent<HTMLButtonElement>) => {
         setAnchorEl(event.currentTarget);
@@ -134,11 +138,9 @@ const AdminLayout = ({ children, showLogout = true }: AdminLayoutProps) => {
 
                                 {/* Conditional Logout Section */}
                                 {showLogout && (
-                                    <>
-                                        <MenuItem onClick={handleLogout} className="danger">
-                                            Logout
-                                        </MenuItem>                                        
-                                    </>
+                                    <MenuItem onClick={handleLogout} className="danger">
+                                        Logout
+                                    </MenuItem>
                                 )}
                             </Menu>
                         </div>

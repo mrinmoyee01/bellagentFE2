@@ -28,7 +28,7 @@ import {
 } from "@/store/api/userApi";
 import { useGetRolesQuery } from "@/store/api/rolePermissionApi";
 import CreateOrUpdateUserModal from "@/components/Admin/user/modals/CreateOrUpdateUserModal";
-import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
+import { PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import { PermissionGate } from "@/components/auth/PermissionGate";
 
 const AdminUserPage = () => {
@@ -71,7 +71,7 @@ const AdminUserPage = () => {
       }
       await refetch();
     } catch (err) {
-      alert("Error saving user");
+      // alert("Error saving user");
       console.error(err);
     } finally {
       setShowModal(false);
@@ -120,7 +120,7 @@ const AdminUserPage = () => {
       }).unwrap();
       await refetch();
     } catch (err) {
-      alert("Error updating user status");
+      // alert("Error updating user status");
       console.error(err);
     } finally {
       setConfirmStatusChangeOpen(false);

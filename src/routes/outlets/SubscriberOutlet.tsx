@@ -5,7 +5,7 @@ import { useGetMeQuery } from '@/store/api/authApi';
 import { setUser } from '@/store/slices/authSlice';
 import type { RootState } from "@/store/store.ts";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
-import { DashboardLayout } from "@/components/layouts/DashboardLayout";
+import SubscriberLayout from "@/components/layouts/DashboardLayout/SubscriberSideNavbar";
 
 export const SubscriberOutlet = () => {
     const navigate = useNavigate();
@@ -111,8 +111,8 @@ export const SubscriberOutlet = () => {
     }
 
     return (
-        <DashboardLayout>
+        <SubscriberLayout>
             <Outlet />
-        </DashboardLayout>
+        </SubscriberLayout>
     );
 };

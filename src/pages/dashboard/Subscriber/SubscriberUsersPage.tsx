@@ -1,14 +1,24 @@
+import { PermissionGate } from "@/components/auth/PermissionGate";
+import { PERMISSION_SLUGS } from "@/hooks/usePermissions";
+
 const SubscriberUsersPage = () => {
     return (
         <div className="space-y-8">
             {/* Page Header */}
-            <div className="space-y-1">
-                <h1 className="text-2xl font-semibold text-foreground tracking-tight">
-                    User Management
-                </h1>
-                <p className="text-sm text-muted-foreground">
-                    Manage members of your workspace and assign appropriate roles.
-                </p>
+            <div className="flex justify-between items-start">
+                <div className="space-y-1">
+                    <h1 className="text-2xl font-semibold text-foreground tracking-tight">
+                        User Management
+                    </h1>
+                    <p className="text-sm text-muted-foreground">
+                        Manage members of your workspace and assign appropriate roles.
+                    </p>
+                </div>
+                <PermissionGate permission={PERMISSION_SLUGS.SUBSCRIBER_USERS.MANAGE}>
+                    <button className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors">
+                        Add User
+                    </button>
+                </PermissionGate>
             </div>
 
             {/* Users Table */}
@@ -34,8 +44,10 @@ const SubscriberUsersPage = () => {
                                 </span>
                         </td>
                         <td className="px-6 py-4 text-right">
-                            <button className="text-sm text-brand-600 hover:underline mr-3">Edit</button>
-                            <button className="text-sm text-error-600 hover:underline">Remove</button>
+                            <PermissionGate permission={PERMISSION_SLUGS.SUBSCRIBER_USERS.MANAGE}>
+                                <button className="text-sm text-brand-600 hover:underline mr-3">Edit</button>
+                                <button className="text-sm text-error-600 hover:underline">Remove</button>
+                            </PermissionGate>
                         </td>
                     </tr>
                     <tr>
@@ -48,8 +60,10 @@ const SubscriberUsersPage = () => {
                                 </span>
                         </td>
                         <td className="px-6 py-4 text-right">
-                            <button className="text-sm text-brand-600 hover:underline mr-3">Resend Invite</button>
-                            <button className="text-sm text-error-600 hover:underline">Remove</button>
+                            <PermissionGate permission={PERMISSION_SLUGS.SUBSCRIBER_USERS.MANAGE}>
+                                <button className="text-sm text-brand-600 hover:underline mr-3">Resend Invite</button>
+                                <button className="text-sm text-error-600 hover:underline">Remove</button>
+                            </PermissionGate>
                         </td>
                     </tr>
                     {/* Loop more users dynamically */}

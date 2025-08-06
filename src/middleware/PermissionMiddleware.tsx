@@ -1,7 +1,7 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import { pagePaths } from "@/configs/pagePaths.ts";
-import type { JSX, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 interface PermissionMiddlewareProps {
     permission?: string;
@@ -9,14 +9,14 @@ interface PermissionMiddlewareProps {
     requireAll?: boolean;
     redirectPath?: string;
     fallback?: ReactNode;
-    children?: JSX.Element;
+    children?: React.ReactElement;
 }
 
 const PermissionMiddleware = ({
     permission,
     permissions,
     requireAll = false,
-    redirectPath = pagePaths.dashboard.root,
+    redirectPath = pagePaths.auth.login,
     fallback,
     children,
 }: PermissionMiddlewareProps) => {
@@ -25,11 +25,21 @@ const PermissionMiddleware = ({
     let hasAccess = true;
 
     if (permission) {
-        hasAccess = hasPermission(permission);
+        // Allow dashboard access for all roles even with empty permissions
+        if (permission === PERMISSION_SLUGS.DASHBOARD.VIEW) {
+            hasAccess = true;
+        } else {
+            hasAccess = hasPermission(permission);
+        }
     } else if (permissions) {
-        hasAccess = requireAll 
-            ? hasAllPermissions(permissions) 
-            : hasAnyPermission(permissions);
+        // Allow dashboard access for all roles even with empty permissions
+        if (permissions.includes(PERMISSION_SLUGS.DASHBOARD.VIEW)) {
+            hasAccess = true;
+        } else {
+            hasAccess = requireAll 
+                ? hasAllPermissions(permissions) 
+                : hasAnyPermission(permissions);
+        }
     }
 
     if (!hasAccess) {

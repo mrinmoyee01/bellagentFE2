@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/ButtonVariants";
 import CreateOrUpdateRoleModal from "@/components/Admin/role/modals/CreateOrUpdateRoleModal";
 import {
@@ -24,7 +24,7 @@ import {
   useDeleteRoleMutation,
   useGetPermissionsQuery,
 } from "@/store/api/rolePermissionApi";
-import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
+import { PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import { PermissionGate } from "@/components/auth/PermissionGate";
 
 const RolePage = () => {
@@ -40,29 +40,6 @@ const RolePage = () => {
   const [updateRole] = useUpdateRoleMutation();
   const [deleteRole] = useDeleteRoleMutation();
 
-  const groupedPermissions = useMemo(() => {
-    const grouped: Record<string, { uiName: string; slug: string; permissions: any[] }> = {};
-
-    permissions.forEach((perm) => {
-      const match = perm.slug.match(/^admin_([a-z]+)_/);
-      if (!match) return;
-
-      const baseKey = `admin_${match[1]}`;
-      const uiName = match[1].charAt(0).toUpperCase() + match[1].slice(1);
-
-      if (!grouped[baseKey]) {
-        grouped[baseKey] = {
-          uiName,
-          slug: baseKey,
-          permissions: [],
-        };
-      }
-
-      grouped[baseKey].permissions.push(perm);
-    });
-
-    return Object.values(grouped);
-  }, [permissions]);
 
   const handleSave = async (roleData: {
     id?: number;
@@ -88,7 +65,7 @@ const RolePage = () => {
       }
       await refetch();
     } catch (err) {
-      alert("Error saving role");
+      // alert("Error saving role");
       console.error(err);
     } finally {
       setShowModal(false);
@@ -224,7 +201,7 @@ const RolePage = () => {
           }}
           onSave={handleSave}
           role={selectedRole}
-          availablePermissions={groupedPermissions}
+          availablePermissions={permissions}
         />
       )}
     </>

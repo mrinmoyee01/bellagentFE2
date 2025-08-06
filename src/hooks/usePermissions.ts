@@ -61,12 +61,12 @@ export const usePermissions = () => {
 
   // Check if user has manage permission (which implies view permission)
   const hasManagePermission = (baseSlug: string): boolean => {
-    return hasPermission(`manage_${baseSlug}`);
+    return hasPermission(`manage-${baseSlug}`);
   };
 
   // Check if user has view permission or manage permission
   const hasViewPermission = (baseSlug: string): boolean => {
-    return hasPermission(`view_${baseSlug}`) || hasManagePermission(baseSlug);
+    return hasPermission(`view-${baseSlug}`) || hasManagePermission(baseSlug);
   };
 
   // Get effective permissions for a resource (view + manage status)
@@ -98,14 +98,50 @@ export const usePermissions = () => {
 // Permission constants
 export const PERMISSION_SLUGS = {
   DASHBOARD: {
-    VIEW: "view_dashboard"
+    VIEW: "view-dashboard"
   },
   USERS: {
-    VIEW: "view_users",
-    MANAGE: "manage_users"
+    VIEW: "view-users",
+    MANAGE: "manage-users"
   },
   ROLES: {
-    VIEW: "view_role",
-    MANAGE: "manage_role"
+    VIEW: "view-roles",
+    MANAGE: "manage-roles"
+  },
+  USER_SUBSCRIPTIONS: {
+    VIEW: "view-user-subscriptions",
+    MANAGE: "manage-user-subscriptions"
+  },
+  PLANS: {
+    VIEW: "view-plans",
+    MANAGE: "manage-plans"
+  },
+  AUDIT_LOGS: {
+    VIEW: "view-audit-logs",
+    MANAGE: "manage-audit-logs"
+  },
+  SETTINGS: {
+    VIEW: "view-settings",
+    MANAGE: "manage-settings"
+  },
+  AI_AGENTS: {
+    VIEW: "view-ai-agents",
+    MANAGE: "manage-ai-agents"
+  },
+  TEMPLATES: {
+    VIEW: "view-templates",
+    MANAGE: "manage-templates"
+  },
+  SUBSCRIBER_USERS: {
+    VIEW: "view-subscriber-users",
+    MANAGE: "manage-subscriber-users"
+  },
+  SUBSCRIBER_ROLES: {
+    VIEW: "view-subscriber-roles",
+    MANAGE: "manage-subscriber-roles"
+  },
+  SUBSCRIBER_SETTINGS: {
+    VIEW: "view-subscriber-settings",
+    MANAGE: "manage-subscriber-settings"
   }
 } as const;

@@ -1,5 +1,5 @@
 import { Outlet, useNavigate } from 'react-router-dom';
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useMemo } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useGetMeQuery } from '@/store/api/authApi';
 import { setUser } from '@/store/slices/authSlice';
@@ -15,6 +15,8 @@ export const AdminOutlet = () => {
     const isAuthenticated = useSelector((state: RootState) => state.auth.isAuthenticated);
     const [hasCheckedAuth, setHasCheckedAuth] = useState(false);
     const redirectingRef = useRef(false);
+
+    const userMemo = useMemo(() => user, [user?.email, user?.role]);
 
     const {
         data: response,
@@ -41,18 +43,23 @@ export const AdminOutlet = () => {
         }
 
         // If we already have user data in Redux, use it directly
-        if (user && isAuthenticated && !hasCheckedAuth) {
+        if (userMemo && userMemo.email && isAuthenticated && !hasCheckedAuth) {
             setHasCheckedAuth(true);
             
             // Check admin permissions
-            if (user.role !== 'admin') {
+            if (userMemo.role !== 'admin') {
                 console.log('User is not admin (from Redux), redirecting to subscriber dashboard');
                 redirectingRef.current = true;
                 navigate('/dashboard/subscriber', { replace: true });
                 return;
             }
-            console.log('Admin access granted for user (from Redux):', user?.email);
+            console.log('Admin access granted for user (from Redux):', userMemo.email);
             return;
+        }
+
+        // If no user data and not loading, need to wait for API response
+        if (!userMemo && !isLoading && !hasCheckedAuth) {
+            return; // Wait for API response
         }
 
         // Handle API response only if we don't have user data in Redux
@@ -92,7 +99,7 @@ export const AdminOutlet = () => {
                 return;
             }
         }
-    }, [response, navigate, token, hasCheckedAuth, user, isAuthenticated]);
+    }, [response, navigate, token, hasCheckedAuth, userMemo, isAuthenticated]);
 
     useEffect(() => {
         if (error && !hasCheckedAuth && !redirectingRef.current) {
@@ -105,8 +112,8 @@ export const AdminOutlet = () => {
         }
     }, [error, navigate, hasCheckedAuth]);
 
-    // Show loading while checking authentication
-    if (isLoading || !hasCheckedAuth || redirectingRef.current) {
+    // Show loading while checking authentication or if user is incomplete
+    if (isLoading || !hasCheckedAuth || redirectingRef.current || (userMemo && !userMemo.email)) {
         return <SectionLazyLoader />;
     }
 

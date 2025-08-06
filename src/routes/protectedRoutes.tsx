@@ -22,6 +22,27 @@ import AddAiAgentWorkFlow5Page from "@/pages/dashboard/Subscriber/AiAgents/AddAi
 import AiAgentRunNodesCards3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentRunNodesCards3";
 import { PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import AiAgentConversationDetailsPage from "@/pages/dashboard/Subscriber/AiAgents/AiAgentConversationDetailsPage";
+import { useSelector } from "react-redux";
+import type { RootState } from "@/store/store";
+import { USER_ROLES } from "@/helpers/constants";
+
+const RoleBasedRedirect = () => {
+    const user = useSelector((state: RootState) => state.auth.user);
+    
+    if (!user?.role) {
+        return <Navigate to="/dashboard/subscriber" replace />;
+    }
+    
+    switch (user.role) {
+        case USER_ROLES.ADMIN:
+            return <Navigate to="/dashboard/admin" replace />;
+        case USER_ROLES.MANAGER:
+            return <Navigate to="/dashboard/manager" replace />;
+        case USER_ROLES.SUBSCRIBER:
+        default:
+            return <Navigate to="/dashboard/subscriber" replace />;
+    }
+};
 
 export const protectedRoutes: RouteObject[] = [
     {
@@ -33,7 +54,7 @@ export const protectedRoutes: RouteObject[] = [
         children: [
             {
                 index: true,
-                element: <Navigate to="/dashboard/subscriber" replace />,
+                element: <RoleBasedRedirect />,
             },
             // Top-level complete-profile route (no layout conflicts)
             {
@@ -96,42 +117,62 @@ export const protectedRoutes: RouteObject[] = [
                     },
                     {
                         path: "audit-logs",
-                        element: lazyLoader(
-                            () => import("@/pages/dashboard/Admin/AdminAuditLogsPage"),
-                            (Comp: React.ComponentType<any>) =>
-                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        element: (
+                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.AUDIT_LOGS.VIEW, PERMISSION_SLUGS.AUDIT_LOGS.MANAGE]}>
+                                {lazyLoader(
+                                    () => import("@/pages/dashboard/Admin/AdminAuditLogsPage"),
+                                    (Comp: React.ComponentType<any>) =>
+                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                )}
+                            </PermissionMiddleware>
                         ),
                     },
                     {
                         path: "settings",
-                        element: lazyLoader(
-                            () => import("@/pages/dashboard/Admin/AdminSettingPage"),
-                            (Comp: React.ComponentType<any>) =>
-                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        element: (
+                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.SETTINGS.VIEW, PERMISSION_SLUGS.SETTINGS.MANAGE]}>
+                                {lazyLoader(
+                                    () => import("@/pages/dashboard/Admin/AdminSettingPage"),
+                                    (Comp: React.ComponentType<any>) =>
+                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                )}
+                            </PermissionMiddleware>
                         ),
                     },
                     {
                         path: "user-subscriptions",
-                        element: lazyLoader(
-                            () => import("@/pages/dashboard/Admin/AdminUserSubscriptionPage"),
-                            (Comp: React.ComponentType<any>) =>
-                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        element: (
+                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.USER_SUBSCRIPTIONS.VIEW, PERMISSION_SLUGS.USER_SUBSCRIPTIONS.MANAGE]}>
+                                {lazyLoader(
+                                    () => import("@/pages/dashboard/Admin/AdminUserSubscriptionPage"),
+                                    (Comp: React.ComponentType<any>) =>
+                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                )}
+                            </PermissionMiddleware>
                         ),
                     },
                     {
                         path: "user-subscription-details",
-                        element: lazyLoader(
-                            () => import("@/pages/dashboard/Admin/AdminUserSubscriptionDetailsPage"),
-                            (Comp: React.ComponentType<any>) =>
-                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        element: (
+                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.USER_SUBSCRIPTIONS.VIEW, PERMISSION_SLUGS.USER_SUBSCRIPTIONS.MANAGE]}>
+                                {lazyLoader(
+                                    () => import("@/pages/dashboard/Admin/AdminUserSubscriptionDetailsPage"),
+                                    (Comp: React.ComponentType<any>) =>
+                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                )}
+                            </PermissionMiddleware>
                         ),
                     },
                     {
                         path: "plans",
-                        element: lazyLoader(
-                            () => import("@/pages/dashboard/Admin/AdminPlanPage"),
-                            (Comp: React.ComponentType<any>) =>
-                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        element: (
+                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.PLANS.VIEW, PERMISSION_SLUGS.PLANS.MANAGE]}>
+                                {lazyLoader(
+                                    () => import("@/pages/dashboard/Admin/AdminPlanPage"),
+                                    (Comp: React.ComponentType<any>) =>
+                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                )}
+                            </PermissionMiddleware>
                         ),
                     },
                 ],
@@ -149,36 +190,52 @@ export const protectedRoutes: RouteObject[] = [
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         ),
                     },
-                    // {
-                    //     path: "templates-management",
-                    //     element: lazyLoader(
-                    //         () => import("@/pages/dashboard/Subscriber/SubscriberTemplatesManagementPage"),
-                    //         (Comp: React.ComponentType<any>) =>
-                    //             withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
-                    //     ),
-                    // },
-                    // {
-                    //     path: "roles",
-                    //     element: lazyLoader(
-                    //         () => import("@/pages/dashboard/Subscriber/SubscriberRolesPage"),
-                    //         (Comp: React.ComponentType<any>) =>
-                    //             withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
-                    //     ),
-                    // },
-                    // {
-                    //     path: "users",
-                    //     element: lazyLoader(
-                    //         () => import("@/pages/dashboard/Subscriber/SubscriberUsersPage"),
-                    //         (Comp: React.ComponentType<any>) =>
-                    //             withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
-                    //     ),
-                    // },
+                    {
+                        path: "templates-management",
+                        element: (
+                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.TEMPLATES.VIEW, PERMISSION_SLUGS.TEMPLATES.MANAGE]}>
+                                {lazyLoader(
+                                    () => import("@/pages/dashboard/Subscriber/SubscriberTemplatesManagementPage"),
+                                    (Comp: React.ComponentType<any>) =>
+                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                )}
+                            </PermissionMiddleware>
+                        ),
+                    },
+                    {
+                        path: "roles",
+                        element: (
+                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.SUBSCRIBER_ROLES.VIEW, PERMISSION_SLUGS.SUBSCRIBER_ROLES.MANAGE]}>
+                                {lazyLoader(
+                                    () => import("@/pages/dashboard/Subscriber/SubscriberRolesPage"),
+                                    (Comp: React.ComponentType<any>) =>
+                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                )}
+                            </PermissionMiddleware>
+                        ),
+                    },
+                    {
+                        path: "users",
+                        element: (
+                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.SUBSCRIBER_USERS.VIEW, PERMISSION_SLUGS.SUBSCRIBER_USERS.MANAGE]}>
+                                {lazyLoader(
+                                    () => import("@/pages/dashboard/Subscriber/SubscriberUsersPage"),
+                                    (Comp: React.ComponentType<any>) =>
+                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                )}
+                            </PermissionMiddleware>
+                        ),
+                    },
                     {
                         path: "settings",
-                        element: lazyLoader(
-                            () => import("@/pages/dashboard/Subscriber/SubscriberSettingsPage"),
-                            (Comp: React.ComponentType<any>) =>
-                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        element: (
+                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.SUBSCRIBER_SETTINGS.VIEW, PERMISSION_SLUGS.SUBSCRIBER_SETTINGS.MANAGE]}>
+                                {lazyLoader(
+                                    () => import("@/pages/dashboard/Subscriber/SubscriberSettingsPage"),
+                                    (Comp: React.ComponentType<any>) =>
+                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                )}
+                            </PermissionMiddleware>
                         ),
                     },
                     {
@@ -195,10 +252,14 @@ export const protectedRoutes: RouteObject[] = [
                         children: [
                             {
                                 index: true,
-                                element: lazyLoader(
-                                    () => import("@/pages/dashboard/Subscriber/AiAgents/AiAgentListPage"),
-                                    (Comp: React.ComponentType<any>) =>
-                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                element: (
+                                    <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+                                        {lazyLoader(
+                                            () => import("@/pages/dashboard/Subscriber/AiAgents/AiAgentListPage"),
+                                            (Comp: React.ComponentType<any>) =>
+                                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                        )}
+                                    </PermissionMiddleware>
                                 ),
                             },
                             {

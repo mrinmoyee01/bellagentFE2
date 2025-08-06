@@ -1,21 +1,13 @@
 import { useEffect, useState } from "react";
-import { X } from "lucide-react";
+import { X, Info } from "lucide-react";
 import { useLazyGetRoleQuery } from "@/store/api/rolePermissionApi";
-import { Checkbox, FormControlLabel } from "@mui/material";
+import { Checkbox, FormControlLabel, Tooltip } from "@mui/material";
+import type { iPermissions } from "@/types/rolePermissionDataTypes";
 
-// ...types
-
-type PermissionItem = {
-    uiName: string;
-    slug: string;
-    permissions: Array<{
-        id: string;
-        slug: string;
-        name: string;
-        description: string;
-        is_mutable: boolean;
-        created_at: string;
-    }>;
+type PermissionGroup = {
+    category: string;
+    viewPermission?: iPermissions;
+    managePermission?: iPermissions;
 };
 
 type Props = {
@@ -32,102 +24,126 @@ type Props = {
         name: string;
         slug?: string;
         description?: string;
-        permissions?: Array<{
-            id: string;
-            slug: string;
-        }>;
-        groupedPermissions?: PermissionItem[];
+        permissions?: iPermissions[];
     };
-    availablePermissions: PermissionItem[];
+    availablePermissions: iPermissions[];
 };
 
 const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions }: Props) => {
     const [getRole, { isLoading }] = useLazyGetRoleQuery();
     const [roleName, setRoleName] = useState(role?.name || "");
     const [description, setDescription] = useState(role?.description || "");
-    const [selectedPermissionMap, setSelectedPermissionMap] = useState<Record<string, string>>({});
+    const [selectedPermissions, setSelectedPermissions] = useState<Set<string>>(new Set());
     const [roleNameError, setRoleNameError] = useState("");
     const [permissionError, setPermissionError] = useState("");
 
+    // Group permissions by category
+    const groupedPermissions = availablePermissions.reduce<PermissionGroup[]>((acc, permission) => {
+        const baseCategory = permission.slug.replace(/^(view|manage)-/, '');
+        const action = permission.slug.startsWith('view-') ? 'view' : 'manage';
+        
+        let group = acc.find(g => g.category === baseCategory);
+        if (!group) {
+            group = { category: baseCategory };
+            acc.push(group);
+        }
+        
+        if (action === 'view') {
+            group.viewPermission = permission;
+        } else {
+            group.managePermission = permission;
+        }
+        
+        return acc;
+    }, []).sort((a, b) => a.category.localeCompare(b.category));
+
     useEffect(() => {
-        const fetchRoleDetails = async () => {
+        const initializePermissions = async () => {
             if (role?.id) {
                 try {
                     const roleData = await getRole(String(role.id)).unwrap();
-                    const map: Record<string, string> = {};
-                    const grouped = role?.groupedPermissions ?? availablePermissions;
-
-                    grouped.forEach((group) => {
-                        const found = group.permissions.find((perm) =>
-                            roleData.permissions?.some((p: any) => p.id === perm.id)
-                        );
-                        if (found) {
-                            map[group.slug] = found.id;
-                        }
-                    });
-                    setSelectedPermissionMap(map);
+                    const permissionIds = new Set<string>(roleData.permissions?.map((p: iPermissions) => p.id) || []);
+                    setSelectedPermissions(permissionIds);
                     setRoleName(roleData.name || "");
                     setDescription(roleData.description || "");
                 } catch (err) {
                     console.error("Failed to fetch role details", err);
                 }
+            } else if (role?.permissions) {
+                // Handle existing role data passed as prop
+                const permissionIds = new Set<string>(role.permissions.map(p => p.id));
+                setSelectedPermissions(permissionIds);
             }
         };
 
-        fetchRoleDetails();
-    }, [role?.id]);
+        initializePermissions();
+    }, [role?.id, getRole]);
 
-    const handleCheckboxToggle = (groupSlug: string, perms: PermissionItem["permissions"]) => {
-        setSelectedPermissionMap((prev) => {
-            const copy = { ...prev };
-            if (copy[groupSlug]) {
-                delete copy[groupSlug];
+    const togglePermission = (permissionId: string) => {
+        setSelectedPermissions(prev => {
+            const newSet = new Set(prev);
+            if (newSet.has(permissionId)) {
+                newSet.delete(permissionId);
             } else {
-                const viewPerm = perms.find((p) => p.slug.endsWith("_view"));
-                if (viewPerm) {
-                    copy[groupSlug] = viewPerm.id;
-                }
+                newSet.add(permissionId);
             }
-
-            if (Object.values(copy).length > 0) {
+            
+            if (newSet.size > 0) {
                 setPermissionError("");
             }
-
-            return copy;
+            
+            return newSet;
         });
     };
 
-    const handleAccessChange = (groupSlug: string, perms: PermissionItem["permissions"], access: "view" | "edit") => {
-        const viewPerm = perms.find((p) => p.slug.endsWith("_view"));
-        const editPerm = perms.find((p) => p.slug.endsWith("_edit"));
+    const handleGroupToggle = (group: PermissionGroup) => {
+        const hasViewSelected = group.viewPermission && selectedPermissions.has(group.viewPermission.id);
+        const hasManageSelected = group.managePermission && selectedPermissions.has(group.managePermission.id);
+        const hasAnySelected = hasViewSelected || hasManageSelected;
 
-        setSelectedPermissionMap((prev) => {
-            const copy = { ...prev };
-
-            if (access === "edit" && editPerm) {
-                copy[groupSlug] = editPerm.id;
-            } else if (viewPerm) {
-                copy[groupSlug] = viewPerm.id;
+        setSelectedPermissions(prev => {
+            const newSet = new Set(prev);
+            
+            if (hasAnySelected) {
+                // Remove all permissions for this group
+                if (group.viewPermission) newSet.delete(group.viewPermission.id);
+                if (group.managePermission) newSet.delete(group.managePermission.id);
+            } else {
+                // Add view permission (default when toggling group)
+                if (group.viewPermission) newSet.add(group.viewPermission.id);
             }
-
-            if (Object.values(copy).length > 0) {
+            
+            if (newSet.size > 0) {
                 setPermissionError("");
             }
-
-            return copy;
+            
+            return newSet;
         });
+    };
+
+    const getCategoryDisplayName = (category: string) => {
+        return category
+            .split('-')
+            .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+            .join(' ');
     };
 
     const validateAndSave = () => {
         let hasError = false;
+        
+        // Validate role name
         if (!roleName.trim()) {
             setRoleNameError("Please enter a role name before saving.");
+            hasError = true;
+        } else if (roleName.trim().length < 2) {
+            setRoleNameError("Role name must be at least 2 characters long.");
             hasError = true;
         } else {
             setRoleNameError("");
         }
 
-        if (Object.values(selectedPermissionMap).length === 0) {
+        // Validate permissions
+        if (selectedPermissions.size === 0) {
             setPermissionError("Please select at least one permission before saving.");
             hasError = true;
         } else {
@@ -140,8 +156,8 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions }
             id: role?.id,
             name: roleName.trim(),
             slug: role?.id ? undefined : roleName.toLowerCase().replace(/\s+/g, "-"),
-            description: description || "",
-            permission_ids: Object.values(selectedPermissionMap),
+            description: description.trim() || "",
+            permission_ids: Array.from(selectedPermissions),
         };
 
         onSave(payload);
@@ -150,19 +166,24 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions }
 
     return (
         <div className="fixed inset-0 bg-black/50 z-50 flex flex-col items-center justify-center p-4">
-            <div className="relative bg-white dark:bg-neutral-900 max-w-lg w-full rounded-[10px] shadow-xl p-6 border border-gray-200 dark:border-neutral-700 flex flex-col max-h-full">
+            <div className="relative bg-white dark:bg-neutral-900 max-w-2xl w-full rounded-lg shadow-xl border border-gray-200 dark:border-neutral-700 flex flex-col max-h-[90vh]">
                 {isLoading && (
                     <div className="absolute inset-0 bg-white/70 dark:bg-neutral-900/70 flex items-center justify-center z-50">
                         <div className="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-8 w-8"></div>
                     </div>
                 )}
-                <div className="block">
-                    <button className="absolute top-3 right-3 text-gray-500 hover:text-gray-700 cursor-pointer outline-none" onClick={onClose}>
+                <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-neutral-700">
+                    <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+                        {role?.id ? "Update Role" : "Create Role"}
+                    </h2>
+                    <button 
+                        className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 cursor-pointer outline-none transition-colors" 
+                        onClick={onClose}
+                    >
                         <X size={20} />
                     </button>
-                    <h2 className="text-[18px] font-semibold mb-6 text-center">{role?.id ? "Update Role" : "Create Role"}</h2>
                 </div>
-                <div className="flex flex-col flex-1 overflow-y-auto -mr-2 pr-2">
+                <div className="flex-1 overflow-y-auto p-6">
                     <div className="space-y-4">
                         <div>
                             <label className="block text-sm font-medium mb-1">
@@ -191,60 +212,125 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions }
                         </div>
 
                         <div className="space-y-3">
-                            {availablePermissions.map((item) => {
-                                const isChecked = !!selectedPermissionMap[item.slug];
-                                const perms = item.permissions;
-                                const currentSelectedId = selectedPermissionMap[item.slug];
-                                const currentAccess = perms.find((p) => p.id === currentSelectedId)?.slug.endsWith("_edit") ? "edit" : "view";
+                            <div className="mb-4">
+                                <h3 className="text-sm font-medium mb-3 text-gray-700 dark:text-gray-300">
+                                    Permissions <span className="text-red-500">*</span>
+                                </h3>
+                                <div className="text-xs text-gray-500 dark:text-gray-400 mb-3">
+                                    Select the permissions this role should have access to.
+                                </div>
+                            </div>
+                            
+                            {groupedPermissions.map((group) => {
+                                const hasViewSelected = group.viewPermission && selectedPermissions.has(group.viewPermission.id);
+                                const hasManageSelected = group.managePermission && selectedPermissions.has(group.managePermission.id);
+                                const hasAnySelected = hasViewSelected || hasManageSelected;
 
                                 return (
-                                    <div key={item.slug} className="border rounded-md text-sm border-gray-300 dark:border-neutral-700 pl-1 pr-4 py-2 min-h-11 flex justify-between items-center gap-4">
-                                        <FormControlLabel 
-                                            control={<Checkbox size="small" checked={isChecked} onChange={() => handleCheckboxToggle(item.slug, perms)} className="circle-check" />} 
-                                            label={<span className="text-black dark:text-white text-sm leading-[22px] font-normal">
-                                                {item.uiName}
-                                            </span>
-                                            }
-                                            className="checkbox-formlabel !items-center [&>.MuiCheckbox-root]:!top-0.25"
-                                        />
-                                        {/* <label className="flex items-center gap-2">
-                                            <input
-                                                type="checkbox"
-                                                className="cursor-pointer"
-                                                checked={isChecked}
-                                                onChange={() => handleCheckboxToggle(item.slug, perms)}
-                                            />
-                                            <span>{item.uiName}</span>
-                                        </label> */}
-                                        {isChecked && (
-                                            <select
-                                                value={currentAccess}
-                                                onChange={(e) => handleAccessChange(item.slug, perms, e.target.value as "view" | "edit")}
-                                                className="w-26 px-1 py-1 border rounded-md text-[13px] min-h-7 outline-[var(--brand-500)] border-gray-300 dark:border-neutral-700"
-                                            >
-                                                <option value="view">View Only</option>
-                                                <option value="edit">Edit Access</option>
-                                            </select>
+                                    <div key={group.category} className="border rounded-lg border-gray-300 dark:border-neutral-700 p-4 space-y-3">
+                                        <div className="flex items-center justify-between">
+                                            <div className="flex items-center gap-2">
+                                                <FormControlLabel 
+                                                    control={
+                                                        <Checkbox 
+                                                            size="small" 
+                                                            checked={hasAnySelected} 
+                                                            onChange={() => handleGroupToggle(group)} 
+                                                            className="circle-check" 
+                                                        />
+                                                    } 
+                                                    label={
+                                                        <span className="text-black dark:text-white text-sm font-medium">
+                                                            {getCategoryDisplayName(group.category)}
+                                                        </span>
+                                                    }
+                                                    className="checkbox-formlabel !items-center [&>.MuiCheckbox-root]:!top-0.25"
+                                                />
+                                                {(group.viewPermission?.description || group.managePermission?.description) && (
+                                                    <Tooltip title={group.viewPermission?.description || group.managePermission?.description || ""}>
+                                                        <Info size={14} className="text-gray-400 cursor-help" />
+                                                    </Tooltip>
+                                                )}
+                                            </div>
+                                        </div>
+                                        
+                                        {hasAnySelected && (
+                                            <div className="ml-6 space-y-2 border-l-2 border-gray-200 dark:border-neutral-600 pl-4">
+                                                {group.viewPermission && (
+                                                    <FormControlLabel 
+                                                        control={
+                                                            <Checkbox 
+                                                                size="small"
+                                                                checked={selectedPermissions.has(group.viewPermission.id)}
+                                                                onChange={() => togglePermission(group.viewPermission!.id)}
+                                                                className="circle-check"
+                                                            />
+                                                        } 
+                                                        label={
+                                                            <div className="text-xs">
+                                                                <div className="text-gray-700 dark:text-gray-300">{group.viewPermission.name}</div>
+                                                                <div className="text-gray-500 text-[11px]">{group.viewPermission.description}</div>
+                                                            </div>
+                                                        }
+                                                        className="checkbox-formlabel !items-start [&>.MuiCheckbox-root]:!top-0"
+                                                    />
+                                                )}
+                                                {group.managePermission && (
+                                                    <FormControlLabel 
+                                                        control={
+                                                            <Checkbox 
+                                                                size="small"
+                                                                checked={selectedPermissions.has(group.managePermission.id)}
+                                                                onChange={() => togglePermission(group.managePermission!.id)}
+                                                                className="circle-check"
+                                                            />
+                                                        } 
+                                                        label={
+                                                            <div className="text-xs">
+                                                                <div className="text-gray-700 dark:text-gray-300">{group.managePermission.name}</div>
+                                                                <div className="text-gray-500 text-[11px]">{group.managePermission.description}</div>
+                                                            </div>
+                                                        }
+                                                        className="checkbox-formlabel !items-start [&>.MuiCheckbox-root]:!top-0"
+                                                    />
+                                                )}
+                                            </div>
                                         )}
                                     </div>
                                 );
                             })}
-                            {permissionError && <p className="text-red-500 text-xs mt-1">{permissionError}</p>}
+                            {permissionError && <p className="text-red-500 text-xs mt-2">{permissionError}</p>}
+                            
+                            <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                                <div className="text-xs text-blue-700 dark:text-blue-300">
+                                    <strong>Selected Permissions:</strong> {selectedPermissions.size} 
+                                    {selectedPermissions.size > 0 && (
+                                        <span className="ml-2">
+                                            ({Array.from(selectedPermissions).map(id => 
+                                                availablePermissions.find(p => p.id === id)?.name
+                                            ).filter(Boolean).join(", ")})
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div className="flex gap-4 justify-center items-center mt-6">
-                    {/* <button
-                        className="px-4 py-2 text-sm rounded-md bg-gray-200 hover:bg-gray-300 dark:bg-neutral-700 dark:text-white cursor-pointer"
+                <div className="flex gap-3 justify-end items-center p-6 border-t border-gray-200 dark:border-neutral-700">
+                    <button
+                        type="button"
+                        className="px-4 py-2 text-sm rounded-md bg-gray-100 hover:bg-gray-200 dark:bg-neutral-700 dark:hover:bg-neutral-600 text-gray-700 dark:text-gray-300 transition-colors duration-200"
                         onClick={onClose}
                     >
                         Cancel
-                    </button> */}
+                    </button>
                     <button
-                        className="py-2 px-4 min-h-11 min-w-50 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] font-medium transition duration-300 cursor-pointer outline-none"
+                        type="button"
+                        className="py-2 px-6 min-h-10 bg-brand-600 hover:bg-brand-500 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors duration-200"
                         onClick={validateAndSave}
+                        disabled={!roleName.trim() || selectedPermissions.size === 0}
                     >
-                        {role?.id ? "Update Role" : "Save Role"}
+                        {role?.id ? "Update Role" : "Create Role"}
                     </button>
                 </div>
             </div>
