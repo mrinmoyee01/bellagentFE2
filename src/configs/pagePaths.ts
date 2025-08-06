@@ -39,6 +39,9 @@ export const pagePaths = {
         showRunsCard3: (agentId: string) => `/dashboard/subscriber/ai-agents/runs-3/${agentId}`,
         showRunNodesCard3: (rundId: string, agentId: string) => `/dashboard/subscriber/ai-agents/runs-3/${rundId}/nodes/${agentId}`,
         showNodeLogsTable3: (rundId: string, nodeId: string, agentId: string) => `/dashboard/subscriber/ai-agents/runs-3/${rundId}/node-logs/${nodeId}/${agentId}`,
+        
+        
+        conversations: (agentId: string) => `/dashboard/subscriber/ai-agents/conversation/${agentId}`,
 
 
     },
