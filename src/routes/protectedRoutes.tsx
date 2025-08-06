@@ -16,10 +16,12 @@ import AddAiAgentDeploymentPage3 from "@/pages/dashboard/Subscriber/AiAgents/Add
 import AddAiAgentWorkFlow1Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow1Page";
 import AddAiAgentWorkFlow3Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow3Page";
 import AiAgentRunsCards3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentRunsCards3";
+import AiAgentConversationListPage from "@/pages/dashboard/Subscriber/AiAgents/AiAgentConversationListPage";
 import AiAgentLogsTable3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentLogsTable3";
 import AddAiAgentWorkFlow5Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow5Page";
 import AiAgentRunNodesCards3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentRunNodesCards3";
 import { PERMISSION_SLUGS } from "@/hooks/usePermissions";
+import AiAgentConversationDetailsPage from "@/pages/dashboard/Subscriber/AiAgents/AiAgentConversationDetailsPage";
 
 export const protectedRoutes: RouteObject[] = [
     {
@@ -122,7 +124,7 @@ export const protectedRoutes: RouteObject[] = [
                             () => import("@/pages/dashboard/Admin/AdminUserSubscriptionDetailsPage"),
                             (Comp: React.ComponentType<any>) =>
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
-                        )
+                        ),
                     },
                     {
                         path: "plans",
@@ -147,30 +149,30 @@ export const protectedRoutes: RouteObject[] = [
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         ),
                     },
-                    {
-                        path: "templates-management",
-                        element: lazyLoader(
-                            () => import("@/pages/dashboard/Subscriber/SubscriberTemplatesManagementPage"),
-                            (Comp: React.ComponentType<any>) =>
-                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
-                        ),
-                    },
-                    {
-                        path: "roles",
-                        element: lazyLoader(
-                            () => import("@/pages/dashboard/Subscriber/SubscriberRolesPage"),
-                            (Comp: React.ComponentType<any>) =>
-                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
-                        ),
-                    },
-                    {
-                        path: "users",
-                        element: lazyLoader(
-                            () => import("@/pages/dashboard/Subscriber/SubscriberUsersPage"),
-                            (Comp: React.ComponentType<any>) =>
-                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
-                        ),
-                    },
+                    // {
+                    //     path: "templates-management",
+                    //     element: lazyLoader(
+                    //         () => import("@/pages/dashboard/Subscriber/SubscriberTemplatesManagementPage"),
+                    //         (Comp: React.ComponentType<any>) =>
+                    //             withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                    //     ),
+                    // },
+                    // {
+                    //     path: "roles",
+                    //     element: lazyLoader(
+                    //         () => import("@/pages/dashboard/Subscriber/SubscriberRolesPage"),
+                    //         (Comp: React.ComponentType<any>) =>
+                    //             withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                    //     ),
+                    // },
+                    // {
+                    //     path: "users",
+                    //     element: lazyLoader(
+                    //         () => import("@/pages/dashboard/Subscriber/SubscriberUsersPage"),
+                    //         (Comp: React.ComponentType<any>) =>
+                    //             withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                    //     ),
+                    // },
                     {
                         path: "settings",
                         element: lazyLoader(
@@ -264,6 +266,9 @@ export const protectedRoutes: RouteObject[] = [
                             { path: "runs-3/:agentId", element: <AiAgentRunsCards3 /> },
                             { path: "runs-3/:rundId/nodes/:agentId", element: <AiAgentRunNodesCards3 /> },
                             { path: "runs-3/:rundId/node-logs/:nodeId/:agentId", element: <AiAgentLogsTable3 /> },
+
+                            { path: "conversation/:agentId", element: <AiAgentConversationListPage /> },
+                            { path: "conversation/:agentId/message/:messageId", element: <AiAgentConversationDetailsPage /> },
                         ],
                     },
                 ],

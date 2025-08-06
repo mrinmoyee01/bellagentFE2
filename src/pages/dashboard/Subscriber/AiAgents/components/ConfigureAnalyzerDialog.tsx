@@ -14,11 +14,23 @@ const configureAnalyzerSchema = z.object({
     qualificationStatus: z.string().nonempty("Qualification Status must not be empty"),
     negativeScenarios: z.string().nonempty("Negative scenarios must not be empty"),
     knowledgeSource: z.string().nonempty("Knowledge source must not be empty"),
-    upload: z.any().optional(),
     confidenceThreshold: z.preprocess((val) => {
         if (typeof val === "string") return parseFloat(val);
         return val;
     }, z.number({ invalid_type_error: "Confidence must be a number" }).min(0, "Min is 0").max(100, "Max is 100")),
+    upload: z
+        .any()
+        .optional()
+        .refine((files) => {
+            if (!files || files.length === 0) return true;
+            const file = files[0];
+            const ext = file.name.split(".").pop()?.toLowerCase();
+            return ["pdf", "xls", "xlsx", "csv", "doc", "docx", "txt"].includes(ext!);
+        }, "Only PDF, XLS, XLSX, CSV, DOC, DOCX, TXT files are allowed")
+        .refine((files) => {
+            if (!files || files.length === 0) return true;
+            return files[0].size <= 5 * 1024 * 1024;
+        }, "Max file size is 5MB"),
 });
 type FormValues = z.infer<typeof configureAnalyzerSchema>;
 const resolver = zodResolver(configureAnalyzerSchema) as Resolver<FormValues>;
@@ -190,7 +202,8 @@ ${postConversionEvaluation2}
                                                     ? "bg-gray-100 dark:bg-gray-700 cursor-not-allowed"
                                                     : "border-gray-300 dark:border-[#BABABA] bg-white dark:bg-gray-800") +
                                                 " text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                            }>
+                                            }
+                                        >
                                             <option value="">Select</option>
                                             {industries.map((ind) => (
                                                 <option key={ind.id} value={ind.id}>
@@ -282,7 +295,7 @@ ${postConversionEvaluation2}
                             {/* Knowledge Source upload */}
                             <div className="flex flex-wrap items-center mb-4">
                                 <label htmlFor="upload" className="block text-sm text-gray-700 dark:text-white font-medium mb-2 mr-3">
-                                    Knowledge Source (PDF):
+                                    Knowledge Source:
                                 </label>{" "}
                                 <Controller
                                     name="upload"
@@ -294,7 +307,7 @@ ${postConversionEvaluation2}
                                                     <input
                                                         type="file"
                                                         id="upload"
-                                                        accept=".pdf"
+                                                        accept=".pdf,.xls,.xlsx,.csv,.doc,.docx,.txt"
                                                         onChange={(e) => field.onChange(e.target.files)}
                                                         className="absolute cursor-pointer bottom-0 right-0 w-100 h-100 opacity-0"
                                                     />
@@ -307,7 +320,8 @@ ${postConversionEvaluation2}
                                                 <button
                                                     type="button"
                                                     onClick={() => field.onChange(undefined)}
-                                                    className="inline-flex justify-center items-center cursor-pointer dark:bg-gray-700 hover:bg-[var(--error-100)]/50 p-1.5 rounded-full ml-1">
+                                                    className="inline-flex justify-center items-center cursor-pointer dark:bg-gray-700 hover:bg-[var(--error-100)]/50 p-1.5 rounded-full ml-1"
+                                                >
                                                     <img src="/images/icons/delete-icon-2.svg" alt="" className="w-4 h-auto" />
                                                 </button>
                                             </span>
@@ -388,7 +402,8 @@ ${postConversionEvaluation2}
                             <button
                                 type="submit"
                                 disabled={isSubmitting}
-                                className="inline-flex items-center justify-center py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none min-w-25 sm:min-w-50">
+                                className="inline-flex items-center justify-center py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none min-w-25 sm:min-w-50"
+                            >
                                 {isSubmitting ? "Saving" : "Save"}
                             </button>
                         </div>

@@ -8,7 +8,7 @@ import { DagEngineCore } from "@/pages/dashboard/Subscriber/AiAgents/components/
 import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
 import introJs from "intro.js";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
-// import DataProcessingLoaderModal from './components/DataProcessingLoaderModal';
+import DataProcessingLoaderModal from "./components/DataProcessingLoaderModal";
 import { toast } from "react-toastify";
 import CreateKnowledgeBase from "./components/CreateKnowledgeBase";
 import InstructAgentModal from "./components/InstructAgentModal";
@@ -16,6 +16,8 @@ import { WebhookListenerModal } from "./components/WebhookListenerModal";
 import { NODE_STATUS } from "@/helpers/constants";
 import { useCreateAgentNodeMutation, useGetAllNodesForAgentQuery, useUpdateAgentNodeMutation } from "@/store/api/agentNodeApi";
 import { pagePaths } from "@/configs/pagePaths";
+import { envConfig } from "@/configs/env";
+import { useCheckDocumentStatusQuery } from "@/store/api/aiApisViaBackend";
 
 const ALL_MODAL_TYPES = {
     CREATE_KNOWLWDGE_BASE: "CREATE_KNOWLWDGE_BASE",
@@ -25,8 +27,6 @@ const ALL_MODAL_TYPES = {
 
 export type ModalTypes = (typeof ALL_MODAL_TYPES)[keyof typeof ALL_MODAL_TYPES];
 
-const webhookLink = "https://www.linkedin.com/company/google/";
-
 const AddAiAgentWorkFlow5Page = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
@@ -35,6 +35,7 @@ const AddAiAgentWorkFlow5Page = () => {
     const [response1, setResponse1] = useState<any>();
     const [response2, setResponse2] = useState<any>();
     const [formDataNode1, setFormDataNode1] = useState<any>(null);
+    const [loaderOpen, setLoaderOpen] = useState(false);
     const [formDataNode3, setFormDataNode3] = useState<{
         threshold: string;
         level1?: string;
@@ -43,6 +44,10 @@ const AddAiAgentWorkFlow5Page = () => {
     } | null>(null);
     const { refetch: getAllNodes, data: allAgentNodes } = useGetAllNodesForAgentQuery(id!, { skip: !id });
     const [updateAgentNode] = useUpdateAgentNodeMutation();
+    const { data: docStatus } = useCheckDocumentStatusQuery(id!, {
+        skip: !loaderOpen,
+        pollingInterval: 5000,
+    });
 
     const [channelError, setChannelError] = useState<string | null>(null);
     const [completedModals, setCompletedModals] = useState<{ [K in ModalTypes]: boolean }>({
@@ -259,6 +264,12 @@ const AddAiAgentWorkFlow5Page = () => {
         });
     }, [allAgentNodes]);
 
+    useEffect(() => {
+        if (docStatus?.status === "completed") {
+            setLoaderOpen(false);
+        }
+    }, [docStatus]);
+
     return (
         <ReactFlowProvider>
             <div className="flex items-center pb-5">
@@ -289,48 +300,47 @@ const AddAiAgentWorkFlow5Page = () => {
                 </div>
             )}
 
-            <CreateKnowledgeBase
-                open={modal.type === ALL_MODAL_TYPES.CREATE_KNOWLWDGE_BASE}
-                onClose={() => setModal({})}
-                initialData={formDataNode1}
-                onSubmit={async (data) => {
-                    const nodePayload = {
-                        templateId,
-                        agentId: id!,
-                        nodeOrder: 1,
-                        isActive: true,
-                        nodeCatalogKey: "template_5_create_knowledge_base",
-                        config: {
-                            formData: data,
-                            nodeData: {
-                                completedModal: [ALL_MODAL_TYPES.CREATE_KNOWLWDGE_BASE],
-                                completedNodeId: 1,
+            {modal.type === ALL_MODAL_TYPES.CREATE_KNOWLWDGE_BASE && (
+                <CreateKnowledgeBase
+                    open={modal.type === ALL_MODAL_TYPES.CREATE_KNOWLWDGE_BASE}
+                    onClose={() => setModal({})}
+                    initialData={formDataNode1}
+                    onSubmit={async (data) => {
+                        const nodePayload = {
+                            templateId,
+                            agentId: id!,
+                            nodeOrder: 1,
+                            isActive: true,
+                            nodeCatalogKey: "template_5_create_knowledge_base",
+                            config: {
                                 formData: data,
+                                nodeData: {
+                                    completedModal: [ALL_MODAL_TYPES.CREATE_KNOWLWDGE_BASE],
+                                    completedNodeId: 1,
+                                    formData: data,
+                                },
                             },
-                        },
-                    };
-                    const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_5_create_knowledge_base");
-                    if (existing) {
-                        const resp = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-                        setResponse1(resp);
-                    } else {
-                        const resp = await createAgentNode(nodePayload).unwrap();
-                        setResponse1(resp);
-                    }
-                    await getAllNodes().unwrap();
-
-                    // setNodeRunId(resp.nodeRunId);
-                    // setFlowRunId(resp.flowRunId);
-
-                    setCompletedModals((prev) => ({ ...prev, CREATE_KNOWLWDGE_BASE: true }));
-                    setModal({});
-                }}
-            />
+                        };
+                        const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_5_create_knowledge_base");
+                        if (existing) {
+                            const resp = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                            setResponse1(resp);
+                        } else {
+                            const resp = await createAgentNode(nodePayload).unwrap();
+                            setResponse1(resp);
+                        }
+                        await getAllNodes().unwrap();
+                        setModal({});
+                        setLoaderOpen(true);
+                        setCompletedModals((prev) => ({ ...prev, CREATE_KNOWLWDGE_BASE: true }));
+                    }}
+                />
+            )}
 
             <WebhookListenerModal
                 open={modal.type === ALL_MODAL_TYPES.WEBHOOK_LISTENER}
                 onClose={() => setModal({})}
-                webhookLink={webhookLink}
+                webhookLink={`${envConfig.API_BASE_URL}hooks/inbound/${id}`}
                 onSubmit={async () => {
                     setCompletedModals((prev) => ({ ...prev, WEBHOOK_LISTENER: true }));
                     setModal({});
@@ -361,44 +371,46 @@ const AddAiAgentWorkFlow5Page = () => {
                 }}
             />
 
-            <InstructAgentModal
-                open={modal.type === ALL_MODAL_TYPES.INSTRUCT_AGENT}
-                onClose={() => setModal({})}
-                initialData={formDataNode3}
-                onSubmit={async (formData: any, prompt: string) => {
-                    const nodePayload = {
-                        templateId,
-                        agentId: id!,
-                        nodeOrder: 3,
-                        isActive: true,
-                        nodeCatalogKey: "template_5_instruct_your_ai_agent",
-                        config: {
-                            formData: formData,
-                            response: response2,
-                            prompt,
-                            nodeData: {
-                                completedModal: [ALL_MODAL_TYPES.INSTRUCT_AGENT],
-                                completedNodeId: 3,
-                                response: response2,
+            {modal.type === ALL_MODAL_TYPES.INSTRUCT_AGENT && (
+                <InstructAgentModal
+                    open={modal.type === ALL_MODAL_TYPES.INSTRUCT_AGENT}
+                    onClose={() => setModal({})}
+                    initialData={formDataNode3}
+                    onSubmit={async (formData: any, prompt: string) => {
+                        const nodePayload = {
+                            templateId,
+                            agentId: id!,
+                            nodeOrder: 3,
+                            isActive: true,
+                            nodeCatalogKey: "template_5_instruct_your_ai_agent",
+                            config: {
                                 formData: formData,
+                                response: response2,
                                 prompt,
+                                nodeData: {
+                                    completedModal: [ALL_MODAL_TYPES.INSTRUCT_AGENT],
+                                    completedNodeId: 3,
+                                    response: response2,
+                                    formData: formData,
+                                    prompt,
+                                },
                             },
-                        },
-                    };
-                    const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_5_instruct_your_ai_agent");
-                    if (existing) {
-                        await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-                    } else {
-                        await createAgentNode(nodePayload).unwrap();
-                    }
-                    await getAllNodes().unwrap();
+                        };
+                        const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_5_instruct_your_ai_agent");
+                        if (existing) {
+                            await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                        } else {
+                            await createAgentNode(nodePayload).unwrap();
+                        }
+                        await getAllNodes().unwrap();
 
-                    setCompletedModals((prev) => ({ ...prev, INSTRUCT_AGENT: true }));
-                    setModal({});
-                }}
-            />
+                        setCompletedModals((prev) => ({ ...prev, INSTRUCT_AGENT: true }));
+                        setModal({});
+                    }}
+                />
+            )}
 
-            {/* <DataProcessingLoaderModal open={modal.type === ALL_MODAL_TYPES.PROGRESS_LOADER} onClose={() => { }} progress={taskProgress} /> */}
+            {loaderOpen && <DataProcessingLoaderModal open={loaderOpen} onClose={() => {}} progress={10} />}
         </ReactFlowProvider>
     );
 };

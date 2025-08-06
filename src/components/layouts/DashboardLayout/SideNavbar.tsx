@@ -32,16 +32,16 @@ const menuItems = [
     //     path: "/dashboard/subscriber/templates-management",
     //     icon: "/images/icons/template-icon.svg",
     // },
-    {
-        label: "Roles",
-        path: "/dashboard/subscriber/roles",
-        icon: "/images/icons/pie-chart-icon.svg",
-    },
-    {
-        label: "Users",
-        path: "/dashboard/subscriber/users",
-        icon: "/images/icons/users-icon.svg",
-    },
+    // {
+    //     label: "Roles",
+    //     path: "/dashboard/subscriber/roles",
+    //     icon: "/images/icons/pie-chart-icon.svg",
+    // },
+    // {
+    //     label: "Users",
+    //     path: "/dashboard/subscriber/users",
+    //     icon: "/images/icons/users-icon.svg",
+    // },
     {
         label: "Settings",
         path: "/dashboard/subscriber/settings",
