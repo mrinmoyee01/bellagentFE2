@@ -46,6 +46,19 @@ export const helpCenterApi = apiSlice.injectEndpoints({
             invalidatesTags: ["Help"],
         }),
 
+        sendMessage: builder.mutation<any, { ticketId: string; message: string }>({
+        query: (body) => ({
+            url: API_HELP_CENTER_PATHS.SEND_MESSAGE.path,
+            method: API_HELP_CENTER_PATHS.SEND_MESSAGE.method,
+            body,
+        }),
+        transformResponse: (res: ApiResponse<any>) => {
+            if (!res.success) throw new Error(res.message);
+            return res.data;
+        },
+        invalidatesTags: (_res, _err, { ticketId }) => [{ type: "Help" as const, id: ticketId }],
+        }),
+
         // updateHelp: builder.mutation<iHelp, { id: string; changes: iUpdateHelpRequest }>({
         //     query: ({ id, changes }) => ({
         //         url: API_HELP_CENTER_PATHS.HELP.UPDATE(id).path,
@@ -77,6 +90,7 @@ export const {
     useGetHelpByIdQuery,
     // useLazyGetHelpByIdQuery,
     useCreateHelpMutation,
+    useSendMessageMutation,
     // useUpdateHelpMutation,
     // useDeleteHelpMutation,
 } = helpCenterApi;

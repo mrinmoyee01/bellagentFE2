@@ -178,6 +178,7 @@ export const API_HELP_CENTER_PATHS = {
   GET_ALL: { path: "/ticket-management", method: "GET" },
   GET_ONE: (id: string) => ({ path: `/ticket-management/${id}`, method: "GET", }),
   CREATE: { path: "/ticket-management/create", method: "POST" },
+  SEND_MESSAGE: { path: "/ticket-management/message", method: "POST" },
 //   UPDATE: (id: string) => ({
 //     path: `/help-center/${id}`,
 //     method: "PATCH",

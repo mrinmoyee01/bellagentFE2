@@ -95,6 +95,14 @@ export const protectedRoutes: RouteObject[] = [
                         ),
                     },
                     {
+                        path: "need-help",
+                        element: lazyLoader(
+                            () => import("@/pages/dashboard/Admin/AdminHelpCenterPage"),
+                            (Comp: React.ComponentType<any>) =>
+                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        ),
+                    },
+                    {
                         path: "user-subscriptions",
                         element: lazyLoader(
                             () => import("@/pages/dashboard/Admin/AdminUserSubscriptionPage"),
@@ -161,14 +169,6 @@ export const protectedRoutes: RouteObject[] = [
                         path: "settings",
                         element: lazyLoader(
                             () => import("@/pages/dashboard/Subscriber/SubscriberSettingsPage"),
-                            (Comp: React.ComponentType<any>) =>
-                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
-                        ),
-                    },
-                    {
-                        path: "help-center",
-                        element: lazyLoader(
-                            () => import("@/pages/dashboard/Subscriber/HelpCenterPage"),
                             (Comp: React.ComponentType<any>) =>
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         ),
@@ -259,6 +259,22 @@ export const protectedRoutes: RouteObject[] = [
                             { path: "runs-3/:rundId/nodes/:agentId", element: <AiAgentRunNodesCards3 /> },
                             { path: "runs-3/:rundId/node-logs/:nodeId/:agentId", element: <AiAgentLogsTable3 /> },
                         ],
+                    },
+                    {
+                        path: "help-center",
+                        element: lazyLoader(
+                            () => import("@/pages/dashboard/Subscriber/HelpCenterPage"),
+                            (Comp: React.ComponentType<any>) =>
+                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        ),
+                    },
+                    {
+                    path: "help-center/chat/:id",
+                    element: lazyLoader(
+                            () => import("@/pages/dashboard/Subscriber/HelpCenterChatPage"),
+                            (Comp: React.ComponentType<any>) =>
+                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        ),
                     },
                 ],
             },
