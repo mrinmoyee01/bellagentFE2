@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
-import { logout } from "@/store/slices/authSlice";
+import { performLogout } from "@/store/authHelpers";
 import { cn } from "@/libs/utils";
 import type { RootState } from "@/store/store";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
@@ -60,9 +60,9 @@ const SideNavbar = () => {
         setAnchorEl(event.currentTarget);
     };
     const handleClose = () => setAnchorEl(null);
-    const handleLogout = () => {
+    const handleLogout = async () => {
         handleClose();
-        dispatch(logout());
+        await performLogout(dispatch);
     };
 
     const isActive = (itemPath: string, exact = false) =>

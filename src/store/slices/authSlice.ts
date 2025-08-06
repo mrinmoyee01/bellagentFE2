@@ -1,4 +1,4 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { createSlice, type PayloadAction, createAction } from "@reduxjs/toolkit";
 import type { iUser } from "@/types/authTypes";
 
 interface iAuthState {
@@ -28,8 +28,18 @@ const authSlice = createSlice({
             state.isAuthenticated = false;
             state.token = null;
         },
+        clearPersistedAuth: () => {
+            return {
+                user: null,
+                isAuthenticated: false,
+                token: null,
+            };
+        },
     },
 });
 
-export const { setUser, logout } = authSlice.actions;
+// Create async logout action that clears both state and persistence
+export const logoutAndClearAuth = createAction('auth/logoutAndClearAuth');
+
+export const { setUser, logout, clearPersistedAuth } = authSlice.actions;
 export default authSlice.reducer;

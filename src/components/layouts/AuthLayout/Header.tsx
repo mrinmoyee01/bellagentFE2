@@ -1,6 +1,6 @@
 import { useSelector, useDispatch } from "react-redux";
 import type { RootState } from "@/store/store";
-import { logout } from "@/store/slices/authSlice";
+import { performLogout } from "@/store/authHelpers";
 import { Link } from "react-router-dom";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2.tsx";
 import { pagePaths } from "@/configs/pagePaths";
@@ -10,8 +10,8 @@ export const Header = () => {
     const isAuthenticated = useSelector((state: RootState) => state.auth.isAuthenticated);
     const dispatch = useDispatch();
 
-    const handleLogout = () => {
-        dispatch(logout());
+    const handleLogout = async () => {
+        await performLogout(dispatch);
     };
 
     return (
