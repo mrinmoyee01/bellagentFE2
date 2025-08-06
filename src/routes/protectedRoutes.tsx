@@ -135,30 +135,30 @@ export const protectedRoutes: RouteObject[] = [
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         ),
                     },
-                    {
-                        path: "templates-management",
-                        element: lazyLoader(
-                            () => import("@/pages/dashboard/Subscriber/SubscriberTemplatesManagementPage"),
-                            (Comp: React.ComponentType<any>) =>
-                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
-                        ),
-                    },
-                    {
-                        path: "roles",
-                        element: lazyLoader(
-                            () => import("@/pages/dashboard/Subscriber/SubscriberRolesPage"),
-                            (Comp: React.ComponentType<any>) =>
-                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
-                        ),
-                    },
-                    {
-                        path: "users",
-                        element: lazyLoader(
-                            () => import("@/pages/dashboard/Subscriber/SubscriberUsersPage"),
-                            (Comp: React.ComponentType<any>) =>
-                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
-                        ),
-                    },
+                    // {
+                    //     path: "templates-management",
+                    //     element: lazyLoader(
+                    //         () => import("@/pages/dashboard/Subscriber/SubscriberTemplatesManagementPage"),
+                    //         (Comp: React.ComponentType<any>) =>
+                    //             withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                    //     ),
+                    // },
+                    // {
+                    //     path: "roles",
+                    //     element: lazyLoader(
+                    //         () => import("@/pages/dashboard/Subscriber/SubscriberRolesPage"),
+                    //         (Comp: React.ComponentType<any>) =>
+                    //             withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                    //     ),
+                    // },
+                    // {
+                    //     path: "users",
+                    //     element: lazyLoader(
+                    //         () => import("@/pages/dashboard/Subscriber/SubscriberUsersPage"),
+                    //         (Comp: React.ComponentType<any>) =>
+                    //             withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                    //     ),
+                    // },
                     {
                         path: "settings",
                         element: lazyLoader(
