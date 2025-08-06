@@ -1,99 +1,125 @@
-import React, { useState } from "react";
-import { useParams, Link as RouterLink } from "react-router-dom";
-import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, Pagination, Button } from "@mui/material";
+import React, { useEffect, useRef, useState } from "react";
+import { useParams } from "react-router-dom";
+import { Box, Avatar, CircularProgress, Typography } from "@mui/material";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
 import { useListConversationHistoryQuery, type ConversationItem } from "@/store/api/hooksApi";
-import { pagePaths } from "@/configs/pagePaths";
+
+const SCROLL_THRESHOLD = 100; // px from bottom to trigger next load
+const PAGE_LIMIT = 10;
 
 const AiAgentConversationDetailsPage: React.FC = () => {
-    const { agentId, messageId } = useParams<{ agentId: string; messageId: string }>();
-    const [page, setPage] = useState(1);
-    const limit = 10;
+    const { messageId } = useParams<{ messageId: string }>();
+    const containerRef = useRef<HTMLDivElement>(null);
 
-    const { data, isLoading, isError } = useListConversationHistoryQuery({
-        messageId: messageId!,
-        page,
-        limit,
-        search: undefined,
-    });
+    const [page, setPage] = useState(1);
+    const [allMessages, setAllMessages] = useState<ConversationItem[]>([]);
+
+    const { data, isLoading, isFetching, isError } = useListConversationHistoryQuery(
+        { messageId: messageId!, page, limit: PAGE_LIMIT, search: undefined },
+        { keepPreviousData: true }
+    );
+
+    // append or reset messages when we get new data
+    useEffect(() => {
+        if (!data) return;
+        if (page === 1) {
+            setAllMessages(data.items);
+        } else {
+            setAllMessages((prev) => [...prev, ...data.items]);
+        }
+    }, [data, page]);
+
+    // scroll handler to load next page
+    const handleScroll = () => {
+        const el = containerRef.current;
+        if (!el || !data) return;
+        const { scrollTop, scrollHeight, clientHeight } = el;
+        if (scrollTop + clientHeight >= scrollHeight - SCROLL_THRESHOLD && !isFetching && page < Math.ceil(data.total / PAGE_LIMIT)) {
+            setPage((p) => p + 1);
+        }
+    };
 
     if (isLoading) {
         return (
-            <div className="min-h-[400px] flex items-center justify-center">
+            <Box className="min-h-[400px] flex items-center justify-center" data-testid="loading">
                 <SectionLazyLoader />
-            </div>
+            </Box>
         );
     }
-
     if (isError) {
         return (
             <Box textAlign="center" mt={4}>
-                <Typography color="error">Error fetching conversation history.</Typography>
+                <Typography color="error">Error loading conversation history.</Typography>
             </Box>
         );
     }
 
-    const items: ConversationItem[] = data?.items || [];
-    const total = data?.total || 0;
-    const totalPages = Math.ceil(total / limit);
-
     return (
-        <Box>
-            <Box mb={2} display="flex" alignItems="center" justifyContent="space-between">
-                <Typography variant="h6">Conversation Details</Typography>
-                <Button component={RouterLink} to={pagePaths.aiAgent.conversations(agentId!)} size="small">
-                    ← Back to list
-                </Button>
+        <Box display="flex" flexDirection="column" height="100%">
+            <Typography variant="h6" mb={2}>
+                Conversation
+            </Typography>
+
+            <Box
+                ref={containerRef}
+                onScroll={handleScroll}
+                sx={{
+                    flex: 1,
+                    overflowY: "auto",
+                    px: 2,
+                    pb: 2,
+                    border: 1,
+                    borderColor: "divider",
+                    borderRadius: 1,
+                    background: "#fafafa",
+                }}
+            >
+                {allMessages.length === 0 && (
+                    <Typography align="center" color="textSecondary" mt={2}>
+                        No messages yet.
+                    </Typography>
+                )}
+
+                {allMessages.map((msg) => {
+                    const isUser = msg.sendBy === "user";
+                    return (
+                        <Box key={msg.id} display="flex" mb={1.5} justifyContent={isUser ? "flex-end" : "flex-start"}>
+                            {!isUser && (
+                                <Avatar sx={{ mr: 1 }} alt="Agent">
+                                    🤖
+                                </Avatar>
+                            )}
+                            <Box
+                                sx={{
+                                    maxWidth: "70%",
+                                    p: 1.5,
+                                    bgcolor: isUser ? "primary.main" : "grey.300",
+                                    color: isUser ? "primary.contrastText" : "text.primary",
+                                    borderRadius: 2,
+                                    whiteSpace: "pre-wrap",
+                                    wordBreak: "break-word",
+                                }}
+                            >
+                                <Typography variant="body2">{msg.message}</Typography>
+                                <Typography variant="caption" display="block" textAlign="right" mt={0.5}>
+                                    {new Date(msg.createdAt).toLocaleTimeString()}
+                                </Typography>
+                            </Box>
+                            {isUser && (
+                                <Avatar sx={{ ml: 1 }} alt="You">
+                                    👤
+                                </Avatar>
+                            )}
+                        </Box>
+                    );
+                })}
+
+                {isFetching && page > 1 && (
+                    <Box display="flex" justifyContent="center" mt={2}>
+                        <CircularProgress size={24} />
+                    </Box>
+                )}
             </Box>
-
-            <TableContainer component={Paper} sx={{ mb: 2 }}>
-                <Table size="small">
-                    <TableHead>
-                        <TableRow>
-                            <TableCell>
-                                <strong>By</strong>
-                            </TableCell>
-                            <TableCell>
-                                <strong>Message</strong>
-                            </TableCell>
-                            <TableCell>
-                                <strong>Status</strong>
-                            </TableCell>
-                            <TableCell>
-                                <strong>To Human?</strong>
-                            </TableCell>
-                            <TableCell>
-                                <strong>When</strong>
-                            </TableCell>
-                        </TableRow>
-                    </TableHead>
-                    <TableBody>
-                        {items.length === 0 ? (
-                            <TableRow>
-                                <TableCell colSpan={5} align="center">
-                                    No conversation history.
-                                </TableCell>
-                            </TableRow>
-                        ) : (
-                            items.map((c) => (
-                                <TableRow key={c.id}>
-                                    <TableCell>{c.sendBy}</TableCell>
-                                    <TableCell sx={{ whiteSpace: "pre-wrap" }}>{c.message}</TableCell>
-                                    <TableCell>{c.status}</TableCell>
-                                    <TableCell>{c.transferToHuman ? "Yes" : "No"}</TableCell>
-                                    <TableCell>{new Date(c.createdAt).toLocaleString()}</TableCell>
-                                </TableRow>
-                            ))
-                        )}
-                    </TableBody>
-                </Table>
-            </TableContainer>
-
-            {items.length > 0 && (
-                <Box display="flex" justifyContent="center" mt={4}>
-                    <Pagination count={totalPages} page={page} onChange={(_, v) => setPage(v)} color="primary" shape="rounded" />
-                </Box>
-            )}
         </Box>
     );
 };
