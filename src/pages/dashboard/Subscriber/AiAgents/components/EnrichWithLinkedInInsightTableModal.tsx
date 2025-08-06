@@ -13,6 +13,7 @@ import {
     TableContainer,
 } from '@mui/material';
 import type { FieldOption } from './CandidateLinkedInProfileFieldSelection';
+import { toast } from 'react-toastify';
 const THRESHOLD = 40;
 
 interface ModalProps {
@@ -61,6 +62,10 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
         );
 
     const handleSave = async () => {
+        if (!hasData) {
+            toast.error("You can not proceed without data");
+            return;
+        }
         setIsSubmitting(true);
         try {
             await onSubmit();
@@ -182,7 +187,7 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
                                                     >
                                                         Preview
                                                     </button>
-                                                ) :isLong ? (
+                                                ) : isLong ? (
                                                     <>
                                                         <div className="min-w-60 max-w-80 break-words">
                                                             {displayText}
@@ -213,7 +218,7 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
             </DialogContent>
             <DialogActions sx={{ justifyContent: 'center', p: 2 }}>
                 <button onClick={onClose} className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer mr-6">Cancel</button>
-                <button  disabled={!hasData || isSubmitting} onClick={handleSave} className="inline-flex items-center justify-center min-w-25 sm:min-w-40 max-w-full py-2 px-4 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">
+                <button disabled={isSubmitting} onClick={handleSave} className="inline-flex items-center justify-center min-w-25 sm:min-w-40 max-w-full py-2 px-4 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">
                     {isSubmitting ? 'Saving…' : 'Save'}
                 </button>
             </DialogActions>
