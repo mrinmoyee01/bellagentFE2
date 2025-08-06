@@ -1,5 +1,6 @@
 import { Navigate, type RouteObject } from "react-router-dom";
 import AuthMiddleware from "@/middleware/AuthMiddleware.tsx";
+import PermissionMiddleware from "@/middleware/PermissionMiddleware.tsx";
 import { lazyLoader } from "@/hocs/lazyLoader.tsx";
 import { DashboardMainOutlet } from "@/routes/outlets/DashboardOutlets/DashboardMainOutlet.tsx";
 import { pagePaths } from "@/configs/pagePaths.ts";
@@ -18,6 +19,7 @@ import AiAgentRunsCards3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentRuns
 import AiAgentLogsTable3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentLogsTable3";
 import AddAiAgentWorkFlow5Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow5Page";
 import AiAgentRunNodesCards3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentRunNodesCards3";
+import { PERMISSION_SLUGS } from "@/hooks/usePermissions";
 
 export const protectedRoutes: RouteObject[] = [
     {
@@ -56,26 +58,38 @@ export const protectedRoutes: RouteObject[] = [
                 children: [
                     {
                         index: true,
-                        element: lazyLoader(
-                            () => import("@/pages/dashboard/Admin/AdminDashboardPage"),
-                            (Comp: React.ComponentType<any>) =>
-                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        element: (
+                            <PermissionMiddleware permission={PERMISSION_SLUGS.DASHBOARD.VIEW}>
+                                {lazyLoader(
+                                    () => import("@/pages/dashboard/Admin/AdminDashboardPage"),
+                                    (Comp: React.ComponentType<any>) =>
+                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                )}
+                            </PermissionMiddleware>
                         ),
                     },
                     {
                         path: "roles",
-                        element: lazyLoader(
-                            () => import("@/pages/dashboard/Admin/AdminRolePage"),
-                            (Comp: React.ComponentType<any>) =>
-                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        element: (
+                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.ROLES.VIEW, PERMISSION_SLUGS.ROLES.MANAGE]}>
+                                {lazyLoader(
+                                    () => import("@/pages/dashboard/Admin/AdminRolePage"),
+                                    (Comp: React.ComponentType<any>) =>
+                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                )}
+                            </PermissionMiddleware>
                         ),
                     },
                     {
                         path: "users",
-                        element: lazyLoader(
-                            () => import("@/pages/dashboard/Admin/AdminUserPage"),
-                            (Comp: React.ComponentType<any>) =>
-                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        element: (
+                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.USERS.VIEW, PERMISSION_SLUGS.USERS.MANAGE]}>
+                                {lazyLoader(
+                                    () => import("@/pages/dashboard/Admin/AdminUserPage"),
+                                    (Comp: React.ComponentType<any>) =>
+                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                )}
+                            </PermissionMiddleware>
                         ),
                     },
                     {

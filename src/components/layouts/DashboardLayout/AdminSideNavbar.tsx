@@ -1,10 +1,11 @@
 import * as React from "react";
-import { type ReactNode } from "react";
+import { type ReactNode, useMemo } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import adminMenuList from "@/configs/menuConfig";
 import type { RootState } from "@/store/store";
 import { logout } from "@/store/slices/authSlice";
+import { usePermissions } from "@/hooks/usePermissions";
 
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
@@ -20,6 +21,20 @@ const AdminLayout = ({ children, showLogout = true }: AdminLayoutProps) => {
     const location = useLocation();
     const dispatch = useDispatch();
     const user = useSelector((state: RootState) => state.auth.user);
+    const { hasPermission, hasAnyPermission } = usePermissions();
+
+    const filteredMenuList = useMemo(() => {
+        return adminMenuList.filter((menuItem) => {
+            if (menuItem.permission) {
+                return hasPermission(menuItem.permission);
+            }
+            if (menuItem.permissions && menuItem.permissions.length > 0) {
+                return hasAnyPermission(menuItem.permissions);
+            }
+            // If no permission requirements, show the item
+            return true;
+        });
+    }, [hasPermission, hasAnyPermission]);
 
     const handleLogout = () => {
         dispatch(logout());
@@ -59,7 +74,7 @@ const AdminLayout = ({ children, showLogout = true }: AdminLayoutProps) => {
                 {/* MENU */}
                 <div className="pb-5 px-4 flex flex-col flex-1">
                     <div className="flex-1 space-y-0.5">
-                        {adminMenuList.map(({ text, icon, to }) => (
+                        {filteredMenuList.map(({ text, icon, to }) => (
                             <button key={text}
                                 onClick={() => navigate(to)}
                                 className={`flex w-full items-center px-3 py-2 min-h-10 rounded-[6px] text-sm font-medium transition duration-300 cursor-pointer outline-none ${

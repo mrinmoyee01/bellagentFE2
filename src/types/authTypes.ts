@@ -7,6 +7,26 @@ export interface iUser {
     fullName: string;    // Full name of the user
     isVerified: boolean; // Whether the user's email is verified
     role: typeUserRole;
+    roleWithPermission?: {
+        id: string;
+        slug: string;
+        name: string;
+        description: string;
+        is_mutable: boolean;
+        created_at: string;
+        permissions: Array<{
+            id: string;
+            name: string;
+            slug: string;
+            created_at: string;
+            is_mutable: boolean;
+            description: string;
+        }>;
+    };
+    avatarUrl?: string | null;
+    phone?: string | null;
+    isOnboarded?: boolean;
+    isQuestionnairesCompleted?: boolean;
 }
 
 export interface iUserProfile {

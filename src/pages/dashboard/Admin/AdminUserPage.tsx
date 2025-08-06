@@ -28,6 +28,8 @@ import {
 } from "@/store/api/userApi";
 import { useGetRolesQuery } from "@/store/api/rolePermissionApi";
 import CreateOrUpdateUserModal from "@/components/Admin/user/modals/CreateOrUpdateUserModal";
+import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
+import { PermissionGate } from "@/components/auth/PermissionGate";
 
 const AdminUserPage = () => {
   const theme = useTheme();
@@ -150,15 +152,17 @@ const AdminUserPage = () => {
       <div className="flex items-center pb-4">
         <h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">User Management<small className="block w-full  font-normal text-[13px] leading-[17px] mt-1">Manage system users and their permissions</small></h2>
         <div className="ml-auto">
-          <button className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-            onClick={() => {
-              setSelectedUser(null);
-              setShowModal(true);
-            }}
-          >
-            <UserPlus size={18} />
-            Add New User
-          </button>
+          <PermissionGate permission={PERMISSION_SLUGS.USERS.MANAGE}>
+            <button className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
+              onClick={() => {
+                setSelectedUser(null);
+                setShowModal(true);
+              }}
+            >
+              <UserPlus size={18} />
+              Add New User
+            </button>
+          </PermissionGate>
         </div>
       </div>
 
@@ -225,9 +229,11 @@ const AdminUserPage = () => {
             <Typography variant="body2" className="text-muted-foreground mb-4">
               Get started by adding your first user
             </Typography>
-            <button onClick={() => { setSelectedUser(null); setShowModal(true); }} className="text-brand-700 text-[14px] font-semibold mt-3 py-1.5 px-3 rounded-md cursor-pointer outline-none bg-[var(--brand-700)]/5 hover:bg-[var(--brand-700)]/10">
-              Add First User
-            </button>
+            <PermissionGate permission={PERMISSION_SLUGS.USERS.MANAGE}>
+              <button onClick={() => { setSelectedUser(null); setShowModal(true); }} className="text-brand-700 text-[14px] font-semibold mt-3 py-1.5 px-3 rounded-md cursor-pointer outline-none bg-[var(--brand-700)]/5 hover:bg-[var(--brand-700)]/10">
+                Add First User
+              </button>
+            </PermissionGate>
           </Box>
         ) : (
           <TableContainer>
@@ -300,12 +306,14 @@ const AdminUserPage = () => {
                       </span> */}
                     </TableCell>
                     <TableCell className="!align-middle" align="right">
-                      <button
-                        className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
-                        onClick={(e) => handleMenuOpen(e, u)}
-                      >
-                        <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-5 dark:brightness-1 dark:invert" />
-                      </button>
+                      <PermissionGate permission={PERMISSION_SLUGS.USERS.MANAGE}>
+                        <button
+                          className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+                          onClick={(e) => handleMenuOpen(e, u)}
+                        >
+                          <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-5 dark:brightness-1 dark:invert" />
+                        </button>
+                      </PermissionGate>
                     </TableCell>
                   </TableRow>
                 ))}

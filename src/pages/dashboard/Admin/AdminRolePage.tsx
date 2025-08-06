@@ -24,6 +24,8 @@ import {
   useDeleteRoleMutation,
   useGetPermissionsQuery,
 } from "@/store/api/rolePermissionApi";
+import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
+import { PermissionGate } from "@/components/auth/PermissionGate";
 
 const RolePage = () => {
   const [showModal, setShowModal] = useState(false);
@@ -137,11 +139,13 @@ const RolePage = () => {
     <div className="flex items-center pb-4">
       <h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">Role Management</h2>
       <div className="ml-auto">
-        <button className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none" 
-        onClick={() => { setSelectedRole(null); setShowModal(true); }}
-        >
-          Create Role
-        </button>
+        <PermissionGate permission={PERMISSION_SLUGS.ROLES.MANAGE}>
+          <button className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none" 
+          onClick={() => { setSelectedRole(null); setShowModal(true); }}
+          >
+            Create Role
+          </button>
+        </PermissionGate>
       </div>
     </div>
 
@@ -167,12 +171,14 @@ const RolePage = () => {
                   <TableRow key={role.id}>
                     <TableCell className="!align-middle">{role.name}</TableCell>
                     <TableCell className="!align-middle" align="right">
-                      <button
-                        className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
-                        onClick={(e) => handleMenuClick(e, role)}
-                      >
-                        <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-5 dark:brightness-1 dark:invert" />
-                      </button>
+                      <PermissionGate permission={PERMISSION_SLUGS.ROLES.MANAGE}>
+                        <button
+                          className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+                          onClick={(e) => handleMenuClick(e, role)}
+                        >
+                          <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-5 dark:brightness-1 dark:invert" />
+                        </button>
+                      </PermissionGate>
                     </TableCell>
                   </TableRow>
                 ))}
