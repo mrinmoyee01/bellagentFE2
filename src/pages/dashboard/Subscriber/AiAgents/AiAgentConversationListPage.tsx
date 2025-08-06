@@ -1,3 +1,4 @@
+// src/pages/dashboard/Subscriber/AiAgents/AiAgentConversationListPage.tsx
 import React, { useState } from "react";
 import { useParams } from "react-router-dom";
 import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, Pagination } from "@mui/material";
@@ -6,24 +7,17 @@ import { useListInboundMessagesQuery, type InboundMessage } from "@/store/api/ho
 
 const AiAgentConversationListPage: React.FC = () => {
     const { agentId } = useParams<{ agentId: string }>();
-
-    // pagination state
     const [page, setPage] = useState(1);
     const limit = 10;
-
-    // optional filters (hardcoded here; you can wire up inputs later)
-    const statusFilter = undefined;
-    const transferFilter = undefined;
 
     const { data, isLoading, isError } = useListInboundMessagesQuery({
         page,
         limit,
         agentId,
-        status: statusFilter,
-        transferToHuman: transferFilter,
+        status: undefined,
+        transferToHuman: undefined,
     });
 
-    // 1️⃣ Loading state: SectionLazyLoader
     if (isLoading) {
         return (
             <div className="min-h-[400px] flex items-center justify-center">
@@ -32,7 +26,6 @@ const AiAgentConversationListPage: React.FC = () => {
         );
     }
 
-    // 2️⃣ Error state
     if (isError) {
         return (
             <Box textAlign="center" mt={4}>
@@ -41,17 +34,8 @@ const AiAgentConversationListPage: React.FC = () => {
         );
     }
 
-    // 3️⃣ No-data state
-    if (data && data.items.length === 0) {
-        return (
-            <Box textAlign="center" mt={4}>
-                <Typography>No data available.</Typography>
-            </Box>
-        );
-    }
-
-    // 4️⃣ Data-ready state
-    const { items, total } = data!;
+    const items: InboundMessage[] = data?.items || [];
+    const total = data?.total || 0;
     const totalPages = Math.ceil(total / limit);
 
     return (
@@ -85,24 +69,33 @@ const AiAgentConversationListPage: React.FC = () => {
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {items.map((msg: InboundMessage) => (
-                            <TableRow key={msg.id}>
-                                <TableCell>{msg.id}</TableCell>
-                                <TableCell>{msg.senderAddress}</TableCell>
-                                <TableCell>{msg.userName || "—"}</TableCell>
-                                <TableCell>{msg.status}</TableCell>
-                                <TableCell>{msg.transferToHuman ? "Yes" : "No"}</TableCell>
-                                <TableCell>{new Date(msg.createdAt).toLocaleString()}</TableCell>
+                        {items.length === 0 ? (
+                            <TableRow>
+                                <TableCell colSpan={6} align="center">
+                                    No data available.
+                                </TableCell>
                             </TableRow>
-                        ))}
+                        ) : (
+                            items.map((msg) => (
+                                <TableRow key={msg.id}>
+                                    <TableCell>{msg.id}</TableCell>
+                                    <TableCell>{msg.senderAddress}</TableCell>
+                                    <TableCell>{msg.userName || "—"}</TableCell>
+                                    <TableCell>{msg.status}</TableCell>
+                                    <TableCell>{msg.transferToHuman ? "Yes" : "No"}</TableCell>
+                                    <TableCell>{new Date(msg.createdAt).toLocaleString()}</TableCell>
+                                </TableRow>
+                            ))
+                        )}
                     </TableBody>
                 </Table>
             </TableContainer>
 
-            {/* Pagination Section */}
-            <Box display="flex" justifyContent="center" mt={4}>
-                <Pagination count={totalPages} page={page} onChange={(_, value) => setPage(value)} color="primary" shape="rounded" />
-            </Box>
+            {items.length > 0 && (
+                <Box display="flex" justifyContent="center" mt={4}>
+                    <Pagination count={totalPages} page={page} onChange={(_, value) => setPage(value)} color="primary" shape="rounded" />
+                </Box>
+            )}
         </Box>
     );
 };
