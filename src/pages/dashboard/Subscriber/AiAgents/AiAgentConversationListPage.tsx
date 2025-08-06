@@ -1,18 +1,7 @@
 import React, { useState } from "react";
 import { useParams } from "react-router-dom";
-import {
-    Box,
-    CircularProgress,
-    Paper,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
-    Typography,
-    Pagination,
-} from "@mui/material";
+import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, Pagination } from "@mui/material";
+import SectionLazyLoader from "@/components/SectionLazyLoader";
 import { useListInboundMessagesQuery, type InboundMessage } from "@/store/api/hooksApi";
 
 const AiAgentConversationListPage: React.FC = () => {
@@ -34,14 +23,17 @@ const AiAgentConversationListPage: React.FC = () => {
         transferToHuman: transferFilter,
     });
 
+    // 1️⃣ Loading state: SectionLazyLoader
     if (isLoading) {
         return (
-            <Box display="flex" justifyContent="center" alignItems="center" minHeight={300}>
-                <CircularProgress />
-            </Box>
+            <div className="min-h-[400px] flex items-center justify-center">
+                <SectionLazyLoader />
+            </div>
         );
     }
-    if (isError || !data) {
+
+    // 2️⃣ Error state
+    if (isError) {
         return (
             <Box textAlign="center" mt={4}>
                 <Typography color="error">Error fetching inbound messages.</Typography>
@@ -49,7 +41,17 @@ const AiAgentConversationListPage: React.FC = () => {
         );
     }
 
-    const { items, total } = data;
+    // 3️⃣ No-data state
+    if (data && data.items.length === 0) {
+        return (
+            <Box textAlign="center" mt={4}>
+                <Typography>No data available.</Typography>
+            </Box>
+        );
+    }
+
+    // 4️⃣ Data-ready state
+    const { items, total } = data!;
     const totalPages = Math.ceil(total / limit);
 
     return (
