@@ -47,6 +47,11 @@ const menuItems = [
         path: "/dashboard/subscriber/settings",
         icon: "/images/icons/settings-icon.svg",
     },
+    {
+        label: "Need Help?",
+        path: "/dashboard/subscriber/help-center",
+        icon: "/images/icons/settings-icon.svg",
+    },
 ];
 
 const SideNavbar = () => {

@@ -1,0 +1,194 @@
+import AddHelpDialog from '@/components/ui/AddHelpDialog';
+import { useCreateHelpMutation, useGetHelpsQuery } from '@/store/api/helpCenterApi';
+import type { iHelp } from '@/types/helpCenterTypes';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  TableContainer,
+  Table,
+  TableHead,
+  TableRow,
+  TableCell,
+  TableBody,
+  Menu,
+  MenuItem,
+} from '@mui/material';
+
+const STATUS_BADGE_STYLES: Record<iHelp['status'], string> = {
+  pending: 'text-yellow-600',
+  resolved: 'text-green-600',
+  closed: 'text-gray-600',
+  open: 'text-blue-600',
+  inprogress: 'text-purple-600',
+};
+
+const HelpCenterPage = () => {
+  const { data: helps = [], isLoading, isError } = useGetHelpsQuery();
+  const [createHelpTicket] = useCreateHelpMutation();
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [selectedHelpId, setSelectedHelpId] = useState<string | null>(null);
+
+  const menuOpen = Boolean(anchorEl);
+
+  const handleMenuClick = (
+    event: React.MouseEvent<HTMLButtonElement>,
+    helpId: string
+  ) => {
+    setAnchorEl(event.currentTarget);
+    setSelectedHelpId(helpId);
+  };
+
+  const handleMenuClose = () => {
+    setAnchorEl(null);
+    setSelectedHelpId(null);
+  };
+
+  const formatDate = (input: string | Date) => {
+    const date = typeof input === 'string' ? new Date(input) : input;
+    const day = date.getDate();
+    const month = date.toLocaleString('en-US', { month: 'long' });
+    const year = date.getFullYear();
+
+    const getOrdinalSuffix = (n: number) => {
+      if (n > 3 && n < 21) return 'th';
+      switch (n % 10) {
+        case 1:
+          return 'st';
+        case 2:
+          return 'nd';
+        case 3:
+          return 'rd';
+        default:
+          return 'th';
+      }
+    };
+
+    return `${day}${getOrdinalSuffix(day)} ${month} ${year}`;
+  };
+
+  const handleSubmit = async (data: { subject: string; message: string }) => {
+    setSubmitting(true);
+    try {
+      await createHelpTicket(data).unwrap();
+      setDialogOpen(false);
+    } catch (error) {
+      console.error('Error submitting help ticket:', error);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="space-y-8">
+      <div className="space-y-1">
+        <h1 className="text-2xl font-semibold">Help</h1>
+        <p className="text-sm text-muted-foreground">AI Helps</p>
+      </div>
+
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={() => setDialogOpen(true)}
+          className="bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium px-4 py-2 rounded-md transition cursor-pointer"
+        >
+          Add New
+        </button>
+      </div>
+
+      <TableContainer>
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableCell>Sr No.</TableCell>
+              <TableCell>Ticket ID</TableCell>
+              <TableCell>Subject</TableCell>
+              <TableCell>Status</TableCell>
+              <TableCell>Date Submitted</TableCell>
+              <TableCell>Action</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {isLoading ? (
+              <TableRow>
+                <TableCell colSpan={6} align="center">
+                  Loading...
+                </TableCell>
+              </TableRow>
+            ) : isError ? (
+              <TableRow>
+                <TableCell colSpan={6} align="center">
+                  Failed to load help data.
+                </TableCell>
+              </TableRow>
+            ) : helps.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={6} align="center">
+                  No help tickets found.
+                </TableCell>
+              </TableRow>
+            ) : (
+              helps.map((help, index) => (
+                <TableRow key={help.id}>
+                  <TableCell>{index + 1}</TableCell>
+                  <TableCell>{help.id}</TableCell>
+                  <TableCell>{help.subject}</TableCell>
+                  <TableCell>
+                    <span className={`font-semibold ${STATUS_BADGE_STYLES[help.status]}`}>
+                      {help.status}
+                    </span>
+                  </TableCell>
+                  <TableCell>{formatDate(help.createdAt)}</TableCell>
+                  <TableCell>
+                    <button
+                      className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer"
+                      onClick={(e) => handleMenuClick(e, help.id)}
+                      aria-controls={menuOpen ? 'basic-menu' : undefined}
+                      aria-haspopup="true"
+                      aria-expanded={menuOpen ? 'true' : undefined}
+                    >
+                      <img
+                        src="/images/icons/edit-dots-dark-icon.svg"
+                        alt=""
+                        className="w-5 dark:brightness-1 dark:invert"
+                      />
+                    </button>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </TableContainer>
+
+      <Menu
+        anchorEl={anchorEl}
+        open={menuOpen}
+        onClose={handleMenuClose}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+      >
+        {selectedHelpId && (
+          <MenuItem
+            component={Link}
+            to={`/dashboard/subscriber/help-center/chat/${selectedHelpId}`}
+            onClick={handleMenuClose}
+          >
+            Chat
+          </MenuItem>
+        )}
+      </Menu>
+
+      <AddHelpDialog
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        onSubmit={handleSubmit}
+        submitting={submitting}
+      />
+    </div>
+  );
+};
+
+export default HelpCenterPage;
