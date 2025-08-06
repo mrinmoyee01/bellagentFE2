@@ -1,8 +1,8 @@
 // SampleUserTable.tsx
-import React from "react";
-import { Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from "@mui/material";
+import React, { useState } from "react";
+import { Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, IconButton, Menu, MenuItem, Typography } from "@mui/material";
+import { MoreVertical } from "lucide-react";
 
-// Define a simple user type
 interface User {
     id: number;
     name: string;
@@ -19,6 +19,30 @@ const users: User[] = [
 ];
 
 const SampleUserTable: React.FC = () => {
+    // track which row's menu is open
+    const [anchorEls, setAnchorEls] = useState<Record<number, HTMLElement | null>>({});
+
+    const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, id: number) => {
+        setAnchorEls((prev) => ({ ...prev, [id]: event.currentTarget }));
+    };
+
+    const handleMenuClose = (id: number) => {
+        setAnchorEls((prev) => ({ ...prev, [id]: null }));
+    };
+
+    const handleEdit = (id: number) => {
+        console.log("Edit", id);
+        handleMenuClose(id);
+    };
+    const handleDelete = (id: number) => {
+        console.log("Delete", id);
+        handleMenuClose(id);
+    };
+    const handleDetails = (id: number) => {
+        console.log("Details", id);
+        handleMenuClose(id);
+    };
+
     return (
         <TableContainer component={Paper} sx={{ mt: 2 }}>
             <Table>
@@ -28,6 +52,7 @@ const SampleUserTable: React.FC = () => {
                         <TableCell sx={{ fontWeight: "bold" }}>Email</TableCell>
                         <TableCell sx={{ fontWeight: "bold" }}>Phone</TableCell>
                         <TableCell sx={{ fontWeight: "bold" }}>Age</TableCell>
+                        <TableCell sx={{ fontWeight: "bold", textAlign: "right" }}>Action</TableCell>
                     </TableRow>
                 </TableHead>
                 <TableBody>
@@ -44,6 +69,22 @@ const SampleUserTable: React.FC = () => {
                             </TableCell>
                             <TableCell>
                                 <Typography>{user.age}</Typography>
+                            </TableCell>
+                            <TableCell align="right">
+                                <IconButton size="small" onClick={(e) => handleMenuOpen(e, user.id)}>
+                                    <MoreVertical />
+                                </IconButton>
+                                <Menu
+                                    anchorEl={anchorEls[user.id]}
+                                    open={Boolean(anchorEls[user.id])}
+                                    onClose={() => handleMenuClose(user.id)}
+                                    anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+                                    transformOrigin={{ vertical: "top", horizontal: "right" }}
+                                >
+                                    <MenuItem onClick={() => handleEdit(user.id)}>Edit</MenuItem>
+                                    <MenuItem onClick={() => handleDelete(user.id)}>Delete</MenuItem>
+                                    <MenuItem onClick={() => handleDetails(user.id)}>Details</MenuItem>
+                                </Menu>
                             </TableCell>
                         </TableRow>
                     ))}
