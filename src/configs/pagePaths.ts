@@ -42,6 +42,7 @@ export const pagePaths = {
         
         
         conversations: (agentId: string) => `/dashboard/subscriber/ai-agents/conversation/${agentId}`,
+        conversationDetails: (agentId: string, messageId: string) =>`/dashboard/subscriber/ai-agents/conversation/${agentId}/message/${messageId}`,
 
 
     },

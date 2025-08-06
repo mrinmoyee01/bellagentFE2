@@ -18,8 +18,11 @@ import {
 import { MoreVertical } from "lucide-react";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
 import { useListInboundMessagesQuery, type InboundMessage } from "@/store/api/hooksApi";
+import { useNavigate } from "react-router-dom";
+import { pagePaths } from "@/configs/pagePaths";
 
 const AiAgentConversationListPage: React.FC = () => {
+    const navigate = useNavigate();
     const { agentId } = useParams<{ agentId: string }>();
     const [page, setPage] = useState(1);
     const limit = 10;
@@ -35,7 +38,7 @@ const AiAgentConversationListPage: React.FC = () => {
     };
 
     const handleDetails = (id: string) => {
-        console.log("Details", id);
+        navigate(pagePaths.aiAgent.conversationDetails(agentId!, id));
         handleMenuClose(id);
     };
 
