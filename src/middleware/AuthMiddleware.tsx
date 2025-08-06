@@ -4,7 +4,7 @@ import type { RootState } from "@/store/store";
 import { type JSX, useMemo } from "react";
 import { jwtDecode } from "jwt-decode";
 import { pagePaths } from "@/configs/pagePaths.ts";
-import { logout } from "@/store/slices/authSlice.ts";
+import { performLogout } from "@/store/authHelpers";
 import { getRolePathCorrection } from "@/libs/utils";
 
 interface AuthMiddlewareProps {
@@ -43,7 +43,7 @@ const AuthMiddleware = ({
 
     // Handle invalid/expired tokens
     if (!isTokenValid && token) {
-        dispatch(logout());
+        performLogout(dispatch);
         return <Navigate to={pagePaths.auth.login} replace />;
     }
 

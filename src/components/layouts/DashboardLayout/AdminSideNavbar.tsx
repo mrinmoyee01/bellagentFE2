@@ -4,7 +4,7 @@ import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import adminMenuList from "@/configs/menuConfig";
 import type { RootState } from "@/store/store";
-import { logout } from "@/store/slices/authSlice";
+import { performLogout } from "@/store/authHelpers";
 
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
@@ -21,8 +21,8 @@ const AdminLayout = ({ children, showLogout = true }: AdminLayoutProps) => {
     const dispatch = useDispatch();
     const user = useSelector((state: RootState) => state.auth.user);
 
-    const handleLogout = () => {
-        dispatch(logout());
+    const handleLogout = async () => {
+        await performLogout(dispatch);
     };
 
 

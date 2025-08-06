@@ -32,7 +32,7 @@ export const authApi = apiSlice.injectEndpoints({
                     user: response.data.user,
                 };
             },
-            invalidatesTags: ["Auth"],
+            invalidatesTags: ["Auth", "User"],
         }),
 
         register: builder.mutation<
@@ -56,7 +56,7 @@ export const authApi = apiSlice.injectEndpoints({
                     user: response.data.user,
                 };
             },
-            invalidatesTags: ["Auth"],
+            invalidatesTags: ["Auth", "User"],
         }),
 
         forgotPassword: builder.mutation<
@@ -106,6 +106,8 @@ export const authApi = apiSlice.injectEndpoints({
                 method: API_AUTH_PATHS.GET_ME.method,
             }),
             providesTags: ['User'],
+            // Keep the result cached for 5 minutes
+            keepUnusedDataFor: 300, // 5 minutes in seconds
             // No transform necessary — return raw response
             transformResponse: (response: ApiResponse<iUser>) => response,
         }),

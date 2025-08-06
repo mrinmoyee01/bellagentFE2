@@ -123,7 +123,7 @@ const RolePage = () => {
       await deleteRole(String(menuRole.id)).unwrap();
       await refetch();
     } catch (error) {
-      alert("Error deleting role.");
+      // alert("Error deleting role.");
       console.error(error);
     } finally {
       setConfirmDeleteOpen(false);

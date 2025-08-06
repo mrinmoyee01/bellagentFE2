@@ -7,7 +7,7 @@ import type {
 import { toast } from "react-toastify";
 // import { type RootState } from "@/store/store";   // commented to ignore circular dependency
 import { cookieStorage } from "@/store/cookieStorage.ts";
-import { logout } from "./authSlice";
+import { clearPersistedAuth } from "./authSlice";
 
 export type FetchArgsWithSkipToast = FetchArgs & { skipToast?: boolean };
 
@@ -65,7 +65,7 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
       if (logUserOutOn401 && err.status === 401) {
         console.log('Logging out due to 401 error');
         await cookieStorage.removeItem('auth');
-        api.dispatch(logout());
+        api.dispatch(clearPersistedAuth());
       }
       if (err.status === 403) {
         console.log('403 Forbidden Error:', err.data);
