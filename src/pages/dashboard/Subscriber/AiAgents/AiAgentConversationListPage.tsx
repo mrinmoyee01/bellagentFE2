@@ -1,6 +1,18 @@
 import React, { useState } from "react";
 import { useParams } from "react-router-dom";
-import { Box, Button, CircularProgress, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from "@mui/material";
+import {
+    Box,
+    CircularProgress,
+    Paper,
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableHead,
+    TableRow,
+    Typography,
+    Pagination,
+} from "@mui/material";
 import { useListInboundMessagesQuery, type InboundMessage } from "@/store/api/hooksApi";
 
 const AiAgentConversationListPage: React.FC = () => {
@@ -43,7 +55,7 @@ const AiAgentConversationListPage: React.FC = () => {
     return (
         <Box>
             <Typography variant="h6" gutterBottom>
-                Inbound Messages (Page {page} of {totalPages})
+                Inbound Messages
             </Typography>
 
             <TableContainer component={Paper} sx={{ mb: 2 }}>
@@ -85,13 +97,9 @@ const AiAgentConversationListPage: React.FC = () => {
                 </Table>
             </TableContainer>
 
-            <Box display="flex" justifyContent="space-between">
-                <Button disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
-                    Previous
-                </Button>
-                <Button disabled={page >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))}>
-                    Next
-                </Button>
+            {/* Pagination Section */}
+            <Box display="flex" justifyContent="center" mt={4}>
+                <Pagination count={totalPages} page={page} onChange={(_, value) => setPage(value)} color="primary" shape="rounded" />
             </Box>
         </Box>
     );
