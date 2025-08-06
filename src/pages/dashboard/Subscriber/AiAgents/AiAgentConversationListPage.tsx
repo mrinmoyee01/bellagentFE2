@@ -1,97 +1,100 @@
-// SampleUserTable.tsx
 import React, { useState } from "react";
-import { Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, IconButton, Menu, MenuItem, Typography } from "@mui/material";
-import { MoreVertical } from "lucide-react";
+import { useParams } from "react-router-dom";
+import { Box, Button, CircularProgress, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from "@mui/material";
+import { useListInboundMessagesQuery, type InboundMessage } from "@/store/api/hooksApi";
 
-interface User {
-    id: number;
-    name: string;
-    email: string;
-    phone: string;
-    age: number;
-}
+const AiAgentConversationListPage: React.FC = () => {
+    const { agentId } = useParams<{ agentId: string }>();
 
-const users: User[] = [
-    { id: 1, name: "Alice Johnson", email: "alice@example.com", phone: "555-1234", age: 28 },
-    { id: 2, name: "Bob Smith", email: "bob@example.com", phone: "555-5678", age: 34 },
-    { id: 3, name: "Carol Lee", email: "carol@example.com", phone: "555-8765", age: 42 },
-    { id: 4, name: "David Kim", email: "david@example.com", phone: "555-4321", age: 22 },
-];
+    // pagination state
+    const [page, setPage] = useState(1);
+    const limit = 10;
 
-const SampleUserTable: React.FC = () => {
-    // track which row's menu is open
-    const [anchorEls, setAnchorEls] = useState<Record<number, HTMLElement | null>>({});
+    // optional filters (hardcoded here; you can wire up inputs later)
+    const statusFilter = undefined;
+    const transferFilter = undefined;
 
-    const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, id: number) => {
-        setAnchorEls((prev) => ({ ...prev, [id]: event.currentTarget }));
-    };
+    const { data, isLoading, isError } = useListInboundMessagesQuery({
+        page,
+        limit,
+        agentId,
+        status: statusFilter,
+        transferToHuman: transferFilter,
+    });
 
-    const handleMenuClose = (id: number) => {
-        setAnchorEls((prev) => ({ ...prev, [id]: null }));
-    };
+    if (isLoading) {
+        return (
+            <Box display="flex" justifyContent="center" alignItems="center" minHeight={300}>
+                <CircularProgress />
+            </Box>
+        );
+    }
+    if (isError || !data) {
+        return (
+            <Box textAlign="center" mt={4}>
+                <Typography color="error">Error fetching inbound messages.</Typography>
+            </Box>
+        );
+    }
 
-    const handleEdit = (id: number) => {
-        console.log("Edit", id);
-        handleMenuClose(id);
-    };
-    const handleDelete = (id: number) => {
-        console.log("Delete", id);
-        handleMenuClose(id);
-    };
-    const handleDetails = (id: number) => {
-        console.log("Details", id);
-        handleMenuClose(id);
-    };
+    const { items, total } = data;
+    const totalPages = Math.ceil(total / limit);
 
     return (
-        <TableContainer component={Paper} sx={{ mt: 2 }}>
-            <Table>
-                <TableHead>
-                    <TableRow>
-                        <TableCell sx={{ fontWeight: "bold" }}>Name</TableCell>
-                        <TableCell sx={{ fontWeight: "bold" }}>Email</TableCell>
-                        <TableCell sx={{ fontWeight: "bold" }}>Phone</TableCell>
-                        <TableCell sx={{ fontWeight: "bold" }}>Age</TableCell>
-                        <TableCell sx={{ fontWeight: "bold", textAlign: "right" }}>Action</TableCell>
-                    </TableRow>
-                </TableHead>
-                <TableBody>
-                    {users.map((user) => (
-                        <TableRow key={user.id}>
+        <Box>
+            <Typography variant="h6" gutterBottom>
+                Inbound Messages (Page {page} of {totalPages})
+            </Typography>
+
+            <TableContainer component={Paper} sx={{ mb: 2 }}>
+                <Table>
+                    <TableHead>
+                        <TableRow>
                             <TableCell>
-                                <Typography>{user.name}</Typography>
+                                <strong>ID</strong>
                             </TableCell>
                             <TableCell>
-                                <Typography>{user.email}</Typography>
+                                <strong>Sender</strong>
                             </TableCell>
                             <TableCell>
-                                <Typography>{user.phone}</Typography>
+                                <strong>User Name</strong>
                             </TableCell>
                             <TableCell>
-                                <Typography>{user.age}</Typography>
+                                <strong>Status</strong>
                             </TableCell>
-                            <TableCell align="right">
-                                <IconButton size="small" onClick={(e) => handleMenuOpen(e, user.id)}>
-                                    <MoreVertical />
-                                </IconButton>
-                                <Menu
-                                    anchorEl={anchorEls[user.id]}
-                                    open={Boolean(anchorEls[user.id])}
-                                    onClose={() => handleMenuClose(user.id)}
-                                    anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-                                    transformOrigin={{ vertical: "top", horizontal: "right" }}
-                                >
-                                    <MenuItem onClick={() => handleEdit(user.id)}>Edit</MenuItem>
-                                    <MenuItem onClick={() => handleDelete(user.id)}>Delete</MenuItem>
-                                    <MenuItem onClick={() => handleDetails(user.id)}>Details</MenuItem>
-                                </Menu>
+                            <TableCell>
+                                <strong>Human?</strong>
+                            </TableCell>
+                            <TableCell>
+                                <strong>Created At</strong>
                             </TableCell>
                         </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
-        </TableContainer>
+                    </TableHead>
+                    <TableBody>
+                        {items.map((msg: InboundMessage) => (
+                            <TableRow key={msg.id}>
+                                <TableCell>{msg.id}</TableCell>
+                                <TableCell>{msg.senderAddress}</TableCell>
+                                <TableCell>{msg.userName || "—"}</TableCell>
+                                <TableCell>{msg.status}</TableCell>
+                                <TableCell>{msg.transferToHuman ? "Yes" : "No"}</TableCell>
+                                <TableCell>{new Date(msg.createdAt).toLocaleString()}</TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </TableContainer>
+
+            <Box display="flex" justifyContent="space-between">
+                <Button disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
+                    Previous
+                </Button>
+                <Button disabled={page >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))}>
+                    Next
+                </Button>
+            </Box>
+        </Box>
     );
 };
 
-export default SampleUserTable;
+export default AiAgentConversationListPage;
