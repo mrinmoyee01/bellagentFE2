@@ -16,7 +16,7 @@ const AiAgentConversationDetailsPage: React.FC = () => {
 
     const { data, isLoading, isFetching, isError } = useListConversationHistoryQuery(
         { messageId: messageId!, page, limit: PAGE_LIMIT, search: undefined },
-        { keepPreviousData: true }
+        { refetchOnMountOrArgChange: true }
     );
 
     // append or reset messages when we get new data
