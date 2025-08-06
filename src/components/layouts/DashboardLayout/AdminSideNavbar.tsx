@@ -4,11 +4,11 @@ import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import adminMenuList from "@/configs/menuConfig";
 import type { RootState } from "@/store/store";
-import { logout } from "@/store/slices/authSlice";
-import { usePermissions } from "@/hooks/usePermissions";
+import { performLogout } from "@/store/authHelpers";
 
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
+import { usePermissions } from "@/hooks/usePermissions";
 
 interface AdminLayoutProps {    
     children: ReactNode;
@@ -36,8 +36,8 @@ const AdminLayout = ({ children, showLogout = true }: AdminLayoutProps) => {
         });
     }, [hasPermission, hasAnyPermission]);
 
-    const handleLogout = () => {
-        dispatch(logout());
+    const handleLogout = async () => {
+        await performLogout(dispatch);
     };
 
 
