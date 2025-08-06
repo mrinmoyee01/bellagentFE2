@@ -8,6 +8,7 @@ export interface iUser {
     isVerified: boolean; // Whether the user's email is verified
     role: typeUserRole;
     sub: string;
+    avatarUrl: string
 }
 
 export interface iUserProfile {

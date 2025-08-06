@@ -13,8 +13,10 @@ const HelpCenterChatPage = () => {
   const { data: profileResponse } = useGetMeQuery();
   const [sendMessage, { isLoading: isSending }] = useSendMessageMutation();
   const [inputValue, setInputValue] = useState("");
+  
 
   const loggedInUserId = profileResponse?.data?.sub;
+  const avatarUrl = profileResponse?.data?.avatarUrl;
 
   if (isLoading) {
     return (
@@ -63,7 +65,7 @@ const HelpCenterChatPage = () => {
 
         <div className="flex flex-col h-[calc(100%-42px)] flex-1">
           <div className="h-full flex-1 overflow-auto">
-            {helpData.messages.map((msg: any) => {
+            {(helpData.messages || []).map((msg: any) => {
               const isMe = msg.userId === loggedInUserId;
               return (
                 <div
@@ -73,7 +75,7 @@ const HelpCenterChatPage = () => {
                   <div className={`flex items-center max-w-[550px] ${isMe ? "flex-row-reverse" : ""}`}>
                     <Avatar
                       alt="User"
-                      src="/static/images/avatar/3.jpg"
+                       src={avatarUrl || "/static/images/avatar/3.jpg"} // fallback if avatarUrl not present
                       sx={{ width: 54, height: 54 }}
                     />
                     <div
@@ -85,7 +87,7 @@ const HelpCenterChatPage = () => {
                         } border border-gray-300 shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05)] rounded-[8px] p-4 text-[16px] leading-[24px]`}
                       >
                         <p>{msg.message}</p>
-                        <span className="mt-4 text-xs text-gray-500">
+                        <span className="mt-4 text-xs text-white-500">
                           {dayjs(msg.createdAt).format("h:mm A")}
                         </span>
                       </div>
