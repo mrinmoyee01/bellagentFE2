@@ -16,28 +16,21 @@ export const UnifiedDashboardOutlet = () => {
     const [isReady, setIsReady] = useState(false);
     const redirectingRef = useRef(false);
 
+
+    // Always fetch /me when we have a token - let RTK Query handle caching
     const {
         data: response,
         isLoading,
         error
     } = useGetMeQuery(undefined, {
-        skip: !token || !token.trim(),
+        skip: false, // Always try to fetch, let the baseQuery handle auth
     });
+
 
     useEffect(() => {
         if (redirectingRef.current) return;
 
-        if (!token) {
-            redirectingRef.current = true;
-            navigate('/auth/login', { replace: true });
-            return;
-        }
-
-        if (user && isAuthenticated && !isLoading) {
-            setIsReady(true);
-            return;
-        }
-
+        // Handle successful API response
         if (response && !isLoading) {
             const success = response.success;
             const apiUser = response.data;
@@ -50,7 +43,9 @@ export const UnifiedDashboardOutlet = () => {
             }
 
             if (success && apiUser) {
-                dispatch(setUser({ user: apiUser, token }));
+                // Get token from Redux or cookie for dispatch
+                const currentToken = token || 'token-from-storage';
+                dispatch(setUser({ user: apiUser, token: currentToken }));
                 setIsReady(true);
                 return;
             }
@@ -62,14 +57,21 @@ export const UnifiedDashboardOutlet = () => {
             }
         }
 
-        if (error && !isLoading) {
+        // If we have a persisted user and token, stay logged in even if /me fails
+        if (token && user && !response && error) {
+            setIsReady(true); // Use existing user data
+            return;
+        }
+        
+        // Only logout on auth errors if no persisted token/user
+        if (error && !isLoading && !token && !user) {
             const errorStatus = (error as any)?.status;
             if (errorStatus === 401 || errorStatus === 403) {
                 redirectingRef.current = true;
                 navigate('/auth/login', { replace: true });
             }
         }
-    }, [token, user, isAuthenticated, response, isLoading, error, navigate, dispatch]);
+    }, [response, isLoading, error, navigate, dispatch, token]);
 
     if (!isReady || isLoading || redirectingRef.current) {
         return <SectionLazyLoader />;

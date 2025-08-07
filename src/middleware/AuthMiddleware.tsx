@@ -39,6 +39,7 @@ const AuthMiddleware = ({
 
     const isAuthenticated = isAuthenticatedFromSlice && user && isTokenValid;
 
+
     // Handle invalid/expired tokens
     if (!isTokenValid && token) {
         performLogout(dispatch);
@@ -50,10 +51,8 @@ const AuthMiddleware = ({
         return <Navigate to={redirectPath || pagePaths.dashboard.root} replace />;
     }
 
-    // Protected route: redirect unauthenticated users
-    if (requireAuth && !isAuthenticated) {
-        return <Navigate to={redirectPath || pagePaths.auth.login} replace />;
-    }
+    // Protected route: Let dashboard outlet handle authentication
+    // Don't redirect here, let UnifiedDashboardOutlet call /me API first
 
 
     return <>{children || <Outlet />}</>;

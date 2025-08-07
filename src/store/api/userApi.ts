@@ -57,6 +57,54 @@ export const userDataApi = apiSlice.injectEndpoints({
                 return res.data;
             },
             invalidatesTags: (_res, _err, { id }) => [{ type: "User" as const, id }],
+            // Optimistic update
+            onQueryStarted: async ({ id, changes }, { dispatch, queryFulfilled, getState }) => {
+                const patchResults: any[] = [];
+                
+                // Update getUsers cache
+                const usersPatches = dispatch(
+                    userDataApi.util.updateQueryData('getUsers', undefined, (draft) => {
+                        const user = draft.find(u => u.id === id);
+                        if (user) {
+                            Object.assign(user, changes, { updatedAt: new Date().toISOString() });
+                        }
+                    })
+                );
+                patchResults.push(usersPatches);
+                
+                // Update individual getUser cache  
+                const userPatches = dispatch(
+                    userDataApi.util.updateQueryData('getUser', id, (draft) => {
+                        Object.assign(draft, changes, { updatedAt: new Date().toISOString() });
+                    })
+                );
+                patchResults.push(userPatches);
+                
+                // If this is the current user's role being updated, update auth state
+                const state: any = getState();
+                const currentUser = state.auth.user;
+                if (currentUser && currentUser.id === id && changes.role) {
+                    const { setUser } = await import('@/store/slices/authSlice');
+                    dispatch(setUser({ 
+                        user: { ...currentUser, role: changes.role }, 
+                        token: state.auth.token 
+                    }));
+                }
+                
+                try {
+                    await queryFulfilled;
+                } catch {
+                    patchResults.forEach(patch => patch.undo());
+                    // Revert auth state if needed
+                    if (currentUser && currentUser.id === id && changes.role) {
+                        const { setUser } = await import('@/store/slices/authSlice');
+                        dispatch(setUser({ 
+                            user: currentUser, 
+                            token: state.auth.token 
+                        }));
+                    }
+                }
+            },
         }),
 
         deleteUser: builder.mutation<void, string>({

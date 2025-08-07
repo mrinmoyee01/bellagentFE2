@@ -48,6 +48,37 @@ export const rolePermissionDataApi = apiSlice.injectEndpoints({
                 return res.data;
             },
             invalidatesTags: ["Role"],
+            // Optimistic update
+            onQueryStarted: async (body, { dispatch, queryFulfilled }) => {
+                const optimisticRole: iRoles = {
+                    id: `temp-${Date.now()}`, 
+                    name: body.name,
+                    description: body.description || null,
+                    permissions: body.permissions || [],
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                
+                const patchResult = dispatch(
+                    rolePermissionDataApi.util.updateQueryData('getRoles', undefined, (draft) => {
+                        draft.push(optimisticRole);
+                    })
+                );
+                
+                try {
+                    const result = await queryFulfilled;
+                    dispatch(
+                        rolePermissionDataApi.util.updateQueryData('getRoles', undefined, (draft) => {
+                            const index = draft.findIndex(r => r.id === optimisticRole.id);
+                            if (index !== -1) {
+                                draft[index] = result.data;
+                            }
+                        })
+                    );
+                } catch {
+                    patchResult.undo();
+                }
+            },
         }),
 
         updateRole: builder.mutation<iRoles, { id: string; changes: iUpdateRoleRequest }>({
@@ -61,6 +92,35 @@ export const rolePermissionDataApi = apiSlice.injectEndpoints({
                 return res.data;
             },
             invalidatesTags: (_res, _err, { id }) => [{ type: "Role" as const, id }],
+            // Optimistic update
+            onQueryStarted: async ({ id, changes }, { dispatch, queryFulfilled }) => {
+                const patchResults: any[] = [];
+                
+                // Update getRoles cache
+                const rolesPatches = dispatch(
+                    rolePermissionDataApi.util.updateQueryData('getRoles', undefined, (draft) => {
+                        const role = draft.find(r => r.id === id);
+                        if (role) {
+                            Object.assign(role, changes, { updatedAt: new Date().toISOString() });
+                        }
+                    })
+                );
+                patchResults.push(rolesPatches);
+                
+                // Update individual getRole cache
+                const rolePatches = dispatch(
+                    rolePermissionDataApi.util.updateQueryData('getRole', id, (draft) => {
+                        Object.assign(draft, changes, { updatedAt: new Date().toISOString() });
+                    })
+                );
+                patchResults.push(rolePatches);
+                
+                try {
+                    await queryFulfilled;
+                } catch {
+                    patchResults.forEach(patch => patch.undo());
+                }
+            },
         }),
 
         deleteRole: builder.mutation<void, string>({
