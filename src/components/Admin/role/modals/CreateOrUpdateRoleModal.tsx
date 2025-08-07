@@ -27,9 +27,10 @@ type Props = {
         permissions?: iPermissions[];
     };
     availablePermissions: iPermissions[];
+    viewOnly?: boolean;
 };
 
-const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions }: Props) => {
+const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, viewOnly = false }: Props) => {
     const [getRole, { isLoading }] = useLazyGetRoleQuery();
     const [roleName, setRoleName] = useState(role?.name || "");
     const [description, setDescription] = useState(role?.description || "");
@@ -174,7 +175,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions }
                 )}
                 <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-neutral-700">
                     <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-                        {role?.id ? "Update Role" : "Create Role"}
+                        {viewOnly ? "View Role" : (role?.id ? "Update Role" : "Create Role")}
                     </h2>
                     <button 
                         className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 cursor-pointer outline-none transition-colors" 
@@ -196,7 +197,8 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions }
                                     setRoleName(e.target.value);
                                     setRoleNameError("");
                                 }}
-                                className={`w-full px-3 py-2 border rounded-md text-sm min-h-11 outline-[var(--brand-500)] ${roleNameError ? "border-red-500" : "border-gray-300 dark:border-neutral-700"} bg-white dark:bg-neutral-800`}
+                                disabled={viewOnly}
+                                className={`w-full px-3 py-2 border rounded-md text-sm min-h-11 outline-[var(--brand-500)] ${roleNameError ? "border-red-500" : "border-gray-300 dark:border-neutral-700"} bg-white dark:bg-neutral-800 ${viewOnly ? 'opacity-60 cursor-not-allowed' : ''}`}
                             />
                             {roleNameError && <p className="text-red-500 text-xs mt-1">{roleNameError}</p>}
                         </div>
@@ -207,7 +209,8 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions }
                                 rows={2}
                                 value={description}
                                 onChange={(e) => setDescription(e.target.value)}
-                                className="w-full px-3 py-2 border rounded-md text-sm border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 min-h-28 outline-[var(--brand-500)] resize-none"
+                                disabled={viewOnly}
+                                className={`w-full px-3 py-2 border rounded-md text-sm border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 min-h-28 outline-[var(--brand-500)] resize-none ${viewOnly ? 'opacity-60 cursor-not-allowed' : ''}`}
                             />
                         </div>
 
@@ -236,6 +239,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions }
                                                             size="small" 
                                                             checked={hasAnySelected} 
                                                             onChange={() => handleGroupToggle(group)} 
+                                                            disabled={viewOnly}
                                                             className="circle-check" 
                                                         />
                                                     } 
@@ -263,6 +267,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions }
                                                                 size="small"
                                                                 checked={selectedPermissions.has(group.viewPermission.id)}
                                                                 onChange={() => togglePermission(group.viewPermission!.id)}
+                                                                disabled={viewOnly}
                                                                 className="circle-check"
                                                             />
                                                         } 
@@ -282,6 +287,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions }
                                                                 size="small"
                                                                 checked={selectedPermissions.has(group.managePermission.id)}
                                                                 onChange={() => togglePermission(group.managePermission!.id)}
+                                                                disabled={viewOnly}
                                                                 className="circle-check"
                                                             />
                                                         } 
@@ -322,16 +328,18 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions }
                         className="px-4 py-2 text-sm rounded-md bg-gray-100 hover:bg-gray-200 dark:bg-neutral-700 dark:hover:bg-neutral-600 text-gray-700 dark:text-gray-300 transition-colors duration-200"
                         onClick={onClose}
                     >
-                        Cancel
+                        {viewOnly ? 'Close' : 'Cancel'}
                     </button>
-                    <button
-                        type="button"
-                        className="py-2 px-6 min-h-10 bg-brand-600 hover:bg-brand-500 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors duration-200"
-                        onClick={validateAndSave}
-                        disabled={!roleName.trim() || selectedPermissions.size === 0}
-                    >
-                        {role?.id ? "Update Role" : "Create Role"}
-                    </button>
+                    {!viewOnly && (
+                        <button
+                            type="button"
+                            className="py-2 px-6 min-h-10 bg-brand-600 hover:bg-brand-500 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors duration-200"
+                            onClick={validateAndSave}
+                            disabled={!roleName.trim() || selectedPermissions.size === 0}
+                        >
+                            {role?.id ? "Update Role" : "Create Role"}
+                        </button>
+                    )}
                 </div>
             </div>
         </div>

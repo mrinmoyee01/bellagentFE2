@@ -28,11 +28,12 @@ import {
 } from "@/store/api/userApi";
 import { useGetRolesQuery } from "@/store/api/rolePermissionApi";
 import CreateOrUpdateUserModal from "@/components/Admin/user/modals/CreateOrUpdateUserModal";
-import { PERMISSION_SLUGS } from "@/hooks/usePermissions";
+import { PERMISSION_SLUGS, usePermissions } from "@/hooks/usePermissions";
 import { PermissionGate } from "@/components/auth/PermissionGate";
 
 const AdminUserPage = () => {
   const theme = useTheme();
+  const { getResourcePermissions } = usePermissions();
 
   const [showModal, setShowModal] = useState(false);
   const [selectedUser, setSelectedUser] = useState<any | null>(null);
@@ -47,6 +48,9 @@ const AdminUserPage = () => {
   const [createUser, { isLoading: isCreating }] = useCreateUserMutation();
   const [updateUser, { isLoading: isUpdating }] = useUpdateUserMutation();
   const [deleteUser, { isLoading: isDeleting }] = useDeleteUserMutation();
+
+  // Get user permissions
+  const userPermissions = getResourcePermissions('users');
 
   const handleSave = async (userData: {
     id?: number;
@@ -306,7 +310,7 @@ const AdminUserPage = () => {
                       </span> */}
                     </TableCell>
                     <TableCell className="!align-middle" align="right">
-                      <PermissionGate permission={PERMISSION_SLUGS.USERS.MANAGE}>
+                      <PermissionGate permission={PERMISSION_SLUGS.USERS.VIEW}>
                         <button
                           className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
                           onClick={(e) => handleMenuOpen(e, u)}
@@ -334,6 +338,7 @@ const AdminUserPage = () => {
           user={selectedUser}
           roles={roles}
           isLoading={isCreating || isUpdating}
+          viewOnly={!userPermissions.canManage}
         />
       )}
 
@@ -357,12 +362,18 @@ const AdminUserPage = () => {
         anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
         transformOrigin={{ vertical: "bottom", horizontal: "right" }}
       >
-        <MenuItem onClick={handleEdit}>Edit User</MenuItem>
-        <MenuItem onClick={handleChangeStatus}>Change Status</MenuItem>
-        <MenuItem
-          onClick={handleDeleteClick}
-          className="danger"
-        >Delete User</MenuItem>
+        <MenuItem onClick={handleEdit}>
+          {userPermissions.canManage ? 'Edit User' : 'View User'}
+        </MenuItem>
+        {userPermissions.canManage && (
+          <MenuItem onClick={handleChangeStatus}>Change Status</MenuItem>
+        )}
+        {userPermissions.canManage && (
+          <MenuItem
+            onClick={handleDeleteClick}
+            className="danger"
+          >Delete User</MenuItem>
+        )}
       </Menu>
 
       {/* Status Change Confirmation Dialog */}

@@ -36,10 +36,10 @@ const GlobalProgressBar = () => {
       // Animate progress bar
       const interval = setInterval(() => {
         setProgress(prev => {
-          if (prev >= 90) return prev;
-          return prev + Math.random() * 10;
+          if (prev >= 85) return prev;
+          return prev + Math.random() * 2;
         });
-      }, 200);
+      }, 300);
 
       return () => clearInterval(interval);
     } else if (!shouldShow && isLoading) {
@@ -48,7 +48,7 @@ const GlobalProgressBar = () => {
       setTimeout(() => {
         setIsLoading(false);
         setProgress(0);
-      }, 200);
+      }, 800);
     }
   }, [apiQueries, apiMutations, aiApiQueries, aiApiMutations, isLoading]);
 
@@ -57,7 +57,7 @@ const GlobalProgressBar = () => {
   return (
     <div className="fixed top-0 left-0 right-0 z-50 h-1 bg-transparent">
       <div
-        className="h-full bg-blue-500 transition-all duration-200 ease-out"
+        className="h-full bg-blue-500 transition-all duration-300 ease-out"
         style={{ 
           width: `${progress}%`,
           boxShadow: '0 0 10px rgba(59, 130, 246, 0.5)'

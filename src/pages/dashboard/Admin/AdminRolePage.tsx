@@ -24,10 +24,11 @@ import {
   useDeleteRoleMutation,
   useGetPermissionsQuery,
 } from "@/store/api/rolePermissionApi";
-import { PERMISSION_SLUGS } from "@/hooks/usePermissions";
+import { PERMISSION_SLUGS, usePermissions } from "@/hooks/usePermissions";
 import { PermissionGate } from "@/components/auth/PermissionGate";
 
 const RolePage = () => {
+  const { getResourcePermissions } = usePermissions();
   const [showModal, setShowModal] = useState(false);
   const [selectedRole, setSelectedRole] = useState<any | null>(null);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -39,6 +40,9 @@ const RolePage = () => {
   const [createRole, { isLoading: isCreating }] = useCreateRoleMutation();
   const [updateRole, { isLoading: isUpdating }] = useUpdateRoleMutation();
   const [deleteRole, { isLoading: isDeleting }] = useDeleteRoleMutation();
+
+  // Get role permissions
+  const rolePermissions = getResourcePermissions('roles');
 
 
   const handleSave = async (roleData: {
@@ -148,7 +152,7 @@ const RolePage = () => {
                   <TableRow key={role.id}>
                     <TableCell className="!align-middle">{role.name}</TableCell>
                     <TableCell className="!align-middle" align="right">
-                      <PermissionGate permission={PERMISSION_SLUGS.ROLES.MANAGE}>
+                      <PermissionGate permission={PERMISSION_SLUGS.ROLES.VIEW}>
                         <button
                           className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
                           onClick={(e) => handleMenuClick(e, role)}
@@ -170,8 +174,12 @@ const RolePage = () => {
         anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
         transformOrigin={{ vertical: "bottom", horizontal: "right" }}
       >
-        <MenuItem onClick={handleEdit}>Edit</MenuItem>
-        <MenuItem onClick={handleDeleteClick} className="danger">Delete</MenuItem>
+        <MenuItem onClick={handleEdit}>
+          {rolePermissions.canManage ? 'Edit' : 'View'}
+        </MenuItem>
+        {rolePermissions.canManage && (
+          <MenuItem onClick={handleDeleteClick} className="danger">Delete</MenuItem>
+        )}
       </Menu>
 
       {/* Delete Confirmation Dialog */}
@@ -202,6 +210,7 @@ const RolePage = () => {
           onSave={handleSave}
           role={selectedRole}
           availablePermissions={permissions}
+          viewOnly={!rolePermissions.canManage}
         />
       )}
 
