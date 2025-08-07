@@ -203,7 +203,7 @@ const AdminUserPage = () => {
           <div className="w-1/4 p-2 flex flex-col">
             <div className="card-box">
               <span className="icon">
-                <ListTodo size={28} color={theme.palette.primary.main} />                
+                <ListTodo size={28} color={theme.palette.primary.main} />
               </span>
               <Box>
                 <Typography variant="h6">{roles.length}</Typography>
@@ -217,7 +217,7 @@ const AdminUserPage = () => {
       </div>
 
       <div className="wh-box mt-4">
-        <h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-3">Admin Users List</h3>
+        {/* <h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-3">Admin Users List</h3> */}
 
         {/* User table */}
         {isLoading ? (

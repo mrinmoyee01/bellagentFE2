@@ -40,7 +40,7 @@ const AdminManagerPage = () => {
         {/* <div className="ml-auto"></div> */}
       </div>
       <div className="wh-box mt-4">
-        <h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-3">Subscription &amp; Billing</h3>
+        {/* <h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-3">Subscription &amp; Billing</h3> */}
         <TableContainer>
           <Table>
             <TableHead>

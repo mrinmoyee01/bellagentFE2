@@ -344,6 +344,19 @@ export const protectedRoutes: RouteObject[] = [
                             </PermissionMiddleware>
                         ),
                     },
+                    // Profile - requires view-profile permission
+                    {
+                        path: "profile",
+                        element: (
+                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.PROFILE.VIEW, PERMISSION_SLUGS.PROFILE.MANAGE]}>
+                                {lazyLoader(
+                                    () => import("@/pages/dashboard/MyProfilePage"),
+                                    (Comp: React.ComponentType<any>) =>
+                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                )}
+                            </PermissionMiddleware>
+                        ),
+                    },
                 ],
             },
             // Catch-all redirect

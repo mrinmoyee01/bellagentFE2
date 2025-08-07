@@ -21,10 +21,11 @@ type Props = {
     };
     roles: any[];
     viewOnly?: boolean;
+    isLoading: boolean;
 };
 
-const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = false }: Props) => {
-    const [getUser, { isLoading }] = useLazyGetUserQuery();
+const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = false, isLoading }: Props) => {
+    const [getUser, { isLoading: isGetting }] = useLazyGetUserQuery();
     const [fullName, setFullName] = useState(user?.fullName || "");
     const [email, setEmail] = useState(user?.email || "");
     const [phone, setPhone] = useState(user?.phone || "");
@@ -34,6 +35,7 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
+    console.log(isLoading)
 
     const [errors, setErrors] = useState({
         fullName: "",
@@ -116,7 +118,7 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
     return (
         <div className="fixed inset-0 bg-black/50 z-50 flex flex-col items-center justify-center p-4">
             <div className="relative bg-white dark:bg-neutral-900 max-w-lg w-full rounded-[10px] shadow-xl p-6 border border-gray-200 dark:border-neutral-700 flex flex-col max-h-full">
-                {isLoading && (
+                {isGetting && (
                     <div className="absolute inset-0 bg-white/70 dark:bg-neutral-900/70 flex items-center justify-center z-50">
                         <div className="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-8 w-8"></div>
                     </div>

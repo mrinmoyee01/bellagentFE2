@@ -150,5 +150,9 @@ export const PERMISSION_SLUGS = {
   SUBSCRIBER_SETTINGS: {
     VIEW: "view-subscriber-settings",
     MANAGE: "manage-subscriber-settings"
+  },
+  PROFILE: {
+    VIEW: "view-profile",
+    MANAGE: "manage-profile"
   }
 } as const;

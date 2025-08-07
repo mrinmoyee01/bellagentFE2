@@ -1,7 +1,8 @@
-import type {typeUserRole} from "@/helpers/constants.ts";
+import type { typeUserRole } from "@/helpers/constants.ts";
 import type { iAiTask, iIndustry, iJobCategory, iJobRole } from "./masterDataTypes";
 
 export interface iUser {
+    sub?: string;
     id: string;          // UUID
     email: string;       // Email address
     fullName: string;    // Full name of the user
@@ -32,9 +33,9 @@ export interface iUser {
 export interface iUserProfile {
     id: string;
     aiTask?: iAiTask;
-    industry? : iIndustry
-    jobCategory? : iJobCategory
-    jobRole? : iJobRole
+    industry?: iIndustry
+    jobCategory?: iJobCategory
+    jobRole?: iJobRole
 }
 
 export interface iLoginRequest {

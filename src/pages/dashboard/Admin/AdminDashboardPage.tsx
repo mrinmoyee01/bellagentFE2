@@ -64,7 +64,7 @@ export default function AdminDashboardPage() {
       </div>
 
       <div className="wh-box mt-4">
-        <h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-3">Admin Dashboard</h3>
+        {/* <h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-3">Admin Dashboard</h3> */}
       {/* User table */}
         <TableContainer>
           <Table>
