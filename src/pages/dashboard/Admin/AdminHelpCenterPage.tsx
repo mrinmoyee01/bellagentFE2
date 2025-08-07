@@ -11,8 +11,8 @@ import {
   MenuItem,
 } from '@mui/material';
 
-import AddHelpDialog from '@/components/ui/AddHelpDialog';
-import { useCreateHelpMutation, useGetHelpsQuery } from '@/store/api/helpCenterApi';
+
+import {  useGetHelpsQuery } from '@/store/api/helpCenterApi';
 import type { iHelp } from '@/types/helpCenterTypes';
 
 const STATUS_BADGE_STYLES: Record<iHelp['status'], string> = {
