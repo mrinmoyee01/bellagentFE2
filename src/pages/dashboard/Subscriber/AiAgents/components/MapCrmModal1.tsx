@@ -78,13 +78,13 @@ interface CompanyField {
     key: string;
     label: string;
     ansType: string;
-    value: string | number | any[];
+    value: string | number | Object | string[];
 }
 
 interface MapCrmModalProps {
     open: boolean;
     selectedCRM: string;
-    data: LeadData;
+    data: LeadData[];
     onClose: () => void;
     onSubmit: (syncDataSet: Record<string, string>) => void;
     selectionType: string;
@@ -268,12 +268,11 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, dat
     }));
 
     // incoming example fields to map
-    const fields: CompanyField[] = Object.entries(data.extracted_values).map(([key, val]) => ({
-        key,
-        label: key,
-        // ansType: typeof val as "string" | "number" | "boolean",
-        ansType: typeof val,
-        value: val,
+    const fields: CompanyField[] = data?.map((item) => ({
+        key: item.key,
+        label: item.label,
+        ansType: ['text', 'textarea'].includes(item.field_type) ? 'string' : item.field_type,
+        value: item.value,
     }));
 
     const handleSelect = (fieldKey: string, value: string) => {

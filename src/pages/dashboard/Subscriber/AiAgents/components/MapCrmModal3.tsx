@@ -41,9 +41,12 @@ const salesforceSchema = z.object({
     type: z.enum(["text", "number", "boolean"], {
         errorMap: () => ({ message: "Type is required" }),
     }),
-    fieldType: z.enum(["string", "number", "boolean"], {
-        errorMap: () => ({ message: "Field type is required" }),
-    }),
+    // type: z.enum(["Contact", "Account"], {
+    //     errorMap: () => ({ message: "Object type is required" }),
+    // }),
+    // fieldType: z.enum(["Text", "Number", "Checkbox"], {
+    //     errorMap: () => ({ message: "Field type is required" }),
+    // }),
     description: z.string().optional(), // Made optional
     length: z
         .number({ invalid_type_error: "Length must be a number" })
@@ -204,7 +207,8 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, dat
         setAddLoading(true);
         try {
             const actionName = selectionType === "Business Profile" ? "create-crm--companies-fields" : "create-crm-fields";
-            const url = `https://api.integration.app/connections/${selectedCRM}/actions/${actionName}/run`;
+            let url = `https://api.integration.app/connections/${selectedCRM}/actions/${actionName}/run`;
+
 
             let body: any;
             if (isHubspot) {
@@ -232,17 +236,19 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, dat
                     ],
                 };
             } else if (isSalesforce) {
-                // const isCompany = selectionType === "Business Profile";
-                // const groupName = isCompany ? "Company" : "Contact";
+                const objectType = selectionType === "Business Profile" ? "Account" : "Contact";
+                url = `https://api.integration.app/connections/${selectedCRM}/actions/create-custom-fields-fieldpermissions/run`;
+
                 body = {
                     name: formData.name,
                     label: formData.label,
-                    fieldType: "Text", // Salesforce always expects capitalized string
-                    description: formData.description || "",
-                    length: String(formData.length), // Salesforce expects length as string
-                    // groupName not required in Salesforce call as per the curl you shared
-                    // groupName,
+                    type: objectType,
+                    fieldType: "Text",
+                    length: String(formData.length),
+                    description: formData.description || ""
                 };
+
+
             } else {
                 throw new Error("Unsupported CRM");
             }
