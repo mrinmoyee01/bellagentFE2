@@ -44,7 +44,6 @@ const AuthVerifyEmailPage = () => {
                 return;
             }
 
-            console.log('session =>', {session});
 
             const supUser = session.user;
             const metadata = supUser.user_metadata as Record<string, any> | undefined;
