@@ -122,7 +122,7 @@ const LoginPage = () => {
                                         onClick={handleGoogleLogin}
                                         className="flex items-center justify-center gap-2 w-full py-2 min-h-11 bg-white text-gray-700 font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none border border-gray-300 mt-4"><img src="/images/icons/google-icon.svg" alt="" className="block h-6" /> Sign in with Google</button>
 
-                                    <p className="block text-center text-gray-600 dark:text-white text-sm font-normal mt-8">Don't have an account? <Link to={pagePaths.auth.register} className="text-brand-700 font-semibold cursor-pointer hover:underline">Sign up</Link></p>
+                                    <p className="block text-center text-gray-600 dark:text-white text-sm font-normal mt-8">{`Don't have an account?`} <Link to={pagePaths.auth.register} className="text-brand-700 font-semibold cursor-pointer hover:underline">Sign up</Link></p>
                                 </form>
                             </div>
                         </div>

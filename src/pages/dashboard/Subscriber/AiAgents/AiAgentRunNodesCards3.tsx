@@ -42,51 +42,51 @@ const AiAgentRunNodesCards3: React.FC = () => {
     return (
         <Box p={3}>
             <div className='flex flex-wrap -m-4'>
-                {runs.map(run => (
-                    <div className='flex flex-col w-1/3 p-4'>
+                {runs.map((run, idx) => (
+                    <div key={idx} className='flex flex-col w-1/3 p-4'>
                         <div className="h-full flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-5.5">
-                        <div className="inline-flex flex-col gap-1">
+                            <div className="inline-flex flex-col gap-1">
                                 <div
-                                className='text-gray-900 dark:text-white text-lg font-semibold text-wrap-force'>
+                                    className='text-gray-900 dark:text-white text-lg font-semibold text-wrap-force'>
                                     {run.nodeKey}
                                 </div>
                                 <div className='text-success-700 text-sm font-semibold'>
                                     Status: {run.status}
                                 </div>
+                            </div>
+                            {run.errorMessage && (
+                                <Typography variant="body2" color="error">
+                                    Error: {run.errorMessage}
+                                </Typography>
+                            )}
+                            <Box mt={2}>
+                                <LinearProgress variant="determinate" value={run.percentage} className='rounded-xl' />
+                                <div className='text-sm font-medium text-gray-800 dark:text-white'>
+                                    Progress: {run.percentage}%
                                 </div>
-                                {run.errorMessage && (
-                                    <Typography variant="body2" color="error">
-                                        Error: {run.errorMessage}
-                                    </Typography>
-                                )}
-                                <Box mt={2}>
-                                    <LinearProgress variant="determinate" value={run.percentage} className='rounded-xl' />
-                                    <div  className='text-sm font-medium text-gray-800 dark:text-white'>
-                                        Progress: {run.percentage}%
-                                    </div>
-                                </Box>
-                                <Box className="flex flex-col items-start gap-2 mt-4">
-                                    <div className='text-gray-600 dark:text-white text-sm text-center
+                            </Box>
+                            <Box className="flex flex-col items-start gap-2 mt-4">
+                                <div className='text-gray-600 dark:text-white text-sm text-center
                                      bg-gray-100 dark:bg-gray-600 rounded rounded-full px-3 py-2.5 flex-1'>
-                                        Started: {new Date(run.startedAt).toLocaleString()}
-                                    </div>
-                                    {run.finishedAt && (
-                                        <div className='text-gray-600 dark:text-white text-sm text-center 
+                                    Started: {new Date(run.startedAt).toLocaleString()}
+                                </div>
+                                {run.finishedAt && (
+                                    <div className='text-gray-600 dark:text-white text-sm text-center 
                                         bg-gray-100 dark:bg-gray-600 rounded rounded-full px-3 py-2.5 flex-1'>
-                                            Finished: {new Date(run.finishedAt).toLocaleString()}
-                                        </div>
-                                    )}
-                                </Box>
-                                <div className="mt-auto"></div>
-                                <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 
+                                        Finished: {new Date(run.finishedAt).toLocaleString()}
+                                    </div>
+                                )}
+                            </Box>
+                            <div className="mt-auto"></div>
+                            <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 
                                 my-5"></div>
-                                <button type='button'
+                            <button type='button'
                                 className='w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none'
-                                    onClick={() => navigate(pagePaths.aiAgent.showNodeLogsTable3(rundId!, run.id, agentId!))}
-                                >
-                                    View Details
-                               </button>
-                            </div>   
+                                onClick={() => navigate(pagePaths.aiAgent.showNodeLogsTable3(rundId!, run.id, agentId!))}
+                            >
+                                View Details
+                            </button>
+                        </div>
                     </div>
                 ))}
             </div>

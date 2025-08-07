@@ -578,7 +578,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
                 {/* modification limit notice */}
                 {modifyCount >= 4 && !askUpdate && (
                     <Typography color="error" sx={{ mt: 1 }}>
-                        You've reached the maximum of 4 prompt modifications.
+                        {`You've reached the maximum of 4 prompt modifications.`}
                     </Typography>
                 )}
 

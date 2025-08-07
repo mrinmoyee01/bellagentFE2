@@ -175,8 +175,8 @@ const DesignPage3 = () => {
                                 </TableRow>
                             </TableHead>
                             <TableBody>
-                                {rows.map((row) => (
-                                    <TableRow>
+                                {rows.map((row, idx) => (
+                                    <TableRow key={idx}>
                                         <TableCell>
                                             {row.date}
                                             <Chip label={row.time} className="mt-1" />

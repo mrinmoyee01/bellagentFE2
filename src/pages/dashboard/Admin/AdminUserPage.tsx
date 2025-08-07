@@ -358,7 +358,7 @@ const AdminUserPage = () => {
         <DialogContent>
           <Typography className="text-muted-foreground">
             Are you sure you want to {menuUser?.isActive !== false ? 'deactivate' : 'activate'} user{' '}
-            <strong>"{menuUser?.user_metadata?.fullName || menuUser?.email}"</strong>?
+            <strong>{`"`}{menuUser?.user_metadata?.fullName || menuUser?.email}{`"`}</strong>{`?`}
           </Typography>
         </DialogContent>
         <DialogActions className="gap-2 p-4">
@@ -390,7 +390,7 @@ const AdminUserPage = () => {
         </DialogTitle>
         <DialogContent>
           <Typography className="text-muted-foreground">
-            Are you sure you want to delete user <strong>"{menuUser?.user_metadata?.fullName || menuUser?.email}"</strong>?
+            Are you sure you want to delete user <strong>{`"`}{menuUser?.user_metadata?.fullName || menuUser?.email}{`"`}</strong>{`?`}
             This action cannot be undone.
           </Typography>
         </DialogContent>
