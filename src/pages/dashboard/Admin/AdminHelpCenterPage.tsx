@@ -80,86 +80,82 @@ const HelpCenterPage = () => {
   };
 
   return (
-    <div className="space-y-8">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">Help</h1>
-        <p className="text-sm text-muted-foreground">AI Helps</p>
-      </div>
-
-      <div className="flex justify-end">
-        <button
+    <>
+      <div className="flex items-center pb-4">
+        <h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">Help<small className="block w-full  font-normal text-[13px] leading-[17px] mt-1">AI Helps</small></h2>
+        <div className="ml-auto">
+          <button className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
           type="button"
           onClick={() => setDialogOpen(true)}
-          className="bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium px-4 py-2 rounded-md transition cursor-pointer"
-        >
-          Add New
-        </button>
+          >Add New</button>
+        </div>
       </div>
 
-      <TableContainer>
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell>Sr No.</TableCell>
-              <TableCell>Ticket ID</TableCell>
-              <TableCell>Subject</TableCell>
-              <TableCell>Status</TableCell>
-              <TableCell>Date Submitted</TableCell>
-              <TableCell>Action</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {isLoading ? (
+      <div className="wh-box mt-4">
+        <TableContainer>
+          <Table>
+            <TableHead>
               <TableRow>
-                <TableCell colSpan={6} align="center">
-                  Loading...
-                </TableCell>
+                <TableCell>Sr No.</TableCell>
+                <TableCell>Ticket ID</TableCell>
+                <TableCell>Subject</TableCell>
+                <TableCell>Status</TableCell>
+                <TableCell>Date Submitted</TableCell>
+                <TableCell>Action</TableCell>
               </TableRow>
-            ) : isError ? (
-              <TableRow>
-                <TableCell colSpan={6} align="center">
-                  Failed to load help data.
-                </TableCell>
-              </TableRow>
-            ) : helps.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={6} align="center">
-                  No help tickets found.
-                </TableCell>
-              </TableRow>
-            ) : (
-              helps.map((help, index) => (
-                <TableRow key={help.id}>
-                  <TableCell>{index + 1}</TableCell>
-                  <TableCell>{help.id}</TableCell>
-                  <TableCell>{help.subject}</TableCell>
-                  <TableCell>
-                    <span className={`font-semibold ${STATUS_BADGE_STYLES[help.status]}`}>
-                      {help.status}
-                    </span>
-                  </TableCell>
-                  <TableCell>{formatDate(help.createdAt)}</TableCell>
-                  <TableCell>
-                    <button
-                      className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer"
-                      onClick={(e) => handleMenuClick(e, help.id)}
-                      aria-controls={menuOpen ? 'basic-menu' : undefined}
-                      aria-haspopup="true"
-                      aria-expanded={menuOpen ? 'true' : undefined}
-                    >
-                      <img
-                        src="/images/icons/edit-dots-dark-icon.svg"
-                        alt=""
-                        className="w-5 dark:brightness-1 dark:invert"
-                      />
-                    </button>
+            </TableHead>
+            <TableBody>
+              {isLoading ? (
+                <TableRow>
+                  <TableCell colSpan={6} align="center">
+                    Loading...
                   </TableCell>
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </TableContainer>
+              ) : isError ? (
+                <TableRow>
+                  <TableCell colSpan={6} align="center">
+                    Failed to load help data.
+                  </TableCell>
+                </TableRow>
+              ) : helps.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={6} align="center">
+                    No help tickets found.
+                  </TableCell>
+                </TableRow>
+              ) : (
+                helps.map((help, index) => (
+                  <TableRow key={help.id}>
+                    <TableCell>{index + 1}</TableCell>
+                    <TableCell>{help.id}</TableCell>
+                    <TableCell>{help.subject}</TableCell>
+                    <TableCell>
+                      <span className={`font-semibold ${STATUS_BADGE_STYLES[help.status]}`}>
+                        {help.status}
+                      </span>
+                    </TableCell>
+                    <TableCell>{formatDate(help.createdAt)}</TableCell>
+                    <TableCell>
+                      <button
+                        className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer"
+                        onClick={(e) => handleMenuClick(e, help.id)}
+                        aria-controls={menuOpen ? 'basic-menu' : undefined}
+                        aria-haspopup="true"
+                        aria-expanded={menuOpen ? 'true' : undefined}
+                      >
+                        <img
+                          src="/images/icons/edit-dots-dark-icon.svg"
+                          alt=""
+                          className="w-5 dark:brightness-1 dark:invert"
+                        />
+                      </button>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
 
       <Menu
         anchorEl={anchorEl}
@@ -179,13 +175,14 @@ const HelpCenterPage = () => {
         )}
       </Menu>
 
-      <AddHelpDialog
-        open={dialogOpen}
-        onClose={() => setDialogOpen(false)}
-        onSubmit={handleSubmit}
-        submitting={submitting}
-      />
-    </div>
+        <AddHelpDialog
+          open={dialogOpen}
+          onClose={() => setDialogOpen(false)}
+          onSubmit={handleSubmit}
+          submitting={submitting}
+        />
+      </div>
+    </>
   );
 };
 
