@@ -35,12 +35,12 @@ const AdminManagerPage = () => {
 
   return (
     <>
-      <div className="flex items-center pb-4">
-        <h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">Subscription &amp; Billing</h2>
+      <div className="flex flex-wrap gap-3 items-center pb-4">
+        <h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] lg:text-[28px] leading-[26px] md:leading-[28px] lg::leading-[32px] font-semibold pr-4">Subscription &amp; Billing</h2>
         {/* <div className="ml-auto"></div> */}
       </div>
       <div className="wh-box mt-4">
-        <h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-3">Subscription &amp; Billing</h3>
+        <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold mb-3">Subscription &amp; Billing</h3>
         <TableContainer>
           <Table>
             <TableHead>

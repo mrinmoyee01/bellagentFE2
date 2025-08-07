@@ -134,8 +134,8 @@ const RolePage = () => {
 
   return (
     <>
-    <div className="flex items-center pb-4">
-      <h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">Role Management</h2>
+    <div className="flex flex-wrap gap-3 items-center pb-4">
+      <h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] lg:text-[28px] leading-[26px] md:leading-[28px] lg::leading-[32px] font-semibold pr-4">Role Management</h2>
       <div className="ml-auto">
         <button className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none" 
         onClick={() => { setSelectedRole(null); setShowModal(true); }}
@@ -146,7 +146,7 @@ const RolePage = () => {
     </div>
 
       <div className="wh-box mt-4">
-        <h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-3">Role Management</h3>
+        <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold mb-3">Role Management</h3>
         {isLoading ? (
           <div className="py-8 flex gap-2 justify-center items-center text-brand-700 text-[18px] font-semibold">
             <CircularProgress size="24px" color="inherit" sx={{ color: 'theme(colors.brand.700)' }}/> Loading roles...
