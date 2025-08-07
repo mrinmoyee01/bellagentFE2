@@ -15,7 +15,7 @@ const HelpCenterChatPage = () => {
 
 
   const loggedInUserId = profileResponse?.data?.sub;
-  const avatarUrl = profileResponse?.data?.avatarUrl;
+
 
   if (isLoading) {
     return (
@@ -53,12 +53,16 @@ const HelpCenterChatPage = () => {
         <div className="flex flex-wrap gap-4 justify-between">
           <h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-3">{helpData.subject}</h3>
           <select
-            name=""
-            id=""
+            name="status"
+            id="status"
             disabled
             className="w-[100px] px-2 py-1 border rounded-md text-sm bg-white dark:bg-neutral-800 h-9 outline-[var(--brand-500)] border-gray-300 dark:border-neutral-700"
           >
-            <option value="">{helpData.status}</option>
+            <option value="">
+              {helpData?.status
+              ? helpData.status.charAt(0).toUpperCase() + helpData.status.slice(1)
+              : ""}
+            </option>
           </select>
         </div>
 
@@ -66,6 +70,9 @@ const HelpCenterChatPage = () => {
           <div className="h-full flex-1 overflow-auto">
             {(helpData.messages || []).map((msg: any) => {
               const isMe = msg.userId === loggedInUserId;
+              const user = msg.user;
+              const avatarSrc = user?.avatarUrl || "/static/images/avatar/3.jpg";
+              const altText = user?.fullName || "Admin";
               return (
                 <div
                   key={msg.id}
@@ -73,8 +80,8 @@ const HelpCenterChatPage = () => {
                 >
                   <div className={`flex items-center max-w-[550px] ${isMe ? "flex-row-reverse" : ""}`}>
                     <Avatar
-                      alt="User"
-                      src={avatarUrl || "/static/images/avatar/3.jpg"} // fallback if avatarUrl not present
+                      alt={altText}
+                      src={avatarSrc}
                       sx={{ width: 54, height: 54 }}
                     />
                     <div

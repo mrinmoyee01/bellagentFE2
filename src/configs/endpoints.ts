@@ -179,10 +179,7 @@ export const API_HELP_CENTER_PATHS = {
   GET_ONE: (id: string) => ({ path: `/ticket-management/${id}`, method: "GET", }),
   CREATE: { path: "/ticket-management/create", method: "POST" },
   SEND_MESSAGE: { path: "/ticket-management/message", method: "POST" },
-//   UPDATE: (id: string) => ({
-//     path: `/help-center/${id}`,
-//     method: "PATCH",
-//   }),
+  UPDATE_STATUS: (id: string) => ({ path: `/ticket-management/${id}/status`, method: "PATCH" }),
 //   DELETE: (id: string) => ({
 //     path: `/help-center/${id}`,
 //     method: "DELETE",

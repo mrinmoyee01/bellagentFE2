@@ -16,9 +16,7 @@ import { useCreateHelpMutation, useGetHelpsQuery } from '@/store/api/helpCenterA
 import type { iHelp } from '@/types/helpCenterTypes';
 
 const STATUS_BADGE_STYLES: Record<iHelp['status'], string> = {
-  pending: 'text-yellow-600',
   resolved: 'text-green-600',
-  closed: 'text-gray-600',
   open: 'text-blue-600',
   inprogress: 'text-purple-600',
 };
