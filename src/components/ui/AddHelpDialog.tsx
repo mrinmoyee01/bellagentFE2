@@ -1,7 +1,7 @@
 'use client';
 
 import Dialog from '@mui/material/Dialog';
-import DialogTitle from '@mui/material/DialogTitle';
+// import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
 import { useForm } from 'react-hook-form';
 
@@ -61,10 +61,10 @@ const AddHelpDialog = ({ open, onClose, onSubmit, submitting }: AddHelpDialogPro
                             <div className="flex w-full items-start max-w-[calc(100%-40px)]">
                                 <div className="flex flex-col pl-2 pr-2 max-w-[calc(100%-16px)]">
                                     <span className="text-gray-900 dark:text-gray-200 text-sm font-semibold truncate">
-                                        Olivia Rhye
+                                        Super Admin
                                     </span>
                                     <span className="text-gray-600 dark:text-gray-400 text-sm truncate">
-                                        olivia@untitledui.com
+                                        support@bellagent.ai
                                     </span>
                                 </div>
                             </div>

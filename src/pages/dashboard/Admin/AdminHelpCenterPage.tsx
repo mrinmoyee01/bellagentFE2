@@ -1,5 +1,5 @@
-import AddHelpDialog from '@/components/ui/AddHelpDialog';
-import { useCreateHelpMutation, useGetHelpsQuery } from '@/store/api/helpCenterApi';
+// import AddHelpDialog from '@/components/ui/AddHelpDialog';
+import {  useGetHelpsQuery } from '@/store/api/helpCenterApi';
 import type { iHelp } from '@/types/helpCenterTypes';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -22,9 +22,9 @@ const STATUS_BADGE_STYLES: Record<iHelp['status'], string> = {
 
 const HelpCenterPage = () => {
   const { data: helps = [], isLoading, isError } = useGetHelpsQuery();
-  const [createHelpTicket] = useCreateHelpMutation();
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+  // const [createHelpTicket] = useCreateHelpMutation();
+  // const [dialogOpen, setDialogOpen] = useState(false);
+  // const [submitting, setSubmitting] = useState(false);
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedHelpId, setSelectedHelpId] = useState<string | null>(null);
@@ -67,27 +67,27 @@ const HelpCenterPage = () => {
     return `${day}${getOrdinalSuffix(day)} ${month} ${year}`;
   };
 
-  const handleSubmit = async (data: { subject: string; message: string }) => {
-    setSubmitting(true);
-    try {
-      await createHelpTicket(data).unwrap();
-      setDialogOpen(false);
-    } catch (error) {
-      console.error('Error submitting help ticket:', error);
-    } finally {
-      setSubmitting(false);
-    }
-  };
+  // const handleSubmit = async (data: { subject: string; message: string }) => {
+  //   setSubmitting(true);
+  //   try {
+  //     await createHelpTicket(data).unwrap();
+  //     setDialogOpen(false);
+  //   } catch (error) {
+  //     console.error('Error submitting help ticket:', error);
+  //   } finally {
+  //     setSubmitting(false);
+  //   }
+  // };
 
   return (
     <>
       <div className="flex items-center pb-4">
         <h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">Help<small className="block w-full  font-normal text-[13px] leading-[17px] mt-1">AI Helps</small></h2>
         <div className="ml-auto">
-          <button className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
+          {/* <button className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
           type="button"
           onClick={() => setDialogOpen(true)}
-          >Add New</button>
+          >Add New</button> */}
         </div>
       </div>
 
@@ -175,12 +175,12 @@ const HelpCenterPage = () => {
         )}
       </Menu>
 
-        <AddHelpDialog
+        {/* <AddHelpDialog
           open={dialogOpen}
           onClose={() => setDialogOpen(false)}
           onSubmit={handleSubmit}
           submitting={submitting}
-        />
+        /> */}
       </div>
     </>
   );

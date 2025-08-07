@@ -54,12 +54,16 @@ const HelpCenterChatPage = () => {
         <div className="flex flex-wrap gap-4 justify-between">
           <h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-3">{helpData.subject}</h3>
           <select
-            name=""
-            id=""
+            name="status"
+            id="status"
             disabled
             className="w-[100px] px-2 py-1 border rounded-md text-sm bg-white dark:bg-neutral-800 h-9 outline-[var(--brand-500)] border-gray-300 dark:border-neutral-700"
           >
-            <option value="">{helpData.status}</option>
+            <option value="">
+              {helpData?.status
+              ? helpData.status.charAt(0).toUpperCase() + helpData.status.slice(1)
+              : ""}
+            </option>
           </select>
         </div>
 
