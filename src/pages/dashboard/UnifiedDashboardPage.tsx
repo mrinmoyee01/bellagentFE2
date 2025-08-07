@@ -63,9 +63,9 @@ const UnifiedDashboardPage = () => {
                 <p className="text-gray-600 dark:text-gray-400 mb-4">
                     You don't have the necessary permissions to access the dashboard. Please contact your administrator to request access.
                 </p>
-                <div className="text-sm text-gray-500 dark:text-gray-500">
+                {/* <div className="text-sm text-gray-500 dark:text-gray-500">
                     Required permissions: <code>view-admin-dashboard</code> or <code>view-subscriber-dashboard</code>
-                </div>
+                </div> */}
             </div>
         </div>
     );
