@@ -1,5 +1,5 @@
 // src/hooks/useZodForm.ts
-import { useState } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 import { ZodSchema, ZodError } from "zod";
 
 type Errors<T> = Partial<Record<keyof T, string>>;
@@ -29,7 +29,7 @@ export function useZodForm<T extends Record<string, any>>(options: {
   const [errors, setErrors] = useState<Errors<T>>({});
 
   // Handle input change: update formData and remove any existing error for that field
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
       ...prev,
@@ -45,7 +45,7 @@ export function useZodForm<T extends Record<string, any>>(options: {
   };
 
   // Handle form submit: run Zod validation, set errors or call callback
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setErrors({});
 

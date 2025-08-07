@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import {
   Box,
   TableContainer,
@@ -78,7 +78,7 @@ const AdminUserPage = () => {
     }
   };
 
-  const handleMenuOpen = (event: React.MouseEvent<HTMLButtonElement>, user: any) => {
+  const handleMenuOpen = (event: MouseEvent<HTMLButtonElement>, user: any) => {
     setAnchorEl(event.currentTarget);
     setMenuUser(user);
   };
@@ -196,7 +196,7 @@ const AdminUserPage = () => {
           <div className="w-1/4 p-2 flex flex-col">
             <div className="card-box">
               <span className="icon">
-                <ListTodo size={28} color={theme.palette.primary.main} />                
+                <ListTodo size={28} color={theme.palette.primary.main} />
               </span>
               <Box>
                 <Typography variant="h6">{roles.length}</Typography>

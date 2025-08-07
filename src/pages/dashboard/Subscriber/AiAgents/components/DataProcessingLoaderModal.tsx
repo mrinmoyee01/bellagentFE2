@@ -1,7 +1,7 @@
 import { Dialog, DialogContent, LinearProgress, } from '@mui/material';
+import type { FC } from 'react';
 
 import type { CustomModalProps } from '@/types';
-import type { FC } from 'react';
 
 
 interface CustomProps extends CustomModalProps {

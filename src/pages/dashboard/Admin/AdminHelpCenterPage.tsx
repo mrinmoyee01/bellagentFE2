@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
   TableContainer,
@@ -35,7 +35,7 @@ const HelpCenterPage = () => {
   const menuOpen = Boolean(anchorEl);
 
   const handleMenuClick = (
-    event: React.MouseEvent<HTMLButtonElement>,
+    event: MouseEvent<HTMLButtonElement>,
     helpId: string
   ) => {
     setAnchorEl(event.currentTarget);

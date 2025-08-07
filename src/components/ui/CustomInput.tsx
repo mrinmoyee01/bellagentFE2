@@ -1,14 +1,14 @@
 // src/components/CustomInput.tsx
-import { useState } from 'react';
+import { useState, type InputHTMLAttributes } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 
-type Props = React.InputHTMLAttributes<HTMLInputElement> & {
+type Props = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
   name: string;
   type?: string;
   placeholder?: string;
   errMsg?: string;
-  disabled?:boolean;
+  disabled?: boolean;
 };
 
 const CustomInput = (props: Props) => {

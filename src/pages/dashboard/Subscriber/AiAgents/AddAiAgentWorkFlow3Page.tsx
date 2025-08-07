@@ -15,15 +15,18 @@ import { EnrichWithLinkedInInsightTableModal } from "./components/EnrichWithLink
 import { LeadPreviewModal } from "./components/LeadPreviewModal";
 import { MannualEntryModal } from "./components/MannualEntryModal";
 import { PasteLinkModal } from "./components/PasteLinkModal";
-
 import UploadGoogleSheet from "./components/UploadGoogleSheet";
-import { pagePaths } from "@/configs/pagePaths";
+import CandidateLinkedInProfileFieldSelection, { type FieldOption } from "./components/CandidateLinkedInProfileFieldSelection";
+import CompanyLinkedInProfileFieldSelection from "./components/CompanyLinkedInProfileFieldSelection";
+import DataProcessingLoaderModal from "./components/DataProcessingLoaderModal";
+import UseCaseModal from "./components/UseCaseModal";
+import GeneratePromptModal from "./components/GeneratePromptModal";
+import MapCrmModal3 from "./components/MapCrmModal3";
 
+import { pagePaths } from "@/configs/pagePaths";
 import { AutomateCrmDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateCrmDialog.tsx";
 import { DagEngineCore } from "@/pages/dashboard/Subscriber/AiAgents/components/DagEngineCore.tsx";
 import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
-
-
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 import { useGenerateCustomerTokenMutation, useInitiateCrmSyncMutation, useGetCrmSyncResultQuery } from "@/store/api/integrationAppApi";
 import {
@@ -33,20 +36,9 @@ import {
     useUpdateAgentNodeMutation,
 } from "@/store/api/agentNodeApi";
 import { NODE_STATUS } from "@/helpers/constants";
-
-
 import { useCheckAnalyzeCompaniesLeadStatusQuery, type LeadData } from "@/store/api/aiApis";
-
-import CandidateLinkedInProfileFieldSelection, { type FieldOption } from "./components/CandidateLinkedInProfileFieldSelection";
-import CompanyLinkedInProfileFieldSelection from "./components/CompanyLinkedInProfileFieldSelection";
-import DataProcessingLoaderModal from "./components/DataProcessingLoaderModal";
-import UseCaseModal from "./components/UseCaseModal";
-import GeneratePromptModal from "./components/GeneratePromptModal";
-
-
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
 
-import MapCrmModal3 from "./components/MapCrmModal3";
 
 const ALL_MODAL_TYPES = {
     USE_CASE: "USE_CASE",
