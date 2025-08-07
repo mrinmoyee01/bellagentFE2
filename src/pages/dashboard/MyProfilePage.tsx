@@ -219,9 +219,9 @@ const MyProfilePage = () => {
       <div className="flex items-center justify-between pb-6">
         <div>
           <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">My Profile</h1>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+          {/* <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
             Manage your account information and view your permissions
-          </p>
+          </p> */}
         </div>
         <div className="flex items-center gap-3">
           {hasPermission(PERMISSION_SLUGS.PROFILE.MANAGE) && (
