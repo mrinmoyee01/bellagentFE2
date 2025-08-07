@@ -98,7 +98,14 @@ export const usePermissions = () => {
 // Permission constants
 export const PERMISSION_SLUGS = {
   DASHBOARD: {
-    VIEW: "view-dashboard"
+    VIEW_ADMIN: "view-admin-dashboard",
+    VIEW_SUBSCRIBER: "view-subscriber-dashboard"
+  },
+  CREDITS: {
+    VIEW: "view-credits"
+  },
+  SUBSCRIPTION: {
+    MANAGE_UPDATE_BUTTON: "manage-subscription-update-button"
   },
   USERS: {
     VIEW: "view-users",

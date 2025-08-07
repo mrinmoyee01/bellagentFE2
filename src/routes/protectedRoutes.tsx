@@ -3,12 +3,11 @@ import AuthMiddleware from "@/middleware/AuthMiddleware.tsx";
 import PermissionMiddleware from "@/middleware/PermissionMiddleware.tsx";
 import { lazyLoader } from "@/hocs/lazyLoader.tsx";
 import { DashboardMainOutlet } from "@/routes/outlets/DashboardOutlets/DashboardMainOutlet.tsx";
+import { UnifiedDashboardOutlet } from "@/routes/outlets/UnifiedDashboardOutlet.tsx";
 import { pagePaths } from "@/configs/pagePaths.ts";
 import { withPageMeta } from "@/hocs/withPageMeta";
 import { PROTECTED_PAGE_META } from "@/configs/meta.ts";
 import type { JSX } from "react";
-import { AdminOutlet } from "@/routes/outlets/AdminOutlet.tsx";
-import { SubscriberOutlet } from "@/routes/outlets/SubscriberOutlet.tsx";
 import CompleteProfileWizard from "@/pages/dashboard/Subscriber/CompleteProfilePage";
 import { ProfileCompletionCheck } from "@/middleware/ProfileCompletionCheck";
 import AddAiAgentDeploymentPage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentDeploymentPage";
@@ -22,27 +21,6 @@ import AddAiAgentWorkFlow5Page from "@/pages/dashboard/Subscriber/AiAgents/AddAi
 import AiAgentRunNodesCards3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentRunNodesCards3";
 import { PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import AiAgentConversationDetailsPage from "@/pages/dashboard/Subscriber/AiAgents/AiAgentConversationDetailsPage";
-import { useSelector } from "react-redux";
-import type { RootState } from "@/store/store";
-import { USER_ROLES } from "@/helpers/constants";
-
-const RoleBasedRedirect = () => {
-    const user = useSelector((state: RootState) => state.auth.user);
-    
-    if (!user?.role) {
-        return <Navigate to="/dashboard/subscriber" replace />;
-    }
-    
-    switch (user.role) {
-        case USER_ROLES.ADMIN:
-            return <Navigate to="/dashboard/admin" replace />;
-        case USER_ROLES.MANAGER:
-            return <Navigate to="/dashboard/manager" replace />;
-        case USER_ROLES.SUBSCRIBER:
-        default:
-            return <Navigate to="/dashboard/subscriber" replace />;
-    }
-};
 
 export const protectedRoutes: RouteObject[] = [
     {
@@ -54,7 +32,7 @@ export const protectedRoutes: RouteObject[] = [
         children: [
             {
                 index: true,
-                element: <RoleBasedRedirect />,
+                element: <Navigate to="/dashboard" replace />,
             },
             // Top-level complete-profile route (no layout conflicts)
             {
@@ -65,26 +43,27 @@ export const protectedRoutes: RouteObject[] = [
                     </ProfileCompletionCheck>
                 ),
             },
-            // Manager route
+            // Unified dashboard routes
             {
-                path: "manager",
-                element: lazyLoader(
-                    () => import("@/pages/dashboard/ManagerDashboardPage"),
-                    (Comp: React.ComponentType<any>) =>
-                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
-                ),
-            },
-            // Admin routes with proper outlet
-            {
-                path: "admin",
-                element: <AdminOutlet />,
+                path: "dashboard",
+                element: <UnifiedDashboardOutlet />,
                 children: [
+                    // Dashboard home - shows admin or subscriber dashboard based on permissions
                     {
                         index: true,
+                        element: lazyLoader(
+                            () => import("@/pages/dashboard/UnifiedDashboardPage"),
+                            (Comp: React.ComponentType<any>) =>
+                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        ),
+                    },
+                    // Admin Routes (formerly /dashboard/admin/*)
+                    {
+                        path: "users",
                         element: (
-                            <PermissionMiddleware permission={PERMISSION_SLUGS.DASHBOARD.VIEW}>
+                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.USERS.VIEW, PERMISSION_SLUGS.USERS.MANAGE]}>
                                 {lazyLoader(
-                                    () => import("@/pages/dashboard/Admin/AdminDashboardPage"),
+                                    () => import("@/pages/dashboard/Admin/AdminUserPage"),
                                     (Comp: React.ComponentType<any>) =>
                                         withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                                 )}
@@ -104,35 +83,11 @@ export const protectedRoutes: RouteObject[] = [
                         ),
                     },
                     {
-                        path: "users",
-                        element: (
-                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.USERS.VIEW, PERMISSION_SLUGS.USERS.MANAGE]}>
-                                {lazyLoader(
-                                    () => import("@/pages/dashboard/Admin/AdminUserPage"),
-                                    (Comp: React.ComponentType<any>) =>
-                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
-                                )}
-                            </PermissionMiddleware>
-                        ),
-                    },
-                    {
                         path: "audit-logs",
                         element: (
                             <PermissionMiddleware permissions={[PERMISSION_SLUGS.AUDIT_LOGS.VIEW, PERMISSION_SLUGS.AUDIT_LOGS.MANAGE]}>
                                 {lazyLoader(
                                     () => import("@/pages/dashboard/Admin/AdminAuditLogsPage"),
-                                    (Comp: React.ComponentType<any>) =>
-                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
-                                )}
-                            </PermissionMiddleware>
-                        ),
-                    },
-                    {
-                        path: "settings",
-                        element: (
-                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.SETTINGS.VIEW, PERMISSION_SLUGS.SETTINGS.MANAGE]}>
-                                {lazyLoader(
-                                    () => import("@/pages/dashboard/Admin/AdminSettingPage"),
                                     (Comp: React.ComponentType<any>) =>
                                         withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                                 )}
@@ -175,21 +130,7 @@ export const protectedRoutes: RouteObject[] = [
                             </PermissionMiddleware>
                         ),
                     },
-                ],
-            },
-            // Subscriber routes with proper outlet
-            {
-                path: "subscriber",
-                element: <SubscriberOutlet />,
-                children: [
-                    {
-                        index: true,
-                        element: lazyLoader(
-                            () => import("@/pages/dashboard/Subscriber/SubscriberDashboardPage"),
-                            (Comp: React.ComponentType<any>) =>
-                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
-                        ),
-                    },
+                    // Subscriber Routes (formerly /dashboard/subscriber/*)
                     {
                         path: "templates-management",
                         element: (
@@ -202,51 +143,7 @@ export const protectedRoutes: RouteObject[] = [
                             </PermissionMiddleware>
                         ),
                     },
-                    {
-                        path: "roles",
-                        element: (
-                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.SUBSCRIBER_ROLES.VIEW, PERMISSION_SLUGS.SUBSCRIBER_ROLES.MANAGE]}>
-                                {lazyLoader(
-                                    () => import("@/pages/dashboard/Subscriber/SubscriberRolesPage"),
-                                    (Comp: React.ComponentType<any>) =>
-                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
-                                )}
-                            </PermissionMiddleware>
-                        ),
-                    },
-                    {
-                        path: "users",
-                        element: (
-                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.SUBSCRIBER_USERS.VIEW, PERMISSION_SLUGS.SUBSCRIBER_USERS.MANAGE]}>
-                                {lazyLoader(
-                                    () => import("@/pages/dashboard/Subscriber/SubscriberUsersPage"),
-                                    (Comp: React.ComponentType<any>) =>
-                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
-                                )}
-                            </PermissionMiddleware>
-                        ),
-                    },
-                    {
-                        path: "settings",
-                        element: (
-                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.SUBSCRIBER_SETTINGS.VIEW, PERMISSION_SLUGS.SUBSCRIBER_SETTINGS.MANAGE]}>
-                                {lazyLoader(
-                                    () => import("@/pages/dashboard/Subscriber/SubscriberSettingsPage"),
-                                    (Comp: React.ComponentType<any>) =>
-                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
-                                )}
-                            </PermissionMiddleware>
-                        ),
-                    },
-                    {
-                        path: "complete-profile",
-                        element: (
-                            <ProfileCompletionCheck>
-                                {" "}
-                                <CompleteProfileWizard />{" "}
-                            </ProfileCompletionCheck>
-                        ),
-                    },
+                    // AI Agents Routes
                     {
                         path: "ai-agents",
                         children: [
@@ -289,12 +186,46 @@ export const protectedRoutes: RouteObject[] = [
                                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                                         ),
                                     },
-                                    { path: "workflow-1/:id", element: <AddAiAgentWorkFlow1Page /> },
-                                    { path: "workflow-3/:id", element: <AddAiAgentWorkFlow3Page /> },
-                                    { path: "workflow-5/:id", element: <AddAiAgentWorkFlow5Page /> },
-
-                                    { path: "deploy/:id", element: <AddAiAgentDeploymentPage /> },
-                                    { path: "deploy-3/:id", element: <AddAiAgentDeploymentPage3 /> },
+                                    { 
+                                        path: "workflow-1/:id", 
+                                        element: (
+                                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+                                                <AddAiAgentWorkFlow1Page />
+                                            </PermissionMiddleware>
+                                        )
+                                    },
+                                    { 
+                                        path: "workflow-3/:id", 
+                                        element: (
+                                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+                                                <AddAiAgentWorkFlow3Page />
+                                            </PermissionMiddleware>
+                                        )
+                                    },
+                                    { 
+                                        path: "workflow-5/:id", 
+                                        element: (
+                                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+                                                <AddAiAgentWorkFlow5Page />
+                                            </PermissionMiddleware>
+                                        )
+                                    },
+                                    { 
+                                        path: "deploy/:id", 
+                                        element: (
+                                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+                                                <AddAiAgentDeploymentPage />
+                                            </PermissionMiddleware>
+                                        )
+                                    },
+                                    { 
+                                        path: "deploy-3/:id", 
+                                        element: (
+                                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+                                                <AddAiAgentDeploymentPage3 />
+                                            </PermissionMiddleware>
+                                        )
+                                    },
                                 ],
                             },
                             {
@@ -316,26 +247,107 @@ export const protectedRoutes: RouteObject[] = [
                                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                                         ),
                                     },
-                                    { path: "workflow-1/:id", element: <AddAiAgentWorkFlow1Page /> },
-                                    { path: "workflow-3/:id", element: <AddAiAgentWorkFlow3Page /> },
-                                    { path: "workflow-5/:id", element: <AddAiAgentWorkFlow5Page /> },
-
-                                    { path: "deploy/:id", element: <AddAiAgentDeploymentPage /> },
-                                    { path: "deploy-3/:id", element: <AddAiAgentDeploymentPage3 /> },
+                                    { 
+                                        path: "workflow-1/:id", 
+                                        element: (
+                                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+                                                <AddAiAgentWorkFlow1Page />
+                                            </PermissionMiddleware>
+                                        )
+                                    },
+                                    { 
+                                        path: "workflow-3/:id", 
+                                        element: (
+                                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+                                                <AddAiAgentWorkFlow3Page />
+                                            </PermissionMiddleware>
+                                        )
+                                    },
+                                    { 
+                                        path: "workflow-5/:id", 
+                                        element: (
+                                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+                                                <AddAiAgentWorkFlow5Page />
+                                            </PermissionMiddleware>
+                                        )
+                                    },
+                                    { 
+                                        path: "deploy/:id", 
+                                        element: (
+                                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+                                                <AddAiAgentDeploymentPage />
+                                            </PermissionMiddleware>
+                                        )
+                                    },
+                                    { 
+                                        path: "deploy-3/:id", 
+                                        element: (
+                                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+                                                <AddAiAgentDeploymentPage3 />
+                                            </PermissionMiddleware>
+                                        )
+                                    },
                                 ],
                             },
-                            { path: "runs-3/:agentId", element: <AiAgentRunsCards3 /> },
-                            { path: "runs-3/:rundId/nodes/:agentId", element: <AiAgentRunNodesCards3 /> },
-                            { path: "runs-3/:rundId/node-logs/:nodeId/:agentId", element: <AiAgentLogsTable3 /> },
-
-                            { path: "conversation/:agentId", element: <AiAgentConversationListPage /> },
-                            { path: "conversation/:agentId/message/:messageId", element: <AiAgentConversationDetailsPage /> },
+                            { 
+                                path: "runs-3/:agentId", 
+                                element: (
+                                    <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+                                        <AiAgentRunsCards3 />
+                                    </PermissionMiddleware>
+                                )
+                            },
+                            { 
+                                path: "runs-3/:rundId/nodes/:agentId", 
+                                element: (
+                                    <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+                                        <AiAgentRunNodesCards3 />
+                                    </PermissionMiddleware>
+                                )
+                            },
+                            { 
+                                path: "runs-3/:rundId/node-logs/:nodeId/:agentId", 
+                                element: (
+                                    <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+                                        <AiAgentLogsTable3 />
+                                    </PermissionMiddleware>
+                                )
+                            },
+                            { 
+                                path: "conversation/:agentId", 
+                                element: (
+                                    <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+                                        <AiAgentConversationListPage />
+                                    </PermissionMiddleware>
+                                )
+                            },
+                            { 
+                                path: "conversation/:agentId/message/:messageId", 
+                                element: (
+                                    <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+                                        <AiAgentConversationDetailsPage />
+                                    </PermissionMiddleware>
+                                )
+                            },
                         ],
+                    },
+                    // Settings - can be for both admin and subscriber
+                    {
+                        path: "settings",
+                        element: (
+                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.SETTINGS.VIEW, PERMISSION_SLUGS.SETTINGS.MANAGE, PERMISSION_SLUGS.SUBSCRIBER_SETTINGS.VIEW, PERMISSION_SLUGS.SUBSCRIBER_SETTINGS.MANAGE]}>
+                                {lazyLoader(
+                                    () => import("@/pages/dashboard/UnifiedSettingsPage"),
+                                    (Comp: React.ComponentType<any>) =>
+                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                )}
+                            </PermissionMiddleware>
+                        ),
                     },
                 ],
             },
             // Catch-all redirect
-            { path: "*", element: <Navigate to={pagePaths.dashboard.root} replace /> },
+            { path: "*", element: <Navigate to="/dashboard" replace /> },
         ],
     },
 ] as RouteObject[];

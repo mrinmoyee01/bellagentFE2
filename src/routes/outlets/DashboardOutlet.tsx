@@ -5,8 +5,8 @@ import { PageTransition } from "@/components/PageTransition.tsx";
 /**
  * DashboardMainOutlet:
  * - Main dashboard outlet that doesn't impose any specific layout
- * - Individual outlets (AdminOutlet, SubscriberOutlet) handle their own layouts
- * - Only provides page transitions
+ * - UnifiedDashboardOutlet handles the unified layout
+ * - Only provides page transitions for top-level routes
  */
 export const DashboardMainOutlet = () => {
     return (

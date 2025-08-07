@@ -6,7 +6,12 @@
       "Bash(timeout 10 npm run dev)",
       "Bash(npm run lint:*)",
       "Bash(npm run build:*)",
-      "Bash(/dev/null)"
+      "Bash(/dev/null)",
+      "Bash(mv:*)",
+      "Bash(npm run dev:*)",
+      "Bash(rm:*)",
+      "Bash(find:*)",
+      "Bash(timeout 15 npm run dev -- --port 5174)"
     ],
     "deny": []
   }

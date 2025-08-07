@@ -17,11 +17,8 @@ const routes: RouteObject[] = [
         children: authRoutes,
     },
 
-    // Protected Routes (For Authenticated Users)
-    {
-        path: "/dashboard",
-        children: protectedRoutes,
-    },
+    // Protected Routes (For Authenticated Users) - Now unified, no role-based routing
+    ...protectedRoutes,
 
     // Not Found Page
     { path: "/404", element: <NotFoundPage /> },

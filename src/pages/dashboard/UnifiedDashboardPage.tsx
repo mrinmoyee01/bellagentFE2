@@ -1,0 +1,74 @@
+import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
+import { lazy, Suspense } from "react";
+import SectionLazyLoader from "@/components/SectionLazyLoader";
+
+// Lazy load the dashboard components
+const AdminDashboardPage = lazy(() => import("@/pages/dashboard/Admin/AdminDashboardPage"));
+const SubscriberDashboardPage = lazy(() => import("@/pages/dashboard/Subscriber/SubscriberDashboardPage"));
+
+const UnifiedDashboardPage = () => {
+    const { hasPermission } = usePermissions();
+    
+    const hasAdminDashboard = hasPermission(PERMISSION_SLUGS.DASHBOARD.VIEW_ADMIN);
+    const hasSubscriberDashboard = hasPermission(PERMISSION_SLUGS.DASHBOARD.VIEW_SUBSCRIBER);
+
+    // If user has both permissions, show both dashboards (could be admin with subscriber access)
+    if (hasAdminDashboard && hasSubscriberDashboard) {
+        return (
+            <div className="space-y-8">
+                <div>
+                    <h2 className="text-2xl font-bold mb-4">Admin Dashboard</h2>
+                    <Suspense fallback={<SectionLazyLoader />}>
+                        <AdminDashboardPage />
+                    </Suspense>
+                </div>
+                <div>
+                    <h2 className="text-2xl font-bold mb-4">Subscriber Dashboard</h2>
+                    <Suspense fallback={<SectionLazyLoader />}>
+                        <SubscriberDashboardPage />
+                    </Suspense>
+                </div>
+            </div>
+        );
+    }
+    
+    // Show admin dashboard if user has admin permissions
+    if (hasAdminDashboard) {
+        return (
+            <Suspense fallback={<SectionLazyLoader />}>
+                <AdminDashboardPage />
+            </Suspense>
+        );
+    }
+    
+    // Show subscriber dashboard if user has subscriber permissions
+    if (hasSubscriberDashboard) {
+        return (
+            <Suspense fallback={<SectionLazyLoader />}>
+                <SubscriberDashboardPage />
+            </Suspense>
+        );
+    }
+    
+    // If no permissions, show access denied with more details
+    return (
+        <div className="flex items-center justify-center min-h-[400px]">
+            <div className="text-center max-w-md mx-auto p-6">
+                <div className="mb-4">
+                    <svg className="w-16 h-16 mx-auto text-gray-400 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                </div>
+                <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">Access Restricted</h2>
+                <p className="text-gray-600 dark:text-gray-400 mb-4">
+                    You don't have the necessary permissions to access the dashboard. Please contact your administrator to request access.
+                </p>
+                <div className="text-sm text-gray-500 dark:text-gray-500">
+                    Required permissions: <code>view-admin-dashboard</code> or <code>view-subscriber-dashboard</code>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default UnifiedDashboardPage;
