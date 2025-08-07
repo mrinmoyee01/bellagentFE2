@@ -59,18 +59,18 @@ export const helpCenterApi = apiSlice.injectEndpoints({
         invalidatesTags: (_res, _err, { ticketId }) => [{ type: "Help" as const, id: ticketId }],
         }),
 
-        // updateHelp: builder.mutation<iHelp, { id: string; changes: iUpdateHelpRequest }>({
-        //     query: ({ id, changes }) => ({
-        //         url: API_HELP_CENTER_PATHS.HELP.UPDATE(id).path,
-        //         method: API_HELP_CENTER_PATHS.HELP.UPDATE(id).method,
-        //         body: changes,
-        //     }),
-        //     transformResponse: (res: ApiResponse<iHelp>) => {
-        //         if (!res.success) throw new Error(res.message);
-        //         return res.data;
-        //     },
-        //     invalidatesTags: (_res, _err, { id }) => [{ type: "Help" as const, id }],
-        // }),
+       updateHelpStatus: builder.mutation<any, { ticketId: string; status: string }>({
+        query: ({ ticketId, status }) => ({
+            url: API_HELP_CENTER_PATHS.UPDATE_STATUS(ticketId).path,
+            method: API_HELP_CENTER_PATHS.UPDATE_STATUS(ticketId).method,
+            body: { status },
+        }),
+        transformResponse: (res: ApiResponse<any>) => {
+            if (!res.success) throw new Error(res.message);
+            return res.data;
+        },
+        invalidatesTags: (_res, _err, { ticketId }) => [{ type: "Help" as const, id: ticketId }],
+        }),
 
         // deleteHelp: builder.mutation<void, string>({
         //     query: (id) => ({
@@ -91,6 +91,6 @@ export const {
     // useLazyGetHelpByIdQuery,
     useCreateHelpMutation,
     useSendMessageMutation,
-    // useUpdateHelpMutation,
+    useUpdateHelpStatusMutation
     // useDeleteHelpMutation,
 } = helpCenterApi;

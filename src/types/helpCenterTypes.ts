@@ -2,7 +2,7 @@ export interface iHelp {
     id: string;
     subject: string;
     message: string;
-    status: 'pending' | 'resolved' | 'closed' | 'open' | 'inprogress';
+    status:  'resolved' |  'open' | 'inprogress';
     createdAt: Date;
     updatedAt?: Date;
     messages?: iHelpMessage[]; // ✅ Add this if your API includes it
@@ -16,7 +16,7 @@ export interface iCreateHelpRequest {
 export interface iUpdateHelpRequest {
     subject?: string;
     message?: string;
-     status: 'pending' | 'resolved' | 'closed' | 'open' | 'inprogress';
+     status:  'resolved' |  'open' | 'inprogress';
 }
 
 export interface iHelpMessage {
