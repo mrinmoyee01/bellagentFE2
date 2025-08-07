@@ -5,10 +5,6 @@ interface evaluateLeadInput {
     prompt: string;
 }
 
-interface evaluateLeadInput {
-    prompt: string;
-}
-
 export interface DocumentStatusData {
     status: string;
     processedPages: number;

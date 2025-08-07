@@ -12,8 +12,9 @@ import {
     TableCell,
     TableContainer,
 } from '@mui/material';
-import type { FieldOption } from './CandidateLinkedInProfileFieldSelection';
 import { toast } from 'react-toastify';
+
+import type { FieldOption } from './CandidateLinkedInProfileFieldSelection';
 const THRESHOLD = 40;
 
 interface ModalProps {

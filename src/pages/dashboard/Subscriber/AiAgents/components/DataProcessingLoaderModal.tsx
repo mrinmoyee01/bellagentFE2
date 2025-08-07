@@ -1,5 +1,7 @@
-import type { CustomModalProps } from '@/types';
 import { Dialog, DialogContent, LinearProgress, } from '@mui/material';
+
+import type { CustomModalProps } from '@/types';
+import type { FC } from 'react';
 
 
 interface CustomProps extends CustomModalProps {
@@ -8,7 +10,7 @@ interface CustomProps extends CustomModalProps {
     progress: number
 }
 
-const DataProcessingLoaderModal: React.FC<CustomProps> = (props) => {
+const DataProcessingLoaderModal: FC<CustomProps> = (props) => {
     const { open, onClose, title, subTitle, progress } = props
     return (
         <Dialog

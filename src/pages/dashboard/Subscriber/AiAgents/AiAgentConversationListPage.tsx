@@ -16,9 +16,10 @@ import {
     MenuItem,
 } from "@mui/material";
 import { MoreVertical } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+
 import SectionLazyLoader from "@/components/SectionLazyLoader";
 import { useListInboundMessagesQuery, type InboundMessage } from "@/store/api/hooksApi";
-import { useNavigate } from "react-router-dom";
 import { pagePaths } from "@/configs/pagePaths";
 
 const AiAgentConversationListPage: React.FC = () => {

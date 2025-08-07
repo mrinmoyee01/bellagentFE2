@@ -1,9 +1,10 @@
+import { useNavigate } from "react-router-dom";
+import { Fragment } from "react/jsx-runtime";
+
 import SectionLazyLoader from "@/components/SectionLazyLoader";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetTemplatesQuery } from "@/store/api/templateApi";
 import type { iTemplate } from "@/types/templateTypes";
-import { useNavigate } from "react-router-dom";
-import { Fragment } from "react/jsx-runtime";
 
 const AddAiAgentTemplatePage = () => {
     const navigate = useNavigate();

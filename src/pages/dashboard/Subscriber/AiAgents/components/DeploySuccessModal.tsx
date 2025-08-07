@@ -1,4 +1,5 @@
 import { Dialog, DialogContent, } from '@mui/material';
+import type { FC } from 'react';
 
 interface DeploySuccessModalProps {
     open: boolean;
@@ -6,7 +7,7 @@ interface DeploySuccessModalProps {
     onSubmit: () => void;
 }
 
-const DeploySuccessModal: React.FC<DeploySuccessModalProps> = ({ open, onClose, onSubmit }) => {
+const DeploySuccessModal: FC<DeploySuccessModalProps> = ({ open, onClose, onSubmit }) => {
     return (
         <Dialog
             open={open}

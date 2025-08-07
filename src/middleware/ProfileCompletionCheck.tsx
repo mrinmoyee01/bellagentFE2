@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+
 import { useGetMeQuery } from '@/store/api/authApi';
 import { pagePaths } from '@/configs/pagePaths';
 

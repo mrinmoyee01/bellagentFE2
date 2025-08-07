@@ -1,12 +1,13 @@
 import { useNavigate } from "react-router-dom";
-import { pagePaths } from "@/configs/pagePaths";
 import { z } from "zod";
-import { CustomInput } from "@/components";
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, type SubmitHandler } from 'react-hook-form';
-import { useResetPasswordMutation } from '@/store/api/authApi';
 import {useEffect, useState} from "react";
 import {toast} from "react-toastify";
+
+import { useResetPasswordMutation } from '@/store/api/authApi';
+import { CustomInput } from "@/components";
+import { pagePaths } from "@/configs/pagePaths";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 
 

@@ -1,6 +1,4 @@
 import { useMemo, useState } from "react";
-import { Button } from "@/components/ui/ButtonVariants";
-import CreateOrUpdateRoleModal from "@/components/Admin/role/modals/CreateOrUpdateRoleModal";
 import {
   Typography,
   Menu,
@@ -17,6 +15,9 @@ import {
   TableBody,
   CircularProgress,
 } from "@mui/material";
+
+import { Button } from "@/components/ui/ButtonVariants";
+import CreateOrUpdateRoleModal from "@/components/Admin/role/modals/CreateOrUpdateRoleModal";
 import {
   useGetRolesQuery,
   useCreateRoleMutation,

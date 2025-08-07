@@ -26,9 +26,10 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion } from 'framer-motion'; // for animations
+import { toast } from 'react-toastify';
+
 import { useCaseData } from '@/helpers/constants';
 import { useUpdatePromptMutation } from '@/store/api/aiApis';
-import { toast } from 'react-toastify';
 
 interface ModalProps {
     open: boolean;
@@ -129,7 +130,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
     // initialize chat when modal opens or use case changes
     useEffect(() => {
         if (!open) return;
-        
+
         // Reset all states
         setMessages([]);
         setAskUpdate(true);
@@ -137,36 +138,36 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
         setModifyCount(0);
         setHasAgreedToPrompt(false);
         setShowInitialMessages(true);
-        
+
         // Clear any existing timeouts
-        const timeouts: NodeJS.Timeout[] = [];
-        
+        const timeouts: ReturnType<typeof setTimeout>[] = [];
+
         // Show first message after delay
         timeouts.push(setTimeout(() => {
             setMessages([{ sender: 'assistant', text: `Hi, I am ${AiAgentName}, your AI assistant!` }]);
-            
+
             // Show second message after another delay
             timeouts.push(setTimeout(() => {
                 setMessages(prev => {
                     // Only add if not already present
                     if (prev.length === 1) {
-                        return [...prev, { 
-                            sender: 'assistant', 
-                            text: 'Based on your use case, I have prepared this prompt for you:' 
+                        return [...prev, {
+                            sender: 'assistant',
+                            text: 'Based on your use case, I have prepared this prompt for you:'
                         }];
                     }
                     return prev;
                 });
-                
+
                 // Show the actual prompt as third message
                 timeouts.push(setTimeout(() => {
                     const initial = selectedType?.prompt ?? '';
                     setMessages(prev => {
                         // Only add if not already present
                         if (prev.length === 2) {
-                            return [...prev, { 
-                                sender: 'assistant', 
-                                text: initial 
+                            return [...prev, {
+                                sender: 'assistant',
+                                text: initial
                             }];
                         }
                         return prev;
@@ -175,7 +176,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
                 }, 1000));
             }, 1500));
         }, 500));
-        
+
         // Cleanup timeouts on unmount or dependencies change
         return () => {
             timeouts.forEach(timeout => clearTimeout(timeout));
@@ -193,7 +194,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
     const handleUpdateYes = () => {
         setAskUpdate(false);
     };
-    
+
     // user chooses not to update (agrees with current prompt)
     const handleUpdateNo = () => {
         setAskUpdate(false);
@@ -206,29 +207,29 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
     const handleSend = async () => {
         const instruction = inputValue.trim();
         if (!instruction || modifyCount >= 4) return;
-        
+
         // add user message
         setMessages(msgs => [...msgs, { sender: 'user', text: instruction }]);
         setInputValue('');
         setShowTyping(true);
-        
+
         // Force scroll after adding user message
         setTimeout(() => {
             if (scrollRef.current) {
                 scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
             }
         }, 50);
-        
+
         try {
             // Get the last assistant message that's not the intro messages
             const assistantMessages = messages.filter(m => m.sender === 'assistant');
             const currentPrompt = assistantMessages[assistantMessages.length - 1]?.text || '';
-            
+
             const { newPrompt } = await updatePrompt({
                 oldPrompt: currentPrompt,
                 userInstruction: instruction,
             }).unwrap();
-            
+
             // simulate typing delay
             setTimeout(() => {
                 setShowTyping(false);
@@ -239,10 +240,10 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
                 ]);
                 setModifyCount(c => c + 1);
                 toast.success('Prompt updated');
-                
+
                 // Show satisfaction dialog after response
                 setShowSatisfactionDialog(true);
-                
+
                 // Force scroll after adding assistant message
                 setTimeout(() => {
                     if (scrollRef.current) {
@@ -262,7 +263,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
         // Get the last assistant message which contains the most recent prompt
         const assistantMessages = messages.filter(m => m.sender === 'assistant');
         const finalPrompt = assistantMessages[assistantMessages.length - 1]?.text || '';
-        
+
         await onSubmit(finalPrompt);
     }, [messages, onSubmit]);
 
@@ -434,8 +435,8 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
                                             gap: 2,
                                         }}
                                     >
-                                        <Button 
-                                            size="small" 
+                                        <Button
+                                            size="small"
                                             variant="outlined"
                                             onClick={handleUpdateYes}
                                             sx={{
@@ -451,8 +452,8 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
                                         >
                                             YES
                                         </Button>
-                                        <Button 
-                                            size="small" 
+                                        <Button
+                                            size="small"
                                             variant="outlined"
                                             onClick={handleUpdateNo}
                                             sx={{
@@ -505,10 +506,10 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
 
                 {/* Satisfaction dialog - shows after response */}
                 {showSatisfactionDialog && (
-                    <Box 
-                        sx={{ 
-                            mt: 2, 
-                            p: 2, 
+                    <Box
+                        sx={{
+                            mt: 2,
+                            p: 2,
                             bgcolor: 'grey.100',
                             borderRadius: 1,
                             textAlign: 'center'
@@ -524,7 +525,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
                                 gap: 2,
                             }}
                         >
-                            <Button 
+                            <Button
                                 variant="outlined"
                                 onClick={() => {
                                     setHasAgreedToPrompt(true);
@@ -543,7 +544,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
                             >
                                 YES
                             </Button>
-                            <Button 
+                            <Button
                                 variant="outlined"
                                 onClick={() => {
                                     if (modifyCount < 4) {
@@ -592,8 +593,8 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
                         Submit Prompt
                     </Button>
                     {!hasAgreedToPrompt && (
-                        <Typography 
-                            variant="caption" 
+                        <Typography
+                            variant="caption"
                             sx={{ display: 'block', textAlign: 'center', mt: 1, color: 'text.secondary' }}
                         >
                             Please confirm you want to use this prompt before submitting

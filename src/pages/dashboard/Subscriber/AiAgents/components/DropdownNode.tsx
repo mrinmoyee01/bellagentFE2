@@ -1,7 +1,9 @@
 import { type JSX, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Handle, type NodeProps, Position } from "@xyflow/react";
+
 import { useThreeDotTrigger } from "../hooks/useThreeDotTrigger";
+
 import { NODE_STATUS, themeColor } from "@/helpers/constants";
 
 interface ChannelOption {

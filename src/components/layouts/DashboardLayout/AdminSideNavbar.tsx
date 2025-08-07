@@ -2,12 +2,13 @@ import * as React from "react";
 import { type ReactNode } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+
 import adminMenuList from "@/configs/menuConfig";
 import type { RootState } from "@/store/store";
 import { performLogout } from "@/store/authHelpers";
 
-import Menu from "@mui/material/Menu";
-import MenuItem from "@mui/material/MenuItem";
 
 interface AdminLayoutProps {    
     children: ReactNode;

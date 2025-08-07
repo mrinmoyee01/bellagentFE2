@@ -1,11 +1,12 @@
 import { Navigate, type RouteObject } from "react-router-dom";
+import type { ComponentType, JSX } from "react";
+
 import AuthMiddleware from "@/middleware/AuthMiddleware.tsx";
 import { lazyLoader } from "@/hocs/lazyLoader.tsx";
 import { DashboardMainOutlet } from "@/routes/outlets/DashboardOutlets/DashboardMainOutlet.tsx";
 import { pagePaths } from "@/configs/pagePaths.ts";
 import { withPageMeta } from "@/hocs/withPageMeta";
 import { PROTECTED_PAGE_META } from "@/configs/meta.ts";
-import type { JSX } from "react";
 import { AdminOutlet } from "@/routes/outlets/AdminOutlet.tsx";
 import { SubscriberOutlet } from "@/routes/outlets/SubscriberOutlet.tsx";
 import CompleteProfileWizard from "@/pages/dashboard/Subscriber/CompleteProfilePage";
@@ -47,7 +48,7 @@ export const protectedRoutes: RouteObject[] = [
                 path: "manager",
                 element: lazyLoader(
                     () => import("@/pages/dashboard/ManagerDashboardPage"),
-                    (Comp: React.ComponentType<any>) =>
+                    (Comp: ComponentType<any>) =>
                         withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                 ),
             },
@@ -60,7 +61,7 @@ export const protectedRoutes: RouteObject[] = [
                         index: true,
                         element: lazyLoader(
                             () => import("@/pages/dashboard/Admin/AdminDashboardPage"),
-                            (Comp: React.ComponentType<any>) =>
+                            (Comp: ComponentType<any>) =>
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         ),
                     },
@@ -68,7 +69,7 @@ export const protectedRoutes: RouteObject[] = [
                         path: "roles",
                         element: lazyLoader(
                             () => import("@/pages/dashboard/Admin/AdminRolePage"),
-                            (Comp: React.ComponentType<any>) =>
+                            (Comp: ComponentType<any>) =>
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         ),
                     },
@@ -76,7 +77,7 @@ export const protectedRoutes: RouteObject[] = [
                         path: "users",
                         element: lazyLoader(
                             () => import("@/pages/dashboard/Admin/AdminUserPage"),
-                            (Comp: React.ComponentType<any>) =>
+                            (Comp: ComponentType<any>) =>
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         ),
                     },
@@ -84,7 +85,7 @@ export const protectedRoutes: RouteObject[] = [
                         path: "audit-logs",
                         element: lazyLoader(
                             () => import("@/pages/dashboard/Admin/AdminAuditLogsPage"),
-                            (Comp: React.ComponentType<any>) =>
+                            (Comp: ComponentType<any>) =>
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         ),
                     },
@@ -92,7 +93,7 @@ export const protectedRoutes: RouteObject[] = [
                         path: "settings",
                         element: lazyLoader(
                             () => import("@/pages/dashboard/Admin/AdminSettingPage"),
-                            (Comp: React.ComponentType<any>) =>
+                            (Comp: ComponentType<any>) =>
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         ),
                     },
@@ -100,7 +101,7 @@ export const protectedRoutes: RouteObject[] = [
                         path: "need-help",
                         element: lazyLoader(
                             () => import("@/pages/dashboard/Admin/AdminHelpCenterPage"),
-                            (Comp: React.ComponentType<any>) =>
+                            (Comp: ComponentType<any>) =>
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         ),
                     },
@@ -108,7 +109,7 @@ export const protectedRoutes: RouteObject[] = [
                         path: "user-subscriptions",
                         element: lazyLoader(
                             () => import("@/pages/dashboard/Admin/AdminUserSubscriptionPage"),
-                            (Comp: React.ComponentType<any>) =>
+                            (Comp: ComponentType<any>) =>
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         ),
                     },
@@ -116,7 +117,7 @@ export const protectedRoutes: RouteObject[] = [
                         path: "user-subscription-details",
                         element: lazyLoader(
                             () => import("@/pages/dashboard/Admin/AdminUserSubscriptionDetailsPage"),
-                            (Comp: React.ComponentType<any>) =>
+                            (Comp: ComponentType<any>) =>
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         ),
                     },
@@ -124,7 +125,7 @@ export const protectedRoutes: RouteObject[] = [
                         path: "plans",
                         element: lazyLoader(
                             () => import("@/pages/dashboard/Admin/AdminPlanPage"),
-                            (Comp: React.ComponentType<any>) =>
+                            (Comp: ComponentType<any>) =>
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         ),
                     },
@@ -139,7 +140,7 @@ export const protectedRoutes: RouteObject[] = [
                         index: true,
                         element: lazyLoader(
                             () => import("@/pages/dashboard/Subscriber/SubscriberDashboardPage"),
-                            (Comp: React.ComponentType<any>) =>
+                            (Comp: ComponentType<any>) =>
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         ),
                     },
@@ -147,7 +148,7 @@ export const protectedRoutes: RouteObject[] = [
                     //     path: "templates-management",
                     //     element: lazyLoader(
                     //         () => import("@/pages/dashboard/Subscriber/SubscriberTemplatesManagementPage"),
-                    //         (Comp: React.ComponentType<any>) =>
+                    //         (Comp: ComponentType<any>) =>
                     //             withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                     //     ),
                     // },
@@ -155,7 +156,7 @@ export const protectedRoutes: RouteObject[] = [
                     //     path: "roles",
                     //     element: lazyLoader(
                     //         () => import("@/pages/dashboard/Subscriber/SubscriberRolesPage"),
-                    //         (Comp: React.ComponentType<any>) =>
+                    //         (Comp: ComponentType<any>) =>
                     //             withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                     //     ),
                     // },
@@ -163,7 +164,7 @@ export const protectedRoutes: RouteObject[] = [
                     //     path: "users",
                     //     element: lazyLoader(
                     //         () => import("@/pages/dashboard/Subscriber/SubscriberUsersPage"),
-                    //         (Comp: React.ComponentType<any>) =>
+                    //         (Comp: ComponentType<any>) =>
                     //             withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                     //     ),
                     // },
@@ -171,7 +172,7 @@ export const protectedRoutes: RouteObject[] = [
                         path: "settings",
                         element: lazyLoader(
                             () => import("@/pages/dashboard/Subscriber/SubscriberSettingsPage"),
-                            (Comp: React.ComponentType<any>) =>
+                            (Comp: ComponentType<any>) =>
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         ),
                     },
@@ -191,7 +192,7 @@ export const protectedRoutes: RouteObject[] = [
                                 index: true,
                                 element: lazyLoader(
                                     () => import("@/pages/dashboard/Subscriber/AiAgents/AiAgentListPage"),
-                                    (Comp: React.ComponentType<any>) =>
+                                    (Comp: ComponentType<any>) =>
                                         withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                                 ),
                             },
@@ -202,7 +203,7 @@ export const protectedRoutes: RouteObject[] = [
                                         index: true,
                                         element: lazyLoader(
                                             () => import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentTemplatePage"),
-                                            (Comp: React.ComponentType<any>) =>
+                                            (Comp: ComponentType<any>) =>
                                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                                         ),
                                     },
@@ -210,7 +211,7 @@ export const protectedRoutes: RouteObject[] = [
                                         path: "initialization",
                                         element: lazyLoader(
                                             () => import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentInitializationPage"),
-                                            (Comp: React.ComponentType<any>) =>
+                                            (Comp: ComponentType<any>) =>
                                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                                         ),
                                     },
@@ -218,7 +219,7 @@ export const protectedRoutes: RouteObject[] = [
                                         path: "persona/:id",
                                         element: lazyLoader(
                                             () => import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentPersonaPage"),
-                                            (Comp: React.ComponentType<any>) =>
+                                            (Comp: ComponentType<any>) =>
                                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                                         ),
                                     },
@@ -237,7 +238,7 @@ export const protectedRoutes: RouteObject[] = [
                                         path: "initialization/:id",
                                         element: lazyLoader(
                                             () => import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentInitializationPage"),
-                                            (Comp: React.ComponentType<any>) =>
+                                            (Comp: ComponentType<any>) =>
                                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                                         ),
                                     },
@@ -245,7 +246,7 @@ export const protectedRoutes: RouteObject[] = [
                                         path: "persona/:id",
                                         element: lazyLoader(
                                             () => import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentPersonaPage"),
-                                            (Comp: React.ComponentType<any>) =>
+                                            (Comp: ComponentType<any>) =>
                                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                                         ),
                                     },
@@ -269,15 +270,15 @@ export const protectedRoutes: RouteObject[] = [
                         path: "help-center",
                         element: lazyLoader(
                             () => import("@/pages/dashboard/Subscriber/HelpCenterPage"),
-                            (Comp: React.ComponentType<any>) =>
+                            (Comp: ComponentType<any>) =>
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         ),
                     },
                     {
-                    path: "help-center/chat/:id",
-                    element: lazyLoader(
+                        path: "help-center/chat/:id",
+                        element: lazyLoader(
                             () => import("@/pages/dashboard/Subscriber/HelpCenterChatPage"),
-                            (Comp: React.ComponentType<any>) =>
+                            (Comp: ComponentType<any>) =>
                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                         ),
                     },

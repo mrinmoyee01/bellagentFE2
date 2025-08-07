@@ -1,5 +1,6 @@
 import { configureStore, combineReducers } from "@reduxjs/toolkit";
 import { persistReducer, persistStore } from "redux-persist";
+
 import authReducer from "@/store/slices/authSlice";
 import { apiSlice, aiApiSlice } from "@/store/slices/apiSlice.ts";
 import { cookieStorage } from "@/store/cookieStorage.ts";

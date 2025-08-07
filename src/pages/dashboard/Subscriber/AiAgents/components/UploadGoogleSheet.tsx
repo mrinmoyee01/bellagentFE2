@@ -2,11 +2,13 @@ import { Dialog, DialogTitle, DialogContent, Tooltip, } from '@mui/material';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect, useState, type FC } from 'react';
+import { Info } from 'lucide-react';
+
 import { useGetPresignedS3UrlMutation } from '@/store/api/masterDataApi';
-import { useEffect, useState } from 'react';
 import { useGetGoogleSheetDataMutation, } from '@/store/api/aiApis';
 import { supportedFileTypes } from '@/types/aiAgentTypes';
-import { Info } from 'lucide-react';
+
 
 interface ModalProps {
     open: boolean;
@@ -51,7 +53,7 @@ type FormValues = z.infer<typeof uploadSchema>;
 
 const DEFAULT_PROMPT = ``;
 
-const UploadGoogleSheet: React.FC<ModalProps> = ({ open, onClose, onSubmit, isEdit, initialType }) => {
+const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit, isEdit, initialType }) => {
     const [getPresignedUrl] = useGetPresignedS3UrlMutation();
     const [uploading, setUploading] = useState(false);
     const [extractData, { isLoading: extracting }] = useGetGoogleSheetDataMutation();

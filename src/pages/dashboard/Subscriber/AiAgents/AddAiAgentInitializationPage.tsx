@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from "react-router-dom";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CustomInput, CustomTextArea } from "@/components";
 import { useForm } from "react-hook-form";
+
+import AiAgentAddImageModal from './components/AiAgentAddImageModal';
+
+import { CustomInput, CustomTextArea } from "@/components";
 import { useCreateAiAgentStepOneMutation, useGetAiAgentQuery, useUpdateAiAgentMutation, useUpdateAiAgentTemplateMutation } from "@/store/api/aiAgentApi";
 import { pagePaths } from "@/configs/pagePaths";
-import AiAgentAddImageModal from './components/AiAgentAddImageModal';
 import { useGetPresignedS3UrlMutation } from '@/store/api/masterDataApi';
 
 const avatarList = [

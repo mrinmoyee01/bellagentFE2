@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, type MouseEvent } from 'react';
 import '@xyflow/react/dist/style.css';
 import { MoreVertical, } from 'lucide-react';
 import { createPortal } from 'react-dom';
@@ -11,7 +11,7 @@ export function useNodeMenu(actions: { label: string, onClick: () => void }[]) {
     const menuRef = useRef<HTMLDivElement | null>(null);
     const container = useRef(document.createElement('div'));
 
-    const toggle = (e: React.MouseEvent) => {
+    const toggle = (e: MouseEvent) => {
         e.stopPropagation();
         const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
         setPos({ top: r.top + window.scrollY + r.height, left: r.left + window.scrollX - 120 });

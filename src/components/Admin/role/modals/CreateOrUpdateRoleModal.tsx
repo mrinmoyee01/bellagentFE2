@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
-import { useLazyGetRoleQuery } from "@/store/api/rolePermissionApi";
 import { Checkbox, FormControlLabel } from "@mui/material";
+
+import { useLazyGetRoleQuery } from "@/store/api/rolePermissionApi";
 
 // ...types
 

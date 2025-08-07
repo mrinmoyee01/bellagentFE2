@@ -2,12 +2,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { applyNodeChanges, ReactFlowProvider } from "@xyflow/react";
 import type { Node } from "@xyflow/react";
+
 import "@xyflow/react/dist/style.css";
 import "intro.js/introjs.css";
-import { pagePaths } from "@/configs/pagePaths";
-// import { useIntegrationApp } from '@integration-app/react';
 import type { Integration } from "@integration-app/sdk";
 import { IntegrationAppClient } from "@integration-app/sdk";
+import introJs from "intro.js";
+import { toast } from "react-toastify";
+
+import MapCrmModal1 from "./components/MapCrmModal1";
+
+import { pagePaths } from "@/configs/pagePaths";
+// import { useIntegrationApp } from '@integration-app/react';
 
 import { WhatsAppLoginDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/WhatsAppLoginDialog.tsx";
 import { AutomateCrmDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateCrmDialog";
@@ -16,7 +22,6 @@ import { ConfigureAnalyzerDialog } from "@/pages/dashboard/Subscriber/AiAgents/c
 import { AutomateRecordDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateRecordDialog.tsx";
 import { DagEngineCore } from "@/pages/dashboard/Subscriber/AiAgents/components/DagEngineCore.tsx";
 import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
-import introJs from "intro.js";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 // import { useGetConnectorChannelsQuery } from '@/store/api/connectorChannelApi';
 // import { useGetTemplateAppsByTemplateQuery } from '@/store/api/templateAppApi';
@@ -24,9 +29,7 @@ import { useGenerateCustomerTokenMutation } from "@/store/api/integrationAppApi"
 import { useCreateAgentNodeMutation, useGetAllNodesForAgentQuery, useUpdateAgentNodeMutation } from "@/store/api/agentNodeApi";
 // import MapCrmModal from './components/MapCrmModal';
 import { NODE_STATUS, predefinedCustomChannels } from "@/helpers/constants";
-import { toast } from "react-toastify";
 import { useEvaluateLeadMutation } from "@/store/api/aiApisViaBackend";
-import MapCrmModal1 from "./components/MapCrmModal1";
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 
 const template1ChannelKeys = [

@@ -2,7 +2,7 @@ import { Dialog, DialogTitle, DialogContent, } from '@mui/material';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FC } from 'react';
 
 interface ModalProps {
     open: boolean;
@@ -20,8 +20,8 @@ const enrichSchema = z.object({
 });
 type FormValues = z.infer<typeof enrichSchema>;
 
-export const SummarizeAndScoreCompanyWithAi: React.FC<ModalProps> = ({ onClose, onSubmit, open, data, dataType }) => {
-          
+export const SummarizeAndScoreCompanyWithAi: FC<ModalProps> = ({ onClose, onSubmit, open, data, dataType }) => {
+
     const [submitting, setSubmitting] = useState(false);
     const { register, handleSubmit, reset, formState: { errors, isSubmitting }, } = useForm<FormValues>({
         resolver: zodResolver(enrichSchema),
@@ -32,7 +32,7 @@ export const SummarizeAndScoreCompanyWithAi: React.FC<ModalProps> = ({ onClose, 
         if (!data?.length) return;
         const header = ''
         const lines = ''
-            
+
 
         reset({ prompt: header + lines });
     }, [data, reset]);
@@ -47,9 +47,9 @@ export const SummarizeAndScoreCompanyWithAi: React.FC<ModalProps> = ({ onClose, 
     });
 
     useEffect(() => {
-         if (!data?.length) return;
-         
-    const businessPrompt = `You are a virtual B2B market analyst.
+        if (!data?.length) return;
+
+        const businessPrompt = `You are a virtual B2B market analyst.
 
 For the company data below, please:
 
@@ -64,7 +64,7 @@ Company Size: 50–500 employees
 Location: North America or Western Europe
 Leadership: Presence of CEO, CMO, or VP Marketing on LinkedIn`;
 
-    const personPrompt = `You are a virtual B2B market analyst reviewing public LinkedIn user profiles.
+        const personPrompt = `You are a virtual B2B market analyst reviewing public LinkedIn user profiles.
 
 For the profile data below, please:
 
@@ -84,11 +84,11 @@ Role: AI/ML Engineer
 Location: North America or Western Europe
 Employer: Amazon, Google, or Meta`;
 
-    // Dynamically set prompt value when modal opens or dataType changes
-   const prompt = dataType === 'Business Profile' ? businessPrompt : personPrompt;
+        // Dynamically set prompt value when modal opens or dataType changes
+        const prompt = dataType === 'Business Profile' ? businessPrompt : personPrompt;
 
         reset({ prompt }); // ✅ sets initial value to form and textarea
-        }, [dataType, data, reset]);
+    }, [dataType, data, reset]);
 
     return (
         <Dialog

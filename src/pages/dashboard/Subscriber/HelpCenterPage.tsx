@@ -1,7 +1,4 @@
-import AddHelpDialog from '@/components/ui/AddHelpDialog';
-import { useCreateHelpMutation, useGetHelpsQuery } from '@/store/api/helpCenterApi';
-import type { iHelp } from '@/types/helpCenterTypes';
-import { useState } from 'react';
+import { useState, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
   TableContainer,
@@ -13,6 +10,10 @@ import {
   Menu,
   MenuItem,
 } from '@mui/material';
+
+import AddHelpDialog from '@/components/ui/AddHelpDialog';
+import { useCreateHelpMutation, useGetHelpsQuery } from '@/store/api/helpCenterApi';
+import type { iHelp } from '@/types/helpCenterTypes';
 
 const STATUS_BADGE_STYLES: Record<iHelp['status'], string> = {
   pending: 'text-yellow-600',
@@ -34,7 +35,7 @@ const HelpCenterPage = () => {
   const menuOpen = Boolean(anchorEl);
 
   const handleMenuClick = (
-    event: React.MouseEvent<HTMLButtonElement>,
+    event: MouseEvent<HTMLButtonElement>,
     helpId: string
   ) => {
     setAnchorEl(event.currentTarget);

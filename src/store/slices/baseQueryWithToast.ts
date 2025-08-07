@@ -5,9 +5,11 @@ import type {
   FetchBaseQueryError,
 } from "@reduxjs/toolkit/query";
 import { toast } from "react-toastify";
+
 // import { type RootState } from "@/store/store";   // commented to ignore circular dependency
-import { cookieStorage } from "@/store/cookieStorage.ts";
 import { clearPersistedAuth } from "./authSlice";
+
+import { cookieStorage } from "@/store/cookieStorage.ts";
 
 export type FetchArgsWithSkipToast = FetchArgs & { skipToast?: boolean };
 

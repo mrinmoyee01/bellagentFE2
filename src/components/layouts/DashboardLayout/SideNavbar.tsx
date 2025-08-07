@@ -3,11 +3,12 @@ import { Link, useLocation } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
+import { LinearProgress } from "@mui/material";
+
 import { performLogout } from "@/store/authHelpers";
 import { cn } from "@/libs/utils";
 import type { RootState } from "@/store/store";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
-import { LinearProgress } from "@mui/material";
 
 // Menu Config
 const menuItems = [

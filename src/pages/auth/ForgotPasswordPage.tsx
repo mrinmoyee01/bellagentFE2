@@ -1,9 +1,10 @@
 import { Link, useNavigate } from "react-router-dom";
-import { pagePaths } from "@/configs/pagePaths";
 import { z } from "zod";
-import { CustomInput } from "@/components";
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, type SubmitHandler } from 'react-hook-form';
+
+import { CustomInput } from "@/components";
+import { pagePaths } from "@/configs/pagePaths";
 import { useForgotPasswordMutation } from '@/store/api/authApi';
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 

@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { Dialog, DialogTitle, DialogContent } from "@mui/material";
-import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "react-toastify";
+
+import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 
 // Zod schema for HubSpot field creation
 const hubspotSchema = z.object({

@@ -2,7 +2,8 @@ import { Dialog, DialogTitle, DialogContent, } from '@mui/material';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useState, type FC } from 'react';
+
 import type { LeadData } from '@/store/api/aiApis';
 
 interface ModalProps {
@@ -26,7 +27,7 @@ const mannualSchema = z.object({
 });
 type FormValues = z.infer<typeof mannualSchema>;
 
-export const MannualEntryModal: React.FC<ModalProps> = ({ onClose, onSubmit, open, isEdit, initialType }) => {
+export const MannualEntryModal: FC<ModalProps> = ({ onClose, onSubmit, open, isEdit, initialType }) => {
 
   const {
     register,

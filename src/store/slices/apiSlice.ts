@@ -1,5 +1,7 @@
 import { createApi } from "@reduxjs/toolkit/query/react";
+
 import { createBaseQueryWithToast } from "./baseQueryWithToast";
+
 import { envConfig } from "@/configs/env";
 
 export const apiSlice = createApi({

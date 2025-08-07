@@ -1,4 +1,5 @@
 import { type ComponentType, type JSX, useEffect } from "react";
+
 import { envConfig } from "@/configs/env.ts";
 
 interface PageMetaOptions {

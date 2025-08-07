@@ -2,8 +2,9 @@ import { Dialog, DialogContent, DialogTitle } from "@mui/material";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useEffect, type FC } from "react";
+
 import { CustomTextArea } from "@/components";
-import { useEffect } from "react";
 
 const linkSchema = z.object({
     link: z.string().url("Please enter a valid URL (e.g. https://…)"),
@@ -18,7 +19,7 @@ export interface QualifiedDialogProps {
     initialData?: LinkForm | null;
 }
 
-export const QualifiedDialog: React.FC<QualifiedDialogProps> = ({ onClose, onSubmit, open, initialData }) => {
+export const QualifiedDialog: FC<QualifiedDialogProps> = ({ onClose, onSubmit, open, initialData }) => {
     const {
         register,
         handleSubmit,

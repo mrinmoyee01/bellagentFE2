@@ -1,6 +1,7 @@
-import type { CustomModalProps } from "@/types"
 import { Dialog, DialogContent, DialogTitle } from "@mui/material"
 import { useEffect, useState } from "react";
+
+import type { CustomModalProps } from "@/types"
 const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2 MB
 interface CustomProps extends CustomModalProps {
     onFileSelect: (file: File) => void;

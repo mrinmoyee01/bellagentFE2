@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Avatar, CircularProgress } from "@mui/material";
 import { useParams } from "react-router-dom";
+import dayjs from "dayjs";
+
 import { useGetHelpByIdQuery, useSendMessageMutation } from "@/store/api/helpCenterApi";
 import { useGetMeQuery } from "@/store/api/authApi";
-import dayjs from "dayjs";
 
 const HelpCenterChatPage = () => {
   const { id } = useParams();

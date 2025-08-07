@@ -1,8 +1,10 @@
 import { useEffect } from "react";
-import { handleOAuthCallback } from "@/libs/supabase/auth";
 import { useDispatch } from "react-redux";
-import { setUser } from "@/store/slices/authSlice";
 import { useNavigate } from "react-router-dom";
+
+import { handleOAuthCallback } from "@/libs/supabase/auth";
+import { setUser } from "@/store/slices/authSlice";
+
 
 const OAuthCallback = () => {
     const dispatch = useDispatch();

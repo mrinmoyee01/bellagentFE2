@@ -2,9 +2,10 @@ import { Dialog, DialogTitle, DialogContent, Tooltip, } from '@mui/material';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useState } from 'react';
-import { useGetGoogleSheetDataMutation, } from '@/store/api/aiApis';
+import { useEffect, useState, type FC } from 'react';
 import { Info } from 'lucide-react';
+
+import { useGetGoogleSheetDataMutation, } from '@/store/api/aiApis';
 
 interface ModalProps {
     open: boolean;
@@ -31,7 +32,7 @@ const DEFAULT_PROMPT = ``;
 
 
 
-export const PasteLinkModal: React.FC<ModalProps> = ({ onClose, onSubmit, open, isEdit, initialType }) => {
+export const PasteLinkModal: FC<ModalProps> = ({ onClose, onSubmit, open, isEdit, initialType }) => {
 
     const [extractData, { isLoading }] = useGetGoogleSheetDataMutation();
     const [submitting, setSubmitting] = useState(false);

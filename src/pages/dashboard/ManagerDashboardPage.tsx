@@ -1,8 +1,9 @@
 import { useSelector } from "react-redux";
-import type { RootState } from "@/store/store";
-import { performLogout } from "@/store/authHelpers";
 import { useDispatch } from "react-redux";
 import { Link } from "react-router-dom";
+
+import type { RootState } from "@/store/store";
+import { performLogout } from "@/store/authHelpers";
 
 const ManagerDashboardPage = () => {
     const user = useSelector((state: RootState) => state.auth.user);

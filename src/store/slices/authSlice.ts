@@ -1,4 +1,5 @@
 import { createSlice, type PayloadAction, createAction } from "@reduxjs/toolkit";
+
 import type { iUser } from "@/types/authTypes";
 
 interface iAuthState {

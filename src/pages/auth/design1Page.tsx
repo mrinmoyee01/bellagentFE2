@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import { Dialog, DialogTitle, DialogContent, Select, MenuItem, LinearProgress, } from '@mui/material';
-
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
 import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
+
+import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 
 function createData(
     srNo: string,

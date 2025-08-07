@@ -1,4 +1,5 @@
 import {type ReactNode, useEffect, useState} from "react";
+
 import {type ThemeType, ThemeContext } from "@/contexts/ThemeContext.tsx";
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
