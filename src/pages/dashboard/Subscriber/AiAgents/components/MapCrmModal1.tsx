@@ -78,7 +78,7 @@ interface CompanyField {
     key: string;
     label: string;
     ansType: string;
-    value: string | number | Object | string[];
+    value: string | number | string[];
 }
 
 interface MapCrmModalProps {

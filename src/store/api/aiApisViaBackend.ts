@@ -14,7 +14,7 @@ export interface DocumentStatusData {
 
 export interface LeadData {
     key: string;
-    value: string | number | Object | string[];
+    value: string | number | string[];
     label: string;
     field_type: string;
 }
