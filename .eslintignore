@@ -1,0 +1,14 @@
+# Build outputs
+dist/
+node_modules/
+build/
+
+# IDE/editor config
+.vscode/
+*.code-workspace
+
+# Public assets 
+public/
+
+# Self
+.eslintignore
