@@ -12,7 +12,7 @@ export const UnifiedDashboardOutlet = () => {
     const dispatch = useDispatch();
     const token = useSelector((state: RootState) => state.auth.token);
     const user = useSelector((state: RootState) => state.auth.user);
-    const isAuthenticated = useSelector((state: RootState) => state.auth.isAuthenticated);
+    // const isAuthenticated = useSelector((state: RootState) => state.auth.isAuthenticated);
     const [isReady, setIsReady] = useState(false);
     const [hasStoredAuth, setHasStoredAuth] = useState(false);
     const redirectingRef = useRef(false);

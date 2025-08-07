@@ -131,7 +131,7 @@ const RolePage = () => {
     </div>
 
       <div className="wh-box mt-4">
-        <h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-3">Role Management</h3>
+        {/* <h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-3">Role Management</h3> */}
         {isLoading ? (
           <div className="py-8 flex gap-2 justify-center items-center text-brand-700 text-[18px] font-semibold">
             <CircularProgress size="24px" color="inherit" sx={{ color: 'theme(colors.brand.700)' }}/> Loading roles...
