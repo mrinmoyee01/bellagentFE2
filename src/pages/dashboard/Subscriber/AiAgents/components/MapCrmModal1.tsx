@@ -191,7 +191,7 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, dat
         setAddLoading(true);
         try {
             const actionName = selectionType === "Business Profile" ? "create-crm--companies-fields" : "create-crm-fields";
-            const url = `https://api.integration.app/connections/${selectedCRM}/actions/${actionName}/run`;
+            let url = `https://api.integration.app/connections/${selectedCRM}/actions/${actionName}/run`;
 
             let body: any;
             if (isHubspot) {
@@ -221,9 +221,12 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, dat
             } else if (isSalesforce) {
                 // const isCompany = selectionType === "Business Profile";
                 // const groupName = isCompany ? "Company" : "Contact";
+                const objectType = selectionType === "Business Profile" ? "Account" : "Contact";
+                url = `https://api.integration.app/connections/${selectedCRM}/actions/create-custom-fields-fieldpermissions/run`;
                 body = {
                     name: formData.name,
                     label: formData.label,
+                    type: objectType,
                     fieldType: "Text", // Salesforce always expects capitalized string
                     description: formData.description || "",
                     length: String(formData.length), // Salesforce expects length as string
