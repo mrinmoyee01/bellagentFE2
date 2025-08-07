@@ -1,6 +1,4 @@
-"use client";
-
-import React, { useState } from "react";
+import { useState } from "react";
 import { Avatar, CircularProgress } from "@mui/material";
 import { useParams } from "react-router-dom";
 import { useGetHelpByIdQuery, useSendMessageMutation } from "@/store/api/helpCenterApi";
@@ -13,7 +11,7 @@ const HelpCenterChatPage = () => {
   const { data: profileResponse } = useGetMeQuery();
   const [sendMessage, { isLoading: isSending }] = useSendMessageMutation();
   const [inputValue, setInputValue] = useState("");
-  
+
 
   const loggedInUserId = profileResponse?.data?.sub;
   const avatarUrl = profileResponse?.data?.avatarUrl;
@@ -75,16 +73,15 @@ const HelpCenterChatPage = () => {
                   <div className={`flex items-center max-w-[550px] ${isMe ? "flex-row-reverse" : ""}`}>
                     <Avatar
                       alt="User"
-                       src={avatarUrl || "/static/images/avatar/3.jpg"} // fallback if avatarUrl not present
+                      src={avatarUrl || "/static/images/avatar/3.jpg"} // fallback if avatarUrl not present
                       sx={{ width: 54, height: 54 }}
                     />
                     <div
                       className={`inline-flex flex-col mx-w-[calc(100%-70px)] ${isMe ? "pr-4" : "pl-4"}`}
                     >
                       <div
-                        className={`flex flex-col ${
-                          isMe ? "bg-brand-600 text-white" : "bg-[#FBFBFD] text-black"
-                        } border border-gray-300 shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05)] rounded-[8px] p-4 text-[16px] leading-[24px]`}
+                        className={`flex flex-col ${isMe ? "bg-brand-600 text-white" : "bg-[#FBFBFD] text-black"
+                          } border border-gray-300 shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05)] rounded-[8px] p-4 text-[16px] leading-[24px]`}
                       >
                         <p>{msg.message}</p>
                         <span className="mt-4 text-xs text-white-500">
@@ -113,9 +110,8 @@ const HelpCenterChatPage = () => {
                 }}
               ></textarea>
               <button
-                className={`absolute top-0 right-1 p-2 outline-none ${
-                    isSending || inputValue.trim().length === 0 ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
-                }`}
+                className={`absolute top-0 right-1 p-2 outline-none ${isSending || inputValue.trim().length === 0 ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
+                  }`}
                 onClick={handleSend}
                 disabled={isSending || inputValue.trim().length === 0}
               >
