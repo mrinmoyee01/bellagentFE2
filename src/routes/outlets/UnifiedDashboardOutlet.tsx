@@ -14,7 +14,28 @@ export const UnifiedDashboardOutlet = () => {
     const user = useSelector((state: RootState) => state.auth.user);
     const isAuthenticated = useSelector((state: RootState) => state.auth.isAuthenticated);
     const [isReady, setIsReady] = useState(false);
+    const [hasStoredAuth, setHasStoredAuth] = useState(false);
     const redirectingRef = useRef(false);
+
+    // Check localStorage for auth data on mount
+    useEffect(() => {
+        const storedToken = localStorage.getItem('bellagent_token');
+        const storedUser = localStorage.getItem('bellagent_user');
+        
+        if (storedToken && storedUser && !token) {
+            try {
+                const parsedUser = JSON.parse(storedUser);
+                dispatch(setUser({ user: parsedUser, token: storedToken }));
+                setHasStoredAuth(true);
+            } catch (e) {
+                localStorage.removeItem('bellagent_token');
+                localStorage.removeItem('bellagent_user');
+                setHasStoredAuth(false);
+            }
+        } else {
+            setHasStoredAuth(!!token);
+        }
+    }, [token, dispatch]);
 
 
     // Always fetch /me when we have a token - let RTK Query handle caching
@@ -43,9 +64,14 @@ export const UnifiedDashboardOutlet = () => {
             }
 
             if (success && apiUser) {
-                // Get token from Redux or cookie for dispatch
-                const currentToken = token || 'token-from-storage';
+                // Get token from Redux or localStorage
+                const currentToken = token || localStorage.getItem('bellagent_token') || '';
                 dispatch(setUser({ user: apiUser, token: currentToken }));
+                
+                // Save to localStorage
+                localStorage.setItem('bellagent_token', currentToken);
+                localStorage.setItem('bellagent_user', JSON.stringify(apiUser));
+                
                 setIsReady(true);
                 return;
             }

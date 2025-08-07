@@ -35,7 +35,13 @@ const LoginPage = () => {
     const handlerOnSubmit: SubmitHandler<typeLoginFormInputs> = async (data) => {
         try {
             const { user, accessToken } = await login(data).unwrap();
-            if (user && accessToken) dispatch(setUser({ user, token: accessToken }));
+            if (user && accessToken) {
+                dispatch(setUser({ user, token: accessToken }));
+                
+                // Save to localStorage for persistence
+                localStorage.setItem('bellagent_token', accessToken);
+                localStorage.setItem('bellagent_user', JSON.stringify(user));
+            }
 
             // Role–based redirect
             if (user.role === USER_ROLES.ADMIN) {

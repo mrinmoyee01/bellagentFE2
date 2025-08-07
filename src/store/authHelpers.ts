@@ -6,6 +6,11 @@ export const performLogout = async (dispatch: AppDispatch) => {
     try {
         // Clear the persisted auth cookie
         await cookieStorage.removeItem('auth');
+        
+        // Clear localStorage
+        localStorage.removeItem('bellagent_token');
+        localStorage.removeItem('bellagent_user');
+        
         // Clear the Redux state with the action that returns initial state
         dispatch(clearPersistedAuth());
         console.log('Logout completed successfully');
