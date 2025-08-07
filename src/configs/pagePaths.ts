@@ -44,6 +44,8 @@ export const pagePaths = {
         conversations: (agentId: string) => `/dashboard/subscriber/ai-agents/conversation/${agentId}`,
         conversationDetails: (agentId: string, messageId: string) =>`/dashboard/subscriber/ai-agents/conversation/${agentId}/message/${messageId}`,
 
+         template1_conversations: (agentId: string) => `/dashboard/subscriber/ai-agents/template1conversation/${agentId}`,
+
 
     },
     notFound: "/404"

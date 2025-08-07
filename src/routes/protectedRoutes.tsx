@@ -21,6 +21,7 @@ import AiAgentLogsTable3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentLogs
 import AddAiAgentWorkFlow5Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow5Page";
 import AiAgentRunNodesCards3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentRunNodesCards3";
 import AiAgentConversationDetailsPage from "@/pages/dashboard/Subscriber/AiAgents/AiAgentConversationDetailsPage";
+import AiAgentTemplate1ConversationListPage from "@/pages/dashboard/Subscriber/AiAgents/AiAgentTemplate1ConversationListPage";
 
 export const protectedRoutes: RouteObject[] = [
     {
@@ -272,6 +273,8 @@ export const protectedRoutes: RouteObject[] = [
 
                             { path: "conversation/:agentId", element: <AiAgentConversationListPage /> },
                             { path: "conversation/:agentId/message/:messageId", element: <AiAgentConversationDetailsPage /> },
+
+                            { path: "template1conversation/:agentId", element: <AiAgentTemplate1ConversationListPage /> },
                         ],
                     },
                     {
