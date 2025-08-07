@@ -2,7 +2,7 @@ import { Dialog, DialogTitle, DialogContent } from "@mui/material";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FC } from "react";
 
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 import { supportedFileTypes } from "@/types/aiAgentTypes";
@@ -45,7 +45,7 @@ const uploadSchema = z.object({
 });
 type FormValues = z.infer<typeof uploadSchema>;
 
-const CreateKnowledgeBase: React.FC<ModalProps> = ({ open, onClose, onSubmit, initialData }) => {
+const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialData }) => {
     const [getPresignedUrl] = useGetPresignedS3UrlMutation();
     const [uploading, setUploading] = useState(false);
     const isEdit = location.pathname.includes("/edit");
