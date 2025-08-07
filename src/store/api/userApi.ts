@@ -43,7 +43,39 @@ export const userDataApi = apiSlice.injectEndpoints({
                 if (!res.success) throw new Error(res.message);
                 return res.data;
             },
-            invalidatesTags: ["User"],
+            invalidatesTags: ["User", "Auth"],
+            // Optimistic update
+            onQueryStarted: async (body, { dispatch, queryFulfilled }) => {
+                const optimisticUser: iUsers = {
+                    id: `temp-${Date.now()}`,
+                    fullName: body.fullName,
+                    email: body.email,
+                    role: body.role,
+                    phone: body.phone,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                
+                const patchResult = dispatch(
+                    userDataApi.util.updateQueryData('getUsers', undefined, (draft) => {
+                        draft.push(optimisticUser);
+                    })
+                );
+                
+                try {
+                    const result = await queryFulfilled;
+                    dispatch(
+                        userDataApi.util.updateQueryData('getUsers', undefined, (draft) => {
+                            const index = draft.findIndex(u => u.id === optimisticUser.id);
+                            if (index !== -1) {
+                                draft[index] = result.data;
+                            }
+                        })
+                    );
+                } catch {
+                    patchResult.undo();
+                }
+            },
         }),
 
         updateUser: builder.mutation<iUsers, { id: string; changes: iUpdateUserRequest }>({
@@ -56,7 +88,11 @@ export const userDataApi = apiSlice.injectEndpoints({
                 if (!res.success) throw new Error(res.message);
                 return res.data;
             },
-            invalidatesTags: (_res, _err, { id }) => [{ type: "User" as const, id }],
+            invalidatesTags: (_res, _err, { id }) => [
+                { type: "User" as const, id }, 
+                "User", 
+                "Auth" // Invalidate auth if current user updated
+            ],
             // Optimistic update
             onQueryStarted: async ({ id, changes }, { dispatch, queryFulfilled, getState }) => {
                 const patchResults: any[] = [];
@@ -80,15 +116,23 @@ export const userDataApi = apiSlice.injectEndpoints({
                 );
                 patchResults.push(userPatches);
                 
-                // If this is the current user's role being updated, update auth state
+                // If this is the current user's role being updated, update auth state and call /me
                 const state: any = getState();
                 const currentUser = state.auth.user;
                 if (currentUser && currentUser.id === id && changes.role) {
+                    const updatedUser = { ...currentUser, role: changes.role };
                     const { setUser } = await import('@/store/slices/authSlice');
                     dispatch(setUser({ 
-                        user: { ...currentUser, role: changes.role }, 
+                        user: updatedUser, 
                         token: state.auth.token 
                     }));
+                    
+                    // Update localStorage as well
+                    localStorage.setItem('bellagent_user', JSON.stringify(updatedUser));
+                    
+                    // Force /me API call to get fresh permissions
+                    const { authApi } = await import('@/store/api/authApi');
+                    dispatch(authApi.util.invalidateTags(['User']));
                 }
                 
                 try {
@@ -115,7 +159,11 @@ export const userDataApi = apiSlice.injectEndpoints({
             transformResponse: (res: ApiResponse<null>) => {
                 if (!res.success) throw new Error(res.message);
             },
-            invalidatesTags: (_res, _err, id) => [{ type: "User" as const, id }],
+            invalidatesTags: (_res, _err, id) => [
+                { type: "User" as const, id }, 
+                "User", 
+                "Auth"
+            ],
         }),
     }),
 });

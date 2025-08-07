@@ -36,9 +36,9 @@ const RolePage = () => {
 
   const { data: roles = [], isLoading, refetch } = useGetRolesQuery();
   const { data: permissions = [] } = useGetPermissionsQuery();
-  const [createRole] = useCreateRoleMutation();
-  const [updateRole] = useUpdateRoleMutation();
-  const [deleteRole] = useDeleteRoleMutation();
+  const [createRole, { isLoading: isCreating }] = useCreateRoleMutation();
+  const [updateRole, { isLoading: isUpdating }] = useUpdateRoleMutation();
+  const [deleteRole, { isLoading: isDeleting }] = useDeleteRoleMutation();
 
 
   const handleSave = async (roleData: {
@@ -204,6 +204,18 @@ const RolePage = () => {
           availablePermissions={permissions}
         />
       )}
+
+      {/* Loading Modal */}
+      <Dialog open={isCreating || isUpdating || isDeleting} maxWidth="xs">
+        <DialogContent sx={{ textAlign: 'center', py: 3 }}>
+          <CircularProgress size={40} sx={{ mb: 2 }} />
+          <Typography variant="body1">
+            {isCreating && "Creating role..."}
+            {isUpdating && "Updating role..."}
+            {isDeleting && "Deleting role..."}
+          </Typography>
+        </DialogContent>
+      </Dialog>
     </>
   );
 };

@@ -11,7 +11,9 @@
       "Bash(npm run dev:*)",
       "Bash(rm:*)",
       "Bash(find:*)",
-      "Bash(timeout 15 npm run dev -- --port 5174)"
+      "Bash(timeout 15 npm run dev -- --port 5174)",
+      "Bash(grep:*)",
+      "mcp__ide__getDiagnostics"
     ],
     "deny": []
   }

@@ -47,7 +47,7 @@ export const rolePermissionDataApi = apiSlice.injectEndpoints({
                 if (!res.success) throw new Error(res.message);
                 return res.data;
             },
-            invalidatesTags: ["Role"],
+            invalidatesTags: ["Role", "User"],
             // Optimistic update
             onQueryStarted: async (body, { dispatch, queryFulfilled }) => {
                 const optimisticRole: iRoles = {
@@ -91,7 +91,11 @@ export const rolePermissionDataApi = apiSlice.injectEndpoints({
                 if (!res.success) throw new Error(res.message);
                 return res.data;
             },
-            invalidatesTags: (_res, _err, { id }) => [{ type: "Role" as const, id }],
+            invalidatesTags: (_res, _err, { id }) => [
+                { type: "Role" as const, id }, 
+                "Role", 
+                "User" // Invalidate users since role permissions affect user capabilities
+            ],
             // Optimistic update
             onQueryStarted: async ({ id, changes }, { dispatch, queryFulfilled }) => {
                 const patchResults: any[] = [];
@@ -131,7 +135,11 @@ export const rolePermissionDataApi = apiSlice.injectEndpoints({
             transformResponse: (res: ApiResponse<null>) => {
                 if (!res.success) throw new Error(res.message);
             },
-            invalidatesTags: (_res, _err, id) => [{ type: "Role" as const, id }],
+            invalidatesTags: (_res, _err, id) => [
+                { type: "Role" as const, id }, 
+                "Role", 
+                "User"
+            ],
         }),
 
         // ---------------------------------------  PERMISSIONS  -----------------------------------------------------
@@ -170,7 +178,39 @@ export const rolePermissionDataApi = apiSlice.injectEndpoints({
                 if (!res.success) throw new Error(res.message);
                 return res.data;
             },
-            invalidatesTags: ["Permission"],
+            invalidatesTags: ["Permission", "Role", "User"],
+            // Optimistic update
+            onQueryStarted: async (body, { dispatch, queryFulfilled }) => {
+                const optimisticPermission: iPermissions = {
+                    id: `temp-${Date.now()}`,
+                    name: body.name,
+                    slug: body.name.toLowerCase().replace(/\s+/g, '-'),
+                    description: body.description || null,
+                    isActive: body.isActive !== false,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                
+                const patchResult = dispatch(
+                    rolePermissionDataApi.util.updateQueryData('getPermissions', undefined, (draft) => {
+                        draft.push(optimisticPermission);
+                    })
+                );
+                
+                try {
+                    const result = await queryFulfilled;
+                    dispatch(
+                        rolePermissionDataApi.util.updateQueryData('getPermissions', undefined, (draft) => {
+                            const index = draft.findIndex(p => p.id === optimisticPermission.id);
+                            if (index !== -1) {
+                                draft[index] = result.data;
+                            }
+                        })
+                    );
+                } catch {
+                    patchResult.undo();
+                }
+            },
         }),
 
         updatePermission: builder.mutation<iPermissions, { id: string; changes: iUpdatePermissionRequest }>({
@@ -183,7 +223,12 @@ export const rolePermissionDataApi = apiSlice.injectEndpoints({
                 if (!res.success) throw new Error(res.message);
                 return res.data;
             },
-            invalidatesTags: (_res, _err, { id }) => [{ type: "Permission" as const, id }],
+            invalidatesTags: (_res, _err, { id }) => [
+                { type: "Permission" as const, id }, 
+                "Permission", 
+                "Role", 
+                "User"
+            ],
         }),
 
         deletePermission: builder.mutation<void, string>({
@@ -194,7 +239,12 @@ export const rolePermissionDataApi = apiSlice.injectEndpoints({
             transformResponse: (res: ApiResponse<null>) => {
                 if (!res.success) throw new Error(res.message);
             },
-            invalidatesTags: (_res, _err, id) => [{ type: "Permission" as const, id }],
+            invalidatesTags: (_res, _err, id) => [
+                { type: "Permission" as const, id }, 
+                "Permission", 
+                "Role", 
+                "User"
+            ],
         }),
     }),
 });

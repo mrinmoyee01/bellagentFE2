@@ -44,9 +44,9 @@ const AdminUserPage = () => {
   const { data: users = [], isLoading, refetch } = useGetUsersQuery();
   const { data: roles = [] } = useGetRolesQuery();
 
-  const [createUser] = useCreateUserMutation();
-  const [updateUser] = useUpdateUserMutation();
-  const [deleteUser] = useDeleteUserMutation();
+  const [createUser, { isLoading: isCreating }] = useCreateUserMutation();
+  const [updateUser, { isLoading: isUpdating }] = useUpdateUserMutation();
+  const [deleteUser, { isLoading: isDeleting }] = useDeleteUserMutation();
 
   const handleSave = async (userData: {
     id?: number;
@@ -333,8 +333,21 @@ const AdminUserPage = () => {
           onSave={handleSave}
           user={selectedUser}
           roles={roles}
+          isLoading={isCreating || isUpdating}
         />
       )}
+
+      {/* Loading Modal */}
+      <Dialog open={isCreating || isUpdating || isDeleting} maxWidth="xs">
+        <DialogContent sx={{ textAlign: 'center', py: 3 }}>
+          <CircularProgress size={40} sx={{ mb: 2 }} />
+          <Typography variant="body1">
+            {isCreating && "Creating user..."}
+            {isUpdating && "Updating user..."}
+            {isDeleting && "Deleting user..."}
+          </Typography>
+        </DialogContent>
+      </Dialog>
 
       {/* Context Menu */}
       <Menu
