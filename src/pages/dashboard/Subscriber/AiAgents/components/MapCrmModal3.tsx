@@ -47,6 +47,9 @@ const salesforceSchema = z.object({
     // fieldType: z.enum(["Text", "Number", "Checkbox"], {
     //     errorMap: () => ({ message: "Field type is required" }),
     // }),
+    fieldType: z.enum(["string", "number", "boolean"], {
+        errorMap: () => ({ message: "Field type is required" }),
+    }),
     description: z.string().optional(), // Made optional
     length: z
         .number({ invalid_type_error: "Length must be a number" })
