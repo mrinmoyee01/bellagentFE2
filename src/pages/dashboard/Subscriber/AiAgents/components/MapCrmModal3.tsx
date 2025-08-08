@@ -38,18 +38,18 @@ const zohoSchema = z.object({
 const salesforceSchema = z.object({
     name: z.string().nonempty("Key is required"),
     label: z.string().nonempty("Label is required"),
-    type: z.enum(["text", "number", "boolean"], {
-        errorMap: () => ({ message: "Type is required" }),
-    }),
+    // type: z.enum(["text", "number", "boolean"], {
+    //     errorMap: () => ({ message: "Type is required" }),
+    // }),
     // type: z.enum(["Contact", "Account"], {
     //     errorMap: () => ({ message: "Object type is required" }),
     // }),
     // fieldType: z.enum(["Text", "Number", "Checkbox"], {
     //     errorMap: () => ({ message: "Field type is required" }),
     // }),
-    fieldType: z.enum(["string", "number", "boolean"], {
-        errorMap: () => ({ message: "Field type is required" }),
-    }),
+    // fieldType: z.enum(["string", "number", "boolean"], {
+    //     errorMap: () => ({ message: "Field type is required" }),
+    // }),
     description: z.string().optional(), // Made optional
     length: z
         .number({ invalid_type_error: "Length must be a number" })

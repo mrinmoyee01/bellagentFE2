@@ -39,12 +39,18 @@ const zohoSchema = z.object({
 const salesforceSchema = z.object({
     name: z.string().nonempty("Key is required"),
     label: z.string().nonempty("Label is required"),
-    type: z.enum(["text", "number", "boolean"], {
-        errorMap: () => ({ message: "Type is required" }),
-    }),
-    fieldType: z.enum(["string", "number", "boolean"], {
-        errorMap: () => ({ message: "Field type is required" }),
-    }),
+    // type: z.enum(["Contact", "Account"], {
+    //     errorMap: () => ({ message: "Object type is required" }),
+    // }),
+    // fieldType: z.enum(["Text", "Number", "Checkbox"], {
+    //     errorMap: () => ({ message: "Field type is required" }),
+    // }),
+    // type: z.enum(["text", "number", "boolean"], {
+    //     errorMap: () => ({ message: "Type is required" }),
+    // }),
+    // fieldType: z.enum(["string", "number", "boolean"], {
+    //     errorMap: () => ({ message: "Field type is required" }),
+    // }),
     description: z.string().optional(), // Made optional
     length: z
         .number({ invalid_type_error: "Length must be a number" })
@@ -219,8 +225,6 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, dat
                     ],
                 };
             } else if (isSalesforce) {
-                // const isCompany = selectionType === "Business Profile";
-                // const groupName = isCompany ? "Company" : "Contact";
                 const objectType = selectionType === "Business Profile" ? "Account" : "Contact";
                 url = `https://api.integration.app/connections/${selectedCRM}/actions/create-custom-fields-fieldpermissions/run`;
                 body = {
@@ -230,8 +234,6 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, dat
                     fieldType: "Text", // Salesforce always expects capitalized string
                     description: formData.description || "",
                     length: String(formData.length), // Salesforce expects length as string
-                    // groupName not required in Salesforce call as per the curl you shared
-                    // groupName,
                 };
             } else {
                 throw new Error("Unsupported CRM");
