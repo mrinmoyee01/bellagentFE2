@@ -129,159 +129,127 @@ const AiAgentTemplate1ConversationDetailsPage: React.FC = () => {
     
 
     return (
-        <Box display="flex" gap={2} height="100%">
-        {/* Left side - Conversation messages */}
-        <Box flex={3} display="flex" flexDirection="column">
-            <Typography variant="h6" mb={2}>
-            Conversation
-            </Typography>
+        <>
+            <div className="flex items-center pb-4">
+                <h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">Conversation Details</h2>
+                {/* <div className="ml-auto"></div> */}
+            </div>
+            <div className="flex max-h-[calc(100%-48px)]">
+                <div className="w-full flex-1 pr-6">
+                    <div className="w-full flex flex-col border-1 border-[#B9B9B9] dark:border-gray-500 rounded-[10px] p-4 mt-4 [&:first-child]:mt-0 h-full">
+                        <div className="flex flex-col relative pr-13 pb-4 min-h-12">
+                            <h3 className="text-gray-900 dark:text-white text-[18px] leading-[22px] font-semibold">Conversation Transcript</h3>
+                            <span className="text-[#969696] text-[14px] leading-[28px] font-semibold">
+                                {allMessages.length > 0
+                                    ? dayjs(createdAt).format("ddd, MMM DD, YYYY, hh:mm A")
+                                    : "--"}
+                            </span>
 
-            <Box
-            ref={containerRef}
-            onScroll={handleScroll}
-            sx={{
-                flex: 1,
-                overflowY: "auto",
-                px: 2,
-                pb: 2,
-                border: 1,
-                borderColor: "divider",
-                borderRadius: 1,
-                background: "#fafafa",
-            }}
-            >
-            {allMessages.length === 0 && (
-                <Typography align="center" color="textSecondary" mt={2}>
-                No messages yet.
-                </Typography>
-            )}
+                            <button className="inline-flex items-center justify-center w-12 h-12 bg-brand-600 hover:bg-[var(--brand-500)] rounded-[8px] transition-all duration-400 cursor-pointer outline-none absolute top-0 right-0">
+                                <img src="/images/icons/link-icon.svg" alt="" className="w-7 h-auto"/>
+                            </button>
 
-            {allMessages.map((msg) => {
-                const isUser = msg.sendBy === "user";
-                const agent = msg.inboundMessage?.agent;
-                return (
-                <Box
-                    key={msg.id}
-                    display="flex"
-                    mb={1.5}
-                    justifyContent={isUser ? "flex-start" : "flex-end"}
-                >
-                    {isUser && (
-                    <Avatar sx={{ mr: 1 }} alt="User">
-                        U
-                    </Avatar>
-                    )}
-                    <Box
-                    sx={{
-                        maxWidth: "70%",
-                        p: 1.5,
-                        bgcolor: isUser ? "#ffffff" : "primary.main",
-                        color: isUser ? "text.primary" : "#fff",
-                        borderRadius: 2,
-                        whiteSpace: "pre-wrap",
-                        wordBreak: "break-word",
-                    }}
-                    >
-                    <Typography variant="body2">{msg.message}</Typography>
-                    <Typography
-                        variant="caption"
-                        display="block"
-                        textAlign="right"
-                        mt={0.5}
-                        sx={{ opacity: 0.7 }}
-                    >
-                        {dayjs(msg.createdAt).format("DD MMM YYYY, hh:mm A")}
-                    </Typography>
-                    </Box>
-                    {!isUser && (
-                    <Avatar
-                        sx={{ ml: 1 }}
-                        alt={agent?.name || "System"}
-                        src={agent?.profilePic || undefined}
-                    >
-                        {!agent?.profilePic && getInitials(agent?.name)}
-                    </Avatar>
-                    )}
-                </Box>
-                );
-            })}
+                            
+                        </div>
 
-            {isFetching && page > 1 && (
-                <Box display="flex" justifyContent="center" mt={2}>
-                <CircularProgress size={24} />
-                </Box>
-            )}
-            </Box>
-        </Box>
+                        <div className="flex flex-col h-full overflow-auto h-full flex-1">
+                            {allMessages.length === 0 && (
+                                <span>No messages yet.</span>
+                            )}
 
-        {/* Right side - Conversation details panel */}
-        <Box
-            flex={1}
-            p={2}
-            border={1}
-            borderColor="divider"
-            borderRadius={1}
-            bgcolor="#fff"
-            sx={{ minWidth: 280 }}
-        >
-            <Typography variant="subtitle1" fontWeight="bold" mb={1}>
-            Conversation Details
-            </Typography>
+                            {allMessages.map((msg) => {
+                            const isUser = msg.sendBy === "user";
+                            const agent = msg.inboundMessage?.agent;
+                            return (
+                                <div
+                                    key={msg.id}
+                                    className={`flex flex-col mt-6 [&:first-child]:mt-0 ${isUser ? '' : 'items-end'}`}
+                                    // justifyContent={isUser ? "flex-start" : "flex-end"}
+                                >
+                                    <div className="flex items-start max-w-[700px]">
+                                        {isUser && (
+                                        <Avatar
+                                            alt="User"
+                                            src=" "
+                                            sx={{ width: 54, height: 54 }}
+                                        />
+                                        )}
+                                        <div className="inline-flex flex-col max-w-[calc(100%-70px)] pl-4">
+                                            <div className={`flex flex-col max-w-full border shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05)] rounded-[8px] p-4 text-[16px] leading-[24px] whitespace-pre-wrap break-words ${isUser ? 'bg-[#FBFBFD] border-gray-300 text-black dark:bg-gray-800 dark:text-white dark:border-gray-500' : 'bg-brand-600 border-brand-400 text-white'}`}>
+                                                <p className="w-full whitespace-pre-wrap break-words">{msg.message}</p>
+                                                <span className={`mt-4 ${isUser ? 'text-gray-500' : ''}`}>{dayjs(msg.createdAt).format("DD MMM YYYY, hh:mm A")}</span>
+                                            </div>
+                                        </div>
+                                        {/* bgcolor: isUser ? "#ffffff" : "primary.main",
+                                                color: isUser ? "text.primary" : "#fff", */}
+                                        {!isUser && (
+                                        <Avatar
+                                            sx={{ ml: 1 }}
+                                            alt={agent?.name || "System"}
+                                            src={agent?.profilePic || undefined}
+                                        >
+                                            {!agent?.profilePic && getInitials(agent?.name)}
+                                        </Avatar>
+                                        )}
+                                    </div>
+                                </div>
+                                );
+                            })}
 
-            <Box mb={2}>
-            <Typography variant="body2" color="textSecondary">
-                AI Agent
-            </Typography>
-            <Typography variant="body1" fontWeight="500">
-               {agent?.name}
-            </Typography>
-            </Box>
+                            {isFetching && page > 1 && (
+                                <Box display="flex" justifyContent="center" mt={2}>
+                                <CircularProgress size={24} />
+                                </Box>
+                            )}
+                        </div>
+                    </div>
+                </div>
 
-            <Box mb={2}>
-            <Typography variant="body2" color="textSecondary">
-                Date & Time
-            </Typography>
-            <Typography variant="body1" fontWeight="500">
-                {allMessages.length > 0
-                ? dayjs(createdAt).format("ddd, MMM DD, YYYY, hh:mm A")
-                : "--"}
-            </Typography>
-            </Box>
+                {/* RIGHT PANEL */}
+                <div className="flex flex-col flex-flow w-[300px]">
+                    <div className="w-full flex flex-col border-1 border-[#B9B9B9] dark:border-gray-500 rounded-[10px] p-4 mt-4 [&:first-child]:mt-0">
+                        <h3 className="text-gray-900 dark:text-white text-[18px] leading-[22px] font-semibold mb-5">Conversation Details</h3>
+                        <div>
+                            <div className="border-b border-b-[#C3C3C3] dark:border-b-gray-600 py-3 [&:last-child]:border-none [&:last-child]:pb-0 [&:first-child]:pt-0 flex items-start">
+                                <img src="/images/icons/chat-widget-icon.svg" alt="" className="w-7.5 h-auto"/>
+                                <div className="flex flex-col w-full flex-1 pl-3">
+                                    <span className="text-gray-900 dark:text-white text-[18px] leading-[22px] font-semibold">AI Agent</span>
+                                    <span className="text-[#969696] text-[14px] leading-[28px] font-semibold">{agent?.name}</span>
+                                </div>
+                            </div>
+                            <div className="border-b border-b-[#C3C3C3] dark:border-b-gray-600 py-3 [&:last-child]:border-none [&:last-child]:pb-0 [&:first-child]:pt-0 flex items-start">
+                                <img src="/images/icons/chat-widget-icon.svg" alt="" className="w-7.5 h-auto"/>
+                                <div className="flex flex-col w-full flex-1 pl-3">
+                                    <span className="text-gray-900 dark:text-white text-[18px] leading-[22px] font-semibold">Date &amp; Time</span>
+                                    <span className="text-[#969696] text-[14px] leading-[28px] font-semibold">{allMessages.length > 0
+                                    ? dayjs(createdAt).format("ddd, MMM DD, YYYY, hh:mm A")
+                                    : "--"}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
-            <Box display="flex" flexDirection="column" gap={1}>
-            <Box
-                component="button"
-                sx={{
-                p: 1,
-                borderRadius: 1,
-                border: 1,
-                borderColor: "divider",
-                cursor: "pointer",
-                textAlign: "center",
-                bgcolor: "#f5f5f5",
-                }}
-                onClick={() => handleView(agentId || '')}
-            >
-                View Agent
-            </Box>
-            <Box
-                component="button"
-                sx={{
-                p: 1,
-                borderRadius: 1,
-                border: 1,
-                borderColor: "divider",
-                cursor: "pointer",
-                textAlign: "center",
-                bgcolor: "#f5f5f5",
-                }}
-                 onClick={handleExportCSV}
-            >
-                Export Conversation
-            </Box>
-            </Box>
-        </Box>
-        </Box>
+                    <div className="w-full flex flex-col border-1 border-[#B9B9B9] dark:border-gray-500 rounded-[10px] p-4 mt-4 [&:first-child]:mt-0">
+                        <h3 className="text-gray-900 dark:text-white text-[18px] leading-[22px] font-semibold mb-5">Action</h3>
+                        <div>
+                            <button
+                                className="w-full flex items-center gap-3 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white border border-[#DEDEDE] dark:border-gray-600 rounded-[10px] px-5 py-2 text-[18px] leading-[22px] font-semibold min-h-12 mt-4 [&:first-child]:mt-0 cursor-pointer transition-all duration-400 dark:[&>img]:filter dark:[&>img]:brightness-0 dark:[&>img]:invert"
+                                onClick={() => handleView(agentId || '')}
+                            >
+                                <img src="/images/icons/view-agent.svg" alt="" className="h-5 w-auto"/> View Agent
+                            </button>
+                            <button
+                                className="w-full flex items-center gap-3 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white border border-[#DEDEDE] dark:border-gray-600 rounded-[10px] px-5 py-2 text-[18px] leading-[22px] font-semibold min-h-12 mt-4 [&:first-child]:mt-0 cursor-pointer transition-all duration-400 dark:[&>img]:filter dark:[&>img]:brightness-0 dark:[&>img]:invert"
+                                onClick={handleExportCSV}
+                            >
+                                <img src="/images/icons/view-agent.svg" alt="" className="h-5 w-auto"/> Export Conversation
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>    
+        </>
 
     );
 };
