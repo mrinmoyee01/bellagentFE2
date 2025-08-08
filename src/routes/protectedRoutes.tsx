@@ -333,6 +333,40 @@ export const protectedRoutes: RouteObject[] = [
                             },
                         ],
                     },
+                    // Help Center
+                    {
+                        path: "help-center",
+                        element: lazyLoader(
+                            () => import("@/pages/dashboard/Subscriber/HelpCenterPage"),
+                            (Comp: React.ComponentType<any>) =>
+                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        ),
+                    },
+                    {
+                        path: "help-center/chat/:id",
+                        element: lazyLoader(
+                            () => import("@/pages/dashboard/Subscriber/HelpCenterChatPage"),
+                            (Comp: React.ComponentType<any>) =>
+                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        ),
+                    },
+
+                    {
+                        path: "need-help",
+                        element: lazyLoader(
+                            () => import("@/pages/dashboard/Admin/AdminHelpCenterPage"),
+                            (Comp: React.ComponentType<any>) =>
+                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        ),
+                    },
+                    {
+                        path: "need-help/chat/:id",
+                        element: lazyLoader(
+                            () => import("@/pages/dashboard/Admin/AdminHelpCenterChatPage"),
+                            (Comp: React.ComponentType<any>) =>
+                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                        ),
+                    },
                     // Settings - can be for both admin and subscriber
                     {
                         path: "settings",
