@@ -45,8 +45,8 @@ export const pagePaths = {
         conversations: (agentId: string) => `/dashboard/ai-agents/conversation/${agentId}`,
         conversationDetails: (agentId: string, messageId: string) =>`/dashboard/ai-agents/conversation/${agentId}/message/${messageId}`,
 
-        template1_conversations: (agentId: string) => `/dashboard/subscriber/ai-agents/template1conversation/${agentId}`,
-        template1_conversationDetails: (agentId: string, messageId: string) =>`/dashboard/subscriber/ai-agents/template1conversation/${agentId}/message/${messageId}`,
+        template1_conversations: (agentId: string) => `/dashboard/ai-agents/template1conversation/${agentId}`,
+        template1_conversationDetails: (agentId: string, messageId: string) =>`/dashboard/ai-agents/template1conversation/${agentId}/message/${messageId}`,
 
 
 
