@@ -16,9 +16,9 @@ import { useCreateHelpMutation, useGetHelpsQuery } from '@/store/api/helpCenterA
 import type { iHelp } from '@/types/helpCenterTypes';
 
 const STATUS_BADGE_STYLES: Record<iHelp['status'], string> = {
-  resolved: 'text-green-600',
-  open: 'text-blue-600',
-  inprogress: 'text-purple-600',
+  resolved: 'bg-green-600 text-white px-3 py-1 rounded-full text-sm',
+  open: 'bg-purple-600 text-white px-3 py-1 rounded-full text-sm',
+  inprogress: 'bg-blue-400 text-white px-3 py-1 rounded-full text-sm',
 };
 
 const HelpCenterPage = () => {
@@ -136,8 +136,10 @@ const HelpCenterPage = () => {
                   <TableCell>{help.subject}</TableCell>
                   <TableCell>
                     <span className={`font-semibold ${STATUS_BADGE_STYLES[help.status]}`}>
-                      {help.status}
-                    </span>
+                    {help.status === 'inprogress'
+                      ? 'In Progress'
+                      : help.status.charAt(0).toUpperCase() + help.status.slice(1)}
+                  </span>
                   </TableCell>
                   <TableCell>{formatDate(help.createdAt)}</TableCell>
                   <TableCell>
