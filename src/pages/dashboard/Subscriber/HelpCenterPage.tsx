@@ -174,7 +174,7 @@ const HelpCenterPage = () => {
         {selectedHelpId && (
           <MenuItem
             component={Link}
-            to={`/dashboard/subscriber/help-center/chat/${selectedHelpId}`}
+            to={`/dashboard/help-center/chat/${selectedHelpId}`}
             onClick={handleMenuClose}
           >
             Chat
