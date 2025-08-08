@@ -54,7 +54,7 @@ const AdminUserPage = () => {
   const userPermissions = getResourcePermissions('users');
 
   const handleSave = async (userData: {
-    id?: number;
+    id?: string;
     fullName: string;
     email: string;
     phone?: string;
@@ -62,22 +62,28 @@ const AdminUserPage = () => {
     role: string;
   }) => {
     try {
-      const normalizedData = {
-        ...userData,
-        phone: userData.phone ?? "",
-        isActive: true,
-      };
-
       if (userData.id) {
-        const { id, ...changes } = normalizedData;
-        await updateUser({ id: String(id), changes }).unwrap();
+        // For updates, include required fields
+        const updatePayload = {
+          fullName: userData.fullName,
+          email: userData.email,
+          role: userData.role,
+        };
+        await updateUser({ id: userData.id, changes: updatePayload }).unwrap();
       } else {
-        await createUser(normalizedData).unwrap();
+        // For creation, send all required fields
+        const createPayload = {
+          email: userData.email,
+          fullName: userData.fullName,
+          password: userData.password!,
+          phone: userData.phone || "",
+          role: userData.role,
+        };
+        await createUser(createPayload).unwrap();
       }
       await refetch();
     } catch (err) {
-      // alert("Error saving user");
-      console.error(err);
+      console.error("Error saving user:", err);
     } finally {
       setShowModal(false);
       setSelectedUser(null);
@@ -110,12 +116,11 @@ const AdminUserPage = () => {
     try {
       const newStatus = menuUser.isActive !== false ? false : true;
 
-      // Include current user data to satisfy interface requirements
+      // For status change, send only what's needed  
       const updateData = {
-        fullName: menuUser?.user_metadata?.fullName || menuUser?.fullName || '',
+        fullName: menuUser?.user_metadata?.full_name || '',
         email: menuUser?.email || '',
-        phone: menuUser?.user_metadata?.phone || menuUser?.phone || '',
-        role: menuUser?.app_roles?.[0] || '',
+        role: roles.find(role => role.id === menuUser?.app_roles?.[0])?.name || '',
         isActive: newStatus
       };
 
@@ -125,8 +130,7 @@ const AdminUserPage = () => {
       }).unwrap();
       await refetch();
     } catch (err) {
-      // alert("Error updating user status");
-      console.error(err);
+      console.error("Error updating user status:", err);
     } finally {
       setConfirmStatusChangeOpen(false);
       setMenuUser(null);
@@ -276,11 +280,11 @@ const AdminUserPage = () => {
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
                           <span className="text-sm font-medium text-primary">
-                            {u?.user_metadata?.fullName?.charAt(0)?.toUpperCase() || u?.email?.charAt(0)?.toUpperCase()}
+                            {u?.user_metadata?.full_name?.charAt(0)?.toUpperCase() || u?.email?.charAt(0)?.toUpperCase()}
                           </span>
                         </div>
                         <span className="font-medium">
-                          {u?.user_metadata?.fullName || 'N/A'}
+                          {u?.user_metadata?.full_name || 'N/A'}
                         </span>
                       </div>
                     </TableCell>
@@ -390,7 +394,7 @@ const AdminUserPage = () => {
         <DialogContent>
           <Typography className="text-muted-foreground">
             Are you sure you want to {menuUser?.isActive !== false ? 'deactivate' : 'activate'} user{' '}
-            <strong>{`"`}{menuUser?.user_metadata?.fullName || menuUser?.email}{`"`}</strong>{`?`}
+            <strong>{`"`}{menuUser?.user_metadata?.full_name || menuUser?.email}{`"`}</strong>{`?`}
           </Typography>
         </DialogContent>
         <DialogActions className="gap-2 p-4">
@@ -422,7 +426,7 @@ const AdminUserPage = () => {
         </DialogTitle>
         <DialogContent>
           <Typography className="text-muted-foreground">
-            Are you sure you want to delete user <strong>{`"`}{menuUser?.user_metadata?.fullName || menuUser?.email}{`"`}</strong>{`?`}
+            Are you sure you want to delete user <strong>{`"`}{menuUser?.user_metadata?.full_name || menuUser?.email}{`"`}</strong>{`?`}
             This action cannot be undone.
           </Typography>
         </DialogContent>

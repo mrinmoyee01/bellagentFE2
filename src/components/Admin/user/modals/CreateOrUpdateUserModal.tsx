@@ -6,7 +6,7 @@ import { useLazyGetUserQuery } from "@/store/api/userApi";
 type Props = {
     onClose: () => void;
     onSave: (userData: {
-        id?: number;
+        id?: string;
         fullName: string;
         email: string;
         phone?: string;
@@ -14,7 +14,7 @@ type Props = {
         role: string;
     }) => void;
     user?: {
-        id?: number;
+        id?: string;
         fullName: string;
         email: string;
         phone?: string;
@@ -50,12 +50,12 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
         const fetchUserDetails = async () => {
             if (user?.id) {
                 try {
-                    const userData: any = await getUser(String(user.id)).unwrap();
-                    setFullName(userData?.user_metadata?.fullName || "");
-                    setEmail(userData.email || "");
-                    setPhone(userData?.user_metadata?.phone || "");
-                    const matchedRole = roles.find(role => role.id === userData.app_roles?.[0]);
-                    setSelectedRoleSlug(matchedRole?.slug || "");
+                    const userData = await getUser(user.id).unwrap() as any;
+                    setFullName(userData?.user_metadata?.full_name || userData?.fullName || "");
+                    setEmail(userData?.user_metadata?.email || userData?.email || "");
+                    setPhone(userData?.phone || "");
+                    const matchedRole = roles.find(role => role.id === (userData.app_roles?.[0] || userData.role?.id));
+                    setSelectedRoleSlug(matchedRole?.name || "");
                 } catch (error) {
                     console.error("Failed to fetch user details", error);
                 }
@@ -63,17 +63,19 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
         };
 
         fetchUserDetails();
-    }, [user?.id]);
+    }, [user?.id, getUser, roles]);
 
     const validateAndSave = () => {
         const isNew = !user?.id;
         const newErrors = {
             fullName: !fullName.trim() ? "Full name is required." : "",
-            email: !email.trim()
-                ? "Email is required."
-                : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
-                    ? "Invalid email format."
-                    : "",
+            email: isNew ? (
+                !email.trim()
+                    ? "Email is required."
+                    : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+                        ? "Invalid email format."
+                        : ""
+            ) : "",
             password: "",
             confirmPassword: "",
             role: !selectedRoleSlug ? "Role is required." : "",
@@ -108,9 +110,7 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
             email: email.trim(),
             phone: phone.trim() || undefined,
             password: isNew ? password : undefined,
-            role: isNew
-                ? selectedRoleSlug
-                : (roles.find((role) => role.slug === selectedRoleSlug)?.id || ''),
+            role: selectedRoleSlug,
         });
 
         onClose();
@@ -159,8 +159,8 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
                                     setEmail(e.target.value);
                                     setErrors((prev) => ({ ...prev, email: "" }));
                                 }}
-                                disabled={viewOnly}
-                                className={`w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-neutral-800 min-h-11 outline-[var(--brand-500)] ${errors.email ? "border-red-500" : "border-gray-300 dark:border-neutral-700"} ${viewOnly ? 'opacity-60 cursor-not-allowed' : ''}`}
+                                disabled={viewOnly || !!user?.id}
+                                className={`w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-neutral-800 min-h-11 outline-[var(--brand-500)] ${errors.email ? "border-red-500" : "border-gray-300 dark:border-neutral-700"} ${(viewOnly || !!user?.id) ? 'opacity-60 cursor-not-allowed' : ''}`}
                             />
                             {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
                         </div>
@@ -176,8 +176,8 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
                                     const numericValue = e.target.value.replace(/\D/g, "");
                                     setPhone(numericValue);
                                 }}
-                                disabled={viewOnly}
-                                className={`w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-neutral-800 border-gray-300 dark:border-neutral-700 min-h-11 outline-[var(--brand-500)] ${viewOnly ? 'opacity-60 cursor-not-allowed' : ''}`}
+                                disabled={viewOnly || !!user?.id}
+                                className={`w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-neutral-800 border-gray-300 dark:border-neutral-700 min-h-11 outline-[var(--brand-500)] ${(viewOnly || !!user?.id) ? 'opacity-60 cursor-not-allowed' : ''}`}
                             />
                         </div>
 
@@ -194,7 +194,7 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
                             >
                                 <option value="">Select Role</option>
                                 {roles.map((role) => (
-                                    <option key={role.slug} value={role.slug}>{role.name}</option>
+                                    <option key={role.id} value={role.name}>{role.name}</option>
                                 ))}
                             </select>
                             {errors.role && <p className="text-red-500 text-xs mt-1">{errors.role}</p>}
@@ -260,7 +260,7 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
                 {!viewOnly && (
                     <div className="flex gap-4 justify-center items-center mt-6">
                         <button
-                            className="py-2 px-4 min-h-11 min-w-50 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] font-medium transition duration-300 cursor-pointer outline-none"
+                            className="py-2 px-4 min-h-11 min-w-50 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition duration-300 cursor-pointer outline-none"
                             onClick={validateAndSave}
                         >
                             {user?.id ? "Update User" : "Save User"}
