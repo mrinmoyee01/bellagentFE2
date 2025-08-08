@@ -52,6 +52,16 @@ const AiAgentTemplate1ConversationDetailsPage: React.FC = () => {
         }
     }, [data, page]);
 
+    useEffect(() => {
+  const el = containerRef.current;
+  if (!el) return;
+  el.addEventListener("scroll", handleScroll);
+
+  return () => {
+    el.removeEventListener("scroll", handleScroll);
+  };
+}, [data, isFetching, page]);
+
      // scroll handler to load next page
     const handleScroll = () => {
         const el = containerRef.current;
@@ -61,6 +71,7 @@ const AiAgentTemplate1ConversationDetailsPage: React.FC = () => {
             setPage((p) => p + 1);
         }
     };
+    
 
      const getInitials = (name?: string) => {
         if (!name) return "?";
@@ -145,14 +156,15 @@ const AiAgentTemplate1ConversationDetailsPage: React.FC = () => {
                                     : "--"}
                             </span>
 
-                            <button className="inline-flex items-center justify-center w-12 h-12 bg-brand-600 hover:bg-[var(--brand-500)] rounded-[8px] transition-all duration-400 cursor-pointer outline-none absolute top-0 right-0">
+                            {/* <button className="inline-flex items-center justify-center w-12 h-12 bg-brand-600 hover:bg-[var(--brand-500)] rounded-[8px] transition-all duration-400 cursor-pointer outline-none absolute top-0 right-0">
                                 <img src="/images/icons/link-icon.svg" alt="" className="w-7 h-auto"/>
-                            </button>
+                            </button> */}
 
                             
                         </div>
 
-                        <div className="flex flex-col h-full overflow-auto h-full flex-1">
+                        <div className="flex flex-col h-full overflow-auto h-full flex-1"
+                        ref={containerRef} >
                             {allMessages.length === 0 && (
                                 <span>No messages yet.</span>
                             )}
