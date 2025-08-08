@@ -102,10 +102,8 @@ export const PERMISSION_SLUGS = {
     VIEW_SUBSCRIBER: "view-subscriber-dashboard"
   },
   CREDITS: {
-    VIEW: "view-credits"
-  },
-  SUBSCRIPTION: {
-    MANAGE_UPDATE_BUTTON: "manage-subscription-update-button"
+    VIEW: "view-credits",
+    MANAGE: "manage-credits"
   },
   USERS: {
     VIEW: "view-users",

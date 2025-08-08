@@ -42,19 +42,19 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
     const groupedPermissions = availablePermissions.reduce<PermissionGroup[]>((acc, permission) => {
         const baseCategory = permission.slug.replace(/^(view|manage)-/, '');
         const action = permission.slug.startsWith('view-') ? 'view' : 'manage';
-        
+
         let group = acc.find(g => g.category === baseCategory);
         if (!group) {
             group = { category: baseCategory };
             acc.push(group);
         }
-        
+
         if (action === 'view') {
             group.viewPermission = permission;
         } else {
             group.managePermission = permission;
         }
-        
+
         return acc;
     }, []).sort((a, b) => a.category.localeCompare(b.category));
 
@@ -81,18 +81,45 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
     }, [role?.id, getRole]);
 
     const togglePermission = (permissionId: string) => {
+        const permission = availablePermissions.find(p => p.id === permissionId);
+        if (!permission) return;
+
         setSelectedPermissions(prev => {
             const newSet = new Set(prev);
-            if (newSet.has(permissionId)) {
+            const isCurrentlySelected = newSet.has(permissionId);
+
+            if (isCurrentlySelected) {
+                // If trying to uncheck a permission
+                if (permission.slug.startsWith('view-')) {
+                    // Check if there's a corresponding manage permission that's selected
+                    const baseCategory = permission.slug.replace(/^view-/, '');
+                    const managePermission = availablePermissions.find(p => p.slug === `manage-${baseCategory}`);
+
+                    // Don't allow unchecking view if manage is selected
+                    if (managePermission && newSet.has(managePermission.id)) {
+                        return prev; // Don't change anything
+                    }
+                }
                 newSet.delete(permissionId);
             } else {
+                // If trying to check a permission
+                if (permission.slug.startsWith('manage-')) {
+                    // When selecting manage, also select corresponding view
+                    const baseCategory = permission.slug.replace(/^manage-/, '');
+                    const viewPermission = availablePermissions.find(p => p.slug === `view-${baseCategory}`);
+
+                    if (viewPermission) {
+                        newSet.add(viewPermission.id);
+                    }
+                }
+
                 newSet.add(permissionId);
             }
-            
+
             if (newSet.size > 0) {
                 setPermissionError("");
             }
-            
+
             return newSet;
         });
     };
@@ -104,22 +131,40 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 
         setSelectedPermissions(prev => {
             const newSet = new Set(prev);
-            
+
             if (hasAnySelected) {
                 // Remove all permissions for this group
                 if (group.viewPermission) newSet.delete(group.viewPermission.id);
                 if (group.managePermission) newSet.delete(group.managePermission.id);
             } else {
-                // Add view permission (default when toggling group)
+                // Add view permission (compulsory when toggling group)
                 if (group.viewPermission) newSet.add(group.viewPermission.id);
             }
-            
+
             if (newSet.size > 0) {
                 setPermissionError("");
             }
-            
+
             return newSet;
         });
+    };
+
+    // Helper function to check if view permission should be disabled
+    const isViewPermissionDisabled = (viewPermissionId: string) => {
+        if (viewOnly) return true;
+
+        const viewPermission = availablePermissions.find(p => p.id === viewPermissionId);
+        if (!viewPermission || !viewPermission.slug.startsWith('view-')) return false;
+
+        const baseCategory = viewPermission.slug.replace(/^view-/, '');
+        const managePermission = availablePermissions.find(p => p.slug === `manage-${baseCategory}`);
+
+        // Disable view permission if corresponding manage permission is selected
+        if (managePermission && selectedPermissions.has(managePermission.id)) {
+            return true;
+        }
+
+        return false;
     };
 
     const getCategoryDisplayName = (category: string) => {
@@ -131,7 +176,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 
     const validateAndSave = () => {
         let hasError = false;
-        
+
         // Validate role name
         if (!roleName.trim()) {
             setRoleNameError("Please enter a role name before saving.");
@@ -177,8 +222,8 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
                     <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
                         {viewOnly ? "View Role" : (role?.id ? "Update Role" : "Create Role")}
                     </h2>
-                    <button 
-                        className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 cursor-pointer outline-none transition-colors" 
+                    <button
+                        className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 cursor-pointer outline-none transition-colors"
                         onClick={onClose}
                     >
                         <X size={20} />
@@ -223,7 +268,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
                                     Select the permissions this role should have access to.
                                 </div>
                             </div>
-                            
+
                             {groupedPermissions.map((group) => {
                                 const hasViewSelected = group.viewPermission && selectedPermissions.has(group.viewPermission.id);
                                 const hasManageSelected = group.managePermission && selectedPermissions.has(group.managePermission.id);
@@ -233,16 +278,16 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
                                     <div key={group.category} className="border rounded-lg border-gray-300 dark:border-neutral-700 p-4 space-y-3">
                                         <div className="flex items-center justify-between">
                                             <div className="flex items-center gap-2">
-                                                <FormControlLabel 
+                                                <FormControlLabel
                                                     control={
-                                                        <Checkbox 
-                                                            size="small" 
-                                                            checked={hasAnySelected} 
-                                                            onChange={() => handleGroupToggle(group)} 
+                                                        <Checkbox
+                                                            size="small"
+                                                            checked={hasAnySelected}
+                                                            onChange={() => handleGroupToggle(group)}
                                                             disabled={viewOnly}
-                                                            className="circle-check" 
+                                                            className="circle-check"
                                                         />
-                                                    } 
+                                                    }
                                                     label={
                                                         <span className="text-black dark:text-white text-sm font-medium">
                                                             {getCategoryDisplayName(group.category)}
@@ -257,40 +302,47 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
                                                 )}
                                             </div>
                                         </div>
-                                        
+
                                         {hasAnySelected && (
                                             <div className="ml-6 space-y-2 border-l-2 border-gray-200 dark:border-neutral-600 pl-4">
                                                 {group.viewPermission && (
-                                                    <FormControlLabel 
+                                                    <FormControlLabel
                                                         control={
-                                                            <Checkbox 
+                                                            <Checkbox
                                                                 size="small"
                                                                 checked={selectedPermissions.has(group.viewPermission.id)}
                                                                 onChange={() => togglePermission(group.viewPermission!.id)}
-                                                                disabled={viewOnly}
+                                                                disabled={isViewPermissionDisabled(group.viewPermission.id)}
                                                                 className="circle-check"
                                                             />
-                                                        } 
+                                                        }
                                                         label={
                                                             <div className="text-xs">
-                                                                <div className="text-gray-700 dark:text-gray-300">{group.viewPermission.name}</div>
-                                                                <div className="text-gray-500 text-[11px]">{group.viewPermission.description}</div>
+                                                                <div className={`text-gray-700 dark:text-gray-300 ${isViewPermissionDisabled(group.viewPermission.id) ? 'opacity-60' : ''}`}>
+                                                                    {group.viewPermission.name}
+                                                                    {isViewPermissionDisabled(group.viewPermission.id) && (
+                                                                        <span className="text-gray-500 text-[10px] ml-1">(required)</span>
+                                                                    )}
+                                                                </div>
+                                                                <div className={`text-gray-500 text-[11px] ${isViewPermissionDisabled(group.viewPermission.id) ? 'opacity-60' : ''}`}>
+                                                                    {group.viewPermission.description}
+                                                                </div>
                                                             </div>
                                                         }
                                                         className="checkbox-formlabel !items-start [&>.MuiCheckbox-root]:!top-0"
                                                     />
                                                 )}
                                                 {group.managePermission && (
-                                                    <FormControlLabel 
+                                                    <FormControlLabel
                                                         control={
-                                                            <Checkbox 
+                                                            <Checkbox
                                                                 size="small"
                                                                 checked={selectedPermissions.has(group.managePermission.id)}
                                                                 onChange={() => togglePermission(group.managePermission!.id)}
                                                                 disabled={viewOnly}
                                                                 className="circle-check"
                                                             />
-                                                        } 
+                                                        }
                                                         label={
                                                             <div className="text-xs">
                                                                 <div className="text-gray-700 dark:text-gray-300">{group.managePermission.name}</div>
@@ -306,7 +358,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
                                 );
                             })}
                             {permissionError && <p className="text-red-500 text-xs mt-2">{permissionError}</p>}
-                            
+
                             {/* <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
                                 <div className="text-xs text-blue-700 dark:text-blue-300">
                                     <strong>Selected Permissions:</strong> {selectedPermissions.size} 

@@ -11,7 +11,7 @@ import { LinearProgress } from "@mui/material";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 
-interface UnifiedDashboardLayoutProps {    
+interface UnifiedDashboardLayoutProps {
     children: ReactNode;
     title?: string;
     showLogout?: boolean;
@@ -73,7 +73,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                                 className="max-w-[140px] hidden dark:block"
                             />
                         </Link>
-                        <ThemeSwitcher2/>
+                        <ThemeSwitcher2 />
                     </div>
                     <div className="block w-full relative mt-3">
                         <button className="absolute left-0 top-0 w-11 h-full flex items-center justify-center">
@@ -90,18 +90,17 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                         />
                     </div>
                 </div>
-                
+
                 {/* MENU */}
                 <div className="pb-5 px-4 flex flex-col flex-1">
                     <div className="flex-1 space-y-0.5">
                         {filteredMenuList.map(({ text, icon, to }) => (
                             <button key={text}
                                 onClick={() => navigate(to)}
-                                className={`flex w-full items-center px-3 py-2 min-h-10 rounded-[6px] text-sm font-medium transition duration-300 cursor-pointer outline-none ${
-                                    location.pathname === to
+                                className={`flex w-full items-center px-3 py-2 min-h-10 rounded-[6px] text-sm font-medium transition duration-300 cursor-pointer outline-none ${location.pathname === to
                                         ? "bg-gray-50 dark:bg-gray-800 text-foreground"
                                         : "text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800"
-                                }`}
+                                    }`}
                             >
                                 {icon}
                                 <span className="pl-2.5">{text}</span>
@@ -116,7 +115,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                     {hasPermission(PERMISSION_SLUGS.CREDITS.VIEW) && (
                         <div className="bg-gray-100 dark:bg-[var(--gray-800)] p-4 -mx-4">
                             <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">Credit Usage</span>
-                            <LinearProgress 
+                            <LinearProgress
                                 variant="determinate"
                                 value={Number(100)}
                                 className="
@@ -130,7 +129,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                             />
                             <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">400 / 400</span>
                             {/* Upgrade Button - Show only if user has permission */}
-                            {hasPermission(PERMISSION_SLUGS.SUBSCRIPTION.MANAGE_UPDATE_BUTTON) && (
+                            {hasPermission(PERMISSION_SLUGS.CREDITS.MANAGE) && (
                                 <button className="w-full py-2 px-3 mt-4 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">
                                     Upgrade
                                 </button>
@@ -191,7 +190,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                     </div>
                 </div>
             </div>
-            
+
             {/* Main Content Area */}
             <main className="w-full max-h-screen overflow-auto px-8 py-6 flex flex-col">
                 {children}
