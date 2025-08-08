@@ -22,7 +22,7 @@ export default function UnauthorizedPage() {
             Access Denied
           </h1>
           <p className="text-gray-600 dark:text-gray-400 text-lg">
-            You don't have permission to access this resource.
+            You don&apos;t have permission to access this resource.
           </p>
         </div>
         

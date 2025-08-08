@@ -62,7 +62,7 @@ const UnifiedDashboardPage = () => {
                 </div>
                 <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">Access Restricted</h2>
                 <p className="text-gray-600 dark:text-gray-400 mb-4">
-                    You don't have the necessary permissions to access the dashboard. Please contact your administrator to request access.
+                    You don&apos;t have the necessary permissions to access the dashboard. Please contact your administrator to request access.
                 </p>
                 {/* <div className="text-sm text-gray-500 dark:text-gray-500">
                     Required permissions: <code>view-admin-dashboard</code> or <code>view-subscriber-dashboard</code>

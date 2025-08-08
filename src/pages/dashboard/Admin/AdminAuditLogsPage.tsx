@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import PropTypes from 'prop-types';
 import {
   Typography,
   TableContainer,
@@ -163,6 +164,12 @@ const CompanyLogsPage: React.FC = () => {
       </p>
     </div>
   );
+
+  DetailCard.propTypes = {
+    label: PropTypes.string,
+    value: PropTypes.string,
+    highlight: PropTypes.string
+  };
 
 
   const handleViewDetails = (log: StandardLog): void => {

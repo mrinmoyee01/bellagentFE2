@@ -1,3 +1,4 @@
+import React from "react";
 import { Home, UserCheck, Users, Settings, User, ShieldCheck, FileClock, Bot, FileText } from "lucide-react";
 
 import { PERMISSION_SLUGS } from "@/hooks/usePermissions";

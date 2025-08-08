@@ -1,4 +1,4 @@
-import { Typography, Box, Paper, Divider } from "@mui/material";
+import { Typography, Divider } from "@mui/material";
 
 const SettingPage = () => {
     return (

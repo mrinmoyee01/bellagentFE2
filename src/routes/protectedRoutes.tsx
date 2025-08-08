@@ -1,3 +1,4 @@
+import React from "react";
 import { Navigate, type RouteObject } from "react-router-dom";
 import type { JSX } from "react";
 
