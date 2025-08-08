@@ -21,10 +21,12 @@ type Props = {
         role: any;
     };
     roles: any[];
+    viewOnly?: boolean;
+    isLoading: boolean;
 };
 
-const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles }: Props) => {
-    const [getUser, { isLoading }] = useLazyGetUserQuery();
+const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = false, isLoading }: Props) => {
+    const [getUser, { isLoading: isGetting }] = useLazyGetUserQuery();
     const [fullName, setFullName] = useState(user?.fullName || "");
     const [email, setEmail] = useState(user?.email || "");
     const [phone, setPhone] = useState(user?.phone || "");
@@ -34,6 +36,7 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles }: Props) => {
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
+    console.log(isLoading)
 
     const [errors, setErrors] = useState({
         fullName: "",
@@ -116,7 +119,7 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles }: Props) => {
     return (
         <div className="fixed inset-0 bg-black/50 z-50 flex flex-col items-center justify-center p-4">
             <div className="relative bg-white dark:bg-neutral-900 max-w-lg w-full rounded-[10px] shadow-xl p-6 border border-gray-200 dark:border-neutral-700 flex flex-col max-h-full">
-                {isLoading && (
+                {isGetting && (
                     <div className="absolute inset-0 bg-white/70 dark:bg-neutral-900/70 flex items-center justify-center z-50">
                         <div className="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-8 w-8"></div>
                     </div>
@@ -126,7 +129,9 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles }: Props) => {
                         <X size={20} />
                     </button>
 
-                    <h2 className="text-[18px] font-semibold mb-6 text-center">{user?.id ? "Update User" : "Add New User"}</h2>
+                    <h2 className="text-[18px] font-semibold mb-6 text-center">
+                        {viewOnly ? "View User" : (user?.id ? "Update User" : "Add New User")}
+                    </h2>
                 </div>
                 <div className="flex flex-col flex-1 overflow-y-auto -mr-2 pr-2">
                     <div className="space-y-4">
@@ -139,7 +144,8 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles }: Props) => {
                                     setFullName(e.target.value);
                                     setErrors((prev) => ({ ...prev, fullName: "" }));
                                 }}
-                                className={`w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-neutral-800 min-h-11 outline-[var(--brand-500)] ${errors.fullName ? "border-red-500" : "border-gray-300 dark:border-neutral-700"}`}
+                                disabled={viewOnly}
+                                className={`w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-neutral-800 min-h-11 outline-[var(--brand-500)] ${errors.fullName ? "border-red-500" : "border-gray-300 dark:border-neutral-700"} ${viewOnly ? 'opacity-60 cursor-not-allowed' : ''}`}
                             />
                             {errors.fullName && <p className="text-red-500 text-xs mt-1">{errors.fullName}</p>}
                         </div>
@@ -153,7 +159,8 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles }: Props) => {
                                     setEmail(e.target.value);
                                     setErrors((prev) => ({ ...prev, email: "" }));
                                 }}
-                                className={`w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-neutral-800 min-h-11 outline-[var(--brand-500)] ${errors.email ? "border-red-500" : "border-gray-300 dark:border-neutral-700"}`}
+                                disabled={viewOnly}
+                                className={`w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-neutral-800 min-h-11 outline-[var(--brand-500)] ${errors.email ? "border-red-500" : "border-gray-300 dark:border-neutral-700"} ${viewOnly ? 'opacity-60 cursor-not-allowed' : ''}`}
                             />
                             {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
                         </div>
@@ -169,7 +176,8 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles }: Props) => {
                                     const numericValue = e.target.value.replace(/\D/g, "");
                                     setPhone(numericValue);
                                 }}
-                                className="w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-neutral-800 border-gray-300 dark:border-neutral-700 min-h-11 outline-[var(--brand-500)]"
+                                disabled={viewOnly}
+                                className={`w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-neutral-800 border-gray-300 dark:border-neutral-700 min-h-11 outline-[var(--brand-500)] ${viewOnly ? 'opacity-60 cursor-not-allowed' : ''}`}
                             />
                         </div>
 
@@ -181,7 +189,8 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles }: Props) => {
                                     setSelectedRoleSlug(e.target.value);
                                     setErrors((prev) => ({ ...prev, role: "" }));
                                 }}
-                                className={`w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-neutral-800 min-h-11 outline-[var(--brand-500)] ${errors.role ? "border-red-500" : "border-gray-300 dark:border-neutral-700"}`}
+                                disabled={viewOnly}
+                                className={`w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-neutral-800 min-h-11 outline-[var(--brand-500)] ${errors.role ? "border-red-500" : "border-gray-300 dark:border-neutral-700"} ${viewOnly ? 'opacity-60 cursor-not-allowed' : ''}`}
                             >
                                 <option value="">Select Role</option>
                                 {roles.map((role) => (
@@ -248,24 +257,16 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles }: Props) => {
                         )}
                     </div>
                 </div>
-                <div className="flex gap-4 justify-center items-center mt-6">
-                    {/* <div className="w-1/2 flex items-center">
-                        <button
-                            className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer"
-                            onClick={onClose}
-                        >
-                            Cancel
-                        </button>                    
-                    </div>
-                    <div className="w-1/2 flex items-center justify-end"> */}
+                {!viewOnly && (
+                    <div className="flex gap-4 justify-center items-center mt-6">
                         <button
                             className="py-2 px-4 min-h-11 min-w-50 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] font-medium transition duration-300 cursor-pointer outline-none"
                             onClick={validateAndSave}
                         >
                             {user?.id ? "Update User" : "Save User"}
                         </button>
-                    {/* </div> */}
-                </div>
+                    </div>
+                )}
             </div>
         </div>
     );
