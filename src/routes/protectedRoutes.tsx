@@ -336,36 +336,46 @@ export const protectedRoutes: RouteObject[] = [
                     // Help Center
                     {
                         path: "help-center",
-                        element: lazyLoader(
-                            () => import("@/pages/dashboard/Subscriber/HelpCenterPage"),
-                            (Comp: React.ComponentType<any>) =>
-                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
-                        ),
+                        element: <PermissionMiddleware permissions={[PERMISSION_SLUGS.HELP_CENTER_SUBSCRIBER.VIEW, PERMISSION_SLUGS.HELP_CENTER_SUBSCRIBER.MANAGE]}>
+                            {lazyLoader(
+                                () => import("@/pages/dashboard/Subscriber/HelpCenterPage"),
+                                (Comp: React.ComponentType<any>) =>
+                                    withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                            )}
+                        </PermissionMiddleware>
                     },
                     {
                         path: "help-center/chat/:id",
-                        element: lazyLoader(
-                            () => import("@/pages/dashboard/Subscriber/HelpCenterChatPage"),
-                            (Comp: React.ComponentType<any>) =>
-                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
-                        ),
+                        element: <PermissionMiddleware permissions={[PERMISSION_SLUGS.HELP_CENTER_SUBSCRIBER.VIEW, PERMISSION_SLUGS.HELP_CENTER_SUBSCRIBER.MANAGE]}>
+                            {lazyLoader(
+                                () => import("@/pages/dashboard/Subscriber/HelpCenterChatPage"),
+                                (Comp: React.ComponentType<any>) =>
+                                    withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                            )}
+                        </PermissionMiddleware>
                     },
 
                     {
                         path: "need-help",
-                        element: lazyLoader(
-                            () => import("@/pages/dashboard/Admin/AdminHelpCenterPage"),
-                            (Comp: React.ComponentType<any>) =>
-                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
-                        ),
+                        element:
+                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.HELP_CENTER_ADMIN.VIEW, PERMISSION_SLUGS.HELP_CENTER_ADMIN.MANAGE]}>
+                                {lazyLoader(
+                                    () => import("@/pages/dashboard/Admin/AdminHelpCenterPage"),
+                                    (Comp: React.ComponentType<any>) =>
+                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                )}
+                            </PermissionMiddleware>
                     },
                     {
                         path: "need-help/chat/:id",
-                        element: lazyLoader(
-                            () => import("@/pages/dashboard/Admin/AdminHelpCenterChatPage"),
-                            (Comp: React.ComponentType<any>) =>
-                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
-                        ),
+                        element:
+                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.HELP_CENTER_ADMIN.VIEW, PERMISSION_SLUGS.HELP_CENTER_ADMIN.MANAGE]}>
+                                {lazyLoader(
+                                    () => import("@/pages/dashboard/Admin/AdminHelpCenterChatPage"),
+                                    (Comp: React.ComponentType<any>) =>
+                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                )}
+                            </PermissionMiddleware>
                     },
                     // Settings - can be for both admin and subscriber
                     {
