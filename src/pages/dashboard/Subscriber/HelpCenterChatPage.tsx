@@ -52,7 +52,7 @@ const HelpCenterChatPage = () => {
       <div className="wh-box mt-4 h-[calc(100%-64px)] flex-1 flex flex-col">
         <div className="flex flex-wrap gap-4 justify-between">
           <h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-3">{helpData.subject}</h3>
-          <select
+          {/* <select
             name="status"
             id="status"
             disabled
@@ -63,7 +63,14 @@ const HelpCenterChatPage = () => {
               ? helpData.status.charAt(0).toUpperCase() + helpData.status.slice(1)
               : ""}
             </option>
-          </select>
+          </select> */}
+          <h2>
+          {helpData?.status
+            ? helpData.status === 'inprogress'
+              ? 'In Progress'
+              : helpData.status.charAt(0).toUpperCase() + helpData.status.slice(1)
+            : ''}
+        </h2>
         </div>
 
         <div className="flex flex-col h-[calc(100%-42px)] flex-1">

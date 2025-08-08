@@ -65,6 +65,7 @@ const template1ChannelKeys = [
 // export type ModalTypes = (typeof ALL_MODAL_TYPES)[keyof typeof ALL_MODAL_TYPES];
 
 const selectionType = "Person Profile";
+// const selectionType = "Business Profile";
 
 const AddAiAgentWorkFlow1Page = () => {
     const { id } = useParams<{ id: string }>();
@@ -805,7 +806,7 @@ const AddAiAgentWorkFlow1Page = () => {
                     customerToken={customerToken}
                     selectedCRM={selectedCRM}
                     open={dialogStates.mapCrmData}
-                    onClose={() => {}}
+                    onClose={() => { }}
                     onSubmit={async (mapping) => {
                         const nodePayload = {
                             templateId,

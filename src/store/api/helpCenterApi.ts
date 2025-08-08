@@ -59,7 +59,7 @@ export const helpCenterApi = apiSlice.injectEndpoints({
         invalidatesTags: (_res, _err, { ticketId }) => [{ type: "Help" as const, id: ticketId }],
         }),
 
-       updateHelpStatus: builder.mutation<any, { ticketId: string; status: string }>({
+      updateHelpStatus: builder.mutation<any, { ticketId: string; status: string }>({
         query: ({ ticketId, status }) => ({
             url: API_HELP_CENTER_PATHS.UPDATE_STATUS(ticketId).path,
             method: API_HELP_CENTER_PATHS.UPDATE_STATUS(ticketId).method,
@@ -69,7 +69,10 @@ export const helpCenterApi = apiSlice.injectEndpoints({
             if (!res.success) throw new Error(res.message);
             return res.data;
         },
-        invalidatesTags: (_res, _err, { ticketId }) => [{ type: "Help" as const, id: ticketId }],
+        invalidatesTags: (_res, _err, { ticketId }) => [
+            { type: "Help" as const, id: ticketId },
+            "Help" // <-- also invalidate the list
+        ],
         }),
 
         // deleteHelp: builder.mutation<void, string>({

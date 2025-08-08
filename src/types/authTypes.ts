@@ -3,12 +3,31 @@ import type { iAiTask, iIndustry, iJobCategory, iJobRole } from "./masterDataTyp
 import type { typeUserRole } from "@/helpers/constants.ts";
 
 export interface iUser {
+    sub?: string;
     id: string;          // UUID
     email: string;       // Email address
     fullName: string;    // Full name of the user
     isVerified: boolean; // Whether the user's email is verified
     role: typeUserRole;
-    sub?: string;
+    roleWithPermission?: {
+        id: string;
+        slug: string;
+        name: string;
+        description: string;
+        is_mutable: boolean;
+        created_at: string;
+        permissions: Array<{
+            id: string;
+            name: string;
+            slug: string;
+            created_at: string;
+            is_mutable: boolean;
+            description: string;
+        }>;
+    };
+    phone?: string | null;
+    isOnboarded?: boolean;
+    isQuestionnairesCompleted?: boolean;
     avatarUrl?: string
 }
 

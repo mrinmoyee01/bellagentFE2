@@ -12,28 +12,17 @@ export interface DocumentStatusData {
     lastUpdated: string;
 }
 
-interface ExtractedValues {
-    fullname: string;
-    email: string;
-    phone: string;
-    company: string;
-    jobtitle: string;
-    budget: string;
-    region: string;
-    companySize: string;
-    lead_score: number;
+export interface LeadData {
+    key: string;
+    value: string | number | string[];
+    label: string;
+    field_type: string;
 }
 
-export interface LeadData {
-    qualification_status: string;
-    confidence_score: number;
-    summary: string[];
-    extracted_values: ExtractedValues;
-}
 
 export interface evaluateLeadOutPut {
     status: string;
-    lead_data: LeadData;
+    lead_data: LeadData[];
 }
 
 export const aiApisViaBackend = apiSlice.injectEndpoints({

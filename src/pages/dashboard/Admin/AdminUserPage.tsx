@@ -29,9 +29,12 @@ import {
 } from "@/store/api/userApi";
 import { useGetRolesQuery } from "@/store/api/rolePermissionApi";
 import CreateOrUpdateUserModal from "@/components/Admin/user/modals/CreateOrUpdateUserModal";
+import { PERMISSION_SLUGS, usePermissions } from "@/hooks/usePermissions";
+import { PermissionGate } from "@/components/auth/PermissionGate";
 
 const AdminUserPage = () => {
   const theme = useTheme();
+  const { getResourcePermissions } = usePermissions();
 
   const [showModal, setShowModal] = useState(false);
   const [selectedUser, setSelectedUser] = useState<any | null>(null);
@@ -43,9 +46,12 @@ const AdminUserPage = () => {
   const { data: users = [], isLoading, refetch } = useGetUsersQuery();
   const { data: roles = [] } = useGetRolesQuery();
 
-  const [createUser] = useCreateUserMutation();
-  const [updateUser] = useUpdateUserMutation();
-  const [deleteUser] = useDeleteUserMutation();
+  const [createUser, { isLoading: isCreating }] = useCreateUserMutation();
+  const [updateUser, { isLoading: isUpdating }] = useUpdateUserMutation();
+  const [deleteUser, { isLoading: isDeleting }] = useDeleteUserMutation();
+
+  // Get user permissions
+  const userPermissions = getResourcePermissions('users');
 
   const handleSave = async (userData: {
     id?: number;
@@ -70,7 +76,7 @@ const AdminUserPage = () => {
       }
       await refetch();
     } catch (err) {
-      alert("Error saving user");
+      // alert("Error saving user");
       console.error(err);
     } finally {
       setShowModal(false);
@@ -119,7 +125,7 @@ const AdminUserPage = () => {
       }).unwrap();
       await refetch();
     } catch (err) {
-      alert("Error updating user status");
+      // alert("Error updating user status");
       console.error(err);
     } finally {
       setConfirmStatusChangeOpen(false);
@@ -148,24 +154,26 @@ const AdminUserPage = () => {
 
   return (
     <>
-      <div className="flex items-center pb-4">
-        <h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">User Management<small className="block w-full  font-normal text-[13px] leading-[17px] mt-1">Manage system users and their permissions</small></h2>
+      <div className="flex flex-wrap gap-3 items-center pb-4">
+        <h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] lg:text-[28px] leading-[26px] md:leading-[28px] lg::leading-[32px] font-semibold pr-4">User Management<small className="block w-full font-normal text-[13px] leading-[17px] mt-1">Manage system users and their permissions</small></h2>
         <div className="ml-auto">
-          <button className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-            onClick={() => {
-              setSelectedUser(null);
-              setShowModal(true);
-            }}
-          >
-            <UserPlus size={18} />
-            Add New User
-          </button>
+          <PermissionGate permission={PERMISSION_SLUGS.USERS.MANAGE}>
+            <button className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
+              onClick={() => {
+                setSelectedUser(null);
+                setShowModal(true);
+              }}
+            >
+              <UserPlus size={18} />
+              Add New User
+            </button>
+          </PermissionGate>
         </div>
       </div>
 
-      <div className="py-4">
+      <div className="py-4 hidden sm:block">
         <div className="flex flex-wrap -m-2">
-          <div className="w-1/4 p-2 flex flex-col">
+          <div className="sm:w-1/3 md:w-1/2 lg:w-1/4 p-2 flex flex-col">
             <div className="card-box">
               <span className="icon">
                 <Users size={28} color={theme.palette.primary.main} />
@@ -179,7 +187,7 @@ const AdminUserPage = () => {
             </div>
           </div>
 
-          <div className="w-1/4 p-2 flex flex-col">
+          <div className="sm:w-1/3 md:w-1/2 lg:w-1/4 p-2 flex flex-col">
             <div className="card-box">
               <span className="icon">
                 <UserCheck size={28} color={theme.palette.primary.main} />
@@ -193,7 +201,7 @@ const AdminUserPage = () => {
             </div>
           </div>
 
-          <div className="w-1/4 p-2 flex flex-col">
+          <div className="sm:w-1/3 md:w-1/2 lg:w-1/4 p-2 flex flex-col">
             <div className="card-box">
               <span className="icon">
                 <ListTodo size={28} color={theme.palette.primary.main} />
@@ -210,7 +218,7 @@ const AdminUserPage = () => {
       </div>
 
       <div className="wh-box mt-4">
-        <h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-3">Admin Users List</h3>
+        {/* <h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-3">Admin Users List</h3> */}
 
         {/* User table */}
         {isLoading ? (
@@ -226,9 +234,11 @@ const AdminUserPage = () => {
             <Typography variant="body2" className="text-muted-foreground mb-4">
               Get started by adding your first user
             </Typography>
-            <button onClick={() => { setSelectedUser(null); setShowModal(true); }} className="text-brand-700 text-[14px] font-semibold mt-3 py-1.5 px-3 rounded-md cursor-pointer outline-none bg-[var(--brand-700)]/5 hover:bg-[var(--brand-700)]/10">
-              Add First User
-            </button>
+            <PermissionGate permission={PERMISSION_SLUGS.USERS.MANAGE}>
+              <button onClick={() => { setSelectedUser(null); setShowModal(true); }} className="text-brand-700 text-[14px] font-semibold mt-3 py-1.5 px-3 rounded-md cursor-pointer outline-none bg-[var(--brand-700)]/5 hover:bg-[var(--brand-700)]/10">
+                Add First User
+              </button>
+            </PermissionGate>
           </Box>
         ) : (
           <TableContainer>
@@ -301,12 +311,14 @@ const AdminUserPage = () => {
                       </span> */}
                     </TableCell>
                     <TableCell className="!align-middle" align="right">
-                      <button
-                        className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
-                        onClick={(e) => handleMenuOpen(e, u)}
-                      >
-                        <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-5 dark:brightness-1 dark:invert" />
-                      </button>
+                      <PermissionGate permission={PERMISSION_SLUGS.USERS.VIEW}>
+                        <button
+                          className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+                          onClick={(e) => handleMenuOpen(e, u)}
+                        >
+                          <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-5 dark:brightness-1 dark:invert" />
+                        </button>
+                      </PermissionGate>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -326,8 +338,22 @@ const AdminUserPage = () => {
           onSave={handleSave}
           user={selectedUser}
           roles={roles}
+          isLoading={isCreating || isUpdating}
+          viewOnly={!userPermissions.canManage}
         />
       )}
+
+      {/* Loading Modal */}
+      <Dialog open={isCreating || isUpdating || isDeleting} maxWidth="xs">
+        <DialogContent sx={{ textAlign: 'center', py: 3 }}>
+          <CircularProgress size={40} sx={{ mb: 2 }} />
+          <Typography variant="body1">
+            {isCreating && "Creating user..."}
+            {isUpdating && "Updating user..."}
+            {isDeleting && "Deleting user..."}
+          </Typography>
+        </DialogContent>
+      </Dialog>
 
       {/* Context Menu */}
       <Menu
@@ -337,12 +363,18 @@ const AdminUserPage = () => {
         anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
         transformOrigin={{ vertical: "bottom", horizontal: "right" }}
       >
-        <MenuItem onClick={handleEdit}>Edit User</MenuItem>
-        <MenuItem onClick={handleChangeStatus}>Change Status</MenuItem>
-        <MenuItem
-          onClick={handleDeleteClick}
-          className="danger"
-        >Delete User</MenuItem>
+        <MenuItem onClick={handleEdit}>
+          {userPermissions.canManage ? 'Edit User' : 'View User'}
+        </MenuItem>
+        {userPermissions.canManage && (
+          <MenuItem onClick={handleChangeStatus}>Change Status</MenuItem>
+        )}
+        {userPermissions.canManage && (
+          <MenuItem
+            onClick={handleDeleteClick}
+            className="danger"
+          >Delete User</MenuItem>
+        )}
       </Menu>
 
       {/* Status Change Confirmation Dialog */}

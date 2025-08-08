@@ -20,7 +20,7 @@ export const ConnectIntegrationButton: React.FC<ConnectIntegrationButtonProps> =
             await integrationApp.open({ onClose })
         } catch (err) {
             console.error('🔴 Failed to open Integration UI:', err)
-            alert('Could not open integration. Please try again.')
+            // alert('Could not open integration. Please try again.')
         }
     }
 

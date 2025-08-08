@@ -33,6 +33,16 @@ export const authApi = apiSlice.injectEndpoints({
                 };
             },
             invalidatesTags: ["Auth", "User"],
+            // Automatically refresh user data after login
+            onQueryStarted: async (_, { dispatch, queryFulfilled }) => {
+                try {
+                    await queryFulfilled;
+                    // Force refetch of /me after successful login
+                    dispatch(authApi.util.invalidateTags(['User']));
+                } catch {
+                    // Login failed, no need to fetch user data
+                }
+            },
         }),
 
         register: builder.mutation<
