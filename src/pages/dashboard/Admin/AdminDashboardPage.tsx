@@ -40,15 +40,15 @@ export default function AdminDashboardPage() {
 
   return (
     <>
-      <div className="flex items-center pb-4">
-        <h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">Admin Dashboard</h2>
+      <div className="flex flex-wrap gap-3 items-center pb-4">
+        <h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] lg:text-[28px] leading-[26px] md:leading-[28px] lg::leading-[32px] font-semibold pr-4">Admin Dashboard</h2>
         {/* <div className="ml-auto"></div> */}
       </div>
 
-      <div className="py-4">
+      <div className="py-4 hidden sm:block">
         <div className="flex flex-wrap -m-2">
           {stats.map(({ icon, label, value }) => (
-            <div key={label} className="w-1/4 p-2 flex flex-col">
+            <div key={label} className="sm:w-1/3 md:w-1/2 lg:w-1/4 p-2 flex flex-col">
               <div className="card-box">
                 <span className="icon">{icon}</span>
                 <Box>
@@ -64,8 +64,8 @@ export default function AdminDashboardPage() {
       </div>
 
       <div className="wh-box mt-4">
-        {/* <h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-3">Admin Dashboard</h3> */}
-      {/* User table */}
+        <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold mb-3">Admin Dashboard</h3>
+        {/* User table */}
         <TableContainer>
           <Table>
             <TableHead>
@@ -84,7 +84,7 @@ export default function AdminDashboardPage() {
                   <TableCell className="!align-middle">{u.email}</TableCell>
                   <TableCell className="!align-middle">{u.title}</TableCell>
                   <TableCell className="!align-middle">
-                    <Chip label={u.status} color="success" size="small"/>
+                    <Chip label={u.status} color="success" size="small" />
                   </TableCell>
                   <TableCell className="!align-middle">
                     <span className="inline-flex items-center font-semibold text-brand-700">

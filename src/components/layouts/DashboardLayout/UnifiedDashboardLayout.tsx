@@ -98,8 +98,8 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                             <button key={text}
                                 onClick={() => navigate(to)}
                                 className={`flex w-full items-center px-3 py-2 min-h-10 rounded-[6px] text-sm font-medium transition duration-300 cursor-pointer outline-none ${location.pathname === to
-                                        ? "bg-gray-50 dark:bg-gray-800 text-foreground"
-                                        : "text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800"
+                                    ? "bg-gray-50 dark:bg-gray-800 text-foreground"
+                                    : "text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800"
                                     }`}
                             >
                                 {icon}
