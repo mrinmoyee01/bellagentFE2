@@ -153,5 +153,14 @@ export const PERMISSION_SLUGS = {
   PROFILE: {
     VIEW: "view-profile",
     MANAGE: "manage-profile"
-  }
+  },
+  HELP_CENTER_SUBSCRIBER: {
+    VIEW: "view-help-center",
+    MANAGE: "manage-help-center"
+  },
+  HELP_CENTER_ADMIN: {
+    VIEW: "view-admin-help-center",
+    MANAGE: "manage-admin-help-center"
+  },
+
 } as const;

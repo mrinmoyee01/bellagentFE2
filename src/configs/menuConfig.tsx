@@ -31,6 +31,7 @@ const unifiedMenuList: MenuConfig[] = [
         to: "/dashboard/roles",
         permissions: [PERMISSION_SLUGS.ROLES.VIEW, PERMISSION_SLUGS.ROLES.MANAGE]
     },
+
     {
         text: "User Subscription",
         icon: <UserCheck size={20} />,
@@ -73,6 +74,18 @@ const unifiedMenuList: MenuConfig[] = [
             PERMISSION_SLUGS.SUBSCRIBER_SETTINGS.VIEW,
             PERMISSION_SLUGS.SUBSCRIBER_SETTINGS.MANAGE
         ]
+    },
+    {
+        text: "Help Center",
+        icon: <ShieldCheck size={20} />,
+        to: "/dashboard/help-center",
+        permissions: [PERMISSION_SLUGS.HELP_CENTER_SUBSCRIBER.VIEW, PERMISSION_SLUGS.HELP_CENTER_SUBSCRIBER.MANAGE]
+    },
+    {
+        text: "Need Help",
+        icon: <ShieldCheck size={20} />,
+        to: "/dashboard/need-help",
+        permissions: [PERMISSION_SLUGS.HELP_CENTER_ADMIN.VIEW, PERMISSION_SLUGS.HELP_CENTER_ADMIN.MANAGE]
     },
 ];
 
