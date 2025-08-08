@@ -196,7 +196,7 @@ const AiAgentListPage = () => {
                                                                   className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
                                                               >
                                                                   <img
-                                                                      src="/images/icons/preview-icon.svg"
+                                                                      src="/images/icons/conversation-icon.svg"
                                                                       alt=""
                                                                       className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
                                                                   />
@@ -210,7 +210,7 @@ const AiAgentListPage = () => {
                                                                   className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
                                                               >
                                                                   <img
-                                                                      src="/images/icons/preview-icon.svg"
+                                                                      src="/images/icons/conversation-icon.svg"
                                                                       alt=""
                                                                       className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
                                                                   />

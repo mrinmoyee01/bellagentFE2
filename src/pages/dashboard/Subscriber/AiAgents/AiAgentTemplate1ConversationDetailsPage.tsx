@@ -234,13 +234,13 @@ const AiAgentTemplate1ConversationDetailsPage: React.FC = () => {
                         <h3 className="text-gray-900 dark:text-white text-[18px] leading-[22px] font-semibold mb-5">Action</h3>
                         <div>
                             <button
-                                className="w-full flex items-center gap-3 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white border border-[#DEDEDE] dark:border-gray-600 rounded-[10px] px-5 py-2 text-[18px] leading-[22px] font-semibold min-h-12 mt-4 [&:first-child]:mt-0 cursor-pointer transition-all duration-400 dark:[&>img]:filter dark:[&>img]:brightness-0 dark:[&>img]:invert"
+                                className="w-full flex items-center gap-3 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white border border-[#DEDEDE] dark:border-gray-600 rounded-[10px] px-5 py-2 text-[18px] leading-[22px] font-semibold min-h-12 mt-4 [&:first-child]:mt-0 cursor-pointer transition-all duration-400 dark:[&>img]:filter dark:[&>img]:brightness-0 dark:[&>img]:invert outline-none"
                                 onClick={() => handleView(agentId || '')}
                             >
                                 <img src="/images/icons/view-agent.svg" alt="" className="h-5 w-auto"/> View Agent
                             </button>
                             <button
-                                className="w-full flex items-center gap-3 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white border border-[#DEDEDE] dark:border-gray-600 rounded-[10px] px-5 py-2 text-[18px] leading-[22px] font-semibold min-h-12 mt-4 [&:first-child]:mt-0 cursor-pointer transition-all duration-400 dark:[&>img]:filter dark:[&>img]:brightness-0 dark:[&>img]:invert"
+                                className="w-full flex items-center gap-3 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white border border-[#DEDEDE] dark:border-gray-600 rounded-[10px] px-5 py-2 text-[18px] leading-[22px] font-semibold min-h-12 mt-4 [&:first-child]:mt-0 cursor-pointer transition-all duration-400 dark:[&>img]:filter dark:[&>img]:brightness-0 dark:[&>img]:invert outline-none"
                                 onClick={handleExportCSV}
                             >
                                 <img src="/images/icons/view-agent.svg" alt="" className="h-5 w-auto"/> Export Conversation
