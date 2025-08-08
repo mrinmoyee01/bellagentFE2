@@ -14,7 +14,6 @@ export const UnifiedDashboardOutlet = () => {
     const user = useSelector((state: RootState) => state.auth.user);
     // const isAuthenticated = useSelector((state: RootState) => state.auth.isAuthenticated);
     const [isReady, setIsReady] = useState(false);
-    const [hasStoredAuth, setHasStoredAuth] = useState(false);
     const redirectingRef = useRef(false);
 
     // Check localStorage for auth data on mount
@@ -26,14 +25,10 @@ export const UnifiedDashboardOutlet = () => {
             try {
                 const parsedUser = JSON.parse(storedUser);
                 dispatch(setUser({ user: parsedUser, token: storedToken }));
-                setHasStoredAuth(true);
-            } catch (e) {
+            } catch {
                 localStorage.removeItem('bellagent_token');
                 localStorage.removeItem('bellagent_user');
-                setHasStoredAuth(false);
             }
-        } else {
-            setHasStoredAuth(!!token);
         }
     }, [token, dispatch]);
 

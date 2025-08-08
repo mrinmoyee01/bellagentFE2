@@ -54,6 +54,14 @@ const MyProfilePage = () => {
   const [profilePicture, setProfilePicture] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Initialize profile picture from localStorage
+  React.useEffect(() => {
+    const savedPicture = localStorage.getItem('profile_picture');
+    if (savedPicture) {
+      setProfilePicture(savedPicture);
+    }
+  }, []);
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
@@ -82,14 +90,6 @@ const MyProfilePage = () => {
   }
 
   const user: UserProfile = response.data;
-
-  // Initialize profile picture from localStorage
-  React.useEffect(() => {
-    const savedPicture = localStorage.getItem('profile_picture');
-    if (savedPicture) {
-      setProfilePicture(savedPicture);
-    }
-  }, []);
 
   // Additional safety check - redirect if user doesn't have view permission
   if (!hasPermission(PERMISSION_SLUGS.PROFILE.VIEW) && !hasPermission(PERMISSION_SLUGS.PROFILE.MANAGE)) {

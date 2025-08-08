@@ -40,7 +40,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
     }, [hasPermission, hasAnyPermission]);
 
     const handleLogout = async () => {
-        await performLogout(dispatch);
+        await performLogout(dispatch, navigate);
     };
 
     const open = Boolean(anchorEl);
