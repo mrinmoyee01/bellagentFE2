@@ -45,12 +45,12 @@ const salesforceSchema = z.object({
     // fieldType: z.enum(["Text", "Number", "Checkbox"], {
     //     errorMap: () => ({ message: "Field type is required" }),
     // }),
-    // type: z.enum(["text", "number", "boolean"], {
-    //     errorMap: () => ({ message: "Type is required" }),
-    // }),
-    // fieldType: z.enum(["string", "number", "boolean"], {
-    //     errorMap: () => ({ message: "Field type is required" }),
-    // }),
+    type: z.enum(["text", "number", "boolean"], {
+        errorMap: () => ({ message: "Type is required" }),
+    }),
+    fieldType: z.enum(["string", "number", "boolean"], {
+        errorMap: () => ({ message: "Field type is required" }),
+    }),
     description: z.string().optional(), // Made optional
     length: z
         .number({ invalid_type_error: "Length must be a number" })
@@ -123,7 +123,8 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, dat
         resolver: zodResolver(schema as any),
         defaultValues: {
             type: "string" as any,
-            fieldType: (isHubspot || isSalesforce ? "text" : "string") as any,
+            // fieldType: (isHubspot || isSalesforce ? "text" : "string") as any,
+            fieldType: (isHubspot ? "text" : "string") as any,
             data_type: "text" as any,
             length: 50,
         },
@@ -146,6 +147,14 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, dat
             setValue("api_name", slugifiedKey);
         }
     }, [fieldLabelValue, isZoho, setValue]);
+
+    useEffect(() => {
+        if (isSalesforce) {
+            // force-set with any to bypass intersection literal type errors
+            (setValue as any)("type", "text", { shouldValidate: false, shouldDirty: false });
+            (setValue as any)("fieldType", "string", { shouldValidate: false, shouldDirty: false });
+        }
+    }, [isSalesforce]);
 
     const callSetupApi = async () => {
         if (!customerToken) throw new Error("Customer token not available");
