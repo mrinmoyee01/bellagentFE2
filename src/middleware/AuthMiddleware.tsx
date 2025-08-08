@@ -2,6 +2,7 @@ import { Navigate, Outlet } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { useMemo } from "react";
 import { jwtDecode } from "jwt-decode";
+
 import type { RootState } from "@/store/store";
 import { pagePaths } from "@/configs/pagePaths.ts";
 import { performLogout } from "@/store/authHelpers";

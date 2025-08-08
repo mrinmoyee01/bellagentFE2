@@ -1,6 +1,7 @@
 import { Navigate, Outlet } from "react-router-dom";
-import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import type { ReactNode } from "react";
+
+import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 
 interface PermissionMiddlewareProps {
     permission?: string;

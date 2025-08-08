@@ -2,14 +2,15 @@ import * as React from "react";
 import { type ReactNode, useMemo } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
+import { LinearProgress } from "@mui/material";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+
 import unifiedMenuList from "@/configs/menuConfig";
 import type { RootState } from "@/store/store";
 import { performLogout } from "@/store/authHelpers";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
-import { LinearProgress } from "@mui/material";
-import Menu from "@mui/material/Menu";
-import MenuItem from "@mui/material/MenuItem";
 interface UnifiedDashboardLayoutProps {
     children: ReactNode;
     title?: string;

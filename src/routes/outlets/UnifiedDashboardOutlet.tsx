@@ -1,6 +1,7 @@
 import { Outlet, useNavigate } from 'react-router-dom';
 import { useEffect, useState, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
+
 import { useGetMeQuery } from '@/store/api/authApi';
 import { setUser } from '@/store/slices/authSlice';
 import type { RootState } from "@/store/store.ts";

@@ -1,6 +1,7 @@
 import { useSelector } from "react-redux";
-import type { RootState } from "@/store/store";
 import { useMemo } from "react";
+
+import type { RootState } from "@/store/store";
 
 interface Permission {
   id: string;

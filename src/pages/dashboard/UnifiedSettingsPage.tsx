@@ -1,5 +1,6 @@
-import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import { lazy, Suspense } from "react";
+
+import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
 
 // Lazy load the settings components

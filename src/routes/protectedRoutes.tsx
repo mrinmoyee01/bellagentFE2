@@ -1,4 +1,6 @@
 import { Navigate, type RouteObject } from "react-router-dom";
+import type { JSX } from "react";
+
 import AuthMiddleware from "@/middleware/AuthMiddleware.tsx";
 import PermissionMiddleware from "@/middleware/PermissionMiddleware.tsx";
 import { lazyLoader } from "@/hocs/lazyLoader.tsx";
@@ -7,7 +9,6 @@ import { UnifiedDashboardOutlet } from "@/routes/outlets/UnifiedDashboardOutlet.
 import { pagePaths } from "@/configs/pagePaths.ts";
 import { withPageMeta } from "@/hocs/withPageMeta";
 import { PROTECTED_PAGE_META } from "@/configs/meta.ts";
-import type { JSX } from "react";
 import CompleteProfileWizard from "@/pages/dashboard/Subscriber/CompleteProfilePage";
 import { ProfileCompletionCheck } from "@/middleware/ProfileCompletionCheck";
 import AddAiAgentDeploymentPage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentDeploymentPage";

@@ -1,5 +1,6 @@
-import type { typeUserRole } from "@/helpers/constants.ts";
 import type { iAiTask, iIndustry, iJobCategory, iJobRole } from "./masterDataTypes";
+
+import type { typeUserRole } from "@/helpers/constants.ts";
 
 export interface iUser {
     sub?: string;

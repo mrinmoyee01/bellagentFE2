@@ -1,7 +1,8 @@
 import { useSelector, useDispatch } from "react-redux";
+import { Link, useNavigate } from "react-router-dom";
+
 import type { RootState } from "@/store/store";
 import { performLogout } from "@/store/authHelpers";
-import { Link, useNavigate } from "react-router-dom";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2.tsx";
 import { pagePaths } from "@/configs/pagePaths";
 
