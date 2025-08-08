@@ -20,7 +20,9 @@ export interface InboundListParams {
     limit?: number;
     agentId?: string;
     status?: "success" | "fallback";
-    transferToHuman?: boolean;
+    isCalendyLinkShared: boolean;
+    isConversationEnd: boolean;
+    isCrmSyncSkip: boolean;
 }
 
 export interface InboundListResponse {
@@ -35,7 +37,9 @@ export interface ConversationItem {
     sendBy: "user" | "system";
     message: string;
     status: string;
-    transferToHuman: boolean;
+    isCalendyLinkShared: boolean;
+    isConversationEnd: boolean;
+    isCrmSyncSkip: boolean;
     createdAt: string;
 }
 
@@ -43,17 +47,17 @@ export interface PaginatedConversations {
     total: number;
     page: number;
     limit: number;
-    items: ConversationItem[];
+    data: ConversationItem[];
 }
 
 // ── Endpoint ────────────────────────────────────────────────────────────────────
 export const inboundApi = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
         listInboundConversations: builder.query<InboundListResponse, InboundListParams>({
-            query: ({ page = 1, limit = 10, agentId, status, transferToHuman }) => ({
+            query: ({ page = 1, limit = 10, agentId, status, isCalendyLinkShared, isConversationEnd, isCrmSyncSkip }) => ({
                 url: `/template-engine/inbound-messages`,
                 method: "GET",
-                params: { page, limit, agentId, status, transferToHuman },
+                params: { page, limit, agentId, status, isCalendyLinkShared, isConversationEnd, isCrmSyncSkip },
             }),
             transformResponse: (res: ApiResponse<InboundListResponse>) => {
                 if (!res.success) throw new Error(res.message);
@@ -66,19 +70,22 @@ export const inboundApi = apiSlice.injectEndpoints({
         listInboundConversationHistory: builder.query<
             PaginatedConversations,
             {
-                messageId: string;
+                inboundMessageId: string;
                 page?: number;
                 limit?: number;
                 search?: string;
             }
         >({
-            query: ({ messageId, page = 1, limit = 10, search }) => {
+            query: ({ inboundMessageId, page = 1, limit = 10, search }) => {
                 const params = new URLSearchParams();
+                params.set("inboundMessageId", inboundMessageId);
+                params.set("sortBy", "createdAt");
                 params.set("page", String(page));
                 params.set("limit", String(limit));
                 if (search) params.set("search", search);
+
                 return {
-                    url: `/template-engine/inbound/${messageId}/conversations?${params}`,
+                    url: `/template-engine/inbound-message-conversations?${params.toString()}`,
                     method: "GET",
                     skipToast: true,
                 };
@@ -87,7 +94,9 @@ export const inboundApi = apiSlice.injectEndpoints({
                 if (!res.success) throw new Error(res.message);
                 return res.data;
             },
-            providesTags: (_result, _error, { messageId }) => [{ type: "Conversations" as const, id: messageId }],
+            providesTags: (_result, _error, { inboundMessageId }) => [
+                { type: "Conversations" as const, id: inboundMessageId },
+            ],
         }),
     }),
 });

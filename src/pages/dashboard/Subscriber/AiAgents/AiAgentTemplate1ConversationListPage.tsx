@@ -38,9 +38,13 @@ const AiAgentTemplate1ConversationListPage: React.FC = () => {
         setAnchorEls((prev) => ({ ...prev, [id]: null }));
     };
 
-    const handleDetails = (id: string) => {
-        navigate(pagePaths.aiAgent.conversationDetails(agentId!, id));
-        handleMenuClose(id);
+    const handleDetails = (item: any) => {
+        // navigate(pagePaths.aiAgent.template1_conversationDetails(agentId!, id));
+         navigate(
+            pagePaths.aiAgent.template1_conversationDetails(agentId!, item.id),
+            { state: { agent: item.agent, createdAt: item.createdAt } }
+        );
+        handleMenuClose(item.id);
     };
 
     const { data, isLoading, isError } = useListInboundConversationsQuery({
@@ -48,7 +52,9 @@ const AiAgentTemplate1ConversationListPage: React.FC = () => {
         limit,
         agentId,
         status: undefined,
-        transferToHuman: undefined,
+        isCalendyLinkShared: false,
+        isConversationEnd: false,
+        isCrmSyncSkip: false,
     });
 
     if (isLoading) {
@@ -131,7 +137,7 @@ const AiAgentTemplate1ConversationListPage: React.FC = () => {
                                             anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
                                             transformOrigin={{ vertical: "top", horizontal: "right" }}
                                         >
-                                            <MenuItem onClick={() => handleDetails(msg.id)}>Details</MenuItem>
+                                            <MenuItem onClick={() => handleDetails(msg)}>Details</MenuItem>
                                         </Menu>
                                     </TableCell>
                                 </TableRow>
