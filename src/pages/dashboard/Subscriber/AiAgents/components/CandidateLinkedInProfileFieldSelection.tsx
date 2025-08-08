@@ -12,6 +12,7 @@ import {
 import { useForm, Controller, type SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
+import type { FC } from 'react';
 
 
 export interface FieldOption {
@@ -130,7 +131,7 @@ const formSchema = z
 
 type FormValues = z.infer<typeof formSchema>;
 
-export const CandidateLinkedInProfileFieldSelection: React.FC<ModalProps> = ({
+export const CandidateLinkedInProfileFieldSelection: FC<ModalProps> = ({
     open,
     onClose,
     onSubmit,

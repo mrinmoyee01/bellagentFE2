@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/libs/supabaseClient.ts";
 import { useDispatch } from "react-redux";
-import { setUser } from "@/store/slices/authSlice";
 import { useNavigate } from "react-router-dom";
+
+import { supabase } from "@/libs/supabaseClient.ts";
+import { setUser } from "@/store/slices/authSlice";
 import { pagePaths } from "@/configs/pagePaths";
 import type { iUser } from "@/types/authTypes";
 import { type typeUserRole, USER_ROLES } from "@/helpers/constants";
@@ -44,7 +45,6 @@ const AuthVerifyEmailPage = () => {
                 return;
             }
 
-            console.log('session =>', {session});
 
             const supUser = session.user;
             const metadata = supUser.user_metadata as Record<string, any> | undefined;

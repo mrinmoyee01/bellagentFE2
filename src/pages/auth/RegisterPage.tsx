@@ -1,15 +1,15 @@
-import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2.tsx";
-
 import { Link, useNavigate } from "react-router-dom";
-import { CustomInput } from "@/components";
 import { z } from "zod";
-import { pagePaths } from "@/configs/pagePaths";
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FormProvider, useForm, } from 'react-hook-form';
+import Slider from "react-slick";
+
+import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2.tsx";
+import { CustomInput } from "@/components";
+import { pagePaths } from "@/configs/pagePaths";
 import { useRegisterMutation } from '@/store/api/authApi';
 import { signInWithGoogle } from "@/libs/supabase/auth";
 
-import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 

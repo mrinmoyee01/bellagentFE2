@@ -1,7 +1,9 @@
 import { useNavigate, useParams, } from "react-router-dom";
-import { usePublishAiAgentMutation, } from "@/store/api/aiAgentApi";
 import { useState } from "react";
+
 import DeploySuccessModal from "./components/DeploySuccessModal";
+
+import { usePublishAiAgentMutation, } from "@/store/api/aiAgentApi";
 import { pagePaths } from "@/configs/pagePaths";
 // import { pagePaths } from "@/configs/pagePaths";
 

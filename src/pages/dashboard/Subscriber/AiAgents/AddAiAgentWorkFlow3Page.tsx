@@ -2,15 +2,31 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { applyNodeChanges, ReactFlowProvider } from "@xyflow/react";
 import type { Node } from "@xyflow/react";
+
 import "@xyflow/react/dist/style.css";
 import "intro.js/introjs.css";
-import { pagePaths } from "@/configs/pagePaths";
 import type { Connection, Integration } from "@integration-app/sdk";
 import { IntegrationAppClient } from "@integration-app/sdk";
+import introJs from "intro.js";
+import { toast } from "react-toastify";
+import { useLocation } from "react-router-dom";
+
+import { EnrichWithLinkedInInsightTableModal } from "./components/EnrichWithLinkedInInsightTableModal";
+import { LeadPreviewModal } from "./components/LeadPreviewModal";
+import { MannualEntryModal } from "./components/MannualEntryModal";
+import { PasteLinkModal } from "./components/PasteLinkModal";
+import UploadGoogleSheet from "./components/UploadGoogleSheet";
+import CandidateLinkedInProfileFieldSelection, { type FieldOption } from "./components/CandidateLinkedInProfileFieldSelection";
+import CompanyLinkedInProfileFieldSelection from "./components/CompanyLinkedInProfileFieldSelection";
+import DataProcessingLoaderModal from "./components/DataProcessingLoaderModal";
+import UseCaseModal from "./components/UseCaseModal";
+import GeneratePromptModal from "./components/GeneratePromptModal";
+import MapCrmModal3 from "./components/MapCrmModal3";
+
+import { pagePaths } from "@/configs/pagePaths";
 import { AutomateCrmDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateCrmDialog.tsx";
 import { DagEngineCore } from "@/pages/dashboard/Subscriber/AiAgents/components/DagEngineCore.tsx";
 import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
-import introJs from "intro.js";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 import { useGenerateCustomerTokenMutation, useInitiateCrmSyncMutation, useGetCrmSyncResultQuery } from "@/store/api/integrationAppApi";
 import {
@@ -20,21 +36,9 @@ import {
     useUpdateAgentNodeMutation,
 } from "@/store/api/agentNodeApi";
 import { NODE_STATUS } from "@/helpers/constants";
-import { EnrichWithLinkedInInsightTableModal } from "./components/EnrichWithLinkedInInsightTableModal";
-import { LeadPreviewModal } from "./components/LeadPreviewModal";
-import { MannualEntryModal } from "./components/MannualEntryModal";
-import { PasteLinkModal } from "./components/PasteLinkModal";
-import UploadGoogleSheet from "./components/UploadGoogleSheet";
 import { useCheckAnalyzeCompaniesLeadStatusQuery, type LeadData } from "@/store/api/aiApis";
-import CandidateLinkedInProfileFieldSelection, { type FieldOption } from "./components/CandidateLinkedInProfileFieldSelection";
-import CompanyLinkedInProfileFieldSelection from "./components/CompanyLinkedInProfileFieldSelection";
-import DataProcessingLoaderModal from "./components/DataProcessingLoaderModal";
-import { toast } from "react-toastify";
-import UseCaseModal from "./components/UseCaseModal";
-import GeneratePromptModal from "./components/GeneratePromptModal";
-import { useLocation } from "react-router-dom";
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
-import MapCrmModal3 from "./components/MapCrmModal3";
+
 
 const ALL_MODAL_TYPES = {
     USE_CASE: "USE_CASE",
@@ -245,7 +249,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
     const onNodesChange = useCallback((changes: any) => setNodes((nds) => applyNodeChanges(changes, nds)), []);
 
-    const handleStart = () => {};
+    const handleStart = () => { };
 
     const loadChannels = useCallback(async () => {
         try {
@@ -316,7 +320,7 @@ const AddAiAgentWorkFlow3Page = () => {
     }, [syncResult]);
 
     useEffect(() => {
-        let intervalId: NodeJS.Timeout;
+        let intervalId: ReturnType<typeof setInterval>;
         if (modal.type === ALL_MODAL_TYPES.PROGRESS_LOADER && taskId) {
             intervalId = setInterval(async () => {
                 const statusRes = await checkStatus().unwrap();
@@ -358,7 +362,7 @@ const AddAiAgentWorkFlow3Page = () => {
     }, [modal.type, taskId]);
 
     useEffect(() => {
-        let intervalId: NodeJS.Timeout;
+        let intervalId: ReturnType<typeof setInterval>;
 
         if (modal.type === ALL_MODAL_TYPES.PROGRESS_LOADER && nodeRunId) {
             intervalId = setInterval(async () => {
@@ -412,7 +416,7 @@ const AddAiAgentWorkFlow3Page = () => {
     }, [modal.type, nodeRunId]);
 
     useEffect(() => {
-        let intervalId: NodeJS.Timeout;
+        let intervalId: ReturnType<typeof setInterval>;
 
         if (modal.type === ALL_MODAL_TYPES.PROGRESS_LOADER && aiDataSyncRunId) {
             intervalId = setInterval(async () => {
@@ -636,12 +640,12 @@ const AddAiAgentWorkFlow3Page = () => {
             current.map((node) =>
                 node.id === "1"
                     ? {
-                          ...node,
-                          data: {
-                              ...node.data,
-                              dropdownOptions: isEdit ? ALL_DROPDOWN_OPTIONS.filter((o) => o.key === sourceModal) : ALL_DROPDOWN_OPTIONS,
-                          },
-                      }
+                        ...node,
+                        data: {
+                            ...node.data,
+                            dropdownOptions: isEdit ? ALL_DROPDOWN_OPTIONS.filter((o) => o.key === sourceModal) : ALL_DROPDOWN_OPTIONS,
+                        },
+                    }
                     : node
             )
         );
@@ -1168,7 +1172,7 @@ const AddAiAgentWorkFlow3Page = () => {
                 />
             )}
 
-            <DataProcessingLoaderModal open={modal.type === ALL_MODAL_TYPES.PROGRESS_LOADER} onClose={() => {}} progress={taskProgress} />
+            <DataProcessingLoaderModal open={modal.type === ALL_MODAL_TYPES.PROGRESS_LOADER} onClose={() => { }} progress={taskProgress} />
         </ReactFlowProvider>
     );
 };

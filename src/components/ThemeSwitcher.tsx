@@ -1,3 +1,6 @@
+import { Laptop, Moon, Sun } from "lucide-react";
+import { useEffect } from "react";
+
 import { ReactButton } from "@/components/ui/ReactButton.tsx";
 import {
     ReactDropdownMenu,
@@ -6,10 +9,9 @@ import {
     DropdownMenuRadioItem,
     DropdownMenuTrigger,
 } from "@/components/ui/ReactDropdownMenu.tsx";
-import { Laptop, Moon, Sun } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme.tsx";
 import type {ThemeType} from "@/contexts/ThemeContext.tsx";
-import { useEffect } from "react";
+
 
 const ICON_SIZE = 16;
 

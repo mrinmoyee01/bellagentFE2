@@ -87,7 +87,7 @@ export const AutomateRecordDialog: React.FC<AutomateRecordDialogProps> = ({
                 component="span"
                 className="text-gray-700 dark:text-gray-200 text-sm font-semibold py-1.5 pr-2"
               >
-                Summary of the lead's message
+                {`Summary of the lead's message`}
               </Typography>
               <Typography component="span" className="text-gray-700 dark:text-gray-300 text-md">
                 {summary}

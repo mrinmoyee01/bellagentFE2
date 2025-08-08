@@ -2,17 +2,20 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { applyNodeChanges, ReactFlowProvider } from "@xyflow/react";
 import type { Node } from "@xyflow/react";
+
 import "@xyflow/react/dist/style.css";
 import "intro.js/introjs.css";
-import { DagEngineCore } from "@/pages/dashboard/Subscriber/AiAgents/components/DagEngineCore.tsx";
-import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
 import introJs from "intro.js";
-import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
-import DataProcessingLoaderModal from "./components/DataProcessingLoaderModal";
 import { toast } from "react-toastify";
+
+import DataProcessingLoaderModal from "./components/DataProcessingLoaderModal";
 import CreateKnowledgeBase from "./components/CreateKnowledgeBase";
 import InstructAgentModal from "./components/InstructAgentModal";
 import { WebhookListenerModal } from "./components/WebhookListenerModal";
+
+import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
+import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
+import { DagEngineCore } from "@/pages/dashboard/Subscriber/AiAgents/components/DagEngineCore.tsx";
 import { NODE_STATUS } from "@/helpers/constants";
 import { useCreateAgentNodeMutation, useGetAllNodesForAgentQuery, useUpdateAgentNodeMutation } from "@/store/api/agentNodeApi";
 import { pagePaths } from "@/configs/pagePaths";

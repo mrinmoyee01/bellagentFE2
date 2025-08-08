@@ -1,6 +1,7 @@
-import type { CustomModalProps } from "@/types"
 import { Dialog, DialogContent, DialogTitle } from "@mui/material"
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ChangeEvent, type FC } from "react";
+
+import type { CustomModalProps } from "@/types"
 const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2 MB
 interface CustomProps extends CustomModalProps {
     onFileSelect: (file: File) => void;
@@ -9,7 +10,7 @@ interface CustomProps extends CustomModalProps {
     selectedAvatar: string;
 }
 
-const AiAgentAddImageModal: React.FC<CustomProps> = (props) => {
+const AiAgentAddImageModal: FC<CustomProps> = (props) => {
     const { open, onClose, onFileSelect, onAvatarSelect, avatarList, selectedAvatar } = props
     const [selected, setSelected] = useState<string>(selectedAvatar);
     const [uploadError, setUploadError] = useState<string | null>(null);
@@ -21,7 +22,7 @@ const AiAgentAddImageModal: React.FC<CustomProps> = (props) => {
         }
     }, [open, selectedAvatar]);
 
-    const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileUpload = (e: ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
 

@@ -1,7 +1,5 @@
 import { useState } from 'react';
-import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import { Dialog, DialogTitle, DialogContent, Select, MenuItem, LinearProgress, } from '@mui/material';
-
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
@@ -9,21 +7,23 @@ import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 
+import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
+
 function createData(
     srNo: string,
     companyName: string,
     url: string,
 ) {
-  return { srNo, companyName, url };
+    return { srNo, companyName, url };
 }
 
 const rows = [
-  createData( '01', 'Dummy Company Name 1', 'https:/dummyna...'),
-  createData( '02', 'Dummy Company Name 2', 'https:/dummyna...'),
-  createData( '03', 'Dummy Company Name 3', 'https:/dummyna...'),
-  createData( '04', 'Dummy Company Name 4', 'https:/dummyna...'),
-  createData( '05', 'Dummy Company Name 5', 'https:/dummyna...'),
-  createData( '06', 'Dummy Company Name 6', 'https:/dummyna...'),
+    createData('01', 'Dummy Company Name 1', 'https:/dummyna...'),
+    createData('02', 'Dummy Company Name 2', 'https:/dummyna...'),
+    createData('03', 'Dummy Company Name 3', 'https:/dummyna...'),
+    createData('04', 'Dummy Company Name 4', 'https:/dummyna...'),
+    createData('05', 'Dummy Company Name 5', 'https:/dummyna...'),
+    createData('06', 'Dummy Company Name 6', 'https:/dummyna...'),
 ];
 
 
@@ -63,10 +63,10 @@ Please analyze the following message and determine the sender's intent, interest
 
     const [chooseCRMopen, chooseCRMDialogOpen] = useState(false);
     const chooseCRMDialogClose = () => chooseCRMDialogOpen(false);
-    
+
     const [googleSheetopen, googleSheetDialogOpen] = useState(false);
     const googleSheetDialogClose = () => googleSheetDialogOpen(false);
-    
+
     const [pastLinkopen, pastLinkDialogOpen] = useState(false);
     const pastLinkDialogClose = () => pastLinkDialogOpen(false);
 
@@ -88,7 +88,7 @@ Please analyze the following message and determine the sender's intent, interest
     const [documentUploadingOpen, documentUploadingDialogOpen] = useState(false);
     const documentUploadingDialogClose = () => documentUploadingDialogOpen(false);
 
-    
+
 
     return (
         <>
@@ -146,7 +146,7 @@ Please analyze the following message and determine the sender's intent, interest
                     <div className="block mt-auto pt-3">
                         <div className="bg-gray-100 dark:bg-[var(--gray-800)] p-4 -mx-4">
                             <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">Credit Usage</span>
-                            <LinearProgress 
+                            <LinearProgress
                                 variant="determinate"
                                 value={Number(100)}
                                 className="
@@ -172,7 +172,7 @@ Please analyze the following message and determine the sender's intent, interest
                             <span className="text-sm font-medium transition-opacity duration-300 pl-2.5">Need Help?</span>
                         </a>
 
-                        
+
 
                         <div className="flex items-center border border-gray-200 dark:border-gray-500 rounded rounded-[12px] p-3 mt-4">
                             <div className="d-inline-block relative min-w-10 h-10">
@@ -351,7 +351,7 @@ Please analyze the following message and determine the sender's intent, interest
                     </div> */}
                     <div className="mb-4">
                         <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Questions</label>
-                        <div className="flex flex-wrap flex-col lg:flex-row w-full border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">                            
+                        <div className="flex flex-wrap flex-col lg:flex-row w-full border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                             <div className="w-[calc(100%-24px)] lg:w-96 bg-gray-100 border-1 border-gray-300 rounded-[10px] px-6 py-4 m-3 lg:order-2">
                                 <ul className="flex flex-col gap-1.5 text-gray-500 text-sm list-disc list-inside tracking-wide">
                                     <li>What is your current budget range?</li>
@@ -382,13 +382,13 @@ Please analyze the following message and determine the sender's intent, interest
                             <div className="mb-4 last:mb-0">
                                 <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Positive</label>
                                 <div contentEditable className="w-full h-24 px-4 py-2 pr-10 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 overflow-auto">
-                                    "Prioritize leads mentioning pricing."
+                                    {`"Prioritize leads mentioning pricing."`}
                                 </div>
                             </div>
                             <div className="mb-4 last:mb-0">
                                 <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Negative </label>
                                 <div contentEditable className="w-full h-24 px-4 py-2 pr-10 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 overflow-auto">
-                                    "Ignore messages that are greetings or casual inquiries."<br /><br />
+                                    {`"Ignore messages that are greetings or casual inquiries."`}<br /><br />
 
                                     When the user inputs positive or negative scenarios, the system should validate and save these entries for use during lead analysis.
                                 </div>
@@ -589,7 +589,7 @@ Please analyze the following message and determine the sender's intent, interest
                         <div className="flex gap-3 items-start py-3.5 border-b-1 border-b-gray-200 dark:border-b-gray-700">
                             <div className="inline-flex w-[60%]">
                                 <span className="inline-flex flex-wrap align-start text-gray-700 dark:text-white text-sm font-semibold pt-3">
-                                    <span className="mr-1">Summary of the lead's message</span>
+                                    <span className="mr-1">{`Summary of the lead's message`}</span>
                                     <span className="text-gray-500 dark:text-gray-300 font-normal break-all">http://localhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/designlocalhost:5173/auth/design</span>
                                 </span>
                             </div>
@@ -767,16 +767,16 @@ Please analyze the following message and determine the sender's intent, interest
                         <div className="w-1/2">
                             <button
                                 type="submit"
-                                className="w-full max-w-73 py-2 px-4 min-h-8 bg-[#E5DDFF] hover:bg-[#d7caff] [&.active]:bg-[var(--brand-600)] text-brand-600 [&.active]:text-white rounded-[8px] text-[11px] font-medium transition duration-300 cursor-pointer outline-none" 
+                                className="w-full max-w-73 py-2 px-4 min-h-8 bg-[#E5DDFF] hover:bg-[#d7caff] [&.active]:bg-[var(--brand-600)] text-brand-600 [&.active]:text-white rounded-[8px] text-[11px] font-medium transition duration-300 cursor-pointer outline-none"
                                 onClick={() => {
                                     pastLinkDialogOpen(true);
                                     googleSheetDialogClose();
-                                }}>Add all to prompt</button>                       
+                                }}>Add all to prompt</button>
                         </div>
                         <div className="w-1/2">
                             <button
                                 type="submit"
-                                className="w-full max-w-73 py-2 px-4 min-h-8 bg-[#E5DDFF] hover:bg-[#d7caff] [&.active]:bg-[var(--brand-600)] text-brand-600 [&.active]:text-white rounded-[8px] text-[11px] font-medium transition duration-300 cursor-pointer outline-none active" 
+                                className="w-full max-w-73 py-2 px-4 min-h-8 bg-[#E5DDFF] hover:bg-[#d7caff] [&.active]:bg-[var(--brand-600)] text-brand-600 [&.active]:text-white rounded-[8px] text-[11px] font-medium transition duration-300 cursor-pointer outline-none active"
                                 onClick={() => {
                                     pastLinkDialogOpen(true);
                                     googleSheetDialogClose();
@@ -785,19 +785,19 @@ Please analyze the following message and determine the sender's intent, interest
                     </div>
                     <div className="mb-4">
                         <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Prompt</label>
-                        <textarea placeholder="Enter your email" 
+                        <textarea placeholder="Enter your email"
                             className="w-full h-54 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-500 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none">
-                                You are an AI assistant that helps clean and prepare raw company data for enrichment. You will receive input data in the form of a spreadsheet or contact list. Your job is to: 1. Extract required field: "Company Name" 2. Normalize capitalization and spacing 3. Remove rows where "Company Name" is missing or empty 4. Deduplicate records using Company Name case-insensitive match 5. Ignore all extra columns Return only the cleaned list of valid company names
+                            {`You are an AI assistant that helps clean and prepare raw company data for enrichment. You will receive input data in the form of a spreadsheet or contact list. Your job is to: 1. Extract required field: "Company Name" 2. Normalize capitalization and spacing 3. Remove rows where "Company Name" is missing or empty 4. Deduplicate records using Company Name case-insensitive match 5. Ignore all extra columns Return only the cleaned list of valid company names`}
                         </textarea>
                     </div>
                     <div className="flex gap-4 items-center">
                         <div className="w-1/2">
-                            <span className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer" onClick={googleSheetDialogClose} >Cancel</span>                        
+                            <span className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer" onClick={googleSheetDialogClose} >Cancel</span>
                         </div>
                         <div className="w-1/2">
                             <button
                                 type="submit"
-                                className="w-full max-w-73 py-2 px-4 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] font-medium transition duration-300 cursor-pointer outline-none" 
+                                className="w-full max-w-73 py-2 px-4 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] font-medium transition duration-300 cursor-pointer outline-none"
                                 onClick={() => {
                                     pastLinkDialogOpen(true);
                                     googleSheetDialogClose();
@@ -807,7 +807,7 @@ Please analyze the following message and determine the sender's intent, interest
                 </DialogContent>
             </Dialog>
 
-            
+
             {/* Past a Link DIALOG */}
             <Dialog
                 open={pastLinkopen}
@@ -836,20 +836,20 @@ Please analyze the following message and determine the sender's intent, interest
                     </div>
                     <div className="mb-4">
                         <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Prompt</label>
-                        <textarea placeholder="Enter your email" 
+                        <textarea placeholder="Enter your email"
                             className="w-full h-54 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-500 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none">
-                                You are an AI assistant that helps clean and prepare raw company data for enrichment. You will receive input data in the form of a spreadsheet or contact list. Your job is to: 1. Extract required field: "Company Name" 2. Normalize capitalization and spacing 3. Remove rows where "Company Name" is missing or empty 4. Deduplicate records using Company Name case-insensitive match 5. Ignore all extra columns Return only the cleaned list of valid company names
+                            {`You are an AI assistant that helps clean and prepare raw company data for enrichment. You will receive input data in the form of a spreadsheet or contact list. Your job is to: 1. Extract required field: "Company Name" 2. Normalize capitalization and spacing 3. Remove rows where "Company Name" is missing or empty 4. Deduplicate records using Company Name case-insensitive match 5. Ignore all extra columns Return only the cleaned list of valid company names`}
                         </textarea>
                     </div>
                     <div className="flex justify-center">
                         <button
                             type="submit"
-                            className="w-full max-w-73 py-2 px-4 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none" 
+                            className="w-full max-w-73 py-2 px-4 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
                             onClick={() => {
                                 connectCRMDialogOpen(true);
                                 pastLinkDialogClose();
                             }}
-                            >Submit</button>
+                        >Submit</button>
                     </div>
                 </DialogContent>
             </Dialog>
@@ -873,24 +873,24 @@ Please analyze the following message and determine the sender's intent, interest
                         <div>
                             <select
                                 className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                    <option value="">Hubspot</option>
+                                <option value="">Hubspot</option>
                             </select>
                         </div>
                     </div>
                     <div className="flex justify-center">
                         <button
                             type="submit"
-                            className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none" 
+                            className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
                             onClick={() => {
                                 automateDialogOpen(true);
                                 connectCRMDialogClose();
                             }}
-                            >Submit</button>
+                        >Submit</button>
                     </div>
                 </DialogContent>
             </Dialog>
 
-            
+
             {/* Manual Entry  DIALOG */}
             <Dialog
                 open={manualEntryOpen}
@@ -931,7 +931,7 @@ Please analyze the following message and determine the sender's intent, interest
 
                         appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"/>
                         <button className="absolute top-1 right-1 inline-flex justify-center items-center p-0 w-9 h-9 rounded-full cursor-pointer hover:bg-[var(--error-100)] transition duration-300">
-                            <img src="/images/icons/delete-icon-2.svg" alt="" className="w-5 h-auto"/>
+                            <img src="/images/icons/delete-icon-2.svg" alt="" className="w-5 h-auto" />
                         </button>
                     </div>
                     <div className="mb-4 relative">
@@ -943,7 +943,7 @@ Please analyze the following message and determine the sender's intent, interest
 
                         appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"/>
                         <button className="absolute top-1 right-1 inline-flex justify-center items-center p-0 w-9 h-9 rounded-full cursor-pointer hover:bg-[var(--error-100)] transition duration-300">
-                            <img src="/images/icons/delete-icon-2.svg" alt="" className="w-5 h-auto"/>
+                            <img src="/images/icons/delete-icon-2.svg" alt="" className="w-5 h-auto" />
                         </button>
                     </div>
                     <div className="mb-4 relative">
@@ -955,7 +955,7 @@ Please analyze the following message and determine the sender's intent, interest
 
                         appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"/>
                         <button className="absolute top-1 right-1 inline-flex justify-center items-center p-0 w-9 h-9 rounded-full cursor-pointer hover:bg-[var(--error-100)] transition duration-300">
-                            <img src="/images/icons/delete-icon-2.svg" alt="" className="w-5 h-auto"/>
+                            <img src="/images/icons/delete-icon-2.svg" alt="" className="w-5 h-auto" />
                         </button>
                     </div>
                     <div className="mb-4 relative">
@@ -967,18 +967,18 @@ Please analyze the following message and determine the sender's intent, interest
 
                         appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"/>
                         <button className="absolute top-1 right-1 inline-flex justify-center items-center p-0 w-9 h-9 rounded-full cursor-pointer hover:bg-[var(--error-100)] transition duration-300">
-                            <img src="/images/icons/delete-icon-2.svg" alt="" className="w-5 h-auto"/>
+                            <img src="/images/icons/delete-icon-2.svg" alt="" className="w-5 h-auto" />
                         </button>
                     </div>
                     <div className="flex justify-center">
                         <button
                             type="submit"
-                            className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none" 
+                            className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
                             onClick={() => {
                                 previewLeadsDialogOpen(true);
                                 manualEntryDialogClose();
                             }}
-                            >Save</button>
+                        >Save</button>
                     </div>
                 </DialogContent>
             </Dialog>
@@ -1000,7 +1000,7 @@ Please analyze the following message and determine the sender's intent, interest
                         Preview Leads
                         <button type="button"
                             className="w-auto py-2 px-2 min-h-9.5 min-w-9.5 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none inline-flex justify-center items-center absolute top-0; right-0">
-                                <img src="/images/icons/link-icon.svg" alt="" className="w-5.5 h-auto"/>
+                            <img src="/images/icons/link-icon.svg" alt="" className="w-5.5 h-auto" />
                         </button>
                     </div>
                 </DialogTitle>
@@ -1009,40 +1009,40 @@ Please analyze the following message and determine the sender's intent, interest
                         <TableContainer>
                             <Table>
                                 <TableHead>
-                                <TableRow>
-                                    <TableCell>Sr No.</TableCell>
-                                    <TableCell>Company Name</TableCell>
-                                    <TableCell>URL</TableCell>
-                                </TableRow>
+                                    <TableRow>
+                                        <TableCell>Sr No.</TableCell>
+                                        <TableCell>Company Name</TableCell>
+                                        <TableCell>URL</TableCell>
+                                    </TableRow>
                                 </TableHead>
                                 <TableBody>
-                                {rows.map((row) => (
-                                    <TableRow
-                                    key={row.srNo}
-                                    >
-                                        <TableCell>
-                                            {row.srNo}
-                                        </TableCell>
-                                        <TableCell>{row.companyName}</TableCell>                                        
-                                        <TableCell>
-                                            <a href="" className="text-brand-600 hover:underline">{row.url}</a>
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
+                                    {rows.map((row) => (
+                                        <TableRow
+                                            key={row.srNo}
+                                        >
+                                            <TableCell>
+                                                {row.srNo}
+                                            </TableCell>
+                                            <TableCell>{row.companyName}</TableCell>
+                                            <TableCell>
+                                                <a href="" className="text-brand-600 hover:underline">{row.url}</a>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
                                 </TableBody>
                             </Table>
                         </TableContainer>
                     </div>
-                    
+
                     <div className="flex justify-center">
                         <button
                             type="submit"
-                            className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none" 
+                            className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
                             onClick={() => {
                                 linkedinDialogOpen(true);
                                 previewLeadsDialogClose();
                             }}
-                            >Save</button>
+                        >Save</button>
                     </div>
                 </DialogContent>
             </Dialog>
@@ -1063,22 +1063,22 @@ Please analyze the following message and determine the sender's intent, interest
                 <DialogContent>
                     <div className="mb-4">
                         <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Process</label>
-                        <textarea placeholder="Enter your email" 
+                        <textarea placeholder="Enter your email"
                             className="w-full h-54 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-gray-200 dark:bg-neutral-700 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none">
-                                Goal: Retrieve company size, industry, and executive leadership team, LinkedIn Bio from prospect list.
+                            Goal: Retrieve company size, industry, and executive leadership team, LinkedIn Bio from prospect list.
                         </textarea>
                     </div>
-                    
-                    
+
+
                     <div className="flex justify-center">
                         <button
                             type="submit"
-                            className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none" 
+                            className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
                             onClick={() => {
                                 enrichLinkedinDialogOpen(true);
                                 linkedinDialogClose();
                             }}
-                            >Save</button>
+                        >Save</button>
                     </div>
                 </DialogContent>
             </Dialog>
@@ -1100,7 +1100,7 @@ Please analyze the following message and determine the sender's intent, interest
                         Enrich With LinkedIn Insights
                         <button type="button"
                             className="w-auto py-2 px-2 min-h-9.5 min-w-9.5 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none inline-flex justify-center items-center absolute top-0; right-0">
-                                <img src="/images/icons/link-icon.svg" alt="" className="w-5.5 h-auto"/>
+                            <img src="/images/icons/link-icon.svg" alt="" className="w-5.5 h-auto" />
                         </button>
                     </div>
                 </DialogTitle>
@@ -1109,14 +1109,14 @@ Please analyze the following message and determine the sender's intent, interest
                         <TableContainer>
                             <Table>
                                 <TableHead>
-                                <TableRow>
-                                    <TableCell>Sr No.</TableCell>
-                                    <TableCell>Company Name</TableCell>
-                                    <TableCell>Company Size</TableCell>
-                                    <TableCell>Industry</TableCell>
-                                    <TableCell>Executive Team Member Names &amp; Titles</TableCell>
-                                    <TableCell>LinkedIn Bio of the Company</TableCell>                                    
-                                </TableRow>
+                                    <TableRow>
+                                        <TableCell>Sr No.</TableCell>
+                                        <TableCell>Company Name</TableCell>
+                                        <TableCell>Company Size</TableCell>
+                                        <TableCell>Industry</TableCell>
+                                        <TableCell>Executive Team Member Names &amp; Titles</TableCell>
+                                        <TableCell>LinkedIn Bio of the Company</TableCell>
+                                    </TableRow>
                                 </TableHead>
                                 <TableBody>
                                     <TableRow>
@@ -1125,8 +1125,8 @@ Please analyze the following message and determine the sender's intent, interest
                                         <TableCell>500+</TableCell>
                                         <TableCell>SaaS / Technology</TableCell>
                                         <TableCell>
-                                            - John Doe, CEO<br/>
-                                            - Jane Smith, CTO<br/>
+                                            - John Doe, CEO<br />
+                                            - Jane Smith, CTO<br />
                                             - Adam Clark, CFO
                                         </TableCell>
                                         <TableCell>CloudNova builds scalable SaaS tools for modern enterprises, focused on automation, productivity, and collaboration.</TableCell>
@@ -1137,8 +1137,8 @@ Please analyze the following message and determine the sender's intent, interest
                                         <TableCell>500+</TableCell>
                                         <TableCell>SaaS / Technology</TableCell>
                                         <TableCell>
-                                            - John Doe, CEO<br/>
-                                            - Jane Smith, CTO<br/>
+                                            - John Doe, CEO<br />
+                                            - Jane Smith, CTO<br />
                                             - Adam Clark, CFO
                                         </TableCell>
                                         <TableCell>CloudNova builds scalable SaaS tools for modern enterprises, focused on automation, productivity, and collaboration.</TableCell>
@@ -1149,8 +1149,8 @@ Please analyze the following message and determine the sender's intent, interest
                                         <TableCell>500+</TableCell>
                                         <TableCell>SaaS / Technology</TableCell>
                                         <TableCell>
-                                            - John Doe, CEO<br/>
-                                            - Jane Smith, CTO<br/>
+                                            - John Doe, CEO<br />
+                                            - Jane Smith, CTO<br />
                                             - Adam Clark, CFO
                                         </TableCell>
                                         <TableCell>CloudNova builds scalable SaaS tools for modern enterprises, focused on automation, productivity, and collaboration.</TableCell>
@@ -1161,8 +1161,8 @@ Please analyze the following message and determine the sender's intent, interest
                                         <TableCell>500+</TableCell>
                                         <TableCell>SaaS / Technology</TableCell>
                                         <TableCell>
-                                            - John Doe, CEO<br/>
-                                            - Jane Smith, CTO<br/>
+                                            - John Doe, CEO<br />
+                                            - Jane Smith, CTO<br />
                                             - Adam Clark, CFO
                                         </TableCell>
                                         <TableCell>CloudNova builds scalable SaaS tools for modern enterprises, focused on automation, productivity, and collaboration.</TableCell>
@@ -1175,12 +1175,12 @@ Please analyze the following message and determine the sender's intent, interest
                     <div className="flex justify-center">
                         <button
                             type="submit"
-                            className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none" 
+                            className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
                             onClick={() => {
                                 documentUploadingDialogOpen(true);
                                 enrichLinkedinDialogClose();
                             }}
-                            >Save</button>
+                        >Save</button>
                     </div>
                 </DialogContent>
             </Dialog>
@@ -1202,11 +1202,11 @@ Please analyze the following message and determine the sender's intent, interest
                         <div className="w-193 max-w-full">
                             <div className="flex flex-col items-center">
                                 <span className="flex justify-center items-center bg-[#E5DDFF] w-24 md:w-31 h-24 md:h-31 rounded-full">
-                                    <img src="/images/icons/sand-clock-icon.svg" alt="" className="block max-w-12 md:max-w-14 h-auto"/>
+                                    <img src="/images/icons/sand-clock-icon.svg" alt="" className="block max-w-12 md:max-w-14 h-auto" />
                                 </span>
                                 <div className="w-164 max-w-full mt-10">
                                     <span className="block text-[#8E8E8E] dark:text-gray-300 text-xs font-regular mb-2">Documentname.PDF <span className="font-semibold text-black dark:text-white">72%</span></span>
-                                    <LinearProgress 
+                                    <LinearProgress
                                         variant="determinate"
                                         value={Number(50)}
                                         className="
@@ -1220,7 +1220,7 @@ Please analyze the following message and determine the sender's intent, interest
                                 </div>
                             </div>
                             <h2 className="text-gray-900 dark:text-gray-100 text-[22px] md:text-[28px] font-semibold text-center mt-8">Document Uploading Please Weight!</h2>
-                            <span className="block text-sm text-[#8E8E8E] dark:text-gray-200 text-center mt-3">Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged.</span>
+                            <span className="block text-sm text-[#8E8E8E] dark:text-gray-200 text-center mt-3">{`Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged.`}</span>
                         </div>
                     </div>
                 </DialogContent>

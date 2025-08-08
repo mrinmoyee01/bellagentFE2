@@ -1,10 +1,11 @@
-import { useGetAiAgentsQuery, useDeleteAiAgentMutation, useLazyGetAiAgentQuery } from "@/store/api/aiAgentApi";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ConfirmationModal } from "@/components";
-import { pagePaths } from "@/configs/pagePaths";
 import { Pagination, Box, TextField, InputAdornment } from "@mui/material";
 import { Search as SearchIcon } from "lucide-react";
+
+import { ConfirmationModal } from "@/components";
+import { pagePaths } from "@/configs/pagePaths";
+import { useGetAiAgentsQuery, useDeleteAiAgentMutation, useLazyGetAiAgentQuery } from "@/store/api/aiAgentApi";
 
 const AiAgentListPage = () => {
     const navigate = useNavigate();

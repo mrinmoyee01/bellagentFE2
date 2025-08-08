@@ -173,3 +173,16 @@ export const API_INDUSTRY_DEFAULTS_PATHS = {
     DELETE: (id: string) => ({ path: `/master-data/industry-defaults/${id}`, method: "DELETE", }),
     BY_INDUSTRY: (industryId: string) => ({ path: `/master-data/industry-defaults/by-industry/${industryId}`, method: "GET", }),
 } as const;
+
+export const API_HELP_CENTER_PATHS = {
+  GET_ALL: { path: "/ticket-management", method: "GET" },
+  GET_ONE: (id: string) => ({ path: `/ticket-management/${id}`, method: "GET", }),
+  CREATE: { path: "/ticket-management/create", method: "POST" },
+  SEND_MESSAGE: { path: "/ticket-management/message", method: "POST" },
+  UPDATE_STATUS: (id: string) => ({ path: `/ticket-management/${id}/status`, method: "PATCH" }),
+//   DELETE: (id: string) => ({
+//     path: `/help-center/${id}`,
+//     method: "DELETE",
+//   }),
+} as const;
+

@@ -1,9 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
+
 import { useGetMeQuery } from '@/store/api/authApi';
 import { pagePaths } from '@/configs/pagePaths';
 
-export const ProfileCompletionCheck = ({ children }: { children: React.ReactNode }) => {
+export const ProfileCompletionCheck = ({ children }: { children: ReactNode }) => {
     const navigate = useNavigate();
     const { data: profileResponse, isSuccess, isLoading } = useGetMeQuery();
 

@@ -1,12 +1,14 @@
 import { createApi } from "@reduxjs/toolkit/query/react";
+
 import { createBaseQueryWithToast } from "./baseQueryWithToast";
+
 import { envConfig } from "@/configs/env";
 
 export const apiSlice = createApi({
     reducerPath: "api",
     // baseQuery: createBaseQueryWithToast({ baseUrl: envConfig.API_BASE_URL, logUserOutOn401: true }),
     baseQuery: createBaseQueryWithToast({ baseUrl: envConfig.API_BASE_URL }),
-    tagTypes: ["Auth", "JobCategory", "JobRole", 'AiTask', 'Industry', 'UserProfile', "User", 'AiAgent', 'ConnectorChannel', "Role", "Permission", 'Template', 'TemplateApp', 'AgentNode', 'IndustryQuestion', 'TemplateQuestion', 'IndustryDefaults', 'FlowNodeRun', 'AiApisViaBackend' , 'InboundMessages', 'Conversations'],
+    tagTypes: ["Auth", "JobCategory", "JobRole", 'AiTask', 'Industry', 'UserProfile', "User", 'AiAgent', 'ConnectorChannel', "Role", "Permission", 'Template', 'TemplateApp', 'AgentNode', 'IndustryQuestion', 'TemplateQuestion', 'IndustryDefaults', 'FlowNodeRun', 'AiApisViaBackend' , 'Help', 'InboundMessages', 'Conversations'],
     endpoints: () => ({}),
 });
 

@@ -1,9 +1,12 @@
 import { Position, Handle, } from '@xyflow/react';
+
 import '@xyflow/react/dist/style.css';
-import { useThreeDotTrigger } from '../hooks/useThreeDotTrigger';
-import { NODE_STATUS, themeColor } from '@/helpers/constants';
 import { useRef, useState } from 'react';
+
+import { useThreeDotTrigger } from '../hooks/useThreeDotTrigger';
 import { useClickAway } from '../hooks/useClickAway';
+
+import { NODE_STATUS, themeColor } from '@/helpers/constants';
 const TextNode = ({ id, data, className }: any) => {
 
     const TriggerThreeDots = useThreeDotTrigger(() => data.onThreeDots?.(id));

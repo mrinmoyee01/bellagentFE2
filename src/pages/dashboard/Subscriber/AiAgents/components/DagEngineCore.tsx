@@ -12,10 +12,11 @@ import {
     MarkerType
 } from '@xyflow/react';
 import type { Node } from '@xyflow/react';
-
 import { useCallback, useRef, useState } from 'react';
+
 import { DropdownNode } from './DropdownNode';
 import TextNode from './TextNode';
+
 import { ConfirmationModal } from '@/components/ConfirmationModal';
 import { themeColor } from '@/helpers/constants';
 

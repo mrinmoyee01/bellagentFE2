@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Eye, EyeOff, X } from "lucide-react";
+
 import { useLazyGetUserQuery } from "@/store/api/userApi";
 
 type Props = {

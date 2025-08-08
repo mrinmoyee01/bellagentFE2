@@ -1,6 +1,7 @@
 import { Laptop, Moon, Sun } from "lucide-react";
-import { useTheme } from "@/hooks/useTheme.tsx";
 import { useEffect } from "react";
+
+import { useTheme } from "@/hooks/useTheme.tsx";
 import {cn} from "@/libs/utils.ts";
 
 const ICON_SIZE = 14;

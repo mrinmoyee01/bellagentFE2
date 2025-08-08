@@ -24,10 +24,10 @@ export interface iUser {
             description: string;
         }>;
     };
-    avatarUrl?: string | null;
     phone?: string | null;
     isOnboarded?: boolean;
     isQuestionnairesCompleted?: boolean;
+    avatarUrl?: string
 }
 
 export interface iUserProfile {

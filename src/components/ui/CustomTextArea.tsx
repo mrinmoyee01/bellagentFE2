@@ -1,4 +1,6 @@
-type Props = React.InputHTMLAttributes<HTMLTextAreaElement> & {
+import type { InputHTMLAttributes } from "react";
+
+type Props = InputHTMLAttributes<HTMLTextAreaElement> & {
   label: string;
   name: string;
   type?: string;

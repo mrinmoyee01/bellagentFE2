@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import '@xyflow/react/dist/style.css';
 import { MoreVertical, } from 'lucide-react';
 import { createPortal } from 'react-dom';
@@ -21,7 +21,7 @@ export function useNodeMenu(actions: { label: string, onClick: () => void }[]) {
     // click-outside to close
     useEffect(() => {
         if (!open) return;
-        const onDoc = (ev: MouseEvent) => {
+        const onDoc = (ev: globalThis.MouseEvent) => {
             if (menuRef.current && !menuRef.current.contains(ev.target as Node)) setOpen(false);
         };
         document.addEventListener('mousedown', onDoc);

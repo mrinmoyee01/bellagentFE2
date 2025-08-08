@@ -1,5 +1,6 @@
 import React from 'react'
 import { IntegrationAppClient } from '@integration-app/sdk'
+
 import { envConfig } from '@/configs/env.ts'
 
 interface ConnectIntegrationButtonProps {

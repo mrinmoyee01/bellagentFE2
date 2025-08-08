@@ -1,4 +1,5 @@
 import { Outlet } from "react-router-dom";
+
 import { AuthLayout } from "@/components/layouts/AuthLayout";
 import {PageTransition} from "@/components/PageTransition.tsx";
 

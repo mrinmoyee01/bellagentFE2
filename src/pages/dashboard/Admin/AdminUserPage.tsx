@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import {
   Box,
   TableContainer,
@@ -20,6 +20,7 @@ import {
   useTheme,
 } from "@mui/material";
 import { UserPlus, Users, UserCheck, ListTodo } from "lucide-react";
+
 import {
   useGetUsersQuery,
   useCreateUserMutation,
@@ -83,7 +84,7 @@ const AdminUserPage = () => {
     }
   };
 
-  const handleMenuOpen = (event: React.MouseEvent<HTMLButtonElement>, user: any) => {
+  const handleMenuOpen = (event: MouseEvent<HTMLButtonElement>, user: any) => {
     setAnchorEl(event.currentTarget);
     setMenuUser(user);
   };
@@ -389,7 +390,7 @@ const AdminUserPage = () => {
         <DialogContent>
           <Typography className="text-muted-foreground">
             Are you sure you want to {menuUser?.isActive !== false ? 'deactivate' : 'activate'} user{' '}
-            <strong>"{menuUser?.user_metadata?.fullName || menuUser?.email}"</strong>?
+            <strong>{`"`}{menuUser?.user_metadata?.fullName || menuUser?.email}{`"`}</strong>{`?`}
           </Typography>
         </DialogContent>
         <DialogActions className="gap-2 p-4">
@@ -421,7 +422,7 @@ const AdminUserPage = () => {
         </DialogTitle>
         <DialogContent>
           <Typography className="text-muted-foreground">
-            Are you sure you want to delete user <strong>"{menuUser?.user_metadata?.fullName || menuUser?.email}"</strong>?
+            Are you sure you want to delete user <strong>{`"`}{menuUser?.user_metadata?.fullName || menuUser?.email}{`"`}</strong>{`?`}
             This action cannot be undone.
           </Typography>
         </DialogContent>

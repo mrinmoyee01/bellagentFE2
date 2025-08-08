@@ -1,6 +1,7 @@
 import {motion, AnimatePresence, type Easing} from "framer-motion";
 import { useLocation } from "react-router-dom";
 import { type ReactNode, Suspense } from "react";
+
 import PageLoader from "@/components/PageLoader";
 
 const variants = {

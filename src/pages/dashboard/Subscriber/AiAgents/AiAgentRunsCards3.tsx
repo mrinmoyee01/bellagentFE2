@@ -1,8 +1,10 @@
 import React from 'react';
+
 // use lucide-react for all icons
 // import { useGetCrmSyncNodesByAgentQuery } from '@/store/api/agentNodeApi';
-import SectionLazyLoader from '@/components/SectionLazyLoader';
 import { useNavigate, useParams } from 'react-router-dom';
+
+import SectionLazyLoader from '@/components/SectionLazyLoader';
 import { pagePaths } from '@/configs/pagePaths';
 import { useGetLogAiAgentQuery } from '@/store/api/aiAgentApi';
 

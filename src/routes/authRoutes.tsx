@@ -1,10 +1,11 @@
 import { Navigate, type RouteObject } from "react-router-dom";
+import type {JSX} from "react";
+
 import AuthMiddleware from "@/middleware/AuthMiddleware";
 import { AuthOutlet } from "@/routes/outlets/AuthOutlet";
 import { lazyLoader } from "@/hocs/lazyLoader.tsx";
 import { pagePaths } from "@/configs/pagePaths.ts";
 import { withPageMeta } from "@/hocs/withPageMeta.tsx";
-import type {JSX} from "react";
 import { AUTH_PAGE_META } from "@/configs/meta.ts";
 
 export const authRoutes: RouteObject[] = [

@@ -1,8 +1,9 @@
 import { useSelector } from "react-redux";
-import type { RootState } from "@/store/store";
-import { performLogout } from "@/store/authHelpers";
 import { useDispatch } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
+
+import type { RootState } from "@/store/store";
+import { performLogout } from "@/store/authHelpers";
 
 const ManagerDashboardPage = () => {
     const user = useSelector((state: RootState) => state.auth.user);
@@ -17,7 +18,7 @@ const ManagerDashboardPage = () => {
         <div className="p-6 space-y-4">
             <h1 className="text-2xl font-bold">Manager Dashboard</h1>
             <p className="text-gray-600">
-                Hello <span className="font-semibold">{user?.email}</span>, here's what you can do.
+                [`Hello`] <span className="font-semibold">{user?.email}</span>{`, here's what you can do.`}
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

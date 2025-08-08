@@ -1,8 +1,9 @@
 import { Suspense, lazy, type ComponentType, type JSX } from "react";
+
 import PageLoader from "@/components/PageLoader.tsx";
 
 export const lazyLoader = <P extends object>(
-    importFn: () => Promise<{ default: React.ComponentType<P> }>,
+    importFn: () => Promise<{ default: ComponentType<P> }>,
     wrapper?: (Comp: any) => (props: unknown) => JSX.Element
 ) => {
 

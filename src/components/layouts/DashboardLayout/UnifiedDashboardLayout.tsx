@@ -10,7 +10,6 @@ import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import { LinearProgress } from "@mui/material";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
-
 interface UnifiedDashboardLayoutProps {
     children: ReactNode;
     title?: string;

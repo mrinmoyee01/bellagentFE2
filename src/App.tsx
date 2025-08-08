@@ -1,6 +1,6 @@
+import { ToastContainer } from "react-toastify";
 import { AppRoutes } from "@/routes";
 import { Providers } from "@/Providers";
-import { ToastContainer } from "react-toastify";
 import GlobalProgressBar from "@/components/GlobalProgressBar";
 
 const App = () => (

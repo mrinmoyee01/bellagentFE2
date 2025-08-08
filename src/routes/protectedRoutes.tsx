@@ -186,40 +186,40 @@ export const protectedRoutes: RouteObject[] = [
                                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                                         ),
                                     },
-                                    { 
-                                        path: "workflow-1/:id", 
+                                    {
+                                        path: "workflow-1/:id",
                                         element: (
                                             <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
                                                 <AddAiAgentWorkFlow1Page />
                                             </PermissionMiddleware>
                                         )
                                     },
-                                    { 
-                                        path: "workflow-3/:id", 
+                                    {
+                                        path: "workflow-3/:id",
                                         element: (
                                             <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
                                                 <AddAiAgentWorkFlow3Page />
                                             </PermissionMiddleware>
                                         )
                                     },
-                                    { 
-                                        path: "workflow-5/:id", 
+                                    {
+                                        path: "workflow-5/:id",
                                         element: (
                                             <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
                                                 <AddAiAgentWorkFlow5Page />
                                             </PermissionMiddleware>
                                         )
                                     },
-                                    { 
-                                        path: "deploy/:id", 
+                                    {
+                                        path: "deploy/:id",
                                         element: (
                                             <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
                                                 <AddAiAgentDeploymentPage />
                                             </PermissionMiddleware>
                                         )
                                     },
-                                    { 
-                                        path: "deploy-3/:id", 
+                                    {
+                                        path: "deploy-3/:id",
                                         element: (
                                             <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
                                                 <AddAiAgentDeploymentPage3 />
@@ -247,40 +247,40 @@ export const protectedRoutes: RouteObject[] = [
                                                 withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                                         ),
                                     },
-                                    { 
-                                        path: "workflow-1/:id", 
+                                    {
+                                        path: "workflow-1/:id",
                                         element: (
                                             <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
                                                 <AddAiAgentWorkFlow1Page />
                                             </PermissionMiddleware>
                                         )
                                     },
-                                    { 
-                                        path: "workflow-3/:id", 
+                                    {
+                                        path: "workflow-3/:id",
                                         element: (
                                             <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
                                                 <AddAiAgentWorkFlow3Page />
                                             </PermissionMiddleware>
                                         )
                                     },
-                                    { 
-                                        path: "workflow-5/:id", 
+                                    {
+                                        path: "workflow-5/:id",
                                         element: (
                                             <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
                                                 <AddAiAgentWorkFlow5Page />
                                             </PermissionMiddleware>
                                         )
                                     },
-                                    { 
-                                        path: "deploy/:id", 
+                                    {
+                                        path: "deploy/:id",
                                         element: (
                                             <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
                                                 <AddAiAgentDeploymentPage />
                                             </PermissionMiddleware>
                                         )
                                     },
-                                    { 
-                                        path: "deploy-3/:id", 
+                                    {
+                                        path: "deploy-3/:id",
                                         element: (
                                             <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
                                                 <AddAiAgentDeploymentPage3 />
@@ -289,40 +289,40 @@ export const protectedRoutes: RouteObject[] = [
                                     },
                                 ],
                             },
-                            { 
-                                path: "runs-3/:agentId", 
+                            {
+                                path: "runs-3/:agentId",
                                 element: (
                                     <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
                                         <AiAgentRunsCards3 />
                                     </PermissionMiddleware>
                                 )
                             },
-                            { 
-                                path: "runs-3/:rundId/nodes/:agentId", 
+                            {
+                                path: "runs-3/:rundId/nodes/:agentId",
                                 element: (
                                     <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
                                         <AiAgentRunNodesCards3 />
                                     </PermissionMiddleware>
                                 )
                             },
-                            { 
-                                path: "runs-3/:rundId/node-logs/:nodeId/:agentId", 
+                            {
+                                path: "runs-3/:rundId/node-logs/:nodeId/:agentId",
                                 element: (
                                     <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
                                         <AiAgentLogsTable3 />
                                     </PermissionMiddleware>
                                 )
                             },
-                            { 
-                                path: "conversation/:agentId", 
+                            {
+                                path: "conversation/:agentId",
                                 element: (
                                     <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
                                         <AiAgentConversationListPage />
                                     </PermissionMiddleware>
                                 )
                             },
-                            { 
-                                path: "conversation/:agentId/message/:messageId", 
+                            {
+                                path: "conversation/:agentId/message/:messageId",
                                 element: (
                                     <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
                                         <AiAgentConversationDetailsPage />

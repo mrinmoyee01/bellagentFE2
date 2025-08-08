@@ -2,9 +2,10 @@ import { useNavigate } from "react-router-dom";
 import { FormProvider, useForm, useFormContext, type SubmitHandler } from 'react-hook-form';
 import { z } from "zod";
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useState, useEffect } from "react";
+
 import { useGetMeQuery, useUpdateStepQuestionsMutation } from "@/store/api/authApi";
 import { useGetJobCategoriesQuery, useGetAiTasksQuery, useGetIndustriesQuery, useCreateJobCategoryMutation, useCreateJobRoleMutation, } from "@/store/api/masterDataApi";
-import { useState, useEffect } from "react";
 import { pagePaths } from "@/configs/pagePaths";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 // import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";

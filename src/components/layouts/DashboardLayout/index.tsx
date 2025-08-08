@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+
 import SideNavbar from "@/components/layouts/DashboardLayout/SideNavbar";
 
 export const DashboardLayout = ({ children }: { children: ReactNode }) => {
