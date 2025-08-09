@@ -79,7 +79,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
         };
 
         initializePermissions();
-    }, [role?.id, getRole]);
+    }, [role?.id, role?.permissions, getRole]);
 
     const togglePermission = (permissionId: string) => {
         const permission = availablePermissions.find(p => p.id === permissionId);

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Dialog, DialogTitle, DialogContent } from "@mui/material";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -169,9 +169,9 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, dat
             (setValue as any)("type", "text", { shouldValidate: false, shouldDirty: false });
             (setValue as any)("fieldType", "string", { shouldValidate: false, shouldDirty: false });
         }
-    }, [isSalesforce]);
+    }, [isSalesforce, setValue]);
 
-    const callSetupApi = async () => {
+    const callSetupApi = useCallback(async () => {
         if (!customerToken) throw new Error("Customer token not available");
         setIsLoading(true);
         try {
@@ -203,13 +203,13 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, dat
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [customerToken, selectedCRM, selectionType]);
 
     useEffect(() => {
         if (open) {
             callSetupApi();
         }
-    }, [open]);
+    }, [open, callSetupApi]);
 
     // handle adding a new option
     const handleAddOption: SubmitHandler<any> = async (formData) => {

@@ -1,8 +1,9 @@
 // AdminPlanPage.tsx
 import { Typography, Box, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Menu, MenuItem } from "@mui/material";
 import { CreditCard, Package, TrendingUp, DollarSign } from "lucide-react";
-import { usePermissions } from "@/hooks/usePermissions";
 import React, { useState } from "react";
+
+import { usePermissions } from "@/hooks/usePermissions";
 
 const AdminPlanPage = () => {
   const { getResourcePermissions } = usePermissions();
@@ -24,7 +25,7 @@ const AdminPlanPage = () => {
           </div>
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Access Denied</h3>
           <p className="text-sm text-gray-600 dark:text-gray-400">
-            You don't have permission to view plans.
+            You don&apos;t have permission to view plans.
           </p>
         </div>
       </div>

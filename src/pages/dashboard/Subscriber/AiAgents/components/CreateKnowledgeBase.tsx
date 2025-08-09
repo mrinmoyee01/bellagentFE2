@@ -100,7 +100,7 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 
     useEffect(() => {
         reset({ prompt: initialData?.prompt ?? "" });
-    }, [initialData]);
+    }, [initialData, reset]);
 
     // watch the 'file' field to show its name
     const watchedFiles = watch("file");

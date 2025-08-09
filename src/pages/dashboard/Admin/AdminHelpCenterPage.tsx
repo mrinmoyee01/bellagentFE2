@@ -29,6 +29,9 @@ const AdminHelpCenterPage = () => {
   // Get admin help center permissions
   const adminHelpCenterPermissions = getResourcePermissions('admin-help-center');
 
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [selectedHelpId, setSelectedHelpId] = useState<string | null>(null);
+
   // Check if user has view permissions
   if (!adminHelpCenterPermissions.canView) {
     return (
@@ -41,18 +44,12 @@ const AdminHelpCenterPage = () => {
           </div>
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Access Denied</h3>
           <p className="text-sm text-gray-600 dark:text-gray-400">
-            You don't have permission to view the admin help center.
+            You don&apos;t have permission to view the admin help center.
           </p>
         </div>
       </div>
     );
   }
-  // const [createHelpTicket] = useCreateHelpMutation();
-  // const [dialogOpen, setDialogOpen] = useState(false);
-  // const [submitting, setSubmitting] = useState(false);
-
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [selectedHelpId, setSelectedHelpId] = useState<string | null>(null);
 
   const menuOpen = Boolean(anchorEl);
 

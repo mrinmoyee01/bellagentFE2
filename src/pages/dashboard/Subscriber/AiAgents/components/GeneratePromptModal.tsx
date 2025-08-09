@@ -181,7 +181,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
         return () => {
             timeouts.forEach(timeout => clearTimeout(timeout));
         };
-    }, [open, selectedType?.prompt]); // Only depend on open and the actual prompt value
+    }, [open, selectedType?.prompt, AiAgentName]); // Only depend on open and the actual prompt value
 
     // separate effect for form reset
     useEffect(() => {

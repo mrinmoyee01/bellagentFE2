@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
+
 import { usePermissions } from "@/hooks/usePermissions";
 
 const AdminUserSubscriptionPage = () => {
@@ -18,6 +19,8 @@ const AdminUserSubscriptionPage = () => {
   
   // Get user subscription permissions
   const userSubscriptionPermissions = getResourcePermissions('user-subscriptions');
+
+  const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
 
   // Check if user has view permissions
   if (!userSubscriptionPermissions.canView) {
@@ -31,12 +34,13 @@ const AdminUserSubscriptionPage = () => {
           </div>
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Access Denied</h3>
           <p className="text-sm text-gray-600 dark:text-gray-400">
-            You don't have permission to view user subscriptions.
+            You don&apos;t have permission to view user subscriptions.
           </p>
         </div>
       </div>
     );
   }
+
   const subscriptionList = [
     { srNo: "01", username: "John Doe", emailID: "john.doe@email.com", planeName: "Basic Plan", startDate: "10 Jan 2025", endDate: "31 Dec 2025", status: "Active" },
     { srNo: "02", username: "John Doe", emailID: "john.doe@email.com", planeName: "Basic Plan", startDate: "10 Jan 2025", endDate: "31 Dec 2025", status: "Not Active" },
@@ -49,8 +53,6 @@ const AdminUserSubscriptionPage = () => {
     { srNo: "09", username: "John Doe", emailID: "john.doe@email.com", planeName: "Basic Plan", startDate: "10 Jan 2025", endDate: "31 Dec 2025", status: "Active" },
     { srNo: "10", username: "John Doe", emailID: "john.doe@email.com", planeName: "Basic Plan", startDate: "10 Jan 2025", endDate: "31 Dec 2025", status: "Active" },
   ];
-
-  const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
   const userDropdownClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     setAnchorEl(event.currentTarget);

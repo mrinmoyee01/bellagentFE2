@@ -12,6 +12,37 @@ const AiAgentListPage = () => {
     const navigate = useNavigate();
     const { hasPermission, getResourcePermissions } = usePermissions();
 
+    // All hooks must be called before any early returns
+    const [page, setPage] = useState(1);
+    const [search, setSearch] = useState(""); // Added: search term state
+    const [sortBy] = useState("createdAt"); // Added: sort by field state
+    const [sortOrder] = useState<"ASC" | "DESC">("DESC"); // Added: sort order state
+    const [deletingIds, setDeletingIds] = useState<string[]>([]);
+    const [openMenuId, setOpenMenuId] = useState<string | number | null>(null);
+    const menuRef = useRef<HTMLDivElement>(null);
+    const [confirmOpen, setConfirmOpen] = useState(false);
+    const [toDelete, setToDelete] = useState<{ id: string; name: string } | null>(null);
+
+    const limit = 12;
+    const { data: paged, isLoading, isError, isFetching, refetch } = useGetAiAgentsQuery({ page, limit, search, sortBy, sortOrder });
+    const agents = paged?.data || [];
+    const totalPages = paged?.pagination?.totalPages || 0;
+
+    const [deleteAiAgent] = useDeleteAiAgentMutation();
+    const [getAIAgentById] = useLazyGetAiAgentQuery();
+
+    // useEffect hook must also be before any early returns
+    useEffect(() => {
+        function onClickOutside(e: MouseEvent) {
+            if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+                setOpenMenuId(null);
+            }
+        }
+        // listen for 'click' instead of 'mousedown'
+        document.addEventListener("click", onClickOutside);
+        return () => document.removeEventListener("click", onClickOutside);
+    }, []);
+
     // Get AI agents permissions
     const aiAgentsPermissions = getResourcePermissions('ai-agents');
 
@@ -27,32 +58,12 @@ const AiAgentListPage = () => {
                     </div>
                     <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Access Denied</h3>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                        You don't have permission to view AI agents.
+                        You don&apos;t have permission to view AI agents.
                     </p>
                 </div>
             </div>
         );
     }
-
-    const [page, setPage] = useState(1);
-    const [search, setSearch] = useState(""); // Added: search term state
-    const [sortBy] = useState("createdAt"); // Added: sort by field state
-    const [sortOrder] = useState<"ASC" | "DESC">("DESC"); // Added: sort order state
-
-    const limit = 12;
-    const { data: paged, isLoading, isError, isFetching, refetch } = useGetAiAgentsQuery({ page, limit, search, sortBy, sortOrder });
-    const agents = paged?.data || [];
-    const totalPages = paged?.pagination?.totalPages || 0;
-
-    const [deleteAiAgent] = useDeleteAiAgentMutation();
-    const [getAIAgentById] = useLazyGetAiAgentQuery();
-    const [deletingIds, setDeletingIds] = useState<string[]>([]);
-
-    const [openMenuId, setOpenMenuId] = useState<string | number | null>(null);
-    const menuRef = useRef<HTMLDivElement>(null);
-
-    const [confirmOpen, setConfirmOpen] = useState(false);
-    const [toDelete, setToDelete] = useState<{ id: string; name: string } | null>(null);
 
     const openConfirm = (id: string, name: string) => {
         setToDelete({ id, name });
@@ -88,17 +99,6 @@ const AiAgentListPage = () => {
             navigate(pagePaths.aiAgent.editAiAgent(id));
         }
     };
-
-    useEffect(() => {
-        function onClickOutside(e: MouseEvent) {
-            if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-                setOpenMenuId(null);
-            }
-        }
-        // listen for 'click' instead of 'mousedown'
-        document.addEventListener("click", onClickOutside);
-        return () => document.removeEventListener("click", onClickOutside);
-    }, []);
 
     // if (isLoading) return <div className="p-8">Loading agents…</div>;
     if (isError) return <div className="p-8 text-red-600">Failed to load agents.</div>;

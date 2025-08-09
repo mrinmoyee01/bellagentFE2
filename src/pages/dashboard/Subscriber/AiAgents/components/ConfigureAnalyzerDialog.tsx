@@ -119,7 +119,7 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
         if (initialData && open) {
             reset(initialData);
         }
-    }, [initialData, open]);
+    }, [initialData, open, reset]);
 
     const onFormSubmit: SubmitHandler<FormValues> = async (formData) => {
         setIsSubmitting(true);

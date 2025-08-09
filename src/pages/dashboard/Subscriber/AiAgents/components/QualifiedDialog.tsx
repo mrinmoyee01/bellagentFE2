@@ -40,7 +40,7 @@ export const QualifiedDialog: FC<QualifiedDialogProps> = ({ onClose, onSubmit, o
         if (open && initialData) {
             reset(initialData);
         }
-    }, [open, initialData]);
+    }, [open, initialData, reset]);
 
     return (
         <Dialog

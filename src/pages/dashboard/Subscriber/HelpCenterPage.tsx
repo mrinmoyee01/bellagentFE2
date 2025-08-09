@@ -30,6 +30,11 @@ const HelpCenterPage = () => {
   // Get help center permissions
   const helpCenterPermissions = getResourcePermissions('help-center');
 
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [selectedHelpId, setSelectedHelpId] = useState<string | null>(null);
+
   // Check if user has view permissions
   if (!helpCenterPermissions.canView) {
     return (
@@ -42,17 +47,12 @@ const HelpCenterPage = () => {
           </div>
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Access Denied</h3>
           <p className="text-sm text-gray-600 dark:text-gray-400">
-            You don't have permission to view the help center.
+            You don&apos;t have permission to view the help center.
           </p>
         </div>
       </div>
     );
   }
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [selectedHelpId, setSelectedHelpId] = useState<string | null>(null);
 
   const menuOpen = Boolean(anchorEl);
 

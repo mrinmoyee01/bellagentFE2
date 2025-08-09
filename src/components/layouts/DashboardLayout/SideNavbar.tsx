@@ -4,7 +4,7 @@ import { useSelector, useDispatch } from "react-redux";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import { LinearProgress, Dialog, DialogTitle, DialogContent, DialogActions } from "@mui/material";
-import { Settings, CreditCard, Gift, X } from "lucide-react";
+import { CreditCard, Gift, X } from "lucide-react";
 
 import { performLogout } from "@/store/authHelpers";
 import { cn } from "@/libs/utils";

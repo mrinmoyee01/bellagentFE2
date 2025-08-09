@@ -93,7 +93,7 @@ export const UnifiedDashboardOutlet = () => {
                 navigate('/auth/login', { replace: true });
             }
         }
-    }, [response, isLoading, error, navigate, dispatch, token]);
+    }, [response, isLoading, error, navigate, dispatch, token, user]);
 
     if (!isReady || isLoading || redirectingRef.current) {
         return <SectionLazyLoader />;
