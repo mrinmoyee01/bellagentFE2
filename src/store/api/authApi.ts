@@ -4,6 +4,7 @@ import type {
     iLoginResponse,
     iRegisterRequest,
     iForgotPasswordRequest,
+    iUpdatePasswordRequest,
     iUser,
 } from "@/types/authTypes";
 import type { ApiResponse } from "@/types";
@@ -97,6 +98,17 @@ export const authApi = apiSlice.injectEndpoints({
             },
         }),
 
+        updatePassword: builder.mutation<void, iUpdatePasswordRequest>({
+            query: (body) => ({
+                url: API_AUTH_PATHS.UPDATE_PASSWORD.path,
+                method: API_AUTH_PATHS.UPDATE_PASSWORD.method,
+                body,
+            }),
+            transformResponse: (response: ApiResponse<null>) => {
+                if (!response.success) throw new Error(response.message);
+            },
+        }),
+
         updateStepQuestions: builder.mutation<any, any>({
             query: (body) => ({
                 url: API_AUTH_PATHS.ANS_STEP_QUESTIONS.path,
@@ -130,6 +142,7 @@ export const {
     useRegisterMutation,
     useForgotPasswordMutation,
     useResetPasswordMutation,
+    useUpdatePasswordMutation,
 
     useGetMeQuery,
     useUpdateStepQuestionsMutation,

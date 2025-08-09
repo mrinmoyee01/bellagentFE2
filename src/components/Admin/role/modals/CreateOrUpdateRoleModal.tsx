@@ -101,7 +101,23 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
                         return prev; // Don't change anything
                     }
                 }
+                
                 newSet.delete(permissionId);
+
+                // After removing a permission, check if this was the last child permission
+                // and remove parent selection if no children remain
+                const baseCategory = permission.slug.replace(/^(view|manage)-/, '');
+                const viewPermission = availablePermissions.find(p => p.slug === `view-${baseCategory}`);
+                const managePermission = availablePermissions.find(p => p.slug === `manage-${baseCategory}`);
+                
+                const stillHasView = viewPermission && newSet.has(viewPermission.id);
+                const stillHasManage = managePermission && newSet.has(managePermission.id);
+                
+                // If no child permissions remain for this category, the parent is automatically deselected
+                if (!stillHasView && !stillHasManage) {
+                    // Parent is automatically deselected when no children remain
+                }
+
             } else {
                 // If trying to check a permission
                 if (permission.slug.startsWith('manage-')) {
@@ -134,11 +150,11 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
             const newSet = new Set(prev);
 
             if (hasAnySelected) {
-                // Remove all permissions for this group
+                // Remove all permissions for this group when parent is deselected
                 if (group.viewPermission) newSet.delete(group.viewPermission.id);
                 if (group.managePermission) newSet.delete(group.managePermission.id);
             } else {
-                // Add view permission (compulsory when toggling group)
+                // Add view permission (auto-selected and will be disabled when parent is selected)
                 if (group.viewPermission) newSet.add(group.viewPermission.id);
             }
 
@@ -162,6 +178,15 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 
         // Disable view permission if corresponding manage permission is selected
         if (managePermission && selectedPermissions.has(managePermission.id)) {
+            return true;
+        }
+
+        // Disable view permission when parent category is selected (view is auto-selected)
+        const hasViewSelected = selectedPermissions.has(viewPermissionId);
+        const hasManageSelected = managePermission && selectedPermissions.has(managePermission.id);
+        const parentSelected = hasViewSelected || hasManageSelected;
+
+        if (parentSelected && hasViewSelected) {
             return true;
         }
 

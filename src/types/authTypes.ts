@@ -59,6 +59,10 @@ export interface iResetPasswordRequest {
     password: string;
 }
 
+export interface iUpdatePasswordRequest {
+    password: string;
+}
+
 export interface iLoginResponse {
     accessToken: string;
     refreshToken: string;

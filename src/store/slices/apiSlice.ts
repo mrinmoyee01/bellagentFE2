@@ -6,8 +6,8 @@ import { envConfig } from "@/configs/env";
 
 export const apiSlice = createApi({
     reducerPath: "api",
-    // baseQuery: createBaseQueryWithToast({ baseUrl: envConfig.API_BASE_URL, logUserOutOn401: true }),
-    baseQuery: createBaseQueryWithToast({ baseUrl: envConfig.API_BASE_URL }),
+    // More conservative: only logout on auth-related 401 errors
+    baseQuery: createBaseQueryWithToast({ baseUrl: envConfig.API_BASE_URL, logUserOutOn401: true }),
     tagTypes: ["Auth", "JobCategory", "JobRole", 'AiTask', 'Industry', 'UserProfile', "User", 'AiAgent', 'ConnectorChannel', "Role", "Permission", 'Template', 'TemplateApp', 'AgentNode', 'IndustryQuestion', 'TemplateQuestion', 'IndustryDefaults', 'FlowNodeRun', 'AiApisViaBackend' , 'Help', 'InboundMessages', 'Conversations'],
     endpoints: () => ({}),
 });

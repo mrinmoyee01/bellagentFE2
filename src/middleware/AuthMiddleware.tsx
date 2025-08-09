@@ -42,11 +42,11 @@ const AuthMiddleware = ({
     const isAuthenticated = isAuthenticatedFromSlice && user && isTokenValid;
 
 
-    // Handle invalid/expired tokens
-    if (!isTokenValid && token) {
-        performLogout(dispatch);
-        return <Navigate to={pagePaths.auth.login} replace />;
-    }
+    // Handle invalid/expired tokens - temporarily disabled to prevent loops
+    // if (!isTokenValid && token) {
+    //     performLogout(dispatch);
+    //     return <Navigate to={pagePaths.auth.login} replace />;
+    // }
 
     // Public route: redirect authenticated users
     if (!requireAuth && isAuthenticated) {

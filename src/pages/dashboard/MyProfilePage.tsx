@@ -1,12 +1,15 @@
 import React, { useState, useRef, type ReactElement } from "react";
 import { CircularProgress, Dialog } from "@mui/material";
 import {
-  User, Mail, Phone, Shield, CheckCircle, AlertCircle, Eye, Settings as SettingsIcon,
+  User, Mail, Phone, Shield, CheckCircle, AlertCircle, Eye, EyeOff, Settings as SettingsIcon,
   Users, UserCog, BarChart3, Zap, Lock,
   CreditCard, Activity, Layout, Bot, PaletteIcon as Template, X, Edit, KeyRound, Camera
 } from "lucide-react";
+import { toast } from "react-toastify";
 
-import { useGetMeQuery } from "@/store/api/authApi";
+import { useGetMeQuery, useUpdatePasswordMutation } from "@/store/api/authApi";
+import { useDispatch } from "react-redux";
+import { apiSlice } from "@/store/slices/apiSlice";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 
 interface UserProfile {
@@ -37,7 +40,9 @@ interface UserProfile {
 }
 
 const MyProfilePage = () => {
+  const dispatch = useDispatch();
   const { data: response, isLoading, error } = useGetMeQuery();
+  const [updatePassword, { isLoading: isUpdatingPassword }] = useUpdatePasswordMutation();
   const { hasPermission } = usePermissions();
   const [activeTab, setActiveTab] = useState('overview');
   const [showPermissionsModal, setShowPermissionsModal] = useState(false);
@@ -48,6 +53,16 @@ const MyProfilePage = () => {
     phone: ''
   });
   const [passwordForm, setPasswordForm] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: ''
+  });
+  const [passwordVisibility, setPasswordVisibility] = useState({
+    currentPassword: false,
+    newPassword: false,
+    confirmPassword: false
+  });
+  const [passwordErrors, setPasswordErrors] = useState({
     currentPassword: '',
     newPassword: '',
     confirmPassword: ''
@@ -123,6 +138,16 @@ const MyProfilePage = () => {
       newPassword: '',
       confirmPassword: ''
     });
+    setPasswordErrors({
+      currentPassword: '',
+      newPassword: '',
+      confirmPassword: ''
+    });
+    setPasswordVisibility({
+      currentPassword: false,
+      newPassword: false,
+      confirmPassword: false
+    });
     setShowChangePasswordModal(true);
   };
 
@@ -132,10 +157,81 @@ const MyProfilePage = () => {
     setShowEditProfileModal(false);
   };
 
-  const handleSavePassword = () => {
-    // TODO: Implement API call to change password
-    console.log('Changing password:', passwordForm);
-    setShowChangePasswordModal(false);
+  const validatePassword = (password: string): string => {
+    if (!password) return 'Password is required';
+    if (password.length < 8) return 'Password must be at least 8 characters long';
+    if (!/(?=.*[a-z])/.test(password)) return 'Password must contain at least one lowercase letter';
+    if (!/(?=.*[A-Z])/.test(password)) return 'Password must contain at least one uppercase letter';
+    if (!/(?=.*\d)/.test(password)) return 'Password must contain at least one number';
+    if (!/(?=.*[@$!%*?&])/.test(password)) return 'Password must contain at least one special character (@$!%*?&)';
+    return '';
+  };
+
+  const handleSavePassword = async () => {
+    // Reset errors
+    setPasswordErrors({
+      currentPassword: '',
+      newPassword: '',
+      confirmPassword: ''
+    });
+
+    let hasErrors = false;
+    const newErrors = {
+      currentPassword: '',
+      newPassword: '',
+      confirmPassword: ''
+    };
+
+    // Validate current password
+    if (!passwordForm.currentPassword) {
+      newErrors.currentPassword = 'Current password is required';
+      hasErrors = true;
+    }
+
+    // Validate new password
+    const newPasswordError = validatePassword(passwordForm.newPassword);
+    if (newPasswordError) {
+      newErrors.newPassword = newPasswordError;
+      hasErrors = true;
+    }
+
+    // Validate confirm password
+    if (!passwordForm.confirmPassword) {
+      newErrors.confirmPassword = 'Please confirm your new password';
+      hasErrors = true;
+    } else if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      newErrors.confirmPassword = 'Passwords do not match';
+      hasErrors = true;
+    }
+
+    if (hasErrors) {
+      setPasswordErrors(newErrors);
+      return;
+    }
+
+    try {
+      await updatePassword({ password: passwordForm.newPassword }).unwrap();
+      setShowChangePasswordModal(false);
+      
+      // Invalidate /me API to refetch user data with RTK Query tags
+      dispatch(apiSlice.util.invalidateTags(['User']));
+      
+      toast.success('Password changed successfully!');
+    } catch (error: any) {
+      // Handle API errors
+      if (error?.message) {
+        toast.error(`Error: ${error.message}`);
+      } else {
+        toast.error('Failed to change password. Please try again.');
+      }
+    }
+  };
+
+  const togglePasswordVisibility = (field: keyof typeof passwordVisibility) => {
+    setPasswordVisibility(prev => ({
+      ...prev,
+      [field]: !prev[field]
+    }));
   };
 
   const handleProfilePictureUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -758,13 +854,23 @@ const MyProfilePage = () => {
                       <KeyRound className="w-4 h-4 text-gray-400" />
                     </div>
                     <input
-                      type="password"
+                      type={passwordVisibility.currentPassword ? "text" : "password"}
                       value={passwordForm.currentPassword}
                       onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
                       placeholder="Enter current password"
-                      className="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none"
+                      className={`w-full pl-10 pr-12 py-3 border rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none ${passwordErrors.currentPassword ? 'border-red-500 dark:border-red-500' : 'border-gray-300 dark:border-gray-600'}`}
                     />
+                    <button
+                      type="button"
+                      onClick={() => togglePasswordVisibility('currentPassword')}
+                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                    >
+                      {passwordVisibility.currentPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
                   </div>
+                  {passwordErrors.currentPassword && (
+                    <p className="text-red-500 text-xs mt-1">{passwordErrors.currentPassword}</p>
+                  )}
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -775,12 +881,25 @@ const MyProfilePage = () => {
                       <KeyRound className="w-4 h-4 text-gray-400" />
                     </div>
                     <input
-                      type="password"
+                      type={passwordVisibility.newPassword ? "text" : "password"}
                       value={passwordForm.newPassword}
                       onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
                       placeholder="Enter new password"
-                      className="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none"
+                      className={`w-full pl-10 pr-12 py-3 border rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none ${passwordErrors.newPassword ? 'border-red-500 dark:border-red-500' : 'border-gray-300 dark:border-gray-600'}`}
                     />
+                    <button
+                      type="button"
+                      onClick={() => togglePasswordVisibility('newPassword')}
+                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                    >
+                      {passwordVisibility.newPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                  {passwordErrors.newPassword && (
+                    <p className="text-red-500 text-xs mt-1">{passwordErrors.newPassword}</p>
+                  )}
+                  <div className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                    Password must contain at least 8 characters, including uppercase, lowercase, number, and special character (@$!%*?&)
                   </div>
                 </div>
                 <div>
@@ -792,13 +911,23 @@ const MyProfilePage = () => {
                       <KeyRound className="w-4 h-4 text-gray-400" />
                     </div>
                     <input
-                      type="password"
+                      type={passwordVisibility.confirmPassword ? "text" : "password"}
                       value={passwordForm.confirmPassword}
                       onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
                       placeholder="Confirm new password"
-                      className="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none"
+                      className={`w-full pl-10 pr-12 py-3 border rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none ${passwordErrors.confirmPassword ? 'border-red-500 dark:border-red-500' : 'border-gray-300 dark:border-gray-600'}`}
                     />
+                    <button
+                      type="button"
+                      onClick={() => togglePasswordVisibility('confirmPassword')}
+                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                    >
+                      {passwordVisibility.confirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
                   </div>
+                  {passwordErrors.confirmPassword && (
+                    <p className="text-red-500 text-xs mt-1">{passwordErrors.confirmPassword}</p>
+                  )}
                 </div>
               </div>
             </div>
@@ -813,9 +942,13 @@ const MyProfilePage = () => {
             </button>
             <button
               onClick={handleSavePassword}
-              className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors"
+              disabled={isUpdatingPassword}
+              className="px-6 py-2 bg-red-600 hover:bg-red-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg transition-colors flex items-center gap-2"
             >
-              Change Password
+              {isUpdatingPassword && (
+                <CircularProgress size={16} className="text-white" />
+              )}
+              {isUpdatingPassword ? 'Changing...' : 'Change Password'}
             </button>
           </div>
         </div>

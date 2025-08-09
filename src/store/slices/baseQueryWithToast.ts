@@ -50,12 +50,15 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
     // Error handling
     if ('error' in result) {
       const err = result.error as FetchBaseQueryError & { data?: any };
-      console.log('API Error Debug:', {
-        status: err.status,
-        data: err.data,
-        error: err,
-        url: typeof realArgs === 'string' ? realArgs : (realArgs as any)?.url
-      });
+      const url = typeof realArgs === 'string' ? realArgs : (realArgs as any)?.url;
+      
+      console.log('=== API Error Debug ===');
+      console.log('URL:', url);
+      console.log('Status:', err.status);
+      console.log('Error data:', err.data);
+      console.log('Full error:', err);
+      console.log('Is /me endpoint?', url && (url.includes('/auth/me') || url.endsWith('/me')));
+      console.log('logUserOutOn401:', logUserOutOn401);
       
       const message =
         err.data && typeof err.data === "object" && "message" in err.data
@@ -64,10 +67,48 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
             ? err.error
             : "An unexpected error occurred";
 
-      if (logUserOutOn401 && err.status === 401) {
-        console.log('Logging out due to 401 error');
-        await cookieStorage.removeItem('auth');
-        api.dispatch(clearPersistedAuth());
+      // Handle /me API - ANY error on /me = logout
+      if (url && (url.includes('/auth/me') || url.endsWith('/me'))) {
+        console.log('Logging out due to ANY error on /me endpoint. URL:', url);
+        console.log('Error details:', err);
+        
+        // Prevent multiple logout calls
+        if ((window as any)._loggingOut) {
+          console.log('Already logging out, skipping...');
+          return result;
+        }
+        (window as any)._loggingOut = true;
+        
+        try {
+          // Clear all possible auth storage
+          await cookieStorage.removeItem('auth');
+          localStorage.removeItem('bellagent_token');
+          localStorage.removeItem('bellagent_user');
+          localStorage.removeItem('persist:auth');
+          localStorage.removeItem('persist:root'); // Sometimes redux-persist uses this
+          
+          // Clear session storage too
+          sessionStorage.clear();
+          
+          // Dispatch logout
+          api.dispatch(clearPersistedAuth());
+          
+          // Small delay to ensure storage is cleared
+          setTimeout(() => {
+            window.location.replace('/auth/login');
+          }, 100);
+          
+        } catch (error) {
+          console.error('Error during logout:', error);
+          // Force redirect anyway
+          window.location.replace('/auth/login');
+        }
+      }
+      // Handle other APIs - only 401 errors trigger logout check
+      else if (logUserOutOn401 && err.status === 401) {
+        console.log('401 error on non-me endpoint, invalidating /me query:', url);
+        // Invalidate the /me query to force a fresh call
+        api.dispatch({ type: 'api/invalidateTags', payload: ['User'] });
       }
       if (err.status === 403) {
         console.log('403 Forbidden Error:', err.data);
