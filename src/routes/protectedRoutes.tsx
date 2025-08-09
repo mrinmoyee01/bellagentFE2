@@ -89,7 +89,7 @@ export const protectedRoutes: RouteObject[] = [
                         element: (
                             <PermissionMiddleware permissions={[PERMISSION_SLUGS.AUDIT_LOGS.VIEW, PERMISSION_SLUGS.AUDIT_LOGS.MANAGE]}>
                                 {lazyLoader(
-                                    () => import("@/pages/dashboard/Admin/AdminAuditLogsPage"),
+                                    () => import("@/pages/dashboard/AuditLogPage"),
                                     (Comp: React.ComponentType<any>) =>
                                         withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                                 )}

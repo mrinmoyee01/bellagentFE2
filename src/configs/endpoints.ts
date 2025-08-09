@@ -187,3 +187,7 @@ export const API_HELP_CENTER_PATHS = {
 //   }),
 } as const;
 
+export const API_AUDIT_LOG_PATHS = {
+  GET_ALL: { path: "/audit-logs", method: "GET" },
+} as const;
+

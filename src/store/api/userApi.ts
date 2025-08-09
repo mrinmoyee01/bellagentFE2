@@ -9,11 +9,20 @@ import { API_USER_DATA_PATHS } from "@/configs/endpoints";
 
 export const userDataApi = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
-        getUsers: builder.query<iUsers[], void>({
-            query: () => ({
-                url: API_USER_DATA_PATHS?.USERS.GET_ALL.path,
-                method: API_USER_DATA_PATHS?.USERS.GET_ALL.method,
-            }),
+        getUsers: builder.query<iUsers[], { page?: number; limit?: number; search?: string } | void>({
+            query: (params) => {
+                const queryParams = new URLSearchParams();
+                const queryParamsObj = params || {};
+                if (queryParamsObj.page) queryParams.append('page', queryParamsObj.page.toString());
+                if (queryParamsObj.limit) queryParams.append('limit', queryParamsObj.limit.toString());
+                if (queryParamsObj.search) queryParams.append('search', queryParamsObj.search);
+                
+                const queryString = queryParams.toString();
+                return {
+                    url: `${API_USER_DATA_PATHS?.USERS.GET_ALL.path}${queryString ? `?${queryString}` : ''}`,
+                    method: API_USER_DATA_PATHS?.USERS.GET_ALL.method,
+                };
+            },
             transformResponse: (res: ApiResponse<iUsers[]>) => {
                 if (!res.success) throw new Error(res.message);
                 return res.data;
@@ -170,6 +179,7 @@ export const userDataApi = apiSlice.injectEndpoints({
 
 export const {
     useGetUsersQuery,
+    useLazyGetUsersQuery,
     useGetUserQuery,
     useLazyGetUserQuery,
     useCreateUserMutation,
