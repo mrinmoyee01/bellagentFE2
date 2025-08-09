@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
@@ -59,6 +59,7 @@ const SideNavbar = () => {
     const user = useSelector((state: RootState) => state.auth.user);
     const dispatch = useDispatch();
     const location = useLocation();
+    const navigate = useNavigate();
 
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
     const open = Boolean(anchorEl);
@@ -68,7 +69,7 @@ const SideNavbar = () => {
     const handleClose = () => setAnchorEl(null);
     const handleLogout = async () => {
         handleClose();
-        await performLogout(dispatch);
+        await performLogout(dispatch, navigate);
     };
 
     const isActive = (itemPath: string, exact = false) =>

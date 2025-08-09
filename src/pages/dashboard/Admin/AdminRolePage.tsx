@@ -1,4 +1,4 @@
-import { useMemo, useState, type MouseEvent } from "react";
+import React, { useState } from "react";
 import {
   Typography,
   Menu,
@@ -25,8 +25,11 @@ import {
   useDeleteRoleMutation,
   useGetPermissionsQuery,
 } from "@/store/api/rolePermissionApi";
+import { PERMISSION_SLUGS, usePermissions } from "@/hooks/usePermissions";
+import { PermissionGate } from "@/components/auth/PermissionGate";
 
 const RolePage = () => {
+  const { getResourcePermissions } = usePermissions();
   const [showModal, setShowModal] = useState(false);
   const [selectedRole, setSelectedRole] = useState<any | null>(null);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -35,33 +38,13 @@ const RolePage = () => {
 
   const { data: roles = [], isLoading, refetch } = useGetRolesQuery();
   const { data: permissions = [] } = useGetPermissionsQuery();
-  const [createRole] = useCreateRoleMutation();
-  const [updateRole] = useUpdateRoleMutation();
-  const [deleteRole] = useDeleteRoleMutation();
+  const [createRole, { isLoading: isCreating }] = useCreateRoleMutation();
+  const [updateRole, { isLoading: isUpdating }] = useUpdateRoleMutation();
+  const [deleteRole, { isLoading: isDeleting }] = useDeleteRoleMutation();
 
-  const groupedPermissions = useMemo(() => {
-    const grouped: Record<string, { uiName: string; slug: string; permissions: any[] }> = {};
+  // Get role permissions
+  const rolePermissions = getResourcePermissions('roles');
 
-    permissions.forEach((perm) => {
-      const match = perm.slug.match(/^admin_([a-z]+)_/);
-      if (!match) return;
-
-      const baseKey = `admin_${match[1]}`;
-      const uiName = match[1].charAt(0).toUpperCase() + match[1].slice(1);
-
-      if (!grouped[baseKey]) {
-        grouped[baseKey] = {
-          uiName,
-          slug: baseKey,
-          permissions: [],
-        };
-      }
-
-      grouped[baseKey].permissions.push(perm);
-    });
-
-    return Object.values(grouped);
-  }, [permissions]);
 
   const handleSave = async (roleData: {
     id?: number;
@@ -87,7 +70,7 @@ const RolePage = () => {
       }
       await refetch();
     } catch (err) {
-      alert("Error saving role");
+      // alert("Error saving role");
       console.error(err);
     } finally {
       setShowModal(false);
@@ -95,7 +78,7 @@ const RolePage = () => {
     }
   };
 
-  const handleMenuClick = (event: MouseEvent<HTMLElement>, role: any) => {
+  const handleMenuClick = (event: React.MouseEvent<HTMLElement>, role: any) => {
     setAnchorEl(event.currentTarget);
     setMenuRole(role);
   };
@@ -135,19 +118,21 @@ const RolePage = () => {
 
   return (
     <>
-      <div className="flex items-center pb-4">
-        <h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">Role Management</h2>
+      <div className="flex flex-wrap gap-3 items-center pb-4">
+        <h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] lg:text-[28px] leading-[26px] md:leading-[28px] lg::leading-[32px] font-semibold pr-4">Role Management</h2>
         <div className="ml-auto">
-          <button className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-            onClick={() => { setSelectedRole(null); setShowModal(true); }}
-          >
-            Create Role
-          </button>
+          <PermissionGate permission={PERMISSION_SLUGS.ROLES.MANAGE}>
+            <button className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
+              onClick={() => { setSelectedRole(null); setShowModal(true); }}
+            >
+              Create Role
+            </button>
+          </PermissionGate>
         </div>
       </div>
 
       <div className="wh-box mt-4">
-        <h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-3">Role Management</h3>
+        {/* <h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-3">Role Management</h3> */}
         {isLoading ? (
           <div className="py-8 flex gap-2 justify-center items-center text-brand-700 text-[18px] font-semibold">
             <CircularProgress size="24px" color="inherit" sx={{ color: 'theme(colors.brand.700)' }} /> Loading roles...
@@ -168,12 +153,14 @@ const RolePage = () => {
                   <TableRow key={role.id}>
                     <TableCell className="!align-middle">{role.name}</TableCell>
                     <TableCell className="!align-middle" align="right">
-                      <button
-                        className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
-                        onClick={(e) => handleMenuClick(e, role)}
-                      >
-                        <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-5 dark:brightness-1 dark:invert" />
-                      </button>
+                      <PermissionGate permission={PERMISSION_SLUGS.ROLES.VIEW}>
+                        <button
+                          className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+                          onClick={(e) => handleMenuClick(e, role)}
+                        >
+                          <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-5 dark:brightness-1 dark:invert" />
+                        </button>
+                      </PermissionGate>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -188,8 +175,12 @@ const RolePage = () => {
         anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
         transformOrigin={{ vertical: "bottom", horizontal: "right" }}
       >
-        <MenuItem onClick={handleEdit}>Edit</MenuItem>
-        <MenuItem onClick={handleDeleteClick} className="danger">Delete</MenuItem>
+        <MenuItem onClick={handleEdit}>
+          {rolePermissions.canManage ? 'Edit' : 'View'}
+        </MenuItem>
+        {rolePermissions.canManage && (
+          <MenuItem onClick={handleDeleteClick} className="danger">Delete</MenuItem>
+        )}
       </Menu>
 
       {/* Delete Confirmation Dialog */}
@@ -219,9 +210,22 @@ const RolePage = () => {
           }}
           onSave={handleSave}
           role={selectedRole}
-          availablePermissions={groupedPermissions}
+          availablePermissions={permissions}
+          viewOnly={!rolePermissions.canManage}
         />
       )}
+
+      {/* Loading Modal */}
+      <Dialog open={isCreating || isUpdating || isDeleting} maxWidth="xs">
+        <DialogContent sx={{ textAlign: 'center', py: 3 }}>
+          <CircularProgress size={40} sx={{ mb: 2 }} />
+          <Typography variant="body1">
+            {isCreating && "Creating role..."}
+            {isUpdating && "Updating role..."}
+            {isDeleting && "Deleting role..."}
+          </Typography>
+        </DialogContent>
+      </Dialog>
     </>
   );
 };

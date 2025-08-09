@@ -1,17 +1,17 @@
-import { Navigate, Outlet, useLocation } from "react-router-dom";
+import React from "react";
+import { Navigate, Outlet } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { type JSX, useMemo } from "react";
+import { useMemo } from "react";
 import { jwtDecode } from "jwt-decode";
 
 import type { RootState } from "@/store/store";
 import { pagePaths } from "@/configs/pagePaths.ts";
 import { performLogout } from "@/store/authHelpers";
-import { getRolePathCorrection } from "@/libs/utils";
 
 interface AuthMiddlewareProps {
     requireAuth?: boolean;
     redirectPath?: string;
-    children?: JSX.Element;
+    children?: React.ReactElement;
 }
 
 interface DecodedToken {
@@ -24,7 +24,6 @@ const AuthMiddleware = ({
     children,
 }: AuthMiddlewareProps) => {
     const dispatch = useDispatch();
-    const location = useLocation();
 
     const user = useSelector((state: RootState) => state.auth.user);
     const token = useSelector((state: RootState) => state.auth.token);
@@ -42,6 +41,7 @@ const AuthMiddleware = ({
 
     const isAuthenticated = isAuthenticatedFromSlice && user && isTokenValid;
 
+
     // Handle invalid/expired tokens
     if (!isTokenValid && token) {
         performLogout(dispatch);
@@ -53,18 +53,9 @@ const AuthMiddleware = ({
         return <Navigate to={redirectPath || pagePaths.dashboard.root} replace />;
     }
 
-    // Protected route: redirect unauthenticated users
-    if (requireAuth && !isAuthenticated) {
-        return <Navigate to={redirectPath || pagePaths.auth.login} replace />;
-    }
+    // Protected route: Let dashboard outlet handle authentication
+    // Don't redirect here, let UnifiedDashboardOutlet call /me API first
 
-    // Protected route with authenticated user: check role-based paths
-    if (requireAuth && isAuthenticated && user) {
-        const result = getRolePathCorrection(user.role, location.pathname);
-        if (!result.isInPath && result.expectedPathByRole) {
-            return <Navigate to={result.expectedPathByRole} replace />;
-        }
-    }
 
     return <>{children || <Outlet />}</>;
 };
