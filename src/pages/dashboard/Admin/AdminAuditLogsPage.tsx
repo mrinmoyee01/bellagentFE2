@@ -14,6 +14,7 @@ import {
   IconButton,
 } from '@mui/material';
 import { X } from 'lucide-react';
+import { usePermissions } from '@/hooks/usePermissions';
 
 // TypeScript interfaces
 interface StandardLog {
@@ -37,9 +38,32 @@ interface StandardLog {
   };
 }
 
-const CompanyLogsPage: React.FC = () => {
+const AdminAuditLogsPage: React.FC = () => {
+  const { getResourcePermissions } = usePermissions();
   const [selectedLog, setSelectedLog] = useState<StandardLog | null>(null);
   const [detailDialogOpen, setDetailDialogOpen] = useState<boolean>(false);
+
+  // Get audit logs permissions
+  const auditLogsPermissions = getResourcePermissions('audit-logs');
+
+  // Check if user has view permissions
+  if (!auditLogsPermissions.canView) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="text-center">
+          <div className="w-16 h-16 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg className="w-8 h-8 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Access Denied</h3>
+          <p className="text-sm text-gray-600 dark:text-gray-400">
+            You don't have permission to view audit logs.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   // ✅ Mocked Company Standard Logs
   const standardLogs: StandardLog[] = [
@@ -201,11 +225,43 @@ const CompanyLogsPage: React.FC = () => {
     <>
       <div className="flex flex-wrap gap-3 items-center pb-4">
         <h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] lg:text-[28px] leading-[26px] md:leading-[28px] lg::leading-[32px] font-semibold pr-4">Audit Logs</h2>
-        {/* <div className="ml-auto"></div> */}
+        <div className="ml-auto flex gap-2">
+          {auditLogsPermissions.canManage && (
+            <>
+              <button className="inline-flex items-center gap-1.5 py-2 px-3 min-h-9 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 font-medium rounded-[6px] transition cursor-pointer outline-none text-sm">
+                Filter Logs
+              </button>
+              <button className="inline-flex items-center gap-1.5 py-2 px-3 min-h-9 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 font-medium rounded-[6px] transition cursor-pointer outline-none text-sm">
+                Export CSV
+              </button>
+              <button className="inline-flex items-center gap-1.5 py-2 px-3 min-h-9 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-medium rounded-[6px] transition cursor-pointer outline-none text-sm">
+                Archive Old Logs
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       <div className="wh-box mt-4">
-        <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold mb-3">Audit Logs</h3>
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold">Audit Logs</h3>
+          {auditLogsPermissions.canManage && (
+            <div className="flex gap-2">
+              <select className="px-3 py-1 border border-gray-300 dark:border-gray-600 rounded text-sm bg-white dark:bg-gray-800">
+                <option value="all">All Levels</option>
+                <option value="error">Errors Only</option>
+                <option value="warning">Warnings</option>
+                <option value="info">Info</option>
+              </select>
+              <select className="px-3 py-1 border border-gray-300 dark:border-gray-600 rounded text-sm bg-white dark:bg-gray-800">
+                <option value="24h">Last 24 Hours</option>
+                <option value="7d">Last 7 Days</option>
+                <option value="30d">Last 30 Days</option>
+                <option value="all">All Time</option>
+              </select>
+            </div>
+          )}
+        </div>
         {standardLogs.length === 0 ? (
           <Typography color="text.secondary">No audit logs found.</Typography>
         ) : (
@@ -252,13 +308,35 @@ const CompanyLogsPage: React.FC = () => {
                       {log.message}
                     </TableCell>
                     <TableCell className="!align-middle">
-                      <Button
-                        variant="outlined"
-                        size="small"
-                        onClick={() => handleViewDetails(log)}
-                      >
-                        View
-                      </Button>
+                      <div className="flex gap-1">
+                        <Button
+                          variant="outlined"
+                          size="small"
+                          onClick={() => handleViewDetails(log)}
+                        >
+                          View
+                        </Button>
+                        {auditLogsPermissions.canManage && (
+                          <>
+                            <Button
+                              variant="text"
+                              size="small"
+                              color="primary"
+                            >
+                              Export
+                            </Button>
+                            {log.level === 'ERROR' && (
+                              <Button
+                                variant="text"
+                                size="small"
+                                color="error"
+                              >
+                                Archive
+                              </Button>
+                            )}
+                          </>
+                        )}
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -267,6 +345,45 @@ const CompanyLogsPage: React.FC = () => {
           </TableContainer>
         )}
       </div>
+
+      {/* Bulk Management Section - Only for Manage Permission */}
+      {auditLogsPermissions.canManage && (
+        <div className="wh-box mt-6">
+          <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold mb-4">
+            Log Management Tools
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
+              <h4 className="font-medium text-gray-900 dark:text-white mb-2">Retention Policy</h4>
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">Manage log retention settings</p>
+              <button className="text-brand-600 hover:text-brand-700 text-sm font-medium">
+                Configure →
+              </button>
+            </div>
+            <div className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
+              <h4 className="font-medium text-gray-900 dark:text-white mb-2">Alert Rules</h4>
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">Set up automated alerts</p>
+              <button className="text-brand-600 hover:text-brand-700 text-sm font-medium">
+                Manage →
+              </button>
+            </div>
+            <div className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
+              <h4 className="font-medium text-gray-900 dark:text-white mb-2">Bulk Export</h4>
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">Export logs in bulk</p>
+              <button className="text-brand-600 hover:text-brand-700 text-sm font-medium">
+                Export →
+              </button>
+            </div>
+            <div className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
+              <h4 className="font-medium text-gray-900 dark:text-white mb-2">Archive</h4>
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">Archive old log entries</p>
+              <button className="text-brand-600 hover:text-brand-700 text-sm font-medium">
+                Archive →
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Detail Dialog */}
       <Dialog
@@ -409,7 +526,24 @@ const CompanyLogsPage: React.FC = () => {
           </div>
 
           {/* Footer */}
-          <div className="px-6 py-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-right">
+          <div className="px-6 py-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 flex justify-between items-center">
+            <div className="flex gap-2">
+              {auditLogsPermissions.canManage && (
+                <>
+                  <button className="bg-green-600 hover:bg-green-700 text-white font-medium px-4 py-2 rounded text-sm">
+                    Export Log
+                  </button>
+                  {selectedLog?.level === 'ERROR' && (
+                    <button className="bg-red-600 hover:bg-red-700 text-white font-medium px-4 py-2 rounded text-sm">
+                      Archive Error
+                    </button>
+                  )}
+                  <button className="bg-yellow-600 hover:bg-yellow-700 text-white font-medium px-4 py-2 rounded text-sm">
+                    Create Alert
+                  </button>
+                </>
+              )}
+            </div>
             <button
               onClick={handleCloseDialog}
               className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2 rounded"
@@ -423,4 +557,4 @@ const CompanyLogsPage: React.FC = () => {
   );
 };
 
-export default CompanyLogsPage;
+export default AdminAuditLogsPage;

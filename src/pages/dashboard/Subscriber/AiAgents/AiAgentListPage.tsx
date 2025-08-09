@@ -6,9 +6,33 @@ import { Search as SearchIcon } from "lucide-react";
 import { ConfirmationModal } from "@/components";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetAiAgentsQuery, useDeleteAiAgentMutation, useLazyGetAiAgentQuery } from "@/store/api/aiAgentApi";
+import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 
 const AiAgentListPage = () => {
     const navigate = useNavigate();
+    const { hasPermission, getResourcePermissions } = usePermissions();
+
+    // Get AI agents permissions
+    const aiAgentsPermissions = getResourcePermissions('ai-agents');
+
+    // Check if user has view permissions
+    if (!aiAgentsPermissions.canView) {
+        return (
+            <div className="flex items-center justify-center min-h-[400px]">
+                <div className="text-center">
+                    <div className="w-16 h-16 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg className="w-8 h-8 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                    </div>
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Access Denied</h3>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                        You don't have permission to view AI agents.
+                    </p>
+                </div>
+            </div>
+        );
+    }
 
     const [page, setPage] = useState(1);
     const [search, setSearch] = useState(""); // Added: search term state
@@ -103,14 +127,16 @@ const AiAgentListPage = () => {
         <>
             <div className="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 pb-5">
                 <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Start creating AI Agents</h2>
-                <div className="ml-auto" onClick={() => navigate("/dashboard/subscriber/ai-agents/add")}>
-                    <button
-                        type="button"
-                        className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-                    >
-                        + New Agent
-                    </button>
-                </div>
+                {aiAgentsPermissions.canManage && (
+                    <div className="ml-auto" onClick={() => navigate("/dashboard/ai-agents/add")}>
+                        <button
+                            type="button"
+                            className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
+                        >
+                            + New Agent
+                        </button>
+                    </div>
+                )}
             </div>
 
             <div className="pt-8">
@@ -166,17 +192,19 @@ const AiAgentListPage = () => {
                                               {openMenuId === aa.id && (
                                                   <div className="min-w-21 bg-white dark:bg-gray-800 rounded rounded-[10px] shadow-lg absolute top-0 right-0">
                                                       <div className="">
-                                                          <button
-                                                              onClick={() => handleEdit(aa.id)}
-                                                              className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
-                                                          >
-                                                              <img
-                                                                  src="/images/icons/edit-icon.svg"
-                                                                  alt=""
-                                                                  className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
-                                                              />
-                                                              <span>Edit</span>
-                                                          </button>
+                                                          {aiAgentsPermissions.canManage && (
+                                                              <button
+                                                                  onClick={() => handleEdit(aa.id)}
+                                                                  className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
+                                                              >
+                                                                  <img
+                                                                      src="/images/icons/edit-icon.svg"
+                                                                      alt=""
+                                                                      className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
+                                                                  />
+                                                                  <span>Edit</span>
+                                                              </button>
+                                                          )}
                                                           <button
                                                               type="button"
                                                               onClick={() => handlePreview(aa.id)}
@@ -203,14 +231,16 @@ const AiAgentListPage = () => {
                                                                   <span>Conversation</span>
                                                               </button>
                                                           )}
-                                                          <button
-                                                              onClick={() => openConfirm(aa.id, aa.name)}
-                                                              disabled={deletingIds.includes(aa.id)}
-                                                              className="flex w-full items-center text-xs text-[#FF1A1A] px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
-                                                          >
-                                                              <img src="/images/icons/delete-icon.svg" alt="" className="w-3.5 mr-1.5" />
-                                                              <span>{deletingIds.includes(aa.id) ? "Deleting…" : "Delete"} </span>
-                                                          </button>
+                                                          {aiAgentsPermissions.canManage && (
+                                                              <button
+                                                                  onClick={() => openConfirm(aa.id, aa.name)}
+                                                                  disabled={deletingIds.includes(aa.id)}
+                                                                  className="flex w-full items-center text-xs text-[#FF1A1A] px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
+                                                              >
+                                                                  <img src="/images/icons/delete-icon.svg" alt="" className="w-3.5 mr-1.5" />
+                                                                  <span>{deletingIds.includes(aa.id) ? "Deleting…" : "Delete"} </span>
+                                                              </button>
+                                                          )}
                                                       </div>
                                                   </div>
                                               )}
@@ -224,13 +254,15 @@ const AiAgentListPage = () => {
                                       </div>
                                       <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
                                       <div className="flex items-center gap-2">
-                                          <button
-                                              onClick={() => handleEdit(aa.id)}
-                                              type="button"
-                                              className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none"
-                                          >
-                                              Edit
-                                          </button>
+                                          {hasPermission(PERMISSION_SLUGS.AI_AGENTS.MANAGE) && (
+                                              <button
+                                                  onClick={() => handleEdit(aa.id)}
+                                                  type="button"
+                                                  className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none"
+                                              >
+                                                  Edit
+                                              </button>
+                                          )}
                                           <button
                                               onClick={() => handlePreview(aa.id)}
                                               type="button"

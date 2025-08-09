@@ -3,12 +3,14 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
-import { LinearProgress } from "@mui/material";
+import { LinearProgress, Dialog, DialogTitle, DialogContent, DialogActions } from "@mui/material";
+import { Settings, CreditCard, Gift, X } from "lucide-react";
 
 import { performLogout } from "@/store/authHelpers";
 import { cn } from "@/libs/utils";
 import type { RootState } from "@/store/store";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
+import { usePermissions } from "@/hooks/usePermissions";
 
 // Menu Config
 const menuItems = [
@@ -33,36 +35,47 @@ const menuItems = [
     //     path: "/dashboard/subscriber/templates-management",
     //     icon: "/images/icons/template-icon.svg",
     // },
-    // {
-    //     label: "Roles",
-    //     path: "/dashboard/subscriber/roles",
-    //     icon: "/images/icons/pie-chart-icon.svg",
-    // },
-    // {
-    //     label: "Users",
-    //     path: "/dashboard/subscriber/users",
-    //     icon: "/images/icons/users-icon.svg",
-    // },
+    {
+        label: "Roles",
+        path: "/dashboard/subscriber-roles",
+        icon: "/images/icons/pie-chart-icon.svg",
+    },
+    {
+        label: "Users",
+        path: "/dashboard/subscriber-users",
+        icon: "/images/icons/users-icon.svg",
+    },
     {
         label: "Settings",
-        path: "/dashboard/subscriber/settings",
+        path: "/dashboard/settings",
         icon: "/images/icons/settings-icon.svg",
     },
     {
         label: "Need Help?",
-        path: "/dashboard/subscriber/help-center",
+        path: "/dashboard/help-center",
         icon: "/images/icons/settings-icon.svg",
     },
 ];
 
 const SideNavbar = () => {
     const user = useSelector((state: RootState) => state.auth.user);
+    const { getResourcePermissions } = usePermissions();
     const dispatch = useDispatch();
     const location = useLocation();
     const navigate = useNavigate();
 
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+    const [purchaseDialogOpen, setPurchaseDialogOpen] = React.useState(false);
+    const [grantDialogOpen, setGrantDialogOpen] = React.useState(false);
+    const [selectedCreditPack, setSelectedCreditPack] = React.useState<number | null>(null);
+    const [grantAmount, setGrantAmount] = React.useState('');
+    const [grantReason, setGrantReason] = React.useState('');
+    
     const open = Boolean(anchorEl);
+    
+    // Get credits permissions
+    const creditsPermissions = getResourcePermissions('credits');
+    
     const userDropdownClick = (event: React.MouseEvent<HTMLButtonElement>) => {
         setAnchorEl(event.currentTarget);
     };
@@ -70,6 +83,31 @@ const SideNavbar = () => {
     const handleLogout = async () => {
         handleClose();
         await performLogout(dispatch, navigate);
+    };
+
+    // Credit packs for purchase
+    const creditPacks = [
+        { id: 1, credits: 100, price: 9.99, popular: false },
+        { id: 2, credits: 500, price: 39.99, popular: true },
+        { id: 3, credits: 1000, price: 69.99, popular: false },
+        { id: 4, credits: 2500, price: 149.99, popular: false },
+    ];
+
+    const handlePurchaseCredits = () => {
+        if (selectedCreditPack) {
+            console.log('Purchasing credit pack:', selectedCreditPack);
+            setPurchaseDialogOpen(false);
+            setSelectedCreditPack(null);
+        }
+    };
+
+    const handleGrantCredits = () => {
+        if (grantAmount && grantReason) {
+            console.log('Granting credits:', { amount: grantAmount, reason: grantReason });
+            setGrantDialogOpen(false);
+            setGrantAmount('');
+            setGrantReason('');
+        }
     };
 
     const isActive = (itemPath: string, exact = false) =>
@@ -135,23 +173,47 @@ const SideNavbar = () => {
 
             {/* USER PROFILE */}
             <div className="mt-auto p-4 pt-0">
-                <div className="bg-gray-100 dark:bg-[var(--gray-800)] p-4 -mx-4">
-                    <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">Credit Usage</span>
-                    <LinearProgress 
-                        variant="determinate"
-                        value={Number(100)}
-                        className="
-                            !h-0.75
-                            rounded-full
-                            !bg-gray-300
-                            my-1.25
-                            [&>.MuiLinearProgress-bar]:rounded-full 
-                            [&>.MuiLinearProgress-bar]:!bg-[#5FC859]
-                        "
-                    />
-                    <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">400 / 400</span>
-                    <button className="w-full py-2 px-3 mt-4 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Upgrade</button>
-                </div>
+                {creditsPermissions.canView && (
+                    <div className="bg-gray-100 dark:bg-[var(--gray-800)] p-4 -mx-4">
+                        <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">Credit Usage</span>
+                        <LinearProgress 
+                            variant="determinate"
+                            value={Number(100)}
+                            className="
+                                !h-0.75
+                                rounded-full
+                                !bg-gray-300
+                                my-1.25
+                                [&>.MuiLinearProgress-bar]:rounded-full 
+                                [&>.MuiLinearProgress-bar]:!bg-[#5FC859]
+                            "
+                        />
+                        <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">1,250 / 2,500</span>
+                        
+                        {creditsPermissions.canManage ? (
+                            <div className="flex gap-2 mt-4">
+                                <button 
+                                    onClick={() => setPurchaseDialogOpen(true)}
+                                    className="flex-1 py-2 px-3 min-h-11 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none text-sm"
+                                >
+                                    <CreditCard className="w-4 h-4 mr-1 inline" />
+                                    Purchase
+                                </button>
+                                <button 
+                                    onClick={() => setGrantDialogOpen(true)}
+                                    className="py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
+                                    title="Grant Credits"
+                                >
+                                    <Gift className="w-4 h-4" />
+                                </button>
+                            </div>
+                        ) : (
+                            <button className="w-full py-2 px-3 mt-4 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">
+                                Upgrade
+                            </button>
+                        )}
+                    </div>
+                )}
 
                 <div className="flex items-center border border-gray-200 dark:border-gray-500 rounded-[12px] p-3 mt-4">
                     <div className="relative min-w-10 h-10">
@@ -198,6 +260,150 @@ const SideNavbar = () => {
                     </div>
                 </div>
             </div>
+
+            {/* Purchase Credits Dialog */}
+            <Dialog 
+                open={purchaseDialogOpen} 
+                onClose={() => setPurchaseDialogOpen(false)}
+                maxWidth="sm"
+                fullWidth
+            >
+                <DialogTitle className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-brand-100 dark:bg-brand-900/30 rounded-lg flex items-center justify-center">
+                            <CreditCard className="w-5 h-5 text-brand-600 dark:text-brand-400" />
+                        </div>
+                        <span>Purchase Credits</span>
+                    </div>
+                    <button
+                        onClick={() => setPurchaseDialogOpen(false)}
+                        className="w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center transition-colors"
+                    >
+                        <X className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+                    </button>
+                </DialogTitle>
+                <DialogContent>
+                    <div className="space-y-4">
+                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                            Choose a credit pack to add to your account balance.
+                        </p>
+                        <div className="grid grid-cols-2 gap-3">
+                            {creditPacks.map((pack) => (
+                                <div
+                                    key={pack.id}
+                                    onClick={() => setSelectedCreditPack(pack.id)}
+                                    className={`relative p-3 border rounded-lg cursor-pointer transition-all ${
+                                        selectedCreditPack === pack.id
+                                            ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20'
+                                            : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
+                                    }`}
+                                >
+                                    {pack.popular && (
+                                        <div className="absolute -top-2 left-3">
+                                            <span className="px-2 py-1 bg-brand-600 text-white text-xs font-medium rounded">
+                                                Popular
+                                            </span>
+                                        </div>
+                                    )}
+                                    <div className="text-center">
+                                        <div className="text-xl font-bold text-gray-900 dark:text-white">
+                                            {pack.credits.toLocaleString()}
+                                        </div>
+                                        <div className="text-xs text-gray-600 dark:text-gray-400">credits</div>
+                                        <div className="mt-1 text-lg font-semibold text-brand-600 dark:text-brand-400">
+                                            ${pack.price}
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </DialogContent>
+                <DialogActions className="p-4 border-t border-gray-200 dark:border-gray-700">
+                    <button
+                        onClick={() => setPurchaseDialogOpen(false)}
+                        className="px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        onClick={handlePurchaseCredits}
+                        disabled={!selectedCreditPack}
+                        className="px-4 py-2 bg-brand-600 text-white rounded hover:bg-brand-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    >
+                        Purchase
+                    </button>
+                </DialogActions>
+            </Dialog>
+
+            {/* Grant Credits Dialog */}
+            <Dialog 
+                open={grantDialogOpen} 
+                onClose={() => setGrantDialogOpen(false)}
+                maxWidth="xs"
+                fullWidth
+            >
+                <DialogTitle className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center">
+                            <Gift className="w-5 h-5 text-green-600 dark:text-green-400" />
+                        </div>
+                        <span>Grant Credits</span>
+                    </div>
+                    <button
+                        onClick={() => setGrantDialogOpen(false)}
+                        className="w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center transition-colors"
+                    >
+                        <X className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+                    </button>
+                </DialogTitle>
+                <DialogContent>
+                    <div className="space-y-4">
+                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                            Grant free credits to this account.
+                        </p>
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                Amount
+                            </label>
+                            <input
+                                type="number"
+                                value={grantAmount}
+                                onChange={(e) => setGrantAmount(e.target.value)}
+                                placeholder="Enter amount"
+                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                Reason
+                            </label>
+                            <textarea
+                                value={grantReason}
+                                onChange={(e) => setGrantReason(e.target.value)}
+                                placeholder="Reason for grant"
+                                rows={2}
+                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+                            />
+                        </div>
+                    </div>
+                </DialogContent>
+                <DialogActions className="p-4 border-t border-gray-200 dark:border-gray-700">
+                    <button
+                        onClick={() => setGrantDialogOpen(false)}
+                        className="px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        onClick={handleGrantCredits}
+                        disabled={!grantAmount || !grantReason}
+                        className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    >
+                        Grant
+                    </button>
+                </DialogActions>
+            </Dialog>
         </div>
     );
 };

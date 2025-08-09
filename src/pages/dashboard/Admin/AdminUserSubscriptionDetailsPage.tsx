@@ -1,10 +1,34 @@
 
-// AdminManagerPage.tsx
+// AdminUserSubscriptionDetailsPage.tsx
 import { 
   Avatar, 
 } from "@mui/material";
+import { usePermissions } from "@/hooks/usePermissions";
 
-const AdminManagerPage = () => {
+const AdminUserSubscriptionDetailsPage = () => {
+  const { getResourcePermissions } = usePermissions();
+  
+  // Get user subscription permissions
+  const userSubscriptionPermissions = getResourcePermissions('user-subscriptions');
+
+  // Check if user has view permissions
+  if (!userSubscriptionPermissions.canView) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="text-center">
+          <div className="w-16 h-16 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg className="w-8 h-8 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Access Denied</h3>
+          <p className="text-sm text-gray-600 dark:text-gray-400">
+            You don't have permission to view user subscription details.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -33,7 +57,9 @@ const AdminManagerPage = () => {
             <div className="wh-box flex flex-col !p-6 mt-6">
               <h3 className="text-gray-900 text-[28px] leading-[36px] font-semibold">John Doe</h3>
               <span className="text-gray-600 text-[14px] leading-[20px]mt-0.5 mt-3">Irreversible and destructive actions</span>
-              <button className="inline-flex items-center justify-center text-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none w-full mt-6">Delete Account</button>
+              {userSubscriptionPermissions.canManage && (
+                <button className="inline-flex items-center justify-center text-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none w-full mt-6">Delete Account</button>
+              )}
               
               <span className="text-gray-600 text-[14px] leading-[20px]mt-0.5 mt-4">This will permanently delete your account and all associated data.</span>
             </div>
@@ -54,7 +80,9 @@ const AdminManagerPage = () => {
                 olivia@untitledui.com</span>
             </div>
             <span className="block text-black text-[14px] leading-[20px] mt-8">Contact support to change your email address</span>
-            <button className="inline-flex items-center justify-center text-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none md:min-w-47 mt-6">Change Password</button>
+            {userSubscriptionPermissions.canManage && (
+              <button className="inline-flex items-center justify-center text-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none md:min-w-47 mt-6">Change Password</button>
+            )}
           </div>
         </div>
       </div>
@@ -62,4 +90,4 @@ const AdminManagerPage = () => {
   );
 };
 
-export default AdminManagerPage
+export default AdminUserSubscriptionDetailsPage

@@ -1,5 +1,5 @@
 
-// AdminManagerPage.tsx
+// AdminUserSubscriptionPage.tsx
 import * as React from "react";
 import {
   TableContainer,
@@ -11,8 +11,32 @@ import {
 } from "@mui/material";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
+import { usePermissions } from "@/hooks/usePermissions";
 
-const AdminManagerPage = () => {
+const AdminUserSubscriptionPage = () => {
+  const { getResourcePermissions } = usePermissions();
+  
+  // Get user subscription permissions
+  const userSubscriptionPermissions = getResourcePermissions('user-subscriptions');
+
+  // Check if user has view permissions
+  if (!userSubscriptionPermissions.canView) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="text-center">
+          <div className="w-16 h-16 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg className="w-8 h-8 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Access Denied</h3>
+          <p className="text-sm text-gray-600 dark:text-gray-400">
+            You don't have permission to view user subscriptions.
+          </p>
+        </div>
+      </div>
+    );
+  }
   const subscriptionList = [
     { srNo: "01", username: "John Doe", emailID: "john.doe@email.com", planeName: "Basic Plan", startDate: "10 Jan 2025", endDate: "31 Dec 2025", status: "Active" },
     { srNo: "02", username: "John Doe", emailID: "john.doe@email.com", planeName: "Basic Plan", startDate: "10 Jan 2025", endDate: "31 Dec 2025", status: "Not Active" },
@@ -73,25 +97,31 @@ const AdminManagerPage = () => {
                     </span>
                   </TableCell>
                   <TableCell>
-                    <button
-                      className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
-                      onClick={userDropdownClick}
-                      aria-controls={open ? "basic-menu" : undefined}
-                      aria-haspopup="true"
-                      aria-expanded={open ? "true" : undefined}
-                    >
-                      <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-5 dark:brightness-1 dark:invert" />
-                    </button>
-                    <Menu
-                      anchorEl={anchorEl}
-                      open={open}
-                      onClose={handleClose}
-                      anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-                      transformOrigin={{ vertical: "bottom", horizontal: "right" }}
-                    >
-                      <MenuItem>Change status</MenuItem>
-                      <MenuItem>Preview</MenuItem>
-                    </Menu>
+                    {userSubscriptionPermissions.canView && (
+                      <>
+                        <button
+                          className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+                          onClick={userDropdownClick}
+                          aria-controls={open ? "basic-menu" : undefined}
+                          aria-haspopup="true"
+                          aria-expanded={open ? "true" : undefined}
+                        >
+                          <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-5 dark:brightness-1 dark:invert" />
+                        </button>
+                        <Menu
+                          anchorEl={anchorEl}
+                          open={open}
+                          onClose={handleClose}
+                          anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+                          transformOrigin={{ vertical: "bottom", horizontal: "right" }}
+                        >
+                          {userSubscriptionPermissions.canManage && (
+                            <MenuItem>Change status</MenuItem>
+                          )}
+                          <MenuItem>Preview</MenuItem>
+                        </Menu>
+                      </>
+                    )}
                   </TableCell>
                 </TableRow>
               ))}
@@ -103,4 +133,4 @@ const AdminManagerPage = () => {
   );
 };
 
-export default AdminManagerPage
+export default AdminUserSubscriptionPage

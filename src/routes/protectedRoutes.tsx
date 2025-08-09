@@ -145,6 +145,30 @@ export const protectedRoutes: RouteObject[] = [
                             </PermissionMiddleware>
                         ),
                     },
+                    {
+                        path: "subscriber-users",
+                        element: (
+                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.SUBSCRIBER_USERS.VIEW, PERMISSION_SLUGS.SUBSCRIBER_USERS.MANAGE]}>
+                                {lazyLoader(
+                                    () => import("@/pages/dashboard/Subscriber/SubscriberUsersPage"),
+                                    (Comp: React.ComponentType<any>) =>
+                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                )}
+                            </PermissionMiddleware>
+                        ),
+                    },
+                    {
+                        path: "subscriber-roles",
+                        element: (
+                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.SUBSCRIBER_ROLES.VIEW, PERMISSION_SLUGS.SUBSCRIBER_ROLES.MANAGE]}>
+                                {lazyLoader(
+                                    () => import("@/pages/dashboard/Subscriber/SubscriberRolesPage"),
+                                    (Comp: React.ComponentType<any>) =>
+                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                )}
+                            </PermissionMiddleware>
+                        ),
+                    },
                     // AI Agents Routes
                     {
                         path: "ai-agents",
@@ -166,26 +190,38 @@ export const protectedRoutes: RouteObject[] = [
                                 children: [
                                     {
                                         index: true,
-                                        element: lazyLoader(
-                                            () => import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentTemplatePage"),
-                                            (Comp: React.ComponentType<any>) =>
-                                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                        element: (
+                                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+                                                {lazyLoader(
+                                                    () => import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentTemplatePage"),
+                                                    (Comp: React.ComponentType<any>) =>
+                                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                                )}
+                                            </PermissionMiddleware>
                                         ),
                                     },
                                     {
                                         path: "initialization",
-                                        element: lazyLoader(
-                                            () => import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentInitializationPage"),
-                                            (Comp: React.ComponentType<any>) =>
-                                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                        element: (
+                                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+                                                {lazyLoader(
+                                                    () => import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentInitializationPage"),
+                                                    (Comp: React.ComponentType<any>) =>
+                                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                                )}
+                                            </PermissionMiddleware>
                                         ),
                                     },
                                     {
                                         path: "persona/:id",
-                                        element: lazyLoader(
-                                            () => import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentPersonaPage"),
-                                            (Comp: React.ComponentType<any>) =>
-                                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                        element: (
+                                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+                                                {lazyLoader(
+                                                    () => import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentPersonaPage"),
+                                                    (Comp: React.ComponentType<any>) =>
+                                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                                )}
+                                            </PermissionMiddleware>
                                         ),
                                     },
                                     {
@@ -235,18 +271,26 @@ export const protectedRoutes: RouteObject[] = [
                                 children: [
                                     {
                                         path: "initialization/:id",
-                                        element: lazyLoader(
-                                            () => import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentInitializationPage"),
-                                            (Comp: React.ComponentType<any>) =>
-                                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                        element: (
+                                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+                                                {lazyLoader(
+                                                    () => import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentInitializationPage"),
+                                                    (Comp: React.ComponentType<any>) =>
+                                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                                )}
+                                            </PermissionMiddleware>
                                         ),
                                     },
                                     {
                                         path: "persona/:id",
-                                        element: lazyLoader(
-                                            () => import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentPersonaPage"),
-                                            (Comp: React.ComponentType<any>) =>
-                                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                        element: (
+                                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+                                                {lazyLoader(
+                                                    () => import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentPersonaPage"),
+                                                    (Comp: React.ComponentType<any>) =>
+                                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                                )}
+                                            </PermissionMiddleware>
                                         ),
                                     },
                                     {
