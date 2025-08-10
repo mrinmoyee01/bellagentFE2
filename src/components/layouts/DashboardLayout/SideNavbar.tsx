@@ -10,7 +10,7 @@ import { performLogout } from "@/store/authHelpers";
 import { cn } from "@/libs/utils";
 import type { RootState } from "@/store/store";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
-import { usePermissions } from "@/hooks/usePermissions";
+import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 
 // Menu Config
 const menuItems = [
@@ -44,6 +44,16 @@ const menuItems = [
         label: "Users",
         path: "/dashboard/subscriber-users",
         icon: "/images/icons/users-icon.svg",
+    },
+    {
+        label: "Blog",
+        path: "/dashboard/blog",
+        icon: "/images/icons/settings-icon.svg",
+    },
+    {
+        label: "FAQ",
+        path: "/dashboard/faq",
+        icon: "/images/icons/settings-icon.svg",
     },
     {
         label: "Settings",
@@ -147,27 +157,6 @@ const SideNavbar = () => {
                         className="w-full h-11 px-4 py-2 pr-10 pl-11 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs"
                         placeholder="Search"
                     />
-                </div>
-            </div>
-
-            {/* MENU */}
-            <div className="pb-5 px-4 flex flex-col flex-1">
-                <div className="flex-1 space-y-0.5">
-                    {menuItems.map(({ label, path, icon, exact }) => (
-                        <Link
-                            key={path}
-                            to={path}
-                            className={cn(
-                                "flex items-center px-3 py-2 min-h-10 rounded-[6px] text-sm font-medium transition duration-300",
-                                isActive(path, exact)
-                                    ? "bg-gray-50 dark:bg-gray-800 text-foreground"
-                                    : "text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800"
-                            )}
-                        >
-                            <img src={icon} alt={label} className="w-5" />
-                            <span className="pl-2.5">{label}</span>
-                        </Link>
-                    ))}
                 </div>
             </div>
 

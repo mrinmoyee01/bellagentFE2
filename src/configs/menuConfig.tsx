@@ -1,5 +1,5 @@
 import React from "react";
-import { Home, UserCheck, Users, Settings, User, ShieldCheck, FileClock, Bot, FileText } from "lucide-react";
+import { Home, UserCheck, Users, Settings, User, ShieldCheck, FileClock, Bot, FileText, FileQuestion,BookAIcon } from "lucide-react";
 
 import { PERMISSION_SLUGS } from "@/hooks/usePermissions";
 
@@ -87,6 +87,18 @@ const unifiedMenuList: MenuConfig[] = [
         to: "/dashboard/need-help",
         permissions: [PERMISSION_SLUGS.HELP_CENTER_ADMIN.VIEW, PERMISSION_SLUGS.HELP_CENTER_ADMIN.MANAGE]
     },
+    {
+        text: "FAQ",
+        icon: <FileQuestion size={20} />,
+        to: "/dashboard/faq",
+        permissions: [PERMISSION_SLUGS.ADMIN_FAQ.VIEW, PERMISSION_SLUGS.ADMIN_FAQ.MANAGE]
+    },
+    {
+        text: "Blog",
+        icon: <BookAIcon size={20} />,
+        to: "/dashboard/blog",
+        permissions: [PERMISSION_SLUGS.ADMIN_BLOG.VIEW, PERMISSION_SLUGS.ADMIN_BLOG.MANAGE]
+    }
 ];
 
 export default unifiedMenuList;

@@ -377,6 +377,36 @@ export const protectedRoutes: RouteObject[] = [
                             },
                         ],
                     },
+                    // Blog
+                    {
+                        path: "blog",
+                        children: [
+                            {
+                                index: true,
+                                element: (
+                                    <PermissionMiddleware permissions={[PERMISSION_SLUGS.ADMIN_BLOG.VIEW, PERMISSION_SLUGS.ADMIN_BLOG.MANAGE]}>
+                                        {lazyLoader(
+                                            () => import("@/pages/dashboard/BlogPage"),
+                                            (Comp: React.ComponentType<any>) =>
+                                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                        )}
+                                    </PermissionMiddleware>
+                                ),
+                            },
+                            {
+                                path: "create",
+                                element: (
+                                    <PermissionMiddleware permissions={[PERMISSION_SLUGS.ADMIN_BLOG.MANAGE]}>
+                                        {lazyLoader(
+                                            () => import("@/pages/dashboard/BlogCreatePage"),
+                                            (Comp: React.ComponentType<any>) =>
+                                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                        )}
+                                    </PermissionMiddleware>
+                                ),
+                            }
+                        ]
+                    },
                     // Help Center
                     {
                         path: "help-center",

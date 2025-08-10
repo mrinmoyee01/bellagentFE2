@@ -162,5 +162,13 @@ export const PERMISSION_SLUGS = {
     VIEW: "view-admin-help-center",
     MANAGE: "manage-admin-help-center"
   },
+  ADMIN_BLOG: {
+    VIEW: "view-admin-blog",
+    MANAGE: "manage-admin-blog"
+  },
+  ADMIN_FAQ: {
+    VIEW: "view-admin-faq",
+    MANAGE: "manage-admin-faq"
+  }
 
 } as const;
