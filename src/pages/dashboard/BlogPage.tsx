@@ -91,178 +91,180 @@ const BlogPage = () => {
     const getBannerImage = (images: string[]) => images[0] || "";
 
     return (
-        <div className="p-6 max-w-7xl mx-auto">
-            {/* Header */}
-            <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center gap-4">
-                    <h1 className="text-2xl font-bold text-[var(--foreground)] dark:text-white">Blog Management</h1>
+        <>
+            <div className="flex flex-wrap gap-3 items-center pb-4">
+                <h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] lg:text-[28px] leading-[26px] md:leading-[28px] lg::leading-[32px] font-semibold pr-4">Blog Management</h2>
+                <div className="ml-auto">
+                    {blogPermissions.canCreate && (
+                        <button
+                            onClick={handleAddBlog}
+                            className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
+                        >
+                            <Plus className="w-4 h-4 mr-2" />
+                            Add Blog
+                        </button>
+                    )}
                 </div>
-                {blogPermissions.canCreate && (
-                    <button
-                        onClick={handleAddBlog}
-                        className="inline-flex items-center px-4 py-2.5 bg-[var(--brand-600)] hover:bg-[var(--brand-700)] text-white font-semibold rounded-lg transition-colors min-h-[44px]"
-                    >
-                        <Plus className="w-4 h-4 mr-2" />
-                        Add Blog
-                    </button>
-                )}
             </div>
 
-            {/* Error Display */}
-            {error && (
-                <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-800 rounded-lg">
-                    Error loading blogs. Please try again.
-                </div>
-            )}
+            
+            <div className="mt-4">
+                {/* Error Display */}
+                {error && (
+                    <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-800 rounded-lg">
+                        Error loading blogs. Please try again.
+                    </div>
+                )}
 
-            {/* Blog Grid */}
-            {isLoading ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {Array.from(new Array(6)).map((_, index) => (
-                        <div key={index}>
-                            <BlogCardSkeleton />
-                        </div>
-                    ))}
-                </div>
-            ) : (
-                <div className="flex flex-col sm:flex-row flex-wrap -m-4">
-                    {blogs
-                        .filter(blog => blogStatuses[blog.id] !== false)
-                        .map((blog) => (
-                        <div className="flex flex-col w-full sm:w-1/2 p-4" key={blog.id}>
-                            <div className="flex flex-col">
-                                <div className="bg-gradient-to-b from-[#7152E0] to-[#83B6D2] aspect-[3/2] w-full relative">
-                                    {getBannerImage(blog.images) && (
-                                        <img 
-                                            src={getBannerImage(blog.images) || "/images/placeholder-blog.jpg"} 
-                                            alt={blog.title} 
-                                            className="object-cover object-center w-full h-full" 
-                                            onError={(e: React.SyntheticEvent<HTMLImageElement, Event>) => {
-                                                const target = e.target as HTMLImageElement;
-                                                target.src = "/images/placeholder-blog.jpg";
-                                            }}
-                                        />
-                                    )}
-                                    {/* Controls in top right */}
-                                    <div className="flex items-center gap-2 absolute top-2 right-2 z-10">
-                                        <label className="inline-flex items-center">
-                                            <input
-                                                type="checkbox"
-                                                checked={blogStatuses[blog.id] !== false}
-                                                onChange={() => toggleBlogStatus(blog)}
-                                                className="sr-only"
+                {/* Blog Grid */}
+                {isLoading ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {Array.from(new Array(6)).map((_, index) => (
+                            <div key={index}>
+                                <BlogCardSkeleton />
+                            </div>
+                        ))}
+                    </div>
+                ) : (
+                    <div className="flex flex-col sm:flex-row flex-wrap -m-4">
+                        {blogs
+                            .filter(blog => blogStatuses[blog.id] !== false)
+                            .map((blog) => (
+                            <div className="flex flex-col w-full sm:w-1/2 md:w-1/3 p-4 pb-8" key={blog.id}>
+                                <div className="flex flex-col">
+                                    <div className="bg-gradient-to-b from-[#7152E0] to-[#83B6D2] aspect-[3/2] w-full relative">
+                                        {getBannerImage(blog.images) && (
+                                            <img 
+                                                src={getBannerImage(blog.images) || "/images/placeholder-blog.jpg"} 
+                                                alt={blog.title} 
+                                                className="object-cover object-center w-full h-full" 
+                                                onError={(e: React.SyntheticEvent<HTMLImageElement, Event>) => {
+                                                    const target = e.target as HTMLImageElement;
+                                                    target.src = "/images/placeholder-blog.jpg";
+                                                }}
                                             />
-                                            <div className={`relative w-11 h-6 transition duration-200 ease-linear rounded-full ${
-                                                blogStatuses[blog.id] !== false ? 'bg-blue-400' : 'bg-gray-400'
-                                            }`}>
-                                                <div className={`absolute left-0 top-0 bg-white border-2 border-gray-300 rounded-full h-6 w-6 transition transform duration-100 ease-linear ${
-                                                    blogStatuses[blog.id] !== false ? 'translate-x-full border-blue-400' : 'translate-x-0'
-                                                }`}></div>
-                                            </div>
-                                        </label>
-                                        {(blogPermissions.canEdit || blogPermissions.canDelete) && (
-                                            <button
-                                                onClick={(e) => handleMenuClick(e, blog)}
-                                                className="p-1.5 rounded-lg hover:bg-white/20 transition-colors"
-                                            >
-                                                <MoreVertical className="w-4 h-4 text-white" />
-                                            </button>
                                         )}
-                                    </div>
-                                    {/* Bottom overlay with info */}
-                                    <div className="border-t-1 border-white/30 backdrop-blur-xl min-h-20 px-4 sm:px-6 py-4 flex flex-wrap items-start absolute bottom-0 left-0 w-full text-white text-[14px] leading-[18px]">
-                                        <div className="inline-flex flex-col gap-1.5 w-[calc(100%-120px)]">
-                                            <span className="font-semibold">{blog.authorName}</span>
-                                            <span>{formatDate(blog.createdAt)}</span>
+                                        {/* Controls in top right */}
+                                        <div className="flex items-center gap-2 absolute top-2 right-2 z-10">
+                                            <label className="inline-flex items-center">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={blogStatuses[blog.id] !== false}
+                                                    onChange={() => toggleBlogStatus(blog)}
+                                                    className="sr-only"
+                                                />
+                                                <div className={`relative w-11 h-6 transition duration-200 ease-linear rounded-full ${
+                                                    blogStatuses[blog.id] !== false ? 'bg-blue-400' : 'bg-gray-400'
+                                                }`}>
+                                                    <div className={`absolute left-0 top-0 bg-white border-2 border-gray-300 rounded-full h-6 w-6 transition transform duration-100 ease-linear ${
+                                                        blogStatuses[blog.id] !== false ? 'translate-x-full border-blue-400' : 'translate-x-0'
+                                                    }`}></div>
+                                                </div>
+                                            </label>
+                                            {(blogPermissions.canEdit || blogPermissions.canDelete) && (
+                                                <button
+                                                    onClick={(e) => handleMenuClick(e, blog)}
+                                                    className="p-1.5 rounded-full hover:bg-white/20 transition-colors cursor-pointer"
+                                                >
+                                                    <MoreVertical className="w-4 h-4 text-white" />
+                                                </button>
+                                            )}
                                         </div>
-                                        <div className="w-[120px] font-semibold truncate text-right">{blog.category}</div>
-                                    </div>              
+                                        {/* Bottom overlay with info */}
+                                        <div className="border-t-1 border-white/30 backdrop-blur-xl min-h-20 px-4 sm:px-6 py-4 flex flex-wrap items-start absolute bottom-0 left-0 w-full text-white text-[14px] leading-[18px]">
+                                            <div className="inline-flex flex-col gap-1.5 w-[calc(100%-120px)]">
+                                                <span className="font-semibold">{blog.authorName}</span>
+                                                <span>{formatDate(blog.createdAt)}</span>
+                                            </div>
+                                            <div className="w-[120px] font-semibold truncate text-right">{blog.category}</div>
+                                        </div>              
+                                    </div>
+                                    <h3 className="text-gray-900 dark:text-white text-[18px] leading-[28px] font-semibold mt-4">{blog.title}</h3>
+                                    <p className="text-gray-600 dark:text-gray-300 text-[16px] leading-[24px] mt-1">{blog.description}</p>
                                 </div>
-                                <h3 className="text-gray-900 dark:text-white text-[18px] leading-[28px] font-semibold mt-4">{blog.title}</h3>
-                                <p className="text-gray-600 dark:text-gray-300 text-[16px] leading-[24px] mt-1">{blog.description}</p>
+                            </div>
+                        ))}
+                    </div>
+                )}
+
+                {/* Action Menu */}
+                {Boolean(anchorEl) && (
+                    <div className="fixed inset-0 z-50" onClick={handleMenuClose}>
+                        <div 
+                            className="absolute bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg min-w-25 -mx-18"
+                            style={{
+                                top: (anchorEl?.getBoundingClientRect().bottom || 0) + 4,
+                                left: (anchorEl?.getBoundingClientRect().left || 0)
+                            }}
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            <div className="0">
+                                <button
+                                    onClick={handleView}
+                                    className="flex items-center w-full px-3 py-2 text-[13px] leading-[16px] text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors first:rounded-tl-lg first:rounded-tr-lg last:rounded-bl-lg last:rounded-br-lg cursor-pointer"
+                                >
+                                    <Eye className="w-4 h-4 mr-2 text-gray-500 dark:text-white" />
+                                    <span className="font-medium">View</span>
+                                </button>
+                                {blogPermissions.canEdit && (
+                                    <button
+                                        onClick={handleEdit}
+                                        className="flex items-center w-full px-3 py-2 text-[13px] leading-[16px] text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors first:rounded-tl-lg first:rounded-tr-lg last:rounded-bl-lg last:rounded-br-lg cursor-pointer"
+                                    >
+                                        <Edit3 className="w-4 h-4 mr-2 text-gray-500 dark:text-white" />
+                                        <span className="font-medium">Edit</span>
+                                    </button>
+                                )}
+                                {blogPermissions.canDelete && (
+                                    <button
+                                        onClick={handleDelete}
+                                        className="flex items-center w-full px-3 py-2 text-[13px] leading-[16px] text-red-600 dark:text-red-500 hover:!bg-red-500/10 transition-colors [&:first-child]:rounded-tl-lg first:rounded-tl-lg first:rounded-tr-lg last:rounded-bl-lg last:rounded-br-lg cursor-pointer"
+                                    >
+                                        <Trash2 className="w-4 h-4 mr-2" />
+                                        <span className="font-medium">Delete</span>
+                                    </button>
+                                )}
                             </div>
                         </div>
-                    ))}
-                </div>
-            )}
+                    </div>
+                )}
 
-            {/* Action Menu */}
-            {Boolean(anchorEl) && (
-                <div className="fixed inset-0 z-50" onClick={handleMenuClose}>
-                    <div 
-                        className="absolute bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg min-w-[160px]"
-                        style={{
-                            top: (anchorEl?.getBoundingClientRect().bottom || 0) + 4,
-                            left: (anchorEl?.getBoundingClientRect().left || 0)
-                        }}
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <div className="py-1">
-                            <button
-                                onClick={handleView}
-                                className="flex items-center w-full px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-                            >
-                                <Eye className="w-4 h-4 mr-2 text-gray-500" />
-                                <span className="font-medium">View</span>
-                            </button>
-                            {blogPermissions.canEdit && (
+
+                {/* Delete Confirmation Dialog */}
+                {deleteBlogOpen && (
+                    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onClick={() => setDeleteBlogOpen(false)}>
+                        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-md w-full mx-4" onClick={(e) => e.stopPropagation()}>
+                            <div className="p-6 border-b border-gray-200 dark:border-gray-700">
+                                <h3 className="text-xl font-semibold text-gray-900 dark:text-white">Delete Blog</h3>
+                            </div>
+                            <div className="p-6">
+                                <p className="text-gray-600 dark:text-gray-300">
+                                    Are you sure you want to delete &quot;{selectedBlog?.title}&quot;? This action cannot be undone.
+                                </p>
+                            </div>
+                            <div className="flex items-center justify-end gap-3 p-6 border-t border-gray-200 dark:border-gray-700">
                                 <button
-                                    onClick={handleEdit}
-                                    className="flex items-center w-full px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                                    onClick={() => setDeleteBlogOpen(false)}
+                                    className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 font-medium min-h-[40px]"
                                 >
-                                    <Edit3 className="w-4 h-4 mr-2 text-gray-500" />
-                                    <span className="font-medium">Edit</span>
+                                    Cancel
                                 </button>
-                            )}
-                            {blogPermissions.canDelete && (
                                 <button
-                                    onClick={handleDelete}
-                                    className="flex items-center w-full px-3 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                                    onClick={confirmDelete}
+                                    disabled={isDeleting}
+                                    className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold min-h-[40px] flex items-center"
                                 >
-                                    <Trash2 className="w-4 h-4 mr-2" />
-                                    <span className="font-medium">Delete</span>
+                                    {isDeleting && (
+                                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                                    )}
+                                    Delete
                                 </button>
-                            )}
+                            </div>
                         </div>
                     </div>
-                </div>
-            )}
-
-
-            {/* Delete Confirmation Dialog */}
-            {deleteBlogOpen && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onClick={() => setDeleteBlogOpen(false)}>
-                    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-md w-full mx-4" onClick={(e) => e.stopPropagation()}>
-                        <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-                            <h3 className="text-xl font-semibold text-gray-900 dark:text-white">Delete Blog</h3>
-                        </div>
-                        <div className="p-6">
-                            <p className="text-gray-600 dark:text-gray-300">
-                                Are you sure you want to delete &quot;{selectedBlog?.title}&quot;? This action cannot be undone.
-                            </p>
-                        </div>
-                        <div className="flex items-center justify-end gap-3 p-6 border-t border-gray-200 dark:border-gray-700">
-                            <button
-                                onClick={() => setDeleteBlogOpen(false)}
-                                className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 font-medium min-h-[40px]"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                onClick={confirmDelete}
-                                disabled={isDeleting}
-                                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold min-h-[40px] flex items-center"
-                            >
-                                {isDeleting && (
-                                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
-                                )}
-                                Delete
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-        </div>
+                )}
+            </div>
+        </>
     );
 };
 
