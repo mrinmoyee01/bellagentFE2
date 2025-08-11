@@ -1,6 +1,9 @@
-const API = (import.meta.env.VITE_API_BASE as string) || 'http://localhost:4000/api';
+// API layer for the chatbot iframe app.
+// NOTE: No direct use of import.meta.env here—pull config from env.ts.
 
-export type Role = 'user' | 'assistant';
+import { apiUrl, apiUrlWithQuery } from "./env";
+
+export type Role = "user" | "assistant";
 
 export interface Message {
     role: Role;
@@ -18,21 +21,31 @@ export interface BootstrapResponse {
     questions: string[];
 }
 
-export async function bootstrap(botSlug: string, threadKey: string, pageUrl: string): Promise<BootstrapResponse> {
-    const r = await fetch(
-        `${API}/threads/${encodeURIComponent(botSlug)}/thread?threadKey=${encodeURIComponent(threadKey)}&pageUrl=${encodeURIComponent(pageUrl)}`
-    );
-    if (!r.ok) throw new Error('Failed to bootstrap');
+export async function bootstrap(
+    botSlug: string,
+    threadKey: string,
+    pageUrlStr: string
+): Promise<BootstrapResponse> {
+    const url = apiUrlWithQuery(`/threads/${encodeURIComponent(botSlug)}/thread`, {
+        threadKey,
+        pageUrl: pageUrlStr,
+    });
+
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`Failed to bootstrap (${r.status})`);
     return r.json();
 }
 
-export async function nextQuestion(botSlug: string, answersCount: number): Promise<{ nextQuestion?: string }> {
-    const r = await fetch(`${API}/threads/${encodeURIComponent(botSlug)}/thread`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+export async function nextQuestion(
+    botSlug: string,
+    answersCount: number
+): Promise<{ nextQuestion?: string }> {
+    const r = await fetch(apiUrl(`/threads/${encodeURIComponent(botSlug)}/thread`), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ answersCount }),
     });
-    if (!r.ok) throw new Error('Failed to get next question');
+    if (!r.ok) throw new Error(`Failed to get next question (${r.status})`);
     return r.json();
 }
 
@@ -40,11 +53,11 @@ export async function saveTranscript(
     botSlug: string,
     payload: { threadKey: string; pageUrl: string; transcript: Message[] }
 ) {
-    const r = await fetch(`${API}/threads/${encodeURIComponent(botSlug)}/save`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+    const r = await fetch(apiUrl(`/threads/${encodeURIComponent(botSlug)}/save`), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
     });
-    if (!r.ok) throw new Error('Failed to save transcript');
+    if (!r.ok) throw new Error(`Failed to save transcript (${r.status})`);
     return r.json();
 }
