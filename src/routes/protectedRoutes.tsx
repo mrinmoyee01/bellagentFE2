@@ -404,6 +404,48 @@ export const protectedRoutes: RouteObject[] = [
                                         )}
                                     </PermissionMiddleware>
                                 ),
+                            },
+                            {
+                                path: "preview/:id",
+                                element: (
+                                    <PermissionMiddleware permissions={[PERMISSION_SLUGS.ADMIN_BLOG.VIEW, PERMISSION_SLUGS.ADMIN_BLOG.MANAGE]}>
+                                        {lazyLoader(
+                                            () => import("@/pages/dashboard/BlogPreviewPage"),
+                                            (Comp: React.ComponentType<any>) =>
+                                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                        )}
+                                    </PermissionMiddleware>
+                                ),
+                            }
+                        ]
+                    },
+                    // FAQ
+                    {
+                        path: "faq",
+                        children: [
+                            {
+                                index: true,
+                                element: (
+                                    <PermissionMiddleware permissions={[PERMISSION_SLUGS.ADMIN_FAQ.VIEW, PERMISSION_SLUGS.ADMIN_FAQ.MANAGE]}>
+                                        {lazyLoader(
+                                            () => import("@/pages/dashboard/FAQPage"),
+                                            (Comp: React.ComponentType<any>) =>
+                                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                        )}
+                                    </PermissionMiddleware>
+                                ),
+                            },
+                            {
+                                path: "create",
+                                element: (
+                                    <PermissionMiddleware permissions={[PERMISSION_SLUGS.ADMIN_FAQ.MANAGE]}>
+                                        {lazyLoader(
+                                            () => import("@/pages/dashboard/FAQCreatePage"),
+                                            (Comp: React.ComponentType<any>) =>
+                                                withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                        )}
+                                    </PermissionMiddleware>
+                                ),
                             }
                         ]
                     },

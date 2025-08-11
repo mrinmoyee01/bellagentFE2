@@ -1,31 +1,31 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Save, X, Upload, Eye } from "lucide-react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { ArrowLeft, Upload, Eye } from "lucide-react";
 import { 
-    Box,
-    Button,
-    TextField,
-    Select,
-    MenuItem as MuiMenuItem,
-    FormControl,
-    InputLabel,
-    Paper,
-    Typography,
-    Grid,
-    Card,
-    CardMedia,
-    IconButton,
-    Alert,
-    CircularProgress,
-    Chip
-} from "@mui/material";
-import { useCreateBlogMutation, type BlogFormData } from "@/store/api/blogApi";
+    useCreateBlogMutation, 
+    useUpdateBlogMutation,
+    useGetBlogByIdQuery,
+    type BlogFormData 
+} from "@/store/api/blogApi";
+
 import RichTextEditor from "@/components/ui/RichTextEditor";
+import ImageUploader from "@/components/ui/ImageUploader";
 import { usePermissions } from "@/hooks/usePermissions";
 
 const BlogCreatePage = () => {
     const navigate = useNavigate();
-    const [createBlog, { isLoading: isCreating, error }] = useCreateBlogMutation();
+    const [searchParams] = useSearchParams();
+    const editId = searchParams.get('edit');
+    const isEditMode = Boolean(editId);
+    
+    const [createBlog, { isLoading: isCreating, error: createError }] = useCreateBlogMutation();
+    const [updateBlog, { isLoading: isUpdating, error: updateError }] = useUpdateBlogMutation();
+    const { data: blogData, isLoading: isLoadingBlog, error: fetchError } = useGetBlogByIdQuery(editId!, { 
+        skip: !editId 
+    });
+    
+    const error = createError || updateError || fetchError;
+    const isLoading = isCreating || isUpdating;
     
     // Permissions
     const { getResourcePermissions } = usePermissions();
@@ -42,12 +42,28 @@ const BlogCreatePage = () => {
     const [showPreview, setShowPreview] = useState(false);
     const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
 
-    // Redirect if user doesn't have permission to create blogs
+    // Load blog data for editing
     useEffect(() => {
-        if (!blogPermissions.canCreate) {
+        if (isEditMode && blogData?.data) {
+            const blog = blogData.data;
+            setFormData({
+                title: blog.title,
+                description: blog.description,
+                images: blog.images.concat(["", ""]).slice(0, 2),
+                authorName: blog.authorName,
+                category: blog.category
+            });
+        }
+    }, [blogData, isEditMode]);
+
+    // Redirect if user doesn't have permission
+    useEffect(() => {
+        if (isEditMode && !blogPermissions.canEdit) {
+            navigate('/dashboard/blog');
+        } else if (!isEditMode && !blogPermissions.canCreate) {
             navigate('/dashboard/blog');
         }
-    }, [blogPermissions.canCreate, navigate]);
+    }, [blogPermissions.canCreate, blogPermissions.canEdit, navigate, isEditMode]);
 
     const validateForm = () => {
         const errors: Record<string, string> = {};
@@ -68,6 +84,14 @@ const BlogCreatePage = () => {
             errors.category = "Category is required";
         }
 
+        if (!formData.images[0] || !formData.images[0].trim()) {
+            errors.bannerImage = "Banner image is required";
+        }
+
+        if (!formData.images[1] || !formData.images[1].trim()) {
+            errors.thumbnailImage = "Thumbnail image is required";
+        }
+
         setValidationErrors(errors);
         return Object.keys(errors).length === 0;
     };
@@ -78,25 +102,28 @@ const BlogCreatePage = () => {
         }
 
         try {
-            const blogData = {
+            const blogDataToSubmit = {
                 ...formData,
-                images: formData.images.filter(img => img.trim() !== "")
+                images: formData.images // Both images are now required, no filtering needed
             };
 
-            await createBlog(blogData).unwrap();
+            if (isEditMode && editId) {
+                await updateBlog({ id: editId, data: blogDataToSubmit }).unwrap();
+            } else {
+                await createBlog(blogDataToSubmit).unwrap();
+            }
             navigate('/dashboard/blog');
         } catch (error) {
-            console.error('Error creating blog:', error);
+            console.error(`Error ${isEditMode ? 'updating' : 'creating'} blog:`, error);
         }
     };
 
-    const handleSaveDraft = () => {
-        // Implement draft saving logic here
-        console.log('Saving draft...');
-    };
+    // const handleSaveDraft = () => {
+    //     // Implement draft saving logic here
+    //     console.log('Saving draft...');
+    // };
 
     const getBannerImage = () => formData.images[0] || "";
-    const getThumbnailImage = () => formData.images[1] || formData.images[0] || "";
 
     const categories = [
         "Backend",
@@ -113,122 +140,106 @@ const BlogCreatePage = () => {
 
     if (showPreview) {
         return (
-            <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-                <div className="sticky top-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 z-10">
+            <div className="min-h-screen bg-[var(--background)] dark:bg-[var(--background-dark)]">
+                <div className="sticky top-0 bg-[var(--background)] dark:bg-[var(--background-dark)] border-b border-[var(--gray-200)] dark:border-gray-700 z-10 shadow-sm">
                     <div className="max-w-4xl mx-auto px-6 py-4">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-4">
-                                <Button
-                                    startIcon={<ArrowLeft className="w-4 h-4" />}
+                                <button
                                     onClick={() => setShowPreview(false)}
-                                    variant="outlined"
-                                    size="small"
+                                    className="inline-flex items-center px-3 py-2 border border-gray-300 text-gray-600 hover:border-gray-400 hover:bg-gray-50 font-medium rounded-lg transition-colors"
                                 >
+                                    <ArrowLeft className="w-4 h-4 mr-2" />
                                     Back to Edit
-                                </Button>
-                                <Typography variant="h6" fontWeight={600}>
-                                    Preview
-                                </Typography>
+                                </button>
+                                <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+                                    {isEditMode ? 'Edit Preview' : 'Preview'}
+                                </h2>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <div className="max-w-4xl mx-auto px-6 py-8">
-                    <Card>
+                    <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
                         {getBannerImage() && (
-                            <CardMedia
-                                component="img"
-                                height={300}
-                                image={getBannerImage()}
+                            <img
+                                src={getBannerImage()}
                                 alt={formData.title}
-                                onError={(e) => {
+                                className="w-full h-[300px] object-cover rounded-t-xl"
+                                onError={(e: React.SyntheticEvent<HTMLImageElement, Event>) => {
                                     const target = e.target as HTMLImageElement;
                                     target.style.display = 'none';
                                 }}
                             />
                         )}
-                        <Box sx={{ p: 4 }}>
+                        <div className="p-8">
                             <div className="flex items-center gap-2 mb-4">
                                 {formData.category && (
-                                    <Chip label={formData.category} color="primary" variant="outlined" />
+                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--brand-50)] text-[var(--brand-700)] border border-[var(--brand-200)]">
+                                        {formData.category}
+                                    </span>
                                 )}
                             </div>
-                            <Typography variant="h3" component="h1" gutterBottom fontWeight={700}>
+                            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
                                 {formData.title || "Blog Title"}
-                            </Typography>
-                            <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
+                            </h1>
+                            <p className="text-gray-600 dark:text-gray-300 mb-6">
                                 By {formData.authorName || "Author Name"}
-                            </Typography>
-                            <Box 
-                                sx={{ 
-                                    '& *': { fontFamily: 'inherit !important' },
-                                    lineHeight: 1.7,
-                                    fontSize: '16px'
-                                }}
+                            </p>
+                            <div 
+                                className="prose prose-gray dark:prose-invert max-w-none"
+                                style={{ lineHeight: 1.7, fontSize: '16px' }}
                                 dangerouslySetInnerHTML={{ 
                                     __html: formData.description || "<p>Your blog content will appear here...</p>" 
                                 }}
                             />
-                        </Box>
-                    </Card>
+                        </div>
+                    </div>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+        <div className="min-h-screen bg-[var(--background)] dark:bg-[var(--background-dark)]">
             {/* Header */}
-            <div className="sticky top-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 z-10">
+            <div className="sticky top-0 bg-[var(--background)] dark:bg-[var(--background-dark)] border-b border-[var(--gray-200)] dark:border-gray-700 z-10 shadow-sm">
                 <div className="max-w-7xl mx-auto px-6 py-4">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-4">
-                            <Button
-                                startIcon={<ArrowLeft className="w-4 h-4" />}
+                            <button
                                 onClick={() => navigate('/dashboard/blog')}
-                                variant="outlined"
-                                size="small"
+                                className="inline-flex items-center px-3 py-2 border border-gray-300 text-gray-600 hover:border-gray-400 hover:bg-gray-50 font-medium rounded-lg transition-colors"
                             >
+                                <ArrowLeft className="w-4 h-4 mr-2" />
                                 Back to Blogs
-                            </Button>
-                            <Typography variant="h5" fontWeight={600}>
-                                Create New Blog
-                            </Typography>
+                            </button>
+                            <h1 className="text-xl font-semibold text-gray-900 dark:text-white">
+                                {isEditMode ? 'Edit Blog' : 'Create New Blog'}
+                            </h1>
                         </div>
                         
                         <div className="flex items-center gap-2">
-                            <Button
-                                startIcon={<Eye className="w-4 h-4" />}
+                            <button
                                 onClick={() => setShowPreview(true)}
-                                variant="outlined"
-                                size="small"
+                                className="inline-flex items-center px-3 py-2 border border-gray-300 text-gray-600 hover:border-gray-400 hover:bg-gray-50 font-medium rounded-lg transition-colors"
                             >
+                                <Eye className="w-4 h-4 mr-2" />
                                 Preview
-                            </Button>
-                            <Button
-                                startIcon={<Save className="w-4 h-4" />}
-                                onClick={handleSaveDraft}
-                                variant="outlined"
-                                size="small"
-                                sx={{ display: 'none' }} // Hide for now
-                            >
-                                Save Draft
-                            </Button>
-                            <Button
-                                startIcon={isCreating ? <CircularProgress size={16} /> : <Upload className="w-4 h-4" />}
+                            </button>
+                            <button
                                 onClick={handleSubmit}
-                                variant="contained"
-                                disabled={isCreating}
-                                sx={{
-                                    bgcolor: '#3B82F6',
-                                    '&:hover': { bgcolor: '#2563EB' },
-                                    textTransform: 'none',
-                                    fontWeight: 600
-                                }}
+                                disabled={isLoading || isLoadingBlog}
+                                className="inline-flex items-center px-4 py-2 bg-[var(--brand-600)] hover:bg-[var(--brand-700)] text-white font-semibold rounded-lg transition-colors min-h-[40px] disabled:opacity-50"
                             >
-                                {isCreating ? 'Publishing...' : 'Publish'}
-                            </Button>
+                                {isLoading ? (
+                                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                                ) : (
+                                    <Upload className="w-4 h-4 mr-2" />
+                                )}
+                                {isLoading ? (isEditMode ? 'Updating...' : 'Publishing...') : (isEditMode ? 'Update' : 'Publish')}
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -237,192 +248,173 @@ const BlogCreatePage = () => {
             {/* Main Content */}
             <div className="max-w-7xl mx-auto px-6 py-8">
                 {error && (
-                    <Alert severity="error" sx={{ mb: 3 }}>
-                        Error creating blog. Please try again.
-                    </Alert>
+                    <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-800 rounded-lg">
+                        Error {isEditMode ? 'updating' : 'creating'} blog. Please try again.
+                    </div>
+                )}
+                
+                {isLoadingBlog && (
+                    <div className="flex items-center justify-center py-8">
+                        <div className="w-10 h-10 border-4 border-[var(--brand-600)] border-t-transparent rounded-full animate-spin"></div>
+                        <span className="ml-3 text-gray-600 dark:text-gray-300">
+                            Loading blog data...
+                        </span>
+                    </div>
                 )}
 
-                <Grid container spacing={6}>
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                     {/* Main Editor */}
-                    <Grid item xs={12} lg={8}>
+                    <div className="lg:col-span-8">
                         <div className="space-y-6">
                             {/* Title */}
-                            <Paper elevation={1} sx={{ p: 3 }}>
-                                <TextField
-                                    fullWidth
-                                    label="Blog Title"
-                                    placeholder="Enter an engaging title for your blog..."
-                                    value={formData.title}
-                                    onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                                    error={!!validationErrors.title}
-                                    helperText={validationErrors.title}
-                                    sx={{
-                                        '& .MuiInputBase-input': {
-                                            fontSize: '1.25rem',
-                                            fontWeight: 600
-                                        }
-                                    }}
-                                />
-                            </Paper>
+                            <div className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+                                <div className="space-y-2">
+                                    <label htmlFor="title" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                        Blog Title
+                                    </label>
+                                    <input
+                                        id="title"
+                                        type="text"
+                                        placeholder="Enter an engaging title for your blog..."
+                                        value={formData.title}
+                                        onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                                        className={`w-full px-3 py-2 text-xl font-semibold border rounded-lg focus:ring-2 focus:ring-[var(--brand-600)] focus:border-transparent ${validationErrors.title ? 'border-red-500' : 'border-gray-300 hover:border-[var(--brand-500)]'} dark:bg-gray-700 dark:border-gray-600 dark:text-white`}
+                                    />
+                                    {validationErrors.title && (
+                                        <p className="text-red-600 text-sm">{validationErrors.title}</p>
+                                    )}
+                                </div>
+                            </div>
 
                             {/* Rich Text Editor */}
-                            <Paper elevation={1}>
-                                <Box sx={{ p: 2, borderBottom: '1px solid #e0e0e0' }}>
-                                    <Typography variant="subtitle1" fontWeight={600}>
+                            <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+                                <div className="p-4 border-b border-gray-200 dark:border-gray-700">
+                                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                                         Content
-                                    </Typography>
+                                    </h3>
                                     {validationErrors.description && (
-                                        <Typography variant="caption" color="error">
+                                        <p className="text-red-600 text-sm mt-1">
                                             {validationErrors.description}
-                                        </Typography>
+                                        </p>
                                     )}
-                                </Box>
+                                </div>
                                 <RichTextEditor
                                     value={formData.description}
                                     onChange={(value) => setFormData({ ...formData, description: value })}
                                     placeholder="Write your blog content here... Use the toolbar above to format your text."
                                     minHeight={400}
                                 />
-                            </Paper>
+                            </div>
                         </div>
-                    </Grid>
+                    </div>
 
                     {/* Sidebar */}
-                    <Grid item xs={12} lg={4}>
+                    <div className="lg:col-span-4">
                         <div className="space-y-6">
                             {/* Author & Category */}
-                            <Paper elevation={1} sx={{ p: 3 }}>
-                                <Typography variant="h6" gutterBottom fontWeight={600}>
-                                    Blog Details
-                                </Typography>
+                            <div className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+                                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                                    {isEditMode ? 'Update Blog Details' : 'Blog Details'}
+                                </h3>
                                 <div className="space-y-4">
-                                    <TextField
-                                        fullWidth
-                                        label="Author Name"
-                                        value={formData.authorName}
-                                        onChange={(e) => setFormData({ ...formData, authorName: e.target.value })}
-                                        error={!!validationErrors.authorName}
-                                        helperText={validationErrors.authorName}
-                                        size="small"
-                                    />
-                                    <FormControl 
-                                        fullWidth 
-                                        size="small"
-                                        error={!!validationErrors.category}
-                                    >
-                                        <InputLabel>Category</InputLabel>
-                                        <Select
-                                            value={formData.category}
-                                            label="Category"
-                                            onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                                        >
-                                            {categories.map((category) => (
-                                                <MuiMenuItem key={category} value={category}>
-                                                    {category}
-                                                </MuiMenuItem>
-                                            ))}
-                                        </Select>
-                                        {validationErrors.category && (
-                                            <Typography variant="caption" color="error" sx={{ mt: 0.5, ml: 1.75 }}>
-                                                {validationErrors.category}
-                                            </Typography>
+                                    <div>
+                                        <label htmlFor="author" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                            Author Name
+                                        </label>
+                                        <input
+                                            id="author"
+                                            type="text"
+                                            value={formData.authorName}
+                                            onChange={(e) => setFormData({ ...formData, authorName: e.target.value })}
+                                            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[var(--brand-600)] focus:border-transparent ${validationErrors.authorName ? 'border-red-500' : 'border-gray-300 hover:border-[var(--brand-500)]'} dark:bg-gray-700 dark:border-gray-600 dark:text-white`}
+                                        />
+                                        {validationErrors.authorName && (
+                                            <p className="text-red-600 text-sm mt-1">{validationErrors.authorName}</p>
                                         )}
-                                    </FormControl>
+                                    </div>
+                                    <div>
+                                        <label htmlFor="category" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                            Category
+                                        </label>
+                                        <select
+                                            id="category"
+                                            value={formData.category}
+                                            onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                                            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[var(--brand-600)] focus:border-transparent ${validationErrors.category ? 'border-red-500' : 'border-gray-300 hover:border-[var(--brand-500)]'} dark:bg-gray-700 dark:border-gray-600 dark:text-white`}
+                                        >
+                                            <option value="">Select a category</option>
+                                            {categories.map((category) => (
+                                                <option key={category} value={category}>
+                                                    {category}
+                                                </option>
+                                            ))}
+                                        </select>
+                                        {validationErrors.category && (
+                                            <p className="text-red-600 text-sm mt-1">{validationErrors.category}</p>
+                                        )}
+                                    </div>
                                 </div>
-                            </Paper>
+                            </div>
 
                             {/* Images */}
-                            <Paper elevation={1} sx={{ p: 3 }}>
-                                <Typography variant="h6" gutterBottom fontWeight={600}>
+                            <div className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+                                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
                                     Images
-                                </Typography>
+                                </h3>
                                 <div className="space-y-4">
-                                    <div>
-                                        <TextField
-                                            fullWidth
-                                            label="Banner Image URL"
-                                            placeholder="https://example.com/banner.jpg"
-                                            value={formData.images[0]}
-                                            onChange={(e) => setFormData({ 
-                                                ...formData, 
-                                                images: [e.target.value, formData.images[1]] 
-                                            })}
-                                            size="small"
-                                            helperText="This will be the main banner image"
-                                        />
-                                        {getBannerImage() && (
-                                            <Box sx={{ mt: 2 }}>
-                                                <img 
-                                                    src={getBannerImage()}
-                                                    alt="Banner preview"
-                                                    style={{
-                                                        width: '100%',
-                                                        height: '120px',
-                                                        objectFit: 'cover',
-                                                        borderRadius: '8px',
-                                                        border: '1px solid #e0e0e0'
-                                                    }}
-                                                    onError={(e) => {
-                                                        const target = e.target as HTMLImageElement;
-                                                        target.style.display = 'none';
-                                                    }}
-                                                />
-                                            </Box>
-                                        )}
-                                    </div>
+                                    <ImageUploader
+                                        label="Banner Image *"
+                                        value={formData.images[0]}
+                                        onChange={(url) => setFormData({ 
+                                            ...formData, 
+                                            images: [url, formData.images[1]] 
+                                        })}
+                                        helperText="Main banner image displayed at the top of your blog post (required - recommended: 1200x600px)"
+                                        maxSizeMB={10}
+                                        acceptedFormats={['image/jpeg', 'image/jpg', 'image/png', 'image/webp']}
+                                        autoResize={true}
+                                        maxWidth={1200}
+                                        maxHeight={600}
+                                        quality={0.85}
+                                        error={validationErrors.bannerImage}
+                                    />
 
-                                    <div>
-                                        <TextField
-                                            fullWidth
-                                            label="Thumbnail Image URL"
-                                            placeholder="https://example.com/thumbnail.jpg"
-                                            value={formData.images[1]}
-                                            onChange={(e) => setFormData({ 
-                                                ...formData, 
-                                                images: [formData.images[0], e.target.value] 
-                                            })}
-                                            size="small"
-                                            helperText="Optional: Different image for card thumbnail"
-                                        />
-                                        {getThumbnailImage() && formData.images[1] && (
-                                            <Box sx={{ mt: 2 }}>
-                                                <img 
-                                                    src={getThumbnailImage()}
-                                                    alt="Thumbnail preview"
-                                                    style={{
-                                                        width: '100%',
-                                                        height: '80px',
-                                                        objectFit: 'cover',
-                                                        borderRadius: '8px',
-                                                        border: '1px solid #e0e0e0'
-                                                    }}
-                                                    onError={(e) => {
-                                                        const target = e.target as HTMLImageElement;
-                                                        target.style.display = 'none';
-                                                    }}
-                                                />
-                                            </Box>
-                                        )}
-                                    </div>
+                                    <ImageUploader
+                                        label="Thumbnail Image *"
+                                        value={formData.images[1]}
+                                        onChange={(url) => setFormData({ 
+                                            ...formData, 
+                                            images: [formData.images[0], url] 
+                                        })}
+                                        helperText="Image for the blog card thumbnail (required - recommended: 400x300px)"
+                                        maxSizeMB={5}
+                                        acceptedFormats={['image/jpeg', 'image/jpg', 'image/png', 'image/webp']}
+                                        autoResize={true}
+                                        maxWidth={400}
+                                        maxHeight={300}
+                                        quality={0.8}
+                                        error={validationErrors.thumbnailImage}
+                                    />
                                 </div>
-                            </Paper>
+                            </div>
 
                             {/* Tips */}
-                            <Paper elevation={1} sx={{ p: 3, bgcolor: '#f8fafc' }}>
-                                <Typography variant="h6" gutterBottom fontWeight={600}>
+                            <div className="bg-[var(--brand-25)] dark:bg-blue-900/20 p-6 rounded-xl border border-[var(--brand-100)] dark:border-blue-800 shadow-sm">
+                                <h3 className="text-lg font-semibold text-[var(--brand-700)] dark:text-blue-300 mb-4">
                                     📝 Writing Tips
-                                </Typography>
-                                <ul className="text-sm text-gray-600 dark:text-gray-400 space-y-1 ml-4">
+                                </h3>
+                                <ul className="text-sm text-[var(--brand-600)] dark:text-gray-400 space-y-1 ml-4">
+                                    <li>• Both banner and thumbnail images are required</li>
+                                    <li>• Upload high-quality images (banner: 1200x600px, thumbnail: 400x300px)</li>
                                     <li>• Use headings to structure your content</li>
-                                    <li>• Add images to break up long text</li>
                                     <li>• Keep paragraphs short and scannable</li>
-                                    <li>• Use bullet points for lists</li>
-                                    <li>• Preview before publishing</li>
+                                    <li>• Preview before publishing to check image layout</li>
+                                    <li>• Images are automatically optimized for web</li>
                                 </ul>
-                            </Paper>
+                            </div>
                         </div>
-                    </Grid>
-                </Grid>
+                    </div>
+                </div>
             </div>
         </div>
     );
