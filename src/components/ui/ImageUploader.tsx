@@ -156,12 +156,13 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
                         textAlign: 'center',
                         cursor: disabled || isUploading ? 'not-allowed' : 'pointer',
                         backgroundColor: disabled ? 'var(--gray-50)' : 'transparent',
-                        '&:hover': !disabled && !isUploading ? {
-                            borderColor: 'var(--brand-500)',
-                            backgroundColor: 'var(--brand-25)'
-                        } : {},
+                        // '&:hover': !disabled && !isUploading ? {
+                        //     borderColor: 'var(--brand-500)',
+                        //     backgroundColor: 'var(--brand-25)'
+                        // } : {},
                         transition: 'all 0.2s ease-in-out'
                     }}
+                    className="hover:!bg-gray-100 dark:hover:!bg-gray-800/60"
                     onClick={() => !disabled && !isUploading && fileInputRef.current?.click()}
                 >
                     <input
@@ -176,14 +177,14 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
                     {isUploading ? (
                         <Box>
                             <CircularProgress size={24} sx={{ color: 'var(--brand-600)', mb: 2 }} />
-                            <Typography variant="body2" sx={{ color: 'var(--gray-600)' }}>
+                            <Typography variant="body2" className="!text-gray-600 dark:!text-gray-200">
                                 Uploading image...
                             </Typography>
                         </Box>
                     ) : (
                         <Box>
                             <Upload className="w-8 h-8 text-[var(--gray-400)] mx-auto mb-2" />
-                            <Typography variant="body1" fontWeight={500} sx={{ color: 'var(--gray-700)', mb: 1 }}>
+                            <Typography variant="body1" fontWeight={500} className="!text-gray-600 dark:!text-gray-200">
                                 Drop an image here or click to browse
                             </Typography>
                             <Typography variant="caption" sx={{ color: 'var(--gray-500)' }}>

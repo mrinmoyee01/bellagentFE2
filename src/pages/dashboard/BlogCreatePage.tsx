@@ -202,51 +202,43 @@ const BlogCreatePage = () => {
     }
 
     return (
-        <div className="min-h-screen bg-[var(--background)] dark:bg-[var(--background-dark)]">
-            {/* Header */}
-            <div className="sticky top-0 bg-[var(--background)] dark:bg-[var(--background-dark)] border-b border-[var(--gray-200)] dark:border-gray-700 z-10 shadow-sm">
-                <div className="max-w-7xl mx-auto px-6 py-4">
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-4">
-                            <button
-                                onClick={() => navigate('/dashboard/blog')}
-                                className="inline-flex items-center px-3 py-2 border border-gray-300 text-gray-600 hover:border-gray-400 hover:bg-gray-50 font-medium rounded-lg transition-colors"
-                            >
-                                <ArrowLeft className="w-4 h-4 mr-2" />
-                                Back to Blogs
-                            </button>
-                            <h1 className="text-xl font-semibold text-gray-900 dark:text-white">
-                                {isEditMode ? 'Edit Blog' : 'Create New Blog'}
-                            </h1>
-                        </div>
-                        
-                        <div className="flex items-center gap-2">
-                            <button
-                                onClick={() => setShowPreview(true)}
-                                className="inline-flex items-center px-3 py-2 border border-gray-300 text-gray-600 hover:border-gray-400 hover:bg-gray-50 font-medium rounded-lg transition-colors"
-                            >
-                                <Eye className="w-4 h-4 mr-2" />
-                                Preview
-                            </button>
-                            <button
-                                onClick={handleSubmit}
-                                disabled={isLoading || isLoadingBlog}
-                                className="inline-flex items-center px-4 py-2 bg-[var(--brand-600)] hover:bg-[var(--brand-700)] text-white font-semibold rounded-lg transition-colors min-h-[40px] disabled:opacity-50"
-                            >
-                                {isLoading ? (
-                                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
-                                ) : (
-                                    <Upload className="w-4 h-4 mr-2" />
-                                )}
-                                {isLoading ? (isEditMode ? 'Updating...' : 'Publishing...') : (isEditMode ? 'Update' : 'Publish')}
-                            </button>
-                        </div>
-                    </div>
+        <>
+            <div className="flex flex-wrap gap-3 items-center pb-4">
+                <h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] lg:text-[28px] leading-[26px] md:leading-[28px] lg::leading-[32px] font-semibold pr-4 inline-flex items-center">
+                    <button
+                        onClick={() => navigate('/dashboard/blog')}
+                        className="inline-flex items-center justify-center p-1.5 cursor-pointer outline-none"
+                    >
+                        <ArrowLeft className="w-auto h-6 mr-0.5" />
+                    </button>
+                    {isEditMode ? 'Edit Blog' : 'Create New Blog'}
+                </h2>
+                <div className="ml-auto flex flex-wrap items-center gap-2">
+                    <button
+                        onClick={() => setShowPreview(true)}
+                        className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 border-2 border-brand-600 text-brand-600 font-semibold rounded-[8px] hover:bg-[var(--brand-500)] hover:text-white transition cursor-pointer outline-none"
+                    >
+                        <Eye className="w-4 h-4 mr-2" />
+                        Preview
+                    </button>
+                    <button
+                        onClick={handleSubmit}
+                        disabled={isLoading || isLoadingBlog}
+                        className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
+                    >
+                        {isLoading ? (
+                            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                        ) : (
+                            <Upload className="w-4 h-4 mr-2" />
+                        )}
+                        {isLoading ? (isEditMode ? 'Updating...' : 'Publishing...') : (isEditMode ? 'Update' : 'Publish')}
+                    </button>
                 </div>
             </div>
 
-            {/* Main Content */}
-            <div className="max-w-7xl mx-auto px-6 py-8">
+
+            <div className="mt-4">
+                {/* Main Content */}
                 {error && (
                     <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-800 rounded-lg">
                         Error {isEditMode ? 'updating' : 'creating'} blog. Please try again.
@@ -267,9 +259,9 @@ const BlogCreatePage = () => {
                     <div className="lg:col-span-8">
                         <div className="space-y-6">
                             {/* Title */}
-                            <div className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+                            <div className="wh-box">
                                 <div className="space-y-2">
-                                    <label htmlFor="title" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                    <label htmlFor="title" className="block text-sm font-medium mb-1">
                                         Blog Title
                                     </label>
                                     <input
@@ -278,7 +270,7 @@ const BlogCreatePage = () => {
                                         placeholder="Enter an engaging title for your blog..."
                                         value={formData.title}
                                         onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                                        className={`w-full px-3 py-2 text-xl font-semibold border rounded-lg focus:ring-2 focus:ring-[var(--brand-600)] focus:border-transparent ${validationErrors.title ? 'border-red-500' : 'border-gray-300 hover:border-[var(--brand-500)]'} dark:bg-gray-700 dark:border-gray-600 dark:text-white`}
+                                        className={`w-full h-11 px-4 py-2 pr-10 border rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${validationErrors.title ? 'border-red-500' : 'border-gray-300 dark:border-[#BABABA]'}`}
                                     />
                                     {validationErrors.title && (
                                         <p className="text-red-600 text-sm">{validationErrors.title}</p>
@@ -287,9 +279,9 @@ const BlogCreatePage = () => {
                             </div>
 
                             {/* Rich Text Editor */}
-                            <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+                            <div className="wh-box">
                                 <div className="p-4 border-b border-gray-200 dark:border-gray-700">
-                                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                                    <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold mb-3">
                                         Content
                                     </h3>
                                     {validationErrors.description && (
@@ -312,8 +304,8 @@ const BlogCreatePage = () => {
                     <div className="lg:col-span-4">
                         <div className="space-y-6">
                             {/* Author & Category */}
-                            <div className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
-                                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                            <div className="wh-box">
+                                <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold mb-3">
                                     {isEditMode ? 'Update Blog Details' : 'Blog Details'}
                                 </h3>
                                 <div className="space-y-4">
@@ -326,7 +318,7 @@ const BlogCreatePage = () => {
                                             type="text"
                                             value={formData.authorName}
                                             onChange={(e) => setFormData({ ...formData, authorName: e.target.value })}
-                                            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[var(--brand-600)] focus:border-transparent ${validationErrors.authorName ? 'border-red-500' : 'border-gray-300 hover:border-[var(--brand-500)]'} dark:bg-gray-700 dark:border-gray-600 dark:text-white`}
+                                            className={`w-full h-11 px-4 py-2 pr-10 border rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${validationErrors.authorName ? 'border-red-500' : 'border-gray-300 dark:border-[#BABABA]'}`}
                                         />
                                         {validationErrors.authorName && (
                                             <p className="text-red-600 text-sm mt-1">{validationErrors.authorName}</p>
@@ -340,7 +332,7 @@ const BlogCreatePage = () => {
                                             id="category"
                                             value={formData.category}
                                             onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                                            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[var(--brand-600)] focus:border-transparent ${validationErrors.category ? 'border-red-500' : 'border-gray-300 hover:border-[var(--brand-500)]'} dark:bg-gray-700 dark:border-gray-600 dark:text-white`}
+                                            className={`w-full h-11 px-4 py-2 pr-10 border rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${validationErrors.category ? 'border-red-500' : 'border-gray-300 dark:border-[#BABABA]'}`}
                                         >
                                             <option value="">Select a category</option>
                                             {categories.map((category) => (
@@ -357,8 +349,8 @@ const BlogCreatePage = () => {
                             </div>
 
                             {/* Images */}
-                            <div className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
-                                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                            <div className="wh-box">
+                                <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold mb-3">
                                     Images
                                 </h3>
                                 <div className="space-y-4">
@@ -399,11 +391,11 @@ const BlogCreatePage = () => {
                             </div>
 
                             {/* Tips */}
-                            <div className="bg-[var(--brand-25)] dark:bg-blue-900/20 p-6 rounded-xl border border-[var(--brand-100)] dark:border-blue-800 shadow-sm">
-                                <h3 className="text-lg font-semibold text-[var(--brand-700)] dark:text-blue-300 mb-4">
+                            <div className="wh-box">
+                                <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold mb-3">
                                     📝 Writing Tips
                                 </h3>
-                                <ul className="text-sm text-[var(--brand-600)] dark:text-gray-400 space-y-1 ml-4">
+                                <ul className="text-sm text-dark-600 dark:text-dark-500 space-y-1 ml-4">
                                     <li>• Both banner and thumbnail images are required</li>
                                     <li>• Upload high-quality images (banner: 1200x600px, thumbnail: 400x300px)</li>
                                     <li>• Use headings to structure your content</li>
@@ -416,7 +408,7 @@ const BlogCreatePage = () => {
                     </div>
                 </div>
             </div>
-        </div>
+        </>
     );
 };
 
