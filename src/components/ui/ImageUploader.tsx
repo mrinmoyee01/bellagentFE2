@@ -1,6 +1,5 @@
 import React, { useState, useRef } from 'react';
 import { Upload, X, Image as ImageIcon, AlertCircle } from 'lucide-react';
-import { resizeImage, getImageDimensions, formatFileSize } from '@/utils/imageUtils';
 import {
     Box,
     Button,
@@ -10,6 +9,8 @@ import {
     CircularProgress,
     IconButton
 } from '@mui/material';
+
+import { resizeImage, getImageDimensions, formatFileSize } from '@/utils/imageUtils';
 
 interface ImageUploaderProps {
     label: string;

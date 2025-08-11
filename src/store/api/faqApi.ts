@@ -191,7 +191,7 @@ export const faqApi = apiSlice.injectEndpoints({
                     }
                 };
             },
-            providesTags: (result, error, id) => [{ type: 'FAQ', id }],
+            providesTags: (_result, _error, id) => [{ type: 'FAQ', id }],
         }),
 
         // Create new FAQ
@@ -253,7 +253,7 @@ export const faqApi = apiSlice.injectEndpoints({
                     }
                 };
             },
-            invalidatesTags: (result, error, { id }) => [{ type: 'FAQ', id }, 'FAQ'],
+            invalidatesTags: (_result, _error, { id }) => [{ type: 'FAQ', id }, 'FAQ'],
         }),
 
         // Delete FAQ
@@ -281,7 +281,7 @@ export const faqApi = apiSlice.injectEndpoints({
                     }
                 };
             },
-            invalidatesTags: (result, error, id) => [{ type: 'FAQ', id }, 'FAQ'],
+            invalidatesTags: (_result, _error, id) => [{ type: 'FAQ', id }, 'FAQ'],
         }),
 
         // Reorder FAQs

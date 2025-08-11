@@ -1,17 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import {
-  Typography,
-  TableContainer,
-  Table,
-  TableHead,
-  TableRow,
-  TableCell,
-  TableBody,
-  Chip,
-  IconButton,
-  Dialog,
-} from '@mui/material';
-import { X, Eye, Filter } from 'lucide-react';
+import { X } from 'lucide-react';
 import { usePermissions } from '@/hooks/usePermissions';
 import { useGetAuditLogsQuery, type AuditLogEntry, type AuditLogFilters } from '@/store/api/auditLogApi';
 import { usePaginatedUsers } from '@/hooks/usePaginatedUsers';
@@ -36,6 +24,12 @@ const AuditLogPage: React.FC = () => {
 
   // Get audit logs permissions
   const auditLogsPermissions = getResourcePermissions('audit-logs');
+
+  // Prepare module options
+  const moduleOptions = useMemo(() => {
+    const modules = ['Authentication', 'User Management', 'Role Management', 'AI Agent', 'Template', 'Integration', 'Help Center'];
+    return modules.map(module => ({ value: module, label: module }));
+  }, []);
 
   // Fetch data
   const { data: auditLogsData, isLoading: isLoadingLogs, error: logsError } = useGetAuditLogsQuery(filters);
@@ -64,12 +58,6 @@ const AuditLogPage: React.FC = () => {
       </div>
     );
   }
-
-  // Prepare module options
-  const moduleOptions = useMemo(() => {
-    const modules = ['Authentication', 'User Management', 'Role Management', 'AI Agent', 'Template', 'Integration', 'Help Center'];
-    return modules.map(module => ({ value: module, label: module }));
-  }, []);
 
 
   const handleViewDetails = (log: AuditLogEntry): void => {
@@ -206,86 +194,79 @@ const AuditLogPage: React.FC = () => {
           </div>
         ) : logsError ? (
           <div className="text-center py-12">
-            <Typography color="error">Failed to load audit logs</Typography>
+            <div className="text-red-600 dark:text-red-400">Failed to load audit logs</div>
           </div>
         ) : auditLogs.length === 0 ? (
           <div className="text-center py-12">
-            <Typography color="text.secondary">
+            <div className="text-gray-500 dark:text-gray-400">
               {hasActiveFilters ? 'No audit logs match your filters.' : 'No audit logs found.'}
-            </Typography>
+            </div>
           </div>
         ) : (
-          <TableContainer>
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell>Timestamp</TableCell>
-                  <TableCell>Action</TableCell>
-                  <TableCell>Module</TableCell>
-                  <TableCell>User ID</TableCell>
-                  <TableCell>Description</TableCell>
-                  <TableCell>IP Address</TableCell>
-                  <TableCell>Browser</TableCell>
-                  <TableCell>Action</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse">
+              <thead>
+                <tr className="border-b border-gray-200 dark:border-gray-700">
+                  <th className="text-left p-3 text-sm font-medium text-gray-900 dark:text-white">Timestamp</th>
+                  <th className="text-left p-3 text-sm font-medium text-gray-900 dark:text-white">Action</th>
+                  <th className="text-left p-3 text-sm font-medium text-gray-900 dark:text-white">Module</th>
+                  <th className="text-left p-3 text-sm font-medium text-gray-900 dark:text-white">User ID</th>
+                  <th className="text-left p-3 text-sm font-medium text-gray-900 dark:text-white">Description</th>
+                  <th className="text-left p-3 text-sm font-medium text-gray-900 dark:text-white">IP Address</th>
+                  <th className="text-left p-3 text-sm font-medium text-gray-900 dark:text-white">Browser</th>
+                  <th className="text-left p-3 text-sm font-medium text-gray-900 dark:text-white">Action</th>
+                </tr>
+              </thead>
+              <tbody>
                 {auditLogs.map((log, index) => (
-                  <TableRow key={log.id || index}>
-                    <TableCell className="!align-middle">
+                  <tr key={log.id || index} className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800">
+                    <td className="p-3 text-sm text-gray-900 dark:text-white align-middle">
                       {log.timestamp || new Date().toISOString().split('T')[0]}
-                    </TableCell>
-                    <TableCell className="!align-middle">
-                      <Chip
-                        label={log.action}
-                        size="small"
-                        color="primary"
-                      />
-                    </TableCell>
-                    <TableCell className="!align-middle">
+                    </td>
+                    <td className="p-3 align-middle">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-300">
+                        {log.action}
+                      </span>
+                    </td>
+                    <td className="p-3 text-sm text-gray-900 dark:text-white align-middle">
                       {log.module}
-                    </TableCell>
-                    <TableCell className="!align-middle">
-                      <span className="font-mono text-sm">
+                    </td>
+                    <td className="p-3 align-middle">
+                      <span className="font-mono text-sm text-gray-900 dark:text-white">
                         {log.userId}
                       </span>
-                    </TableCell>
-                    <TableCell className="!align-middle">
+                    </td>
+                    <td className="p-3 text-sm text-gray-900 dark:text-white align-middle">
                       {log.description}
-                    </TableCell>
-                    <TableCell className="!align-middle">
+                    </td>
+                    <td className="p-3 text-sm text-gray-900 dark:text-white align-middle">
                       {log.metadata?.ip || 'N/A'}
-                    </TableCell>
-                    <TableCell className="!align-middle">
+                    </td>
+                    <td className="p-3 text-sm text-gray-900 dark:text-white align-middle">
                       {log.metadata?.browser || 'N/A'}
-                    </TableCell>
-                    <TableCell className="!align-middle">
+                    </td>
+                    <td className="p-3 align-middle">
                       <div className="flex gap-1">
-                        <Button
-                          variant="outlined"
-                          size="small"
+                        <button
+                          className="px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-md transition-colors"
                           onClick={() => handleViewDetails(log)}
                         >
                           View
-                        </Button>
+                        </button>
                         {auditLogsPermissions.canManage && (
-                          <>
-                            <Button
-                              variant="text"
-                              size="small"
-                              color="primary"
-                            >
-                              Export
-                            </Button>
-                          </>
+                          <button
+                            className="px-3 py-1.5 text-sm text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-md transition-colors"
+                          >
+                            Export
+                          </button>
                         )}
                       </div>
-                    </TableCell>
-                  </TableRow>
+                    </td>
+                  </tr>
                 ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
+              </tbody>
+            </table>
+          </div>
         )}
 
         {/* Pagination */}
@@ -304,120 +285,111 @@ const AuditLogPage: React.FC = () => {
       </div>
 
       {/* Detail Dialog */}
-      <Dialog
-        open={detailDialogOpen}
-        onClose={handleCloseDialog}
-        maxWidth="md"
-        fullWidth
-        sx={{
-          '& .MuiDialog-paper': {
-            borderRadius: '12px',
-            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
-            maxHeight: '90vh',
-          }
-        }}
-      >
-        <div className="bg-white dark:bg-gray-900 rounded-xl w-full shadow-xl overflow-hidden flex flex-col h-full">
-          {/* Header */}
-          <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <h2 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold">
-                Audit Log Details
-              </h2>
-              <Chip
-                label={selectedLog?.action}
-                size="small"
-                variant="outlined"
-                color="primary"
-              />
+      {detailDialogOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          {/* Backdrop */}
+          <div className="fixed inset-0 bg-black bg-opacity-50" onClick={handleCloseDialog}></div>
+          
+          {/* Dialog */}
+          <div className="relative bg-white dark:bg-gray-900 rounded-xl w-full max-w-2xl mx-4 shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
+            {/* Header */}
+            <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <h2 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold">
+                  Audit Log Details
+                </h2>
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border border-blue-300 text-blue-700 dark:border-blue-600 dark:text-blue-300">
+                  {selectedLog?.action}
+                </span>
+              </div>
+              <button onClick={handleCloseDialog} className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full">
+                <X className="w-5 h-5 text-gray-500 dark:text-gray-300" />
+              </button>
             </div>
-            <IconButton onClick={handleCloseDialog} size="small">
-              <X className="text-gray-500 dark:text-gray-300" />
-            </IconButton>
-          </div>
 
-          {/* Content */}
-          <div className="overflow-y-auto px-6 py-4 space-y-4 flex-1">
-            {selectedLog && (
-              <>
-                {/* Basic Info */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      Action
-                    </label>
-                    <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded text-gray-900 dark:text-white">
-                      {selectedLog.action}
+            {/* Content */}
+            <div className="overflow-y-auto px-6 py-4 space-y-4 flex-1">
+              {selectedLog && (
+                <>
+                  {/* Basic Info */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                        Action
+                      </label>
+                      <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded text-gray-900 dark:text-white">
+                        {selectedLog.action}
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                        Module
+                      </label>
+                      <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded text-gray-900 dark:text-white">
+                        {selectedLog.module}
+                      </div>
                     </div>
                   </div>
+
+                  {/* Description */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      Module
+                      Description
                     </label>
                     <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded text-gray-900 dark:text-white">
-                      {selectedLog.module}
+                      {selectedLog.description}
                     </div>
                   </div>
-                </div>
 
-                {/* Description */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Description
-                  </label>
-                  <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded text-gray-900 dark:text-white">
-                    {selectedLog.description}
-                  </div>
-                </div>
-
-                {/* User ID */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    User ID
-                  </label>
-                  <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded font-mono text-gray-900 dark:text-white">
-                    {selectedLog.userId}
-                  </div>
-                </div>
-
-                {/* Metadata */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Metadata
-                  </label>
-                  <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded">
-                    <pre className="text-sm text-gray-900 dark:text-white whitespace-pre-wrap">
-                      {JSON.stringify(selectedLog.metadata, null, 2)}
-                    </pre>
-                  </div>
-                </div>
-
-                {/* Timestamp */}
-                {selectedLog.timestamp && (
+                  {/* User ID */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      Timestamp
+                      User ID
                     </label>
                     <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded font-mono text-gray-900 dark:text-white">
-                      {selectedLog.timestamp}
+                      {selectedLog.userId}
                     </div>
                   </div>
-                )}
-              </>
-            )}
-          </div>
 
-          {/* Footer */}
-          <div className="px-6 py-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 flex justify-end">
-            <button
-              onClick={handleCloseDialog}
-              className="bg-brand-600 hover:bg-brand-700 text-white font-semibold px-5 py-2 rounded"
-            >
-              Close
-            </button>
+                  {/* Metadata */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      Metadata
+                    </label>
+                    <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded">
+                      <pre className="text-sm text-gray-900 dark:text-white whitespace-pre-wrap">
+                        {JSON.stringify(selectedLog.metadata, null, 2)}
+                      </pre>
+                    </div>
+                  </div>
+
+                  {/* Timestamp */}
+                  {selectedLog.timestamp && (
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                        Timestamp
+                      </label>
+                      <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded font-mono text-gray-900 dark:text-white">
+                        {selectedLog.timestamp}
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+
+            {/* Footer */}
+            <div className="px-6 py-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 flex justify-end">
+              <button
+                onClick={handleCloseDialog}
+                className="bg-brand-600 hover:bg-brand-700 text-white font-semibold px-5 py-2 rounded"
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
-      </Dialog>
+      )}
     </>
   );
 };

@@ -10,11 +10,9 @@ import {
     AlignRight,
     Link,
     Image,
-    Type,
     Undo,
     Redo
 } from 'lucide-react';
-import { Box, Divider, IconButton, Toolbar, Paper, Typography } from '@mui/material';
 
 interface RichTextEditorProps {
     value: string;
@@ -90,28 +88,13 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     ];
 
     return (
-        <Paper elevation={1} sx={{ border: '1px solid #e0e0e0' }}>
+        <div className="border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800">
             {/* Toolbar */}
-            <Toolbar 
-                sx={{ 
-                    minHeight: '48px !important',
-                    bgcolor: '#f5f5f5',
-                    borderBottom: '1px solid #e0e0e0',
-                    px: 2,
-                    gap: 0.5,
-                    flexWrap: 'wrap'
-                }}
-            >
+            <div className="min-h-[48px] bg-gray-100 dark:bg-gray-700 border-b border-gray-300 dark:border-gray-600 px-4 py-2 flex items-center gap-2 flex-wrap">
                 {/* Heading Dropdown */}
                 <select 
                     onChange={(e) => formatHeading(parseInt(e.target.value))}
-                    style={{
-                        marginRight: '8px',
-                        padding: '4px 8px',
-                        border: '1px solid #ccc',
-                        borderRadius: '4px',
-                        fontSize: '14px'
-                    }}
+                    className="mr-2 px-2 py-1 border border-gray-300 dark:border-gray-600 rounded text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
                     defaultValue=""
                 >
                     <option value="">Normal</option>
@@ -123,61 +106,95 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
                 {toolbarButtons.map((button, index) => {
                     if (button.divider) {
-                        return <Divider orientation="vertical" flexItem key={index} sx={{ mx: 1 }} />;
+                        return <div key={index} className="w-px h-6 bg-gray-300 dark:bg-gray-600 mx-2"></div>;
                     }
                     
                     return (
-                        <IconButton
+                        <button
                             key={index}
-                            size="small"
                             onClick={button.action ? button.action : () => executeCommand(button.command!)}
                             title={button.tooltip}
-                            sx={{ 
-                                p: 0.5,
-                                '&:hover': { bgcolor: '#e0e0e0' }
-                            }}
+                            className="p-2 hover:bg-gray-200 dark:hover:bg-gray-600 rounded text-gray-700 dark:text-gray-300"
                         >
                             {button.icon}
-                        </IconButton>
+                        </button>
                     );
                 })}
-            </Toolbar>
+            </div>
 
             {/* Editor */}
-            <Box
+            <div
                 ref={editorRef}
                 contentEditable
                 onInput={handleInput}
                 suppressContentEditableWarning={true}
-                sx={{
+                className="rich-text-editor"
+                style={{
                     minHeight: `${minHeight}px`,
-                    padding: 2,
+                    padding: '16px',
                     outline: 'none',
                     lineHeight: 1.6,
                     fontSize: '16px',
-                    '&:empty::before': {
-                        content: `"${placeholder}"`,
-                        color: '#aaa',
-                        fontStyle: 'italic'
-                    },
-                    '& h1': { fontSize: '2em', fontWeight: 'bold', margin: '0.67em 0' },
-                    '& h2': { fontSize: '1.5em', fontWeight: 'bold', margin: '0.75em 0' },
-                    '& h3': { fontSize: '1.17em', fontWeight: 'bold', margin: '0.83em 0' },
-                    '& h4': { fontSize: '1em', fontWeight: 'bold', margin: '1.12em 0' },
-                    '& p': { margin: '1em 0' },
-                    '& ul, & ol': { margin: '1em 0', paddingLeft: '40px' },
-                    '& li': { margin: '0.5em 0' },
-                    '& a': { color: '#1976d2', textDecoration: 'underline' },
-                    '& img': { maxWidth: '100%', height: 'auto', display: 'block', margin: '1em 0' },
-                    '& blockquote': { 
-                        borderLeft: '4px solid #ccc', 
-                        margin: '1em 0', 
-                        paddingLeft: '1em',
-                        fontStyle: 'italic'
-                    }
+                    color: 'var(--text-primary)',
+                    backgroundColor: 'var(--background)'
                 }}
             />
-        </Paper>
+            
+            <style>{`
+                .rich-text-editor:empty::before {
+                    content: "${placeholder}";
+                    color: #aaa;
+                    font-style: italic;
+                }
+                .rich-text-editor h1 {
+                    font-size: 2em;
+                    font-weight: bold;
+                    margin: 0.67em 0;
+                }
+                .rich-text-editor h2 {
+                    font-size: 1.5em;
+                    font-weight: bold;
+                    margin: 0.75em 0;
+                }
+                .rich-text-editor h3 {
+                    font-size: 1.17em;
+                    font-weight: bold;
+                    margin: 0.83em 0;
+                }
+                .rich-text-editor h4 {
+                    font-size: 1em;
+                    font-weight: bold;
+                    margin: 1.12em 0;
+                }
+                .rich-text-editor p {
+                    margin: 1em 0;
+                }
+                .rich-text-editor ul,
+                .rich-text-editor ol {
+                    margin: 1em 0;
+                    padding-left: 40px;
+                }
+                .rich-text-editor li {
+                    margin: 0.5em 0;
+                }
+                .rich-text-editor a {
+                    color: #1976d2;
+                    text-decoration: underline;
+                }
+                .rich-text-editor img {
+                    max-width: 100%;
+                    height: auto;
+                    display: block;
+                    margin: 1em 0;
+                }
+                .rich-text-editor blockquote {
+                    border-left: 4px solid #ccc;
+                    margin: 1em 0;
+                    padding-left: 1em;
+                    font-style: italic;
+                }
+            `}</style>
+        </div>
     );
 };
 

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Save } from "lucide-react";
+
 import { 
     useCreateFAQMutation, 
     useUpdateFAQMutation,
@@ -278,11 +279,11 @@ const FAQCreatePage = () => {
                         </h3>
                         <ul className="text-sm text-[var(--brand-600)] dark:text-gray-400 space-y-1 ml-4">
                             <li>• Write clear and concise questions that users actually ask</li>
-                            <li>• Provide comprehensive answers that solve the user's problem</li>
+                            <li>• Provide comprehensive answers that solve the user&apos;s problem</li>
                             <li>• Use categories to organize related FAQs together</li>
                             <li>• Set display order to prioritize most important FAQs</li>
                             <li>• Keep answers updated with current information</li>
-                            <li>• Use simple language that's easy to understand</li>
+                            <li>• Use simple language that&apos;s easy to understand</li>
                         </ul>
                     </div>
                 </div>

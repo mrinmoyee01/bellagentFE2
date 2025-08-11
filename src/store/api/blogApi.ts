@@ -68,7 +68,7 @@ export const blogApi = apiSlice.injectEndpoints({
         // Get single blog by ID
         getBlogById: builder.query<BlogResponse, string>({
             query: (id) => `/template-engine/blogs/${id}`,
-            providesTags: (result, error, id) => [{ type: 'Blog', id }],
+            providesTags: (_result, _error, id) => [{ type: 'Blog', id }],
         }),
 
         // Create new blog
@@ -88,7 +88,7 @@ export const blogApi = apiSlice.injectEndpoints({
                 method: 'PATCH',
                 body: data,
             }),
-            invalidatesTags: (result, error, { id }) => [{ type: 'Blog', id }, 'Blog'],
+            invalidatesTags: (_result, _error, { id }) => [{ type: 'Blog', id }, 'Blog'],
         }),
 
         // Delete blog
@@ -97,7 +97,7 @@ export const blogApi = apiSlice.injectEndpoints({
                 url: `/template-engine/blogs/${id}`,
                 method: 'DELETE',
             }),
-            invalidatesTags: (result, error, id) => [{ type: 'Blog', id }, 'Blog'],
+            invalidatesTags: (_result, _error, id) => [{ type: 'Blog', id }, 'Blog'],
         }),
     }),
 });

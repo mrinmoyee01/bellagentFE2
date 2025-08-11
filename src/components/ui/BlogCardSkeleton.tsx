@@ -1,126 +1,40 @@
-import React from 'react';
-import {
-    Card,
-    CardContent,
-    Skeleton,
-    Box
-} from '@mui/material';
-
 const BlogCardSkeleton = () => {
     return (
-        <Card sx={{ 
-            height: 350,
-            borderRadius: '12px',
-            border: '1px solid var(--gray-200)',
-            boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
-            overflow: 'hidden'
-        }}>
+        <div className="h-[350px] bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm overflow-hidden">
             {/* Image Skeleton */}
-            <Skeleton 
-                variant="rectangular" 
-                height={200}
-                animation="wave"
-                sx={{
-                    bgcolor: 'var(--gray-100)'
-                }}
-            />
+            <div className="h-[200px] bg-gray-200 dark:bg-gray-700 animate-pulse" />
             
             {/* Content Skeleton */}
-            <CardContent sx={{ height: 150, p: 3 }}>
-                <div className="flex items-start justify-between mb-2">
+            <div className="h-[150px] p-6">
+                <div className="flex items-start justify-between mb-4">
                     {/* Category skeleton */}
-                    <Skeleton 
-                        variant="rounded" 
-                        width={80} 
-                        height={24}
-                        animation="wave"
-                        sx={{
-                            bgcolor: 'var(--gray-200)',
-                            borderRadius: '12px'
-                        }}
-                    />
+                    <div className="w-20 h-6 bg-gray-200 dark:bg-gray-700 rounded-xl animate-pulse" />
                     {/* Action buttons skeleton */}
-                    <div className="flex items-center gap-1">
-                        <Skeleton 
-                            variant="rounded" 
-                            width={32} 
-                            height={20}
-                            animation="wave"
-                            sx={{ bgcolor: 'var(--gray-200)' }}
-                        />
-                        <Skeleton 
-                            variant="circular" 
-                            width={28} 
-                            height={28}
-                            animation="wave"
-                            sx={{ bgcolor: 'var(--gray-200)' }}
-                        />
+                    <div className="flex items-center gap-2">
+                        <div className="w-8 h-5 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+                        <div className="w-7 h-7 bg-gray-200 dark:bg-gray-700 rounded-full animate-pulse" />
                     </div>
                 </div>
                 
                 {/* Title skeleton */}
-                <Skeleton 
-                    variant="text" 
-                    width="100%" 
-                    height={28}
-                    animation="wave"
-                    sx={{ 
-                        bgcolor: 'var(--gray-200)',
-                        mb: 1
-                    }}
-                />
-                <Skeleton 
-                    variant="text" 
-                    width="75%" 
-                    height={28}
-                    animation="wave"
-                    sx={{ 
-                        bgcolor: 'var(--gray-200)',
-                        mb: 2
-                    }}
-                />
+                <div className="space-y-2 mb-4">
+                    <div className="w-full h-7 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+                    <div className="w-3/4 h-7 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+                </div>
                 
                 {/* Description skeleton */}
-                <Skeleton 
-                    variant="text" 
-                    width="100%" 
-                    height={20}
-                    animation="wave"
-                    sx={{ 
-                        bgcolor: 'var(--gray-100)',
-                        mb: 0.5
-                    }}
-                />
-                <Skeleton 
-                    variant="text" 
-                    width="60%" 
-                    height={20}
-                    animation="wave"
-                    sx={{ 
-                        bgcolor: 'var(--gray-100)',
-                        mb: 2
-                    }}
-                />
+                <div className="space-y-2 mb-4">
+                    <div className="w-full h-5 bg-gray-100 dark:bg-gray-600 rounded animate-pulse" />
+                    <div className="w-3/5 h-5 bg-gray-100 dark:bg-gray-600 rounded animate-pulse" />
+                </div>
                 
                 {/* Footer skeleton */}
                 <div className="flex items-center justify-between">
-                    <Skeleton 
-                        variant="text" 
-                        width={100} 
-                        height={16}
-                        animation="wave"
-                        sx={{ bgcolor: 'var(--gray-200)' }}
-                    />
-                    <Skeleton 
-                        variant="text" 
-                        width={80} 
-                        height={16}
-                        animation="wave"
-                        sx={{ bgcolor: 'var(--gray-200)' }}
-                    />
+                    <div className="w-24 h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+                    <div className="w-20 h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
                 </div>
-            </CardContent>
-        </Card>
+            </div>
+        </div>
     );
 };
 

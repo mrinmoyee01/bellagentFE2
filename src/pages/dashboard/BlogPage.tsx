@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus, Eye, Edit3, Trash2, MoreVertical } from "lucide-react";
+
 import { 
     useGetBlogsQuery,
     useDeleteBlogMutation,
@@ -237,7 +238,7 @@ const BlogPage = () => {
                         </div>
                         <div className="p-6">
                             <p className="text-gray-600 dark:text-gray-300">
-                                Are you sure you want to delete "{selectedBlog?.title}"? This action cannot be undone.
+                                Are you sure you want to delete &quot;{selectedBlog?.title}&quot;? This action cannot be undone.
                             </p>
                         </div>
                         <div className="flex items-center justify-end gap-3 p-6 border-t border-gray-200 dark:border-gray-700">

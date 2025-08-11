@@ -1,12 +1,11 @@
 import React from "react";
 import { Navigate, Outlet } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import { useMemo } from "react";
 import { jwtDecode } from "jwt-decode";
 
 import type { RootState } from "@/store/store";
 import { pagePaths } from "@/configs/pagePaths.ts";
-import { performLogout } from "@/store/authHelpers";
 
 interface AuthMiddlewareProps {
     requireAuth?: boolean;
@@ -23,7 +22,6 @@ const AuthMiddleware = ({
     redirectPath,
     children,
 }: AuthMiddlewareProps) => {
-    const dispatch = useDispatch();
 
     const user = useSelector((state: RootState) => state.auth.user);
     const token = useSelector((state: RootState) => state.auth.token);

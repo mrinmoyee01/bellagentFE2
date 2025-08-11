@@ -6,9 +6,9 @@ import {
   CreditCard, Activity, Layout, Bot, PaletteIcon as Template, X, Edit, KeyRound, Camera
 } from "lucide-react";
 import { toast } from "react-toastify";
+import { useDispatch } from "react-redux";
 
 import { useGetMeQuery, useUpdatePasswordMutation } from "@/store/api/authApi";
-import { useDispatch } from "react-redux";
 import { apiSlice } from "@/store/slices/apiSlice";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 
