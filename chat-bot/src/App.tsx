@@ -1,44 +1,38 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AppBar, Toolbar, Typography, Box, TextField, IconButton, Paper, Stack, Dialog, DialogTitle, DialogContent, DialogActions, Button } from '@mui/material';
 import SendIcon from '@mui/icons-material/Send';
-import { bootstrap, nextQuestion, saveTranscript } from './api.js';
+import { bootstrap, nextQuestion, saveTranscript, type BotMeta, type Message } from './api';
 
-// Parse query params set by embed script
 function useParams() {
   return useMemo(() => Object.fromEntries(new URLSearchParams(window.location.search)), []);
 }
 
 export default function App() {
-  const { bot: botSlug, thread: threadKey, page: pageUrl } = useParams();
-  const [bot, setBot] = useState(null);
-  const [messages, setMessages] = useState([]);
+  const { bot: botSlug, thread: threadKey, page: pageUrl } = useParams() as Record<string, string>;
+  const [bot, setBot] = useState<BotMeta | null>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [askSaveOpen, setAskSaveOpen] = useState(false);
   const [saved, setSaved] = useState(false);
-  const chatRef = useRef(null);
-  const bootedRef = useRef(false);
+  const chatRef = useRef<HTMLDivElement | null>(null);
+  const bootedRef = useRef<string | false>(false);
 
-  // 1) Run bootstrap ONCE per slug/thread/page change
   useEffect(() => {
     const bootKey = `${botSlug}::${threadKey}::${pageUrl}`;
-    if (bootedRef.current === bootKey) return; // already bootstrapped for this key
+    if (bootedRef.current === bootKey) return;
     bootedRef.current = bootKey;
 
-    async function init() {
+    (async () => {
       const { bot, questions } = await bootstrap(botSlug, threadKey, pageUrl);
       setBot(bot);
       if (questions?.[0]) {
-        // seed only once for this boot key
         setMessages([{ role: 'assistant', text: questions[0], ts: Date.now() }]);
       }
-    }
-    init();
+    })();
   }, [botSlug, threadKey, pageUrl]);
 
-
-  // 2) Handle beforeunload separately so deps can include messages/saved
   useEffect(() => {
-    const onBeforeUnload = (e) => {
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
       const hasUserMsgs = messages.some(m => m.role === 'user');
       if (!saved && hasUserMsgs) {
         e.preventDefault();
@@ -53,16 +47,12 @@ export default function App() {
     if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight;
   }, [messages]);
 
-
   async function onSend() {
     const text = input.trim();
     if (!text) return;
     setInput('');
 
-    // compute how many user answers there will be *after* this send
     const answersCount = messages.filter(m => m.role === 'user').length + 1;
-
-    // append the user's message
     setMessages(prev => [...prev, { role: 'user', text, ts: Date.now() }]);
 
     try {
@@ -70,7 +60,6 @@ export default function App() {
       if (nq) {
         setMessages(prev => [...prev, { role: 'assistant', text: nq, ts: Date.now() }]);
       } else {
-        // finished (no more questions)
         setAskSaveOpen(true);
       }
     } catch (e) {
@@ -78,7 +67,7 @@ export default function App() {
     }
   }
 
-  async function handleSaveConsent(ok) {
+  async function handleSaveConsent(ok: boolean) {
     setAskSaveOpen(false);
     if (!ok) return;
     try {
@@ -86,7 +75,6 @@ export default function App() {
       setSaved(true);
     } catch (e) {
       console.error(e);
-      // optionally show a toast
     }
   }
 
@@ -107,7 +95,7 @@ export default function App() {
               alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start',
               p: 1.2,
               maxWidth: '80%',
-              bgcolor: m.role === 'user' ? '#e3f2fd' : '#f5f5f5'
+              bgcolor: m.role === 'user' ? '#e3f2fd' : '#f5f5f5',
             }}
             elevation={1}
           >
@@ -130,7 +118,6 @@ export default function App() {
         </Stack>
       </Box>
 
-      {/* Consent dialog */}
       <Dialog open={askSaveOpen} onClose={() => handleSaveConsent(false)}>
         <DialogTitle>Save chat?</DialogTitle>
         <DialogContent>
@@ -141,7 +128,6 @@ export default function App() {
           <Button onClick={() => handleSaveConsent(true)} variant="contained">Yes, save</Button>
         </DialogActions>
       </Dialog>
-
     </Box>
   );
 }
