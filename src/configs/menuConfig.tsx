@@ -1,5 +1,5 @@
 import React from "react";
-import { Home, UserCheck, Users, Settings, User, ShieldCheck, FileClock, Bot, FileText, FileQuestion,BookAIcon } from "lucide-react";
+import { Home, UserCheck, Users, Settings, User, ShieldCheck, FileClock, Bot, FileText, FileQuestion, BookAIcon } from "lucide-react";
 
 import { PERMISSION_SLUGS } from "@/hooks/usePermissions";
 
@@ -65,17 +65,6 @@ const unifiedMenuList: MenuConfig[] = [
     },
     // Settings (both admin and subscriber can have settings)
     {
-        text: "Settings",
-        icon: <Settings size={20} />,
-        to: "/dashboard/settings",
-        permissions: [
-            PERMISSION_SLUGS.SETTINGS.VIEW,
-            PERMISSION_SLUGS.SETTINGS.MANAGE,
-            PERMISSION_SLUGS.SUBSCRIBER_SETTINGS.VIEW,
-            PERMISSION_SLUGS.SUBSCRIBER_SETTINGS.MANAGE
-        ]
-    },
-    {
         text: "Help Center",
         icon: <ShieldCheck size={20} />,
         to: "/dashboard/help-center",
@@ -98,7 +87,18 @@ const unifiedMenuList: MenuConfig[] = [
         icon: <BookAIcon size={20} />,
         to: "/dashboard/blog",
         permissions: [PERMISSION_SLUGS.ADMIN_BLOG.VIEW, PERMISSION_SLUGS.ADMIN_BLOG.MANAGE]
-    }
+    },
+    {
+        text: "Settings",
+        icon: <Settings size={20} />,
+        to: "/dashboard/settings",
+        permissions: [
+            PERMISSION_SLUGS.SETTINGS.VIEW,
+            PERMISSION_SLUGS.SETTINGS.MANAGE,
+            PERMISSION_SLUGS.SUBSCRIBER_SETTINGS.VIEW,
+            PERMISSION_SLUGS.SUBSCRIBER_SETTINGS.MANAGE
+        ]
+    },
 ];
 
 export default unifiedMenuList;
