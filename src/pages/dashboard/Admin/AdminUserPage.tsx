@@ -77,6 +77,7 @@ const AdminUserPage = () => {
     phone?: string;
     password?: string;
     role: string;
+    isActive: boolean;
   }) => {
     try {
       if (userData.id) {
@@ -85,6 +86,7 @@ const AdminUserPage = () => {
           fullName: userData.fullName,
           email: userData.email,
           role: userData.role,
+          isActive: userData.isActive,
         };
         await updateUser({ id: userData.id, changes: updatePayload }).unwrap();
       } else {
@@ -95,6 +97,7 @@ const AdminUserPage = () => {
           password: userData.password!,
           phone: userData.phone || "",
           role: userData.role,
+          isActive: userData.isActive,
         };
         await createUser(createPayload).unwrap();
       }
@@ -137,7 +140,7 @@ const AdminUserPage = () => {
       const updateData = {
         fullName: menuUser?.user_metadata?.full_name || '',
         email: menuUser?.email || '',
-        role: roles.find(role => role.id === menuUser?.app_roles?.[0])?.name || '',
+        role: roles.find(role => role.id === menuUser?.app_roles?.[0])?.id || '',
         isActive: newStatus
       };
 
