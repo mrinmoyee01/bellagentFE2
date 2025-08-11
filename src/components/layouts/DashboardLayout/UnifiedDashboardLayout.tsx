@@ -5,6 +5,8 @@ import { useSelector, useDispatch } from "react-redux";
 import { LinearProgress } from "@mui/material";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Menu as LucideMenu } from 'lucide-react';
 
 import unifiedMenuList from "@/configs/menuConfig";
 import type { RootState } from "@/store/store";
@@ -12,8 +14,6 @@ import { performLogout } from "@/store/authHelpers";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Menu as LucideMenu } from 'lucide-react';
 
 interface UnifiedDashboardLayoutProps {
     children: ReactNode;
@@ -53,13 +53,14 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
     };
     const handleClose = () => setAnchorEl(null);
 
+
+    const [isActive, setIsActive] = useState(false);
+    const [smisActive, setsmIsActive] = useState(false);
+
     // Don't render if user is not available
     if (!user) {
         return <div>Loading...</div>;
     }
-
-    const [isActive, setIsActive] = useState(false);
-    const [smisActive, setsmIsActive] = useState(false);
 
     return (
         <div className="flex">
@@ -80,7 +81,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                 <button className="inline-flex md:hidden justify-center items-center absolute top-1 left-full bg-brand-500 rounded-tr-[4px] rounded-br-[4px] w-8 h-10 text-white cursor-pointer outline-none"
                     onClick={() => setsmIsActive(!smisActive)}
                 >
-                    <LucideMenu size={26}/>
+                    <LucideMenu size={26} />
                 </button>
                 <div className="flex flex-col h-full">
                     {/* Logo + Search */}
@@ -99,13 +100,13 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                                     className={`h-6 hidden ${isActive ? 'hidden' : 'dark:block'}`}
                                 />
 
-                                <img 
-                                    src="/images/bellagent-logo-icon.svg" 
-                                    alt="" 
+                                <img
+                                    src="/images/bellagent-logo-icon.svg"
+                                    alt=""
                                     className={`h-6 ${isActive ? 'block' : 'hidden'}`}
                                 />
                             </Link>
-                            <ThemeSwitcher2 className={`${isActive ? 'hidden' : ''}`}/>
+                            <ThemeSwitcher2 className={`${isActive ? 'hidden' : ''}`} />
                         </div>
                         <div className={`block w-full relative mt-3 ${isActive ? 'invisible' : ''}`}>
                             <button className="absolute left-0 top-0 w-11 h-full flex items-center justify-center">

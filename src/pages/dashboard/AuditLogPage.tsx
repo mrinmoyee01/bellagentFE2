@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { X } from 'lucide-react';
+
 import { usePermissions } from '@/hooks/usePermissions';
 import { useGetAuditLogsQuery, type AuditLogEntry, type AuditLogFilters } from '@/store/api/auditLogApi';
 import { usePaginatedUsers } from '@/hooks/usePaginatedUsers';
