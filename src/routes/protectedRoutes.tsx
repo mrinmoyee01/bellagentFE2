@@ -23,6 +23,8 @@ import AddAiAgentWorkFlow5Page from "@/pages/dashboard/Subscriber/AiAgents/AddAi
 import AiAgentRunNodesCards3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentRunNodesCards3";
 import { PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import AiAgentConversationDetailsPage from "@/pages/dashboard/Subscriber/AiAgents/AiAgentConversationDetailsPage";
+import AiAgentTemplate1ConversationListPage from "@/pages/dashboard/Subscriber/AiAgents/AiAgentTemplate1ConversationListPage";
+import AiAgentTemplate1ConversationDetailsPage from "@/pages/dashboard/Subscriber/AiAgents/AiAgentTemplate1ConversationDetailsPage";
 
 export const protectedRoutes: RouteObject[] = [
     {
@@ -375,6 +377,23 @@ export const protectedRoutes: RouteObject[] = [
                                     </PermissionMiddleware>
                                 )
                             },
+                            {
+                                path: "template1conversation/:agentId",
+                                element: (
+                                    <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+                                        <AiAgentTemplate1ConversationListPage />
+                                    </PermissionMiddleware>
+                                )
+                            },
+                            {
+                                path: "template1conversation/:agentId/message/:messageId",
+                                element: (
+                                    <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+                                        <AiAgentTemplate1ConversationDetailsPage />
+                                    </PermissionMiddleware>
+                                )
+                            },
+                            
                         ],
                     },
                     // Blog
