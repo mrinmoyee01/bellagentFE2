@@ -125,18 +125,6 @@ const BlogCreatePage = () => {
 
     const getBannerImage = () => formData.images[0] || "";
 
-    const categories = [
-        "Backend",
-        "Frontend", 
-        "DevOps",
-        "Mobile",
-        "AI/ML",
-        "Database",
-        "Security",
-        "Testing",
-        "Design",
-        "Other"
-    ];
 
     if (showPreview) {
         return (
@@ -328,19 +316,14 @@ const BlogCreatePage = () => {
                                         <label htmlFor="category" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                                             Category
                                         </label>
-                                        <select
+                                        <input
                                             id="category"
+                                            type="text"
+                                            placeholder="Enter category (e.g., Frontend, Backend, DevOps...)"
                                             value={formData.category}
                                             onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                                             className={`w-full h-11 px-4 py-2 pr-10 border rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${validationErrors.category ? 'border-red-500' : 'border-gray-300 dark:border-[#BABABA]'}`}
-                                        >
-                                            <option value="">Select a category</option>
-                                            {categories.map((category) => (
-                                                <option key={category} value={category}>
-                                                    {category}
-                                                </option>
-                                            ))}
-                                        </select>
+                                        />
                                         {validationErrors.category && (
                                             <p className="text-red-600 text-sm mt-1">{validationErrors.category}</p>
                                         )}
@@ -391,7 +374,7 @@ const BlogCreatePage = () => {
                             </div>
 
                             {/* Tips */}
-                            <div className="wh-box">
+                            {/* <div className="wh-box">
                                 <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold mb-3">
                                     📝 Writing Tips
                                 </h3>
@@ -403,7 +386,7 @@ const BlogCreatePage = () => {
                                     <li>• Preview before publishing to check image layout</li>
                                     <li>• Images are automatically optimized for web</li>
                                 </ul>
-                            </div>
+                            </div> */}
                         </div>
                     </div>
                 </div>
