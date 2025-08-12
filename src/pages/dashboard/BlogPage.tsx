@@ -198,7 +198,7 @@ const BlogPage = () => {
                             }}
                             onClick={(e) => e.stopPropagation()}
                         >
-                            <div className="0">
+                            <div className="">
                                 <button
                                     onClick={handleView}
                                     className="flex items-center w-full px-3 py-2 text-[13px] leading-[16px] text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors first:rounded-tl-lg first:rounded-tr-lg last:rounded-bl-lg last:rounded-br-lg cursor-pointer"
