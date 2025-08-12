@@ -95,7 +95,7 @@ const BlogPage = () => {
 
     const toggleBlogStatus = async (blog: Blog) => {
         try {
-            await updateBlogStatus(blog.id).unwrap();
+            await updateBlogStatus({ id: blog.id, isActive: !blog.isActive }).unwrap();
             // The status will be updated via the API response and invalidated cache
         } catch (error) {
             console.error('Error updating blog status:', error);
