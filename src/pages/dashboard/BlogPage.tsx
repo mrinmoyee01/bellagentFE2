@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus, Eye, Edit3, Trash2, MoreVertical } from "lucide-react";
+import { Plus, Eye, Edit3, Trash2, MoreVertical, Search, Filter } from "lucide-react";
 
 import { 
     useGetBlogsQuery,
@@ -17,16 +17,37 @@ const BlogPage = () => {
     const [deleteBlogOpen, setDeleteBlogOpen] = useState(false);
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
+    // Filters
+    const [searchTerm, setSearchTerm] = useState("");
+    const [selectedCategory, setSelectedCategory] = useState("");
+    const [selectedAuthor, setSelectedAuthor] = useState("");
+    const [selectedStatus, setSelectedStatus] = useState<boolean | undefined>(undefined);
+    const [currentPage, setCurrentPage] = useState(1);
+    const pageLimit = 50;
+
     // Permissions
     const { getResourcePermissions } = usePermissions();
     const blogPermissions = getResourcePermissions('admin-blog');
 
     // API hooks
-    const { data: blogsResponse, isLoading, error } = useGetBlogsQuery({ page: 1, limit: 50 });
+    const { data: blogsResponse, isLoading, error, refetch } = useGetBlogsQuery({
+        search: searchTerm || undefined,
+        category: selectedCategory || undefined,
+        authorName: selectedAuthor || undefined,
+        isActive: selectedStatus,
+        page: currentPage,
+        limit: pageLimit,
+        sortBy: 'createdAt',
+        sortOrder: 'DESC'
+    });
     const [deleteBlog, { isLoading: isDeleting }] = useDeleteBlogMutation();
     const [updateBlogStatus, { isLoading: isUpdatingStatus }] = useUpdateBlogStatusMutation();
 
     const blogs = blogsResponse?.data?.data || [];
+
+    // Get unique categories and authors from blogs for filter dropdowns
+    const categories = [...new Set(blogs.map(blog => blog.category))].filter(Boolean);
+    const authors = [...new Set(blogs.map(blog => blog.authorName))].filter(Boolean);
 
     const handleMenuClick = (event: React.MouseEvent<HTMLElement>, blog: Blog) => {
         setAnchorEl(event.currentTarget);
@@ -59,6 +80,17 @@ const BlogPage = () => {
 
     const handleAddBlog = () => {
         navigate('/dashboard/blog/create');
+    };
+
+    const handleSearch = (e: React.FormEvent) => {
+        e.preventDefault();
+        setCurrentPage(1);
+        refetch();
+    };
+
+    const handleFilterChange = () => {
+        setCurrentPage(1);
+        refetch();
     };
 
     const toggleBlogStatus = async (blog: Blog) => {
@@ -110,6 +142,74 @@ const BlogPage = () => {
                 </div>
             </div>
 
+            {/* Search and Filters */}
+            <div className="mb-6 space-y-4">
+                <form onSubmit={handleSearch} className="flex gap-4">
+                    <div className="flex-1 relative">
+                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                        <input
+                            type="text"
+                            placeholder="Search blogs..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+                        />
+                    </div>
+                    <button
+                        type="submit"
+                        className="px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition-colors"
+                    >
+                        Search
+                    </button>
+                </form>
+
+                <div className="flex gap-4 flex-wrap">
+                    <div className="relative">
+                        <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                        <select
+                            value={selectedCategory}
+                            onChange={(e) => {
+                                setSelectedCategory(e.target.value);
+                                handleFilterChange();
+                            }}
+                            className="pl-10 pr-8 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+                        >
+                            <option value="">All Categories</option>
+                            {categories.map(category => (
+                                <option key={category} value={category}>{category}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <select
+                        value={selectedAuthor}
+                        onChange={(e) => {
+                            setSelectedAuthor(e.target.value);
+                            handleFilterChange();
+                        }}
+                        className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    >
+                        <option value="">All Authors</option>
+                        {authors.map(author => (
+                            <option key={author} value={author}>{author}</option>
+                        ))}
+                    </select>
+
+                    <select
+                        value={selectedStatus === undefined ? "" : selectedStatus ? "active" : "inactive"}
+                        onChange={(e) => {
+                            const value = e.target.value;
+                            setSelectedStatus(value === "" ? undefined : value === "active");
+                            handleFilterChange();
+                        }}
+                        className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    >
+                        <option value="">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+            </div>
             
             <div className="mt-4">
                 {/* Error Display */}

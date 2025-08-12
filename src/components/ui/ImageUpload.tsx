@@ -1,4 +1,4 @@
-import { useState, useRef, type FC } from "react";
+import React, { useState, useRef, type FC } from "react";
 import { Upload, X, Loader2 } from "lucide-react";
 
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";

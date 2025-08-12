@@ -27,8 +27,10 @@ export interface BlogListParams {
     category?: string;
     authorName?: string;
     sortBy?: string;
+    sortOrder?: 'ASC' | 'DESC';
     page?: number;
     limit?: number;
+    isActive?: boolean;
 }
 
 export interface BlogListResponse {

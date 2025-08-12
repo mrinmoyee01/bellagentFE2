@@ -1,4 +1,4 @@
-import { useRef, type FC } from "react";
+import React, { useRef, type FC } from "react";
 import { Upload, Loader2 } from "lucide-react";
 
 import { useImageUpload } from "@/hooks/useImageUpload";
