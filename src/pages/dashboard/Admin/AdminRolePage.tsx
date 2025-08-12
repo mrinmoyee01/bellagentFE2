@@ -67,17 +67,25 @@ const RolePage = () => {
 
   const handleSave = async (roleData: {
     id?: number;
-    name: string;
+    name?: string;
     slug?: string;
     description?: string;
     permission_ids: string[];
   }) => {
-    const payload = {
-      name: roleData.name,
-      slug: roleData.slug,
-      description: roleData.description,
+    const payload: any = {
       permission_ids: roleData.permission_ids,
     };
+
+    // Only include name and description if they are provided (not undefined for immutable roles)
+    if (roleData.name !== undefined) {
+      payload.name = roleData.name;
+    }
+    if (roleData.description !== undefined) {
+      payload.description = roleData.description;
+    }
+    if (roleData.slug !== undefined) {
+      payload.slug = roleData.slug;
+    }
 
     try {
       if (roleData.id) {
@@ -109,7 +117,14 @@ const RolePage = () => {
 
   const handleEdit = () => {
     if (!menuRole?.id) return;
-    setSelectedRole({ id: menuRole.id });
+    setSelectedRole({
+      id: menuRole.id,
+      name: menuRole.name,
+      slug: menuRole.slug,
+      description: menuRole.description,
+      is_mutable: menuRole.is_mutable,
+      permissions: menuRole.permissions
+    });
     setShowModal(true);
     handleMenuClose();
   };
