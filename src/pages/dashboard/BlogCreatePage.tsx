@@ -251,7 +251,7 @@ const BlogCreatePage = () => {
                             {/* Title */}
                             <div className="wh-box">
                                 <div className="space-y-2">
-                                    <label htmlFor="title" className="block text-sm font-medium mb-1">
+                                    <label htmlFor="title" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                                         Blog Title
                                     </label>
                                     <input
@@ -401,7 +401,7 @@ const BlogCreatePage = () => {
                             {/* Tips */}
                             {/* <div className="wh-box">
                                 <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold mb-3">
-                                    📝 Writing Tips
+                                    Writing Tips
                                 </h3>
                                 <ul className="text-sm text-dark-600 dark:text-dark-500 space-y-1 ml-4">
                                     <li>• Both banner and thumbnail images are required</li>
