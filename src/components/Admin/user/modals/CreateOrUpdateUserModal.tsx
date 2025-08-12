@@ -54,12 +54,12 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
             if (user?.id) {
                 try {
                     const userData = await getUser(user.id).unwrap() as any;
-                    setFullName(userData?.user_metadata?.full_name || userData?.fullName || "");
+                    setFullName(userData?.user_metadata?.fullName || userData?.user_metadata?.fullName || "");
                     setEmail(userData?.user_metadata?.email || userData?.email || "");
-                    setPhone(userData?.phone || "");
+                    setPhone(userData?.user_metadata?.phone || "");
                     const matchedRole = roles.find(role => role.id === (userData.app_roles?.[0] || userData.role?.id));
                     setSelectedRoleId(matchedRole?.id || "");
-                    setIsActive(userData?.isActive !== false ? true : false);
+                    setIsActive(userData?.user_metadata?.isActive !== false ? true : false);
                 } catch (error) {
                     console.error("Failed to fetch user details", error);
                 }
@@ -108,13 +108,16 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
         const hasError = Object.values(newErrors).some(Boolean);
         if (hasError) return;
 
+        const selectedRole = roles.find(role => role.id === selectedRoleId);
+        const roleValue = isNew ? selectedRole?.slug : selectedRoleId;
+        
         onSave({
             id: user?.id,
             fullName: fullName.trim(),
             email: email.trim(),
             phone: phone.trim() || undefined,
             password: isNew ? password : undefined,
-            role: selectedRoleId,
+            role: roleValue,
             isActive: isActive,
         });
 
