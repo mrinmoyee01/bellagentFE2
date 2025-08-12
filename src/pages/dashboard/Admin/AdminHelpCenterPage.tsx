@@ -9,6 +9,7 @@ import {
   TableBody,
   Menu,
   MenuItem,
+  Chip,
 } from '@mui/material';
 
 
@@ -17,9 +18,9 @@ import type { iHelp } from '@/types/helpCenterTypes';
 import { usePermissions } from '@/hooks/usePermissions';
 
 const STATUS_BADGE_STYLES: Record<iHelp['status'], string> = {
-  resolved: 'bg-green-600 text-white px-3 py-1 rounded-full text-sm',
-  open: 'bg-purple-600 text-white px-3 py-1 rounded-full text-sm',
-  inprogress: 'bg-blue-400 text-white px-3 py-1 rounded-full text-sm',
+  resolved: 'success',
+  open: 'primary',
+  inprogress: 'warning',
 };
 
 const AdminHelpCenterPage = () => {
@@ -131,13 +132,13 @@ const AdminHelpCenterPage = () => {
           <Table>
             <TableHead>
               <TableRow>
-                <TableCell>Sr No.</TableCell>
-                <TableCell>Ticket ID</TableCell>
+                <TableCell className="whitespace-nowrap">Sr No.</TableCell>
+                <TableCell className="whitespace-nowrap">Ticket ID</TableCell>
                 <TableCell>User</TableCell>
                 <TableCell>Subject</TableCell>
                 <TableCell>Priority</TableCell>
                 <TableCell>Status</TableCell>
-                <TableCell>Date Submitted</TableCell>
+                <TableCell className="whitespace-nowrap">Date Submitted</TableCell>
                 <TableCell>Action</TableCell>
               </TableRow>
             </TableHead>
@@ -193,11 +194,16 @@ const AdminHelpCenterPage = () => {
                         </span>
                       </TableCell>
                       <TableCell>
-                        <span className={`font-semibold ${STATUS_BADGE_STYLES[help.status]}`}>
+                        {/* <span className={`font-semibold ${STATUS_BADGE_STYLES[help.status]}`}>
                           {help.status === 'inprogress'
                             ? 'In Progress'
                             : help.status.charAt(0).toUpperCase() + help.status.slice(1)}
-                        </span>
+                        </span> */}
+                        <Chip
+                          label={help.status === 'inprogress' ? 'In Progress' : help.status.charAt(0).toUpperCase() + help.status.slice(1)}
+                          size="small"                      
+                          color={STATUS_BADGE_STYLES[help.status]}
+                        />
                       </TableCell>
                       <TableCell className="text-sm text-gray-600 dark:text-gray-400">
                         {formatDate(help.createdAt)}
