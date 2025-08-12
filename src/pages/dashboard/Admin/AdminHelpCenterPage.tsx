@@ -10,6 +10,7 @@ import {
   Menu,
   MenuItem,
   Chip,
+  type ChipProps,
 } from '@mui/material';
 
 
@@ -17,7 +18,7 @@ import { useGetHelpsQuery } from '@/store/api/helpCenterApi';
 import type { iHelp } from '@/types/helpCenterTypes';
 import { usePermissions } from '@/hooks/usePermissions';
 
-const STATUS_BADGE_STYLES: Record<iHelp['status'], string> = {
+const STATUS_BADGE_STYLES: Record<iHelp['status'], ChipProps['color']> = {
   resolved: 'success',
   open: 'primary',
   inprogress: 'warning',
