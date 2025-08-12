@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus, Eye, Edit3, Trash2, MoreVertical } from "lucide-react";
+import { Plus, Eye, Edit3, Trash2, MoreVertical, Search, Filter } from "lucide-react";
 
 import { 
     useGetBlogsQuery,
     useDeleteBlogMutation,
+    useUpdateBlogStatusMutation,
     type Blog
 } from "@/store/api/blogApi";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -14,18 +15,39 @@ const BlogPage = () => {
     const navigate = useNavigate();
     const [selectedBlog, setSelectedBlog] = useState<Blog | null>(null);
     const [deleteBlogOpen, setDeleteBlogOpen] = useState(false);
-    const [blogStatuses, setBlogStatuses] = useState<Record<string, boolean>>({});
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+
+    // Filters
+    const [searchTerm, setSearchTerm] = useState("");
+    const [selectedCategory, setSelectedCategory] = useState("");
+    const [selectedAuthor, setSelectedAuthor] = useState("");
+    const [selectedStatus, setSelectedStatus] = useState<boolean | undefined>(undefined);
+    const [currentPage, setCurrentPage] = useState(1);
+    const pageLimit = 50;
 
     // Permissions
     const { getResourcePermissions } = usePermissions();
     const blogPermissions = getResourcePermissions('admin-blog');
 
     // API hooks
-    const { data: blogsResponse, isLoading, error } = useGetBlogsQuery({ page: 1, limit: 50 });
+    const { data: blogsResponse, isLoading, error, refetch } = useGetBlogsQuery({
+        search: searchTerm || undefined,
+        category: selectedCategory || undefined,
+        authorName: selectedAuthor || undefined,
+        isActive: selectedStatus,
+        page: currentPage,
+        limit: pageLimit,
+        sortBy: 'createdAt',
+        sortOrder: 'DESC'
+    });
     const [deleteBlog, { isLoading: isDeleting }] = useDeleteBlogMutation();
+    const [updateBlogStatus, { isLoading: isUpdatingStatus }] = useUpdateBlogStatusMutation();
 
     const blogs = blogsResponse?.data?.data || [];
+
+    // Get unique categories and authors from blogs for filter dropdowns
+    const categories = [...new Set(blogs.map(blog => blog.category))].filter(Boolean);
+    const authors = [...new Set(blogs.map(blog => blog.authorName))].filter(Boolean);
 
     const handleMenuClick = (event: React.MouseEvent<HTMLElement>, blog: Blog) => {
         setAnchorEl(event.currentTarget);
@@ -60,11 +82,24 @@ const BlogPage = () => {
         navigate('/dashboard/blog/create');
     };
 
-    const toggleBlogStatus = (blog: Blog) => {
-        const newStatus = !blogStatuses[blog.id];
-        setBlogStatuses(prev => ({ ...prev, [blog.id]: newStatus }));
-        // Note: This is just a UI toggle, not persisted to backend
-        // If backend persistence is needed, add isActive field to Blog interface and API
+    const handleSearch = (e: React.FormEvent) => {
+        e.preventDefault();
+        setCurrentPage(1);
+        refetch();
+    };
+
+    const handleFilterChange = () => {
+        setCurrentPage(1);
+        refetch();
+    };
+
+    const toggleBlogStatus = async (blog: Blog) => {
+        try {
+            await updateBlogStatus(blog.id).unwrap();
+            // The status will be updated via the API response and invalidated cache
+        } catch (error) {
+            console.error('Error updating blog status:', error);
+        }
     };
 
 
@@ -107,6 +142,74 @@ const BlogPage = () => {
                 </div>
             </div>
 
+            {/* Search and Filters */}
+            <div className="mb-6 space-y-4">
+                <form onSubmit={handleSearch} className="flex gap-4">
+                    <div className="flex-1 relative">
+                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                        <input
+                            type="text"
+                            placeholder="Search blogs..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+                        />
+                    </div>
+                    <button
+                        type="submit"
+                        className="px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition-colors"
+                    >
+                        Search
+                    </button>
+                </form>
+
+                <div className="flex gap-4 flex-wrap">
+                    <div className="relative">
+                        <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                        <select
+                            value={selectedCategory}
+                            onChange={(e) => {
+                                setSelectedCategory(e.target.value);
+                                handleFilterChange();
+                            }}
+                            className="pl-10 pr-8 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+                        >
+                            <option value="">All Categories</option>
+                            {categories.map(category => (
+                                <option key={category} value={category}>{category}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <select
+                        value={selectedAuthor}
+                        onChange={(e) => {
+                            setSelectedAuthor(e.target.value);
+                            handleFilterChange();
+                        }}
+                        className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    >
+                        <option value="">All Authors</option>
+                        {authors.map(author => (
+                            <option key={author} value={author}>{author}</option>
+                        ))}
+                    </select>
+
+                    <select
+                        value={selectedStatus === undefined ? "" : selectedStatus ? "active" : "inactive"}
+                        onChange={(e) => {
+                            const value = e.target.value;
+                            setSelectedStatus(value === "" ? undefined : value === "active");
+                            handleFilterChange();
+                        }}
+                        className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    >
+                        <option value="">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+            </div>
             
             <div className="mt-4">
                 {/* Error Display */}
@@ -127,9 +230,7 @@ const BlogPage = () => {
                     </div>
                 ) : (
                     <div className="flex flex-col sm:flex-row flex-wrap -m-4">
-                        {blogs
-                            .filter(blog => blogStatuses[blog.id] !== false)
-                            .map((blog) => (
+                        {blogs.map((blog) => (
                             <div className="flex flex-col w-full sm:w-1/2 md:w-1/3 p-4 pb-8" key={blog.id}>
                                 <div className="flex flex-col">
                                     <div className="bg-gradient-to-b from-[#7152E0] to-[#83B6D2] aspect-[3/2] w-full relative">
@@ -149,15 +250,16 @@ const BlogPage = () => {
                                             <label className="inline-flex items-center">
                                                 <input
                                                     type="checkbox"
-                                                    checked={blogStatuses[blog.id] !== false}
+                                                    checked={blog.isActive}
                                                     onChange={() => toggleBlogStatus(blog)}
+                                                    disabled={isUpdatingStatus}
                                                     className="sr-only"
                                                 />
                                                 <div className={`relative w-11 h-6 transition duration-200 ease-linear rounded-full ${
-                                                    blogStatuses[blog.id] !== false ? 'bg-blue-400' : 'bg-gray-400'
-                                                }`}>
+                                                    blog.isActive ? 'bg-green-500' : 'bg-gray-400'
+                                                } ${isUpdatingStatus ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}>
                                                     <div className={`absolute left-0 top-0 bg-white border-2 border-gray-300 rounded-full h-6 w-6 transition transform duration-100 ease-linear ${
-                                                        blogStatuses[blog.id] !== false ? 'translate-x-full border-blue-400' : 'translate-x-0'
+                                                        blog.isActive ? 'translate-x-full border-green-500' : 'translate-x-0'
                                                     }`}></div>
                                                 </div>
                                             </label>
@@ -174,7 +276,16 @@ const BlogPage = () => {
                                         <div className="border-t-1 border-white/30 backdrop-blur-xl min-h-20 px-4 sm:px-6 py-4 flex flex-wrap items-start absolute bottom-0 left-0 w-full text-white text-[14px] leading-[18px]">
                                             <div className="inline-flex flex-col gap-1.5 w-[calc(100%-120px)]">
                                                 <span className="font-semibold">{blog.authorName}</span>
-                                                <span>{formatDate(blog.createdAt)}</span>
+                                                <div className="flex items-center gap-2">
+                                                    <span>{formatDate(blog.createdAt)}</span>
+                                                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
+                                                        blog.isActive 
+                                                            ? 'bg-green-100 text-green-800' 
+                                                            : 'bg-red-100 text-red-800'
+                                                    }`}>
+                                                        {blog.isActive ? 'Active' : 'Inactive'}
+                                                    </span>
+                                                </div>
                                             </div>
                                             <div className="w-[120px] font-semibold truncate text-right">{blog.category}</div>
                                         </div>              

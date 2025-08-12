@@ -153,7 +153,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
                     if (prev.length === 1) {
                         return [...prev, {
                             sender: 'assistant',
-                            text: 'Based on your use case, I have prepared this prompt for you:'
+                            text: 'Based on your use case, I have prepared these instructions for you:'
                         }];
                     }
                     return prev;
@@ -590,7 +590,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
                         onClick={handleSubmitFinal}
                         disabled={!hasAgreedToPrompt}
                     >
-                        Submit Prompt
+                        Submit Instruction
                     </Button>
                     {!hasAgreedToPrompt && (
                         <Typography

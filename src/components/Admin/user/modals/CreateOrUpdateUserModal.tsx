@@ -12,6 +12,7 @@ type Props = {
         phone?: string;
         password?: string;
         role: string;
+        isActive: boolean;
     }) => void;
     user?: {
         id?: string;
@@ -19,6 +20,7 @@ type Props = {
         email: string;
         phone?: string;
         role: any;
+        isActive?: boolean;
     };
     roles: any[];
     viewOnly?: boolean;
@@ -32,7 +34,8 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
     const [phone, setPhone] = useState(user?.phone || "");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
-    const [selectedRoleSlug, setSelectedRoleSlug] = useState(user?.role?.slug || "");
+    const [selectedRoleId, setSelectedRoleId] = useState(user?.role?.id || "");
+    const [isActive, setIsActive] = useState(user?.isActive !== false ? true : false);
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -51,11 +54,12 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
             if (user?.id) {
                 try {
                     const userData = await getUser(user.id).unwrap() as any;
-                    setFullName(userData?.user_metadata?.full_name || userData?.fullName || "");
+                    setFullName(userData?.user_metadata?.fullName || userData?.user_metadata?.fullName || "");
                     setEmail(userData?.user_metadata?.email || userData?.email || "");
-                    setPhone(userData?.phone || "");
+                    setPhone(userData?.user_metadata?.phone || "");
                     const matchedRole = roles.find(role => role.id === (userData.app_roles?.[0] || userData.role?.id));
-                    setSelectedRoleSlug(matchedRole?.name || "");
+                    setSelectedRoleId(matchedRole?.id || "");
+                    setIsActive(userData?.user_metadata?.isActive !== false ? true : false);
                 } catch (error) {
                     console.error("Failed to fetch user details", error);
                 }
@@ -78,7 +82,7 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
             ) : "",
             password: "",
             confirmPassword: "",
-            role: !selectedRoleSlug ? "Role is required." : "",
+            role: !selectedRoleId ? "Role is required." : "",
         };
 
         if (isNew) {
@@ -104,13 +108,17 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
         const hasError = Object.values(newErrors).some(Boolean);
         if (hasError) return;
 
+        const selectedRole = roles.find(role => role.id === selectedRoleId);
+        const roleValue = isNew ? selectedRole?.slug : selectedRoleId;
+        
         onSave({
             id: user?.id,
             fullName: fullName.trim(),
             email: email.trim(),
             phone: phone.trim() || undefined,
             password: isNew ? password : undefined,
-            role: selectedRoleSlug,
+            role: roleValue,
+            isActive: isActive,
         });
 
         onClose();
@@ -184,9 +192,9 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
                         <div>
                             <label className="block text-sm font-medium mb-1">Role <span className="text-red-500">*</span></label>
                             <select
-                                value={selectedRoleSlug}
+                                value={selectedRoleId}
                                 onChange={(e) => {
-                                    setSelectedRoleSlug(e.target.value);
+                                    setSelectedRoleId(e.target.value);
                                     setErrors((prev) => ({ ...prev, role: "" }));
                                 }}
                                 disabled={viewOnly}
@@ -194,7 +202,7 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
                             >
                                 <option value="">Select Role</option>
                                 {roles.map((role) => (
-                                    <option key={role.id} value={role.name}>{role.name}</option>
+                                    <option key={role.id} value={role.id}>{role.name}</option>
                                 ))}
                             </select>
                             {errors.role && <p className="text-red-500 text-xs mt-1">{errors.role}</p>}
@@ -255,6 +263,26 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
                                 </div>
                             </>
                         )}
+
+                        <div>
+                            <label className="flex items-center gap-3">
+                                <span className="text-sm font-medium">Status</span>
+                                <div className="relative inline-block w-12 h-6">
+                                    <input
+                                        type="checkbox"
+                                        checked={isActive}
+                                        onChange={(e) => setIsActive(e.target.checked)}
+                                        disabled={viewOnly}
+                                        className="sr-only peer"
+                                    />
+                                    <div className={`w-12 h-6 bg-gray-300 dark:bg-gray-600 rounded-full peer transition-colors cursor-pointer ${isActive ? 'bg-green-500' : 'bg-gray-300'} ${viewOnly ? 'opacity-60 cursor-not-allowed' : ''}`}></div>
+                                    <div className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform ${isActive ? 'translate-x-6' : 'translate-x-0'}`}></div>
+                                </div>
+                                <span className={`text-sm ${isActive ? 'text-green-600 dark:text-green-400' : 'text-gray-600 dark:text-gray-400'}`}>
+                                    {isActive ? 'Active' : 'Inactive'}
+                                </span>
+                            </label>
+                        </div>
                     </div>
                 </div>
                 {!viewOnly && (

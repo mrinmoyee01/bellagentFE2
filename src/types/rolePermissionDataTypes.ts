@@ -5,6 +5,7 @@ export interface iRoles {
     permissions?: any;
     createdAt: string;
     updatedAt: string;
+    is_mutable?: boolean;
 }
 
 export interface iCreateRoleRequest {

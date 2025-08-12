@@ -77,24 +77,27 @@ const AdminUserPage = () => {
     phone?: string;
     password?: string;
     role: string;
+    isActive: boolean;
   }) => {
     try {
       if (userData.id) {
-        // For updates, include required fields
+        // For updates, use role id (userData.role already contains id)
         const updatePayload = {
           fullName: userData.fullName,
           email: userData.email,
           role: userData.role,
+          isActive: userData.isActive,
         };
         await updateUser({ id: userData.id, changes: updatePayload }).unwrap();
       } else {
-        // For creation, send all required fields
+        // For creation, use role slug (userData.role already contains slug)
         const createPayload = {
           email: userData.email,
           fullName: userData.fullName,
           password: userData.password!,
           phone: userData.phone || "",
           role: userData.role,
+          isActive: userData.isActive,
         };
         await createUser(createPayload).unwrap();
       }
@@ -137,7 +140,7 @@ const AdminUserPage = () => {
       const updateData = {
         fullName: menuUser?.user_metadata?.full_name || '',
         email: menuUser?.email || '',
-        role: roles.find(role => role.id === menuUser?.app_roles?.[0])?.name || '',
+        role: roles.find(role => role.id === menuUser?.app_roles?.[0])?.id || '',
         isActive: newStatus
       };
 
@@ -297,11 +300,11 @@ const AdminUserPage = () => {
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
                           <span className="text-sm font-medium text-primary">
-                            {u?.user_metadata?.full_name?.charAt(0)?.toUpperCase() || u?.email?.charAt(0)?.toUpperCase()}
+                            {u?.user_metadata?.fullName?.charAt(0)?.toUpperCase() || u?.email?.charAt(0)?.toUpperCase()}
                           </span>
                         </div>
                         <span className="font-medium">
-                          {u?.user_metadata?.full_name || 'N/A'}
+                          {u?.user_metadata?.fullName || 'N/A'}
                         </span>
                       </div>
                     </TableCell>
@@ -319,8 +322,8 @@ const AdminUserPage = () => {
                     </TableCell>
                     <TableCell className="!align-middle">
                       <Chip
-                        label={u.isActive !== false ? 'Active' : 'Inactive'}
-                        color={u.isActive !== false ? 'success' : 'error'}
+                        label={u?.user_metadata?.isActive !== false ? 'Active' : 'Inactive'}
+                        color={u?.user_metadata?.isActive !== false ? 'success' : 'error'}
                         size="small"
                       />
                       {/* <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${

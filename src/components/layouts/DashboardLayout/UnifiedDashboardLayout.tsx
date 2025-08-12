@@ -29,9 +29,21 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
     const { hasPermission, hasAnyPermission } = usePermissions();
 
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+    const [searchQuery, setSearchQuery] = useState("");
 
     const filteredMenuList = useMemo(() => {
         return unifiedMenuList.filter((menuItem) => {
+            // Exclude Settings, Need Help, and Help Center from main menu
+            const excludedItems = ['Need Help', 'Help Center', 'Settings'];
+            if (excludedItems.includes(menuItem.text)) {
+                return false;
+            }
+
+            // Filter by search query
+            if (searchQuery.trim() && !menuItem.text.toLowerCase().includes(searchQuery.toLowerCase())) {
+                return false;
+            }
+
             if (menuItem.permission) {
                 return hasPermission(menuItem.permission);
             }
@@ -41,7 +53,31 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
             // If no permission requirements, show the item
             return true;
         });
-    }, [hasPermission, hasAnyPermission]);
+    }, [hasPermission, hasAnyPermission, searchQuery]);
+
+    const bottomMenuItems = useMemo(() => {
+        return unifiedMenuList.filter((menuItem) => {
+            // Include only Settings, Need Help, and Help Center
+            const includedItems = ['Need Help', 'Help Center', 'Settings'];
+            if (!includedItems.includes(menuItem.text)) {
+                return false;
+            }
+
+            // Filter by search query
+            if (searchQuery.trim() && !menuItem.text.toLowerCase().includes(searchQuery.toLowerCase())) {
+                return false;
+            }
+
+            if (menuItem.permission) {
+                return hasPermission(menuItem.permission);
+            }
+            if (menuItem.permissions && menuItem.permissions.length > 0) {
+                return hasAnyPermission(menuItem.permissions);
+            }
+            // If no permission requirements, show the item
+            return true;
+        });
+    }, [hasPermission, hasAnyPermission, searchQuery]);
 
     const handleLogout = async () => {
         await performLogout(dispatch, navigate);
@@ -118,9 +154,21 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                             </button>
                             <input
                                 type="text"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
                                 className="w-full h-11 px-4 py-2 pr-10 pl-11 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs"
-                                placeholder="Search"
+                                placeholder="Search menu items..."
                             />
+                            {searchQuery && (
+                                <button
+                                    onClick={() => setSearchQuery("")}
+                                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                                >
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            )}
                         </div>
                     </div>
 
@@ -128,18 +176,30 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                     <div className="flex flex-col flex-1 overflow-y-auto overflow-x-hidden mb-2.75">
                         <div className="px-2.75 flex flex-col flex-1">
                             <div className="flex-1 space-y-0.5">
-                                {filteredMenuList.map(({ text, icon, to }) => (
-                                    <button key={text}
-                                        onClick={() => navigate(to)}
-                                        className={`flex w-full items-center py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden ${isActive ? 'px-4' : 'px-3'} ${location.pathname === to
-                                            ? "bg-gray-50 dark:bg-gray-800 text-foreground"
-                                            : "text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800"
-                                            }`}
-                                    >
-                                        {icon}
-                                        <span className={`transition-all duration-300 ${isActive ? 'w-0 overflow-hidden' : 'pl-2.5'}`}>{text}</span>
-                                    </button>
-                                ))}
+                                {filteredMenuList.length > 0 ? (
+                                    filteredMenuList.map(({ text, icon, to }) => (
+                                        <button key={text}
+                                            onClick={() => navigate(to)}
+                                            className={`flex w-full items-center py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden ${isActive ? 'px-4' : 'px-3'} ${location.pathname === to
+                                                ? "bg-gray-50 dark:bg-gray-800 text-foreground"
+                                                : "text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800"
+                                                }`}
+                                        >
+                                            {icon}
+                                            <span className={`transition-all duration-300 ${isActive ? 'w-0 overflow-hidden' : 'pl-2.5'}`}>{text}</span>
+                                        </button>
+                                    ))
+                                ) : searchQuery.trim() && (
+                                    <div className={`flex items-center justify-center py-8 px-3 text-gray-500 dark:text-gray-400 text-sm ${isActive ? 'hidden' : ''}`}>
+                                        <div className="text-center">
+                                            <svg className="w-8 h-8 mx-auto mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                            </svg>
+                                            <p>No menu items found</p>
+                                            <p className="text-xs mt-1">Try a different search term</p>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>
@@ -169,6 +229,24 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                                         Upgrade
                                     </button>
                                 )}
+                            </div>
+                        )}
+
+                        {/* Bottom Menu Items (Settings, Need Help, Help Center) - below credits */}
+                        {bottomMenuItems.length > 0 && (
+                            <div className={`space-y-0.5 mt-4 px-2.75 ${isActive ? 'hidden' : ''}`}>
+                                {bottomMenuItems.map(({ text, icon, to }) => (
+                                    <button key={text}
+                                        onClick={() => navigate(to)}
+                                        className={`flex w-full items-center py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden px-3 ${location.pathname === to
+                                            ? "bg-gray-50 dark:bg-gray-800 text-foreground"
+                                            : "text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800"
+                                            }`}
+                                    >
+                                        {icon}
+                                        <span className="pl-2.5">{text}</span>
+                                    </button>
+                                ))}
                             </div>
                         )}
 
