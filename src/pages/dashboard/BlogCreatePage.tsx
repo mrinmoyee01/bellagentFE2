@@ -36,7 +36,8 @@ const BlogCreatePage = () => {
         description: "",
         images: ["", ""],
         authorName: "",
-        category: ""
+        category: "",
+        isActive: true
     });
 
     const [showPreview, setShowPreview] = useState(false);
@@ -51,7 +52,8 @@ const BlogCreatePage = () => {
                 description: blog.description,
                 images: blog.images.concat(["", ""]).slice(0, 2),
                 authorName: blog.authorName,
-                category: blog.category
+                category: blog.category,
+                isActive: blog.isActive
             });
         }
     }, [blogData, isEditMode]);
@@ -327,6 +329,29 @@ const BlogCreatePage = () => {
                                         {validationErrors.category && (
                                             <p className="text-red-600 text-sm mt-1">{validationErrors.category}</p>
                                         )}
+                                    </div>
+                                    
+                                    {/* Status Toggle */}
+                                    <div>
+                                        <label className="flex items-center gap-3">
+                                            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Status</span>
+                                            <div className="relative inline-block w-12 h-6">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={formData.isActive}
+                                                    onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
+                                                    className="sr-only peer"
+                                                />
+                                                <div className={`w-12 h-6 bg-gray-300 dark:bg-gray-600 rounded-full peer transition-colors cursor-pointer ${formData.isActive ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+                                                <div className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform ${formData.isActive ? 'translate-x-6' : 'translate-x-0'}`}></div>
+                                            </div>
+                                            <span className={`text-sm ${formData.isActive ? 'text-green-600 dark:text-green-400' : 'text-gray-600 dark:text-gray-400'}`}>
+                                                {formData.isActive ? 'Active' : 'Inactive'}
+                                            </span>
+                                        </label>
+                                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                            {formData.isActive ? 'Blog is visible to users' : 'Blog is hidden from users'}
+                                        </p>
                                     </div>
                                 </div>
                             </div>

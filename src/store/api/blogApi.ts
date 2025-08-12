@@ -8,6 +8,7 @@ export interface Blog {
     images: string[];
     authorName: string;
     category: string;
+    isActive: boolean;
     createdAt: string;
     updatedAt: string;
 }
@@ -18,6 +19,7 @@ export interface BlogFormData {
     images: string[];
     authorName: string;
     category: string;
+    isActive: boolean;
 }
 
 export interface BlogListParams {
@@ -99,6 +101,15 @@ export const blogApi = apiSlice.injectEndpoints({
             }),
             invalidatesTags: (_result, _error, id) => [{ type: 'Blog', id }, 'Blog'],
         }),
+
+        // Update blog status
+        updateBlogStatus: builder.mutation<{ success: boolean; message: string; data: { id: string; isActive: boolean } }, string>({
+            query: (id) => ({
+                url: `/template-engine/blogs/${id}/status`,
+                method: 'PATCH',
+            }),
+            invalidatesTags: (_result, _error, id) => [{ type: 'Blog', id }, 'Blog'],
+        }),
     }),
 });
 
@@ -108,4 +119,5 @@ export const {
     useCreateBlogMutation,
     useUpdateBlogMutation,
     useDeleteBlogMutation,
+    useUpdateBlogStatusMutation,
 } = blogApi;
