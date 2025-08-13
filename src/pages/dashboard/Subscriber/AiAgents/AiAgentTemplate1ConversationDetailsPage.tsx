@@ -31,7 +31,7 @@ const AiAgentTemplate1ConversationDetailsPage: React.FC = () => {
     );
 
     // Append or reset messages
-    useEffect(() => {
+useEffect(() => {
   if (data && data.data.length > 0) {
     if (page === 1) {
       setAllMessages(data.data);
@@ -39,37 +39,43 @@ const AiAgentTemplate1ConversationDetailsPage: React.FC = () => {
       setAllMessages((prev) => [...prev, ...data.data]);
     }
 
-    // Auto-load more if content doesn't fill the container
+    // Auto-load ONLY after first page if container is still not filled
+    // but avoid triggering if we're already fetching
     const el = containerRef.current;
-    if (el && el.scrollHeight <= el.clientHeight && page < data.pagination.totalPages) {
+    if (
+      page > 1 &&
+      el &&
+      el.scrollHeight <= el.clientHeight &&
+      page < data.pagination.totalPages &&
+      !isFetching
+    ) {
       setPage((p) => p + 1);
     }
   }
-}, [data, page]);
+}, [data, page, isFetching]);
 
     useEffect(() => {
   const el = containerRef.current;
   if (!el) return;
   el.addEventListener("scroll", handleScroll);
-
-  return () => {
-    el.removeEventListener("scroll", handleScroll);
-  };
-}, [data, isFetching, page]);
+  return () => el.removeEventListener("scroll", handleScroll);
+}, [isFetching, page, data]);
 
      // scroll handler to load next page
-    const handleScroll = () => {
-        const el = containerRef.current;
-        if (!el || !data) return;
-        const { scrollTop, scrollHeight, clientHeight } = el;
-        if (
-        scrollTop + clientHeight >= scrollHeight - SCROLL_THRESHOLD &&
-        !isFetching &&
-        page < data.pagination.totalPages
-        ) {
-        setPage((p) => p + 1);
-        }
-    };
+    // scroll handler to load next page
+const handleScroll = () => {
+  const el = containerRef.current;
+  if (!el || !data) return;
+  const { scrollTop, scrollHeight, clientHeight } = el;
+
+  if (
+    scrollTop + clientHeight >= scrollHeight - SCROLL_THRESHOLD &&
+    !isFetching && // prevent double call while already fetching
+    page < data.pagination.totalPages
+  ) {
+    setPage((p) => p + 1);
+  }
+};
     
 
      const getInitials = (name?: string) => {
