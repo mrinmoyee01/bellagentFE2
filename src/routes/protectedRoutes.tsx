@@ -11,6 +11,7 @@ import { pagePaths } from "@/configs/pagePaths.ts";
 import { withPageMeta } from "@/hocs/withPageMeta";
 import { PROTECTED_PAGE_META } from "@/configs/meta.ts";
 import CompleteProfileWizard from "@/pages/dashboard/Subscriber/CompleteProfilePage";
+import { SubscriberOnlyGuard } from "@/components/SubscriberOnlyGuard";
 import AddAiAgentDeploymentPage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentDeploymentPage";
 import AddAiAgentDeploymentPage3 from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentDeploymentPage3";
 import AddAiAgentWorkFlow1Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow1Page";
@@ -37,10 +38,14 @@ export const protectedRoutes: RouteObject[] = [
                 index: true,
                 element: <Navigate to="/dashboard" replace />,
             },
-            // Top-level complete-profile route (no layout conflicts)
+            // Top-level complete-profile route (no layout conflicts) - Only for subscribers
             {
                 path: "complete-profile",
-                element: <CompleteProfileWizard />,
+                element: (
+                    <SubscriberOnlyGuard>
+                        <CompleteProfileWizard />
+                    </SubscriberOnlyGuard>
+                ),
             },
             // Unified dashboard routes
             {

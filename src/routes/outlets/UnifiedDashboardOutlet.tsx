@@ -45,11 +45,12 @@ export const UnifiedDashboardOutlet = () => {
     });
 
     // Also check profile data to override user flags if profile is actually complete
+    // Only call for subscribers
     const {
         data: profileResponse,
         isLoading: profileLoading
     } = useGetProfileMeQuery(undefined, {
-        skip: !isReady || !user,
+        skip: !isReady || !user || user.role !== 'subscriber',
     });
 
 
@@ -100,40 +101,28 @@ export const UnifiedDashboardOutlet = () => {
 
     // Check if user needs to complete profile once everything is loaded
     useEffect(() => {
-        console.log('UnifiedDashboardOutlet - Profile check:', {
-            isReady,
-            user,
-            profileLoading,
-            profileResponse,
-            redirectingRef: redirectingRef.current,
-            isOnboarded: user?.isOnboarded,
-            isQuestionnairesCompleted: user?.isQuestionnairesCompleted,
-            pathname: window.location.pathname
-        });
-        
         if (isReady && user && !redirectingRef.current) {
-            // First check if profile data shows completion (overrides user flags)
-            if (!profileLoading && profileResponse) {
-                if (profileResponse.success === true && profileResponse.data) {
-                    const profile: any = profileResponse.data;
-                    const isProfileComplete = profile.aiTask && profile.industry && profile.jobCategory && profile.jobRole;
-                    
-                    if (isProfileComplete) {
-                        console.log('UnifiedDashboardOutlet - Profile is complete, staying on dashboard');
-                        return; // Don't redirect, profile is actually complete
+            // Only check profile completion for subscribers
+            if (user.role === 'subscriber') {
+                // First check if profile data shows completion (overrides user flags)
+                if (!profileLoading && profileResponse) {
+                    if (profileResponse.success === true && profileResponse.data) {
+                        const profile: any = profileResponse.data;
+                        const isProfileComplete = profile.aiTask && profile.industry && profile.jobCategory && profile.jobRole;
+                        
+                        if (isProfileComplete) {
+                            return; // Don't redirect, profile is actually complete
+                        }
                     }
                 }
-            }
-            
-            // Only redirect if user flags indicate completion needed AND profile isn't loaded yet or is incomplete
-            const userNeedsCompletion = user.isOnboarded === false || user.isQuestionnairesCompleted === false;
-            if (userNeedsCompletion && !profileLoading) {
-                console.log('UnifiedDashboardOutlet - User flags indicate incomplete, redirecting to /complete-profile');
-                redirectingRef.current = true;
-                navigate('/complete-profile', { replace: true });
-            } else if (!userNeedsCompletion) {
-                console.log('UnifiedDashboardOutlet - User flags indicate complete, staying on dashboard');
-            }
+                
+                // Only redirect subscribers if user flags indicate completion needed
+                const userNeedsCompletion = user.isOnboarded === false || user.isQuestionnairesCompleted === false;
+                if (userNeedsCompletion && !profileLoading) {
+                    redirectingRef.current = true;
+                    navigate('/complete-profile', { replace: true });
+                }
+            } 
         }
     }, [isReady, user, profileResponse, profileLoading, navigate]);
 

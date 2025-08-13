@@ -30,13 +30,6 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
         token = localStorage.getItem('bellagent_token');
       }
       
-      console.log('prepareHeaders Debug:', {
-        tokenFromRedux: !!(getState() as any)?.auth?.token,
-        tokenFromLocalStorage: !!localStorage.getItem('bellagent_token'),
-        finalToken: token ? `${token.substring(0, 20)}...` : null,
-        hasToken: !!token
-      });
-      
       if (token) headers.set('Authorization', `Bearer ${token}`);
       return headers;
     },
@@ -61,30 +54,18 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
     if ('error' in result) {
       const err = result.error as FetchBaseQueryError & { data?: any };
       const url = typeof realArgs === 'string' ? realArgs : (realArgs as any)?.url;
-      
-      console.log('=== API Error Debug ===');
-      console.log('URL:', url);
-      console.log('Status:', err.status);
-      console.log('Error data:', err.data);
-      console.log('Full error:', err);
-      console.log('Is /me endpoint?', url && (url.includes('/auth/me') || url.endsWith('/me')));
-      console.log('logUserOutOn401:', logUserOutOn401);
-      
-      const message =
-        err.data && typeof err.data === "object" && "message" in err.data
-          ? (err.data as any).message
-          : "error" in err
-            ? err.error
-            : "An unexpected error occurred";
+      // const message =
+      //   err.data && typeof err.data === "object" && "message" in err.data
+      //     ? (err.data as any).message
+      //     : "error" in err
+      //       ? err.error
+      //       : "An unexpected error occurred";
 
       // Handle /me API - ANY error on /me = logout
       if (url && (url.includes('/auth/me') || url.endsWith('/me'))) {
-        console.log('Logging out due to ANY error on /me endpoint. URL:', url);
-        console.log('Error details:', err);
         
         // Prevent multiple logout calls
         if ((window as any)._loggingOut) {
-          console.log('Already logging out, skipping...');
           return result;
         }
         (window as any)._loggingOut = true;
@@ -108,22 +89,15 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
             window.location.replace('/auth/login');
           }, 100);
           
-        } catch (error) {
-          console.error('Error during logout:', error);
-          // Force redirect anyway
+        } catch {
           window.location.replace('/auth/login');
         }
       }
       // Handle other APIs - only 401 errors trigger logout check
       else if (logUserOutOn401 && err.status === 401) {
-        console.log('401 error on non-me endpoint, invalidating /me query:', url);
-        // Invalidate the /me query to force a fresh call
         api.dispatch({ type: 'api/invalidateTags', payload: ['User'] });
       }
-      if (err.status === 403) {
-        console.log('403 Forbidden Error:', err.data);
-      }
-      if (message) toast.error(message);
+      // if (message) toast.error(message);
     }
     // Success toast only for mutations
     else if (api.type === 'mutation' && !skipToast) {

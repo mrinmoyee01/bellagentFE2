@@ -8,6 +8,7 @@ import { useGetProfileMeQuery, useUpdateStepQuestionsMutation } from "@/store/ap
 import { useGetJobCategoriesQuery, useGetAiTasksQuery, useGetIndustriesQuery, useCreateJobCategoryMutation, useCreateJobRoleMutation, } from "@/store/api/masterDataApi";
 import { pagePaths } from "@/configs/pagePaths";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
+import SectionLazyLoader from "@/components/SectionLazyLoader";
 // import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 
 // 1) Schema for just the profile fields
@@ -138,7 +139,7 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
     }, [jobCategories, activeCatId, setValue]);
 
     if (isLoading) {
-        return <p className="text-center mt-8">Loading </p>;
+        return <SectionLazyLoader/>;
     }
 
     return (
@@ -265,7 +266,7 @@ const Step2 = ({ onNext }: { onNext(): void }) => {
     };
 
     if (isLoading) {
-        return <p className="text-center mt-8">Loading tasks…</p>;
+        return <SectionLazyLoader/>;
     }
 
     return (
@@ -373,10 +374,11 @@ const Step3 = ({ onNext }: { onNext(): void }) => {
     const onLocalNext = async () => {
         const ok = await trigger("industry");
         setSubmitted(true);
+        <SectionLazyLoader/>
         if (ok) onNext();
     };
 
-    if (isLoading) return <p>Loading industries…</p>;
+    if (isLoading) return <SectionLazyLoader/>;
 
     return (
         <div>
