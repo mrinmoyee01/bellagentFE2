@@ -125,6 +125,10 @@ const BlogPage = () => {
 
     const getBannerImage = (images: string[]) => images[0] || "";
 
+     const stripHtml = (html: string) => {
+        return html.replace(/<[^>]*>/g, '');
+    };
+
     return (
         <>
             <div className="flex flex-wrap gap-3 items-center pb-4">
@@ -291,7 +295,7 @@ const BlogPage = () => {
                                         </div>              
                                     </div>
                                     <h3 className="text-gray-900 dark:text-white text-[18px] leading-[28px] font-semibold mt-4">{blog.title}</h3>
-                                    <p className="text-gray-600 dark:text-gray-300 text-[16px] leading-[24px] mt-1 line-clamp-2">{blog.description}</p>
+                                    <p className="text-gray-600 dark:text-gray-300 text-[16px] leading-[24px] mt-1 line-clamp-2" >{stripHtml(blog.description)}</p>
                                 </div>
                             </div>
                         ))}
