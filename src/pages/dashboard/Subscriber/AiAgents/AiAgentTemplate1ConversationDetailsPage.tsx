@@ -11,18 +11,6 @@ import { pagePaths } from "@/configs/pagePaths";
 const SCROLL_THRESHOLD = 100; // px from bottom
 const PAGE_LIMIT = 10;
 
-// Local extension of ConversationItem to include inboundMessage (because API returns it)
-interface AgentInfo {
-  name?: string;
-  profilePic?: string;
-}
-interface InboundMessage {
-  id?: string;
-  agent?: AgentInfo;
-}
-interface ExtendedConversationItem extends ConversationItem {
-  inboundMessage?: InboundMessage;
-}
 
 const AiAgentTemplate1ConversationDetailsPage: React.FC = () => {
     const navigate = useNavigate();
@@ -35,7 +23,7 @@ const AiAgentTemplate1ConversationDetailsPage: React.FC = () => {
 
     const [page, setPage] = useState(1);
     // const [allMessages, setAllMessages] = useState<ConversationItem[]>([]);
-     const [allMessages, setAllMessages] = useState<ExtendedConversationItem[]>([]);
+     const [allMessages, setAllMessages] = useState<ConversationItem[]>([]);
 
     const { data, isLoading, isFetching, isError } = useListInboundConversationHistoryQuery(
         { inboundMessageId: messageId!, page, limit: PAGE_LIMIT, search: undefined },
@@ -44,13 +32,20 @@ const AiAgentTemplate1ConversationDetailsPage: React.FC = () => {
 
     // Append or reset messages
     useEffect(() => {
-        if (!data) return;
-        if (page === 1) {
-            setAllMessages(data.data);
-        } else {
-            setAllMessages((prev) => [...prev, ...data.data]);
-        }
-    }, [data, page]);
+  if (data && data.data.length > 0) {
+    if (page === 1) {
+      setAllMessages(data.data);
+    } else {
+      setAllMessages((prev) => [...prev, ...data.data]);
+    }
+
+    // Auto-load more if content doesn't fill the container
+    const el = containerRef.current;
+    if (el && el.scrollHeight <= el.clientHeight && page < data.pagination.totalPages) {
+      setPage((p) => p + 1);
+    }
+  }
+}, [data, page]);
 
     useEffect(() => {
   const el = containerRef.current;
@@ -67,8 +62,12 @@ const AiAgentTemplate1ConversationDetailsPage: React.FC = () => {
         const el = containerRef.current;
         if (!el || !data) return;
         const { scrollTop, scrollHeight, clientHeight } = el;
-        if (scrollTop + clientHeight >= scrollHeight - SCROLL_THRESHOLD && !isFetching && page < Math.ceil(data.total / PAGE_LIMIT)) {
-            setPage((p) => p + 1);
+        if (
+        scrollTop + clientHeight >= scrollHeight - SCROLL_THRESHOLD &&
+        !isFetching &&
+        page < data.pagination.totalPages
+        ) {
+        setPage((p) => p + 1);
         }
     };
     
