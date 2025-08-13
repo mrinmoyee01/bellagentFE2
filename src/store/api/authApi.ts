@@ -134,6 +134,18 @@ export const authApi = apiSlice.injectEndpoints({
             transformResponse: (response: ApiResponse<iUser>) => response,
         }),
 
+        getProfileMe: builder.query<ApiResponse<iUser>, void>({
+            query: () => ({
+                url: API_AUTH_PATHS.GET_PROFILE_ME.path,
+                method: API_AUTH_PATHS.GET_PROFILE_ME.method,
+            }),
+            providesTags: ['User'],
+            // Keep the result cached for 5 minutes
+            keepUnusedDataFor: 300, // 5 minutes in seconds
+            // No transform necessary — return raw response
+            transformResponse: (response: ApiResponse<iUser>) => response,
+        }),
+
     })
 });
 
@@ -146,4 +158,6 @@ export const {
 
     useGetMeQuery,
     useUpdateStepQuestionsMutation,
+
+    useGetProfileMeQuery
 } = authApi;
