@@ -25,7 +25,7 @@ const AuthVerifyEmailPage = () => {
 
             if (errorCode) {
                 setStatus("error");
-                setErrorMessage(decodeURIComponent(errorDesc || "Unknown error occurred"));
+                setErrorMessage(decodeURIComponent(errorDesc || "Unknown error occurred. Please try again."));
                 return;
             }
 
@@ -88,7 +88,13 @@ const AuthVerifyEmailPage = () => {
             <div className="flex min-h-screen items-center justify-center bg-white dark:bg-gray-950">
                 <div className="text-center max-w-md px-6 py-8 border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 rounded-xl shadow-sm">
                     <h2 className="text-xl font-semibold text-red-700 dark:text-red-400 mb-2">Authentication Failed</h2>
-                    <p className="text-xs text-red-600 dark:text-red-500">{errorMessage}</p>
+                    <p className="text-xs text-red-600 dark:text-red-500 mb-6">{errorMessage}</p>
+                    <button
+                        onClick={() => navigate(pagePaths.auth.login)}
+                        className="inline-flex items-center justify-center px-4 py-2 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-lg transition cursor-pointer outline-none"
+                    >
+                        Back to Login
+                    </button>
                 </div>
             </div>
         );
