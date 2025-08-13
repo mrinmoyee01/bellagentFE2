@@ -31,7 +31,7 @@ jobs:
   security_scan:
     name: ESLint Security Scan
     runs-on: ubuntu-latest
-    needs: deploy
+    needs: eslint
     if: success()
     environment: staging
 
@@ -58,6 +58,7 @@ jobs:
         env:
           SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
           SLACK_USERNAME: "Bellagent"
+          SLACK_ICON: "https://colourlex.com/wp-content/uploads/2020/02/ultramarine-blue-pigment.jpg"          
           SLACK_COLOR: "#36A64F"
           SLACK_MESSAGE: |
             🛡 *Bellagent Staging Pipeline* — Security scan passed 
@@ -71,7 +72,8 @@ jobs:
         env:
           SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
           SLACK_USERNAME: "Bellagent"
-          SLACK_COLOR: "#36A64F"
+          SLACK_ICON: "https://colourlex.com/wp-content/uploads/2020/02/ultramarine-blue-pigment.jpg"
+          SLACK_COLOR: "#FF0000"
           SLACK_MESSAGE: |
             🚨 *Bellagent Staging Pipeline* — Security scan failed  
             *Repository:* `${{ github.repository }}`  
@@ -80,7 +82,7 @@ jobs:
   deploy:
     name: Deploy to Staging
     runs-on: ubuntu-latest
-    needs: eslint
+    needs: security_scan
     if: success()
     environment: staging
 
