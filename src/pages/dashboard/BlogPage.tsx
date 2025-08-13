@@ -238,7 +238,7 @@ const BlogPage = () => {
                                             <img 
                                                 src={getBannerImage(blog.images) || "/images/placeholder-blog.jpg"} 
                                                 alt={blog.title} 
-                                                className="object-cover object-center w-full h-full" 
+                                                className="absolute top-0 left-0 z-0 object-cover object-center w-full h-full" 
                                                 onError={(e: React.SyntheticEvent<HTMLImageElement, Event>) => {
                                                     const target = e.target as HTMLImageElement;
                                                     target.src = "/images/placeholder-blog.jpg";
@@ -291,7 +291,7 @@ const BlogPage = () => {
                                         </div>              
                                     </div>
                                     <h3 className="text-gray-900 dark:text-white text-[18px] leading-[28px] font-semibold mt-4">{blog.title}</h3>
-                                    <p className="text-gray-600 dark:text-gray-300 text-[16px] leading-[24px] mt-1">{blog.description}</p>
+                                    <p className="text-gray-600 dark:text-gray-300 text-[16px] leading-[24px] mt-1 line-clamp-2">{blog.description}</p>
                                 </div>
                             </div>
                         ))}
