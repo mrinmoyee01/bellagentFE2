@@ -57,9 +57,10 @@ jobs:
         uses: rtCamp/action-slack-notify@v2
         env:
           SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SLACK_USERNAME: "Bellagent"
           SLACK_COLOR: "#36A64F"
           SLACK_MESSAGE: |
-            🛡 Security scan passed  
+            🛡 *Bellagent Staging Pipeline* — Security scan passed 
             *Repository:* `${{ github.repository }}`  
             *Branch:* `${{ github.ref_name }}`  
 
@@ -69,12 +70,12 @@ jobs:
         uses: rtCamp/action-slack-notify@v2
         env:
           SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
-          SLACK_COLOR: "#FF0000"
+          SLACK_USERNAME: "Bellagent"
+          SLACK_COLOR: "#36A64F"
           SLACK_MESSAGE: |
-            🚨 Security scan failed  
+            🚨 *Bellagent Staging Pipeline* — Security scan failed  
             *Repository:* `${{ github.repository }}`  
             *Branch:* `${{ github.ref_name }}`
-
 
   deploy:
     name: Deploy to Staging
@@ -130,4 +131,3 @@ jobs:
           key: ${{ secrets.SERVER_SSH_KEY }}
           source: "dist/**"
           target: "/var/www/html/BELLAGENT_FE2/"
-
