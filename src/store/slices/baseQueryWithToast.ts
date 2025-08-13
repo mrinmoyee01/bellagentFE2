@@ -54,12 +54,12 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
     if ('error' in result) {
       const err = result.error as FetchBaseQueryError & { data?: any };
       const url = typeof realArgs === 'string' ? realArgs : (realArgs as any)?.url;
-      // const message =
-      //   err.data && typeof err.data === "object" && "message" in err.data
-      //     ? (err.data as any).message
-      //     : "error" in err
-      //       ? err.error
-      //       : "An unexpected error occurred";
+      const message =
+        err.data && typeof err.data === "object" && "message" in err.data
+          ? (err.data as any).message
+          : "error" in err
+            ? err.error
+            : "An unexpected error occurred";
 
       // Handle /me API - ANY error on /me = logout
       if (url && (url.includes('/auth/me') || url.endsWith('/me'))) {
@@ -97,7 +97,7 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
       else if (logUserOutOn401 && err.status === 401) {
         api.dispatch({ type: 'api/invalidateTags', payload: ['User'] });
       }
-      // if (message) toast.error(message);
+      if (message) toast.error(message);
     }
     // Success toast only for mutations
     else if (api.type === 'mutation' && !skipToast) {
