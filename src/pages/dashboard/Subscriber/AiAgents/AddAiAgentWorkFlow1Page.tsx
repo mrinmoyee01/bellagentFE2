@@ -363,11 +363,7 @@ const AddAiAgentWorkFlow1Page = () => {
     }, []);
 
     useEffect(() => {
-        if (loading || hasRunIntro.current) return;
-
-        const alreadySeen = localStorage.getItem("intro_seen");
-        if (alreadySeen) return;
-
+        if (loading || hasRunIntro.current || isEdit) return;
         hasRunIntro.current = true;
 
         // Inject MUI-style overrides
@@ -520,14 +516,13 @@ const AddAiAgentWorkFlow1Page = () => {
 
         const timeout = setTimeout(() => {
             intro.start();
-            localStorage.setItem("intro_seen", "true");
         }, 300);
 
         return () => {
             clearTimeout(timeout);
             document.head.removeChild(style);
         };
-    }, [loading]);
+    }, [loading, isEdit]);
 
     useEffect(() => {
         if (!allAgentNodes?.length) return;
