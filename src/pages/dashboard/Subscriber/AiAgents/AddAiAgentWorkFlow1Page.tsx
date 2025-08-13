@@ -298,14 +298,9 @@ const AddAiAgentWorkFlow1Page = () => {
     };
 
     const handleStart = () => {
-        const allDone = Object.values(nodeStatus).every(Boolean);
-        if (!selectedChannel) setChannelError("Please select a connector channel before proceeding.");
-
-        if (!allDone || !selectedChannel) {
-            return;
-        }
-        setChannelError(null);
-        navigate(`${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
+        if (nodeStatusRef.current.qualified) {
+            navigate(`${pagePaths.aiAgent.addDeployment3(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
+        } else toast.warning("Please complete all the Nodes.");
     };
 
     const loadChannels = async () => {
