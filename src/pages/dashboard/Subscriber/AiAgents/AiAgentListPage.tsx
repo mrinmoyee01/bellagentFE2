@@ -125,8 +125,8 @@ const AiAgentListPage = () => {
 
     return (
         <>
-            <div className="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 pb-5">
-                <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Start creating AI Agents</h2>
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-5">
+                <h2 className="text-gray-900 dark:text-white text-lg font-semibold">Start creating AI Agents</h2>
                 {aiAgentsPermissions.canManage && (
                     <div className="ml-auto" onClick={() => navigate("/dashboard/ai-agents/add")}>
                         <button
@@ -140,62 +140,68 @@ const AiAgentListPage = () => {
             </div>
 
             <div className="pt-8">
-                <Box mb={6} display="flex" gap={2} alignItems="center" justifyContent="center" flexWrap="wrap">
-                    <TextField
-                        variant="outlined"
-                        placeholder="Search agents"
-                        value={search}
-                        onChange={(e) => {
-                            setSearch(e.target.value);
-                            setPage(1);
-                        }}
-                        size="small"
-                        sx={{ width: 400 }}
-                        InputProps={{
-                            startAdornment: (
-                                <InputAdornment position="start">
-                                    <SearchIcon />
-                                </InputAdornment>
-                            ),
-                        }}
-                    />
-                    <FormControl size="small" sx={{ minWidth: 150 }}>
-                        <InputLabel>Sort By</InputLabel>
-                        <Select
-                            value={sortBy}
-                            label="Sort By"
+                <Box className="flex flex-wrap -mx-2 -mt-2 mb-6">
+                    <div className="w-full sm:w-2/4 md:w-full lg:w-2/4 p-2">
+                        <TextField
+                            variant="outlined"
+                            placeholder="Search agents"
+                            value={search}
                             onChange={(e) => {
-                                setSortBy(e.target.value as string);
+                                setSearch(e.target.value);
                                 setPage(1);
                             }}
-                        >
-                            <MenuItem value="createdAt">Created Date</MenuItem>
-                            <MenuItem value="name">Name</MenuItem>
-                            <MenuItem value="updatedAt">Updated Date</MenuItem>
-                        </Select>
-                    </FormControl>
-                    <FormControl size="small" sx={{ minWidth: 120 }}>
-                        <InputLabel>Order</InputLabel>
-                        <Select
-                            value={sortOrder}
-                            label="Order"
-                            onChange={(e) => {
-                                setSortOrder(e.target.value as "ASC" | "DESC");
-                                setPage(1);
+                            size="small"
+                            className="w-full"
+                            InputProps={{
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <SearchIcon />
+                                    </InputAdornment>
+                                ),
                             }}
-                        >
-                            <MenuItem value="ASC">Ascending</MenuItem>
-                            <MenuItem value="DESC">Descending</MenuItem>
-                        </Select>
-                    </FormControl>
+                        />
+                    </div>
+                    <div className="w-1/2 sm:w-1/4 md:w-1/2 lg:w-1/4 p-2">
+                        <FormControl size="small" className="w-full">
+                            <InputLabel>Sort By</InputLabel>
+                            <Select
+                                value={sortBy}
+                                label="Sort By"
+                                onChange={(e) => {
+                                    setSortBy(e.target.value as string);
+                                    setPage(1);
+                                }}
+                            >
+                                <MenuItem value="createdAt">Created Date</MenuItem>
+                                <MenuItem value="name">Name</MenuItem>
+                                <MenuItem value="updatedAt">Updated Date</MenuItem>
+                            </Select>
+                        </FormControl>
+                    </div>
+                    <div className="w-1/2 sm:w-1/4 md:w-1/2 lg:w-1/4 p-2">
+                        <FormControl size="small" className="w-full">
+                            <InputLabel>Order</InputLabel>
+                            <Select
+                                value={sortOrder}
+                                label="Order"
+                                onChange={(e) => {
+                                    setSortOrder(e.target.value as "ASC" | "DESC");
+                                    setPage(1);
+                                }}
+                            >
+                                <MenuItem value="ASC">Ascending</MenuItem>
+                                <MenuItem value="DESC">Descending</MenuItem>
+                            </Select>
+                        </FormControl>
+                    </div>
                 </Box>
-                <div className="flex flex-wrap -m-4">
+                <div className="flex flex-wrap -m-2 lg:-m-4">
                     {isLoading || isFetching
                         ? Array.from({ length: 6 }).map((_, index) => <SkeletonCard key={index} />)
                         : agents.map((aa) => (
-                            <div key={aa.id} className="flex flex-col w-1/3 p-4">
+                            <div key={aa.id} className="flex flex-col w-full sm:w-1/2 xl:w-1/3 p-2 lg:p-4">
                                 <div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-5.5">
-                                    <div className="flex items-center">
+                                    <div className="flex gap-2 md:flex-col lg:flex-row items-start lg:items-center">
                                         <div className="d-inline-block relative min-w-10.5 h-10.5">
                                             <div className="d-block w-full h-full rounded-full border border-1 border-gray-200 overflow-hidden">
                                                 <img
@@ -206,8 +212,8 @@ const AiAgentListPage = () => {
                                             </div>
                                         </div>
                                         <div className="flex w-full flex-nowrap items-start relative">
-                                            <div className="inline-flex flex-col pl-2 pr-2 gap-1">
-                                                <span className="text-gray-900 dark:text-white text-lg font-semibold"> {aa.name} </span>
+                                            <div className="inline-flex flex-col pr-2 gap-1">
+                                                <span className="text-gray-900 dark:text-white text-md xl:text-lg font-semibold">{aa.name} </span>
                                                 <span className="text-gray-600 dark:text-gray-300 text-sm"> {aa.crmMailId} </span>
                                             </div>
                                             <span
