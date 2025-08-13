@@ -54,11 +54,11 @@ const AiAgentRunNodesCards3: React.FC = () => {
                                     Status: {run.status}
                                 </div>
                             </div>
-                            {run.errorMessage && (
+                            {/* {run.errorMessage && (
                                 <Typography variant="body2" color="error">
                                     Error: {run.errorMessage}
                                 </Typography>
-                            )}
+                            )} */}
                             <Box mt={2}>
                                 <LinearProgress variant="determinate" value={run.percentage} className='rounded-xl' />
                                 <div className='text-sm font-medium text-gray-800 dark:text-white'>
