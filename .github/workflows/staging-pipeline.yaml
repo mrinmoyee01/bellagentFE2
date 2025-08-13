@@ -28,6 +28,54 @@ jobs:
       - name: Run ESLint
         run: npm run lint
 
+  security_scan:
+    name: ESLint Security Scan
+    runs-on: ubuntu-latest
+    needs: deploy
+    if: success()
+    environment: staging
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Run ESLint Security Scan
+        run: npm run lint
+
+      # Slack Notification - Security Scan Success
+      - name: Slack Notification (Security Scan Success)
+        if: success()
+        uses: rtCamp/action-slack-notify@v2
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SLACK_COLOR: "#36A64F"
+          SLACK_MESSAGE: |
+            🛡 Security scan passed  
+            *Repository:* `${{ github.repository }}`  
+            *Branch:* `${{ github.ref_name }}`  
+
+      # Slack Notification - Security Scan Failure
+      - name: Slack Notification (Security Scan Failure)
+        if: failure()
+        uses: rtCamp/action-slack-notify@v2
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SLACK_COLOR: "#FF0000"
+          SLACK_MESSAGE: |
+            🚨 Security scan failed  
+            *Repository:* `${{ github.repository }}`  
+            *Branch:* `${{ github.ref_name }}`
+
+
   deploy:
     name: Deploy to Staging
     runs-on: ubuntu-latest
@@ -83,49 +131,3 @@ jobs:
           source: "dist/**"
           target: "/var/www/html/BELLAGENT_FE2/"
 
-  security_scan:
-    name: ESLint Security Scan
-    runs-on: ubuntu-latest
-    needs: deploy
-    if: success()
-    environment: staging
-
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v3
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v3
-        with:
-          node-version: 20
-          cache: 'npm'
-
-      - name: Install Dependencies
-        run: npm ci
-
-      - name: Run ESLint Security Scan
-        run: npm run lint
-
-      # Slack Notification - Security Scan Success
-      - name: Slack Notification (Security Scan Success)
-        if: success()
-        uses: rtCamp/action-slack-notify@v2
-        env:
-          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
-          SLACK_COLOR: "#36A64F"
-          SLACK_MESSAGE: |
-            🛡 Security scan passed  
-            *Repository:* `${{ github.repository }}`  
-            *Branch:* `${{ github.ref_name }}`  
-
-      # Slack Notification - Security Scan Failure
-      - name: Slack Notification (Security Scan Failure)
-        if: failure()
-        uses: rtCamp/action-slack-notify@v2
-        env:
-          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
-          SLACK_COLOR: "#FF0000"
-          SLACK_MESSAGE: |
-            🚨 Security scan failed  
-            *Repository:* `${{ github.repository }}`  
-            *Branch:* `${{ github.ref_name }}`
