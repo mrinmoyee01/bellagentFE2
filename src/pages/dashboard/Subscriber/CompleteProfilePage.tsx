@@ -4,7 +4,7 @@ import { z } from "zod";
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState, useEffect } from "react";
 
-import { useGetMeQuery, useUpdateStepQuestionsMutation } from "@/store/api/authApi";
+import { useGetProfileMeQuery, useUpdateStepQuestionsMutation } from "@/store/api/authApi";
 import { useGetJobCategoriesQuery, useGetAiTasksQuery, useGetIndustriesQuery, useCreateJobCategoryMutation, useCreateJobRoleMutation, } from "@/store/api/masterDataApi";
 import { pagePaths } from "@/configs/pagePaths";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
@@ -181,7 +181,7 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
                     {!normalizedSearch && <div className="flex flex-wrap gap-x-4 gap-y-2.5 justify-center items-start mt-7">
                         <input type="hidden" {...register("category")} />
                         {jobCategories
-                            .filter(jc => jc.name.toLowerCase().includes(search.toLowerCase()))
+                            .filter(jc => jc.name.toLowerCase().includes(search.trim().toLowerCase()))
                             .map(jc => (
                                 <button
                                     key={jc.id}
@@ -194,7 +194,7 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
                     <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 my-8"></div>
 
                     {!normalizedSearch && <h3 className="text-gray-900 dark:text-white text-[24px] sm:text-[26px] mb-4 font-semibold"> {jobCategories.find(j => j.id === activeCatId)?.name} </h3>}
-                    <div className="flex flex-wrap items-start sm:mx-[-15px]">
+                    <div className="flex flex-wrap items-start sm:mx-[-15px] justify-center">
                         {normalizedSearch && matchingRoles.length === 0 && (
                             <div className="text-center mt-4">
                                 <p className="text-gray-600">No matching roles found.</p>
@@ -315,7 +315,7 @@ const Step2 = ({ onNext }: { onNext(): void }) => {
                     <div className="flex flex-wrap items-start sm:mx-[-15px]">
                         {
                             aiTasks
-                                .filter(i => i.name.toLowerCase().includes(search.toLowerCase()))
+                                .filter(i => i.name.toLowerCase().includes(search.trim().toLowerCase()))
                                 .map(t => (
                                     <div key={t.id} className="inline-flex sm:px-[15px] py-2 w-full sm:w-1/2">
                                         <label className="relative inline-flex items-center cursor-pointer text-gray-600 dark:text-gray-200 text-md font-normal pl-8">
@@ -337,6 +337,13 @@ const Step2 = ({ onNext }: { onNext(): void }) => {
                                     </div>
                                 ))
                         }
+                        
+                        {/* Show message when no results found */}
+                        {aiTasks.filter(i => i.name.toLowerCase().includes(search.trim().toLowerCase())).length === 0 && search.trim() && (
+                            <div className="w-full text-center py-4">
+                                <p className="text-gray-600 dark:text-gray-400">No tasks found matching &ldquo;{search}&rdquo;</p>
+                            </div>
+                        )}
                         {submitted && errors.task && (
                             <p className="text-red-500 text-center mt-2">{errors.task.message}</p>
                         )}
@@ -416,7 +423,7 @@ const Step3 = ({ onNext }: { onNext(): void }) => {
                     <h3 className="text-gray-900 dark:text-white text-[24px] sm:text-[26px] mb-4 font-semibold">Select One</h3>
                     <div className="flex flex-wrap items-start sm:mx-[-15px]">
                         {industries
-                            .filter(i => i.name.toLowerCase().includes(search.toLowerCase()))
+                            .filter(i => i.name.toLowerCase().includes(search.trim().toLowerCase()))
                             .map((ind) => (
                                 <div key={ind.id} className="inline-flex sm:px-[15px] py-2 w-full sm:w-1/2">
                                     <label className="relative inline-flex items-center cursor-pointer text-gray-600 dark:text-gray-200 text-md font-normal pl-8">
@@ -438,13 +445,13 @@ const Step3 = ({ onNext }: { onNext(): void }) => {
                                     </label>
                                 </div>
                             ))}
-                        <div className="inline-flex px-[15px] py-2 w-1/2 ">
-                            <label className="relative inline-flex items-center cursor-pointer text-gray-600 dark:text-gray-200 text-md font-normal pl-8">
-                                <input type="radio" name="option" className="peer absolute top-0 left-0 w-4 h-4 opacity-0 appearance-none" />
-                                <span className="flex items-center justify-center w-6 h-6 flex-shrink-0 border-4 border-[#D9D9D9] dark:border-gray-500 rounded-full transition absolute top-0 left-0 peer-checked:border-[var(--background)] peer-checked:bg-[#602CFB] peer-checked:border-4 peer-checked:ring peer-checked:ring-[#602CFB]">
-                                </span> Group Product Manager
-                            </label>
-                        </div>
+                        
+                        {/* Show message when no results found */}
+                        {industries.filter(i => i.name.toLowerCase().includes(search.trim().toLowerCase())).length === 0 && search.trim() && (
+                            <div className="w-full text-center py-4">
+                                <p className="text-gray-600 dark:text-gray-400">No industries found matching &ldquo;{search}&rdquo;</p>
+                            </div>
+                        )}
                         {submitted && errors.industry && (
                             <p className="text-red-500 text-center mt-2">{errors.industry.message}</p>
                         )}
@@ -468,7 +475,7 @@ const Step3 = ({ onNext }: { onNext(): void }) => {
 // 3) The overall wizard
 export default function CompleteProfileWizard() {
     const navigate = useNavigate();
-    const { data: profileResponse, isLoading, refetch } = useGetMeQuery();
+    const { data: profileResponse, isLoading, refetch } = useGetProfileMeQuery();
     const [updateStepQuestions] = useUpdateStepQuestionsMutation();
     const methods = useForm<ProfileForm>({
         resolver: zodResolver(profileSchema),
@@ -483,15 +490,34 @@ export default function CompleteProfileWizard() {
     const [step, setStep] = useState(1);
     const { handleSubmit, trigger } = methods;
 
-    // Check if profile is already complete
+    // Check if profile is already complete - if so, redirect to dashboard
     useEffect(() => {
-        if (profileResponse?.data) {
-            const profile: any = profileResponse.data;
-            if (profile.aiTask && profile.industry && profile.jobCategory && profile.jobRole) {
-                navigate(pagePaths.dashboard.subscriber, { replace: true });
+        console.log('CompleteProfilePage - Profile check:', {
+            isLoading,
+            profileResponse,
+            pathname: window.location.pathname
+        });
+        
+        if (!isLoading && profileResponse) {
+            // If profile API returned success with complete data, redirect to dashboard
+            if (profileResponse.success === true && profileResponse.data) {
+                const profile: any = profileResponse.data;
+                const isProfileComplete = profile.aiTask && profile.industry && profile.jobCategory && profile.jobRole;
+                
+                if (isProfileComplete) {
+                    console.log('CompleteProfilePage - Profile is complete, redirecting to dashboard');
+                    navigate(pagePaths.dashboard.subscriber, { replace: true });
+                    return;
+                }
+                console.log('CompleteProfilePage - Profile incomplete, staying on page');
+            }
+            
+            // If profile not found, stay on page to complete it
+            if (profileResponse.success === false) {
+                console.log('CompleteProfilePage - Profile not found, staying on page to complete');
             }
         }
-    }, [profileResponse, navigate]);
+    }, [profileResponse, isLoading, navigate]);
 
     const next = async (fields: Array<keyof ProfileForm>) => {
         const ok = await trigger(fields);
