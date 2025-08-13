@@ -22,11 +22,21 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
   const rawBase = fetchBaseQuery({
     baseUrl,
     prepareHeaders: (headers, { getState }) => {
-      const token = (getState() as any)?.auth?.token;
+      // First try to get token from Redux state
+      let token = (getState() as any)?.auth?.token;
+      
+      // If not in Redux, try to get from localStorage (for hard refresh scenarios)
+      if (!token) {
+        token = localStorage.getItem('bellagent_token');
+      }
+      
       console.log('prepareHeaders Debug:', {
-        token: token ? `${token.substring(0, 20)}...` : null,
+        tokenFromRedux: !!(getState() as any)?.auth?.token,
+        tokenFromLocalStorage: !!localStorage.getItem('bellagent_token'),
+        finalToken: token ? `${token.substring(0, 20)}...` : null,
         hasToken: !!token
       });
+      
       if (token) headers.set('Authorization', `Bearer ${token}`);
       return headers;
     },
