@@ -743,10 +743,16 @@ html.light {
       @apply bg-white dark:bg-gray-800;
     }
     .MuiDialogContent-root{
-        @apply dark:border-gray-600;
+        @apply dark:border-gray-600 px-4 md:px-6;
     }
     .MuiDialogTitle-root{
-      @apply text-gray-900 dark:text-white text-lg font-semibold text-center;
+      @apply text-gray-900 dark:text-white text-lg font-semibold text-center px-4 md:px-6;
+    }
+    .MuiPaper-root{
+        @apply m-4 md:m-8; 
+    }
+    .MuiDialogActions-root{
+        @apply px-4 md:px-6;
     }
 }
 .MuiMenu-root{

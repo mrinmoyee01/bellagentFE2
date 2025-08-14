@@ -11,7 +11,7 @@ const SubscriberDashboardPage = () => {
         </div>
 
         {/* Dashboard Content Placeholder */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             <div className="rounded-xl border border-[var(--gray-200)] dark:border-[var(--gray-700)] p-6 bg-white dark:bg-[var(--gray-800)] shadow-sm">
                 <h3 className="text-lg font-medium text-foreground">Start Building</h3>
                 <p className="text-sm text-muted-foreground mt-2">
