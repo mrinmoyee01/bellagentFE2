@@ -6,6 +6,7 @@ import DeploySuccessModal from "./components/DeploySuccessModal";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetAiAgentQuery, usePublishAiAgentMutation } from "@/store/api/aiAgentApi";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
+import { toast } from "react-toastify";
 // import { pagePaths } from "@/configs/pagePaths";
 
 const AddAiAgentDeploymentPage1 = () => {
@@ -26,11 +27,30 @@ const AddAiAgentDeploymentPage1 = () => {
     };
 
     const EMBED_BASE = window.location.origin;
-    const snippet = agentInfo
-        ? `<script src="${EMBED_BASE}/embed.js" data-bot-slug="${agentInfo.id}"
-        data-agent-id="${agentInfo.id}" data-agent-name="${agentInfo.name}"
-        data-widget-path="/chat-bot/index.html"></script>`
-        : '';
+    const snippet = agentInfo ?
+        `<script src="${EMBED_BASE}/embed.js" data-bot-slug="${agentInfo.id}" data-agent-id="${agentInfo.id}" data-agent-name="${agentInfo.name || ""}" data-widget-path="/chat-bot/index.html"></script>`
+        : "";
+
+    const shareLink = agentInfo
+        ? `${EMBED_BASE}/chat-bot/index.html?bot=${encodeURIComponent(agentInfo.id)}&page=${encodeURIComponent(window.location.origin)}&agentId=${encodeURIComponent(agentInfo.id)}&agentName=${encodeURIComponent(agentInfo.name || "")}`
+        : "";
+
+    const handleCopySnippet = async () => {
+        if (!snippet) return;
+        await navigator.clipboard.writeText(snippet.trim());
+        toast.success("Embed code copied!");
+    };
+    const handleCopyLink = async () => {
+        if (!shareLink) return;
+        await navigator.clipboard.writeText(shareLink);
+        toast.success("Share link copied!");
+    };
+
+    // const snippet = agentInfo
+    //     ? `<script src="${EMBED_BASE}/embed.js" data-bot-slug="${agentInfo.id}"
+    //     data-agent-id="${agentInfo.id}" data-agent-name="${agentInfo.name}"
+    //     data-widget-path="/chat-bot/index.html"></script>`
+    //     : '';
 
     if (isAgentLoading) {
         return (
@@ -70,27 +90,30 @@ const AddAiAgentDeploymentPage1 = () => {
                     </h2>
                     <div className="mb-4">
                         <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Add a chat  widget to your website that opens in the corner</label>
-                        <div>
+                        {/* <div>
                             <input
                                 readOnly
                                 name=""
                                 type="text"
                                 value={snippet}
                                 className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                        </div>
+                        </div> */}
 
-                        {/* <div>
+                        <div>
                             <div className="w-full h-24 overflow-auto px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                                 <pre
-                                    className="text-gray-500 dark:text-gray-200 text-sm font-normal !leading-[24px] whitespace-pre-wrap">
-                                    {`<scrip  src=”https://buildmaas/wijdch/agent_123.js”> </script>`}
+                                    className="text-gray-500 dark:text-gray-200 text-sm font-normal !leading-[24px] whitespace-pre-wrap"
+                                >
+                                    {snippet}
                                 </pre>
                             </div>
-                        </div> */}
+                        </div>
                     </div>
                     <button
-                        onClick={() => navigator.clipboard.writeText(snippet)}
-                        type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none mt-auto">Copy Code</button>
+                        onClick={handleCopySnippet}
+                        type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none mt-auto">
+                        {snippet ? "Copy Code" : "Copy Code (Available After Creation)"}
+                    </button>
                 </div>
 
                 <div className="flex flex-col basis-1/2 border border-gray-400 rounded rounded-2.5 p-6">
@@ -105,11 +128,15 @@ const AddAiAgentDeploymentPage1 = () => {
                                 readOnly
                                 name=""
                                 type="text"
-                                value="https://buildmaas/wijdch/agent_123.js”"
+                                value={shareLink}
                                 className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
                         </div>
                     </div>
-                    <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none mt-auto">Copy Link</button>
+                    <button
+                        onClick={handleCopyLink}
+                        type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none mt-auto">
+                        {snippet ? "Copy Link" : "Copy Link (Available After Creation)"}
+                    </button>
                 </div>
             </div>
 
