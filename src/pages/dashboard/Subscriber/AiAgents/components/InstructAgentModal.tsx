@@ -30,8 +30,8 @@ const instructSchema = z.object({
         .regex(/^\d*\.?\d+$/, "Must be a number")
         .refine((s) => {
             const n = parseFloat(s);
-            return !isNaN(n) && n >= 0 && n <= 1;
-        }, "Must be between 0 and 1"),
+            return !isNaN(n) && n >= 0.3 && n <= 0.95;
+        }, "Must be between 0.3 and 0.95"),
     level1: z.string().optional(),
     level2: z.string().optional(),
     level3: z.string().optional(),
