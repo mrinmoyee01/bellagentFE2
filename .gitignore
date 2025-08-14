@@ -27,3 +27,4 @@ dist-ssr
 # Claude Code settings
 .claude
 .claude/settings.local.json
+test.html
