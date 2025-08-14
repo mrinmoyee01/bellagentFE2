@@ -629,7 +629,7 @@ const AddAiAgentWorkFlow1Page = () => {
                 onClose={() => setDialogStates((d) => ({ ...d, configure: false }))}
                 onSubmit={async (prompt, formData) => {
                     try {
-                        let fileUrl: string | undefined;
+                        let fileUrl: string | undefined = formData.knowledgeSourceFile
                         if (formData.upload?.length) {
                             const file: File | undefined = formData.upload?.[0];
                             if (file) {

@@ -25,6 +25,7 @@ const configureAnalyzerSchema = z.object({
     qualificationStatus: z.string().nonempty("Qualification Status must not be empty"),
     negativeScenarios: z.string().nonempty("Negative scenarios must not be empty"),
     knowledgeSource: z.string().nonempty("Knowledge source must not be empty"),
+    knowledgeSourceFile: z.string().optional(),
     confidenceThreshold: z.preprocess((val) => {
         if (typeof val === "string") return parseFloat(val);
         return val;
@@ -63,7 +64,7 @@ export interface ConfigureAnalyzerDialogProps {
     open: boolean;
     onClose: () => void;
     onSubmit: (prompt: string, formData: FormValues) => void | Promise<void>;
-    initialData?: FormValues & { knowledgeSourceFile?: string }; // allow extra field for URL
+    initialData?: FormValues; // allow extra field for URL
 }
 
 // --- static text ---
@@ -138,7 +139,7 @@ const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = ({ open,
             setValue("positiveScenarios", (defaults.positiveScenarios ?? []).join("\n"));
             setValue("negativeScenarios", (defaults.negativeScenarios ?? []).join("\n"));
         }
-    }, [selectedIndustryId, defaults, errorDefaults, setValue]);
+    }, [selectedIndustryId, defaults, errorDefaults,]);
 
     // when dialog opens with initialData, reset + clear upload
     useEffect(() => {
@@ -146,7 +147,7 @@ const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = ({ open,
             reset(initialData);
             setValue("upload", undefined as any, { shouldValidate: false, shouldDirty: false });
         }
-    }, [initialData, open, reset, setValue]);
+    }, [initialData, open, reset,]);
 
     // existing file name from API url
     const existingFileName = useMemo(
@@ -198,7 +199,12 @@ ${postConversionEvaluation1_1} ${formData.qualificationStatus} ${postConversionE
 ${postConversionEvaluation2}
 `;
 
-            await onSubmit(prompt, formData);
+            // await onSubmit(prompt, formData);
+            const payload: FormValues = { ...formData };
+            if (!payload.upload || payload.upload.length === 0) {
+                delete (payload as any).upload;
+            }
+            await onSubmit(prompt, payload);
         } finally {
             setIsSubmitting(false);
         }
