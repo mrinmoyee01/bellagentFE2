@@ -71,10 +71,10 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
         watch,
         setValue,
         reset,
-        // formState: { errors },
+        formState: { isValid, isSubmitting: formSubmitting }
     } = useForm<FormValues>({
-        // resolver: zodResolver(configureAnalyzerSchema),
         resolver,
+        mode: 'onChange',
         defaultValues: {
             industry: "",
             icpQuestions: "",
@@ -109,10 +109,10 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
 
         // Otherwise if we have valid defaults, populate them
         if (defaults) {
-            setValue("icpQuestions", defaults.icpQuestions.join("\n"));
-            setValue("icpCriteria", defaults.icpProfile.join("\n"));
-            setValue("positiveScenarios", defaults.positiveScenarios.join("\n"));
-            setValue("negativeScenarios", defaults.negativeScenarios.join("\n"));
+            setValue("icpQuestions", (defaults.icpQuestions ?? []).join("\n"));
+            setValue("icpCriteria", (defaults.icpProfile ?? []).join("\n"));
+            setValue("positiveScenarios", (defaults.positiveScenarios ?? []).join("\n"));
+            setValue("negativeScenarios", (defaults.negativeScenarios ?? []).join("\n"));
         }
     }, [selectedIndustryId, defaults, errorDefaults, setValue]);
 
@@ -132,9 +132,9 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
 
     const onFormSubmit: SubmitHandler<FormValues> = async (formData) => {
         setIsSubmitting(true);
-        const industryName = industries.find((ind) => ind.id === formData.industry)?.name || formData.industry;
-
-        const prompt = `${firstLine}
+        try {
+            const industryName = industries.find((ind) => ind.id === formData.industry)?.name || formData.industry;
+            const prompt = `${firstLine}
 
 Industry: 
 ${industryName}
@@ -170,8 +170,11 @@ ${postConversionEvaluation1_1} ${formData.qualificationStatus} ${postConversionE
 ${postConversionEvaluation2}
 `;
 
-        await onSubmit(prompt, formData);
-        setIsSubmitting(false);
+            await onSubmit(prompt, formData);
+        } finally {
+            setIsSubmitting(false);
+        }
+
     };
 
     return (
@@ -418,7 +421,7 @@ ${postConversionEvaluation2}
                         <div className="flex items-center justify-center mt-10">
                             <button
                                 type="submit"
-                                disabled={isSubmitting}
+                                disabled={isSubmitting || !isValid || formSubmitting}
                                 className="inline-flex items-center justify-center py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none min-w-25 sm:min-w-50"
                             >
                                 {isSubmitting ? "Saving..." : "Save"}
