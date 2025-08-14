@@ -2,10 +2,11 @@ import { Dialog, DialogTitle, DialogContent } from "@mui/material";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState, type FC } from "react";
+import { useEffect, useMemo, useState, type FC } from "react";
 
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 import { supportedFileTypes } from "@/types/aiAgentTypes";
+import { getUserFriendlyName } from "@/helpers/utils";
 
 interface ModalResponse {
     link: string;
@@ -64,6 +65,28 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
         },
     });
 
+
+    // Show current/previous file name when the modal opens or on edit/refresh
+    const existingFileName = useMemo(() => getUserFriendlyName(initialData?.link), [initialData?.link]);
+
+    // If user selects a new file, prefer that name; otherwise show existing file name
+    const watchedFiles = watch("file") as unknown as FileList | undefined;
+    const selectedFileName = watchedFiles?.[0]?.name || "";
+    const displayedFileName = selectedFileName || existingFileName;
+
+    // When opening/reopening the modal or when initialData changes, reset form,
+    // and clear the file field so we can display the persisted (existing) name.
+    useEffect(() => {
+        if (open) {
+            reset({
+                prompt: initialData?.prompt ?? "",
+                file: undefined as unknown as FileList
+            });
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [open, initialData?.prompt, initialData?.link]);
+
+
     const onFormSubmit = handleSubmit(async (data) => {
         setUploading(true);
         try {
@@ -102,9 +125,6 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
         reset({ prompt: initialData?.prompt ?? "" });
     }, [initialData, reset]);
 
-    // watch the 'file' field to show its name
-    const watchedFiles = watch("file");
-    const selectedFileName = watchedFiles?.length ? watchedFiles[0].name : "";
 
     return (
         <Dialog
@@ -145,10 +165,10 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
                         {errors?.file && typeof errors.file.message === "string" && (
                             <p className="text-red-500 text-sm mt-1">{errors?.file?.message}</p>
                         )}
-                        {selectedFileName && (
+                        {displayedFileName && (
                             <p className="text-gray-700 dark:text-gray-200 text-xs mt-1.5">
                                 {" "}
-                                Selected file: <strong>{selectedFileName}</strong>{" "}
+                                Selected file: <strong>{displayedFileName}</strong>{" "}
                             </p>
                         )}
                     </div>

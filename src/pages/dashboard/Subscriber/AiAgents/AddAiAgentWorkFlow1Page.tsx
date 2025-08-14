@@ -18,7 +18,7 @@ import { pagePaths } from "@/configs/pagePaths";
 import { WhatsAppLoginDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/WhatsAppLoginDialog.tsx";
 import { AutomateCrmDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateCrmDialog";
 import { QualifiedDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/QualifiedDialog.tsx";
-import { ConfigureAnalyzerDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/ConfigureAnalyzerDialog.tsx";
+import ConfigureAnalyzerDialog from "@/pages/dashboard/Subscriber/AiAgents/components/ConfigureAnalyzerDialog.tsx";
 import { AutomateRecordDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateRecordDialog.tsx";
 import { DagEngineCore } from "@/pages/dashboard/Subscriber/AiAgents/components/DagEngineCore.tsx";
 import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
@@ -552,7 +552,13 @@ const AddAiAgentWorkFlow1Page = () => {
             switch (apiNode.nodeCatalog.key) {
                 case "ai_qualify":
                     if (nd.updatedPrompt) setUpdatedPrompt(nd.updatedPrompt);
-                    if (nd.formData) setFormDataNode2(nd.formData);
+                    if (nd.formData) {
+                        setFormDataNode2({
+                            ...nd.formData,
+                            knowledgeSourceFile:
+                                nd.formData.knowledgeSourceFile ?? (apiNode.config as any)?.knowledgeSourceFile
+                        });
+                    }
                     break;
 
                 case "calendly_booking":
@@ -623,27 +629,29 @@ const AddAiAgentWorkFlow1Page = () => {
                 onClose={() => setDialogStates((d) => ({ ...d, configure: false }))}
                 onSubmit={async (prompt, formData) => {
                     try {
-                        let fileUrl: string | undefined;
+                        let fileUrl: string | undefined = formData.knowledgeSourceFile
                         if (formData.upload?.length) {
-                            const file: File = formData.upload[0];
-                            const baseName = file.name.replace(/\.[^.]+$/, "");
-                            const ext = file.name.split(".").pop()!;
+                            const file: File | undefined = formData.upload?.[0];
+                            if (file) {
+                                const baseName = file.name.replace(/\.[^.]+$/, "");
+                                const ext = file.name.split(".").pop()!;
 
-                            const {
-                                data: { presignedUrl, publicUrl },
-                            } = await getUploadUrl({
-                                filename_frontend: baseName,
-                                extension: ext,
-                            }).unwrap();
+                                const {
+                                    data: { presignedUrl, publicUrl },
+                                } = await getUploadUrl({
+                                    filename_frontend: baseName,
+                                    extension: ext,
+                                }).unwrap();
 
-                            const uploadRes = await fetch(presignedUrl, {
-                                method: "PUT",
-                                headers: { "Content-Type": file.type },
-                                body: file,
-                            });
-                            if (!uploadRes.ok) throw new Error("File upload failed");
+                                const uploadRes = await fetch(presignedUrl, {
+                                    method: "PUT",
+                                    headers: { "Content-Type": file.type },
+                                    body: file,
+                                });
+                                if (!uploadRes.ok) throw new Error("File upload failed");
 
-                            fileUrl = publicUrl; // S3 public URL
+                                fileUrl = publicUrl; // S3 public URL
+                            }
                         }
                         const nodePayload = {
                             templateId,
