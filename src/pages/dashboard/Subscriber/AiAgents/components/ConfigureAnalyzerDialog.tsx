@@ -405,7 +405,7 @@ ${postConversionEvaluation2}
                                 disabled={isSubmitting}
                                 className="inline-flex items-center justify-center py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none min-w-25 sm:min-w-50"
                             >
-                                {isSubmitting ? "Saving" : "Save"}
+                                {isSubmitting ? "Saving..." : "Save"}
                             </button>
                         </div>
                     </form>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Pagination, Box, TextField, InputAdornment } from "@mui/material";
+import { Pagination, Box, TextField, InputAdornment, FormControl, InputLabel, Select, MenuItem, Tooltip } from "@mui/material";
 import { Search as SearchIcon } from "lucide-react";
 
 import { ConfirmationModal } from "@/components";
@@ -15,8 +15,8 @@ const AiAgentListPage = () => {
     // All hooks must be called before any early returns
     const [page, setPage] = useState(1);
     const [search, setSearch] = useState(""); // Added: search term state
-    const [sortBy] = useState("createdAt"); // Added: sort by field state
-    const [sortOrder] = useState<"ASC" | "DESC">("DESC"); // Added: sort order state
+    const [sortBy, setSortBy] = useState("createdAt"); // Added: sort by field state
+    const [sortOrder, setSortOrder] = useState<"ASC" | "DESC">("DESC"); // Added: sort order state
     const [deletingIds, setDeletingIds] = useState<string[]>([]);
     const [openMenuId, setOpenMenuId] = useState<string | number | null>(null);
     const menuRef = useRef<HTMLDivElement>(null);
@@ -140,7 +140,7 @@ const AiAgentListPage = () => {
             </div>
 
             <div className="pt-8">
-                <Box mb={6} display="flex" justifyContent="center">
+                <Box mb={6} display="flex" gap={2} alignItems="center" justifyContent="center" flexWrap="wrap">
                     <TextField
                         variant="outlined"
                         placeholder="Search agents"
@@ -151,7 +151,6 @@ const AiAgentListPage = () => {
                         }}
                         size="small"
                         sx={{ width: 400 }}
-                        fullWidth
                         InputProps={{
                             startAdornment: (
                                 <InputAdornment position="start">
@@ -160,6 +159,35 @@ const AiAgentListPage = () => {
                             ),
                         }}
                     />
+                    <FormControl size="small" sx={{ minWidth: 150 }}>
+                        <InputLabel>Sort By</InputLabel>
+                        <Select
+                            value={sortBy}
+                            label="Sort By"
+                            onChange={(e) => {
+                                setSortBy(e.target.value as string);
+                                setPage(1);
+                            }}
+                        >
+                            <MenuItem value="createdAt">Created Date</MenuItem>
+                            <MenuItem value="name">Name</MenuItem>
+                            <MenuItem value="updatedAt">Updated Date</MenuItem>
+                        </Select>
+                    </FormControl>
+                    <FormControl size="small" sx={{ minWidth: 120 }}>
+                        <InputLabel>Order</InputLabel>
+                        <Select
+                            value={sortOrder}
+                            label="Order"
+                            onChange={(e) => {
+                                setSortOrder(e.target.value as "ASC" | "DESC");
+                                setPage(1);
+                            }}
+                        >
+                            <MenuItem value="ASC">Ascending</MenuItem>
+                            <MenuItem value="DESC">Descending</MenuItem>
+                        </Select>
+                    </FormControl>
                 </Box>
                 <div className="flex flex-wrap -m-4">
                     {isLoading || isFetching
@@ -193,30 +221,34 @@ const AiAgentListPage = () => {
                                                 <div className="min-w-21 bg-white dark:bg-gray-800 rounded rounded-[10px] shadow-lg absolute top-0 right-0">
                                                     <div className="">
                                                         {aiAgentsPermissions.canManage && (
+                                                            <Tooltip title="Reconfigure the agent and redeploy if needed" arrow placement="left">
+                                                                <button
+                                                                    onClick={() => handleEdit(aa.id)}
+                                                                    className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
+                                                                >
+                                                                    <img
+                                                                        src="/images/icons/edit-icon.svg"
+                                                                        alt=""
+                                                                        className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
+                                                                    />
+                                                                    <span>Edit</span>
+                                                                </button>
+                                                            </Tooltip>
+                                                        )}
+                                                        <Tooltip title="View logs of the deployed agent" arrow placement="left">
                                                             <button
-                                                                onClick={() => handleEdit(aa.id)}
+                                                                type="button"
+                                                                onClick={() => handlePreview(aa.id)}
                                                                 className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
                                                             >
                                                                 <img
-                                                                    src="/images/icons/edit-icon.svg"
+                                                                    src="/images/icons/preview-icon.svg"
                                                                     alt=""
                                                                     className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
                                                                 />
-                                                                <span>Edit</span>
+                                                                <span>Preview</span>
                                                             </button>
-                                                        )}
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => handlePreview(aa.id)}
-                                                            className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
-                                                        >
-                                                            <img
-                                                                src="/images/icons/preview-icon.svg"
-                                                                alt=""
-                                                                className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
-                                                            />
-                                                            <span>Preview</span>
-                                                        </button>
+                                                        </Tooltip>
                                                         {aa?.template?.name === "Intercom Auto-Responder for AI-Driven Customer Support" && (
                                                             <button
                                                                 type="button"
@@ -231,6 +263,20 @@ const AiAgentListPage = () => {
                                                                 <span>Conversation</span>
                                                             </button>
                                                         )}
+                                                         {aa?.template?.name === "Inbound Lead Qualifier" && (
+                                                              <button
+                                                                  type="button"
+                                                                  onClick={() => navigate(pagePaths.aiAgent.template1_conversations(aa.id))}
+                                                                  className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
+                                                              >
+                                                                  <img
+                                                                      src="/images/icons/preview-icon.svg"
+                                                                      alt=""
+                                                                      className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
+                                                                  />
+                                                                  <span>Conversation</span>
+                                                              </button>
+                                                          )}
                                                         {aiAgentsPermissions.canManage && (
                                                             <button
                                                                 onClick={() => openConfirm(aa.id, aa.name)}
@@ -255,21 +301,25 @@ const AiAgentListPage = () => {
                                     <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
                                     <div className="flex items-center gap-2">
                                         {hasPermission(PERMISSION_SLUGS.AI_AGENTS.MANAGE) && (
+                                            <Tooltip title="Reconfigure the agent and redeploy if needed" arrow>
+                                                <button
+                                                    onClick={() => handleEdit(aa.id)}
+                                                    type="button"
+                                                    className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none"
+                                                >
+                                                    Edit
+                                                </button>
+                                            </Tooltip>
+                                        )}
+                                        <Tooltip title="View logs of the deployed agent" arrow>
                                             <button
-                                                onClick={() => handleEdit(aa.id)}
+                                                onClick={() => handlePreview(aa.id)}
                                                 type="button"
                                                 className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none"
                                             >
-                                                Edit
+                                                View Logs
                                             </button>
-                                        )}
-                                        <button
-                                            onClick={() => handlePreview(aa.id)}
-                                            type="button"
-                                            className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none"
-                                        >
-                                            Preview
-                                        </button>
+                                        </Tooltip>
                                     </div>
                                 </div>
                             </div>

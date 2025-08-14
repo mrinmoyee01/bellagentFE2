@@ -1,9 +1,8 @@
 // import React from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import { 
+import {
     Box,
-    Button,
     Typography,
     Card,
     CardMedia,
@@ -17,9 +16,9 @@ import { useGetBlogByIdQuery } from "@/store/api/blogApi";
 const BlogPreviewPage = () => {
     const navigate = useNavigate();
     const { id } = useParams<{ id: string }>();
-    
-    const { data: blogResponse, isLoading, error } = useGetBlogByIdQuery(id!, { 
-        skip: !id 
+
+    const { data: blogResponse, isLoading, error } = useGetBlogByIdQuery(id!, {
+        skip: !id
     });
 
     const blog = blogResponse?.data;
@@ -51,9 +50,9 @@ const BlogPreviewPage = () => {
         return (
             <div className="min-h-screen bg-[var(--background)] dark:bg-[var(--background-dark)]">
                 <div className="max-w-4xl mx-auto px-6 py-8">
-                    <Alert 
-                        severity="error" 
-                        sx={{ 
+                    <Alert
+                        severity="error"
+                        sx={{
                             backgroundColor: 'rgba(239, 68, 68, 0.1)',
                             color: '#DC2626',
                             border: '1px solid rgba(239, 68, 68, 0.2)',
@@ -101,12 +100,12 @@ const BlogPreviewPage = () => {
                                 }}
                             />
                         )}
-                        
+
                         {/* Article Content */}
                         <Box className="p-5 !bg-white dark:!bg-gray-700">
                             <div className="mb-4">
-                                <Chip 
-                                    label={blog.category} 
+                                <Chip
+                                    label={blog.category}
                                     sx={{
                                         backgroundColor: 'var(--brand-50)',
                                         color: 'var(--brand-700)',
@@ -115,11 +114,11 @@ const BlogPreviewPage = () => {
                                     }}
                                 />
                             </div>
-                            
-                            <Typography 
-                                variant="h3" 
-                                component="h1" 
-                                sx={{ 
+
+                            <Typography
+                                variant="h3"
+                                component="h1"
+                                sx={{
                                     fontWeight: 700,
                                     color: 'var(--foreground)',
                                     mb: 3,
@@ -128,7 +127,7 @@ const BlogPreviewPage = () => {
                             >
                                 {blog.title}
                             </Typography>
-                            
+
                             <div className="flex items-center gap-4 mb-6 text-gray-600 dark:text-gray-300 text-sm">
                                 <span className="font-medium">By {blog.authorName}</span>
                                 <span>•</span>
@@ -140,10 +139,10 @@ const BlogPreviewPage = () => {
                                     </>
                                 )}
                             </div>
-                            
-                            <Box 
+
+                            <Box
                                 className="!text-gray-700 dark:!text-gray-100"
-                                sx={{ 
+                                sx={{
                                     '& *': { fontFamily: 'inherit !important' },
                                     lineHeight: 1.7,
                                     fontSize: '16px',
@@ -183,7 +182,7 @@ const BlogPreviewPage = () => {
                                         marginBottom: '1em'
                                     }
                                 }}
-                                dangerouslySetInnerHTML={{ 
+                                dangerouslySetInnerHTML={{
                                     __html: blog.description
                                 }}
                             />

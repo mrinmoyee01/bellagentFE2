@@ -9,6 +9,8 @@ import {
   TableBody,
   Menu,
   MenuItem,
+  Chip,
+  type ChipProps,
 } from '@mui/material';
 
 import AddHelpDialog from '@/components/ui/AddHelpDialog';
@@ -16,10 +18,10 @@ import { useCreateHelpMutation, useGetHelpsQuery } from '@/store/api/helpCenterA
 import type { iHelp } from '@/types/helpCenterTypes';
 import { usePermissions } from '@/hooks/usePermissions';
 
-const STATUS_BADGE_STYLES: Record<iHelp['status'], string> = {
-  resolved: 'bg-green-600 text-white px-3 py-1 rounded-full text-sm',
-  open: 'bg-purple-600 text-white px-3 py-1 rounded-full text-sm',
-  inprogress: 'bg-blue-400 text-white px-3 py-1 rounded-full text-sm',
+const STATUS_BADGE_STYLES: Record<iHelp['status'], ChipProps['color']> = {
+  resolved: 'success',
+  open: 'primary',
+  inprogress: 'warning',
 };
 
 const HelpCenterPage = () => {
@@ -132,11 +134,11 @@ const HelpCenterPage = () => {
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>Sr No.</TableCell>
-              <TableCell>Ticket ID</TableCell>
+              <TableCell className="whitespace-nowrap">Sr No.</TableCell>
+              <TableCell className="whitespace-nowrap">Ticket ID</TableCell>
               <TableCell>Subject</TableCell>
               <TableCell>Status</TableCell>
-              <TableCell>Date Submitted</TableCell>
+              <TableCell className="whitespace-nowrap">Date Submitted</TableCell>
               <TableCell>Action</TableCell>
             </TableRow>
           </TableHead>
@@ -166,16 +168,16 @@ const HelpCenterPage = () => {
                   <TableCell>{help.id}</TableCell>
                   <TableCell>{help.subject}</TableCell>
                   <TableCell>
-                    <span className={`font-semibold ${STATUS_BADGE_STYLES[help.status]}`}>
-                    {help.status === 'inprogress'
-                      ? 'In Progress'
-                      : help.status.charAt(0).toUpperCase() + help.status.slice(1)}
-                  </span>
+                    <Chip
+                      label={help.status === 'inprogress' ? 'In Progress' : help.status.charAt(0).toUpperCase() + help.status.slice(1)}
+                      size="small"                      
+                      color={STATUS_BADGE_STYLES[help.status]}
+                    />
                   </TableCell>
                   <TableCell>{formatDate(help.createdAt)}</TableCell>
                   <TableCell>
                     <button
-                      className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer"
+                      className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
                       onClick={(e) => handleMenuClick(e, help.id)}
                       aria-controls={menuOpen ? 'basic-menu' : undefined}
                       aria-haspopup="true"

@@ -298,14 +298,9 @@ const AddAiAgentWorkFlow1Page = () => {
     };
 
     const handleStart = () => {
-        const allDone = Object.values(nodeStatus).every(Boolean);
-        if (!selectedChannel) setChannelError("Please select a connector channel before proceeding.");
-
-        if (!allDone || !selectedChannel) {
-            return;
-        }
-        setChannelError(null);
-        navigate(`${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
+        if (nodeStatusRef.current.qualified) {
+            navigate(`${pagePaths.aiAgent.addDeployment3(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
+        } else toast.warning("Please complete all the Nodes.");
     };
 
     const loadChannels = async () => {
@@ -363,11 +358,7 @@ const AddAiAgentWorkFlow1Page = () => {
     }, []);
 
     useEffect(() => {
-        if (loading || hasRunIntro.current) return;
-
-        const alreadySeen = localStorage.getItem("intro_seen");
-        if (alreadySeen) return;
-
+        if (loading || hasRunIntro.current || isEdit) return;
         hasRunIntro.current = true;
 
         // Inject MUI-style overrides
@@ -520,14 +511,13 @@ const AddAiAgentWorkFlow1Page = () => {
 
         const timeout = setTimeout(() => {
             intro.start();
-            localStorage.setItem("intro_seen", "true");
         }, 300);
 
         return () => {
             clearTimeout(timeout);
             document.head.removeChild(style);
         };
-    }, [loading]);
+    }, [loading, isEdit]);
 
     useEffect(() => {
         if (!allAgentNodes?.length) return;

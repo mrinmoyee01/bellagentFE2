@@ -15,7 +15,7 @@ type Props = {
     onClose: () => void;
     onSave: (roleData: {
         id?: number;
-        name: string;
+        name?: string;
         slug?: string;
         description?: string;
         permission_ids: string[];
@@ -26,6 +26,7 @@ type Props = {
         slug?: string;
         description?: string;
         permissions?: iPermissions[];
+        is_mutable?: boolean;
     };
     availablePermissions: iPermissions[];
     viewOnly?: boolean;
@@ -68,6 +69,10 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
                     setSelectedPermissions(permissionIds);
                     setRoleName(roleData.name || "");
                     setDescription(roleData.description || "");
+                    // Update the role object with is_mutable from API response
+                    if (role && roleData.is_mutable !== undefined) {
+                        role.is_mutable = roleData.is_mutable;
+                    }
                 } catch (err) {
                     console.error("Failed to fetch role details", err);
                 }
@@ -203,15 +208,17 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
     const validateAndSave = () => {
         let hasError = false;
 
-        // Validate role name
-        if (!roleName.trim()) {
-            setRoleNameError("Please enter a role name before saving.");
-            hasError = true;
-        } else if (roleName.trim().length < 2) {
-            setRoleNameError("Role name must be at least 2 characters long.");
-            hasError = true;
-        } else {
-            setRoleNameError("");
+        // Validate role name (skip validation for immutable roles during updates)
+        if (!(role?.id && role?.is_mutable === false)) {
+            if (!roleName.trim()) {
+                setRoleNameError("Please enter a role name before saving.");
+                hasError = true;
+            } else if (roleName.trim().length < 2) {
+                setRoleNameError("Role name must be at least 2 characters long.");
+                hasError = true;
+            } else {
+                setRoleNameError("");
+            }
         }
 
         // Validate permissions
@@ -226,9 +233,9 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 
         const payload = {
             id: role?.id,
-            name: roleName.trim(),
+            name: (role?.id && role?.is_mutable === false) ? undefined : roleName.trim(),
             slug: role?.id ? undefined : roleName.toLowerCase().replace(/\s+/g, "-"),
-            description: description.trim() || "",
+            description: (role?.id && role?.is_mutable === false) ? undefined : description.trim() || "",
             permission_ids: Array.from(selectedPermissions),
         };
 
@@ -260,6 +267,11 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
                         <div>
                             <label className="block text-sm font-medium mb-1">
                                 Role Name <span style={{ color: "red" }}>*</span>
+                                {role?.is_mutable === false && (
+                                    <span className="ml-2 text-xs text-orange-600 dark:text-orange-400 font-normal">
+                                        (System Role - Cannot be modified)
+                                    </span>
+                                )}
                             </label>
                             <input
                                 type="text"
@@ -268,20 +280,27 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
                                     setRoleName(e.target.value);
                                     setRoleNameError("");
                                 }}
-                                disabled={viewOnly}
-                                className={`w-full px-3 py-2 border rounded-md text-sm min-h-11 outline-[var(--brand-500)] ${roleNameError ? "border-red-500" : "border-gray-300 dark:border-neutral-700"} bg-white dark:bg-neutral-800 ${viewOnly ? 'opacity-60 cursor-not-allowed' : ''}`}
+                                disabled={viewOnly || role?.is_mutable === false}
+                                className={`w-full px-3 py-2 border rounded-md text-sm min-h-11 outline-[var(--brand-500)] ${roleNameError ? "border-red-500" : "border-gray-300 dark:border-neutral-700"} bg-white dark:bg-neutral-800 ${(viewOnly || role?.is_mutable === false) ? 'opacity-60 cursor-not-allowed' : ''}`}
                             />
                             {roleNameError && <p className="text-red-500 text-xs mt-1">{roleNameError}</p>}
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium mb-1">Description</label>
+                            <label className="block text-sm font-medium mb-1">
+                                Description
+                                {role?.is_mutable === false && (
+                                    <span className="ml-2 text-xs text-orange-600 dark:text-orange-400 font-normal">
+                                        (Cannot be modified)
+                                    </span>
+                                )}
+                            </label>
                             <textarea
                                 rows={2}
                                 value={description}
                                 onChange={(e) => setDescription(e.target.value)}
-                                disabled={viewOnly}
-                                className={`w-full px-3 py-2 border rounded-md text-sm border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 min-h-28 outline-[var(--brand-500)] resize-none ${viewOnly ? 'opacity-60 cursor-not-allowed' : ''}`}
+                                disabled={viewOnly || role?.is_mutable === false}
+                                className={`w-full px-3 py-2 border rounded-md text-sm border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 min-h-28 outline-[var(--brand-500)] resize-none ${(viewOnly || role?.is_mutable === false) ? 'opacity-60 cursor-not-allowed' : ''}`}
                             />
                         </div>
 

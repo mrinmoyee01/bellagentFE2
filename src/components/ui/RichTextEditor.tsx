@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useRef, useEffect } from 'react';
 import { 
     Bold, 
     Italic, 
@@ -28,14 +28,12 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     minHeight = 300
 }) => {
     const editorRef = useRef<HTMLDivElement>(null);
-    const [isInitialized, setIsInitialized] = useState(false);
 
     useEffect(() => {
-        if (editorRef.current && !isInitialized) {
+        if (editorRef.current && editorRef.current.innerHTML !== value) {
             editorRef.current.innerHTML = value || '';
-            setIsInitialized(true);
         }
-    }, [value, isInitialized]);
+    }, [value]);
 
     const executeCommand = (command: string, value?: string) => {
         document.execCommand(command, false, value);

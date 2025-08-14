@@ -36,7 +36,8 @@ const BlogCreatePage = () => {
         description: "",
         images: ["", ""],
         authorName: "",
-        category: ""
+        category: "",
+        isActive: true
     });
 
     const [showPreview, setShowPreview] = useState(false);
@@ -49,9 +50,10 @@ const BlogCreatePage = () => {
             setFormData({
                 title: blog.title,
                 description: blog.description,
-                images: blog.images.concat(["", ""]).slice(0, 2),
+                images: ["", blog.images[0] || ""],
                 authorName: blog.authorName,
-                category: blog.category
+                category: blog.category,
+                isActive: blog.isActive
             });
         }
     }, [blogData, isEditMode]);
@@ -84,10 +86,6 @@ const BlogCreatePage = () => {
             errors.category = "Category is required";
         }
 
-        if (!formData.images[0] || !formData.images[0].trim()) {
-            errors.bannerImage = "Banner image is required";
-        }
-
         if (!formData.images[1] || !formData.images[1].trim()) {
             errors.thumbnailImage = "Thumbnail image is required";
         }
@@ -104,7 +102,7 @@ const BlogCreatePage = () => {
         try {
             const blogDataToSubmit = {
                 ...formData,
-                images: formData.images // Both images are now required, no filtering needed
+                images: [formData.images[1], formData.images[1]] // Only thumbnail image, duplicate for compatibility
             };
 
             if (isEditMode && editId) {
@@ -123,20 +121,8 @@ const BlogCreatePage = () => {
     //     console.log('Saving draft...');
     // };
 
-    const getBannerImage = () => formData.images[0] || "";
+    const getBannerImage = () => formData.images[1] || "";
 
-    const categories = [
-        "Backend",
-        "Frontend", 
-        "DevOps",
-        "Mobile",
-        "AI/ML",
-        "Database",
-        "Security",
-        "Testing",
-        "Design",
-        "Other"
-    ];
 
     if (showPreview) {
         return (
@@ -261,7 +247,7 @@ const BlogCreatePage = () => {
                             {/* Title */}
                             <div className="wh-box">
                                 <div className="space-y-2">
-                                    <label htmlFor="title" className="block text-sm font-medium mb-1">
+                                    <label htmlFor="title" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                                         Blog Title
                                     </label>
                                     <input
@@ -328,22 +314,40 @@ const BlogCreatePage = () => {
                                         <label htmlFor="category" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                                             Category
                                         </label>
-                                        <select
+                                        <input
                                             id="category"
+                                            type="text"
+                                            placeholder="Enter category (e.g., Frontend, Backend, DevOps...)"
                                             value={formData.category}
                                             onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                                             className={`w-full h-11 px-4 py-2 pr-10 border rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${validationErrors.category ? 'border-red-500' : 'border-gray-300 dark:border-[#BABABA]'}`}
-                                        >
-                                            <option value="">Select a category</option>
-                                            {categories.map((category) => (
-                                                <option key={category} value={category}>
-                                                    {category}
-                                                </option>
-                                            ))}
-                                        </select>
+                                        />
                                         {validationErrors.category && (
                                             <p className="text-red-600 text-sm mt-1">{validationErrors.category}</p>
                                         )}
+                                    </div>
+                                    
+                                    {/* Status Toggle */}
+                                    <div>
+                                        <label className="flex items-center gap-3">
+                                            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Status</span>
+                                            <div className="relative inline-block w-12 h-6">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={formData.isActive}
+                                                    onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
+                                                    className="sr-only peer"
+                                                />
+                                                <div className={`w-12 h-6 bg-gray-300 dark:bg-gray-600 rounded-full peer transition-colors cursor-pointer ${formData.isActive ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+                                                <div className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform ${formData.isActive ? 'translate-x-6' : 'translate-x-0'}`}></div>
+                                            </div>
+                                            <span className={`text-sm ${formData.isActive ? 'text-green-600 dark:text-green-400' : 'text-gray-600 dark:text-gray-400'}`}>
+                                                {formData.isActive ? 'Active' : 'Inactive'}
+                                            </span>
+                                        </label>
+                                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                            {formData.isActive ? 'Blog is visible to users' : 'Blog is hidden from users'}
+                                        </p>
                                     </div>
                                 </div>
                             </div>
@@ -354,7 +358,7 @@ const BlogCreatePage = () => {
                                     Images
                                 </h3>
                                 <div className="space-y-4">
-                                    <ImageUploader
+                                    {/* <ImageUploader
                                         label="Banner Image *"
                                         value={formData.images[0]}
                                         onChange={(url) => setFormData({ 
@@ -369,7 +373,7 @@ const BlogCreatePage = () => {
                                         maxHeight={600}
                                         quality={0.85}
                                         error={validationErrors.bannerImage}
-                                    />
+                                    /> */}
 
                                     <ImageUploader
                                         label="Thumbnail Image *"
@@ -391,9 +395,9 @@ const BlogCreatePage = () => {
                             </div>
 
                             {/* Tips */}
-                            <div className="wh-box">
+                            {/* <div className="wh-box">
                                 <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold mb-3">
-                                    📝 Writing Tips
+                                    Writing Tips
                                 </h3>
                                 <ul className="text-sm text-dark-600 dark:text-dark-500 space-y-1 ml-4">
                                     <li>• Both banner and thumbnail images are required</li>
@@ -403,7 +407,7 @@ const BlogCreatePage = () => {
                                     <li>• Preview before publishing to check image layout</li>
                                     <li>• Images are automatically optimized for web</li>
                                 </ul>
-                            </div>
+                            </div> */}
                         </div>
                     </div>
                 </div>
