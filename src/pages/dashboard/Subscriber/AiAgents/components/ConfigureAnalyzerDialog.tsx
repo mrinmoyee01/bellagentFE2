@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Dialog, DialogContent, Tooltip } from "@mui/material";
 import { useForm, Controller, type Resolver, type SubmitHandler } from "react-hook-form";
 import { z } from "zod";
@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useGetIndustriesQuery } from "@/store/api/masterDataApi";
 import { useGetIndustryDefaultsByIndustryQuery } from "@/store/api/industryDefaultsApi";
+import { getUserFriendlyName } from "@/helpers/utils";
 
 const configureAnalyzerSchema = z.object({
     industry: z.string().nonempty("Industry is required"),
@@ -118,8 +119,16 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
     useEffect(() => {
         if (initialData && open) {
             reset(initialData);
+            setValue("upload", undefined as any, { shouldValidate: false, shouldDirty: false });
         }
-    }, [initialData, open, reset]);
+    }, [initialData, open, reset,]);
+
+    const existingFileName = useMemo(
+        () => getUserFriendlyName((initialData as any)?.knowledgeSourceFile),
+        [initialData]
+    );
+
+    const displayedFileName = uploadedFile?.name || existingFileName;
 
     const onFormSubmit: SubmitHandler<FormValues> = async (formData) => {
         setIsSubmitting(true);
@@ -302,22 +311,29 @@ ${postConversionEvaluation2}
                                     name="upload"
                                     control={control}
                                     render={({ field }) =>
-                                        !uploadedFile ? (
-                                            <Tooltip title="Upload your file" placement="top" arrow>
-                                                <label className="inline-flex gap-1.25 relative overflow-hidden mb-2 text-brand-600 text-sm font-semibold">
-                                                    <input
-                                                        type="file"
-                                                        id="upload"
-                                                        accept=".pdf,.xls,.xlsx,.csv,.doc,.docx,.txt"
-                                                        onChange={(e) => field.onChange(e.target.files)}
-                                                        className="absolute cursor-pointer bottom-0 right-0 w-100 h-100 opacity-0"
-                                                    />
-                                                    <img src="/images/icons/border-plus-icon.svg" alt="" className="w-5 h-auto" />
-                                                </label>
-                                            </Tooltip>
+                                        !displayedFileName ? (
+                                            <>
+                                                <Tooltip title="Upload your file" placement="top" arrow>
+                                                    <label className="inline-flex gap-1.25 relative overflow-hidden mb-2 text-brand-600 text-sm font-semibold">
+                                                        <input
+                                                            type="file"
+                                                            id="upload"
+                                                            accept=".pdf,xls,xlsx,csv,doc,docx,txt"
+                                                            onChange={(e) => field.onChange(e.target.files)}
+                                                            className="absolute cursor-pointer bottom-0 right-0 w-100 h-100 opacity-0"
+                                                        />
+                                                        <img src="/images/icons/border-plus-icon.svg" alt="" className="w-5 h-auto" />
+                                                    </label>
+                                                </Tooltip>
+                                                {existingFileName && (
+                                                    <span className="inline-flex items-center text-gray-700 dark:text-gray-200 text-sm font-medium mb-2 ml-2">
+                                                        <span className="truncate max-w-[22rem]">{existingFileName}</span>
+                                                    </span>
+                                                )}
+                                            </>
                                         ) : (
                                             <span className="inline-flex items-center text-brand-600 dark:text-[var(--brand-400)] text-sm font-medium mb-2">
-                                                <span className="truncate max-w-[calc(100%-26px)]">{uploadedFile.name} </span>
+                                                <span className="truncate max-w-[calc(100%-26px)]">{displayedFileName}</span>
                                                 <button
                                                     type="button"
                                                     onClick={() => field.onChange(undefined)}

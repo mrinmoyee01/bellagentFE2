@@ -552,7 +552,13 @@ const AddAiAgentWorkFlow1Page = () => {
             switch (apiNode.nodeCatalog.key) {
                 case "ai_qualify":
                     if (nd.updatedPrompt) setUpdatedPrompt(nd.updatedPrompt);
-                    if (nd.formData) setFormDataNode2(nd.formData);
+                    if (nd.formData) {
+                        setFormDataNode2({
+                            ...nd.formData,
+                            knowledgeSourceFile:
+                                nd.formData.knowledgeSourceFile ?? (apiNode.config as any)?.knowledgeSourceFile
+                        });
+                    }
                     break;
 
                 case "calendly_booking":

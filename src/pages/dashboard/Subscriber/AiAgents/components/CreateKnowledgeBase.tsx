@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState, type FC } from "react";
 
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 import { supportedFileTypes } from "@/types/aiAgentTypes";
+import { getUserFriendlyName } from "@/helpers/utils";
 
 interface ModalResponse {
     link: string;
@@ -63,49 +64,6 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
             prompt: initialData?.prompt ?? "",
         },
     });
-
-
-    /**
-     * Build a user-friendly filename from an S3-style URL.
-     * Heuristic:
-     *  - Decode URL
-     *  - If the actual file name looks like an opaque id (timestamps/uuids),
-     *    use the parent folder name + extension as the display name.
-     *  - Otherwise use the file name itself.
-     */
-    const getUserFriendlyName = (link?: string) => {
-        if (!link) return "";
-        const safeDecode = (s: string) => {
-            try { return decodeURIComponent(s); } catch { return s; }
-        };
-        // Strip query/hash
-        const cleaned = (link.split("?")[0] || "").split("#")[0] || "";
-        let path = cleaned;
-        try {
-            const u = new URL(cleaned);
-            path = u.pathname || cleaned;
-        } catch {
-            // not a full URL, keep cleaned as-is
-        }
-        const segments = path.split("/").filter(Boolean).map(safeDecode);
-        if (!segments.length) return "";
-        const file = segments[segments.length - 1] || "";
-        const parent = segments.length > 1 ? segments[segments.length - 2] : "";
-        const extMatch = file.match(/(\.[A-Za-z0-9]+)$/);
-        const ext = extMatch ? extMatch[1] : "";
-        const fileBase = file.replace(/\.[^/.]+$/, "");
-
-        // Opaque if: long digits with optional -/_ parts OR long hex/uuidy string
-        const opaqueByDigits = /^\d{8,}([_-]\d+)*$/.test(fileBase);
-        const opaqueByHexish = /^[0-9a-fA-F-]{16,}$/.test(fileBase);
-        const isOpaque = opaqueByDigits || opaqueByHexish;
-
-        // Prefer a readable parent if file looks opaque and parent exists
-        if (isOpaque && parent) {
-            return `${parent}${ext}`;
-        }
-        return file || parent || "";
-    };
 
 
     // Show current/previous file name when the modal opens or on edit/refresh
