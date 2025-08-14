@@ -107,25 +107,7 @@ const AddAiAgentWorkFlow1Page = () => {
         mapCrmData: false,
     });
 
-    // const [completedModals, setCompletedModals] = useState<{ [K in ModalTypes]: boolean }>({
-    //     PASTE_LINK: false,
-    //     MANNUAL_ENTRY: false,
-    //     UPLOAD_GOOGLE_SHEET: false,
-    //     CONNECT_CRM: false,
-    //     USE_CASE: false,
 
-    //     PREVIEW_LEADS: false,
-    //     COMPANY_PROFILE_FIELDS: false,
-    //     CANDIDATE_PROFILE_FIELDS: false,
-
-    //     COMPANY_LIST_TABLE_WITH_DETAILS: false,
-    //     GENERATE_PROMPT: false,
-    //     SCORING_WITH_AI: false,
-
-    //     SYNC_CRM: false,
-    //     MAP_WITH_CRM: false,
-    //     PROGRESS_LOADER: false,
-    // });
 
     const nodeStatusRef = useRef(nodeStatus);
 
@@ -275,7 +257,7 @@ const AddAiAgentWorkFlow1Page = () => {
                             } else {
                                 await createAgentNode(nodePayload).unwrap();
                             }
-                            await getAllNodes();
+                            await getAllNodes().unwrap();
                             handleDialogSubmit("inputChannel");
                             setSelectedChannel(selectedChannel || channelKey || "");
                         } catch (err) {
@@ -283,27 +265,7 @@ const AddAiAgentWorkFlow1Page = () => {
                         }
                     } else {
                         try {
-                            const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "select_channel");
-                            if (existing) {
-                                await updateAgentNode({
-                                    id: existing.id,
-                                    changes: {
-                                        templateId,
-                                        agentId: id!,
-                                        nodeOrder: 1,
-                                        isActive: false,
-                                        nodeCatalogKey: "select_channel",
-                                        config: {
-                                            active: null,
-                                            nodeData: {
-                                                completedModal: [],
-                                                selectedChannel: "",
-                                            },
-                                        },
-                                    },
-                                }).unwrap();
-                            }
-                            await getAllNodes();
+                            await updateAllNodes();
                         } catch (err) {
                             console.error("❌ Failed to reset agent node after disconnect:", err);
                         }
@@ -328,11 +290,6 @@ const AddAiAgentWorkFlow1Page = () => {
                             deployment: false,
                             mapCrmData: false,
                         }));
-                        setNodes((prev) =>
-                            prev.map((node) =>
-                                ({ ...node, data: { ...node.data, status: NODE_STATUS.PENDING, value: undefined } })
-                            )
-                        );
                     }
                 } catch (err) {
                     console.error("Failed to fetch Gmail config:", err);
@@ -632,6 +589,39 @@ const AddAiAgentWorkFlow1Page = () => {
             }
         });
     }, [allAgentNodes]);
+
+    const updateAllNodes = async () => {
+        try {
+            const refetched = await getAllNodes().unwrap();
+            const latestNodes = (refetched ?? allAgentNodes ?? []);
+
+            const updates = latestNodes
+                .map(async (n) => {
+                    const key = n.nodeCatalog.key as string;
+                    const order = (n.nodeOrder ?? undefined) as number | undefined;
+
+                    const changes = {
+                        templateId,
+                        agentId: id!,
+                        nodeCatalogKey: key,
+                        nodeOrder: order,
+                        isActive: false,
+                        config: {
+                            nodeData: {
+                                completedModal: [],
+                                completedNodeId: undefined,
+                            },
+                        },
+                    };
+                    return updateAgentNode({ id: n.id, changes }).unwrap();
+                });
+
+            await Promise.all(updates);
+            await (getAllNodes as any)().unwrap?.();
+        } catch (err) {
+            console.error("❌ Failed to persist pending state for all nodes:", err);
+        }
+    };
 
     return (
         <ReactFlowProvider>
