@@ -102,7 +102,7 @@ const AdminHelpCenterChatPage = () => {
       </div>
       <div className="wh-box mt-4 h-[calc(100%-64px)] flex-1 flex flex-col">
         <div className="flex flex-wrap gap-4 justify-between">
-          <h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-3">{helpData.subject}</h3>
+          <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[26px] leading-[28px] font-semibold mb-3">{helpData.subject}</h3>
           {adminHelpCenterPermissions.canManage ? (
             <select
               name="status"
@@ -144,7 +144,8 @@ const AdminHelpCenterChatPage = () => {
                     <Avatar
                       alt={altText}
                       src={avatarSrc}
-                      sx={{ width: 54, height: 54 }}
+                      // sx={{ width: 54, height: 54 }}
+                      className="!w-11 md:!w-13.5 !h-11 md:!h-13.5"
                     />
                     <div
                       className={`inline-flex flex-col mx-w-[calc(100%-70px)] ${isMe ? "pr-4" : "pl-4"}`}
@@ -152,7 +153,7 @@ const AdminHelpCenterChatPage = () => {
                       <div
                         className={`flex flex-col ${
                           isMe ? "bg-brand-600 text-white" : "bg-[#FBFBFD] text-black"
-                        } border border-gray-300 shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05)] rounded-[8px] p-4 text-[16px] leading-[24px]`}
+                        } border border-gray-300 shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05)] rounded-[8px] p-3 md:p-4 text-[14px] md:text-[16px] leading-[22px] md:leading-[24px]`}
                       >
                         <p>{msg.message}</p>
                         <span className="mt-4 text-xs text-white-500">
