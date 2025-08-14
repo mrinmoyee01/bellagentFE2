@@ -3,17 +3,17 @@ import { useState } from "react";
 
 import DeploySuccessModal from "./components/DeploySuccessModal";
 
-import { usePublishAiAgentMutation, } from "@/store/api/aiAgentApi";
 import { pagePaths } from "@/configs/pagePaths";
+import { useGetAiAgentQuery, usePublishAiAgentMutation } from "@/store/api/aiAgentApi";
+import SectionLazyLoader from "@/components/SectionLazyLoader";
 // import { pagePaths } from "@/configs/pagePaths";
 
 const AddAiAgentDeploymentPage1 = () => {
     const { id } = useParams<{ id: string }>();
+    const { data: agentInfo, isLoading: isAgentLoading } = useGetAiAgentQuery(id!, { skip: !id });
     const navigate = useNavigate();
     const [publishAiAgent] = usePublishAiAgentMutation();
     const [isSuccessOpen, setIsSuccessOpen] = useState(false)
-
-
 
     const handleCreate = async () => {
         try {
@@ -25,10 +25,24 @@ const AddAiAgentDeploymentPage1 = () => {
         }
     };
 
+    const EMBED_BASE = window.location.origin;
+    const snippet = agentInfo
+        ? `<script src="${EMBED_BASE}/embed.js" data-bot-slug="${agentInfo.id}"
+        data-agent-id="${agentInfo.id}" data-agent-name="${agentInfo.name}"
+        data-widget-path="/chat-bot/index.html"></script>`
+        : '';
 
+    if (isAgentLoading) {
+        return (
+            <div className="min-h-[400px] flex items-center justify-center">
+                <SectionLazyLoader />
+            </div>
+        )
+    }
 
     return (
         <>
+
             <div className="flex items-center border-b-1 border-b-gray-200 dark:border-b-gray-700 pb-5">
                 <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Start creating AI Agents</h2>
                 {/* <div className="ml-auto">
@@ -58,10 +72,10 @@ const AddAiAgentDeploymentPage1 = () => {
                         <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Add a chat  widget to your website that opens in the corner</label>
                         <div>
                             <input
+                                readOnly
                                 name=""
                                 type="text"
-                                placeholder="Enter link"
-                                value={`<scrip  src=”https://buildmaas/wijdch/agent_123.js”> </script>`}
+                                value={snippet}
                                 className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
                         </div>
 
@@ -74,7 +88,9 @@ const AddAiAgentDeploymentPage1 = () => {
                             </div>
                         </div> */}
                     </div>
-                    <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none mt-auto">Copy Code</button>
+                    <button
+                        onClick={() => navigator.clipboard.writeText(snippet)}
+                        type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none mt-auto">Copy Code</button>
                 </div>
 
                 <div className="flex flex-col basis-1/2 border border-gray-400 rounded rounded-2.5 p-6">
@@ -86,9 +102,9 @@ const AddAiAgentDeploymentPage1 = () => {
                         <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Share this link for users to chat with your agent</label>
                         <div>
                             <input
+                                readOnly
                                 name=""
                                 type="text"
-                                placeholder="Enter link"
                                 value="https://buildmaas/wijdch/agent_123.js”"
                                 className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
                         </div>

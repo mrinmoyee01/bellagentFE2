@@ -27,6 +27,9 @@
         return;
     }
 
+    const agentId = currentScript.getAttribute('data-agent-id') || '';
+    const agentName = currentScript.getAttribute('data-agent-name') || '';
+
     const container = document.createElement('div');
     container.style.position = 'fixed';
     container.style.bottom = '20px';
@@ -86,6 +89,15 @@
         const visible = panel.style.display === 'block';
         panel.style.display = visible ? 'none' : 'block';
         if (!visible) {
+
+            const url = new URL(WIDGET_URL);
+            url.searchParams.set('bot', botSlug);
+            url.searchParams.set('thread', localStorage.getItem('chat_thread_'+botSlug) || '');
+            url.searchParams.set('page', window.location.href);
+            if (agentId)   url.searchParams.set('agentId', agentId);
+            if (agentName) url.searchParams.set('agentName', agentName);
+            iframe.src = url.toString();
+
             const threadKey = getThreadKey();
             const pageUrl = location.href;
             const src = `${WIDGET_URL}?bot=${encodeURIComponent(botSlug)}&thread=${encodeURIComponent(threadKey)}&page=${encodeURIComponent(pageUrl)}`;

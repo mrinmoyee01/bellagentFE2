@@ -8,7 +8,7 @@ function useParams() {
 }
 
 export default function App() {
-  const { bot: botSlug, thread: threadKey, page: pageUrl } = useParams() as Record<string, string>;
+  const { bot: botSlug, thread: threadKey, page: pageUrl, agentId, agentName } = useParams() as Record<string, string>;
   const [bot, setBot] = useState<BotMeta | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
@@ -22,13 +22,13 @@ export default function App() {
     if (bootedRef.current === bootKey) return;
     bootedRef.current = bootKey;
 
-    (async () => {
-      const { bot, questions } = await bootstrap(botSlug, threadKey, pageUrl);
-      setBot(bot);
-      if (questions?.[0]) {
-        setMessages([{ role: 'assistant', text: questions[0], ts: Date.now() }]);
-      }
-    })();
+    // (async () => {
+    //   const { bot, questions } = await bootstrap(botSlug, threadKey, pageUrl);
+    //   setBot(bot);
+    //   if (questions?.[0]) {
+    //     setMessages([{ role: 'assistant', text: questions[0], ts: Date.now() }]);
+    //   }
+    // })();
   }, [botSlug, threadKey, pageUrl]);
 
   useEffect(() => {
