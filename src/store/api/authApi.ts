@@ -6,6 +6,7 @@ import type {
     iForgotPasswordRequest,
     iUpdatePasswordRequest,
     iUser,
+    iProfileUser,
 } from "@/types/authTypes";
 import type { ApiResponse } from "@/types";
 import { API_AUTH_PATHS } from "@/configs/endpoints";
@@ -134,6 +135,18 @@ export const authApi = apiSlice.injectEndpoints({
             transformResponse: (response: ApiResponse<iUser>) => response,
         }),
 
+        getProfileMe: builder.query<ApiResponse<iProfileUser>, void>({
+            query: () => ({
+                url: API_AUTH_PATHS.GET_PROFILE_ME.path,
+                method: API_AUTH_PATHS.GET_PROFILE_ME.method,
+            }),
+            providesTags: ['User'],
+            // Keep the result cached for 5 minutes
+            keepUnusedDataFor: 300, // 5 minutes in seconds
+            // No transform necessary — return raw response
+            transformResponse: (response: ApiResponse<iProfileUser>) => response,
+        }),
+
     })
 });
 
@@ -146,4 +159,6 @@ export const {
 
     useGetMeQuery,
     useUpdateStepQuestionsMutation,
+
+    useGetProfileMeQuery
 } = authApi;

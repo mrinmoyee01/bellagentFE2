@@ -105,12 +105,13 @@ export const blogApi = apiSlice.injectEndpoints({
         }),
 
         // Update blog status
-        updateBlogStatus: builder.mutation<{ success: boolean; message: string; data: { id: string; isActive: boolean } }, string>({
-            query: (id) => ({
+        updateBlogStatus: builder.mutation<{ success: boolean; message: string; data: { id: string; isActive: boolean } }, { id: string; isActive: boolean }>({
+            query: ({ id, isActive }) => ({
                 url: `/template-engine/blogs/${id}/status`,
                 method: 'PATCH',
+                body: { isActive },
             }),
-            invalidatesTags: (_result, _error, id) => [{ type: 'Blog', id }, 'Blog'],
+            invalidatesTags: (_result, _error, { id }) => [{ type: 'Blog', id }, 'Blog'],
         }),
     }),
 });

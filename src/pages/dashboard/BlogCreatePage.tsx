@@ -50,7 +50,7 @@ const BlogCreatePage = () => {
             setFormData({
                 title: blog.title,
                 description: blog.description,
-                images: blog.images.concat(["", ""]).slice(0, 2),
+                images: ["", blog.images[0] || ""],
                 authorName: blog.authorName,
                 category: blog.category,
                 isActive: blog.isActive
@@ -86,10 +86,6 @@ const BlogCreatePage = () => {
             errors.category = "Category is required";
         }
 
-        if (!formData.images[0] || !formData.images[0].trim()) {
-            errors.bannerImage = "Banner image is required";
-        }
-
         if (!formData.images[1] || !formData.images[1].trim()) {
             errors.thumbnailImage = "Thumbnail image is required";
         }
@@ -106,7 +102,7 @@ const BlogCreatePage = () => {
         try {
             const blogDataToSubmit = {
                 ...formData,
-                images: formData.images // Both images are now required, no filtering needed
+                images: [formData.images[1], formData.images[1]] // Only thumbnail image, duplicate for compatibility
             };
 
             if (isEditMode && editId) {
@@ -125,7 +121,7 @@ const BlogCreatePage = () => {
     //     console.log('Saving draft...');
     // };
 
-    const getBannerImage = () => formData.images[0] || "";
+    const getBannerImage = () => formData.images[1] || "";
 
 
     if (showPreview) {
@@ -362,7 +358,7 @@ const BlogCreatePage = () => {
                                     Images
                                 </h3>
                                 <div className="space-y-4">
-                                    <ImageUploader
+                                    {/* <ImageUploader
                                         label="Banner Image *"
                                         value={formData.images[0]}
                                         onChange={(url) => setFormData({ 
@@ -377,7 +373,7 @@ const BlogCreatePage = () => {
                                         maxHeight={600}
                                         quality={0.85}
                                         error={validationErrors.bannerImage}
-                                    />
+                                    /> */}
 
                                     <ImageUploader
                                         label="Thumbnail Image *"

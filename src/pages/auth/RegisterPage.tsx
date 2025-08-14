@@ -52,7 +52,7 @@ const RegisterWizard = () => {
             if (!ok) return;
             const { fullName, email, password } = getValues();
             await registerUser({ fullName, email, password }).unwrap();
-            navigate('/auth/login')
+            navigate(pagePaths.auth.login)
         } catch (error) {
             console.log(error)
         }
