@@ -26,10 +26,6 @@ const AddAiAgentDeploymentPage1 = () => {
     };
 
 
-    const data = `{<scrip 
-    src=”https://buildmaas/wijdch/agent_123.js”>
-    </script>}`;
-
 
     return (
         <>
@@ -62,11 +58,13 @@ const AddAiAgentDeploymentPage1 = () => {
                         <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Add a chat  widget to your website that opens in the corner</label>
                         <div>
                             <div className="w-full h-24 overflow-auto px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <pre className="text-gray-500 dark:text-gray-200 text-sm font-normal !leading-[24px] whitespace-pre-wrap">{data}</pre>
+                                <pre className="text-gray-500 dark:text-gray-200 text-sm font-normal !leading-[24px] whitespace-pre-wrap">
+                                    {`<scrip  src=”https://buildmaas/wijdch/agent_123.js”> </script>`}
+                                </pre>
                             </div>
                         </div>
                     </div>
-                    <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none mt-auto">Copy Code (Available After Creation)</button>
+                    <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none mt-auto">Copy Code</button>
                 </div>
 
                 <div className="flex flex-col basis-1/2 border border-gray-400 rounded rounded-2.5 p-6">
@@ -85,7 +83,7 @@ const AddAiAgentDeploymentPage1 = () => {
                                 className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
                         </div>
                     </div>
-                    <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none mt-auto">Copy Link (Available After Creation)</button>
+                    <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none mt-auto">Copy Link</button>
                 </div>
             </div>
 
