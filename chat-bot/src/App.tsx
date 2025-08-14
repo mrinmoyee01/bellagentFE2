@@ -1,7 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AppBar, Toolbar, Typography, Box, TextField, IconButton, Paper, Stack, Dialog, DialogTitle, DialogContent, DialogActions, Button } from '@mui/material';
+import { AppBar, Toolbar, Typography, Box, TextField, IconButton, Paper, Stack, Button } from '@mui/material';
 import SendIcon from '@mui/icons-material/Send';
-import { bootstrap, nextQuestion, saveTranscript, type BotMeta, type Message } from './api';
+import { z } from 'zod';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { postDataFeed, getConversationByFlowRun, type Message } from './api';
 
 function useParams() {
   return useMemo(() => Object.fromEntries(new URLSearchParams(window.location.search)), []);
@@ -9,70 +12,97 @@ function useParams() {
 
 export default function App() {
   const { bot: botSlug, thread: threadKey, page: pageUrl, agentId, agentName } = useParams() as Record<string, string>;
-  const [bot, setBot] = useState<BotMeta | null>(null);
+
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
-  const [askSaveOpen, setAskSaveOpen] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [email, setEmail] = useState<string>('');
+  const [flowRunId, setFlowRunId] = useState<string | null>(null);
   const chatRef = useRef<HTMLDivElement | null>(null);
-  const bootedRef = useRef<string | false>(false);
 
+  // ===== Email form (react-hook-form + zod) =====
+  const EmailSchema = z.object({
+    email: z.string().email('Please enter a valid email'),
+  });
+  type EmailForm = z.infer<typeof EmailSchema>;
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isValid, isSubmitting },
+  } = useForm<EmailForm>({ resolver: zodResolver(EmailSchema), mode: 'onChange' });
+
+  // ===== Initial prompt: ask for email =====
   useEffect(() => {
-    const bootKey = `${botSlug}::${threadKey}::${pageUrl}`;
-    if (bootedRef.current === bootKey) return;
-    bootedRef.current = bootKey;
+    setMessages([{ role: 'assistant', text: 'Hi, may I know your email?', ts: Date.now() }]);
+  }, []);
 
-    // (async () => {
-    //   const { bot, questions } = await bootstrap(botSlug, threadKey, pageUrl);
-    //   setBot(bot);
-    //   if (questions?.[0]) {
-    //     setMessages([{ role: 'assistant', text: questions[0], ts: Date.now() }]);
-    //   }
-    // })();
-  }, [botSlug, threadKey, pageUrl]);
-
-  useEffect(() => {
-    const onBeforeUnload = (e: BeforeUnloadEvent) => {
-      const hasUserMsgs = messages.some(m => m.role === 'user');
-      if (!saved && hasUserMsgs) {
-        e.preventDefault();
-        e.returnValue = '';
-      }
-    };
-    window.addEventListener('beforeunload', onBeforeUnload);
-    return () => window.removeEventListener('beforeunload', onBeforeUnload);
-  }, [messages, saved]);
-
+  // Auto-scroll to bottom on new message
   useEffect(() => {
     if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight;
   }, [messages]);
 
+  // ===== Helper: build sender_app.id from the page's origin =====
+  function getSenderAppId(): string {
+    try {
+      const u = new URL(pageUrl || window.location.href);
+      return u.origin;
+    } catch {
+      return window.location.origin;
+    }
+  }
+
+  // ===== Handle email submit =====
+  const onSubmitEmail = handleSubmit(async (data) => {
+    const e = data.email.trim();
+    if (!e) return;
+    setEmail(e);
+    setMessages((prev) => [...prev, { role: 'user', text: e, ts: Date.now() }]);
+
+    try {
+      const payload = {
+        customer: { id: agentId || botSlug, name: agentName || 'agent_id' },
+        sender_app: { id: getSenderAppId(), key: 'chatbot', name: 'Chatbot' },
+        sender_data: { email: e, phone: null, message: e },
+      };
+      const res = await postDataFeed(payload);
+      const fr = (res?.data?.flowRunId) || (res?.data as any)?.flowRun?.id || null;
+      if (fr) setFlowRunId(fr);
+
+      setMessages((prev) => [
+        ...prev,
+        { role: 'assistant', text: 'How can I help you today?', ts: Date.now() },
+      ]);
+    } catch (err) {
+      console.error(err);
+    }
+  });
+
+  // ===== Normal chat send (after email captured) =====
   async function onSend() {
     const text = input.trim();
     if (!text) return;
     setInput('');
-
-    const answersCount = messages.filter(m => m.role === 'user').length + 1;
-    setMessages(prev => [...prev, { role: 'user', text, ts: Date.now() }]);
+    setMessages((prev) => [...prev, { role: 'user', text, ts: Date.now() }]);
 
     try {
-      const { nextQuestion: nq } = await nextQuestion(botSlug, answersCount);
-      if (nq) {
-        setMessages(prev => [...prev, { role: 'assistant', text: nq, ts: Date.now() }]);
-      } else {
-        setAskSaveOpen(true);
+      // 1) Send to data-feed
+      const payload = {
+        customer: { id: agentId || botSlug, name: agentName || 'agent_id' },
+        sender_app: { id: getSenderAppId(), key: 'chatbot', name: 'Chatbot' },
+        sender_data: { email, phone: null, message: text },
+      };
+      const res = await postDataFeed(payload);
+      const fr = (res?.data?.flowRunId) || (res?.data as any)?.flowRun?.id || flowRunId;
+      if (fr && !flowRunId) setFlowRunId(fr);
+
+      // 2) Fetch latest system reply via by-flow-run
+      if (fr) {
+        const conv = await getConversationByFlowRun(fr);
+        const msg = conv?.data?.message;
+        if (msg) {
+          setMessages((prev) => [...prev, { role: 'assistant', text: msg, ts: Date.now() }]);
+        }
       }
-    } catch (e) {
-      console.error(e);
-    }
-  }
-
-  async function handleSaveConsent(ok: boolean) {
-    setAskSaveOpen(false);
-    if (!ok) return;
-    try {
-      await saveTranscript(botSlug, { threadKey, pageUrl, transcript: messages });
-      setSaved(true);
     } catch (e) {
       console.error(e);
     }
@@ -80,14 +110,16 @@ export default function App() {
 
   return (
     <Box sx={{ height: '100vh', display: 'flex', flexDirection: 'column', bgcolor: '#fafafa' }}>
-      <AppBar position="static" sx={{ bgcolor: bot?.brandColor || '#1976d2' }}>
+      <AppBar position="static" sx={{ bgcolor: '#1976d2' }}>
         <Toolbar>
-          <Typography variant="h6" sx={{ flexGrow: 1 }}>{bot?.name || 'Assistant'}</Typography>
-          {saved && <Typography variant="caption" sx={{ ml: 2, opacity: 0.85 }}>Transcript saved</Typography>}
+          <Typography variant="h6" sx={{ flexGrow: 1 }}>{agentName || 'Assistant'}</Typography>
         </Toolbar>
       </AppBar>
 
-      <Box ref={chatRef} sx={{ flex: 1, overflowY: 'auto', p: 2, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+      <Box
+        ref={chatRef}
+        sx={{ flex: 1, overflowY: 'auto', p: 2, display: 'flex', flexDirection: 'column', gap: 1.5 }}
+      >
         {messages.map((m, i) => (
           <Paper
             key={i}
@@ -104,30 +136,42 @@ export default function App() {
         ))}
       </Box>
 
-      <Box sx={{ p: 1, borderTop: '1px solid #eee' }}>
-        <Stack direction="row" spacing={1}>
-          <TextField
-            size="small"
-            fullWidth
-            value={input}
-            onChange={e => setInput(e.target.value)}
-            placeholder="Type your answer..."
-            onKeyDown={e => { if (e.key === 'Enter') onSend(); }}
-          />
-          <IconButton color="primary" onClick={onSend}><SendIcon /></IconButton>
-        </Stack>
-      </Box>
-
-      <Dialog open={askSaveOpen} onClose={() => handleSaveConsent(false)}>
-        <DialogTitle>Save chat?</DialogTitle>
-        <DialogContent>
-          <Typography variant="body2">Do you want to save the chat?</Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => handleSaveConsent(false)}>No</Button>
-          <Button onClick={() => handleSaveConsent(true)} variant="contained">Yes, save</Button>
-        </DialogActions>
-      </Dialog>
+      {/* Footer: email form first, then normal input */}
+      {!email ? (
+        <Box sx={{ p: 1, borderTop: '1px solid #eee' }} component="form" onSubmit={onSubmitEmail}>
+          <Stack direction="row" spacing={1}>
+            <TextField
+              size="small"
+              fullWidth
+              placeholder="Enter your email"
+              {...register('email')}
+              error={!!errors.email}
+              helperText={errors.email?.message}
+            />
+            <Button type="submit" variant="contained" disabled={!isValid || isSubmitting}>
+              Submit
+            </Button>
+          </Stack>
+        </Box>
+      ) : (
+        <Box sx={{ p: 1, borderTop: '1px solid #eee' }}>
+          <Stack direction="row" spacing={1}>
+            <TextField
+              size="small"
+              fullWidth
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Type your message..."
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') onSend();
+              }}
+            />
+            <IconButton color="primary" onClick={onSend}>
+              <SendIcon />
+            </IconButton>
+          </Stack>
+        </Box>
+      )}
     </Box>
   );
 }
