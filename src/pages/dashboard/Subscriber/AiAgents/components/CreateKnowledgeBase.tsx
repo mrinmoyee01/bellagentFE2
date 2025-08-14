@@ -122,9 +122,7 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
         if (open) {
             reset({
                 prompt: initialData?.prompt ?? "",
-                // react-hook-form can't hold a FileList as default; keep it empty to rely on existingFileName
-                // @ts-expect-error: we intentionally clear the uncontrolled file input
-                file: undefined,
+                file: undefined as unknown as FileList
             });
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
