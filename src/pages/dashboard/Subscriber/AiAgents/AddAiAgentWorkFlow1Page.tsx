@@ -281,6 +281,58 @@ const AddAiAgentWorkFlow1Page = () => {
                         } catch (err) {
                             console.error("❌ Failed to create agent node:", err);
                         }
+                    } else {
+                        try {
+                            const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "select_channel");
+                            if (existing) {
+                                await updateAgentNode({
+                                    id: existing.id,
+                                    changes: {
+                                        templateId,
+                                        agentId: id!,
+                                        nodeOrder: 1,
+                                        isActive: false,
+                                        nodeCatalogKey: "select_channel",
+                                        config: {
+                                            active: null,
+                                            nodeData: {
+                                                completedModal: [],
+                                                selectedChannel: "",
+                                            },
+                                        },
+                                    },
+                                }).unwrap();
+                            }
+                            await getAllNodes();
+                        } catch (err) {
+                            console.error("❌ Failed to reset agent node after disconnect:", err);
+                        }
+                        // UI state reset
+                        setSelectedChannel("");
+                        setNodeStatus((prev) => ({
+                            ...prev,
+                            inputChannel: false,
+                            configure: false,
+                            crm: false,
+                            qualified: false,
+                            deployment: false,
+                            mapCrmData: false,
+                        }));
+                        setDialogStates((prev) => ({
+                            ...prev,
+                            inputChannel: false,
+                            configure: false,
+                            crm: false,
+                            record: false,
+                            qualified: false,
+                            deployment: false,
+                            mapCrmData: false,
+                        }));
+                        setNodes((prev) =>
+                            prev.map((node) =>
+                                ({ ...node, data: { ...node.data, status: NODE_STATUS.PENDING, value: undefined } })
+                            )
+                        );
                     }
                 } catch (err) {
                     console.error("Failed to fetch Gmail config:", err);
