@@ -2,7 +2,7 @@ import { Dialog, DialogTitle, DialogContent } from "@mui/material";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState, type FC } from "react";
+import { useEffect, useMemo, useState, type FC } from "react";
 
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 import { supportedFileTypes } from "@/types/aiAgentTypes";
@@ -64,6 +64,73 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
         },
     });
 
+
+    /**
+     * Build a user-friendly filename from an S3-style URL.
+     * Heuristic:
+     *  - Decode URL
+     *  - If the actual file name looks like an opaque id (timestamps/uuids),
+     *    use the parent folder name + extension as the display name.
+     *  - Otherwise use the file name itself.
+     */
+    const getUserFriendlyName = (link?: string) => {
+        if (!link) return "";
+        const safeDecode = (s: string) => {
+            try { return decodeURIComponent(s); } catch { return s; }
+        };
+        // Strip query/hash
+        const cleaned = (link.split("?")[0] || "").split("#")[0] || "";
+        let path = cleaned;
+        try {
+            const u = new URL(cleaned);
+            path = u.pathname || cleaned;
+        } catch {
+            // not a full URL, keep cleaned as-is
+        }
+        const segments = path.split("/").filter(Boolean).map(safeDecode);
+        if (!segments.length) return "";
+        const file = segments[segments.length - 1] || "";
+        const parent = segments.length > 1 ? segments[segments.length - 2] : "";
+        const extMatch = file.match(/(\.[A-Za-z0-9]+)$/);
+        const ext = extMatch ? extMatch[1] : "";
+        const fileBase = file.replace(/\.[^/.]+$/, "");
+
+        // Opaque if: long digits with optional -/_ parts OR long hex/uuidy string
+        const opaqueByDigits = /^\d{8,}([_-]\d+)*$/.test(fileBase);
+        const opaqueByHexish = /^[0-9a-fA-F-]{16,}$/.test(fileBase);
+        const isOpaque = opaqueByDigits || opaqueByHexish;
+
+        // Prefer a readable parent if file looks opaque and parent exists
+        if (isOpaque && parent) {
+            return `${parent}${ext}`;
+        }
+        return file || parent || "";
+    };
+
+
+    // Show current/previous file name when the modal opens or on edit/refresh
+    const existingFileName = useMemo(() => getUserFriendlyName(initialData?.link), [initialData?.link]);
+
+    // If user selects a new file, prefer that name; otherwise show existing file name
+    const watchedFiles = watch("file") as unknown as FileList | undefined;
+    const selectedFileName = watchedFiles?.[0]?.name || "";
+    const displayedFileName = selectedFileName || existingFileName;
+
+    // When opening/reopening the modal or when initialData changes, reset form,
+    // and clear the file field so we can display the persisted (existing) name.
+    useEffect(() => {
+        if (open) {
+            reset({
+                prompt: initialData?.prompt ?? "",
+                // react-hook-form can't hold a FileList as default; keep it empty to rely on existingFileName
+                // @ts-expect-error: we intentionally clear the uncontrolled file input
+                file: undefined,
+            });
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [open, initialData?.prompt, initialData?.link]);
+
+
     const onFormSubmit = handleSubmit(async (data) => {
         setUploading(true);
         try {
@@ -102,9 +169,6 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
         reset({ prompt: initialData?.prompt ?? "" });
     }, [initialData, reset]);
 
-    // watch the 'file' field to show its name
-    const watchedFiles = watch("file");
-    const selectedFileName = watchedFiles?.length ? watchedFiles[0].name : "";
 
     return (
         <Dialog
@@ -145,10 +209,10 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
                         {errors?.file && typeof errors.file.message === "string" && (
                             <p className="text-red-500 text-sm mt-1">{errors?.file?.message}</p>
                         )}
-                        {selectedFileName && (
+                        {displayedFileName && (
                             <p className="text-gray-700 dark:text-gray-200 text-xs mt-1.5">
                                 {" "}
-                                Selected file: <strong>{selectedFileName}</strong>{" "}
+                                Selected file: <strong>{displayedFileName}</strong>{" "}
                             </p>
                         )}
                     </div>
