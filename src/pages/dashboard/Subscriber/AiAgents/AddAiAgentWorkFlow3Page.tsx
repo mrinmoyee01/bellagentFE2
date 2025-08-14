@@ -685,7 +685,7 @@ const AddAiAgentWorkFlow3Page = () => {
             ) : (
                 <div className="min-h-full w-full bg-[#F5F5F5] dark:bg-[#1e1e1e] relative">
                     {/* Absolute positioned top-right button + error */}
-                    <div className="absolute top-8 right-8 z-10 flex flex-col items-end space-y-2">
+                    <div className="absolute top-3 right-3 sm:top-4 sm:right-4 md:top-8 md:right-8 z-10 flex flex-col items-end space-y-2">
                         <button
                             onClick={handleStart}
                             type="button"
