@@ -214,7 +214,7 @@ const AddAiAgentWorkFlow1Page = () => {
                 label: "Deployment",
                 onThreeDots: async () => {
                     if (nodeStatusRef.current.qualified) {
-                        navigate(`${pagePaths.aiAgent.addDeployment3(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
+                        navigate(`${pagePaths.aiAgent.addDeployment1(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
                     } else toast.warning("Please complete the previous step before proceeding.");
                 },
             },

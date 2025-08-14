@@ -7,7 +7,7 @@ import { usePublishAiAgentMutation, } from "@/store/api/aiAgentApi";
 import { pagePaths } from "@/configs/pagePaths";
 // import { pagePaths } from "@/configs/pagePaths";
 
-const AddAiAgentDeploymentPage = () => {
+const AddAiAgentDeploymentPage1 = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const [publishAiAgent] = usePublishAiAgentMutation();
@@ -102,7 +102,7 @@ const AddAiAgentDeploymentPage = () => {
 
             <DeploySuccessModal
                 open={isSuccessOpen}
-                onClose={() => {}}
+                onClose={() => { }}
                 onSubmit={() => navigate(pagePaths.aiAgent.list)}
             />
 
@@ -110,4 +110,4 @@ const AddAiAgentDeploymentPage = () => {
     );
 };
 
-export default AddAiAgentDeploymentPage
+export default AddAiAgentDeploymentPage1
