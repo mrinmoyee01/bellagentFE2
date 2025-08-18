@@ -284,18 +284,18 @@ const MyProfilePage = () => {
     }));
   };
 
-  const handleProfilePictureUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const result = e.target?.result as string;
-        setProfilePicture(result);
-        localStorage.setItem('profile_picture', result);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
+  // const handleProfilePictureUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  //   const file = event.target.files?.[0];
+  //   if (file) {
+  //     const reader = new FileReader();
+  //     reader.onload = (e) => {
+  //       const result = e.target?.result as string;
+  //       setProfilePicture(result);
+  //       localStorage.setItem('profile_picture', result);
+  //     };
+  //     reader.readAsDataURL(file);
+  //   }
+  // };
 
   // const removeProfilePicture = () => {
   //   setProfilePicture(null);
