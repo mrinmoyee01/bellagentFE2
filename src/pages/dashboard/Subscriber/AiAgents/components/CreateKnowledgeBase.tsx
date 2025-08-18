@@ -5,8 +5,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useMemo, useState, type FC } from "react";
 
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
-import { supportedFileTypes } from "@/types/aiAgentTypes";
 import { getUserFriendlyName } from "@/helpers/utils";
+
+const supportedFileTypes = [
+    '.pdf',
+    '.xls',
+    '.xlsx',
+    '.csv',
+    '.doc',
+    '.docx',
+]
 
 interface ModalResponse {
     link: string;
