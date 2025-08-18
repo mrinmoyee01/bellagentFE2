@@ -118,3 +118,14 @@ export interface iRefreshTokenResponse {
     refreshToken: string;
 }
 
+export interface iUpdateProfileRequest {
+    fullName?: string;
+    phone?: string;
+    avatarUrl?: string;
+}
+
+export interface iUpdateProfileResponse {
+    user: iUser;
+    message: string;
+}
+
