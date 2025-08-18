@@ -5,6 +5,8 @@ import type {
     iRegisterRequest,
     iForgotPasswordRequest,
     iUpdatePasswordRequest,
+    iRefreshTokenRequest,
+    iRefreshTokenResponse,
     iUser,
     iProfileUser,
 } from "@/types/authTypes";
@@ -44,6 +46,28 @@ export const authApi = apiSlice.injectEndpoints({
                 } catch {
                     // Login failed, no need to fetch user data
                 }
+            },
+        }),
+
+        refreshToken: builder.mutation<
+            iRefreshTokenResponse,
+            iRefreshTokenRequest
+        >({
+            query: (body) => ({
+                url: API_AUTH_PATHS.REFRESH_TOKEN.path,
+                method: API_AUTH_PATHS.REFRESH_TOKEN.method,
+                body,
+                skipToast: true,
+            }),
+            transformResponse: (response: ApiResponse<{
+                accessToken: string;
+                refreshToken: string;
+            }>) => {
+                if (!response.success) throw new Error(response.message);
+                return {
+                    accessToken: response.data.accessToken,
+                    refreshToken: response.data.refreshToken,
+                };
             },
         }),
 
@@ -152,6 +176,7 @@ export const authApi = apiSlice.injectEndpoints({
 
 export const {
     useLoginMutation,
+    useRefreshTokenMutation,
     useRegisterMutation,
     useForgotPasswordMutation,
     useResetPasswordMutation,
