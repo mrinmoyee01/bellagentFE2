@@ -18,6 +18,7 @@ import {
 } from '@mui/material';
 
 import { useGetFlowNodeRunQuery } from '@/store/api/agentNodeApi';
+import JsonViewer from '@/components/ui/JsonViewer';
 
 const flattenObject = (obj: any, parentKey = ''): [string, string][] => {
     if (obj === null || obj === undefined) {
@@ -182,14 +183,17 @@ const AiAgentLogsTable3: React.FC = () => {
             <Dialog open={modalOpen} onClose={handleClose} fullWidth maxWidth="md">
                 <DialogTitle>{modalKey}</DialogTitle>
                 <DialogContent dividers>
-                    <Box
+                    {/* <Box
                         component="pre"
                         sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all', m: 0 }}
                     >
                         {typeof modalValue === 'object'
                             ? JSON.stringify(modalValue, null, 2)
                             : String(modalValue)}
-                    </Box>
+                    </Box> */}
+                    <div className="max-h-[70vh] overflow-auto">
+                        <JsonViewer data={modalValue} collapsed={1} />
+                    </div>
                 </DialogContent>
                 <DialogActions>
                     <div className="w-full flex gap-4 items-center">
