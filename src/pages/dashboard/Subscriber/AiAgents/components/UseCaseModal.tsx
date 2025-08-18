@@ -137,10 +137,10 @@ const UseCaseModal: React.FC<ModalProps> = ({ open, onClose, onSubmit }) => {
                     )}
 
                     {/* Submit Button */}
-                    <div style={{ marginTop: 24, display: 'flex', justifyContent: 'center' }}>
-                        <Button type="submit" variant="contained" fullWidth>
+                    <div className="flex justify-center mt-6">
+                        <button type="submit" className="w-full max-w-73 py-2 px-4 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none">
                             Submit
-                        </Button>
+                        </button>
                     </div>
                 </form>
             </DialogContent>

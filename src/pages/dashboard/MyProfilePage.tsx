@@ -313,26 +313,24 @@ const MyProfilePage = () => {
   return (
     <>
       {/* Header */}
-      <div className="flex items-center justify-between pb-6">
-        <div>
-          <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">My Profile</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-5 mb-4">
+        <h2 className="text-gray-900 dark:text-white text-lg font-semibold">My Profile</h2>
           {/* <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
             Manage your account information and view your permissions
           </p> */}
-        </div>
-        <div className="flex items-center gap-3">
+        <div className="ml-auto flex flex-wrap gap-2">
           {hasPermission(PERMISSION_SLUGS.PROFILE.MANAGE) && (
             <>
               <button
                 onClick={handleEditProfile}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white font-medium rounded-lg transition-colors duration-200"
+                className="inline-flex items-center justify-center text-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none sm:min-w-22 whitespace-nowrap"
               >
                 <Edit className="w-4 h-4" />
                 Edit Profile
               </button>
               <button
                 onClick={handleChangePassword}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white font-medium rounded-lg transition-colors duration-200"
+                className="inline-flex items-center justify-center text-center gap-1.5 py-2 px-3 min-h-11 bg-gray-600 hover:bg-gray-500 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none sm:min-w-22 whitespace-nowrap"
               >
                 <KeyRound className="w-4 h-4" />
                 Change Password
@@ -344,7 +342,7 @@ const MyProfilePage = () => {
 
       {/* Profile Header */}
       <div className="wh-box mb-6 bg-gradient-to-r from-brand-50 via-white to-brand-50 dark:from-brand-900/10 dark:via-gray-900 dark:to-brand-900/10 border-brand-200 dark:border-brand-800/50">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
+        <div className="flex flex-col sm:flex-row items-center sm:items-start sm:items-center gap-6 text-center sm:text-left">
           <div className="relative group">
             <div className="w-24 h-24 bg-gradient-to-br from-brand-500 to-brand-600 rounded-full flex items-center justify-center text-white text-2xl font-semibold shadow-lg ring-4 ring-white dark:ring-gray-800 overflow-hidden">
               {getProfileImage() ? (
@@ -379,7 +377,7 @@ const MyProfilePage = () => {
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
               {user.fullName || 'No name provided'}
             </h2>
-            <p className="text-gray-600 dark:text-gray-300 mt-1 text-lg">{user.email}</p>
+            <p className="text-gray-600 dark:text-gray-300 mt-1 text-lg break-all">{user.email}</p>
             <div className="flex items-center gap-3 mt-4">
               <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-brand-100 text-brand-800 dark:bg-brand-900/30 dark:text-brand-200 border border-brand-200 dark:border-brand-800/50">
                 <Shield className="w-4 h-4 mr-2" />
@@ -404,18 +402,18 @@ const MyProfilePage = () => {
         <nav className="-mb-px flex space-x-8">
           <button
             onClick={() => setActiveTab('overview')}
-            className={`whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm ${activeTab === 'overview'
+            className={`whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm outline-none ${activeTab === 'overview'
               ? 'border-brand-500 text-brand-600 dark:text-brand-400'
-              : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
+              : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300 cursor-pointer'
               }`}
           >
             Overview
           </button>
           <button
             onClick={() => setActiveTab('permissions')}
-            className={`whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm ${activeTab === 'permissions'
+            className={`whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm outline-none ${activeTab === 'permissions'
               ? 'border-brand-500 text-brand-600 dark:text-brand-400'
-              : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
+              : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300 cursor-pointer'
               }`}
           >
             Permissions
@@ -441,7 +439,7 @@ const MyProfilePage = () => {
                 </div>
                 <div className="flex-1">
                   <p className="text-sm font-medium text-gray-900 dark:text-white">Email Address</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5">{user.email}</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5 break-all">{user.email}</p>
                 </div>
               </div>
               <div className="flex items-center p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/80 transition-colors">
@@ -450,7 +448,7 @@ const MyProfilePage = () => {
                 </div>
                 <div className="flex-1">
                   <p className="text-sm font-medium text-gray-900 dark:text-white">Phone Number</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5">{user.phone || 'Not provided'}</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5 break-all">{user.phone || 'Not provided'}</p>
                 </div>
               </div>
               <div className="flex items-center p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/80 transition-colors">
@@ -507,9 +505,9 @@ const MyProfilePage = () => {
               <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Account Status</h3>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div className="group p-5 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800/50 dark:to-gray-800/80 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-md transition-all">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
+              <div className="group p-3 sm:p-4 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800/50 dark:to-gray-800/80 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-md transition-all">
+                <div className="flex flex-wrap gap-3 items-center justify-between">
+                  <div className="flex flex-wrap items-center gap-3">
                     <div className={`w-12 h-12 rounded-full flex items-center justify-center ${user.isOnboarded
                       ? 'bg-green-100 dark:bg-green-900/30'
                       : 'bg-yellow-100 dark:bg-yellow-900/30'
@@ -525,7 +523,7 @@ const MyProfilePage = () => {
                       <p className="text-sm text-gray-600 dark:text-gray-400">Profile setup status</p>
                     </div>
                   </div>
-                  <span className={`px-3 py-1.5 rounded-full text-sm font-semibold border ${user.isOnboarded
+                  <span className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[12px] sm:text-sm font-semibold border ${user.isOnboarded
                     ? 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800/50'
                     : 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-300 dark:border-yellow-800/50'
                     }`}>
@@ -533,9 +531,9 @@ const MyProfilePage = () => {
                   </span>
                 </div>
               </div>
-              <div className="group p-5 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800/50 dark:to-gray-800/80 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-md transition-all">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
+              <div className="group p-3 sm:p-4 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800/50 dark:to-gray-800/80 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-md transition-all">
+                <div className="flex flex-wrap gap-3 items-center justify-between">
+                  <div className="flex flex-wrap items-center gap-3">
                     <div className={`w-12 h-12 rounded-full flex items-center justify-center ${user.isQuestionnairesCompleted
                       ? 'bg-green-100 dark:bg-green-900/30'
                       : 'bg-yellow-100 dark:bg-yellow-900/30'
@@ -551,7 +549,7 @@ const MyProfilePage = () => {
                       <p className="text-sm text-gray-600 dark:text-gray-400">Survey completion</p>
                     </div>
                   </div>
-                  <span className={`px-3 py-1.5 rounded-full text-sm font-semibold border ${user.isQuestionnairesCompleted
+                  <span className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[12px] sm:text-sm font-semibold border ${user.isQuestionnairesCompleted
                     ? 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800/50'
                     : 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-300 dark:border-yellow-800/50'
                     }`}>
@@ -573,7 +571,7 @@ const MyProfilePage = () => {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
             {Object.entries(permissionsByCategory || {}).map(([category, permissions]) => (<div key={category} className="wh-box group hover:shadow-md transition-shadow duration-200">
               {/* Card Header */}
               <div className="flex items-center gap-3 mb-4">
@@ -593,7 +591,7 @@ const MyProfilePage = () => {
               {/* Permissions List */}
               <div className="space-y-3">
                 {permissions.map((permission) => (
-                  <div key={permission.id} className="flex items-start justify-between p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/80 transition-colors">
+                  <div key={permission.id} className="flex  items-start justify-between p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/80 transition-colors">
                     <div className="flex items-start gap-3 flex-1">
                       <div className={`w-2 h-2 rounded-full mt-2 flex-shrink-0 ${permission.action === 'Manage'
                         ? 'bg-green-500 shadow-sm shadow-green-500/50'

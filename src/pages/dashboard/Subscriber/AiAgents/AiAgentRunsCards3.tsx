@@ -62,7 +62,7 @@ const AiAgentRunsCards3: React.FC = () => {
                                         </div>
                                     </div>
                                 </div>
-                                <div className="flex items-start gap-2 mt-4">
+                                <div className="flex flex-wrap items-start gap-2 mt-4">
                                     <span className="text-gray-600 dark:text-white text-[13px] text-center bg-gray-100 dark:bg-gray-600 rounded rounded-full px-2 py-2 flex-1"> {new Date(node.createdAt).toLocaleString()}</span>
                                     <span className={`text-[13px] text-center rounded rounded-full px-2 py-2 flex-1 ${node.agent.isPublished ? 'bg-success-100 dark:bg-[var(--success-200)] text-success-700 dark:text-[var(--success-900)]' : 'bg-gray-100 dark:bg-gray-600 text-gray-600 dark:text-white'}`}>{node.agent.isPublished ? 'Active' : 'Inactive'}</span>
                                 </div>

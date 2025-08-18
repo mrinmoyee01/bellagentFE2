@@ -887,6 +887,9 @@ html.light {
 .MuiTable-root:not(.default){
     @apply !border-separate !border-spacing-y-[8px] w-full;
 }
+.MuiTable-root .MuiTableRow-head .MuiTableCell-head{
+    @apply whitespace-nowrap;
+}
 .MuiTable-root:not(.default) .MuiTableRow-head .MuiTableCell-head{
     @apply bg-[var(--brand-600)] text-white text-sm font-semibold border-0 px-3 py-4;
 }

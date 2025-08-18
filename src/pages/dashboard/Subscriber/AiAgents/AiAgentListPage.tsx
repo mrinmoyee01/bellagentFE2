@@ -298,7 +298,7 @@ const AiAgentListPage = () => {
                                             )}
                                         </div>
                                     </div>
-                                    <div className="flex items-start gap-2 mt-4">
+                                    <div className="flex flex-wrap items-start gap-2 mt-4">
                                         <span className="text-gray-600 dark:text-white text-sm bg-gray-100 dark:bg-gray-600 rounded rounded-[20px] px-3 py-2.5">
                                             {" "}
                                             {aa?.template?.name}{" "}

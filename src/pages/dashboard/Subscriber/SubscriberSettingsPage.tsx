@@ -26,35 +26,31 @@ const SubscriberSettingsPage = () => {
         );
     }
     return (
-        <div className="space-y-8">
+        <div className="space-y-4">
             {/* Page Header */}
-            <div className="flex items-start justify-between">
-                <div className="space-y-1">
-                    <h1 className="text-2xl font-semibold text-foreground tracking-tight">
-                        Workspace Settings
-                    </h1>
-                    <p className="text-sm text-muted-foreground">
-                        Configure general settings, branding, and preferences for your Bellagent workspace.
-                    </p>
-                </div>
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-5">
+                <h2 className="text-gray-900 dark:text-white text-lg font-semibold">
+                    Workspace Settings
+                    <small className="block w-full  font-normal text-[13px] leading-[17px] mt-1">Configure general settings, branding, and preferences for your Bellagent workspace.</small>
+                </h2>
                 {subscriberSettingsPermissions.canManage && (
-                    <div className="flex gap-2">
-                        <button className="px-4 py-2 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 rounded text-sm transition">
+                    <div className="ml-auto flex gap-2">
+                        <button className="inline-flex items-center justify-center text-center gap-1.5 py-2 px-3 min-h-11 border border-gray-400 hover:border-[var(--brand-500)] hover:bg-[var(--brand-500)] text-gray-600 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none sm:min-w-22 whitespace-nowrap">
                             Reset
                         </button>
-                        <button className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded text-sm transition">
-                            Save Changes
+                        <button className="inline-flex items-center justify-center text-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none sm:min-w-22 whitespace-nowrap">
+                            Save
                         </button>
                     </div>
                 )}
             </div>
 
             {/* Settings Form */}
-            <div className="space-y-6 rounded-xl border border-[var(--gray-200)] dark:border-[var(--gray-700)] bg-white dark:bg-[var(--gray-800)] p-6 shadow-sm max-w-3xl">
+            <div className="wh-box w-full sm:w-1/2">
 
                 {/* Workspace Name */}
-                <div className="space-y-2">
-                    <label htmlFor="workspace" className="block text-sm font-medium text-foreground">
+                <div className="mb-4">
+                    <label htmlFor="workspace" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
                         Workspace Name
                     </label>
                     <input
@@ -62,7 +58,7 @@ const SubscriberSettingsPage = () => {
                         type="text"
                         placeholder="e.g. Bellagent HQ"
                         defaultValue="My Workspace"
-                        className="w-full h-10 px-3 py-2 border border-[var(--gray-300)] dark:border-[var(--gray-600)] bg-background text-foreground rounded-md text-sm"
+                        className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                         disabled={!subscriberSettingsPermissions.canManage}
                     />
                     {!subscriberSettingsPermissions.canManage && (
@@ -71,8 +67,8 @@ const SubscriberSettingsPage = () => {
                 </div>
 
                 {/* Contact Email */}
-                <div className="space-y-2">
-                    <label htmlFor="email" className="block text-sm font-medium text-foreground">
+                <div className="mb-4">
+                    <label htmlFor="email" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
                         Contact Email
                     </label>
                     <input
@@ -80,17 +76,17 @@ const SubscriberSettingsPage = () => {
                         type="email"
                         placeholder="your@email.com"
                         defaultValue="user@example.com"
-                        className="w-full h-10 px-3 py-2 border border-[var(--gray-300)] dark:border-[var(--gray-600)] bg-background text-foreground rounded-md text-sm"
+                        className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                         disabled={!subscriberSettingsPermissions.canManage}
                     />
                 </div>
 
                 {/* Theme Preference */}
-                <div className="space-y-2">
+                <div className="mb-4">
                     <label className="block text-sm font-medium text-foreground">
                         Theme Preference
                     </label>
-                    <div className="flex items-center justify-between rounded-md border border-[var(--gray-300)] dark:border-[var(--gray-600)] bg-background px-4 py-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3 w-full min-h-11 px-4 py-1.5 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                         <span className="text-sm text-muted-foreground">
                             Toggle light/dark mode for your dashboard experience.
                         </span>
