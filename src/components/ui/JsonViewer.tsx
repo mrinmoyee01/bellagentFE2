@@ -15,7 +15,7 @@ const isPrimitive = (v: any) =>
 const Primitive = ({ value }: { value: any }) => {
     if (value === null) return <span className="text-gray-500">null</span>;
     if (typeof value === "string")
-        return <span className="text-emerald-700 break-words">"{value}"</span>;
+        return <span className="text-emerald-700 break-words">{`"${value}"`}</span>;
     if (typeof value === "number")
         return <span className="text-indigo-700">{String(value)}</span>;
     if (typeof value === "boolean")
