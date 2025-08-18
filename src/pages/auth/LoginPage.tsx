@@ -34,13 +34,12 @@ const LoginPage = () => {
 
     const handlerOnSubmit: SubmitHandler<typeLoginFormInputs> = async (data) => {
         try {
-            const { user, accessToken, refreshToken } = await login(data).unwrap();
-            if (user && accessToken && refreshToken) {
-                dispatch(setUser({ user, token: accessToken, refreshToken }));
+            const { user, accessToken } = await login(data).unwrap();
+            if (user && accessToken) {
+                dispatch(setUser({ user, token: accessToken }));
                 
                 // Save to localStorage for persistence
                 localStorage.setItem('bellagent_token', accessToken);
-                localStorage.setItem('bellagent_refresh_token', refreshToken);
                 localStorage.setItem('bellagent_user', JSON.stringify(user));
             }
 

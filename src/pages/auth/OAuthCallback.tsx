@@ -25,19 +25,8 @@ const OAuthCallback = () => {
                 body: JSON.stringify({ supaToken }),
             });
             const body = await res.json();
-            // { token: string, refreshToken?: string, user: {…} }
-            dispatch(setUser({ 
-                user: body.user, 
-                token: body.token, 
-                refreshToken: body.refreshToken 
-            }));
-            
-            // Save to localStorage for persistence
-            localStorage.setItem('bellagent_token', body.token);
-            if (body.refreshToken) {
-                localStorage.setItem('bellagent_refresh_token', body.refreshToken);
-            }
-            localStorage.setItem('bellagent_user', JSON.stringify(body.user));
+            // { token: string, user: {…} }
+            dispatch(setUser({ user: body.user, token: body.token }));
 
         })();
     }, [dispatch, navigate]);

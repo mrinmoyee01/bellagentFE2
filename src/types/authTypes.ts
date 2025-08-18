@@ -109,14 +109,14 @@ export interface iLoginResponse {
     user: iUser
 }
 
-export interface iRefreshTokenRequest {
-    refreshToken: string;
-}
+// export interface iRefreshTokenRequest {
+//     refreshToken: string;
+// }
 
-export interface iRefreshTokenResponse {
-    accessToken: string;
-    refreshToken: string;
-}
+// export interface iRefreshTokenResponse {
+//     accessToken: string;
+//     refreshToken: string;
+// }
 
 export interface iUpdateProfileRequest {
     fullName?: string;
