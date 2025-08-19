@@ -88,18 +88,23 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
         }
     }, [open, initialData, reset]);
 
-    const onFormSubmit = handleSubmit((data) => {
-        setSubmitting(true);
+    const onFormSubmit = handleSubmit(async (data) => {
+        try {
+            setSubmitting(true);
 
-        const payload: ModalResponse = { threshold: data.threshold };
-        if (showLevel1 && data.level1?.trim()) payload.level1 = data.level1.trim();
-        if (showLevel2 && data.level2?.trim()) payload.level2 = data.level2.trim();
-        if (showLevel3 && data.level3?.trim()) payload.level3 = data.level3.trim();
+            const payload: ModalResponse = { threshold: data.threshold };
+            if (showLevel1 && data.level1?.trim()) payload.level1 = data.level1.trim();
+            if (showLevel2 && data.level2?.trim()) payload.level2 = data.level2.trim();
+            if (showLevel3 && data.level3?.trim()) payload.level3 = data.level3.trim();
 
-        const prompt = `${promptPart1} ${data.threshold} ${promptPart2}`;
-        onSubmit(payload, prompt);
-        setSubmitting(false);
-    });
+            const prompt = `${promptPart1} ${data.threshold} ${promptPart2}`;
+
+            // wait for parent onSubmit to finish (jodi async hoy)
+            await onSubmit(payload, prompt);
+        } finally {
+            setSubmitting(false); // ekdom seshe off hobe
+        }
+        });
 
     const randomTooltip = (level: number) => `This is some random tip for Level ${level}.`;
 
@@ -229,7 +234,7 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
                             )}
                         </div>
                     </div>
-                    <div className="flex justify-center">
+                    {/* <div className="flex justify-center">
                         <button
                             type="submit"
                             disabled={isSubmitting || submitting}
@@ -237,7 +242,24 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
                         >
                             {isSubmitting || submitting ? "Saving…" : "Save"}
                         </button>
-                    </div>
+                    </div> */}
+                    <div className="flex justify-center">
+                        <button
+                        type="submit"
+                        disabled={isSubmitting || submitting}
+                        className={`w-full max-w-73 py-2 px-4 min-h-11 font-semibold rounded-[8px] font-medium transition outline-none
+                            ${isSubmitting || submitting
+                            ? "bg-gray-400 text-gray-200 cursor-not-allowed"
+                            : "bg-brand-600 hover:bg-brand-400 text-white cursor-pointer"
+                            }`}
+                        >
+                        {(isSubmitting || submitting) && (
+                            <div className="inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                        )}
+                        {isSubmitting || submitting ? "Saving…" : "Save"}
+                        </button>
+
+                        </div>
                 </form>
             </DialogContent>
         </Dialog>

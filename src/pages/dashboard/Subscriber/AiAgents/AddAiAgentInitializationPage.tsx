@@ -28,13 +28,16 @@ const avatarList = [
 const initSchema = z.object({
     agentName: z
         .string()
+        .trim() // 🔑 removes leading/trailing spaces before validating
         .min(3, "Agent name must be at least 3 characters")
         .max(50, "Agent name can be at most 50 characters")
         .regex(/^[A-Za-z0-9\- ]+$/, "Only letters, numbers, spaces and dashes allowed"),
     agentDescription: z
         .string()
+        .trim() // 🔑 removes leading/trailing spaces before validating
         .min(10, "Description must be at least 10 characters")
-        .max(250, "Description can be at most 250 characters"),
+        .max(250, "Description can be at most 250 characters")
+        .regex(/^[\w\s.,!?'"()-]+$/, "Only letters, numbers, spaces, and common punctuation allowed")
 });
 type InitFormValues = z.infer<typeof initSchema>;
 
@@ -55,9 +58,10 @@ const AddAiAgentInitializationPage = () => {
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string>(avatarList[1]);
 
-    const { register, handleSubmit,reset, formState: { errors, isSubmitting }, } = useForm<InitFormValues>({
+    const { register, handleSubmit,reset,watch, formState: { errors, isSubmitting, isValid  }, } = useForm<InitFormValues>({
         resolver: zodResolver(initSchema),
-        mode: "onSubmit",
+        // mode: "onSubmit",
+         mode: "onChange", // important for real-time validation
         reValidateMode: "onChange",
         defaultValues: {
             agentName: "",
@@ -148,6 +152,17 @@ const AddAiAgentInitializationPage = () => {
             setSelectedFile(null);
         }
     }, [id, aiAgentDetail, reset]);
+
+    // Real time Character Counters
+
+    const nameValue = watch("agentName")?.trim() || "";
+    const descValue = watch("agentDescription")?.trim() || "";
+
+    const getCounterColor = (length: number, max: number) => {
+    if (length >= max) return "text-red-600"; // exceeded
+    if (length >= max * 0.9) return "text-yellow-600"; // warning
+    return "text-gray-500"; // normal
+    };
  
     return (
         <>
@@ -207,6 +222,11 @@ const AddAiAgentInitializationPage = () => {
                             errMsg={errors.agentName?.message}
                             disabled={!!id}
                         />
+                         <div
+                            className={`text-sm mt-1 text-right ${getCounterColor(nameValue.length, 50)}`}
+                        >
+                            {nameValue.length}/50
+                        </div>
                     </div>
                     <div className="mb-4">
                         <CustomTextArea
@@ -216,9 +236,19 @@ const AddAiAgentInitializationPage = () => {
                             className="w-full h-32 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                             errMsg={errors.agentDescription?.message}
                         />
+                        <div
+                            className={`text-sm mt-1 text-right ${getCounterColor(descValue.length, 250)}`}
+                        >
+                            {descValue.length}/250
+                        </div>
                     </div>
                     <div className="flex items-center justify-center">
-                        <button disabled={isSubmitting || uploading || isLoading || updatingTemplate || updatingDetail} type="submit" className="inline-flex items-center justify-center py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none min-w-90">
+                        <button disabled={ isSubmitting || uploading || isLoading || updatingTemplate || updatingDetail || !isValid } type="submit" 
+                        className={`inline-flex items-center justify-center py-2 px-3 min-h-11 font-semibold rounded-[8px] transition min-w-90
+                        ${isSubmitting || uploading || isLoading || updatingTemplate || updatingDetail || !isValid
+                        ? "bg-gray-400 text-gray-200 cursor-not-allowed"
+                        : "bg-brand-600 hover:bg-[var(--brand-500)] text-white cursor-pointer"
+                        }`}>
                             {(isSubmitting || uploading || isLoading || updatingTemplate || updatingDetail) && (
                                 <div className="inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                             )}

@@ -13,6 +13,7 @@ import SectionLazyLoader from "@/components/SectionLazyLoader";
 const personaSchema = z.object({
     personaDescription: z
         .string()
+        .trim() // 🔑 removes leading/trailing spaces before validating
         .min(10, "Description must be at least 10 characters")
         .max(500, "Description can be at most 500 characters"),
 });
@@ -35,11 +36,13 @@ const AddAiAgentPersonaPage = () => {
     const {
         register,
         handleSubmit,
+        watch,
         reset,
-        formState: { errors },
+        formState: { errors, isValid },
     } = useForm<PersonaFormValues>({
         resolver: zodResolver(personaSchema),
-        mode: "onSubmit",
+        // mode: "onSubmit",
+        mode: "onChange", 
         reValidateMode: "onChange",
         defaultValues: {
             personaDescription: "",
@@ -98,6 +101,14 @@ const AddAiAgentPersonaPage = () => {
         <SectionLazyLoader />
     </div>
 
+    const personaValue = watch("personaDescription")?.trim() || "";
+
+    const getCounterColor = (length: number, max: number) => {
+    if (length >= max) return "text-red-600";   // exceeded
+    if (length >= max * 0.9) return "text-yellow-600"; // warning
+    return "text-gray-500";                     // normal
+    };
+
 
     return (
         <>
@@ -136,12 +147,21 @@ const AddAiAgentPersonaPage = () => {
                         errMsg={errors?.personaDescription?.message}
                         className="w-full h-103 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                     />
+                    <div
+                    className={`text-sm mt-1 text-right ${getCounterColor(personaValue.length, 500)}`}
+                    >
+                    {personaValue.length}/500
+                   </div>
                 </div>
                 <div className="flex items-center justify-center">
                     <button
                         type="submit"
-                        disabled={agentId ? updatingDetail : isLoading}
-                        className="inline-flex items-center justify-center py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none min-w-90">
+                         disabled={(agentId ? updatingDetail : isLoading) || !isValid}
+                        className={`inline-flex items-center justify-center py-2 px-3 min-h-11 font-semibold rounded-[8px] transition min-w-90
+                        ${(agentId ? updatingDetail : isLoading) || !isValid
+                            ? "bg-gray-400 text-gray-200 cursor-not-allowed"
+                            : "bg-brand-600 hover:bg-[var(--brand-500)] text-white cursor-pointer"
+                        }`}>
                         {(agentId ? updatingDetail : isLoading) && (
                             <div className="inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                         )}
