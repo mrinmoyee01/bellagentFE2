@@ -51,7 +51,7 @@ export default function AddonsModal({ open, onClose }: AddonsModalProps) {
     const handleProceed = async () => {
         if (!selectedAddon) return;
         try {
-            const basePath = `${envConfig.CURRENT_URL}`
+            const basePath = `${envConfig.CURRENT_URL}/dashboard`
             const payload = {
                 addonKey: selectedAddon.key,
                 quantity: qty,

@@ -14,7 +14,7 @@ export default function CheckoutSuccessPage() {
     }, [dispatch, refetch]);
 
     const used = usage?.credits?.used ?? 0;
-    const limit = usage?.credits?.limit ?? 0;
+    const limit = usage?.credits?.max ?? 0;
 
     return (
         <div className="max-w-3xl mx-auto p-6">
