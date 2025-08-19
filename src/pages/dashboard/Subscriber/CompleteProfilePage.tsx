@@ -1,14 +1,18 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { FormProvider, useForm, useFormContext, type SubmitHandler } from 'react-hook-form';
 import { z } from "zod";
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState, useEffect } from "react";
 
+import TrialPopup from "./AiAgents/components/TrialPopup";
+import PaymentSuccessPopup from "./AiAgents/components/PaymentSuccessPopup";
+
 import { useGetProfileMeQuery, useUpdateStepQuestionsMutation } from "@/store/api/authApi";
-import { useGetJobCategoriesQuery, useGetAiTasksQuery, useGetIndustriesQuery, useCreateJobCategoryMutation, useCreateJobRoleMutation, } from "@/store/api/masterDataApi";
+import { useGetJobCategoriesQuery, useGetAiTasksQuery, useGetIndustriesQuery, useCreateJobCategoryMutation, useCreateJobRoleMutation, useGetEntitlementsQuery, useStartTrialMutation, } from "@/store/api/masterDataApi";
 import { pagePaths } from "@/configs/pagePaths";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
+
 // import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 
 // 1) Schema for just the profile fields
@@ -477,6 +481,55 @@ const Step3 = ({ onNext }: { onNext(): void }) => {
 // 3) The overall wizard
 export default function CompleteProfileWizard() {
     const navigate = useNavigate();
+    const location = useLocation();
+    const [showPaymentSuccessPopup, setShowPaymentSuccessPopup] = useState(false);
+
+    // check plan active or not
+    const { data: entitlementsResponse } = useGetEntitlementsQuery();
+    console.log(entitlementsResponse, "===>483")
+    const [showTrialPopup, setShowTrialPopup] = useState(false);
+    const [startTrial] = useStartTrialMutation();
+
+      // page load entitlement check
+        useEffect(() => {
+            if (entitlementsResponse?.planCode) {
+                setShowTrialPopup(true); // entitlement fail then show trial popup
+            }
+        }, [entitlementsResponse]);
+
+        const handleStartTrial = async () => {
+            try {
+                const payload = {
+                // successUrl: `${window.location.origin}/complete-profile?type=success`,
+                // cancelUrl: `${window.location.origin}/complete-profile?type=cancel`,
+                successUrl: 'https://app-staging.bellagent.ai/complete-profile?type=success',
+                cancelUrl: `https://app-staging.bellagent.ai/complete-profile?type=cancel`,
+                };
+                const response = await startTrial(payload).unwrap();
+                setShowTrialPopup(false);
+                if (response?.url) {
+                window.location.href = response.url; // response URL এ redirect
+                }
+            } catch (err) {
+                console.error("Trial start failed", err);
+            }
+            };
+
+        useEffect(() => {
+            const params = new URLSearchParams(location.search);
+            const type = params.get("type");
+
+            if (type === "success") {
+                setShowPaymentSuccessPopup(true);
+                setShowTrialPopup(false); // hide trial popup if success
+            } else if (type === "cancel") {
+                setShowTrialPopup(true);
+                setShowPaymentSuccessPopup(false);
+            }
+        }, [location.search]);
+
+
+    
     const { data: profileResponse, isLoading, refetch } = useGetProfileMeQuery();
     const [updateStepQuestions] = useUpdateStepQuestionsMutation();
     const methods = useForm<ProfileForm>({
@@ -542,6 +595,19 @@ export default function CompleteProfileWizard() {
 
     return (
         <FormProvider {...methods}>
+              {showTrialPopup && (
+                <TrialPopup
+                    onStart={handleStartTrial}
+                    // onClose={() => setShowTrialPopup(false)}
+                />
+                )}
+
+                {showPaymentSuccessPopup && (
+                    <PaymentSuccessPopup 
+                        onClose={() => setShowPaymentSuccessPopup(false)}
+                    />
+                )}
+
             <form onSubmit={handleSubmit(onSubmit)}>
                 {step === 1 && <Step1 onNext={() => next(['category', 'role'])} />}
                 {step === 2 && <Step2 onNext={() => next(['task'])} />}
