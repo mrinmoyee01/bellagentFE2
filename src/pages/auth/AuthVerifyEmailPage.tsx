@@ -60,6 +60,10 @@ const AuthVerifyEmailPage = () => {
 
             // Store user + token in Redux
             dispatch(setUser({ user: appUser, token: session.access_token }));
+            
+            // Save to localStorage for persistence
+            localStorage.setItem('bellagent_token', session.access_token);
+            localStorage.setItem('bellagent_user', JSON.stringify(appUser));
 
             // Redirect based on role
             if (roleFromMeta === USER_ROLES.ADMIN) {

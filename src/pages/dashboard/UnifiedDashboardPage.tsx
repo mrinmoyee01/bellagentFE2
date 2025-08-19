@@ -1,7 +1,13 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { useSelector } from "react-redux";
 
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
+import { CheckoutModal } from "@/components/CheckoutModal";
+import { AutoCloseModal } from "@/components/ui/AutoCloseModal";
+import type { RootState } from "@/store/store";
+import { USER_ROLES } from "@/helpers/constants";
 
 // Lazy load the dashboard components
 const AdminDashboardPage = lazy(() => import("@/pages/dashboard/Admin/AdminDashboardPage"));
@@ -9,13 +15,55 @@ const SubscriberDashboardPage = lazy(() => import("@/pages/dashboard/Subscriber/
 
 const UnifiedDashboardPage = () => {
     const { hasPermission } = usePermissions();
+    const [searchParams] = useSearchParams();
+    const user = useSelector((state: RootState) => state.auth.user);
+    
+    const [showCheckoutModal, setShowCheckoutModal] = useState(false);
+    const [showNotificationModal, setShowNotificationModal] = useState(false);
+    const [notificationMessage, setNotificationMessage] = useState('');
+    const [notificationType, setNotificationType] = useState<'success' | 'error'>('success');
     
     const hasAdminDashboard = hasPermission(PERMISSION_SLUGS.DASHBOARD.VIEW_ADMIN);
     const hasSubscriberDashboard = hasPermission(PERMISSION_SLUGS.DASHBOARD.VIEW_SUBSCRIBER);
+    
+    const planParam = searchParams.get('plan');
+    const typeParam = searchParams.get('type');
+
+    // Handle plan parameter for subscribers only
+    useEffect(() => {
+        if (planParam && user?.role === USER_ROLES.SUBSCRIBER && hasSubscriberDashboard) {
+            setShowCheckoutModal(true);
+        }
+    }, [planParam, user?.role, hasSubscriberDashboard]);
+
+    // Handle success/cancel responses
+    useEffect(() => {
+        if (typeParam === 'success') {
+            setNotificationMessage('Payment completed successfully! Your subscription has been activated.');
+            setNotificationType('success');
+            setShowNotificationModal(true);
+        } else if (typeParam === 'cancel') {
+            setNotificationMessage('Payment was cancelled. You can try again anytime.');
+            setNotificationType('error');
+            setShowNotificationModal(true);
+        }
+    }, [typeParam]);
+
+    const handleCheckoutSuccess = (url: string) => {
+        setShowCheckoutModal(false);
+        window.location.href = url; // Redirect to checkout
+    };
+
+    const handleCheckoutError = (error: string) => {
+        setShowCheckoutModal(false);
+        setNotificationMessage(`Checkout failed: ${error}`);
+        setNotificationType('error');
+        setShowNotificationModal(true);
+    };
 
     // If user has both permissions, show both dashboards (could be admin with subscriber access)
     if (hasAdminDashboard && hasSubscriberDashboard) {
-        return (
+        const dashboardContent = (
             <div className="space-y-8">
                 <div>
                     <h2 className="text-2xl font-bold mb-4">Admin Dashboard</h2>
@@ -31,28 +79,97 @@ const UnifiedDashboardPage = () => {
                 </div>
             </div>
         );
+
+        return (
+            <>
+                {dashboardContent}
+                
+                {/* Checkout Modal */}
+                <CheckoutModal
+                    open={showCheckoutModal}
+                    onClose={() => setShowCheckoutModal(false)}
+                    planKey={planParam || 'starter'}
+                    onSuccess={handleCheckoutSuccess}
+                    onError={handleCheckoutError}
+                />
+                
+                {/* Notification Modal */}
+                <AutoCloseModal
+                    open={showNotificationModal}
+                    onClose={() => setShowNotificationModal(false)}
+                    message={notificationMessage}
+                    type={notificationType}
+                />
+            </>
+        );
     }
     
     // Show admin dashboard if user has admin permissions
     if (hasAdminDashboard) {
-        return (
+        const adminContent = (
             <Suspense fallback={<SectionLazyLoader />}>
                 <AdminDashboardPage />
             </Suspense>
+        );
+
+        return (
+            <>
+                {adminContent}
+                
+                {/* Checkout Modal */}
+                <CheckoutModal
+                    open={showCheckoutModal}
+                    onClose={() => setShowCheckoutModal(false)}
+                    planKey={planParam || 'starter'}
+                    onSuccess={handleCheckoutSuccess}
+                    onError={handleCheckoutError}
+                />
+                
+                {/* Notification Modal */}
+                <AutoCloseModal
+                    open={showNotificationModal}
+                    onClose={() => setShowNotificationModal(false)}
+                    message={notificationMessage}
+                    type={notificationType}
+                />
+            </>
         );
     }
     
     // Show subscriber dashboard if user has subscriber permissions
     if (hasSubscriberDashboard) {
-        return (
+        const subscriberContent = (
             <Suspense fallback={<SectionLazyLoader />}>
                 <SubscriberDashboardPage />
             </Suspense>
         );
+
+        return (
+            <>
+                {subscriberContent}
+                
+                {/* Checkout Modal */}
+                <CheckoutModal
+                    open={showCheckoutModal}
+                    onClose={() => setShowCheckoutModal(false)}
+                    planKey={planParam || 'starter'}
+                    onSuccess={handleCheckoutSuccess}
+                    onError={handleCheckoutError}
+                />
+                
+                {/* Notification Modal */}
+                <AutoCloseModal
+                    open={showNotificationModal}
+                    onClose={() => setShowNotificationModal(false)}
+                    message={notificationMessage}
+                    type={notificationType}
+                />
+            </>
+        );
     }
     
     // If no permissions, show access denied with more details
-    return (
+    const content = (
         <div className="flex items-center justify-center min-h-[400px]">
             <div className="text-center max-w-md mx-auto p-6">
                 <div className="mb-4">
@@ -69,6 +186,29 @@ const UnifiedDashboardPage = () => {
                 </div> */}
             </div>
         </div>
+    );
+
+    return (
+        <>
+            {content}
+            
+            {/* Checkout Modal */}
+            <CheckoutModal
+                open={showCheckoutModal}
+                onClose={() => setShowCheckoutModal(false)}
+                planKey={planParam || 'starter'}
+                onSuccess={handleCheckoutSuccess}
+                onError={handleCheckoutError}
+            />
+            
+            {/* Notification Modal */}
+            <AutoCloseModal
+                open={showNotificationModal}
+                onClose={() => setShowNotificationModal(false)}
+                message={notificationMessage}
+                type={notificationType}
+            />
+        </>
     );
 };
 

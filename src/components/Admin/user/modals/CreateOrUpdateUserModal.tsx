@@ -47,6 +47,7 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
         password: "",
         confirmPassword: "",
         role: "",
+        api: "",
     });
 
     useEffect(() => {
@@ -69,7 +70,7 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
         fetchUserDetails();
     }, [user?.id, getUser, roles]);
 
-    const validateAndSave = () => {
+    const validateAndSave = async () => {
         const isNew = !user?.id;
         const newErrors = {
             fullName: !fullName.trim() ? "Full name is required." : "",
@@ -83,6 +84,7 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
             password: "",
             confirmPassword: "",
             role: !selectedRoleId ? "Role is required." : "",
+            api: "",
         };
 
         if (isNew) {
@@ -111,17 +113,23 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
         const selectedRole = roles.find(role => role.id === selectedRoleId);
         const roleValue = isNew ? selectedRole?.slug : selectedRoleId;
         
-        onSave({
-            id: user?.id,
-            fullName: fullName.trim(),
-            email: email.trim(),
-            phone: phone.trim() || undefined,
-            password: isNew ? password : undefined,
-            role: roleValue,
-            isActive: isActive,
-        });
-
-        onClose();
+        try {
+            await onSave({
+                id: user?.id,
+                fullName: fullName.trim(),
+                email: email.trim(),
+                phone: phone.trim() || undefined,
+                password: isNew ? password : undefined,
+                role: roleValue,
+                isActive: isActive,
+            });
+            onClose();
+        } catch (error: any) {
+            setErrors(prev => ({
+                ...prev,
+                api: error.message || "An error occurred while saving user"
+            }));
+        }
     };
 
     return (
@@ -150,7 +158,7 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
                                 value={fullName}
                                 onChange={(e) => {
                                     setFullName(e.target.value);
-                                    setErrors((prev) => ({ ...prev, fullName: "" }));
+                                    setErrors((prev) => ({ ...prev, fullName: "", api: "" }));
                                 }}
                                 disabled={viewOnly}
                                 className={`w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-neutral-800 min-h-11 outline-[var(--brand-500)] ${errors.fullName ? "border-red-500" : "border-gray-300 dark:border-neutral-700"} ${viewOnly ? 'opacity-60 cursor-not-allowed' : ''}`}
@@ -165,7 +173,7 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
                                 value={email}
                                 onChange={(e) => {
                                     setEmail(e.target.value);
-                                    setErrors((prev) => ({ ...prev, email: "" }));
+                                    setErrors((prev) => ({ ...prev, email: "", api: "" }));
                                 }}
                                 disabled={viewOnly || !!user?.id}
                                 className={`w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-neutral-800 min-h-11 outline-[var(--brand-500)] ${errors.email ? "border-red-500" : "border-gray-300 dark:border-neutral-700"} ${(viewOnly || !!user?.id) ? 'opacity-60 cursor-not-allowed' : ''}`}
@@ -195,7 +203,7 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
                                 value={selectedRoleId}
                                 onChange={(e) => {
                                     setSelectedRoleId(e.target.value);
-                                    setErrors((prev) => ({ ...prev, role: "" }));
+                                    setErrors((prev) => ({ ...prev, role: "", api: "" }));
                                 }}
                                 disabled={viewOnly}
                                 className={`w-full px-3 py-2 border rounded-md text-sm bg-white dark:bg-neutral-800 min-h-11 outline-[var(--brand-500)] ${errors.role ? "border-red-500" : "border-gray-300 dark:border-neutral-700"} ${viewOnly ? 'opacity-60 cursor-not-allowed' : ''}`}
@@ -222,7 +230,7 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
                                             onChange={(e) => {
                                                 const value = e.target.value;
                                                 setPassword(value);
-                                                setErrors((prev) => ({ ...prev, password: "" }));
+                                                setErrors((prev) => ({ ...prev, password: "", api: "" }));
                                             }}
                                             className={`w-full px-3 py-2 pr-10 border rounded-md text-sm bg-white dark:bg-neutral-800 min-h-11 outline-[var(--brand-500)] ${errors.password ? "border-red-500" : "border-gray-300 dark:border-neutral-700"}`}
                                         />
@@ -248,7 +256,7 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
                                             onChange={(e) => {
                                                 const value = e.target.value;
                                                 setConfirmPassword(value);
-                                                setErrors((prev) => ({ ...prev, confirmPassword: "" }));
+                                                setErrors((prev) => ({ ...prev, confirmPassword: "", api: "" }));
                                             }}
                                             className={`w-full px-3 py-2 pr-10 border rounded-md text-sm bg-white dark:bg-neutral-800 min-h-11 outline-[var(--brand-500)] ${errors.confirmPassword ? "border-red-500" : "border-gray-300 dark:border-neutral-700"}`}
                                         />
@@ -284,12 +292,18 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
                             </label>
                         </div>
                     </div>
+                    {errors.api && (
+                        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md p-3 mt-4">
+                            <p className="text-red-600 dark:text-red-400 text-sm font-medium">{errors.api}</p>
+                        </div>
+                    )}
                 </div>
                 {!viewOnly && (
                     <div className="flex gap-4 justify-center items-center mt-6">
                         <button
-                            className="py-2 px-4 min-h-11 min-w-50 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition duration-300 cursor-pointer outline-none"
+                            className="py-2 px-4 min-h-11 min-w-50 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition duration-300 cursor-pointer outline-none disabled:opacity-50 disabled:cursor-not-allowed"
                             onClick={validateAndSave}
+                            disabled={isLoading}
                         >
                             {user?.id ? "Update User" : "Save User"}
                         </button>

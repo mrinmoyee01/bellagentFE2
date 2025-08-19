@@ -8,7 +8,7 @@ import {
 import { toast } from "react-toastify";
 import { useDispatch } from "react-redux";
 
-import { useGetMeQuery, useUpdatePasswordMutation } from "@/store/api/authApi";
+import { useGetMeQuery, useUpdatePasswordMutation, useUpdateProfileMutation } from "@/store/api/authApi";
 import { apiSlice } from "@/store/slices/apiSlice";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 
@@ -43,6 +43,7 @@ const MyProfilePage = () => {
   const dispatch = useDispatch();
   const { data: response, isLoading, error } = useGetMeQuery();
   const [updatePassword, { isLoading: isUpdatingPassword }] = useUpdatePasswordMutation();
+  const [updateProfile, { isLoading: isUpdatingProfile }] = useUpdateProfileMutation();
   const { hasPermission } = usePermissions();
   const [activeTab, setActiveTab] = useState('overview');
   const [showPermissionsModal, setShowPermissionsModal] = useState(false);
@@ -50,7 +51,8 @@ const MyProfilePage = () => {
   const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
   const [profileForm, setProfileForm] = useState({
     fullName: '',
-    phone: ''
+    phone: '',
+    avatarUrl: ''
   });
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: '',
@@ -127,7 +129,8 @@ const MyProfilePage = () => {
   const handleEditProfile = () => {
     setProfileForm({
       fullName: user.fullName || '',
-      phone: user.phone || ''
+      phone: user.phone || '',
+      avatarUrl: user.avatarUrl || ''
     });
     setShowEditProfileModal(true);
   };
@@ -151,10 +154,57 @@ const MyProfilePage = () => {
     setShowChangePasswordModal(true);
   };
 
-  const handleSaveProfile = () => {
-    // TODO: Implement API call to update profile
-    console.log('Saving profile:', profileForm);
-    setShowEditProfileModal(false);
+  const handleAvatarUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        toast.error('Please select a valid image file');
+        return;
+      }
+      
+      // Validate file size (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error('Image size should be less than 5MB');
+        return;
+      }
+      
+      // Create a URL for preview
+      const imageUrl = URL.createObjectURL(file);
+      setProfileForm(prev => ({ ...prev, avatarUrl: imageUrl }));
+      
+      // TODO: Upload to actual file storage service
+      // For now, we'll use the preview URL
+      console.log('File selected:', file);
+    }
+  };
+
+  const handleSaveProfile = async () => {
+    try {
+      const updateData: any = {};
+      
+      // Only include changed fields
+      if (profileForm.fullName !== (user.fullName || '')) {
+        updateData.fullName = profileForm.fullName;
+      }
+      if (profileForm.phone !== (user.phone || '')) {
+        updateData.phone = profileForm.phone;
+      }
+      if (profileForm.avatarUrl !== (user.avatarUrl || '') && profileForm.avatarUrl) {
+        updateData.avatarUrl = profileForm.avatarUrl;
+      }
+      
+      // Only call API if there are changes
+      if (Object.keys(updateData).length > 0) {
+        await updateProfile(updateData).unwrap();
+        toast.success('Profile updated successfully!');
+      }
+      
+      setShowEditProfileModal(false);
+    } catch (error: any) {
+      console.error('Failed to update profile:', error);
+      toast.error(error?.message || 'Failed to update profile');
+    }
   };
 
   const validatePassword = (password: string): string => {
@@ -234,18 +284,18 @@ const MyProfilePage = () => {
     }));
   };
 
-  const handleProfilePictureUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const result = e.target?.result as string;
-        setProfilePicture(result);
-        localStorage.setItem('profile_picture', result);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
+  // const handleProfilePictureUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  //   const file = event.target.files?.[0];
+  //   if (file) {
+  //     const reader = new FileReader();
+  //     reader.onload = (e) => {
+  //       const result = e.target?.result as string;
+  //       setProfilePicture(result);
+  //       localStorage.setItem('profile_picture', result);
+  //     };
+  //     reader.readAsDataURL(file);
+  //   }
+  // };
 
   // const removeProfilePicture = () => {
   //   setProfilePicture(null);
@@ -355,7 +405,7 @@ const MyProfilePage = () => {
             </div>
 
             {/* Camera overlay for upload */}
-            {hasPermission(PERMISSION_SLUGS.PROFILE.MANAGE) && (
+            {/* {hasPermission(PERMISSION_SLUGS.PROFILE.MANAGE) && (
               <>
                 <div className="absolute inset-0 bg-black bg-opacity-50 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer"
                   onClick={() => fileInputRef.current?.click()}>
@@ -369,9 +419,9 @@ const MyProfilePage = () => {
                   className="hidden"
                 />
               </>
-            )}
+            )} */}
 
-            <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-green-500 border-2 border-white dark:border-gray-800 rounded-full flex items-center justify-center">
+            <div className="absolute -bottom-0 -right-0 w-6 h-6 bg-green-500 border-2 border-white dark:border-gray-800 rounded-full flex items-center justify-center">
               <CheckCircle className="w-3 h-3 text-white" />
             </div>
           </div>
@@ -756,6 +806,47 @@ const MyProfilePage = () => {
                 Personal Information
               </h3>
               <div className="space-y-4">
+                {/* Avatar Upload */}
+                <div className="flex flex-col items-center space-y-4">
+                  <div className="relative">
+                    <div className="w-24 h-24 rounded-full overflow-hidden bg-gray-100 dark:bg-gray-800 border-4 border-white dark:border-gray-700 shadow-lg">
+                      {profileForm.avatarUrl ? (
+                        <img
+                          src={profileForm.avatarUrl}
+                          alt="Profile"
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-gray-400">
+                          <User className="w-8 h-8" />
+                        </div>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="absolute -bottom-2 -right-2 w-8 h-8 bg-brand-600 hover:bg-brand-700 text-white rounded-full flex items-center justify-center shadow-lg transition-colors"
+                    >
+                      <Camera className="w-4 h-4" />
+                    </button>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleAvatarUpload}
+                      className="hidden"
+                    />
+                  </div>
+                  <div className="text-center">
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      Click the camera icon to upload a new avatar
+                    </p>
+                    <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
+                      Max 5MB, JPG, PNG supported
+                    </p>
+                  </div>
+                </div>
+                
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Full Name
@@ -803,9 +894,13 @@ const MyProfilePage = () => {
             </button>
             <button
               onClick={handleSaveProfile}
-              className="px-6 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg transition-colors"
+              disabled={isUpdatingProfile}
+              className="px-6 py-2 bg-brand-600 hover:bg-brand-700 disabled:bg-brand-400 disabled:cursor-not-allowed text-white rounded-lg transition-colors flex items-center gap-2"
             >
-              Save Changes
+              {isUpdatingProfile && (
+                <CircularProgress size={16} className="text-white" />
+              )}
+              {isUpdatingProfile ? 'Saving...' : 'Save Changes'}
             </button>
           </div>
         </div>
