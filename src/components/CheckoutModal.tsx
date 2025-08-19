@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Loader2, X } from 'lucide-react';
+
 import { useCheckoutPlanMutation } from '@/store/api/subscriptionApi';
 
 type CheckoutModalProps = {
