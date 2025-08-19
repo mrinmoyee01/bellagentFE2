@@ -62,7 +62,7 @@ export const WebhookListenerModal: React.FC<ModalProps> = ({ open, onClose, onSu
                             value={webhookLink ?? ""}
                             readOnly
                             disabled
-                            className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none"
+                            className="w-full h-11 pl-4 pr-10 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none"
                         />
                         <button
                             type="button"

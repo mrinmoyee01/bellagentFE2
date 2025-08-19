@@ -119,7 +119,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                 >
                     <LucideMenu size={26} />
                 </button>
-                <div className="flex flex-col h-full">
+                <div className="flex flex-col h-full overflow-y-auto overflow-x-hidden">
                     {/* Logo + Search */}
                     <div className="block pb-2.75 pt-5 px-3 bg-[var(--background)] sticky top-0 z-1">
                         <div className={`flex items-center min-h-[30px] ${isActive ? 'justify-center' : 'justify-between'}`}>
@@ -173,7 +173,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                     </div>
 
                     {/* MENU */}
-                    <div className="flex flex-col flex-1 overflow-y-auto overflow-x-hidden mb-2.75">
+                    <div className="flex flex-col flex-1 overflow-y-auto overflow-x-hidden mb-2.75 min-h-[82px]">
                         <div className="px-2.75 flex flex-col flex-1">
                             <div className="flex-1 space-y-0.5">
                                 {filteredMenuList.length > 0 ? (

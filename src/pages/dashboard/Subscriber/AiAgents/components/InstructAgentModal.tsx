@@ -30,8 +30,8 @@ const instructSchema = z.object({
         .regex(/^\d*\.?\d+$/, "Must be a number")
         .refine((s) => {
             const n = parseFloat(s);
-            return !isNaN(n) && n >= 0 && n <= 1;
-        }, "Must be between 0 and 1"),
+            return !isNaN(n) && n >= 0.3 && n <= 0.95;
+        }, "Must be between 0.3 and 0.95"),
     level1: z.string().optional(),
     level2: z.string().optional(),
     level3: z.string().optional(),
@@ -51,6 +51,8 @@ const promptPart2 = `reply to the user.
 Hi,
 Thanks for reaching out! [Contextual answer here. (AI generated)]
 Let me know if you have any more questions!`;
+
+const toolTip = `Define criteria for escalation Level, with a tracking tag for future reference.`;
 
 export default function InstructAgentModal({ open, onClose, onSubmit, initialData }: ModalProps) {
     const [submitting, setSubmitting] = useState(false);
@@ -106,7 +108,7 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
         }
         });
 
-    const randomTooltip = (level: number) => `This is some random tip for Level ${level}.`;
+
 
     return (
         <Dialog
@@ -154,7 +156,7 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
                                 label={
                                     <div className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-white font-medium mb-1">
                                         <span>Level 1</span>
-                                        <Tooltip title={randomTooltip(1)}>
+                                        <Tooltip title={toolTip}>
                                             <Info size={16} />
                                         </Tooltip>
                                     </div>
@@ -185,7 +187,7 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
                                 label={
                                     <div className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-white font-medium mb-1">
                                         <span>Level 2</span>
-                                        <Tooltip title={randomTooltip(2)}>
+                                        <Tooltip title={toolTip}>
                                             <Info size={16} />
                                         </Tooltip>
                                     </div>
@@ -216,7 +218,7 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
                                 label={
                                     <div className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-white font-medium mb-1">
                                         <span>Level 3</span>
-                                        <Tooltip title={randomTooltip(3)}>
+                                        <Tooltip title={toolTip}>
                                             <Info size={16} />
                                         </Tooltip>
                                     </div>

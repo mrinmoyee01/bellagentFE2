@@ -20,12 +20,12 @@ const AiAgentRunsCards3: React.FC = () => {
 
     return (
         <>
-            <div className="flex flex-wrap -m-4">
+            <div className="flex flex-wrap -m-2 lg:-m-4">
                 {nodes && nodes.length > 0 ? (
                     nodes.map((node, idx) => (
-                        <div key={idx} className="flex flex-col w-1/3 p-4">
-                            <div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-5.5">
-                                <div className="flex items-start">
+                        <div key={idx} className="flex flex-col w-full sm:w-1/2 xl:w-1/3 p-2 lg:p-4">
+                            <div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-3 md:p-5.5">
+                                <div className="flex gap-2 md:flex-col lg:flex-row items-start">
                                     <div className="d-inline-block relative min-w-10.5 h-10.5">
                                         <div className="d-block w-full h-full rounded-full border border-1 border-gray-200 overflow-hidden">
                                             <img src={node.agent.profilePic ?? "/images/dummy/user-2.png"} alt="" className="w-full h-full object-cover object-top object-center" />
@@ -33,9 +33,9 @@ const AiAgentRunsCards3: React.FC = () => {
                                     </div>
                                     <div className="flex w-full flex-nowrap items-start relative">
                                         <div className="inline-flex flex-col pl-2 pr-2 gap-1">
-                                            <span className="text-gray-900 dark:text-white text-lg font-semibold">{node.agent.name}</span>
-                                            <span className="text-gray-600 dark:text-gray-300 text-sm">{`Run Id: ${node.id}`}</span>
-                                            <span className="text-success-700 text-sm font-semibold">{node.agent.name}</span>
+                                            <span className="text-gray-900 dark:text-white text-md xl:text-lg font-semibold">{node.agent.name}</span>
+                                            <span className="text-gray-600 dark:text-gray-300 text-[13px] md:text-sm">{`Run Id: ${node.id}`}</span>
+                                            <span className="text-success-700 text-[13px] md:text-sm font-semibold">{node.agent.name}</span>
                                         </div>
                                         <div className='ml-auto'>
                                             <span
@@ -63,9 +63,8 @@ const AiAgentRunsCards3: React.FC = () => {
                                     </div>
                                 </div>
                                 <div className="flex items-start gap-2 mt-4">
-                                    <span className="text-gray-600 dark:text-white text-sm text-center bg-gray-100 dark:bg-gray-600 rounded rounded-full px-3 py-2.5 flex-1"> {new Date(node.createdAt).toLocaleString()}</span>
-                                    <span
-                                        className={`text-sm text-center  rounded rounded-full px-3 py-2.5 flex-1 ${node.agent.isPublished ? 'bg-success-100 dark:bg-[var(--success-200)] text-success-700 dark:text-[var(--success-900)]' : 'bg-gray-100 dark:bg-gray-600 text-gray-600 dark:text-white'}`}>{node.agent.isPublished ? 'Active' : 'Inactive'}</span>
+                                    <span className="text-gray-600 dark:text-white text-[13px] text-center bg-gray-100 dark:bg-gray-600 rounded rounded-full px-2 py-2 flex-1"> {new Date(node.createdAt).toLocaleString()}</span>
+                                    <span className={`text-[13px] text-center rounded rounded-full px-2 py-2 flex-1 ${node.agent.isPublished ? 'bg-success-100 dark:bg-[var(--success-200)] text-success-700 dark:text-[var(--success-900)]' : 'bg-gray-100 dark:bg-gray-600 text-gray-600 dark:text-white'}`}>{node.agent.isPublished ? 'Active' : 'Inactive'}</span>
                                 </div>
                                 <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
                                 <div className="flex items-center gap-2">

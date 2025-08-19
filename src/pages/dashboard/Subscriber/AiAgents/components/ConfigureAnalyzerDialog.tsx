@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Dialog, DialogContent, Tooltip } from "@mui/material";
 import { useForm, Controller, type Resolver, type SubmitHandler } from "react-hook-form";
 import { z } from "zod";
@@ -6,7 +6,17 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useGetIndustriesQuery } from "@/store/api/masterDataApi";
 import { useGetIndustryDefaultsByIndustryQuery } from "@/store/api/industryDefaultsApi";
+import { getUserFriendlyName } from "@/helpers/utils";
 
+// --- helpers for upload normalization ---
+const asFirstFile = (files: unknown): File | undefined => {
+    if (!files) return undefined;
+    if (files instanceof FileList) return files[0] ?? undefined;
+    if (Array.isArray(files)) return files.find((f): f is File => f instanceof File);
+    const maybe0 = (files as any)[0];
+    return maybe0 instanceof File ? maybe0 : undefined;
+};
+// --- schema ---
 const configureAnalyzerSchema = z.object({
     industry: z.string().nonempty("Industry is required"),
     icpQuestions: z.string().nonempty("At least one ICP question is required"),
@@ -15,6 +25,7 @@ const configureAnalyzerSchema = z.object({
     qualificationStatus: z.string().nonempty("Qualification Status must not be empty"),
     negativeScenarios: z.string().nonempty("Negative scenarios must not be empty"),
     knowledgeSource: z.string().nonempty("Knowledge source must not be empty"),
+    knowledgeSourceFile: z.string().optional(),
     confidenceThreshold: z.preprocess((val) => {
         if (typeof val === "string") return parseFloat(val);
         return val;
@@ -22,27 +33,41 @@ const configureAnalyzerSchema = z.object({
     upload: z
         .any()
         .optional()
-        .refine((files) => {
-            if (!files || files.length === 0) return true;
-            const file = files[0];
-            const ext = file.name.split(".").pop()?.toLowerCase();
-            return ["pdf", "xls", "xlsx", "csv", "doc", "docx", "txt"].includes(ext!);
+        // normalize to [File] | undefined
+        .transform((v) => {
+            const f = asFirstFile(v);
+            return f ? [f] : undefined;
+        })
+        .refine((arr) => {
+            if (!arr || arr.length === 0) return true;
+            const name = arr[0]?.name;
+            if (!name) return true; // treat as "no file"
+            const ext = name.split(".").pop()?.toLowerCase();
+            return ["pdf", "xls", "xlsx", "csv", "doc", "docx", "txt"].includes(ext || "");
         }, "Only PDF, XLS, XLSX, CSV, DOC, DOCX, TXT files are allowed")
-        .refine((files) => {
-            if (!files || files.length === 0) return true;
-            return files[0].size <= 5 * 1024 * 1024;
+        .refine((arr) => {
+            if (!arr || arr.length === 0) return true;
+            const size = arr[0]?.size;
+            if (typeof size !== "number") return true;
+            return size <= 5 * 1024 * 1024;
         }, "Max file size is 5MB"),
 });
-type FormValues = z.infer<typeof configureAnalyzerSchema>;
-const resolver = zodResolver(configureAnalyzerSchema) as Resolver<FormValues>;
+// type FormValues = z.infer<typeof configureAnalyzerSchema>;
+type FormValues = Omit<z.infer<typeof configureAnalyzerSchema>, "upload"> & {
+    upload?: File[];
+};
+const resolver: Resolver<FormValues> = zodResolver(configureAnalyzerSchema) as any;
+// const resolver = zodResolver(configureAnalyzerSchema) as Resolver<FormValues>;
 
+// --- props ---
 export interface ConfigureAnalyzerDialogProps {
     open: boolean;
     onClose: () => void;
-    onSubmit: (prompt: string, formData: FormValues) => void;
-    initialData?: FormValues;
+    onSubmit: (prompt: string, formData: FormValues) => void | Promise<void>;
+    initialData?: FormValues; // allow extra field for URL
 }
 
+// --- static text ---
 const firstLine =
     "You are a Sales Expert tasked with qualifying inbound sales leads based on the selected industry, Ideal Customer Profile (ICP), positive and negative scenarios, and an additional knowledge source provided to assist with conversation management. Your goal is to engage with the lead, ask 6-8 qualifying questions, and evaluate whether they are a good fit for your product or service.";
 const knowledgeSrcTxt =
@@ -58,22 +83,25 @@ const postConversionEvaluation1_1 = `Provide a qualification status`;
 const postConversionEvaluation1_2 = `based on the lead's responses and your evaluation.`;
 const postConversionEvaluation2 = `Share the confidence score (0-100) and provide a brief summary explaining the reasoning behind your qualification decision."`;
 
-export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = ({ open, onClose, onSubmit, initialData }) => {
-    // fetch all industries
+const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = ({ open, onClose, onSubmit, initialData }) => {
+    // local submit spinner (separate from RHF state)
     const [isSubmitting, setIsSubmitting] = useState(false);
+
+    // industries
     const { data: industries = [] } = useGetIndustriesQuery();
     const isEdit = location.pathname.includes("/edit");
-    // init form
+
+    // form
     const {
         control,
         handleSubmit,
         watch,
         setValue,
         reset,
-        // formState: { errors },
+        formState: { isValid, isSubmitting: formSubmitting },
     } = useForm<FormValues>({
-        // resolver: zodResolver(configureAnalyzerSchema),
         resolver,
+        mode: "onChange",
         defaultValues: {
             industry: "",
             icpQuestions: "",
@@ -87,17 +115,17 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
         },
     });
 
-    const uploadedFile = watch("upload")?.[0];
+    const uploadedFile = watch("upload")?.[0] as File | undefined;
     const selectedIndustryId = watch("industry");
 
-    // fetch defaults for selected industry
+    // defaults for a selected industry
     const { data: defaults, isError: errorDefaults } = useGetIndustryDefaultsByIndustryQuery(selectedIndustryId, {
-        skip: !selectedIndustryId, // skip until an industry is chosen
+        skip: !selectedIndustryId,
     });
 
-    // when defaults arrive, populate the form
     useEffect(() => {
-        // If no industry selected OR API returned "not found", clear all four fields
+        if (!!initialData && isEdit && initialData.industry === selectedIndustryId) return
+
         if (!selectedIndustryId || errorDefaults) {
             setValue("icpQuestions", "");
             setValue("icpCriteria", "");
@@ -106,26 +134,37 @@ export const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = (
             return;
         }
 
-        // Otherwise if we have valid defaults, populate them
         if (defaults) {
-            setValue("icpQuestions", defaults.icpQuestions.join("\n"));
-            setValue("icpCriteria", defaults.icpProfile.join("\n"));
-            setValue("positiveScenarios", defaults.positiveScenarios.join("\n"));
-            setValue("negativeScenarios", defaults.negativeScenarios.join("\n"));
+            setValue("icpQuestions", (defaults.icpQuestions ?? []).join("\n"));
+            setValue("icpCriteria", (defaults.icpProfile ?? []).join("\n"));
+            setValue("positiveScenarios", (defaults.positiveScenarios ?? []).join("\n"));
+            setValue("negativeScenarios", (defaults.negativeScenarios ?? []).join("\n"));
         }
-    }, [selectedIndustryId, defaults, errorDefaults, setValue]);
+    }, [selectedIndustryId, defaults, errorDefaults, isEdit, initialData]);
 
+    // when dialog opens with initialData, reset + clear upload
     useEffect(() => {
         if (initialData && open) {
             reset(initialData);
+            setValue("upload", undefined as any, { shouldValidate: false, shouldDirty: false });
         }
-    }, [initialData, open, reset]);
+    }, [initialData, open, reset,]);
 
+    // existing file name from API url
+    const existingFileName = useMemo(
+        () => getUserFriendlyName((initialData as any)?.knowledgeSourceFile),
+        [initialData]
+    );
+
+    const displayedFileName = uploadedFile?.name || existingFileName;
+
+    // submit
     const onFormSubmit: SubmitHandler<FormValues> = async (formData) => {
         setIsSubmitting(true);
-        const industryName = industries.find((ind) => ind.id === formData.industry)?.name || formData.industry;
+        try {
+            const industryName = industries.find((ind: any) => ind.id === formData.industry)?.name || formData.industry;
 
-        const prompt = `${firstLine}
+            const prompt = `${firstLine}
 
 Industry: 
 ${industryName}
@@ -161,8 +200,15 @@ ${postConversionEvaluation1_1} ${formData.qualificationStatus} ${postConversionE
 ${postConversionEvaluation2}
 `;
 
-        await onSubmit(prompt, formData);
-        setIsSubmitting(false);
+            // await onSubmit(prompt, formData);
+            const payload: FormValues = { ...formData };
+            if (!payload.upload || payload.upload.length === 0) {
+                delete (payload as any).upload;
+            }
+            await onSubmit(prompt, payload);
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (
@@ -174,19 +220,23 @@ ${postConversionEvaluation2}
                             Instruct your Agent
                         </h2>
                     </div>
+
                     <label htmlFor="prompt" className="block text-sm text-gray-700 dark:text-white font-medium mb-2 mr-3">
                         Prompt:
-                    </label>{" "}
+                    </label>
+
                     <form onSubmit={handleSubmit(onFormSubmit)} className="border border-gray-300 dark:border-[#BABABA] rounded-md p-4">
                         <div className="max-h-[calc(100vh-320px)] overflow-auto">
                             {/* Prompt description */}
-                            <div className="text-dark dark:text-white text-[15px] leading-[24px] font-semibold mb-8">{firstLine}</div>
+                            <div className="text-dark dark:text-white text-[15px] leading-[24px] font-semibold mb-8">
+                                {firstLine}
+                            </div>
 
                             {/* Industry */}
                             <div className="flex items-center mb-4">
                                 <label htmlFor="industry" className="block text-sm text-gray-700 dark:text-white font-medium mb-2 mr-3">
                                     Industry:
-                                </label>{" "}
+                                </label>
                                 <Controller
                                     name="industry"
                                     control={control}
@@ -195,8 +245,6 @@ ${postConversionEvaluation2}
                                             {...field}
                                             disabled={!!isEdit}
                                             id="industry"
-                                            // className="h-8 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-
                                             className={
                                                 "h-8 px-1.5 py-1.5 text-[14px] border rounded-md " +
                                                 (isEdit
@@ -206,7 +254,7 @@ ${postConversionEvaluation2}
                                             }
                                         >
                                             <option value="">Select</option>
-                                            {industries.map((ind) => (
+                                            {industries.map((ind: any) => (
                                                 <option key={ind.id} value={ind.id}>
                                                     {ind.name}
                                                 </option>
@@ -297,34 +345,43 @@ ${postConversionEvaluation2}
                             <div className="flex flex-wrap items-center mb-4">
                                 <label htmlFor="upload" className="block text-sm text-gray-700 dark:text-white font-medium mb-2 mr-3">
                                     Knowledge Source:
-                                </label>{" "}
+                                </label>
                                 <Controller
                                     name="upload"
                                     control={control}
                                     render={({ field }) =>
-                                        !uploadedFile ? (
-                                            <Tooltip title="Upload your file" placement="top" arrow>
-                                                <label className="inline-flex gap-1.25 relative overflow-hidden mb-2 text-brand-600 text-sm font-semibold">
-                                                    <input
-                                                        type="file"
-                                                        id="upload"
-                                                        accept=".pdf,.xls,.xlsx,.csv,.doc,.docx,.txt"
-                                                        onChange={(e) => field.onChange(e.target.files)}
-                                                        className="absolute cursor-pointer bottom-0 right-0 w-100 h-100 opacity-0"
-                                                    />
-                                                    <img src="/images/icons/border-plus-icon.svg" alt="" className="w-5 h-auto" />
-                                                </label>
-                                            </Tooltip>
+                                        !displayedFileName ? (
+                                            <>
+                                                <Tooltip title="Upload your file" placement="top" arrow>
+                                                    <label className="inline-flex gap-1.25 relative overflow-hidden mb-2 text-brand-600 text-sm font-semibold">
+                                                        <input
+                                                            type="file"
+                                                            id="upload"
+                                                            accept=".pdf,xls,xlsx,csv,doc,docx,txt"
+                                                            onChange={(e) => field.onChange(e.target.files)}
+                                                            className="absolute cursor-pointer bottom-0 right-0 w-100 h-100 opacity-0"
+                                                        />
+                                                        <img src="/images/icons/border-plus-icon.svg" alt="" className="w-5 h-auto" />
+                                                    </label>
+                                                </Tooltip>
+                                                {existingFileName && (
+                                                    <span className="inline-flex items-center text-gray-700 dark:text-gray-200 text-sm font-medium mb-2 ml-2">
+                                                        <span className="truncate max-w-[22rem]">{existingFileName}</span>
+                                                    </span>
+                                                )}
+                                            </>
                                         ) : (
                                             <span className="inline-flex items-center text-brand-600 dark:text-[var(--brand-400)] text-sm font-medium mb-2">
-                                                <span className="truncate max-w-[calc(100%-26px)]">{uploadedFile.name} </span>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => field.onChange(undefined)}
-                                                    className="inline-flex justify-center items-center cursor-pointer dark:bg-gray-700 hover:bg-[var(--error-100)]/50 p-1.5 rounded-full ml-1"
-                                                >
-                                                    <img src="/images/icons/delete-icon-2.svg" alt="" className="w-4 h-auto" />
-                                                </button>
+                                                <span className="truncate max-w-[calc(100%-26px)]">{displayedFileName}</span>
+                                                {uploadedFile && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => field.onChange(undefined)}
+                                                        className="inline-flex justify-center items-center cursor-pointer dark:bg-gray-700 hover:bg-[var(--error-100)]/50 p-1.5 rounded-full ml-1"
+                                                    >
+                                                        <img src="/images/icons/delete-icon-2.svg" alt="" className="w-4 h-auto" />
+                                                    </button>
+                                                )}
                                             </span>
                                         )
                                     }
@@ -376,6 +433,7 @@ ${postConversionEvaluation2}
                                 <p className="text-dark dark:text-white text-[14px] leading-[21px] mt-1"> {instruction5} </p>
                             </div>
 
+                            {/* Post-Conversation Evaluation */}
                             <div className="mb-4 p-4 bg-gray-200/60 dark:bg-gray-600 rounded-[8px]">
                                 <h4 className="text-dark dark:text-white text-[18px] leading-[26px] font-semibold">Post-Conversation Evaluation:</h4>
                                 <p className="text-dark dark:text-white text-[14px] leading-[21px] mt-1">
@@ -402,10 +460,10 @@ ${postConversionEvaluation2}
                         <div className="flex items-center justify-center mt-10">
                             <button
                                 type="submit"
-                                disabled={isSubmitting}
+                                disabled={isSubmitting || !isValid || formSubmitting}
                                 className="inline-flex items-center justify-center py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none min-w-25 sm:min-w-50"
                             >
-                                {isSubmitting ? "Saving" : "Save"}
+                                {isSubmitting ? "Saving..." : "Save"}
                             </button>
                         </div>
                     </form>
@@ -414,3 +472,5 @@ ${postConversionEvaluation2}
         </Dialog>
     );
 };
+
+export default ConfigureAnalyzerDialog;

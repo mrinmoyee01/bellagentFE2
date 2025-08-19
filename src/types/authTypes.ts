@@ -31,6 +31,46 @@ export interface iUser {
     avatarUrl?: string
 }
 
+export interface iProfileUser {
+    id: string;
+    userId: string;
+    stripeCustomerId: null;
+    aiTask: {
+        id: string;
+        name: string;
+        description: string;
+        isActive: boolean;
+        createdAt: string;
+        updatedAt: string;
+    };
+    industry: {
+        id: string;
+        name: string;
+        description: string;
+        isActive: boolean;
+        createdAt: string;
+        updatedAt: string;
+    };
+    jobCategory: {
+        id: string;
+        name: string;
+        description: string;
+        isActive: boolean;
+        createdAt: string;
+        updatedAt: string;
+    };
+    jobRole: {
+        id: string;
+        name: string;
+        description: string;
+        isActive: boolean;
+        createdAt: string;
+        updatedAt: string;
+    };
+    createdAt: string;
+    updatedAt: string;
+}
+
 export interface iUserProfile {
     id: string;
     aiTask?: iAiTask;

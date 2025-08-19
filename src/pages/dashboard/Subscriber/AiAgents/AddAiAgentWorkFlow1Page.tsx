@@ -18,7 +18,7 @@ import { pagePaths } from "@/configs/pagePaths";
 import { WhatsAppLoginDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/WhatsAppLoginDialog.tsx";
 import { AutomateCrmDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateCrmDialog";
 import { QualifiedDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/QualifiedDialog.tsx";
-import { ConfigureAnalyzerDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/ConfigureAnalyzerDialog.tsx";
+import ConfigureAnalyzerDialog from "@/pages/dashboard/Subscriber/AiAgents/components/ConfigureAnalyzerDialog.tsx";
 import { AutomateRecordDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateRecordDialog.tsx";
 import { DagEngineCore } from "@/pages/dashboard/Subscriber/AiAgents/components/DagEngineCore.tsx";
 import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
@@ -107,25 +107,7 @@ const AddAiAgentWorkFlow1Page = () => {
         mapCrmData: false,
     });
 
-    // const [completedModals, setCompletedModals] = useState<{ [K in ModalTypes]: boolean }>({
-    //     PASTE_LINK: false,
-    //     MANNUAL_ENTRY: false,
-    //     UPLOAD_GOOGLE_SHEET: false,
-    //     CONNECT_CRM: false,
-    //     USE_CASE: false,
 
-    //     PREVIEW_LEADS: false,
-    //     COMPANY_PROFILE_FIELDS: false,
-    //     CANDIDATE_PROFILE_FIELDS: false,
-
-    //     COMPANY_LIST_TABLE_WITH_DETAILS: false,
-    //     GENERATE_PROMPT: false,
-    //     SCORING_WITH_AI: false,
-
-    //     SYNC_CRM: false,
-    //     MAP_WITH_CRM: false,
-    //     PROGRESS_LOADER: false,
-    // });
 
     const nodeStatusRef = useRef(nodeStatus);
 
@@ -275,12 +257,39 @@ const AddAiAgentWorkFlow1Page = () => {
                             } else {
                                 await createAgentNode(nodePayload).unwrap();
                             }
-                            await getAllNodes();
+                            await getAllNodes().unwrap();
                             handleDialogSubmit("inputChannel");
                             setSelectedChannel(selectedChannel || channelKey || "");
                         } catch (err) {
                             console.error("❌ Failed to create agent node:", err);
                         }
+                    } else {
+                        try {
+                            await updateAllNodes();
+                        } catch (err) {
+                            console.error("❌ Failed to reset agent node after disconnect:", err);
+                        }
+                        // UI state reset
+                        setSelectedChannel("");
+                        setNodeStatus((prev) => ({
+                            ...prev,
+                            inputChannel: false,
+                            configure: false,
+                            crm: false,
+                            qualified: false,
+                            deployment: false,
+                            mapCrmData: false,
+                        }));
+                        setDialogStates((prev) => ({
+                            ...prev,
+                            inputChannel: false,
+                            configure: false,
+                            crm: false,
+                            record: false,
+                            qualified: false,
+                            deployment: false,
+                            mapCrmData: false,
+                        }));
                     }
                 } catch (err) {
                     console.error("Failed to fetch Gmail config:", err);
@@ -298,14 +307,9 @@ const AddAiAgentWorkFlow1Page = () => {
     };
 
     const handleStart = () => {
-        const allDone = Object.values(nodeStatus).every(Boolean);
-        if (!selectedChannel) setChannelError("Please select a connector channel before proceeding.");
-
-        if (!allDone || !selectedChannel) {
-            return;
-        }
-        setChannelError(null);
-        navigate(`${pagePaths.aiAgent.addDeployment(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
+        if (nodeStatusRef.current.qualified) {
+            navigate(`${pagePaths.aiAgent.addDeployment3(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
+        } else toast.warning("Please complete all the Nodes.");
     };
 
     const loadChannels = async () => {
@@ -363,11 +367,7 @@ const AddAiAgentWorkFlow1Page = () => {
     }, []);
 
     useEffect(() => {
-        if (loading || hasRunIntro.current) return;
-
-        const alreadySeen = localStorage.getItem("intro_seen");
-        if (alreadySeen) return;
-
+        if (loading || hasRunIntro.current || isEdit) return;
         hasRunIntro.current = true;
 
         // Inject MUI-style overrides
@@ -520,14 +520,13 @@ const AddAiAgentWorkFlow1Page = () => {
 
         const timeout = setTimeout(() => {
             intro.start();
-            localStorage.setItem("intro_seen", "true");
         }, 300);
 
         return () => {
             clearTimeout(timeout);
             document.head.removeChild(style);
         };
-    }, [loading]);
+    }, [loading, isEdit]);
 
     useEffect(() => {
         if (!allAgentNodes?.length) return;
@@ -562,7 +561,13 @@ const AddAiAgentWorkFlow1Page = () => {
             switch (apiNode.nodeCatalog.key) {
                 case "ai_qualify":
                     if (nd.updatedPrompt) setUpdatedPrompt(nd.updatedPrompt);
-                    if (nd.formData) setFormDataNode2(nd.formData);
+                    if (nd.formData) {
+                        setFormDataNode2({
+                            ...nd.formData,
+                            knowledgeSourceFile:
+                                nd.formData.knowledgeSourceFile ?? (apiNode.config as any)?.knowledgeSourceFile
+                        });
+                    }
                     break;
 
                 case "calendly_booking":
@@ -585,6 +590,39 @@ const AddAiAgentWorkFlow1Page = () => {
         });
     }, [allAgentNodes]);
 
+    const updateAllNodes = async () => {
+        try {
+            const refetched = await getAllNodes().unwrap();
+            const latestNodes = (refetched ?? allAgentNodes ?? []);
+
+            const updates = latestNodes
+                .map(async (n) => {
+                    const key = n.nodeCatalog.key as string;
+                    const order = (n.nodeOrder ?? undefined) as number | undefined;
+
+                    const changes = {
+                        templateId,
+                        agentId: id!,
+                        nodeCatalogKey: key,
+                        nodeOrder: order,
+                        isActive: false,
+                        config: {
+                            nodeData: {
+                                completedModal: [],
+                                completedNodeId: undefined,
+                            },
+                        },
+                    };
+                    return updateAgentNode({ id: n.id, changes }).unwrap();
+                });
+
+            await Promise.all(updates);
+            await (getAllNodes as any)().unwrap?.();
+        } catch (err) {
+            console.error("❌ Failed to persist pending state for all nodes:", err);
+        }
+    };
+
     return (
         <ReactFlowProvider>
             <div className="flex items-center pb-5">
@@ -602,7 +640,7 @@ const AddAiAgentWorkFlow1Page = () => {
             ) : (
                 <div className="min-h-full w-full bg-[#F5F5F5] dark:bg-[#1e1e1e] relative">
                     {/* Absolute positioned top-right button + error */}
-                    <div className="absolute top-8 right-8 z-10 flex flex-col items-end space-y-2">
+                    <div className="absolute top-3 right-3 sm:top-4 sm:right-4 md:top-8 md:right-8 z-10 flex flex-col items-end space-y-2">
                         <button
                             onClick={handleStart}
                             type="button"
@@ -633,27 +671,29 @@ const AddAiAgentWorkFlow1Page = () => {
                 onClose={() => setDialogStates((d) => ({ ...d, configure: false }))}
                 onSubmit={async (prompt, formData) => {
                     try {
-                        let fileUrl: string | undefined;
+                        let fileUrl: string | undefined = formData.knowledgeSourceFile
                         if (formData.upload?.length) {
-                            const file: File = formData.upload[0];
-                            const baseName = file.name.replace(/\.[^.]+$/, "");
-                            const ext = file.name.split(".").pop()!;
+                            const file: File | undefined = formData.upload?.[0];
+                            if (file) {
+                                const baseName = file.name.replace(/\.[^.]+$/, "");
+                                const ext = file.name.split(".").pop()!;
 
-                            const {
-                                data: { presignedUrl, publicUrl },
-                            } = await getUploadUrl({
-                                filename_frontend: baseName,
-                                extension: ext,
-                            }).unwrap();
+                                const {
+                                    data: { presignedUrl, publicUrl },
+                                } = await getUploadUrl({
+                                    filename_frontend: baseName,
+                                    extension: ext,
+                                }).unwrap();
 
-                            const uploadRes = await fetch(presignedUrl, {
-                                method: "PUT",
-                                headers: { "Content-Type": file.type },
-                                body: file,
-                            });
-                            if (!uploadRes.ok) throw new Error("File upload failed");
+                                const uploadRes = await fetch(presignedUrl, {
+                                    method: "PUT",
+                                    headers: { "Content-Type": file.type },
+                                    body: file,
+                                });
+                                if (!uploadRes.ok) throw new Error("File upload failed");
 
-                            fileUrl = publicUrl; // S3 public URL
+                                fileUrl = publicUrl; // S3 public URL
+                            }
                         }
                         const nodePayload = {
                             templateId,

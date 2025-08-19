@@ -81,27 +81,13 @@ const AiAgentConversationListPage: React.FC = () => {
                 <Table>
                     <TableHead>
                         <TableRow>
-                            <TableCell>
-                                <strong>ID</strong>
-                            </TableCell>
-                            <TableCell>
-                                <strong>Sender</strong>
-                            </TableCell>
-                            <TableCell>
-                                <strong>User Name</strong>
-                            </TableCell>
-                            <TableCell>
-                                <strong>Status</strong>
-                            </TableCell>
-                            <TableCell>
-                                <strong>Transfered To Human</strong>
-                            </TableCell>
-                            <TableCell>
-                                <strong>Created At</strong>
-                            </TableCell>
-                            <TableCell align="right">
-                                <strong>Action</strong>
-                            </TableCell>
+                            <TableCell>ID</TableCell>
+                            <TableCell>Sender</TableCell>
+                            <TableCell className="whitespace-nowrap">User Name</TableCell>
+                            <TableCell>Status</TableCell>
+                            <TableCell className="whitespace-nowrap">Transfered To Human</TableCell>
+                            <TableCell className="whitespace-nowrap">Created At</TableCell>
+                            <TableCell align="right">Action</TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>

@@ -40,25 +40,25 @@ const AiAgentRunNodesCards3: React.FC = () => {
     }
 
     return (
-        <Box p={3}>
-            <div className='flex flex-wrap -m-4'>
+        <Box >
+            <div className='flex flex-wrap -m-2 lg:-m-4'>
                 {runs.map((run, idx) => (
-                    <div key={idx} className='flex flex-col w-1/3 p-4'>
-                        <div className="h-full flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-5.5">
+                    <div key={idx} className='flex flex-col w-full sm:w-1/2 xl:w-1/3 p-2 lg:p-4'>
+                        <div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-3 md:p-5.5">
                             <div className="inline-flex flex-col gap-1">
                                 <div
-                                    className='text-gray-900 dark:text-white text-lg font-semibold text-wrap-force'>
+                                    className='text-gray-900 dark:text-white text-md xl:text-lg font-semibold text-wrap-force'>
                                     {run.nodeKey}
                                 </div>
                                 <div className='text-success-700 text-sm font-semibold'>
                                     Status: {run.status}
                                 </div>
                             </div>
-                            {run.errorMessage && (
+                            {/* {run.errorMessage && (
                                 <Typography variant="body2" color="error">
                                     Error: {run.errorMessage}
                                 </Typography>
-                            )}
+                            )} */}
                             <Box mt={2}>
                                 <LinearProgress variant="determinate" value={run.percentage} className='rounded-xl' />
                                 <div className='text-sm font-medium text-gray-800 dark:text-white'>

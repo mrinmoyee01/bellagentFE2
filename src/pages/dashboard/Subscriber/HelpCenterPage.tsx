@@ -165,8 +165,10 @@ const HelpCenterPage = () => {
               helps.map((help, index) => (
                 <TableRow key={help.id}>
                   <TableCell>{index + 1}</TableCell>
-                  <TableCell>{help.id}</TableCell>
-                  <TableCell>{help.subject}</TableCell>
+                  <TableCell>
+                    <span className="block min-w-[160px]">{help.id}</span>
+                  </TableCell>
+                  <TableCell><span className="block min-w-[160px]">{help.subject}</span></TableCell>
                   <TableCell>
                     <Chip
                       label={help.status === 'inprogress' ? 'In Progress' : help.status.charAt(0).toUpperCase() + help.status.slice(1)}
@@ -174,7 +176,7 @@ const HelpCenterPage = () => {
                       color={STATUS_BADGE_STYLES[help.status]}
                     />
                   </TableCell>
-                  <TableCell>{formatDate(help.createdAt)}</TableCell>
+                  <TableCell className="whitespace-nowrap">{formatDate(help.createdAt)}</TableCell>
                   <TableCell>
                     <button
                       className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
