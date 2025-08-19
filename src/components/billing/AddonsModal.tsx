@@ -51,12 +51,12 @@ export default function AddonsModal({ open, onClose }: AddonsModalProps) {
     const handleProceed = async () => {
         if (!selectedAddon) return;
         try {
-            const origin = envConfig.CURRENT_URL;
+            const basePath = `${envConfig.CURRENT_URL}`
             const payload = {
                 addonKey: selectedAddon.key,
                 quantity: qty,
-                successUrl: `${origin}/billing/success`,
-                cancelUrl: `${origin}/billing/cancel`,
+                successUrl: `${basePath}/billing/success`,
+                cancelUrl: `${basePath}/billing/cancel`,
             };
             const res = await checkout(payload).unwrap();
             // Redirect to Stripe checkout

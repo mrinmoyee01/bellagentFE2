@@ -36,6 +36,14 @@ export interface CheckoutAddonResponse {
     url: string;
 }
 
+export type iUsageSummary = {
+    credits: {
+        max: number;
+        used: number;
+        remaining: number;
+    };
+};
+
 export const subscriptionApi = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
         checkoutPlan: builder.mutation<CheckoutPlanResponse, CheckoutPlanRequest>({
@@ -76,8 +84,21 @@ export const subscriptionApi = apiSlice.injectEndpoints({
                 return response.data;
             },
         }),
+
+        // NEW: fetch usage to show in header & refresh after success
+        getUsage: builder.query<iUsageSummary, void>({
+            query: () => ({
+                url: "/subscription/usage",
+                method: "GET",
+            }),
+            transformResponse: (res: ApiResponse<iUsageSummary>) => {
+                if (!res.success || !res.data) throw new Error(res.message || "Failed to fetch usage");
+                return res.data;
+            },
+            providesTags: ["SubscriptionUsage"],
+        }),
     }),
     overrideExisting: false,
 });
 
-export const { useCheckoutPlanMutation, useGetAdminAddonsQuery, useCheckoutAddonMutation } = subscriptionApi;
+export const { useCheckoutPlanMutation, useGetAdminAddonsQuery, useCheckoutAddonMutation, useGetUsageQuery } = subscriptionApi;

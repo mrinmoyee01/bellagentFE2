@@ -16,6 +16,7 @@ import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import { IconButton } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import AddonsModal from "@/components/billing/AddonsModal";
+import { useGetUsageQuery } from "@/store/api/subscriptionApi";
 
 
 interface UnifiedDashboardLayoutProps {
@@ -34,6 +35,14 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
     const [searchQuery, setSearchQuery] = useState("");
+
+    const { data: usage, isFetching: usageFetching } = useGetUsageQuery(undefined, {
+        refetchOnMountOrArgChange: true,
+    });
+
+    const used = usage?.credits?.used ?? 0;
+    const limit = usage?.credits?.max ?? 0;
+    const percent = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
 
     const filteredMenuList = useMemo(() => {
         return unifiedMenuList.filter((menuItem) => {
@@ -226,7 +235,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 
                                 <LinearProgress
                                     variant="determinate"
-                                    value={Number(100)}
+                                    value={percent}
                                     className="
                                         !h-0.75
                                         rounded-full
@@ -236,7 +245,10 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                                         [&>.MuiLinearProgress-bar]:!bg-[#5FC859]
                                     "
                                 />
-                                <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">400 / 400</span>
+                                {/* <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">400 / 400</span> */}
+                                <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">
+                                    {usageFetching ? 'Updating…' : `${used.toLocaleString()} / ${limit.toLocaleString()}`}
+                                </span>
                                 {/* Upgrade Button - Show only if user has permission */}
                                 {hasPermission(PERMISSION_SLUGS.CREDITS.MANAGE) && (
                                     <button className="w-full py-2 px-3 mt-4 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">
