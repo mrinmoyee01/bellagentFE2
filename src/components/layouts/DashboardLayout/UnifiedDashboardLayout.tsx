@@ -7,14 +7,14 @@ import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Menu as LucideMenu } from 'lucide-react';
+import { IconButton } from "@mui/material";
+import AddIcon from "@mui/icons-material/Add";
 
 import unifiedMenuList from "@/configs/menuConfig";
 import type { RootState } from "@/store/store";
 import { performLogout } from "@/store/authHelpers";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
-import { IconButton } from "@mui/material";
-import AddIcon from "@mui/icons-material/Add";
 import AddonsModal from "@/components/billing/AddonsModal";
 import { useGetUsageQuery } from "@/store/api/subscriptionApi";
 
