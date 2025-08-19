@@ -211,12 +211,17 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                         {/* Credit Usage Section - Show only if user has permission */}
                         {hasPermission(PERMISSION_SLUGS.CREDITS.VIEW) && (
                             <div className={`bg-gray-100 dark:bg-[var(--gray-800)] p-4 -mx-2.75 ${isActive ? 'hidden' : ''}`}>
-                                <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">Credit Usage </span>
-                                <Tooltip title="View Add on options" arrow>
-                                    <IconButton size="small">
-                                        <AddIcon fontSize="small" />
-                                    </IconButton>
-                                </Tooltip>
+                                <div className="flex items-center justify-between">
+                                    <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">Credit Usage </span>
+                                    <Tooltip title="View Add on options" arrow>
+                                        <IconButton size="small">
+                                            <AddIcon fontSize="small" />
+                                        </IconButton>
+                                    </Tooltip>
+                                </div>
+
+
+
                                 <LinearProgress
                                     variant="determinate"
                                     value={Number(100)}
