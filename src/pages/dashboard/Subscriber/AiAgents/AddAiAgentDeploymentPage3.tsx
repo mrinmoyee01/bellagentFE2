@@ -14,6 +14,8 @@ const AddAiAgentDeploymentPage3 = () => {
         skip: !id, // skip query if id is undefined
     });
 
+    console.log(agentInfo?.template.name )
+
     const navigate = useNavigate();
     const [publishAiAgent] = usePublishAiAgentMutation();
     const [isSuccessOpen, setIsSuccessOpen] = useState(false)
@@ -63,7 +65,12 @@ const AddAiAgentDeploymentPage3 = () => {
                             <button
                                 type="button"
                                 onClick={() => navigate(-1)}
-                                className="py-2 px-3 min-h-11 min-w-30 border border-gray-400 text-gray-600 font-semibold hover:bg-gray-300 hover:border-gray-300 hover:text-gray-800 dark:text-gray-400 rounded-[8px] transition cursor-pointer outline-none">Reset</button>
+                                className="py-2 px-3 min-h-11 min-w-30 border border-gray-400 text-gray-600 font-semibold hover:bg-gray-300 hover:border-gray-300 hover:text-gray-800 dark:text-gray-400 rounded-[8px] transition cursor-pointer outline-none"
+                                >
+                                {agentInfo?.template?.name === "LinkedIn Lead Researcher"
+                                    ? "Reset"
+                                    : "Back"}
+                                </button>
                             <button
                                 type="button"
                                 onClick={handleCreate}
