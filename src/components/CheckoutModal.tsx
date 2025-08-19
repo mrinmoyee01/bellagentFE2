@@ -30,7 +30,9 @@ export const CheckoutModal = ({
                     const result = await checkoutPlan({
                         planKey: planKey,
                         successUrl: `${window.location.origin}/dashboard?type=success`,
+                        // successUrl: `https://app-staging.bellagent.ai/dashboard?type=success`,
                         cancelUrl: `${window.location.origin}/dashboard?type=cancel`,
+                        // cancelUrl: `https://app-staging.bellagent.ai/dashboard?type=cancel`,
                         cadence: "monthly"
                     }).unwrap();
 
