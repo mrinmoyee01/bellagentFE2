@@ -9,7 +9,7 @@ const PaymentSuccessPopup: React.FC<PaymentSuccessPopupProps> = ({ onClose }) =>
     <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
       <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 w-96 text-center">
         <img
-          src="/images/icons/success-icon.svg"
+          src="/images/icons/success-icon.png"
           alt="Success"
           className="mx-auto w-16 h-16 mb-4"
         />

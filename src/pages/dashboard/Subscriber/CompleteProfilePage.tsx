@@ -507,7 +507,7 @@ export default function CompleteProfileWizard() {
                 const response = await startTrial(payload).unwrap();
                 setShowTrialPopup(false);
                 if (response?.url) {
-                window.location.href = response.url; // response URL এ redirect
+                window.location.href = response.url; // response URL redirect
                 }
             } catch (err) {
                 console.error("Trial start failed", err);
