@@ -15,6 +15,7 @@ import {
 import CloseIcon from "@mui/icons-material/Close";
 import ShoppingCartCheckoutIcon from "@mui/icons-material/ShoppingCartCheckout";
 import { useGetAdminAddonsQuery, useCheckoutAddonMutation, type iAddon } from "@/store/api/subscriptionApi";
+import { envConfig } from "@/configs/env";
 
 /**
  * AddonsModal
@@ -50,7 +51,7 @@ export default function AddonsModal({ open, onClose }: AddonsModalProps) {
     const handleProceed = async () => {
         if (!selectedAddon) return;
         try {
-            const origin = window.location.origin;
+            const origin = envConfig.CURRENT_URL;
             const payload = {
                 addonKey: selectedAddon.key,
                 quantity: qty,
@@ -62,7 +63,7 @@ export default function AddonsModal({ open, onClose }: AddonsModalProps) {
             window.location.href = res.url;
         } catch (e: any) {
             // Basic inline alert (consistent with project’s minimal toasts)
-            alert(e?.message ?? "Checkout failed");
+            console.log(e, 'Checkout failed')
         }
     };
 
