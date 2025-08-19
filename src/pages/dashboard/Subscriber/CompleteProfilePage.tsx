@@ -486,13 +486,12 @@ export default function CompleteProfileWizard() {
 
     // check plan active or not
     const { data: entitlementsResponse } = useGetEntitlementsQuery();
-    console.log(entitlementsResponse, "===>483")
     const [showTrialPopup, setShowTrialPopup] = useState(false);
     const [startTrial] = useStartTrialMutation();
 
       // page load entitlement check
         useEffect(() => {
-            if (entitlementsResponse?.planCode) {
+            if (entitlementsResponse?.planCode === 'none') {
                 setShowTrialPopup(true); // entitlement fail then show trial popup
             }
         }, [entitlementsResponse]);
@@ -502,8 +501,8 @@ export default function CompleteProfileWizard() {
                 const payload = {
                 // successUrl: `${window.location.origin}/complete-profile?type=success`,
                 // cancelUrl: `${window.location.origin}/complete-profile?type=cancel`,
-                successUrl: 'https://app-staging.bellagent.ai/complete-profile?type=success',
-                cancelUrl: `https://app-staging.bellagent.ai/complete-profile?type=cancel`,
+                successUrl: 'https://app-staging.bellagent.ai/dashboard?type=trialSuccess',
+                cancelUrl: `https://app-staging.bellagent.ai/dashboard?type=trialCancel`,
                 };
                 const response = await startTrial(payload).unwrap();
                 setShowTrialPopup(false);

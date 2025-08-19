@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
@@ -14,6 +14,7 @@ const AdminDashboardPage = lazy(() => import("@/pages/dashboard/Admin/AdminDashb
 const SubscriberDashboardPage = lazy(() => import("@/pages/dashboard/Subscriber/SubscriberDashboardPage"));
 
 const UnifiedDashboardPage = () => {
+    const navigate = useNavigate();
     const { hasPermission } = usePermissions();
     const [searchParams] = useSearchParams();
     const user = useSelector((state: RootState) => state.auth.user);
@@ -28,6 +29,16 @@ const UnifiedDashboardPage = () => {
     
     const planParam = searchParams.get('plan');
     const typeParam = searchParams.get('type');
+    
+    // Handle trial part
+    useEffect(() => {
+        if (typeParam === 'trialSuccess') {
+            // Redirect to complete-profile with success query
+            navigate('/complete-profile?type=success', { replace: true });
+        } else if (typeParam === 'trialCancel') {
+            navigate('/complete-profile?type=cancel', { replace: true });
+        }
+    }, [typeParam, navigate]);
 
     // Handle plan parameter for subscribers only
     useEffect(() => {
