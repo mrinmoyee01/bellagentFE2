@@ -15,6 +15,7 @@ import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import { IconButton } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
+import AddonsModal from "@/components/billing/AddonsModal";
 
 
 interface UnifiedDashboardLayoutProps {
@@ -29,6 +30,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
     const dispatch = useDispatch();
     const user = useSelector((state: RootState) => state.auth.user);
     const { hasPermission, hasAnyPermission } = usePermissions();
+    const [showAddons, setShowAddons] = useState(false);
 
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
     const [searchQuery, setSearchQuery] = useState("");
@@ -214,7 +216,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                                 <div className="flex items-center justify-between">
                                     <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">Credit Usage </span>
                                     <Tooltip title="View Add on options" arrow>
-                                        <IconButton size="small">
+                                        <IconButton size="small" onClick={() => setShowAddons(true)}>
                                             <AddIcon fontSize="small" />
                                         </IconButton>
                                     </Tooltip>
@@ -321,6 +323,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
             <main className="w-full max-h-screen overflow-auto px-3 md:px-9 pt-14 pb-3 md:pb-6 md:pt-6 flex flex-col">
                 {children}
             </main>
+            <AddonsModal open={showAddons} onClose={() => setShowAddons(false)} />
         </div>
     );
 };

@@ -13,12 +13,32 @@ interface CheckoutPlanResponse {
     sessionId: string;
 }
 
+// ---------- Add-on types ----------
+export interface iAddon {
+    id?: string;
+    key: string;
+    name: string;
+    type: "credits" | "seat" | "template" | "view_logs" | string;
+    creditAmount: number | null;
+    seatsAmount: number | null;
+    amount?: number | null;
+    stripePriceId?: string | null;
+}
+
+export interface CheckoutAddonRequest {
+    addonKey: string;
+    quantity: number;
+    successUrl: string;
+    cancelUrl: string;
+}
+
+export interface CheckoutAddonResponse {
+    url: string;
+}
+
 export const subscriptionApi = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
-        checkoutPlan: builder.mutation<
-            CheckoutPlanResponse,
-            CheckoutPlanRequest
-        >({
+        checkoutPlan: builder.mutation<CheckoutPlanResponse, CheckoutPlanRequest>({
             query: (payload) => ({
                 url: "/subscription/checkout/plan",
                 method: "POST",
@@ -30,8 +50,33 @@ export const subscriptionApi = apiSlice.injectEndpoints({
             },
             invalidatesTags: ["Subscription"],
         }),
+
+        // List all admin catalog add-ons
+        getAdminAddons: builder.query<iAddon[], void>({
+            query: () => ({
+                url: "/subscription/admin/catalog/addons",
+                method: "GET",
+            }),
+            transformResponse: (response: iAddon[]) => {
+                return response;
+            },
+            providesTags: ["Subscription"],
+        }),
+
+        // Checkout selected add-on
+        checkoutAddon: builder.mutation<CheckoutAddonResponse, CheckoutAddonRequest>({
+            query: (payload) => ({
+                url: "/subscription/checkout/addon",
+                method: "POST",
+                body: payload,
+            }),
+            transformResponse: (response: ApiResponse<CheckoutAddonResponse>) => {
+                if (!response.success) throw new Error(response.message);
+                return response.data;
+            },
+        }),
     }),
     overrideExisting: false,
 });
 
-export const { useCheckoutPlanMutation } = subscriptionApi;
+export const { useCheckoutPlanMutation, useGetAdminAddonsQuery, useCheckoutAddonMutation } = subscriptionApi;
