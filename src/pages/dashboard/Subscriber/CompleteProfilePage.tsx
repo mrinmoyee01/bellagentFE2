@@ -4,13 +4,15 @@ import { z } from "zod";
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState, useEffect } from "react";
 
+import TrialPopup from "./AiAgents/components/TrialPopup";
+import PaymentSuccessPopup from "./AiAgents/components/PaymentSuccessPopup";
+
 import { useGetProfileMeQuery, useUpdateStepQuestionsMutation } from "@/store/api/authApi";
 import { useGetJobCategoriesQuery, useGetAiTasksQuery, useGetIndustriesQuery, useCreateJobCategoryMutation, useCreateJobRoleMutation, useGetEntitlementsQuery, useStartTrialMutation, } from "@/store/api/masterDataApi";
 import { pagePaths } from "@/configs/pagePaths";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
-import TrialPopup from "./AiAgents/components/TrialPopup";
-import PaymentSuccessPopup from "./AiAgents/components/PaymentSuccessPopup";
+
 // import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 
 // 1) Schema for just the profile fields
