@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { type ReactNode, useMemo } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
-import { LinearProgress } from "@mui/material";
+import { LinearProgress, Tooltip } from "@mui/material";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -13,6 +13,8 @@ import type { RootState } from "@/store/store";
 import { performLogout } from "@/store/authHelpers";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
+import { IconButton } from "@mui/material";
+import AddIcon from "@mui/icons-material/Add";
 
 
 interface UnifiedDashboardLayoutProps {
@@ -209,7 +211,12 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                         {/* Credit Usage Section - Show only if user has permission */}
                         {hasPermission(PERMISSION_SLUGS.CREDITS.VIEW) && (
                             <div className={`bg-gray-100 dark:bg-[var(--gray-800)] p-4 -mx-2.75 ${isActive ? 'hidden' : ''}`}>
-                                <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">Credit Usage</span>
+                                <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">Credit Usage </span>
+                                <Tooltip title="View Add on options" arrow>
+                                    <IconButton size="small">
+                                        <AddIcon fontSize="small" />
+                                    </IconButton>
+                                </Tooltip>
                                 <LinearProgress
                                     variant="determinate"
                                     value={Number(100)}
