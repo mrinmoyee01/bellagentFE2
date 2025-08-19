@@ -541,7 +541,6 @@ export const protectedRoutes: RouteObject[] = [
 
                     {
                         path: "billing",
-                        element: <UnifiedDashboardOutlet />,
                         children: [
                             {
                                 path: "success",
