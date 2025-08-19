@@ -1,5 +1,5 @@
 import React from "react";
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { useMemo } from "react";
 import { jwtDecode } from "jwt-decode";
@@ -22,7 +22,7 @@ const AuthMiddleware = ({
     redirectPath,
     children,
 }: AuthMiddlewareProps) => {
-
+    const location = useLocation();
     const user = useSelector((state: RootState) => state.auth.user);
     const token = useSelector((state: RootState) => state.auth.token);
     const isAuthenticatedFromSlice = useSelector((state: RootState) => state.auth.isAuthenticated);
@@ -48,7 +48,13 @@ const AuthMiddleware = ({
 
     // Public route: redirect authenticated users
     if (!requireAuth && isAuthenticated) {
-        return <Navigate to={redirectPath || pagePaths.dashboard.root} replace />;
+        // Preserve query parameters when redirecting from auth routes
+        const searchParams = new URLSearchParams(location.search);
+        const queryString = searchParams.toString();
+        const targetPath = redirectPath || pagePaths.dashboard.root;
+        const redirectTo = queryString ? `${targetPath}?${queryString}` : targetPath;
+        
+        return <Navigate to={redirectTo} replace />;
     }
 
     // Protected route: Let dashboard outlet handle authentication

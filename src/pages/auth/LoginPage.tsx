@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { useDispatch } from "react-redux";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -24,6 +24,7 @@ type typeLoginFormInputs = z.infer<typeof loginSchema>;
 const LoginPage = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
 
     const [login, { isLoading }] = useLoginMutation();
 
@@ -43,13 +44,21 @@ const LoginPage = () => {
                 localStorage.setItem('bellagent_user', JSON.stringify(user));
             }
 
-            // Role–based redirect
-            if (user.role === USER_ROLES.ADMIN) {
-                navigate(pagePaths.dashboard.admin, { replace: true });
-            } else if (user.role === USER_ROLES.SUBSCRIBER) {
-                navigate(pagePaths.dashboard.subscriber, { replace: true });
+            // Get plan parameter from URL
+            const planParam = searchParams.get('plan');
+            
+            // Redirect to dashboard with plan parameter if present
+            if (planParam) {
+                navigate(`${pagePaths.dashboard.root}?plan=${planParam}`, { replace: true });
             } else {
-                navigate(pagePaths.dashboard.root, { replace: true });
+                // Default role-based redirect
+                if (user.role === USER_ROLES.ADMIN) {
+                    navigate(pagePaths.dashboard.admin, { replace: true });
+                } else if (user.role === USER_ROLES.SUBSCRIBER) {
+                    navigate(pagePaths.dashboard.subscriber, { replace: true });
+                } else {
+                    navigate(pagePaths.dashboard.root, { replace: true });
+                }
             }
         } catch (err) {
             console.error("Login failed:", err);

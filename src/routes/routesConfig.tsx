@@ -4,13 +4,14 @@ import { envConfig } from "@/configs/env.ts";
 import { authRoutes } from "@/routes/authRoutes";
 import NotFoundPage from "@/pages/NotFoundPage.tsx";
 import { protectedRoutes } from "@/routes/protectedRoutes.tsx";
+import RootRedirect from "@/components/RootRedirect";
 
 const basename = envConfig.HOMEPAGE;
 
 const routes: RouteObject[] = [
 
     // Default Redirect Based on Auth State
-    { index: true, element: <Navigate to="/dashboard" replace /> },
+    { index: true, element: <RootRedirect /> },
 
     // Authentication Routes (For Unauthenticated Users)
     {
