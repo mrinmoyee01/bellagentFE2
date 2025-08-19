@@ -69,6 +69,7 @@ export const subscriptionApi = apiSlice.injectEndpoints({
                 url: "/subscription/checkout/addon",
                 method: "POST",
                 body: payload,
+                skipToast: true,
             }),
             transformResponse: (response: ApiResponse<CheckoutAddonResponse>) => {
                 if (!response.success) throw new Error(response.message);
