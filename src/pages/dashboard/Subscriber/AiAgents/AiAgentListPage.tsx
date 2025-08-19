@@ -200,7 +200,7 @@ const AiAgentListPage = () => {
                         ? Array.from({ length: 6 }).map((_, index) => <SkeletonCard key={index} />)
                         : agents.map((aa) => (
                             <div key={aa.id} className="flex flex-col w-full sm:w-1/2 xl:w-1/3 p-2 lg:p-4">
-                                <div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-3 md:p-5.5">
+                                <div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-3 md:p-5.5 h-full">
                                     <div className="flex gap-2 md:flex-col lg:flex-row items-start lg:items-center">
                                         <div className="d-inline-block relative min-w-10.5 h-10.5">
                                             <div className="d-block w-full h-full rounded-full border border-1 border-gray-200 overflow-hidden">
@@ -304,7 +304,9 @@ const AiAgentListPage = () => {
                                             {aa?.template?.name}{" "}
                                         </span>
                                     </div>
-                                    <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
+                                    <div className="mt-auto">
+                                        <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
+                                    </div>
                                     <div className="flex items-center gap-2">
                                         {hasPermission(PERMISSION_SLUGS.AI_AGENTS.MANAGE) && (
                                             <Tooltip title="Reconfigure the agent and redeploy if needed" arrow>
