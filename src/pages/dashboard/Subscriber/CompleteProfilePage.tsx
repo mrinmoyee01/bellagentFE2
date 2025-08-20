@@ -155,7 +155,16 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
                 <div className="block max-w-[996px] mx-auto">
                     <div className="text-center">
                         <a className="inline-flex items-center space-x-2" href="/">
-                            <img src="/images/bellagent-logo.png" alt="" className="max-w-[140px]" />
+                            <img
+                            src="/images/bellagent-logo.svg"
+                            alt="light"
+                            className="max-w-[140px] block dark:hidden"
+                        />
+                        <img
+                            src="/images/bellagent-white-logo.svg"
+                            alt="dark"
+                            className="max-w-[140px] hidden dark:block"
+                        />
                         </a>
                     </div>
                     <div className="flex justify-center mt-16">
