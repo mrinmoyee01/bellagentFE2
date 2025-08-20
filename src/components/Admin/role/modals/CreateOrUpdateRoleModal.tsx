@@ -106,7 +106,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
                         return prev; // Don't change anything
                     }
                 }
-                
+
                 newSet.delete(permissionId);
 
                 // After removing a permission, check if this was the last child permission
@@ -114,10 +114,10 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
                 const baseCategory = permission.slug.replace(/^(view|manage)-/, '');
                 const viewPermission = availablePermissions.find(p => p.slug === `view-${baseCategory}`);
                 const managePermission = availablePermissions.find(p => p.slug === `manage-${baseCategory}`);
-                
+
                 const stillHasView = viewPermission && newSet.has(viewPermission.id);
                 const stillHasManage = managePermission && newSet.has(managePermission.id);
-                
+
                 // If no child permissions remain for this category, the parent is automatically deselected
                 if (!stillHasView && !stillHasManage) {
                     // Parent is automatically deselected when no children remain
@@ -178,25 +178,13 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
         const viewPermission = availablePermissions.find(p => p.id === viewPermissionId);
         if (!viewPermission || !viewPermission.slug.startsWith('view-')) return false;
 
-        const baseCategory = viewPermission.slug.replace(/^view-/, '');
-        const managePermission = availablePermissions.find(p => p.slug === `manage-${baseCategory}`);
+        const base = viewPermission.slug.replace(/^view-/, '');
+        const managePermission = availablePermissions.find(p => p.slug === `manage-${base}`);
 
-        // Disable view permission if corresponding manage permission is selected
-        if (managePermission && selectedPermissions.has(managePermission.id)) {
-            return true;
-        }
-
-        // Disable view permission when parent category is selected (view is auto-selected)
-        const hasViewSelected = selectedPermissions.has(viewPermissionId);
-        const hasManageSelected = managePermission && selectedPermissions.has(managePermission.id);
-        const parentSelected = hasViewSelected || hasManageSelected;
-
-        if (parentSelected && hasViewSelected) {
-            return true;
-        }
-
-        return false;
+        return !!(managePermission && selectedPermissions.has(managePermission.id));
     };
+
+
 
     const getCategoryDisplayName = (category: string) => {
         return category
@@ -315,8 +303,9 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
                             </div>
 
                             {groupedPermissions.map((group) => {
-                                const hasViewSelected = group.viewPermission && selectedPermissions.has(group.viewPermission.id);
-                                const hasManageSelected = group.managePermission && selectedPermissions.has(group.managePermission.id);
+                                // Keep parent in sync with children (always boolean)
+                                const hasViewSelected = !!(group.viewPermission && selectedPermissions.has(group.viewPermission.id));
+                                const hasManageSelected = !!(group.managePermission && selectedPermissions.has(group.managePermission.id));
                                 const hasAnySelected = hasViewSelected || hasManageSelected;
 
                                 return (
@@ -329,6 +318,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
                                                             size="small"
                                                             checked={hasAnySelected}
                                                             onChange={() => handleGroupToggle(group)}
+                                                            indeterminate={hasViewSelected !== hasManageSelected && (hasViewSelected || hasManageSelected)}
                                                             disabled={viewOnly}
                                                             className="circle-check"
                                                         />
