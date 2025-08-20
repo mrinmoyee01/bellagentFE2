@@ -78,13 +78,13 @@ const unifiedMenuList: MenuConfig[] = [
     },
     // Settings (both admin and subscriber can have settings)
     {
-        text: "Help Center",
+        text: "Need Help", // was "Help Center"
         icon: <ShieldCheck size={20} />,
         to: "/dashboard/help-center",
         permissions: [PERMISSION_SLUGS.HELP_CENTER_SUBSCRIBER.VIEW, PERMISSION_SLUGS.HELP_CENTER_SUBSCRIBER.MANAGE]
     },
     {
-        text: "Need Help",
+        text: "Help Center", // was "Need Help"
         icon: <ShieldCheck size={20} />,
         to: "/dashboard/need-help",
         permissions: [PERMISSION_SLUGS.HELP_CENTER_ADMIN.VIEW, PERMISSION_SLUGS.HELP_CENTER_ADMIN.MANAGE]

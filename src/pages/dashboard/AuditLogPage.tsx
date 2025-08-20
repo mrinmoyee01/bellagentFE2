@@ -28,17 +28,17 @@ const AuditLogPage: React.FC = () => {
 
   // Prepare module options
   const moduleOptions = useMemo(() => {
-    const modules = ['Authentication', 'User Management', 'Role Management', 'AI Agent', 'Template', 'Integration', 'Help Center'];
+    const modules = ['Authentication', 'User Management', 'Role Management', 'AI Agent', 'Template', 'Integration', 'Need Help'];
     return modules.map(module => ({ value: module, label: module }));
   }, []);
 
   // Fetch data
   const { data: auditLogsData, isLoading: isLoadingLogs, error: logsError } = useGetAuditLogsQuery(filters);
-  const { 
-    userOptions, 
-    loadMore: loadMoreUsers, 
-    hasMore: hasMoreUsers, 
-    loading: loadingUsers 
+  const {
+    userOptions,
+    loadMore: loadMoreUsers,
+    hasMore: hasMoreUsers,
+    loading: loadingUsers
   } = usePaginatedUsers();
 
   // Check if user has view permissions
@@ -290,7 +290,7 @@ const AuditLogPage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center">
           {/* Backdrop */}
           <div className="fixed inset-0 bg-black bg-opacity-50" onClick={handleCloseDialog}></div>
-          
+
           {/* Dialog */}
           <div className="relative bg-white dark:bg-gray-900 rounded-xl w-full max-w-2xl mx-4 shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
             {/* Header */}
