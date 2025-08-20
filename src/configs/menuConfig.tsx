@@ -1,5 +1,5 @@
 import React from "react";
-import { Home, UserCheck, Users, Settings, User, ShieldCheck, FileClock, Bot, FileText, FileQuestion, BookAIcon } from "lucide-react";
+import { Home, UserCheck, Users, Settings, ShieldCheck, FileClock, Bot, FileText, FileQuestion, BookAIcon } from "lucide-react";
 
 import { PERMISSION_SLUGS } from "@/hooks/usePermissions";
 
@@ -19,7 +19,7 @@ const unifiedMenuList: MenuConfig[] = [
         permissions: [PERMISSION_SLUGS.DASHBOARD.VIEW_ADMIN, PERMISSION_SLUGS.DASHBOARD.VIEW_SUBSCRIBER]
     },
     // Admin Menu Items
-    {
+    /* {
         text: "Users",
         icon: <User size={20} />,
         to: "/dashboard/users",
@@ -30,6 +30,19 @@ const unifiedMenuList: MenuConfig[] = [
         icon: <ShieldCheck size={20} />,
         to: "/dashboard/roles",
         permissions: [PERMISSION_SLUGS.ROLES.VIEW, PERMISSION_SLUGS.ROLES.MANAGE]
+    }, */
+
+    {
+        text: "Admin",
+        icon: <ShieldCheck size={20} />,
+        to: "/dashboard/admin",
+        // show if user has either Users or Roles permissions
+        permissions: [
+            PERMISSION_SLUGS.USERS.VIEW,
+            PERMISSION_SLUGS.USERS.MANAGE,
+            PERMISSION_SLUGS.ROLES.VIEW,
+            PERMISSION_SLUGS.ROLES.MANAGE
+        ]
     },
 
     {
