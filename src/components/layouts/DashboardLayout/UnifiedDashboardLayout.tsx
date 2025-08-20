@@ -128,18 +128,18 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                                 <img
                                     src="/images/bellagent-logo.svg"
                                     alt=""
-                                    className={`h6 dark:hidden ${isActive ? 'hidden' : 'block'}`}
+                                    className={`h-7.5 dark:hidden ${isActive ? 'hidden' : 'block'}`}
                                 />
                                 <img
                                     src="/images/bellagent-white-logo.svg"
                                     alt=""
-                                    className={`h-6 hidden ${isActive ? 'hidden' : 'dark:block'}`}
+                                    className={`h-7.5 hidden ${isActive ? 'hidden' : 'dark:block'}`}
                                 />
 
                                 <img
                                     src="/images/bellagent-logo-icon.svg"
                                     alt=""
-                                    className={`h-6 ${isActive ? 'block' : 'hidden'}`}
+                                    className={`h-7.5 ${isActive ? 'block' : 'hidden'}`}
                                 />
                             </Link>
                             <ThemeSwitcher2 className={`${isActive ? 'hidden' : ''}`} />
