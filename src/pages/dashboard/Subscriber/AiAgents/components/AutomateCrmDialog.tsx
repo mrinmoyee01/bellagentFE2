@@ -7,6 +7,7 @@ import {
     Select,
     MenuItem,
     type SelectChangeEvent,
+    CircularProgress,
 } from '@mui/material'
 
 export interface AutomateCrmDialogProps {
@@ -24,13 +25,20 @@ export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({
     options,
 }) => {
     const [value, setValue] = useState('')
+    const [loading, setLoading] = useState(false)
 
     const handleChange = (e: SelectChangeEvent<string>) => {
         setValue(e.target.value)
     }
 
     const handleSubmit = async () => {
-        await onSubmit(value)
+        if (!value) return
+        setLoading(true)
+        try {
+            await onSubmit(value)
+        } finally {
+            setLoading(false)
+        }
     }
 
     return (
@@ -89,12 +97,13 @@ export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({
                         </Select>
                     </div>
                 </div>
-                <button
+                 <button
                     type="button"
-                    className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
+                    className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none flex items-center justify-center gap-2"
                     onClick={handleSubmit}
-                    disabled={!value}
+                    disabled={!value || loading}
                 >
+                    {loading && <CircularProgress size={20} color="inherit" />}
                     Submit
                 </button>
             </DialogContent>
