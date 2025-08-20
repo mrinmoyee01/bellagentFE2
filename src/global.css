@@ -743,7 +743,7 @@ html.light {
       @apply bg-white dark:bg-gray-800;
     }
     .MuiDialogContent-root{
-        @apply dark:border-gray-600 px-4 md:px-6;
+        @apply dark:border-gray-600 px-4 md:px-6 dark:text-white;
     }
     .MuiDialogTitle-root{
       @apply text-gray-900 dark:text-white text-lg font-semibold text-center px-4 md:px-6;
@@ -998,4 +998,35 @@ html.light {
 }
 .card-box .sub-sub-nm{
     @apply !text-[12px] !font-semibold !text-gray-800 dark:!text-gray-300 !mt-1;
+}
+
+/* PAGINATION */
+.MuiPagination-ul .MuiPaginationItem-root{
+    @apply dark:text-white;
+}
+.MuiPagination-ul .MuiPaginationItem-root.Mui-selected{
+    @apply bg-[var(--brand-600)];
+}
+
+.MuiLinearProgress-root .MuiLinearProgress-bar{
+    @apply bg-[var(--brand-600)];
+}
+
+.MuiFormControl-root .MuiInputBase-root{
+    @apply dark:text-white;
+}
+.MuiFormControl-root .MuiInputAdornment-root{
+    @apply dark:text-[#BABABA];
+}
+.MuiFormControl-root fieldset{
+    @apply dark:!border-[#BABABA];
+}
+.MuiFormControl-root .MuiFormLabel-root{
+    @apply dark:!text-white;
+}
+.MuiFormControl-root .MuiSelect-root svg{
+    @apply dark:fill-white;
+}
+button{
+    @apply !outline-none;
 }

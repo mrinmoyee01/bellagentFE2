@@ -24,9 +24,9 @@ const AiAgentRunsCards3: React.FC = () => {
                 {nodes && nodes.length > 0 ? (
                     nodes.map((node, idx) => (
                         <div key={idx} className="flex flex-col w-full sm:w-1/2 xl:w-1/3 p-2 lg:p-4">
-                            <div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-3 md:p-5.5">
+                            <div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-3 lg:p-5.5">
                                 <div className="flex gap-2 md:flex-col lg:flex-row items-start">
-                                    <div className="d-inline-block relative min-w-10.5 h-10.5">
+                                    <div className="d-inline-block relative min-w-10.5 w-10.5 h-10.5">
                                         <div className="d-block w-full h-full rounded-full border border-1 border-gray-200 overflow-hidden">
                                             <img src={node.agent.profilePic ?? "/images/dummy/user-2.png"} alt="" className="w-full h-full object-cover object-top object-center" />
                                         </div>
