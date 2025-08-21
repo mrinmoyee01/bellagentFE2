@@ -5,6 +5,8 @@ import type {
     iRegisterRequest,
     iForgotPasswordRequest,
     iUpdatePasswordRequest,
+    iUpdateProfileRequest,
+    iUpdateProfileResponse,
     iUser,
     iProfileUser,
 } from "@/types/authTypes";
@@ -147,6 +149,53 @@ export const authApi = apiSlice.injectEndpoints({
             transformResponse: (response: ApiResponse<iProfileUser>) => response,
         }),
 
+        updateProfile: builder.mutation<
+            iUpdateProfileResponse,
+            iUpdateProfileRequest
+        >({
+            query: (body) => ({
+                url: API_AUTH_PATHS.UPDATE_ME.path,
+                method: API_AUTH_PATHS.UPDATE_ME.method,
+                body,
+            }),
+            transformResponse: (response: ApiResponse<{
+                user: iUser;
+            }>) => {
+                if (!response.success) throw new Error(response.message);
+                return {
+                    user: response.data.user,
+                    message: response.message,
+                };
+            },
+            invalidatesTags: ['User'],
+            // Update user in auth state after successful profile update
+            onQueryStarted: async (_, { dispatch, queryFulfilled }) => {
+                try {
+                    const { data } = await queryFulfilled;
+                    // Update the user in Redux state
+                    const currentState = (dispatch as any).getState?.();
+                    const currentToken = currentState?.auth?.token;
+                    // const currentRefreshToken = currentState?.auth?.refreshToken;
+                    
+                    if (currentToken) {
+                        // Import setUser action
+                        const { setUser } = await import("@/store/slices/authSlice");
+                        dispatch(setUser({ 
+                            user: data.user, 
+                            token: currentToken,
+                            // refreshToken: currentRefreshToken 
+                        }));
+                        
+                        // Update localStorage
+                        localStorage.setItem('bellagent_user', JSON.stringify(data.user));
+                    }
+                } catch (error) {
+                    // Profile update failed, no need to update state
+                    console.error('Profile update failed:', error);
+                }
+            },
+        }),
+
     })
 });
 
@@ -159,6 +208,7 @@ export const {
 
     useGetMeQuery,
     useUpdateStepQuestionsMutation,
+    useUpdateProfileMutation,
 
     useGetProfileMeQuery
 } = authApi;

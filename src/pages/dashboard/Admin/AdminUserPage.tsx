@@ -102,11 +102,14 @@ const AdminUserPage = () => {
         await createUser(createPayload).unwrap();
       }
       await refetch();
-    } catch (err) {
-      console.error("Error saving user:", err);
-    } finally {
+      // Only close modal on success
       setShowModal(false);
       setSelectedUser(null);
+    } catch (err: any) {
+      console.error("Error saving user:", err);
+      // Extract error message from the API response
+      const errorMessage = err?.data?.message || err?.message || "An error occurred while saving user";
+      throw new Error(errorMessage);
     }
   };
 

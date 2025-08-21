@@ -27,6 +27,13 @@ const OAuthCallback = () => {
             const body = await res.json();
             // { token: string, user: {…} }
             dispatch(setUser({ user: body.user, token: body.token }));
+            
+            // Save to localStorage for persistence
+            localStorage.setItem('bellagent_token', body.token);
+            localStorage.setItem('bellagent_user', JSON.stringify(body.user));
+            
+            // Navigate to dashboard
+            navigate('/dashboard', { replace: true });
 
         })();
     }, [dispatch, navigate]);

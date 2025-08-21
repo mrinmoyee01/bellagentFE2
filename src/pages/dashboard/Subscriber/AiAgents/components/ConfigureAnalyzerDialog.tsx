@@ -123,8 +123,9 @@ const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = ({ open,
         skip: !selectedIndustryId,
     });
 
-    // populate defaults when industry changes / defaults arrive
     useEffect(() => {
+        if (!!initialData && isEdit && initialData.industry === selectedIndustryId) return
+
         if (!selectedIndustryId || errorDefaults) {
             setValue("icpQuestions", "");
             setValue("icpCriteria", "");
@@ -139,7 +140,7 @@ const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = ({ open,
             setValue("positiveScenarios", (defaults.positiveScenarios ?? []).join("\n"));
             setValue("negativeScenarios", (defaults.negativeScenarios ?? []).join("\n"));
         }
-    }, [selectedIndustryId, defaults, errorDefaults,]);
+    }, [selectedIndustryId, defaults, errorDefaults, isEdit, initialData]);
 
     // when dialog opens with initialData, reset + clear upload
     useEffect(() => {

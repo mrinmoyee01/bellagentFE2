@@ -1,9 +1,13 @@
 import { cookieStorage } from "@/store/cookieStorage";
 import { clearPersistedAuth } from "@/store/slices/authSlice";
+import { signOut } from "@/libs/supabase/auth";
 import type { AppDispatch } from "@/store/store";
 
 export const performLogout = async (dispatch: AppDispatch, navigate?: (path: string, options?: { replace?: boolean }) => void) => {
     try {
+        // Sign out from Supabase (handles Google auth sessions)
+        await signOut();
+        
         // Clear the persisted auth cookie
         await cookieStorage.removeItem('auth');
         

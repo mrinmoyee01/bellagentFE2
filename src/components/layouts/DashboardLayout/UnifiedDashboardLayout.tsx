@@ -2,17 +2,21 @@ import React, { useState } from 'react';
 import { type ReactNode, useMemo } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
-import { LinearProgress } from "@mui/material";
+import { LinearProgress, Tooltip } from "@mui/material";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Menu as LucideMenu } from 'lucide-react';
+import { IconButton } from "@mui/material";
+import AddIcon from "@mui/icons-material/Add";
 
 import unifiedMenuList from "@/configs/menuConfig";
 import type { RootState } from "@/store/store";
 import { performLogout } from "@/store/authHelpers";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
+import AddonsModal from "@/components/billing/AddonsModal";
+import { useGetUsageQuery } from "@/store/api/subscriptionApi";
 
 
 interface UnifiedDashboardLayoutProps {
@@ -27,9 +31,18 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
     const dispatch = useDispatch();
     const user = useSelector((state: RootState) => state.auth.user);
     const { hasPermission, hasAnyPermission } = usePermissions();
+    const [showAddons, setShowAddons] = useState(false);
 
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
     const [searchQuery, setSearchQuery] = useState("");
+
+    const { data: usage, isFetching: usageFetching } = useGetUsageQuery(undefined, {
+        refetchOnMountOrArgChange: true,
+    });
+
+    const used = usage?.credits?.used ?? 0;
+    const limit = usage?.credits?.max ?? 0;
+    const percent = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
 
     const filteredMenuList = useMemo(() => {
         return unifiedMenuList.filter((menuItem) => {
@@ -209,10 +222,20 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                         {/* Credit Usage Section - Show only if user has permission */}
                         {hasPermission(PERMISSION_SLUGS.CREDITS.VIEW) && (
                             <div className={`bg-gray-100 dark:bg-[var(--gray-800)] p-4 -mx-2.75 ${isActive ? 'hidden' : ''}`}>
-                                <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">Credit Usage</span>
+                                <div className="flex items-center justify-between">
+                                    <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">Credit Usage </span>
+                                    <Tooltip title="View Add on options" arrow>
+                                        <IconButton size="small" onClick={() => setShowAddons(true)}>
+                                            <AddIcon fontSize="small" />
+                                        </IconButton>
+                                    </Tooltip>
+                                </div>
+
+
+
                                 <LinearProgress
                                     variant="determinate"
-                                    value={Number(100)}
+                                    value={percent}
                                     className="
                                         !h-0.75
                                         rounded-full
@@ -222,7 +245,10 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                                         [&>.MuiLinearProgress-bar]:!bg-[#5FC859]
                                     "
                                 />
-                                <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">400 / 400</span>
+                                {/* <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">400 / 400</span> */}
+                                <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">
+                                    {usageFetching ? 'Updating…' : `${used.toLocaleString()} / ${limit.toLocaleString()}`}
+                                </span>
                                 {/* Upgrade Button - Show only if user has permission */}
                                 {hasPermission(PERMISSION_SLUGS.CREDITS.MANAGE) && (
                                     <button className="w-full py-2 px-3 mt-4 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">
@@ -309,6 +335,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
             <main className="w-full max-h-screen overflow-auto px-3 md:px-9 pt-14 pb-3 md:pb-6 md:pt-6 flex flex-col">
                 {children}
             </main>
+            <AddonsModal open={showAddons} onClose={() => setShowAddons(false)} />
         </div>
     );
 };
