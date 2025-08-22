@@ -468,6 +468,17 @@ export const protectedRoutes: RouteObject[] = [
                             }
                         ]
                     },
+                    // Agent Performance
+                     {
+                        path: "agent-performance",
+                        element: <PermissionMiddleware permissions={[PERMISSION_SLUGS.AGENT_PERFORMANCE_SUBSCRIBER.VIEW]}>
+                            {lazyLoader(
+                                () => import("@/pages/dashboard/Subscriber/AgentPerformancePage"),
+                                (Comp: React.ComponentType<any>) =>
+                                    withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                            )}
+                        </PermissionMiddleware>
+                    },
                     // Help Center
                     {
                         path: "help-center",
