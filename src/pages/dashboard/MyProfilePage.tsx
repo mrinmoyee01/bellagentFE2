@@ -8,10 +8,11 @@ import {
 import { toast } from "react-toastify";
 import { useDispatch } from "react-redux";
 
+import SubscriptionPage from "./SubscriptionPage";
+
 import { useGetMeQuery, useUpdatePasswordMutation, useUpdateProfileMutation } from "@/store/api/authApi";
 import { apiSlice } from "@/store/slices/apiSlice";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
-import SubscriptionPage from "./SubscriptionPage";
 
 interface UserProfile {
   sub?: string;
