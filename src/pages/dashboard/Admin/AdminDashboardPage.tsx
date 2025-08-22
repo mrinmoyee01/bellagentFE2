@@ -71,33 +71,30 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
-      <div className="flex flex-wrap -m-2 pt-2">
-
-        <div className="w-full lg:w-3/4 p-2">
-          <div className="flex flex-wrap -m-2">
-            {stats.map(({ icon, label, value }) => (
-              <div key={label} className="sm:w-1/2 p-2 flex flex-col">
-                <div className="card-box">
-                  <span className="icon">{icon}</span>
-                  <div className="flex flex-col w-full flex-1">
-                    <span className="sub-nm">{label}</span>
-                    <h6>{value}</h6>
-                  </div>
+      <div className="hidden sm:block mt-2 first:m-0">
+        <div className="flex flex-wrap -m-2">
+          {stats.map(({ icon, label, value }) => (
+            <div key={label} className="sm:w-1/4 p-2 flex flex-col">
+              <div className="card-box">
+                <span className="icon">{icon}</span>
+                <div className="flex flex-col w-full flex-1">
+                  <span className="sub-nm">{label}</span>
+                  <h6>{value}</h6>
                 </div>
               </div>
-            ))}
-          </div>        
-        </div>
-
-        <div className="w-full lg:w-1/4 p-2">
-          <div className="wh-box mt-4 first:m-0 flex flex-col min-h-full !justify-center !items-center">
-            <h3 className="text-gray-900 dark:text-white text-[16px] leading-[20px] font-semibold mb-3 text-center">Total Revenue</h3>
-            <div className="flex flex-wrap justify-center text-brand-600 text-[28px] leading-[32px] font-bold">
-              $10,000
             </div>
-          </div>
-        </div>
+          ))}
+        </div> 
+      </div>
 
+      <div className="wh-box mt-4 first:m-0">
+        <div className="table-head">
+          <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold self-center">Total Revenue</h3>
+          
+        </div>
+        <div className="mt-4">
+          <img src="/images/dummy/graph-2.jpg" alt="" className="w-full h-auto"/>
+        </div>
       </div>
 
       <div className="wh-box mt-4 first:m-0">
