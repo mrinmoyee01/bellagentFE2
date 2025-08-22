@@ -2,6 +2,7 @@
 import React from "react";
 import { Card, CardContent, Button } from "@mui/material";
 import { Check } from "lucide-react";
+
 import { useGetSubscriptionQuery } from "@/store/api/subscriptionApi";
 
 const plans = [
