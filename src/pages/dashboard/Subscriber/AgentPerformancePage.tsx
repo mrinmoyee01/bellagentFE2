@@ -125,8 +125,8 @@ const AgentPerformancePage = () => {
     return (
         <>
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-5">
-                <h2 className="text-gray-900 dark:text-white text-lg font-semibold">Start creating AI Agents</h2>
-                {aiAgentsPermissions.canManage && (
+                <h2 className="text-gray-900 dark:text-white text-lg font-semibold">Agent Performance</h2>
+                {/* {aiAgentsPermissions.canManage && (
                     <div className="ml-auto" onClick={() => navigate("/dashboard/ai-agents/add")}>
                         <button
                             type="button"
@@ -135,7 +135,7 @@ const AgentPerformancePage = () => {
                             + New Agent
                         </button>
                     </div>
-                )}
+                )} */}
             </div>
 
             <div className="pt-8">
@@ -151,7 +151,7 @@ const AgentPerformancePage = () => {
                                     setPage(1);
                                 }}
                             >
-                               <MenuItem value="">All Templates</MenuItem>
+                               <MenuItem value="" disabled>All Templates</MenuItem>
                                 {templates?.map((tpl: any) => (
                                 <MenuItem key={tpl.id} value={tpl.id}>
                                     {tpl.name}
