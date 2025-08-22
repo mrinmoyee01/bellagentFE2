@@ -1,187 +1,350 @@
-import { usePermissions } from "@/hooks/usePermissions";
+import { useState, type MouseEvent } from "react";
+import {
+    Box,
+    TableContainer,
+    Table,
+    TableHead,
+    TableRow,
+    TableCell,
+    TableBody,
+    Button,
+    Typography,
+    Chip,
+    Menu,
+    MenuItem,
+    Dialog,
+    DialogTitle,
+    DialogContent,
+    CircularProgress,
+} from "@mui/material";
+import { UserPlus } from "lucide-react";
+
+import {
+    useGetUsersQuery,
+    useCreateUserMutation,
+    useUpdateUserMutation,
+    useDeleteUserMutation,
+} from "@/store/api/userApi";
+import { useGetRolesQuery } from "@/store/api/rolePermissionApi";
+import CreateOrUpdateUserModal from "@/components/Admin/user/modals/CreateOrUpdateUserModal";
+import { PERMISSION_SLUGS, usePermissions } from "@/hooks/usePermissions";
+import { PermissionGate } from "@/components/auth/PermissionGate";
 
 const SubscriberUsersPage = () => {
     const { getResourcePermissions } = usePermissions();
-    
-    // Get subscriber users permissions
-    const subscriberUsersPermissions = getResourcePermissions('subscriber-users');
 
-    // Check if user has view permissions
-    if (!subscriberUsersPermissions.canView) {
+    // Get permission set for subscriber-users resource
+    const userPermissions = getResourcePermissions("subscriber-users");
+
+    // Local UI states
+    const [showModal, setShowModal] = useState(false);
+    const [selectedUser, setSelectedUser] = useState<any | null>(null);
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+    const [menuUser, setMenuUser] = useState<any | null>(null);
+    const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+    const [confirmStatusChangeOpen, setConfirmStatusChangeOpen] = useState(false);
+
+    // Data hooks – same APIs as Admin users page
+    const { data: users = [], isLoading, refetch } = useGetUsersQuery();
+    const { data: roles = [] } = useGetRolesQuery();
+    const [createUser, { isLoading: isCreating }] = useCreateUserMutation();
+    const [updateUser, { isLoading: isUpdating }] = useUpdateUserMutation();
+    const [deleteUser, { isLoading: isDeleting }] = useDeleteUserMutation();
+
+    // Guard: view permission required
+    if (!userPermissions.canView) {
         return (
             <div className="flex items-center justify-center min-h-[400px]">
                 <div className="text-center">
                     <div className="w-16 h-16 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <svg className="w-8 h-8 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                        </svg>
+                        <UserPlus className="w-8 h-8 text-red-600 dark:text-red-400" />
                     </div>
                     <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Access Denied</h3>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                        You don&apos;t have permission to view subscriber users.
+                        You don&apos;t have permission to view users.
                     </p>
                 </div>
             </div>
         );
     }
-    // Sample users data
-    const users = [
-        { id: 1, name: "John Doe", email: "john@example.com", role: "Admin", status: "Active", lastActive: "2 hours ago" },
-        { id: 2, name: "Jane Smith", email: "jane@example.com", role: "Editor", status: "Active", lastActive: "1 day ago" },
-        { id: 3, name: "Mike Johnson", email: "mike@example.com", role: "Viewer", status: "Pending", lastActive: "Never" },
-        { id: 4, name: "Sarah Wilson", email: "sarah@example.com", role: "Editor", status: "Inactive", lastActive: "1 week ago" },
-        { id: 5, name: "Tom Brown", email: "tom@example.com", role: "Viewer", status: "Active", lastActive: "3 hours ago" }
-    ];
+
+    // Save handler used by CreateOrUpdateUserModal
+    // NOTE: For creation role must be SLUG, for update role must be ROLE ID (same as Admin page)
+    const handleSave = async (userData: {
+        id?: string;
+        fullName: string;
+        email: string;
+        phone?: string;
+        password?: string;
+        role: string;
+        isActive: boolean;
+    }) => {
+        try {
+            if (userData.id) {
+                // Update flow
+                const updatePayload = {
+                    fullName: userData.fullName,
+                    email: userData.email,
+                    role: userData.role, // role ID on update
+                    isActive: userData.isActive,
+                };
+                await updateUser({ id: userData.id, changes: updatePayload }).unwrap();
+            } else {
+                // Create flow
+                const createPayload = {
+                    email: userData.email,
+                    fullName: userData.fullName,
+                    password: userData.password!, // required on create
+                    phone: userData.phone || "",
+                    role: userData.role, // role SLUG on create
+                    isActive: userData.isActive,
+                };
+                await createUser(createPayload).unwrap();
+            }
+            await refetch();
+            setShowModal(false);
+            setSelectedUser(null);
+        } catch (err: any) {
+            // Bubble up to modal for inline error display
+            const errorMessage = err?.data?.message || err?.message || "An error occurred while saving user";
+            throw new Error(errorMessage);
+        }
+    };
+
+    // Context menu handlers
+    const handleMenuOpen = (event: MouseEvent<HTMLButtonElement>, user: any) => {
+        setAnchorEl(event.currentTarget);
+        setMenuUser(user);
+    };
+    const handleMenuClose = () => {
+        setAnchorEl(null);
+        setMenuUser(null);
+    };
+    const handleEdit = () => {
+        setSelectedUser(menuUser);
+        setShowModal(true);
+        handleMenuClose();
+    };
+    const handleChangeStatus = () => {
+        setConfirmStatusChangeOpen(true);
+    };
+    const handleConfirmStatusChange = async () => {
+        if (!menuUser?.id) return;
+        try {
+            const newStatus = menuUser.isActive !== false ? false : true;
+            // Build update payload with role ID and existing fields (same pattern as admin page)
+            const updateData = {
+                fullName: menuUser?.user_metadata?.full_name || "",
+                email: menuUser?.email || "",
+                role: roles.find((r: any) => r.id === menuUser?.app_roles?.[0])?.id || "",
+                isActive: newStatus,
+            };
+            await updateUser({ id: String(menuUser.id), changes: updateData }).unwrap();
+            await refetch();
+        } catch (err) {
+            console.error("Error updating user status:", err);
+        } finally {
+            setConfirmStatusChangeOpen(false);
+            setMenuUser(null);
+            handleMenuClose();
+        }
+    };
+    const handleDeleteClick = () => setConfirmDeleteOpen(true);
+    const handleConfirmDelete = async () => {
+        if (!menuUser?.id) return;
+        try {
+            await deleteUser(String(menuUser.id)).unwrap();
+            await refetch();
+        } catch (err) {
+            console.error("Error deleting user:", err);
+        } finally {
+            setConfirmDeleteOpen(false);
+            setMenuUser(null);
+            handleMenuClose();
+        }
+    };
 
     return (
-        <div className="space-y-8">
+        <>
             {/* Page Header */}
-            <div className="flex justify-between items-start">
-                <div className="space-y-1">
-                    <h1 className="text-2xl font-semibold text-foreground tracking-tight">
-                        User Management
-                    </h1>
-                    <p className="text-sm text-muted-foreground">
-                        {subscriberUsersPermissions.canManage 
-                            ? "Manage members of your workspace and assign appropriate roles."
-                            : "View workspace members and their roles."
-                        }
-                    </p>
+            <div className="flex flex-wrap gap-3 items-center pb-4">
+                <h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] lg:text-[28px] leading-[26px] md:leading-[28px] lg::leading-[32px] font-semibold pr-4">
+                    User Management
+                </h2>
+                <div className="ml-auto">
+                    <PermissionGate permission={PERMISSION_SLUGS.SUBSCRIBER_USERS.MANAGE}>
+                        <button
+                            className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
+                            onClick={() => {
+                                setSelectedUser(null);
+                                setShowModal(true);
+                            }}
+                        >
+                            <UserPlus size={16} /> Add New User
+                        </button>
+                    </PermissionGate>
                 </div>
-                {subscriberUsersPermissions.canManage && (
-                    <button className="px-4 py-2 bg-brand-600 text-white rounded-md hover:bg-brand-700 transition-colors">
-                        Add User
-                    </button>
-                )}
             </div>
 
             {/* Users Table */}
-            <div className="rounded-xl border border-[var(--gray-200)] dark:border-[var(--gray-700)] bg-white dark:bg-[var(--gray-800)] shadow-sm overflow-auto">
-                <table className="min-w-full text-sm">
-                    <thead className="bg-[var(--gray-50)] dark:bg-[var(--gray-700)] text-left text-muted-foreground">
-                    <tr>
-                        <th className="px-6 py-3">Name</th>
-                        <th className="px-6 py-3">Email</th>
-                        <th className="px-6 py-3">Role</th>
-                        <th className="px-6 py-3">Status</th>
-                        <th className="px-6 py-3">Last Active</th>
-                        {subscriberUsersPermissions.canManage && (
-                            <th className="px-6 py-3 text-right">Actions</th>
-                        )}
-                    </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[var(--gray-200)] dark:divide-[var(--gray-700)]">
-                    {users.map((user) => (
-                        <tr key={user.id}>
-                            <td className="px-6 py-4 font-medium text-foreground">{user.name}</td>
-                            <td className="px-6 py-4">{user.email}</td>
-                            <td className="px-6 py-4">
-                                <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400">
-                                    {user.role}
-                                </span>
-                            </td>
-                            <td className="px-6 py-4">
-                                <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                                    user.status === 'Active' ? 'bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-400' :
-                                    user.status === 'Pending' ? 'bg-yellow-100 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-400' :
-                                    'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400'
-                                }`}>
-                                    {user.status}
-                                </span>
-                            </td>
-                            <td className="px-6 py-4 text-gray-600 dark:text-gray-400">{user.lastActive}</td>
-                            {subscriberUsersPermissions.canManage && (
-                                <td className="px-6 py-4 text-right">
-                                    <div className="flex justify-end gap-2">
-                                        {user.status === 'Pending' ? (
-                                            <button className="text-sm text-brand-600 hover:underline">Resend Invite</button>
-                                        ) : (
-                                            <button className="text-sm text-brand-600 hover:underline">Edit</button>
-                                        )}
-                                        <button className="text-sm text-error-600 hover:underline">Remove</button>
-                                    </div>
-                                </td>
-                            )}
-                        </tr>
-                    ))}
-                    </tbody>
-                </table>
+            <div className="wh-box overflow-hidden">
+                {isLoading ? (
+                    <div className="flex items-center justify-center py-10">
+                        <CircularProgress size={28} />
+                        <span className="ml-3 text-sm text-muted-foreground">Loading users...</span>
+                    </div>
+                ) : (
+                    <TableContainer>
+                        <Table>
+                            <TableHead>
+                                <TableRow>
+                                    <TableCell>Full Name</TableCell>
+                                    <TableCell>Email</TableCell>
+                                    <TableCell>Phone</TableCell>
+                                    <TableCell>Role</TableCell>
+                                    <TableCell>Status</TableCell>
+                                    <TableCell align="right">Actions</TableCell>
+                                </TableRow>
+                            </TableHead>
+                            <TableBody>
+                                {users.map((u: any, index: number) => (
+                                    <TableRow
+                                        key={u.id}
+                                        className={`border-b hover:bg-muted/50 transition-colors ${index % 2 === 0 ? "bg-background" : "bg-muted/20"
+                                            }`}
+                                    >
+                                        <TableCell className="!align-middle">
+                                            <div className="flex items-center gap-3">
+                                                <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                                                    <span className="text-sm font-medium text-primary">
+                                                        {u?.user_metadata?.fullName?.charAt(0)?.toUpperCase() ||
+                                                            u?.email?.charAt(0)?.toUpperCase()}
+                                                    </span>
+                                                </div>
+                                                <span className="font-medium">{u?.user_metadata?.fullName || "N/A"}</span>
+                                            </div>
+                                        </TableCell>
+                                        <TableCell className="!align-middle">{u?.email}</TableCell>
+                                        <TableCell className="!align-middle">
+                                            {u?.user_metadata?.phone || u?.phone || "-"}
+                                        </TableCell>
+                                        <TableCell className="!align-middle">
+                                            <span
+                                                className={`inline-flex items-center font-semibold ${!roles.find((r: any) => r.id === u?.app_roles?.[0])?.name
+                                                    ? "text-error-500"
+                                                    : "text-brand-700"
+                                                    }`}
+                                            >
+                                                {roles.find((r: any) => r.id === u?.app_roles?.[0])?.name || "No Role"}
+                                            </span>
+                                        </TableCell>
+                                        <TableCell className="!align-middle">
+                                            <Chip
+                                                label={u?.user_metadata?.isActive !== false ? "Active" : "Inactive"}
+                                                color={u?.user_metadata?.isActive !== false ? "success" : "error"}
+                                                size="small"
+                                            />
+                                        </TableCell>
+                                        <TableCell className="!align-middle" align="right">
+                                            <PermissionGate permission={PERMISSION_SLUGS.SUBSCRIBER_USERS.VIEW}>
+                                                <button
+                                                    className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+                                                    onClick={(e) => handleMenuOpen(e as any, u)}
+                                                >
+                                                    <img
+                                                        src="/images/icons/edit-dots-dark-icon.svg"
+                                                        alt=""
+                                                        className="w-5 dark:brightness-1 dark:invert"
+                                                    />
+                                                </button>
+                                            </PermissionGate>
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </TableContainer>
+                )}
             </div>
 
-            {/* User Statistics */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-                    <div className="flex items-center">
-                        <div className="p-2 bg-blue-100 dark:bg-blue-900/20 rounded-lg">
-                            <svg className="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
-                            </svg>
-                        </div>
-                        <div className="ml-4">
-                            <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Users</p>
-                            <p className="text-2xl font-semibold text-gray-900 dark:text-white">{users.length}</p>
-                        </div>
-                    </div>
-                </div>
-                
-                <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-                    <div className="flex items-center">
-                        <div className="p-2 bg-green-100 dark:bg-green-900/20 rounded-lg">
-                            <svg className="w-5 h-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                        </div>
-                        <div className="ml-4">
-                            <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Active</p>
-                            <p className="text-2xl font-semibold text-gray-900 dark:text-white">{users.filter(u => u.status === 'Active').length}</p>
-                        </div>
-                    </div>
-                </div>
-                
-                <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-                    <div className="flex items-center">
-                        <div className="p-2 bg-yellow-100 dark:bg-yellow-900/20 rounded-lg">
-                            <svg className="w-5 h-5 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                        </div>
-                        <div className="ml-4">
-                            <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Pending</p>
-                            <p className="text-2xl font-semibold text-gray-900 dark:text-white">{users.filter(u => u.status === 'Pending').length}</p>
-                        </div>
-                    </div>
-                </div>
-                
-                <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-                    <div className="flex items-center">
-                        <div className="p-2 bg-gray-100 dark:bg-gray-700 rounded-lg">
-                            <svg className="w-5 h-5 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728L5.636 5.636m12.728 12.728L5.636 5.636" />
-                            </svg>
-                        </div>
-                        <div className="ml-4">
-                            <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Inactive</p>
-                            <p className="text-2xl font-semibold text-gray-900 dark:text-white">{users.filter(u => u.status === 'Inactive').length}</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* View-only message */}
-            {!subscriberUsersPermissions.canManage && (
-                <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                    <div className="flex items-center gap-2">
-                        <svg className="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        <h4 className="font-medium text-blue-900 dark:text-blue-100">View-Only Mode</h4>
-                    </div>
-                    <p className="text-sm text-blue-700 dark:text-blue-300 mt-1">
-                        You have read-only access to workspace users. Contact your administrator to request user management permissions.
-                    </p>
-                </div>
+            {/* Create/Update User Modal */}
+            {showModal && (
+                <CreateOrUpdateUserModal
+                    onClose={() => {
+                        setShowModal(false);
+                        setSelectedUser(null);
+                    }}
+                    onSave={handleSave}
+                    user={selectedUser}
+                    roles={roles}
+                    isLoading={isCreating || isUpdating}
+                    viewOnly={!userPermissions.canManage}
+                />
             )}
-        </div>
+
+            {/* Busy/Progress Dialog */}
+            <Dialog open={isCreating || isUpdating || isDeleting} maxWidth="xs">
+                <DialogContent sx={{ textAlign: "center", py: 3 }}>
+                    <CircularProgress size={40} sx={{ mb: 2 }} />
+                    <Typography variant="body1">
+                        {isCreating && "Creating user..."}
+                        {isUpdating && "Updating user..."}
+                        {isDeleting && "Deleting user..."}
+                    </Typography>
+                </DialogContent>
+            </Dialog>
+
+            {/* Context Menu */}
+            <Menu
+                anchorEl={anchorEl}
+                open={Boolean(anchorEl)}
+                onClose={handleMenuClose}
+                anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+                transformOrigin={{ vertical: "bottom", horizontal: "right" }}
+            >
+                <MenuItem onClick={handleEdit}>{userPermissions.canManage ? "Edit User" : "View User"}</MenuItem>
+                {userPermissions.canManage && <MenuItem onClick={handleChangeStatus}>Change Status</MenuItem>}
+                {userPermissions.canManage && (
+                    <MenuItem onClick={handleDeleteClick} className="danger">
+                        Delete User
+                    </MenuItem>
+                )}
+            </Menu>
+
+            {/* Status Change Confirmation */}
+            <Dialog open={confirmStatusChangeOpen} onClose={() => setConfirmStatusChangeOpen(false)} maxWidth="sm" fullWidth>
+                <DialogTitle className="text-foreground">Confirm Status Change</DialogTitle>
+                <DialogContent>
+                    <Typography className="text-muted-foreground">
+                        Are you sure you want to {menuUser?.isActive !== false ? "deactivate" : "activate"} this user?
+                    </Typography>
+                    <Box mt={2} display="flex" justifyContent="flex-end" gap={1.5}>
+                        <Button onClick={() => setConfirmStatusChangeOpen(false)} variant="outlined" size="small">
+                            Cancel
+                        </Button>
+                        <Button onClick={handleConfirmStatusChange} variant="contained" size="small">
+                            Confirm
+                        </Button>
+                    </Box>
+                </DialogContent>
+            </Dialog>
+
+            {/* Delete Confirmation */}
+            <Dialog open={confirmDeleteOpen} onClose={() => setConfirmDeleteOpen(false)} maxWidth="sm" fullWidth>
+                <DialogTitle className="text-foreground">Delete User</DialogTitle>
+                <DialogContent>
+                    <Typography className="text-muted-foreground">This action cannot be undone.</Typography>
+                    <Box mt={2} display="flex" justifyContent="flex-end" gap={1.5}>
+                        <Button onClick={() => setConfirmDeleteOpen(false)} variant="outlined" size="small">
+                            Cancel
+                        </Button>
+                        <Button color="error" onClick={handleConfirmDelete} variant="contained" size="small">
+                            Delete
+                        </Button>
+                    </Box>
+                </DialogContent>
+            </Dialog>
+        </>
     );
 };
 
