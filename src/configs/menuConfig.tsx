@@ -1,5 +1,5 @@
 import React from "react";
-import { Home, UserCheck, Users, Settings, ShieldCheck, FileClock, Bot, FileText, FileQuestion, BookAIcon } from "lucide-react";
+import { Home, UserCheck, Users, Settings, ShieldCheck, FileClock, Bot, FileText, FileQuestion, BookAIcon, User } from "lucide-react";
 
 import { PERMISSION_SLUGS } from "@/hooks/usePermissions";
 
@@ -69,6 +69,18 @@ const unifiedMenuList: MenuConfig[] = [
         icon: <Bot size={20} />,
         to: "/dashboard/ai-agents",
         permissions: [PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE]
+    },
+    {
+        text: "Subscriber Users",
+        icon: <User size={20} />,
+        to: "/dashboard/subscriber-users",
+        permissions: [PERMISSION_SLUGS.SUBSCRIBER_USERS.VIEW, PERMISSION_SLUGS.SUBSCRIBER_USERS.MANAGE],
+    },
+    {
+        text: "Subscriber Roles",
+        icon: <ShieldCheck size={20} />,
+        to: "/dashboard/subscriber-roles",
+        permissions: [PERMISSION_SLUGS.SUBSCRIBER_ROLES.VIEW, PERMISSION_SLUGS.SUBSCRIBER_ROLES.MANAGE],
     },
     {
         text: "Templates",
