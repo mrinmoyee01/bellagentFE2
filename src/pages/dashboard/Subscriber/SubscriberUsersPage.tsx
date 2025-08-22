@@ -187,7 +187,7 @@ const SubscriberUsersPage = () => {
             </div>
 
             {/* Users Table */}
-            <div className="wh-box overflow-hidden">
+            <div className="wh-box overflow">
                 {isLoading ? (
                     <div className="flex items-center justify-center py-10">
                         <CircularProgress size={28} />
