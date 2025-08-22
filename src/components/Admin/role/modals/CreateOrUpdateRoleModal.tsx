@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState, } from "react";
 import { X, Info } from "lucide-react";
 import { Checkbox, FormControlLabel, Tooltip } from "@mui/material";
 
 import { useLazyGetRoleQuery } from "@/store/api/rolePermissionApi";
 import type { iPermissions } from "@/types/rolePermissionDataTypes";
+import { usePermissions } from "@/hooks/usePermissions";
 
 type PermissionGroup = {
     category: string;
@@ -40,8 +41,24 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
     const [roleNameError, setRoleNameError] = useState("");
     const [permissionError, setPermissionError] = useState("");
 
+    // Only allow granting permissions the current user already has
+    const { hasManagePermission, hasViewPermission } = usePermissions();
+
+    // Filter the full permission list down to only what the current user can grant
+    const grantablePermissions = useMemo(() => {
+        const canGrant = (p: iPermissions) => {
+            const base = p.slug.replace(/^(view|manage)-/, "");
+            if (p.slug.startsWith("manage-")) return hasManagePermission(base);
+            if (p.slug.startsWith("view-")) return (
+                hasViewPermission(base) || hasManagePermission(base)
+            );
+            return false;
+        };
+        return availablePermissions.filter(canGrant);
+    }, [availablePermissions, hasManagePermission, hasViewPermission]);
+
     // Group permissions by category
-    const groupedPermissions = availablePermissions.reduce<PermissionGroup[]>((acc, permission) => {
+    const groupedPermissions = grantablePermissions.reduce<PermissionGroup[]>((acc, permission) => {
         const baseCategory = permission.slug.replace(/^(view|manage)-/, '');
         const action = permission.slug.startsWith('view-') ? 'view' : 'manage';
 
