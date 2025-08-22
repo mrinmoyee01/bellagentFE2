@@ -71,13 +71,13 @@ const unifiedMenuList: MenuConfig[] = [
         permissions: [PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE]
     },
     {
-        text: "Subscriber Users",
+        text: "Users",
         icon: <User size={20} />,
         to: "/dashboard/subscriber-users",
         permissions: [PERMISSION_SLUGS.SUBSCRIBER_USERS.VIEW, PERMISSION_SLUGS.SUBSCRIBER_USERS.MANAGE],
     },
     {
-        text: "Subscriber Roles",
+        text: "Roles",
         icon: <ShieldCheck size={20} />,
         to: "/dashboard/subscriber-roles",
         permissions: [PERMISSION_SLUGS.SUBSCRIBER_ROLES.VIEW, PERMISSION_SLUGS.SUBSCRIBER_ROLES.MANAGE],
