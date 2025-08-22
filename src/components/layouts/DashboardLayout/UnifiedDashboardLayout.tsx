@@ -332,7 +332,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
             </div>
 
             {/* Main Content Area */}
-            <main className="w-full max-h-screen overflow-auto px-3 md:px-9 pt-14 pb-3 md:pb-6 md:pt-6 flex flex-col">
+            <main className="w-full max-h-screen overflow-auto px-3 md:px-9 pt-14 pb-3 md:pb-6 md:pt-6 flex flex-col bg-[#FBFAFF] dark:bg-gray-900">
                 {children}
             </main>
             <AddonsModal open={showAddons} onClose={() => setShowAddons(false)} />
