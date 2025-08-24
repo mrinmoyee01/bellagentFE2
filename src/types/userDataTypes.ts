@@ -24,3 +24,48 @@ export interface iUpdateUserRequest {
     phone?: string;
     isActive?: boolean;
 }
+
+export interface SubUserAuthLite {
+    id: string;
+    email: string | null;
+    fullName?: string;
+    lastSignInAt?: string | null;
+    isActive?: boolean;
+}
+
+export interface SubUserRow {
+    profileId: string;
+    userId: string;
+    parentId: string;
+    createdAt: string;
+    user: SubUserAuthLite | null;
+}
+
+export interface SubUsersList {
+    data: SubUserRow[];
+    meta: { page: number; limit: number; total: number };
+}
+
+export interface QuerySubUsers {
+    search?: string;
+    isActive?: boolean;
+    page?: number;
+    limit?: number;
+    sortBy?: "createdAt" | "fullName" | "email" | string;
+    sortOrder?: "ASC" | "DESC";
+}
+
+export interface CreateSubUserRequest {
+    email: string;
+    fullName: string;
+    password: string;
+    phone?: string;
+    roleId: string; // IMPORTANT: backend expects roleId (uuid)
+}
+
+export interface UpdateSubUserRequest {
+    fullName?: string;
+    email?: string;
+    roleId?: string;
+    metadata?: Record<string, unknown>; // e.g., { isActive: boolean }
+}
