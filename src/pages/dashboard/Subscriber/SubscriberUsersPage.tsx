@@ -1,350 +1,263 @@
-import { useState, type MouseEvent } from "react";
+import React, { useMemo, useState, type MouseEvent } from "react";
 import {
-    Box,
+    Typography,
+    Menu,
+    MenuItem,
+    Dialog,
+    DialogTitle,
+    DialogContent,
+    DialogActions,
     TableContainer,
     Table,
     TableHead,
     TableRow,
     TableCell,
     TableBody,
-    Button,
-    Typography,
-    Chip,
-    Menu,
-    MenuItem,
-    Dialog,
-    DialogTitle,
-    DialogContent,
     CircularProgress,
+    TextField,
+    IconButton,
 } from "@mui/material";
-import { UserPlus } from "lucide-react";
-
+import MoreVertIcon from "@mui/icons-material/MoreVert";
+import { Button } from "@/components/ui/ButtonVariants";
+import CreateOrUpdateSubUserModal from "@/components/Subscriber/user/modals/CreateOrUpdateSubUserModal";
 import {
-    useGetUsersQuery,
-    useCreateUserMutation,
-    useUpdateUserMutation,
-    useDeleteUserMutation,
+    useGetSubUsersQuery,
+    useCreateSubUserMutation,
+    useUpdateSubUserMutation,
+    useDeleteSubUserMutation,
 } from "@/store/api/userApi";
+import type {
+    SubUserRow,
+    QuerySubUsers,
+    CreateSubUserRequest,
+    UpdateSubUserRequest,
+} from "@/types/userDataTypes";
 import { useGetRolesQuery } from "@/store/api/rolePermissionApi";
-import CreateOrUpdateUserModal from "@/components/Admin/user/modals/CreateOrUpdateUserModal";
-import { PERMISSION_SLUGS, usePermissions } from "@/hooks/usePermissions";
-import { PermissionGate } from "@/components/auth/PermissionGate";
 
-const SubscriberUsersPage = () => {
-    const { getResourcePermissions } = usePermissions();
+const SubscriberUsersPage: React.FC = () => {
+    // query params (basic search/pagination – expand later if needed)
+    const [search, setSearch] = useState<string>("");
+    const query: QuerySubUsers = useMemo(
+        () => ({ page: 1, limit: 25, search }),
+        [search],
+    );
 
-    // Get permission set for subscriber-users resource
-    const userPermissions = getResourcePermissions("subscriber-users");
+    // data hooks
+    const { data: list, isLoading, refetch } = useGetSubUsersQuery(query);
+    const rows = list?.data ?? []; // IMPORTANT: SubUsersList has `data`, not `items`
+    const total = list?.meta?.total ?? 0;
 
-    // Local UI states
-    const [showModal, setShowModal] = useState(false);
-    const [selectedUser, setSelectedUser] = useState<any | null>(null);
-    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-    const [menuUser, setMenuUser] = useState<any | null>(null);
-    const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
-    const [confirmStatusChangeOpen, setConfirmStatusChangeOpen] = useState(false);
-
-    // Data hooks – same APIs as Admin users page
-    const { data: users = [], isLoading, refetch } = useGetUsersQuery();
+    // roles (optional role assignment in modal)
     const { data: roles = [] } = useGetRolesQuery();
-    const [createUser, { isLoading: isCreating }] = useCreateUserMutation();
-    const [updateUser, { isLoading: isUpdating }] = useUpdateUserMutation();
-    const [deleteUser, { isLoading: isDeleting }] = useDeleteUserMutation();
 
-    // Guard: view permission required
-    if (!userPermissions.canView) {
-        return (
-            <div className="flex items-center justify-center min-h-[400px]">
-                <div className="text-center">
-                    <div className="w-16 h-16 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <UserPlus className="w-8 h-8 text-red-600 dark:text-red-400" />
-                    </div>
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Access Denied</h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                        You don&apos;t have permission to view users.
-                    </p>
-                </div>
-            </div>
-        );
-    }
+    // CRUD mutations
+    const [createSubUser, { isLoading: isCreating }] = useCreateSubUserMutation();
+    const [updateSubUser, { isLoading: isUpdating }] = useUpdateSubUserMutation();
+    const [deleteSubUser, { isLoading: isDeleting }] = useDeleteSubUserMutation();
 
-    // Save handler used by CreateOrUpdateUserModal
-    // NOTE: For creation role must be SLUG, for update role must be ROLE ID (same as Admin page)
-    const handleSave = async (userData: {
-        id?: string;
-        fullName: string;
-        email: string;
-        phone?: string;
-        password?: string;
-        role: string;
-        isActive: boolean;
-    }) => {
-        try {
-            if (userData.id) {
-                // Update flow
-                const updatePayload = {
-                    fullName: userData.fullName,
-                    email: userData.email,
-                    role: userData.role, // role ID on update
-                    isActive: userData.isActive,
-                };
-                await updateUser({ id: userData.id, changes: updatePayload }).unwrap();
-            } else {
-                // Create flow
-                const createPayload = {
-                    email: userData.email,
-                    fullName: userData.fullName,
-                    password: userData.password!, // required on create
-                    phone: userData.phone || "",
-                    role: userData.role, // role SLUG on create
-                    isActive: userData.isActive,
-                };
-                await createUser(createPayload).unwrap();
-            }
-            await refetch();
-            setShowModal(false);
-            setSelectedUser(null);
-        } catch (err: any) {
-            // Bubble up to modal for inline error display
-            const errorMessage = err?.data?.message || err?.message || "An error occurred while saving user";
-            throw new Error(errorMessage);
-        }
+    // modal/menu state
+    const [showModal, setShowModal] = useState(false);
+    const [selected, setSelected] = useState<SubUserRow | null>(null);
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+    const [menuUser, setMenuUser] = useState<SubUserRow | null>(null);
+    const menuOpen = Boolean(anchorEl);
+    const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+
+    // Handlers
+    const handleNew = () => {
+        setSelected(null);
+        setShowModal(true);
     };
 
-    // Context menu handlers
-    const handleMenuOpen = (event: MouseEvent<HTMLButtonElement>, user: any) => {
-        setAnchorEl(event.currentTarget);
+    const handleMenuOpen = (e: MouseEvent<HTMLButtonElement>, user: SubUserRow) => {
+        setAnchorEl(e.currentTarget);
         setMenuUser(user);
     };
     const handleMenuClose = () => {
         setAnchorEl(null);
-        setMenuUser(null);
     };
-    const handleEdit = () => {
-        setSelectedUser(menuUser);
+
+    const handleView = () => {
+        setSelected(menuUser);
         setShowModal(true);
         handleMenuClose();
     };
-    const handleChangeStatus = () => {
-        setConfirmStatusChangeOpen(true);
+    const handleEdit = () => {
+        setSelected(menuUser);
+        setShowModal(true);
+        handleMenuClose();
     };
-    const handleConfirmStatusChange = async () => {
-        if (!menuUser?.id) return;
+
+    const handleDeleteClick = () => {
+        setConfirmDeleteOpen(true);
+        handleMenuClose();
+    };
+
+    const handleConfirmDelete = async () => {
+        if (!menuUser?.profileId) return;
         try {
-            const newStatus = menuUser.isActive !== false ? false : true;
-            // Build update payload with role ID and existing fields (same pattern as admin page)
-            const updateData = {
-                fullName: menuUser?.user_metadata?.full_name || "",
-                email: menuUser?.email || "",
-                role: roles.find((r: any) => r.id === menuUser?.app_roles?.[0])?.id || "",
-                isActive: newStatus,
-            };
-            await updateUser({ id: String(menuUser.id), changes: updateData }).unwrap();
+            await deleteSubUser(menuUser.profileId).unwrap();
+            setConfirmDeleteOpen(false);
             await refetch();
         } catch (err) {
-            console.error("Error updating user status:", err);
-        } finally {
-            setConfirmStatusChangeOpen(false);
-            setMenuUser(null);
-            handleMenuClose();
+            console.error(err);
         }
     };
-    const handleDeleteClick = () => setConfirmDeleteOpen(true);
-    const handleConfirmDelete = async () => {
-        if (!menuUser?.id) return;
+
+    // Save (create/update)
+    const handleSave = async (
+        payload:
+            | (CreateSubUserRequest & { id?: string })
+            | (UpdateSubUserRequest & { id?: string }),
+    ) => {
         try {
-            await deleteUser(String(menuUser.id)).unwrap();
+            if (payload.id) {
+                const { id, ...changes } = payload as UpdateSubUserRequest & { id: string };
+                await updateSubUser({ id, changes }).unwrap();
+            } else {
+                await createSubUser(payload as CreateSubUserRequest).unwrap();
+            }
             await refetch();
-        } catch (err) {
-            console.error("Error deleting user:", err);
-        } finally {
-            setConfirmDeleteOpen(false);
-            setMenuUser(null);
-            handleMenuClose();
+            setShowModal(false);
+            setSelected(null);
+        } catch (err: any) {
+            console.error("Failed to save sub-user", err);
+            throw new Error(err?.data?.message || err?.message || "Save failed");
         }
     };
 
     return (
-        <>
-            {/* Page Header */}
-            <div className="flex flex-wrap gap-3 items-center pb-4">
-                <h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] lg:text-[28px] leading-[26px] md:leading-[28px] lg::leading-[32px] font-semibold pr-4">
-                    User Management
-                </h2>
-                <div className="ml-auto">
-                    <PermissionGate permission={PERMISSION_SLUGS.SUBSCRIBER_USERS.MANAGE}>
-                        <button
-                            className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-                            onClick={() => {
-                                setSelectedUser(null);
-                                setShowModal(true);
-                            }}
-                        >
-                            <UserPlus size={16} /> Add New User
-                        </button>
-                    </PermissionGate>
+        <div className="space-y-6">
+            <div className="flex items-center justify-between">
+                <div>
+                    <Typography variant="h5" className="font-semibold">
+                        Subscriber — Sub Users
+                    </Typography>
+                    <Typography className="text-muted-foreground">
+                        Manage your sub-users. Total: {total}
+                    </Typography>
+                </div>
+                <div className="flex gap-2">
+                    <TextField
+                        size="small"
+                        placeholder="Search by name or email"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                    />
+                    <Button onClick={handleNew}>Add Sub User</Button>
                 </div>
             </div>
 
-            {/* Users Table */}
-            <div className="wh-box overflow">
-                {isLoading ? (
-                    <div className="flex items-center justify-center py-10">
-                        <CircularProgress size={28} />
-                        <span className="ml-3 text-sm text-muted-foreground">Loading users...</span>
-                    </div>
-                ) : (
-                    <TableContainer>
-                        <Table>
-                            <TableHead>
+            <div className="rounded-xl border border-[var(--gray-200)] dark:border-[var(--gray-700)] p-0 bg-white dark:bg-[var(--gray-800)] shadow-sm overflow-hidden">
+                <TableContainer>
+                    <Table>
+                        <TableHead>
+                            <TableRow>
+                                <TableCell>Name</TableCell>
+                                <TableCell>Email</TableCell>
+                                <TableCell>Active</TableCell>
+                                <TableCell>Last Sign-in</TableCell>
+                                <TableCell>Created</TableCell>
+                                <TableCell align="right">Actions</TableCell>
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+                            {isLoading ? (
                                 <TableRow>
-                                    <TableCell>Full Name</TableCell>
-                                    <TableCell>Email</TableCell>
-                                    <TableCell>Phone</TableCell>
-                                    <TableCell>Role</TableCell>
-                                    <TableCell>Status</TableCell>
-                                    <TableCell align="right">Actions</TableCell>
+                                    <TableCell colSpan={6}>
+                                        <div className="flex items-center justify-center py-8">
+                                            <CircularProgress size={24} />
+                                        </div>
+                                    </TableCell>
                                 </TableRow>
-                            </TableHead>
-                            <TableBody>
-                                {users.map((u: any, index: number) => (
-                                    <TableRow
-                                        key={u.id}
-                                        className={`border-b hover:bg-muted/50 transition-colors ${index % 2 === 0 ? "bg-background" : "bg-muted/20"
-                                            }`}
-                                    >
-                                        <TableCell className="!align-middle">
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                                                    <span className="text-sm font-medium text-primary">
-                                                        {u?.user_metadata?.fullName?.charAt(0)?.toUpperCase() ||
-                                                            u?.email?.charAt(0)?.toUpperCase()}
-                                                    </span>
-                                                </div>
-                                                <span className="font-medium">{u?.user_metadata?.fullName || "N/A"}</span>
-                                            </div>
-                                        </TableCell>
-                                        <TableCell className="!align-middle">{u?.email}</TableCell>
-                                        <TableCell className="!align-middle">
-                                            {u?.user_metadata?.phone || u?.phone || "-"}
-                                        </TableCell>
-                                        <TableCell className="!align-middle">
-                                            <span
-                                                className={`inline-flex items-center font-semibold ${!roles.find((r: any) => r.id === u?.app_roles?.[0])?.name
-                                                    ? "text-error-500"
-                                                    : "text-brand-700"
-                                                    }`}
-                                            >
-                                                {roles.find((r: any) => r.id === u?.app_roles?.[0])?.name || "No Role"}
-                                            </span>
-                                        </TableCell>
-                                        <TableCell className="!align-middle">
-                                            <Chip
-                                                label={u?.user_metadata?.isActive !== false ? "Active" : "Inactive"}
-                                                color={u?.user_metadata?.isActive !== false ? "success" : "error"}
-                                                size="small"
-                                            />
-                                        </TableCell>
-                                        <TableCell className="!align-middle" align="right">
-                                            <PermissionGate permission={PERMISSION_SLUGS.SUBSCRIBER_USERS.VIEW}>
-                                                <button
-                                                    className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
-                                                    onClick={(e) => handleMenuOpen(e as any, u)}
+                            ) : rows.length === 0 ? (
+                                <TableRow>
+                                    <TableCell colSpan={6}>
+                                        <div className="flex items-center justify-center py-10 text-muted-foreground">
+                                            No sub-users found.
+                                        </div>
+                                    </TableCell>
+                                </TableRow>
+                            ) : (
+                                rows.map((u) => {
+                                    const name = u.user?.fullName ?? "—";
+                                    const email = u.user?.email ?? "—";
+                                    const isActive = (u.user?.isActive ?? true) ? "Yes" : "No";
+                                    const lastSignIn = u.user?.lastSignInAt
+                                        ? new Date(u.user.lastSignInAt).toLocaleString()
+                                        : "—";
+                                    const created = u.createdAt
+                                        ? new Date(u.createdAt).toLocaleString()
+                                        : "—";
+                                    return (
+                                        <TableRow key={u.profileId}>
+                                            <TableCell>{name}</TableCell>
+                                            <TableCell>{email}</TableCell>
+                                            <TableCell>{isActive}</TableCell>
+                                            <TableCell>{lastSignIn}</TableCell>
+                                            <TableCell>{created}</TableCell>
+                                            <TableCell align="right">
+                                                <IconButton
+                                                    aria-label="more"
+                                                    onClick={(e) => handleMenuOpen(e, u)}
+                                                    size="small"
                                                 >
-                                                    <img
-                                                        src="/images/icons/edit-dots-dark-icon.svg"
-                                                        alt=""
-                                                        className="w-5 dark:brightness-1 dark:invert"
-                                                    />
-                                                </button>
-                                            </PermissionGate>
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    </TableContainer>
-                )}
+                                                    <MoreVertIcon />
+                                                </IconButton>
+                                            </TableCell>
+                                        </TableRow>
+                                    );
+                                })
+                            )}
+                        </TableBody>
+                    </Table>
+                </TableContainer>
             </div>
 
-            {/* Create/Update User Modal */}
-            {showModal && (
-                <CreateOrUpdateUserModal
-                    onClose={() => {
-                        setShowModal(false);
-                        setSelectedUser(null);
-                    }}
-                    onSave={handleSave}
-                    user={selectedUser}
-                    roles={roles}
-                    isLoading={isCreating || isUpdating}
-                    viewOnly={!userPermissions.canManage}
-                />
-            )}
-
-            {/* Busy/Progress Dialog */}
-            <Dialog open={isCreating || isUpdating || isDeleting} maxWidth="xs">
-                <DialogContent sx={{ textAlign: "center", py: 3 }}>
-                    <CircularProgress size={40} sx={{ mb: 2 }} />
-                    <Typography variant="body1">
-                        {isCreating && "Creating user..."}
-                        {isUpdating && "Updating user..."}
-                        {isDeleting && "Deleting user..."}
-                    </Typography>
-                </DialogContent>
-            </Dialog>
-
-            {/* Context Menu */}
-            <Menu
-                anchorEl={anchorEl}
-                open={Boolean(anchorEl)}
-                onClose={handleMenuClose}
-                anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-                transformOrigin={{ vertical: "bottom", horizontal: "right" }}
-            >
-                <MenuItem onClick={handleEdit}>{userPermissions.canManage ? "Edit User" : "View User"}</MenuItem>
-                {userPermissions.canManage && <MenuItem onClick={handleChangeStatus}>Change Status</MenuItem>}
-                {userPermissions.canManage && (
-                    <MenuItem onClick={handleDeleteClick} className="danger">
-                        Delete User
-                    </MenuItem>
-                )}
+            <Menu anchorEl={anchorEl} open={menuOpen} onClose={handleMenuClose}>
+                <MenuItem onClick={handleView}>View</MenuItem>
+                <MenuItem onClick={handleEdit}>Edit</MenuItem>
+                <MenuItem onClick={handleDeleteClick} className="text-red-600">
+                    Delete
+                </MenuItem>
             </Menu>
 
-            {/* Status Change Confirmation */}
-            <Dialog open={confirmStatusChangeOpen} onClose={() => setConfirmStatusChangeOpen(false)} maxWidth="sm" fullWidth>
-                <DialogTitle className="text-foreground">Confirm Status Change</DialogTitle>
+            {/* Delete confirm */}
+            <Dialog open={confirmDeleteOpen} onClose={() => setConfirmDeleteOpen(false)}>
+                <DialogTitle>Delete this sub-user?</DialogTitle>
                 <DialogContent>
-                    <Typography className="text-muted-foreground">
-                        Are you sure you want to {menuUser?.isActive !== false ? "deactivate" : "activate"} this user?
+                    <Typography variant="body2">
+                        This action cannot be undone.
                     </Typography>
-                    <Box mt={2} display="flex" justifyContent="flex-end" gap={1.5}>
-                        <Button onClick={() => setConfirmStatusChangeOpen(false)} variant="outlined" size="small">
-                            Cancel
-                        </Button>
-                        <Button onClick={handleConfirmStatusChange} variant="contained" size="small">
-                            Confirm
-                        </Button>
-                    </Box>
                 </DialogContent>
+                <DialogActions>
+                    <Button variant="ghost" onClick={() => setConfirmDeleteOpen(false)}>
+                        Cancel
+                    </Button>
+                    <Button
+                        variant="default"
+                        className="!bg-red-600 !text-white hover:!bg-red-700"
+                        onClick={handleConfirmDelete}
+                        disabled={isDeleting}
+                    >
+                        {isDeleting ? "Deleting…" : "Delete"}
+                    </Button>
+                </DialogActions>
             </Dialog>
 
-            {/* Delete Confirmation */}
-            <Dialog open={confirmDeleteOpen} onClose={() => setConfirmDeleteOpen(false)} maxWidth="sm" fullWidth>
-                <DialogTitle className="text-foreground">Delete User</DialogTitle>
-                <DialogContent>
-                    <Typography className="text-muted-foreground">This action cannot be undone.</Typography>
-                    <Box mt={2} display="flex" justifyContent="flex-end" gap={1.5}>
-                        <Button onClick={() => setConfirmDeleteOpen(false)} variant="outlined" size="small">
-                            Cancel
-                        </Button>
-                        <Button color="error" onClick={handleConfirmDelete} variant="contained" size="small">
-                            Delete
-                        </Button>
-                    </Box>
-                </DialogContent>
-            </Dialog>
-        </>
+            {/* Create/Update modal */}
+            <CreateOrUpdateSubUserModal
+                open={showModal}
+                onClose={() => {
+                    setShowModal(false);
+                    setSelected(null);
+                }}
+                initial={selected}
+                roles={roles}
+                loading={isCreating || isUpdating}
+                onSave={handleSave}
+            />
+        </div>
     );
 };
 
