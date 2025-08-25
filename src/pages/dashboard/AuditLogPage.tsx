@@ -135,7 +135,7 @@ const AuditLogPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {/* Search Filter */}
           <div>
             <SearchInput
@@ -143,7 +143,7 @@ const AuditLogPage: React.FC = () => {
               value={filters.search}
               onChange={handleSearchChange}
               debounceMs={300}
-              className="w-full"
+              className="w-full [&>input]:pr-3"
             />
           </div>
 
@@ -180,7 +180,7 @@ const AuditLogPage: React.FC = () => {
 
       {/* Table */}
       <div className="wh-box mt-4">
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex flex-wrap items-center justify-between mb-3 gap-x-2">
           <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold">Audit Log Entries</h3>
           {pagination && (
             <div className="text-sm text-gray-600 dark:text-gray-400">

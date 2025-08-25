@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Pagination, Box, FormControl, InputLabel, Select, MenuItem, Tooltip } from "@mui/material";
+import { Pagination, Box, FormControl, InputLabel, Select, MenuItem, Tooltip, TextField, InputAdornment } from "@mui/material";
+import { Search as SearchIcon } from "lucide-react";
 
 import { ConfirmationModal } from "@/components";
 import { pagePaths } from "@/configs/pagePaths";
@@ -15,7 +16,11 @@ const AgentPerformancePage = () => {
 
     // All hooks must be called before any early returns
     const [page, setPage] = useState(1);
-     const [templateId, setTemplateId] = useState(""); // Added: sort by field state
+    const [templateId, setTemplateId] = useState("");
+    const [search, setSearch] = useState<string>("");
+    const [sortBy, setSortBy] = useState<string>("createdAt");
+    const [sortOrder, setSortOrder] = useState<"ASC" | "DESC">("DESC");
+
     const [deletingIds, setDeletingIds] = useState<string[]>([]);
     const [openMenuId, setOpenMenuId] = useState<string | number | null>(null);
     const menuRef = useRef<HTMLDivElement>(null);
@@ -23,7 +28,14 @@ const AgentPerformancePage = () => {
     const [toDelete, setToDelete] = useState<{ id: string; name: string } | null>(null);
 
     const limit = 12;
-    const { data: paged, isLoading, isError, isFetching, refetch } = useGetAiAgentsQuery({ page, limit, templateId });
+    const { data: paged, isLoading, isError, isFetching, refetch } = useGetAiAgentsQuery({
+        page,
+        limit,
+        templateId: templateId || undefined,
+        search,
+        sortBy,
+        sortOrder,
+    });
     const agents = paged?.data || [];
     const totalPages = paged?.pagination?.totalPages || 0;
 
@@ -139,28 +151,81 @@ const AgentPerformancePage = () => {
             </div>
 
             <div className="pt-8">
-                <Box className="flex flex-wrap -mx-2 -mt-2 mb-6">
-                     <div className="w-1/3 p-2">
-                        <FormControl size="small" className="w-full">
-                            <InputLabel>Template By</InputLabel>
-                            <Select
-                                value={templateId}
-                                label="Template By"
+                <div className="pt-8">
+                    <Box className="flex flex-wrap -mx-2 -mt-2 mb-6">
+                        <div className="w-full sm:w-2/4 md:w-full lg:w-2/4 p-2">
+                            <TextField
+                                variant="outlined"
+                                placeholder="Search agents"
+                                value={search}
                                 onChange={(e) => {
-                                    setTemplateId(e.target.value as string);
+                                    setSearch(e.target.value);
                                     setPage(1);
                                 }}
-                            >
-                               <MenuItem value="" disabled>All Templates</MenuItem>
-                                {templates?.map((tpl: any) => (
-                                <MenuItem key={tpl.id} value={tpl.id}>
-                                    {tpl.name}
-                                </MenuItem>
-                                ))}
-                            </Select>
-                        </FormControl>
-                    </div>
-                </Box>
+                                size="small"
+                                className="w-full"
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <SearchIcon />
+                                        </InputAdornment>
+                                    ),
+                                }}
+                            />
+                        </div>
+                        <div className="w-1/2 sm:w-1/4 md:w-1/2 lg:w-1/4 p-2">
+                            <FormControl size="small" className="w-full">
+                                <InputLabel>Template</InputLabel>
+                                <Select
+                                    value={templateId}
+                                    label="Template"
+                                    onChange={(e) => {
+                                        setTemplateId(e.target.value as string);
+                                        setPage(1);
+                                    }}
+                                >
+                                    <MenuItem value="">All Templates</MenuItem>
+                                    {(templates || []).map((t: any) => (
+                                        <MenuItem key={t.id} value={t.id}>{t.name}</MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </div>
+                        <div className="w-1/2 sm:w-1/4 md:w-1/2 lg:w-1/4 p-2">
+                            <FormControl size="small" className="w-full">
+                                <InputLabel>Sort By</InputLabel>
+                                <Select
+                                    value={sortBy}
+                                    label="Sort By"
+                                    onChange={(e) => {
+                                        setSortBy(e.target.value as string);
+                                        setPage(1);
+                                    }}
+                                >
+                                    <MenuItem value="createdAt">Created Date</MenuItem>
+                                    <MenuItem value="name">Name</MenuItem>
+                                    <MenuItem value="updatedAt">Updated Date</MenuItem>
+                                </Select>
+                            </FormControl>
+                        </div>
+                        <div className="w-1/2 sm:w-1/4 md:w-1/2 lg:w-1/4 p-2">
+                            <FormControl size="small" className="w-full">
+                                <InputLabel>Order</InputLabel>
+                                <Select
+                                    value={sortOrder}
+                                    label="Order"
+                                    onChange={(e) => {
+                                        setSortOrder(e.target.value as "ASC" | "DESC");
+                                        setPage(1);
+                                    }}
+                                >
+                                    <MenuItem value="ASC">Ascending</MenuItem>
+                                    <MenuItem value="DESC">Descending</MenuItem>
+                                </Select>
+                            </FormControl>
+                        </div>
+                    </Box>
+                </div>
                 <div className="flex flex-wrap -m-2 lg:-m-4">
                     {isLoading || isFetching
                         ? Array.from({ length: 6 }).map((_, index) => <SkeletonCard key={index} />)
@@ -235,20 +300,20 @@ const AgentPerformancePage = () => {
                                                                 <span>Conversation</span>
                                                             </button>
                                                         )}
-                                                         {aa?.template?.name === "Inbound Lead Qualifier" && (
-                                                              <button
-                                                                  type="button"
-                                                                  onClick={() => navigate(pagePaths.aiAgent.template1_conversations(aa.id))}
-                                                                  className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
-                                                              >
-                                                                  <img
-                                                                      src="/images/icons/preview-icon.svg"
-                                                                      alt=""
-                                                                      className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
-                                                                  />
-                                                                  <span>Conversation</span>
-                                                              </button>
-                                                          )}
+                                                        {aa?.template?.name === "Inbound Lead Qualifier" && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => navigate(pagePaths.aiAgent.template1_conversations(aa.id))}
+                                                                className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
+                                                            >
+                                                                <img
+                                                                    src="/images/icons/preview-icon.svg"
+                                                                    alt=""
+                                                                    className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
+                                                                />
+                                                                <span>Conversation</span>
+                                                            </button>
+                                                        )}
                                                         {aiAgentsPermissions.canManage && (
                                                             <button
                                                                 onClick={() => openConfirm(aa.id, aa.name)}

@@ -7,6 +7,7 @@ import { ConfirmationModal } from "@/components";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetAiAgentsQuery, useDeleteAiAgentMutation, useLazyGetAiAgentQuery } from "@/store/api/aiAgentApi";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
+import { useGetTemplatesQuery } from "@/store/api/templateApi";
 
 const AiAgentListPage = () => {
     const navigate = useNavigate();
@@ -15,8 +16,9 @@ const AiAgentListPage = () => {
     // All hooks must be called before any early returns
     const [page, setPage] = useState(1);
     const [search, setSearch] = useState(""); // Added: search term state
-    const [sortBy, setSortBy] = useState("createdAt"); // Added: sort by field state
-    const [sortOrder, setSortOrder] = useState<"ASC" | "DESC">("DESC"); // Added: sort order state
+    const [sortBy, setSortBy] = useState("createdAt");
+    const [sortOrder, setSortOrder] = useState<"ASC" | "DESC">("DESC");
+    const [templateId, setTemplateId] = useState<string>("");
     const [deletingIds, setDeletingIds] = useState<string[]>([]);
     const [openMenuId, setOpenMenuId] = useState<string | number | null>(null);
     const menuRef = useRef<HTMLDivElement>(null);
@@ -24,7 +26,15 @@ const AiAgentListPage = () => {
     const [toDelete, setToDelete] = useState<{ id: string; name: string } | null>(null);
 
     const limit = 12;
-    const { data: paged, isLoading, isError, isFetching, refetch } = useGetAiAgentsQuery({ page, limit, search, sortBy, sortOrder });
+    const { data: templates } = useGetTemplatesQuery();
+    const { data: paged, isLoading, isError, isFetching, refetch } = useGetAiAgentsQuery({
+        page,
+        limit,
+        search,
+        sortBy,
+        sortOrder,
+        templateId: templateId || undefined,
+    });
     const agents = paged?.data || [];
     const totalPages = paged?.pagination?.totalPages || 0;
 
@@ -163,6 +173,24 @@ const AiAgentListPage = () => {
                     </div>
                     <div className="w-1/2 sm:w-1/4 md:w-1/2 lg:w-1/4 p-2">
                         <FormControl size="small" className="w-full">
+                            <InputLabel>Template</InputLabel>
+                            <Select
+                                value={templateId}
+                                label="Template"
+                                onChange={(e) => {
+                                    setTemplateId(e.target.value as string);
+                                    setPage(1);
+                                }}
+                            >
+                                <MenuItem value="">All Templates</MenuItem>
+                                {(templates || []).map((t: any) => (
+                                    <MenuItem key={t.id} value={t.id}>{t.name}</MenuItem>
+                                ))}
+                            </Select>
+                        </FormControl>
+                    </div>
+                    <div className="w-1/2 sm:w-1/4 md:w-1/2 lg:w-1/4 p-2">
+                        <FormControl size="small" className="w-full">
                             <InputLabel>Sort By</InputLabel>
                             <Select
                                 value={sortBy}
@@ -195,14 +223,30 @@ const AiAgentListPage = () => {
                         </FormControl>
                     </div>
                 </Box>
+                {/* Empty state when no agents after search/filter */}
+                {!isLoading && !isFetching && agents.length === 0 && (
+                    <div className="w-full py-12 flex flex-col items-center justify-center text-center">
+                        {/* simple visual hint */}
+                        <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4">
+                            {/* Using existing SearchIcon import */}
+                            <SearchIcon className="w-7 h-7 text-gray-500 dark:text-gray-400" />
+                        </div>
+                        <p className="text-gray-700 dark:text-gray-300 font-medium">
+                            No data found
+                        </p>
+                        {search.trim() && (
+                            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Try changing your search.</p>
+                        )}
+                    </div>
+                )}
                 <div className="flex flex-wrap -m-2 lg:-m-4">
                     {isLoading || isFetching
                         ? Array.from({ length: 6 }).map((_, index) => <SkeletonCard key={index} />)
                         : agents.map((aa) => (
                             <div key={aa.id} className="flex flex-col w-full sm:w-1/2 xl:w-1/3 p-2 lg:p-4">
-                                <div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-3 md:p-5.5">
+                                <div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-3 lg:p-5.5 h-full">
                                     <div className="flex gap-2 md:flex-col lg:flex-row items-start lg:items-center">
-                                        <div className="d-inline-block relative min-w-10.5 h-10.5">
+                                        <div className="d-inline-block relative min-w-10.5 w-10.5 h-10.5">
                                             <div className="d-block w-full h-full rounded-full border border-1 border-gray-200 overflow-hidden">
                                                 <img
                                                     src={aa.profilePic || "/images/dummy/user-2.png"}
@@ -269,20 +313,20 @@ const AiAgentListPage = () => {
                                                                 <span>Conversation</span>
                                                             </button>
                                                         )}
-                                                         {aa?.template?.name === "Inbound Lead Qualifier" && (
-                                                              <button
-                                                                  type="button"
-                                                                  onClick={() => navigate(pagePaths.aiAgent.template1_conversations(aa.id))}
-                                                                  className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
-                                                              >
-                                                                  <img
-                                                                      src="/images/icons/preview-icon.svg"
-                                                                      alt=""
-                                                                      className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
-                                                                  />
-                                                                  <span>Conversation</span>
-                                                              </button>
-                                                          )}
+                                                        {aa?.template?.name === "Inbound Lead Qualifier" && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => navigate(pagePaths.aiAgent.template1_conversations(aa.id))}
+                                                                className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
+                                                            >
+                                                                <img
+                                                                    src="/images/icons/preview-icon.svg"
+                                                                    alt=""
+                                                                    className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
+                                                                />
+                                                                <span>Conversation</span>
+                                                            </button>
+                                                        )}
                                                         {aiAgentsPermissions.canManage && (
                                                             <button
                                                                 onClick={() => openConfirm(aa.id, aa.name)}
@@ -298,20 +342,22 @@ const AiAgentListPage = () => {
                                             )}
                                         </div>
                                     </div>
-                                    <div className="flex items-start gap-2 mt-4">
+                                    <div className="flex flex-wrap items-start gap-2 mt-4">
                                         <span className="text-gray-600 dark:text-white text-sm bg-gray-100 dark:bg-gray-600 rounded rounded-[20px] px-3 py-2.5">
                                             {" "}
                                             {aa?.template?.name}{" "}
                                         </span>
                                     </div>
-                                    <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
-                                    <div className="flex items-center gap-2">
+                                    <div className="mt-auto">
+                                        <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
+                                    </div>
+                                    <div className="flex flex-wrap items-center gap-2">
                                         {hasPermission(PERMISSION_SLUGS.AI_AGENTS.MANAGE) && (
                                             <Tooltip title="Reconfigure the agent and redeploy if needed" arrow>
                                                 <button
                                                     onClick={() => handleEdit(aa.id)}
                                                     type="button"
-                                                    className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none"
+                                                    className="w-full flex-1 py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none"
                                                 >
                                                     Edit
                                                 </button>
@@ -321,7 +367,7 @@ const AiAgentListPage = () => {
                                             <button
                                                 onClick={() => handlePreview(aa.id)}
                                                 type="button"
-                                                className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none"
+                                                className="w-full flex-1 py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none whitespace-nowrap"
                                             >
                                                 View Logs
                                             </button>

@@ -54,7 +54,7 @@ export const WebhookListenerModal: React.FC<ModalProps> = ({ open, onClose, onSu
             <DialogContent>
                 {/* Static URL Display */}
                 <div className="mb-4">
-                    <label className="block text-sm font-medium text-gray-700 dark:text-white mb-2">URL</label>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-white mb-2">{`URL (POST)`}</label>
 
                     <div className="relative">
                         <input

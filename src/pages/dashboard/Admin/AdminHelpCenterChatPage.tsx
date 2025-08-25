@@ -97,12 +97,12 @@ const AdminHelpCenterChatPage = () => {
 
   return (
     <>
-      <div className="flex items-center pb-4">
+      <div className="flex items-center -mt-12 pl-8">
         <h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">Help</h2>
       </div>
       <div className="wh-box mt-4 h-[calc(100%-64px)] flex-1 flex flex-col">
-        <div className="flex flex-wrap gap-4 justify-between">
-          <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[26px] leading-[28px] font-semibold mb-3">{helpData.subject}</h3>
+        <div className="flex flex-wrap gap-3 items-start justify-between pb-2.5">
+          <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[26px] leading-[28px] font-semibold">{helpData.subject}</h3>
           {adminHelpCenterPermissions.canManage ? (
             <select
               name="status"
@@ -145,10 +145,10 @@ const AdminHelpCenterChatPage = () => {
                       alt={altText}
                       src={avatarSrc}
                       // sx={{ width: 54, height: 54 }}
-                      className="!w-11 md:!w-13.5 !h-11 md:!h-13.5"
+                      className="!w-10 md:!w-13.5 !h-10 md:!h-13.5"
                     />
                     <div
-                      className={`inline-flex flex-col mx-w-[calc(100%-70px)] ${isMe ? "pr-4" : "pl-4"}`}
+                      className={`inline-flex flex-col mx-w-[calc(100%-70px)] ${isMe ? "pr-3 md:pr-4" : "pl-3 md:pl-4"}`}
                     >
                       <div
                         className={`flex flex-col ${

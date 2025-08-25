@@ -35,6 +35,13 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [expandedCells, setExpandedCells] = useState<Record<string, boolean>>({});
+    // Helper: extract all http/https links from a string
+    const extractUrls = (input: string): string[] => {
+        if (!input) return [];
+        // basic URL matcher; good enough for preview purposes
+        const matches = input.match(/https?:\/\/[^\s,")]+/gi);
+        return matches ?? [];
+    };
     const toggleCell = (id: string) =>
         setExpandedCells((prev) => ({ ...prev, [id]: !prev[id] }));
 
@@ -178,16 +185,22 @@ export const EnrichWithLinkedInInsightTableModal: React.FC<ModalProps> = ({
                                                 : text;
 
                                             // Check if this is a LinkedIn URL
-                                            const isLinkedInUrl = typeof text === 'string' && text.includes('linkedin.com');
+                                            // const isLinkedInUrl = typeof text === 'string' && text.includes('linkedin.com');
+                                            const urls = typeof text === 'string' ? extractUrls(text) : [];
+                                            const hasUrl = urls.length > 0;
 
                                             return <TableCell key={col.key}>
-                                                {isLinkedInUrl ? (
-                                                    <button
-                                                        className="text-brand-600 font-semibold underline text-sm cursor-pointer"
-                                                        onClick={() => window.open(text, '_blank')}
-                                                    >
-                                                        Preview
-                                                    </button>
+                                                {hasUrl ? (
+                                                    <div className="flex flex-wrap gap-2">
+                                                        {urls.length > 0 && (
+                                                            <button
+                                                                className="text-brand-600 font-semibold underline text-sm cursor-pointer"
+                                                                onClick={() => window.open(urls[0], '_blank', 'noopener,noreferrer')}
+                                                            >
+                                                                Preview link
+                                                            </button>
+                                                        )}
+                                                    </div>
                                                 ) : isLong ? (
                                                     <>
                                                         <div className="min-w-60 max-w-80 break-words">

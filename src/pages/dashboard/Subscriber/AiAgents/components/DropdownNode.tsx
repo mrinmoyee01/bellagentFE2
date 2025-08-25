@@ -104,12 +104,12 @@ export const DropdownNode = ({ data, className }: Props) => {
 
     // Responsiveness scale - could be derived dynamically as well
     const iconSize = `${16 * scale}px`;
-    const fontSize = `${14 * scale}px`;
+    const fontSize = `${13 * scale}px`;
 
     return (
         <div
             ref={wrapperRef}
-            className={`flex flex-col justify-center bg-white hover:bg-[#F3E9FF] dark:bg-gray-800 hover:dark:bg-[#4f3d72] border border-[#9747FF] rounded-[10px] px-4 py-3 pb-4 min-h-33 relative w-60 transition hover:ring-2 hover:ring-[#9747FF] duration-300 ${
+            className={`flex flex-col justify-center items-start bg-white hover:bg-[#F3E9FF] dark:bg-gray-800 hover:dark:bg-[#4f3d72] border border-[#9747FF] rounded-[10px] px-4 py-3 pb-4 min-h-33 relative w-60 transition hover:ring-2 hover:ring-[#9747FF] duration-300 ${
                 className ?? ""
             }`}>
             {/* Three dot menu */}
@@ -127,7 +127,7 @@ export const DropdownNode = ({ data, className }: Props) => {
             {/* Dropdown Button */}
             <div
                 ref={boxRef}
-                className="mt-2 h-8 flex items-center justify-between cursor-pointer"
+                className="mt-2 h-8 flex items-center justify-between cursor-pointer w-full"
                 onClick={(e) => {
                     e.stopPropagation();
                     setOpen((prev) => !prev);
@@ -149,7 +149,7 @@ export const DropdownNode = ({ data, className }: Props) => {
                 createPortal(
                     <div
                         ref={dropdownRef}
-                        className="absolute bg-[var(--background)] rounded-[6px] border border-gray-300 dark:border-gray-600 z-[9999]"
+                        className="absolute bg-[var(--background)] rounded-[6px] border border-gray-300 dark:border-gray-600 z-[9999] min-w-[184px]"
                         style={{
                             top: dropdownPos.top,
                             left: dropdownPos.left,

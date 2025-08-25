@@ -105,7 +105,7 @@ const FAQPage = () => {
     return (
         <>
             <div className="flex flex-wrap gap-3 items-center pb-4">
-                <h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] lg:text-[28px] leading-[26px] md:leading-[28px] lg::leading-[32px] font-semibold pr-4">FAQ Management</h2>
+                <h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] leading-[26px] md:leading-[28px] font-semibold pr-4 inline-flex flex-col items-start">FAQ Management</h2>
                 <div className="ml-auto">
                     {faqPermissions.canCreate && (
                         <button

@@ -74,7 +74,7 @@ const AiAgentConversationListPage: React.FC = () => {
     return (
         <Box>
             <Typography variant="h6" gutterBottom>
-                Inbound Messages
+                Intercom Auto-Responder for AI-Driven Customer Support
             </Typography>
 
             <TableContainer component={Paper} sx={{ mb: 2 }}>

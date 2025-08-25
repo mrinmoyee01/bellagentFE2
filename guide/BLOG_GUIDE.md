@@ -150,9 +150,9 @@ export interface BlogListParams {
           </div>
 
           {/* Blog Info Overlay */}
-          <div className="border-t-1 border-white/30 backdrop-blur-xl min-h-20 px-4 sm:px-6 py-4 flex flex-wrap items-start absolute bottom-0 left-0 w-full text-white text-[14px] leading-[18px]">
+          <div className="border-t-1 border-white/30 backdrop-blur-xl min-h-20 px-4 sm:px-6 py-4 flex flex-wrap items-start absolute bottom-0 left-0 w-full text-white text-[14px] leading-[18px] bg-black/30">
             <div className="inline-flex flex-col gap-1.5 w-[calc(100%-120px)]">
-              <span className="font-semibold">{blog.authorName}</span>
+              <span className="font-semibold truncate">{blog.authorName}</span>
               <div className="flex items-center gap-2">
                 <span>{formatDate(blog.createdAt)}</span>
                 <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
