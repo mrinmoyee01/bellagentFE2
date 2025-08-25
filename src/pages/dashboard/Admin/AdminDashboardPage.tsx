@@ -46,9 +46,9 @@ export default function AdminDashboardPage() {
     <>
       <div className="flex flex-wrap gap-3 items-center pb-4">
         <h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] leading-[26px] md:leading-[28px] font-semibold pr-4 inline-flex flex-col items-start">Admin Dashboard</h2>
-        <div className="ml-auto">
-          <div className="inline-flex items-dtart flex-wrap gap-2">
-            <div className="relative w-[260px]">
+        <div className="sm:ml-auto w-full sm:w-auto">
+          <div className="inline-flex justify-end sm:justify-start flex-wrap gap-2 w-full">
+            <div className="relative w-full sm:max-w-[260px]">
               <input
                 type="text"
                 className="w-full h-9 px-4 py-2 pl-9 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs"
@@ -74,7 +74,7 @@ export default function AdminDashboardPage() {
       <div className="hidden sm:block mt-2 first:m-0">
         <div className="flex flex-wrap -m-2">
           {stats.map(({ icon, label, value }) => (
-            <div key={label} className="sm:w-1/4 p-2 flex flex-col">
+            <div key={label} className="w-1/2 xl:w-1/4 p-2 flex flex-col">
               <div className="card-box">
                 <span className="icon">{icon}</span>
                 <div className="flex flex-col w-full flex-1">

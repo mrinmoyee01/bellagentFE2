@@ -82,35 +82,37 @@ const SubscriberDashboardPage = () => {
                     <div className="table-head-right">
                         <div className="table-head-filter">
 
-                        <div className="box">
-                            <div className="relative w-full">
-                            <input
-                                type="text"
-                                className="w-full h-9 px-4 py-2 pl-9 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs"
-                                placeholder="Search"
-                            />
-                            <button className="absolute left-0 top-0 w-9 h-full flex items-center justify-center">
-                                <img src="/images/search-icon-thin.svg"
-                                alt=""
-                                className="w-5.5 h-5.5 filter dark:brightness-0 dark:invert"
-                                />
-                            </button>
+                            <div className="box w-full !max-w-full sm:!max-w-[200px]">
+                                <div className="relative w-full">
+                                    <input
+                                        type="text"
+                                        className="w-full h-9 px-4 py-2 pl-9 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs"
+                                        placeholder="Search"
+                                    />
+                                    <button className="absolute left-0 top-0 w-9 h-full flex items-center justify-center">
+                                        <img src="/images/search-icon-thin.svg"
+                                        alt=""
+                                        className="w-5.5 h-5.5 filter dark:brightness-0 dark:invert"
+                                        />
+                                    </button>
+                                </div>
                             </div>
-                        </div>
 
-                        <div className="box">
-                            <span className="w-full h-9 px-2 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs inline-flex items-center gap-1.5"><span className="truncate">10 Jan - 10 Mar</span> <img src="/images/icons/calender-icon.svg" alt="" className="h-5 w-auto ml-auto"/></span>
-                        </div>
+                            <div className="box">
+                                <span className="w-full h-9 px-2 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs inline-flex items-center gap-1.5"><span className="truncate">10 Jan - 10 Mar</span> <img src="/images/icons/calender-icon.svg" alt="" className="h-5 w-auto ml-auto dark:filter dark:brightness-0 dark:invert"/></span>
+                            </div>
 
-                        <div className="box">
-                            <select name="" id="" className="w-full h-9 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs">
-                            <option value="">Sort by</option>
-                            </select>
-                        </div>
+                            <div className="box">
+                                <select name="" id="" className="w-full h-9 p-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs">
+                                <option value="">Sort by</option>
+                                </select>
+                            </div>
+
+                            <div className="box">
+                                <button className="py-1 px-3 min-h-9 bg-brand-600 hover:bg-[var(--brand-500)] text-white text-sm font-semibold rounded-[8px] transition cursor-pointer outline-none">Add AI Agents</button>
+                            </div>
 
                         </div>
-
-                        <button className="py-1 px-3 min-h-9 bg-brand-600 hover:bg-[var(--brand-500)] text-white text-sm font-semibold rounded-[8px] transition cursor-pointer outline-none">Add AI Agents</button>
                     </div>
                 </div>
 
@@ -130,8 +132,11 @@ const SubscriberDashboardPage = () => {
                         <TableRow key={i}>
                             
                             <TableCell className="!align-middle">{u.serial}</TableCell>
-                            <TableCell className="!align-middle">{u.agentName}</TableCell>
-                            <TableCell className="!align-middle">{u.templateType}</TableCell>
+                            <TableCell className="!align-middle">
+                                <span className="block min-w-[200px]">{u.agentName}</span>
+                            </TableCell>
+                            <TableCell className="!align-middle">
+                                <span className="block min-w-[160px]">{u.templateType}</span></TableCell>
                             <TableCell className="!align-middle">{u.status}</TableCell>
                             <TableCell className="!align-middle">{u.agentHealth}</TableCell>
                             <TableCell className="!align-middle" align="right">

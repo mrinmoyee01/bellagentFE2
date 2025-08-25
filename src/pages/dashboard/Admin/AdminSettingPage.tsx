@@ -47,7 +47,7 @@ const AdminSettingPage = () => {
                         </button>
                     )}
                 </div>
-                <Typography color="text.secondary" paragraph>
+                <Typography className="text-gray-600 dark:text-gray-300"  paragraph>
                     Configure general application settings, preferences, and default values.
                 </Typography>
                 <Divider sx={{ my: 2 }} />
@@ -104,7 +104,7 @@ const AdminSettingPage = () => {
                         </button>
                     )}
                 </div>
-                <Typography color="text.secondary" paragraph>
+                <Typography className="text-gray-600 dark:text-gray-300" paragraph>
                     Manage security policies, authentication methods, and access controls.
                 </Typography>
                 <Divider sx={{ my: 2 }} />
@@ -153,7 +153,7 @@ const AdminSettingPage = () => {
                         </button>
                     )}
                 </div>
-                <Typography color="text.secondary" paragraph>
+                <Typography className="text-gray-600 dark:text-gray-300"  paragraph>
                     Configure email notifications, alerts, and communication preferences.
                 </Typography>
                 <Divider sx={{ my: 2 }} />
@@ -185,13 +185,11 @@ const AdminSettingPage = () => {
                 </div>
                 
                 {settingsPermissions.canManage && (
-                    <div className="flex gap-2 pt-4">
-                        <button className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded text-sm transition">
-                            Save Changes
-                        </button>
-                        <button className="px-4 py-2 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 rounded text-sm transition">
-                            Cancel
-                        </button>
+                    <div className="flex flex-wrap gap-4 justify-end items-center w-full py-4">
+                        <button className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer">Cancel</button>
+                        <button
+                            type="submit"
+                            className="w-auto py-2 px-4 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] font-medium transition duration-300 cursor-pointer outline-none">Save Changes</button>
                     </div>
                 )}
             </div>
