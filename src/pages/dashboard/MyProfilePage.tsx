@@ -8,6 +8,8 @@ import {
 import { toast } from "react-toastify";
 import { useDispatch } from "react-redux";
 
+import SubscriptionPage from "./SubscriptionPage";
+
 import { useGetMeQuery, useUpdatePasswordMutation, useUpdateProfileMutation } from "@/store/api/authApi";
 import { apiSlice } from "@/store/slices/apiSlice";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
@@ -460,6 +462,15 @@ const MyProfilePage = () => {
             Overview
           </button>
           <button
+            onClick={() => setActiveTab('subscription')}
+            className={`whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm ${activeTab === 'subscription'
+              ? 'border-brand-500 text-brand-600 dark:text-brand-400'
+              : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
+              }`}
+          >
+            Subscription
+          </button>
+          <button
             onClick={() => setActiveTab('permissions')}
             className={`whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm outline-none ${activeTab === 'permissions'
               ? 'border-brand-500 text-brand-600 dark:text-brand-400'
@@ -610,6 +621,10 @@ const MyProfilePage = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {activeTab === 'subscription' && (
+         <SubscriptionPage />
       )}
 
       {activeTab === 'permissions' && (

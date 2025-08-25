@@ -14,8 +14,6 @@ const AddAiAgentDeploymentPage3 = () => {
         skip: !id, // skip query if id is undefined
     });
 
-    console.log(agentInfo?.template.name )
-
     const navigate = useNavigate();
     const [publishAiAgent] = usePublishAiAgentMutation();
     const [isSuccessOpen, setIsSuccessOpen] = useState(false)
@@ -62,7 +60,7 @@ const AddAiAgentDeploymentPage3 = () => {
                             </div>
                         </div>
                         <div className="flex justify-between gap-4 mt-10">
-                            <button
+                            {/* <button
                                 type="button"
                                 onClick={() => navigate(-1)}
                                 className="py-2 px-3 min-h-11 min-w-30 border border-gray-400 text-gray-600 font-semibold hover:bg-gray-300 hover:border-gray-300 hover:text-gray-800 dark:text-gray-400 rounded-[8px] transition cursor-pointer outline-none"
@@ -70,7 +68,27 @@ const AddAiAgentDeploymentPage3 = () => {
                                 {agentInfo?.template?.name === "LinkedIn Lead Researcher"
                                     ? "Reset"
                                     : "Back"}
-                                </button>
+                                </button> */}
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        if (agentInfo?.template?.name === "LinkedIn Lead Researcher") {
+                                         const templateId = agentInfo?.template?.id || ''
+                                        // Reset button → navigate with state
+                                            navigate(pagePaths.aiAgent.addWorkflow3(id!, templateId), {
+                                                state: { resetType: "linkedin-reset" },
+                                            });
+                                        } else {
+                                        // Back button case → just go back
+                                        navigate(-1);
+                                        }
+                                    }}
+                                    className="py-2 px-3 min-h-11 min-w-30 border border-gray-400 text-gray-600 font-semibold hover:bg-gray-300 hover:border-gray-300 hover:text-gray-800 dark:text-gray-400 rounded-[8px] transition cursor-pointer outline-none"
+                                    >
+                                    {agentInfo?.template?.name === "LinkedIn Lead Researcher"
+                                        ? "Reset"
+                                        : "Back"}
+                                    </button>
                             <button
                                 type="button"
                                 onClick={handleCreate}

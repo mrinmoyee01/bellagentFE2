@@ -44,6 +44,22 @@ export type iUsageSummary = {
     };
 };
 
+// ----------Subscription Types ----------
+export interface iSubscription {
+  id: string;
+  planKey: string;
+  planName: string;
+  price: number;
+  cadence: "monthly" | "yearly";
+  status: "active" | "canceled" | "past_due";
+  renewsAt: string | null;
+  addons: {
+    key: string;
+    name: string;
+    quantity: number;
+  }[];
+}
+
 export const subscriptionApi = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
         checkoutPlan: builder.mutation<CheckoutPlanResponse, CheckoutPlanRequest>({
@@ -97,8 +113,21 @@ export const subscriptionApi = apiSlice.injectEndpoints({
             },
             providesTags: ["SubscriptionUsage"],
         }),
+
+        // ✅ Get current subscription (with Auth required)
+         getSubscription: builder.query<iSubscription, void>({
+            query: () => ({
+                url: "/subscription",
+                method: "GET",
+            }),
+            transformResponse: (res: ApiResponse<iSubscription>) => {
+                if (!res.success || !res.data) throw new Error(res.message || "Failed to fetch subscription");
+                return res.data;
+            },
+            providesTags: ["Subscription"],
+            }),
     }),
     overrideExisting: false,
 });
 
-export const { useCheckoutPlanMutation, useGetAdminAddonsQuery, useCheckoutAddonMutation, useGetUsageQuery } = subscriptionApi;
+export const { useCheckoutPlanMutation, useGetAdminAddonsQuery, useCheckoutAddonMutation, useGetUsageQuery, useGetSubscriptionQuery  } = subscriptionApi;
