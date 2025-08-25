@@ -7,6 +7,7 @@ import { ConfirmationModal } from "@/components";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetAiAgentsQuery, useDeleteAiAgentMutation, useLazyGetAiAgentQuery } from "@/store/api/aiAgentApi";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
+import { useGetTemplatesQuery } from "@/store/api/templateApi";
 
 const AiAgentListPage = () => {
     const navigate = useNavigate();
@@ -15,8 +16,9 @@ const AiAgentListPage = () => {
     // All hooks must be called before any early returns
     const [page, setPage] = useState(1);
     const [search, setSearch] = useState(""); // Added: search term state
-    const [sortBy, setSortBy] = useState("createdAt"); // Added: sort by field state
-    const [sortOrder, setSortOrder] = useState<"ASC" | "DESC">("DESC"); // Added: sort order state
+    const [sortBy, setSortBy] = useState("createdAt");
+    const [sortOrder, setSortOrder] = useState<"ASC" | "DESC">("DESC");
+    const [templateId, setTemplateId] = useState<string>("");
     const [deletingIds, setDeletingIds] = useState<string[]>([]);
     const [openMenuId, setOpenMenuId] = useState<string | number | null>(null);
     const menuRef = useRef<HTMLDivElement>(null);
@@ -24,7 +26,15 @@ const AiAgentListPage = () => {
     const [toDelete, setToDelete] = useState<{ id: string; name: string } | null>(null);
 
     const limit = 12;
-    const { data: paged, isLoading, isError, isFetching, refetch } = useGetAiAgentsQuery({ page, limit, search, sortBy, sortOrder });
+    const { data: templates } = useGetTemplatesQuery();
+    const { data: paged, isLoading, isError, isFetching, refetch } = useGetAiAgentsQuery({
+        page,
+        limit,
+        search,
+        sortBy,
+        sortOrder,
+        templateId: templateId || undefined,
+    });
     const agents = paged?.data || [];
     const totalPages = paged?.pagination?.totalPages || 0;
 
@@ -160,6 +170,24 @@ const AiAgentListPage = () => {
                                 ),
                             }}
                         />
+                    </div>
+                    <div className="w-1/2 sm:w-1/4 md:w-1/2 lg:w-1/4 p-2">
+                        <FormControl size="small" className="w-full">
+                            <InputLabel>Template</InputLabel>
+                            <Select
+                                value={templateId}
+                                label="Template"
+                                onChange={(e) => {
+                                    setTemplateId(e.target.value as string);
+                                    setPage(1);
+                                }}
+                            >
+                                <MenuItem value="">All Templates</MenuItem>
+                                {(templates || []).map((t: any) => (
+                                    <MenuItem key={t.id} value={t.id}>{t.name}</MenuItem>
+                                ))}
+                            </Select>
+                        </FormControl>
                     </div>
                     <div className="w-1/2 sm:w-1/4 md:w-1/2 lg:w-1/4 p-2">
                         <FormControl size="small" className="w-full">
