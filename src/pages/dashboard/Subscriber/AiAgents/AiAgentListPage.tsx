@@ -195,6 +195,22 @@ const AiAgentListPage = () => {
                         </FormControl>
                     </div>
                 </Box>
+                {/* Empty state when no agents after search/filter */}
+                {!isLoading && !isFetching && agents.length === 0 && (
+                    <div className="w-full py-12 flex flex-col items-center justify-center text-center">
+                        {/* simple visual hint */}
+                        <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4">
+                            {/* Using existing SearchIcon import */}
+                            <SearchIcon className="w-7 h-7 text-gray-500 dark:text-gray-400" />
+                        </div>
+                        <p className="text-gray-700 dark:text-gray-300 font-medium">
+                            No data found
+                        </p>
+                        {search.trim() && (
+                            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Try changing your search.</p>
+                        )}
+                    </div>
+                )}
                 <div className="flex flex-wrap -m-2 lg:-m-4">
                     {isLoading || isFetching
                         ? Array.from({ length: 6 }).map((_, index) => <SkeletonCard key={index} />)
@@ -269,20 +285,20 @@ const AiAgentListPage = () => {
                                                                 <span>Conversation</span>
                                                             </button>
                                                         )}
-                                                         {aa?.template?.name === "Inbound Lead Qualifier" && (
-                                                              <button
-                                                                  type="button"
-                                                                  onClick={() => navigate(pagePaths.aiAgent.template1_conversations(aa.id))}
-                                                                  className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
-                                                              >
-                                                                  <img
-                                                                      src="/images/icons/preview-icon.svg"
-                                                                      alt=""
-                                                                      className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
-                                                                  />
-                                                                  <span>Conversation</span>
-                                                              </button>
-                                                          )}
+                                                        {aa?.template?.name === "Inbound Lead Qualifier" && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => navigate(pagePaths.aiAgent.template1_conversations(aa.id))}
+                                                                className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
+                                                            >
+                                                                <img
+                                                                    src="/images/icons/preview-icon.svg"
+                                                                    alt=""
+                                                                    className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
+                                                                />
+                                                                <span>Conversation</span>
+                                                            </button>
+                                                        )}
                                                         {aiAgentsPermissions.canManage && (
                                                             <button
                                                                 onClick={() => openConfirm(aa.id, aa.name)}
