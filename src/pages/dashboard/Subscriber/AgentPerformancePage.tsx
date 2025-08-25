@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Pagination, Box, FormControl, InputLabel, Select, MenuItem, Tooltip, TextField, InputAdornment } from "@mui/material";
+import { Search as SearchIcon } from "lucide-react";
 
 import { ConfirmationModal } from "@/components";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetAiAgentsQuery, useDeleteAiAgentMutation, useLazyGetAiAgentQuery } from "@/store/api/aiAgentApi";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import { useGetTemplatesQuery } from "@/store/api/templateApi";
-import { Search as SearchIcon } from "lucide-react";
 
 const AgentPerformancePage = () => {
     const navigate = useNavigate();

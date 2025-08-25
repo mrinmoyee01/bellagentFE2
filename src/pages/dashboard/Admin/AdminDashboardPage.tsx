@@ -6,15 +6,12 @@ import {
   TableRow,
   TableCell,
   TableBody,
-  useTheme,
-  Chip,
 } from "@mui/material";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
-import { UserCircle} from "lucide-react";
+import { UserCircle } from "lucide-react";
 
 export default function AdminDashboardPage() {
-  const theme = useTheme();
 
   // sample data
   const stats = [
@@ -84,23 +81,23 @@ export default function AdminDashboardPage() {
               </div>
             </div>
           ))}
-        </div> 
+        </div>
       </div>
 
       <div className="wh-box mt-4 first:m-0">
         <div className="table-head">
           <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold self-center">Total Revenue</h3>
-          
+
         </div>
         <div className="mt-4">
-          <img src="/images/dummy/graph-2.jpg" alt="" className="w-full h-auto"/>
+          <img src="/images/dummy/graph-2.jpg" alt="" className="w-full h-auto" />
         </div>
       </div>
 
       <div className="wh-box mt-4 first:m-0">
         <div className="table-head">
           <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold self-center">Top-Used Agent Templates</h3>
-          
+
         </div>
         {/* User table */}
         <TableContainer>
@@ -147,8 +144,8 @@ export default function AdminDashboardPage() {
             </TableBody>
           </Table>
         </TableContainer>
-      </div>  
-      
+      </div>
+
       {/* <div className="flex flex-wrap -m-2 pt-4">
         <div className="w-full lg:w-3/4 p-2">
                   
