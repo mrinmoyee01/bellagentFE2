@@ -12,7 +12,7 @@ import {
 import { useForm, Controller, type SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import type { FC } from 'react';
+import { useEffect, useMemo, type FC } from 'react';
 
 interface FieldOption {
     key: string;
@@ -30,6 +30,7 @@ interface ModalProps {
     onClose: () => void;
     onSubmit: (config: Record<string, { enabled: boolean; selected: FieldOption[] }>) => void;
     isEdit: boolean;
+    initialConfig?: Record<string, { enabled: boolean; selected: FieldOption[] }>;
 }
 
 const sections: SectionConfig[] = [
@@ -125,17 +126,32 @@ export const CompanyLinkedInProfileFieldSelection: FC<ModalProps> = ({
     onClose,
     onSubmit,
     isEdit,
+    initialConfig,
 }) => {
     const {
         control,
         handleSubmit,
         formState: { isValid, errors, isSubmitting },
         trigger,
+        reset
     } = useForm<FormValues>({
         resolver: zodResolver(formSchema),
         mode: 'onChange',
         defaultValues: Object.fromEntries(sections.map(sec => [sec.key, true])) as FormValues,
     });
+
+    // Build defaults from initialConfig
+    const computedDefaults = useMemo(() => {
+        return Object.fromEntries(
+            sections.map((sec) => [sec.key, initialConfig?.[sec.key]?.enabled ?? true])
+        ) as FormValues;
+    }, [initialConfig]);
+
+    useEffect(() => {
+        if (open) {
+            reset(computedDefaults);
+        }
+    }, [open, computedDefaults,]);
 
     const onFormSubmit: SubmitHandler<FormValues> = async (vals) => {
         const cfg: Record<string, { enabled: boolean; selected: FieldOption[] }> = {};
