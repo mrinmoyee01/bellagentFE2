@@ -151,17 +151,16 @@ export const CandidateLinkedInProfileFieldSelection: FC<ModalProps> = ({
         defaultValues: Object.fromEntries(sections.map((sec) => [sec.key, true])) as FormValues,
     });
 
-    // Build defaults from initialConfig
+    /** Map initialConfig -> boolean flags for section switches */
     const computedDefaults = useMemo(() => {
         return Object.fromEntries(
             sections.map((sec) => [sec.key, initialConfig?.[sec.key]?.enabled ?? true])
         ) as FormValues;
     }, [initialConfig]);
 
+    /** When modal opens, populate defaults (edit flow) */
     useEffect(() => {
-        if (open) {
-            reset(computedDefaults);
-        }
+        if (open) reset(computedDefaults);
     }, [open, computedDefaults,]);
 
     const onFormSubmit: SubmitHandler<FormValues> = async (vals) => {
