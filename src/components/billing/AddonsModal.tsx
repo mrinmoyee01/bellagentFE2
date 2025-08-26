@@ -17,6 +17,7 @@ import ShoppingCartCheckoutIcon from "@mui/icons-material/ShoppingCartCheckout";
 
 import { useCheckoutAddonMutation, type iAddon } from "@/store/api/subscriptionApi";
 import { envConfig } from "@/configs/env";
+import {X } from "lucide-react";
 
 /**
  * AddonsModal
@@ -73,18 +74,25 @@ export default function AddonsModal({ open, onClose }: AddonsModalProps) {
         <Dialog
             open={open}
             onClose={onClose}
-            fullWidth
-            maxWidth="sm"
-            PaperProps={{ className: "rounded-2xl" }}
+            PaperProps={{
+                sx: {
+                    width: '100%',
+                    maxWidth: '598px',
+                    borderRadius: '10px',
+                },
+            }}
         >
-            <div className="flex items-center justify-between pr-2">
-                <DialogTitle className="text-lg font-semibold">Add-on Options</DialogTitle>
-                <Tooltip title="Close" arrow>
-                    <IconButton onClick={onClose} size="small" className="m-2">
-                        <CloseIcon fontSize="small" />
-                    </IconButton>
-                </Tooltip>
-            </div>
+            <DialogTitle className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                    <span>Add-on Options</span>
+                </div>
+                <button
+                    onClick={onClose}
+                    className="w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center transition-colors cursor-pointer"
+                >
+                    <X className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+                </button>
+            </DialogTitle>
             <DialogContent dividers>
                 {isLoading || isFetching ? (
                     <div className="py-10 text-center text-sm opacity-70">Loading add-ons…</div>
@@ -159,16 +167,14 @@ export default function AddonsModal({ open, onClose }: AddonsModalProps) {
                     </div>
                 )}
             </DialogContent>
-            <DialogActions className="p-4">
-                <Button onClick={onClose} variant="outlined">Cancel</Button>
-                <Button
-                    onClick={handleProceed}
-                    variant="contained"
-                    disabled={!canProceed}
-                    startIcon={<ShoppingCartCheckoutIcon />}
-                >
-                    Proceed to Checkout
-                </Button>
+            <DialogActions className="!px-6 !py-4">                
+                <div className="flex flex-wrap gap-4 justify-center items-center w-full">
+                    <span className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer" onClick={onClose}>Cancel</span>
+                    <button
+                        type="submit"
+                        className="w-auto py-2 px-4 ml-auto min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] font-medium transition duration-300 cursor-pointer outline-none"
+                        onClick={handleProceed}><ShoppingCartCheckoutIcon /> Proceed to Checkout</button>
+                </div>
             </DialogActions>
         </Dialog>
     );

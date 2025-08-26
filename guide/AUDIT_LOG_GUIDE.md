@@ -182,7 +182,7 @@ export interface AuditLogFilters {
 ```javascript
 // File: src/pages/dashboard/AuditLogPage.tsx (lines 134-190)
 <div className="wh-box mt-4">
-  <div className="flex items-center justify-between mb-3">
+  <div className="flex flex-wrap gap-x-4 items-center justify-between mb-3">
     <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold">Filters</h3>
     <div className="flex gap-2">
       {hasActiveFilters && (

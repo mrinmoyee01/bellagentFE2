@@ -134,7 +134,7 @@ const AdminPlanPage = () => {
           </div> 
           <div className="w-full lg:w-1/3 xl:w-1/4">
             <div className="wh-box min-h-50 h-full">
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex flex-wrap gap-x-4 items-center justify-between mb-3">
                 <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold">Recent Changes<small className="block w-full font-normal text-[13px] leading-[17px] mt-0.5">Latest plan updates and subscription changes.</small></h3>
                 {planPermissions.canManage && (
                   <button className="text-brand-600 hover:text-brand-700 text-sm font-medium transition">

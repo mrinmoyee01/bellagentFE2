@@ -200,45 +200,39 @@ const AdminUserPage = () => {
 
       <div className="py-4 hidden sm:block">
         <div className="flex flex-wrap -m-2">
-          <div className="sm:w-1/3 md:w-1/2 lg:w-1/4 p-2 flex flex-col">
+          <div className="w-1/2 xl:w-1/4 p-2 flex flex-col">
             <div className="card-box">
               <span className="icon">
                 <Users size={28} color={theme.palette.primary.main} />
               </span>
-              <Box>
-                <Typography variant="h6">{users.length}</Typography>
-                <Typography variant="body2" className="sub-nm">
-                  Total Users
-                </Typography>
-              </Box>
+              <div className="flex flex-col w-full flex-1">
+                <span className="sub-nm">Total Users</span>
+                <h6>{users.length}</h6>
+              </div>
             </div>
           </div>
 
-          <div className="sm:w-1/3 md:w-1/2 lg:w-1/4 p-2 flex flex-col">
+          <div className="w-1/2 xl:w-1/4 p-2 flex flex-col">
             <div className="card-box">
               <span className="icon">
                 <UserCheck size={28} color={theme.palette.primary.main} />
               </span>
-              <Box>
-                <Typography variant="h6">{users.filter((u: any) => u.isActive !== false).length}</Typography>
-                <Typography variant="body2" className="sub-nm">
-                  Active Users
-                </Typography>
-              </Box>
+              <div className="flex flex-col w-full flex-1">
+                <span className="sub-nm">Active Users</span>
+                <h6>{users.filter((u: any) => u.isActive !== false).length}</h6>
+              </div>
             </div>
           </div>
 
-          <div className="sm:w-1/3 md:w-1/2 lg:w-1/4 p-2 flex flex-col">
+          <div className="w-1/2 xl:w-1/4 p-2 flex flex-col">
             <div className="card-box">
               <span className="icon">
                 <ListTodo size={28} color={theme.palette.primary.main} />
               </span>
-              <Box>
-                <Typography variant="h6">{roles.length}</Typography>
-                <Typography variant="body2" className="sub-nm">
-                  Available Roles
-                </Typography>
-              </Box>
+              <div className="flex flex-col w-full flex-1">
+                <span className="sub-nm">Available Roles</span>
+                <h6>{roles.length}</h6>
+              </div>
             </div>
           </div>
         </div>
