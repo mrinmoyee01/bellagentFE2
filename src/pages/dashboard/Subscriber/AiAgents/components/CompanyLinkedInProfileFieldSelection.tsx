@@ -143,7 +143,7 @@ export const CompanyLinkedInProfileFieldSelection: FC<ModalProps> = ({
     /** Map initialConfig -> boolean flags for section switches */
     const computedDefaults = useMemo(() => {
         return Object.fromEntries(
-            sections.map((sec) => [sec.key, initialConfig?.[sec.key]?.enabled ?? true])
+            sections.map((sec) => [sec.key, !!initialConfig?.[sec.key]?.enabled])
         ) as FormValues;
     }, [initialConfig]);
 
