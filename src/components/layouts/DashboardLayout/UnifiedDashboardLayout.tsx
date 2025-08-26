@@ -16,7 +16,7 @@ import { performLogout } from "@/store/authHelpers";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import AddonsModal from "@/components/billing/AddonsModal";
-import { useGetUsageQuery } from "@/store/api/subscriptionApi";
+import { type iUsageSummary } from "@/store/api/subscriptionApi";
 
 
 interface UnifiedDashboardLayoutProps {
@@ -36,9 +36,10 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
     const [searchQuery, setSearchQuery] = useState("");
 
-    const { data: usage, isFetching: usageFetching } = useGetUsageQuery(undefined, {
+    let usage: iUsageSummary | null = { credits: { max: 400, used: 200, remaining: 200 } }, usageFetching = false
+    /* const { data: usage, isFetching: usageFetching } = useGetUsageQuery(undefined, {
         refetchOnMountOrArgChange: true,
-    });
+    }); */
 
     const used = usage?.credits?.used ?? 0;
     const limit = usage?.credits?.max ?? 0;

@@ -15,7 +15,7 @@ import {
 import CloseIcon from "@mui/icons-material/Close";
 import ShoppingCartCheckoutIcon from "@mui/icons-material/ShoppingCartCheckout";
 
-import { useGetAdminAddonsQuery, useCheckoutAddonMutation, type iAddon } from "@/store/api/subscriptionApi";
+import { useCheckoutAddonMutation, type iAddon } from "@/store/api/subscriptionApi";
 import { envConfig } from "@/configs/env";
 
 /**
@@ -37,7 +37,8 @@ const renderAddonSubtitle = (addon: iAddon) => {
 };
 
 export default function AddonsModal({ open, onClose }: AddonsModalProps) {
-    const { data: addons = [], isLoading, isFetching, error } = useGetAdminAddonsQuery();
+    // const { data: addons = [], isLoading, isFetching, error } = useGetAdminAddonsQuery();
+    const addons: iAddon[] = [], isLoading = false, isFetching = false, error = null
     const [selectedKey, setSelectedKey] = useState<string>("");
     const [qty, setQty] = useState<number>(1);
     const [checkout, { isLoading: isCheckingOut }] = useCheckoutAddonMutation();
