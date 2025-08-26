@@ -8,16 +8,12 @@ import {
     FormControlLabel,
     Radio,
     TextField,
-    Button,
-    IconButton,
-    Tooltip,
 } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
 import ShoppingCartCheckoutIcon from "@mui/icons-material/ShoppingCartCheckout";
+import { X } from "lucide-react";
 
 import { useCheckoutAddonMutation, type iAddon } from "@/store/api/subscriptionApi";
 import { envConfig } from "@/configs/env";
-import {X } from "lucide-react";
 
 /**
  * AddonsModal
@@ -42,14 +38,13 @@ export default function AddonsModal({ open, onClose }: AddonsModalProps) {
     const addons: iAddon[] = [], isLoading = false, isFetching = false, error = null
     const [selectedKey, setSelectedKey] = useState<string>("");
     const [qty, setQty] = useState<number>(1);
-    const [checkout, { isLoading: isCheckingOut }] = useCheckoutAddonMutation();
+    const [checkout,] = useCheckoutAddonMutation();
 
     const selectedAddon: iAddon | undefined = useMemo(
         () => addons.find(a => a.key === selectedKey),
         [addons, selectedKey]
     );
 
-    const canProceed = !!selectedAddon && qty > 0 && !isCheckingOut;
 
     const handleProceed = async () => {
         if (!selectedAddon) return;
@@ -167,7 +162,7 @@ export default function AddonsModal({ open, onClose }: AddonsModalProps) {
                     </div>
                 )}
             </DialogContent>
-            <DialogActions className="!px-6 !py-4">                
+            <DialogActions className="!px-6 !py-4">
                 <div className="flex flex-wrap gap-4 justify-center items-center w-full">
                     <span className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer" onClick={onClose}>Cancel</span>
                     <button
