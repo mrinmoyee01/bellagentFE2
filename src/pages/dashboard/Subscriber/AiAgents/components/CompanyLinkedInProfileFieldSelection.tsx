@@ -149,7 +149,7 @@ export const CompanyLinkedInProfileFieldSelection: FC<ModalProps> = ({
 
     /** When modal opens, populate defaults (edit flow) */
     useEffect(() => {
-        if (open) reset(computedDefaults);
+        if (open && isEdit) reset(computedDefaults);
     }, [open, computedDefaults,]);
 
     const onFormSubmit: SubmitHandler<FormValues> = async (vals) => {
