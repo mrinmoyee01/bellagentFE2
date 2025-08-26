@@ -39,7 +39,7 @@ const AdminSettingPage = () => {
                 </div>
             </div>
             <div className="wh-box mt-4">
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex flex-wrap gap-x-4 items-center justify-between mb-3">
                     <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold">General Settings</h3>
                     {settingsPermissions.canManage && (
                         <button className="text-brand-600 hover:text-brand-700 text-sm font-medium transition">
@@ -96,7 +96,7 @@ const AdminSettingPage = () => {
                 </div>
             </div>
             <div className="wh-box mt-4">
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex flex-wrap gap-x-4 items-center justify-between mb-3">
                     <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold">Security Settings</h3>
                     {settingsPermissions.canManage && (
                         <button className="text-red-600 hover:text-red-700 text-sm font-medium transition">
@@ -145,7 +145,7 @@ const AdminSettingPage = () => {
                 </div>
             </div>
             <div className="wh-box mt-4">
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex flex-wrap gap-x-4 items-center justify-between mb-3">
                     <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold">Notification Settings</h3>
                     {settingsPermissions.canManage && (
                         <button className="text-brand-600 hover:text-brand-700 text-sm font-medium transition">

@@ -279,7 +279,7 @@ const FAQCreatePage = () => {
                                             placeholder="Enter category (e.g., General, Technical, Billing...)"
                                             value={formData.category}
                                             onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                                            className={`w-full h-11 px-4 py-2 pr-10 border rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${validationErrors.category ? 'border-red-500' : 'border-gray-300 dark:border-[#BABABA]'}`}
+                                            className={`w-full h-11 px-4 py-2 border rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${validationErrors.category ? 'border-red-500' : 'border-gray-300 dark:border-[#BABABA]'}`}
                                         />
                                         {validationErrors.category && (
                                             <p className="text-red-600 text-sm mt-1">{validationErrors.category}</p>
@@ -296,7 +296,7 @@ const FAQCreatePage = () => {
                                             min="1"
                                             value={formData.displayOrder}
                                             onChange={(e) => setFormData({ ...formData, displayOrder: parseInt(e.target.value) || 1 })}
-                                            className={`w-full h-11 px-4 py-2 pr-10 border rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${validationErrors.displayOrder ? 'border-red-500' : 'border-gray-300 dark:border-[#BABABA]'}`}
+                                            className={`w-full h-11 px-4 py-2 border rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${validationErrors.displayOrder ? 'border-red-500' : 'border-gray-300 dark:border-[#BABABA]'}`}
                                         />
                                         {validationErrors.displayOrder && (
                                             <p className="text-red-600 text-sm mt-1">{validationErrors.displayOrder}</p>
@@ -317,7 +317,7 @@ const FAQCreatePage = () => {
                                                     onChange={(e) => setFormData({ ...formData, status: e.target.checked ? 'published' : 'draft' })}
                                                     className="sr-only peer"
                                                 />
-                                                <div className={`w-12 h-6 bg-gray-300 dark:bg-gray-600 rounded-full peer transition-colors cursor-pointer ${formData.status === 'published' ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+                                                <div className={`w-12 h-6 rounded-full peer transition-colors cursor-pointer ${formData.status === 'published' ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600'}`}></div>
                                                 <div className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform ${formData.status === 'published' ? 'translate-x-6' : 'translate-x-0'}`}></div>
                                             </div>
                                             <span className={`text-sm ${formData.status === 'published' ? 'text-green-600 dark:text-green-400' : 'text-yellow-600 dark:text-yellow-400'}`}>
