@@ -151,7 +151,7 @@ const AiAgentListPage = () => {
 
             <div className="pt-8">
                 <Box className="flex flex-wrap -mx-2 -mt-2 mb-6">
-                    <div className="w-full sm:w-2/4 md:w-full lg:w-2/4 p-2">
+                    <div className="w-full md:w-full lg:w-2/5 p-2">
                         <TextField
                             variant="outlined"
                             placeholder="Search agents"
@@ -171,7 +171,7 @@ const AiAgentListPage = () => {
                             }}
                         />
                     </div>
-                    <div className="w-1/2 sm:w-1/4 md:w-1/2 lg:w-1/4 p-2">
+                    <div className="w-full sm:w-1/3 lg:w-1/5 p-2">
                         <FormControl size="small" className="w-full">
                             <InputLabel>Template</InputLabel>
                             <Select
@@ -189,7 +189,7 @@ const AiAgentListPage = () => {
                             </Select>
                         </FormControl>
                     </div>
-                    <div className="w-1/2 sm:w-1/4 md:w-1/2 lg:w-1/4 p-2">
+                    <div className="w-1/2 sm:w-1/3 lg:w-1/5 p-2">
                         <FormControl size="small" className="w-full">
                             <InputLabel>Sort By</InputLabel>
                             <Select
@@ -206,7 +206,7 @@ const AiAgentListPage = () => {
                             </Select>
                         </FormControl>
                     </div>
-                    <div className="w-1/2 sm:w-1/4 md:w-1/2 lg:w-1/4 p-2">
+                    <div className="w-1/2 sm:w-1/3 lg:w-1/5 p-2">
                         <FormControl size="small" className="w-full">
                             <InputLabel>Order</InputLabel>
                             <Select

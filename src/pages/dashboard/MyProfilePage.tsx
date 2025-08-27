@@ -450,7 +450,7 @@ const MyProfilePage = () => {
       </div>
 
       {/* Tab Navigation */}
-      <div className="border-b border-gray-200 dark:border-gray-700 mb-6">
+      <div className="border-b border-gray-200 dark:border-gray-700 mb-6 overflow-auto">
         <nav className="-mb-px flex space-x-8">
           <button
             onClick={() => setActiveTab('overview')}
@@ -720,7 +720,7 @@ const MyProfilePage = () => {
         fullWidth
       >
         <div className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
-          <div className="flex items-center justify-between p-6">
+          <div className="flex items-center justify-between px-6 py-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-brand-100 dark:bg-brand-900/30 rounded-lg flex items-center justify-center">
                 <Shield className="w-5 h-5 text-brand-600 dark:text-brand-400" />
@@ -796,7 +796,7 @@ const MyProfilePage = () => {
         }}
       >
         <div className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
-          <div className="flex items-center justify-between p-6">
+          <div className="flex items-center justify-between px-6 py-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-brand-100 dark:bg-brand-900/30 rounded-lg flex items-center justify-center">
                 <Edit className="w-5 h-5 text-brand-600 dark:text-brand-400" />
@@ -805,7 +805,7 @@ const MyProfilePage = () => {
             </div>
             <button
               onClick={() => setShowEditProfileModal(false)}
-              className="w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center transition-colors"
+              className="w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center transition-colors cursor-pointer"
             >
               <X className="w-5 h-5 text-gray-500 dark:text-gray-400" />
             </button>
@@ -838,7 +838,7 @@ const MyProfilePage = () => {
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="absolute -bottom-2 -right-2 w-8 h-8 bg-brand-600 hover:bg-brand-700 text-white rounded-full flex items-center justify-center shadow-lg transition-colors"
+                      className="absolute -bottom-0.5 -right-0.5 w-8 h-8 bg-brand-600 hover:bg-brand-700 text-white rounded-full flex items-center justify-center shadow-lg transition-colors cursor-pointer"
                     >
                       <Camera className="w-4 h-4" />
                     </button>
@@ -901,14 +901,14 @@ const MyProfilePage = () => {
           <div className="flex items-center justify-end gap-3 pt-6 border-t border-gray-200 dark:border-gray-700 mt-6">
             <button
               onClick={() => setShowEditProfileModal(false)}
-              className="px-6 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+              className="px-6 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               onClick={handleSaveProfile}
               disabled={isUpdatingProfile}
-              className="px-6 py-2 bg-brand-600 hover:bg-brand-700 disabled:bg-brand-400 disabled:cursor-not-allowed text-white rounded-lg transition-colors flex items-center gap-2"
+              className="px-6 py-2 bg-brand-600 hover:bg-brand-700 disabled:bg-brand-400 cursor-pointer disabled:cursor-not-allowed text-white rounded-lg transition-colors flex items-center gap-2"
             >
               {isUpdatingProfile && (
                 <CircularProgress size={16} className="text-white" />
@@ -930,7 +930,7 @@ const MyProfilePage = () => {
         }}
       >
         <div className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
-          <div className="flex items-center justify-between p-6">
+          <div className="flex items-center justify-between px-6 py-3">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-lg flex items-center justify-center">
                 <KeyRound className="w-5 h-5 text-red-600 dark:text-red-400" />

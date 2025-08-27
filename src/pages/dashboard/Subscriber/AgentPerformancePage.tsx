@@ -151,81 +151,80 @@ const AgentPerformancePage = () => {
             </div>
 
             <div className="pt-8">
-                <div className="pt-8">
-                    <Box className="flex flex-wrap -mx-2 -mt-2 mb-6">
-                        <div className="w-full sm:w-2/4 md:w-full lg:w-2/4 p-2">
-                            <TextField
-                                variant="outlined"
-                                placeholder="Search agents"
-                                value={search}
+                <Box className="flex flex-wrap -mx-2 -mt-2 mb-6">
+                    <div className="w-full md:w-full lg:w-2/5 p-2">
+                        <TextField
+                            variant="outlined"
+                            placeholder="Search agents"
+                            value={search}
+                            onChange={(e) => {
+                                setSearch(e.target.value);
+                                setPage(1);
+                            }}
+                            size="small"
+                            className="w-full"
+                            InputProps={{
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <SearchIcon />
+                                    </InputAdornment>
+                                ),
+                            }}
+                        />
+                    </div>
+                    <div className="w-full sm:w-1/3 lg:w-1/5 p-2">
+                        <FormControl size="small" className="w-full">
+                            <InputLabel>Template</InputLabel>
+                            <Select
+                                value={templateId}
+                                label="Template"
                                 onChange={(e) => {
-                                    setSearch(e.target.value);
+                                    setTemplateId(e.target.value as string);
                                     setPage(1);
                                 }}
-                                size="small"
-                                className="w-full"
-                                InputProps={{
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <SearchIcon />
-                                        </InputAdornment>
-                                    ),
+                            >
+                                <MenuItem value="">All Templates</MenuItem>
+                                {(templates || []).map((t: any) => (
+                                    <MenuItem key={t.id} value={t.id}>{t.name}</MenuItem>
+                                ))}
+                            </Select>
+                        </FormControl>
+                    </div>
+                    <div className="w-1/2 sm:w-1/3 lg:w-1/5 p-2">
+                        <FormControl size="small" className="w-full">
+                            <InputLabel>Sort By</InputLabel>
+                            <Select
+                                value={sortBy}
+                                label="Sort By"
+                                onChange={(e) => {
+                                    setSortBy(e.target.value as string);
+                                    setPage(1);
                                 }}
-                            />
-                        </div>
-                        <div className="w-1/2 sm:w-1/4 md:w-1/2 lg:w-1/4 p-2">
-                            <FormControl size="small" className="w-full">
-                                <InputLabel>Template</InputLabel>
-                                <Select
-                                    value={templateId}
-                                    label="Template"
-                                    onChange={(e) => {
-                                        setTemplateId(e.target.value as string);
-                                        setPage(1);
-                                    }}
-                                >
-                                    <MenuItem value="">All Templates</MenuItem>
-                                    {(templates || []).map((t: any) => (
-                                        <MenuItem key={t.id} value={t.id}>{t.name}</MenuItem>
-                                    ))}
-                                </Select>
-                            </FormControl>
-                        </div>
-                        <div className="w-1/2 sm:w-1/4 md:w-1/2 lg:w-1/4 p-2">
-                            <FormControl size="small" className="w-full">
-                                <InputLabel>Sort By</InputLabel>
-                                <Select
-                                    value={sortBy}
-                                    label="Sort By"
-                                    onChange={(e) => {
-                                        setSortBy(e.target.value as string);
-                                        setPage(1);
-                                    }}
-                                >
-                                    <MenuItem value="createdAt">Created Date</MenuItem>
-                                    <MenuItem value="name">Name</MenuItem>
-                                    <MenuItem value="updatedAt">Updated Date</MenuItem>
-                                </Select>
-                            </FormControl>
-                        </div>
-                        <div className="w-1/2 sm:w-1/4 md:w-1/2 lg:w-1/4 p-2">
-                            <FormControl size="small" className="w-full">
-                                <InputLabel>Order</InputLabel>
-                                <Select
-                                    value={sortOrder}
-                                    label="Order"
-                                    onChange={(e) => {
-                                        setSortOrder(e.target.value as "ASC" | "DESC");
-                                        setPage(1);
-                                    }}
-                                >
-                                    <MenuItem value="ASC">Ascending</MenuItem>
-                                    <MenuItem value="DESC">Descending</MenuItem>
-                                </Select>
-                            </FormControl>
-                        </div>
-                    </Box>
-                </div>
+                            >
+                                <MenuItem value="createdAt">Created Date</MenuItem>
+                                <MenuItem value="name">Name</MenuItem>
+                                <MenuItem value="updatedAt">Updated Date</MenuItem>
+                            </Select>
+                        </FormControl>
+                    </div>
+                    <div className="w-1/2 sm:w-1/3 lg:w-1/5 p-2">
+                        <FormControl size="small" className="w-full">
+                            <InputLabel>Order</InputLabel>
+                            <Select
+                                value={sortOrder}
+                                label="Order"
+                                onChange={(e) => {
+                                    setSortOrder(e.target.value as "ASC" | "DESC");
+                                    setPage(1);
+                                }}
+                            >
+                                <MenuItem value="ASC">Ascending</MenuItem>
+                                <MenuItem value="DESC">Descending</MenuItem>
+                            </Select>
+                        </FormControl>
+                    </div>
+                </Box>
+
                 <div className="flex flex-wrap -m-2 lg:-m-4">
                     {isLoading || isFetching
                         ? Array.from({ length: 6 }).map((_, index) => <SkeletonCard key={index} />)

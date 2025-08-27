@@ -236,6 +236,12 @@ html.light {
     ::-webkit-scrollbar-thumb:hover {
         background-color: var(--gray-400);
     }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+        appearance: none;
+        margin: 0;
+    }
 }
 
 /* Component Layer */
@@ -939,13 +945,13 @@ html.light {
     @apply flex flex-wrap gap-3 items-start pb-1;
 }
 .table-head-right{
-    @apply flex flex-wrap w-[60%] ml-auto gap-3;
+    @apply flex flex-wrap items-end ml-auto gap-3;
 }
 .table-head-filter{
     @apply flex flex-wrap flex-1 items-start -m-1.5;
 }
 .table-head-filter .box{
-    @apply inline-flex flex-col w-1/3 p-1.5;
+    @apply inline-flex flex-col max-w-[200px] p-1.5;
 }
 
 @keyframes spin {
@@ -972,7 +978,10 @@ html.light {
     @apply bg-[var(--brand-500)];
 }
 .MuiChip-root.MuiChip-filled.light-yellow{
-    @apply bg-[var(--warning-200)];
+    @apply bg-[var(--warning-200)] dark:text-black;
+    .MuiChip-label{
+        @apply text-black;
+    }
 }
 
 
@@ -1012,7 +1021,7 @@ html.light {
     @apply flex items-center gap-2 text-gray-900 dark:text-gray-100 text-[30px] leading-[32px] font-semibold mt-4;
 }
 .card-box .perc{
-    @apply inline-flex items-center border-1 border-gray-300 shadow-[0_1px_2px_0_rgba(10,13,18,0.05)] rounded-[6px] min-h-6 px-1 text-gray-700 text-sm leading-[18px] font-medium ml-auto;
+    @apply inline-flex items-center border-1 border-gray-300 shadow-[0_1px_2px_0_rgba(10,13,18,0.05)] rounded-[6px] min-h-6 px-1 text-gray-700 dark:text-gray-300 text-sm leading-[18px] font-medium ml-auto;
 }
 .card-box .sub-nm{
     @apply text-gray-600 dark:text-gray-100 text-sm leading-[16px] font-semibold;

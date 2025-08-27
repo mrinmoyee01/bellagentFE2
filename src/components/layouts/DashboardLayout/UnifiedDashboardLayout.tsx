@@ -16,7 +16,7 @@ import { performLogout } from "@/store/authHelpers";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import AddonsModal from "@/components/billing/AddonsModal";
-import { useGetUsageQuery } from "@/store/api/subscriptionApi";
+import { type iUsageSummary } from "@/store/api/subscriptionApi";
 
 
 interface UnifiedDashboardLayoutProps {
@@ -36,9 +36,10 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
     const [searchQuery, setSearchQuery] = useState("");
 
-    const { data: usage, isFetching: usageFetching } = useGetUsageQuery(undefined, {
+    let usage: iUsageSummary | null = { credits: { max: 400, used: 200, remaining: 200 } }, usageFetching = false
+    /* const { data: usage, isFetching: usageFetching } = useGetUsageQuery(undefined, {
         refetchOnMountOrArgChange: true,
-    });
+    }); */
 
     const used = usage?.credits?.used ?? 0;
     const limit = usage?.credits?.max ?? 0;
@@ -119,12 +120,13 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                 className={`flex flex-col z-50 border-r-1 border-r-gray-200 dark:border-r-gray-700 top-0 h-screen transition-all duration-400 fixed top-0 md:relative md:left-0 bg-[var(--background)]
                 ${isActive ? 'md:w-20' : 'w-64 lg:w-74'} ${smisActive ? 'left-0 w-64' : '-left-64 w-64'}`}
             >
-                <button className="hidden md:inline-flex justify-center items-center absolute top-1 left-full bg-brand-500 rounded-tr-[4px] rounded-br-[4px] w-8 h-10 text-white cursor-pointer outline-none"
+                <button className="hidden md:inline-flex justify-center items-center absolute top-1/2 translate-y-[-50%] left-full rounded-tr-[100px] rounded-br-[100px] w-8 h-36 text-gray-800 dark:text-white cursor-pointer outline-none overflow-hidden"
                     onClick={() => setIsActive(!isActive)}
                 >
+                    <span className="inline-flex justify-center items-center bg-gray-200 dark:bg-gray-800 w-36 h-full absolute top-0 right-0  z-0 rounded-full"></span>
                     {isActive
-                        ? <ChevronRight size={26} />
-                        : <ChevronLeft size={26} />
+                    ? <ChevronRight size={26} className="relative z-1"/>
+                    : <ChevronLeft size={26} className="relative z-1 -left-1"/>
                     }
                 </button>
                 <button className="inline-flex md:hidden justify-center items-center absolute top-1 left-full bg-brand-500 rounded-tr-[4px] rounded-br-[4px] w-8 h-10 text-white cursor-pointer outline-none"
@@ -225,8 +227,8 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                                 <div className="flex items-center justify-between">
                                     <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">Credit Usage </span>
                                     <Tooltip title="View Add on options" arrow>
-                                        <IconButton size="small" onClick={() => setShowAddons(true)}>
-                                            <AddIcon fontSize="small" />
+                                        <IconButton size="small" onClick={() => setShowAddons(true)} className="!bh-white">
+                                            <AddIcon fontSize="small" className="dark:!fill-white"/>
                                         </IconButton>
                                     </Tooltip>
                                 </div>
@@ -260,7 +262,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 
                         {/* Bottom Menu Items (Settings, Need Help, Help Center) - below credits */}
                         {bottomMenuItems.length > 0 && (
-                            <div className={`space-y-0.5 mt-4 px-2.75 ${isActive ? 'hidden' : ''}`}>
+                            <div className={`space-y-0.5 mt-4 ${isActive ? 'hidden' : ''}`}>
                                 {bottomMenuItems.map(({ text, icon, to }) => (
                                     <button key={text}
                                         onClick={() => navigate(to)}
