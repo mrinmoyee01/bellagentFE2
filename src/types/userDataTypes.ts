@@ -39,6 +39,7 @@ export interface SubUserRow {
     parentId: string;
     createdAt: string;
     user: SubUserAuthLite | null;
+    role?: { id: string; slug: string; name: string } | null;
 }
 
 export interface SubUsersList {

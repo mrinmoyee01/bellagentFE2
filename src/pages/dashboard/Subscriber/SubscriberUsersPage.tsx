@@ -155,6 +155,7 @@ const SubscriberUsersPage: React.FC = () => {
                             <TableRow>
                                 <TableCell>Name</TableCell>
                                 <TableCell>Email</TableCell>
+                                <TableCell>Role</TableCell>
                                 <TableCell>Active</TableCell>
                                 <TableCell>Created</TableCell>
                                 <TableCell align="right">Actions</TableCell>
@@ -189,6 +190,7 @@ const SubscriberUsersPage: React.FC = () => {
                                         <TableRow key={u.profileId}>
                                             <TableCell>{name}</TableCell>
                                             <TableCell>{email}</TableCell>
+                                            <TableCell>{u.role?.name ?? '—'}</TableCell>
                                             <TableCell>{isActive}</TableCell>
                                             <TableCell>{created}</TableCell>
                                             <TableCell align="right">

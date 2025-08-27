@@ -57,7 +57,7 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({
             // phone not available on list – keep as blank
             setPhone("");
             setPassword("");
-            setRoleId(""); // will be optional – set if you load user details with roles
+            setRoleId(initial.role?.id ?? "");
         } else {
             setFullName("");
             setEmail("");
