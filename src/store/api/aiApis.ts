@@ -1,8 +1,10 @@
-import { aiApiSlice } from "@/store/slices/apiSlice";
+// import { aiApiSlice } from "@/store/slices/apiSlice";
+import { apiSlice } from "@/store/slices/apiSlice";
+import type { ApiResponse } from "@/types";
 
 export interface ExtractCompaniesRequest {
     link?: string;
-    prompt?: string;
+    // prompt?: string; // backend route ignores this; keep in type if used by callers, but we won't send it
     type: string;
 }
 
@@ -18,15 +20,14 @@ export interface LeadData {
 }
 
 export interface ExtractCompaniesResponse {
-    task_id: string
+    task_id: string;
     // company_list: LeadData[][];
 }
-
 
 export interface CompaniesLeadRequest {
     message_data: string;
     prompt?: string;
-    selected_field: string[]
+    selected_field: string[];
 }
 
 export interface CompaniesLeadResponse {
@@ -42,52 +43,47 @@ export interface UpdatePromptResponse {
     newPrompt: string;
 }
 
-export const masterDataApi = aiApiSlice.injectEndpoints({
+export const masterDataApi = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
-
-        getGoogleSheetData: builder.mutation<
-            ExtractCompaniesResponse,
-            ExtractCompaniesRequest
-        >({
-            query: ({ link, prompt, type }) => {
-
-                const formData = new FormData();
-                if (link) formData.append("link", link);
-                if (prompt) formData.append("prompt", prompt);
-                if (type) formData.append("type", type);
-
-                return {
-                    url: "/extract-companies",
-                    method: "POST",
-                    body: formData,
-                    // skipToast: true,
-                }
+        getGoogleSheetData: builder.mutation<ExtractCompaniesResponse, ExtractCompaniesRequest>({
+            query: ({ link, type }) => ({
+                url: "/ai-api/extract-companies",
+                method: "POST",
+                body: { link, type },
+                skipToast: true,
+            }),
+            transformResponse: (res: ApiResponse<ExtractCompaniesResponse>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
             },
         }),
 
-
-        analyzeCompaniesLead: builder.mutation<
-            CompaniesLeadResponse,
-            CompaniesLeadRequest
-        >({
-            query: (body) => ({ url: "/multiple-companies-lead", method: "POST", body, }),
-        }),
-
-
         checkAnalyzeCompaniesLeadStatus: builder.query<any, string>({
-            query: (id) => ({ url: `/extract-companies/status/${id}`, method: "GET", }),
+            query: (id) => ({
+                url: `/ai-api/extract-companies/status?task_id=${id}`,
+                method: "GET",
+                skipToast: true,
+            }),
+            transformResponse: (res: ApiResponse<any>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+            providesTags: (_res, _err, id) => [{ type: "AiApisViaBackend" as const, id: `extract-status-${id}` }],
         }),
 
         updatePrompt: builder.mutation<UpdatePromptResponse, UpdatePromptRequest>({
-            query: (body) => ({ url: '/update-prompt', method: 'POST', body, }),
+            query: (body) => ({
+                url: "/ai-api/update-prompt",
+                method: "POST",
+                body,
+                skipToast: true,
+            }),
+            transformResponse: (res: ApiResponse<UpdatePromptResponse>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
         }),
-
     }),
 });
 
-export const {
-    useGetGoogleSheetDataMutation,
-    useAnalyzeCompaniesLeadMutation,
-    useCheckAnalyzeCompaniesLeadStatusQuery,
-    useUpdatePromptMutation,
-} = masterDataApi;
+export const { useGetGoogleSheetDataMutation, useCheckAnalyzeCompaniesLeadStatusQuery, useUpdatePromptMutation } = masterDataApi;
