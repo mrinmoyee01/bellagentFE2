@@ -20,6 +20,9 @@ export default function App() {
   const chatRef = useRef<HTMLDivElement | null>(null);
   const lastSeenConversationIdRef = useRef<string | null>(null);
   const pollTimerRef = useRef<number | null>(null);
+  const activeFlowRunIdRef = useRef<string | null>(null);
+  const foundForActiveFlowRef = useRef<boolean>(false);
+  const isTickingRef = useRef<boolean>(false);
 
 
   // Helper: safely extract the inner conversation object regardless of { data } vs { data: { data } }
@@ -45,6 +48,13 @@ export default function App() {
     }
     lastSeenConversationIdRef.current = convId;
     setMessages(prev => [...prev, { role: 'assistant', text: msg, ts: Date.now() }]);
+
+    // mark found for current flow & stop polling
+    foundForActiveFlowRef.current = true;
+    if (pollTimerRef.current) {
+      window.clearInterval(pollTimerRef.current);
+      pollTimerRef.current = null;
+    }
   }
 
   // Start/stop polling when we have a flowRunId (and an email captured)
@@ -60,8 +70,11 @@ export default function App() {
 
     if (!email || !flowRunId) return;
 
-    // reset last seen when flowRunId changes
+    // Reset trackers for the new flowRunId
+    activeFlowRunIdRef.current = flowRunId;
+    foundForActiveFlowRef.current = false;
     lastSeenConversationIdRef.current = null;
+    isTickingRef.current = false;
 
     // One immediate tick
     (async () => {
@@ -74,16 +87,26 @@ export default function App() {
       }
     })();
 
-    // Then poll every 5s
+    // Then poll every 5s — but stop as soon as we find data for this flowRunId
     pollTimerRef.current = window.setInterval(async () => {
+      // If we already found data for this active flow, skip any further calls
+      if (foundForActiveFlowRef.current) return;
+      // Guard against overlapping ticks
+      if (isTickingRef.current) return;
+      isTickingRef.current = true;
       try {
-        const conv = await getConversationByFlowRun(flowRunId);
+        // Only poll for the latest known flowRunId
+        const current = activeFlowRunIdRef.current;
+        if (!current) return;
+        const conv = await getConversationByFlowRun(current);
         const inner = pickConversationInner(conv);
         maybeAppendServerMessage(inner);
       } catch (e) {
         console.error(e);
+      } finally {
+        isTickingRef.current = false;
       }
-    }, 7500);
+    }, 5000);
 
     return clear;
   }, [email, flowRunId]);
@@ -134,13 +157,10 @@ export default function App() {
         sender_data: { email: e, phone: null, message: e },
       };
       const res = await postDataFeed(payload);
+      // Always pick the latest flowRunId from response; server generates a new one each time
       const fr = (res?.data?.flowRunId) || (res?.data as any)?.flowRun?.id || null;
       if (fr) setFlowRunId(fr);
 
-      setMessages((prev) => [
-        ...prev,
-        { role: 'assistant', text: 'How can I help you today?', ts: Date.now() },
-      ]);
     } catch (err) {
       console.error(err);
     }
@@ -161,8 +181,11 @@ export default function App() {
         sender_data: { email, phone: null, message: text },
       };
       const res = await postDataFeed(payload);
-      const fr = (res?.data?.flowRunId) || (res?.data as any)?.flowRun?.id || flowRunId;
-      if (fr && !flowRunId) setFlowRunId(fr);
+      // Server creates a fresh flowRunId on every send — start polling for THIS one
+      const fr = (res?.data?.flowRunId) || (res?.data as any)?.flowRun?.id || null;
+      if (fr) {
+        setFlowRunId(fr); // triggers the effect: old polling is cleared, new one starts
+      }
 
     } catch (e) {
       console.error(e);
