@@ -24,9 +24,9 @@ const AiAgentRunsCards3: React.FC = () => {
                 {nodes && nodes.length > 0 ? (
                     nodes.map((node, idx) => (
                         <div key={idx} className="flex flex-col w-full sm:w-1/2 xl:w-1/3 p-2 lg:p-4">
-                            <div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-3 md:p-5.5">
+                            <div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-3 lg:p-5.5">
                                 <div className="flex gap-2 md:flex-col lg:flex-row items-start">
-                                    <div className="d-inline-block relative min-w-10.5 h-10.5">
+                                    <div className="d-inline-block relative min-w-10.5 w-10.5 h-10.5">
                                         <div className="d-block w-full h-full rounded-full border border-1 border-gray-200 overflow-hidden">
                                             <img src={node.agent.profilePic ?? "/images/dummy/user-2.png"} alt="" className="w-full h-full object-cover object-top object-center" />
                                         </div>
@@ -62,7 +62,7 @@ const AiAgentRunsCards3: React.FC = () => {
                                         </div>
                                     </div>
                                 </div>
-                                <div className="flex items-start gap-2 mt-4">
+                                <div className="flex flex-wrap items-start gap-2 mt-4">
                                     <span className="text-gray-600 dark:text-white text-[13px] text-center bg-gray-100 dark:bg-gray-600 rounded rounded-full px-2 py-2 flex-1"> {new Date(node.createdAt).toLocaleString()}</span>
                                     <span className={`text-[13px] text-center rounded rounded-full px-2 py-2 flex-1 ${node.agent.isPublished ? 'bg-success-100 dark:bg-[var(--success-200)] text-success-700 dark:text-[var(--success-900)]' : 'bg-gray-100 dark:bg-gray-600 text-gray-600 dark:text-white'}`}>{node.agent.isPublished ? 'Active' : 'Inactive'}</span>
                                 </div>

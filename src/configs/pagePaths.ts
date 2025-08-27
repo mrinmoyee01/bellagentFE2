@@ -48,9 +48,8 @@ export const pagePaths = {
         template1_conversations: (agentId: string) => `/dashboard/ai-agents/template1conversation/${agentId}`,
         template1_conversationDetails: (agentId: string, messageId: string) => `/dashboard/ai-agents/template1conversation/${agentId}/message/${messageId}`,
 
-
-
     },
+    agentPerformance: "/dashboard/agent-performance",
     notFound: "/404"
 };
 Object.freeze(pagePaths)

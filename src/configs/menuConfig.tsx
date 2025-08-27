@@ -1,5 +1,5 @@
 import React from "react";
-import { Home, UserCheck, Users, Settings, User, ShieldCheck, FileClock, Bot, FileText, FileQuestion, BookAIcon } from "lucide-react";
+import { Home, UserCheck, Users, Settings, User, ShieldCheck, FileClock, Bot, FileText, FileQuestion, BookAIcon, TrendingUp  } from "lucide-react";
 
 import { PERMISSION_SLUGS } from "@/hooks/usePermissions";
 
@@ -56,6 +56,12 @@ const unifiedMenuList: MenuConfig[] = [
         icon: <Bot size={20} />,
         to: "/dashboard/ai-agents",
         permissions: [PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE]
+    },
+    {
+        text: "Agent Performance",
+        icon: <TrendingUp size={20} />,
+        to: "/dashboard/agent-performance",
+        permissions: [PERMISSION_SLUGS.AGENT_PERFORMANCE_SUBSCRIBER.VIEW]
     },
     {
         text: "Templates",

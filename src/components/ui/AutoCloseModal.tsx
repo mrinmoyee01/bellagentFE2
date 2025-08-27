@@ -97,11 +97,11 @@ export const AutoCloseModal = ({
 
                         <div className="flex items-start gap-3">
                             <div className="mt-0.5">{iconMap[type]}</div>
-                            <div className="text-sm font-medium text-foreground dark:text-white">
+                            <div className="text-sm font-medium text-foreground  dark:text-black">
                                 {header ? (
                                     <>
                                         <h3 className="text-base font-semibold mb-1">{header}</h3>
-                                        <p className="leading-relaxed text-sm text-gray-700 dark:text-gray-300">
+                                        <p className="leading-relaxed text-sm text-gray-700 dark:text-black">
                                             {message}
                                         </p>
                                     </>

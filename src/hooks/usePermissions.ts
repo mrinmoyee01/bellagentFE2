@@ -154,6 +154,9 @@ export const PERMISSION_SLUGS = {
     VIEW: "view-profile",
     MANAGE: "manage-profile"
   },
+  AGENT_PERFORMANCE_SUBSCRIBER: {
+    VIEW: "view-agent-performance",
+  },
   HELP_CENTER_SUBSCRIBER: {
     VIEW: "view-help-center",
     MANAGE: "manage-help-center"

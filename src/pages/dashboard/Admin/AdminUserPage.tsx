@@ -102,11 +102,14 @@ const AdminUserPage = () => {
         await createUser(createPayload).unwrap();
       }
       await refetch();
-    } catch (err) {
-      console.error("Error saving user:", err);
-    } finally {
+      // Only close modal on success
       setShowModal(false);
       setSelectedUser(null);
+    } catch (err: any) {
+      console.error("Error saving user:", err);
+      // Extract error message from the API response
+      const errorMessage = err?.data?.message || err?.message || "An error occurred while saving user";
+      throw new Error(errorMessage);
     }
   };
 
@@ -179,7 +182,7 @@ const AdminUserPage = () => {
   return (
     <>
       <div className="flex flex-wrap gap-3 items-center pb-4">
-        <h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] lg:text-[28px] leading-[26px] md:leading-[28px] lg::leading-[32px] font-semibold pr-4">User Management<small className="block w-full font-normal text-[13px] leading-[17px] mt-1">Manage system users and their permissions</small></h2>
+        <h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] leading-[26px] md:leading-[28px] font-semibold pr-4 inline-flex flex-col items-start">User Management<small className="block w-full font-normal text-[13px] leading-[17px] mt-1">Manage system users and their permissions</small></h2>
         <div className="ml-auto">
           <PermissionGate permission={PERMISSION_SLUGS.USERS.MANAGE}>
             <button className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
@@ -197,45 +200,39 @@ const AdminUserPage = () => {
 
       <div className="py-4 hidden sm:block">
         <div className="flex flex-wrap -m-2">
-          <div className="sm:w-1/3 md:w-1/2 lg:w-1/4 p-2 flex flex-col">
+          <div className="w-1/2 xl:w-1/4 p-2 flex flex-col">
             <div className="card-box">
               <span className="icon">
                 <Users size={28} color={theme.palette.primary.main} />
               </span>
-              <Box>
-                <Typography variant="h6">{users.length}</Typography>
-                <Typography variant="body2" className="sub-nm">
-                  Total Users
-                </Typography>
-              </Box>
+              <div className="flex flex-col w-full flex-1">
+                <span className="sub-nm">Total Users</span>
+                <h6>{users.length}</h6>
+              </div>
             </div>
           </div>
 
-          <div className="sm:w-1/3 md:w-1/2 lg:w-1/4 p-2 flex flex-col">
+          <div className="w-1/2 xl:w-1/4 p-2 flex flex-col">
             <div className="card-box">
               <span className="icon">
                 <UserCheck size={28} color={theme.palette.primary.main} />
               </span>
-              <Box>
-                <Typography variant="h6">{users.filter((u: any) => u.isActive !== false).length}</Typography>
-                <Typography variant="body2" className="sub-nm">
-                  Active Users
-                </Typography>
-              </Box>
+              <div className="flex flex-col w-full flex-1">
+                <span className="sub-nm">Active Users</span>
+                <h6>{users.filter((u: any) => u.isActive !== false).length}</h6>
+              </div>
             </div>
           </div>
 
-          <div className="sm:w-1/3 md:w-1/2 lg:w-1/4 p-2 flex flex-col">
+          <div className="w-1/2 xl:w-1/4 p-2 flex flex-col">
             <div className="card-box">
               <span className="icon">
                 <ListTodo size={28} color={theme.palette.primary.main} />
               </span>
-              <Box>
-                <Typography variant="h6">{roles.length}</Typography>
-                <Typography variant="body2" className="sub-nm">
-                  Available Roles
-                </Typography>
-              </Box>
+              <div className="flex flex-col w-full flex-1">
+                <span className="sub-nm">Available Roles</span>
+                <h6>{roles.length}</h6>
+              </div>
             </div>
           </div>
         </div>

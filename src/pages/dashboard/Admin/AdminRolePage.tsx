@@ -153,7 +153,7 @@ const RolePage = () => {
   return (
     <>
       <div className="flex flex-wrap gap-3 items-center pb-4">
-        <h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] lg:text-[28px] leading-[26px] md:leading-[28px] lg::leading-[32px] font-semibold pr-4">Role Management</h2>
+        <h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] leading-[26px] md:leading-[28px] font-semibold pr-4 inline-flex flex-col items-start">Role Management</h2>
         <div className="ml-auto">
           <PermissionGate permission={PERMISSION_SLUGS.ROLES.MANAGE}>
             <button className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"

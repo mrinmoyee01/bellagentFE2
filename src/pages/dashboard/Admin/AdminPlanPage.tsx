@@ -80,7 +80,7 @@ const AdminPlanPage = () => {
   return (
     <>
       <div className="flex flex-wrap gap-3 items-center pb-4">
-        <h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] lg:text-[28px] leading-[26px] md:leading-[28px] lg::leading-[32px] font-semibold pr-4">Plan Management<small className="block w-full  font-normal text-[13px] leading-[17px] mt-1">Manage subscription plans, pricing tiers, and monitor plan performance metrics.</small></h2>
+        <h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] leading-[26px] md:leading-[28px] font-semibold pr-4 inline-flex flex-col items-start">Plan Management<small className="block w-full  font-normal text-[13px] leading-[17px] mt-1">Manage subscription plans, pricing tiers, and monitor plan performance metrics.</small></h2>
         <div className="ml-auto">
           {planPermissions.canManage && (
             <button className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">
@@ -134,7 +134,7 @@ const AdminPlanPage = () => {
           </div> 
           <div className="w-full lg:w-1/3 xl:w-1/4">
             <div className="wh-box min-h-50 h-full">
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex flex-wrap gap-x-4 items-center justify-between mb-3">
                 <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold">Recent Changes<small className="block w-full font-normal text-[13px] leading-[17px] mt-0.5">Latest plan updates and subscription changes.</small></h3>
                 {planPermissions.canManage && (
                   <button className="text-brand-600 hover:text-brand-700 text-sm font-medium transition">

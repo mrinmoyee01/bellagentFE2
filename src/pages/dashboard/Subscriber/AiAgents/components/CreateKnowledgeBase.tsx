@@ -5,8 +5,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useMemo, useState, type FC } from "react";
 
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
-import { supportedFileTypes } from "@/types/aiAgentTypes";
 import { getUserFriendlyName } from "@/helpers/utils";
+
+const supportedFileTypes = [
+    '.pdf',
+    '.xls',
+    '.xlsx',
+    '.csv',
+    '.doc',
+    '.docx',
+]
 
 interface ModalResponse {
     link: string;
@@ -173,7 +181,7 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
                         )}
                     </div>
 
-                    <div className="flex justify-between items-center mb-2">
+                    {/* <div className="flex justify-between items-center mb-2">
                         <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Instruction</label>
                     </div>
                     <div className="mb-4">
@@ -184,7 +192,7 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
                             disabled={isSubmitting || uploading || isEdit}
                         ></textarea>
                         {errors.prompt && <p className="text-red-500 text-sm mt-1">{errors.prompt.message}</p>}
-                    </div>
+                    </div> */}
                     <div className="flex gap-4 items-center">
                         <div className="w-1/2">
                             <button

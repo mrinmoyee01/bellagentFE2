@@ -9,7 +9,7 @@ import { CreditCard, Gift, X } from "lucide-react";
 import { performLogout } from "@/store/authHelpers";
 import type { RootState } from "@/store/store";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
-import { usePermissions,  } from "@/hooks/usePermissions";
+import { usePermissions, } from "@/hooks/usePermissions";
 
 // // Menu Config
 // const menuItems = [
@@ -79,12 +79,12 @@ const SideNavbar = () => {
     const [selectedCreditPack, setSelectedCreditPack] = React.useState<number | null>(null);
     const [grantAmount, setGrantAmount] = React.useState('');
     const [grantReason, setGrantReason] = React.useState('');
-    
+
     const open = Boolean(anchorEl);
-    
+
     // Get credits permissions
     const creditsPermissions = getResourcePermissions('credits');
-    
+
     const userDropdownClick = (event: React.MouseEvent<HTMLButtonElement>) => {
         setAnchorEl(event.currentTarget);
     };
@@ -141,7 +141,7 @@ const SideNavbar = () => {
                             className="max-w-[140px] hidden dark:block"
                         />
                     </Link>
-                    <ThemeSwitcher2/>
+                    <ThemeSwitcher2 />
                 </div>
                 <div className="block w-full relative mt-3">
                     <button className="absolute left-0 top-0 w-11 h-full flex items-center justify-center">
@@ -164,7 +164,7 @@ const SideNavbar = () => {
                 {creditsPermissions.canView && (
                     <div className="bg-gray-100 dark:bg-[var(--gray-800)] p-4 -mx-4">
                         <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">Credit Usage</span>
-                        <LinearProgress 
+                        <LinearProgress
                             variant="determinate"
                             value={Number(100)}
                             className="
@@ -177,17 +177,17 @@ const SideNavbar = () => {
                             "
                         />
                         <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">1,250 / 2,500</span>
-                        
+
                         {creditsPermissions.canManage ? (
                             <div className="flex gap-2 mt-4">
-                                <button 
+                                <button
                                     onClick={() => setPurchaseDialogOpen(true)}
                                     className="flex-1 py-2 px-3 min-h-11 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none text-sm"
                                 >
                                     <CreditCard className="w-4 h-4 mr-1 inline" />
                                     Purchase
                                 </button>
-                                <button 
+                                <button
                                     onClick={() => setGrantDialogOpen(true)}
                                     className="py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
                                     title="Grant Credits"
@@ -219,7 +219,7 @@ const SideNavbar = () => {
                             <span className="text-gray-900 dark:text-gray-200 text-sm font-semibold">
                                 {user?.fullName}
                             </span>
-                                            <span className="text-gray-600 dark:text-gray-400 text-sm truncate">
+                            <span className="text-gray-600 dark:text-gray-400 text-sm truncate">
                                 {user?.email}
                             </span>
                         </div>
@@ -250,8 +250,8 @@ const SideNavbar = () => {
             </div>
 
             {/* Purchase Credits Dialog */}
-            <Dialog 
-                open={purchaseDialogOpen} 
+            <Dialog
+                open={purchaseDialogOpen}
                 onClose={() => setPurchaseDialogOpen(false)}
                 maxWidth="sm"
                 fullWidth
@@ -280,11 +280,10 @@ const SideNavbar = () => {
                                 <div
                                     key={pack.id}
                                     onClick={() => setSelectedCreditPack(pack.id)}
-                                    className={`relative p-3 border rounded-lg cursor-pointer transition-all ${
-                                        selectedCreditPack === pack.id
-                                            ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20'
-                                            : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
-                                    }`}
+                                    className={`relative p-3 border rounded-lg cursor-pointer transition-all ${selectedCreditPack === pack.id
+                                        ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20'
+                                        : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
+                                        }`}
                                 >
                                     {pack.popular && (
                                         <div className="absolute -top-2 left-3">
@@ -325,8 +324,8 @@ const SideNavbar = () => {
             </Dialog>
 
             {/* Grant Credits Dialog */}
-            <Dialog 
-                open={grantDialogOpen} 
+            <Dialog
+                open={grantDialogOpen}
                 onClose={() => setGrantDialogOpen(false)}
                 maxWidth="xs"
                 fullWidth

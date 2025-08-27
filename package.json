@@ -6,8 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
-    "lint:fix": "eslint . --fix --ext .js,.jsx,.ts,.tsx",
+    "typecheck": "tsc -p tsconfig.app.json --noEmit",
+    "lint": "eslint . --ext .js,.jsx,.ts,.tsx && npm run -s typecheck",
+    "lint:fix": "eslint . --fix --ext .js,.jsx,.ts,.tsx && npm run -s typecheck",
     "preview": "vite preview"
   },
   "dependencies": {

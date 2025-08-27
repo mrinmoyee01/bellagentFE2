@@ -468,6 +468,17 @@ export const protectedRoutes: RouteObject[] = [
                             }
                         ]
                     },
+                    // Agent Performance
+                     {
+                        path: "agent-performance",
+                        element: <PermissionMiddleware permissions={[PERMISSION_SLUGS.AGENT_PERFORMANCE_SUBSCRIBER.VIEW]}>
+                            {lazyLoader(
+                                () => import("@/pages/dashboard/Subscriber/AgentPerformancePage"),
+                                (Comp: React.ComponentType<any>) =>
+                                    withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                            )}
+                        </PermissionMiddleware>
+                    },
                     // Help Center
                     {
                         path: "help-center",
@@ -538,8 +549,32 @@ export const protectedRoutes: RouteObject[] = [
                             </PermissionMiddleware>
                         ),
                     },
+
+                    {
+                        path: "billing",
+                        children: [
+                            {
+                                path: "success",
+                                element: lazyLoader(
+                                    () => import("@/pages/billing/CheckoutSuccessPage"),
+                                    (Comp: React.ComponentType<any>) =>
+                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                ),
+                            },
+                            {
+                                path: "cancel",
+                                element: lazyLoader(
+                                    () => import("@/pages/billing/CheckoutCancelPage"),
+                                    (Comp: React.ComponentType<any>) =>
+                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                ),
+                            },
+                        ],
+                    },
                 ],
             },
+
+
             // Catch-all redirect
             { path: "*", element: <Navigate to="/dashboard" replace /> },
         ],

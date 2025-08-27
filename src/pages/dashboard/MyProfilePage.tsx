@@ -8,7 +8,9 @@ import {
 import { toast } from "react-toastify";
 import { useDispatch } from "react-redux";
 
-import { useGetMeQuery, useUpdatePasswordMutation } from "@/store/api/authApi";
+import SubscriptionPage from "./SubscriptionPage";
+
+import { useGetMeQuery, useUpdatePasswordMutation, useUpdateProfileMutation } from "@/store/api/authApi";
 import { apiSlice } from "@/store/slices/apiSlice";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 
@@ -43,6 +45,7 @@ const MyProfilePage = () => {
   const dispatch = useDispatch();
   const { data: response, isLoading, error } = useGetMeQuery();
   const [updatePassword, { isLoading: isUpdatingPassword }] = useUpdatePasswordMutation();
+  const [updateProfile, { isLoading: isUpdatingProfile }] = useUpdateProfileMutation();
   const { hasPermission } = usePermissions();
   const [activeTab, setActiveTab] = useState('overview');
   const [showPermissionsModal, setShowPermissionsModal] = useState(false);
@@ -50,7 +53,8 @@ const MyProfilePage = () => {
   const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
   const [profileForm, setProfileForm] = useState({
     fullName: '',
-    phone: ''
+    phone: '',
+    avatarUrl: ''
   });
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: '',
@@ -127,7 +131,8 @@ const MyProfilePage = () => {
   const handleEditProfile = () => {
     setProfileForm({
       fullName: user.fullName || '',
-      phone: user.phone || ''
+      phone: user.phone || '',
+      avatarUrl: user.avatarUrl || ''
     });
     setShowEditProfileModal(true);
   };
@@ -151,10 +156,57 @@ const MyProfilePage = () => {
     setShowChangePasswordModal(true);
   };
 
-  const handleSaveProfile = () => {
-    // TODO: Implement API call to update profile
-    console.log('Saving profile:', profileForm);
-    setShowEditProfileModal(false);
+  const handleAvatarUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        toast.error('Please select a valid image file');
+        return;
+      }
+      
+      // Validate file size (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error('Image size should be less than 5MB');
+        return;
+      }
+      
+      // Create a URL for preview
+      const imageUrl = URL.createObjectURL(file);
+      setProfileForm(prev => ({ ...prev, avatarUrl: imageUrl }));
+      
+      // TODO: Upload to actual file storage service
+      // For now, we'll use the preview URL
+      console.log('File selected:', file);
+    }
+  };
+
+  const handleSaveProfile = async () => {
+    try {
+      const updateData: any = {};
+      
+      // Only include changed fields
+      if (profileForm.fullName !== (user.fullName || '')) {
+        updateData.fullName = profileForm.fullName;
+      }
+      if (profileForm.phone !== (user.phone || '')) {
+        updateData.phone = profileForm.phone;
+      }
+      if (profileForm.avatarUrl !== (user.avatarUrl || '') && profileForm.avatarUrl) {
+        updateData.avatarUrl = profileForm.avatarUrl;
+      }
+      
+      // Only call API if there are changes
+      if (Object.keys(updateData).length > 0) {
+        await updateProfile(updateData).unwrap();
+        toast.success('Profile updated successfully!');
+      }
+      
+      setShowEditProfileModal(false);
+    } catch (error: any) {
+      console.error('Failed to update profile:', error);
+      toast.error(error?.message || 'Failed to update profile');
+    }
   };
 
   const validatePassword = (password: string): string => {
@@ -234,18 +286,18 @@ const MyProfilePage = () => {
     }));
   };
 
-  const handleProfilePictureUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const result = e.target?.result as string;
-        setProfilePicture(result);
-        localStorage.setItem('profile_picture', result);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
+  // const handleProfilePictureUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  //   const file = event.target.files?.[0];
+  //   if (file) {
+  //     const reader = new FileReader();
+  //     reader.onload = (e) => {
+  //       const result = e.target?.result as string;
+  //       setProfilePicture(result);
+  //       localStorage.setItem('profile_picture', result);
+  //     };
+  //     reader.readAsDataURL(file);
+  //   }
+  // };
 
   // const removeProfilePicture = () => {
   //   setProfilePicture(null);
@@ -313,26 +365,24 @@ const MyProfilePage = () => {
   return (
     <>
       {/* Header */}
-      <div className="flex items-center justify-between pb-6">
-        <div>
-          <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">My Profile</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-5 mb-4">
+        <h2 className="text-gray-900 dark:text-white text-lg font-semibold">My Profile</h2>
           {/* <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
             Manage your account information and view your permissions
           </p> */}
-        </div>
-        <div className="flex items-center gap-3">
+        <div className="ml-auto flex flex-wrap gap-2">
           {hasPermission(PERMISSION_SLUGS.PROFILE.MANAGE) && (
             <>
               <button
                 onClick={handleEditProfile}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white font-medium rounded-lg transition-colors duration-200"
+                className="inline-flex items-center justify-center text-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none sm:min-w-22 whitespace-nowrap"
               >
                 <Edit className="w-4 h-4" />
                 Edit Profile
               </button>
               <button
                 onClick={handleChangePassword}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white font-medium rounded-lg transition-colors duration-200"
+                className="inline-flex items-center justify-center text-center gap-1.5 py-2 px-3 min-h-11 bg-gray-600 hover:bg-gray-500 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none sm:min-w-22 whitespace-nowrap"
               >
                 <KeyRound className="w-4 h-4" />
                 Change Password
@@ -344,7 +394,7 @@ const MyProfilePage = () => {
 
       {/* Profile Header */}
       <div className="wh-box mb-6 bg-gradient-to-r from-brand-50 via-white to-brand-50 dark:from-brand-900/10 dark:via-gray-900 dark:to-brand-900/10 border-brand-200 dark:border-brand-800/50">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
+        <div className="flex flex-col sm:flex-row items-center sm:items-start sm:items-center gap-6 text-center sm:text-left">
           <div className="relative group">
             <div className="w-24 h-24 bg-gradient-to-br from-brand-500 to-brand-600 rounded-full flex items-center justify-center text-white text-2xl font-semibold shadow-lg ring-4 ring-white dark:ring-gray-800 overflow-hidden">
               {getProfileImage() ? (
@@ -355,7 +405,7 @@ const MyProfilePage = () => {
             </div>
 
             {/* Camera overlay for upload */}
-            {hasPermission(PERMISSION_SLUGS.PROFILE.MANAGE) && (
+            {/* {hasPermission(PERMISSION_SLUGS.PROFILE.MANAGE) && (
               <>
                 <div className="absolute inset-0 bg-black bg-opacity-50 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer"
                   onClick={() => fileInputRef.current?.click()}>
@@ -369,9 +419,9 @@ const MyProfilePage = () => {
                   className="hidden"
                 />
               </>
-            )}
+            )} */}
 
-            <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-green-500 border-2 border-white dark:border-gray-800 rounded-full flex items-center justify-center">
+            <div className="absolute -bottom-0 -right-0 w-6 h-6 bg-green-500 border-2 border-white dark:border-gray-800 rounded-full flex items-center justify-center">
               <CheckCircle className="w-3 h-3 text-white" />
             </div>
           </div>
@@ -379,7 +429,7 @@ const MyProfilePage = () => {
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
               {user.fullName || 'No name provided'}
             </h2>
-            <p className="text-gray-600 dark:text-gray-300 mt-1 text-lg">{user.email}</p>
+            <p className="text-gray-600 dark:text-gray-300 mt-1 text-lg break-all">{user.email}</p>
             <div className="flex items-center gap-3 mt-4">
               <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-brand-100 text-brand-800 dark:bg-brand-900/30 dark:text-brand-200 border border-brand-200 dark:border-brand-800/50">
                 <Shield className="w-4 h-4 mr-2" />
@@ -400,22 +450,31 @@ const MyProfilePage = () => {
       </div>
 
       {/* Tab Navigation */}
-      <div className="border-b border-gray-200 dark:border-gray-700 mb-6">
+      <div className="border-b border-gray-200 dark:border-gray-700 mb-6 overflow-auto">
         <nav className="-mb-px flex space-x-8">
           <button
             onClick={() => setActiveTab('overview')}
-            className={`whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm ${activeTab === 'overview'
+            className={`whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm outline-none ${activeTab === 'overview'
               ? 'border-brand-500 text-brand-600 dark:text-brand-400'
-              : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
+              : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300 cursor-pointer'
               }`}
           >
             Overview
           </button>
           <button
-            onClick={() => setActiveTab('permissions')}
-            className={`whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm ${activeTab === 'permissions'
+            onClick={() => setActiveTab('subscription')}
+            className={`whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm ${activeTab === 'subscription'
               ? 'border-brand-500 text-brand-600 dark:text-brand-400'
               : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
+              }`}
+          >
+            Subscription
+          </button>
+          <button
+            onClick={() => setActiveTab('permissions')}
+            className={`whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm outline-none ${activeTab === 'permissions'
+              ? 'border-brand-500 text-brand-600 dark:text-brand-400'
+              : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300 cursor-pointer'
               }`}
           >
             Permissions
@@ -441,7 +500,7 @@ const MyProfilePage = () => {
                 </div>
                 <div className="flex-1">
                   <p className="text-sm font-medium text-gray-900 dark:text-white">Email Address</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5">{user.email}</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5 break-all">{user.email}</p>
                 </div>
               </div>
               <div className="flex items-center p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/80 transition-colors">
@@ -450,7 +509,7 @@ const MyProfilePage = () => {
                 </div>
                 <div className="flex-1">
                   <p className="text-sm font-medium text-gray-900 dark:text-white">Phone Number</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5">{user.phone || 'Not provided'}</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5 break-all">{user.phone || 'Not provided'}</p>
                 </div>
               </div>
               <div className="flex items-center p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/80 transition-colors">
@@ -507,9 +566,9 @@ const MyProfilePage = () => {
               <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Account Status</h3>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div className="group p-5 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800/50 dark:to-gray-800/80 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-md transition-all">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
+              <div className="group p-3 sm:p-4 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800/50 dark:to-gray-800/80 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-md transition-all">
+                <div className="flex flex-wrap gap-3 items-center justify-between">
+                  <div className="flex flex-wrap items-center gap-3">
                     <div className={`w-12 h-12 rounded-full flex items-center justify-center ${user.isOnboarded
                       ? 'bg-green-100 dark:bg-green-900/30'
                       : 'bg-yellow-100 dark:bg-yellow-900/30'
@@ -525,7 +584,7 @@ const MyProfilePage = () => {
                       <p className="text-sm text-gray-600 dark:text-gray-400">Profile setup status</p>
                     </div>
                   </div>
-                  <span className={`px-3 py-1.5 rounded-full text-sm font-semibold border ${user.isOnboarded
+                  <span className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[12px] sm:text-sm font-semibold border ${user.isOnboarded
                     ? 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800/50'
                     : 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-300 dark:border-yellow-800/50'
                     }`}>
@@ -533,9 +592,9 @@ const MyProfilePage = () => {
                   </span>
                 </div>
               </div>
-              <div className="group p-5 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800/50 dark:to-gray-800/80 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-md transition-all">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
+              <div className="group p-3 sm:p-4 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800/50 dark:to-gray-800/80 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-md transition-all">
+                <div className="flex flex-wrap gap-3 items-center justify-between">
+                  <div className="flex flex-wrap items-center gap-3">
                     <div className={`w-12 h-12 rounded-full flex items-center justify-center ${user.isQuestionnairesCompleted
                       ? 'bg-green-100 dark:bg-green-900/30'
                       : 'bg-yellow-100 dark:bg-yellow-900/30'
@@ -551,7 +610,7 @@ const MyProfilePage = () => {
                       <p className="text-sm text-gray-600 dark:text-gray-400">Survey completion</p>
                     </div>
                   </div>
-                  <span className={`px-3 py-1.5 rounded-full text-sm font-semibold border ${user.isQuestionnairesCompleted
+                  <span className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[12px] sm:text-sm font-semibold border ${user.isQuestionnairesCompleted
                     ? 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800/50'
                     : 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-300 dark:border-yellow-800/50'
                     }`}>
@@ -564,6 +623,10 @@ const MyProfilePage = () => {
         </div>
       )}
 
+      {activeTab === 'subscription' && (
+         <SubscriptionPage />
+      )}
+
       {activeTab === 'permissions' && (
         <div>
           <div className="flex items-center justify-between mb-6">
@@ -573,7 +636,7 @@ const MyProfilePage = () => {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
             {Object.entries(permissionsByCategory || {}).map(([category, permissions]) => (<div key={category} className="wh-box group hover:shadow-md transition-shadow duration-200">
               {/* Card Header */}
               <div className="flex items-center gap-3 mb-4">
@@ -593,7 +656,7 @@ const MyProfilePage = () => {
               {/* Permissions List */}
               <div className="space-y-3">
                 {permissions.map((permission) => (
-                  <div key={permission.id} className="flex items-start justify-between p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/80 transition-colors">
+                  <div key={permission.id} className="flex  items-start justify-between p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/80 transition-colors">
                     <div className="flex items-start gap-3 flex-1">
                       <div className={`w-2 h-2 rounded-full mt-2 flex-shrink-0 ${permission.action === 'Manage'
                         ? 'bg-green-500 shadow-sm shadow-green-500/50'
@@ -657,7 +720,7 @@ const MyProfilePage = () => {
         fullWidth
       >
         <div className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
-          <div className="flex items-center justify-between p-6">
+          <div className="flex items-center justify-between px-6 py-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-brand-100 dark:bg-brand-900/30 rounded-lg flex items-center justify-center">
                 <Shield className="w-5 h-5 text-brand-600 dark:text-brand-400" />
@@ -733,7 +796,7 @@ const MyProfilePage = () => {
         }}
       >
         <div className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
-          <div className="flex items-center justify-between p-6">
+          <div className="flex items-center justify-between px-6 py-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-brand-100 dark:bg-brand-900/30 rounded-lg flex items-center justify-center">
                 <Edit className="w-5 h-5 text-brand-600 dark:text-brand-400" />
@@ -742,7 +805,7 @@ const MyProfilePage = () => {
             </div>
             <button
               onClick={() => setShowEditProfileModal(false)}
-              className="w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center transition-colors"
+              className="w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center transition-colors cursor-pointer"
             >
               <X className="w-5 h-5 text-gray-500 dark:text-gray-400" />
             </button>
@@ -756,6 +819,47 @@ const MyProfilePage = () => {
                 Personal Information
               </h3>
               <div className="space-y-4">
+                {/* Avatar Upload */}
+                <div className="flex flex-col items-center space-y-4">
+                  <div className="relative">
+                    <div className="w-24 h-24 rounded-full overflow-hidden bg-gray-100 dark:bg-gray-800 border-4 border-white dark:border-gray-700 shadow-lg">
+                      {profileForm.avatarUrl ? (
+                        <img
+                          src={profileForm.avatarUrl}
+                          alt="Profile"
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-gray-400">
+                          <User className="w-8 h-8" />
+                        </div>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="absolute -bottom-0.5 -right-0.5 w-8 h-8 bg-brand-600 hover:bg-brand-700 text-white rounded-full flex items-center justify-center shadow-lg transition-colors cursor-pointer"
+                    >
+                      <Camera className="w-4 h-4" />
+                    </button>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleAvatarUpload}
+                      className="hidden"
+                    />
+                  </div>
+                  <div className="text-center">
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      Click the camera icon to upload a new avatar
+                    </p>
+                    <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
+                      Max 5MB, JPG, PNG supported
+                    </p>
+                  </div>
+                </div>
+                
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Full Name
@@ -797,15 +901,19 @@ const MyProfilePage = () => {
           <div className="flex items-center justify-end gap-3 pt-6 border-t border-gray-200 dark:border-gray-700 mt-6">
             <button
               onClick={() => setShowEditProfileModal(false)}
-              className="px-6 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+              className="px-6 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               onClick={handleSaveProfile}
-              className="px-6 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg transition-colors"
+              disabled={isUpdatingProfile}
+              className="px-6 py-2 bg-brand-600 hover:bg-brand-700 disabled:bg-brand-400 cursor-pointer disabled:cursor-not-allowed text-white rounded-lg transition-colors flex items-center gap-2"
             >
-              Save Changes
+              {isUpdatingProfile && (
+                <CircularProgress size={16} className="text-white" />
+              )}
+              {isUpdatingProfile ? 'Saving...' : 'Save Changes'}
             </button>
           </div>
         </div>
@@ -822,7 +930,7 @@ const MyProfilePage = () => {
         }}
       >
         <div className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
-          <div className="flex items-center justify-between p-6">
+          <div className="flex items-center justify-between px-6 py-3">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-lg flex items-center justify-center">
                 <KeyRound className="w-5 h-5 text-red-600 dark:text-red-400" />

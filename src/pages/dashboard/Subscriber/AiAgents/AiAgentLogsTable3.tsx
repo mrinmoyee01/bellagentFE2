@@ -8,7 +8,6 @@ import {
     DialogActions,
     DialogContent,
     DialogTitle,
-    Paper,
     Table,
     TableBody,
     TableCell,
@@ -19,6 +18,7 @@ import {
 } from '@mui/material';
 
 import { useGetFlowNodeRunQuery } from '@/store/api/agentNodeApi';
+import JsonViewer from '@/components/ui/JsonViewer';
 
 const flattenObject = (obj: any, parentKey = ''): [string, string][] => {
     if (obj === null || obj === undefined) {
@@ -183,22 +183,25 @@ const AiAgentLogsTable3: React.FC = () => {
             <Dialog open={modalOpen} onClose={handleClose} fullWidth maxWidth="md">
                 <DialogTitle>{modalKey}</DialogTitle>
                 <DialogContent dividers>
-                    <Box
+                    {/* <Box
                         component="pre"
                         sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all', m: 0 }}
                     >
                         {typeof modalValue === 'object'
                             ? JSON.stringify(modalValue, null, 2)
                             : String(modalValue)}
-                    </Box>
+                    </Box> */}
+                    <div className="max-h-[70vh] overflow-auto">
+                        <JsonViewer data={modalValue} collapsed={1} />
+                    </div>
                 </DialogContent>
                 <DialogActions>
                     <div className="w-full flex gap-4 items-center">
                         <div className="w-1/2">
-                            <button className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer" onClick={handleClose}>Close</button>                        
+                            <button className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer" onClick={handleClose}>Close</button>
                         </div>
                         <div className="w-1/2 flex justify-end">
-                            <button className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none" onClick={handleDownloadCsv}>Download CSV</button>                        
+                            <button className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none" onClick={handleDownloadCsv}>Download CSV</button>
                         </div>
 
                     </div>

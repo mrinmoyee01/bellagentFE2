@@ -77,6 +77,7 @@ const AddAiAgentWorkFlow3Page = () => {
     const [, setGeneratedPrompt] = useState("");
     const isEdit = location.pathname.includes("/edit");
     const crmSyncTimer = useRef<number>(0);
+    const resetType = location.state?.resetType; // "linkedin-reset"
 
     const { data: AgentData } = useGetAiAgentQuery(id!, { skip: !id });
     const { data: syncResult } = useGetCrmSyncResultQuery(connectCRMJobId!, {
@@ -573,14 +574,43 @@ const AddAiAgentWorkFlow3Page = () => {
 
         const completedSteps = new Set<number>(allAgentNodes.map((n) => n.config?.nodeData?.completedNodeId));
 
+        // setNodes((nodes) =>
+        //     nodes.map((node) => {
+        //         const step = Number(node.id);
+        //         return {
+        //             ...node,
+        //             data: {
+        //                 ...node.data,
+        //                 status: completedSteps.has(step) ? NODE_STATUS.COMPLETED : step < 5 ? NODE_STATUS.PENDING : undefined,
+        //             },
+        //         };
+        //     })
+        // );
         setNodes((nodes) =>
             nodes.map((node) => {
                 const step = Number(node.id);
+
+                // 🔑 Reset case
+                if (resetType === "linkedin-reset") {
+                    return {
+                        ...node,
+                        data: {
+                            ...node.data,
+                            status: NODE_STATUS.PENDING,
+                        },
+                    };
+                }
+
+                // 🔑 Normal case
                 return {
                     ...node,
                     data: {
                         ...node.data,
-                        status: completedSteps.has(step) ? NODE_STATUS.COMPLETED : step < 5 ? NODE_STATUS.PENDING : undefined,
+                        status: completedSteps.has(step)
+                            ? NODE_STATUS.COMPLETED
+                            : step < 5
+                                ? NODE_STATUS.PENDING
+                                : undefined,
                     },
                 };
             })
@@ -923,6 +953,7 @@ const AddAiAgentWorkFlow3Page = () => {
             <CandidateLinkedInProfileFieldSelection
                 open={modal.type === ALL_MODAL_TYPES.CANDIDATE_PROFILE_FIELDS}
                 onClose={() => setModal({})}
+                initialConfig={selectedProfileFields}
                 isEdit={isEdit}
                 onSubmit={async (config) => {
                     setSelectedProfileFields(config);
@@ -970,6 +1001,7 @@ const AddAiAgentWorkFlow3Page = () => {
                 open={modal.type === ALL_MODAL_TYPES.COMPANY_PROFILE_FIELDS}
                 onClose={() => setModal({})}
                 isEdit={isEdit}
+                initialConfig={selectedProfileFields}
                 onSubmit={async (config) => {
                     setSelectedProfileFields(config);
                     const nodePayload = {

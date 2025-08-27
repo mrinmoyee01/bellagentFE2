@@ -30,8 +30,8 @@ const instructSchema = z.object({
         .regex(/^\d*\.?\d+$/, "Must be a number")
         .refine((s) => {
             const n = parseFloat(s);
-            return !isNaN(n) && n >= 0 && n <= 1;
-        }, "Must be between 0 and 1"),
+            return !isNaN(n) && n >= 0.3 && n <= 0.95;
+        }, "Must be between 0.3 and 0.95"),
     level1: z.string().optional(),
     level2: z.string().optional(),
     level3: z.string().optional(),
@@ -90,18 +90,23 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
         }
     }, [open, initialData, reset]);
 
-    const onFormSubmit = handleSubmit((data) => {
-        setSubmitting(true);
+    const onFormSubmit = handleSubmit(async (data) => {
+        try {
+            setSubmitting(true);
 
-        const payload: ModalResponse = { threshold: data.threshold };
-        if (showLevel1 && data.level1?.trim()) payload.level1 = data.level1.trim();
-        if (showLevel2 && data.level2?.trim()) payload.level2 = data.level2.trim();
-        if (showLevel3 && data.level3?.trim()) payload.level3 = data.level3.trim();
+            const payload: ModalResponse = { threshold: data.threshold };
+            if (showLevel1 && data.level1?.trim()) payload.level1 = data.level1.trim();
+            if (showLevel2 && data.level2?.trim()) payload.level2 = data.level2.trim();
+            if (showLevel3 && data.level3?.trim()) payload.level3 = data.level3.trim();
 
-        const prompt = `${promptPart1} ${data.threshold} ${promptPart2}`;
-        onSubmit(payload, prompt);
-        setSubmitting(false);
-    });
+            const prompt = `${promptPart1} ${data.threshold} ${promptPart2}`;
+
+            // wait for parent onSubmit to finish (jodi async hoy)
+            await onSubmit(payload, prompt);
+        } finally {
+            setSubmitting(false); // ekdom seshe off hobe
+        }
+        });
 
 
 
@@ -231,7 +236,7 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
                             )}
                         </div>
                     </div>
-                    <div className="flex justify-center">
+                    {/* <div className="flex justify-center">
                         <button
                             type="submit"
                             disabled={isSubmitting || submitting}
@@ -239,7 +244,24 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
                         >
                             {isSubmitting || submitting ? "Saving…" : "Save"}
                         </button>
-                    </div>
+                    </div> */}
+                    <div className="flex justify-center">
+                        <button
+                        type="submit"
+                        disabled={isSubmitting || submitting}
+                        className={`w-full max-w-73 py-2 px-4 min-h-11 font-semibold rounded-[8px] font-medium transition outline-none
+                            ${isSubmitting || submitting
+                            ? "bg-gray-400 text-gray-200 cursor-not-allowed"
+                            : "bg-brand-600 hover:bg-brand-400 text-white cursor-pointer"
+                            }`}
+                        >
+                        {(isSubmitting || submitting) && (
+                            <div className="inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                        )}
+                        {isSubmitting || submitting ? "Saving…" : "Save"}
+                        </button>
+
+                        </div>
                 </form>
             </DialogContent>
         </Dialog>

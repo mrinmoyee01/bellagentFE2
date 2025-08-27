@@ -190,7 +190,7 @@ const BlogCreatePage = () => {
     return (
         <>
             <div className="flex flex-wrap gap-3 items-center pb-4">
-                <h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] lg:text-[28px] leading-[26px] md:leading-[28px] lg::leading-[32px] font-semibold pr-4 inline-flex items-center">
+                <h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] leading-[26px] md:leading-[28px] font-semibold pr-4 inline-flex items-center">
                     <button
                         onClick={() => navigate('/dashboard/blog')}
                         className="inline-flex items-center justify-center p-1.5 cursor-pointer outline-none"
@@ -256,7 +256,7 @@ const BlogCreatePage = () => {
                                         placeholder="Enter an engaging title for your blog..."
                                         value={formData.title}
                                         onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                                        className={`w-full h-11 px-4 py-2 pr-10 border rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${validationErrors.title ? 'border-red-500' : 'border-gray-300 dark:border-[#BABABA]'}`}
+                                        className={`w-full h-11 px-4 py-2 border rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${validationErrors.title ? 'border-red-500' : 'border-gray-300 dark:border-[#BABABA]'}`}
                                     />
                                     {validationErrors.title && (
                                         <p className="text-red-600 text-sm">{validationErrors.title}</p>
@@ -304,7 +304,7 @@ const BlogCreatePage = () => {
                                             type="text"
                                             value={formData.authorName}
                                             onChange={(e) => setFormData({ ...formData, authorName: e.target.value })}
-                                            className={`w-full h-11 px-4 py-2 pr-10 border rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${validationErrors.authorName ? 'border-red-500' : 'border-gray-300 dark:border-[#BABABA]'}`}
+                                            className={`w-full h-11 px-4 py-2 border rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${validationErrors.authorName ? 'border-red-500' : 'border-gray-300 dark:border-[#BABABA]'}`}
                                         />
                                         {validationErrors.authorName && (
                                             <p className="text-red-600 text-sm mt-1">{validationErrors.authorName}</p>
@@ -320,7 +320,7 @@ const BlogCreatePage = () => {
                                             placeholder="Enter category (e.g., Frontend, Backend, DevOps...)"
                                             value={formData.category}
                                             onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                                            className={`w-full h-11 px-4 py-2 pr-10 border rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${validationErrors.category ? 'border-red-500' : 'border-gray-300 dark:border-[#BABABA]'}`}
+                                            className={`w-full h-11 px-4 py-2 border rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${validationErrors.category ? 'border-red-500' : 'border-gray-300 dark:border-[#BABABA]'}`}
                                         />
                                         {validationErrors.category && (
                                             <p className="text-red-600 text-sm mt-1">{validationErrors.category}</p>
@@ -338,7 +338,7 @@ const BlogCreatePage = () => {
                                                     onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
                                                     className="sr-only peer"
                                                 />
-                                                <div className={`w-12 h-6 bg-gray-300 dark:bg-gray-600 rounded-full peer transition-colors cursor-pointer ${formData.isActive ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+                                                <div className={`w-12 h-6 rounded-full peer transition-colors cursor-pointer ${formData.isActive ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600'}`}></div>
                                                 <div className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform ${formData.isActive ? 'translate-x-6' : 'translate-x-0'}`}></div>
                                             </div>
                                             <span className={`text-sm ${formData.isActive ? 'text-green-600 dark:text-green-400' : 'text-gray-600 dark:text-gray-400'}`}>

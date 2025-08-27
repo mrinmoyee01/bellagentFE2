@@ -286,7 +286,7 @@ if (showPreview) {
         onChange={(e) => setFormData({ ...formData, status: e.target.checked ? 'published' : 'draft' })}
         className="sr-only peer"
       />
-      <div className={`w-12 h-6 bg-gray-300 dark:bg-gray-600 rounded-full peer transition-colors cursor-pointer ${formData.status === 'published' ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+      <div className={`w-12 h-6 rounded-full peer transition-colors cursor-pointer ${formData.status === 'published' ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600'}`}></div>
       <div className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform ${formData.status === 'published' ? 'translate-x-6' : 'translate-x-0'}`}></div>
     </div>
     <span className={`text-sm ${formData.status === 'published' ? 'text-green-600 dark:text-green-400' : 'text-yellow-600 dark:text-yellow-400'}`}>

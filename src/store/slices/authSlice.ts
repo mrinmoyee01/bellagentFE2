@@ -5,7 +5,7 @@ import type { iUser } from "@/types/authTypes";
 interface iAuthState {
     user: iUser | null;
     isAuthenticated: boolean;
-    token: string | null; // Add this line
+    token: string | null;
 }
 
 const initialState: iAuthState = {

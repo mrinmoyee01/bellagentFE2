@@ -2,17 +2,21 @@ import React, { useState } from 'react';
 import { type ReactNode, useMemo } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
-import { LinearProgress } from "@mui/material";
+import { LinearProgress, Tooltip } from "@mui/material";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Menu as LucideMenu } from 'lucide-react';
+import { IconButton } from "@mui/material";
+import AddIcon from "@mui/icons-material/Add";
 
 import unifiedMenuList from "@/configs/menuConfig";
 import type { RootState } from "@/store/store";
 import { performLogout } from "@/store/authHelpers";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
+import AddonsModal from "@/components/billing/AddonsModal";
+import { type iUsageSummary } from "@/store/api/subscriptionApi";
 
 
 interface UnifiedDashboardLayoutProps {
@@ -27,9 +31,19 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
     const dispatch = useDispatch();
     const user = useSelector((state: RootState) => state.auth.user);
     const { hasPermission, hasAnyPermission } = usePermissions();
+    const [showAddons, setShowAddons] = useState(false);
 
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
     const [searchQuery, setSearchQuery] = useState("");
+
+    let usage: iUsageSummary | null = { credits: { max: 400, used: 200, remaining: 200 } }, usageFetching = false
+    /* const { data: usage, isFetching: usageFetching } = useGetUsageQuery(undefined, {
+        refetchOnMountOrArgChange: true,
+    }); */
+
+    const used = usage?.credits?.used ?? 0;
+    const limit = usage?.credits?.max ?? 0;
+    const percent = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
 
     const filteredMenuList = useMemo(() => {
         return unifiedMenuList.filter((menuItem) => {
@@ -106,12 +120,13 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                 className={`flex flex-col z-50 border-r-1 border-r-gray-200 dark:border-r-gray-700 top-0 h-screen transition-all duration-400 fixed top-0 md:relative md:left-0 bg-[var(--background)]
                 ${isActive ? 'md:w-20' : 'w-64 lg:w-74'} ${smisActive ? 'left-0 w-64' : '-left-64 w-64'}`}
             >
-                <button className="hidden md:inline-flex justify-center items-center absolute top-1 left-full bg-brand-500 rounded-tr-[4px] rounded-br-[4px] w-8 h-10 text-white cursor-pointer outline-none"
+                <button className="hidden md:inline-flex justify-center items-center absolute top-1/2 translate-y-[-50%] left-full rounded-tr-[100px] rounded-br-[100px] w-8 h-36 text-gray-800 dark:text-white cursor-pointer outline-none overflow-hidden"
                     onClick={() => setIsActive(!isActive)}
                 >
+                    <span className="inline-flex justify-center items-center bg-gray-200 dark:bg-gray-800 w-36 h-full absolute top-0 right-0  z-0 rounded-full"></span>
                     {isActive
-                        ? <ChevronRight size={26} />
-                        : <ChevronLeft size={26} />
+                    ? <ChevronRight size={26} className="relative z-1"/>
+                    : <ChevronLeft size={26} className="relative z-1 -left-1"/>
                     }
                 </button>
                 <button className="inline-flex md:hidden justify-center items-center absolute top-1 left-full bg-brand-500 rounded-tr-[4px] rounded-br-[4px] w-8 h-10 text-white cursor-pointer outline-none"
@@ -128,18 +143,18 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                                 <img
                                     src="/images/bellagent-logo.svg"
                                     alt=""
-                                    className={`h6 dark:hidden ${isActive ? 'hidden' : 'block'}`}
+                                    className={`h-7.5 dark:hidden ${isActive ? 'hidden' : 'block'}`}
                                 />
                                 <img
                                     src="/images/bellagent-white-logo.svg"
                                     alt=""
-                                    className={`h-6 hidden ${isActive ? 'hidden' : 'dark:block'}`}
+                                    className={`h-7.5 hidden ${isActive ? 'hidden' : 'dark:block'}`}
                                 />
 
                                 <img
                                     src="/images/bellagent-logo-icon.svg"
                                     alt=""
-                                    className={`h-6 ${isActive ? 'block' : 'hidden'}`}
+                                    className={`h-7.5 ${isActive ? 'block' : 'hidden'}`}
                                 />
                             </Link>
                             <ThemeSwitcher2 className={`${isActive ? 'hidden' : ''}`} />
@@ -209,10 +224,20 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                         {/* Credit Usage Section - Show only if user has permission */}
                         {hasPermission(PERMISSION_SLUGS.CREDITS.VIEW) && (
                             <div className={`bg-gray-100 dark:bg-[var(--gray-800)] p-4 -mx-2.75 ${isActive ? 'hidden' : ''}`}>
-                                <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">Credit Usage</span>
+                                <div className="flex items-center justify-between">
+                                    <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">Credit Usage </span>
+                                    <Tooltip title="View Add on options" arrow>
+                                        <IconButton size="small" onClick={() => setShowAddons(true)} className="!bh-white">
+                                            <AddIcon fontSize="small" className="dark:!fill-white"/>
+                                        </IconButton>
+                                    </Tooltip>
+                                </div>
+
+
+
                                 <LinearProgress
                                     variant="determinate"
-                                    value={Number(100)}
+                                    value={percent}
                                     className="
                                         !h-0.75
                                         rounded-full
@@ -222,7 +247,10 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                                         [&>.MuiLinearProgress-bar]:!bg-[#5FC859]
                                     "
                                 />
-                                <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">400 / 400</span>
+                                {/* <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">400 / 400</span> */}
+                                <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">
+                                    {usageFetching ? 'Updating…' : `${used.toLocaleString()} / ${limit.toLocaleString()}`}
+                                </span>
                                 {/* Upgrade Button - Show only if user has permission */}
                                 {hasPermission(PERMISSION_SLUGS.CREDITS.MANAGE) && (
                                     <button className="w-full py-2 px-3 mt-4 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">
@@ -234,7 +262,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 
                         {/* Bottom Menu Items (Settings, Need Help, Help Center) - below credits */}
                         {bottomMenuItems.length > 0 && (
-                            <div className={`space-y-0.5 mt-4 px-2.75 ${isActive ? 'hidden' : ''}`}>
+                            <div className={`space-y-0.5 mt-4 ${isActive ? 'hidden' : ''}`}>
                                 {bottomMenuItems.map(({ text, icon, to }) => (
                                     <button key={text}
                                         onClick={() => navigate(to)}
@@ -306,9 +334,10 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
             </div>
 
             {/* Main Content Area */}
-            <main className="w-full max-h-screen overflow-auto px-3 md:px-9 pt-14 pb-3 md:pb-6 md:pt-6 flex flex-col">
+            <main className="w-full max-h-screen overflow-auto px-3 md:px-9 pt-14 pb-3 md:pb-6 md:pt-6 flex flex-col bg-[#FBFAFF] dark:bg-gray-900">
                 {children}
             </main>
+            <AddonsModal open={showAddons} onClose={() => setShowAddons(false)} />
         </div>
     );
 };

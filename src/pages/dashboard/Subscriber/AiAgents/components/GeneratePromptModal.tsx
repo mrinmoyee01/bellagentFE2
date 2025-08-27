@@ -20,6 +20,7 @@ import {
     TextField,
     IconButton,
     Button,
+    CircularProgress,
 } from '@mui/material';
 import { Send } from 'lucide-react'; // icon from lucide-react
 import { useForm, Controller } from 'react-hook-form';
@@ -257,15 +258,30 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
             toast.error('Failed to update prompt');
         }
     };
-
+     const [loadingSubmit, setLoadingSubmit] = useState(false);
     // final submit
-    const handleSubmitFinal = useCallback(async () => {
-        // Get the last assistant message which contains the most recent prompt
-        const assistantMessages = messages.filter(m => m.sender === 'assistant');
-        const finalPrompt = assistantMessages[assistantMessages.length - 1]?.text || '';
+    // const handleSubmitFinal = useCallback(async () => {
+    //     // Get the last assistant message which contains the most recent prompt
+    //     const assistantMessages = messages.filter(m => m.sender === 'assistant');
+    //     const finalPrompt = assistantMessages[assistantMessages.length - 1]?.text || '';
 
-        await onSubmit(finalPrompt);
-    }, [messages, onSubmit]);
+    //     await onSubmit(finalPrompt);
+    // }, [messages, onSubmit]);
+    // update handleSubmitFinal to manage loader
+        const handleSubmitFinal = useCallback(async () => {
+            if (!hasAgreedToPrompt) return;
+
+            setLoadingSubmit(true);
+            try {
+                // Get the last assistant message which contains the most recent prompt
+                const assistantMessages = messages.filter(m => m.sender === 'assistant');
+                const finalPrompt = assistantMessages[assistantMessages.length - 1]?.text || '';
+
+                await onSubmit(finalPrompt);
+            } finally {
+                setLoadingSubmit(false);
+            }
+        }, [messages, onSubmit, hasAgreedToPrompt]);
 
     return (
         <Dialog
@@ -588,8 +604,12 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
                         fullWidth
                         variant="contained"
                         onClick={handleSubmitFinal}
-                        disabled={!hasAgreedToPrompt}
+                        disabled={!hasAgreedToPrompt || loadingSubmit}
+                        sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 1 }}
                     >
+                        {loadingSubmit && (
+                            <CircularProgress size={20} color="inherit" />
+                        )}
                         Submit Instruction
                     </Button>
                     {!hasAgreedToPrompt && (

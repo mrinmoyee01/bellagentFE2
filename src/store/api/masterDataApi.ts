@@ -17,6 +17,20 @@ import type {
 import type { ApiResponse } from "@/types";
 import { API_MASTER_DATA_PATHS, FILE_UPLOAD_PATH } from "@/configs/endpoints";
 
+
+interface IEntitlementsData {
+    planCode: string;
+    status: string;
+    flags: Record<string, any>;
+    limits: Record<string, any>;
+}
+
+interface TrialResponse {
+    started: boolean;
+    url: string;
+}
+
+
 export const masterDataApi = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
 
@@ -282,6 +296,32 @@ export const masterDataApi = apiSlice.injectEndpoints({
             }),
         }),
 
+        // Subscription chk and trial API
+
+        getEntitlements: builder.query<IEntitlementsData, void>({
+            query: () => ({
+                url: "/subscription/entitlements",
+                method: "GET",
+            }),
+            transformResponse: (res: ApiResponse<IEntitlementsData>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+        }),
+
+        startTrial: builder.mutation<TrialResponse, { successUrl: string; cancelUrl: string }>({
+            query: (payload) => ({
+                url: "/subscription/checkout/trial",
+                method: "POST",
+                body: payload,
+            }),
+            transformResponse: (res: ApiResponse<TrialResponse>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data; // এখন res.data এর মধ্যে started + checkoutUrl থাকবে
+            },
+        }),
+
+
     }),
 });
 
@@ -311,4 +351,7 @@ export const {
     useDeleteIndustryMutation,
 
     useGetPresignedS3UrlMutation,
+
+    useGetEntitlementsQuery,
+    useStartTrialMutation
 } = masterDataApi;
