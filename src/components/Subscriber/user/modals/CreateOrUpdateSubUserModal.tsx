@@ -8,7 +8,6 @@ import {
     InputLabel,
     Select,
     MenuItem,
-    Typography,
 } from "@mui/material";
 import { Button } from "@/components/ui/ButtonVariants";
 import React, { useEffect, useMemo, useState } from "react";
@@ -133,7 +132,7 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({
                     />
 
                     <FormControl fullWidth>
-                        <InputLabel id="role-label">Role (optional)</InputLabel>
+                        <InputLabel id="role-label">Role</InputLabel>
                         <Select
                             labelId="role-label"
                             label="Role (optional)"
@@ -151,9 +150,6 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({
                         </Select>
                     </FormControl>
                 </div>
-                <Typography variant="caption" className="text-muted-foreground">
-                    You can assign a role now or later.
-                </Typography>
             </DialogContent>
             <DialogActions>
                 <Button variant="ghost" onClick={onClose}>
