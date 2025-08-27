@@ -14,7 +14,6 @@ import {
     TableCell,
     TableBody,
     CircularProgress,
-    TextField,
     IconButton,
 } from "@mui/material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
@@ -33,6 +32,7 @@ import type {
     UpdateSubUserRequest,
 } from "@/types/userDataTypes";
 import { useGetRolesQuery } from "@/store/api/rolePermissionApi";
+import SearchInput from "@/components/ui/SearchInput";
 
 const SubscriberUsersPage: React.FC = () => {
     // query params (basic search/pagination – expand later if needed)
@@ -43,7 +43,7 @@ const SubscriberUsersPage: React.FC = () => {
     );
 
     // data hooks
-    const { data: list, isLoading, refetch } = useGetSubUsersQuery(query);
+    const { data: list, isLoading, isFetching, refetch } = useGetSubUsersQuery(query);
     const rows = list?.data ?? []; // IMPORTANT: SubUsersList has `data`, not `items`
     const total = list?.meta?.total ?? 0;
 
@@ -138,11 +138,13 @@ const SubscriberUsersPage: React.FC = () => {
                     </Typography>
                 </div>
                 <div className="flex gap-2">
-                    <TextField
-                        size="small"
+                    {/* Debounced search input (calls onChange after debounceMs) */}
+                    <SearchInput
                         placeholder="Search by name or email"
                         value={search}
-                        onChange={(e) => setSearch(e.target.value)}
+                        onChange={setSearch}
+                        debounceMs={500}
+                        className="w-64"
                     />
                     <Button onClick={handleNew}>Add Sub User</Button>
                 </div>
@@ -162,7 +164,7 @@ const SubscriberUsersPage: React.FC = () => {
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                            {isLoading ? (
+                            {(isLoading || isFetching) ? (
                                 <TableRow>
                                     <TableCell colSpan={6}>
                                         <div className="flex items-center justify-center py-8">
