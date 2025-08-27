@@ -38,7 +38,7 @@ const AddAiAgentDeploymentPage1 = () => {
 
     const handleCopySnippet = async () => {
         if (!isPublished) {
-            toast.warning("Please publish the agent to continue");
+            toast.warning("Please create/publish the agent to continue");
             return;
         }
         if (!snippet) return;
@@ -47,7 +47,7 @@ const AddAiAgentDeploymentPage1 = () => {
     };
     const handleCopyLink = async () => {
         if (!isPublished) {
-            toast.warning("Please publish the agent to continue");
+            toast.warning("Please create/publish the agent to continue");
             return;
         }
         if (!shareLink) return;
