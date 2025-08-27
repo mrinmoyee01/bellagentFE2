@@ -4,7 +4,7 @@ import type { ApiResponse } from "@/types";
 
 export interface ExtractCompaniesRequest {
     link?: string;
-    // prompt?: string; // backend route ignores this; keep in type if used by callers, but we won't send it
+    prompt?: string;
     type: string;
 }
 
@@ -46,10 +46,10 @@ export interface UpdatePromptResponse {
 export const masterDataApi = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
         getGoogleSheetData: builder.mutation<ExtractCompaniesResponse, ExtractCompaniesRequest>({
-            query: ({ link, type }) => ({
+            query: ({ link, type, prompt }) => ({
                 url: "/ai-api/extract-companies",
                 method: "POST",
-                body: { link, type },
+                body: { link, type, prompt },
                 skipToast: true,
             }),
             transformResponse: (res: ApiResponse<ExtractCompaniesResponse>) => {
