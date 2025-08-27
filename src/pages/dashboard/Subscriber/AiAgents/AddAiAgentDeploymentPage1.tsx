@@ -27,6 +27,7 @@ const AddAiAgentDeploymentPage1 = () => {
     };
 
     const EMBED_BASE = window.location.origin;
+    const isPublished = !!agentInfo?.isPublished;
     const snippet = agentInfo ?
         `<script src="${EMBED_BASE}/embed.js" data-bot-slug="${agentInfo.id}" data-agent-id="${agentInfo.id}" data-agent-name="${agentInfo.name || ""}" data-widget-path="/chat-bot/index.html"></script>`
         : "";
@@ -36,11 +37,19 @@ const AddAiAgentDeploymentPage1 = () => {
         : "";
 
     const handleCopySnippet = async () => {
+        if (!isPublished) {
+            toast.warning("Please publish the agent to continue");
+            return;
+        }
         if (!snippet) return;
         await navigator.clipboard.writeText(snippet.trim());
         toast.success("Embed code copied!");
     };
     const handleCopyLink = async () => {
+        if (!isPublished) {
+            toast.warning("Please publish the agent to continue");
+            return;
+        }
         if (!shareLink) return;
         await navigator.clipboard.writeText(shareLink);
         toast.success("Share link copied!");
@@ -111,8 +120,10 @@ const AddAiAgentDeploymentPage1 = () => {
                     </div>
                     <button
                         onClick={handleCopySnippet}
+                        // disabled={!isPublished}
                         type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none mt-auto">
                         {snippet ? "Copy Code" : "Copy Code (Available After Creation)"}
+
                     </button>
                 </div>
 
@@ -134,6 +145,7 @@ const AddAiAgentDeploymentPage1 = () => {
                     </div>
                     <button
                         onClick={handleCopyLink}
+                        // disabled={!isPublished}
                         type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none mt-auto">
                         {snippet ? "Copy Link" : "Copy Link (Available After Creation)"}
                     </button>
