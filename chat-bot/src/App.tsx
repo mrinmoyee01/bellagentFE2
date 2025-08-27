@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AppBar, Toolbar, Typography, Box, TextField, IconButton, Paper, Stack, Button } from '@mui/material';
 import SendIcon from '@mui/icons-material/Send';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+
 import { postDataFeed, getConversationByFlowRun, type Message } from './api';
 
 function useParams() {
@@ -11,7 +12,7 @@ function useParams() {
 }
 
 export default function App() {
-  const { bot: botSlug, thread: threadKey, page: pageUrl, agentId, agentName } = useParams() as Record<string, string>;
+  const { bot: botSlug, page: pageUrl, agentId, agentName } = useParams() as Record<string, string>;
 
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');

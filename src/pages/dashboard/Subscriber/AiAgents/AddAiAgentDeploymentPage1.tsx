@@ -1,12 +1,12 @@
 import { useNavigate, useParams, } from "react-router-dom";
 import { useState } from "react";
+import { toast } from "react-toastify";
 
 import DeploySuccessModal from "./components/DeploySuccessModal";
 
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetAiAgentQuery, usePublishAiAgentMutation } from "@/store/api/aiAgentApi";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
-import { toast } from "react-toastify";
 // import { pagePaths } from "@/configs/pagePaths";
 
 const AddAiAgentDeploymentPage1 = () => {
