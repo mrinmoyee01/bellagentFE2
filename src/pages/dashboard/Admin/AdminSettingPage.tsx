@@ -29,7 +29,7 @@ const AdminSettingPage = () => {
     return (
         <>
             <div className="flex flex-wrap gap-3 items-center pb-4">
-                <h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] lg:text-[28px] leading-[26px] md:leading-[28px] lg::leading-[32px] font-semibold pr-4">Admin Settings</h2>
+                <h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] leading-[26px] md:leading-[28px] font-semibold pr-4 inline-flex flex-col items-start">Admin Settings</h2>
                 <div className="ml-auto">
                     {settingsPermissions.canManage && (
                         <button className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">
@@ -39,7 +39,7 @@ const AdminSettingPage = () => {
                 </div>
             </div>
             <div className="wh-box mt-4">
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex flex-wrap gap-x-4 items-center justify-between mb-3">
                     <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold">General Settings</h3>
                     {settingsPermissions.canManage && (
                         <button className="text-brand-600 hover:text-brand-700 text-sm font-medium transition">
@@ -47,7 +47,7 @@ const AdminSettingPage = () => {
                         </button>
                     )}
                 </div>
-                <Typography color="text.secondary" paragraph>
+                <Typography className="text-gray-600 dark:text-gray-300"  paragraph>
                     Configure general application settings, preferences, and default values.
                 </Typography>
                 <Divider sx={{ my: 2 }} />
@@ -96,7 +96,7 @@ const AdminSettingPage = () => {
                 </div>
             </div>
             <div className="wh-box mt-4">
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex flex-wrap gap-x-4 items-center justify-between mb-3">
                     <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold">Security Settings</h3>
                     {settingsPermissions.canManage && (
                         <button className="text-red-600 hover:text-red-700 text-sm font-medium transition">
@@ -104,7 +104,7 @@ const AdminSettingPage = () => {
                         </button>
                     )}
                 </div>
-                <Typography color="text.secondary" paragraph>
+                <Typography className="text-gray-600 dark:text-gray-300" paragraph>
                     Manage security policies, authentication methods, and access controls.
                 </Typography>
                 <Divider sx={{ my: 2 }} />
@@ -145,7 +145,7 @@ const AdminSettingPage = () => {
                 </div>
             </div>
             <div className="wh-box mt-4">
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex flex-wrap gap-x-4 items-center justify-between mb-3">
                     <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold">Notification Settings</h3>
                     {settingsPermissions.canManage && (
                         <button className="text-brand-600 hover:text-brand-700 text-sm font-medium transition">
@@ -153,7 +153,7 @@ const AdminSettingPage = () => {
                         </button>
                     )}
                 </div>
-                <Typography color="text.secondary" paragraph>
+                <Typography className="text-gray-600 dark:text-gray-300"  paragraph>
                     Configure email notifications, alerts, and communication preferences.
                 </Typography>
                 <Divider sx={{ my: 2 }} />
@@ -185,13 +185,11 @@ const AdminSettingPage = () => {
                 </div>
                 
                 {settingsPermissions.canManage && (
-                    <div className="flex gap-2 pt-4">
-                        <button className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded text-sm transition">
-                            Save Changes
-                        </button>
-                        <button className="px-4 py-2 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 rounded text-sm transition">
-                            Cancel
-                        </button>
+                    <div className="flex flex-wrap gap-4 justify-end items-center w-full py-4">
+                        <button className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer">Cancel</button>
+                        <button
+                            type="submit"
+                            className="w-auto py-2 px-4 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] font-medium transition duration-300 cursor-pointer outline-none">Save Changes</button>
                     </div>
                 )}
             </div>

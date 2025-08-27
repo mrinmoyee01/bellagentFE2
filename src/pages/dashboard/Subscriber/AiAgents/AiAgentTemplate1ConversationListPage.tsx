@@ -20,7 +20,7 @@ import { useNavigate } from "react-router-dom";
 
 import SectionLazyLoader from "@/components/SectionLazyLoader";
 import { pagePaths } from "@/configs/pagePaths";
-import {  useListInboundConversationsQuery, type InboundMessage,  } from "@/store/api/inboundApi";
+import { useListInboundConversationsQuery, type InboundMessage, } from "@/store/api/inboundApi";
 
 const AiAgentTemplate1ConversationListPage: React.FC = () => {
     const navigate = useNavigate();
@@ -40,7 +40,7 @@ const AiAgentTemplate1ConversationListPage: React.FC = () => {
 
     const handleDetails = (item: any) => {
         // navigate(pagePaths.aiAgent.template1_conversationDetails(agentId!, id));
-         navigate(
+        navigate(
             pagePaths.aiAgent.template1_conversationDetails(agentId!, item.id),
             { state: { agent: item.agent, createdAt: item.createdAt } }
         );
@@ -80,7 +80,7 @@ const AiAgentTemplate1ConversationListPage: React.FC = () => {
     return (
         <Box>
             <Typography variant="h6" gutterBottom>
-                Inbound Messages
+                Inbound Lead Qualifier
             </Typography>
 
             <TableContainer component={Paper} sx={{ mb: 2 }}>

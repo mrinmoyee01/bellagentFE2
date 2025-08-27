@@ -1,4 +1,4 @@
-import { Dialog, DialogTitle, DialogContent, } from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, CircularProgress, } from '@mui/material';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -28,6 +28,7 @@ const mannualSchema = z.object({
 type FormValues = z.infer<typeof mannualSchema>;
 
 export const MannualEntryModal: FC<ModalProps> = ({ onClose, onSubmit, open, isEdit, initialType }) => {
+   const [loading, setLoading] = useState(false)
 
   const {
     register,
@@ -74,7 +75,7 @@ export const MannualEntryModal: FC<ModalProps> = ({ onClose, onSubmit, open, isE
     setCompanyList((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleFinalSubmit = () => {
+  const handleFinalSubmit = async () => {
     // if (companyList.length === 0) return;
     if (companyList.length === 0) {
       setSubmitError('Please add at least one name before saving.'); // Step 2: show error
@@ -90,8 +91,13 @@ export const MannualEntryModal: FC<ModalProps> = ({ onClose, onSubmit, open, isE
     ]);
 
     const profileType = companyList[0].type;
-    onSubmit(leadDataList, profileType);
-    setCompanyList([]);
+    setLoading(true)
+    try {
+      await onSubmit(leadDataList, profileType) // make sure onSubmit returns a Promise
+      setCompanyList([])
+    } finally {
+      setLoading(false)
+    }
   };
 
   return (
@@ -189,7 +195,7 @@ export const MannualEntryModal: FC<ModalProps> = ({ onClose, onSubmit, open, isE
           <p className="text-red-500 text-center text-sm mb-2">{submitError}</p>
         )}
         <div className="flex justify-center mt-8">
-          <button
+          {/* <button
             type="submit"
             className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
             onClick={() => {
@@ -197,7 +203,16 @@ export const MannualEntryModal: FC<ModalProps> = ({ onClose, onSubmit, open, isE
               // manualEntryDialogClose();
               handleFinalSubmit()
             }}
-          >Save</button>
+          >Save</button> */}
+          <button
+            type="submit"
+            className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none flex items-center justify-center gap-2"
+            onClick={handleFinalSubmit}
+            disabled={loading}
+          >
+            {loading && <CircularProgress size={20} color="inherit" />}
+            Save
+          </button>
         </div>
       </DialogContent>
     </Dialog>

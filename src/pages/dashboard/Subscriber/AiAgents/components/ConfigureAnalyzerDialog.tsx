@@ -71,17 +71,17 @@ export interface ConfigureAnalyzerDialogProps {
 const firstLine =
     "You are a Sales Expert tasked with qualifying inbound sales leads based on the selected industry, Ideal Customer Profile (ICP), positive and negative scenarios, and an additional knowledge source provided to assist with conversation management. Your goal is to engage with the lead, ask 6-8 qualifying questions, and evaluate whether they are a good fit for your product or service.";
 const knowledgeSrcTxt =
-    "Utilize the additional knowledge source uploaded to assist with handling the conversation. This knowledge can include product details, industry-specific insights, customer pain points, or any other relevant data that will help you ask the right questions and qualify the lead.";
+    "This additional knowledge source will assist with handling the conversation. This knowledge can include product details, industry-specific insights, customer pain points, or any other relevant data that will help Agent to answer any queries raised by the customer.";
 const instruction1 = `• First, match the lead's conversation with the Ideal Customer Profile (ICP) criteria — this is the top priority and deciding factor for qualifying the lead.`;
 const instruction2 = `• Then, evaluate whether the lead fits any of the positive or negative scenarios based on the conversation.`;
 const instruction3 = `• Use both ICP criteria and Positive Negative scenario signals to assign a confidence score from 0 to 100.`;
 const instruction4_1 = `• If the confidence score is`;
 const instruction4_2 = `or higher, mark the lead as qualified else mark the lead as unqualified.`;
-const instruction5 = `• Only Qualified lead will be updated in the CRM and canlendly link will be sent.`;
+const instruction5 = `• Only Qualified lead will be updated in the CRM.`;
 
 const postConversionEvaluation1_1 = `Provide a qualification status`;
 const postConversionEvaluation1_2 = `based on the lead's responses and your evaluation.`;
-const postConversionEvaluation2 = `Share the confidence score (0-100) and provide a brief summary explaining the reasoning behind your qualification decision."`;
+const postConversionEvaluation2 = `Share the confidence score (0-100) and provide a brief summary explaining the reasoning behind your qualification decision.`;
 
 const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = ({ open, onClose, onSubmit, initialData }) => {
     // local submit spinner (separate from RHF state)
@@ -92,28 +92,22 @@ const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = ({ open,
     const isEdit = location.pathname.includes("/edit");
 
     // form
-    const {
-        control,
-        handleSubmit,
-        watch,
-        setValue,
-        reset,
-        formState: { isValid, isSubmitting: formSubmitting },
-    } = useForm<FormValues>({
-        resolver,
-        mode: "onChange",
-        defaultValues: {
-            industry: "",
-            icpQuestions: "",
-            icpCriteria: "",
-            positiveScenarios: "",
-            negativeScenarios: "",
-            knowledgeSource: knowledgeSrcTxt,
-            upload: undefined as any,
-            confidenceThreshold: 85,
-            qualificationStatus: "qualified/unqualified",
-        },
-    });
+    const { control, handleSubmit, watch, setValue, reset, trigger, formState: { isValid, isSubmitting: formSubmitting }, } =
+        useForm<FormValues>({
+            resolver,
+            mode: "onChange",
+            defaultValues: {
+                industry: "",
+                icpQuestions: "",
+                icpCriteria: "",
+                positiveScenarios: "",
+                negativeScenarios: "",
+                knowledgeSource: knowledgeSrcTxt,
+                upload: undefined as any,
+                confidenceThreshold: 85,
+                qualificationStatus: "qualified/unqualified",
+            },
+        });
 
     const uploadedFile = watch("upload")?.[0] as File | undefined;
     const selectedIndustryId = watch("industry");
@@ -124,23 +118,27 @@ const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = ({ open,
     });
 
     useEffect(() => {
-        if (!!initialData && isEdit && initialData.industry === selectedIndustryId) return
+        if (!!initialData && isEdit && initialData.industry === selectedIndustryId) return;
 
         if (!selectedIndustryId || errorDefaults) {
-            setValue("icpQuestions", "");
-            setValue("icpCriteria", "");
-            setValue("positiveScenarios", "");
-            setValue("negativeScenarios", "");
+            setValue("icpQuestions", "", { shouldDirty: true, shouldValidate: true });
+            setValue("icpCriteria", "", { shouldDirty: true, shouldValidate: true });
+            setValue("positiveScenarios", "", { shouldDirty: true, shouldValidate: true });
+            setValue("negativeScenarios", "", { shouldDirty: true, shouldValidate: true });
+            // trigger relevant fields so isValid recalculates
+            trigger(["industry", "icpQuestions", "icpCriteria", "positiveScenarios", "negativeScenarios", "knowledgeSource", "qualificationStatus", "confidenceThreshold"]);
             return;
         }
 
         if (defaults) {
-            setValue("icpQuestions", (defaults.icpQuestions ?? []).join("\n"));
-            setValue("icpCriteria", (defaults.icpProfile ?? []).join("\n"));
-            setValue("positiveScenarios", (defaults.positiveScenarios ?? []).join("\n"));
-            setValue("negativeScenarios", (defaults.negativeScenarios ?? []).join("\n"));
+            setValue("icpQuestions", (defaults.icpQuestions ?? []).join("\n"), { shouldDirty: true, shouldValidate: true });
+            setValue("icpCriteria", (defaults.icpProfile ?? []).join("\n"), { shouldDirty: true, shouldValidate: true });
+            setValue("positiveScenarios", (defaults.positiveScenarios ?? []).join("\n"), { shouldDirty: true, shouldValidate: true });
+            setValue("negativeScenarios", (defaults.negativeScenarios ?? []).join("\n"), { shouldDirty: true, shouldValidate: true });
+            trigger(["icpQuestions", "icpCriteria", "positiveScenarios", "negativeScenarios"]);
         }
     }, [selectedIndustryId, defaults, errorDefaults, isEdit, initialData]);
+
 
     // when dialog opens with initialData, reset + clear upload
     useEffect(() => {
@@ -149,6 +147,7 @@ const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = ({ open,
             setValue("upload", undefined as any, { shouldValidate: false, shouldDirty: false });
         }
     }, [initialData, open, reset,]);
+
 
     // existing file name from API url
     const existingFileName = useMemo(
@@ -388,23 +387,10 @@ ${postConversionEvaluation2}
                                 />
                             </div>
 
-                            {/* Knowledge Source text */}
-                            <div className="flex flex-col mb-4">
-                                <label htmlFor="knowledgeSource" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
-                                    Knowledge Source Text:
-                                </label>
-                                <Controller
-                                    name="knowledgeSource"
-                                    control={control}
-                                    render={({ field }) => (
-                                        <textarea
-                                            {...field}
-                                            rows={2}
-                                            onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => field.onChange(e.target.value)}
-                                            className="w-full max-w-full h-25 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-                                        />
-                                    )}
-                                />
+                            {/* Knowledge Source */}
+                            <div className="mb-4 p-4 bg-gray-200/60 dark:bg-gray-600 rounded-[8px]">
+                                <h4 className="text-dark dark:text-white text-[18px] leading-[26px] font-semibold">Knowledge Source:</h4>
+                                <p className="text-dark dark:text-white text-[14px] leading-[21px] mt-1"> {knowledgeSrcTxt} </p>
                             </div>
 
                             {/* Instructions block */}
@@ -422,6 +408,9 @@ ${postConversionEvaluation2}
                                             <input
                                                 {...field}
                                                 type="number"
+                                                min={0}
+                                                max={100}
+                                                step={1}
                                                 className="w-15 h-8 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                                                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => field.onChange(e.target.valueAsNumber)}
                                                 value={field.value}

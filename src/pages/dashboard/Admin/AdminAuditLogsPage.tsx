@@ -225,7 +225,7 @@ const AdminAuditLogsPage: React.FC = () => {
   return (
     <>
       <div className="flex flex-wrap gap-3 items-center pb-4">
-        <h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] lg:text-[28px] leading-[26px] md:leading-[28px] lg::leading-[32px] font-semibold pr-4">Audit Logs</h2>
+        <h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] leading-[26px] md:leading-[28px] font-semibold pr-4 inline-flex flex-col items-start">Audit Logs</h2>
         <div className="ml-auto flex gap-2">
           {auditLogsPermissions.canManage && (
             <>
@@ -244,7 +244,7 @@ const AdminAuditLogsPage: React.FC = () => {
       </div>
 
       <div className="wh-box mt-4">
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex flex-wrap gap-x-4 items-center justify-between mb-3">
           <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold">Audit Logs</h3>
           {auditLogsPermissions.canManage && (
             <div className="flex gap-2">

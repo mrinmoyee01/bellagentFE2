@@ -1,5 +1,5 @@
 import React from "react";
-import { Home, UserCheck, Users, Settings, ShieldCheck, FileClock, Bot, FileText, FileQuestion, BookAIcon, User } from "lucide-react";
+import { Home, UserCheck, Users, Settings, ShieldCheck, FileClock, Bot, FileText, FileQuestion, BookAIcon, User, TrendingUp } from "lucide-react";
 
 import { PERMISSION_SLUGS } from "@/hooks/usePermissions";
 
@@ -81,6 +81,12 @@ const unifiedMenuList: MenuConfig[] = [
         icon: <ShieldCheck size={20} />,
         to: "/dashboard/subscriber-roles",
         permissions: [PERMISSION_SLUGS.SUBSCRIBER_ROLES.VIEW, PERMISSION_SLUGS.SUBSCRIBER_ROLES.MANAGE],
+    },
+    {
+        text: "Agent Performance",
+        icon: <TrendingUp size={20} />,
+        to: "/dashboard/agent-performance",
+        permissions: [PERMISSION_SLUGS.AGENT_PERFORMANCE_SUBSCRIBER.VIEW]
     },
     {
         text: "Templates",

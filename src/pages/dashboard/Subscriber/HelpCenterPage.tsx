@@ -107,27 +107,29 @@ const HelpCenterPage = () => {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4">
       {/* Page Header */}
-      <div className="flex justify-between items-start">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold text-foreground tracking-tight">Help Center</h1>
-          <p className="text-sm text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-5">
+        <h2 className="text-gray-900 dark:text-white text-lg font-semibold">
+          Help Center
+          <small className="block w-full  font-normal text-[13px] leading-[17px] mt-1">
             {helpCenterPermissions.canManage 
               ? "Submit and manage your support tickets and get help from our team."
               : "View your support tickets and track their progress."
             }
-          </p>
+          </small>
+        </h2>
+        <div className="ml-auto">
+          {helpCenterPermissions.canManage && (
+            <button
+              type="button"
+              onClick={() => setDialogOpen(true)}
+              className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none whitespace-nowrap"
+            >
+              New Ticket
+            </button>
+          )}
         </div>
-        {helpCenterPermissions.canManage && (
-          <button
-            type="button"
-            onClick={() => setDialogOpen(true)}
-            className="px-4 py-2 bg-brand-600 text-white rounded-md hover:bg-brand-700 transition-colors"
-          >
-            New Ticket
-          </button>
-        )}
       </div>
 
       <TableContainer>

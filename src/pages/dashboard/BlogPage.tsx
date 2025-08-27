@@ -132,7 +132,7 @@ const BlogPage = () => {
     return (
         <>
             <div className="flex flex-wrap gap-3 items-center pb-4">
-                <h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] lg:text-[28px] leading-[26px] md:leading-[28px] lg::leading-[32px] font-semibold pr-4">Blog Management</h2>
+                <h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] leading-[26px] md:leading-[28px] font-semibold pr-4 inline-flex flex-col items-start">Blog Management</h2>
                 <div className="ml-auto">
                     {blogPermissions.canCreate && (
                         <button
@@ -277,9 +277,9 @@ const BlogPage = () => {
                                             )}
                                         </div>
                                         {/* Bottom overlay with info */}
-                                        <div className="border-t-1 border-white/30 backdrop-blur-xl min-h-20 px-4 sm:px-6 py-4 flex flex-wrap items-start absolute bottom-0 left-0 w-full text-white text-[14px] leading-[18px]">
+                                        <div className="border-t-1 border-white/30 backdrop-blur-xl min-h-20 px-4 sm:px-6 py-4 flex flex-wrap items-start absolute bottom-0 left-0 w-full text-white text-[14px] leading-[18px] bg-black/30">
                                             <div className="inline-flex flex-col gap-1.5 w-[calc(100%-120px)]">
-                                                <span className="font-semibold">{blog.authorName}</span>
+                                                <span className="font-semibold truncate">{blog.authorName}</span>
                                                 <div className="flex items-center gap-2">
                                                     <span>{formatDate(blog.createdAt)}</span>
                                                     <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${

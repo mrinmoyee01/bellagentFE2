@@ -1,37 +1,206 @@
-const SubscriberDashboardPage = () => {
-    return <div className="space-y-8">
-        {/* Page Header */}
-        <div className="space-y-1">
-            <h1 className="text-2xl font-semibold text-foreground tracking-tight">
-                Welcome to Bellagent
-            </h1>
-            <p className="text-sm text-muted-foreground">
-                Your no-code AI workspace to build and deploy intelligent agents effortlessly.
-            </p>
-        </div>
+import * as React from "react";
+import { Chip, Menu, MenuItem, Table, TableBody,  TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
+import { UserCircle, RefreshCw, Link } from "lucide-react";
 
-        {/* Dashboard Content Placeholder */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div className="rounded-xl border border-[var(--gray-200)] dark:border-[var(--gray-700)] p-6 bg-white dark:bg-[var(--gray-800)] shadow-sm">
-                <h3 className="text-lg font-medium text-foreground">Start Building</h3>
-                <p className="text-sm text-muted-foreground mt-2">
-                    Create your first AI agent using a prebuilt template.
-                </p>
+const SubscriberDashboardPage = () => {
+    
+    const stats = [
+        { icon: <UserCircle size={20} />, label: "Active now", value: "96", percentage: "" },
+        { icon: <RefreshCw size={20} />, label: "Weekly Tasks Ran", value: "3483", percentage: "32" },
+        { icon: <Link size={20} />, label: "Integrations Live", value: "7", percentage: "" },
+    ];
+    const users = [
+        { serial: "01", agentName: "Instagram Lead Qualifier - LATAM", templateType: "Inbound Lead Qualifier", status: "Active", agentHealth: "Active"},
+        { serial: "02", agentName: "Instagram Lead Qualifier - LATAM", templateType: "Inbound Lead Qualifier", status: "Active", agentHealth: "Active"},        
+        { serial: "03", agentName: "Instagram Lead Qualifier - LATAM", templateType: "Inbound Lead Qualifier", status: "Active", agentHealth: "Active"},        
+        { serial: "04", agentName: "Instagram Lead Qualifier - LATAM", templateType: "Inbound Lead Qualifier", status: "Active", agentHealth: "Active"},
+    ];
+
+    const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+    const open = Boolean(anchorEl);
+    const userDropdownClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+        setAnchorEl(event.currentTarget);
+    };
+    const handleClose = () => setAnchorEl(null);
+
+    return (
+        <>
+            {/* Page Header */}
+            <div className="space-y-1">
+                <h1 className="text-2xl font-semibold text-foreground tracking-tight">
+                    Welcome to Bellagent
+                </h1>
+                {/* <p className="text-sm text-muted-foreground">
+                    Your no-code AI workspace to build and deploy intelligent agents effortlessly.
+                </p> */}
             </div>
-            <div className="rounded-xl border border-[var(--gray-200)] dark:border-[var(--gray-700)] p-6 bg-white dark:bg-[var(--gray-800)] shadow-sm">
-                <h3 className="text-lg font-medium text-foreground">Connected Channels</h3>
-                <p className="text-sm text-muted-foreground mt-2">
-                    Integrate WhatsApp, Gmail, Instagram, and more.
-                </p>
+
+            {/* Dashboard Content Placeholder */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 hidden">
+                <div className="rounded-xl border border-[var(--gray-200)] dark:border-[var(--gray-700)] p-6 bg-white dark:bg-[var(--gray-800)] shadow-sm">
+                    <h3 className="text-lg font-medium text-foreground">Start Building</h3>
+                    <p className="text-sm text-muted-foreground mt-2">
+                        Create your first AI agent using a prebuilt template.
+                    </p>
+                </div>
+                <div className="rounded-xl border border-[var(--gray-200)] dark:border-[var(--gray-700)] p-6 bg-white dark:bg-[var(--gray-800)] shadow-sm">
+                    <h3 className="text-lg font-medium text-foreground">Connected Channels</h3>
+                    <p className="text-sm text-muted-foreground mt-2">
+                        Integrate WhatsApp, Gmail, Instagram, and more.
+                    </p>
+                </div>
+                <div className="rounded-xl border border-[var(--gray-200)] dark:border-[var(--gray-700)] p-6 bg-white dark:bg-[var(--gray-800)] shadow-sm">
+                    <h3 className="text-lg font-medium text-foreground">Recent Activity</h3>
+                    <p className="text-sm text-muted-foreground mt-2">
+                        Monitor your recent AI actions and events.
+                    </p>
+                </div>
             </div>
-            <div className="rounded-xl border border-[var(--gray-200)] dark:border-[var(--gray-700)] p-6 bg-white dark:bg-[var(--gray-800)] shadow-sm">
-                <h3 className="text-lg font-medium text-foreground">Recent Activity</h3>
-                <p className="text-sm text-muted-foreground mt-2">
-                    Monitor your recent AI actions and events.
-                </p>
+
+            <div className="hidden sm:block mt-4 first:m-0">
+                <div className="flex flex-wrap -m-2">
+                {stats.map(({ icon, label, value, percentage }) => (
+                    <div key={label} className="sm:w-1/3 md:w-1/2 lg:w-1/3 p-2 flex flex-col">
+                        <div className="card-box">
+                            <span className="icon">{icon}</span>
+                            <div className="flex flex-col w-full flex-1">
+                                <span className="sub-nm">{label}</span>
+                                <h6>
+                                    {value}
+                                    {!!percentage && <span className="perc"><img src="/images/icons/arrow-up-right.svg" alt="" /> {percentage}%</span>}                                
+                                </h6>
+                            </div>
+                        </div>
+                    </div>
+                ))}
+                </div>
             </div>
-        </div>
-    </div>;
-};
+
+            <div className="wh-box mt-4 first:m-0">
+                <div className="table-head">
+                    <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold self-center">AI Agents</h3>
+                    <div className="table-head-right">
+                        <div className="table-head-filter">
+
+                            <div className="box w-full !max-w-full sm:!max-w-[200px]">
+                                <div className="relative w-full">
+                                    <input
+                                        type="text"
+                                        className="w-full h-9 px-4 py-2 pl-9 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs"
+                                        placeholder="Search"
+                                    />
+                                    <button className="absolute left-0 top-0 w-9 h-full flex items-center justify-center">
+                                        <img src="/images/search-icon-thin.svg"
+                                        alt=""
+                                        className="w-5.5 h-5.5 filter dark:brightness-0 dark:invert"
+                                        />
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="box">
+                                <span className="w-full h-9 px-2 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs inline-flex items-center gap-1.5"><span className="truncate">10 Jan - 10 Mar</span> <img src="/images/icons/calender-icon.svg" alt="" className="h-5 w-auto ml-auto dark:filter dark:brightness-0 dark:invert"/></span>
+                            </div>
+
+                            <div className="box">
+                                <select name="" id="" className="w-full h-9 p-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs">
+                                <option value="">Sort by</option>
+                                </select>
+                            </div>
+
+                            <div className="box">
+                                <button className="py-1 px-3 min-h-9 bg-brand-600 hover:bg-[var(--brand-500)] text-white text-sm font-semibold rounded-[8px] transition cursor-pointer outline-none">Add AI Agents</button>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <TableContainer>
+                <Table>
+                    <TableHead>
+                    <TableRow>
+                        {["Sr No.", "Agent Name", "Template Type", "Status", "Agent health", "Action"].map((h, idx) => (
+                        <TableCell key={h} align={idx === 5 ? "right" : "left"}>
+                            {h}
+                        </TableCell>
+                        ))}
+                    </TableRow>
+                    </TableHead>
+                    <TableBody>
+                    {users.map((u, i) => (
+                        <TableRow key={i}>
+                            
+                            <TableCell className="!align-middle">{u.serial}</TableCell>
+                            <TableCell className="!align-middle">
+                                <span className="block min-w-[200px]">{u.agentName}</span>
+                            </TableCell>
+                            <TableCell className="!align-middle">
+                                <span className="block min-w-[160px]">{u.templateType}</span></TableCell>
+                            <TableCell className="!align-middle">{u.status}</TableCell>
+                            <TableCell className="!align-middle">{u.agentHealth}</TableCell>
+                            <TableCell className="!align-middle" align="right">
+                                <button
+                                className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+                                onClick={userDropdownClick}
+                                aria-controls={open ? "basic-menu" : undefined}
+                                aria-haspopup="true"
+                                aria-expanded={open ? "true" : undefined}
+                                >
+                                <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-5 dark:brightness-1 dark:invert" />
+                                </button>
+                                <Menu
+                                anchorEl={anchorEl}
+                                open={open}
+                                onClose={handleClose}
+                                anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+                                transformOrigin={{ vertical: "bottom", horizontal: "right" }}
+                                >
+                                <MenuItem>EDIT</MenuItem>
+                                <MenuItem className="danger">DELETE</MenuItem>
+                                </Menu>
+                            </TableCell>
+                        </TableRow>
+                    ))}
+                    </TableBody>
+                </Table>
+                </TableContainer>
+            </div>
+
+            <div className="flex flex-wrap -m-2 pt-4">
+                <div className="w-full lg:w-2/3 p-2">
+                    <div className="wh-box mt-4 first:m-0">
+                        <div className="table-head">
+                            <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold self-center">Data Preparation</h3>
+                            <div className="table-head-right !justify-end !self-center">
+                                <div className="inline-flex flex-wrap gap-1">
+                                    <span className="table-head-btn">Hour</span>
+                                    <span className="table-head-btn">Day</span>
+                                    <span className="table-head-btn active">Week</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="mt-4">
+                            <img src="/images/dummy/graph.png" alt="" className="w-full h-auto"/>
+                        </div>
+                    </div>
+                </div>
+                <div className="w-full lg:w-1/3 p-2">
+                    <div className="wh-box mt-4 first:m-0 min-h-full">
+                        <div className="flex flex-col items-center">
+                            <img src="/images/icons/subscription-icon.svg" alt="" className="w-15 h-auto"/>
+                            <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold self-center">Subscription Information</h3>
+                            <Chip label="Current Plan- Basic" className="mt-2 light-yellow"/>
+                            <span className="text-gray-500 text-[16] mt-4">Next Billing Date: 2025-06-15</span>
+                            <button className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-xs text-white font-semibold rounded-[8px] transition cursor-pointer outline-none w-full max-w-[184px] mt-4">Upgrade to Pro</button>                           
+                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </>
+    );
+}
 
 export default SubscriberDashboardPage;

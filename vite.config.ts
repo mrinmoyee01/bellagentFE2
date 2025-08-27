@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 // import eslintPlugin from 'vite-plugin-eslint';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { resolve } from 'path'
 // import { visualizer } from 'rollup-plugin-visualizer';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -32,15 +33,10 @@ export default defineConfig({
   build: {
     chunkSizeWarningLimit: 800, // Raise threshold from 500KB → 800KB
     rollupOptions: {
-      /*output: {
-        manualChunks: {
-          react: ['react', 'react-dom', 'react-router-dom'],
-          redux: ['@reduxjs/toolkit', 'react-redux', 'redux-persist'],
-          supabase: ['@supabase/supabase-js'],
-          motion: ['framer-motion'],
-          utils: ['clsx', 'jwt-decode'],
-        },
-      },*/
+      input: {
+        admin: resolve(__dirname, 'index.html'),
+        widget: resolve(__dirname, 'chat-bot/index.html'),
+      },
     },
   },
 });
