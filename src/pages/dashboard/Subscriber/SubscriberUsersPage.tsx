@@ -156,7 +156,6 @@ const SubscriberUsersPage: React.FC = () => {
                                 <TableCell>Name</TableCell>
                                 <TableCell>Email</TableCell>
                                 <TableCell>Active</TableCell>
-                                <TableCell>Last Sign-in</TableCell>
                                 <TableCell>Created</TableCell>
                                 <TableCell align="right">Actions</TableCell>
                             </TableRow>
@@ -183,9 +182,6 @@ const SubscriberUsersPage: React.FC = () => {
                                     const name = u.user?.fullName ?? "—";
                                     const email = u.user?.email ?? "—";
                                     const isActive = (u.user?.isActive ?? true) ? "Yes" : "No";
-                                    const lastSignIn = u.user?.lastSignInAt
-                                        ? new Date(u.user.lastSignInAt).toLocaleString()
-                                        : "—";
                                     const created = u.createdAt
                                         ? new Date(u.createdAt).toLocaleString()
                                         : "—";
@@ -194,7 +190,6 @@ const SubscriberUsersPage: React.FC = () => {
                                             <TableCell>{name}</TableCell>
                                             <TableCell>{email}</TableCell>
                                             <TableCell>{isActive}</TableCell>
-                                            <TableCell>{lastSignIn}</TableCell>
                                             <TableCell>{created}</TableCell>
                                             <TableCell align="right">
                                                 <IconButton
