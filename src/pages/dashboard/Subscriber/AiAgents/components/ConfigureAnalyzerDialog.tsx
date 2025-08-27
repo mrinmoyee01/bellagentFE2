@@ -92,28 +92,22 @@ const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = ({ open,
     const isEdit = location.pathname.includes("/edit");
 
     // form
-    const {
-        control,
-        handleSubmit,
-        watch,
-        setValue,
-        reset,
-        formState: { isValid, isSubmitting: formSubmitting },
-    } = useForm<FormValues>({
-        resolver,
-        mode: "onChange",
-        defaultValues: {
-            industry: "",
-            icpQuestions: "",
-            icpCriteria: "",
-            positiveScenarios: "",
-            negativeScenarios: "",
-            knowledgeSource: knowledgeSrcTxt,
-            upload: undefined as any,
-            confidenceThreshold: 85,
-            qualificationStatus: "qualified/unqualified",
-        },
-    });
+    const { control, handleSubmit, watch, setValue, reset, trigger, formState: { isValid, isSubmitting: formSubmitting }, } =
+        useForm<FormValues>({
+            resolver,
+            mode: "onChange",
+            defaultValues: {
+                industry: "",
+                icpQuestions: "",
+                icpCriteria: "",
+                positiveScenarios: "",
+                negativeScenarios: "",
+                knowledgeSource: knowledgeSrcTxt,
+                upload: undefined as any,
+                confidenceThreshold: 85,
+                qualificationStatus: "qualified/unqualified",
+            },
+        });
 
     const uploadedFile = watch("upload")?.[0] as File | undefined;
     const selectedIndustryId = watch("industry");
@@ -124,23 +118,27 @@ const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = ({ open,
     });
 
     useEffect(() => {
-        if (!!initialData && isEdit && initialData.industry === selectedIndustryId) return
+        if (!!initialData && isEdit && initialData.industry === selectedIndustryId) return;
 
         if (!selectedIndustryId || errorDefaults) {
-            setValue("icpQuestions", "");
-            setValue("icpCriteria", "");
-            setValue("positiveScenarios", "");
-            setValue("negativeScenarios", "");
+            setValue("icpQuestions", "", { shouldDirty: true, shouldValidate: true });
+            setValue("icpCriteria", "", { shouldDirty: true, shouldValidate: true });
+            setValue("positiveScenarios", "", { shouldDirty: true, shouldValidate: true });
+            setValue("negativeScenarios", "", { shouldDirty: true, shouldValidate: true });
+            // trigger relevant fields so isValid recalculates
+            trigger(["industry", "icpQuestions", "icpCriteria", "positiveScenarios", "negativeScenarios", "knowledgeSource", "qualificationStatus", "confidenceThreshold"]);
             return;
         }
 
         if (defaults) {
-            setValue("icpQuestions", (defaults.icpQuestions ?? []).join("\n"));
-            setValue("icpCriteria", (defaults.icpProfile ?? []).join("\n"));
-            setValue("positiveScenarios", (defaults.positiveScenarios ?? []).join("\n"));
-            setValue("negativeScenarios", (defaults.negativeScenarios ?? []).join("\n"));
+            setValue("icpQuestions", (defaults.icpQuestions ?? []).join("\n"), { shouldDirty: true, shouldValidate: true });
+            setValue("icpCriteria", (defaults.icpProfile ?? []).join("\n"), { shouldDirty: true, shouldValidate: true });
+            setValue("positiveScenarios", (defaults.positiveScenarios ?? []).join("\n"), { shouldDirty: true, shouldValidate: true });
+            setValue("negativeScenarios", (defaults.negativeScenarios ?? []).join("\n"), { shouldDirty: true, shouldValidate: true });
+            trigger(["icpQuestions", "icpCriteria", "positiveScenarios", "negativeScenarios"]);
         }
     }, [selectedIndustryId, defaults, errorDefaults, isEdit, initialData]);
+
 
     // when dialog opens with initialData, reset + clear upload
     useEffect(() => {
@@ -149,6 +147,7 @@ const ConfigureAnalyzerDialog: React.FC<ConfigureAnalyzerDialogProps> = ({ open,
             setValue("upload", undefined as any, { shouldValidate: false, shouldDirty: false });
         }
     }, [initialData, open, reset,]);
+
 
     // existing file name from API url
     const existingFileName = useMemo(
@@ -184,7 +183,7 @@ ${formData.negativeScenarios}
 
 
 Knowledge Source: 
-${knowledgeSrcTxt}
+${formData.knowledgeSource}
 
 
 Instructions:
@@ -409,6 +408,9 @@ ${postConversionEvaluation2}
                                             <input
                                                 {...field}
                                                 type="number"
+                                                min={0}
+                                                max={100}
+                                                step={1}
                                                 className="w-15 h-8 px-1.5 py-1.5 text-[14px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                                                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => field.onChange(e.target.valueAsNumber)}
                                                 value={field.value}

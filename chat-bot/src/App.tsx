@@ -18,6 +18,75 @@ export default function App() {
   const [email, setEmail] = useState<string>('');
   const [flowRunId, setFlowRunId] = useState<string | null>(null);
   const chatRef = useRef<HTMLDivElement | null>(null);
+  const lastSeenConversationIdRef = useRef<string | null>(null);
+  const pollTimerRef = useRef<number | null>(null);
+
+
+  // Helper: safely extract the inner conversation object regardless of { data } vs { data: { data } }
+  function pickConversationInner(raw: any) {
+    const d = raw?.data;
+    const inner = (d && typeof d === 'object' && 'data' in d) ? d.data : d;
+    return inner || null;
+  }
+
+  // Helper: append server message if new and from system
+  function maybeAppendServerMessage(convInner: any) {
+    if (!convInner) return;
+    const convId: string | undefined = convInner.id;
+    const sendBy: string | undefined = convInner.sendBy;
+    const msg: string | undefined = convInner.message;
+    if (!convId || !msg) return;
+    // Avoid duplicates
+    if (lastSeenConversationIdRef.current === convId) return;
+    // Most servers echo back user message as sendBy: "user" — ignore those
+    if (sendBy === 'user') {
+      lastSeenConversationIdRef.current = convId;
+      return;
+    }
+    lastSeenConversationIdRef.current = convId;
+    setMessages(prev => [...prev, { role: 'assistant', text: msg, ts: Date.now() }]);
+  }
+
+  // Start/stop polling when we have a flowRunId (and an email captured)
+  useEffect(() => {
+    // Clear any existing interval when dependencies change or on unmount
+    const clear = () => {
+      if (pollTimerRef.current) {
+        window.clearInterval(pollTimerRef.current);
+        pollTimerRef.current = null;
+      }
+    };
+    clear();
+
+    if (!email || !flowRunId) return;
+
+    // reset last seen when flowRunId changes
+    lastSeenConversationIdRef.current = null;
+
+    // One immediate tick
+    (async () => {
+      try {
+        const conv = await getConversationByFlowRun(flowRunId);
+        const inner = pickConversationInner(conv);
+        maybeAppendServerMessage(inner);
+      } catch (e) {
+        console.error(e);
+      }
+    })();
+
+    // Then poll every 5s
+    pollTimerRef.current = window.setInterval(async () => {
+      try {
+        const conv = await getConversationByFlowRun(flowRunId);
+        const inner = pickConversationInner(conv);
+        maybeAppendServerMessage(inner);
+      } catch (e) {
+        console.error(e);
+      }
+    }, 7500);
+
+    return clear;
+  }, [email, flowRunId]);
 
   // ===== Email form (react-hook-form + zod) =====
   const EmailSchema = z.object({
@@ -95,14 +164,6 @@ export default function App() {
       const fr = (res?.data?.flowRunId) || (res?.data as any)?.flowRun?.id || flowRunId;
       if (fr && !flowRunId) setFlowRunId(fr);
 
-      // 2) Fetch latest system reply via by-flow-run
-      if (fr) {
-        const conv = await getConversationByFlowRun(fr);
-        const msg = conv?.data?.message;
-        if (msg) {
-          setMessages((prev) => [...prev, { role: 'assistant', text: msg, ts: Date.now() }]);
-        }
-      }
     } catch (e) {
       console.error(e);
     }
