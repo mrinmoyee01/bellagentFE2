@@ -15,52 +15,24 @@ interface ModalProps {
     initialType?: 'Person Profile' | 'Business Profile';
 }
 
-/**
- * Normalize a user-entered URL-like string:
- * - Trim whitespace
- * - If no scheme present (http/https/ftp etc.), prepend https://
- * - Return the normalized string
- */
-function normalizeUrlLike(input: string): string {
-    let v = (input || '').trim();
-    // If it already has a scheme like "http:", "https:", "ftp:", etc. keep it
-    const hasScheme = /^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(v);
-    if (!hasScheme) {
-        // reject obvious non-url Windows paths quickly
-        if (/^[a-zA-Z]:\\/.test(v)) return v; // will fail validation below
-        v = `https://${v}`;
-    }
-    return v;
+const strictUrlRegex =
+    /^(?:(?:https?:\/\/|ftp:\/\/)(?:localhost|\d{1,3}(?:\.\d{1,3}){3}|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,})(?::\d+)?(?:[/?#][^\s]*)?|(?:localhost(?:\:\d+)?|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,})(?:[/?#][^\s]*)?)$/i;
+
+function isValidUrlStrict(input: string): boolean {
+    return strictUrlRegex.test(input.trim());
 }
 
-/**
- * Safe URL validation using the WHATWG URL parser.
- * Returns true only if new URL(...) succeeds and hostname looks sane.
- */
-function isValidUrlLike(input: string): boolean {
-    try {
-        const u = new URL(normalizeUrlLike(input));
-        // Basic hostname sanity (has at least one dot or is localhost)
-        if (!u.hostname) return false;
-        const isLocalhost = u.hostname === 'localhost';
-        const hasDot = u.hostname.includes('.');
-        return isLocalhost || hasDot;
-    } catch {
-        return false;
-    }
-}
 
 const pasteSchema = z.object({
-    link: z
-        .string()
-        .trim()
-        .min(1, 'Link is required')
-        .refine(isValidUrlLike, 'Enter a valid URL')
-        .transform((v) => normalizeUrlLike(v)),
+    link: z.string()
+        .min(1, "Link is required")
+        .refine(isValidUrlStrict, "Enter a valid URL"),
     prompt: z.string(),
     autoClean: z.boolean(),
-    type: z.enum(['Person Profile', 'Business Profile']),
+    type: z.enum(["Person Profile", "Business Profile"]),
 });
+
+
 type FormValues = z.infer<typeof pasteSchema>;
 
 const DEFAULT_PROMPT = ``;
