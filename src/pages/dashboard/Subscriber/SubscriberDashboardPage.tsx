@@ -1,15 +1,18 @@
 import * as React from "react";
 import { Chip, Menu, MenuItem, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
 import { UserCircle, RefreshCw, Link } from "lucide-react";
+
 import {
     useGetAgentPublishCountsQuery,
     useGetWeeklyFlowRunCompareQuery,
     useGetAiAgentsQuery,
+    useGetAgentFlowRunTotalsQuery,
 } from "@/store/api/aiAgentApi";
 
-
-
 const SubscriberDashboardPage = () => {
+
+    const [period, setPeriod] = React.useState<"hour" | "day" | "week">("hour");
+    const { data, isFetching, isError, refetch } = useGetAgentFlowRunTotalsQuery({ period });
 
     const { data: publishCounts, isLoading: loadingPublish } = useGetAgentPublishCountsQuery();
     const { data: weekly, isLoading: loadingWeekly } = useGetWeeklyFlowRunCompareQuery();
@@ -201,15 +204,25 @@ const SubscriberDashboardPage = () => {
                             <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold self-center">Data Preparation</h3>
                             <div className="table-head-right !justify-end !self-center">
                                 <div className="inline-flex flex-wrap gap-1">
-                                    <span className="table-head-btn">Hour</span>
-                                    <span className="table-head-btn">Day</span>
-                                    <span className="table-head-btn active">Week</span>
+                                    {(["hour", "day", "week"] as const).map(p => (
+                                        <span
+                                            onClick={() => setPeriod(p)}
+                                            key={p}
+                                            className={`table-head-btn ${period === p ? "active" : ""}`}>
+                                            {p[0].toUpperCase() + p.slice(1)}
+                                        </span>
+                                    ))}
                                 </div>
                             </div>
                         </div>
-
                         <div className="mt-4">
-                            <img src="/images/dummy/graph.png" alt="" className="w-full h-auto" />
+                            <AgentTotalsBar
+                                loading={isFetching}
+                                error={isError}
+                                items={data?.items ?? []}
+                                onRetry={refetch}
+                            />
+                            {/* <img src="/images/dummy/graph.png" alt="" className="w-full h-auto" /> */}
                         </div>
                     </div>
                 </div>
@@ -227,6 +240,57 @@ const SubscriberDashboardPage = () => {
                 </div>
             </div>
         </>
+    );
+}
+
+type TotItem = { agentId: string; agentName: string; total: number };
+function AgentTotalsBar({
+    loading,
+    error,
+    items,
+    onRetry,
+}: {
+    loading: boolean;
+    error: boolean;
+    items: TotItem[];
+    onRetry: () => void;
+}) {
+    if (loading) {
+        return <div className="h-56 grid place-items-center text-sm text-gray-500">Loading totals…</div>;
+    }
+    if (error) {
+        return (
+            <div className="h-56 grid place-items-center">
+                <div className="text-center">
+                    <p className="text-sm text-red-600 mb-2">Failed to load totals.</p>
+                    <button onClick={onRetry} className="px-3 py-1 text-sm rounded-md border hover:bg-gray-50">Retry</button>
+                </div>
+            </div>
+        );
+    }
+    if (!items?.length) {
+        return <div className="h-56 grid place-items-center text-sm text-gray-500">No data</div>;
+    }
+    const sorted = [...items].sort((a, b) => b.total - a.total).slice(0, 10);
+    const max = Math.max(...sorted.map(i => i.total), 1);
+    return (
+        <div className="space-y-3">
+            {sorted.map((it) => (
+                <div key={it.agentId} className="w-full">
+                    <div className="flex items-center justify-between mb-1">
+                        <span className="text-sm text-gray-700 truncate">{it.agentName}</span>
+                        <span className="text-xs text-gray-500">{it.total}</span>
+                    </div>
+                    <div className="h-2.5 w-full rounded-md bg-gray-100">
+                        <div
+                            className="h-2.5 rounded-md bg-gray-800 transition-[width] duration-500"
+                            style={{ width: `${(it.total / max) * 100}%` }}
+                        />
+                    </div>
+                </div>
+            ))}
+            <p className="text-xs text-gray-400 mt-2">Top {sorted.length} agents by flow-runs</p>
+        </div>
     );
 }
 

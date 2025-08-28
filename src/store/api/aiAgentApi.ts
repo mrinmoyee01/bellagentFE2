@@ -11,6 +11,17 @@ import type {
 } from "@/types/aiAgentTypes";
 import type { ApiResponse } from "@/types";
 
+export type FlowRunTotalsPeriod = "hour" | "day" | "week";
+export interface AgentFlowRunTotal {
+    agentId: string;
+    agentName: string;
+    total: number;
+}
+export interface FlowRunTotalsResponse {
+    items: AgentFlowRunTotal[];
+    period?: FlowRunTotalsPeriod;
+}
+
 export const aiAgentApi = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
         getAiAgents: builder.query<
@@ -175,6 +186,22 @@ export const aiAgentApi = apiSlice.injectEndpoints({
                 return res.data;
             },
         }),
+
+        /** Flow-run totals (per agent) for a selected period */
+        getAgentFlowRunTotals: builder.query<FlowRunTotalsResponse, { period: FlowRunTotalsPeriod }>({
+            query: ({ period }) => ({
+                url: `${API_STATS_PATHS.FLOW_RUN_TOTALS.path}?period=${period}`,
+                method: API_STATS_PATHS.FLOW_RUN_TOTALS.method,
+                skipToast: true,
+            }),
+            transformResponse: (res: ApiResponse<FlowRunTotalsResponse>) => {
+                if (!res.success) throw new Error(res.message);
+                // make sure we always return an items array
+                const data = res.data ?? ({} as any);
+                return { items: Array.isArray(data.items) ? data.items : [], period: data.period };
+            },
+            providesTags: (_res, _err, args) => [{ type: "AiAgent" as const, id: `totals-${args.period}` }],
+        }),
     }),
 });
 
@@ -192,4 +219,5 @@ export const {
     useGetLogAiAgentQuery,
     useGetAgentPublishCountsQuery,
     useGetWeeklyFlowRunCompareQuery,
+    useGetAgentFlowRunTotalsQuery,
 } = aiAgentApi;
