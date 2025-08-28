@@ -9,6 +9,7 @@ import {
     useGetAgentFlowRunTotalsQuery,
 } from "@/store/api/aiAgentApi";
 import AgentTotalsBar from "./components/AgentTotalsBar";
+import SearchInput from "@/components/ui/SearchInput";
 
 const SubscriberDashboardPage = () => {
 
@@ -19,12 +20,30 @@ const SubscriberDashboardPage = () => {
     const { data: publishCounts, isLoading: loadingPublish } = useGetAgentPublishCountsQuery();
     const { data: weekly, isLoading: loadingWeekly } = useGetWeeklyFlowRunCompareQuery();
 
-    // fetch top 10 agents (same API used in AiAgentListPage, just limit=10)
+    // ---- Filters state (search + date + sort) ----
+    const [filters, setFilters] = React.useState<{
+        search: string;
+        startDate: string; // YYYY-MM-DD
+        endDate: string;   // YYYY-MM-DD
+        sortBy: string;
+        sortOrder: "ASC" | "DESC";
+    }>({
+        search: "",
+        startDate: "",
+        endDate: "",
+        sortBy: "createdAt",
+        sortOrder: "DESC",
+    });
+
+    // Fetch agents with filters
     const { data: agentsPaged, isLoading: loadingAgents } = useGetAiAgentsQuery({
         page: 1,
         limit: 10,
-        sortBy: "createdAt",
-        sortOrder: "DESC",
+        search: filters.search || undefined,
+        sortBy: filters.sortBy,
+        sortOrder: filters.sortOrder,
+        startDate: filters.startDate || undefined,
+        endDate: filters.endDate || undefined,
     });
     const agents = agentsPaged?.data ?? [];
 
@@ -108,7 +127,7 @@ const SubscriberDashboardPage = () => {
                     <div className="table-head-right">
                         <div className="table-head-filter">
 
-                            <div className="box w-full !max-w-full sm:!max-w-[200px]">
+                            {/* <div className="box w-full !max-w-full sm:!max-w-[200px]">
                                 <div className="relative w-full">
                                     <input
                                         type="text"
@@ -122,9 +141,65 @@ const SubscriberDashboardPage = () => {
                                         />
                                     </button>
                                 </div>
+                            </div> */}
+
+                            <div className="box w-full !max-w-full sm:!max-w-[220px]">
+                                <SearchInput
+                                    placeholder="Search agents…"
+                                    value={filters.search}
+                                    debounceMs={500}
+                                    onChange={(val) =>
+                                        setFilters((f) => ({ ...f, search: val }))
+                                    }
+                                    className="w-full"
+                                />
                             </div>
 
-                            <div className="box">
+                            <div className="box flex items-center gap-2">
+                                <input
+                                    type="date"
+                                    value={filters.startDate}
+                                    onChange={(e) =>
+                                        setFilters((f) => ({ ...f, startDate: e.target.value }))
+                                    }
+                                    className="w-full h-9 px-2 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs"
+                                />
+                                <span className="text-sm text-gray-500">to</span>
+                                <input
+                                    type="date"
+                                    value={filters.endDate}
+                                    onChange={(e) =>
+                                        setFilters((f) => ({ ...f, endDate: e.target.value }))
+                                    }
+                                    className="w-full h-9 px-2 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs"
+                                />
+                            </div>
+
+                            <div className="box flex items-center gap-2">
+                                <select
+                                    value={filters.sortBy}
+                                    onChange={(e) =>
+                                        setFilters((f) => ({ ...f, sortBy: e.target.value }))
+                                    }
+                                    className="w-full h-9 p-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs"
+                                >
+                                    <option value="createdAt">Created At</option>
+                                    <option value="name">Name</option>
+                                    {/* add more fields if backend allows */}
+                                </select>
+                                <select
+                                    value={filters.sortOrder}
+                                    onChange={(e) =>
+                                        setFilters((f) => ({ ...f, sortOrder: e.target.value as "ASC" | "DESC" }))
+                                    }
+                                    className="w-full h-9 p-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs"
+                                >
+                                    <option value="DESC">Desc</option>
+                                    <option value="ASC">Asc</option>
+                                </select>
+                            </div>
+
+                            {/* <div className="box">
                                 <span className="w-full h-9 px-2 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs inline-flex items-center gap-1.5"><span className="truncate">10 Jan - 10 Mar</span> <img src="/images/icons/calender-icon.svg" alt="" className="h-5 w-auto ml-auto dark:filter dark:brightness-0 dark:invert" /></span>
                             </div>
 
@@ -132,7 +207,7 @@ const SubscriberDashboardPage = () => {
                                 <select name="" id="" className="w-full h-9 p-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs">
                                     <option value="">Sort by</option>
                                 </select>
-                            </div>
+                            </div> */}
 
                             <div className="box">
                                 <button className="py-1 px-3 min-h-9 bg-brand-600 hover:bg-[var(--brand-500)] text-white text-sm font-semibold rounded-[8px] transition cursor-pointer outline-none">Add AI Agents</button>
