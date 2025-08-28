@@ -20,11 +20,19 @@ export const ProfileCompletionGuard = ({ children }: ProfileCompletionGuardProps
     const isOnCompleteProfilePage = location.pathname === '/complete-profile';
 
     if (needsProfileCompletion && !isOnCompleteProfilePage) {
-        return <Navigate to="/complete-profile" replace />;
+        // Preserve search parameters when redirecting to complete profile
+        const completeProfileUrl = location.search 
+            ? `/complete-profile${location.search}`
+            : '/complete-profile';
+        return <Navigate to={completeProfileUrl} replace />;
     }
 
     if (!needsProfileCompletion && isOnCompleteProfilePage) {
-        return <Navigate to="/dashboard" replace />;
+        // Preserve search parameters when redirecting to dashboard
+        const dashboardUrl = location.search 
+            ? `/dashboard${location.search}`
+            : '/dashboard';
+        return <Navigate to={dashboardUrl} replace />;
     }
 
     return <>{children}</>;

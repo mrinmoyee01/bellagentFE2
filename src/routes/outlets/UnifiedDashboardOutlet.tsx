@@ -1,4 +1,4 @@
-import { Outlet, useNavigate } from 'react-router-dom';
+import { Outlet, useNavigate, useSearchParams } from 'react-router-dom';
 import { useEffect, useState, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 
@@ -10,6 +10,7 @@ import UnifiedDashboardLayout from "@/components/layouts/DashboardLayout/Unified
 
 export const UnifiedDashboardOutlet = () => {
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
     const dispatch = useDispatch();
     const token = useSelector((state: RootState) => state.auth.token);
     const user = useSelector((state: RootState) => state.auth.user);
@@ -120,7 +121,12 @@ export const UnifiedDashboardOutlet = () => {
                 const userNeedsCompletion = user.isOnboarded === false || user.isQuestionnairesCompleted === false;
                 if (userNeedsCompletion && !profileLoading) {
                     redirectingRef.current = true;
-                    navigate('/complete-profile', { replace: true });
+                    // Preserve search parameters when redirecting to complete profile
+                    const currentParams = searchParams.toString();
+                    const completeProfileUrl = currentParams 
+                        ? `/complete-profile?${currentParams}`
+                        : '/complete-profile';
+                    navigate(completeProfileUrl, { replace: true });
                 }
             } 
         }

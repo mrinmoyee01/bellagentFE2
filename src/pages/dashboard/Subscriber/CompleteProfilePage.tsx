@@ -1,4 +1,4 @@
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { FormProvider, useForm, useFormContext, type SubmitHandler } from 'react-hook-form';
 import { z } from "zod";
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -8,7 +8,8 @@ import TrialPopup from "./AiAgents/components/TrialPopup";
 import PaymentSuccessPopup from "./AiAgents/components/PaymentSuccessPopup";
 
 import { useGetProfileMeQuery, useUpdateStepQuestionsMutation } from "@/store/api/authApi";
-import { useGetJobCategoriesQuery, useGetAiTasksQuery, useGetIndustriesQuery, useCreateJobCategoryMutation, useCreateJobRoleMutation, useGetEntitlementsQuery, useStartTrialMutation, } from "@/store/api/masterDataApi";
+import { useGetJobCategoriesQuery, useGetAiTasksQuery, useGetIndustriesQuery, useCreateJobCategoryMutation, useCreateJobRoleMutation, /* useGetEntitlementsQuery, */ useStartTrialMutation, } from "@/store/api/masterDataApi";
+import { useCheckoutResolveMutation } from "@/store/api/subscriptionApi";
 import { pagePaths } from "@/configs/pagePaths";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
@@ -491,19 +492,21 @@ const Step3 = ({ onNext }: { onNext(): void }) => {
 export default function CompleteProfileWizard() {
     const navigate = useNavigate();
     const location = useLocation();
+    const [searchParams] = useSearchParams();
     const [showPaymentSuccessPopup, setShowPaymentSuccessPopup] = useState(false);
 
     // check plan active or not
-    const { data: entitlementsResponse } = useGetEntitlementsQuery();
+    // const { data: entitlementsResponse } = useGetEntitlementsQuery();
     const [showTrialPopup, setShowTrialPopup] = useState(false);
     const [startTrial] = useStartTrialMutation();
+    const [checkoutResolve] = useCheckoutResolveMutation();
 
       // page load entitlement check
-        useEffect(() => {
-            if (entitlementsResponse?.planCode === 'none') {
-                setShowTrialPopup(true); // entitlement fail then show trial popup
-            }
-        }, [entitlementsResponse]);
+        // useEffect(() => {
+        //     if (entitlementsResponse?.planCode === 'none') {
+        //         setShowTrialPopup(true); // entitlement fail then show trial popup
+        //     }
+        // }, [entitlementsResponse]);
 
         const handleStartTrial = async () => {
             try {
@@ -535,6 +538,35 @@ export default function CompleteProfileWizard() {
                 setShowPaymentSuccessPopup(false);
             }
         }, [location.search]);
+
+    // Handle checkout resolve logic when on complete-profile page
+    useEffect(() => {
+        const handleCheckoutResolve = async () => {
+            try {
+                const intentId = searchParams.get('intentId');
+                
+                // Call checkout resolve API
+                const payload = intentId ? { intentId } : {};
+                console.log('Calling checkout resolve with payload:', payload);
+                
+                const response = await checkoutResolve(payload).unwrap();
+                console.log('Checkout resolve response:', response);
+                
+                // Redirect to the Stripe checkout URL
+                if (response.stripeCheckoutSessionUrl) {
+                    window.location.href = response.stripeCheckoutSessionUrl;
+                }
+            } catch (error) {
+                console.error('Checkout resolve failed:', error);
+            }
+        };
+
+        // Only call checkout resolve if we're on complete-profile page and not handling success/cancel
+        const type = searchParams.get('type');
+        if (!type && window.location.pathname === '/complete-profile') {
+            handleCheckoutResolve();
+        }
+    }, [searchParams, checkoutResolve]);
 
 
     
@@ -569,7 +601,12 @@ export default function CompleteProfileWizard() {
                 
                 if (isProfileComplete) {
                     console.log('CompleteProfilePage - Profile is complete, redirecting to dashboard');
-                    navigate(pagePaths.dashboard.subscriber, { replace: true });
+                    // Preserve intentId and other parameters when redirecting
+                    const currentParams = searchParams.toString();
+                    const dashboardUrl = currentParams 
+                        ? `${pagePaths.dashboard.subscriber}?${currentParams}`
+                        : pagePaths.dashboard.subscriber;
+                    navigate(dashboardUrl, { replace: true });
                     return;
                 }
                 console.log('CompleteProfilePage - Profile incomplete, staying on page');
@@ -593,7 +630,12 @@ export default function CompleteProfileWizard() {
                 aiTask: data.task, industry: data.industry, jobCategory: data.category, jobRole: data.role
             }).unwrap();
             await refetch();
-            navigate(pagePaths.dashboard.subscriber, { replace: true });
+            // Preserve intentId and other parameters when redirecting after profile completion
+            const currentParams = searchParams.toString();
+            const dashboardUrl = currentParams 
+                ? `${pagePaths.dashboard.subscriber}?${currentParams}`
+                : pagePaths.dashboard.subscriber;
+            navigate(dashboardUrl, { replace: true });
         } catch (error) {
             console.error('Failed to update profile:', error);
         }

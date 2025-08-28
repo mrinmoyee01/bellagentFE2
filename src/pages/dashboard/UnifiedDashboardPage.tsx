@@ -8,6 +8,7 @@ import { CheckoutModal } from "@/components/CheckoutModal";
 import { AutoCloseModal } from "@/components/ui/AutoCloseModal";
 import type { RootState } from "@/store/store";
 import { USER_ROLES } from "@/helpers/constants";
+import { useCheckoutResolveMutation } from "@/store/api/subscriptionApi";
 
 // Lazy load the dashboard components
 const AdminDashboardPage = lazy(() => import("@/pages/dashboard/Admin/AdminDashboardPage"));
@@ -23,6 +24,7 @@ const UnifiedDashboardPage = () => {
     const [showNotificationModal, setShowNotificationModal] = useState(false);
     const [notificationMessage, setNotificationMessage] = useState('');
     const [notificationType, setNotificationType] = useState<'success' | 'error'>('success');
+    const [checkoutResolve] = useCheckoutResolveMutation();
     
     const hasAdminDashboard = hasPermission(PERMISSION_SLUGS.DASHBOARD.VIEW_ADMIN);
     const hasSubscriberDashboard = hasPermission(PERMISSION_SLUGS.DASHBOARD.VIEW_SUBSCRIBER);
@@ -33,12 +35,21 @@ const UnifiedDashboardPage = () => {
     // Handle trial part
     useEffect(() => {
         if (typeParam === 'trialSuccess') {
-            // Redirect to complete-profile with success query
-            navigate('/complete-profile?type=success', { replace: true });
+            // Preserve intentId when redirecting to complete-profile with success query
+            const intentId = searchParams.get('intentId');
+            const redirectUrl = intentId 
+                ? `/complete-profile?type=success&intentId=${intentId}`
+                : '/complete-profile?type=success';
+            navigate(redirectUrl, { replace: true });
         } else if (typeParam === 'trialCancel') {
-            navigate('/complete-profile?type=cancel', { replace: true });
+            // Preserve intentId when redirecting to complete-profile with cancel query
+            const intentId = searchParams.get('intentId');
+            const redirectUrl = intentId 
+                ? `/complete-profile?type=cancel&intentId=${intentId}`
+                : '/complete-profile?type=cancel';
+            navigate(redirectUrl, { replace: true });
         }
-    }, [typeParam, navigate]);
+    }, [typeParam, navigate, searchParams]);
 
     // Handle plan parameter for subscribers only
     useEffect(() => {
@@ -59,6 +70,44 @@ const UnifiedDashboardPage = () => {
             setShowNotificationModal(true);
         }
     }, [typeParam]);
+
+    // Handle checkout resolve logic when on dashboard page with intentId
+    useEffect(() => {
+        const handleCheckoutResolve = async () => {
+            try {
+                const intentId = searchParams.get('intentId');
+                
+                // Only proceed if intentId exists and we're not handling other type params
+                if (!intentId) return;
+                
+                const type = searchParams.get('type');
+                // Skip if handling trial success/cancel
+                if (type === 'trialSuccess' || type === 'trialCancel') return;
+                
+                // Call checkout resolve API
+                const payload = { intentId };
+                console.log('Dashboard: Calling checkout resolve with payload:', payload);
+                
+                const response = await checkoutResolve(payload).unwrap();
+                console.log('Dashboard: Checkout resolve response:', response);
+                
+                // Redirect to the Stripe checkout URL
+                if (response.stripeCheckoutSessionUrl) {
+                    window.location.href = response.stripeCheckoutSessionUrl;
+                }
+            } catch (error) {
+                console.error('Dashboard: Checkout resolve failed:', error);
+            }
+        };
+
+        // Only call checkout resolve if we have intentId and we're on dashboard
+        const intentId = searchParams.get('intentId');
+        const type = searchParams.get('type');
+        
+        if (intentId && !type && window.location.pathname === '/dashboard') {
+            handleCheckoutResolve();
+        }
+    }, [searchParams, checkoutResolve]);
 
     const handleCheckoutSuccess = (url: string) => {
         setShowCheckoutModal(false);

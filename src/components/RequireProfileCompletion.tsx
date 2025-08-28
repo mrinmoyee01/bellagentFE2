@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 
 import { useGetProfileMeQuery } from '@/store/api/authApi';
 
@@ -8,6 +8,7 @@ interface RequireProfileCompletionProps {
 }
 
 export const RequireProfileCompletion = ({ children }: RequireProfileCompletionProps) => {
+    const location = useLocation();
     const { data: profileResponse, isLoading } = useGetProfileMeQuery();
     
     if (isLoading) {
@@ -23,7 +24,11 @@ export const RequireProfileCompletion = ({ children }: RequireProfileCompletionP
     const needsProfileCompletion = !profile.aiTask || !profile.industry || !profile.jobCategory || !profile.jobRole;
     
     if (needsProfileCompletion) {
-        return <Navigate to="/complete-profile" replace />;
+        // Preserve search parameters when redirecting to complete profile
+        const completeProfileUrl = location.search 
+            ? `/complete-profile${location.search}`
+            : '/complete-profile';
+        return <Navigate to={completeProfileUrl} replace />;
     }
 
     return <>{children}</>;

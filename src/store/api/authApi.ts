@@ -50,7 +50,7 @@ export const authApi = apiSlice.injectEndpoints({
         }),
 
         register: builder.mutation<
-            iLoginResponse,    // assume register returns same payload as login
+            { success: boolean; message: string },    // register returns success message only
             iRegisterRequest
         >({
             query: (body) => ({
@@ -58,16 +58,11 @@ export const authApi = apiSlice.injectEndpoints({
                 method: API_AUTH_PATHS.SIGNUP.method,
                 body,
             }),
-            transformResponse: (response: ApiResponse<{
-                token: string;
-                refreshToken: string;
-                user: iUser;
-            }>) => {
+            transformResponse: (response: ApiResponse<null>) => {
                 if (!response.success) throw new Error(response.message);
                 return {
-                    accessToken: response.data.token,
-                    refreshToken: response.data.refreshToken,
-                    user: response.data.user,
+                    success: response.success,
+                    message: response.message,
                 };
             },
             invalidatesTags: ["Auth", "User"],

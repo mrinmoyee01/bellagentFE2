@@ -18,12 +18,12 @@ import type { ApiResponse } from "@/types";
 import { API_MASTER_DATA_PATHS, FILE_UPLOAD_PATH } from "@/configs/endpoints";
 
 
-interface IEntitlementsData {
-    planCode: string;
-    status: string;
-    flags: Record<string, any>;
-    limits: Record<string, any>;
-}
+// interface IEntitlementsData {
+//     planCode: string;
+//     status: string;
+//     flags: Record<string, any>;
+//     limits: Record<string, any>;
+// }
 
 interface TrialResponse {
     started: boolean;
@@ -298,16 +298,16 @@ export const masterDataApi = apiSlice.injectEndpoints({
 
         // Subscription chk and trial API
 
-        getEntitlements: builder.query<IEntitlementsData, void>({
-            query: () => ({
-                url: "/subscription/entitlements",
-                method: "GET",
-            }),
-            transformResponse: (res: ApiResponse<IEntitlementsData>) => {
-                if (!res.success) throw new Error(res.message);
-                return res.data;
-            },
-        }),
+        // getEntitlements: builder.query<IEntitlementsData, void>({
+        //     query: () => ({
+        //         url: "/subscription/entitlements",
+        //         method: "GET",
+        //     }),
+        //     transformResponse: (res: ApiResponse<IEntitlementsData>) => {
+        //         if (!res.success) throw new Error(res.message);
+        //         return res.data;
+        //     },
+        // }),
 
         startTrial: builder.mutation<TrialResponse, { successUrl: string; cancelUrl: string }>({
             query: (payload) => ({
@@ -352,6 +352,6 @@ export const {
 
     useGetPresignedS3UrlMutation,
 
-    useGetEntitlementsQuery,
+    // useGetEntitlementsQuery,
     useStartTrialMutation
 } = masterDataApi;

@@ -11,7 +11,8 @@ export const pagePaths = {
         // Backward compatibility - all redirect to unified dashboard
         admin: "/dashboard",
         manager: "/dashboard",
-        subscriber: "/dashboard"
+        subscriber: "/dashboard",
+        completeProfile: "/complete-profile"
     },
     aiAgent: {
         list: "/dashboard/ai-agents",

@@ -8,7 +8,7 @@ import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2.tsx";
 import { CustomInput } from "@/components";
 import { pagePaths } from "@/configs/pagePaths";
 import { setUser } from "@/store/slices/authSlice";
-import { USER_ROLES } from "@/helpers/constants";
+// import { USER_ROLES } from "@/helpers/constants";
 import { useLoginMutation } from "@/store/api/authApi";
 import { signInWithGoogle } from "@/libs/supabase/auth";
 
@@ -44,22 +44,27 @@ const LoginPage = () => {
                 localStorage.setItem('bellagent_user', JSON.stringify(user));
             }
 
-            // Get plan parameter from URL
+            // Get intentId and plan parameters from URL
+            const intentId = searchParams.get('intentId');
             const planParam = searchParams.get('plan');
             
-            // Redirect to dashboard with plan parameter if present
-            if (planParam) {
-                navigate(`${pagePaths.dashboard.root}?plan=${planParam}`, { replace: true });
-            } else {
-                // Default role-based redirect
-                if (user.role === USER_ROLES.ADMIN) {
-                    navigate(pagePaths.dashboard.admin, { replace: true });
-                } else if (user.role === USER_ROLES.SUBSCRIBER) {
-                    navigate(pagePaths.dashboard.subscriber, { replace: true });
-                } else {
-                    navigate(pagePaths.dashboard.root, { replace: true });
-                }
+            // Build dashboard URL with preserved parameters
+            let dashboardUrl = pagePaths.dashboard.root;
+            const params = new URLSearchParams();
+            
+            if (intentId) {
+                params.set('intentId', intentId);
             }
+            if (planParam) {
+                params.set('plan', planParam);
+            }
+            
+            if (params.toString()) {
+                dashboardUrl = `${dashboardUrl}?${params.toString()}`;
+            }
+            
+            // Navigate to dashboard with preserved parameters
+            navigate(dashboardUrl, { replace: true });
         } catch (err) {
             console.error("Login failed:", err);
         }
@@ -100,7 +105,7 @@ const LoginPage = () => {
                         </div> */}
 
                         <div className="items-center justify-center rounded-md bg-gray-50 dark:bg-[#2F333D] grid grid-cols-2 mb-6 border border-gray-200 dark:border-[#515151]" style={{ outline: 'none' }}>
-                            <Link to={pagePaths.auth.register} className="h-9 bg-transparent inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-semibold text-gray-500 dark:text-[#FBFAFF] hover:text-[var(--brand-500)] transition-all outline-none shadow-none border-0 cursor-pointer">Sign Up</Link>
+                            <Link to={searchParams.toString() ? `${pagePaths.auth.register}?${searchParams.toString()}` : pagePaths.auth.register} className="h-9 bg-transparent inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-semibold text-gray-500 dark:text-[#FBFAFF] hover:text-[var(--brand-500)] transition-all outline-none shadow-none border-0 cursor-pointer">Sign Up</Link>
                             <span data-state="active" className="h-9 bg-white inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-semibold text-gray-700 transition-all shadow-none border border-solid border-gray-300 outline-none cursor-default">Log In</span>
                         </div>
                         <div className="w-full">
@@ -137,7 +142,7 @@ const LoginPage = () => {
                                         onClick={handleGoogleLogin}
                                         className="flex items-center justify-center gap-2 w-full py-2 min-h-11 bg-white text-gray-700 font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none border border-gray-300 mt-4"><img src="/images/icons/google-icon.svg" alt="" className="block h-6" /> Sign in with Google</button>
 
-                                    <p className="block text-center text-gray-600 dark:text-white text-sm font-normal mt-8">{`Don't have an account?`} <Link to={pagePaths.auth.register} className="text-brand-700 font-semibold cursor-pointer hover:underline">Sign up</Link></p>
+                                    <p className="block text-center text-gray-600 dark:text-white text-sm font-normal mt-8">{`Don't have an account?`} <Link to={searchParams.toString() ? `${pagePaths.auth.register}?${searchParams.toString()}` : pagePaths.auth.register} className="text-brand-700 font-semibold cursor-pointer hover:underline">Sign up</Link></p>
                                 </form>
                             </div>
                         </div>

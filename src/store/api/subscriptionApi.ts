@@ -13,6 +13,16 @@ interface CheckoutPlanResponse {
     sessionId: string;
 }
 
+interface CheckoutResolveRequest {
+    intentId?: string;
+}
+
+interface CheckoutResolveResponse {
+    draftId: string;
+    stripeCheckoutSessionId: string;
+    stripeCheckoutSessionUrl: string;
+}
+
 // ---------- Add-on types ----------
 export interface iAddon {
     id?: string;
@@ -126,8 +136,22 @@ export const subscriptionApi = apiSlice.injectEndpoints({
             },
             providesTags: ["Subscription"],
             }),
+
+        // ✅ Checkout resolve - creates checkout session based on intentId
+        checkoutResolve: builder.mutation<CheckoutResolveResponse, CheckoutResolveRequest>({
+            query: (payload) => ({
+                url: "/subscription/checkout/resolve",
+                method: "POST",
+                body: payload,
+            }),
+            transformResponse: (response: ApiResponse<CheckoutResolveResponse>) => {
+                if (!response.success) throw new Error(response.message);
+                return response.data;
+            },
+            invalidatesTags: ["Subscription"],
+        }),
     }),
     overrideExisting: false,
 });
 
-export const { useCheckoutPlanMutation, useGetAdminAddonsQuery, useCheckoutAddonMutation, useGetUsageQuery, useGetSubscriptionQuery  } = subscriptionApi;
+export const { useCheckoutPlanMutation, useGetAdminAddonsQuery, useCheckoutAddonMutation, useGetUsageQuery, useGetSubscriptionQuery, useCheckoutResolveMutation } = subscriptionApi;
