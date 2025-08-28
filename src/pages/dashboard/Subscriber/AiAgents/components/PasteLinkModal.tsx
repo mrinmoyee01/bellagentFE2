@@ -15,8 +15,34 @@ interface ModalProps {
     initialType?: 'Person Profile' | 'Business Profile';
 }
 
-const strictUrlRegex =
-    /^(?:(?:https?:\/\/|ftp:\/\/)(?:localhost|\d{1,3}(?:\.\d{1,3}){3}|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,})(?::\d+)?(?:[/?#][^\s]*)?|(?:localhost(?::\d+)?|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,})(?:[/?#][^\s]*)?)$/i;
+// Strict URL validation regex
+const strictUrlRegex = new RegExp(
+    [
+        '^', // start of string
+        '(?:',
+        // 1. Protocol (http, https, ftp) + domain or localhost
+        '(?:(?:https?:\\/\\/|ftp:\\/\\/)',
+        '(?:',
+        'localhost',                  // localhost
+        '|\\d{1,3}(?:\\.\\d{1,3}){3}', // IPv4 (e.g. 192.168.0.1)
+        '|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,}', // domain
+        ')',
+        '(?::\\d+)?', // optional port
+        '(?:[/?#][^\\s]*)?', // optional path, query, fragment
+        ')',
+        '|',
+        // 2. Domain or localhost without explicit protocol
+        '(?:',
+        'localhost(?::\\d+)?', // localhost with optional port
+        '|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,}', // domain
+        ')',
+        '(?:[/?#][^\\s]*)?', // optional path, query, fragment
+        ')',
+        '$' // end of string
+    ].join(''),
+    'i' // case-insensitive
+);
+
 
 
 function isValidUrlStrict(input: string): boolean {
