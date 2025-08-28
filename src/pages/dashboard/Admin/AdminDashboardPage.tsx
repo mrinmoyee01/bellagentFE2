@@ -10,6 +10,7 @@ import {
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import { UserCircle } from "lucide-react";
+
 import { useGetTemplateAgentUsageQuery } from "@/store/api/templateApi";
 
 const stats = [

@@ -1,6 +1,9 @@
 import * as React from "react";
 import { Chip, Menu, MenuItem, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
 import { UserCircle, RefreshCw, Link } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+
+import AgentTotalsBar from "./components/AgentTotalsBar";
 
 import {
     useGetAgentPublishCountsQuery,
@@ -8,9 +11,7 @@ import {
     useGetAiAgentsQuery,
     useGetAgentFlowRunTotalsQuery,
 } from "@/store/api/aiAgentApi";
-import AgentTotalsBar from "./components/AgentTotalsBar";
 import SearchInput from "@/components/ui/SearchInput";
-import { useNavigate } from "react-router-dom";
 import { pagePaths } from "@/configs/pagePaths";
 
 const SubscriberDashboardPage = () => {
@@ -82,6 +83,7 @@ const SubscriberDashboardPage = () => {
             try {
                 menuAnchor.removeAttribute("data-agent-id");
             } catch (e) {
+                console.log(e)
                 // ignore if already removed
             }
         }
