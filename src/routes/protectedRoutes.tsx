@@ -12,7 +12,7 @@ import { withPageMeta } from "@/hocs/withPageMeta";
 import { PROTECTED_PAGE_META } from "@/configs/meta.ts";
 import CompleteProfileWizard from "@/pages/dashboard/Subscriber/CompleteProfilePage";
 import { SubscriberOnlyGuard } from "@/components/SubscriberOnlyGuard";
-import AddAiAgentDeploymentPage from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentDeploymentPage";
+import AddAiAgentDeploymentPage1 from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentDeploymentPage1";
 import AddAiAgentDeploymentPage3 from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentDeploymentPage3";
 import AddAiAgentWorkFlow1Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow1Page";
 import AddAiAgentWorkFlow3Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow3Page";
@@ -254,7 +254,7 @@ export const protectedRoutes: RouteObject[] = [
                                         path: "deploy/:id",
                                         element: (
                                             <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
-                                                <AddAiAgentDeploymentPage />
+                                                <AddAiAgentDeploymentPage1 />
                                             </PermissionMiddleware>
                                         )
                                     },
@@ -323,7 +323,7 @@ export const protectedRoutes: RouteObject[] = [
                                         path: "deploy/:id",
                                         element: (
                                             <PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
-                                                <AddAiAgentDeploymentPage />
+                                                <AddAiAgentDeploymentPage1 />
                                             </PermissionMiddleware>
                                         )
                                     },

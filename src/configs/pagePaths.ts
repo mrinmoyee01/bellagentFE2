@@ -10,7 +10,7 @@ export const pagePaths = {
         root: "/dashboard",
         // Backward compatibility - all redirect to unified dashboard
         admin: "/dashboard",
-        manager: "/dashboard", 
+        manager: "/dashboard",
         subscriber: "/dashboard"
     },
     aiAgent: {
@@ -27,26 +27,26 @@ export const pagePaths = {
         addWorkflow1: (id: string, templateId: string) => `/dashboard/ai-agents/add/workflow-1/${id}?templateId=${templateId}`,
         addWorkflow3: (id: string, templateId: string) => `/dashboard/ai-agents/add/workflow-3/${id}?templateId=${templateId}`,
         addWorkflow5: (id: string, templateId: string) => `/dashboard/ai-agents/add/workflow-5/${id}?templateId=${templateId}`,
-        
+
 
         editWorkflow1: (id: string, templateId: string) => `/dashboard/ai-agents/edit/workflow-1/${id}?templateId=${templateId}`,
         editWorkflow3: (id: string, templateId: string) => `/dashboard/ai-agents/edit/workflow-3/${id}?templateId=${templateId}`,
         editWorkflow5: (id: string, templateId: string) => `/dashboard/ai-agents/edit/workflow-5/${id}?templateId=${templateId}`,
 
 
-        addDeployment: (id: string | number) => `/dashboard/ai-agents/add/deploy/${id}`,
+        addDeployment1: (id: string | number) => `/dashboard/ai-agents/add/deploy/${id}`,
         addDeployment3: (id: string | number) => `/dashboard/ai-agents/add/deploy-3/${id}`,
 
         showRunsCard3: (agentId: string) => `/dashboard/ai-agents/runs-3/${agentId}`,
         showRunNodesCard3: (rundId: string, agentId: string) => `/dashboard/ai-agents/runs-3/${rundId}/nodes/${agentId}`,
         showNodeLogsTable3: (rundId: string, nodeId: string, agentId: string) => `/dashboard/ai-agents/runs-3/${rundId}/node-logs/${nodeId}/${agentId}`,
-        
-        
+
+
         conversations: (agentId: string) => `/dashboard/ai-agents/conversation/${agentId}`,
-        conversationDetails: (agentId: string, messageId: string) =>`/dashboard/ai-agents/conversation/${agentId}/message/${messageId}`,
+        conversationDetails: (agentId: string, messageId: string) => `/dashboard/ai-agents/conversation/${agentId}/message/${messageId}`,
 
         template1_conversations: (agentId: string) => `/dashboard/ai-agents/template1conversation/${agentId}`,
-        template1_conversationDetails: (agentId: string, messageId: string) =>`/dashboard/ai-agents/template1conversation/${agentId}/message/${messageId}`,
+        template1_conversationDetails: (agentId: string, messageId: string) => `/dashboard/ai-agents/template1conversation/${agentId}/message/${messageId}`,
 
     },
     agentPerformance: "/dashboard/agent-performance",

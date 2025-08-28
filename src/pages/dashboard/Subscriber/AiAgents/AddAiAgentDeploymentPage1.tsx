@@ -1,19 +1,20 @@
 import { useNavigate, useParams, } from "react-router-dom";
 import { useState } from "react";
+import { toast } from "react-toastify";
 
 import DeploySuccessModal from "./components/DeploySuccessModal";
 
-import { usePublishAiAgentMutation, } from "@/store/api/aiAgentApi";
 import { pagePaths } from "@/configs/pagePaths";
+import { useGetAiAgentQuery, usePublishAiAgentMutation } from "@/store/api/aiAgentApi";
+import SectionLazyLoader from "@/components/SectionLazyLoader";
 // import { pagePaths } from "@/configs/pagePaths";
 
-const AddAiAgentDeploymentPage = () => {
+const AddAiAgentDeploymentPage1 = () => {
     const { id } = useParams<{ id: string }>();
+    const { data: agentInfo, isLoading: isAgentLoading } = useGetAiAgentQuery(id!, { skip: !id });
     const navigate = useNavigate();
     const [publishAiAgent] = usePublishAiAgentMutation();
     const [isSuccessOpen, setIsSuccessOpen] = useState(false)
-
-
 
     const handleCreate = async () => {
         try {
@@ -25,14 +26,52 @@ const AddAiAgentDeploymentPage = () => {
         }
     };
 
+    const EMBED_BASE = window.location.origin;
+    const isPublished = !!agentInfo?.isPublished;
+    const snippet = agentInfo ?
+        `<script src="${EMBED_BASE}/embed.js" data-bot-slug="${agentInfo.id}" data-agent-id="${agentInfo.id}" data-agent-name="${agentInfo.name || ""}" data-widget-path="/chat-bot/index.html"></script>`
+        : "";
 
-    const data = `{<scrip 
-    src=”https://buildmaas/wijdch/agent_123.js”>
-    </script>}`;
+    const shareLink = agentInfo
+        ? `${EMBED_BASE}/chat-bot/index.html?bot=${encodeURIComponent(agentInfo.id)}&page=${encodeURIComponent(window.location.origin)}&agentId=${encodeURIComponent(agentInfo.id)}&agentName=${encodeURIComponent(agentInfo.name || "")}`
+        : "";
 
+    const handleCopySnippet = async () => {
+        if (!isPublished) {
+            toast.warning("Please create/publish the agent to continue");
+            return;
+        }
+        if (!snippet) return;
+        await navigator.clipboard.writeText(snippet.trim());
+        toast.success("Embed code copied!");
+    };
+    const handleCopyLink = async () => {
+        if (!isPublished) {
+            toast.warning("Please create/publish the agent to continue");
+            return;
+        }
+        if (!shareLink) return;
+        await navigator.clipboard.writeText(shareLink);
+        toast.success("Share link copied!");
+    };
+
+    // const snippet = agentInfo
+    //     ? `<script src="${EMBED_BASE}/embed.js" data-bot-slug="${agentInfo.id}"
+    //     data-agent-id="${agentInfo.id}" data-agent-name="${agentInfo.name}"
+    //     data-widget-path="/chat-bot/index.html"></script>`
+    //     : '';
+
+    if (isAgentLoading) {
+        return (
+            <div className="min-h-[400px] flex items-center justify-center">
+                <SectionLazyLoader />
+            </div>
+        )
+    }
 
     return (
         <>
+
             <div className="flex items-center border-b-1 border-b-gray-200 dark:border-b-gray-700 pb-5">
                 <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Start creating AI Agents</h2>
                 {/* <div className="ml-auto">
@@ -60,13 +99,32 @@ const AddAiAgentDeploymentPage = () => {
                     </h2>
                     <div className="mb-4">
                         <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Add a chat  widget to your website that opens in the corner</label>
+                        {/* <div>
+                            <input
+                                readOnly
+                                name=""
+                                type="text"
+                                value={snippet}
+                                className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div> */}
+
                         <div>
                             <div className="w-full h-24 overflow-auto px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <pre className="text-gray-500 dark:text-gray-200 text-sm font-normal !leading-[24px] whitespace-pre-wrap">{data}</pre>
+                                <pre
+                                    className="text-gray-500 dark:text-gray-200 text-sm font-normal !leading-[24px] whitespace-pre-wrap"
+                                >
+                                    {snippet}
+                                </pre>
                             </div>
                         </div>
                     </div>
-                    <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none mt-auto">Copy Code (Available After Creation)</button>
+                    <button
+                        onClick={handleCopySnippet}
+                        // disabled={!isPublished}
+                        type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none mt-auto">
+                        {snippet ? "Copy Code" : "Copy Code (Available After Creation)"}
+
+                    </button>
                 </div>
 
                 <div className="flex flex-col basis-1/2 border border-gray-400 rounded rounded-2.5 p-6">
@@ -78,14 +136,19 @@ const AddAiAgentDeploymentPage = () => {
                         <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Share this link for users to chat with your agent</label>
                         <div>
                             <input
+                                readOnly
                                 name=""
                                 type="text"
-                                placeholder="Enter link"
-                                value="https://buildmaas/wijdch/agent_123.js”"
+                                value={shareLink}
                                 className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
                         </div>
                     </div>
-                    <button type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none mt-auto">Copy Link (Available After Creation)</button>
+                    <button
+                        onClick={handleCopyLink}
+                        // disabled={!isPublished}
+                        type="button" className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none mt-auto">
+                        {snippet ? "Copy Link" : "Copy Link (Available After Creation)"}
+                    </button>
                 </div>
             </div>
 
@@ -102,7 +165,7 @@ const AddAiAgentDeploymentPage = () => {
 
             <DeploySuccessModal
                 open={isSuccessOpen}
-                onClose={() => {}}
+                onClose={() => { }}
                 onSubmit={() => navigate(pagePaths.aiAgent.list)}
             />
 
@@ -110,4 +173,4 @@ const AddAiAgentDeploymentPage = () => {
     );
 };
 
-export default AddAiAgentDeploymentPage
+export default AddAiAgentDeploymentPage1
