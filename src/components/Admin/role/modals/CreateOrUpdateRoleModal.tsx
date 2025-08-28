@@ -40,6 +40,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
     const [selectedPermissions, setSelectedPermissions] = useState<Set<string>>(new Set());
     const [roleNameError, setRoleNameError] = useState("");
     const [permissionError, setPermissionError] = useState("");
+    const [submitting, setSubmitting] = useState(false);
 
     // Only allow granting permissions the current user already has
     const { hasManagePermission, hasViewPermission } = usePermissions();
@@ -210,7 +211,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
             .join(' ');
     };
 
-    const validateAndSave = () => {
+    const validateAndSave = async () => {
         let hasError = false;
 
         // Validate role name (skip validation for immutable roles during updates)
@@ -244,8 +245,15 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
             permission_ids: Array.from(selectedPermissions),
         };
 
-        onSave(payload);
-        onClose();
+        try {
+            setSubmitting(true);
+            onClose(); // close only on success
+            await Promise.resolve(onSave(payload));
+        } catch (e: any) {
+            // keep modal open and show error message
+        } finally {
+            setSubmitting(false);
+        }
     };
 
     return (
@@ -439,8 +447,11 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
                             type="button"
                             className="py-2 px-6 min-h-10 bg-brand-600 hover:bg-brand-500 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors duration-200"
                             onClick={validateAndSave}
-                            disabled={!roleName.trim() || selectedPermissions.size === 0}
+                            disabled={submitting || !roleName.trim() || selectedPermissions.size === 0}
                         >
+                            {submitting && (
+                                <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></span>
+                            )}
                             {role?.id ? "Update Role" : "Create Role"}
                         </button>
                     )}

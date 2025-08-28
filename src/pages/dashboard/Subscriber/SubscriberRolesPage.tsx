@@ -100,9 +100,15 @@ const SubscriberRolesPage = () => {
         try {
             await deleteRole(String(menuRole.id)).unwrap();
             setConfirmDeleteOpen(false);
+            setShowModal(false);
+            setSelectedRole(null);
             await refetch();
         } catch (error) {
             console.error(error);
+            // ❗ keep modal open;
+        } finally {
+            setMenuRole(null);
+            handleMenuClose();
         }
     };
 
@@ -212,7 +218,11 @@ const SubscriberRolesPage = () => {
                     <Button onClick={() => setConfirmDeleteOpen(false)} variant="outline">
                         Cancel
                     </Button>
-                    <Button color="error" onClick={handleConfirmDelete}>
+                    <Button
+                        onClick={handleConfirmDelete}
+                        disabled={isDeleting}
+                        className="bg-red-600 hover:bg-red-700 text-white inline-flex items-center"
+                    >
                         Delete
                     </Button>
                 </DialogActions>
