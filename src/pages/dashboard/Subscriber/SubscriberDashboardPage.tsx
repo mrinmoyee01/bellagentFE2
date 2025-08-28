@@ -70,15 +70,24 @@ const SubscriberDashboardPage = () => {
     ];
 
     const handleRowMenuOpen = (event: React.MouseEvent<HTMLElement>, id: string) => {
-        setMenuAnchor(event.currentTarget);
-        setSelectedAgentId(id);
+        const anchor = event.currentTarget as HTMLElement;
+        anchor.setAttribute("data-agent-id", id);
+        setMenuAnchor(anchor);
+        setSelectedAgentId(id); // keep state for convenience/other uses
     };
 
     const handleMenuClose = () => {
+        // remove data attribute when closing to avoid stale references
+        if (menuAnchor) {
+            try {
+                menuAnchor.removeAttribute("data-agent-id");
+            } catch (e) {
+                // ignore if already removed
+            }
+        }
         setMenuAnchor(null);
         setSelectedAgentId(null);
     };
-
 
     const handleEdit = () => {
         if (!selectedAgentId) return;
@@ -276,6 +285,7 @@ const SubscriberDashboardPage = () => {
                                                 className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
                                                 // onClick={userDropdownClick}
                                                 onClick={(e) => handleRowMenuOpen(e, u.id)}
+                                                type="button"
                                                 aria-haspopup="true"
                                             >
                                                 <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-5 dark:brightness-1 dark:invert" />
