@@ -1,4 +1,4 @@
-import { API_AI_AGENT_PATHS } from "@/configs/endpoints";
+import { API_AI_AGENT_PATHS, API_STATS_PATHS } from "@/configs/endpoints";
 import { apiSlice } from "@/store/slices/apiSlice";
 import type {
     iAiAgent,
@@ -15,12 +15,12 @@ export const aiAgentApi = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
         getAiAgents: builder.query<
             { data: iAiAgent[]; pagination: { total: number; page: number; limit: number; totalPages: number } },
-            { page?: number; limit?: number; search?: string; sortBy?: string; sortOrder?: "ASC" | "DESC", templateId?: string } // Modified: add sortBy & sortOrder types
+            { page?: number; limit?: number; search?: string; sortBy?: string; sortOrder?: "ASC" | "DESC"; templateId?: string } // Modified: add sortBy & sortOrder types
         >({
             query: ({ page = 1, limit = 10, search, sortBy, sortOrder, templateId }) => {
                 let url = `${API_AI_AGENT_PATHS.GET_ALL.path}?page=${page}&limit=${limit}`;
                 if (search) url += `&search=${encodeURIComponent(search)}`;
-                if (sortBy) url += `&sortBy=${encodeURIComponent(sortBy)}`;      // Added
+                if (sortBy) url += `&sortBy=${encodeURIComponent(sortBy)}`; // Added
                 if (sortOrder) url += `&sortOrder=${encodeURIComponent(sortOrder)}`; // Added
                 if (templateId) url += `&templateId=${encodeURIComponent(templateId)}`; // Added
                 return { url, method: API_AI_AGENT_PATHS.GET_ALL.method };
@@ -48,10 +48,7 @@ export const aiAgentApi = apiSlice.injectEndpoints({
             providesTags: (_res, _err, id) => [{ type: "AiAgent" as const, id }],
         }),
 
-        createAiAgentStepOne: builder.mutation<
-            iAiAgent,
-            iCreateAiAgentStepOneRequest
-        >({
+        createAiAgentStepOne: builder.mutation<iAiAgent, iCreateAiAgentStepOneRequest>({
             query: (body) => ({
                 url: API_AI_AGENT_PATHS.CREATE_STEP_ONE.path,
                 method: API_AI_AGENT_PATHS.CREATE_STEP_ONE.method,
@@ -64,10 +61,7 @@ export const aiAgentApi = apiSlice.injectEndpoints({
             invalidatesTags: ["AiAgent"],
         }),
 
-        updateAiAgentPersona: builder.mutation<
-            { id: string; personaDescription: string },
-            { id: string; changes: iUpdatePersonaRequest }
-        >({
+        updateAiAgentPersona: builder.mutation<{ id: string; personaDescription: string }, { id: string; changes: iUpdatePersonaRequest }>({
             query: ({ changes }) => ({
                 url: API_AI_AGENT_PATHS.SET_PERSONA.path,
                 method: API_AI_AGENT_PATHS.SET_PERSONA.method,
@@ -80,10 +74,7 @@ export const aiAgentApi = apiSlice.injectEndpoints({
             invalidatesTags: (_res, _err, { id }) => [{ type: "AiAgent" as const, id }],
         }),
 
-        updateAiAgentTemplate: builder.mutation<
-            { id: string; templateId: string },
-            { id: string; changes: iUpdateTemplateRequest }
-        >({
+        updateAiAgentTemplate: builder.mutation<{ id: string; templateId: string }, { id: string; changes: iUpdateTemplateRequest }>({
             query: ({ changes }) => ({
                 url: API_AI_AGENT_PATHS.SET_TEMPLATE.path,
                 method: API_AI_AGENT_PATHS.SET_TEMPLATE.method,
@@ -97,10 +88,7 @@ export const aiAgentApi = apiSlice.injectEndpoints({
             invalidatesTags: (_res, _err, { id }) => [{ type: "AiAgent" as const, id }],
         }),
 
-        updateAiAgentFinal: builder.mutation<
-            { id: string; isPublish: boolean },
-            { id: string; changes: iUpdateFinalStepRequest }
-        >({
+        updateAiAgentFinal: builder.mutation<{ id: string; isPublish: boolean }, { id: string; changes: iUpdateFinalStepRequest }>({
             query: ({ id, changes }) => ({
                 url: API_AI_AGENT_PATHS.UPDATE_FINAL(id).path,
                 method: API_AI_AGENT_PATHS.UPDATE_FINAL(id).method,
@@ -113,10 +101,7 @@ export const aiAgentApi = apiSlice.injectEndpoints({
             invalidatesTags: (_res, _err, { id }) => [{ type: "AiAgent" as const, id }],
         }),
 
-        updateAiAgent: builder.mutation<
-            iAiAgent,
-            { id: string; changes: iUpdateAiAgentRequest }
-        >({
+        updateAiAgent: builder.mutation<iAiAgent, { id: string; changes: iUpdateAiAgentRequest }>({
             query: ({ id, changes }) => ({
                 url: API_AI_AGENT_PATHS.UPDATE(id).path,
                 method: API_AI_AGENT_PATHS.UPDATE(id).method,
@@ -140,10 +125,7 @@ export const aiAgentApi = apiSlice.injectEndpoints({
             invalidatesTags: (_res, _err, id) => [{ type: "AiAgent" as const, id }],
         }),
 
-        publishAiAgent: builder.mutation<
-            { id: string; isPublished: boolean },
-            string
-        >({
+        publishAiAgent: builder.mutation<{ id: string; isPublished: boolean }, string>({
             query: (id) => ({
                 url: API_AI_AGENT_PATHS.PUBLISH(id).path,
                 method: API_AI_AGENT_PATHS.PUBLISH(id).method,
@@ -164,8 +146,35 @@ export const aiAgentApi = apiSlice.injectEndpoints({
                 if (!res.success) throw new Error(res.message);
                 return res.data;
             },
-            providesTags: (_res, _err, id) => [{ type: "AiAgent" as const, id }]
-        })
+            providesTags: (_res, _err, id) => [{ type: "AiAgent" as const, id }],
+        }),
+
+        getAgentPublishCounts: builder.query<{ active: number; inactive: number; total: number }, void>({
+            query: () => ({
+                url: API_STATS_PATHS.AGENT_PUBLISH_COUNT.path,
+                method: API_STATS_PATHS.AGENT_PUBLISH_COUNT.method,
+            }),
+            transformResponse: (res: ApiResponse<{ active: number; inactive: number; total: number }>) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+        }),
+
+        getWeeklyFlowRunCompare: builder.query<
+            { thisWeek: number; lastWeek: number; delta: number; direction: "greater" | "lesser" | "equal" },
+            void
+        >({
+            query: () => ({
+                url: API_STATS_PATHS.FLOWRUN_WEEKLY_COMPARE.path,
+                method: API_STATS_PATHS.FLOWRUN_WEEKLY_COMPARE.method,
+            }),
+            transformResponse: (
+                res: ApiResponse<{ thisWeek: number; lastWeek: number; delta: number; direction: "greater" | "lesser" | "equal" }>
+            ) => {
+                if (!res.success) throw new Error(res.message);
+                return res.data;
+            },
+        }),
     }),
 });
 
@@ -180,5 +189,7 @@ export const {
     useUpdateAiAgentMutation,
     useDeleteAiAgentMutation,
     usePublishAiAgentMutation,
-    useGetLogAiAgentQuery
+    useGetLogAiAgentQuery,
+    useGetAgentPublishCountsQuery,
+    useGetWeeklyFlowRunCompareQuery,
 } = aiAgentApi;

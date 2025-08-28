@@ -191,6 +191,11 @@ export const API_HELP_CENTER_PATHS = {
     //   }),
 } as const;
 
+export const API_STATS_PATHS = {
+    AGENT_PUBLISH_COUNT: { path: "/template-engine/agents/stats/publish-count", method: "GET" as const },
+    FLOWRUN_WEEKLY_COMPARE: { path: "/flow-runs/stats/weekly-compare", method: "GET" as const },
+};
+
 export const API_AUDIT_LOG_PATHS = {
     GET_ALL: { path: "/audit-logs", method: "GET" },
 } as const;
