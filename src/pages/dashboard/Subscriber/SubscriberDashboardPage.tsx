@@ -16,6 +16,9 @@ import { pagePaths } from "@/configs/pagePaths";
 const SubscriberDashboardPage = () => {
     const navigate = useNavigate();
 
+    const [menuAnchor, setMenuAnchor] = React.useState<HTMLElement | null>(null);
+    const [selectedAgentId, setSelectedAgentId] = React.useState<string | null>(null);
+
 
     const [period, setPeriod] = React.useState<"hour" | "day" | "week">("hour");
     const { data, isFetching, isError, refetch } = useGetAgentFlowRunTotalsQuery({ period });
@@ -38,6 +41,7 @@ const SubscriberDashboardPage = () => {
         sortOrder: "DESC",
     });
 
+
     // Fetch agents with filters
     const { data: agentsPaged, isLoading: loadingAgents } = useGetAiAgentsQuery({
         page: 1,
@@ -58,18 +62,37 @@ const SubscriberDashboardPage = () => {
             ? Math.round((weekly.delta / weekly.lastWeek) * 100)
             : 0;
 
-    const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
-    const open = Boolean(anchorEl);
-    const userDropdownClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-        setAnchorEl(event.currentTarget);
-    };
-    const handleClose = () => setAnchorEl(null);
 
     const stats = [
         { icon: <UserCircle size={20} />, label: "Active now", value: loadingPublish ? "…" : String(activeNow), percentage: "" },
         { icon: <RefreshCw size={20} />, label: "Weekly Tasks Ran", value: loadingWeekly ? "…" : String(weeklyTasks), percentage: loadingWeekly ? "" : String(weeklyPct) },
         { icon: <Link size={20} />, label: "Integrations Live", value: "7", percentage: "" }, // keep as-is if no API yet
     ];
+
+    const handleRowMenuOpen = (event: React.MouseEvent<HTMLElement>, id: string) => {
+        setMenuAnchor(event.currentTarget);
+        setSelectedAgentId(id);
+    };
+
+    const handleMenuClose = () => {
+        setMenuAnchor(null);
+        setSelectedAgentId(null);
+    };
+
+
+    const handleEdit = () => {
+        if (!selectedAgentId) return;
+        // navigate to edit page using selectedAgentId
+        navigate(pagePaths.aiAgent.editAiAgent(selectedAgentId));
+        handleMenuClose();
+    };
+
+    const handleViewLogs = () => {
+        if (!selectedAgentId) return;
+        // navigate to logs page using selectedAgentId
+        navigate(pagePaths.aiAgent.showRunsCard3(selectedAgentId));
+        handleMenuClose();
+    };
 
     return (
         <>
@@ -251,14 +274,13 @@ const SubscriberDashboardPage = () => {
                                         <TableCell className="!align-middle" align="right">
                                             <button
                                                 className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
-                                                onClick={userDropdownClick}
-                                                aria-controls={open ? "basic-menu" : undefined}
+                                                // onClick={userDropdownClick}
+                                                onClick={(e) => handleRowMenuOpen(e, u.id)}
                                                 aria-haspopup="true"
-                                                aria-expanded={open ? "true" : undefined}
                                             >
                                                 <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-5 dark:brightness-1 dark:invert" />
                                             </button>
-                                            <Menu
+                                            {/* <Menu
                                                 anchorEl={anchorEl}
                                                 open={open}
                                                 onClose={handleClose}
@@ -267,7 +289,7 @@ const SubscriberDashboardPage = () => {
                                             >
                                                 <MenuItem onClick={() => navigate(pagePaths.aiAgent.editAiAgent(u.id))}>Edit</MenuItem>
                                                 <MenuItem onClick={() => navigate(pagePaths.aiAgent.showRunsCard3(u.id))}>View Logs</MenuItem>
-                                            </Menu>
+                                            </Menu> */}
                                         </TableCell>
                                     </TableRow>
                                 ))
@@ -277,6 +299,28 @@ const SubscriberDashboardPage = () => {
                         </TableBody>
                     </Table>
                 </TableContainer>
+                <Menu
+                    anchorEl={menuAnchor}
+                    open={Boolean(menuAnchor)}
+                    onClose={handleMenuClose}
+                    anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+                    transformOrigin={{ vertical: "top", horizontal: "right" }}
+                >
+                    <MenuItem
+                        onClick={() => {
+                            handleEdit();
+                        }}
+                    >
+                        Edit
+                    </MenuItem>
+                    <MenuItem
+                        onClick={() => {
+                            handleViewLogs();
+                        }}
+                    >
+                        View Logs
+                    </MenuItem>
+                </Menu>
             </div>
 
             <div className="flex flex-wrap -m-2 pt-4">
