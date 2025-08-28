@@ -1,3 +1,36 @@
+# Dependency folders
 node_modules
+bower_components
+
+# Build / output folders
 dist
 build
+.out
+.next
+coverage
+
+# Logs
+*.log
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Env files
+.env
+.env.* 
+
+# Generated files
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Database / cache
+*.sqlite
+*.sqlite3
+*.db
+.cache
+
+# Others
+public/*.min.js
+public/*.min.css
