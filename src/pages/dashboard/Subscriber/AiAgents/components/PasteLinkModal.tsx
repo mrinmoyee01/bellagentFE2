@@ -16,7 +16,8 @@ interface ModalProps {
 }
 
 const strictUrlRegex =
-    /^(?:(?:https?:\/\/|ftp:\/\/)(?:localhost|\d{1,3}(?:\.\d{1,3}){3}|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,})(?::\d+)?(?:[/?#][^\s]*)?|(?:localhost(?:\:\d+)?|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,})(?:[/?#][^\s]*)?)$/i;
+    /^(?:(?:https?:\/\/|ftp:\/\/)(?:localhost|\d{1,3}(?:\.\d{1,3}){3}|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,})(?::\d+)?(?:[/?#][^\s]*)?|(?:localhost(?::\d+)?|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,})(?:[/?#][^\s]*)?)$/i;
+
 
 function isValidUrlStrict(input: string): boolean {
     return strictUrlRegex.test(input.trim());

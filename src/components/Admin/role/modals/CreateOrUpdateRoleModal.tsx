@@ -250,6 +250,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
             onClose(); // close only on success
             await Promise.resolve(onSave(payload));
         } catch (e: any) {
+            console.log(e)
             // keep modal open and show error message
         } finally {
             setSubmitting(false);
