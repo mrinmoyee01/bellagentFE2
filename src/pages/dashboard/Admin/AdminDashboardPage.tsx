@@ -10,27 +10,21 @@ import {
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import { UserCircle } from "lucide-react";
+import { useGetTemplateAgentUsageQuery } from "@/store/api/templateApi";
+
+const stats = [
+  { icon: <UserCircle size={20} />, label: "Trial User", value: "256" },
+  { icon: <UserCircle size={20} />, label: "Starter User", value: "96" },
+  { icon: <UserCircle size={20} />, label: "Team User", value: "78" },
+  { icon: <UserCircle size={20} />, label: "Business User", value: "23" },
+];
+
+
+const tableHeader = ["Template Name", "Template Type", "# of Uses", "Last Used Date", "Action"]
 
 export default function AdminDashboardPage() {
 
-  // sample data
-  const stats = [
-    { icon: <UserCircle size={20} />, label: "Trial User", value: "256" },
-    { icon: <UserCircle size={20} />, label: "Starter User", value: "96" },
-    { icon: <UserCircle size={20} />, label: "Team User", value: "78" },
-    { icon: <UserCircle size={20} />, label: "Business User", value: "23" },
-  ];
-
-  const agentTemplates = [
-    { templateName: "Instagram Lead Qualifier", type: "jInbound Lead Qualifier", uses: "524", lastUsedDate: "10 Jul 2025", },
-    { templateName: "Instagram Lead Qualifier", type: "jInbound Lead Qualifier", uses: "524", lastUsedDate: "10 Jul 2025", },
-    { templateName: "Instagram Lead Qualifier", type: "jInbound Lead Qualifier", uses: "524", lastUsedDate: "10 Jul 2025", },
-    { templateName: "Instagram Lead Qualifier", type: "jInbound Lead Qualifier", uses: "524", lastUsedDate: "10 Jul 2025", },
-    { templateName: "Instagram Lead Qualifier", type: "jInbound Lead Qualifier", uses: "524", lastUsedDate: "10 Jul 2025", },
-    { templateName: "Instagram Lead Qualifier", type: "jInbound Lead Qualifier", uses: "524", lastUsedDate: "10 Jul 2025", },
-    { templateName: "Instagram Lead Qualifier", type: "jInbound Lead Qualifier", uses: "524", lastUsedDate: "10 Jul 2025", },
-    { templateName: "Instagram Lead Qualifier", type: "jInbound Lead Qualifier", uses: "524", lastUsedDate: "10 Jul 2025", },
-  ];
+  const { data: agentUsage, isLoading, isError } = useGetTemplateAgentUsageQuery({ onlyUsed: true, limit: 10, order: "DESC" });
 
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
@@ -38,6 +32,20 @@ export default function AdminDashboardPage() {
     setAnchorEl(event.currentTarget);
   };
   const handleClose = () => setAnchorEl(null);
+
+  // map api rows for the table
+  const rows = (agentUsage ?? []).map((t) => ({
+    templateName: t.name,
+    type: "—", // backend doesn't return a type; keep placeholder
+    uses: t.totalAgents,
+    lastUsedDate: t.lastUsedAt
+      ? new Date(t.lastUsedAt).toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      })
+      : "—",
+  }));
 
   return (
     <>
@@ -104,7 +112,7 @@ export default function AdminDashboardPage() {
           <Table>
             <TableHead>
               <TableRow>
-                {["Template Name", "Template Type", "# of Uses", "Last Used Date", "Action"].map((h, idx) => (
+                {tableHeader.map((h, idx) => (
                   <TableCell key={h} align={idx === 5 ? "right" : "left"}>
                     {h}
                   </TableCell>
@@ -112,7 +120,21 @@ export default function AdminDashboardPage() {
               </TableRow>
             </TableHead>
             <TableBody>
-              {agentTemplates.map((u, i) => (
+              {isLoading && (
+                <TableRow>
+                  <TableCell colSpan={tableHeader.length} className="!align-middle">
+                    Loading ...
+                  </TableCell>
+                </TableRow>
+              )}
+              {isError && (
+                <TableRow>
+                  <TableCell colSpan={tableHeader.length} className="!align-middle text-red-600">
+                    {"Failed to load templates"}
+                  </TableCell>
+                </TableRow>
+              )}
+              {!isLoading && !isError && rows.map((u, i) => (
                 <TableRow key={i}>
                   <TableCell className="!align-middle">{u.templateName}</TableCell>
                   <TableCell className="!align-middle">{u.type}</TableCell>
@@ -126,7 +148,11 @@ export default function AdminDashboardPage() {
                       aria-haspopup="true"
                       aria-expanded={open ? "true" : undefined}
                     >
-                      <img src="/images/icons/edit-dots-dark-icon.svg" alt="" className="w-5 dark:brightness-1 dark:invert" />
+                      <img
+                        src="/images/icons/edit-dots-dark-icon.svg"
+                        alt=""
+                        className="w-5 dark:brightness-1 dark:invert"
+                      />
                     </button>
                     <Menu
                       anchorEl={anchorEl}
@@ -135,12 +161,21 @@ export default function AdminDashboardPage() {
                       anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
                       transformOrigin={{ vertical: "bottom", horizontal: "right" }}
                     >
-                      <MenuItem>EDIT</MenuItem>
-                      <MenuItem className="danger">DELETE</MenuItem>
+                      <MenuItem>Edit</MenuItem>
+                      <MenuItem>View</MenuItem>
+
                     </Menu>
                   </TableCell>
                 </TableRow>
               ))}
+              {/* empty state */}
+              {!isLoading && !isError && rows.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={5} className="!align-middle">
+                    No usage data found.
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </TableContainer>

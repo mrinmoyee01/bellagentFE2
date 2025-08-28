@@ -135,6 +135,7 @@ export const API_TEMPLATE_PATHS = {
     GET_ONE: (id: string) => ({ path: `/template-engine/templates/${id}`, method: "GET" }),
     UPDATE: (id: string) => ({ path: `/template-engine/templates/${id}`, method: "PATCH" }),
     DELETE: (id: string) => ({ path: `/template-engine/templates/${id}`, method: "DELETE" }),
+    AGENT_USAGE: { path: "/template-engine/templates/agent-usage", method: "GET" },
 } as const;
 
 export const API_CONNECTOR_CHANNELS = {
