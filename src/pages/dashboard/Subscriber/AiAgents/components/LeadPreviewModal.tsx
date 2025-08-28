@@ -134,7 +134,7 @@ export const LeadPreviewModal: React.FC<ModalProps> = ({
 
             <DialogActions className="!px-6 !pt-4 !pb-0  ">
                 <div className="flex w-full !justify-center border-t-1 border-[#B9B9B9] dark:border-gray-600 py-4">
-                    {rows.length !== 0 && <button
+                    {rows.length > 0 && <button
                         type="submit"
                         className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
                         onClick={onSubmit}
