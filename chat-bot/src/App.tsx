@@ -5,6 +5,8 @@ import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
+import './index.css';
+
 import { postDataFeed, getConversationByFlowRun, type Message } from './api';
 
 function useParams() {
@@ -194,10 +196,15 @@ export default function App() {
   }
 
   return (
-    <Box sx={{ height: '100vh', display: 'flex', flexDirection: 'column', bgcolor: '#fafafa' }}>
-      <AppBar position="static" sx={{ bgcolor: '#1976d2' }}>
-        <Toolbar>
-          <Typography variant="h6" sx={{ flexGrow: 1 }}>{agentName || 'Assistant'}</Typography>
+    <Box sx={{ height: '100vh', display: 'flex', flexDirection: 'column', bgcolor: '#f4f1ff', borderRadius: '10px', }}>
+      <AppBar position="relative" sx={{ bgcolor: '#602cfb', borderRadius: '10px 10px 0 0', zIndex:'2' }}>
+        <Toolbar 
+          sx={{
+            minHeight:'54px',
+            p:'6px 12px'
+          }}
+        >
+          <Typography variant="h6" sx={{ flexGrow: 1, fontSize:'18px', fontWeight:'bold'  }}>{agentName || 'Assistant'}</Typography>
         </Toolbar>
       </AppBar>
 
@@ -210,20 +217,28 @@ export default function App() {
             key={i}
             sx={{
               alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start',
-              p: 1.2,
+              color: m.role === 'user' ? '#fff' : ' ',
+              p: '10px 12px',
               maxWidth: '80%',
-              bgcolor: m.role === 'user' ? '#e3f2fd' : '#f5f5f5',
+              bgcolor: m.role === 'user' ? '#602cfb' : '#fff',
+              borderRadius: m.role === 'user' ? '10px 10px 0 10px' : '10px 10px 10px 0',
+              mt: '10px',
             }}
             elevation={1}
           >
-            <Typography variant="body2">{m.text}</Typography>
+            <Typography variant="body2" 
+              sx={{
+                fontSize: '14px',
+                lineHeight: '20px',
+              }}
+            >{m.text}</Typography>
           </Paper>
         ))}
       </Box>
 
       {/* Footer: email form first, then normal input */}
       {!email ? (
-        <Box sx={{ p: 1, borderTop: '1px solid #eee' }} component="form" onSubmit={onSubmitEmail}>
+        <Box sx={{ p: '12px',}} component="form" onSubmit={onSubmitEmail}>
           <Stack direction="row" spacing={1}>
             <TextField
               size="small"
@@ -232,14 +247,47 @@ export default function App() {
               {...register('email')}
               error={!!errors.email}
               helperText={errors.email?.message}
+              sx={{
+                borderRadius: '100px',
+                backgroundColor: '#fff',
+
+                '& input':{
+                  fontSize: '15px',
+                  minHeight:'28px',
+                },
+                '& fieldset':{
+                  borderRadius: '100px',
+                  border: '1px solid #c4c3c6 !important',
+                },
+                '& .MuiFormHelperText-root':{
+                  position: 'absolute',
+                  bottom: '100%',
+
+                }
+              }}
             />
-            <Button type="submit" variant="contained" disabled={!isValid || isSubmitting}>
+            {/* <Button type="submit" variant="contained" disabled={!isValid || isSubmitting}>
               Submit
-            </Button>
+            </Button> */}
+            <IconButton color="primary" type="submit" disabled={!isValid || isSubmitting} 
+              sx={{
+                bgcolor: '#602cfb !important',
+                height:'45px',
+                width:'45px',
+                '&:hover':{
+                  bgcolor:'#3b0fbc'
+                },
+                '&:disabled':{
+                  opacity:'0.3'
+                }
+              }}
+            >
+              <SendIcon sx={{color:'#fff'}}/>
+            </IconButton>
           </Stack>
         </Box>
       ) : (
-        <Box sx={{ p: 1, borderTop: '1px solid #eee' }}>
+        <Box sx={{ p: 1, }}>
           <Stack direction="row" spacing={1}>
             <TextField
               size="small"
@@ -250,9 +298,36 @@ export default function App() {
               onKeyDown={(e) => {
                 if (e.key === 'Enter') onSend();
               }}
+              sx={{
+                borderRadius: '100px',
+                backgroundColor: '#fff',
+
+                '& input':{
+                  fontSize: '15px',
+                  minHeight:'28px',
+                },
+                '& fieldset':{
+                  borderRadius: '100px',
+                  border: '1px solid #c4c3c6 !important',
+                },
+                '& .MuiFormHelperText-root':{
+                  position: 'absolute',
+                  bottom: '100%',
+                  
+                }
+              }}
             />
-            <IconButton color="primary" onClick={onSend}>
-              <SendIcon />
+            <IconButton color="primary" onClick={onSend} 
+              sx={{
+                bgcolor: '#602cfb',
+                height:'45px',
+                width:'45px',
+                '&:hover':{
+                  bgcolor:'#3b0fbc'
+                }
+              }}
+            >
+              <SendIcon sx={{color:'#fff'}}/>
             </IconButton>
           </Stack>
         </Box>
