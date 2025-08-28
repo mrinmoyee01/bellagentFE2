@@ -10,8 +10,11 @@ import {
 } from "@/store/api/aiAgentApi";
 import AgentTotalsBar from "./components/AgentTotalsBar";
 import SearchInput from "@/components/ui/SearchInput";
+import { useNavigate } from "react-router-dom";
+import { pagePaths } from "@/configs/pagePaths";
 
 const SubscriberDashboardPage = () => {
+    const navigate = useNavigate();
 
 
     const [period, setPeriod] = React.useState<"hour" | "day" | "week">("hour");
@@ -210,7 +213,9 @@ const SubscriberDashboardPage = () => {
                             </div> */}
 
                             <div className="box">
-                                <button className="py-1 px-3 min-h-9 bg-brand-600 hover:bg-[var(--brand-500)] text-white text-sm font-semibold rounded-[8px] transition cursor-pointer outline-none">Add AI Agents</button>
+                                <button
+                                    onClick={() => navigate(pagePaths.aiAgent.add)}
+                                    className="py-1 px-3 min-h-9 bg-brand-600 hover:bg-[var(--brand-500)] text-white text-sm font-semibold rounded-[8px] transition cursor-pointer outline-none">Add AI Agents</button>
                             </div>
 
                         </div>
@@ -260,8 +265,8 @@ const SubscriberDashboardPage = () => {
                                                 anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
                                                 transformOrigin={{ vertical: "bottom", horizontal: "right" }}
                                             >
-                                                <MenuItem>EDIT</MenuItem>
-                                                <MenuItem className="danger">DELETE</MenuItem>
+                                                <MenuItem>Edit</MenuItem>
+                                                <MenuItem>View Logs</MenuItem>
                                             </Menu>
                                         </TableCell>
                                     </TableRow>

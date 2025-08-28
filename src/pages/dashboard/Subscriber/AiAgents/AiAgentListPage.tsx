@@ -138,7 +138,7 @@ const AiAgentListPage = () => {
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-5">
                 <h2 className="text-gray-900 dark:text-white text-lg font-semibold">Start creating AI Agents</h2>
                 {aiAgentsPermissions.canManage && (
-                    <div className="ml-auto" onClick={() => navigate("/dashboard/ai-agents/add")}>
+                    <div className="ml-auto" onClick={() => navigate(pagePaths.aiAgent.add)}>
                         <button
                             type="button"
                             className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
