@@ -88,7 +88,7 @@ export const LeadPreviewModal: React.FC<ModalProps> = ({
 
             <DialogContent className="!py-0">
                 {isSubmitDisabled ? (
-                    <Typography variant="body1" className="text-center text-red-600 py-8" > Minimum 1 record is required </Typography>
+                    <Typography variant="body1" className="text-center text-red-600 py-8" > No data available to preview. Please check your data source and try again. </Typography>
                 ) : (
                     <TableContainer className="max-h-100">
                         <Table stickyHeader aria-label="dynamic table" className="default">
