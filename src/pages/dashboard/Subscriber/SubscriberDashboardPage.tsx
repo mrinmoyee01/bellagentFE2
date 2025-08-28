@@ -265,8 +265,8 @@ const SubscriberDashboardPage = () => {
                                                 anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
                                                 transformOrigin={{ vertical: "bottom", horizontal: "right" }}
                                             >
-                                                <MenuItem>Edit</MenuItem>
-                                                <MenuItem>View Logs</MenuItem>
+                                                <MenuItem onClick={() => navigate(pagePaths.aiAgent.editAiAgent(u.id))}>Edit</MenuItem>
+                                                <MenuItem onClick={() => navigate(pagePaths.aiAgent.showRunsCard3(u.id))}>View Logs</MenuItem>
                                             </Menu>
                                         </TableCell>
                                     </TableRow>
