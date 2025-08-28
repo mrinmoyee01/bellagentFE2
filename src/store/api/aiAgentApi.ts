@@ -11,15 +11,19 @@ import type {
 } from "@/types/aiAgentTypes";
 import type { ApiResponse } from "@/types";
 
-export type FlowRunTotalsPeriod = "hour" | "day" | "week";
-export interface AgentFlowRunTotal {
-    agentId: string;
-    agentName: string;
+export type FlowRunPeriod = "hour" | "day" | "week";
+
+export type AgentTotals = {
+    id: string;
+    name: string;
+    isPublished?: boolean;
     total: number;
-}
+    breakdown?: Array<{ label: string; count: number }>; // optional segmented totals (if backend provides)
+    statusCounts?: { [status: string]: number }; // optional (success/failed/processing etc.)
+};
 export interface FlowRunTotalsResponse {
-    items: AgentFlowRunTotal[];
-    period?: FlowRunTotalsPeriod;
+    period: FlowRunPeriod;
+    agents: AgentTotals[];
 }
 
 export const aiAgentApi = apiSlice.injectEndpoints({
@@ -187,20 +191,22 @@ export const aiAgentApi = apiSlice.injectEndpoints({
             },
         }),
 
-        /** Flow-run totals (per agent) for a selected period */
-        getAgentFlowRunTotals: builder.query<FlowRunTotalsResponse, { period: FlowRunTotalsPeriod }>({
-            query: ({ period }) => ({
-                url: `${API_STATS_PATHS.FLOW_RUN_TOTALS.path}?period=${period}`,
-                method: API_STATS_PATHS.FLOW_RUN_TOTALS.method,
-                skipToast: true,
-            }),
-            transformResponse: (res: ApiResponse<FlowRunTotalsResponse>) => {
-                if (!res.success) throw new Error(res.message);
-                // make sure we always return an items array
-                const data = res.data ?? ({} as any);
-                return { items: Array.isArray(data.items) ? data.items : [], period: data.period };
+        getAgentFlowRunTotals: builder.query<FlowRunTotalsResponse, { period?: FlowRunPeriod }>({
+            query: ({ period = "week" } = {}) => {
+                const url = new URL("/template-engine/agents/stats/flow-runs/totals", window.location.origin);
+                url.searchParams.set("period", period);
+                return { url: url.pathname + url.search, method: "GET" };
             },
-            providesTags: (_res, _err, args) => [{ type: "AiAgent" as const, id: `totals-${args.period}` }],
+            transformResponse: (res: any) => {
+                // keep it flexible and just pass through known fields
+                // expected minimal: { success: true, data: { period, agents: [...] } }
+                const data = res?.data ?? res;
+                return {
+                    period: (data?.period ?? "week") as FlowRunPeriod,
+                    agents: Array.isArray(data?.agents) ? data.agents : [],
+                } as FlowRunTotalsResponse;
+            },
+            providesTags: ["AiAgent"],
         }),
     }),
 });
