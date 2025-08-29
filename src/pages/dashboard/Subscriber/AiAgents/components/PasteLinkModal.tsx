@@ -15,17 +15,51 @@ interface ModalProps {
     initialType?: 'Person Profile' | 'Business Profile';
 }
 
+// Strict URL validation regex
+const strictUrlRegex = new RegExp(
+    [
+        '^', // start of string
+        '(?:',
+        // 1. Protocol (http, https, ftp) + domain or localhost
+        '(?:(?:https?:\\/\\/|ftp:\\/\\/)',
+        '(?:',
+        'localhost',                  // localhost
+        '|\\d{1,3}(?:\\.\\d{1,3}){3}', // IPv4 (e.g. 192.168.0.1)
+        '|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,}', // domain
+        ')',
+        '(?::\\d+)?', // optional port
+        '(?:[/?#][^\\s]*)?', // optional path, query, fragment
+        ')',
+        '|',
+        // 2. Domain or localhost without explicit protocol
+        '(?:',
+        'localhost(?::\\d+)?', // localhost with optional port
+        '|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,}', // domain
+        ')',
+        '(?:[/?#][^\\s]*)?', // optional path, query, fragment
+        ')',
+        '$' // end of string
+    ].join(''),
+    'i' // case-insensitive
+);
+
+
+
+function isValidUrlStrict(input: string): boolean {
+    return strictUrlRegex.test(input.trim());
+}
+
+
 const pasteSchema = z.object({
-    link: z
-        .string()
-        .nonempty('Link is required')
-        .url('Enter a valid URL'),
-    prompt: z
-        .string(),
-    // .min(1, 'Prompt is required'),
+    link: z.string()
+        .min(1, "Link is required")
+        .refine(isValidUrlStrict, "Enter a valid URL"),
+    prompt: z.string(),
     autoClean: z.boolean(),
-    type: z.enum(['Person Profile', 'Business Profile']),
+    type: z.enum(["Person Profile", "Business Profile"]),
 });
+
+
 type FormValues = z.infer<typeof pasteSchema>;
 
 const DEFAULT_PROMPT = ``;

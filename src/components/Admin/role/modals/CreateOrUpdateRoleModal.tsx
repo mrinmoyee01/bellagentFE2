@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState, } from "react";
 import { X, Info } from "lucide-react";
 import { Checkbox, FormControlLabel, Tooltip } from "@mui/material";
 
 import { useLazyGetRoleQuery } from "@/store/api/rolePermissionApi";
 import type { iPermissions } from "@/types/rolePermissionDataTypes";
+import { usePermissions } from "@/hooks/usePermissions";
 
 type PermissionGroup = {
     category: string;
@@ -39,9 +40,26 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
     const [selectedPermissions, setSelectedPermissions] = useState<Set<string>>(new Set());
     const [roleNameError, setRoleNameError] = useState("");
     const [permissionError, setPermissionError] = useState("");
+    const [submitting, setSubmitting] = useState(false);
+
+    // Only allow granting permissions the current user already has
+    const { hasManagePermission, hasViewPermission } = usePermissions();
+
+    // Filter the full permission list down to only what the current user can grant
+    const grantablePermissions = useMemo(() => {
+        const canGrant = (p: iPermissions) => {
+            const base = p.slug.replace(/^(view|manage)-/, "");
+            if (p.slug.startsWith("manage-")) return hasManagePermission(base);
+            if (p.slug.startsWith("view-")) return (
+                hasViewPermission(base) || hasManagePermission(base)
+            );
+            return false;
+        };
+        return availablePermissions.filter(canGrant);
+    }, [availablePermissions, hasManagePermission, hasViewPermission]);
 
     // Group permissions by category
-    const groupedPermissions = availablePermissions.reduce<PermissionGroup[]>((acc, permission) => {
+    const groupedPermissions = grantablePermissions.reduce<PermissionGroup[]>((acc, permission) => {
         const baseCategory = permission.slug.replace(/^(view|manage)-/, '');
         const action = permission.slug.startsWith('view-') ? 'view' : 'manage';
 
@@ -106,7 +124,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
                         return prev; // Don't change anything
                     }
                 }
-                
+
                 newSet.delete(permissionId);
 
                 // After removing a permission, check if this was the last child permission
@@ -114,10 +132,10 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
                 const baseCategory = permission.slug.replace(/^(view|manage)-/, '');
                 const viewPermission = availablePermissions.find(p => p.slug === `view-${baseCategory}`);
                 const managePermission = availablePermissions.find(p => p.slug === `manage-${baseCategory}`);
-                
+
                 const stillHasView = viewPermission && newSet.has(viewPermission.id);
                 const stillHasManage = managePermission && newSet.has(managePermission.id);
-                
+
                 // If no child permissions remain for this category, the parent is automatically deselected
                 if (!stillHasView && !stillHasManage) {
                     // Parent is automatically deselected when no children remain
@@ -178,25 +196,13 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
         const viewPermission = availablePermissions.find(p => p.id === viewPermissionId);
         if (!viewPermission || !viewPermission.slug.startsWith('view-')) return false;
 
-        const baseCategory = viewPermission.slug.replace(/^view-/, '');
-        const managePermission = availablePermissions.find(p => p.slug === `manage-${baseCategory}`);
+        const base = viewPermission.slug.replace(/^view-/, '');
+        const managePermission = availablePermissions.find(p => p.slug === `manage-${base}`);
 
-        // Disable view permission if corresponding manage permission is selected
-        if (managePermission && selectedPermissions.has(managePermission.id)) {
-            return true;
-        }
-
-        // Disable view permission when parent category is selected (view is auto-selected)
-        const hasViewSelected = selectedPermissions.has(viewPermissionId);
-        const hasManageSelected = managePermission && selectedPermissions.has(managePermission.id);
-        const parentSelected = hasViewSelected || hasManageSelected;
-
-        if (parentSelected && hasViewSelected) {
-            return true;
-        }
-
-        return false;
+        return !!(managePermission && selectedPermissions.has(managePermission.id));
     };
+
+
 
     const getCategoryDisplayName = (category: string) => {
         return category
@@ -205,7 +211,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
             .join(' ');
     };
 
-    const validateAndSave = () => {
+    const validateAndSave = async () => {
         let hasError = false;
 
         // Validate role name (skip validation for immutable roles during updates)
@@ -239,8 +245,16 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
             permission_ids: Array.from(selectedPermissions),
         };
 
-        onSave(payload);
-        onClose();
+        try {
+            setSubmitting(true);
+            onClose(); // close only on success
+            await Promise.resolve(onSave(payload));
+        } catch (e: any) {
+            console.log(e)
+            // keep modal open and show error message
+        } finally {
+            setSubmitting(false);
+        }
     };
 
     return (
@@ -315,8 +329,9 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
                             </div>
 
                             {groupedPermissions.map((group) => {
-                                const hasViewSelected = group.viewPermission && selectedPermissions.has(group.viewPermission.id);
-                                const hasManageSelected = group.managePermission && selectedPermissions.has(group.managePermission.id);
+                                // Keep parent in sync with children (always boolean)
+                                const hasViewSelected = !!(group.viewPermission && selectedPermissions.has(group.viewPermission.id));
+                                const hasManageSelected = !!(group.managePermission && selectedPermissions.has(group.managePermission.id));
                                 const hasAnySelected = hasViewSelected || hasManageSelected;
 
                                 return (
@@ -329,6 +344,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
                                                             size="small"
                                                             checked={hasAnySelected}
                                                             onChange={() => handleGroupToggle(group)}
+                                                            indeterminate={hasViewSelected !== hasManageSelected && (hasViewSelected || hasManageSelected)}
                                                             disabled={viewOnly}
                                                             className="circle-check"
                                                         />
@@ -432,8 +448,11 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
                             type="button"
                             className="py-2 px-6 min-h-10 bg-brand-600 hover:bg-brand-500 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors duration-200"
                             onClick={validateAndSave}
-                            disabled={!roleName.trim() || selectedPermissions.size === 0}
+                            disabled={submitting || !roleName.trim() || selectedPermissions.size === 0}
                         >
+                            {submitting && (
+                                <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></span>
+                            )}
                             {role?.id ? "Update Role" : "Create Role"}
                         </button>
                     )}

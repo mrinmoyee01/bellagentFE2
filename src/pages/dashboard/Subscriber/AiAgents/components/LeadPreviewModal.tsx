@@ -88,7 +88,7 @@ export const LeadPreviewModal: React.FC<ModalProps> = ({
 
             <DialogContent className="!py-0">
                 {isSubmitDisabled ? (
-                    <Typography variant="body1" className="text-center text-red-600 py-8" > Minimum 1 record is required </Typography>
+                    <Typography variant="body1" className="text-center text-red-600 py-8" > No data available to preview. Please check your data source and try again. </Typography>
                 ) : (
                     <TableContainer className="max-h-100">
                         <Table stickyHeader aria-label="dynamic table" className="default">
@@ -134,13 +134,13 @@ export const LeadPreviewModal: React.FC<ModalProps> = ({
 
             <DialogActions className="!px-6 !pt-4 !pb-0  ">
                 <div className="flex w-full !justify-center border-t-1 border-[#B9B9B9] dark:border-gray-600 py-4">
-                    <button
+                    {rows.length > 0 && <button
                         type="submit"
                         className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
                         onClick={onSubmit}
                     >
                         Save
-                    </button>
+                    </button>}
                 </div>
             </DialogActions>
         </Dialog>

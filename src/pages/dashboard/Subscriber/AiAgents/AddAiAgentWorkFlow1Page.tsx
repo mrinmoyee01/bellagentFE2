@@ -28,7 +28,7 @@ import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 import { useGenerateCustomerTokenMutation } from "@/store/api/integrationAppApi";
 import { useCreateAgentNodeMutation, useGetAllNodesForAgentQuery, useUpdateAgentNodeMutation } from "@/store/api/agentNodeApi";
 // import MapCrmModal from './components/MapCrmModal';
-import { NODE_STATUS, predefinedCustomChannels } from "@/helpers/constants";
+import { NODE_STATUS } from "@/helpers/constants";
 import { useEvaluateLeadMutation } from "@/store/api/aiApisViaBackend";
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 
@@ -329,7 +329,7 @@ const AddAiAgentWorkFlow1Page = () => {
                 };
             });
 
-            const allChannels = [...predefinedCustomChannels, ...integrationAppChannels];
+            const allChannels = [...integrationAppChannels];
 
             const filteredAndSorted = template1ChannelKeys.map((key) => allChannels.find((channel) => channel.value === key)).filter(Boolean); // remove any undefined values
 
