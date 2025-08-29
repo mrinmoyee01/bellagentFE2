@@ -33,16 +33,15 @@ export default [
 			"react-refresh": pluginReactRefresh,
 		},
 		settings: {
-			react: {version: "detect"},
+			react: { version: "detect" },
 		},
 		rules: {
 			...js.configs.recommended.rules,
 			...pluginReact.configs.recommended.rules,
 			...pluginReact.configs["jsx-runtime"]?.rules,
 			...pluginReactHooks.configs.recommended.rules,
-			"react-refresh/only-export-components": ["warn", {allowConstantExport: true}],
+			"react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
 		},
-		extends: [prettier],
 	},
 
 	// 3️⃣ TS/TSX files (all your TypeScript + React + security + import order)
@@ -55,7 +54,7 @@ export default [
 				sourceType: "module",
 				project: ["./tsconfig.app.json", "./tsconfig.node.json"],
 				tsconfigRootDir: path.resolve(),
-				ecmaFeatures: {jsx: true},
+				ecmaFeatures: { jsx: true },
 			},
 			globals: globals.browser,
 		},
@@ -68,9 +67,8 @@ export default [
 			import: pluginImport,
 		},
 		settings: {
-			react: {version: "detect"},
+			react: { version: "detect" },
 		},
-		extends: [prettier],
 		rules: {
 			// TypeScript
 			...tsPlugin.configs.recommended.rules,
@@ -81,7 +79,7 @@ export default [
 			"react-hooks/exhaustive-deps": "warn",
 
 			// React Refresh
-			"react-refresh/only-export-components": ["warn", {allowConstantExport: true}],
+			"react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
 
 			// Security
 			"security/detect-eval-with-expression": "error",
@@ -97,4 +95,5 @@ export default [
 			],
 		},
 	},
+	prettier,
 ];
