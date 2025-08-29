@@ -5,7 +5,6 @@ import SectionLazyLoader from '@/components/SectionLazyLoader';
 import { pagePaths } from '@/configs/pagePaths';
 import { useGetAgentRunsQuery, } from '@/store/api/aiAgentApi';
 import BackButton from '@/components/ui/BackButton';
-import { type Dayjs } from "dayjs";
 import {
     Paper,
     Stack,
@@ -19,13 +18,41 @@ import {
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { type Dayjs } from "dayjs";
+
+
+function getBrowserOffset(): string {
+    const offsetMin = -new Date().getTimezoneOffset(); // minutes ahead of UTC
+    const sign = offsetMin >= 0 ? "+" : "-";
+    const absMin = Math.abs(offsetMin);
+    const hh = String(Math.floor(absMin / 60)).padStart(2, "0");
+    const mm = String(absMin % 60).padStart(2, "0");
+    return `${sign}${hh}:${mm}`;
+}
+
+function getBrowserTimeZone(): string {
+    try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        return tz || "UTC";
+    } catch {
+        return "UTC";
+    }
+}
+
+function formatWithBrowserTZ(d?: Dayjs | null): string | undefined {
+    if (!d) return undefined;
+    const local = d.format("YYYY-MM-DDTHH:mm:ss");
+    const offset = getBrowserOffset();
+    const tz = getBrowserTimeZone();
+    return `${local}${offset}[${tz}]`;
+}
 
 const AiAgentRunsCards3: React.FC = () => {
 
     const { agentId } = useParams();
     const navigate = useNavigate();
 
-    // UI state (Dayjs) -> convert to YYYY-MM-DD for API
+    // UI state (Dayjs)
     const [start, setStart] = useState<Dayjs | null>(null);
     const [end, setEnd] = useState<Dayjs | null>(null);
     const [sortBy, setSortBy] = useState<"newest" | "oldest" | "name-asc" | "status">("newest");
@@ -33,8 +60,9 @@ const AiAgentRunsCards3: React.FC = () => {
     const apiArgs = useMemo(
         () => ({
             id: agentId!,
-            startDate: start ? start.format("YYYY-MM-DD") : undefined,
-            endDate: end ? end.format("YYYY-MM-DD") : undefined,
+            // send timezone-aware strings according to browser local time & TZ
+            startDate: formatWithBrowserTZ(start),
+            endDate: formatWithBrowserTZ(end),
             sort: sortBy,
         }),
         [agentId, start, end, sortBy]
