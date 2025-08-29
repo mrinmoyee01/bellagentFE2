@@ -91,7 +91,7 @@ const AiAgentRunsCards3: React.FC = () => {
                     sx={{ mb: 3 }}
                 >
                     <Paper elevation={0} sx={{ p: 2, borderRadius: 3 }} className="bg-gradient-to-r from-indigo-500 to-violet-500">
-                        <Typography variant="h6" color="white" fontWeight={700}>
+                        <Typography variant="h6" fontWeight={700}>
                             All Runs
                         </Typography>
                         <Typography variant="body2" sx={{ color: "rgba(255,255,255,.85)" }}>
