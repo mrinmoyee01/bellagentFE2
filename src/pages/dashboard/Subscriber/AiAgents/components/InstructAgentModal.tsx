@@ -26,7 +26,7 @@ interface ModalProps {
 	onClose: () => void;
 	onSubmit: (resp: ModalResponse, prompt: string) => void;
 	initialData?: {
-		threshold: string;
+		threshold: "0.3" | "0.6" | "0.9";
 		level1?: string;
 		level2?: string;
 		level3?: string;
@@ -34,13 +34,7 @@ interface ModalProps {
 }
 
 const instructSchema = z.object({
-	threshold: z
-		.string()
-		.regex(/^\d*\.?\d+$/, "Must be a number")
-		.refine((s) => {
-			const n = parseFloat(s);
-			return !isNaN(n) && n >= 0.3 && n <= 0.95;
-		}, "Must be between 0.3 and 0.95"),
+	threshold: z.enum(["0.3", "0.6", "0.9"]),
 	level1: z.string().optional(),
 	level2: z.string().optional(),
 	level3: z.string().optional(),
@@ -78,6 +72,9 @@ const marks = [
 	{ value: 0.9, label: "High" },
 ];
 
+const pickThreshold = (t?: string): FormValues["threshold"] =>
+	t === "0.3" || t === "0.6" || t === "0.9" ? t : "0.6";
+
 export default function InstructAgentModal({ open, onClose, onSubmit, initialData }: ModalProps) {
 	const [submitting, setSubmitting] = useState(false);
 	const [showLevel1, setShowLevel1] = useState(false);
@@ -104,7 +101,7 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
 	useEffect(() => {
 		if (open) {
 			reset({
-				threshold: initialData?.threshold ?? "0.7",
+				threshold: pickThreshold(initialData?.threshold), // ✅ always union-safe
 				level1: initialData?.level1 ?? "",
 				level2: initialData?.level2 ?? "",
 				level3: initialData?.level3 ?? "",
@@ -167,17 +164,20 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
 												<Slider
 													min={0.3}
 													max={0.9}
-													step={null} // Only these 3 marks allowed
+													step={null}
 													marks={marks}
-													value={Number(field.value) || 0.6} // default to medium
-													onChange={(_, v) => field.onChange(String(v))}
+													value={Number(field.value) || 0.6}
+													onChange={(_, v) => field.onChange(String(v))} // ✅ cast to "0.3"|"0.6"|"0.9"
 													valueLabelDisplay="auto"
-													valueLabelFormat={(v) => {
-														if (v === 0.3) return "Low";
-														if (v === 0.6) return "Medium";
-														if (v === 0.9) return "High";
-														return v;
-													}}
+													valueLabelFormat={(v) =>
+														v === 0.3
+															? "Low"
+															: v === 0.6
+																? "Medium"
+																: v === 0.9
+																	? "High"
+																	: v
+													}
 												/>
 											)}
 										/>
