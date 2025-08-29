@@ -1,19 +1,22 @@
-import React from 'react';
-
-// use lucide-react for all icons
-// import { useGetCrmSyncNodesByAgentQuery } from '@/store/api/agentNodeApi';
+import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import SectionLazyLoader from '@/components/SectionLazyLoader';
 import { pagePaths } from '@/configs/pagePaths';
 import { useGetLogAiAgentQuery } from '@/store/api/aiAgentApi';
 import BackButton from '@/components/ui/BackButton';
+import { ChevronDown, } from 'lucide-react';
 
 const AiAgentRunsCards3: React.FC = () => {
 
     const { agentId } = useParams();
     const { data: nodes, isLoading, } = useGetLogAiAgentQuery(agentId!);
     const navigate = useNavigate();
+
+    // filter / sort state
+    const [startDate, setStartDate] = useState<string>(''); // yyyy-mm-dd
+    const [endDate, setEndDate] = useState<string>(''); // yyyy-mm-dd
+    const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'name-asc' | 'status'>('newest');
 
     if (isLoading) return <div className="min-h-[400px] flex items-center justify-center">
         <SectionLazyLoader />
@@ -22,6 +25,50 @@ const AiAgentRunsCards3: React.FC = () => {
     return (
         <>
             <BackButton />
+            {/* Stylish header */}
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+                <div className="flex items-center gap-4">
+                    <div className="p-3 rounded-2xl bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow-md">
+                        <h1 className="text-xl font-bold tracking-tight">All Runs </h1>
+                        <p className="text-sm opacity-90">{nodes?.length ?? 0} total</p>
+                    </div>
+                </div>
+
+                {/* Filters area */}
+                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
+                    <div className="flex items-center gap-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-full px-3 py-2 shadow-sm">
+                        <label className="text-xs">Start</label>
+                        <input
+                            type="date"
+                            value={startDate}
+                            onChange={(e) => setStartDate(e.target.value)}
+                            className="ml-2 bg-transparent outline-none text-sm"
+                        />
+                    </div>
+
+                    <div className="flex items-center gap-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-full px-3 py-2 shadow-sm">
+                        <label className="text-xs">End</label>
+                        <input
+                            type="date"
+                            value={endDate}
+                            onChange={(e) => setEndDate(e.target.value)}
+                            className="ml-2 bg-transparent outline-none text-sm"
+                        />
+                    </div>
+
+                    <div className="flex items-center gap-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-full px-3 py-2 shadow-sm">
+                        <select
+                            value={sortBy}
+                            onChange={(e) => setSortBy(e.target.value as any)}
+                            className="bg-transparent outline-none text-sm pr-6"
+                        >
+                            <option value="newest">Newest</option>
+                            <option value="oldest">Oldest</option>
+                        </select>
+                        <ChevronDown size={16} />
+                    </div>
+                </div>
+            </div>
             <div className="flex flex-wrap -m-2 lg:-m-4">
                 {nodes && nodes.length > 0 ? (
                     nodes.map((node, idx) => (
