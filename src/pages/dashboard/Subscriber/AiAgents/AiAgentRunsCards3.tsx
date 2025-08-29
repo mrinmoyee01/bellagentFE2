@@ -22,6 +22,7 @@ import { type Dayjs } from "dayjs";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import timezone from "dayjs/plugin/timezone";
+import { toast } from 'react-toastify';
 dayjs.extend(utc);
 dayjs.extend(timezone);
 
@@ -36,39 +37,43 @@ const AiAgentRunsCards3: React.FC = () => {
     const [end, setEnd] = useState<Dayjs | null>(null);
     const [sortBy, setSortBy] = useState<"DESC" | "ASC">("DESC");
 
+    // derive local YYYY-MM-DD strings (or undefined)
+    const startLocalDate = useMemo(() => (start ? start.format("YYYY-MM-DD") : undefined), [start]);
+    const endLocalDate = useMemo(() => (end ? end.format("YYYY-MM-DD") : undefined), [end]);
+    const [appliedPayload, setAppliedPayload] = useState<Record<string, any> | null>(null);
+
+
+    // simple front-end validation
+    const rangeInvalid = useMemo(() => {
+        if (!startLocalDate || !endLocalDate) return false;
+        return dayjs(startLocalDate).isAfter(dayjs(endLocalDate));
+    }, [startLocalDate, endLocalDate]);
+
     const userTz = useMemo(() => {
         try {
-            return dayjs.tz.guess(); // e.g. "Asia/Kolkata"
+            return dayjs.tz.guess();
         } catch {
             return "UTC";
         }
     }, []);
 
-
-    const startIso = useMemo(() => {
-        if (!start) return undefined;
-        return start.startOf("day").toISOString()
-    }, [start, userTz]);
-
-    const endIso = useMemo(() => {
-        if (!end) return undefined;
-        return end.endOf("day").toISOString()
-    }, [end, userTz]);
-
-    const apiPayload = useMemo(() => {
+    const onApply = () => {
+        if (rangeInvalid) {
+            toast.warning("Start date cannot be after End date");
+            return;
+        }
         const p: Record<string, any> = {};
-        if (startIso) p.startDate = startIso;
-        if (endIso) p.endDate = endIso;
-        // always include tz so backend can understand user's local-day semantics
+        if (startLocalDate) p.startDate = startLocalDate;
+        if (endLocalDate) p.endDate = endLocalDate;
         p.tz = userTz;
-        return p;
-    }, [startIso, endIso, userTz]);
+        p.sortOrder = sortBy;
+        setAppliedPayload(p);
+    };
 
-    const { data: runs, isLoading } = useGetAgentRunsQuery({
-        id: agentId!,
-        ...apiPayload, // startDate, endDate, tz 
-        sortOrder: sortBy,
-    }, { skip: !agentId });
+    const { data: runs, isLoading } = useGetAgentRunsQuery(
+        { id: agentId!, ...(appliedPayload ?? {}) },
+        { skip: !agentId }
+    );
 
     if (isLoading) return <div className="min-h-[400px] flex items-center justify-center">
         <SectionLazyLoader />
@@ -109,6 +114,9 @@ const AiAgentRunsCards3: React.FC = () => {
                                 <MenuItem value="ASC">Oldest</MenuItem>
                             </Select>
                         </FormControl>
+                        <button onClick={onApply} disabled={rangeInvalid || !agentId}>
+                            Apply
+                        </button>
                     </Stack>
                 </Stack>
             </LocalizationProvider>
