@@ -91,31 +91,6 @@ export const protectedRoutes: RouteObject[] = [
 							</PermissionMiddleware>
 						),
 					},
-					// Admin Routes (formerly /dashboard/admin/*)
-					/* {
-                        path: "users",
-                        element: (
-                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.USERS.VIEW, PERMISSION_SLUGS.USERS.MANAGE]}>
-                                {lazyLoader(
-                                    () => import("@/pages/dashboard/Admin/AdminUserPage"),
-                                    (Comp: React.ComponentType<any>) =>
-                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
-                                )}
-                            </PermissionMiddleware>
-                        ),
-                    },
-                    {
-                        path: "roles",
-                        element: (
-                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.ROLES.VIEW, PERMISSION_SLUGS.ROLES.MANAGE]}>
-                                {lazyLoader(
-                                    () => import("@/pages/dashboard/Admin/AdminRolePage"),
-                                    (Comp: React.ComponentType<any>) =>
-                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
-                                )}
-                            </PermissionMiddleware>
-                        ),
-                    }, */
 					{
 						path: "audit-logs",
 						element: (

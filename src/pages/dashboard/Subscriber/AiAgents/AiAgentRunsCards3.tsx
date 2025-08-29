@@ -7,6 +7,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import SectionLazyLoader from '@/components/SectionLazyLoader';
 import { pagePaths } from '@/configs/pagePaths';
 import { useGetLogAiAgentQuery } from '@/store/api/aiAgentApi';
+import BackButton from '@/components/ui/BackButton';
 
 const AiAgentRunsCards3: React.FC = () => {
 
@@ -20,6 +21,7 @@ const AiAgentRunsCards3: React.FC = () => {
 
     return (
         <>
+            <BackButton />
             <div className="flex flex-wrap -m-2 lg:-m-4">
                 {nodes && nodes.length > 0 ? (
                     nodes.map((node, idx) => (

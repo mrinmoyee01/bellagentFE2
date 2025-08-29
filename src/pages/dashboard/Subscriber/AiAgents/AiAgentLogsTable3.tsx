@@ -19,6 +19,7 @@ import {
 
 import { useGetFlowNodeRunQuery } from '@/store/api/agentNodeApi';
 import JsonViewer from '@/components/ui/JsonViewer';
+import BackButton from '@/components/ui/BackButton';
 
 const flattenObject = (obj: any, parentKey = ''): [string, string][] => {
     if (obj === null || obj === undefined) {
@@ -103,6 +104,7 @@ const AiAgentLogsTable3: React.FC = () => {
 
     return (
         <>
+            <BackButton />
             <TableContainer>
                 <Table>
                     <TableHead>

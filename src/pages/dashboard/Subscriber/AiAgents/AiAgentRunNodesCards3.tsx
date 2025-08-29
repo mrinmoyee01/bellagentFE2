@@ -9,6 +9,7 @@ import {
 
 import { useGetFlowNodeRunsByFlowRunQuery } from '@/store/api/agentNodeApi';
 import { pagePaths } from '@/configs/pagePaths';
+import BackButton from '@/components/ui/BackButton';
 
 const AiAgentRunNodesCards3: React.FC = () => {
     const { rundId, agentId } = useParams<{ rundId: string, agentId: string }>();
@@ -41,6 +42,7 @@ const AiAgentRunNodesCards3: React.FC = () => {
 
     return (
         <Box >
+            <BackButton />
             <div className='flex flex-wrap -m-2 lg:-m-4'>
                 {runs.map((run, idx) => (
                     <div key={idx} className='flex flex-col w-full sm:w-1/2 xl:w-1/3 p-2 lg:p-4'>
