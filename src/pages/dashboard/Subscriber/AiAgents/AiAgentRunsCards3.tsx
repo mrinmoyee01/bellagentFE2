@@ -1,22 +1,46 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import SectionLazyLoader from '@/components/SectionLazyLoader';
 import { pagePaths } from '@/configs/pagePaths';
-import { useGetLogAiAgentQuery } from '@/store/api/aiAgentApi';
+import { useGetAgentRunsQuery, } from '@/store/api/aiAgentApi';
 import BackButton from '@/components/ui/BackButton';
-import { ChevronDown, } from 'lucide-react';
+import { type Dayjs } from "dayjs";
+import {
+    Paper,
+    Stack,
+    Typography,
+    MenuItem,
+    Select,
+    FormControl,
+    InputLabel,
+} from "@mui/material";
+
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 
 const AiAgentRunsCards3: React.FC = () => {
 
     const { agentId } = useParams();
-    const { data: nodes, isLoading, } = useGetLogAiAgentQuery(agentId!);
     const navigate = useNavigate();
 
-    // filter / sort state
-    const [startDate, setStartDate] = useState<string>(''); // yyyy-mm-dd
-    const [endDate, setEndDate] = useState<string>(''); // yyyy-mm-dd
-    const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'name-asc' | 'status'>('newest');
+    // UI state (Dayjs) -> convert to YYYY-MM-DD for API
+    const [start, setStart] = useState<Dayjs | null>(null);
+    const [end, setEnd] = useState<Dayjs | null>(null);
+    const [sortBy, setSortBy] = useState<"newest" | "oldest" | "name-asc" | "status">("newest");
+
+    const apiArgs = useMemo(
+        () => ({
+            id: agentId!,
+            startDate: start ? start.format("YYYY-MM-DD") : undefined,
+            endDate: end ? end.format("YYYY-MM-DD") : undefined,
+            sort: sortBy,
+        }),
+        [agentId, start, end, sortBy]
+    );
+
+    const { data: runs, isLoading } = useGetAgentRunsQuery(apiArgs, { skip: !agentId });
 
     if (isLoading) return <div className="min-h-[400px] flex items-center justify-center">
         <SectionLazyLoader />
@@ -25,8 +49,43 @@ const AiAgentRunsCards3: React.FC = () => {
     return (
         <>
             <BackButton />
-            {/* Stylish header */}
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <Stack
+                    direction={{ xs: "column", md: "row" }}
+                    spacing={2}
+                    alignItems={{ md: "center" }}
+                    justifyContent="space-between"
+                    sx={{ mb: 3 }}
+                >
+                    <Paper elevation={0} sx={{ p: 2, borderRadius: 3 }} className="bg-gradient-to-r from-indigo-500 to-violet-500">
+                        <Typography variant="h6" color="white" fontWeight={700}>
+                            All Runs
+                        </Typography>
+                        <Typography variant="body2" sx={{ color: "rgba(255,255,255,.85)" }}>
+                            {runs?.length ?? 0} total
+                        </Typography>
+                    </Paper>
+
+                    <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} alignItems="center">
+                        <DatePicker label="Start" value={start} onChange={setStart} slotProps={{ textField: { size: "small" } }} />
+                        <DatePicker label="End" value={end} onChange={setEnd} slotProps={{ textField: { size: "small" } }} />
+                        <FormControl size="small" sx={{ minWidth: 140 }}>
+                            <InputLabel id="sort-by-label">Sort</InputLabel>
+                            <Select
+                                labelId="sort-by-label"
+                                label="Sort"
+                                value={sortBy}
+                                onChange={(e) => setSortBy(e.target.value as any)}
+                            >
+                                <MenuItem value="newest">Newest</MenuItem>
+                                <MenuItem value="oldest">Oldest</MenuItem>
+                            </Select>
+                        </FormControl>
+                    </Stack>
+                </Stack>
+            </LocalizationProvider>
+
+            {/* <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
                 <div className="flex items-center gap-4">
                     <div className="p-3 rounded-2xl bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow-md">
                         <h1 className="text-xl font-bold tracking-tight">All Runs </h1>
@@ -34,7 +93,6 @@ const AiAgentRunsCards3: React.FC = () => {
                     </div>
                 </div>
 
-                {/* Filters area */}
                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
                     <div className="flex items-center gap-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-full px-3 py-2 shadow-sm">
                         <label className="text-xs">Start</label>
@@ -68,10 +126,10 @@ const AiAgentRunsCards3: React.FC = () => {
                         <ChevronDown size={16} />
                     </div>
                 </div>
-            </div>
+            </div> */}
             <div className="flex flex-wrap -m-2 lg:-m-4">
-                {nodes && nodes.length > 0 ? (
-                    nodes.map((node, idx) => (
+                {
+                    (runs ?? []).map((node, idx) => (
                         <div key={idx} className="flex flex-col w-full sm:w-1/2 xl:w-1/3 p-2 lg:p-4">
                             <div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-3 lg:p-5.5">
                                 <div className="flex gap-2 md:flex-col lg:flex-row items-start">
@@ -123,13 +181,7 @@ const AiAgentRunsCards3: React.FC = () => {
                             </div>
                         </div>
                     ))
-                ) : (
-                    <div className='flex flex-col w-full p-4'>
-                        <span className="text-lg font-semibold text-center">
-                            No CRM sync nodes found.
-                        </span>
-                    </div>
-                )}
+                }
             </div>
         </>
     );
