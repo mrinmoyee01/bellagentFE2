@@ -19,33 +19,12 @@ import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { type Dayjs } from "dayjs";
+import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
+import timezone from "dayjs/plugin/timezone";
+dayjs.extend(utc);
+dayjs.extend(timezone);
 
-
-function getBrowserOffset(): string {
-    const offsetMin = -new Date().getTimezoneOffset(); // minutes ahead of UTC
-    const sign = offsetMin >= 0 ? "+" : "-";
-    const absMin = Math.abs(offsetMin);
-    const hh = String(Math.floor(absMin / 60)).padStart(2, "0");
-    const mm = String(absMin % 60).padStart(2, "0");
-    return `${sign}${hh}:${mm}`;
-}
-
-function getBrowserTimeZone(): string {
-    try {
-        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        return tz || "UTC";
-    } catch {
-        return "UTC";
-    }
-}
-
-function formatWithBrowserTZ(d?: Dayjs | null): string | undefined {
-    if (!d) return undefined;
-    const local = d.format("YYYY-MM-DDTHH:mm:ss");
-    const offset = getBrowserOffset();
-    const tz = getBrowserTimeZone();
-    return `${local}${offset}[${tz}]`;
-}
 
 const AiAgentRunsCards3: React.FC = () => {
 
@@ -55,20 +34,41 @@ const AiAgentRunsCards3: React.FC = () => {
     // UI state (Dayjs)
     const [start, setStart] = useState<Dayjs | null>(null);
     const [end, setEnd] = useState<Dayjs | null>(null);
-    const [sortBy, setSortBy] = useState<"newest" | "oldest" | "name-asc" | "status">("newest");
+    const [sortBy, setSortBy] = useState<"DESC" | "ASC">("DESC");
 
-    const apiArgs = useMemo(
-        () => ({
-            id: agentId!,
-            // send timezone-aware strings according to browser local time & TZ
-            startDate: formatWithBrowserTZ(start),
-            endDate: formatWithBrowserTZ(end),
-            sort: sortBy,
-        }),
-        [agentId, start, end, sortBy]
-    );
+    const userTz = useMemo(() => {
+        try {
+            return dayjs.tz.guess(); // e.g. "Asia/Kolkata"
+        } catch {
+            return "UTC";
+        }
+    }, []);
 
-    const { data: runs, isLoading } = useGetAgentRunsQuery(apiArgs, { skip: !agentId });
+
+    const startIso = useMemo(() => {
+        if (!start) return undefined;
+        return start.startOf("day").toISOString()
+    }, [start, userTz]);
+
+    const endIso = useMemo(() => {
+        if (!end) return undefined;
+        return end.endOf("day").toISOString()
+    }, [end, userTz]);
+
+    const apiPayload = useMemo(() => {
+        const p: Record<string, any> = {};
+        if (startIso) p.startDate = startIso;
+        if (endIso) p.endDate = endIso;
+        // always include tz so backend can understand user's local-day semantics
+        p.tz = userTz;
+        return p;
+    }, [startIso, endIso, userTz]);
+
+    const { data: runs, isLoading } = useGetAgentRunsQuery({
+        id: agentId!,
+        ...apiPayload, // startDate, endDate, tz 
+        sortOrder: sortBy,
+    }, { skip: !agentId });
 
     if (isLoading) return <div className="min-h-[400px] flex items-center justify-center">
         <SectionLazyLoader />
@@ -105,8 +105,8 @@ const AiAgentRunsCards3: React.FC = () => {
                                 value={sortBy}
                                 onChange={(e) => setSortBy(e.target.value as any)}
                             >
-                                <MenuItem value="newest">Newest</MenuItem>
-                                <MenuItem value="oldest">Oldest</MenuItem>
+                                <MenuItem value="DESC">Newest</MenuItem>
+                                <MenuItem value="ASC">Oldest</MenuItem>
                             </Select>
                         </FormControl>
                     </Stack>

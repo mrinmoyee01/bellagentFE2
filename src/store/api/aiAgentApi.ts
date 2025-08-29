@@ -44,16 +44,7 @@ export const aiAgentApi = apiSlice.injectEndpoints({
 				endDate?: string; // NEW
 			}
 		>({
-			query: ({
-				page = 1,
-				limit = 10,
-				search,
-				sortBy,
-				sortOrder,
-				templateId,
-				startDate,
-				endDate,
-			}) => {
+			query: ({ page = 1, limit = 10, search, sortBy, sortOrder, templateId, startDate, endDate }) => {
 				let url = `${API_AI_AGENT_PATHS.GET_ALL.path}?page=${page}&limit=${limit}`;
 				if (search) url += `&search=${encodeURIComponent(search)}`;
 				if (sortBy) url += `&sortBy=${encodeURIComponent(sortBy)}`; // Added
@@ -202,15 +193,17 @@ export const aiAgentApi = apiSlice.injectEndpoints({
 				id: string;
 				startDate?: string;
 				endDate?: string;
-				sort?: "newest" | "oldest" | "name-asc" | "status";
+				tz?: string;
+				sortOrder?: "DESC" | "ASC";
 			}
 		>({
-			query: ({ id, startDate, endDate, sort }) => {
+			query: ({ id, startDate, endDate, sortOrder, tz }) => {
 				const base = API_AI_AGENT_PATHS.GET_LOG(id);
 				const sp = new URLSearchParams();
 				if (startDate) sp.set("startDate", startDate);
 				if (endDate) sp.set("endDate", endDate);
-				if (sort) sp.set("sort", sort);
+				if (sortOrder) sp.set("sortOrder", sortOrder);
+				if (tz) sp.set("tz", tz);
 				const qs = sp.toString();
 				return {
 					url: qs ? `${base.path}?${qs}` : base.path,
@@ -224,17 +217,12 @@ export const aiAgentApi = apiSlice.injectEndpoints({
 			providesTags: (_res, _err, args) => [{ type: "AiAgent" as const, id: args.id }],
 		}),
 
-		getAgentPublishCounts: builder.query<
-			{ active: number; inactive: number; total: number },
-			void
-		>({
+		getAgentPublishCounts: builder.query<{ active: number; inactive: number; total: number }, void>({
 			query: () => ({
 				url: API_STATS_PATHS.AGENT_PUBLISH_COUNT.path,
 				method: API_STATS_PATHS.AGENT_PUBLISH_COUNT.method,
 			}),
-			transformResponse: (
-				res: ApiResponse<{ active: number; inactive: number; total: number }>
-			) => {
+			transformResponse: (res: ApiResponse<{ active: number; inactive: number; total: number }>) => {
 				if (!res.success) throw new Error(res.message);
 				return res.data;
 			},
@@ -268,10 +256,7 @@ export const aiAgentApi = apiSlice.injectEndpoints({
 
 		getAgentFlowRunTotals: builder.query<FlowRunTotalsResponse, { period?: FlowRunPeriod }>({
 			query: ({ period = "week" } = {}) => {
-				const url = new URL(
-					"/template-engine/agents/stats/flow-runs/totals",
-					window.location.origin
-				);
+				const url = new URL("/template-engine/agents/stats/flow-runs/totals", window.location.origin);
 				url.searchParams.set("period", period);
 				return { url: url.pathname + url.search, method: "GET" };
 			},
