@@ -21,12 +21,14 @@ interface ModalResponse {
 	level3?: string;
 }
 
+export type Threshold = "0.3" | "0.6" | "0.9";
+
 interface ModalProps {
 	open: boolean;
 	onClose: () => void;
 	onSubmit: (resp: ModalResponse, prompt: string) => void;
 	initialData?: {
-		threshold: "0.3" | "0.6" | "0.9";
+		threshold: Threshold;
 		level1?: string;
 		level2?: string;
 		level3?: string;

@@ -10,7 +10,7 @@ import { toast } from "react-toastify";
 
 import DataProcessingLoaderModal from "./components/DataProcessingLoaderModal";
 import CreateKnowledgeBase from "./components/CreateKnowledgeBase";
-import InstructAgentModal from "./components/InstructAgentModal";
+import InstructAgentModal, { type Threshold } from "./components/InstructAgentModal";
 import { WebhookListenerModal } from "./components/WebhookListenerModal";
 
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
@@ -34,6 +34,20 @@ const ALL_MODAL_TYPES = {
 
 export type ModalTypes = (typeof ALL_MODAL_TYPES)[keyof typeof ALL_MODAL_TYPES];
 
+// Helper to coerce unknown payloads into the strict union type
+const toInitialData = (
+	d: any
+): { threshold: Threshold; level1?: string; level2?: string; level3?: string } => {
+	const t = d?.threshold;
+	const threshold: Threshold = t === "0.3" || t === "0.6" || t === "0.9" ? t : "0.6";
+	return {
+		threshold,
+		level1: d?.level1,
+		level2: d?.level2,
+		level3: d?.level3,
+	};
+};
+
 const AddAiAgentWorkFlow5Page = () => {
 	const { id } = useParams<{ id: string }>();
 	const navigate = useNavigate();
@@ -44,7 +58,7 @@ const AddAiAgentWorkFlow5Page = () => {
 	const [formDataNode1, setFormDataNode1] = useState<any>(null);
 	const [loaderOpen, setLoaderOpen] = useState(false);
 	const [formDataNode3, setFormDataNode3] = useState<{
-		threshold: string;
+		threshold: Threshold;
 		level1?: string;
 		level2?: string;
 		level3?: string;
@@ -275,7 +289,8 @@ const AddAiAgentWorkFlow5Page = () => {
 					break;
 
 				case "template_5_instruct_your_ai_agent":
-					if (nd.formData) setFormDataNode3(nd.formData as typeof formDataNode3);
+					// Normalize incoming payload so it satisfies the literal-union type
+					if (nd.formData) setFormDataNode3(toInitialData(nd.formData));
 					break;
 
 				default:
