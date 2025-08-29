@@ -93,7 +93,7 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
 	} = useForm<FormValues>({
 		resolver: zodResolver(instructSchema),
 		defaultValues: {
-			threshold: "0.7",
+			threshold: "0.6",
 			level1: "",
 			level2: "",
 			level3: "",
