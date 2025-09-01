@@ -35,18 +35,22 @@ const LoginPage = () => {
 
     const handlerOnSubmit: SubmitHandler<typeLoginFormInputs> = async (data) => {
         try {
-            const { user, accessToken } = await login(data).unwrap();
+            const { user, accessToken, refreshToken } = await login(data).unwrap();
             if (user && accessToken) {
                 dispatch(setUser({ user, token: accessToken }));
-                
+
                 // Save to localStorage for persistence
                 localStorage.setItem('bellagent_token', accessToken);
                 localStorage.setItem('bellagent_user', JSON.stringify(user));
+
+                if (refreshToken) {
+                    localStorage.setItem('bellagent_refresh_token', refreshToken);
+                }
             }
 
             // Get plan parameter from URL
             const planParam = searchParams.get('plan');
-            
+
             // Redirect to dashboard with plan parameter if present
             if (planParam) {
                 navigate(`${pagePaths.dashboard.root}?plan=${planParam}`, { replace: true });
