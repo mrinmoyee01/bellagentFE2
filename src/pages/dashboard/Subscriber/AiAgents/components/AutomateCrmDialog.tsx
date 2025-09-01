@@ -112,7 +112,7 @@ export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({
                         }}
                         disabled={loading}
                     >
-                        {loading ? <CircularProgress size={20} color="inherit" /> : "Skip Crm Sync"}
+                        {loading ? <CircularProgress size={20} color="inherit" /> : "Skip CRM Sync"}
 
                     </button>
                 </div>
