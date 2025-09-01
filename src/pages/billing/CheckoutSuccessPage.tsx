@@ -3,6 +3,7 @@ import { useDispatch } from "react-redux";
 import { Link } from "react-router-dom";
 
 import { subscriptionApi, useGetUsageQuery } from "@/store/api/subscriptionApi";
+import { clearStoredIntentParams } from "@/utils/intentIdStorage";
 
 export default function CheckoutSuccessPage() {
     const dispatch = useDispatch();
@@ -12,6 +13,9 @@ export default function CheckoutSuccessPage() {
         // Invalidate & refetch usage so header shows fresh numbers
         dispatch(subscriptionApi.util.invalidateTags(["SubscriptionUsage"]));
         refetch();
+        
+        // Clear intentId from localStorage and URL
+        clearStoredIntentParams();
     }, [dispatch, refetch]);
 
     const used = usage?.credits?.used ?? 0;

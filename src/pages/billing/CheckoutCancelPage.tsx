@@ -1,6 +1,14 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 
+import { clearStoredIntentParams } from "@/utils/intentIdStorage";
+
 export default function CheckoutCancelPage() {
+    useEffect(() => {
+        // Clear intentId from localStorage and URL when user reaches cancel page
+        clearStoredIntentParams();
+    }, []);
+    
     return (
         <div className="max-w-3xl mx-auto p-6">
             <h1 className="text-2xl font-bold mb-2">Checkout cancelled</h1>

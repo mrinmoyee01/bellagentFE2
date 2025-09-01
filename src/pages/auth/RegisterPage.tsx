@@ -1,3 +1,4 @@
+import React from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -9,6 +10,7 @@ import { CustomInput } from "@/components";
 import { pagePaths } from "@/configs/pagePaths";
 import { useRegisterMutation } from '@/store/api/authApi';
 import { signInWithGoogle } from "@/libs/supabase/auth";
+import { storeIntentParamsFromUrl, buildUrlWithStoredParams } from "@/utils/intentIdStorage";
 
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
@@ -46,6 +48,10 @@ const RegisterWizard = () => {
     });
     const { trigger, getValues, handleSubmit, register, formState: { errors, } } = methods;
 
+    // Store intentId and plan parameters in localStorage when page loads
+    React.useEffect(() => {
+        storeIntentParamsFromUrl(searchParams);
+    }, [searchParams]);
 
     const handlerOnSubmit = async () => {
         try {
@@ -61,13 +67,10 @@ const RegisterWizard = () => {
             console.log('Registration successful:', result);
             console.log('Navigating to login page...');
             
-            // Preserve search parameters (intentId, plan, etc.) when redirecting
-            const currentParams = searchParams.toString();
-            const loginPath = currentParams 
-                ? `${pagePaths.auth.login}?${currentParams}`
-                : pagePaths.auth.login;
+            // Build login path with stored parameters (intentId stays in localStorage for email verification)
+            const loginPath = buildUrlWithStoredParams(pagePaths.auth.login);
             
-            console.log('Login path with params:', loginPath);
+            console.log('Login path with stored params:', loginPath);
             
             // Try multiple approaches to ensure redirect works
             try {

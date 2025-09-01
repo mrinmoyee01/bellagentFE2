@@ -1,3 +1,4 @@
+import React from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { useDispatch } from "react-redux";
@@ -11,6 +12,7 @@ import { setUser } from "@/store/slices/authSlice";
 // import { USER_ROLES } from "@/helpers/constants";
 import { useLoginMutation } from "@/store/api/authApi";
 import { signInWithGoogle } from "@/libs/supabase/auth";
+import { storeIntentParamsFromUrl, buildUrlWithStoredParams } from "@/utils/intentIdStorage";
 
 const loginSchema = z.object({
     email: z.string().email("Invalid email address"),
@@ -33,6 +35,11 @@ const LoginPage = () => {
         defaultValues: { email: '', password: '' },
     });
 
+    // Store intentId and plan parameters in localStorage when page loads
+    React.useEffect(() => {
+        storeIntentParamsFromUrl(searchParams);
+    }, [searchParams]);
+
     const handlerOnSubmit: SubmitHandler<typeLoginFormInputs> = async (data) => {
         try {
             const { user, accessToken } = await login(data).unwrap();
@@ -44,32 +51,16 @@ const LoginPage = () => {
                 localStorage.setItem('bellagent_user', JSON.stringify(user));
             }
 
-            // Get intentId and plan parameters from URL
-            const intentId = searchParams.get('intentId');
-            const planParam = searchParams.get('plan');
-            
             // Check hasProfile and redirect accordingly
             if (user?.hasProfile) {
-                // Build dashboard URL with preserved parameters
-                let dashboardUrl = pagePaths.dashboard.root;
-                const params = new URLSearchParams();
-                
-                if (intentId) {
-                    params.set('intentId', intentId);
-                }
-                if (planParam) {
-                    params.set('plan', planParam);
-                }
-                
-                if (params.toString()) {
-                    dashboardUrl = `${dashboardUrl}?${params.toString()}`;
-                }
-                
-                // Navigate to dashboard with preserved parameters
+                // Build dashboard URL with stored parameters
+                const dashboardUrl = buildUrlWithStoredParams(pagePaths.dashboard.root);
                 navigate(dashboardUrl, { replace: true });
+                // Note: intentId will be cleared by dashboard resolve API after use
             } else {
-                // Navigate to complete-profile page
+                // Navigate to complete-profile page (intentId stays in localStorage for later use)
                 navigate(pagePaths.dashboard.completeProfile, { replace: true });
+                // Note: Don't clear intentId here - it will be used when user reaches dashboard
             }
         } catch (err) {
             console.error("Login failed:", err);
