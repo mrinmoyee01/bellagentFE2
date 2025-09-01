@@ -11,6 +11,7 @@ import { USER_ROLES } from "@/helpers/constants";
 import { useCheckoutResolveMutation } from "@/store/api/subscriptionApi";
 import { useGetMeQuery } from "@/store/api/authApi";
 import { pagePaths } from "@/configs/pagePaths";
+import { getStoredIntentId, clearStoredIntentParams } from "@/utils/intentIdStorage";
 
 // Lazy load the dashboard components
 const AdminDashboardPage = lazy(() => import("@/pages/dashboard/Admin/AdminDashboardPage"));
@@ -91,7 +92,8 @@ const UnifiedDashboardPage = () => {
     useEffect(() => {
         const handleCheckoutResolve = async () => {
             try {
-                const intentId = searchParams.get('intentId');
+                // Check for intentId in URL params first, then fallback to localStorage
+                let intentId = searchParams.get('intentId') || getStoredIntentId();
                 
                 // Only proceed if intentId exists and we're not handling other type params
                 if (!intentId) return;
@@ -107,20 +109,27 @@ const UnifiedDashboardPage = () => {
                 const response = await checkoutResolve(payload).unwrap();
                 console.log('Dashboard: Checkout resolve response:', response);
                 
+                // Clear stored intentId after successful resolve
+                clearStoredIntentParams();
+                
                 // Redirect to the Stripe checkout URL
                 if (response.stripeCheckoutSessionUrl) {
                     window.location.href = response.stripeCheckoutSessionUrl;
                 }
             } catch (error) {
                 console.error('Dashboard: Checkout resolve failed:', error);
+                // Clear stored intentId even on error to prevent retry loops
+                clearStoredIntentParams();
             }
         };
 
-        // Only call checkout resolve if we have intentId and we're on dashboard
-        const intentId = searchParams.get('intentId');
+        // Check for intentId in URL params or localStorage
+        const urlIntentId = searchParams.get('intentId');
+        const storedIntentId = getStoredIntentId();
         const type = searchParams.get('type');
         
-        if (intentId && !type && window.location.pathname === '/dashboard') {
+        // Call checkout resolve if we have intentId from either source and we're on dashboard
+        if ((urlIntentId || storedIntentId) && !type && window.location.pathname === '/dashboard') {
             handleCheckoutResolve();
         }
     }, [searchParams, checkoutResolve]);
