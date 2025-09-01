@@ -21,6 +21,7 @@ import { useNavigate } from "react-router-dom";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
 import { pagePaths } from "@/configs/pagePaths";
 import { useListInboundConversationsQuery, type InboundMessage, } from "@/store/api/inboundApi";
+import BackButton from "@/components/ui/BackButton";
 
 const AiAgentTemplate1ConversationListPage: React.FC = () => {
     const navigate = useNavigate();
@@ -79,6 +80,7 @@ const AiAgentTemplate1ConversationListPage: React.FC = () => {
 
     return (
         <Box>
+            <BackButton />
             <Typography variant="h6" gutterBottom>
                 Inbound Lead Qualifier
             </Typography>

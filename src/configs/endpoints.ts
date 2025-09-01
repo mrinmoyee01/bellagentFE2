@@ -18,7 +18,7 @@ export const API_MASTER_DATA_PATHS = {
         CREATE: { path: "/master-data/job-categories", method: "POST" },
         GET_ONE: (id: string) => ({ path: `/master-data/job-categories/${id}`, method: "GET" }),
         UPDATE: (id: string) => ({ path: `/master-data/job-categories/${id}`, method: "PATCH" }),
-        DELETE: (id: string) => ({ path: `/master-data/job-categories/${id}`, method: "DELETE" }),
+                     DELETE: (id: string) => ({ path: `/master-data/job-categories/${id}`, method: "DELETE" }),
     },
     JOB_ROLES: {
         GET_ALL: { path: "/master-data/job-roles", method: "GET" },

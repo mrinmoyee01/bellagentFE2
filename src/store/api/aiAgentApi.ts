@@ -29,7 +29,10 @@ export interface FlowRunTotalsResponse {
 export const aiAgentApi = apiSlice.injectEndpoints({
 	endpoints: (builder) => ({
 		getAiAgents: builder.query<
-			{ data: iAiAgent[]; pagination: { total: number; page: number; limit: number; totalPages: number } },
+			{
+				data: iAiAgent[];
+				pagination: { total: number; page: number; limit: number; totalPages: number };
+			},
 			{
 				page?: number;
 				limit?: number;
@@ -184,6 +187,36 @@ export const aiAgentApi = apiSlice.injectEndpoints({
 			providesTags: (_res, _err, id) => [{ type: "AiAgent" as const, id }],
 		}),
 
+		getAgentRuns: builder.query<
+			iFlowRun[],
+			{
+				id: string;
+				startDate?: string;
+				endDate?: string;
+				tz?: string;
+				sortOrder?: "DESC" | "ASC";
+			}
+		>({
+			query: ({ id, startDate, endDate, sortOrder, tz }) => {
+				const base = API_AI_AGENT_PATHS.GET_LOG(id);
+				const sp = new URLSearchParams();
+				if (startDate) sp.set("startDate", startDate);
+				if (endDate) sp.set("endDate", endDate);
+				if (sortOrder) sp.set("sortOrder", sortOrder);
+				if (tz) sp.set("tz", tz);
+				const qs = sp.toString();
+				return {
+					url: qs ? `${base.path}?${qs}` : base.path,
+					method: base.method,
+				};
+			},
+			transformResponse: (res: ApiResponse<iFlowRun[]>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data ?? [];
+			},
+			providesTags: (_res, _err, args) => [{ type: "AiAgent" as const, id: args.id }],
+		}),
+
 		getAgentPublishCounts: builder.query<{ active: number; inactive: number; total: number }, void>({
 			query: () => ({
 				url: API_STATS_PATHS.AGENT_PUBLISH_COUNT.path,
@@ -196,7 +229,12 @@ export const aiAgentApi = apiSlice.injectEndpoints({
 		}),
 
 		getWeeklyFlowRunCompare: builder.query<
-			{ thisWeek: number; lastWeek: number; delta: number; direction: "greater" | "lesser" | "equal" },
+			{
+				thisWeek: number;
+				lastWeek: number;
+				delta: number;
+				direction: "greater" | "lesser" | "equal";
+			},
 			void
 		>({
 			query: () => ({
@@ -248,6 +286,8 @@ export const {
 	useDeleteAiAgentMutation,
 	usePublishAiAgentMutation,
 	useGetLogAiAgentQuery,
+	useGetAgentRunsQuery,
+	useLazyGetAgentRunsQuery,
 	useGetAgentPublishCountsQuery,
 	useGetWeeklyFlowRunCompareQuery,
 	useGetAgentFlowRunTotalsQuery,
