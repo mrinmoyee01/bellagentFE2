@@ -1127,12 +1127,6 @@ const AddAiAgentWorkFlow3Page = () => {
                             label: ch.name,
                             img: typeof ch.logoUri === "string" ? ch.logoUri : "",
                         })),
-                    {
-                        id: "no-crm",
-                        value: "no-crm",
-                        label: "No Crm",
-                        icon: "db",
-                    },
                 ]}
                 open={modal.type === ALL_MODAL_TYPES.SYNC_CRM}
                 onClose={() => setModal({})}

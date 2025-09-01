@@ -741,12 +741,6 @@ const AddAiAgentWorkFlow1Page = () => {
                             label: ch.name,
                             img: typeof ch.logoUri === "string" ? ch.logoUri : "",
                         })),
-                    {
-                        id: "no-crm",
-                        value: "no-crm",
-                        label: "No Crm",
-                        icon: "db",
-                    },
                 ]}
                 open={dialogStates.crm}
                 onClose={() => setDialogStates((d) => ({ ...d, crm: false }))}
