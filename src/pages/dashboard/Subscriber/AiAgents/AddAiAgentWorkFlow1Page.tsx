@@ -745,7 +745,7 @@ const AddAiAgentWorkFlow1Page = () => {
                         id: "no-crm",
                         value: "no-crm",
                         label: "No Crm",
-                        img: "",
+                        img: "/images/icons/upload-file-icon.svg",
                     },
                 ]}
                 open={dialogStates.crm}
