@@ -1131,7 +1131,7 @@ const AddAiAgentWorkFlow3Page = () => {
                         id: "no-crm",
                         value: "no-crm",
                         label: "No Crm",
-                        img: "/images/icons/upload-file-icon.svg",
+                        icon: "db",
                     },
                 ]}
                 open={modal.type === ALL_MODAL_TYPES.SYNC_CRM}
