@@ -54,6 +54,104 @@ export type iUsageSummary = {
     };
 };
 
+// ---------- New API Types ----------
+export interface CurrentSubscriptionResponse {
+    profileId: string;
+    userId: string;
+    subscription: {
+        id: string;
+        planKey: string;
+        planName: string;
+        status: "active" | "canceled" | "past_due";
+        window: {
+            start: string;
+            end: string;
+            daysRemaining: number;
+        };
+        trial: {
+            start: string | null;
+            end: string | null;
+            active: boolean;
+        };
+        grace: {
+            start: string | null;
+            until: string | null;
+            end: string | null;
+            active: boolean;
+        };
+        limits: {
+            creditsLimit: number;
+            creditsUsed: number;
+            agentLimit: number;
+            seatLimit: number | null;
+            templateLimit: number;
+        };
+        features: string[];
+        permissions: string[];
+        addons: any[];
+        usage: {
+            creditsUsed: number;
+            agentsUsed: number;
+            templatesUsed: number;
+        };
+        upcoming: {
+            cancelAtPeriodEnd: boolean;
+            cancellationEffectiveAt: string | null;
+            drafts: {
+                id: string;
+                action: string;
+                targetPlanKey: string;
+                effectiveAt: string | null;
+            }[];
+        };
+    };
+}
+
+export interface AddonCatalogItem {
+    id: string;
+    key: string;
+    name: string;
+    type: string;
+    stripePriceId: string;
+    purchaseAvailability: string;
+    selectionFlow: string;
+    creditAmount: number | null;
+    seatsAmount: number | null;
+    templatesAmount: number | null;
+    agentsAmount: number | null;
+    amount: number | null;
+    isActive: boolean;
+    sortOrder: number;
+}
+
+export interface PlanCatalogItem {
+    key: string;
+    name: string;
+    minTermMonths: number;
+    defaultCreditLimit: number;
+    defaultAgentLimit: number;
+    defaultTemplateLimit: number | null;
+    isDefault: boolean;
+    defaultCorrectionGraceDays: number | null;
+    autoAdjustOnGraceEnd: boolean;
+    autoAdjustPolicy: string;
+    stripeProductId: string | null;
+    isSelfServe: boolean;
+    includedMemberSeats: number | null;
+    sortOrder: number;
+    isActive: boolean;
+}
+
+export interface CreditsResponse {
+    now: string;
+    limit: number;
+    used: number;
+    remaining: number;
+    resetAt: string;
+    fromPlan: number;
+    fromAddons: any[];
+}
+
 // ----------Subscription Types ----------
 export interface iSubscription {
   id: string;
@@ -150,8 +248,74 @@ export const subscriptionApi = apiSlice.injectEndpoints({
             },
             invalidatesTags: ["Subscription"],
         }),
+
+        // ✅ Get current subscription details for subscriber
+        getCurrentSubscription: builder.query<CurrentSubscriptionResponse, void>({
+            query: () => ({
+                url: "/subscription/subscriber/me",
+                method: "GET",
+            }),
+            transformResponse: (response: ApiResponse<CurrentSubscriptionResponse>) => {
+                if (!response.success) throw new Error(response.message);
+                return response.data;
+            },
+            providesTags: ["Subscription"],
+        }),
+
+        // ✅ Get add-ons catalog with active only filter
+        getAddonsCatalog: builder.query<AddonCatalogItem[], { activeOnly?: boolean }>({
+            query: (params = {}) => ({
+                url: "/subscription/catalog/addons",
+                method: "GET",
+                params: {
+                    activeOnly: params.activeOnly ?? true,
+                },
+            }),
+            transformResponse: (response: ApiResponse<AddonCatalogItem[]>) => {
+                if (!response.success) throw new Error(response.message);
+                return response.data;
+            },
+            providesTags: ["Subscription"],
+        }),
+
+        // ✅ Get plans catalog
+        getPlansCatalog: builder.query<PlanCatalogItem[], void>({
+            query: () => ({
+                url: "/subscription/catalog/plans",
+                method: "GET",
+            }),
+            transformResponse: (response: ApiResponse<PlanCatalogItem[]>) => {
+                if (!response.success) throw new Error(response.message);
+                return response.data;
+            },
+            providesTags: ["Subscription"],
+        }),
+
+        // ✅ Get credits information
+        getCredits: builder.query<CreditsResponse, void>({
+            query: () => ({
+                url: "/subscription/credits",
+                method: "GET",
+            }),
+            transformResponse: (response: ApiResponse<CreditsResponse>) => {
+                if (!response.success) throw new Error(response.message);
+                return response.data;
+            },
+            providesTags: ["Subscription"],
+        }),
     }),
     overrideExisting: false,
 });
 
-export const { useCheckoutPlanMutation, useGetAdminAddonsQuery, useCheckoutAddonMutation, useGetUsageQuery, useGetSubscriptionQuery, useCheckoutResolveMutation } = subscriptionApi;
+export const { 
+    useCheckoutPlanMutation, 
+    useGetAdminAddonsQuery, 
+    useCheckoutAddonMutation, 
+    useGetUsageQuery, 
+    useGetSubscriptionQuery, 
+    useCheckoutResolveMutation,
+    useGetCurrentSubscriptionQuery,
+    useGetAddonsCatalogQuery,
+    useGetPlansCatalogQuery,
+    useGetCreditsQuery
+} = subscriptionApi;

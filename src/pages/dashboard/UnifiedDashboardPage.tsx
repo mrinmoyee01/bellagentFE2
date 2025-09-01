@@ -9,6 +9,8 @@ import { AutoCloseModal } from "@/components/ui/AutoCloseModal";
 import type { RootState } from "@/store/store";
 import { USER_ROLES } from "@/helpers/constants";
 import { useCheckoutResolveMutation } from "@/store/api/subscriptionApi";
+import { useGetMeQuery } from "@/store/api/authApi";
+import { pagePaths } from "@/configs/pagePaths";
 
 // Lazy load the dashboard components
 const AdminDashboardPage = lazy(() => import("@/pages/dashboard/Admin/AdminDashboardPage"));
@@ -26,11 +28,25 @@ const UnifiedDashboardPage = () => {
     const [notificationType, setNotificationType] = useState<'success' | 'error'>('success');
     const [checkoutResolve] = useCheckoutResolveMutation();
     
+    // Call me API to get latest user info and check hasProfile
+    const { data: meData, isLoading: meLoading, isError: meError } = useGetMeQuery();
+    
     const hasAdminDashboard = hasPermission(PERMISSION_SLUGS.DASHBOARD.VIEW_ADMIN);
     const hasSubscriberDashboard = hasPermission(PERMISSION_SLUGS.DASHBOARD.VIEW_SUBSCRIBER);
     
     const planParam = searchParams.get('plan');
     const typeParam = searchParams.get('type');
+    
+    // Check hasProfile from me API and redirect to complete-profile if false
+    useEffect(() => {
+        if (!meLoading && !meError && meData?.success && meData.data) {
+            const userData = meData.data;
+            if (!userData.hasProfile) {
+                navigate(pagePaths.dashboard.completeProfile, { replace: true });
+                return;
+            }
+        }
+    }, [meData, meLoading, meError, navigate]);
     
     // Handle trial part
     useEffect(() => {

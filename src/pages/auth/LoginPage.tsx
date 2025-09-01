@@ -48,23 +48,29 @@ const LoginPage = () => {
             const intentId = searchParams.get('intentId');
             const planParam = searchParams.get('plan');
             
-            // Build dashboard URL with preserved parameters
-            let dashboardUrl = pagePaths.dashboard.root;
-            const params = new URLSearchParams();
-            
-            if (intentId) {
-                params.set('intentId', intentId);
+            // Check hasProfile and redirect accordingly
+            if (user?.hasProfile) {
+                // Build dashboard URL with preserved parameters
+                let dashboardUrl = pagePaths.dashboard.root;
+                const params = new URLSearchParams();
+                
+                if (intentId) {
+                    params.set('intentId', intentId);
+                }
+                if (planParam) {
+                    params.set('plan', planParam);
+                }
+                
+                if (params.toString()) {
+                    dashboardUrl = `${dashboardUrl}?${params.toString()}`;
+                }
+                
+                // Navigate to dashboard with preserved parameters
+                navigate(dashboardUrl, { replace: true });
+            } else {
+                // Navigate to complete-profile page
+                navigate(pagePaths.dashboard.completeProfile, { replace: true });
             }
-            if (planParam) {
-                params.set('plan', planParam);
-            }
-            
-            if (params.toString()) {
-                dashboardUrl = `${dashboardUrl}?${params.toString()}`;
-            }
-            
-            // Navigate to dashboard with preserved parameters
-            navigate(dashboardUrl, { replace: true });
         } catch (err) {
             console.error("Login failed:", err);
         }

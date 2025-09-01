@@ -11,6 +11,7 @@ import {
 	FileQuestion,
 	BookAIcon,
 	TrendingUp,
+	CreditCard,
 } from "lucide-react";
 
 import { PERMISSION_SLUGS } from "@/hooks/usePermissions";
@@ -80,6 +81,12 @@ const unifiedMenuList: MenuConfig[] = [
 		icon: <Users size={20} />,
 		to: "/dashboard/plans",
 		permissions: [PERMISSION_SLUGS.PLANS.VIEW, PERMISSION_SLUGS.PLANS.MANAGE],
+	},
+	{
+		text: "Subscription Plans",
+		icon: <CreditCard size={20} />,
+		to: "/dashboard/subscription-plans",
+		permissions: [PERMISSION_SLUGS.SUBSCRIPTION_PLANS.VIEW, PERMISSION_SLUGS.SUBSCRIPTION_PLANS.MANAGE],
 	},
 	{
 		text: "Audit Logs",

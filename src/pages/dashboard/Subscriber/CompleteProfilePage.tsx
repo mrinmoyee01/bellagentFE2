@@ -7,7 +7,7 @@ import { useState, useEffect } from "react";
 import TrialPopup from "./AiAgents/components/TrialPopup";
 import PaymentSuccessPopup from "./AiAgents/components/PaymentSuccessPopup";
 
-import { useGetProfileMeQuery, useUpdateStepQuestionsMutation } from "@/store/api/authApi";
+import { useGetProfileMeQuery, useUpdateStepQuestionsMutation, useGetMeQuery } from "@/store/api/authApi";
 import { useGetJobCategoriesQuery, useGetAiTasksQuery, useGetIndustriesQuery, useCreateJobCategoryMutation, useCreateJobRoleMutation, /* useGetEntitlementsQuery, */ useStartTrialMutation, } from "@/store/api/masterDataApi";
 import { pagePaths } from "@/configs/pagePaths";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
@@ -545,6 +545,9 @@ export default function CompleteProfileWizard() {
     
     const { data: profileResponse, isLoading, refetch } = useGetProfileMeQuery();
     const [updateStepQuestions] = useUpdateStepQuestionsMutation();
+    
+    // Call me API to get latest user info and check hasProfile
+    const { data: meData, isLoading: meLoading, isError: meError } = useGetMeQuery();
     const methods = useForm<ProfileForm>({
         resolver: zodResolver(profileSchema),
         defaultValues: {
@@ -558,6 +561,23 @@ export default function CompleteProfileWizard() {
     const [step, setStep] = useState(1);
     const { handleSubmit, trigger } = methods;
 
+    // Check hasProfile from me API and redirect to dashboard if true
+    useEffect(() => {
+        if (!meLoading && !meError && meData?.success && meData.data) {
+            const userData = meData.data;
+            if (userData.hasProfile) {
+                console.log('CompleteProfilePage - hasProfile is true, redirecting to dashboard');
+                // Preserve intentId and other parameters when redirecting
+                const currentParams = searchParams.toString();
+                const dashboardUrl = currentParams 
+                    ? `${pagePaths.dashboard.root}?${currentParams}`
+                    : pagePaths.dashboard.root;
+                navigate(dashboardUrl, { replace: true });
+                return;
+            }
+        }
+    }, [meData, meLoading, meError, navigate, searchParams]);
+    
     // Check if profile is already complete - if so, redirect to dashboard
     useEffect(() => {
         console.log('CompleteProfilePage - Profile check:', {
