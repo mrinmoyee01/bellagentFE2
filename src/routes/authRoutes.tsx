@@ -70,7 +70,14 @@ export const authRoutes: RouteObject[] = [
                     () => import("@/pages/auth/design3Page.tsx"),
                     (Comp) => withPageMeta(Comp, AUTH_PAGE_META.FORGOT_PASSWORD) as unknown as (props: unknown) => JSX.Element
                 ),
-            },       
+            },              
+            {
+                path: "Subscription", element: lazyLoader(
+                    () => import("@/pages/auth/subscription.tsx"),
+                    (Comp) => withPageMeta(Comp, AUTH_PAGE_META.FORGOT_PASSWORD) as unknown as (props: unknown) => JSX.Element
+                ),
+            },   
+            
             // { path: "*", element: <Navigate to={pagePaths.auth.login} replace /> },
         ],
     },
