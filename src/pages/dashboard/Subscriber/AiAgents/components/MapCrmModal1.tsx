@@ -324,59 +324,59 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, dat
                                 </div>
 
                                 {showAddFieldForm && (
-                                    <div className="mb-6 p-4 border border-gray-200 rounded">
+                                    <div className="mb-6 p-4 border border-gray-300 dark:border-[#BABABA] rounded-md">
                                         <h3 className="text-lg font-semibold mb-4">Add Option</h3>
                                         <form onSubmit={handleSubmit(handleAddOption)} className="space-y-4">
                                             {isHubspot && (
                                                 <>
                                                     {/* HubSpot fields */}
                                                     <div>
-                                                        <label className="block text-sm font-medium mb-1">
+                                                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
                                                             Label <span className="text-red-500">*</span>
                                                         </label>
                                                         <input
                                                             {...register("label")}
-                                                            className="w-full border px-3 py-2 rounded"
+                                                            className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                                                             placeholder="e.g. Custom Field"
                                                         />
                                                         {errors.label && <p className="text-red-500 text-sm">{errors.label.message}</p>}
                                                     </div>
                                                     <div>
-                                                        <label className="block text-sm font-medium mb-1">
+                                                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
                                                             Key <span className="text-red-500">*</span>
                                                         </label>
                                                         <input
                                                             {...register("name")}
-                                                            className="w-full border px-3 py-2 rounded bg-gray-50 text-gray-700"
+                                                            className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                                                             placeholder="e.g. custom_field_key"
                                                         />
                                                         {errors.name && <p className="text-red-500 text-sm">{errors.name.message}</p>}
                                                     </div>
                                                     <div>
-                                                        <label className="block text-sm font-medium mb-1">
+                                                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
                                                             Type <span className="text-red-500">*</span>
                                                         </label>
-                                                        <select {...register("type")} className="w-full border px-3 py-2 rounded">
+                                                        <select {...register("type")} className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                                                             <option value="string">String</option>
                                                         </select>
                                                         {errors.type && <p className="text-red-500 text-sm">{errors.type.message}</p>}
                                                     </div>
                                                     <div>
-                                                        <label className="block text-sm font-medium mb-1">
+                                                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
                                                             Field Type <span className="text-red-500">*</span>
                                                         </label>
-                                                        <select {...register("fieldType")} className="w-full border px-3 py-2 rounded">
+                                                        <select {...register("fieldType")} className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                                                             <option value="text">Text</option>
                                                         </select>
                                                         {errors.fieldType && <p className="text-red-500 text-sm">{errors.fieldType.message}</p>}
                                                     </div>
                                                     <div>
-                                                        <label className="block text-sm font-medium mb-1">
+                                                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
                                                             Description <span className="text-xs text-gray-500">(optional)</span>
                                                         </label>
                                                         <textarea
                                                             {...register("description")}
-                                                            className="w-full border px-3 py-2 rounded"
+                                                            className="w-full h-18 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                                                             rows={2}
                                                             placeholder="Optional description"
                                                         />
@@ -389,44 +389,44 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, dat
                                                 <>
                                                     {/* Zoho fields */}
                                                     <div>
-                                                        <label className="block text-sm font-medium mb-1">
+                                                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
                                                             Field Label <span className="text-red-500">*</span>
                                                         </label>
                                                         <input
                                                             {...register("field_label")}
-                                                            className="w-full border px-3 py-2 rounded"
+                                                            className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                                                             placeholder="Custom Text Field"
                                                         />
                                                         {errors.field_label && <p className="text-red-500 text-sm">{errors.field_label.message}</p>}
                                                     </div>
                                                     <div>
-                                                        <label className="block text-sm font-medium mb-1">
+                                                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
                                                             API Name <span className="text-red-500">*</span>
                                                         </label>
                                                         <input
                                                             {...register("api_name")}
-                                                            className="w-full border px-3 py-2 rounded bg-gray-50 text-gray-700"
+                                                            className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                                                             placeholder="Custom_Text_Field__c"
                                                         />
                                                         {errors.api_name && <p className="text-red-500 text-sm">{errors.api_name.message}</p>}
                                                     </div>
                                                     <div>
-                                                        <label className="block text-sm font-medium mb-1">
+                                                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
                                                             Data Type <span className="text-red-500">*</span>
                                                         </label>
-                                                        <select {...register("data_type")} className="w-full border px-3 py-2 rounded">
+                                                        <select {...register("data_type")} className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                                                             <option value="text">Text</option>
                                                         </select>
                                                         {errors.data_type && <p className="text-red-500 text-sm">{errors.data_type.message}</p>}
                                                     </div>
                                                     <div>
-                                                        <label className="block text-sm font-medium mb-1">
+                                                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
                                                             Length <span className="text-red-500">*</span>
                                                         </label>
                                                         <input
                                                             type="number"
                                                             {...register("length", { valueAsNumber: true })}
-                                                            className="w-full border px-3 py-2 rounded"
+                                                            className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                                                             placeholder="Between 10 and 250"
                                                         />
                                                         {errors.length && <p className="text-red-500 text-sm">{errors.length.message}</p>}
@@ -438,44 +438,44 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, dat
                                                 <>
                                                     {/* Salesforce fields */}
                                                     <div>
-                                                        <label className="block text-sm font-medium mb-1">
+                                                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
                                                             Label <span className="text-red-500">*</span>
                                                         </label>
                                                         <input
                                                             {...register("label")}
-                                                            className="w-full border px-3 py-2 rounded"
+                                                            className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                                                             placeholder="e.g. Custom Field"
                                                         />
                                                         {errors.label && <p className="text-red-500 text-sm">{errors.label.message}</p>}
                                                     </div>
                                                     <div>
-                                                        <label className="block text-sm font-medium mb-1">
+                                                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
                                                             Key <span className="text-red-500">*</span>
                                                         </label>
                                                         <input
                                                             {...register("name")}
-                                                            className="w-full border px-3 py-2 rounded bg-gray-50 text-gray-700"
+                                                            className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                                                             placeholder="e.g. custom_field_key"
                                                         />
                                                         {errors.name && <p className="text-red-500 text-sm">{errors.name.message}</p>}
                                                     </div>
                                                     <div>
-                                                        <label className="block text-sm font-medium mb-1">
+                                                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
                                                             Length <span className="text-red-500">*</span>
                                                         </label>
                                                         <input
                                                             type="number"
                                                             {...register("length", { valueAsNumber: true })}
-                                                            className="w-full border px-3 py-2 rounded"
+                                                            className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                                                             placeholder="e.g. 100"
                                                         />
                                                         {errors.length && <p className="text-red-500 text-sm">{errors.length.message}</p>}
                                                     </div>
                                                     <div>
-                                                        <label className="block text-sm font-medium mb-1">
+                                                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
                                                             Type <span className="text-red-500">*</span>
                                                         </label>
-                                                        <select {...register("type")} className="w-full border px-3 py-2 rounded">
+                                                        <select {...register("type")} className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                                                             <option value="text">Text</option>
                                                             {/* <option value="number">Number</option>
                                                             <option value="boolean">Boolean</option> */}
@@ -483,10 +483,10 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, dat
                                                         {errors.type && <p className="text-red-500 text-sm">{errors.type.message}</p>}
                                                     </div>
                                                     <div>
-                                                        <label className="block text-sm font-medium mb-1">
+                                                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
                                                             Field Type <span className="text-red-500">*</span>
                                                         </label>
-                                                        <select {...register("fieldType")} className="w-full border px-3 py-2 rounded">
+                                                        <select {...register("fieldType")} className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                                                             <option value="string">String</option>
                                                             {/* <option value="number">Number</option>
                                                             <option value="boolean">Boolean</option> */}
@@ -494,12 +494,12 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, dat
                                                         {errors.fieldType && <p className="text-red-500 text-sm">{errors.fieldType.message}</p>}
                                                     </div>
                                                     <div>
-                                                        <label className="block text-sm font-medium mb-1">
+                                                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
                                                             Description <span className="text-xs text-gray-500">(optional)</span>
                                                         </label>
                                                         <textarea
                                                             {...register("description")}
-                                                            className="w-full border px-3 py-2 rounded"
+                                                            className="w-full h-18 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                                                             rows={2}
                                                             placeholder="Optional description"
                                                         />
@@ -508,12 +508,14 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, dat
                                                 </>
                                             )}
 
-                                            <button
-                                                type="submit"
-                                                disabled={addLoading}
-                                                className="bg-brand-600 text-white py-2 px-4 rounded hover:bg-brand-500">
-                                                {addLoading ? "Adding..." : "Add Option"}
-                                            </button>
+                                            <div className="flex justify-center">
+                                                <button
+                                                    type="submit"
+                                                    disabled={addLoading}
+                                                    className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none w-full max-w-73">
+                                                    {addLoading ? "Adding..." : "Add Option"}
+                                                </button>
+                                            </div>
                                         </form>
                                     </div>
                                 )}
@@ -531,8 +533,8 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, dat
                                             (opt) => opt.value === mapping[key] || !selectedValues.includes(opt.value)
                                         );
                                         return (
-                                            <div key={key} className="flex gap-3 items-start py-3.5 border-b border-gray-200 dark:border-gray-700">
-                                                <div className="inline-flex flex-wrap w-[60%]">
+                                            <div key={key} className="flex flex-col sm:flex-row gap-3 items-start py-3.5 border-b border-gray-200 dark:border-gray-700">
+                                                <div className="inline-flex flex-wrap w-full sm:w-[60%]">
                                                     <span className="inline-flex flex-col text-gray-700 dark:text-white text-sm font-semibold pt-3">
                                                         {label}
                                                         {value && (
@@ -542,7 +544,7 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({ open, onClose, onSubmit, dat
                                                         )}
                                                     </span>
                                                 </div>
-                                                <div className="inline-flex w-[40%]">
+                                                <div className="inline-flex w-full sm:w-[40%]">
                                                     <select
                                                         onChange={(e) => handleSelect(key, e.target.value)}
                                                         value={mapping[key] || ""}

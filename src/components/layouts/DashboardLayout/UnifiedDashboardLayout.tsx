@@ -120,15 +120,16 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                 className={`flex flex-col z-50 border-r-1 border-r-gray-200 dark:border-r-gray-700 top-0 h-screen transition-all duration-400 fixed top-0 md:relative md:left-0 bg-[var(--background)]
                 ${isActive ? 'md:w-20' : 'w-64 lg:w-74'} ${smisActive ? 'left-0 w-64' : '-left-64 w-64'}`}
             >
-                <button className="hidden md:inline-flex justify-center items-center absolute top-1/2 translate-y-[-50%] left-full rounded-tr-[100px] rounded-br-[100px] w-8 h-36 text-gray-800 dark:text-white cursor-pointer outline-none overflow-hidden"
-                    onClick={() => setIsActive(!isActive)}
+                <div className="hidden md:inline-flex justify-center items-center absolute top-1/2 translate-y-[-50%] left-full rounded-tr-[100px] rounded-br-[100px] w-8 h-36 text-gray-800 dark:text-white outline-none overflow-hidden"
+                    
                 >
-                    <span className="inline-flex justify-center items-center bg-gray-200 dark:bg-gray-800 w-36 h-full absolute top-0 right-0  z-0 rounded-full"></span>
-                    {isActive
-                    ? <ChevronRight size={26} className="relative z-1"/>
-                    : <ChevronLeft size={26} className="relative z-1 -left-1"/>
-                    }
-                </button>
+                    <button className="inline-flex justify-end items-center bg-gray-200 dark:bg-gray-800 w-36 h-full absolute top-0 right-0 z-0 rounded-full cursor-pointer" onClick={() => setIsActive(!isActive)}>
+                        {isActive
+                        ? <ChevronRight size={26} className="relative z-1 -left-1"/>
+                        : <ChevronLeft size={26} className="relative z-1 -left-1"/>
+                        }
+                    </button>
+                </div>
                 <button className="inline-flex md:hidden justify-center items-center absolute top-1 left-full bg-brand-500 rounded-tr-[4px] rounded-br-[4px] w-8 h-10 text-white cursor-pointer outline-none"
                     onClick={() => setsmIsActive(!smisActive)}
                 >
@@ -262,17 +263,17 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 
                         {/* Bottom Menu Items (Settings, Need Help, Help Center) - below credits */}
                         {bottomMenuItems.length > 0 && (
-                            <div className={`space-y-0.5 mt-4 ${isActive ? 'hidden' : ''}`}>
+                            <div className={`space-y-0.5 mt-4 `}>
                                 {bottomMenuItems.map(({ text, icon, to }) => (
                                     <button key={text}
                                         onClick={() => navigate(to)}
-                                        className={`flex w-full items-center py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden px-3 ${location.pathname === to
-                                            ? "bg-gray-50 dark:bg-gray-800 text-foreground"
-                                            : "text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800"
-                                            }`}
+                                        className={`flex w-full items-center py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden ${isActive ? 'px-4' : 'px-3'} ${location.pathname === to
+                                                ? "bg-gray-50 dark:bg-gray-800 text-foreground"
+                                                : "text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800"
+                                                }`}
                                     >
                                         {icon}
-                                        <span className="pl-2.5">{text}</span>
+                                        <span className={`transition-all duration-300 ${isActive ? 'w-0 overflow-hidden' : 'pl-2.5'}`}>{text}</span>
                                     </button>
                                 ))}
                             </div>

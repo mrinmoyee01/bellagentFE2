@@ -1063,3 +1063,7 @@ button{
 .table-head-btn{
     @apply inline-flex items-center justify-center text-gray-500 text-xs leading-[14px] border-1 border-[#A7A7A7] rounded-[6px] px-2 py-1 min-h-6 cursor-pointer transition-all duration-500 hover:text-white hover:bg-[var(--brand-600)] [&.active]:text-white [&.active]:bg-[var(--brand-600)];
 }
+
+.inner-page-title{
+    @apply text-gray-900 dark:text-white text-[40px] md:text-[48px] lg:text-[60px] leading-[52px] md:leading-[60px] lg:leading-[72px] font-semibold mb-6;
+}

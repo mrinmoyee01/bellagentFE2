@@ -1,9 +1,19 @@
 /* keep it minimal or reuse your old styles */
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
 :root {
     color-scheme: light;
 }
 
+html{
+    border: none;
+}
 body {
     margin: 0;
-    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    padding: 0;
+    font-family: "Inter", sans-serif;
+    border: none;
+}
+*{
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
 }

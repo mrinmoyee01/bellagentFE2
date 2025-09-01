@@ -225,7 +225,7 @@ ${postConversionEvaluation2}
                     </label>
 
                     <form onSubmit={handleSubmit(onFormSubmit)} className="border border-gray-300 dark:border-[#BABABA] rounded-md p-4">
-                        <div className="max-h-[calc(100vh-320px)] overflow-auto">
+                        <div className="max-h-[calc(100vh-320px)] overflow-auto pr-4 -mr-4">
                             {/* Prompt description */}
                             <div className="text-dark dark:text-white text-[15px] leading-[24px] font-semibold mb-8">
                                 {firstLine}
