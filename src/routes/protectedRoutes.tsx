@@ -4,6 +4,8 @@ import type { JSX } from "react";
 
 import AuthMiddleware from "@/middleware/AuthMiddleware.tsx";
 import PermissionMiddleware from "@/middleware/PermissionMiddleware.tsx";
+import { ProfileCompletionCheck } from "@/middleware/ProfileCompletionCheck.tsx";
+import { SmartRedirect } from "@/components/SmartRedirect.tsx";
 import { lazyLoader } from "@/hocs/lazyLoader.tsx";
 import { DashboardMainOutlet } from "@/routes/outlets/DashboardOutlets/DashboardMainOutlet.tsx";
 import { UnifiedDashboardOutlet } from "@/routes/outlets/UnifiedDashboardOutlet.tsx";
@@ -30,13 +32,15 @@ export const protectedRoutes: RouteObject[] = [
     {
         element: (
             <AuthMiddleware requireAuth={true} redirectPath={pagePaths.auth.login}>
-                <DashboardMainOutlet />
+                <ProfileCompletionCheck>
+                    <DashboardMainOutlet />
+                </ProfileCompletionCheck>
             </AuthMiddleware>
         ),
         children: [
             {
                 index: true,
-                element: <Navigate to="/dashboard" replace />,
+                element: <SmartRedirect />,
             },
             // Top-level complete-profile route (no layout conflicts) - Only for subscribers
             {
@@ -147,6 +151,18 @@ export const protectedRoutes: RouteObject[] = [
                             <PermissionMiddleware permissions={[PERMISSION_SLUGS.PLANS.VIEW, PERMISSION_SLUGS.PLANS.MANAGE]}>
                                 {lazyLoader(
                                     () => import("@/pages/dashboard/Admin/AdminPlanPage"),
+                                    (Comp: React.ComponentType<any>) =>
+                                        withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
+                                )}
+                            </PermissionMiddleware>
+                        ),
+                    },
+                    {
+                        path: "subscription-plans",
+                        element: (
+                            <PermissionMiddleware permissions={[PERMISSION_SLUGS.SUBSCRIPTION_PLANS.VIEW, PERMISSION_SLUGS.SUBSCRIPTION_PLANS.MANAGE]}>
+                                {lazyLoader(
+                                    () => import("@/pages/dashboard/Subscriber/SubscriberSubscriptionPlansPage"),
                                     (Comp: React.ComponentType<any>) =>
                                         withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
                                 )}

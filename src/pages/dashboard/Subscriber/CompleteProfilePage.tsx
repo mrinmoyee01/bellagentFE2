@@ -9,7 +9,6 @@ import PaymentSuccessPopup from "./AiAgents/components/PaymentSuccessPopup";
 
 import { useGetProfileMeQuery, useUpdateStepQuestionsMutation } from "@/store/api/authApi";
 import { useGetJobCategoriesQuery, useGetAiTasksQuery, useGetIndustriesQuery, useCreateJobCategoryMutation, useCreateJobRoleMutation, /* useGetEntitlementsQuery, */ useStartTrialMutation, } from "@/store/api/masterDataApi";
-import { useCheckoutResolveMutation } from "@/store/api/subscriptionApi";
 import { pagePaths } from "@/configs/pagePaths";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
@@ -499,7 +498,7 @@ export default function CompleteProfileWizard() {
     // const { data: entitlementsResponse } = useGetEntitlementsQuery();
     const [showTrialPopup, setShowTrialPopup] = useState(false);
     const [startTrial] = useStartTrialMutation();
-    const [checkoutResolve] = useCheckoutResolveMutation();
+    // const [checkoutResolve] = useCheckoutResolveMutation();
 
       // page load entitlement check
         // useEffect(() => {
@@ -539,34 +538,8 @@ export default function CompleteProfileWizard() {
             }
         }, [location.search]);
 
-    // Handle checkout resolve logic when on complete-profile page
-    useEffect(() => {
-        const handleCheckoutResolve = async () => {
-            try {
-                const intentId = searchParams.get('intentId');
-                
-                // Call checkout resolve API
-                const payload = intentId ? { intentId } : {};
-                console.log('Calling checkout resolve with payload:', payload);
-                
-                const response = await checkoutResolve(payload).unwrap();
-                console.log('Checkout resolve response:', response);
-                
-                // Redirect to the Stripe checkout URL
-                if (response.stripeCheckoutSessionUrl) {
-                    window.location.href = response.stripeCheckoutSessionUrl;
-                }
-            } catch (error) {
-                console.error('Checkout resolve failed:', error);
-            }
-        };
-
-        // Only call checkout resolve if we're on complete-profile page and not handling success/cancel
-        const type = searchParams.get('type');
-        if (!type && window.location.pathname === '/complete-profile') {
-            handleCheckoutResolve();
-        }
-    }, [searchParams, checkoutResolve]);
+    // Checkout resolve logic removed from complete-profile page
+    // The checkout/resolve API should not be called on the /complete-profile page
 
 
     

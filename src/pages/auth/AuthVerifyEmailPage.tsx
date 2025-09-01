@@ -55,7 +55,11 @@ const AuthVerifyEmailPage = () => {
                 email: supUser.email!,
                 role: roleFromMeta,
                 fullName: metadata?.full_name,
-                isVerified: true
+                isVerified: true,
+                // Set default values for new required fields
+                isOnboarded: false,
+                isQuestionnairesCompleted: false,
+                hasProfile: false
             };
 
             // Store user + token in Redux

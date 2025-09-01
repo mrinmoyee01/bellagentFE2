@@ -172,6 +172,10 @@ export const PERMISSION_SLUGS = {
   ADMIN_FAQ: {
     VIEW: "view-admin-faq",
     MANAGE: "manage-admin-faq"
+  },
+  SUBSCRIPTION_PLANS: {
+    VIEW: "view-subscription-plans",
+    MANAGE: "manage-subscription-plans"
   }
 
 } as const;
