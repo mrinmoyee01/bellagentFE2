@@ -5,6 +5,7 @@ import type { JSX } from "react";
 import AuthMiddleware from "@/middleware/AuthMiddleware.tsx";
 import PermissionMiddleware from "@/middleware/PermissionMiddleware.tsx";
 import { ProfileCompletionCheck } from "@/middleware/ProfileCompletionCheck.tsx";
+import { SubscriptionCheck } from "@/middleware/SubscriptionCheck.tsx";
 import { SmartRedirect } from "@/components/SmartRedirect.tsx";
 import { lazyLoader } from "@/hocs/lazyLoader.tsx";
 import { DashboardMainOutlet } from "@/routes/outlets/DashboardOutlets/DashboardMainOutlet.tsx";
@@ -33,7 +34,9 @@ export const protectedRoutes: RouteObject[] = [
         element: (
             <AuthMiddleware requireAuth={true} redirectPath={pagePaths.auth.login}>
                 <ProfileCompletionCheck>
-                    <DashboardMainOutlet />
+                    <SubscriptionCheck>
+                        <DashboardMainOutlet />
+                    </SubscriptionCheck>
                 </ProfileCompletionCheck>
             </AuthMiddleware>
         ),

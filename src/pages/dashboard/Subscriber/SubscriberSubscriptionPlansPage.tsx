@@ -1,5 +1,4 @@
 import * as React from "react";
-
 import { MenuItem, Menu, Avatar, CircularProgress, Dialog, DialogTitle, DialogContent, DialogActions, IconButton } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 
@@ -9,14 +8,10 @@ import {
     useGetCreditsQuery,
     useGetAddonsCatalogQuery
 } from '@/store/api/subscriptionApi';
+import { useGetMeQuery } from '@/store/api/authApi';
 
 const Subscription = () => {
-    const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
-    const open = Boolean(anchorEl);
-    const userDropdownClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-        setAnchorEl(event.currentTarget);
-    };
-    const handleClose = () => setAnchorEl(null);
+    // Removed unused variables: anchorEl, open, userDropdownClick, handleClose
     // -----------------
     const [anchorEl1, setAnchorEl1] = React.useState<null | HTMLElement>(null);
     const open1 = Boolean(anchorEl1);
@@ -35,6 +30,7 @@ const Subscription = () => {
     const { data: plansCatalog, isLoading: isLoadingPlans, error: plansError } = useGetPlansCatalogQuery();
     const { data: credits, isLoading: isLoadingCredits, error: creditsError } = useGetCreditsQuery();
     const { data: addonsCatalog, isLoading: isLoadingAddons, error: addonsError } = useGetAddonsCatalogQuery({ activeOnly: true });
+    const { data: meData, isLoading: isLoadingMe, error: meError } = useGetMeQuery();
 
     // Helper functions
     const formatDate = (dateString: string) => {
@@ -46,6 +42,12 @@ const Subscription = () => {
         });
     };
 
+    const getInitials = (fullName: string) => {
+        if (!fullName) return '';
+        const names = fullName.split(' ');
+        return names.map(name => name.charAt(0).toUpperCase()).join('');
+    };
+
     // Helper function to get current plan details (available for future use)
     // const getCurrentPlanDetails = () => {
     //     if (!currentSubscription || !plansCatalog) return null;
@@ -53,7 +55,7 @@ const Subscription = () => {
     // };
 
     // Loading state
-    if (isLoadingSubscription || isLoadingPlans || isLoadingCredits || isLoadingAddons) {
+    if (isLoadingSubscription || isLoadingPlans || isLoadingCredits || isLoadingAddons || isLoadingMe) {
         return (
             <div className="flex justify-center items-center h-64">
                 <CircularProgress />
@@ -62,10 +64,10 @@ const Subscription = () => {
     }
 
     // Error state
-    if (subscriptionError || plansError || creditsError || addonsError) {
+    if (subscriptionError || plansError || creditsError || addonsError || meError) {
         return (
             <div className="flex justify-center items-center h-64">
-                <div className="text-red-500">Error loading subscription data. Please try again.</div>
+                <div className="text-red-500">Error loading data. Please try again.</div>
             </div>
         );
     }
@@ -76,28 +78,7 @@ const Subscription = () => {
                 {/* RIGHT PANEL */}
                 <div className="w-full max-h-screen overflow-auto px-8 py-6 bg-[#FBFAFF] dark:bg-transparent">
                     <div className="flex items-center border-b-1 border-b-gray-200 pb-5">
-                        <h2 className="text-gray-900 text-lg font-semibold pr-4">Account Settings</h2>
-                        <div className="ml-auto inline-flex items-start gap-2">
-                            <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200"
-                                onClick={userDropdownClick}
-                                aria-controls={open ? "basic-menu" : undefined}
-                                aria-haspopup="true"
-                                aria-expanded={open ? "true" : undefined}                            
-                            >
-                                <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
-                            </button>
-                            <Menu
-                                anchorEl={anchorEl}
-                                open={open}
-                                onClose={handleClose}
-                                anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-                                transformOrigin={{ vertical: "bottom", horizontal: "right" }}
-                            >
-                                <MenuItem>Menu - 1</MenuItem>
-                                <MenuItem>Menu - 2</MenuItem>
-                                <MenuItem>Menu - 3</MenuItem>
-                            </Menu>
-                        </div>
+                        
                     </div>
 
                     <div className="mt-4">
@@ -106,17 +87,23 @@ const Subscription = () => {
                             <div className="flex flex-col w-1/3 p-3 gap-6">
                                 <div className="wh-box flex flex-col items-center">
                                     <Avatar 
-                                        alt="J" 
-                                        src="/static/images/avatar/1.jpg"
+                                        alt={getInitials(meData?.data?.fullName || '')} 
+                                        src={meData?.data?.avatarUrl || "/static/images/avatar/1.jpg"}
                                         className="!w-36 !h-36 !bg-[#1EADEF] !text-[68px] font-semibold"
-                                    />
-                                    <h2 className="text-gray-900 dark:text-white text-[28px] leading-[36px] font-semibold text-center mt-2.5 first:mt-0">John Doe</h2>
-                                    <span className="text-gray-600 dark:text-gray-200 text-sm leading-[16px] text-center mt-1">john.doe@email.com</span>
+                                    >
+                                        {getInitials(meData?.data?.fullName || '')}
+                                    </Avatar>
+                                    <h2 className="text-gray-900 dark:text-white text-[28px] leading-[36px] font-semibold text-center mt-2.5 first:mt-0">
+                                        {meData?.data?.fullName || 'Loading...'}
+                                    </h2>
+                                    <span className="text-gray-600 dark:text-gray-200 text-sm leading-[16px] text-center mt-1">
+                                        {meData?.data?.email || 'Loading...'}
+                                    </span>
                                     <span className="text-gray-600 dark:text-gray-200 text-sm leading-[16px] text-center mt-5">
                                         {currentSubscription?.subscription.planName || 'Loading...'}
                                     </span>
                                     <span className="text-gray-600 text-sm bg-gray-100 rounded-[20px] px-3 py-2.5 mt-1">
-                                        Member Since - {currentSubscription?.subscription.window.start ? formatDate(currentSubscription.subscription.window.start) : 'Loading...'}
+                                        Started on - {meData?.data?.profile?.createdAt ? formatDate(meData.data.profile.createdAt) : 'Loading...'}
                                     </span>
                                 </div>
                                 <div className="wh-box flex flex-col items-start">
@@ -129,107 +116,123 @@ const Subscription = () => {
 
                             <div className="flex flex-col w-2/3 p-3 gap-6">
                                 
-                                <div className="wh-box">
-                                    <h3 className="text-gray-900 dark:text-white text-[18px] leading-[26px] font-semibold">My Current Plan</h3>
-                                    <div className="flex flex-wrap mt-3 gap-3 pb-3 border-b-1 border-b-black/20 dark:border-b-gray-700 mb-3">
-                                        <div className="inline-flex flex-wrap gap-3">
-                                            <span className="inline-flex items-center text-brand-600 text-md leading-[20px] font-semibold text-center bg-[#E5DDFF] rounded-[10px] px-3 py-1 min-h-[34px]">
-                                                {currentSubscription?.subscription.planName || 'Loading...'}
-                                            </span>
-                                            <span className="inline-flex items-center text-gray-600 text-sm bg-gray-100 rounded-[10px] px-3 py-1 min-h-[34px]">
-                                                Since - {currentSubscription?.subscription.window.start ? formatDate(currentSubscription.subscription.window.start) : 'Loading...'}
-                                            </span>
+                                {/* Only show My Current Plan if subscription exists */}
+                                {currentSubscription?.subscription && (
+                                    <div className="wh-box">
+                                        <div className="flex items-center justify-between">
+                                            <h3 className="text-gray-900 dark:text-white text-[18px] leading-[26px] font-semibold">My Current Plan</h3>
+                                            {currentSubscription.subscription.status && (
+                                                <span className={`inline-flex items-center text-sm font-semibold rounded-[10px] px-3 py-1 min-h-[34px] border ${
+                                                    currentSubscription.subscription.status === 'active' ? 'text-green-600 border-green-600 bg-transparent' :
+                                                    currentSubscription.subscription.status === 'trialing' ? 'text-blue-600 border-blue-600 bg-transparent' :
+                                                    currentSubscription.subscription.status === 'past_due' ? 'text-orange-600 border-orange-600 bg-transparent' :
+                                                    currentSubscription.subscription.status === 'canceled' ? 'text-red-600 border-red-600 bg-transparent' :
+                                                    'text-gray-600 border-gray-600 bg-transparent'
+                                                }`}>
+                                                    {currentSubscription.subscription.status.charAt(0).toUpperCase() + currentSubscription.subscription.status.slice(1)}
+                                                </span>
+                                            )}
                                         </div>
-                                        <div className="inline-flex flex-wrap gap-3 ml-auto">
-                                            <span className="inline-flex items-center text-gray-600 text-sm bg-gray-100 rounded-[10px] px-3 py-1 min-h-[34px]">
-                                                Expire On - {currentSubscription?.subscription.window.end ? formatDate(currentSubscription.subscription.window.end) : 'Loading...'}
-                                            </span>
-                                        </div>                                        
+                                        <div className="flex flex-wrap mt-3 gap-3 pb-3 border-b-1 border-b-black/20 dark:border-b-gray-700 mb-3">
+                                            <div className="inline-flex flex-wrap gap-3">
+                                                <span className="inline-flex items-center text-brand-600 text-md leading-[20px] font-semibold text-center bg-[#E5DDFF] rounded-[10px] px-3 py-1 min-h-[34px]">
+                                                    {currentSubscription.subscription.planName}
+                                                </span>
+                                                <span className="inline-flex items-center text-gray-600 text-sm bg-gray-100 rounded-[10px] px-3 py-1 min-h-[34px]">
+                                                    Started on - {formatDate(currentSubscription.subscription.window.start)}
+                                                </span>
+                                            </div>
+                                            <div className="inline-flex flex-wrap gap-3 ml-auto">
+                                                <span className="inline-flex items-center text-gray-600 text-sm bg-gray-100 rounded-[10px] px-3 py-1 min-h-[34px]">
+                                                    Expire On - {formatDate(currentSubscription.subscription.window.end)}
+                                                </span>
+                                            </div>                                        
+                                        </div>
+                                        <div className="flex flex-wrap py-1 -m-2 text-md leading-[18px] text-gray-600 dark:text-gray-200">
+                                            <div className="flex items-start gap-3 p-2 w-[70%] [&:nth-child(2n)]:w-[30%]">
+                                                <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto"/>
+                                                <div className="inline-flex items-center flex-wrap gap-3">
+                                                    {currentSubscription.subscription.limits.agentLimit} Premium AI Agent{currentSubscription.subscription.limits.agentLimit > 1 ? 's' : ''}
+                                                    <button className="inline-flex items-center gap-1 w-auto h-7 pl-2 pr-1 py-1 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-800 dark:text-white focus:border-blue-500 text-sm self-center cursor-pointer" onClick={handleClick1}>Select {currentSubscription.subscription.limits.agentLimit} agent{currentSubscription.subscription.limits.agentLimit > 1 ? 's' : ''} <img src="/images/icons/down-arrow.svg" alt="" className="h-5 w-auto"/>
+                                                    </button>
+                                                    <Menu anchorEl={anchorEl1} open={open1} onClose={handleClose1}>
+                                                        <MenuItem>
+                                                            <label className="relative pl-6 text-gray-700 dark:text-white text-sm font-medium">
+                                                                <input type="checkbox" className="opacity-0 absolute top-0 left-0 peer" />
+                                                                <span className="block w-4 h-4 rounded-sm border border-gray-300 absolute top-0.5 left-0 peer-checked:bg-[var(--brand-700)] 
+                                                                
+                                                                before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"></span> Inbound Lead Qualifier
+                                                            </label>
+                                                        </MenuItem>
+                                                        <MenuItem>
+                                                            <label className="relative pl-6 text-gray-700 dark:text-white text-sm font-medium">
+                                                                <input type="checkbox" className="opacity-0 absolute top-0 left-0 peer" />
+                                                                <span className="block w-4 h-4 rounded-sm border border-gray-300 absolute top-0.5 left-0 peer-checked:bg-[var(--brand-700)] 
+                                                                
+                                                                before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"></span> Outbound Prospecting Agent
+                                                            </label>
+                                                        </MenuItem>                                                    
+                                                        <MenuItem>
+                                                            <label className="relative pl-6 text-gray-700 dark:text-white text-sm font-medium">
+                                                                <input type="checkbox" className="opacity-0 absolute top-0 left-0 peer" />
+                                                                <span className="block w-4 h-4 rounded-sm border border-gray-300 absolute top-0.5 left-0 peer-checked:bg-[var(--brand-700)] 
+                                                                
+                                                                before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"></span> LinkedIn Lead Researcher
+                                                            </label>
+                                                        </MenuItem>                                                    
+                                                        <MenuItem>
+                                                            <label className="relative pl-6 text-gray-700 dark:text-white text-sm font-medium">
+                                                                <input type="checkbox" className="opacity-0 absolute top-0 left-0 peer" />
+                                                                <span className="block w-4 h-4 rounded-sm border border-gray-300 absolute top-0.5 left-0 peer-checked:bg-[var(--brand-700)] 
+                                                                
+                                                                before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"></span> Lifecycle Nurture Agent for Post-Signup Email Automation
+                                                            </label>
+                                                        </MenuItem>                                                   
+                                                        <MenuItem>
+                                                            <label className="relative pl-6 text-gray-700 dark:text-white text-sm font-medium">
+                                                                <input type="checkbox" className="opacity-0 absolute top-0 left-0 peer" />
+                                                                <span className="block w-4 h-4 rounded-sm border border-gray-300 absolute top-0.5 left-0 peer-checked:bg-[var(--brand-700)] 
+                                                                
+                                                                before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"></span> Intercom Auto-Responder for AI-Driven Customer Support
+                                                            </label>
+                                                        </MenuItem>
+                                                    </Menu>
+                                                </div>
+                                            </div>
+                                            <div className="flex items-start gap-3 p-2 w-[70%] [&:nth-child(2n)]:w-[30%]">
+                                                <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto"/>
+                                                <div className="inline-flex flex-wrap">Access Integrations</div>
+                                            </div>
+                                            <div className="flex items-start gap-3 p-2 w-[70%] [&:nth-child(2n)]:w-[30%]">
+                                                <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto"/>
+                                                <div className="inline-flex flex-wrap">
+                                                    {currentSubscription.subscription.limits.creditsLimit?.toLocaleString() || credits?.limit?.toLocaleString() || '0'} Credits (Tasks ran)
+                                                </div>
+                                            </div>
+                                            <div className="flex items-start gap-3 p-2 w-[70%] [&:nth-child(2n)]:w-[30%]">
+                                                <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto"/>
+                                                <div className="inline-flex flex-wrap">Basic support</div>
+                                            </div>
+                                            <div className="flex items-start gap-3 p-2 w-[70%] [&:nth-child(2n)]:w-[30%]">
+                                                <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto"/>
+                                                <div className="inline-flex flex-wrap">
+                                                    {currentSubscription.subscription.limits.templateLimit || 'Unlimited'} Knowledge Templates
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="flex flex-wrap justify-between mt-3 gap-3 pt-3 border-t-1 border-t-black/20 dark:border-t-gray-700">
+                                            <button 
+                                                className="py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none"
+                                                onClick={handleOpenAddonsModal}
+                                            >
+                                                Addon services
+                                            </button>
+                                            <button className="py-2 px-3 min-h-11 text-[#FF1A1A] font-semibold rounded-[8px] border-1 border-[#FF1A1A] hover:text-white hover:bg-[#FF1A1A] shadow-[0px_1px_2px_0px_rgba(255,26,26,1)] transition cursor-pointer outline-none">
+                                                {currentSubscription.subscription.upcoming.cancelAtPeriodEnd ? 'Reactivate Subscription' : 'Stop Subscription'}
+                                            </button>
+                                        </div>                                    
                                     </div>
-                                    <div className="flex flex-wrap py-1 -m-2 text-md leading-[18px] text-gray-600 dark:text-gray-200">
-                                        <div className="flex items-start gap-3 p-2 w-[70%] [&:nth-child(2n)]:w-[30%]">
-                                            <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto"/>
-                                            <div className="inline-flex items-center flex-wrap gap-3">
-                                                {currentSubscription?.subscription.limits.agentLimit || 0} Premium AI Agent{(currentSubscription?.subscription.limits.agentLimit || 0) > 1 ? 's' : ''}
-                                                <button className="inline-flex items-center gap-1 w-auto h-7 pl-2 pr-1 py-1 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-800 dark:text-white focus:border-blue-500 text-sm self-center cursor-pointer" onClick={handleClick1}>Select {currentSubscription?.subscription.limits.agentLimit || 0} agent{(currentSubscription?.subscription.limits.agentLimit || 0) > 1 ? 's' : ''} <img src="/images/icons/down-arrow.svg" alt="" className="h-5 w-auto"/>
-                                                </button>
-                                                <Menu anchorEl={anchorEl1} open={open1} onClose={handleClose1}>
-                                                    <MenuItem>
-                                                        <label className="relative pl-6 text-gray-700 dark:text-white text-sm font-medium">
-                                                            <input type="checkbox" className="opacity-0 absolute top-0 left-0 peer" />
-                                                            <span className="block w-4 h-4 rounded-sm border border-gray-300 absolute top-0.5 left-0 peer-checked:bg-[var(--brand-700)] 
-                                                            
-                                                            before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"></span> Inbound Lead Qualifier
-                                                        </label>
-                                                    </MenuItem>
-                                                    <MenuItem>
-                                                        <label className="relative pl-6 text-gray-700 dark:text-white text-sm font-medium">
-                                                            <input type="checkbox" className="opacity-0 absolute top-0 left-0 peer" />
-                                                            <span className="block w-4 h-4 rounded-sm border border-gray-300 absolute top-0.5 left-0 peer-checked:bg-[var(--brand-700)] 
-                                                            
-                                                            before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"></span> Outbound Prospecting Agent
-                                                        </label>
-                                                    </MenuItem>                                                    
-                                                    <MenuItem>
-                                                        <label className="relative pl-6 text-gray-700 dark:text-white text-sm font-medium">
-                                                            <input type="checkbox" className="opacity-0 absolute top-0 left-0 peer" />
-                                                            <span className="block w-4 h-4 rounded-sm border border-gray-300 absolute top-0.5 left-0 peer-checked:bg-[var(--brand-700)] 
-                                                            
-                                                            before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"></span> LinkedIn Lead Researcher
-                                                        </label>
-                                                    </MenuItem>                                                    
-                                                    <MenuItem>
-                                                        <label className="relative pl-6 text-gray-700 dark:text-white text-sm font-medium">
-                                                            <input type="checkbox" className="opacity-0 absolute top-0 left-0 peer" />
-                                                            <span className="block w-4 h-4 rounded-sm border border-gray-300 absolute top-0.5 left-0 peer-checked:bg-[var(--brand-700)] 
-                                                            
-                                                            before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"></span> Lifecycle Nurture Agent for Post-Signup Email Automation
-                                                        </label>
-                                                    </MenuItem>                                                   
-                                                    <MenuItem>
-                                                        <label className="relative pl-6 text-gray-700 dark:text-white text-sm font-medium">
-                                                            <input type="checkbox" className="opacity-0 absolute top-0 left-0 peer" />
-                                                            <span className="block w-4 h-4 rounded-sm border border-gray-300 absolute top-0.5 left-0 peer-checked:bg-[var(--brand-700)] 
-                                                            
-                                                            before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"></span> Intercom Auto-Responder for AI-Driven Customer Support
-                                                        </label>
-                                                    </MenuItem>
-                                                </Menu>
-                                            </div>
-                                        </div>
-                                        <div className="flex items-start gap-3 p-2 w-[70%] [&:nth-child(2n)]:w-[30%]">
-                                            <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto"/>
-                                            <div className="inline-flex flex-wrap">Access Integrations</div>
-                                        </div>
-                                        <div className="flex items-start gap-3 p-2 w-[70%] [&:nth-child(2n)]:w-[30%]">
-                                            <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto"/>
-                                            <div className="inline-flex flex-wrap">
-                                                {currentSubscription?.subscription.limits.creditsLimit?.toLocaleString() || credits?.limit?.toLocaleString() || '0'} Credits (Tasks ran)
-                                            </div>
-                                        </div>
-                                        <div className="flex items-start gap-3 p-2 w-[70%] [&:nth-child(2n)]:w-[30%]">
-                                            <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto"/>
-                                            <div className="inline-flex flex-wrap">Basic support</div>
-                                        </div>
-                                        <div className="flex items-start gap-3 p-2 w-[70%] [&:nth-child(2n)]:w-[30%]">
-                                            <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto"/>
-                                            <div className="inline-flex flex-wrap">
-                                                {currentSubscription?.subscription.limits.templateLimit || 'Unlimited'} Knowledge Templates
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="flex flex-wrap justify-between mt-3 gap-3 pt-3 border-t-1 border-t-black/20 dark:border-t-gray-700">
-                                        <button 
-                                            className="py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none"
-                                            onClick={handleOpenAddonsModal}
-                                        >
-                                            Addon services
-                                        </button>
-                                        <button className="py-2 px-3 min-h-11 text-[#FF1A1A] font-semibold rounded-[8px] border-1 border-[#FF1A1A] hover:text-white hover:bg-[#FF1A1A] shadow-[0px_1px_2px_0px_rgba(255,26,26,1)] transition cursor-pointer outline-none">
-                                            {currentSubscription?.subscription.upcoming.cancelAtPeriodEnd ? 'Reactivate Subscription' : 'Stop Subscription'}
-                                        </button>
-                                    </div>                                    
-                                </div>
+                                )}
 
                                 {/* Dynamic Plans Catalog */}
                                 {plansCatalog?.filter(plan => plan.key !== currentSubscription?.subscription.planKey).map((plan) => {

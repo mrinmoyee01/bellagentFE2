@@ -16,7 +16,8 @@ import { performLogout } from "@/store/authHelpers";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import AddonsModal from "@/components/billing/AddonsModal";
-import { type iUsageSummary } from "@/store/api/subscriptionApi";
+import UpgradeModal from "@/components/modals/UpgradeModal";
+import { useGetCurrentSubscriptionQuery, useGetPlansCatalogQuery } from "@/store/api/subscriptionApi";
 
 
 interface UnifiedDashboardLayoutProps {
@@ -32,18 +33,72 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
     const user = useSelector((state: RootState) => state.auth.user);
     const { hasPermission, hasAnyPermission } = usePermissions();
     const [showAddons, setShowAddons] = useState(false);
+    const [showUpgradeModal, setShowUpgradeModal] = useState(false);
 
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
     const [searchQuery, setSearchQuery] = useState("");
 
-    let usage: iUsageSummary | null = { credits: { max: 400, used: 200, remaining: 200 } }, usageFetching = false
-    /* const { data: usage, isFetching: usageFetching } = useGetUsageQuery(undefined, {
-        refetchOnMountOrArgChange: true,
-    }); */
+    // Get current subscription and plans catalog
+    const { data: currentSubscription, isLoading: subscriptionLoading } = useGetCurrentSubscriptionQuery();
+    const { data: plansCatalog, isLoading: plansLoading } = useGetPlansCatalogQuery();
 
-    const used = usage?.credits?.used ?? 0;
-    const limit = usage?.credits?.max ?? 0;
+    // Get credit usage from subscription data
+    const used = currentSubscription?.subscription?.usage?.creditsUsed ?? 0;
+    const limit = currentSubscription?.subscription?.limits?.creditsLimit ?? 0;
     const percent = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
+    const usageFetching = subscriptionLoading;
+
+    // Find current and next upgrade plan based on current subscription
+    const currentPlan = useMemo(() => {
+        if (!currentSubscription?.subscription || !plansCatalog) return null;
+        const currentPlanKey = currentSubscription.subscription.planKey;
+        return plansCatalog.find(plan => plan.key === currentPlanKey) || null;
+    }, [currentSubscription, plansCatalog]);
+
+    const nextUpgradePlan = useMemo(() => {
+        if (!currentPlan || !plansCatalog || !currentSubscription?.subscription) return null;
+
+        const subscriptionStatus = currentSubscription.subscription.status;
+
+        // Special case: If subscription status is "trialing", upgrade to the same plan (convert trial to paid)
+        if (subscriptionStatus === 'trialing') {
+            return currentPlan; // Same plan, just converting from trial to paid
+        }
+
+        // If subscription status is "active", find next higher plan for upgrade  
+        if (subscriptionStatus === 'active') {
+            // Find the next plan with higher sortOrder
+            const availablePlans = plansCatalog
+                .filter(plan => plan.isActive && plan.sortOrder > currentPlan.sortOrder)
+                .sort((a, b) => a.sortOrder - b.sortOrder);
+            
+            return availablePlans[0] || null;
+        }
+
+        // For all other statuses (past_due, canceled, etc.), upgrade to current plan
+        return currentPlan;
+    }, [currentPlan, plansCatalog, currentSubscription]);
+
+    const handleUpgradeClick = () => {
+        if (nextUpgradePlan) {
+            setShowUpgradeModal(true);
+        }
+    };
+
+    const handleUpgradeModalClose = () => {
+        setShowUpgradeModal(false);
+    };
+
+    const handleUpgradeCancel = () => {
+        setShowUpgradeModal(false);
+    };
+
+    const handleUpgradeUpdate = () => {
+        // TODO: Implement upgrade logic here
+        console.log('Upgrade to plan:', nextUpgradePlan?.key);
+        setShowUpgradeModal(false);
+        // This is where you would call the subscription update API
+    };
 
     const filteredMenuList = useMemo(() => {
         return unifiedMenuList.filter((menuItem) => {
@@ -252,10 +307,14 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                                 <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">
                                     {usageFetching ? 'Updating…' : `${used.toLocaleString()} / ${limit.toLocaleString()}`}
                                 </span>
-                                {/* Upgrade Button - Show only if user has permission */}
-                                {hasPermission(PERMISSION_SLUGS.CREDITS.MANAGE) && (
-                                    <button className="w-full py-2 px-3 mt-4 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">
-                                        Upgrade
+                                {/* Upgrade Button - Show only if user has permission and next plan exists */}
+                                {hasPermission(PERMISSION_SLUGS.CREDITS.MANAGE) && nextUpgradePlan && (
+                                    <button 
+                                        onClick={handleUpgradeClick}
+                                        disabled={subscriptionLoading || plansLoading}
+                                        className="w-full py-2 px-3 mt-4 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                                    >
+                                        {subscriptionLoading || plansLoading ? 'Loading...' : 'Upgrade'}
                                     </button>
                                 )}
                             </div>
@@ -339,6 +398,14 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                 {children}
             </main>
             <AddonsModal open={showAddons} onClose={() => setShowAddons(false)} />
+            <UpgradeModal
+                open={showUpgradeModal}
+                onClose={handleUpgradeModalClose}
+                currentPlan={currentPlan}
+                nextPlan={nextUpgradePlan}
+                onUpdate={handleUpgradeUpdate}
+                onCancel={handleUpgradeCancel}
+            />
         </div>
     );
 };

@@ -62,7 +62,7 @@ export interface CurrentSubscriptionResponse {
         id: string;
         planKey: string;
         planName: string;
-        status: "active" | "canceled" | "past_due";
+        status: "active" | "canceled" | "past_due" | "trialing";
         window: {
             start: string;
             end: string;
@@ -262,6 +262,23 @@ export const subscriptionApi = apiSlice.injectEndpoints({
             providesTags: ["Subscription"],
         }),
 
+        // ✅ Call checkout resolve API with success/cancel URLs when subscription is null
+        checkoutBlank: builder.mutation<CheckoutResolveResponse, void>({
+            query: () => ({
+                url: "/subscription/checkout/resolve",
+                method: "POST",
+                body: {
+                    successUrl: "https://app-staging.bellagent.ai/dashboard/billing/success",
+                    cancelUrl: "https://app-staging.bellagent.ai/dashboard/billing/cancel"
+                },
+            }),
+            transformResponse: (response: ApiResponse<CheckoutResolveResponse>) => {
+                if (!response.success) throw new Error(response.message);
+                return response.data;
+            },
+            invalidatesTags: ["Subscription"],
+        }),
+
         // ✅ Get add-ons catalog with active only filter
         getAddonsCatalog: builder.query<AddonCatalogItem[], { activeOnly?: boolean }>({
             query: (params = {}) => ({
@@ -315,6 +332,7 @@ export const {
     useGetSubscriptionQuery, 
     useCheckoutResolveMutation,
     useGetCurrentSubscriptionQuery,
+    useCheckoutBlankMutation,
     useGetAddonsCatalogQuery,
     useGetPlansCatalogQuery,
     useGetCreditsQuery
