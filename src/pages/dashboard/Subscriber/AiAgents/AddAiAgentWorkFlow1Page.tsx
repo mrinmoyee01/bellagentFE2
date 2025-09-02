@@ -732,17 +732,54 @@ const AddAiAgentWorkFlow1Page = () => {
             />
 
             <AutomateCrmDialog
-                options={allIntegrationChannels
-                    .filter((ac) => !!["hubspot", "salesforce", "zoho-crm"].includes(ac.key))
-                    .map((ch) => ({
-                        id: ch.id,
-                        value: ch.key,
-                        label: ch.name,
-                        img: typeof ch.logoUri === "string" ? ch.logoUri : "",
-                    }))}
+                options={[
+                    ...allIntegrationChannels
+                        .filter((ac) => !!["hubspot", "salesforce", "zoho-crm"].includes(ac.key))
+                        .map((ch) => ({
+                            id: ch.id,
+                            value: ch.key,
+                            label: ch.name,
+                            img: typeof ch.logoUri === "string" ? ch.logoUri : "",
+                        })),
+                ]}
                 open={dialogStates.crm}
                 onClose={() => setDialogStates((d) => ({ ...d, crm: false }))}
                 onSubmit={async (crmId) => {
+                    if (crmId === "no-crm") {
+                        try {
+                            const nodePayload = {
+                                templateId,
+                                agentId: id!,
+                                nodeOrder: 3,
+                                isActive: true,
+                                nodeCatalogKey: "crm_sync",
+                                config: {
+                                    active: undefined as any,
+                                    selectedCRM: "no-crm",
+                                    nodeData: {
+                                        selectedCRM: "no-crm",
+                                        completedModal: ["mapCrmData"],
+                                        completedNodeId: 3,
+                                        active: undefined as any,
+                                    },
+                                },
+                            };
+                            const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "crm_sync");
+                            if (existing) {
+                                await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                            } else {
+                                await createAgentNode(nodePayload).unwrap();
+                            }
+                            await getAllNodes().unwrap();
+                            setSelectedCRM("no-crm");
+                            handleDialogSubmit("crm");
+                            handleDialogSubmit("mapCrmData");
+                        } catch (err) {
+                            console.error("Failed to proceed with No CRM:", err);
+                        }
+                        return;
+                    }
+
                     handleDialogSubmit("crm");
                     await integrationApp.integration(crmId).open({
                         onClose: async () => {

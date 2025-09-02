@@ -1118,17 +1118,57 @@ const AddAiAgentWorkFlow3Page = () => {
             )}
 
             <AutomateCrmDialog
-                options={allIntegrationChannels
-                    .filter((ac) => !!["hubspot", "salesforce", "zoho-crm"].includes(ac.key))
-                    .map((ch) => ({
-                        id: ch.id,
-                        value: ch.key,
-                        label: ch.name,
-                        img: typeof ch.logoUri === "string" ? ch.logoUri : "",
-                    }))}
+                options={[
+                    ...allIntegrationChannels
+                        .filter((ac) => !!["hubspot", "salesforce", "zoho-crm"].includes(ac.key))
+                        .map((ch) => ({
+                            id: ch.id,
+                            value: ch.key,
+                            label: ch.name,
+                            img: typeof ch.logoUri === "string" ? ch.logoUri : "",
+                        })),
+                ]}
                 open={modal.type === ALL_MODAL_TYPES.SYNC_CRM}
                 onClose={() => setModal({})}
                 onSubmit={async (crmId) => {
+                    // Handle special case for no CRM selected
+                    if (crmId === "no-crm") {
+                        try {
+                            const nodePayload = {
+                                templateId,
+                                agentId: id!,
+                                nodeOrder: 4,
+                                isActive: true,
+                                nodeCatalogKey: "template_3_sync_to_crm",
+                                config: {
+                                    flowRunId,
+                                    enrichedCompaniesFromAi: enrichedCompaniesFromAi.enriched_companies,
+                                    isRunTimeProcess: true,
+                                    crm: "no-crm",
+                                    profileType: dataType,
+                                    nodeData: {
+                                        completedModal: [ALL_MODAL_TYPES.MAP_WITH_CRM, ALL_MODAL_TYPES.SYNC_CRM],
+                                        completedNodeId: 4,
+                                    },
+                                },
+                            } as const;
+
+                            const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_sync_to_crm");
+                            if (existing) {
+                                await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                            } else {
+                                await createAgentNode(nodePayload).unwrap();
+                            }
+                            await getAllNodes().unwrap();
+                            setCompletedModals((prev) => ({ ...prev, MAP_WITH_CRM: true, SYNC_CRM: true }));
+                            setModal({});
+                        } catch (err) {
+                            console.error("Failed to save no-crm selection:", err);
+                        }
+                        return;
+                    }
+
+                    // Default flow for real CRMs
                     setModal({});
                     await integrationApp.integration(crmId).open({
                         onClose: async () => {
