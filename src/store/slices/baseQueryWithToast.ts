@@ -86,11 +86,13 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 			const status = (res.error as any)?.status;
 			const code = (res.error as any)?.data?.status; // e.g. 'TOKEN_EXPIRED'
 			if (status === 401 || code === "TOKEN_EXPIRED") {
-				const newToken = await refreshTokens(baseUrl, api);
-				if (newToken) {
-					// retry original request with fresh token
-					return await rawBase(args as any, api, extraOptions);
-				}
+				try {
+					const newToken = await refreshTokens(baseUrl, api);
+					if (newToken) {
+						// retry original request with fresh token
+						return await rawBase(realArgs as any, api, extraOptions);
+					}
+				} catch {}
 			}
 
 			const err = res.error as FetchBaseQueryError & { data?: any };
@@ -115,6 +117,7 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 					await cookieStorage.removeItem("auth");
 					localStorage.removeItem("bellagent_token");
 					localStorage.removeItem("bellagent_user");
+					localStorage.removeItem("bellagent_refresh_token");
 					localStorage.removeItem("persist:auth");
 					localStorage.removeItem("persist:root"); // Sometimes redux-persist uses this
 
