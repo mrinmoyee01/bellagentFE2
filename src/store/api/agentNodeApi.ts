@@ -1,184 +1,217 @@
 import { apiSlice } from "@/store/slices/apiSlice";
 import type { ApiResponse } from "@/types";
 import { API_AGENT_NODE_PATHS } from "@/configs/endpoints";
-import type { iAgentNode, iCreateAgentNodeRequest, iEnrichedCompany, iFlowNodeRunData, iFlowNodeRunResponse, iUpdateAgentNodeRequest } from "@/types/agentNodeTypes";
+import type {
+	iAgentNode,
+	iCreateAgentNodeRequest,
+	iEnrichedCompany,
+	iFlowNodeRunData,
+	iFlowNodeRunResponse,
+	iUpdateAgentNodeRequest,
+} from "@/types/agentNodeTypes";
 
 export const agentNodeApi = apiSlice.injectEndpoints({
-    endpoints: (builder) => ({
-        // 1️⃣ Fetch all agent nodes
-        getAgentNodes: builder.query<iAgentNode[], void>({
-            query: () => ({
-                url: API_AGENT_NODE_PATHS.GET_ALL.path,
-                method: API_AGENT_NODE_PATHS.GET_ALL.method,
-            }),
-            transformResponse: (res: ApiResponse<iAgentNode[]>) => {
-                if (!res.success) throw new Error(res.message);
-                return res.data;
-            },
-            providesTags: ["AgentNode"],
-        }),
+	endpoints: (builder) => ({
+		// 1️⃣ Fetch all agent nodes
+		getAgentNodes: builder.query<iAgentNode[], void>({
+			query: () => ({
+				url: API_AGENT_NODE_PATHS.GET_ALL.path,
+				method: API_AGENT_NODE_PATHS.GET_ALL.method,
+			}),
+			transformResponse: (res: ApiResponse<iAgentNode[]>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+			providesTags: ["AgentNode"],
+		}),
 
-        // 2️⃣ Fetch a single agent node by ID
-        getAgentNode: builder.query<iAgentNode, string>({
-            query: (id) => ({
-                url: API_AGENT_NODE_PATHS.GET_ONE(id).path,
-                method: API_AGENT_NODE_PATHS.GET_ONE(id).method,
-            }),
-            transformResponse: (res: ApiResponse<iAgentNode>) => {
-                if (!res.success) throw new Error(res.message);
-                return res.data;
-            },
-            providesTags: (_res, _err, id) => [{ type: "AgentNode" as const, id }],
-        }),
+		// 2️⃣ Fetch a single agent node by ID
+		getAgentNode: builder.query<iAgentNode, string>({
+			query: (id) => ({
+				url: API_AGENT_NODE_PATHS.GET_ONE(id).path,
+				method: API_AGENT_NODE_PATHS.GET_ONE(id).method,
+			}),
+			transformResponse: (res: ApiResponse<iAgentNode>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+			providesTags: (_res, _err, id) => [{ type: "AgentNode" as const, id }],
+		}),
 
-        // 3️⃣ Create agent node
-        createAgentNode: builder.mutation<iAgentNode, iCreateAgentNodeRequest>({
-            query: (body) => ({
-                url: API_AGENT_NODE_PATHS.CREATE.path,
-                method: API_AGENT_NODE_PATHS.CREATE.method,
-                body,
-                skipToast: true
-            }),
-            transformResponse: (res: ApiResponse<iAgentNode>) => {
-                if (!res.success) throw new Error(res.message);
-                return res.data;
-            },
-            invalidatesTags: ["AgentNode"],
-        }),
+		// 3️⃣ Create agent node
+		createAgentNode: builder.mutation<iAgentNode, iCreateAgentNodeRequest>({
+			query: (body) => ({
+				url: API_AGENT_NODE_PATHS.CREATE.path,
+				method: API_AGENT_NODE_PATHS.CREATE.method,
+				body,
+				skipToast: true,
+			}),
+			transformResponse: (res: ApiResponse<iAgentNode>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+			invalidatesTags: ["AgentNode"],
+		}),
 
-        // 4️⃣ Update agent node
-        updateAgentNode: builder.mutation<iAgentNode, { id: string; changes: iUpdateAgentNodeRequest }>({
-            query: ({ id, changes }) => ({
-                url: API_AGENT_NODE_PATHS.UPDATE(id).path,
-                method: API_AGENT_NODE_PATHS.UPDATE(id).method,
-                body: changes,
-                skipToast: true,
-            }),
-            transformResponse: (res: ApiResponse<iAgentNode>) => {
-                if (!res.success) throw new Error(res.message);
-                return res.data;
-            },
-            invalidatesTags: (_res, _err, { id }) => [{ type: "AgentNode" as const, id }],
-        }),
+		// 4️⃣ Update agent node
+		updateAgentNode: builder.mutation<iAgentNode, { id: string; changes: iUpdateAgentNodeRequest }>({
+			query: ({ id, changes }) => ({
+				url: API_AGENT_NODE_PATHS.UPDATE(id).path,
+				method: API_AGENT_NODE_PATHS.UPDATE(id).method,
+				body: changes,
+				skipToast: true,
+			}),
+			transformResponse: (res: ApiResponse<iAgentNode>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+			invalidatesTags: (_res, _err, { id }) => [{ type: "AgentNode" as const, id }],
+		}),
 
-        // 5️⃣ Delete agent node
-        deleteAgentNode: builder.mutation<void, string>({
-            query: (id) => ({
-                url: API_AGENT_NODE_PATHS.DELETE(id).path,
-                method: API_AGENT_NODE_PATHS.DELETE(id).method,
-            }),
-            transformResponse: (res: ApiResponse<null>) => {
-                if (!res.success) throw new Error(res.message);
-            },
-            invalidatesTags: (_res, _err, id) => [{ type: "AgentNode" as const, id }],
-        }),
+		// 5️⃣ Delete agent node
+		deleteAgentNode: builder.mutation<void, string>({
+			query: (id) => ({
+				url: API_AGENT_NODE_PATHS.DELETE(id).path,
+				method: API_AGENT_NODE_PATHS.DELETE(id).method,
+			}),
+			transformResponse: (res: ApiResponse<null>) => {
+				if (!res.success) throw new Error(res.message);
+			},
+			invalidatesTags: (_res, _err, id) => [{ type: "AgentNode" as const, id }],
+		}),
 
-        getEnrichedCompaniesForAgent: builder.query<iEnrichedCompany[], string>({
-            query: (agentId) => ({
-                url: API_AGENT_NODE_PATHS.GET_ENRICHED_COMPANIES(agentId).path,
-                method: API_AGENT_NODE_PATHS.GET_ENRICHED_COMPANIES(agentId).method,
-            }),
-            transformResponse: (res: ApiResponse<iEnrichedCompany[]>) => {
-                if (!res.success) throw new Error(res.message);
-                return res.data;
-            },
-            providesTags: (_res, _err, agentId) => [{ type: "AgentNode" as const, id: agentId }],
-        }),
+		getEnrichedCompaniesForAgent: builder.query<iEnrichedCompany[], string>({
+			query: (agentId) => ({
+				url: API_AGENT_NODE_PATHS.GET_ENRICHED_COMPANIES(agentId).path,
+				method: API_AGENT_NODE_PATHS.GET_ENRICHED_COMPANIES(agentId).method,
+			}),
+			transformResponse: (res: ApiResponse<iEnrichedCompany[]>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+			providesTags: (_res, _err, agentId) => [{ type: "AgentNode" as const, id: agentId }],
+		}),
 
-        // 6️⃣ Fetch CRM‐sync nodes for a given agent
-        getCrmSyncNodesByAgent: builder.query<iAgentNode[], string>({
-            query: (agentId) => ({
-                url: API_AGENT_NODE_PATHS.GET_CRM_SYNC_NODES_BY_AGENT(agentId).path,
-                method: API_AGENT_NODE_PATHS.GET_CRM_SYNC_NODES_BY_AGENT(agentId).method,
-            }),
-            transformResponse: (res: ApiResponse<iAgentNode[]>) => {
-                if (!res.success) throw new Error(res.message);
-                return res.data;
-            },
-            providesTags: (_res, _err, agentId) => [
-                { type: "AgentNode" as const, id: agentId },
-            ],
-        }),
+		// 6️⃣ Fetch CRM‐sync nodes for a given agent
+		getCrmSyncNodesByAgent: builder.query<iAgentNode[], string>({
+			query: (agentId) => ({
+				url: API_AGENT_NODE_PATHS.GET_CRM_SYNC_NODES_BY_AGENT(agentId).path,
+				method: API_AGENT_NODE_PATHS.GET_CRM_SYNC_NODES_BY_AGENT(agentId).method,
+			}),
+			transformResponse: (res: ApiResponse<iAgentNode[]>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+			providesTags: (_res, _err, agentId) => [{ type: "AgentNode" as const, id: agentId }],
+		}),
 
-        // 7️⃣ Fetch enriched companies for a specific CRM‐sync agent‐node
-        getEnrichedCompaniesForAgentNode: builder.query<iEnrichedCompany[], string>({
-            query: (agentNodeId) => ({
-                url: API_AGENT_NODE_PATHS.GET_ENRICHED_COMPANIES(agentNodeId).path,
-                method: API_AGENT_NODE_PATHS.GET_ENRICHED_COMPANIES(agentNodeId).method,
-            }),
-            transformResponse: (res: ApiResponse<iEnrichedCompany[]>) => {
-                if (!res.success) throw new Error(res.message);
-                return res.data;
-            },
-            providesTags: (_res, _err, agentNodeId) => [
-                { type: "AgentNode" as const, id: agentNodeId },
-            ],
-        }),
+		// 7️⃣ Fetch enriched companies for a specific CRM‐sync agent‐node
+		getEnrichedCompaniesForAgentNode: builder.query<iEnrichedCompany[], string>({
+			query: (agentNodeId) => ({
+				url: API_AGENT_NODE_PATHS.GET_ENRICHED_COMPANIES(agentNodeId).path,
+				method: API_AGENT_NODE_PATHS.GET_ENRICHED_COMPANIES(agentNodeId).method,
+			}),
+			transformResponse: (res: ApiResponse<iEnrichedCompany[]>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+			providesTags: (_res, _err, agentNodeId) => [{ type: "AgentNode" as const, id: agentNodeId }],
+		}),
 
-        checkFlowNodeRunStatus: builder.query<iFlowNodeRunResponse, string>({
-            query: (nodeRunId) => ({
-                url: API_AGENT_NODE_PATHS.CHECK_NODE_RUN_STATUS(nodeRunId).path,
-                method: API_AGENT_NODE_PATHS.CHECK_NODE_RUN_STATUS(nodeRunId).method,
-            }),
-            // Enable polling
-            keepUnusedDataFor: 0, // Don't cache the data
-            providesTags: (_res, _err, nodeRunId) => [
-                { type: "AgentNode" as const, id: nodeRunId },
-            ],
-        }),
+		checkFlowNodeRunStatus: builder.query<iFlowNodeRunResponse, string>({
+			query: (nodeRunId) => ({
+				url: API_AGENT_NODE_PATHS.CHECK_NODE_RUN_STATUS(nodeRunId).path,
+				method: API_AGENT_NODE_PATHS.CHECK_NODE_RUN_STATUS(nodeRunId).method,
+			}),
+			// Enable polling
+			keepUnusedDataFor: 0, // Don't cache the data
+			providesTags: (_res, _err, nodeRunId) => [{ type: "AgentNode" as const, id: nodeRunId }],
+		}),
 
-        getAllNodesForAgent: builder.query<iAgentNode[], string>({
-            query: (agentId) => ({
-                url: API_AGENT_NODE_PATHS.GET_NODES_BY_AGENT(agentId).path,
-                method: API_AGENT_NODE_PATHS.GET_NODES_BY_AGENT(agentId).method,
-            }),
-            transformResponse: (res: ApiResponse<iAgentNode[]>) => {
-                if (!res.success) throw new Error(res.message);
-                return res.data;
-            },
-            providesTags: (_res, _err, agentId) => [{ type: "AgentNode" as const, id: agentId }],
-        }),
+		getAllNodesForAgent: builder.query<iAgentNode[], string>({
+			query: (agentId) => ({
+				url: API_AGENT_NODE_PATHS.GET_NODES_BY_AGENT(agentId).path,
+				method: API_AGENT_NODE_PATHS.GET_NODES_BY_AGENT(agentId).method,
+			}),
+			transformResponse: (res: ApiResponse<iAgentNode[]>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+			providesTags: (_res, _err, agentId) => [{ type: "AgentNode" as const, id: agentId }],
+		}),
 
-        getFlowNodeRun: builder.query<iFlowNodeRunData, string>({
-            query: id => ({
-                url: API_AGENT_NODE_PATHS.CHECK_NODE_RUN_STATUS(id).path,
-                method: API_AGENT_NODE_PATHS.CHECK_NODE_RUN_STATUS(id).method,
-            }),
-            transformResponse: (res: ApiResponse<iFlowNodeRunData>) => {
-                if (!res.success) throw new Error(res.message);
-                return res.data;
-            },
-            providesTags: (_res, _err, id) => [{ type: "FlowNodeRun" as const, id }],
-        }),
+		getFlowNodeRun: builder.query<iFlowNodeRunData, string>({
+			query: (id) => ({
+				url: API_AGENT_NODE_PATHS.CHECK_NODE_RUN_STATUS(id).path,
+				method: API_AGENT_NODE_PATHS.CHECK_NODE_RUN_STATUS(id).method,
+			}),
+			transformResponse: (res: ApiResponse<iFlowNodeRunData>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+			providesTags: (_res, _err, id) => [{ type: "FlowNodeRun" as const, id }],
+		}),
 
-        getFlowNodeRunsByFlowRun: builder.query<iFlowNodeRunData[], string>({
-            query: flowRunId => ({
-                url: API_AGENT_NODE_PATHS.GET_BY_FLOW_RUN(flowRunId).path,
-                method: API_AGENT_NODE_PATHS.GET_BY_FLOW_RUN(flowRunId).method,
-            }),
-            transformResponse: (res: ApiResponse<iFlowNodeRunData[]>) => {
-                if (!res.success) throw new Error(res.message);
-                return res.data;
-            },
-            providesTags: (_res, _err, flowRunId) => [{ type: "FlowNodeRun" as const, id: flowRunId }],
-        }),
+		// Accept either a string flowRunId (backward compatible) or an object with filters/pagination
+		getFlowNodeRunsByFlowRun: builder.query<
+			iFlowNodeRunData[],
+			| string
+			| {
+					flowRunId: string;
+					startDate?: string;
+					endDate?: string;
+					tz?: string;
+					sortOrder?: "DESC" | "ASC";
+					page?: number;
+					limit?: number;
+			  }
+		>({
+			query: (arg) => {
+				const flowRunId = typeof arg === "string" ? arg : arg.flowRunId;
+				const base = API_AGENT_NODE_PATHS.GET_BY_FLOW_RUN(flowRunId);
 
-    }),
+				// Build optional query params if object provided
+				const sp = new URLSearchParams();
+				if (typeof arg !== "string") {
+					const { startDate, endDate, tz, sortOrder, page, limit } = arg;
+					if (startDate) sp.set("startDate", startDate);
+					if (endDate) sp.set("endDate", endDate);
+					if (tz) sp.set("tz", tz);
+					if (sortOrder) sp.set("sortOrder", sortOrder);
+					if (page) sp.set("page", String(page));
+					if (limit) sp.set("limit", String(limit));
+				}
+
+				const qs = sp.toString();
+				return {
+					url: qs ? `${base.path}?${qs}` : base.path,
+					method: base.method,
+				};
+			},
+			transformResponse: (res: ApiResponse<iFlowNodeRunData[]>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+			providesTags: (_res, _err, arg) => [
+				{ type: "FlowNodeRun" as const, id: typeof arg === "string" ? arg : arg.flowRunId },
+			],
+		}),
+	}),
 });
 
 export const {
-    useGetAgentNodesQuery,
-    useGetAgentNodeQuery,
-    useCreateAgentNodeMutation,
-    useUpdateAgentNodeMutation,
-    useDeleteAgentNodeMutation,
-    useGetEnrichedCompaniesForAgentQuery,
+	useGetAgentNodesQuery,
+	useGetAgentNodeQuery,
+	useCreateAgentNodeMutation,
+	useUpdateAgentNodeMutation,
+	useDeleteAgentNodeMutation,
+	useGetEnrichedCompaniesForAgentQuery,
 
-    useGetCrmSyncNodesByAgentQuery,
-    useGetEnrichedCompaniesForAgentNodeQuery,
+	useGetCrmSyncNodesByAgentQuery,
+	useGetEnrichedCompaniesForAgentNodeQuery,
 
-    useCheckFlowNodeRunStatusQuery,
-    useGetAllNodesForAgentQuery,
-    useGetFlowNodeRunQuery,
-    useGetFlowNodeRunsByFlowRunQuery,
+	useCheckFlowNodeRunStatusQuery,
+	useGetAllNodesForAgentQuery,
+	useGetFlowNodeRunQuery,
+	useGetFlowNodeRunsByFlowRunQuery,
 } = agentNodeApi;

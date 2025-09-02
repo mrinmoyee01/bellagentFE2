@@ -195,15 +195,19 @@ export const aiAgentApi = apiSlice.injectEndpoints({
 				endDate?: string;
 				tz?: string;
 				sortOrder?: "DESC" | "ASC";
+				page?: number;
+				limit?: number;
 			}
 		>({
-			query: ({ id, startDate, endDate, sortOrder, tz }) => {
+			query: ({ id, startDate, endDate, sortOrder, tz, page, limit }) => {
 				const base = API_AI_AGENT_PATHS.GET_LOG(id);
 				const sp = new URLSearchParams();
 				if (startDate) sp.set("startDate", startDate);
 				if (endDate) sp.set("endDate", endDate);
 				if (sortOrder) sp.set("sortOrder", sortOrder);
 				if (tz) sp.set("tz", tz);
+				if (typeof page === "number") sp.set("page", String(page));
+				if (typeof limit === "number") sp.set("limit", String(limit));
 				const qs = sp.toString();
 				return {
 					url: qs ? `${base.path}?${qs}` : base.path,
