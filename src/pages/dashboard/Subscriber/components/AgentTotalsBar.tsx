@@ -29,10 +29,7 @@ const PALETTE = [
 ];
 
 function buildSegments(agent: AgentTotals): Array<{ label: string; count: number }> {
-    // priority: breakdown[] -> statusCounts -> single total segment
-    if (agent.breakdown && agent.breakdown.length) {
-        return agent.breakdown;
-    }
+    if (agent.breakdown && agent.breakdown.length) return agent.breakdown;
     if (agent.statusCounts && Object.keys(agent.statusCounts).length) {
         return Object.entries(agent.statusCounts).map(([label, count]) => ({
             label,
@@ -73,24 +70,24 @@ export default function AgentTotalsBar({
         return <div className="h-72 grid place-items-center text-sm text-gray-500">No data</div>;
     }
 
-    // sort by total desc and pick topN to keep clean like screenshot
+    // sort + take topN
     agents.sort((a, b) => (b.total ?? 0) - (a.total ?? 0));
     const visible = agents.slice(0, topN);
 
+    // Y ticks (0, 25%, 50%, 75%, 100% of max)
     const maxTotal = Math.max(...visible.map((a) => a.total || 0), 1);
-    // Build simple Y-axis ticks at 0/25/50/75/100% of max
     const rawTicks = [0, 0.25, 0.5, 0.75, 1].map((t) => Math.round(t * maxTotal));
     const yTicks = Array.from(new Set(rawTicks)).sort((a, b) => a - b);
 
     return (
         <div className="w-full">
-            {/* Header / controls */}
+            {/* Section title */}
             <h3 className="text-sm font-medium text-gray-900">Agent runs</h3>
 
-            {/* Chart */}
+            {/* Chart frame: left/bottom border = axes */}
             <div className="relative">
                 <div className="relative h-72 border-l border-b border-gray-200 dark:border-gray-700 px-4 pt-2">
-                    {/* Y-axis grid lines and labels */}
+                    {/* Y-axis grid lines + tick labels (highlighted lines) */}
                     <div className="pointer-events-none absolute inset-0">
                         {yTicks.map((tick, idx) => {
                             const pct = Math.max(0, Math.min(100, (tick / maxTotal) * 100));
@@ -99,55 +96,57 @@ export default function AgentTotalsBar({
                                     {tick !== 0 && (
                                         <div className="absolute left-4 right-0 border-t border-gray-100 dark:border-gray-800" />
                                     )}
+                                    {/* tick label near Y-axis */}
                                     <div className="absolute left-0 translate-y-1/2 text-[10px] text-gray-400">{tick}</div>
                                 </div>
                             );
                         })}
                     </div>
+
+                    {/* Bars + X-axis labels */}
                     <div className="relative h-full flex items-end gap-6">
                         {visible.map((agent) => {
                             const segments = buildSegments(agent);
-                            const total = agent.total || segments.reduce((s, x) => s + (x.count || 0), 0);
-                            const heightPct = (v: number) => `${Math.max(0, Math.min(100, (v / maxTotal) * 100))}%`;
+                            const total =
+                                agent.total || segments.reduce((s, x) => s + (x.count || 0), 0);
+                            const heightPct = (v: number) =>
+                                `${Math.max(0, Math.min(100, (v / maxTotal) * 100))}%`;
 
                             return (
                                 <div key={agent.id} className="flex flex-col items-center w-16">
-                                    {/* Show total above the bar for quick read */}
+                                    {/* total above bar */}
                                     <div className="text-[10px] text-gray-700 dark:text-gray-300 mb-1">{total}</div>
                                     <div className="w-12 h-52 rounded-md overflow-hidden flex flex-col-reverse">
                                         {segments.map((seg, idx) => (
                                             <div
                                                 key={idx}
                                                 title={`${agent.name} — ${seg.label}: ${seg.count}`}
-                                                style={{
-                                                    height: heightPct(seg.count || 0),
-                                                    background: PALETTE[idx % PALETTE.length],
-                                                }}
+                                                style={{ height: heightPct(seg.count || 0), background: PALETTE[idx % PALETTE.length] }}
                                                 className="transition-all duration-500"
                                             />
                                         ))}
                                     </div>
-                                    <div className="mt-1 text-[10px] text-gray-600 text-center truncate w-16">{agent.name}</div>
+                                    {/* X label */}
+                                    <div className="mt-1 text-[10px] text-gray-600 text-center truncate w-16">
+                                        {agent.name}
+                                    </div>
                                 </div>
                             );
                         })}
                     </div>
                 </div>
 
-                {/* Legend (from first visible agent’s segments, or union) */}
+                {/* Simple legend from visible segments */}
                 <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-gray-600">
                     {Array.from(
                         new Map(
                             visible
                                 .flatMap((a) => buildSegments(a))
-                                .map((s) => [s.label, s.label] as const)
+                                .map((s, i) => [s.label, i] as const)
                         ).keys()
-                    ).map((label, idx) => (
+                    ).map((label, i) => (
                         <div key={label} className="flex items-center gap-1">
-                            <span
-                                className="inline-block w-3 h-3 rounded-sm"
-                                style={{ background: PALETTE[idx % PALETTE.length] }}
-                            />
+                            <span className="inline-block w-3 h-3 rounded-[3px]" style={{ background: PALETTE[i % PALETTE.length] }} />
                             <span>{label}</span>
                         </div>
                     ))}
@@ -156,3 +155,4 @@ export default function AgentTotalsBar({
         </div>
     );
 }
+
