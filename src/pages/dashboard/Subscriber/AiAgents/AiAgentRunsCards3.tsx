@@ -94,7 +94,7 @@ const AiAgentRunsCards3: React.FC = () => {
                         <Typography variant="h6" fontWeight={700}>
                             All Runs
                         </Typography>
-                        <Typography variant="body2" sx={{ color: "rgba(255,255,255,.85)" }}>
+                        <Typography variant="body2">
                             {runs?.length ?? 0} total
                         </Typography>
                     </Paper>
