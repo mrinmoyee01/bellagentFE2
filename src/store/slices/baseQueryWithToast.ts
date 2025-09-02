@@ -23,7 +23,7 @@ async function refreshTokens(baseUrl: string, api: BaseQueryApi) {
 	if (!rt) return null;
 
 	isRefreshing = true;
-	refreshPromise = fetch(`${baseUrl}/auth/refresh`, {
+	refreshPromise = fetch(`${baseUrl}auth/refresh`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json", "x-refresh-token": rt },
 		body: JSON.stringify({ refreshToken: rt }),
