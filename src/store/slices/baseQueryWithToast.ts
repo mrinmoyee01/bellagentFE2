@@ -58,9 +58,8 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 			let token = (getState() as any)?.auth?.token || localStorage.getItem("bellagent_token");
 			if (token) headers.set("Authorization", `Bearer ${token}`);
 
-			// NEW: send refresh token along (backend reads x-refresh-token)
-			const rt = localStorage.getItem("bellagent_refresh_token");
-			if (rt) headers.set("x-refresh-token", rt);
+			/* const rt = localStorage.getItem("bellagent_refresh_token");
+			if (rt) headers.set("x-refresh-token", rt); */
 
 			return headers;
 		},
