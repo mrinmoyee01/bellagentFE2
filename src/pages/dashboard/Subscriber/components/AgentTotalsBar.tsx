@@ -54,10 +54,7 @@ export default function AgentTotalsBar({
             <div className="h-72 grid place-items-center">
                 <div className="text-center">
                     <p className="text-sm text-red-600 mb-2">Failed to load totals.</p>
-                    <button
-                        onClick={onRetry}
-                        className="px-3 py-1 text-sm rounded-md border border-gray-300 hover:bg-gray-50"
-                    >
+                    <button onClick={onRetry} className="px-3 py-1 text-sm rounded-md border border-gray-300 hover:bg-gray-50">
                         Retry
                     </button>
                 </div>
@@ -142,7 +139,7 @@ export default function AgentTotalsBar({
                         new Map(
                             visible
                                 .flatMap((a) => buildSegments(a))
-                                .map((s, i) => [s.label, i] as const)
+                                .map((s, i) => [s.label, i])
                         ).keys()
                     ).map((label, i) => (
                         <div key={label} className="flex items-center gap-1">
@@ -155,4 +152,3 @@ export default function AgentTotalsBar({
         </div>
     );
 }
-
