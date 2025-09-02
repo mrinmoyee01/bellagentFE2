@@ -147,8 +147,8 @@ const AiAgentTemplate1ConversationDetailsPage: React.FC = () => {
 
     return (
         <>
-            <BackButton />
             <div className="flex items-center pb-4">
+                <BackButton />
                 <h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">Conversation Details</h2>
                 {/* <div className="ml-auto"></div> */}
             </div>

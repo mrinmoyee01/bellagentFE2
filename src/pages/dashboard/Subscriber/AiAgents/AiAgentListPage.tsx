@@ -163,8 +163,8 @@ const AiAgentListPage = () => {
 
 	return (
 		<>
-			<BackButton />
 			<div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-5">
+				<BackButton />
 				<h2 className="text-gray-900 dark:text-white text-lg font-semibold">Start creating AI Agents</h2>
 				{aiAgentsPermissions.canManage && (
 					<div className="ml-auto" onClick={() => navigate(pagePaths.aiAgent.add)}>
