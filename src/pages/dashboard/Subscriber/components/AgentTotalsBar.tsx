@@ -78,6 +78,9 @@ export default function AgentTotalsBar({
     const visible = agents.slice(0, topN);
 
     const maxTotal = Math.max(...visible.map((a) => a.total || 0), 1);
+    // Build simple Y-axis ticks at 0/25/50/75/100% of max
+    const rawTicks = [0, 0.25, 0.5, 0.75, 1].map((t) => Math.round(t * maxTotal));
+    const yTicks = Array.from(new Set(rawTicks)).sort((a, b) => a - b);
 
     return (
         <div className="w-full">
@@ -86,8 +89,22 @@ export default function AgentTotalsBar({
 
             {/* Chart */}
             <div className="relative">
-                <div className="h-72 border-l border-b border-gray-200 dark:border-gray-700 px-4 pt-2">
-                    <div className="h-full flex items-end gap-6">
+                <div className="relative h-72 border-l border-b border-gray-200 dark:border-gray-700 px-4 pt-2">
+                    {/* Y-axis grid lines and labels */}
+                    <div className="pointer-events-none absolute inset-0">
+                        {yTicks.map((tick, idx) => {
+                            const pct = Math.max(0, Math.min(100, (tick / maxTotal) * 100));
+                            return (
+                                <div key={idx} className="absolute left-0 right-0" style={{ bottom: `${pct}%` }}>
+                                    {tick !== 0 && (
+                                        <div className="absolute left-4 right-0 border-t border-gray-100 dark:border-gray-800" />
+                                    )}
+                                    <div className="absolute left-0 translate-y-1/2 text-[10px] text-gray-400">{tick}</div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                    <div className="relative h-full flex items-end gap-6">
                         {visible.map((agent) => {
                             const segments = buildSegments(agent);
                             const total = agent.total || segments.reduce((s, x) => s + (x.count || 0), 0);
@@ -95,6 +112,8 @@ export default function AgentTotalsBar({
 
                             return (
                                 <div key={agent.id} className="flex flex-col items-center w-16">
+                                    {/* Show total above the bar for quick read */}
+                                    <div className="text-[10px] text-gray-700 dark:text-gray-300 mb-1">{total}</div>
                                     <div className="w-12 h-52 rounded-md overflow-hidden flex flex-col-reverse">
                                         {segments.map((seg, idx) => (
                                             <div
@@ -109,7 +128,6 @@ export default function AgentTotalsBar({
                                         ))}
                                     </div>
                                     <div className="mt-1 text-[10px] text-gray-600 text-center truncate w-16">{agent.name}</div>
-                                    <div className="text-[10px] text-gray-400">{total}</div>
                                 </div>
                             );
                         })}
