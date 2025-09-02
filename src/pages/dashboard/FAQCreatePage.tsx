@@ -166,13 +166,13 @@ const FAQCreatePage = () => {
     return (
         <>
             <div className="flex flex-wrap gap-3 items-center pb-4">
+                <button
+                    onClick={() => navigate('/dashboard/faq')}
+                    className="inline-flex items-center justify-center p-1.5 cursor-pointer outline-none -mr-3"
+                >
+                    <ArrowLeft className="w-auto h-6 mr-0.5" />
+                </button>
                 <h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] leading-[26px] md:leading-[28px] font-semibold pr-4 inline-flex flex-col items-start">
-                    <button
-                        onClick={() => navigate('/dashboard/faq')}
-                        className="inline-flex items-center justify-center p-1.5 cursor-pointer outline-none"
-                    >
-                        <ArrowLeft className="w-auto h-6 mr-0.5" />
-                    </button>
                     {isEditMode ? 'Edit FAQ' : 'Create New FAQ'}
                 </h2>
                 <div className="ml-auto flex flex-wrap items-center gap-2">

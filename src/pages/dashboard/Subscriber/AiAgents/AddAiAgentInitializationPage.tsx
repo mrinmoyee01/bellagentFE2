@@ -167,8 +167,8 @@ const AddAiAgentInitializationPage = () => {
 
     return (
         <>
-            <BackButton />
-            <div className="flex items-center border-b-1 border-b-gray-200 dark:border-b-gray-700 pb-5">
+            <div className="flex items-center gap-3 border-b-1 border-b-gray-200 dark:border-b-gray-700 pb-5">
+                <BackButton />
                 <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">{id ? "Edit AI Agent" : "Start creating AI Agents"}</h2>
             </div>
             <div className="flex flex-wrap items-start justify-center border-b-1 border-b-gray-200 dark:border-b-gray-700 py-5 gap-2 md:gap-3 lg:gap-4">
