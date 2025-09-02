@@ -21,6 +21,7 @@ import { useNavigate } from "react-router-dom";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
 import { useListInboundMessagesQuery, type InboundMessage } from "@/store/api/hooksApi";
 import { pagePaths } from "@/configs/pagePaths";
+import BackButton from "@/components/ui/BackButton";
 
 const AiAgentConversationListPage: React.FC = () => {
     const navigate = useNavigate();
@@ -73,6 +74,7 @@ const AiAgentConversationListPage: React.FC = () => {
 
     return (
         <Box>
+            <BackButton />
             <Typography variant="h6" gutterBottom>
                 Intercom Auto-Responder for AI-Driven Customer Support
             </Typography>

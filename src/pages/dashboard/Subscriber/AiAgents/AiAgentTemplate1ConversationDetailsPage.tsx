@@ -6,6 +6,7 @@ import dayjs from "dayjs";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
 import { useListInboundConversationHistoryQuery, type ConversationItem } from "@/store/api/inboundApi";
 import { pagePaths } from "@/configs/pagePaths";
+import BackButton from "@/components/ui/BackButton";
 
 
 const SCROLL_THRESHOLD = 100; // px from bottom
@@ -14,8 +15,8 @@ const PAGE_LIMIT = 10;
 
 const AiAgentTemplate1ConversationDetailsPage: React.FC = () => {
     const navigate = useNavigate();
-    const {  agentId, messageId } = useParams<{ agentId: string; messageId: string }>();
-     
+    const { agentId, messageId } = useParams<{ agentId: string; messageId: string }>();
+
     const containerRef = useRef<HTMLDivElement>(null);
 
     const location = useLocation();
@@ -23,7 +24,7 @@ const AiAgentTemplate1ConversationDetailsPage: React.FC = () => {
 
     const [page, setPage] = useState(1);
     // const [allMessages, setAllMessages] = useState<ConversationItem[]>([]);
-     const [allMessages, setAllMessages] = useState<ConversationItem[]>([]);
+    const [allMessages, setAllMessages] = useState<ConversationItem[]>([]);
 
     const { data, isLoading, isFetching, isError } = useListInboundConversationHistoryQuery(
         { inboundMessageId: messageId!, page, limit: PAGE_LIMIT, search: undefined },
@@ -31,54 +32,54 @@ const AiAgentTemplate1ConversationDetailsPage: React.FC = () => {
     );
 
     // Append or reset messages
-useEffect(() => {
-  if (data && data.data.length > 0) {
-    if (page === 1) {
-      setAllMessages(data.data);
-    } else {
-      setAllMessages((prev) => [...prev, ...data.data]);
-    }
+    useEffect(() => {
+        if (data && data.data.length > 0) {
+            if (page === 1) {
+                setAllMessages(data.data);
+            } else {
+                setAllMessages((prev) => [...prev, ...data.data]);
+            }
 
-    // Auto-load ONLY after first page if container is still not filled
-    // but avoid triggering if we're already fetching
-    const el = containerRef.current;
-    if (
-      page > 1 &&
-      el &&
-      el.scrollHeight <= el.clientHeight &&
-      page < data.pagination.totalPages &&
-      !isFetching
-    ) {
-      setPage((p) => p + 1);
-    }
-  }
-}, [data, page, isFetching]);
+            // Auto-load ONLY after first page if container is still not filled
+            // but avoid triggering if we're already fetching
+            const el = containerRef.current;
+            if (
+                page > 1 &&
+                el &&
+                el.scrollHeight <= el.clientHeight &&
+                page < data.pagination.totalPages &&
+                !isFetching
+            ) {
+                setPage((p) => p + 1);
+            }
+        }
+    }, [data, page, isFetching]);
 
     useEffect(() => {
-  const el = containerRef.current;
-  if (!el) return;
-  el.addEventListener("scroll", handleScroll);
-  return () => el.removeEventListener("scroll", handleScroll);
-}, [isFetching, page, data]);
+        const el = containerRef.current;
+        if (!el) return;
+        el.addEventListener("scroll", handleScroll);
+        return () => el.removeEventListener("scroll", handleScroll);
+    }, [isFetching, page, data]);
 
-     // scroll handler to load next page
     // scroll handler to load next page
-const handleScroll = () => {
-  const el = containerRef.current;
-  if (!el || !data) return;
-  const { scrollTop, scrollHeight, clientHeight } = el;
+    // scroll handler to load next page
+    const handleScroll = () => {
+        const el = containerRef.current;
+        if (!el || !data) return;
+        const { scrollTop, scrollHeight, clientHeight } = el;
 
-  if (
-    scrollTop + clientHeight >= scrollHeight - SCROLL_THRESHOLD &&
-    !isFetching && // prevent double call while already fetching
-    page < data.pagination.totalPages
-  ) {
-    setPage((p) => p + 1);
-  }
-};
-    
+        if (
+            scrollTop + clientHeight >= scrollHeight - SCROLL_THRESHOLD &&
+            !isFetching && // prevent double call while already fetching
+            page < data.pagination.totalPages
+        ) {
+            setPage((p) => p + 1);
+        }
+    };
 
-     const getInitials = (name?: string) => {
+
+    const getInitials = (name?: string) => {
         if (!name) return "?";
         return name
             .split(" ")
@@ -142,11 +143,12 @@ const handleScroll = () => {
         document.body.removeChild(link);
     };
 
-    
+
 
     return (
         <>
             <div className="flex items-center pb-4">
+                <BackButton />
                 <h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">Conversation Details</h2>
                 {/* <div className="ml-auto"></div> */}
             </div>
@@ -165,57 +167,57 @@ const handleScroll = () => {
                                 <img src="/images/icons/link-icon.svg" alt="" className="w-7 h-auto"/>
                             </button> */}
 
-                            
+
                         </div>
 
                         <div className="flex flex-col h-full overflow-auto h-full flex-1"
-                        ref={containerRef} >
+                            ref={containerRef} >
                             {allMessages.length === 0 && (
                                 <span>No messages yet.</span>
                             )}
 
                             {allMessages.map((msg) => {
-                            const isUser = msg.sendBy === "user";
-                            const agent = msg.inboundMessage?.agent;
-                            return (
-                                <div
-                                    key={msg.id}
-                                    className={`flex flex-col mt-6 [&:first-child]:mt-0 ${isUser ? '' : 'items-end'}`}
+                                const isUser = msg.sendBy === "user";
+                                const agent = msg.inboundMessage?.agent;
+                                return (
+                                    <div
+                                        key={msg.id}
+                                        className={`flex flex-col mt-6 [&:first-child]:mt-0 ${isUser ? '' : 'items-end'}`}
                                     // justifyContent={isUser ? "flex-start" : "flex-end"}
-                                >
-                                    <div className="flex items-start max-w-[700px]">
-                                        {isUser && (
-                                        <Avatar
-                                            alt="User"
-                                            src=" "
-                                            sx={{ width: 54, height: 54 }}
-                                        />
-                                        )}
-                                        <div className="inline-flex flex-col max-w-[calc(100%-70px)] pl-4">
-                                            <div className={`flex flex-col max-w-full border shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05)] rounded-[8px] p-4 text-[16px] leading-[24px] whitespace-pre-wrap break-words ${isUser ? 'bg-[#FBFBFD] border-gray-300 text-black dark:bg-gray-800 dark:text-white dark:border-gray-500' : 'bg-brand-600 border-brand-400 text-white'}`}>
-                                                <p className="w-full whitespace-pre-wrap break-words">{msg.message}</p>
-                                                <span className={`mt-4 ${isUser ? 'text-gray-500' : ''}`}>{dayjs(msg.createdAt).format("DD MMM YYYY, hh:mm A")}</span>
+                                    >
+                                        <div className="flex items-start max-w-[700px]">
+                                            {isUser && (
+                                                <Avatar
+                                                    alt="User"
+                                                    src=" "
+                                                    sx={{ width: 54, height: 54 }}
+                                                />
+                                            )}
+                                            <div className="inline-flex flex-col max-w-[calc(100%-70px)] pl-4">
+                                                <div className={`flex flex-col max-w-full border shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05)] rounded-[8px] p-4 text-[16px] leading-[24px] whitespace-pre-wrap break-words ${isUser ? 'bg-[#FBFBFD] border-gray-300 text-black dark:bg-gray-800 dark:text-white dark:border-gray-500' : 'bg-brand-600 border-brand-400 text-white'}`}>
+                                                    <p className="w-full whitespace-pre-wrap break-words">{msg.message}</p>
+                                                    <span className={`mt-4 ${isUser ? 'text-gray-500' : ''}`}>{dayjs(msg.createdAt).format("DD MMM YYYY, hh:mm A")}</span>
+                                                </div>
                                             </div>
-                                        </div>
-                                        {/* bgcolor: isUser ? "#ffffff" : "primary.main",
+                                            {/* bgcolor: isUser ? "#ffffff" : "primary.main",
                                                 color: isUser ? "text.primary" : "#fff", */}
-                                        {!isUser && (
-                                        <Avatar
-                                            sx={{ ml: 1 }}
-                                            alt={agent?.name || "System"}
-                                            src={agent?.profilePic || undefined}
-                                        >
-                                            {!agent?.profilePic && getInitials(agent?.name)}
-                                        </Avatar>
-                                        )}
+                                            {!isUser && (
+                                                <Avatar
+                                                    sx={{ ml: 1 }}
+                                                    alt={agent?.name || "System"}
+                                                    src={agent?.profilePic || undefined}
+                                                >
+                                                    {!agent?.profilePic && getInitials(agent?.name)}
+                                                </Avatar>
+                                            )}
+                                        </div>
                                     </div>
-                                </div>
                                 );
                             })}
 
                             {isFetching && page > 1 && (
                                 <Box display="flex" justifyContent="center" mt={2}>
-                                <CircularProgress size={24} />
+                                    <CircularProgress size={24} />
                                 </Box>
                             )}
                         </div>
@@ -228,19 +230,19 @@ const handleScroll = () => {
                         <h3 className="text-gray-900 dark:text-white text-[18px] leading-[22px] font-semibold mb-5">Conversation Details</h3>
                         <div>
                             <div className="border-b border-b-[#C3C3C3] dark:border-b-gray-600 py-3 [&:last-child]:border-none [&:last-child]:pb-0 [&:first-child]:pt-0 flex items-start">
-                                <img src="/images/icons/chat-widget-icon.svg" alt="" className="w-7.5 h-auto"/>
+                                <img src="/images/icons/chat-widget-icon.svg" alt="" className="w-7.5 h-auto" />
                                 <div className="flex flex-col w-full flex-1 pl-3">
                                     <span className="text-gray-900 dark:text-white text-[18px] leading-[22px] font-semibold">AI Agent</span>
                                     <span className="text-[#969696] text-[14px] leading-[28px] font-semibold">{agent?.name}</span>
                                 </div>
                             </div>
                             <div className="border-b border-b-[#C3C3C3] dark:border-b-gray-600 py-3 [&:last-child]:border-none [&:last-child]:pb-0 [&:first-child]:pt-0 flex items-start">
-                                <img src="/images/icons/chat-widget-icon.svg" alt="" className="w-7.5 h-auto"/>
+                                <img src="/images/icons/chat-widget-icon.svg" alt="" className="w-7.5 h-auto" />
                                 <div className="flex flex-col w-full flex-1 pl-3">
                                     <span className="text-gray-900 dark:text-white text-[18px] leading-[22px] font-semibold">Date &amp; Time</span>
                                     <span className="text-[#969696] text-[14px] leading-[28px] font-semibold">{allMessages.length > 0
-                                    ? dayjs(createdAt).format("ddd, MMM DD, YYYY, hh:mm A")
-                                    : "--"}
+                                        ? dayjs(createdAt).format("ddd, MMM DD, YYYY, hh:mm A")
+                                        : "--"}
                                     </span>
                                 </div>
                             </div>
@@ -254,18 +256,18 @@ const handleScroll = () => {
                                 className="w-full flex items-center gap-3 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white border border-[#DEDEDE] dark:border-gray-600 rounded-[10px] px-5 py-2 text-[18px] leading-[22px] font-semibold min-h-12 mt-4 [&:first-child]:mt-0 cursor-pointer transition-all duration-400 dark:[&>img]:filter dark:[&>img]:brightness-0 dark:[&>img]:invert outline-none"
                                 onClick={() => handleView(agentId || '')}
                             >
-                                <img src="/images/icons/view-agent.svg" alt="" className="h-5 w-auto"/> View Agent
+                                <img src="/images/icons/view-agent.svg" alt="" className="h-5 w-auto" /> View Agent
                             </button>
                             <button
                                 className="w-full flex items-center gap-3 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white border border-[#DEDEDE] dark:border-gray-600 rounded-[10px] px-5 py-2 text-[18px] leading-[22px] font-semibold min-h-12 mt-4 [&:first-child]:mt-0 cursor-pointer transition-all duration-400 dark:[&>img]:filter dark:[&>img]:brightness-0 dark:[&>img]:invert outline-none"
                                 onClick={handleExportCSV}
                             >
-                                <img src="/images/icons/Group.png" alt="" className="h-5 w-auto"/> Export Conversation
+                                <img src="/images/icons/Group.png" alt="" className="h-5 w-auto" /> Export Conversation
                             </button>
                         </div>
                     </div>
                 </div>
-            </div>    
+            </div>
         </>
 
     );

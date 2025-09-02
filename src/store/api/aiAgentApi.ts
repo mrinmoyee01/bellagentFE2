@@ -29,7 +29,10 @@ export interface FlowRunTotalsResponse {
 export const aiAgentApi = apiSlice.injectEndpoints({
 	endpoints: (builder) => ({
 		getAiAgents: builder.query<
-			{ data: iAiAgent[]; pagination: { total: number; page: number; limit: number; totalPages: number } },
+			{
+				data: iAiAgent[];
+				pagination: { total: number; page: number; limit: number; totalPages: number };
+			},
 			{
 				page?: number;
 				limit?: number;
@@ -184,6 +187,46 @@ export const aiAgentApi = apiSlice.injectEndpoints({
 			providesTags: (_res, _err, id) => [{ type: "AiAgent" as const, id }],
 		}),
 
+		getAgentRuns: builder.query<
+			{
+				data: iFlowRun[];
+				pagination?: { total: number; page: number; limit: number; totalPages: number } | null;
+			},
+			{
+				id: string;
+				startDate?: string;
+				endDate?: string;
+				tz?: string;
+				sortOrder?: "DESC" | "ASC";
+				page?: number;
+				limit?: number;
+			}
+		>({
+			query: ({ id, startDate, endDate, sortOrder, tz, page, limit }) => {
+				const base = API_AI_AGENT_PATHS.GET_LOG(id);
+				const sp = new URLSearchParams();
+				if (startDate) sp.set("startDate", startDate);
+				if (endDate) sp.set("endDate", endDate);
+				if (sortOrder) sp.set("sortOrder", sortOrder);
+				if (tz) sp.set("tz", tz);
+				if (typeof page === "number") sp.set("page", String(page));
+				if (typeof limit === "number") sp.set("limit", String(limit));
+				const qs = sp.toString();
+				return {
+					url: qs ? `${base.path}?${qs}` : base.path,
+					method: base.method,
+				};
+			},
+			transformResponse: (res: ApiResponse<any>) => {
+				if (!res.success) throw new Error(res.message);
+				// Support both shapes: array-only or { data, pagination }
+				const data = Array.isArray(res.data) ? res.data : res.data?.data ?? [];
+				const pagination = Array.isArray(res.data) ? null : (res.data?.pagination ?? null);
+				return { data, pagination } as { data: iFlowRun[]; pagination: any };
+			},
+			providesTags: (_res, _err, args) => [{ type: "AiAgent" as const, id: args.id }],
+		}),
+
 		getAgentPublishCounts: builder.query<{ active: number; inactive: number; total: number }, void>({
 			query: () => ({
 				url: API_STATS_PATHS.AGENT_PUBLISH_COUNT.path,
@@ -196,7 +239,12 @@ export const aiAgentApi = apiSlice.injectEndpoints({
 		}),
 
 		getWeeklyFlowRunCompare: builder.query<
-			{ thisWeek: number; lastWeek: number; delta: number; direction: "greater" | "lesser" | "equal" },
+			{
+				thisWeek: number;
+				lastWeek: number;
+				delta: number;
+				direction: "greater" | "lesser" | "equal";
+			},
 			void
 		>({
 			query: () => ({
@@ -248,6 +296,8 @@ export const {
 	useDeleteAiAgentMutation,
 	usePublishAiAgentMutation,
 	useGetLogAiAgentQuery,
+	useGetAgentRunsQuery,
+	useLazyGetAgentRunsQuery,
 	useGetAgentPublishCountsQuery,
 	useGetWeeklyFlowRunCompareQuery,
 	useGetAgentFlowRunTotalsQuery,

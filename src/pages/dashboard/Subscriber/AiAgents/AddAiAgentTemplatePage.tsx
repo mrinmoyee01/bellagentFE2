@@ -5,6 +5,8 @@ import SectionLazyLoader from "@/components/SectionLazyLoader";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetTemplatesQuery } from "@/store/api/templateApi";
 import type { iTemplate } from "@/types/templateTypes";
+import BackButton from "@/components/ui/BackButton";
+
 
 const AddAiAgentTemplatePage = () => {
     const navigate = useNavigate();
@@ -32,7 +34,8 @@ const AddAiAgentTemplatePage = () => {
 
     return (
         <>
-            <div className="flex items-center border-b-1 border-b-gray-200 dark:border-b-gray-700 pb-5">
+            <div className="flex items-center gap-3 border-b-1 border-b-gray-200 dark:border-b-gray-700 pb-5">
+                <BackButton />
                 <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Start creating AI Agents</h2>
                 {/* <div className="ml-auto">
                     <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200 hover:dark:bg-gray-700">

@@ -1,18 +1,107 @@
-import React from 'react';
-
-// use lucide-react for all icons
-// import { useGetCrmSyncNodesByAgentQuery } from '@/store/api/agentNodeApi';
+﻿import React, { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import SectionLazyLoader from '@/components/SectionLazyLoader';
 import { pagePaths } from '@/configs/pagePaths';
-import { useGetLogAiAgentQuery } from '@/store/api/aiAgentApi';
+import { useGetAgentRunsQuery, } from '@/store/api/aiAgentApi';
+import BackButton from '@/components/ui/BackButton';
+import {
+    Paper,
+    Stack,
+    Typography,
+    MenuItem,
+    Select,
+    FormControl,
+    InputLabel,
+    Pagination,
+    Box,
+} from "@mui/material";
+
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { type Dayjs } from "dayjs";
+import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
+import timezone from "dayjs/plugin/timezone";
+import { toast } from 'react-toastify';
+import { Search as SearchIcon } from "lucide-react";
+dayjs.extend(utc);
+dayjs.extend(timezone);
+
 
 const AiAgentRunsCards3: React.FC = () => {
 
     const { agentId } = useParams();
-    const { data: nodes, isLoading, } = useGetLogAiAgentQuery(agentId!);
     const navigate = useNavigate();
+
+    // Resolve user's timezone once
+    const userTz = useMemo(() => {
+        try {
+            return dayjs.tz.guess();
+        } catch {
+            return "UTC";
+        }
+    }, []);
+
+    // Defaults: start = last month's 1st day, end = today
+    const defaultStart = useMemo(() => dayjs().subtract(1, "month").startOf("month"), []);
+    const defaultEnd = useMemo(() => dayjs(), []);
+
+    // UI state (Dayjs)
+    const [start, setStart] = useState<Dayjs | null>(defaultStart);
+    const [end, setEnd] = useState<Dayjs | null>(defaultEnd);
+    const [sortBy, setSortBy] = useState<"DESC" | "ASC">("DESC");
+
+    // derive local YYYY-MM-DD strings (or undefined)
+    const startLocalDate = useMemo(() => (start ? start.format("YYYY-MM-DD") : undefined), [start]);
+    const endLocalDate = useMemo(() => (end ? end.format("YYYY-MM-DD") : undefined), [end]);
+    const [appliedPayload, setAppliedPayload] = useState<Record<string, any> | null>(null);
+
+
+    // simple front-end validation
+    const rangeInvalid = useMemo(() => {
+        if (!startLocalDate || !endLocalDate) return false;
+        return dayjs(startLocalDate).isAfter(dayjs(endLocalDate));
+    }, [startLocalDate, endLocalDate]);
+
+    // Build default payload so initial query uses defaults
+    const defaultPayload = useMemo(() => ({
+        startDate: defaultStart.format("YYYY-MM-DD"),
+        endDate: defaultEnd.format("YYYY-MM-DD"),
+        tz: userTz,
+        sortOrder: "DESC" as const,
+    }), [defaultStart, defaultEnd, userTz]);
+
+    const onApply = () => {
+        if (rangeInvalid) {
+            toast.warning("Start date cannot be after End date");
+            return;
+        }
+        const p: Record<string, any> = {};
+        if (startLocalDate) p.startDate = startLocalDate;
+        if (endLocalDate) p.endDate = endLocalDate;
+        p.tz = userTz;
+        p.sortOrder = sortBy;
+        setAppliedPayload(p);
+    };
+
+    // Use defaults on mount; override after user clicks Apply
+    const queryArgs = useMemo(() => ({
+        id: agentId!,
+        ...(appliedPayload ?? defaultPayload),
+    }), [agentId, appliedPayload, defaultPayload]);
+
+    // server-side pagination
+    const [page, setPage] = useState(1);
+    const limit = 12;
+    const { data: runs, isLoading } = useGetAgentRunsQuery({ ...queryArgs, page, limit }, { skip: !agentId });
+    const totalPages = useMemo(() => runs?.pagination?.totalPages ?? 1, [runs]);
+
+    const applyAndResetPage = () => {
+        setPage(1);
+        onApply();
+    };
 
     if (isLoading) return <div className="min-h-[400px] flex items-center justify-center">
         <SectionLazyLoader />
@@ -20,9 +109,58 @@ const AiAgentRunsCards3: React.FC = () => {
 
     return (
         <>
+            <BackButton />
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <Stack
+                    direction={{ xs: "column", md: "row" }}
+                    spacing={2}
+                    alignItems={{ md: "center" }}
+                    justifyContent="space-between"
+                    sx={{ mb: 3 }}
+                >
+                    <Paper elevation={0} sx={{ p: 2, borderRadius: 3 }} className="bg-gradient-to-r from-indigo-500 to-violet-500">
+                        <Typography variant="h6" fontWeight={700}>
+                            All Runs
+                        </Typography>
+                        <Typography variant="body2">
+                            {runs?.pagination?.total ?? runs?.data?.length ?? 0} total
+                        </Typography>
+                    </Paper>
+
+                    <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} alignItems="center">
+                        <DatePicker label="Start" value={start} onChange={setStart} slotProps={{ textField: { size: "small" } }} />
+                        <DatePicker label="End" value={end} onChange={setEnd} slotProps={{ textField: { size: "small" } }} />
+                        <FormControl size="small" sx={{ minWidth: 140 }}>
+                            <InputLabel id="sort-by-label">Sort</InputLabel>
+                            <Select
+                                labelId="sort-by-label"
+                                label="Sort"
+                                value={sortBy}
+                                onChange={(e) => setSortBy(e.target.value as any)}
+                            >
+                                <MenuItem value="DESC">Newest</MenuItem>
+                                <MenuItem value="ASC">Oldest</MenuItem>
+                            </Select>
+                        </FormControl>
+                        <button onClick={applyAndResetPage} disabled={rangeInvalid || !agentId}>
+                            Apply
+                        </button>
+                    </Stack>
+                </Stack>
+            </LocalizationProvider>
+            {/* Empty state */}
+            {!isLoading && (runs?.data?.length ?? 0) === 0 && (
+                <div className="w-full py-12 flex flex-col items-center justify-center text-center">
+                    <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4">
+                        <SearchIcon className="w-7 h-7 text-gray-500 dark:text-gray-400" />
+                    </div>
+                    <p className="text-gray-700 dark:text-gray-300 font-medium">No runs found</p>
+                    <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Try a different date range.</p>
+                </div>
+            )}
             <div className="flex flex-wrap -m-2 lg:-m-4">
-                {nodes && nodes.length > 0 ? (
-                    nodes.map((node, idx) => (
+                {
+                    (runs?.data ?? []).map((node, idx) => (
                         <div key={idx} className="flex flex-col w-full sm:w-1/2 xl:w-1/3 p-2 lg:p-4">
                             <div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-3 lg:p-5.5">
                                 <div className="flex gap-2 md:flex-col lg:flex-row items-start">
@@ -74,14 +212,13 @@ const AiAgentRunsCards3: React.FC = () => {
                             </div>
                         </div>
                     ))
-                ) : (
-                    <div className='flex flex-col w-full p-4'>
-                        <span className="text-lg font-semibold text-center">
-                            No CRM sync nodes found.
-                        </span>
-                    </div>
-                )}
+                }
             </div>
+            {(runs?.data?.length ?? 0) > 0 && (
+                <Box display="flex" justifyContent="center" mt={4}>
+                    <Pagination count={totalPages} page={page} onChange={(_, v) => setPage(v)} color="primary" />
+                </Box>
+            )}
         </>
     );
 };

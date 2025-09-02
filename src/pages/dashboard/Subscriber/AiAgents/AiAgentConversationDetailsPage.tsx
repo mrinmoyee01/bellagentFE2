@@ -7,6 +7,7 @@ import SectionLazyLoader from "@/components/SectionLazyLoader";
 import { useListConversationHistoryQuery, type ConversationItem } from "@/store/api/hooksApi"; // data for non-template convo
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi"; // to fetch agent meta (name, avatar)
 import { pagePaths } from "@/configs/pagePaths";
+import BackButton from "@/components/ui/BackButton";
 
 const SCROLL_THRESHOLD = 100; // px from bottom
 const PAGE_LIMIT = 10;
@@ -112,6 +113,7 @@ const AiAgentConversationDetailsPage: React.FC = () => {
     return (
         <>
             <div className="flex items-center pb-4">
+                <BackButton />
                 <h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold">
                     Conversation Details
                 </h2>

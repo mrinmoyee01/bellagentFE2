@@ -6,6 +6,7 @@ import dayjs from "dayjs";
 import { useGetHelpByIdQuery, useSendMessageMutation } from "@/store/api/helpCenterApi";
 import { useGetMeQuery } from "@/store/api/authApi";
 import { usePermissions } from "@/hooks/usePermissions";
+import BackButton from "@/components/ui/BackButton";
 
 const HelpCenterChatPage = () => {
   const { id } = useParams();
@@ -68,7 +69,8 @@ const HelpCenterChatPage = () => {
 
   return (
     <>
-      <div className="flex items-center -mt-12 pl-8">
+      <div className="flex flex-wrap gap-3 items-center">
+        <BackButton />
         <h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">Help</h2>
       </div>
       <div className="wh-box mt-4 h-[calc(100%-64px)] flex-1 flex flex-col">
@@ -93,12 +95,11 @@ const HelpCenterChatPage = () => {
               : helpData.status.charAt(0).toUpperCase() + helpData.status.slice(1)
             : ''}
           </h2> */}
-          <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-              helpData.status === 'resolved' ? 'bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-400' :
+          <span className={`px-3 py-1 rounded-full text-sm font-medium ${helpData.status === 'resolved' ? 'bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-400' :
               helpData.status === 'inprogress' ? 'bg-blue-100 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400' :
-              'bg-purple-100 dark:bg-purple-900/20 text-purple-700 dark:text-purple-400'
+                'bg-purple-100 dark:bg-purple-900/20 text-purple-700 dark:text-purple-400'
             }`}>
-              {helpData.status === 'inprogress' ? 'In Progress' : helpData.status.charAt(0).toUpperCase() + helpData.status.slice(1)}
+            {helpData.status === 'inprogress' ? 'In Progress' : helpData.status.charAt(0).toUpperCase() + helpData.status.slice(1)}
           </span>
         </div>
 
@@ -161,7 +162,7 @@ const HelpCenterChatPage = () => {
                   onClick={handleSend}
                   disabled={isSending || inputValue.trim().length === 0}
                 >
-                 {isSending ? (
+                  {isSending ? (
                     <svg
                       className="animate-spin h-5 w-5 text-brand-600"
                       xmlns="http://www.w3.org/2000/svg"

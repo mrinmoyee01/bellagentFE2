@@ -71,7 +71,7 @@ const toolTip = `Define criteria for escalation Level, with a tracking tag for f
 const marks = [
 	{ value: 0.3, label: "Low" },
 	{ value: 0.6, label: "Medium" },
-	{ value: 0.9, label: "High" },
+	{ value: 0.75, label: "High" },
 ];
 
 const pickThreshold = (t?: string): FormValues["threshold"] =>
@@ -301,11 +301,10 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
 							type="submit"
 							disabled={isSubmitting || submitting}
 							className={`w-full max-w-73 py-2 px-4 min-h-11 font-semibold rounded-[8px] font-medium transition outline-none
-                            ${
-								isSubmitting || submitting
+                            ${isSubmitting || submitting
 									? "bg-gray-400 text-gray-200 cursor-not-allowed"
 									: "bg-brand-600 hover:bg-brand-400 text-white cursor-pointer"
-							}`}
+								}`}
 						>
 							{(isSubmitting || submitting) && (
 								<div className="inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
