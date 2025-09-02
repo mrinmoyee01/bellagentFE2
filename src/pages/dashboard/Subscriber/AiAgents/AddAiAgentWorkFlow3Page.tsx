@@ -138,6 +138,10 @@ const AddAiAgentWorkFlow3Page = () => {
     const modalStatusRef = useRef(completedModals);
     const dataTypeRef = useRef(dataType);
 
+    const lastProgressRef = useRef<number | null>(null);
+    const sameProgressCountRef = useRef(0);
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
     const fetchToken = useCallback(async (): Promise<string> => {
         const { token } = await generateToken({ customerId: id! }).unwrap();
         setCustomerToken(token);
@@ -384,7 +388,28 @@ const AddAiAgentWorkFlow3Page = () => {
         if (modal.type === ALL_MODAL_TYPES.PROGRESS_LOADER && taskId) {
             intervalId = setInterval(async () => {
                 const statusRes = await checkStatus().unwrap();
-                setTaskProgress(statusRes.progress);
+                
+                const currentProgress = statusRes.progress; 
+                setTaskProgress(currentProgress);
+
+                 /// progress stuck check with ref
+                if (lastProgressRef.current === currentProgress) {
+                    sameProgressCountRef.current += 1;
+                } else {
+                    sameProgressCountRef.current = 0;
+                    lastProgressRef.current = currentProgress;
+                }
+
+                // If 10 times same = stuck
+                if (sameProgressCountRef.current >= 10) {
+                    clearInterval(intervalId);
+                    setErrorMessage("Please try reloading the page and you`ll be back on track.");
+                    setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS});
+                    setTaskId(null);
+                    return;
+                }
+
+                 // Normal complete case
                 if (statusRes.progress === 100) {
                     clearInterval(intervalId);
                     setPreviewLeadData(statusRes.company_list);
@@ -945,8 +970,12 @@ const AddAiAgentWorkFlow3Page = () => {
             {modal.type === ALL_MODAL_TYPES.PREVIEW_LEADS && (
                 <LeadPreviewModal
                     open={modal.type === ALL_MODAL_TYPES.PREVIEW_LEADS}
-                    onClose={() => setModal({})}
+                    onClose={() => {
+                    setModal({});
+                    setErrorMessage(null); // close time msg reset
+                    }}
                     data={previewLeadData}
+                    message={errorMessage} 
                     onSubmit={async () => {
                         setCompletedModals((prev) => ({ ...prev, PREVIEW_LEADS: true }));
 
