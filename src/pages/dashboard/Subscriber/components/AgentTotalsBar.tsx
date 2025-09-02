@@ -84,52 +84,74 @@ export default function AgentTotalsBar({
             {/* Chart frame: left/bottom border = axes */}
             <div className="relative">
                 <div className="relative h-72 border-l border-b border-gray-200 dark:border-gray-700 px-4 pt-2">
-                    {/* Y-axis grid lines + tick labels (highlighted lines) */}
-                    <div className="pointer-events-none absolute inset-0">
-                        {yTicks.map((tick, idx) => {
-                            const pct = Math.max(0, Math.min(100, (tick / maxTotal) * 100));
-                            return (
-                                <div key={idx} className="absolute left-0 right-0" style={{ bottom: `${pct}%` }}>
-                                    {tick !== 0 && (
-                                        <div className="absolute left-4 right-0 border-t border-gray-100 dark:border-gray-800" />
-                                    )}
-                                    {/* tick label near Y-axis */}
-                                    <div className="absolute left-0 translate-y-1/2 text-[10px] text-gray-400">{tick}</div>
-                                </div>
-                            );
-                        })}
+                    {/* Plot area (bars + grid) */}
+                    <div className="relative h-52">
+                        {/* Y-axis grid lines + tick labels (highlighted max line) */}
+                        <div className="pointer-events-none absolute inset-0">
+                            {yTicks.map((tick, idx) => {
+                                const pct = Math.max(0, Math.min(100, (tick / maxTotal) * 100));
+                                const isMax = tick === maxTotal;
+                                return (
+                                    <div key={idx} className="absolute left-0 right-0" style={{ bottom: `${pct}%` }}>
+                                        {tick !== 0 && (
+                                            <div
+                                                className={
+                                                    "absolute left-4 right-0 border-t " +
+                                                    (isMax
+                                                        ? "border-gray-300 dark:border-gray-600"
+                                                        : "border-gray-100 dark:border-gray-800")
+                                                }
+                                            />
+                                        )}
+                                        {/* tick label near Y-axis */}
+                                        <div className={"absolute left-0 text-[10px] text-gray-400 " + (tick === 0 ? "translate-y-full" : "-translate-y-1/2")}>{tick}</div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+
+                        {/* Bars */}
+                        <div className="relative h-full flex items-end gap-6 left-5">
+                            {visible.map((agent) => {
+                                const segments = buildSegments(agent);
+                                const total =
+                                    agent.total || segments.reduce((s, x) => s + (x.count || 0), 0);
+                                const heightPct = (v: number) =>
+                                    `${Math.max(0, Math.min(100, (v / maxTotal) * 100))}%`;
+
+                                return (
+                                    <div key={agent.id} className="relative w-16 h-full">
+                                        {/* total above bar (positioned at bar top) */}
+                                        <div
+                                            className="absolute left-1/2 -translate-x-1/2 text-[10px] text-gray-700 dark:text-gray-300"
+                                            style={{ bottom: heightPct(total) }}
+                                        >
+                                            {total}
+                                        </div>
+                                        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-12 h-full rounded-md overflow-hidden flex flex-col-reverse">
+                                            {segments.map((seg, idx) => (
+                                                <div
+                                                    key={idx}
+                                                    title={`${agent.name} — ${seg.label}: ${seg.count}`}
+                                                    style={{ height: heightPct(seg.count || 0), background: PALETTE[idx % PALETTE.length] }}
+                                                    className="transition-all duration-500"
+                                                />
+                                            ))}
+                                        </div>
+                                        {/* X label moved below plot area */}
+                                    </div>
+                                );
+                            })}
+                        </div>
                     </div>
 
-                    {/* Bars + X-axis labels */}
-                    <div className="relative h-full flex items-end gap-6">
-                        {visible.map((agent) => {
-                            const segments = buildSegments(agent);
-                            const total =
-                                agent.total || segments.reduce((s, x) => s + (x.count || 0), 0);
-                            const heightPct = (v: number) =>
-                                `${Math.max(0, Math.min(100, (v / maxTotal) * 100))}%`;
-
-                            return (
-                                <div key={agent.id} className="flex flex-col items-center w-16">
-                                    {/* total above bar */}
-                                    <div className="text-[10px] text-gray-700 dark:text-gray-300 mb-1">{total}</div>
-                                    <div className="w-12 h-52 rounded-md overflow-hidden flex flex-col-reverse">
-                                        {segments.map((seg, idx) => (
-                                            <div
-                                                key={idx}
-                                                title={`${agent.name} — ${seg.label}: ${seg.count}`}
-                                                style={{ height: heightPct(seg.count || 0), background: PALETTE[idx % PALETTE.length] }}
-                                                className="transition-all duration-500"
-                                            />
-                                        ))}
-                                    </div>
-                                    {/* X label */}
-                                    <div className="mt-1 text-[10px] text-gray-600 text-center truncate w-16">
-                                        {agent.name}
-                                    </div>
-                                </div>
-                            );
-                        })}
+                    {/* X-axis labels */}
+                    <div className="mt-1 flex items-start gap-6">
+                        {visible.map((agent) => (
+                            <div key={agent.id} className="w-16 text-[10px] text-gray-600 text-center truncate">
+                                {agent.name}
+                            </div>
+                        ))}
                     </div>
                 </div>
 
