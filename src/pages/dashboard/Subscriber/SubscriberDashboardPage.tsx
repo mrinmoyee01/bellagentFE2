@@ -1,5 +1,5 @@
 import * as React from "react";
-import {Chip, Menu, MenuItem, Table, TableBody, TableCell, TableContainer, TableHead, TableRow} from "@mui/material";
+import {Chip, Menu, MenuItem, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, FormControl, InputLabel, Select} from "@mui/material";
 import {UserCircle, RefreshCw, Link} from "lucide-react";
 import {useNavigate} from "react-router-dom";
 
@@ -13,6 +13,10 @@ import {
 } from "@/store/api/aiAgentApi";
 import SearchInput from "@/components/ui/SearchInput";
 import {pagePaths} from "@/configs/pagePaths";
+import {LocalizationProvider} from "@mui/x-date-pickers/LocalizationProvider";
+import {AdapterDayjs} from "@mui/x-date-pickers/AdapterDayjs";
+import {DatePicker} from "@mui/x-date-pickers/DatePicker";
+import dayjs, {type Dayjs} from "dayjs";
 
 const SubscriberDashboardPage = () => {
 	const navigate = useNavigate();
@@ -26,31 +30,48 @@ const SubscriberDashboardPage = () => {
 	const {data: publishCounts, isLoading: loadingPublish} = useGetAgentPublishCountsQuery();
 	const {data: weekly, isLoading: loadingWeekly} = useGetWeeklyFlowRunCompareQuery();
 
-	// ---- Filters state (search + date + sort) ----
-	const [filters, setFilters] = React.useState<{
-		search: string;
-		startDate: string; // YYYY-MM-DD
-		endDate: string; // YYYY-MM-DD
-		sortBy: string;
-		sortOrder: "ASC" | "DESC";
-	}>({
-		search: "",
-		startDate: "",
-		endDate: "",
-		sortBy: "createdAt",
-		sortOrder: "DESC",
-	});
+    // Defaults similar to AiAgentRunsCards3: start = first day of last month, end = today
+    const defaultStart = React.useMemo(() => dayjs().subtract(1, "month").startOf("month"), []);
+    const defaultEnd = React.useMemo(() => dayjs(), []);
 
-	// Fetch agents with filters
-	const {data: agentsPaged, isLoading: loadingAgents} = useGetAiAgentsQuery({
-		page: 1,
-		limit: 10,
-		search: filters.search || undefined,
-		sortBy: filters.sortBy,
-		sortOrder: filters.sortOrder,
-		startDate: filters.startDate || undefined,
-		endDate: filters.endDate || undefined,
-	});
+    // ---- Filters state (search + date + sort) ----
+    const [filters, setFilters] = React.useState<{
+        search: string;
+        startDate: string; // YYYY-MM-DD
+        endDate: string; // YYYY-MM-DD
+        sortBy: string;
+        sortOrder: "ASC" | "DESC";
+    }>(() => ({
+        search: "",
+        startDate: defaultStart.format("YYYY-MM-DD"),
+        endDate: defaultEnd.format("YYYY-MM-DD"),
+        sortBy: "createdAt",
+        sortOrder: "DESC",
+    }));
+
+    // Local Dayjs state for MUI DatePickers
+    const [start, setStart] = React.useState<Dayjs | null>(defaultStart);
+    const [end, setEnd] = React.useState<Dayjs | null>(defaultEnd);
+
+	// Combined sort option mapping
+	type SortOption = "name-asc" | "name-desc" | "newest" | "oldest";
+	const currentSortOption: SortOption = React.useMemo(() => {
+		if (filters.sortBy === "name" && filters.sortOrder === "ASC") return "name-asc";
+		if (filters.sortBy === "name" && filters.sortOrder === "DESC") return "name-desc";
+		if (filters.sortBy === "createdAt" && filters.sortOrder === "ASC") return "oldest";
+		return "newest";
+	}, [filters.sortBy, filters.sortOrder]);
+
+    // Fetch agents with filters (triggers on any field update)
+    const {data: agentsPaged, isLoading: loadingAgents} = useGetAiAgentsQuery({
+        page: 1,
+        limit: 10,
+        search: filters.search || undefined,
+        sortBy: filters.sortBy,
+        sortOrder: filters.sortOrder,
+        startDate: filters.startDate || undefined,
+        endDate: filters.endDate || undefined,
+    });
 	const agents = agentsPaged?.data ?? [];
 
 	// derive values
@@ -168,7 +189,7 @@ const SubscriberDashboardPage = () => {
 						AI Agents
 					</h3>
 					<div className="table-head-right">
-						<div className="table-head-filter">
+						<div className="table-head-filter flex items-center gap-2 flex-nowrap">
 							{/* <div className="box w-full !max-w-full sm:!max-w-[200px]">
                                 <div className="relative w-full">
                                     <input
@@ -195,43 +216,51 @@ const SubscriberDashboardPage = () => {
 								/>
 							</div>
 
-							<div className="box flex items-center gap-2">
-								<input
-									type="date"
-									value={filters.startDate}
-									onChange={(e) => setFilters((f) => ({...f, startDate: e.target.value}))}
-									className="w-full h-9 px-2 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs"
-								/>
-								<span className="text-sm text-gray-500">to</span>
-								<input
-									type="date"
-									value={filters.endDate}
-									onChange={(e) => setFilters((f) => ({...f, endDate: e.target.value}))}
-									className="w-full h-9 px-2 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs"
-								/>
-							</div>
+							{/* Updated: MUI DatePickers + Combined Sort */}
+                    <LocalizationProvider dateAdapter={AdapterDayjs}>
+                        <div className="box flex items-center gap-2 flex-nowrap">
+                            <DatePicker
+                                label="Start"
+                                value={start}
+                                onChange={(val) => {
+                                    setStart(val);
+                                    setFilters((f) => ({...f, startDate: val ? dayjs(val).format("YYYY-MM-DD") : ""}));
+                                }}
+                                slotProps={{ textField: { size: "small" } }}
+                            />
+                            <DatePicker
+                                label="End"
+                                value={end}
+                                onChange={(val) => {
+                                    setEnd(val);
+                                    setFilters((f) => ({...f, endDate: val ? dayjs(val).format("YYYY-MM-DD") : ""}));
+                                }}
+                                slotProps={{ textField: { size: "small" } }}
+                            />
+                            <FormControl size="small" sx={{ minWidth: 160 }}>
+                                <InputLabel id="agents-sort-label">Sort</InputLabel>
+                                <Select
+                                    labelId="agents-sort-label"
+                                    label="Sort"
+                                    value={currentSortOption}
+                                    onChange={(e) => {
+                                        const v = e.target.value as SortOption;
+                                        if (v === "name-asc") setFilters((f) => ({ ...f, sortBy: "name", sortOrder: "ASC" }));
+                                        else if (v === "name-desc") setFilters((f) => ({ ...f, sortBy: "name", sortOrder: "DESC" }));
+                                        else if (v === "oldest") setFilters((f) => ({ ...f, sortBy: "createdAt", sortOrder: "ASC" }));
+                                        else setFilters((f) => ({ ...f, sortBy: "createdAt", sortOrder: "DESC" }));
+                                    }}
+                                >
+                                    <MenuItem value="name-asc">Name A-Z</MenuItem>
+                                    <MenuItem value="name-desc">Name Z-A</MenuItem>
+                                    <MenuItem value="newest">Newest</MenuItem>
+                                    <MenuItem value="oldest">Oldest</MenuItem>
+                                </Select>
+                            </FormControl>
+                        </div>
+                    </LocalizationProvider>
 
-							<div className="box flex items-center gap-2">
-								<select
-									value={filters.sortBy}
-									onChange={(e) => setFilters((f) => ({...f, sortBy: e.target.value}))}
-									className="w-full h-9 p-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs"
-								>
-									<option value="createdAt">Created At</option>
-									<option value="name">Name</option>
-									{/* add more fields if backend allows */}
-								</select>
-								<select
-									value={filters.sortOrder}
-									onChange={(e) =>
-										setFilters((f) => ({...f, sortOrder: e.target.value as "ASC" | "DESC"}))
-									}
-									className="w-full h-9 p-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs"
-								>
-									<option value="DESC">Desc</option>
-									<option value="ASC">Asc</option>
-								</select>
-							</div>
+                    {/* Removed duplicate/hidden native date and sort fields */}
 
 							{/* <div className="box">
                                 <span className="w-full h-9 px-2 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs inline-flex items-center gap-1.5"><span className="truncate">10 Jan - 10 Mar</span> <img src="/images/icons/calender-icon.svg" alt="" className="h-5 w-auto ml-auto dark:filter dark:brightness-0 dark:invert" /></span>
