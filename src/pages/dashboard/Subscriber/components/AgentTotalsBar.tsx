@@ -79,7 +79,7 @@ export default function AgentTotalsBar({
     return (
         <div className="w-full">
             {/* Section title */}
-            <h3 className="text-sm font-medium text-gray-900">Agent runs</h3>
+            <h3 className="text-sm font-medium text-gray-900 mb-5">Agent runs</h3>
 
             {/* Chart frame: left/bottom border = axes */}
             <div className="relative">
