@@ -13,6 +13,8 @@ import {
     Select,
     FormControl,
     InputLabel,
+    Pagination,
+    Box,
 } from "@mui/material";
 
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
@@ -23,6 +25,7 @@ import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import timezone from "dayjs/plugin/timezone";
 import { toast } from 'react-toastify';
+import { Search as SearchIcon } from "lucide-react";
 dayjs.extend(utc);
 dayjs.extend(timezone);
 
@@ -91,6 +94,20 @@ const AiAgentRunsCards3: React.FC = () => {
 
     const { data: runs, isLoading } = useGetAgentRunsQuery(queryArgs, { skip: !agentId });
 
+    // client-side pagination since API returns arrays
+    const [page, setPage] = useState(1);
+    const limit = 12;
+    const totalPages = useMemo(() => Math.max(1, Math.ceil((runs?.length ?? 0) / limit)), [runs]);
+    const pagedRuns = useMemo(() => {
+        const startIdx = (page - 1) * limit;
+        return (runs ?? []).slice(startIdx, startIdx + limit);
+    }, [runs, page]);
+
+    const applyAndResetPage = () => {
+        setPage(1);
+        onApply();
+    };
+
     if (isLoading) return <div className="min-h-[400px] flex items-center justify-center">
         <SectionLazyLoader />
     </div>
@@ -130,58 +147,25 @@ const AiAgentRunsCards3: React.FC = () => {
                                 <MenuItem value="ASC">Oldest</MenuItem>
                             </Select>
                         </FormControl>
-                        <button onClick={onApply} disabled={rangeInvalid || !agentId}>
+                        <button onClick={applyAndResetPage} disabled={rangeInvalid || !agentId}>
                             Apply
                         </button>
                     </Stack>
                 </Stack>
             </LocalizationProvider>
-
-            {/* <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
-                <div className="flex items-center gap-4">
-                    <div className="p-3 rounded-2xl bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow-md">
-                        <h1 className="text-xl font-bold tracking-tight">All Runs </h1>
-                        <p className="text-sm opacity-90">{nodes?.length ?? 0} total</p>
+            {/* Empty state */}
+            {!isLoading && (runs?.length ?? 0) === 0 && (
+                <div className="w-full py-12 flex flex-col items-center justify-center text-center">
+                    <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4">
+                        <SearchIcon className="w-7 h-7 text-gray-500 dark:text-gray-400" />
                     </div>
+                    <p className="text-gray-700 dark:text-gray-300 font-medium">No runs found</p>
+                    <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Try a different date range.</p>
                 </div>
-
-                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
-                    <div className="flex items-center gap-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-full px-3 py-2 shadow-sm">
-                        <label className="text-xs">Start</label>
-                        <input
-                            type="date"
-                            value={startDate}
-                            onChange={(e) => setStartDate(e.target.value)}
-                            className="ml-2 bg-transparent outline-none text-sm"
-                        />
-                    </div>
-
-                    <div className="flex items-center gap-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-full px-3 py-2 shadow-sm">
-                        <label className="text-xs">End</label>
-                        <input
-                            type="date"
-                            value={endDate}
-                            onChange={(e) => setEndDate(e.target.value)}
-                            className="ml-2 bg-transparent outline-none text-sm"
-                        />
-                    </div>
-
-                    <div className="flex items-center gap-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-full px-3 py-2 shadow-sm">
-                        <select
-                            value={sortBy}
-                            onChange={(e) => setSortBy(e.target.value as any)}
-                            className="bg-transparent outline-none text-sm pr-6"
-                        >
-                            <option value="newest">Newest</option>
-                            <option value="oldest">Oldest</option>
-                        </select>
-                        <ChevronDown size={16} />
-                    </div>
-                </div>
-            </div> */}
+            )}
             <div className="flex flex-wrap -m-2 lg:-m-4">
                 {
-                    (runs ?? []).map((node, idx) => (
+                    (pagedRuns ?? []).map((node, idx) => (
                         <div key={idx} className="flex flex-col w-full sm:w-1/2 xl:w-1/3 p-2 lg:p-4">
                             <div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-3 lg:p-5.5">
                                 <div className="flex gap-2 md:flex-col lg:flex-row items-start">
@@ -235,6 +219,11 @@ const AiAgentRunsCards3: React.FC = () => {
                     ))
                 }
             </div>
+            {(runs?.length ?? 0) > 0 && (
+                <Box display="flex" justifyContent="center" mt={4}>
+                    <Pagination count={totalPages} page={page} onChange={(_, v) => setPage(v)} color="primary" />
+                </Box>
+            )}
         </>
     );
 };
