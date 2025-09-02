@@ -188,7 +188,10 @@ export const aiAgentApi = apiSlice.injectEndpoints({
 		}),
 
 		getAgentRuns: builder.query<
-			iFlowRun[],
+			{
+				data: iFlowRun[];
+				pagination?: { total: number; page: number; limit: number; totalPages: number } | null;
+			},
 			{
 				id: string;
 				startDate?: string;
@@ -214,9 +217,12 @@ export const aiAgentApi = apiSlice.injectEndpoints({
 					method: base.method,
 				};
 			},
-			transformResponse: (res: ApiResponse<iFlowRun[]>) => {
+			transformResponse: (res: ApiResponse<any>) => {
 				if (!res.success) throw new Error(res.message);
-				return res.data ?? [];
+				// Support both shapes: array-only or { data, pagination }
+				const data = Array.isArray(res.data) ? res.data : res.data?.data ?? [];
+				const pagination = Array.isArray(res.data) ? null : (res.data?.pagination ?? null);
+				return { data, pagination } as { data: iFlowRun[]; pagination: any };
 			},
 			providesTags: (_res, _err, args) => [{ type: "AiAgent" as const, id: args.id }],
 		}),

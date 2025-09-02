@@ -92,16 +92,11 @@ const AiAgentRunsCards3: React.FC = () => {
         ...(appliedPayload ?? defaultPayload),
     }), [agentId, appliedPayload, defaultPayload]);
 
-    const { data: runs, isLoading } = useGetAgentRunsQuery(queryArgs, { skip: !agentId });
-
-    // client-side pagination since API returns arrays
+    // server-side pagination
     const [page, setPage] = useState(1);
     const limit = 12;
-    const totalPages = useMemo(() => Math.max(1, Math.ceil((runs?.length ?? 0) / limit)), [runs]);
-    const pagedRuns = useMemo(() => {
-        const startIdx = (page - 1) * limit;
-        return (runs ?? []).slice(startIdx, startIdx + limit);
-    }, [runs, page]);
+    const { data: runs, isLoading } = useGetAgentRunsQuery({ ...queryArgs, page, limit }, { skip: !agentId });
+    const totalPages = useMemo(() => runs?.pagination?.totalPages ?? 1, [runs]);
 
     const applyAndResetPage = () => {
         setPage(1);
@@ -128,7 +123,7 @@ const AiAgentRunsCards3: React.FC = () => {
                             All Runs
                         </Typography>
                         <Typography variant="body2">
-                            {runs?.length ?? 0} total
+                            {runs?.pagination?.total ?? runs?.data?.length ?? 0} total
                         </Typography>
                     </Paper>
 
@@ -154,7 +149,7 @@ const AiAgentRunsCards3: React.FC = () => {
                 </Stack>
             </LocalizationProvider>
             {/* Empty state */}
-            {!isLoading && (runs?.length ?? 0) === 0 && (
+            {!isLoading && (runs?.data?.length ?? 0) === 0 && (
                 <div className="w-full py-12 flex flex-col items-center justify-center text-center">
                     <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4">
                         <SearchIcon className="w-7 h-7 text-gray-500 dark:text-gray-400" />
@@ -165,7 +160,7 @@ const AiAgentRunsCards3: React.FC = () => {
             )}
             <div className="flex flex-wrap -m-2 lg:-m-4">
                 {
-                    (pagedRuns ?? []).map((node, idx) => (
+                    (runs?.data ?? []).map((node, idx) => (
                         <div key={idx} className="flex flex-col w-full sm:w-1/2 xl:w-1/3 p-2 lg:p-4">
                             <div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-3 lg:p-5.5">
                                 <div className="flex gap-2 md:flex-col lg:flex-row items-start">
@@ -219,7 +214,7 @@ const AiAgentRunsCards3: React.FC = () => {
                     ))
                 }
             </div>
-            {(runs?.length ?? 0) > 0 && (
+            {(runs?.data?.length ?? 0) > 0 && (
                 <Box display="flex" justifyContent="center" mt={4}>
                     <Pagination count={totalPages} page={page} onChange={(_, v) => setPage(v)} color="primary" />
                 </Box>

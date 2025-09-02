@@ -154,7 +154,10 @@ export const agentNodeApi = apiSlice.injectEndpoints({
 
 		// Accept either a string flowRunId (backward compatible) or an object with filters/pagination
 		getFlowNodeRunsByFlowRun: builder.query<
-			iFlowNodeRunData[],
+			{
+				data: iFlowNodeRunData[];
+				pagination?: { total: number; page: number; limit: number; totalPages: number } | null;
+			},
 			| string
 			| {
 					flowRunId: string;
@@ -188,9 +191,12 @@ export const agentNodeApi = apiSlice.injectEndpoints({
 					method: base.method,
 				};
 			},
-			transformResponse: (res: ApiResponse<iFlowNodeRunData[]>) => {
+			transformResponse: (res: ApiResponse<any>) => {
 				if (!res.success) throw new Error(res.message);
-				return res.data;
+				// Support both shapes: array-only or { data, pagination }
+				const data = Array.isArray(res.data) ? res.data : res.data?.data ?? [];
+				const pagination = Array.isArray(res.data) ? null : (res.data?.pagination ?? null);
+				return { data, pagination } as { data: iFlowNodeRunData[]; pagination: any };
 			},
 			providesTags: (_res, _err, arg) => [
 				{ type: "FlowNodeRun" as const, id: typeof arg === "string" ? arg : arg.flowRunId },

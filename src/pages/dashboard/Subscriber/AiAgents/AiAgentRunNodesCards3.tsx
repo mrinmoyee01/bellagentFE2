@@ -31,7 +31,9 @@ dayjs.extend(timezone);
 const AiAgentRunNodesCards3: React.FC = () => {
     const { rundId, agentId } = useParams<{ rundId: string, agentId: string }>();
     const navigate = useNavigate();
-    const { data: nodeRuns, isLoading, isError } = useGetFlowNodeRunsByFlowRunQuery(rundId!);
+    // server-driven pagination
+    const [page, setPage] = useState(1);
+    const limit = 12;
 
     // Filters (client-side)
     const userTz = useMemo(() => {
@@ -54,35 +56,21 @@ const AiAgentRunNodesCards3: React.FC = () => {
         setAppliedFilters({ startDate: startLocalDate, endDate: endLocalDate, tz: userTz, sortOrder });
         setPage(1);
     };
+    // Build server query args derived from applied filters
+    const effectiveStart = appliedFilters?.startDate ?? defaultStart.format("YYYY-MM-DD");
+    const effectiveEnd = appliedFilters?.endDate ?? defaultEnd.format("YYYY-MM-DD");
+    const effectiveSort = appliedFilters?.sortOrder ?? 'DESC';
+    // Fetch node runs with API-driven filters + pagination
+    const { data: nodeRuns, isLoading, isError } = useGetFlowNodeRunsByFlowRunQuery({
+        flowRunId: rundId!,
+        startDate: effectiveStart,
+        endDate: effectiveEnd,
+        tz: userTz,
+        sortOrder: effectiveSort,
+        page,
+        limit,
+    });
 
-    // Apply filtering + order on client
-    const filteredSorted = useMemo(() => {
-        const items = (nodeRuns ?? []).slice();
-        const s = (appliedFilters?.startDate ?? defaultStart.format("YYYY-MM-DD"));
-        const e = (appliedFilters?.endDate ?? defaultEnd.format("YYYY-MM-DD"));
-        const sDate = dayjs(s);
-        const eDate = dayjs(e).endOf("day");
-        const within = items.filter((nr: any) => {
-            const t = nr?.startedAt ? dayjs(nr.startedAt) : (nr?.createdAt ? dayjs(nr.createdAt) : null);
-            if (!t) return false;
-            return (t.isAfter(sDate) || t.isSame(sDate, 'day')) && (t.isBefore(eDate) || t.isSame(eDate, 'day'));
-        });
-        within.sort((a: any, b: any) => {
-            const ta = a?.startedAt ? new Date(a.startedAt).getTime() : new Date(a?.createdAt ?? 0).getTime();
-            const tb = b?.startedAt ? new Date(b.startedAt).getTime() : new Date(b?.createdAt ?? 0).getTime();
-            return (appliedFilters?.sortOrder ?? 'DESC') === 'DESC' ? tb - ta : ta - tb;
-        });
-        return within;
-    }, [nodeRuns, appliedFilters, defaultStart, defaultEnd]);
-
-    // Pagination
-    const [page, setPage] = useState(1);
-    const limit = 12;
-    const totalPages = useMemo(() => Math.max(1, Math.ceil((filteredSorted.length ?? 0) / limit)), [filteredSorted]);
-    const paged = useMemo(() => {
-        const startIdx = (page - 1) * limit;
-        return filteredSorted.slice(startIdx, startIdx + limit);
-    }, [filteredSorted, page]);
 
     if (isLoading) {
         return (
@@ -115,7 +103,7 @@ const AiAgentRunNodesCards3: React.FC = () => {
                 >
                     <Paper elevation={0} sx={{ p: 2, borderRadius: 3 }} className="bg-gradient-to-r from-indigo-500 to-violet-500">
                         <Typography variant="h6" fontWeight={700}>All Nodes</Typography>
-                        <Typography variant="body2">{filteredSorted.length ?? 0} total</Typography>
+                        <Typography variant="body2">{nodeRuns?.pagination?.total ?? nodeRuns?.data?.length ?? 0} total</Typography>
                     </Paper>
 
                     <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} alignItems="center">
@@ -141,7 +129,7 @@ const AiAgentRunNodesCards3: React.FC = () => {
             </LocalizationProvider>
 
             {/* Empty state */}
-            {!isLoading && (filteredSorted.length ?? 0) === 0 && (
+            {!isLoading && (nodeRuns?.data?.length ?? 0) === 0 && (
                 <div className="w-full py-12 flex flex-col items-center justify-center text-center">
                     <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4">
                         <SearchIcon className="w-7 h-7 text-gray-500 dark:text-gray-400" />
@@ -152,7 +140,7 @@ const AiAgentRunNodesCards3: React.FC = () => {
             )}
 
             <div className='flex flex-wrap -m-2 lg:-m-4'>
-                {paged.map((nodeRun, idx) => (
+                {(nodeRuns?.data ?? []).map((nodeRun, idx) => (
                     <div key={idx} className='flex flex-col w-full sm:w-1/2 xl:w-1/3 p-2 lg:p-4'>
                         <div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-3 lg:p-5.5">
                             <div className="inline-flex flex-col gap-1">
@@ -200,9 +188,9 @@ const AiAgentRunNodesCards3: React.FC = () => {
                     </div>
                 ))}
             </div>
-            {filteredSorted.length > 0 && (
+            {(nodeRuns?.data?.length ?? 0) > 0 && (
                 <Box display="flex" justifyContent="center" mt={4}>
-                    <Pagination count={totalPages} page={page} onChange={(_, v) => setPage(v)} color="primary" />
+                    <Pagination count={nodeRuns?.pagination?.totalPages ?? 1} page={page} onChange={(_, v) => setPage(v)} color="primary" />
                 </Box>
             )}
         </Box>
