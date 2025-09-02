@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+﻿import React, { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import SectionLazyLoader from '@/components/SectionLazyLoader';
@@ -32,9 +32,22 @@ const AiAgentRunsCards3: React.FC = () => {
     const { agentId } = useParams();
     const navigate = useNavigate();
 
+    // Resolve user's timezone once
+    const userTz = useMemo(() => {
+        try {
+            return dayjs.tz.guess();
+        } catch {
+            return "UTC";
+        }
+    }, []);
+
+    // Defaults: start = last month's 1st day, end = today
+    const defaultStart = useMemo(() => dayjs().subtract(1, "month").startOf("month"), []);
+    const defaultEnd = useMemo(() => dayjs(), []);
+
     // UI state (Dayjs)
-    const [start, setStart] = useState<Dayjs | null>(null);
-    const [end, setEnd] = useState<Dayjs | null>(null);
+    const [start, setStart] = useState<Dayjs | null>(defaultStart);
+    const [end, setEnd] = useState<Dayjs | null>(defaultEnd);
     const [sortBy, setSortBy] = useState<"DESC" | "ASC">("DESC");
 
     // derive local YYYY-MM-DD strings (or undefined)
@@ -49,13 +62,13 @@ const AiAgentRunsCards3: React.FC = () => {
         return dayjs(startLocalDate).isAfter(dayjs(endLocalDate));
     }, [startLocalDate, endLocalDate]);
 
-    const userTz = useMemo(() => {
-        try {
-            return dayjs.tz.guess();
-        } catch {
-            return "UTC";
-        }
-    }, []);
+    // Build default payload so initial query uses defaults
+    const defaultPayload = useMemo(() => ({
+        startDate: defaultStart.format("YYYY-MM-DD"),
+        endDate: defaultEnd.format("YYYY-MM-DD"),
+        tz: userTz,
+        sortOrder: "DESC" as const,
+    }), [defaultStart, defaultEnd, userTz]);
 
     const onApply = () => {
         if (rangeInvalid) {
@@ -70,10 +83,13 @@ const AiAgentRunsCards3: React.FC = () => {
         setAppliedPayload(p);
     };
 
-    const { data: runs, isLoading } = useGetAgentRunsQuery(
-        { id: agentId!, ...(appliedPayload ?? {}) },
-        { skip: !agentId }
-    );
+    // Use defaults on mount; override after user clicks Apply
+    const queryArgs = useMemo(() => ({
+        id: agentId!,
+        ...(appliedPayload ?? defaultPayload),
+    }), [agentId, appliedPayload, defaultPayload]);
+
+    const { data: runs, isLoading } = useGetAgentRunsQuery(queryArgs, { skip: !agentId });
 
     if (isLoading) return <div className="min-h-[400px] flex items-center justify-center">
         <SectionLazyLoader />
