@@ -9,12 +9,19 @@ import {
   TableBody,
   Menu,
   MenuItem,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Select,
+  Button,
   Chip,
   type ChipProps,
+  CircularProgress,
 } from '@mui/material';
+import type { SelectChangeEvent } from "@mui/material";
 
-
-import { useGetHelpsQuery } from '@/store/api/helpCenterApi';
+import { useGetHelpsQuery, useUpdateHelpStatusMutation } from '@/store/api/helpCenterApi';
 import type { iHelp } from '@/types/helpCenterTypes';
 import { usePermissions } from '@/hooks/usePermissions';
 
@@ -26,13 +33,20 @@ const STATUS_BADGE_STYLES: Record<iHelp['status'], ChipProps['color']> = {
 
 const AdminHelpCenterPage = () => {
   const { getResourcePermissions } = usePermissions();
+   const [updateHelpStatus] = useUpdateHelpStatusMutation();
   const { data: helps = [], isLoading, isError } = useGetHelpsQuery();
+  const [loading, setLoading] = useState(false);
+  const statusOptions = ['resolved', 'open', 'inprogress'];
   
   // Get admin help center permissions
   const adminHelpCenterPermissions = getResourcePermissions('admin-help-center');
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [selectedHelpId, setSelectedHelpId] = useState<string | null>(null);
+  // const [selectedHelpId, setSelectedHelpId] = useState<string | null>(null);
+  const [selectedHelp, setSelectedHelp] = useState<iHelp | null>(null);
+  
+  const [statusDialogOpen, setStatusDialogOpen] = useState(false);
+  const [currentStatus, setCurrentStatus] = useState<string>("");
 
   // Check if user has view permissions
   if (!adminHelpCenterPermissions.canView) {
@@ -55,17 +69,15 @@ const AdminHelpCenterPage = () => {
 
   const menuOpen = Boolean(anchorEl);
 
-  const handleMenuClick = (
-    event: MouseEvent<HTMLButtonElement>,
-    helpId: string
-  ) => {
-    setAnchorEl(event.currentTarget);
-    setSelectedHelpId(helpId);
-  };
+
+  const handleMenuClick = (event: MouseEvent<HTMLButtonElement>, help: iHelp) => {
+  setAnchorEl(event.currentTarget);
+  setSelectedHelp(help); 
+};
 
   const handleMenuClose = () => {
     setAnchorEl(null);
-    setSelectedHelpId(null);
+    // setSelectedHelp(null);
   };
 
   const formatDate = (input: string | Date) => {
@@ -103,7 +115,82 @@ const AdminHelpCenterPage = () => {
   //   }
   // };
 
+ const handleStatus = (status: string) => {
+     setCurrentStatus(status);     // default selected status
+     setStatusDialogOpen(true);
+     handleMenuClose();
+ }
+
+
+const handleStatusChange = (event: SelectChangeEvent) => {
+  setCurrentStatus(event.target.value);
+};
+
+const handleStatusSave = async () => {
+   setLoading(true);
+  try {
+      await updateHelpStatus({
+        ticketId: selectedHelp?.id || '',
+        status: currentStatus,
+      }).unwrap();
+      setStatusDialogOpen(false);
+    } catch (error) {
+      // Optional: show error
+      console.error("Failed to update status:", error);
+      setStatusDialogOpen(false);
+    } finally {
+      setLoading(false);
+    }
+};
+
   return (
+    <>
+    <Dialog open={statusDialogOpen} 
+    onClose={() => setStatusDialogOpen(false)}
+    maxWidth="md"
+    PaperProps={{
+    sx: {
+      minHeight: "250px", 
+    },
+  }}>
+      <DialogTitle>Update Ticket Status</DialogTitle>
+      <DialogContent>
+        <Select
+          fullWidth
+          value={currentStatus}
+          onChange={handleStatusChange}
+        >
+          {statusOptions.map((status) => (
+            <MenuItem key={status} 
+            value={status} 
+            disabled={status === currentStatus}>
+              {status === "inprogress"
+                ? "In Progress"
+                : status.charAt(0).toUpperCase() + status.slice(1)}
+            </MenuItem>
+          ))}
+        </Select>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={() => setStatusDialogOpen(false)}>Cancel</Button>
+        <Button
+          onClick={handleStatusSave}
+          variant="contained"
+          color="primary"
+          disabled={loading}
+        >
+          {loading ? (
+            <CircularProgress size={20} color="inherit" />
+          ) : (
+            "Update"
+          )}
+        </Button>
+        {/* <Button onClick={handleStatusSave} variant="contained" color="primary">
+          Update
+        </Button> */}
+      </DialogActions>
+    </Dialog>
+
     <div className="space-y-8">
       {/* Page Header */}
       <div className="flex justify-between items-start">
@@ -212,7 +299,7 @@ const AdminHelpCenterPage = () => {
                       <TableCell>
                         <button
                           className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer"
-                          onClick={(e) => handleMenuClick(e, help.id)}
+                          onClick={(e) => handleMenuClick(e, help)}
                           aria-controls={menuOpen ? 'basic-menu' : undefined}
                           aria-haspopup="true"
                           aria-expanded={menuOpen ? 'true' : undefined}
@@ -239,33 +326,35 @@ const AdminHelpCenterPage = () => {
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
         transformOrigin={{ vertical: 'bottom', horizontal: 'right' }}
       >
-        {selectedHelpId && (
-          <>
+        {selectedHelp ? (
+          [
             <MenuItem
+              key="view-chat"
               component={Link}
-              to={`/dashboard/need-help/chat/${selectedHelpId}`}
+              to={`/dashboard/need-help/chat/${selectedHelp.id}`}
               onClick={handleMenuClose}
             >
               View Chat
-            </MenuItem>
-            {adminHelpCenterPermissions.canManage && (
-              <>
-                <MenuItem onClick={handleMenuClose}>
-                  Assign Agent
-                </MenuItem>
-                <MenuItem onClick={handleMenuClose}>
-                  Change Priority
-                </MenuItem>
-                <MenuItem onClick={handleMenuClose}>
-                  Update Status
-                </MenuItem>
-                <MenuItem onClick={handleMenuClose} className="text-red-600">
-                  Archive Ticket
-                </MenuItem>
-              </>
-            )}
-          </>
-        )}
+            </MenuItem>,
+
+            ...(adminHelpCenterPermissions.canManage
+              ? [
+                  <MenuItem key="assign" onClick={handleMenuClose}>
+                    Assign Agent
+                  </MenuItem>,
+                  <MenuItem key="priority" onClick={handleMenuClose}>
+                    Change Priority
+                  </MenuItem>,
+                  <MenuItem key="status" onClick={() => handleStatus(selectedHelp.status)}>
+                    Update Status
+                  </MenuItem>,
+                  <MenuItem key="archive" onClick={handleMenuClose} className="text-red-600">
+                    Archive Ticket
+                  </MenuItem>,
+                ]
+              : []),
+          ]
+        ) : null}
       </Menu>
 
       {/* Admin Help Center Statistics */}
@@ -345,6 +434,7 @@ const AdminHelpCenterPage = () => {
         {/* Admin-specific help features would go here */}
       </div>
     </div>
+    </>
   );
 };
 
