@@ -16,6 +16,10 @@ import {
 	useGetAiAgentsQuery,
 	useGetAgentFlowRunTotalsQuery,
 } from "@/store/api/aiAgentApi";
+import {
+	useGetCurrentSubscriptionQuery,
+	useGetPlansCatalogQuery
+} from "@/store/api/subscriptionApi";
 import SearchInput from "@/components/ui/SearchInput";
 import { pagePaths } from "@/configs/pagePaths";
 
@@ -30,6 +34,10 @@ const SubscriberDashboardPage = () => {
 
 	const { data: publishCounts, isLoading: loadingPublish } = useGetAgentPublishCountsQuery();
 	const { data: weekly, isLoading: loadingWeekly } = useGetWeeklyFlowRunCompareQuery();
+
+	// Subscription data
+	const { data: currentSubscription, isLoading: isLoadingSubscription } = useGetCurrentSubscriptionQuery();
+	const { data: plansCatalog } = useGetPlansCatalogQuery();
 
 	// Defaults similar to AiAgentRunsCards3: start = first day of last month, end = today
 	const defaultStart = React.useMemo(() => dayjs().subtract(1, "month").startOf("month"), []);
@@ -77,6 +85,67 @@ const SubscriberDashboardPage = () => {
 	});
 	const agents = agentsPaged?.data ?? [];
 	const agentsPagination = agentsPaged?.pagination ?? 0;
+
+	// Subscription helper functions
+	const getCurrentPlan = React.useMemo(() => {
+		if (!currentSubscription?.subscription || !plansCatalog) return null;
+		const currentPlanKey = currentSubscription.subscription.planKey;
+		return plansCatalog.find(plan => plan.key === currentPlanKey) || null;
+	}, [currentSubscription, plansCatalog]);
+
+	const getNextUpgradePlan = React.useMemo(() => {
+		if (!getCurrentPlan || !plansCatalog || !currentSubscription?.subscription) return null;
+
+		const subscriptionStatus = currentSubscription.subscription.status;
+
+		// Special case: If subscription status is "trialing", upgrade to the same plan (convert trial to paid)
+		if (subscriptionStatus === 'trialing') {
+			return getCurrentPlan; // Same plan, just converting from trial to paid
+		}
+
+		// If subscription status is "active", find next higher plan for upgrade  
+		if (subscriptionStatus === 'active') {
+			// Find the next plan with higher sortOrder
+			const availablePlans = plansCatalog
+				.filter(plan => plan.isActive && plan.sortOrder > getCurrentPlan.sortOrder)
+				.sort((a, b) => a.sortOrder - b.sortOrder);
+
+			return availablePlans[0] || null;
+		}
+
+		// For all other statuses (past_due, canceled, etc.), upgrade to current plan
+		return getCurrentPlan;
+	}, [getCurrentPlan, plansCatalog, currentSubscription]);
+
+	const formatDate = (dateString: string | undefined) => {
+		if (!dateString) return 'N/A';
+		const date = new Date(dateString);
+		return date.toLocaleDateString('en-US', {
+			year: 'numeric',
+			month: 'short',
+			day: 'numeric'
+		});
+	};
+
+	const getStatusColor = (status: string) => {
+		switch (status) {
+			case 'active': return 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400';
+			case 'trialing': return 'bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400';
+			case 'past_due': return 'bg-orange-100 text-orange-800 dark:bg-orange-900/20 dark:text-orange-400';
+			case 'canceled': return 'bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400';
+			default: return 'bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400';
+		}
+	};
+
+	const getStatusText = (status: string) => {
+		switch (status) {
+			case 'active': return 'Active';
+			case 'trialing': return 'Trial';
+			case 'past_due': return 'Past Due';
+			case 'canceled': return 'Canceled';
+			default: return status;
+		}
+	};
 
 	// derive values
 	const activeNow = publishCounts?.active ?? 0; // from /agents/stats/publish-count
@@ -373,18 +442,18 @@ const SubscriberDashboardPage = () => {
 				</TableContainer>
 
 				{/* Pagination Control */}
-					<TablePagination
-						component="div"
-						count={typeof agentsPagination === "object" ? agentsPagination.total : 0} // total records from API
-						page={page}
-						onPageChange={(_, newPage) => setPage(newPage)}
-						rowsPerPage={rowsPerPage}
-						onRowsPerPageChange={(e) => {
-							setRowsPerPage(parseInt(e.target.value, 10));
-							setPage(0); // reset to first page when page size changes
-						}}
-						rowsPerPageOptions={[5, 10, 25, 50]}
-						/>
+				<TablePagination
+					component="div"
+					count={typeof agentsPagination === "object" ? agentsPagination.total : 0} // total records from API
+					page={page}
+					onPageChange={(_, newPage) => setPage(newPage)}
+					rowsPerPage={rowsPerPage}
+					onRowsPerPageChange={(e) => {
+						setRowsPerPage(parseInt(e.target.value, 10));
+						setPage(0); // reset to first page when page size changes
+					}}
+					rowsPerPageOptions={[5, 10, 25, 50]}
+				/>
 				<Menu
 					anchorEl={menuAnchor}
 					open={Boolean(menuAnchor)}
@@ -453,17 +522,77 @@ const SubscriberDashboardPage = () => {
 				</div>
 				<div className="w-full lg:w-1/3 p-2">
 					<div className="wh-box mt-4 first:m-0 min-h-full">
-						<div className="flex flex-col items-center">
-							<img src="/images/icons/subscription-icon.svg" alt="" className="w-15 h-auto" />
-							<h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold self-center">
-								Subscription Information
-							</h3>
-							<Chip label="Current Plan- Basic" className="mt-2 light-yellow" />
-							<span className="text-gray-500 text-[16] mt-4">Next Billing Date: 2025-06-15</span>
-							<button className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-xs text-white font-semibold rounded-[8px] transition cursor-pointer outline-none w-full max-w-[184px] mt-4">
-								Upgrade to Pro
-							</button>
-						</div>
+						{isLoadingSubscription ? (
+							<div className="flex justify-center items-center h-48">
+								<div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand-600"></div>
+							</div>
+						) : (
+							<div className="space-y-6">
+								{/* Header */}
+								<div className="text-center">
+									<img src="/images/icons/subscription-icon.svg" alt="" className="w-15 h-auto mx-auto mb-4" />
+									<h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold">
+										Subscription Information
+									</h3>
+								</div>
+
+								{/* Current Plan */}
+								<div className="text-center space-y-3">
+									<div className="flex items-center justify-center gap-2">
+										<Chip
+											label={getCurrentPlan ? `${getCurrentPlan.name} Plan` : 'No Active Plan'}
+											className={`${getCurrentPlan ? 'light-yellow' : 'bg-gray-100 text-gray-600'}`}
+										/>
+										{currentSubscription?.subscription?.status && (
+											<span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(currentSubscription.subscription.status)}`}>
+												{getStatusText(currentSubscription.subscription.status)}
+											</span>
+										)}
+									</div>
+
+									{/* {currentSubscription?.subscription?.window?.end && (
+										<p className="text-gray-500 text-sm">
+											Next Billing: {formatDate(currentSubscription.subscription.window.end)}
+										</p>
+									)} */}
+									{/* Billing Period Info */}
+									{currentSubscription?.subscription && (
+										<div className="text-center text-xs text-gray-500 space-y-1">
+											{currentSubscription.subscription.window && (
+												<p>Billing Period: {formatDate(currentSubscription.subscription.window.start)} - {formatDate(currentSubscription.subscription.window.end)}</p>
+											)}
+											{currentSubscription.subscription.window?.end && (
+												<p>Days Remaining: {currentSubscription.subscription.window.daysRemaining}</p>
+											)}
+										</div>
+									)}
+								</div>
+
+								{/* Usage Summary */}
+								{/*  */}
+
+								{/* Quick Actions */}
+								<div className="space-y-3">
+									{getNextUpgradePlan && (
+										<button
+											className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-xs text-white font-semibold rounded-[8px] transition cursor-pointer outline-none w-full"
+											onClick={() => navigate(`/dashboard/subscription-plans?upgrade=${getNextUpgradePlan.key}`)}
+										>
+											{currentSubscription?.subscription?.status === 'trialing'
+												? 'Convert Trial to Paid'
+												: `Upgrade to ${getNextUpgradePlan.name}`
+											}
+										</button>
+									)}
+									<button
+										className="py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-600 text-xs text-gray-900 dark:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none w-full"
+										onClick={() => navigate('/dashboard/subscription-plans')}
+									>
+										Manage Subscription
+									</button>
+								</div>
+							</div>
+						)}
 					</div>
 				</div>
 			</div>

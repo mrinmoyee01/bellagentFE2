@@ -1,8 +1,8 @@
 import * as React from "react";
-import { MenuItem, Menu, Avatar, CircularProgress, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions, Button, TextField, IconButton } from '@mui/material';
+import { Avatar, CircularProgress, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions, Button, TextField, IconButton } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 
 import { 
@@ -15,7 +15,9 @@ import {
     useCancelSubscriptionMutation,
     useChangePlanMutation,
     useRestartPlanMutation,
-    useGetBillingTransactionsQuery
+    useGetBillingTransactionsQuery,
+    useGetTemplatesForSubscriptionQuery,
+    useGetSelectedTemplatesQuery
 } from '@/store/api/subscriptionApi';
 import { useDeleteAccountMutation, useGetMeQuery } from '@/store/api/authApi';
 import { performLogout } from "@/store/authHelpers";
@@ -24,24 +26,27 @@ interface AddonSelection {
     selected: boolean;
     quantity: number;
 }
+
 import { getBillingSuccessUrl, getBillingCancelUrl, getDashboardBillingSuccessUrl, getDashboardBillingCancelUrl } from '@/configs/env';
 
 const Subscription = () => {
     const navigate = useNavigate();
     const dispatch = useDispatch();
-    // Removed unused variables: anchorEl, open, userDropdownClick, handleClose
-    // -----------------
-    const [anchorEl1, setAnchorEl1] = React.useState<null | HTMLElement>(null);
-    const open1 = Boolean(anchorEl1);
-    const handleClick1 = (event: React.MouseEvent<HTMLButtonElement>) => {
-    setAnchorEl1(event.currentTarget);
-    };
-    const handleClose1 = () => setAnchorEl1(null);
+    const [searchParams, setSearchParams] = useSearchParams();
+    // Removed unused variables: anchorEl, open, userDropdownClick, handleClose, anchorEl1, open1, handleClick1, handleClose1
 
     // Modal states
     const [addonsModalOpen, setAddonsModalOpen] = React.useState(false);
     const handleOpenAddonsModal = () => setAddonsModalOpen(true);
-    const handleCloseAddonsModal = () => setAddonsModalOpen(false);
+    const handleCloseAddonsModal = () => {
+        setAddonsModalOpen(false);
+        if (upgradeFlowStep === 'addons') {
+            setUpgradeFlowStep(null);
+            setCurrentPlanChange(null);
+            setTemplateStates({});
+            setSelectedAddons({});
+        }
+    };
 
     // Invoice History modal states
     const [invoiceHistoryModalOpen, setInvoiceHistoryModalOpen] = React.useState(false);
@@ -96,6 +101,18 @@ const Subscription = () => {
     // Addon selection state
     const [selectedAddons, setSelectedAddons] = React.useState<Record<string, AddonSelection>>({});
 
+    // Template management state
+    const [templateStates, setTemplateStates] = React.useState<Record<string, 'KEEP' | 'DROP' | 'ADD' | 'NONE'>>({});
+    const [templateModalOpen, setTemplateModalOpen] = React.useState(false);
+    const [currentPlanChange, setCurrentPlanChange] = React.useState<{
+        targetPlanKey: string;
+        cadence: "monthly" | "yearly";
+        changeType: 'upgrade' | 'downgrade' | 'reactivate';
+    } | null>(null);
+
+    // Enhanced upgrade/downgrade flow state
+    const [upgradeFlowStep, setUpgradeFlowStep] = React.useState<'templates' | 'addons' | null>(null);
+
     // Delete Account state
 
      const [open, setOpen] = React.useState(false);
@@ -115,12 +132,19 @@ const Subscription = () => {
     const { data: addonsCatalog, isLoading: isLoadingAddons, error: addonsError } = useGetAddonsCatalogQuery({ activeOnly: true });
     const { data: meData, isLoading: isLoadingMe, error: meError } = useGetMeQuery();
     const { data: billingTransactions, isLoading: isLoadingTransactions, error: transactionsError } = useGetBillingTransactionsQuery();
+    const { data: templatesData, isLoading: isLoadingTemplates, error: templatesError } = useGetTemplatesForSubscriptionQuery();
+    const { data: selectedTemplatesData, isLoading: isLoadingSelectedTemplates, error: selectedTemplatesError } = useGetSelectedTemplatesQuery();
     
     // Get plan details for addon services modal
     const currentPlanKey = currentSubscription?.subscription?.planKey;
+    const targetPlanKey = currentPlanChange?.targetPlanKey;
+    
+    // For upgrade flow, get target plan details; otherwise get current plan details
+    const planKeyForAddons = upgradeFlowStep === 'addons' ? targetPlanKey : currentPlanKey;
+    
     const { data: planDetails, isLoading: isLoadingPlanDetails, error: planDetailsError } = useGetPlanByKeyQuery(
-        { planKey: currentPlanKey || '' }, 
-        { skip: !currentPlanKey || !addonsModalOpen }
+        { planKey: planKeyForAddons || '' }, 
+        { skip: !planKeyForAddons || !addonsModalOpen }
     );
 
     // API Mutations
@@ -222,6 +246,43 @@ const Subscription = () => {
 
     // Handle addon purchase
     const handlePurchaseAddons = async () => {
+        // Check if we're in upgrade flow
+        if (upgradeFlowStep === 'addons' && currentPlanChange) {
+            // Finalize the upgrade with selected addons and templates
+            const { targetPlanKey, cadence, changeType } = currentPlanChange;
+            const targetPlan = getTargetPlan(targetPlanKey);
+            const planName = targetPlan?.name || targetPlanKey;
+            
+            const addonLines = (Object.entries(selectedAddons) as [string, AddonSelection][])
+                .filter(([, addon]) => addon.selected && addon.quantity > 0)
+                .map(([addonKey, addon]) => ({
+                    addonKey,
+                    quantity: addon.quantity
+                }));
+            
+            let message = `Are you sure you want to upgrade to ${planName}?`;
+            const addedTemplatesCount = Object.values(templateStates).filter(state => state === 'ADD').length;
+            if (addedTemplatesCount > 0) {
+                message += ` You will add ${addedTemplatesCount} template${addedTemplatesCount > 1 ? 's' : ''}.`;
+            }
+            if (addonLines.length > 0) {
+                message += ` You will also add ${addonLines.length} addon${addonLines.length > 1 ? 's' : ''}.`;
+            }
+            
+            setAddonsModalOpen(false);
+            setUpgradeFlowStep(null);
+            
+            showConfirmModal({
+                title: 'Confirm Upgrade',
+                message,
+                confirmText: 'Upgrade Plan',
+                type: 'info',
+                onConfirm: () => performPlanChangeWithAddons(targetPlanKey, cadence, changeType, addonLines)
+            });
+            return;
+        }
+
+        // Original addon purchase logic for standalone purchases
         try {
             const lines = (Object.entries(selectedAddons) as [string, AddonSelection][])
                 .filter(([, addon]) => addon.selected && addon.quantity > 0)
@@ -293,11 +354,15 @@ const Subscription = () => {
     };
 
     // Handle plan change (upgrade/downgrade)
-    const handlePlanChange = async (targetPlanKey: string, cadence: "monthly" | "yearly" = "monthly") => {
+    const handlePlanChange = React.useCallback(async (targetPlanKey: string, cadence: "monthly" | "yearly" = "monthly") => {
         try {
+            console.log('handlePlanChange called with:', { targetPlanKey, cadence }); // Debug log
+            
             const currentPlan = getCurrentPlan();
             const targetPlan = getTargetPlan(targetPlanKey);
             const changeType = getPlanChangeType(currentPlan, targetPlan);
+            
+            console.log('Plan change details:', { currentPlan: currentPlan?.key, targetPlan: targetPlan?.key, changeType }); // Debug log
             
             if (changeType === 'same') {
                 showNotificationModal({
@@ -308,22 +373,42 @@ const Subscription = () => {
                 return;
             }
 
-            const actionText = changeType === 'upgrade' ? 'Upgrade' : 
-                              changeType === 'downgrade' ? 'Downgrade' : 
-                              changeType === 'reactivate' ? 'Reactivate' : 'Change';
-            const planName = targetPlan?.name || targetPlanKey;
-            
-            const message = changeType === 'reactivate' ? 
-                `Are you sure you want to reactivate your ${planName} subscription?` :
-                `Are you sure you want to ${changeType} to ${planName}? This will change your subscription immediately.`;
-            
-            showConfirmModal({
-                title: `${actionText} Plan`,
-                message,
-                confirmText: `${actionText} Plan`,
-                type: changeType === 'upgrade' ? 'info' : changeType === 'reactivate' ? 'info' : 'warning',
-                onConfirm: () => performPlanChange(targetPlanKey, cadence, changeType)
+            // Set current plan change context for template selection
+            setCurrentPlanChange({
+                targetPlanKey,
+                cadence,
+                changeType
             });
+
+            // For upgrades or downgrades, show template selection modal
+            if (changeType === 'upgrade' || changeType === 'downgrade') {
+                console.log('Opening template modal for:', changeType); // Debug log
+                
+                // Initialize template states based on current selected templates
+                const initialStates: Record<string, 'KEEP' | 'DROP' | 'ADD'> = {};
+                
+                // Set current templates to KEEP by default
+                selectedTemplatesData?.templates?.forEach(template => {
+                    initialStates[template.id] = 'KEEP';
+                });
+                
+                setTemplateStates(initialStates);
+                setTemplateModalOpen(true);
+                
+                console.log('Template modal should be open now, templateModalOpen state set to true'); // Debug log
+            } else {
+                // For reactivation, proceed directly
+                const actionText = 'Reactivate';
+                const planName = targetPlan?.name || targetPlanKey;
+                
+                showConfirmModal({
+                    title: `${actionText} Plan`,
+                    message: `Are you sure you want to reactivate your ${planName} subscription?`,
+                    confirmText: `${actionText} Plan`,
+                    type: 'info',
+                    onConfirm: () => performPlanChange(targetPlanKey, cadence, changeType)
+                });
+            }
         } catch (error) {
             console.error('Error initiating plan change:', error);
             showNotificationModal({
@@ -332,15 +417,45 @@ const Subscription = () => {
                 type: 'error'
             });
         }
-    };
+    }, [getCurrentPlan, getTargetPlan, getPlanChangeType, showNotificationModal, setCurrentPlanChange, setTemplateModalOpen, showConfirmModal]);
+
+    // Auto-trigger upgrade flow from sidebar
+    React.useEffect(() => {
+        const upgradeParam = searchParams.get('upgrade');
+        if (upgradeParam && plansCatalog && currentSubscription) {
+            // Find the target plan
+            const targetPlan = plansCatalog.find(plan => plan.key === upgradeParam);
+            if (targetPlan) {
+                console.log('Auto-triggering upgrade flow for:', upgradeParam); // Debug log
+                
+                // Clear the URL parameter
+                setSearchParams(new URLSearchParams());
+                
+                // Trigger the upgrade flow
+                setTimeout(() => {
+                    console.log('Calling handlePlanChange for:', upgradeParam); // Debug log
+                    handlePlanChange(upgradeParam, 'monthly');
+                }, 500); // Small delay to ensure page is loaded
+            }
+        }
+    }, [searchParams, plansCatalog, currentSubscription, setSearchParams, handlePlanChange]);
 
     const performPlanChange = async (targetPlanKey: string, cadence: "monthly" | "yearly", changeType: 'upgrade' | 'downgrade' | 'reactivate') => {
         try {
+            // Build template intents based on template states
+            const templateIntents = Object.entries(templateStates)
+                .filter(([, intent]) => intent !== 'NONE') // Exclude templates with no state change
+                .map(([templateId, intent]) => ({
+                    templateId,
+                    intent: intent as 'KEEP' | 'ADD' | 'DROP', // Type assertion after filtering
+                    allocation: intent === 'ADD' ? 'PLAN' as const : undefined
+                }));
+
             const response = await changePlan({
                 targetPlanKey,
                 cadence,
-                addonLines: [], // No addons by default
-                templateIntents: [], // No template changes by default
+                addonLines: [], // No addons by default - will be enhanced later
+                templateIntents,
                 successUrl: getBillingSuccessUrl(),
                 cancelUrl: getBillingCancelUrl()
             }).unwrap();
@@ -363,6 +478,49 @@ const Subscription = () => {
             showNotificationModal({
                 title: 'Plan Change Failed',
                 message: `Failed to ${changeType === 'reactivate' ? 'reactivate' : changeType} plan. Please try again.`,
+                type: 'error'
+            });
+        }
+    };
+
+    const performPlanChangeWithAddons = async (targetPlanKey: string, cadence: "monthly" | "yearly", changeType: 'upgrade' | 'downgrade' | 'reactivate', addonLines: { addonKey: string; quantity: number }[]) => {
+        try {
+            // Build template intents based on template states
+            const templateIntents = Object.entries(templateStates)
+                .filter(([, intent]) => intent !== 'NONE') // Exclude templates with no state change
+                .map(([templateId, intent]) => ({
+                    templateId,
+                    intent: intent as 'KEEP' | 'ADD' | 'DROP', // Type assertion after filtering
+                    allocation: intent === 'ADD' ? 'PLAN' as const : undefined
+                }));
+
+            const response = await changePlan({
+                targetPlanKey,
+                cadence,
+                addonLines,
+                templateIntents,
+                successUrl: getBillingSuccessUrl(),
+                cancelUrl: getBillingCancelUrl()
+            }).unwrap();
+
+            // Redirect to Stripe checkout URL if available
+            if (response.stripeCheckoutSessionUrl) {
+                window.location.href = response.stripeCheckoutSessionUrl;
+            } else {
+                const actionText = changeType === 'upgrade' ? 'Upgrade' : 
+                                  changeType === 'downgrade' ? 'Downgrade' : 
+                                  changeType === 'reactivate' ? 'Reactivation' : 'Plan Change';
+                showNotificationModal({
+                    title: `${actionText} Initiated`,
+                    message: `Your ${actionText.toLowerCase()} has been initiated successfully.`,
+                    type: 'success'
+                });
+            }
+        } catch (error) {
+            console.error('Failed to change plan with addons:', error);
+            showNotificationModal({
+                title: 'Plan Change Failed',
+                message: `Failed to ${changeType === 'reactivate' ? 'reactivate' : changeType} plan with addons. Please try again.`,
                 type: 'error'
             });
         }
@@ -421,7 +579,7 @@ const Subscription = () => {
     };
 
     // Loading state
-    if (isLoadingSubscription || isLoadingPlans || isLoadingCredits || isLoadingAddons || isLoadingMe) {
+    if (isLoadingSubscription || isLoadingPlans || isLoadingCredits || isLoadingAddons || isLoadingMe || isLoadingTemplates || isLoadingSelectedTemplates) {
         return (
             <div className="flex justify-center items-center h-64">
                 <CircularProgress />
@@ -430,7 +588,7 @@ const Subscription = () => {
     }
 
     // Error state
-    if (subscriptionError || plansError || creditsError || addonsError || meError) {
+    if (subscriptionError || plansError || creditsError || addonsError || meError || templatesError || selectedTemplatesError) {
         return (
             <div className="flex justify-center items-center h-64">
                 <div className="text-red-500">Error loading data. Please try again.</div>
@@ -507,6 +665,50 @@ const Subscription = () => {
     const handleLogout = async () => {
             await performLogout(dispatch, navigate);
         };
+
+    // Template selection handlers
+    const handleTemplateStateChange = (templateId: string, state: 'KEEP' | 'DROP' | 'ADD' | 'NONE') => {
+        setTemplateStates(prev => ({
+            ...prev,
+            [templateId]: state
+        }));
+    };
+
+
+    const handleTemplateConfirmation = () => {
+        if (!currentPlanChange) return;
+
+        const { targetPlanKey } = currentPlanChange;
+        const targetPlan = getTargetPlan(targetPlanKey);
+        const requiredTemplateCount = targetPlan?.defaultTemplateLimit || 0;
+
+        // Count templates that will be active (KEEP + ADD)
+        const activeTemplateCount = Object.values(templateStates).filter(
+            state => state === 'KEEP' || state === 'ADD'
+        ).length;
+
+        // Validate exact template count requirement
+        if (activeTemplateCount !== requiredTemplateCount) {
+            showNotificationModal({
+                title: 'Template Selection Required',
+                message: `You must have exactly ${requiredTemplateCount} template${requiredTemplateCount !== 1 ? 's' : ''} for this plan. Currently you will have: ${activeTemplateCount}`,
+                type: 'warning'
+            });
+            return;
+        }
+
+        // Proceed to addon selection (mandatory step for both upgrade and downgrade)
+        setTemplateModalOpen(false);
+        setUpgradeFlowStep('addons');
+        setAddonsModalOpen(true);
+    };
+
+    const handleTemplateModalClose = () => {
+        setTemplateModalOpen(false);
+        setCurrentPlanChange(null);
+        setTemplateStates({});
+        setUpgradeFlowStep(null);
+    };
 
     return (
         <>
@@ -717,7 +919,7 @@ const Subscription = () => {
                                                 <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto"/>
                                                 <div className="inline-flex items-center flex-wrap gap-3">
                                                     {currentSubscription.subscription.limits.agentLimit} Premium AI Agent{currentSubscription.subscription.limits.agentLimit > 1 ? 's' : ''}
-                                                    <button className="inline-flex items-center gap-1 w-auto h-7 pl-2 pr-1 py-1 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-800 dark:text-white focus:border-blue-500 text-sm self-center cursor-pointer" onClick={handleClick1}>Select {currentSubscription.subscription.limits.agentLimit} agent{currentSubscription.subscription.limits.agentLimit > 1 ? 's' : ''} <img src="/images/icons/down-arrow.svg" alt="" className="h-5 w-auto"/>
+                                                    {/* <button className="inline-flex items-center gap-1 w-auto h-7 pl-2 pr-1 py-1 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-800 dark:text-white focus:border-blue-500 text-sm self-center cursor-pointer" onClick={handleClick1}>Select {currentSubscription.subscription.limits.agentLimit} agent{currentSubscription.subscription.limits.agentLimit > 1 ? 's' : ''} <img src="/images/icons/down-arrow.svg" alt="" className="h-5 w-auto"/>
                                                     </button>
                                                     <Menu anchorEl={anchorEl1} open={open1} onClose={handleClose1}>
                                                         <MenuItem>
@@ -760,7 +962,7 @@ const Subscription = () => {
                                                                 before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"></span> Intercom Auto-Responder for AI-Driven Customer Support
                                                             </label>
                                                         </MenuItem>
-                                                    </Menu>
+                                                    </Menu> */}
                                                 </div>
                                             </div>
                                             <div className="flex items-start gap-3 p-2 w-[70%] [&:nth-child(2n)]:w-[30%]">
@@ -988,7 +1190,9 @@ const Subscription = () => {
             >
                 <DialogTitle className="!p-0 !bg-white dark:!bg-neutral-800">
                     <div className="flex items-center justify-between p-6 pb-4 bg-white dark:bg-neutral-800">
-                        <h2 className="text-2xl font-semibold text-gray-900 dark:text-white text-center w-full">Addon Services</h2>
+                        <h2 className="text-2xl font-semibold text-gray-900 dark:text-white text-center w-full">
+                            {upgradeFlowStep === 'addons' ? 'Step 3: Add Optional Services' : 'Addon Services'}
+                        </h2>
                         <IconButton 
                             onClick={handleCloseAddonsModal} 
                             className="!absolute !top-4 !right-4 !bg-purple-600 hover:!bg-purple-700 !text-white !w-8 !h-8"
@@ -998,6 +1202,33 @@ const Subscription = () => {
                     </div>
                 </DialogTitle>
                 <DialogContent className="!p-6 !pt-0 !bg-white dark:!bg-neutral-800">
+                    {upgradeFlowStep === 'addons' && (
+                        <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-700">
+                            <div className="flex items-center gap-2 mb-2">
+                                <div className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center">
+                                    <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </div>
+                                <h3 className="font-semibold text-green-800 dark:text-green-300">Upgrade in Progress</h3>
+                            </div>
+                            <div className="text-green-700 dark:text-green-300 text-sm">
+                                You can optionally add services to your {currentPlanChange?.changeType || 'plan change'}. These are not required and can be added later.
+                                <div className="mt-2 space-y-1">
+                                    <div><strong>Target Plan:</strong> {plansCatalog?.find(p => p.key === currentPlanChange?.targetPlanKey)?.name || 'Loading...'}</div>
+                                    {(() => {
+                                        const activeTemplateCount = Object.values(templateStates).filter(
+                                            state => state === 'KEEP' || state === 'ADD'
+                                        ).length;
+                                        return activeTemplateCount > 0 && (
+                                            <div><strong>Templates configured:</strong> {activeTemplateCount}</div>
+                                        );
+                                    })()}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                    
                     {(isLoadingAddons || isLoadingPlanDetails) ? (
                         <div className="flex justify-center items-center py-8">
                             <CircularProgress size={24} />
@@ -1055,6 +1286,14 @@ const Subscription = () => {
                             )} */}
 
                             {/* Add-ons Section */}
+                            {upgradeFlowStep === 'addons' && (
+                                <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-700">
+                                    <div className="text-blue-700 dark:text-blue-300 text-sm">
+                                        <strong>Showing add-ons available for:</strong> {planDetails?.name || 'Loading...'}
+                                    </div>
+                                </div>
+                            )}
+                            
                             {addonsCatalog && addonsCatalog.length > 0 ? (
                                 <div>
                             {/* Header */}
@@ -1180,12 +1419,32 @@ const Subscription = () => {
                     )}
                 </DialogContent>
                 <DialogActions className="!p-6 !pt-4 !justify-center !bg-white dark:!bg-neutral-800">
-                    <button 
-                        className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 dark:from-purple-500 dark:to-purple-600 dark:hover:from-purple-600 dark:hover:to-purple-700 text-white font-semibold py-3 px-12 rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg"
-                        onClick={handlePurchaseAddons}
-                    >
-                        {isPurchasing ? 'Processing...' : 'Buy Now'}
-                    </button>
+                    {upgradeFlowStep === 'addons' ? (
+                        <div className="flex gap-3">
+                            <button 
+                                className="px-6 py-2 text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-neutral-600 hover:bg-gray-200 dark:hover:bg-neutral-500 font-medium rounded-lg transition-colors"
+                                onClick={() => {
+                                    setSelectedAddons({});
+                                    handlePurchaseAddons();
+                                }}
+                            >
+                                Skip Add-ons
+                            </button>
+                            <button 
+                                className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-semibold py-2 px-8 rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg"
+                                onClick={handlePurchaseAddons}
+                            >
+                                {isPurchasing ? 'Processing...' : 'Continue with Upgrade'}
+                            </button>
+                        </div>
+                    ) : (
+                        <button 
+                            className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 dark:from-purple-500 dark:to-purple-600 dark:hover:from-purple-600 dark:hover:to-purple-700 text-white font-semibold py-3 px-12 rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg"
+                            onClick={handlePurchaseAddons}
+                        >
+                            {isPurchasing ? 'Processing...' : 'Buy Now'}
+                        </button>
+                    )}
                 </DialogActions>
             </Dialog>
 
@@ -1427,6 +1686,190 @@ const Subscription = () => {
                         </div>
                     )}
                 </DialogContent>
+            </Dialog>
+
+            {/* Template Selection Modal */}
+            <Dialog 
+                open={templateModalOpen} 
+                onClose={handleTemplateModalClose}
+                maxWidth="md"
+                fullWidth
+                PaperProps={{
+                    className: "!bg-white dark:!bg-neutral-800 !rounded-2xl !shadow-2xl"
+                }}
+            >
+                <DialogTitle className="!p-0 !bg-white dark:!bg-neutral-800">
+                    <div className="flex items-center justify-between p-6 pb-4 bg-white dark:bg-neutral-800">
+                        <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">
+                            Select Required Templates
+                        </h2>
+                        <IconButton 
+                            onClick={handleTemplateModalClose} 
+                            className="!absolute !top-4 !right-4 !bg-purple-600 hover:!bg-purple-700 !text-white !w-8 !h-8"
+                        >
+                            <CloseIcon fontSize="small" />
+                        </IconButton>
+                    </div>
+                </DialogTitle>
+                <DialogContent className="!p-6 !pt-0 !bg-white dark:!bg-neutral-800">
+                    {currentPlanChange && (
+                        <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-700">
+                            <div className="flex items-center gap-2 mb-2">
+                                <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center">
+                                    <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                </div>
+                                <h3 className="font-semibold text-blue-800 dark:text-blue-300">
+                                    {currentPlanChange.changeType === 'upgrade' ? 'Upgrade Information' : 'Downgrade Information'}
+                                </h3>
+                            </div>
+                            <div className="text-blue-700 dark:text-blue-300 text-sm">
+                                You must select exactly <strong>{plansCatalog?.find(p => p.key === currentPlanChange.targetPlanKey)?.defaultTemplateLimit || 0} template{(plansCatalog?.find(p => p.key === currentPlanChange.targetPlanKey)?.defaultTemplateLimit || 0) !== 1 ? 's' : ''}</strong> for this plan. This selection is mandatory to proceed with your {currentPlanChange.changeType}.
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Current Templates Section */}
+                    {selectedTemplatesData?.templates && selectedTemplatesData.templates.length > 0 && (
+                        <div className="mb-6">
+                            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Current Templates</h3>
+                            <div className="space-y-3">
+                                {selectedTemplatesData.templates.map((selectedTemplate) => {
+                                    const currentState = templateStates[selectedTemplate.id] || 'KEEP';
+                                    // Find the full template data from templatesData
+                                    const fullTemplate = templatesData?.find(t => t.id === selectedTemplate.id);
+                                    
+                                    return (
+                                        <div key={selectedTemplate.id} className="flex items-center gap-4 p-4 border border-gray-200 dark:border-neutral-600 rounded-lg bg-blue-50 dark:bg-blue-900/20">
+                                            <div className="flex-1">
+                                                <div className="flex items-center gap-2">
+                                                    <h4 className="font-semibold text-gray-900 dark:text-white">
+                                                        {fullTemplate?.name || `Template ${selectedTemplate.id}`}
+                                                    </h4>
+                                                    <span className="text-xs bg-blue-100 dark:bg-blue-800 text-blue-800 dark:text-blue-200 px-2 py-1 rounded">Current</span>
+                                                </div>
+                                                <p className="text-gray-600 dark:text-gray-300 text-sm mt-1">
+                                                    {fullTemplate?.description || 'No description available'}
+                                                </p>
+                                                {fullTemplate && (
+                                                    <div className="flex items-center gap-4 mt-2 text-xs text-gray-500 dark:text-gray-400">
+                                                        <span>Burn Rate: {fullTemplate.burnRate}/task</span>
+                                                        <span>Selected: {new Date(selectedTemplate.selectedAt).toLocaleDateString()}</span>
+                                                    </div>
+                                                )}
+                                            </div>
+                                            <div className="flex gap-2">
+                                                <button
+                                                    className={`px-3 py-1 text-sm rounded ${currentState === 'KEEP' ? 'bg-green-600 text-white' : 'bg-gray-200 dark:bg-neutral-600 text-gray-700 dark:text-gray-300'}`}
+                                                    onClick={() => handleTemplateStateChange(selectedTemplate.id, 'KEEP')}
+                                                >
+                                                    KEEP
+                                                </button>
+                                                <button
+                                                    className={`px-3 py-1 text-sm rounded ${currentState === 'DROP' ? 'bg-red-600 text-white' : 'bg-gray-200 dark:bg-neutral-600 text-gray-700 dark:text-gray-300'}`}
+                                                    onClick={() => handleTemplateStateChange(selectedTemplate.id, 'DROP')}
+                                                >
+                                                    DROP
+                                                </button>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Available Templates Section */}
+                    <div>
+                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Available Templates</h3>
+                        <div className="space-y-3">
+                            {templatesData && templatesData.length > 0 ? (
+                                templatesData
+                                    .filter(template => !selectedTemplatesData?.templates?.some(currentTemplate => currentTemplate.id === template.id))
+                                    .map((template) => {
+                                        const currentState = templateStates[template.id] || 'NONE';
+                                        const isAdded = currentState === 'ADD';
+                                        
+                                        return (
+                                            <div key={template.id} className="flex items-center gap-4 p-4 border border-gray-200 dark:border-neutral-600 rounded-lg hover:bg-gray-50 dark:hover:bg-neutral-700">
+                                                <div className="flex-1">
+                                                    <h4 className="font-semibold text-gray-900 dark:text-white">{template.name}</h4>
+                                                    <p className="text-gray-600 dark:text-gray-300 text-sm mt-1">{template.description}</p>
+                                                    <div className="flex items-center gap-4 mt-2 text-xs text-gray-500 dark:text-gray-400">
+                                                        <span>Burn Rate: {template.burnRate}/task</span>
+                                                        <span>Created: {new Date(template.createdAt).toLocaleDateString()}</span>
+                                                    </div>
+                                                </div>
+                                                <button
+                                                    className={`px-4 py-2 text-sm rounded font-medium transition-colors ${
+                                                        isAdded 
+                                                            ? 'bg-purple-600 text-white hover:bg-purple-700' 
+                                                            : 'bg-gray-200 dark:bg-neutral-600 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-neutral-500'
+                                                    }`}
+                                                    onClick={() => handleTemplateStateChange(template.id, isAdded ? 'NONE' : 'ADD')}
+                                                >
+                                                    {isAdded ? 'Remove' : 'Add'}
+                                                </button>
+                                            </div>
+                                        );
+                                    })
+                            ) : (
+                                <div className="text-center py-8">
+                                    <div className="text-gray-500 dark:text-neutral-400">No additional templates available</div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </DialogContent>
+                <DialogActions className="!p-6 !pt-4 !justify-between !bg-white dark:!bg-neutral-800">
+                    <div className="text-sm">
+                        {(() => {
+                            const activeTemplateCount = Object.values(templateStates).filter(
+                                state => state === 'KEEP' || state === 'ADD'
+                            ).length;
+                            const requiredCount = plansCatalog?.find(p => p.key === currentPlanChange?.targetPlanKey)?.defaultTemplateLimit || 0;
+                            const isValid = activeTemplateCount === requiredCount;
+                            
+                            return (
+                                <div className={`${isValid ? 'text-green-600 dark:text-green-400' : 'text-orange-600 dark:text-orange-400'}`}>
+                                    Active Templates: {activeTemplateCount} / {requiredCount} required
+                                </div>
+                            );
+                        })()}
+                    </div>
+                    <div className="flex gap-3">
+                        <button 
+                            className="px-4 py-2 text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-neutral-600 hover:bg-gray-200 dark:hover:bg-neutral-500 font-medium rounded-lg transition-colors"
+                            onClick={handleTemplateModalClose}
+                        >
+                            Cancel
+                        </button>
+                        <button 
+                            className={`py-2 px-6 font-semibold rounded-lg transition-all duration-200 ${
+                                (() => {
+                                    const activeTemplateCount = Object.values(templateStates).filter(
+                                        state => state === 'KEEP' || state === 'ADD'
+                                    ).length;
+                                    const requiredCount = plansCatalog?.find(p => p.key === currentPlanChange?.targetPlanKey)?.defaultTemplateLimit || 0;
+                                    return activeTemplateCount === requiredCount;
+                                })()
+                                    ? 'bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white transform hover:scale-105 shadow-lg'
+                                    : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                            }`}
+                            onClick={handleTemplateConfirmation}
+                            disabled={(() => {
+                                const activeTemplateCount = Object.values(templateStates).filter(
+                                    state => state === 'KEEP' || state === 'ADD'
+                                ).length;
+                                const requiredCount = plansCatalog?.find(p => p.key === currentPlanChange?.targetPlanKey)?.defaultTemplateLimit || 0;
+                                return activeTemplateCount !== requiredCount;
+                            })()}
+                        >
+                            Continue
+                        </button>
+                    </div>
+                </DialogActions>
             </Dialog>
 
         </>

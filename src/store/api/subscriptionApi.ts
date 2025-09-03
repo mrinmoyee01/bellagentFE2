@@ -212,7 +212,7 @@ interface PlanChangeRequest {
     templateIntents: {
         templateId: string;
         intent: "KEEP" | "ADD" | "DROP";
-        allocation: "PLAN";
+        allocation?: "PLAN" | "ADDON";
         allocateToBundleKey?: string;
     }[];
     successUrl: string;
@@ -276,6 +276,37 @@ interface CreditLogsResponse {
     success: boolean;
     message: string;
     data: CreditLog[];
+}
+
+// ---------- Template Types ----------
+interface Template {
+    id: string;
+    name: string;
+    description: string;
+    burnRate: string;
+    createdAt: string;
+    updatedAt: string;
+}
+
+interface TemplatesResponse {
+    success: boolean;
+    message: string;
+    data: Template[];
+}
+
+interface SelectedTemplate {
+    id: string;
+    selectedAt: string;
+}
+
+interface SelectedTemplatesResponse {
+    success: boolean;
+    message: string;
+    data: {
+        subscriptionId: string;
+        planKey: string;
+        templates: SelectedTemplate[];
+    };
 }
 
 // ----------Subscription Types ----------
@@ -544,6 +575,32 @@ export const subscriptionApi = apiSlice.injectEndpoints({
             },
             providesTags: ["Subscription"],
         }),
+
+        // ✅ Get templates for subscription plan management
+        getTemplatesForSubscription: builder.query<Template[], void>({
+            query: () => ({
+                url: "/template-engine/templates",
+                method: "GET",
+            }),
+            transformResponse: (response: TemplatesResponse) => {
+                if (!response.success) throw new Error(response.message);
+                return response.data;
+            },
+            providesTags: ["Template"],
+        }),
+
+        // ✅ Get currently selected templates for subscription
+        getSelectedTemplates: builder.query<SelectedTemplatesResponse['data'], void>({
+            query: () => ({
+                url: "/subscription/subscriber/plan/selected-templates",
+                method: "GET",
+            }),
+            transformResponse: (response: SelectedTemplatesResponse) => {
+                if (!response.success) throw new Error(response.message);
+                return response.data;
+            },
+            providesTags: ["Template", "Subscription"],
+        }),
     }),
     overrideExisting: false,
 });
@@ -566,5 +623,7 @@ export const {
     useChangePlanMutation,
     useRestartPlanMutation,
     useGetBillingTransactionsQuery,
-    useGetCreditLogsQuery
+    useGetCreditLogsQuery,
+    useGetTemplatesForSubscriptionQuery,
+    useGetSelectedTemplatesQuery
 } = subscriptionApi;

@@ -102,10 +102,11 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
     };
 
     const handleUpgradeUpdate = () => {
-        // TODO: Implement upgrade logic here
-        console.log('Upgrade to plan:', nextUpgradePlan?.key);
-        setShowUpgradeModal(false);
-        // This is where you would call the subscription update API
+        if (nextUpgradePlan) {
+            // Navigate to subscription plans page with upgrade parameter to use enhanced upgrade flow
+            setShowUpgradeModal(false);
+            navigate(`/dashboard/subscription-plans?upgrade=${nextUpgradePlan.key}`);
+        }
     };
 
     // Helper function to format dates
