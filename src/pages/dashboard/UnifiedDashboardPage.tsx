@@ -8,6 +8,10 @@ import { CheckoutModal } from "@/components/CheckoutModal";
 import { AutoCloseModal } from "@/components/ui/AutoCloseModal";
 import type { RootState } from "@/store/store";
 import { USER_ROLES } from "@/helpers/constants";
+import { useCheckoutResolveMutation } from "@/store/api/subscriptionApi";
+import { useGetMeQuery } from "@/store/api/authApi";
+import { pagePaths } from "@/configs/pagePaths";
+import { getStoredIntentId, clearStoredIntentParams } from "@/utils/intentIdStorage";
 
 // Lazy load the dashboard components
 const AdminDashboardPage = lazy(() => import("@/pages/dashboard/Admin/AdminDashboardPage"));
@@ -23,6 +27,10 @@ const UnifiedDashboardPage = () => {
     const [showNotificationModal, setShowNotificationModal] = useState(false);
     const [notificationMessage, setNotificationMessage] = useState('');
     const [notificationType, setNotificationType] = useState<'success' | 'error'>('success');
+    const [checkoutResolve] = useCheckoutResolveMutation();
+    
+    // Call me API to get latest user info and check hasProfile
+    const { data: meData, isLoading: meLoading, isError: meError } = useGetMeQuery();
     
     const hasAdminDashboard = hasPermission(PERMISSION_SLUGS.DASHBOARD.VIEW_ADMIN);
     const hasSubscriberDashboard = hasPermission(PERMISSION_SLUGS.DASHBOARD.VIEW_SUBSCRIBER);
@@ -30,15 +38,35 @@ const UnifiedDashboardPage = () => {
     const planParam = searchParams.get('plan');
     const typeParam = searchParams.get('type');
     
+    // Check hasProfile from me API and redirect to complete-profile if false
+    useEffect(() => {
+        if (!meLoading && !meError && meData?.success && meData.data) {
+            const userData = meData.data;
+            if (!userData.hasProfile) {
+                navigate(pagePaths.dashboard.completeProfile, { replace: true });
+                return;
+            }
+        }
+    }, [meData, meLoading, meError, navigate]);
+    
     // Handle trial part
     useEffect(() => {
         if (typeParam === 'trialSuccess') {
-            // Redirect to complete-profile with success query
-            navigate('/complete-profile?type=success', { replace: true });
+            // Preserve intentId when redirecting to complete-profile with success query
+            const intentId = searchParams.get('intentId');
+            const redirectUrl = intentId 
+                ? `/complete-profile?type=success&intentId=${intentId}`
+                : '/complete-profile?type=success';
+            navigate(redirectUrl, { replace: true });
         } else if (typeParam === 'trialCancel') {
-            navigate('/complete-profile?type=cancel', { replace: true });
+            // Preserve intentId when redirecting to complete-profile with cancel query
+            const intentId = searchParams.get('intentId');
+            const redirectUrl = intentId 
+                ? `/complete-profile?type=cancel&intentId=${intentId}`
+                : '/complete-profile?type=cancel';
+            navigate(redirectUrl, { replace: true });
         }
-    }, [typeParam, navigate]);
+    }, [typeParam, navigate, searchParams]);
 
     // Handle plan parameter for subscribers only
     useEffect(() => {
@@ -59,6 +87,52 @@ const UnifiedDashboardPage = () => {
             setShowNotificationModal(true);
         }
     }, [typeParam]);
+
+    // Handle checkout resolve logic when on dashboard page with intentId
+    useEffect(() => {
+        const handleCheckoutResolve = async () => {
+            try {
+                // Check for intentId in URL params first, then fallback to localStorage
+                let intentId = searchParams.get('intentId') || getStoredIntentId();
+                
+                // Only proceed if intentId exists and we're not handling other type params
+                if (!intentId) return;
+                
+                const type = searchParams.get('type');
+                // Skip if handling trial success/cancel
+                if (type === 'trialSuccess' || type === 'trialCancel') return;
+                
+                // Call checkout resolve API
+                const payload = { intentId };
+                console.log('Dashboard: Calling checkout resolve with payload:', payload);
+                
+                const response = await checkoutResolve(payload).unwrap();
+                console.log('Dashboard: Checkout resolve response:', response);
+                
+                // Clear stored intentId after successful resolve
+                clearStoredIntentParams();
+                
+                // Redirect to the Stripe checkout URL
+                if (response.stripeCheckoutSessionUrl) {
+                    window.location.href = response.stripeCheckoutSessionUrl;
+                }
+            } catch (error) {
+                console.error('Dashboard: Checkout resolve failed:', error);
+                // Clear stored intentId even on error to prevent retry loops
+                clearStoredIntentParams();
+            }
+        };
+
+        // Check for intentId in URL params or localStorage
+        const urlIntentId = searchParams.get('intentId');
+        const storedIntentId = getStoredIntentId();
+        const type = searchParams.get('type');
+        
+        // Call checkout resolve if we have intentId from either source and we're on dashboard
+        if ((urlIntentId || storedIntentId) && !type && window.location.pathname === '/dashboard') {
+            handleCheckoutResolve();
+        }
+    }, [searchParams, checkoutResolve]);
 
     const handleCheckoutSuccess = (url: string) => {
         setShowCheckoutModal(false);

@@ -2,13 +2,14 @@ import React, { useState } from 'react';
 import { type ReactNode, useMemo } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
-import { LinearProgress, Tooltip } from "@mui/material";
+import { LinearProgress, Tooltip, Dialog, DialogTitle, DialogContent, CircularProgress } from "@mui/material";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Menu as LucideMenu } from 'lucide-react';
 import { IconButton } from "@mui/material";
-import AddIcon from "@mui/icons-material/Add";
+import HistoryIcon from "@mui/icons-material/History";
+import CloseIcon from "@mui/icons-material/Close";
 
 import unifiedMenuList from "@/configs/menuConfig";
 import type { RootState } from "@/store/store";
@@ -16,7 +17,8 @@ import { performLogout } from "@/store/authHelpers";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import AddonsModal from "@/components/billing/AddonsModal";
-import { type iUsageSummary } from "@/store/api/subscriptionApi";
+import UpgradeModal from "@/components/modals/UpgradeModal";
+import { useGetCurrentSubscriptionQuery, useGetPlansCatalogQuery, useGetCreditLogsQuery } from "@/store/api/subscriptionApi";
 
 
 interface UnifiedDashboardLayoutProps {
@@ -32,18 +34,105 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
     const user = useSelector((state: RootState) => state.auth.user);
     const { hasPermission, hasAnyPermission } = usePermissions();
     const [showAddons, setShowAddons] = useState(false);
+    const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+    const [showCreditLogs, setShowCreditLogs] = useState(false);
 
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
     const [searchQuery, setSearchQuery] = useState("");
 
-    let usage: iUsageSummary | null = { credits: { max: 400, used: 200, remaining: 200 } }, usageFetching = false
-    /* const { data: usage, isFetching: usageFetching } = useGetUsageQuery(undefined, {
-        refetchOnMountOrArgChange: true,
-    }); */
+    // Get current subscription and plans catalog
+    const { data: currentSubscription, isLoading: subscriptionLoading } = useGetCurrentSubscriptionQuery();
+    const { data: plansCatalog, isLoading: plansLoading } = useGetPlansCatalogQuery();
+    
+    // Get credit logs when modal is open
+    const { data: creditLogs, isLoading: creditLogsLoading, error: creditLogsError } = useGetCreditLogsQuery(
+        { limit: 50 }, 
+        { skip: !showCreditLogs }
+    );
 
-    const used = usage?.credits?.used ?? 0;
-    const limit = usage?.credits?.max ?? 0;
+    // Get credit usage from subscription data
+    const used = currentSubscription?.subscription?.usage?.creditsUsed ?? 0;
+    const limit = currentSubscription?.subscription?.limits?.creditsLimit ?? 0;
     const percent = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
+    const usageFetching = subscriptionLoading;
+
+    // Find current and next upgrade plan based on current subscription
+    const currentPlan = useMemo(() => {
+        if (!currentSubscription?.subscription || !plansCatalog) return null;
+        const currentPlanKey = currentSubscription.subscription.planKey;
+        return plansCatalog.find(plan => plan.key === currentPlanKey) || null;
+    }, [currentSubscription, plansCatalog]);
+
+    const nextUpgradePlan = useMemo(() => {
+        if (!currentPlan || !plansCatalog || !currentSubscription?.subscription) return null;
+
+        const subscriptionStatus = currentSubscription.subscription.status;
+
+        // Special case: If subscription status is "trialing", upgrade to the same plan (convert trial to paid)
+        if (subscriptionStatus === 'trialing') {
+            return currentPlan; // Same plan, just converting from trial to paid
+        }
+
+        // If subscription status is "active", find next higher plan for upgrade  
+        if (subscriptionStatus === 'active') {
+            // Find the next plan with higher sortOrder
+            const availablePlans = plansCatalog
+                .filter(plan => plan.isActive && plan.sortOrder > currentPlan.sortOrder)
+                .sort((a, b) => a.sortOrder - b.sortOrder);
+            
+            return availablePlans[0] || null;
+        }
+
+        // For all other statuses (past_due, canceled, etc.), upgrade to current plan
+        return currentPlan;
+    }, [currentPlan, plansCatalog, currentSubscription]);
+
+    const handleUpgradeClick = () => {
+        if (nextUpgradePlan) {
+            setShowUpgradeModal(true);
+        }
+    };
+
+    const handleUpgradeModalClose = () => {
+        setShowUpgradeModal(false);
+    };
+
+    const handleUpgradeCancel = () => {
+        setShowUpgradeModal(false);
+    };
+
+    const handleUpgradeUpdate = () => {
+        // TODO: Implement upgrade logic here
+        console.log('Upgrade to plan:', nextUpgradePlan?.key);
+        setShowUpgradeModal(false);
+        // This is where you would call the subscription update API
+    };
+
+    // Helper function to format dates
+    const formatDate = (dateString: string) => {
+        const date = new Date(dateString);
+        return date.toLocaleDateString('en-US', { 
+            year: 'numeric', 
+            month: 'short', 
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    };
+
+    // Helper function to format credit log reasons
+    const formatReason = (reason: string) => {
+        switch (reason) {
+            case 'agent_infer_v2':
+                return 'AI Agent Inference';
+            case 'agent_run':
+                return 'Agent Run';
+            case 'template_usage':
+                return 'Template Usage';
+            default:
+                return reason.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        }
+    };
 
     const filteredMenuList = useMemo(() => {
         return unifiedMenuList.filter((menuItem) => {
@@ -120,15 +209,16 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                 className={`flex flex-col z-50 border-r-1 border-r-gray-200 dark:border-r-gray-700 top-0 h-screen transition-all duration-400 fixed top-0 md:relative md:left-0 bg-[var(--background)]
                 ${isActive ? 'md:w-20' : 'w-64 lg:w-74'} ${smisActive ? 'left-0 w-64' : '-left-64 w-64'}`}
             >
-                <button className="hidden md:inline-flex justify-center items-center absolute top-1/2 translate-y-[-50%] left-full rounded-tr-[100px] rounded-br-[100px] w-8 h-36 text-gray-800 dark:text-white cursor-pointer outline-none overflow-hidden"
-                    onClick={() => setIsActive(!isActive)}
+                <div className="hidden md:inline-flex justify-center items-center absolute top-1/2 translate-y-[-50%] left-full rounded-tr-[100px] rounded-br-[100px] w-8 h-36 text-gray-800 dark:text-white outline-none overflow-hidden"
+                    
                 >
-                    <span className="inline-flex justify-center items-center bg-gray-200 dark:bg-gray-800 w-36 h-full absolute top-0 right-0  z-0 rounded-full"></span>
-                    {isActive
-                    ? <ChevronRight size={26} className="relative z-1"/>
-                    : <ChevronLeft size={26} className="relative z-1 -left-1"/>
-                    }
-                </button>
+                    <button className="inline-flex justify-end items-center bg-gray-200 dark:bg-gray-800 w-36 h-full absolute top-0 right-0 z-0 rounded-full cursor-pointer" onClick={() => setIsActive(!isActive)}>
+                        {isActive
+                        ? <ChevronRight size={26} className="relative z-1 -left-1"/>
+                        : <ChevronLeft size={26} className="relative z-1 -left-1"/>
+                        }
+                    </button>
+                </div>
                 <button className="inline-flex md:hidden justify-center items-center absolute top-1 left-full bg-brand-500 rounded-tr-[4px] rounded-br-[4px] w-8 h-10 text-white cursor-pointer outline-none"
                     onClick={() => setsmIsActive(!smisActive)}
                 >
@@ -226,9 +316,9 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                             <div className={`bg-gray-100 dark:bg-[var(--gray-800)] p-4 -mx-2.75 ${isActive ? 'hidden' : ''}`}>
                                 <div className="flex items-center justify-between">
                                     <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">Credit Usage </span>
-                                    <Tooltip title="View Add on options" arrow>
-                                        <IconButton size="small" onClick={() => setShowAddons(true)} className="!bh-white">
-                                            <AddIcon fontSize="small" className="dark:!fill-white"/>
+                                    <Tooltip title="View Credit Usage Logs" arrow>
+                                        <IconButton size="small" onClick={() => setShowCreditLogs(true)} className="!bh-white">
+                                            <HistoryIcon fontSize="small" className="dark:!fill-white"/>
                                         </IconButton>
                                     </Tooltip>
                                 </div>
@@ -251,10 +341,14 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                                 <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">
                                     {usageFetching ? 'Updating…' : `${used.toLocaleString()} / ${limit.toLocaleString()}`}
                                 </span>
-                                {/* Upgrade Button - Show only if user has permission */}
-                                {hasPermission(PERMISSION_SLUGS.CREDITS.MANAGE) && (
-                                    <button className="w-full py-2 px-3 mt-4 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">
-                                        Upgrade
+                                {/* Upgrade Button - Show only if user has permission and next plan exists */}
+                                {hasPermission(PERMISSION_SLUGS.CREDITS.MANAGE) && nextUpgradePlan && (
+                                    <button 
+                                        onClick={handleUpgradeClick}
+                                        disabled={subscriptionLoading || plansLoading}
+                                        className="w-full py-2 px-3 mt-4 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                                    >
+                                        {subscriptionLoading || plansLoading ? 'Loading...' : 'Upgrade'}
                                     </button>
                                 )}
                             </div>
@@ -262,17 +356,17 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 
                         {/* Bottom Menu Items (Settings, Need Help, Help Center) - below credits */}
                         {bottomMenuItems.length > 0 && (
-                            <div className={`space-y-0.5 mt-4 ${isActive ? 'hidden' : ''}`}>
+                            <div className={`space-y-0.5 mt-4 `}>
                                 {bottomMenuItems.map(({ text, icon, to }) => (
                                     <button key={text}
                                         onClick={() => navigate(to)}
-                                        className={`flex w-full items-center py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden px-3 ${location.pathname === to
-                                            ? "bg-gray-50 dark:bg-gray-800 text-foreground"
-                                            : "text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800"
-                                            }`}
+                                        className={`flex w-full items-center py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden ${isActive ? 'px-4' : 'px-3'} ${location.pathname === to
+                                                ? "bg-gray-50 dark:bg-gray-800 text-foreground"
+                                                : "text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800"
+                                                }`}
                                     >
                                         {icon}
-                                        <span className="pl-2.5">{text}</span>
+                                        <span className={`transition-all duration-300 ${isActive ? 'w-0 overflow-hidden' : 'pl-2.5'}`}>{text}</span>
                                     </button>
                                 ))}
                             </div>
@@ -338,6 +432,84 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                 {children}
             </div>
             <AddonsModal open={showAddons} onClose={() => setShowAddons(false)} />
+            <UpgradeModal
+                open={showUpgradeModal}
+                onClose={handleUpgradeModalClose}
+                currentPlan={currentPlan}
+                nextPlan={nextUpgradePlan}
+                onUpdate={handleUpgradeUpdate}
+                onCancel={handleUpgradeCancel}
+            />
+
+            {/* Credit Logs Modal */}
+            <Dialog 
+                open={showCreditLogs} 
+                onClose={() => setShowCreditLogs(false)}
+                maxWidth="md"
+                fullWidth
+                PaperProps={{
+                    className: "!bg-white dark:!bg-neutral-800 !rounded-2xl !shadow-2xl"
+                }}
+            >
+                <DialogTitle className="!p-0 !bg-white dark:!bg-neutral-800">
+                    <div className="flex items-center justify-between p-6 pb-4 bg-white dark:bg-neutral-800">
+                        <div>
+                            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">Credit Usage Logs</h2>
+                            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Recent credit consumption activity</p>
+                        </div>
+                        <IconButton 
+                            onClick={() => setShowCreditLogs(false)} 
+                            className="!absolute !top-4 !right-4 !bg-gray-100 hover:!bg-gray-200 dark:!bg-neutral-700 dark:hover:!bg-neutral-600 !text-gray-600 dark:!text-gray-300 !w-8 !h-8"
+                        >
+                            <CloseIcon fontSize="small" />
+                        </IconButton>
+                    </div>
+                </DialogTitle>
+                <DialogContent className="!p-6 !pt-0 !bg-white dark:!bg-neutral-800">
+                    {creditLogsLoading ? (
+                        <div className="flex justify-center items-center py-8">
+                            <CircularProgress />
+                        </div>
+                    ) : creditLogsError ? (
+                        <div className="text-center py-8">
+                            <p className="text-red-600 dark:text-red-400">Failed to load credit logs</p>
+                        </div>
+                    ) : creditLogs && creditLogs.length > 0 ? (
+                        <div className="overflow-x-auto">
+                            <table className="w-full border-collapse">
+                                <thead>
+                                    <tr className="border-b border-gray-200 dark:border-gray-600">
+                                        <th className="text-left p-3 text-gray-900 dark:text-white font-semibold">Date & Time</th>
+                                        <th className="text-left p-3 text-gray-900 dark:text-white font-semibold">Reason</th>
+                                        <th className="text-right p-3 text-gray-900 dark:text-white font-semibold">Credits Used</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {creditLogs.map((log, index) => (
+                                        <tr key={index} className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-neutral-700">
+                                            <td className="p-3 text-gray-800 dark:text-gray-200 text-sm">
+                                                {formatDate(log.at)}
+                                            </td>
+                                            <td className="p-3">
+                                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400">
+                                                    {formatReason(log.reason)}
+                                                </span>
+                                            </td>
+                                            <td className="p-3 text-gray-800 dark:text-gray-200 font-semibold text-right">
+                                                {log.amount.toLocaleString()}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    ) : (
+                        <div className="text-center py-8">
+                            <p className="text-gray-500 dark:text-gray-400">No credit usage logs found</p>
+                        </div>
+                    )}
+                </DialogContent>
+            </Dialog>
         </div>
     );
 };

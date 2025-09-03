@@ -1,4 +1,4 @@
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { FormProvider, useForm, useFormContext, type SubmitHandler } from 'react-hook-form';
 import { z } from "zod";
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -7,8 +7,8 @@ import { useState, useEffect } from "react";
 import TrialPopup from "./AiAgents/components/TrialPopup";
 import PaymentSuccessPopup from "./AiAgents/components/PaymentSuccessPopup";
 
-import { useGetProfileMeQuery, useUpdateStepQuestionsMutation } from "@/store/api/authApi";
-import { useGetJobCategoriesQuery, useGetAiTasksQuery, useGetIndustriesQuery, useCreateJobCategoryMutation, useCreateJobRoleMutation, useGetEntitlementsQuery, useStartTrialMutation, } from "@/store/api/masterDataApi";
+import { useGetProfileMeQuery, useUpdateStepQuestionsMutation, useGetMeQuery } from "@/store/api/authApi";
+import { useGetJobCategoriesQuery, useGetAiTasksQuery, useGetIndustriesQuery, useCreateJobCategoryMutation, useCreateJobRoleMutation, /* useGetEntitlementsQuery, */ useStartTrialMutation, } from "@/store/api/masterDataApi";
 import { pagePaths } from "@/configs/pagePaths";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
@@ -491,19 +491,21 @@ const Step3 = ({ onNext }: { onNext(): void }) => {
 export default function CompleteProfileWizard() {
     const navigate = useNavigate();
     const location = useLocation();
+    const [searchParams] = useSearchParams();
     const [showPaymentSuccessPopup, setShowPaymentSuccessPopup] = useState(false);
 
     // check plan active or not
-    const { data: entitlementsResponse } = useGetEntitlementsQuery();
+    // const { data: entitlementsResponse } = useGetEntitlementsQuery();
     const [showTrialPopup, setShowTrialPopup] = useState(false);
     const [startTrial] = useStartTrialMutation();
+    // const [checkoutResolve] = useCheckoutResolveMutation();
 
       // page load entitlement check
-        useEffect(() => {
-            if (entitlementsResponse?.planCode === 'none') {
-                setShowTrialPopup(true); // entitlement fail then show trial popup
-            }
-        }, [entitlementsResponse]);
+        // useEffect(() => {
+        //     if (entitlementsResponse?.planCode === 'none') {
+        //         setShowTrialPopup(true); // entitlement fail then show trial popup
+        //     }
+        // }, [entitlementsResponse]);
 
         const handleStartTrial = async () => {
             try {
@@ -536,10 +538,16 @@ export default function CompleteProfileWizard() {
             }
         }, [location.search]);
 
+    // Checkout resolve logic removed from complete-profile page
+    // The checkout/resolve API should not be called on the /complete-profile page
+
 
     
     const { data: profileResponse, isLoading, refetch } = useGetProfileMeQuery();
     const [updateStepQuestions] = useUpdateStepQuestionsMutation();
+    
+    // Call me API to get latest user info and check hasProfile
+    const { data: meData, isLoading: meLoading, isError: meError } = useGetMeQuery();
     const methods = useForm<ProfileForm>({
         resolver: zodResolver(profileSchema),
         defaultValues: {
@@ -553,6 +561,23 @@ export default function CompleteProfileWizard() {
     const [step, setStep] = useState(1);
     const { handleSubmit, trigger } = methods;
 
+    // Check hasProfile from me API and redirect to dashboard if true
+    useEffect(() => {
+        if (!meLoading && !meError && meData?.success && meData.data) {
+            const userData = meData.data;
+            if (userData.hasProfile) {
+                console.log('CompleteProfilePage - hasProfile is true, redirecting to dashboard');
+                // Preserve intentId and other parameters when redirecting
+                const currentParams = searchParams.toString();
+                const dashboardUrl = currentParams 
+                    ? `${pagePaths.dashboard.root}?${currentParams}`
+                    : pagePaths.dashboard.root;
+                navigate(dashboardUrl, { replace: true });
+                return;
+            }
+        }
+    }, [meData, meLoading, meError, navigate, searchParams]);
+    
     // Check if profile is already complete - if so, redirect to dashboard
     useEffect(() => {
         console.log('CompleteProfilePage - Profile check:', {
@@ -569,7 +594,12 @@ export default function CompleteProfileWizard() {
                 
                 if (isProfileComplete) {
                     console.log('CompleteProfilePage - Profile is complete, redirecting to dashboard');
-                    navigate(pagePaths.dashboard.subscriber, { replace: true });
+                    // Preserve intentId and other parameters when redirecting
+                    const currentParams = searchParams.toString();
+                    const dashboardUrl = currentParams 
+                        ? `${pagePaths.dashboard.subscriber}?${currentParams}`
+                        : pagePaths.dashboard.subscriber;
+                    navigate(dashboardUrl, { replace: true });
                     return;
                 }
                 console.log('CompleteProfilePage - Profile incomplete, staying on page');
@@ -593,7 +623,12 @@ export default function CompleteProfileWizard() {
                 aiTask: data.task, industry: data.industry, jobCategory: data.category, jobRole: data.role
             }).unwrap();
             await refetch();
-            navigate(pagePaths.dashboard.subscriber, { replace: true });
+            // Preserve intentId and other parameters when redirecting after profile completion
+            const currentParams = searchParams.toString();
+            const dashboardUrl = currentParams 
+                ? `${pagePaths.dashboard.subscriber}?${currentParams}`
+                : pagePaths.dashboard.subscriber;
+            navigate(dashboardUrl, { replace: true });
         } catch (error) {
             console.error('Failed to update profile:', error);
         }

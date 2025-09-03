@@ -156,8 +156,7 @@ const BlogPage = () => {
                             placeholder="Search blogs..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-                        />
+                            className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"/>
                     </div>
                     <button
                         type="submit"
@@ -167,51 +166,55 @@ const BlogPage = () => {
                     </button>
                 </form>
 
-                <div className="flex gap-4 flex-wrap">
-                    <div className="relative">
-                        <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                <div className="flex -m-2 flex-wrap">
+                    <div className="flex flex-col w-full sm:w-1/3 lg:w-1/4 xl:w-2/6 p-2">
+                        <div className="relative">
+                            <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                            <select
+                                value={selectedCategory}
+                                onChange={(e) => {
+                                    setSelectedCategory(e.target.value);
+                                    handleFilterChange();
+                                }}
+                                className="pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500 w-full"
+                            >
+                                <option value="">All Categories</option>
+                                {categories.map(category => (
+                                    <option key={category} value={category}>{category}</option>
+                                ))}
+                            </select>
+                        </div>
+                    </div>
+                    <div className="flex flex-col w-full sm:w-2/3 lg:w-2/4 xl:w-3/6 p-2">
                         <select
-                            value={selectedCategory}
+                            value={selectedAuthor}
                             onChange={(e) => {
-                                setSelectedCategory(e.target.value);
+                                setSelectedAuthor(e.target.value);
                                 handleFilterChange();
                             }}
-                            className="pl-10 pr-8 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+                            className="px-3 py-2 pr-4 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500 w-full"
                         >
-                            <option value="">All Categories</option>
-                            {categories.map(category => (
-                                <option key={category} value={category}>{category}</option>
+                            <option value="">All Authors</option>
+                            {authors.map(author => (
+                                <option key={author} value={author}>{author}</option>
                             ))}
+                        </select>                    
+                    </div>
+                    <div className="flex flex-col w-full sm:w-full lg:w-1/4 xl:w-1/6 p-2">
+                        <select
+                            value={selectedStatus === undefined ? "" : selectedStatus ? "active" : "inactive"}
+                            onChange={(e) => {
+                                const value = e.target.value;
+                                setSelectedStatus(value === "" ? undefined : value === "active");
+                                handleFilterChange();
+                            }}
+                            className="px-3 py-2 pr-4 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500 w-full"
+                        >
+                            <option value="">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
                         </select>
                     </div>
-
-                    <select
-                        value={selectedAuthor}
-                        onChange={(e) => {
-                            setSelectedAuthor(e.target.value);
-                            handleFilterChange();
-                        }}
-                        className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-                    >
-                        <option value="">All Authors</option>
-                        {authors.map(author => (
-                            <option key={author} value={author}>{author}</option>
-                        ))}
-                    </select>
-
-                    <select
-                        value={selectedStatus === undefined ? "" : selectedStatus ? "active" : "inactive"}
-                        onChange={(e) => {
-                            const value = e.target.value;
-                            setSelectedStatus(value === "" ? undefined : value === "active");
-                            handleFilterChange();
-                        }}
-                        className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-                    >
-                        <option value="">All Status</option>
-                        <option value="active">Active</option>
-                        <option value="inactive">Inactive</option>
-                    </select>
                 </div>
             </div>
             
@@ -235,7 +238,7 @@ const BlogPage = () => {
                 ) : (
                     <div className="flex flex-col sm:flex-row flex-wrap -m-4">
                         {blogs.map((blog) => (
-                            <div className="flex flex-col w-full sm:w-1/2 md:w-1/3 p-4 pb-8" key={blog.id}>
+                            <div className="flex flex-col w-full sm:w-1/2 md:w-full lg:w-1/2 xl:w-1/3 p-4 pb-8" key={blog.id}>
                                 <div className="flex flex-col">
                                     <div className="bg-gradient-to-b from-[#7152E0] to-[#83B6D2] aspect-[3/2] w-full relative">
                                         {getBannerImage(blog.images) && (
@@ -278,20 +281,20 @@ const BlogPage = () => {
                                         </div>
                                         {/* Bottom overlay with info */}
                                         <div className="border-t-1 border-white/30 backdrop-blur-xl min-h-20 px-4 sm:px-6 py-4 flex flex-wrap items-start absolute bottom-0 left-0 w-full text-white text-[14px] leading-[18px] bg-black/30">
-                                            <div className="inline-flex flex-col gap-1.5 w-[calc(100%-120px)]">
-                                                <span className="font-semibold truncate">{blog.authorName}</span>
-                                                <div className="flex items-center gap-2">
-                                                    <span>{formatDate(blog.createdAt)}</span>
-                                                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
-                                                        blog.isActive 
-                                                            ? 'bg-green-100 text-green-800' 
-                                                            : 'bg-red-100 text-red-800'
-                                                    }`}>
-                                                        {blog.isActive ? 'Active' : 'Inactive'}
-                                                    </span>
-                                                </div>
+                                            <div className="inline-flex flex-col gap-1.5 w-full flex-1">
+                                                <span className="font-semibold truncate">{blog.authorName}</span>                                                
                                             </div>
-                                            <div className="w-[120px] font-semibold truncate text-right">{blog.category}</div>
+                                            <div className="w-[120px] font-semibold truncate text-right ml-auto">{blog.category}</div>
+                                            <div className="flex w-full items-center gap-2">
+                                                <span>{formatDate(blog.createdAt)}</span>
+                                                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
+                                                    blog.isActive 
+                                                        ? 'bg-green-100 text-green-800' 
+                                                        : 'bg-red-100 text-red-800'
+                                                }`}>
+                                                    {blog.isActive ? 'Active' : 'Inactive'}
+                                                </span>
+                                            </div>
                                         </div>              
                                     </div>
                                     <h3 className="text-gray-900 dark:text-white text-[18px] leading-[28px] font-semibold mt-4">{blog.title}</h3>

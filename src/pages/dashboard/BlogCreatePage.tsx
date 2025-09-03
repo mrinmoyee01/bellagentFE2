@@ -126,26 +126,21 @@ const BlogCreatePage = () => {
 
     if (showPreview) {
         return (
-            <div className="min-h-screen bg-[var(--background)] dark:bg-[var(--background-dark)]">
-                <div className="sticky top-0 bg-[var(--background)] dark:bg-[var(--background-dark)] border-b border-[var(--gray-200)] dark:border-gray-700 z-10 shadow-sm">
-                    <div className="max-w-4xl mx-auto px-6 py-4">
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-4">
-                                <button
-                                    onClick={() => setShowPreview(false)}
-                                    className="inline-flex items-center px-3 py-2 border border-gray-300 text-gray-600 hover:border-gray-400 hover:bg-gray-50 font-medium rounded-lg transition-colors"
-                                >
-                                    <ArrowLeft className="w-4 h-4 mr-2" />
-                                    Back to Edit
-                                </button>
-                                <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-                                    {isEditMode ? 'Edit Preview' : 'Preview'}
-                                </h2>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <>
+            <div className="flex flex-wrap gap-3 items-center pb-4">
+                <button
+                    onClick={() => setShowPreview(false)}
+                    className="inline-flex items-center justify-center p-1.5 cursor-pointer outline-none"
+                >
+                    <ArrowLeft className="w-auto h-6 mr-0.5" />
+                </button>
+                <h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] leading-[26px] md:leading-[28px] font-semibold pr-4 inline-flex flex-col items-start">
+                    {isEditMode ? 'Edit Preview' : 'Preview'}
+                </h2>
+            </div>
 
+            <div className="mt-4">
+                {/* Main Content */}
                 <div className="max-w-4xl mx-auto px-6 py-8">
                     <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
                         {getBannerImage() && (
@@ -167,9 +162,9 @@ const BlogCreatePage = () => {
                                     </span>
                                 )}
                             </div>
-                            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+                            <h2 className="inner-page-title">
                                 {formData.title || "Blog Title"}
-                            </h1>
+                            </h2>
                             <p className="text-gray-600 dark:text-gray-300 mb-6">
                                 By {formData.authorName || "Author Name"}
                             </p>
@@ -184,6 +179,7 @@ const BlogCreatePage = () => {
                     </div>
                 </div>
             </div>
+            </>
         );
     }
 

@@ -72,6 +72,7 @@ const BlogPreviewPage = () => {
                 <button
                     onClick={() => navigate('/dashboard/blog')}
                     className="inline-flex items-center justify-center p-1.5 cursor-pointer outline-none -mr-3"
+                // className="inline-flex items-center justify-center p-1.5 cursor-pointer outline-none"
                 >
                     <ArrowLeft className="w-auto h-6 mr-0.5" />
                 </button>
@@ -115,18 +116,9 @@ const BlogPreviewPage = () => {
                                 />
                             </div>
 
-                            <Typography
-                                variant="h3"
-                                component="h1"
-                                sx={{
-                                    fontWeight: 700,
-                                    color: 'var(--foreground)',
-                                    mb: 3,
-                                    lineHeight: 1.2
-                                }}
-                            >
+                            <h2 className="inner-page-title">
                                 {blog.title}
-                            </Typography>
+                            </h2>
 
                             <div className="flex items-center gap-4 mb-6 text-gray-600 dark:text-gray-300 text-sm">
                                 <span className="font-medium">By {blog.authorName}</span>
