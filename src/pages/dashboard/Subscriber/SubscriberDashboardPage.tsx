@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Chip, Menu, MenuItem, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, FormControl, InputLabel, Select } from "@mui/material";
+import { Chip, Menu, MenuItem, Table, TableBody, TableCell, TableContainer, TablePagination, TableHead, TableRow, FormControl, InputLabel, Select } from "@mui/material";
 import { UserCircle, RefreshCw, Link } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
@@ -52,6 +52,8 @@ const SubscriberDashboardPage = () => {
 	// Local Dayjs state for MUI DatePickers
 	const [start, setStart] = React.useState<Dayjs | null>(defaultStart);
 	const [end, setEnd] = React.useState<Dayjs | null>(defaultEnd);
+	const [page, setPage] = React.useState(0);
+	const [rowsPerPage, setRowsPerPage] = React.useState(10);
 
 	// Combined sort option mapping
 	type SortOption = "name-asc" | "name-desc" | "newest" | "oldest";
@@ -64,8 +66,8 @@ const SubscriberDashboardPage = () => {
 
 	// Fetch agents with filters (triggers on any field update)
 	const { data: agentsPaged, isLoading: loadingAgents } = useGetAiAgentsQuery({
-		page: 1,
-		limit: 10,
+		page: page + 1,
+		limit: rowsPerPage,
 		search: filters.search || undefined,
 		sortBy: filters.sortBy,
 		sortOrder: filters.sortOrder,
@@ -73,6 +75,7 @@ const SubscriberDashboardPage = () => {
 		endDate: filters.endDate || undefined,
 	});
 	const agents = agentsPaged?.data ?? [];
+	const agentsPagination = agentsPaged?.pagination ?? 0;
 
 	// derive values
 	const activeNow = publishCounts?.active ?? 0; // from /agents/stats/publish-count
@@ -349,6 +352,20 @@ const SubscriberDashboardPage = () => {
 						</TableBody>
 					</Table>
 				</TableContainer>
+
+				{/* Pagination Control */}
+					<TablePagination
+						component="div"
+						count={typeof agentsPagination === "object" ? agentsPagination.totalPages : 0} // total records from API
+						page={page}
+						onPageChange={(_, newPage) => setPage(newPage)}
+						rowsPerPage={rowsPerPage}
+						onRowsPerPageChange={(e) => {
+							setRowsPerPage(parseInt(e.target.value, 10));
+							setPage(0); // reset to first page when page size changes
+						}}
+						rowsPerPageOptions={[5, 10, 25, 50]}
+						/>
 				<Menu
 					anchorEl={menuAnchor}
 					open={Boolean(menuAnchor)}

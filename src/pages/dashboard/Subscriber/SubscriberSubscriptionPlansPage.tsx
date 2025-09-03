@@ -1,11 +1,8 @@
 import * as React from "react";
-import { MenuItem, Menu, Avatar, CircularProgress, Dialog, DialogTitle, DialogContent, DialogActions, IconButton } from '@mui/material';
+import { MenuItem, Menu, Avatar, CircularProgress, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions, Button, TextField, IconButton } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-
-interface AddonSelection {
-    selected: boolean;
-    quantity: number;
-}
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 
 import { 
     useGetCurrentSubscriptionQuery, 
@@ -17,9 +14,19 @@ import {
     useChangePlanMutation,
     useGetBillingTransactionsQuery
 } from '@/store/api/subscriptionApi';
-import { useGetMeQuery } from '@/store/api/authApi';
+import { useDeleteAccountMutation, useGetMeQuery } from '@/store/api/authApi';
+import { performLogout } from "@/store/authHelpers";
+import { toast } from "react-toastify";
+
+interface AddonSelection {
+    selected: boolean;
+    quantity: number;
+}
+
 
 const Subscription = () => {
+    const navigate = useNavigate();
+    const dispatch = useDispatch();
     // Removed unused variables: anchorEl, open, userDropdownClick, handleClose
     // -----------------
     const [anchorEl1, setAnchorEl1] = React.useState<null | HTMLElement>(null);
@@ -87,6 +94,18 @@ const Subscription = () => {
     // Addon selection state
     const [selectedAddons, setSelectedAddons] = React.useState<Record<string, AddonSelection>>({});
 
+    // Delete Account state
+
+     const [open, setOpen] = React.useState(false);
+     const [step, setStep] = React.useState<"reason" | "password">("reason");
+     const [reason, setReason] = React.useState("");
+     const [password, setPassword] = React.useState("");
+     const [reasonError, setReasonError] = React.useState(false);
+
+     const [deleteInfo, setDeleteInfo] = React.useState<any>(null);
+     const [openConfirmDialog, setOpenConfirmDialog] = React.useState(false);
+     const [isDelete, setIsDelete] = React.useState(false);
+
     // API Hooks
     const { data: currentSubscription, isLoading: isLoadingSubscription, error: subscriptionError } = useGetCurrentSubscriptionQuery();
     const { data: plansCatalog, isLoading: isLoadingPlans, error: plansError } = useGetPlansCatalogQuery();
@@ -99,6 +118,9 @@ const Subscription = () => {
     const [purchaseAddons, { isLoading: isPurchasing }] = usePurchaseAddonsMutation();
     const [cancelSubscription, { isLoading: isCancelling }] = useCancelSubscriptionMutation();
     const [changePlan, { isLoading: isChangingPlan }] = useChangePlanMutation();
+
+    // Delete API Hooks
+    const [deleteAccount, { isLoading:isDeleteLoad }] = useDeleteAccountMutation();
 
     // Helper functions
     const formatDate = (dateString: string) => {
@@ -331,8 +353,193 @@ const Subscription = () => {
         );
     }
 
+    // Handle Delete Account
+
+     const handleNext = () => {
+    if (!reason.trim()) {
+      setReasonError(true);
+      return;
+    }
+    setReasonError(false);
+    setStep("password");
+  };
+
+    const handleDeleteDryRun  = async () => {
+         setIsDelete(true);
+        try {
+        setIsDelete(true);
+        const res = await deleteAccount({
+        confirmPhrase: "DELETE MY ACCOUNT", // fixed phrase
+        reason,                              // from state
+        password,                            // from state
+        dryRun: true                        // warning for  delete
+        }).unwrap();
+         console.log(res)
+        setIsDelete(false);
+        if (res.success && res.data?.wouldDelete) {
+             setDeleteInfo(res.data.wouldDelete);
+              setOpen(false);
+              setStep("reason");
+              setReasonError(false);
+              setOpenConfirmDialog(true);
+        }
+        } catch (err: any) {
+             setIsDelete(false);
+            console.error(err);
+            toast.error(err?.data?.message || "Failed to delete account");
+        }
+    };
+
+    const handleFinalDelete = async () => {
+        try {
+            setIsDelete(true);
+            const res = await deleteAccount({
+            confirmPhrase: "DELETE MY ACCOUNT", // fixed phrase
+            reason,                              // from state
+            password,                            // from state
+            dryRun: false                        // final   delete
+            }).unwrap();
+            setIsDelete(false);
+
+            if (res.success) {
+            handleLogout();
+            }
+        } catch (err: any) {
+            setIsDelete(false);
+            console.error(err);
+             toast.error(err?.data?.message || "Failed to delete account");
+        }
+    };
+
+    const handleClose = () => {
+        setOpen(false);
+        setStep("reason");
+        setReason("");
+        setPassword("");
+        setReasonError(false);
+    };
+
+    const handleLogout = async () => {
+            await performLogout(dispatch, navigate);
+        };
+
     return (
         <>
+
+         {/* Step-wise Popup  for Delete Account*/}
+      <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
+        <DialogTitle>
+          {step === "reason" ? "Why are you deleting your account?" : "Confirm with password"}
+          <IconButton
+            aria-label="close"
+            onClick={handleClose}
+            sx={{ position: "absolute", right: 8, top: 8 }}
+          >
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+
+        <DialogContent dividers>
+          {step === "reason" ? (
+            <TextField
+              fullWidth
+              label="Reason"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              margin="normal"
+              error={reasonError}
+              helperText={reasonError ? "Please provide a reason." : ""}
+            />
+          ) : (
+            <TextField
+              fullWidth
+              label="Password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              margin="normal"
+            />
+          )}
+        </DialogContent>
+
+        <DialogActions>
+          <Button onClick={handleClose}>Cancel</Button>
+          {step === "reason" ? (
+            <Button onClick={handleNext} variant="contained" color="primary">
+              Next
+            </Button>
+          ) : (
+            <Button
+                onClick={handleDeleteDryRun}
+                color="error"
+                variant="contained"
+                disabled={isDeleteLoad}
+                >
+                 Delete
+                {isDeleteLoad && (
+                    <CircularProgress
+                    size={18}
+                    sx={{ marginLeft: 1, color: "white" }} // spacing + white color
+                    />
+                )}
+                </Button>
+          )}
+        </DialogActions>
+      </Dialog>
+
+      {/* Final Delete */}
+
+       <Dialog
+            open={openConfirmDialog}
+            onClose={(event, reason) => {
+                if (reason !== "backdropClick" && reason !== "escapeKeyDown") {
+                setOpenConfirmDialog(false);
+                }
+            }}
+            disableEscapeKeyDown
+            >
+            <DialogTitle fontWeight="bold" color="error">
+                Are you absolutely sure?
+            </DialogTitle>
+
+            <DialogContent dividers>
+                <DialogContentText component="div">
+                If you delete your account:
+                <ul style={{ marginTop: 8, paddingLeft: 20 }}>
+                    <li>Your profile will be deleted</li>
+                    <li>
+                    <b>{deleteInfo?.agentsCount ?? 0}</b> agents will be removed
+                    </li>
+                    <li>Associated users will also be removed</li>
+                </ul>
+                </DialogContentText>
+            </DialogContent>
+
+            <DialogActions sx={{ px: 3, pb: 2 }}>
+                <Button
+                onClick={() => setOpenConfirmDialog(false)}
+                variant="outlined"
+                color="inherit"
+                >
+                Cancel
+                </Button>
+                <Button
+                onClick={handleFinalDelete}
+                color="error"
+                variant="contained"
+                disabled={isDelete}
+                >
+                Confirm Delete
+                {isDelete && (
+                    <CircularProgress size={18} sx={{ ml: 1, color: "white" }} />
+                )}
+                </Button>
+            </DialogActions>
+            </Dialog>
+
+
+
+
             <div className="flex">
                 {/* RIGHT PANEL */}
                 <div className="w-full max-h-screen overflow-auto px-8 py-6 bg-[#FBFAFF] dark:bg-transparent">
@@ -379,7 +586,9 @@ const Subscription = () => {
                                 <div className="wh-box flex flex-col items-start">
                                     <h2 className="text-gray-900 dark:text-white text-[28px] leading-[36px] font-semibold mt-2.5 first:mt-0">Danger Zone</h2>
                                     <span className="text-gray-600 dark:text-gray-200 text-sm leading-[16px] mt-3">Irreversible and destructive actions</span>
-                                    <button className="w-full py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none mt-5">Delete Account</button>
+                                    <button
+                                     onClick={() => setOpen(true)}
+                                     className="w-full py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none mt-5">Delete Account</button>
                                     <span className="text-gray-600 dark:text-gray-200 text-sm leading-[16px] mt-4">This will permanently delete your account and all associated data.</span>
                                 </div>
                             </div>
