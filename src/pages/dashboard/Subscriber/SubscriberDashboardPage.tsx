@@ -17,6 +17,7 @@ import {
 } from "@/store/api/aiAgentApi";
 import SearchInput from "@/components/ui/SearchInput";
 import { pagePaths } from "@/configs/pagePaths";
+import { toast } from "react-toastify";
 
 const SubscriberDashboardPage = () => {
 	const navigate = useNavigate();
@@ -222,18 +223,36 @@ const SubscriberDashboardPage = () => {
 									<DatePicker
 										label="Start"
 										value={start}
+										maxDate={end ?? undefined}
 										onChange={(val) => {
+											// Guard: prevent start > end
+											if (val && end && dayjs(val).isAfter(dayjs(end))) {
+												toast.warning("Start date cannot be after End date");
+												return;
+											}
 											setStart(val);
-											setFilters((f) => ({ ...f, startDate: val ? dayjs(val).format("YYYY-MM-DD") : "" }));
+											setFilters((f) => ({
+												...f,
+												startDate: val ? dayjs(val).format("YYYY-MM-DD") : ""
+											}));
 										}}
 										slotProps={{ textField: { size: "small" } }}
 									/>
 									<DatePicker
 										label="End"
 										value={end}
+										minDate={start ?? undefined}
 										onChange={(val) => {
+											// Guard: prevent end < start
+											if (val && start && dayjs(val).isBefore(dayjs(start))) {
+												toast.warning("End date cannot be before Start date");
+												return;
+											}
 											setEnd(val);
-											setFilters((f) => ({ ...f, endDate: val ? dayjs(val).format("YYYY-MM-DD") : "" }));
+											setFilters((f) => ({
+												...f,
+												endDate: val ? dayjs(val).format("YYYY-MM-DD") : ""
+											}));
 										}}
 										slotProps={{ textField: { size: "small" } }}
 									/>
