@@ -12,6 +12,7 @@ import {
     useGetPlansCatalogQuery, 
     useGetCreditsQuery,
     useGetAddonsCatalogQuery,
+    useGetPlanByKeyQuery,
     usePurchaseAddonsMutation,
     useCancelSubscriptionMutation,
     useChangePlanMutation,
@@ -95,6 +96,13 @@ const Subscription = () => {
     const { data: addonsCatalog, isLoading: isLoadingAddons, error: addonsError } = useGetAddonsCatalogQuery({ activeOnly: true });
     const { data: meData, isLoading: isLoadingMe, error: meError } = useGetMeQuery();
     const { data: billingTransactions, isLoading: isLoadingTransactions, error: transactionsError } = useGetBillingTransactionsQuery();
+    
+    // Get plan details for addon services modal
+    const currentPlanKey = currentSubscription?.subscription?.planKey;
+    const { data: planDetails, isLoading: isLoadingPlanDetails, error: planDetailsError } = useGetPlanByKeyQuery(
+        { planKey: currentPlanKey || '' }, 
+        { skip: !currentPlanKey || !addonsModalOpen }
+    );
 
     // API Mutations
     const [purchaseAddons, { isLoading: isPurchasing }] = usePurchaseAddonsMutation();
@@ -758,16 +766,22 @@ const Subscription = () => {
                     </div>
                 </DialogTitle>
                 <DialogContent className="!p-6 !pt-0 !bg-white dark:!bg-neutral-800">
-                    {isLoadingAddons ? (
+                    {(isLoadingAddons || isLoadingPlanDetails) ? (
                         <div className="flex justify-center items-center py-8">
                             <CircularProgress size={24} />
                         </div>
-                    ) : addonsError ? (
+                    ) : (addonsError || planDetailsError) ? (
                         <div className="text-center py-8">
-                            <div className="text-red-500">Error loading add-ons. Please try again.</div>
+                            <div className="text-red-500">Error loading data. Please try again.</div>
                         </div>
-                    ) : addonsCatalog && addonsCatalog.length > 0 ? (
-                        <div className="w-full">
+                    ) : (
+                        <div className="w-full space-y-6">
+                            {/* Current Plan Features */}
+                           
+
+                            {/* Add-ons Section */}
+                            {addonsCatalog && addonsCatalog.length > 0 ? (
+                                <div>
                             {/* Header */}
                             <div className="bg-gradient-to-r from-purple-600 to-purple-700 rounded-t-lg px-6 py-4 grid grid-cols-3 gap-4">
                                 <div className="text-white font-semibold text-lg">Add-On</div>
@@ -831,10 +845,12 @@ const Subscription = () => {
                                     );
                                 })}
                             </div>
-                        </div>
-                    ) : (
-                        <div className="text-center py-8">
-                            <div className="text-gray-500 dark:text-neutral-400">No add-ons available at the moment.</div>
+                                </div>
+                            ) : (
+                                <div className="text-center py-8">
+                                    <div className="text-gray-500 dark:text-neutral-400">No add-ons available at the moment.</div>
+                                </div>
+                            )}
                         </div>
                     )}
                 </DialogContent>

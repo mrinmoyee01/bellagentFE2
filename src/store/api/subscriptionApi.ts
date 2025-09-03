@@ -143,6 +143,13 @@ export interface PlanCatalogItem {
     isActive: boolean;
 }
 
+export interface PlanDetailsResponse {
+    key: string;
+    name: string;
+    templateCapacity: number;
+    features: (string | { key?: string; name?: string; permissions?: any })[];
+}
+
 export interface CreditsResponse {
     now: string;
     limit: number;
@@ -403,6 +410,19 @@ export const subscriptionApi = apiSlice.injectEndpoints({
             providesTags: ["Subscription"],
         }),
 
+        // ✅ Get plan details by key
+        getPlanByKey: builder.query<PlanDetailsResponse, { planKey: string }>({
+            query: ({ planKey }) => ({
+                url: `/subscription/catalog/plans/${planKey}`,
+                method: "GET",
+            }),
+            transformResponse: (response: ApiResponse<PlanDetailsResponse>) => {
+                if (!response.success) throw new Error(response.message);
+                return response.data;
+            },
+            providesTags: ["Subscription"],
+        }),
+
         // ✅ Get credits information
         getCredits: builder.query<CreditsResponse, void>({
             query: () => ({
@@ -514,6 +534,7 @@ export const {
     useCheckoutBlankMutation,
     useGetAddonsCatalogQuery,
     useGetPlansCatalogQuery,
+    useGetPlanByKeyQuery,
     useGetCreditsQuery,
     usePurchaseAddonsMutation,
     useCancelSubscriptionMutation,
