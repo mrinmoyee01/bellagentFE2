@@ -6,6 +6,7 @@ import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import dayjs, { type Dayjs } from "dayjs";
+import { toast } from "react-toastify";
 
 import AgentTotalsBar from "./components/AgentTotalsBar";
 
@@ -17,7 +18,6 @@ import {
 } from "@/store/api/aiAgentApi";
 import SearchInput from "@/components/ui/SearchInput";
 import { pagePaths } from "@/configs/pagePaths";
-import { toast } from "react-toastify";
 
 const SubscriberDashboardPage = () => {
 	const navigate = useNavigate();
