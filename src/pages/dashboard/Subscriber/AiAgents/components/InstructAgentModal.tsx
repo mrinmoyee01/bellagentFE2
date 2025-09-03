@@ -21,7 +21,7 @@ interface ModalResponse {
 	level3?: string;
 }
 
-export type Threshold = "0.3" | "0.6" | "0.9";
+export type Threshold = "0.3" | "0.6" | "0.8";
 
 interface ModalProps {
 	open: boolean;
@@ -36,7 +36,7 @@ interface ModalProps {
 }
 
 const instructSchema = z.object({
-	threshold: z.enum(["0.3", "0.6", "0.9"]),
+	threshold: z.enum(["0.3", "0.6", "0.8"]),
 	level1: z.string().optional(),
 	level2: z.string().optional(),
 	level3: z.string().optional(),
@@ -71,11 +71,11 @@ const toolTip = `Define criteria for escalation Level, with a tracking tag for f
 const marks = [
 	{ value: 0.3, label: "Low" },
 	{ value: 0.6, label: "Medium" },
-	{ value: 0.75, label: "High" },
+	{ value: 0.8, label: "High" },
 ];
 
 const pickThreshold = (t?: string): FormValues["threshold"] =>
-	t === "0.3" || t === "0.6" || t === "0.9" ? t : "0.6";
+	t === "0.3" || t === "0.6" || t === "0.8" ? t : "0.6";
 
 export default function InstructAgentModal({ open, onClose, onSubmit, initialData }: ModalProps) {
 	const [submitting, setSubmitting] = useState(false);
@@ -165,18 +165,18 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
 											render={({ field }) => (
 												<Slider
 													min={0.3}
-													max={0.9}
+													max={0.8}
 													step={null}
 													marks={marks}
 													value={Number(field.value) || 0.6}
-													onChange={(_, v) => field.onChange(String(v))} // ✅ cast to "0.3"|"0.6"|"0.9"
+													onChange={(_, v) => field.onChange(String(v))} // ✅ cast to "0.3"|"0.6"|"0.8"
 													valueLabelDisplay="auto"
 													valueLabelFormat={(v) =>
 														v === 0.3
 															? "Low"
 															: v === 0.6
 																? "Medium"
-																: v === 0.9
+																: v === 0.8
 																	? "High"
 																	: v
 													}

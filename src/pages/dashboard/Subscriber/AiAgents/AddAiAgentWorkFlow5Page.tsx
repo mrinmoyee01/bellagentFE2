@@ -39,7 +39,7 @@ const toInitialData = (
 	d: any
 ): { threshold: Threshold; level1?: string; level2?: string; level3?: string } => {
 	const t = d?.threshold;
-	const threshold: Threshold = t === "0.3" || t === "0.6" || t === "0.9" ? t : "0.6";
+	const threshold: Threshold = t === "0.3" || t === "0.6" || t === "0.8" ? t : "0.6";
 	return {
 		threshold,
 		level1: d?.level1,
@@ -164,36 +164,36 @@ const AddAiAgentWorkFlow5Page = () => {
 		[]
 	);
 
-    
-  const startIntro = useCallback(() => {
-    introJs()
-      .setOptions({
-        showBullets: true,
-        showProgress: true,
-        nextLabel: "Next",
-        prevLabel: "Back",
-        doneLabel: "Finish",
-        steps: [
-          {
-            element: ".select-channel-node",
-            intro: `
+
+	const startIntro = useCallback(() => {
+		introJs()
+			.setOptions({
+				showBullets: true,
+				showProgress: true,
+				nextLabel: "Next",
+				prevLabel: "Back",
+				doneLabel: "Finish",
+				steps: [
+					{
+						element: ".select-channel-node",
+						intro: `
               <div style="text-align: center;">
                 <h2><strong>Hi there!</strong></h2>
                 <p style="margin: 0;">Select Channel</p>
               </div>
             `,
-          },
-          {
-            element: ".webhook-listener",
-            intro: `
+					},
+					{
+						element: ".webhook-listener",
+						intro: `
               <div style="text-align: center;">
                 <img src="/images/temp5-node2.png" alt="AI Example" style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;" />
               </div>
             `,
-          },
-          {
-            element: ".instruct-your-ai-agent",
-            intro: `
+					},
+					{
+						element: ".instruct-your-ai-agent",
+						intro: `
               <div style="text-align: center;">
                 <video controls style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;">
                   <source src="https://samplelib.com/lib/preview/mp4/sample-5s.mp4" type="video/mp4" />
@@ -201,28 +201,28 @@ const AddAiAgentWorkFlow5Page = () => {
                 </video>
               </div>
             `,
-          },
-          {
-            element: ".deploy",
-            intro: `
+					},
+					{
+						element: ".deploy",
+						intro: `
               <div style="text-align: center;">
                 <h2><strong>Hi there!</strong></h2>
                 <p style="margin: 0;">Drop Your Meeting Link</p>
               </div>
             `,
-          },
-          {
-            element: document.querySelector(".start-now-btn") as HTMLElement,
-            intro: "Click here to launch the workflow after setting everything up.",
-          },
-        ],
-      })
-      .start();
-  }, []);
+					},
+					{
+						element: document.querySelector(".start-now-btn") as HTMLElement,
+						intro: "Click here to launch the workflow after setting everything up.",
+					},
+				],
+			})
+			.start();
+	}, []);
 
-    const handleStart = () => {
-    startIntro();
-  };
+	const handleStart = () => {
+		startIntro();
+	};
 
 	useEffect(() => {
 		modalStatusRef.current = completedModals;
@@ -238,17 +238,17 @@ const AddAiAgentWorkFlow5Page = () => {
 		style.innerHTML = `/* Intro.js custom styles */`;
 		document.head.appendChild(style);
 
-        // Start intro tour after a short delay
-        const timeout = setTimeout(() => {
-            startIntro();
-        }, 800);
+		// Start intro tour after a short delay
+		const timeout = setTimeout(() => {
+			startIntro();
+		}, 800);
 
-        // Cleanup both timeout and injected style
-        return () => {
-            clearTimeout(timeout);
-            document.head.removeChild(style);
-        };
-    }, [startIntro]);
+		// Cleanup both timeout and injected style
+		return () => {
+			clearTimeout(timeout);
+			document.head.removeChild(style);
+		};
+	}, [startIntro]);
 
 	useEffect(() => {
 		if (!allAgentNodes?.length) return;
@@ -479,7 +479,7 @@ const AddAiAgentWorkFlow5Page = () => {
 			)}
 
 			{loaderOpen && (
-				<DataProcessingLoaderModal open={loaderOpen} onClose={() => {}} progress={10} />
+				<DataProcessingLoaderModal open={loaderOpen} onClose={() => { }} progress={10} />
 			)}
 		</ReactFlowProvider>
 	);
