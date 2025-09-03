@@ -4,6 +4,7 @@ import { toast } from "react-toastify";
 
 // import { type RootState } from "@/store/store";   // commented to avoid circular dependency
 import { clearPersistedAuth, setUser } from "./authSlice";
+
 import { cookieStorage } from "@/store/cookieStorage.ts";
 
 export type FetchArgsWithSkipToast = FetchArgs & { skipToast?: boolean };
