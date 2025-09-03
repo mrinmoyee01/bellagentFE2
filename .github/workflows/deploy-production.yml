@@ -38,19 +38,19 @@ jobs:
       - name: Clean target directory on server
         uses: appleboy/ssh-action@master
         with:
-          host: ${{ vars.PRODUCTION_SERVER_IP }}
-          username: ${{ vars.PRODUCTION_SERVER_UNAME }}
-          port: ${{ vars.PRODUCTION_SERVER_PORT }}
-          key: ${{ secrets.PRODUCTION_SERVER_SSH_KEY }}
+          host: ${{ vars.SERVER_IP }}
+          username: ${{ vars.SERVER_UNAME }}
+          port: ${{ vars.SERVER_PORT }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
           script: |
             rm -rf /var/www/html/BELLAGENT_FE2/*
 
       - name: Deploy via SCP to Staging
         uses: appleboy/scp-action@master
         with:
-          host: ${{ vars.PRODUCTION_SERVER_IP }}
-          username: ${{ vars.PRODUCTION_SERVER_UNAME }}
-          port: ${{ vars.PRODUCTION_SERVER_PORT }}
-          key: ${{ secrets.PRODUCTION_SERVER_SSH_KEY }}
+          host: ${{ vars.SERVER_IP }}
+          username: ${{ vars.SERVER_UNAME }}
+          port: ${{ vars.SERVER_PORT }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
           source: "dist/**"
           target: "/var/www/html/BELLAGENT_FE2/"
