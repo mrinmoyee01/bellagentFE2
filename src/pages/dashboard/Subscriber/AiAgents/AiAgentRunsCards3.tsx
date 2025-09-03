@@ -141,7 +141,7 @@ const AiAgentRunsCards3: React.FC = () => {
                                 <MenuItem value="ASC">Oldest</MenuItem>
                             </Select>
                         </FormControl>
-                        <button onClick={applyAndResetPage} disabled={rangeInvalid || !agentId}>
+                        <button onClick={applyAndResetPage} disabled={!agentId}>
                             Apply
                         </button>
                     </Stack>
