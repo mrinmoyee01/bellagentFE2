@@ -38,11 +38,12 @@ const UnifiedDashboardPage = () => {
     const planParam = searchParams.get('plan');
     const typeParam = searchParams.get('type');
     
-    // Check hasProfile from me API and redirect to complete-profile if false
+    // Check hasProfile from me API and redirect to complete-profile if false (ONLY for subscribers)
     useEffect(() => {
         if (!meLoading && !meError && meData?.success && meData.data) {
             const userData = meData.data;
-            if (!userData.hasProfile) {
+            // Only redirect subscribers with incomplete profiles, not admins
+            if (userData.role === 'subscriber' && !userData.hasProfile) {
                 navigate(pagePaths.dashboard.completeProfile, { replace: true });
                 return;
             }
