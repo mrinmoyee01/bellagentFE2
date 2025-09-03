@@ -375,7 +375,7 @@ const SubscriberDashboardPage = () => {
 				{/* Pagination Control */}
 					<TablePagination
 						component="div"
-						count={typeof agentsPagination === "object" ? agentsPagination.totalPages : 0} // total records from API
+						count={typeof agentsPagination === "object" ? agentsPagination.total : 0} // total records from API
 						page={page}
 						onPageChange={(_, newPage) => setPage(newPage)}
 						rowsPerPage={rowsPerPage}
