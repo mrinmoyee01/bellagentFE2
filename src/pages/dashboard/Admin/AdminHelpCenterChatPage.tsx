@@ -97,7 +97,7 @@ const AdminHelpCenterChatPage = () => {
 
   return (
     <>
-      <div className="flex items-center -mt-12 pl-8">
+      <div className="flex flex-wrap gap-3 items-center">
         <h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">Help</h2>
       </div>
       <div className="wh-box mt-4 h-[calc(100%-64px)] flex-1 flex flex-col">

@@ -188,31 +188,41 @@ export const aiAgentApi = apiSlice.injectEndpoints({
 		}),
 
 		getAgentRuns: builder.query<
-			iFlowRun[],
+			{
+				data: iFlowRun[];
+				pagination?: { total: number; page: number; limit: number; totalPages: number } | null;
+			},
 			{
 				id: string;
 				startDate?: string;
 				endDate?: string;
 				tz?: string;
 				sortOrder?: "DESC" | "ASC";
+				page?: number;
+				limit?: number;
 			}
 		>({
-			query: ({ id, startDate, endDate, sortOrder, tz }) => {
+			query: ({ id, startDate, endDate, sortOrder, tz, page, limit }) => {
 				const base = API_AI_AGENT_PATHS.GET_LOG(id);
 				const sp = new URLSearchParams();
 				if (startDate) sp.set("startDate", startDate);
 				if (endDate) sp.set("endDate", endDate);
 				if (sortOrder) sp.set("sortOrder", sortOrder);
 				if (tz) sp.set("tz", tz);
+				if (typeof page === "number") sp.set("page", String(page));
+				if (typeof limit === "number") sp.set("limit", String(limit));
 				const qs = sp.toString();
 				return {
 					url: qs ? `${base.path}?${qs}` : base.path,
 					method: base.method,
 				};
 			},
-			transformResponse: (res: ApiResponse<iFlowRun[]>) => {
+			transformResponse: (res: ApiResponse<any>) => {
 				if (!res.success) throw new Error(res.message);
-				return res.data ?? [];
+				// Support both shapes: array-only or { data, pagination }
+				const data = Array.isArray(res.data) ? res.data : res.data?.data ?? [];
+				const pagination = Array.isArray(res.data) ? null : (res.data?.pagination ?? null);
+				return { data, pagination } as { data: iFlowRun[]; pagination: any };
 			},
 			providesTags: (_res, _err, args) => [{ type: "AiAgent" as const, id: args.id }],
 		}),

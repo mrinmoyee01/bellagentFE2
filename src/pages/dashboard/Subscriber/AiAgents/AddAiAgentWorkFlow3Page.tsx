@@ -138,6 +138,10 @@ const AddAiAgentWorkFlow3Page = () => {
     const modalStatusRef = useRef(completedModals);
     const dataTypeRef = useRef(dataType);
 
+    const lastProgressRef = useRef<number | null>(null);
+    const sameProgressCountRef = useRef(0);
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
     const fetchToken = useCallback(async (): Promise<string> => {
         const { token } = await generateToken({ customerId: id! }).unwrap();
         setCustomerToken(token);
@@ -250,7 +254,66 @@ const AddAiAgentWorkFlow3Page = () => {
 
     const onNodesChange = useCallback((changes: any) => setNodes((nds) => applyNodeChanges(changes, nds)), []);
 
-    const handleStart = () => { };
+    const startIntro = useCallback(() => {
+         introJs()
+                .setOptions({
+                    showBullets: true,
+                    showProgress: true,
+                    nextLabel: "Next",
+                    prevLabel: "Back",
+                    doneLabel: "Finish",
+                    steps: [
+                        {
+                            element: ".select-channel-node",
+                            intro: `
+                        <div style="text-align: center;">
+                            <h2><strong>Hi there!</strong></h2>
+                            <p style="margin: 0;">Select Channel</p>
+                        </div>
+                    `,
+                        },
+                        {
+                            element: ".configure-your-ai-analyzer",
+                            intro: `
+                        <div style="text-align: center;">
+                            <img src="https://picsum.photos/seed/ai/400/200" alt="AI Example" style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;" />
+                            <p style="margin: 0;">Set your AI analyzer logic.</p>
+                        </div>
+                    `,
+                        },
+                        {
+                            element: ".automate-crm-record",
+                            intro: `
+                        <div style="text-align: center;">
+                            <video controls style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;">
+                                <source src="https://samplelib.com/lib/preview/mp4/sample-5s.mp4" type="video/mp4" />
+                                Your browser does not support the video tag.
+                            </video>
+                            <p style="margin: 0;">Setup CRM automation here.</p>
+                        </div>
+                    `,
+                        },
+                        {
+                            element: ".qualified-lead-conversion",
+                            intro: `
+                        <div style="text-align: center;">
+                            <h2><strong>Hi there!</strong></h2>
+                            <p style="margin: 0;">Drop Your Meeting Link</p>
+                        </div>
+                    `,
+                        },
+                        {
+                            element: document.querySelector(".start-now-btn") as HTMLElement,
+                            intro: "Click here to launch the workflow after setting everything up.",
+                        },
+                    ],
+                })
+                .start();
+      }, []);
+
+    const handleStart = () => { 
+        startIntro();
+    };
 
     const loadChannels = useCallback(async () => {
         try {
@@ -325,7 +388,28 @@ const AddAiAgentWorkFlow3Page = () => {
         if (modal.type === ALL_MODAL_TYPES.PROGRESS_LOADER && taskId) {
             intervalId = setInterval(async () => {
                 const statusRes = await checkStatus().unwrap();
-                setTaskProgress(statusRes.progress);
+                
+                const currentProgress = statusRes.progress; 
+                setTaskProgress(currentProgress);
+
+                 /// progress stuck check with ref
+                if (lastProgressRef.current === currentProgress) {
+                    sameProgressCountRef.current += 1;
+                } else {
+                    sameProgressCountRef.current = 0;
+                    lastProgressRef.current = currentProgress;
+                }
+
+                // If 10 times same = stuck
+                if (sameProgressCountRef.current >= 10) {
+                    clearInterval(intervalId);
+                    setErrorMessage("Please try reloading the page and you`ll be back on track.");
+                    setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS});
+                    setTaskId(null);
+                    return;
+                }
+
+                 // Normal complete case
                 if (statusRes.progress === 100) {
                     clearInterval(intervalId);
                     setPreviewLeadData(statusRes.company_list);
@@ -496,60 +580,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
         // Start intro tour after a short delay
         const timeout = setTimeout(() => {
-            introJs()
-                .setOptions({
-                    showBullets: true,
-                    showProgress: true,
-                    nextLabel: "Next",
-                    prevLabel: "Back",
-                    doneLabel: "Finish",
-                    steps: [
-                        {
-                            element: ".select-channel-node",
-                            intro: `
-                        <div style="text-align: center;">
-                            <h2><strong>Hi there!</strong></h2>
-                            <p style="margin: 0;">Select Channel</p>
-                        </div>
-                    `,
-                        },
-                        {
-                            element: ".configure-your-ai-analyzer",
-                            intro: `
-                        <div style="text-align: center;">
-                            <img src="https://picsum.photos/seed/ai/400/200" alt="AI Example" style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;" />
-                            <p style="margin: 0;">Set your AI analyzer logic.</p>
-                        </div>
-                    `,
-                        },
-                        {
-                            element: ".automate-crm-record",
-                            intro: `
-                        <div style="text-align: center;">
-                            <video controls style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;">
-                                <source src="https://samplelib.com/lib/preview/mp4/sample-5s.mp4" type="video/mp4" />
-                                Your browser does not support the video tag.
-                            </video>
-                            <p style="margin: 0;">Setup CRM automation here.</p>
-                        </div>
-                    `,
-                        },
-                        {
-                            element: ".qualified-lead-conversion",
-                            intro: `
-                        <div style="text-align: center;">
-                            <h2><strong>Hi there!</strong></h2>
-                            <p style="margin: 0;">Drop Your Meeting Link</p>
-                        </div>
-                    `,
-                        },
-                        {
-                            element: document.querySelector(".start-now-btn") as HTMLElement,
-                            intro: "Click here to launch the workflow after setting everything up.",
-                        },
-                    ],
-                })
-                .start();
+             startIntro();
         }, 800);
 
         // Cleanup both timeout and injected style
@@ -557,7 +588,7 @@ const AddAiAgentWorkFlow3Page = () => {
             clearTimeout(timeout);
             document.head.removeChild(style);
         };
-    }, [loading]);
+    }, [loading, startIntro]);
 
     useEffect(() => {
         if (!allAgentNodes?.length) return;
@@ -939,8 +970,12 @@ const AddAiAgentWorkFlow3Page = () => {
             {modal.type === ALL_MODAL_TYPES.PREVIEW_LEADS && (
                 <LeadPreviewModal
                     open={modal.type === ALL_MODAL_TYPES.PREVIEW_LEADS}
-                    onClose={() => setModal({})}
+                    onClose={() => {
+                    setModal({});
+                    setErrorMessage(null); // close time msg reset
+                    }}
                     data={previewLeadData}
+                    message={errorMessage} 
                     onSubmit={async () => {
                         setCompletedModals((prev) => ({ ...prev, PREVIEW_LEADS: true }));
 
@@ -1118,17 +1153,57 @@ const AddAiAgentWorkFlow3Page = () => {
             )}
 
             <AutomateCrmDialog
-                options={allIntegrationChannels
-                    .filter((ac) => !!["hubspot", "salesforce", "zoho-crm"].includes(ac.key))
-                    .map((ch) => ({
-                        id: ch.id,
-                        value: ch.key,
-                        label: ch.name,
-                        img: typeof ch.logoUri === "string" ? ch.logoUri : "",
-                    }))}
+                options={[
+                    ...allIntegrationChannels
+                        .filter((ac) => !!["hubspot", "salesforce", "zoho-crm"].includes(ac.key))
+                        .map((ch) => ({
+                            id: ch.id,
+                            value: ch.key,
+                            label: ch.name,
+                            img: typeof ch.logoUri === "string" ? ch.logoUri : "",
+                        })),
+                ]}
                 open={modal.type === ALL_MODAL_TYPES.SYNC_CRM}
                 onClose={() => setModal({})}
                 onSubmit={async (crmId) => {
+                    // Handle special case for no CRM selected
+                    if (crmId === "no-crm") {
+                        try {
+                            const nodePayload = {
+                                templateId,
+                                agentId: id!,
+                                nodeOrder: 4,
+                                isActive: true,
+                                nodeCatalogKey: "template_3_sync_to_crm",
+                                config: {
+                                    flowRunId,
+                                    enrichedCompaniesFromAi: enrichedCompaniesFromAi.enriched_companies,
+                                    isRunTimeProcess: true,
+                                    crm: "no-crm",
+                                    profileType: dataType,
+                                    nodeData: {
+                                        completedModal: [ALL_MODAL_TYPES.MAP_WITH_CRM, ALL_MODAL_TYPES.SYNC_CRM],
+                                        completedNodeId: 4,
+                                    },
+                                },
+                            } as const;
+
+                            const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_sync_to_crm");
+                            if (existing) {
+                                await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                            } else {
+                                await createAgentNode(nodePayload).unwrap();
+                            }
+                            await getAllNodes().unwrap();
+                            setCompletedModals((prev) => ({ ...prev, MAP_WITH_CRM: true, SYNC_CRM: true }));
+                            setModal({});
+                        } catch (err) {
+                            console.error("Failed to save no-crm selection:", err);
+                        }
+                        return;
+                    }
+
+                    // Default flow for real CRMs
                     setModal({});
                     await integrationApp.integration(crmId).open({
                         onClose: async () => {

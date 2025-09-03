@@ -71,7 +71,8 @@ const BlogPreviewPage = () => {
             <div className="flex flex-wrap gap-3 items-center pb-4">
                 <button
                     onClick={() => navigate('/dashboard/blog')}
-                    className="inline-flex items-center justify-center p-1.5 cursor-pointer outline-none"
+                    className="inline-flex items-center justify-center p-1.5 cursor-pointer outline-none -mr-3"
+                // className="inline-flex items-center justify-center p-1.5 cursor-pointer outline-none"
                 >
                     <ArrowLeft className="w-auto h-6 mr-0.5" />
                 </button>

@@ -306,10 +306,86 @@ const AddAiAgentWorkFlow1Page = () => {
         setDialogStates((prev) => ({ ...prev, [key]: false }));
     };
 
+     const startIntro = useCallback(() => {
+         const intro = introJs();
+
+    intro.setOptions({
+      showBullets: true,
+      showProgress: true,
+      nextLabel: "Next",
+      prevLabel: "Back",
+      doneLabel: "Finish",
+      steps: [
+        {
+          element: ".select-channel-node",
+          position: "top",
+          intro: `
+              <div>
+                <h2 style="margin: 0 0 8px 0; font-size: 20px; font-weight: 600;">Hi there!</h2>
+                <p style="margin: 0; font-size: 16px;">Select Channel</p>
+              </div>
+          `,
+        },
+        {
+          element: ".configure-your-ai-analyzer",
+          position: "right",
+          intro: `
+              <div>
+                <img src="https://picsum.photos/seed/ai/400/200" alt="AI" style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;" />
+                <p style="margin: 0; font-size: 16px;">Set your AI analyzer logic.</p>
+              </div>
+          `,
+        },
+        {
+          element: ".automate-crm-record",
+          position: "right",
+          intro: `
+              <div>
+                <video controls style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;">
+                  <source src="https://samplelib.com/lib/preview/mp4/sample-5s.mp4" type="video/mp4" />
+                  Your browser does not support the video tag.
+                </video>
+                <p style="margin: 0; font-size: 16px;">Setup CRM automation here.</p>
+              </div>
+          `,
+        },
+        {
+          element: ".qualified-lead-conversion",
+          position: "top",
+          intro: `
+              <div>
+                <h2 style="margin: 0 0 8px 0; font-size: 20px; font-weight: 600;">Hi there!</h2>
+                <p style="margin: 0; font-size: 16px;">Drop Your Meeting Link</p>
+              </div>
+          `,
+        },
+        {
+          element: ".deployment",
+          position: "top",
+          intro: `
+              <div>
+                <h2 style="margin: 0 0 8px 0; font-size: 20px; font-weight: 600;">Hi there!</h2>
+                <p style="margin: 0; font-size: 16px;">Your AI Agent is ready</p>
+              </div>
+          `,
+        },
+        {
+          element: document.querySelector(".start-now-btn") as HTMLElement,
+          intro: `
+              <p style="margin: 0; font-size: 16px;">Click here to launch the workflow after setting everything up.</p>
+          `,
+        },
+      ],
+    });
+
+    intro.start();
+  }, []);
+
     const handleStart = () => {
-        if (nodeStatusRef.current.qualified) {
-            navigate(`${pagePaths.aiAgent.addDeployment3(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
-        } else toast.warning("Please complete all the Nodes.");
+        // if (nodeStatusRef.current.qualified) {
+        //     navigate(`${pagePaths.aiAgent.addDeployment3(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
+        // } else toast.warning("Please complete all the Nodes.");
+         startIntro();
     };
 
     const loadChannels = async () => {
@@ -447,86 +523,15 @@ const AddAiAgentWorkFlow1Page = () => {
         `;
         document.head.appendChild(style);
 
-        const intro = introJs();
-
-        intro.setOptions({
-            showBullets: true, // ✅ Show dots
-            showProgress: true, // ✅ Show progress bar
-            nextLabel: "Next",
-            prevLabel: "Back",
-            doneLabel: "Finish",
-            steps: [
-                {
-                    element: ".select-channel-node",
-                    position: "top",
-                    intro: `
-                        <div>
-                        <h2 style="margin: 0 0 8px 0; font-size: 20px; font-weight: 600;">Hi there!</h2>
-                        <p style="margin: 0; font-size: 16px;">Select Channel</p>
-                        </div>
-                    `,
-                },
-                {
-                    element: ".configure-your-ai-analyzer",
-                    position: "right",
-                    intro: `
-                        <div>
-                        <img src="https://picsum.photos/seed/ai/400/200" alt="AI" style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;" />
-                        <p style="margin: 0; font-size: 16px;">Set your AI analyzer logic.</p>
-                        </div>
-                    `,
-                },
-                {
-                    element: ".automate-crm-record",
-                    position: "right",
-                    intro: `
-                        <div>
-                        <video controls style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;">
-                            <source src="https://samplelib.com/lib/preview/mp4/sample-5s.mp4" type="video/mp4" />
-                            Your browser does not support the video tag.
-                        </video>
-                        <p style="margin: 0; font-size: 16px;">Setup CRM automation here.</p>
-                        </div>
-                    `,
-                },
-                {
-                    element: ".qualified-lead-conversion",
-                    position: "top",
-                    intro: `
-                        <div>
-                        <h2 style="margin: 0 0 8px 0; font-size: 20px; font-weight: 600;">Hi there!</h2>
-                        <p style="margin: 0; font-size: 16px;">Drop Your Meeting Link</p>
-                        </div>
-                    `,
-                },
-                {
-                    element: ".deployment",
-                    position: "top",
-                    intro: `
-                        <div>
-                        <h2 style="margin: 0 0 8px 0; font-size: 20px; font-weight: 600;">Hi there!</h2>
-                        <p style="margin: 0; font-size: 16px;">Your AI Agent is ready</p>
-                        </div>
-                    `,
-                },
-                {
-                    element: document.querySelector(".start-now-btn") as HTMLElement,
-                    intro: `
-                        <p style="margin: 0; font-size: 16px;">Click here to launch the workflow after setting everything up.</p>
-                    `,
-                },
-            ],
-        });
-
         const timeout = setTimeout(() => {
-            intro.start();
+            startIntro();
         }, 300);
 
         return () => {
             clearTimeout(timeout);
             document.head.removeChild(style);
         };
-    }, [loading, isEdit]);
+    }, [loading, isEdit, startIntro]);
 
     useEffect(() => {
         if (!allAgentNodes?.length) return;
@@ -732,17 +737,54 @@ const AddAiAgentWorkFlow1Page = () => {
             />
 
             <AutomateCrmDialog
-                options={allIntegrationChannels
-                    .filter((ac) => !!["hubspot", "salesforce", "zoho-crm"].includes(ac.key))
-                    .map((ch) => ({
-                        id: ch.id,
-                        value: ch.key,
-                        label: ch.name,
-                        img: typeof ch.logoUri === "string" ? ch.logoUri : "",
-                    }))}
+                options={[
+                    ...allIntegrationChannels
+                        .filter((ac) => !!["hubspot", "salesforce", "zoho-crm"].includes(ac.key))
+                        .map((ch) => ({
+                            id: ch.id,
+                            value: ch.key,
+                            label: ch.name,
+                            img: typeof ch.logoUri === "string" ? ch.logoUri : "",
+                        })),
+                ]}
                 open={dialogStates.crm}
                 onClose={() => setDialogStates((d) => ({ ...d, crm: false }))}
                 onSubmit={async (crmId) => {
+                    if (crmId === "no-crm") {
+                        try {
+                            const nodePayload = {
+                                templateId,
+                                agentId: id!,
+                                nodeOrder: 3,
+                                isActive: true,
+                                nodeCatalogKey: "crm_sync",
+                                config: {
+                                    active: undefined as any,
+                                    selectedCRM: "no-crm",
+                                    nodeData: {
+                                        selectedCRM: "no-crm",
+                                        completedModal: ["mapCrmData"],
+                                        completedNodeId: 3,
+                                        active: undefined as any,
+                                    },
+                                },
+                            };
+                            const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "crm_sync");
+                            if (existing) {
+                                await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+                            } else {
+                                await createAgentNode(nodePayload).unwrap();
+                            }
+                            await getAllNodes().unwrap();
+                            setSelectedCRM("no-crm");
+                            handleDialogSubmit("crm");
+                            handleDialogSubmit("mapCrmData");
+                        } catch (err) {
+                            console.error("Failed to proceed with No CRM:", err);
+                        }
+                        return;
+                    }
+
                     handleDialogSubmit("crm");
                     await integrationApp.integration(crmId).open({
                         onClose: async () => {

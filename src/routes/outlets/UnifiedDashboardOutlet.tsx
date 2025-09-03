@@ -1,8 +1,8 @@
-import { Outlet, useNavigate } from 'react-router-dom';
+import { Outlet, useNavigate, useSearchParams } from 'react-router-dom';
 import { useEffect, useState, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 
-import { useGetMeQuery, useGetProfileMeQuery } from '@/store/api/authApi';
+import { useGetMeQuery } from '@/store/api/authApi';
 import { setUser } from '@/store/slices/authSlice';
 import type { RootState } from "@/store/store.ts";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
@@ -10,6 +10,7 @@ import UnifiedDashboardLayout from "@/components/layouts/DashboardLayout/Unified
 
 export const UnifiedDashboardOutlet = () => {
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
     const dispatch = useDispatch();
     const token = useSelector((state: RootState) => state.auth.token);
     const user = useSelector((state: RootState) => state.auth.user);
@@ -44,14 +45,7 @@ export const UnifiedDashboardOutlet = () => {
         skip: false, // Always try to fetch, let the baseQuery handle auth
     });
 
-    // Also check profile data to override user flags if profile is actually complete
-    // Only call for subscribers
-    const {
-        data: profileResponse,
-        isLoading: profileLoading
-    } = useGetProfileMeQuery(undefined, {
-        skip: !isReady || !user || user.role !== 'subscriber',
-    });
+    // No longer need to fetch profile data separately since we use hasProfile from /auth/me
 
 
 
@@ -64,6 +58,18 @@ export const UnifiedDashboardOutlet = () => {
             const apiUser = response.data;
 
             if (success && apiUser) {
+                // CRITICAL: Check if subscriber needs profile completion BEFORE setting as ready
+                if (apiUser.role === 'subscriber' && apiUser.hasProfile === false) {
+                    console.log('UnifiedDashboardOutlet - Subscriber needs profile completion, redirecting...');
+                    redirectingRef.current = true;
+                    const currentParams = searchParams.toString();
+                    const completeProfileUrl = currentParams 
+                        ? `/complete-profile?${currentParams}`
+                        : '/complete-profile';
+                    navigate(completeProfileUrl, { replace: true });
+                    return;
+                }
+
                 // Get token from Redux or localStorage
                 const currentToken = token || localStorage.getItem('bellagent_token') || '';
                 dispatch(setUser({ user: apiUser, token: currentToken }));
@@ -99,32 +105,7 @@ export const UnifiedDashboardOutlet = () => {
         }
     }, [response, isLoading, error, navigate, dispatch, token, user]);
 
-    // Check if user needs to complete profile once everything is loaded
-    useEffect(() => {
-        if (isReady && user && !redirectingRef.current) {
-            // Only check profile completion for subscribers
-            if (user.role === 'subscriber') {
-                // First check if profile data shows completion (overrides user flags)
-                if (!profileLoading && profileResponse) {
-                    if (profileResponse.success === true && profileResponse.data) {
-                        const profile: any = profileResponse.data;
-                        const isProfileComplete = profile.aiTask && profile.industry && profile.jobCategory && profile.jobRole;
-                        
-                        if (isProfileComplete) {
-                            return; // Don't redirect, profile is actually complete
-                        }
-                    }
-                }
-                
-                // Only redirect subscribers if user flags indicate completion needed
-                const userNeedsCompletion = user.isOnboarded === false || user.isQuestionnairesCompleted === false;
-                if (userNeedsCompletion && !profileLoading) {
-                    redirectingRef.current = true;
-                    navigate('/complete-profile', { replace: true });
-                }
-            } 
-        }
-    }, [isReady, user, profileResponse, profileLoading, navigate]);
+    // Profile completion logic moved to DashboardGuard - this outlet only handles auth loading
 
     if (!isReady || isLoading || redirectingRef.current) {
         return <SectionLazyLoader />;

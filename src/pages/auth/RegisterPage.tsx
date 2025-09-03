@@ -1,4 +1,5 @@
-import { Link, useNavigate } from "react-router-dom";
+import React from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FormProvider, useForm, } from 'react-hook-form';
@@ -9,6 +10,7 @@ import { CustomInput } from "@/components";
 import { pagePaths } from "@/configs/pagePaths";
 import { useRegisterMutation } from '@/store/api/authApi';
 import { signInWithGoogle } from "@/libs/supabase/auth";
+import { storeIntentParamsFromUrl, buildUrlWithStoredParams } from "@/utils/intentIdStorage";
 
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
@@ -31,6 +33,7 @@ type FormValues = z.infer<typeof registerSchema>;
 
 const RegisterWizard = () => {
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
     const [registerUser, { isLoading }] = useRegisterMutation()
 
     const methods = useForm<FormValues>({
@@ -45,16 +48,42 @@ const RegisterWizard = () => {
     });
     const { trigger, getValues, handleSubmit, register, formState: { errors, } } = methods;
 
+    // Store intentId and plan parameters in localStorage when page loads
+    React.useEffect(() => {
+        storeIntentParamsFromUrl(searchParams);
+    }, [searchParams]);
 
     const handlerOnSubmit = async () => {
         try {
+            console.log('Starting registration process...');
             const ok = await trigger(['fullName', 'email', 'password']);
-            if (!ok) return;
+            if (!ok) {
+                console.log('Form validation failed');
+                return;
+            }
             const { fullName, email, password } = getValues();
-            await registerUser({ fullName, email, password }).unwrap();
-            navigate(pagePaths.auth.login)
+            console.log('Form validated, calling API...');
+            const result = await registerUser({ fullName, email, password }).unwrap();
+            console.log('Registration successful:', result);
+            console.log('Navigating to login page...');
+            
+            // Build login path with stored parameters (intentId stays in localStorage for email verification)
+            const loginPath = buildUrlWithStoredParams(pagePaths.auth.login);
+            
+            console.log('Login path with stored params:', loginPath);
+            
+            // Try multiple approaches to ensure redirect works
+            try {
+                navigate(loginPath);
+                console.log('React Router navigation completed');
+            } catch (navError) {
+                console.error('React Router navigation failed:', navError);
+                // Fallback to window.location
+                window.location.href = loginPath;
+                console.log('Window location redirect completed');
+            }
         } catch (error) {
-            console.log(error)
+            console.log('Registration error:', error)
         }
     }
 
@@ -100,9 +129,8 @@ const RegisterWizard = () => {
                                     <CustomInput {...register('email')} label="Email" type="email" errMsg={errors.email?.message} />
                                     <CustomInput {...register('password')} label="Password" type="password" errMsg={errors.password?.message} />
                                     <button
-                                        type="button"
+                                        type="submit"
                                         disabled={isLoading}
-                                        onClick={handlerOnSubmit}
                                         className="inline-flex items-center justify-center w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none mt-2"
                                     >
                                         {(isLoading) && (

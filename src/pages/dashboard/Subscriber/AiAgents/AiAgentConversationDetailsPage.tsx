@@ -112,8 +112,8 @@ const AiAgentConversationDetailsPage: React.FC = () => {
 
     return (
         <>
-            <BackButton />
             <div className="flex items-center pb-4">
+                <BackButton />
                 <h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold">
                     Conversation Details
                 </h2>

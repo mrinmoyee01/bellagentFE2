@@ -7,7 +7,7 @@ export interface iUser {
     id: string;          // UUID
     email: string;       // Email address
     fullName: string;    // Full name of the user
-    isVerified: boolean; // Whether the user's email is verified
+    isVerified?: boolean; // Whether the user's email is verified
     role: typeUserRole;
     roleWithPermission?: {
         id: string;
@@ -26,9 +26,20 @@ export interface iUser {
         }>;
     };
     phone?: string | null;
-    isOnboarded?: boolean;
-    isQuestionnairesCompleted?: boolean;
-    avatarUrl?: string
+    avatarUrl?: string | null;
+    // New fields from updated /auth/me API response
+    isOnboarded: boolean;
+    isQuestionnairesCompleted: boolean;
+    hasProfile: boolean;
+    profile?: {
+        id: string;
+        aiTaskId: string;
+        industryId: string;
+        jobCategoryId: string;
+        jobRoleId: string;
+        createdAt: string;
+        updatedAt: string;
+    };
 }
 
 export interface iProfileUser {

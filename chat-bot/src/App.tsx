@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AppBar, Toolbar, Typography, Box, TextField, IconButton, Paper, Stack, Button } from '@mui/material';
+import { AppBar, Toolbar, Typography, Box, TextField, IconButton, Paper, Stack } from '@mui/material';
 import SendIcon from '@mui/icons-material/Send';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';

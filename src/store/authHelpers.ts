@@ -14,7 +14,7 @@ export const performLogout = async (dispatch: AppDispatch, navigate?: (path: str
         // Clear all localStorage items related to authentication
         localStorage.removeItem('bellagent_token');
         localStorage.removeItem('bellagent_user');
-        
+        localStorage.removeItem('bellagent_refresh_token');
         // Clear the Redux state with the action that returns initial state
         dispatch(clearPersistedAuth());
         

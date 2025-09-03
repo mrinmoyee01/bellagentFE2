@@ -7,6 +7,7 @@ import { setUser } from "@/store/slices/authSlice";
 import { pagePaths } from "@/configs/pagePaths";
 import type { iUser } from "@/types/authTypes";
 import { type typeUserRole, USER_ROLES } from "@/helpers/constants";
+import { buildUrlWithStoredParams } from "@/utils/intentIdStorage";
 
 const AuthVerifyEmailPage = () => {
     const dispatch = useDispatch();
@@ -55,7 +56,11 @@ const AuthVerifyEmailPage = () => {
                 email: supUser.email!,
                 role: roleFromMeta,
                 fullName: metadata?.full_name,
-                isVerified: true
+                isVerified: true,
+                // Set default values for new required fields
+                isOnboarded: false,
+                isQuestionnairesCompleted: false,
+                hasProfile: false
             };
 
             // Store user + token in Redux
@@ -65,12 +70,16 @@ const AuthVerifyEmailPage = () => {
             localStorage.setItem('bellagent_token', session.access_token);
             localStorage.setItem('bellagent_user', JSON.stringify(appUser));
 
-            // Redirect based on role
+            // Redirect based on role with stored intentId parameters
             if (roleFromMeta === USER_ROLES.ADMIN) {
-                navigate(pagePaths.dashboard.admin, { replace: true });
+                const adminUrl = buildUrlWithStoredParams(pagePaths.dashboard.admin);
+                navigate(adminUrl, { replace: true });
             } else {
-                navigate(pagePaths.dashboard.subscriber, { replace: true });
+                const subscriberUrl = buildUrlWithStoredParams(pagePaths.dashboard.subscriber);
+                navigate(subscriberUrl, { replace: true });
             }
+
+            // Note: Don't clear stored parameters here - they will be used by dashboard resolve API
 
             setStatus("success");
         })();

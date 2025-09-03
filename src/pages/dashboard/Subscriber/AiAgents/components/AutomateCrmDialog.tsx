@@ -1,4 +1,3 @@
-// src/components/AutomateCrmDialog.tsx
 import React, { useState } from 'react'
 import {
     Dialog,
@@ -10,12 +9,13 @@ import {
     CircularProgress,
 } from '@mui/material'
 
+
 export interface AutomateCrmDialogProps {
     open: boolean
     onClose: () => void
     onSubmit: (crmId: string) => void
     /** supply your CRM options with labels & images */
-    options: {  value: string;  label: string; img: string, id: string }[]
+    options: { value: string; label: string; id: string; img?: string; icon?: 'doc' | 'db' }[]
 }
 
 export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({
@@ -35,11 +35,12 @@ export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({
         if (!value) return
         setLoading(true)
         try {
-            await onSubmit(value)
+            onSubmit(value)
         } finally {
             setLoading(false)
         }
     }
+
 
     return (
         <Dialog
@@ -97,7 +98,25 @@ export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({
                         </Select>
                     </div>
                 </div>
-                 <button
+                <div className="flex items-start mb-4">
+                    <button
+                        type="button"
+                        className="text-sm text-brand-700 font-semibold hover:underline ml-auto"
+                        onClick={async () => {
+                            setLoading(true);
+                            try {
+                                await onSubmit('no-crm');
+                            } finally {
+                                setLoading(false);
+                            }
+                        }}
+                        disabled={loading}
+                    >
+                        {loading ? <CircularProgress size={20} color="inherit" /> : "Skip CRM Sync"}
+
+                    </button>
+                </div>
+                {!loading && <button
                     type="button"
                     className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none flex items-center justify-center gap-2"
                     onClick={handleSubmit}
@@ -105,7 +124,8 @@ export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({
                 >
                     {loading && <CircularProgress size={20} color="inherit" />}
                     Submit
-                </button>
+                </button>}
+
             </DialogContent>
         </Dialog>
     )

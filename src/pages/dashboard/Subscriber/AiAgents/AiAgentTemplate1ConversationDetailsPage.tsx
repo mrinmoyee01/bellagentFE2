@@ -147,8 +147,8 @@ const AiAgentTemplate1ConversationDetailsPage: React.FC = () => {
 
     return (
         <>
-            <BackButton />
             <div className="flex items-center pb-4">
+                <BackButton />
                 <h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">Conversation Details</h2>
                 {/* <div className="ml-auto"></div> */}
             </div>
@@ -262,7 +262,7 @@ const AiAgentTemplate1ConversationDetailsPage: React.FC = () => {
                                 className="w-full flex items-center gap-3 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white border border-[#DEDEDE] dark:border-gray-600 rounded-[10px] px-5 py-2 text-[18px] leading-[22px] font-semibold min-h-12 mt-4 [&:first-child]:mt-0 cursor-pointer transition-all duration-400 dark:[&>img]:filter dark:[&>img]:brightness-0 dark:[&>img]:invert outline-none"
                                 onClick={handleExportCSV}
                             >
-                                <img src="/images/icons/view-agent.svg" alt="" className="h-5 w-auto" /> Export Conversation
+                                <img src="/images/icons/Group.png" alt="" className="h-5 w-auto" /> Export Conversation
                             </button>
                         </div>
                     </div>
