@@ -1,13 +1,16 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
+import { useSearchParams } from 'react-router-dom';
 
 import type { RootState } from '@/store/store';
-import { useGetCurrentSubscriptionQuery, useCheckoutBlankMutation } from '@/store/api/subscriptionApi';
+import { useGetCurrentSubscriptionQuery, useCheckoutBlankMutation, useCheckoutResolveMutation } from '@/store/api/subscriptionApi';
 import { USER_ROLES } from '@/helpers/constants';
 import PageLoader from '@/components/PageLoader';
+import { getStoredIntentId, clearStoredIntentParams } from '@/utils/intentIdStorage';
 
 export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
     const user = useSelector((state: RootState) => state.auth.user);
+    const [searchParams] = useSearchParams();
     const [hasCalledCheckout, setHasCalledCheckout] = useState(false);
 
     // Only call subscription API for subscribers
@@ -18,6 +21,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
     });
 
     const [checkoutBlank] = useCheckoutBlankMutation();
+    const [checkoutResolve] = useCheckoutResolveMutation();
 
     // Handle subscription check and call checkout API if subscription is null
     useEffect(() => {
@@ -27,7 +31,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 
             console.log('SubscriptionCheck - Subscription data:', subscriptionData);
 
-            // If subscription is null, check hasProfile before calling checkout
+            // If subscription is null, check for intentId first, then hasProfile
             if (subscriptionData.subscription === null) {
                 // Check if user has completed profile before creating trial
                 if (user?.hasProfile === false) {
@@ -35,20 +39,50 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
                     return;
                 }
 
+                // For subscribers with hasProfile = true and subscription = null:
+                // 1. First check for intentId in URL or localStorage
+                // 2. If intentId found, use checkoutResolve with intentId
+                // 3. If intentId not found, fall back to trial logic (checkoutBlank)
+
+                const urlIntentId = searchParams.get('intentId');
+                const storedIntentId = getStoredIntentId();
+                const intentId = urlIntentId || storedIntentId;
+
                 try {
-                    console.log('SubscriptionCheck - Subscription is null, calling checkout resolve API');
-                    const checkoutResponse = await checkoutBlank().unwrap();
-                    console.log('SubscriptionCheck - Checkout response:', checkoutResponse);
-                    
-                    // Redirect to Stripe checkout URL if available
-                    if (checkoutResponse?.stripeCheckoutSessionUrl) {
-                        console.log('SubscriptionCheck - Redirecting to Stripe checkout:', checkoutResponse.stripeCheckoutSessionUrl);
-                        window.location.href = checkoutResponse.stripeCheckoutSessionUrl;
+                    if (intentId) {
+                        // Use intentId for checkout resolve
+                        console.log('SubscriptionCheck - Found intentId, calling checkout resolve API with intentId:', intentId);
+                        const checkoutResponse = await checkoutResolve({ intentId }).unwrap();
+                        console.log('SubscriptionCheck - Checkout resolve response:', checkoutResponse);
+                        
+                        // Clear stored intentId after successful resolve
+                        clearStoredIntentParams();
+                        
+                        // Redirect to Stripe checkout URL if available
+                        if (checkoutResponse?.stripeCheckoutSessionUrl) {
+                            console.log('SubscriptionCheck - Redirecting to Stripe checkout:', checkoutResponse.stripeCheckoutSessionUrl);
+                            window.location.href = checkoutResponse.stripeCheckoutSessionUrl;
+                        }
+                    } else {
+                        // No intentId found, fall back to trial logic
+                        console.log('SubscriptionCheck - No intentId found, subscription is null, calling trial checkout API');
+                        const checkoutResponse = await checkoutBlank().unwrap();
+                        console.log('SubscriptionCheck - Trial checkout response:', checkoutResponse);
+                        
+                        // Redirect to Stripe checkout URL if available
+                        if (checkoutResponse?.stripeCheckoutSessionUrl) {
+                            console.log('SubscriptionCheck - Redirecting to Stripe trial checkout:', checkoutResponse.stripeCheckoutSessionUrl);
+                            window.location.href = checkoutResponse.stripeCheckoutSessionUrl;
+                        }
                     }
                     
                     setHasCalledCheckout(true);
                 } catch (error) {
                     console.error('SubscriptionCheck - Failed to call checkout API:', error);
+                    // Clear stored intentId on error to prevent retry loops
+                    if (intentId) {
+                        clearStoredIntentParams();
+                    }
                 }
             }
         };
@@ -56,7 +90,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
         if (!isLoading && !isError && subscriptionData && shouldFetchSubscription && user) {
             handleSubscriptionCheck();
         }
-    }, [subscriptionData, isLoading, isError, checkoutBlank, hasCalledCheckout, shouldFetchSubscription, user]);
+    }, [subscriptionData, isLoading, isError, checkoutBlank, checkoutResolve, hasCalledCheckout, shouldFetchSubscription, user, searchParams]);
 
     // Show loader while checking subscription for subscribers
     if (shouldFetchSubscription && isLoading) {
@@ -71,5 +105,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
         hasCalledCheckout
     });
 
+    // Note: This middleware only applies to subscribers
+    // Admins go directly to dashboard without subscription checks
     return <>{children}</>;
 };
