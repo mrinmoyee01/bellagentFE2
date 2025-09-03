@@ -1,5 +1,6 @@
 import { apiSlice } from "@/store/slices/apiSlice";
 import type { ApiResponse } from "@/types";
+import { getDashboardBillingSuccessUrl, getDashboardBillingCancelUrl } from "@/configs/env";
 
 interface CheckoutPlanRequest {
     planKey: string;
@@ -146,8 +147,32 @@ export interface PlanCatalogItem {
 export interface PlanDetailsResponse {
     key: string;
     name: string;
-    templateCapacity: number;
-    features: (string | { key?: string; name?: string; permissions?: any })[];
+    minTermMonths: number;
+    includedMemberSeats: number;
+    defaultCreditLimit: number;
+    defaultAgentLimit: number;
+    defaultTemplateLimit: number;
+    defaultCorrectionGraceDays: number | null;
+    autoAdjustOnGraceEnd: boolean;
+    autoAdjustPolicy: string;
+    isSelfServe: boolean;
+    isActive: boolean;
+    sortOrder: number;
+    stripeProductId: string;
+    prices: Array<{
+        cadence: "monthly" | "yearly";
+        stripePriceId: string;
+        currency: string;
+    }>;
+    features: Array<{
+        key: string;
+        name: string;
+        permissions: Array<{
+            key: string;
+            name: string;
+        }>;
+    }>;
+    eligibleAddonKeys: string[];
 }
 
 export interface CreditsResponse {
@@ -370,8 +395,8 @@ export const subscriptionApi = apiSlice.injectEndpoints({
                 url: "/subscription/checkout/resolve",
                 method: "POST",
                 body: {
-                    successUrl: "https://app-staging.bellagent.ai/dashboard/billing/success",
-                    cancelUrl: "https://app-staging.bellagent.ai/dashboard/billing/cancel"
+                    successUrl: getDashboardBillingSuccessUrl(),
+                    cancelUrl: getDashboardBillingCancelUrl()
                 },
             }),
             transformResponse: (response: ApiResponse<CheckoutResolveResponse>) => {

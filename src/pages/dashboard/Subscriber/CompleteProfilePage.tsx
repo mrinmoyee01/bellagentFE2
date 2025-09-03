@@ -10,6 +10,7 @@ import PaymentSuccessPopup from "./AiAgents/components/PaymentSuccessPopup";
 import { useGetProfileMeQuery, useUpdateStepQuestionsMutation, useGetMeQuery } from "@/store/api/authApi";
 import { useGetJobCategoriesQuery, useGetAiTasksQuery, useGetIndustriesQuery, useCreateJobCategoryMutation, useCreateJobRoleMutation, /* useGetEntitlementsQuery, */ useStartTrialMutation, } from "@/store/api/masterDataApi";
 import { pagePaths } from "@/configs/pagePaths";
+import { getDashboardUrl } from "@/configs/env";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
 
@@ -512,8 +513,8 @@ export default function CompleteProfileWizard() {
                 const payload = {
                 // successUrl: `${window.location.origin}/complete-profile?type=success`,
                 // cancelUrl: `${window.location.origin}/complete-profile?type=cancel`,
-                successUrl: 'https://app-staging.bellagent.ai/dashboard?type=trialSuccess',
-                cancelUrl: `https://app-staging.bellagent.ai/dashboard?type=trialCancel`,
+                successUrl: getDashboardUrl('trialSuccess'),
+                cancelUrl: getDashboardUrl('trialCancel'),
                 };
                 const response = await startTrial(payload).unwrap();
                 setShowTrialPopup(false);
