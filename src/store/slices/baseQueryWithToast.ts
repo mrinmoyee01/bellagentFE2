@@ -108,13 +108,13 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
     // Subscription preflight guards
     // -------------------------------
 
-    // 1) Add-on purchase during trial requires completed profile
+    // 1) Add-on purchase during trial requires completed profile (only for subscribers)
     if (derivedUrl === "/subscription/subscriber/addons/purchase" && derivedMethod === "POST") {
       const state = api.getState() as any;
       const user = state?.auth?.user;
       const subscription = state?.api?.queries?.['getCurrentSubscription(undefined)']?.data;
 
-      if (subscription?.subscription?.status === "trialing" && user?.hasProfile === false) {
+      if (subscription?.subscription?.status === "trialing" && user?.role === 'subscriber' && user?.hasProfile === false) {
         return {
           error: {
             status: 403,
@@ -128,12 +128,12 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
       }
     }
 
-    // 2) Trial plan creation requires completed profile (when subscription is null)
+    // 2) Trial plan creation requires completed profile (when subscription is null, only for subscribers)
     if (derivedUrl === "/subscription/checkout/resolve" && derivedMethod === "POST") {
       const state = api.getState() as any;
       const user = state?.auth?.user;
 
-      if (user?.hasProfile === false) {
+      if (user?.role === 'subscriber' && user?.hasProfile === false) {
         return {
           error: {
             status: 403,
@@ -146,13 +146,13 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
       }
     }
 
-    // 3) Plan change during trial requires completed profile
+    // 3) Plan change during trial requires completed profile (only for subscribers)
     if (derivedUrl === "/subscription/subscriber/plan/change" && derivedMethod === "POST") {
       const state = api.getState() as any;
       const user = state?.auth?.user;
       const subscription = state?.api?.queries?.['getCurrentSubscription(undefined)']?.data;
 
-      if (subscription?.subscription?.status === "trialing" && user?.hasProfile === false) {
+      if (subscription?.subscription?.status === "trialing" && user?.role === 'subscriber' && user?.hasProfile === false) {
         return {
           error: {
             status: 403,

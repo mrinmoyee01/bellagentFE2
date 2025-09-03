@@ -55,14 +55,14 @@ const LoginPage = () => {
                 }
             }
 
-            // Check hasProfile and redirect accordingly
-            if (user?.hasProfile) {
+            // Check hasProfile and redirect accordingly (only subscribers need profile completion)
+            if (user?.hasProfile || user?.role !== 'subscriber') {
                 // Build dashboard URL with stored parameters
                 const dashboardUrl = buildUrlWithStoredParams(pagePaths.dashboard.root);
                 navigate(dashboardUrl, { replace: true });
                 // Note: intentId will be cleared by dashboard resolve API after use
             } else {
-                // Navigate to complete-profile page (intentId stays in localStorage for later use)
+                // Navigate to complete-profile page (only for subscribers with incomplete profile)
                 navigate(pagePaths.dashboard.completeProfile, { replace: true });
                 // Note: Don't clear intentId here - it will be used when user reaches dashboard
             }
