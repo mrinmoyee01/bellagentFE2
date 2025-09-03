@@ -18,7 +18,7 @@ import { pagePaths } from "@/configs/pagePaths";
 import { useGetAiAgentsQuery, useDeleteAiAgentMutation, useLazyGetAiAgentQuery } from "@/store/api/aiAgentApi";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import { useGetTemplatesQuery } from "@/store/api/templateApi";
-import BackButton from "@/components/ui/BackButton";
+// import BackButton from "@/components/ui/BackButton";
 
 const AiAgentListPage = () => {
 	const navigate = useNavigate();
@@ -164,7 +164,7 @@ const AiAgentListPage = () => {
 	return (
 		<>
 			<div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-5">
-				<BackButton />
+				{/* <BackButton /> */}
 				<h2 className="text-gray-900 dark:text-white text-lg font-semibold">Start creating AI Agents</h2>
 				{aiAgentsPermissions.canManage && (
 					<div className="ml-auto" onClick={() => navigate(pagePaths.aiAgent.add)}>

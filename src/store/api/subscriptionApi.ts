@@ -46,13 +46,14 @@ export interface CheckoutAddonResponse {
     url: string;
 }
 
-export type iUsageSummary = {
-    credits: {
-        max: number;
-        used: number;
-        remaining: number;
-    };
-};
+// COMMENTED: subscription/usage API temporarily disabled
+// export type iUsageSummary = {
+//     credits: {
+//         max: number;
+//         used: number;
+//         remaining: number;
+//     };
+// };
 
 // ---------- New API Types ----------
 export interface CurrentSubscriptionResponse {
@@ -288,17 +289,18 @@ export const subscriptionApi = apiSlice.injectEndpoints({
         }),
 
         // NEW: fetch usage to show in header & refresh after success
-        getUsage: builder.query<iUsageSummary, void>({
-            query: () => ({
-                url: "/subscription/usage",
-                method: "GET",
-            }),
-            transformResponse: (res: ApiResponse<iUsageSummary>) => {
-                if (!res.success || !res.data) throw new Error(res.message || "Failed to fetch usage");
-                return res.data;
-            },
-            providesTags: ["SubscriptionUsage"],
-        }),
+        // COMMENTED: subscription/usage API temporarily disabled
+        // getUsage: builder.query<iUsageSummary, void>({
+        //     query: () => ({
+        //         url: "/subscription/usage",
+        //         method: "GET",
+        //     }),
+        //     transformResponse: (res: ApiResponse<iUsageSummary>) => {
+        //         if (!res.success || !res.data) throw new Error(res.message || "Failed to fetch usage");
+        //         return res.data;
+        //     },
+        //     providesTags: ["SubscriptionUsage"],
+        // }),
 
         // ✅ Get current subscription (with Auth required)
          getSubscription: builder.query<iSubscription, void>({
@@ -476,7 +478,7 @@ export const {
     useCheckoutPlanMutation, 
     useGetAdminAddonsQuery, 
     useCheckoutAddonMutation, 
-    useGetUsageQuery, 
+    // useGetUsageQuery, // COMMENTED: subscription/usage API temporarily disabled
     useGetSubscriptionQuery, 
     useCheckoutResolveMutation,
     useGetCurrentSubscriptionQuery,
