@@ -48,6 +48,66 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
       realArgs = rest;
     }
 
+    // Check hasProfile validation for subscription operations
+    const url = typeof realArgs === 'string' ? realArgs : (realArgs as any)?.url;
+    const method = typeof realArgs === 'string' ? 'GET' : (realArgs as any)?.method;
+    
+    // Check for addon purchase during trial
+    if (url === '/subscription/subscriber/addons/purchase' && method === 'POST') {
+      const state = api.getState() as any;
+      const user = state?.auth?.user;
+      const subscription = state?.api?.queries?.["getCurrentSubscription(undefined)"]?.data;
+      
+      if (subscription?.subscription?.status === 'trialing' && user?.hasProfile === false) {
+        return {
+          error: {
+            status: 403,
+            data: {
+              message: 'Please complete your profile before purchasing add-ons during the trial period.',
+              success: false
+            }
+          }
+        };
+      }
+    }
+
+    // Check for trial plan creation (when subscription is null)
+    if (url === '/subscription/checkout/resolve' && method === 'POST') {
+      const state = api.getState() as any;
+      const user = state?.auth?.user;
+      
+      if (user?.hasProfile === false) {
+        return {
+          error: {
+            status: 403,
+            data: {
+              message: 'Please complete your profile before starting a trial plan.',
+              success: false
+            }
+          }
+        };
+      }
+    }
+
+    // Check for plan change during trial
+    if (url === '/subscription/subscriber/plan/change' && method === 'POST') {
+      const state = api.getState() as any;
+      const user = state?.auth?.user;
+      const subscription = state?.api?.queries?.["getCurrentSubscription(undefined)"]?.data;
+      
+      if (subscription?.subscription?.status === 'trialing' && user?.hasProfile === false) {
+        return {
+          error: {
+            status: 403,
+            data: {
+              message: 'Please complete your profile before changing plans during the trial period.',
+              success: false
+            }
+          }
+        };
+      }
+    }
+
     const result = await rawBase(realArgs as any, api, extraOptions);
 
     // Error handling

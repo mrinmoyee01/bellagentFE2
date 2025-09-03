@@ -2,11 +2,20 @@ import * as React from "react";
 import { MenuItem, Menu, Avatar, CircularProgress, Dialog, DialogTitle, DialogContent, DialogActions, IconButton } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 
+interface AddonSelection {
+    selected: boolean;
+    quantity: number;
+}
+
 import { 
     useGetCurrentSubscriptionQuery, 
     useGetPlansCatalogQuery, 
     useGetCreditsQuery,
-    useGetAddonsCatalogQuery
+    useGetAddonsCatalogQuery,
+    usePurchaseAddonsMutation,
+    useCancelSubscriptionMutation,
+    useChangePlanMutation,
+    useGetBillingTransactionsQuery
 } from '@/store/api/subscriptionApi';
 import { useGetMeQuery } from '@/store/api/authApi';
 
@@ -20,10 +29,63 @@ const Subscription = () => {
     };
     const handleClose1 = () => setAnchorEl1(null);
 
-    // Modal state
+    // Modal states
     const [addonsModalOpen, setAddonsModalOpen] = React.useState(false);
     const handleOpenAddonsModal = () => setAddonsModalOpen(true);
     const handleCloseAddonsModal = () => setAddonsModalOpen(false);
+
+    // Invoice History modal states
+    const [invoiceHistoryModalOpen, setInvoiceHistoryModalOpen] = React.useState(false);
+    const handleOpenInvoiceHistoryModal = () => setInvoiceHistoryModalOpen(true);
+    const handleCloseInvoiceHistoryModal = () => setInvoiceHistoryModalOpen(false);
+
+    // Confirmation modal states
+    const [confirmModalOpen, setConfirmModalOpen] = React.useState(false);
+    const [confirmModalData, setConfirmModalData] = React.useState<{
+        title: string;
+        message: string;
+        confirmText: string;
+        onConfirm: () => void;
+        type: 'warning' | 'error' | 'info';
+    } | null>(null);
+
+    // Notification modal states
+    const [notificationModalOpen, setNotificationModalOpen] = React.useState(false);
+    const [notificationModalData, setNotificationModalData] = React.useState<{
+        title: string;
+        message: string;
+        type: 'success' | 'error' | 'warning' | 'info';
+    } | null>(null);
+
+    const showConfirmModal = (data: typeof confirmModalData) => {
+        setConfirmModalData(data);
+        setConfirmModalOpen(true);
+    };
+
+    const showNotificationModal = (data: typeof notificationModalData) => {
+        setNotificationModalData(data);
+        setNotificationModalOpen(true);
+    };
+
+    const handleConfirmModalClose = () => {
+        setConfirmModalOpen(false);
+        setConfirmModalData(null);
+    };
+
+    const handleNotificationModalClose = () => {
+        setNotificationModalOpen(false);
+        setNotificationModalData(null);
+    };
+
+    const handleConfirmAction = () => {
+        if (confirmModalData?.onConfirm) {
+            confirmModalData.onConfirm();
+        }
+        handleConfirmModalClose();
+    };
+
+    // Addon selection state
+    const [selectedAddons, setSelectedAddons] = React.useState<Record<string, AddonSelection>>({});
 
     // API Hooks
     const { data: currentSubscription, isLoading: isLoadingSubscription, error: subscriptionError } = useGetCurrentSubscriptionQuery();
@@ -31,6 +93,12 @@ const Subscription = () => {
     const { data: credits, isLoading: isLoadingCredits, error: creditsError } = useGetCreditsQuery();
     const { data: addonsCatalog, isLoading: isLoadingAddons, error: addonsError } = useGetAddonsCatalogQuery({ activeOnly: true });
     const { data: meData, isLoading: isLoadingMe, error: meError } = useGetMeQuery();
+    const { data: billingTransactions, isLoading: isLoadingTransactions, error: transactionsError } = useGetBillingTransactionsQuery();
+
+    // API Mutations
+    const [purchaseAddons, { isLoading: isPurchasing }] = usePurchaseAddonsMutation();
+    const [cancelSubscription, { isLoading: isCancelling }] = useCancelSubscriptionMutation();
+    const [changePlan, { isLoading: isChangingPlan }] = useChangePlanMutation();
 
     // Helper functions
     const formatDate = (dateString: string) => {
@@ -40,6 +108,33 @@ const Subscription = () => {
             month: 'short', 
             day: 'numeric' 
         });
+    };
+
+    // Determine if plan change is upgrade or downgrade
+    const getPlanChangeType = (currentPlan: any, targetPlan: any): 'upgrade' | 'downgrade' | 'same' | 'reactivate' => {
+        if (!currentPlan || !targetPlan) return 'same';
+        
+        // If subscription is canceled, treat same plan as reactivation
+        if (currentSubscription?.subscription?.status === 'canceled' && currentPlan.key === targetPlan.key) {
+            return 'reactivate';
+        }
+        
+        const currentSortOrder = currentPlan.sortOrder || 0;
+        const targetSortOrder = targetPlan.sortOrder || 0;
+        
+        if (targetSortOrder > currentSortOrder) return 'upgrade';
+        if (targetSortOrder < currentSortOrder) return 'downgrade';
+        return 'same';
+    };
+
+    const getCurrentPlan = () => {
+        if (!currentSubscription || !plansCatalog) return null;
+        return plansCatalog.find(plan => plan.key === currentSubscription.subscription.planKey);
+    };
+
+    const getTargetPlan = (planKey: string) => {
+        if (!plansCatalog) return null;
+        return plansCatalog.find(plan => plan.key === planKey);
     };
 
     const getInitials = (fullName: string) => {
@@ -53,6 +148,170 @@ const Subscription = () => {
     //     if (!currentSubscription || !plansCatalog) return null;
     //     return plansCatalog.find(plan => plan.key === currentSubscription.subscription.planKey);
     // };
+
+    // Handle addon selection
+    const handleAddonChange = (addonKey: string, field: 'selected' | 'quantity', value: boolean | number) => {
+        setSelectedAddons((prev: Record<string, AddonSelection>) => ({
+            ...prev,
+            [addonKey]: {
+                selected: prev[addonKey]?.selected || false,
+                quantity: prev[addonKey]?.quantity || 0,
+                [field]: value,
+                // If unchecking, reset quantity to 0
+                ...(field === 'selected' && !value ? { quantity: 0 } : {}),
+                // If checking, set quantity to 1 if it's 0
+                ...(field === 'selected' && value && (!prev[addonKey] || prev[addonKey].quantity === 0) ? { quantity: 1 } : {})
+            }
+        }));
+    };
+
+    // Handle addon purchase
+    const handlePurchaseAddons = async () => {
+        try {
+            const lines = (Object.entries(selectedAddons) as [string, AddonSelection][])
+                .filter(([, addon]) => addon.selected && addon.quantity > 0)
+                .map(([addonKey, addon]) => ({
+                    addonKey,
+                    quantity: addon.quantity
+                }));
+
+            if (lines.length === 0) {
+                showNotificationModal({
+                    title: 'No Add-ons Selected',
+                    message: 'Please select at least one add-on before proceeding.',
+                    type: 'warning'
+                });
+                return;
+            }
+
+            const response = await purchaseAddons({
+                lines,
+                successUrl: "https://app-staging.bellagent.ai/billing/success",
+                cancelUrl: "https://app-staging.bellagent.ai/billing/cancel"
+            }).unwrap();
+
+            // Redirect to checkout URL
+            if (response.stripeCheckoutSessionUrl) {
+                window.location.href = response.stripeCheckoutSessionUrl;
+            }
+        } catch (error) {
+            console.error('Failed to purchase addons:', error);
+            showNotificationModal({
+                title: 'Purchase Failed',
+                message: 'Failed to purchase add-ons. Please try again.',
+                type: 'error'
+            });
+        }
+    };
+
+    // Handle subscription cancellation
+    const handleCancelSubscription = async () => {
+        showConfirmModal({
+            title: 'Cancel Subscription',
+            message: 'Are you sure you want to cancel your subscription? This action cannot be undone.',
+            confirmText: 'Cancel Subscription',
+            type: 'warning',
+            onConfirm: performCancelSubscription
+        });
+    };
+
+    const performCancelSubscription = async () => {
+        try {
+            await cancelSubscription().unwrap();
+            showNotificationModal({
+                title: 'Subscription Cancelled',
+                message: 'Your subscription has been cancelled successfully.',
+                type: 'success'
+            });
+            // Refresh the subscription data after a short delay
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+        } catch (error) {
+            console.error('Failed to cancel subscription:', error);
+            showNotificationModal({
+                title: 'Cancellation Failed',
+                message: 'Failed to cancel subscription. Please try again.',
+                type: 'error'
+            });
+        }
+    };
+
+    // Handle plan change (upgrade/downgrade)
+    const handlePlanChange = async (targetPlanKey: string, cadence: "monthly" | "yearly" = "monthly") => {
+        try {
+            const currentPlan = getCurrentPlan();
+            const targetPlan = getTargetPlan(targetPlanKey);
+            const changeType = getPlanChangeType(currentPlan, targetPlan);
+            
+            if (changeType === 'same') {
+                showNotificationModal({
+                    title: 'Same Plan',
+                    message: 'You are already on this plan.',
+                    type: 'info'
+                });
+                return;
+            }
+
+            const actionText = changeType === 'upgrade' ? 'Upgrade' : 
+                              changeType === 'downgrade' ? 'Downgrade' : 
+                              changeType === 'reactivate' ? 'Reactivate' : 'Change';
+            const planName = targetPlan?.name || targetPlanKey;
+            
+            const message = changeType === 'reactivate' ? 
+                `Are you sure you want to reactivate your ${planName} subscription?` :
+                `Are you sure you want to ${changeType} to ${planName}? This will change your subscription immediately.`;
+            
+            showConfirmModal({
+                title: `${actionText} Plan`,
+                message,
+                confirmText: `${actionText} Plan`,
+                type: changeType === 'upgrade' ? 'info' : changeType === 'reactivate' ? 'info' : 'warning',
+                onConfirm: () => performPlanChange(targetPlanKey, cadence, changeType)
+            });
+        } catch (error) {
+            console.error('Error initiating plan change:', error);
+            showNotificationModal({
+                title: 'Plan Change Error',
+                message: 'Failed to initiate plan change. Please try again.',
+                type: 'error'
+            });
+        }
+    };
+
+    const performPlanChange = async (targetPlanKey: string, cadence: "monthly" | "yearly", changeType: 'upgrade' | 'downgrade' | 'reactivate') => {
+        try {
+            const response = await changePlan({
+                targetPlanKey,
+                cadence,
+                addonLines: [], // No addons by default
+                templateIntents: [], // No template changes by default
+                successUrl: "https://app-staging.bellagent.ai/billing/success",
+                cancelUrl: "https://app-staging.bellagent.ai/billing/cancel"
+            }).unwrap();
+
+            // Redirect to Stripe checkout URL if available
+            if (response.stripeCheckoutSessionUrl) {
+                window.location.href = response.stripeCheckoutSessionUrl;
+            } else {
+                const actionText = changeType === 'upgrade' ? 'Upgrade' : 
+                                  changeType === 'downgrade' ? 'Downgrade' : 
+                                  changeType === 'reactivate' ? 'Reactivation' : 'Plan Change';
+                showNotificationModal({
+                    title: `${actionText} Initiated`,
+                    message: `Your ${actionText.toLowerCase()} has been initiated successfully.`,
+                    type: 'success'
+                });
+            }
+        } catch (error) {
+            console.error('Failed to change plan:', error);
+            showNotificationModal({
+                title: 'Plan Change Failed',
+                message: `Failed to ${changeType === 'reactivate' ? 'reactivate' : changeType} plan. Please try again.`,
+                type: 'error'
+            });
+        }
+    };
 
     // Loading state
     if (isLoadingSubscription || isLoadingPlans || isLoadingCredits || isLoadingAddons || isLoadingMe) {
@@ -107,6 +366,17 @@ const Subscription = () => {
                                     </span>
                                 </div>
                                 <div className="wh-box flex flex-col items-start">
+                                    <h2 className="text-gray-900 dark:text-white text-[28px] leading-[36px] font-semibold mt-2.5 first:mt-0">Invoice History</h2>
+                                    <span className="text-gray-600 dark:text-gray-200 text-sm leading-[16px] mt-3">View and download your billing history</span>
+                                    <button 
+                                        className="w-full py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none mt-5"
+                                        onClick={handleOpenInvoiceHistoryModal}
+                                    >
+                                        View Invoice History
+                                    </button>
+                                    <span className="text-gray-600 dark:text-gray-200 text-sm leading-[16px] mt-4">Access all your past invoices and payment records.</span>
+                                </div>
+                                <div className="wh-box flex flex-col items-start">
                                     <h2 className="text-gray-900 dark:text-white text-[28px] leading-[36px] font-semibold mt-2.5 first:mt-0">Danger Zone</h2>
                                     <span className="text-gray-600 dark:text-gray-200 text-sm leading-[16px] mt-3">Irreversible and destructive actions</span>
                                     <button className="w-full py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none mt-5">Delete Account</button>
@@ -144,7 +414,7 @@ const Subscription = () => {
                                             </div>
                                             <div className="inline-flex flex-wrap gap-3 ml-auto">
                                                 <span className="inline-flex items-center text-gray-600 text-sm bg-gray-100 rounded-[10px] px-3 py-1 min-h-[34px]">
-                                                    Expire On - {formatDate(currentSubscription.subscription.window.end)}
+                                                    {currentSubscription.subscription.status === 'canceled' ? 'Expired' : `Expires On - ${formatDate(currentSubscription.subscription.window.end)}`}
                                                 </span>
                                             </div>                                        
                                         </div>
@@ -221,15 +491,36 @@ const Subscription = () => {
                                             </div>
                                         </div>
                                         <div className="flex flex-wrap justify-between mt-3 gap-3 pt-3 border-t-1 border-t-black/20 dark:border-t-gray-700">
-                                            <button 
-                                                className="py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none"
-                                                onClick={handleOpenAddonsModal}
-                                            >
-                                                Addon services
-                                            </button>
-                                            <button className="py-2 px-3 min-h-11 text-[#FF1A1A] font-semibold rounded-[8px] border-1 border-[#FF1A1A] hover:text-white hover:bg-[#FF1A1A] shadow-[0px_1px_2px_0px_rgba(255,26,26,1)] transition cursor-pointer outline-none">
-                                                {currentSubscription.subscription.upcoming.cancelAtPeriodEnd ? 'Reactivate Subscription' : 'Stop Subscription'}
-                                            </button>
+                                            {currentSubscription.subscription.status === 'canceled' ? (
+                                                // Canceled subscription: Show Buy Again button only
+                                                <button 
+                                                    className="py-2 px-3 min-h-11 text-white font-semibold rounded-[8px] bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 shadow-[0px_1px_2px_0px_rgba(147,51,234,1)] transition cursor-pointer outline-none ml-auto"
+                                                    onClick={() => {
+                                                        const currentPlan = getCurrentPlan();
+                                                        if (currentPlan) {
+                                                            handlePlanChange(currentPlan.key, 'monthly');
+                                                        }
+                                                    }}
+                                                >
+                                                    Buy Again
+                                                </button>
+                                            ) : (
+                                                // Active subscription: Show both buttons
+                                                <>
+                                                    <button 
+                                                        className="py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none"
+                                                        onClick={handleOpenAddonsModal}
+                                                    >
+                                                        Addon services
+                                                    </button>
+                                                    <button 
+                                                        className="py-2 px-3 min-h-11 text-[#FF1A1A] font-semibold rounded-[8px] border-1 border-[#FF1A1A] hover:text-white hover:bg-[#FF1A1A] shadow-[0px_1px_2px_0px_rgba(255,26,26,1)] transition cursor-pointer outline-none"
+                                                        onClick={handleCancelSubscription}
+                                                    >
+                                                        {isCancelling ? 'Cancelling...' : (currentSubscription.subscription.upcoming.cancelAtPeriodEnd ? 'Reactivate Subscription' : 'Stop Subscription')}
+                                                    </button>
+                                                </>
+                                            )}
                                         </div>                                    
                                     </div>
                                 )}
@@ -352,8 +643,30 @@ const Subscription = () => {
                                                 )}
                                             </div>
                                             <div className={`flex flex-wrap ${isCustom ? '' : 'justify-end'} mt-3 gap-3 pt-3 border-t-1 border-t-black/20 dark:border-t-gray-700`}>                                        
-                                                <button className={`${isCustom ? 'w-full' : ''} py-2 px-3 min-h-11 ${isCustom ? 'text-[#616161] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80' : 'bg-brand-600 hover:bg-[var(--brand-500)] text-white'} font-semibold rounded-[8px] transition cursor-pointer outline-none`}>
-                                                    {isCustom ? 'Speak with Sales' : 'Buy Now'}
+                                                <button 
+                                                    className={`${isCustom ? 'w-full' : ''} py-2 px-3 min-h-11 ${isCustom ? 'text-[#616161] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80' : 'bg-brand-600 hover:bg-[var(--brand-500)] text-white'} font-semibold rounded-[8px] transition cursor-pointer outline-none`}
+                                                    onClick={() => {
+                                                        if (isCustom) {
+                                                            showNotificationModal({
+                                                                title: 'Contact Sales',
+                                                                message: 'Please contact our sales team for custom pricing and enterprise solutions.',
+                                                                type: 'info'
+                                                            });
+                                                        } else {
+                                                            handlePlanChange(plan.key, 'monthly');
+                                                        }
+                                                    }}
+                                                >
+                                                    {isChangingPlan ? 'Processing...' : 
+                                                     isCustom ? 'Speak with Sales' : 
+                                                     (() => {
+                                                         const currentPlan = getCurrentPlan();
+                                                         const changeType = getPlanChangeType(currentPlan, plan);
+                                                         return changeType === 'upgrade' ? 'Upgrade' : 
+                                                                changeType === 'downgrade' ? 'Downgrade' : 
+                                                                changeType === 'reactivate' ? 'Reactivate' : 'Select Plan';
+                                                     })()
+                                                    }
                                                 </button>
                                             </div>                                    
                                         </div>
@@ -362,8 +675,6 @@ const Subscription = () => {
 
 
                             </div>
-
-
 
                         </div>
                     </div>                    
@@ -438,7 +749,10 @@ const Subscription = () => {
                                             <div className="flex items-center gap-3">
                                                 <input 
                                                     type="checkbox" 
-                                                    className="w-5 h-5 text-purple-600 bg-gray-100 dark:bg-neutral-600 border-gray-300 dark:border-neutral-500 rounded focus:ring-purple-500 focus:ring-2"                                                />
+                                                    className="w-5 h-5 text-purple-600 bg-gray-100 dark:bg-neutral-600 border-gray-300 dark:border-neutral-500 rounded focus:ring-purple-500 focus:ring-2"
+                                                    checked={selectedAddons[addon.key]?.selected || false}
+                                                    onChange={(e) => handleAddonChange(addon.key, 'selected', e.target.checked)}
+                                                />
                                                 <span className="text-gray-700 dark:text-neutral-200 font-medium">{getDisplayName()}</span>
                                             </div>
                                             
@@ -446,9 +760,11 @@ const Subscription = () => {
                                             <div className="flex justify-center">
                                                 <input 
                                                     type="number" 
-                                                    className="w-16 px-3 py-2 border border-gray-300 dark:border-neutral-500 bg-white dark:bg-neutral-600 text-gray-900 dark:text-white rounded-md text-center focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
-                                                    defaultValue={0}
+                                                    className="w-16 px-3 py-2 border border-gray-300 dark:border-neutral-500 bg-white dark:bg-neutral-600 text-gray-900 dark:text-white rounded-md text-center focus:ring-2 focus:ring-purple-500 focus:border-purple-500 disabled:opacity-50"
+                                                    value={selectedAddons[addon.key]?.quantity || 0}
                                                     min="0"
+                                                    disabled={!selectedAddons[addon.key]?.selected}
+                                                    onChange={(e) => handleAddonChange(addon.key, 'quantity', parseInt(e.target.value) || 0)}
                                                 />
                                             </div>
                                             
@@ -470,11 +786,251 @@ const Subscription = () => {
                 <DialogActions className="!p-6 !pt-4 !justify-center !bg-white dark:!bg-neutral-800">
                     <button 
                         className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 dark:from-purple-500 dark:to-purple-600 dark:hover:from-purple-600 dark:hover:to-purple-700 text-white font-semibold py-3 px-12 rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg"
-                        onClick={handleCloseAddonsModal}
+                        onClick={handlePurchaseAddons}
                     >
-                        Buy Now
+                        {isPurchasing ? 'Processing...' : 'Buy Now'}
                     </button>
                 </DialogActions>
+            </Dialog>
+
+            {/* Confirmation Modal */}
+            <Dialog 
+                open={confirmModalOpen} 
+                onClose={handleConfirmModalClose}
+                maxWidth="sm"
+                fullWidth
+                PaperProps={{
+                    className: "!bg-white dark:!bg-neutral-800 !rounded-2xl !shadow-2xl"
+                }}
+            >
+                <DialogTitle className="!p-0 !bg-white dark:!bg-neutral-800">
+                    <div className="flex items-center justify-between p-6 pb-4 bg-white dark:bg-neutral-800">
+                        <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+                            {confirmModalData?.title}
+                        </h2>
+                        <IconButton 
+                            onClick={handleConfirmModalClose} 
+                            className="!absolute !top-4 !right-4 !bg-gray-100 hover:!bg-gray-200 dark:!bg-neutral-700 dark:hover:!bg-neutral-600 !text-gray-600 dark:!text-gray-300 !w-8 !h-8"
+                        >
+                            <CloseIcon fontSize="small" />
+                        </IconButton>
+                    </div>
+                </DialogTitle>
+                <DialogContent className="!p-6 !pt-0 !bg-white dark:!bg-neutral-800">
+                    <div className="flex items-start gap-4">
+                        <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${
+                            confirmModalData?.type === 'warning' ? 'bg-orange-100 dark:bg-orange-900/20' :
+                            confirmModalData?.type === 'error' ? 'bg-red-100 dark:bg-red-900/20' :
+                            'bg-blue-100 dark:bg-blue-900/20'
+                        }`}>
+                            {confirmModalData?.type === 'warning' && (
+                                <svg className="w-6 h-6 text-orange-600 dark:text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                                </svg>
+                            )}
+                            {confirmModalData?.type === 'error' && (
+                                <svg className="w-6 h-6 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            )}
+                            {confirmModalData?.type === 'info' && (
+                                <svg className="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            )}
+                        </div>
+                        <div className="flex-1">
+                            <p className="text-gray-700 dark:text-neutral-200 leading-relaxed">
+                                {confirmModalData?.message}
+                            </p>
+                        </div>
+                    </div>
+                </DialogContent>
+                <DialogActions className="!p-6 !pt-4 !justify-end !gap-3 !bg-white dark:!bg-neutral-800">
+                    <button 
+                        className="px-4 py-2 text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-neutral-600 hover:bg-gray-200 dark:hover:bg-neutral-500 font-medium rounded-lg transition-colors"
+                        onClick={handleConfirmModalClose}
+                    >
+                        Cancel
+                    </button>
+                    <button 
+                        className={`px-6 py-2 font-medium rounded-lg transition-colors text-white ${
+                            confirmModalData?.type === 'warning' ? 'bg-orange-600 hover:bg-orange-700' :
+                            confirmModalData?.type === 'error' ? 'bg-red-600 hover:bg-red-700' :
+                            'bg-blue-600 hover:bg-blue-700'
+                        }`}
+                        onClick={handleConfirmAction}
+                    >
+                        {confirmModalData?.confirmText || 'Confirm'}
+                    </button>
+                </DialogActions>
+            </Dialog>
+
+            {/* Notification Modal */}
+            <Dialog 
+                open={notificationModalOpen} 
+                onClose={handleNotificationModalClose}
+                maxWidth="sm"
+                fullWidth
+                PaperProps={{
+                    className: "!bg-white dark:!bg-neutral-800 !rounded-2xl !shadow-2xl"
+                }}
+            >
+                <DialogTitle className="!p-0 !bg-white dark:!bg-neutral-800">
+                    <div className="flex items-center justify-between p-6 pb-4 bg-white dark:bg-neutral-800">
+                        <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+                            {notificationModalData?.title}
+                        </h2>
+                        <IconButton 
+                            onClick={handleNotificationModalClose} 
+                            className="!absolute !top-4 !right-4 !bg-gray-100 hover:!bg-gray-200 dark:!bg-neutral-700 dark:hover:!bg-neutral-600 !text-gray-600 dark:!text-gray-300 !w-8 !h-8"
+                        >
+                            <CloseIcon fontSize="small" />
+                        </IconButton>
+                    </div>
+                </DialogTitle>
+                <DialogContent className="!p-6 !pt-0 !bg-white dark:!bg-neutral-800">
+                    <div className="flex items-start gap-4">
+                        <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${
+                            notificationModalData?.type === 'success' ? 'bg-green-100 dark:bg-green-900/20' :
+                            notificationModalData?.type === 'error' ? 'bg-red-100 dark:bg-red-900/20' :
+                            notificationModalData?.type === 'warning' ? 'bg-orange-100 dark:bg-orange-900/20' :
+                            'bg-blue-100 dark:bg-blue-900/20'
+                        }`}>
+                            {notificationModalData?.type === 'success' && (
+                                <svg className="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                                </svg>
+                            )}
+                            {notificationModalData?.type === 'error' && (
+                                <svg className="w-6 h-6 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            )}
+                            {notificationModalData?.type === 'warning' && (
+                                <svg className="w-6 h-6 text-orange-600 dark:text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                                </svg>
+                            )}
+                            {notificationModalData?.type === 'info' && (
+                                <svg className="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            )}
+                        </div>
+                        <div className="flex-1">
+                            <p className="text-gray-700 dark:text-neutral-200 leading-relaxed">
+                                {notificationModalData?.message}
+                            </p>
+                        </div>
+                    </div>
+                </DialogContent>
+                <DialogActions className="!p-6 !pt-4 !justify-center !bg-white dark:!bg-neutral-800">
+                    <button 
+                        className={`px-8 py-3 font-semibold rounded-lg transition-colors text-white ${
+                            notificationModalData?.type === 'success' ? 'bg-green-600 hover:bg-green-700' :
+                            notificationModalData?.type === 'error' ? 'bg-red-600 hover:bg-red-700' :
+                            notificationModalData?.type === 'warning' ? 'bg-orange-600 hover:bg-orange-700' :
+                            'bg-blue-600 hover:bg-blue-700'
+                        }`}
+                        onClick={handleNotificationModalClose}
+                    >
+                        OK
+                    </button>
+                </DialogActions>
+            </Dialog>
+
+            {/* Invoice History Modal */}
+            <Dialog 
+                open={invoiceHistoryModalOpen} 
+                onClose={handleCloseInvoiceHistoryModal}
+                maxWidth="lg"
+                fullWidth
+                PaperProps={{
+                    className: "!bg-white dark:!bg-neutral-800 !rounded-2xl !shadow-2xl"
+                }}
+            >
+                <DialogTitle className="!p-0 !bg-white dark:!bg-neutral-800">
+                    <div className="flex items-center justify-between p-6 pb-4 bg-white dark:bg-neutral-800">
+                        <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">Invoice History</h2>
+                        <IconButton 
+                            onClick={handleCloseInvoiceHistoryModal} 
+                            className="!absolute !top-4 !right-4 !bg-blue-600 hover:!bg-blue-700 !text-white !w-8 !h-8"
+                        >
+                            <CloseIcon fontSize="small" />
+                        </IconButton>
+                    </div>
+                </DialogTitle>
+                <DialogContent className="!p-6 !pt-0 !bg-white dark:!bg-neutral-800">
+                    {isLoadingTransactions ? (
+                        <div className="flex justify-center items-center py-8">
+                            <CircularProgress />
+                        </div>
+                    ) : transactionsError ? (
+                        <div className="text-center py-8">
+                            <p className="text-red-600 dark:text-red-400">Failed to load invoice history</p>
+                        </div>
+                    ) : billingTransactions && billingTransactions.length > 0 ? (
+                        <div className="overflow-x-auto">
+                            <table className="w-full border-collapse">
+                                <thead>
+                                    <tr className="border-b border-gray-200 dark:border-gray-600">
+                                        <th className="text-left p-3 text-gray-900 dark:text-white font-semibold">Invoice ID</th>
+                                        <th className="text-left p-3 text-gray-900 dark:text-white font-semibold">Status</th>
+                                        <th className="text-left p-3 text-gray-900 dark:text-white font-semibold">Amount</th>
+                                        <th className="text-left p-3 text-gray-900 dark:text-white font-semibold">Period</th>
+                                        <th className="text-left p-3 text-gray-900 dark:text-white font-semibold">Date</th>
+                                        <th className="text-left p-3 text-gray-900 dark:text-white font-semibold">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {billingTransactions.map((transaction) => (
+                                        <tr key={transaction.id} className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-neutral-700">
+                                            <td className="p-3 text-gray-800 dark:text-gray-200 font-mono text-sm">
+                                                {transaction.id}
+                                            </td>
+                                            <td className="p-3">
+                                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                                                    transaction.status === 'paid' ? 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400' :
+                                                    transaction.status === 'pending' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400' :
+                                                    'bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400'
+                                                }`}>
+                                                    {transaction.status.toUpperCase()}
+                                                </span>
+                                            </td>
+                                            <td className="p-3 text-gray-800 dark:text-gray-200 font-semibold">
+                                                ${(transaction.total / 100).toFixed(2)} {transaction.currency.toUpperCase()}
+                                            </td>
+                                            <td className="p-3 text-gray-600 dark:text-gray-300 text-sm">
+                                                {formatDate(transaction.periodStart)} - {formatDate(transaction.periodEnd)}
+                                            </td>
+                                            <td className="p-3 text-gray-600 dark:text-gray-300 text-sm">
+                                                {formatDate(transaction.created)}
+                                            </td>
+                                            <td className="p-3">
+                                                <a 
+                                                    href={transaction.hostedInvoiceUrl} 
+                                                    target="_blank" 
+                                                    rel="noopener noreferrer"
+                                                    className="inline-flex items-center text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 text-sm font-medium"
+                                                >
+                                                    View Invoice
+                                                    <svg className="ml-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                                                    </svg>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    ) : (
+                        <div className="text-center py-8">
+                            <p className="text-gray-500 dark:text-gray-400">No invoices found</p>
+                        </div>
+                    )}
+                </DialogContent>
             </Dialog>
 
         </>

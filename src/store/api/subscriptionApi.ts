@@ -152,6 +152,84 @@ export interface CreditsResponse {
     fromAddons: any[];
 }
 
+// ---------- Addon Purchase Types ----------
+interface AddonPurchaseRequest {
+    lines: {
+        addonKey: string;
+        quantity: number;
+    }[];
+    successUrl: string;
+    cancelUrl: string;
+}
+
+interface AddonPurchaseResponse {
+    draftId: string;
+    stripeCheckoutSessionId: string;
+    stripeCheckoutSessionUrl: string | null;
+}
+
+// ---------- Plan Change Types ----------
+interface PlanChangeRequest {
+    targetPlanKey: string;
+    cadence: "monthly" | "yearly";
+    addonLines: {
+        addonKey: string;
+        quantity: number;
+    }[];
+    templateIntents: {
+        templateId: string;
+        intent: "KEEP" | "ADD" | "DROP";
+        allocation: "PLAN";
+        allocateToBundleKey?: string;
+    }[];
+    successUrl: string;
+    cancelUrl: string;
+}
+
+interface PlanChangeResponse {
+    draftId: string;
+    stripeCheckoutSessionId: string;
+    stripeCheckoutSessionUrl: string | null;
+}
+
+// ---------- Subscription Cancel Types ----------
+interface SubscriptionCancelResponse {
+    success: boolean;
+    message: string;
+}
+
+// ---------- Billing Transactions Types ----------
+interface BillingTransaction {
+    id: string;
+    status: string;
+    total: number;
+    currency: string;
+    periodStart: string;
+    periodEnd: string;
+    hostedInvoiceUrl: string;
+    subscriptionId: string;
+    created: string;
+}
+
+interface BillingTransactionsResponse {
+    success: boolean;
+    message: string;
+    data: BillingTransaction[];
+}
+
+// ---------- Credit Logs Types ----------
+interface CreditLog {
+    at: string;
+    reason: string;
+    amount: number;
+}
+
+interface CreditLogsResponse {
+    success: boolean;
+    message: string;
+    data: CreditLog[];
+}
+
 // ----------Subscription Types ----------
 export interface iSubscription {
   id: string;
@@ -320,6 +398,76 @@ export const subscriptionApi = apiSlice.injectEndpoints({
             },
             providesTags: ["Subscription"],
         }),
+
+        // ✅ Purchase addons
+        purchaseAddons: builder.mutation<AddonPurchaseResponse, AddonPurchaseRequest>({
+            query: (payload) => ({
+                url: "/subscription/subscriber/addons/purchase",
+                method: "POST",
+                body: payload,
+            }),
+            transformResponse: (response: ApiResponse<AddonPurchaseResponse>) => {
+                if (!response.success) throw new Error(response.message);
+                return response.data;
+            },
+            invalidatesTags: ["Subscription"],
+        }),
+
+        // ✅ Cancel subscription
+        cancelSubscription: builder.mutation<SubscriptionCancelResponse, void>({
+            query: () => ({
+                url: "/subscription/subscriber/me/cancel",
+                method: "POST",
+            }),
+            transformResponse: (response: ApiResponse<SubscriptionCancelResponse>) => {
+                if (!response.success) throw new Error(response.message);
+                return response.data;
+            },
+            invalidatesTags: ["Subscription"],
+        }),
+
+        // ✅ Change subscription plan (upgrade/downgrade)
+        changePlan: builder.mutation<PlanChangeResponse, PlanChangeRequest>({
+            query: (payload) => ({
+                url: "/subscription/subscriber/plan/change",
+                method: "POST",
+                body: payload,
+            }),
+            transformResponse: (response: ApiResponse<PlanChangeResponse>) => {
+                if (!response.success) throw new Error(response.message);
+                return response.data;
+            },
+            invalidatesTags: ["Subscription"],
+        }),
+
+        // ✅ Get billing transactions/invoice history
+        getBillingTransactions: builder.query<BillingTransaction[], void>({
+            query: () => ({
+                url: "/subscription/billing/transactions",
+                method: "GET",
+            }),
+            transformResponse: (response: BillingTransactionsResponse) => {
+                if (!response.success) throw new Error(response.message);
+                return response.data;
+            },
+            providesTags: ["Subscription"],
+        }),
+
+        // ✅ Get credit logs with optional limit
+        getCreditLogs: builder.query<CreditLog[], { limit?: number }>({
+            query: (params = {}) => ({
+                url: "/subscription/credits/logs",
+                method: "GET",
+                params: {
+                    limit: params.limit || 50,
+                },
+            }),
+            transformResponse: (response: CreditLogsResponse) => {
+                if (!response.success) throw new Error(response.message);
+                return response.data;
+            },
+            providesTags: ["Subscription"],
+        }),
     }),
     overrideExisting: false,
 });
@@ -335,5 +483,10 @@ export const {
     useCheckoutBlankMutation,
     useGetAddonsCatalogQuery,
     useGetPlansCatalogQuery,
-    useGetCreditsQuery
+    useGetCreditsQuery,
+    usePurchaseAddonsMutation,
+    useCancelSubscriptionMutation,
+    useChangePlanMutation,
+    useGetBillingTransactionsQuery,
+    useGetCreditLogsQuery
 } = subscriptionApi;

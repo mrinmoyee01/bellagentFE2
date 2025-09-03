@@ -27,8 +27,14 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 
             console.log('SubscriptionCheck - Subscription data:', subscriptionData);
 
-            // If subscription is null, call checkout API and redirect to Stripe
+            // If subscription is null, check hasProfile before calling checkout
             if (subscriptionData.subscription === null) {
+                // Check if user has completed profile before creating trial
+                if (user?.hasProfile === false) {
+                    console.log('SubscriptionCheck - User profile not completed, skipping trial creation');
+                    return;
+                }
+
                 try {
                     console.log('SubscriptionCheck - Subscription is null, calling checkout resolve API');
                     const checkoutResponse = await checkoutBlank().unwrap();
@@ -47,10 +53,10 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
             }
         };
 
-        if (!isLoading && !isError && subscriptionData && shouldFetchSubscription) {
+        if (!isLoading && !isError && subscriptionData && shouldFetchSubscription && user) {
             handleSubscriptionCheck();
         }
-    }, [subscriptionData, isLoading, isError, checkoutBlank, hasCalledCheckout, shouldFetchSubscription]);
+    }, [subscriptionData, isLoading, isError, checkoutBlank, hasCalledCheckout, shouldFetchSubscription, user]);
 
     // Show loader while checking subscription for subscribers
     if (shouldFetchSubscription && isLoading) {
