@@ -21,7 +21,7 @@ interface ModalResponse {
 	level3?: string;
 }
 
-export type Threshold = "0.3" | "0.6" | "0.8";
+export type Threshold = "0.26" | "0.52" | "0.78";
 
 interface ModalProps {
 	open: boolean;
@@ -36,7 +36,7 @@ interface ModalProps {
 }
 
 const instructSchema = z.object({
-	threshold: z.enum(["0.3", "0.6", "0.8"]),
+	threshold: z.enum(["0.26", "0.52", "0.78"]),
 	level1: z.string().optional(),
 	level2: z.string().optional(),
 	level3: z.string().optional(),
@@ -69,13 +69,13 @@ Thanks for reaching out! Here’s what I found that may help:
 const toolTip = `Define criteria for escalation Level, with a tracking tag for future reference.`;
 
 const marks = [
-	{ value: 0.3, label: "Low" },
-	{ value: 0.6, label: "Medium" },
-	{ value: 0.8, label: "High" },
+	{ value: 0.26, label: "Low" },
+	{ value: 0.52, label: "Medium" },
+	{ value: 0.78, label: "High" },
 ];
 
 const pickThreshold = (t?: string): FormValues["threshold"] =>
-	t === "0.3" || t === "0.6" || t === "0.8" ? t : "0.6";
+	t === "0.26" || t === "0.52" || t === "0.78" ? t : "0.52";
 
 export default function InstructAgentModal({ open, onClose, onSubmit, initialData }: ModalProps) {
 	const [submitting, setSubmitting] = useState(false);
@@ -92,7 +92,7 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
 	} = useForm<FormValues>({
 		resolver: zodResolver(instructSchema),
 		defaultValues: {
-			threshold: "0.6",
+			threshold: "0.52",
 			level1: "",
 			level2: "",
 			level3: "",
@@ -164,19 +164,19 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
 											control={control}
 											render={({ field }) => (
 												<Slider
-													min={0.3}
-													max={0.8}
+													min={0.26}
+													max={0.78}
 													step={null}
 													marks={marks}
-													value={Number(field.value) || 0.6}
-													onChange={(_, v) => field.onChange(String(v))} // ✅ cast to "0.3"|"0.6"|"0.8"
+													value={Number(field.value) || 0.52}
+													onChange={(_, v) => field.onChange(String(v))} // ✅ cast to "0.26"|"0.52"|"0.78"
 													valueLabelDisplay="auto"
 													valueLabelFormat={(v) =>
-														v === 0.3
+														v === 0.26
 															? "Low"
-															: v === 0.6
+															: v === 0.52
 																? "Medium"
-																: v === 0.8
+																: v === 0.78
 																	? "High"
 																	: v
 													}

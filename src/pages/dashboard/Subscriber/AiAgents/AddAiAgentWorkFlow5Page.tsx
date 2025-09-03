@@ -39,7 +39,7 @@ const toInitialData = (
 	d: any
 ): { threshold: Threshold; level1?: string; level2?: string; level3?: string } => {
 	const t = d?.threshold;
-	const threshold: Threshold = t === "0.3" || t === "0.6" || t === "0.8" ? t : "0.6";
+	const threshold: Threshold = t === "0.26" || t === "0.52" || t === "0.78" ? t : "0.52";
 	return {
 		threshold,
 		level1: d?.level1,
