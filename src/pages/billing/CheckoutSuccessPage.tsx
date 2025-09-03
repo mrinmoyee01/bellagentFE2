@@ -2,12 +2,15 @@ import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { Link } from "react-router-dom";
 
-import { subscriptionApi, useGetUsageQuery, useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";
+import { subscriptionApi, useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";
+// COMMENTED: subscription/usage API temporarily disabled
+// import { subscriptionApi, useGetUsageQuery, useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";
 import { clearStoredIntentParams } from "@/utils/intentIdStorage";
 
 export default function CheckoutSuccessPage() {
     const dispatch = useDispatch();
-    const { data: usage, refetch, isFetching } = useGetUsageQuery();
+    // COMMENTED: subscription/usage API temporarily disabled
+    // const { data: usage, refetch, isFetching } = useGetUsageQuery();
     const { data: subscription, refetch: refetchSubscription, isFetching: isSubscriptionFetching } = useGetCurrentSubscriptionQuery();
     const [subscriptionChecked, setSubscriptionChecked] = useState(false);
 
@@ -18,9 +21,10 @@ export default function CheckoutSuccessPage() {
                 dispatch(subscriptionApi.util.invalidateTags(["Subscription"]));
                 await refetchSubscription();
                 
+                // COMMENTED: subscription/usage API temporarily disabled
                 // Also invalidate & refetch usage so header shows fresh numbers
-                dispatch(subscriptionApi.util.invalidateTags(["SubscriptionUsage"]));
-                refetch();
+                // dispatch(subscriptionApi.util.invalidateTags(["SubscriptionUsage"]));
+                // refetch();
                 
                 // Mark that we've checked subscription status
                 setSubscriptionChecked(true);
@@ -41,12 +45,13 @@ export default function CheckoutSuccessPage() {
         if (!subscriptionChecked) {
             checkSubscriptionStatus();
         }
-    }, [dispatch, refetch, refetchSubscription, subscriptionChecked]);
+    }, [dispatch, refetchSubscription, subscriptionChecked]);
 
-    const used = usage?.credits?.used ?? 0;
-    const limit = usage?.credits?.max ?? 0;
+    // COMMENTED: subscription/usage API temporarily disabled
+    // const used = usage?.credits?.used ?? 0;
+    // const limit = usage?.credits?.max ?? 0;
 
-    const isLoading = isFetching || isSubscriptionFetching || !subscriptionChecked;
+    const isLoading = isSubscriptionFetching || !subscriptionChecked;
 
     return (
         <div className="max-w-3xl mx-auto p-6">
@@ -73,12 +78,13 @@ export default function CheckoutSuccessPage() {
                 </div>
             )}
 
-            <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+            {/* COMMENTED: subscription/usage API temporarily disabled */}
+            {/* <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-4">
                 <div className="text-sm text-gray-500 dark:text-gray-400">Credits</div>
                 <div className="text-lg font-semibold">
                     {isLoading ? "Updating…" : `${used.toLocaleString()} / ${limit.toLocaleString()}`}
                 </div>
-            </div>
+            </div> */}
 
             <div className="mt-8">
                 <Link
