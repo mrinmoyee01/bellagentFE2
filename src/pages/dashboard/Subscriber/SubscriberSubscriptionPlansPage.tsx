@@ -3,6 +3,7 @@ import { MenuItem, Menu, Avatar, CircularProgress, Dialog, DialogTitle, DialogCo
 import CloseIcon from '@mui/icons-material/Close';
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 
 import { 
     useGetCurrentSubscriptionQuery, 
@@ -16,7 +17,6 @@ import {
 } from '@/store/api/subscriptionApi';
 import { useDeleteAccountMutation, useGetMeQuery } from '@/store/api/authApi';
 import { performLogout } from "@/store/authHelpers";
-import { toast } from "react-toastify";
 
 interface AddonSelection {
     selected: boolean;
@@ -491,7 +491,7 @@ const Subscription = () => {
 
        <Dialog
             open={openConfirmDialog}
-            onClose={(event, reason) => {
+            onClose={(reason) => {
                 if (reason !== "backdropClick" && reason !== "escapeKeyDown") {
                 setOpenConfirmDialog(false);
                 }
