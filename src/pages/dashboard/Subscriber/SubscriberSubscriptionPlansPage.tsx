@@ -15,6 +15,7 @@ import {
     usePurchaseAddonsMutation,
     useCancelSubscriptionMutation,
     useChangePlanMutation,
+    useRestartPlanMutation,
     useGetBillingTransactionsQuery
 } from '@/store/api/subscriptionApi';
 import { useGetMeQuery } from '@/store/api/authApi';
@@ -99,6 +100,7 @@ const Subscription = () => {
     const [purchaseAddons, { isLoading: isPurchasing }] = usePurchaseAddonsMutation();
     const [cancelSubscription, { isLoading: isCancelling }] = useCancelSubscriptionMutation();
     const [changePlan, { isLoading: isChangingPlan }] = useChangePlanMutation();
+    const [restartPlan, { isLoading: isRestartingPlan }] = useRestartPlanMutation();
 
     // Helper functions
     const formatDate = (dateString: string) => {
@@ -313,6 +315,58 @@ const Subscription = () => {
         }
     };
 
+    // Handle restart plan (for "Buy Again" button on cancelled subscriptions)
+    const handleRestartPlan = async (planKey: string, cadence: "monthly" | "yearly" = "monthly") => {
+        try {
+            const targetPlan = getTargetPlan(planKey);
+            const planName = targetPlan?.name || planKey;
+            
+            showConfirmModal({
+                title: 'Buy Again',
+                message: `Are you sure you want to restart your ${planName} subscription?`,
+                confirmText: 'Buy Again',
+                type: 'info',
+                onConfirm: () => performRestartPlan(planKey, cadence)
+            });
+        } catch (error) {
+            console.error('Error initiating plan restart:', error);
+            showNotificationModal({
+                title: 'Plan Restart Error',
+                message: 'Failed to initiate plan restart. Please try again.',
+                type: 'error'
+            });
+        }
+    };
+
+    const performRestartPlan = async (planKey: string, cadence: "monthly" | "yearly") => {
+        try {
+            const response = await restartPlan({
+                planKey,
+                cadence,
+                successUrl: "https://app-staging.bellagent.ai/dashboard/billing/success",
+                cancelUrl: "https://app-staging.bellagent.ai/dashboard/billing/cancel"
+            }).unwrap();
+
+            // Redirect to Stripe checkout URL
+            if (response.stripeCheckoutSessionUrl) {
+                window.location.href = response.stripeCheckoutSessionUrl;
+            } else {
+                showNotificationModal({
+                    title: 'Restart Initiated',
+                    message: 'Your plan restart has been initiated successfully.',
+                    type: 'success'
+                });
+            }
+        } catch (error) {
+            console.error('Failed to restart plan:', error);
+            showNotificationModal({
+                title: 'Plan Restart Failed',
+                message: 'Failed to restart plan. Please try again.',
+                type: 'error'
+            });
+        }
+    };
+
     // Loading state
     if (isLoadingSubscription || isLoadingPlans || isLoadingCredits || isLoadingAddons || isLoadingMe) {
         return (
@@ -498,11 +552,12 @@ const Subscription = () => {
                                                     onClick={() => {
                                                         const currentPlan = getCurrentPlan();
                                                         if (currentPlan) {
-                                                            handlePlanChange(currentPlan.key, 'monthly');
+                                                            handleRestartPlan(currentPlan.key, 'monthly');
                                                         }
                                                     }}
+                                                    disabled={isRestartingPlan}
                                                 >
-                                                    Buy Again
+                                                    {isRestartingPlan ? 'Processing...' : 'Buy Again'}
                                                 </button>
                                             ) : (
                                                 // Active subscription: Show both buttons
@@ -657,7 +712,7 @@ const Subscription = () => {
                                                         }
                                                     }}
                                                 >
-                                                    {isChangingPlan ? 'Processing...' : 
+                                                    {(isChangingPlan || isRestartingPlan) ? 'Processing...' : 
                                                      isCustom ? 'Speak with Sales' : 
                                                      (() => {
                                                          const currentPlan = getCurrentPlan();

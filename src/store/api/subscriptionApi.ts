@@ -199,6 +199,21 @@ interface SubscriptionCancelResponse {
     message: string;
 }
 
+// ---------- Plan Restart Types ----------
+interface PlanRestartRequest {
+    planKey: string;
+    cadence: "monthly" | "yearly";
+    successUrl: string;
+    cancelUrl: string;
+}
+
+interface PlanRestartResponse {
+    draftId: string;
+    stripeCheckoutSessionId: string;
+    stripeCheckoutSessionUrl: string;
+    scheduledOnly: boolean;
+}
+
 // ---------- Billing Transactions Types ----------
 interface BillingTransaction {
     id: string;
@@ -442,6 +457,20 @@ export const subscriptionApi = apiSlice.injectEndpoints({
             invalidatesTags: ["Subscription"],
         }),
 
+        // ✅ Restart cancelled subscription plan (buy again)
+        restartPlan: builder.mutation<PlanRestartResponse, PlanRestartRequest>({
+            query: (payload) => ({
+                url: "/subscription/subscriber/plan/restart",
+                method: "POST",
+                body: payload,
+            }),
+            transformResponse: (response: ApiResponse<PlanRestartResponse>) => {
+                if (!response.success) throw new Error(response.message);
+                return response.data;
+            },
+            invalidatesTags: ["Subscription"],
+        }),
+
         // ✅ Get billing transactions/invoice history
         getBillingTransactions: builder.query<BillingTransaction[], void>({
             query: () => ({
@@ -489,6 +518,7 @@ export const {
     usePurchaseAddonsMutation,
     useCancelSubscriptionMutation,
     useChangePlanMutation,
+    useRestartPlanMutation,
     useGetBillingTransactionsQuery,
     useGetCreditLogsQuery
 } = subscriptionApi;
