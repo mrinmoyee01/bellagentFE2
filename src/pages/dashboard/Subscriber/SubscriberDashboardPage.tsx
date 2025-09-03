@@ -184,103 +184,111 @@ const SubscriberDashboardPage = () => {
 			</div>
 
 			<div className="wh-box mt-4 first:m-0">
-				<div className="table-head">
+				<div className="table-head mb-2">
 					<h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold self-center">
 						AI Agents
 					</h3>
-					<div className="table-head-right">
-						<div className="table-head-filter flex items-center gap-2 flex-nowrap">
-							{/* <div className="box w-full !max-w-full sm:!max-w-[200px]">
-                                <div className="relative w-full">
-                                    <input
-                                        type="text"
-                                        className="w-full h-9 px-4 py-2 pl-9 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs"
-                                        placeholder="Search"
-                                    />
-                                    <button className="absolute left-0 top-0 w-9 h-full flex items-center justify-center">
-                                        <img src="/images/search-icon-thin.svg"
-                                            alt=""
-                                            className="w-5.5 h-5.5 filter dark:brightness-0 dark:invert"
-                                        />
-                                    </button>
-                                </div>
-                            </div> */}
-
-							<div className="box w-full !max-w-full sm:!max-w-[220px]">
-								<SearchInput
-									placeholder="Search agents…"
-									value={filters.search}
-									debounceMs={500}
-									onChange={(val) => setFilters((f) => ({ ...f, search: val }))}
-									className="w-full"
+					{/* <div className="table-head-right">
+					</div> */}
+				</div>
+				<div className="table-head-filter flex items-center !mb-0.5">
+					{/* <div className="box w-full !max-w-full sm:!max-w-[200px]">
+						<div className="relative w-full">
+							<input
+								type="text"
+								className="w-full h-9 px-4 py-2 pl-9 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs"
+								placeholder="Search"
+							/>
+							<button className="absolute left-0 top-0 w-9 h-full flex items-center justify-center">
+								<img src="/images/search-icon-thin.svg"
+									alt=""
+									className="w-5.5 h-5.5 filter dark:brightness-0 dark:invert"
 								/>
-							</div>
-
-							{/* Updated: MUI DatePickers + Combined Sort */}
-							<LocalizationProvider dateAdapter={AdapterDayjs}>
-								<div className="box flex items-center gap-2 flex-nowrap">
-									<DatePicker
-										label="Start"
-										value={start}
-										onChange={(val) => {
-											setStart(val);
-											setFilters((f) => ({ ...f, startDate: val ? dayjs(val).format("YYYY-MM-DD") : "" }));
-										}}
-										slotProps={{ textField: { size: "small" } }}
-									/>
-									<DatePicker
-										label="End"
-										value={end}
-										onChange={(val) => {
-											setEnd(val);
-											setFilters((f) => ({ ...f, endDate: val ? dayjs(val).format("YYYY-MM-DD") : "" }));
-										}}
-										slotProps={{ textField: { size: "small" } }}
-									/>
-									<FormControl size="small" sx={{ minWidth: 160 }}>
-										<InputLabel id="agents-sort-label">Sort</InputLabel>
-										<Select
-											labelId="agents-sort-label"
-											label="Sort"
-											value={currentSortOption}
-											onChange={(e) => {
-												const v = e.target.value as SortOption;
-												if (v === "name-asc") setFilters((f) => ({ ...f, sortBy: "name", sortOrder: "ASC" }));
-												else if (v === "name-desc") setFilters((f) => ({ ...f, sortBy: "name", sortOrder: "DESC" }));
-												else if (v === "oldest") setFilters((f) => ({ ...f, sortBy: "createdAt", sortOrder: "ASC" }));
-												else setFilters((f) => ({ ...f, sortBy: "createdAt", sortOrder: "DESC" }));
-											}}
-										>
-											<MenuItem value="name-asc">Name A-Z</MenuItem>
-											<MenuItem value="name-desc">Name Z-A</MenuItem>
-											<MenuItem value="newest">Newest</MenuItem>
-											<MenuItem value="oldest">Oldest</MenuItem>
-										</Select>
-									</FormControl>
-								</div>
-							</LocalizationProvider>
-
-							{/* Removed duplicate/hidden native date and sort fields */}
-
-							{/* <div className="box">
-                                <span className="w-full h-9 px-2 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs inline-flex items-center gap-1.5"><span className="truncate">10 Jan - 10 Mar</span> <img src="/images/icons/calender-icon.svg" alt="" className="h-5 w-auto ml-auto dark:filter dark:brightness-0 dark:invert" /></span>
-                            </div>
-
-                            <div className="box">
-                                <select name="" id="" className="w-full h-9 p-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs">
-                                    <option value="">Sort by</option>
-                                </select>
-                            </div> */}
-
-							<div className="box">
-								<button
-									onClick={() => navigate(pagePaths.aiAgent.add)}
-									className="py-1 px-3 min-h-9 bg-brand-600 hover:bg-[var(--brand-500)] text-white text-sm font-semibold rounded-[8px] transition cursor-pointer outline-none"
-								>
-									Add AI Agents
-								</button>
-							</div>
+							</button>
 						</div>
+					</div> */}
+
+					<div className="box flex !flex-row items-center gap-2 flex-nowrap !max-w-full xl:flex-1 !w-full">
+						<SearchInput
+							placeholder="Search agents…"
+							value={filters.search}
+							debounceMs={500}
+							onChange={(val) => setFilters((f) => ({ ...f, search: val }))}
+							className="w-full"
+						/>
+					</div>
+
+					{/* Updated: MUI DatePickers + Combined Sort */}
+					<LocalizationProvider dateAdapter={AdapterDayjs}>
+						<div className="box flex !flex-row items-center gap-2 flex-nowrap !max-w-full lg:flex-1 w-1/2">
+							<DatePicker
+								className="flex-1"
+								label="Start"
+								value={start}
+								onChange={(val) => {
+									setStart(val);
+									setFilters((f) => ({ ...f, startDate: val ? dayjs(val).format("YYYY-MM-DD") : "" }));
+								}}
+								slotProps={{ textField: { size: "small" } }}
+							/>
+						</div>
+						<div className="box flex !flex-row items-center gap-2 flex-nowrap !max-w-full lg:flex-1 w-1/2">
+							<DatePicker
+								className="flex-1"
+								label="End"
+								value={end}
+								onChange={(val) => {
+									setEnd(val);
+									setFilters((f) => ({ ...f, endDate: val ? dayjs(val).format("YYYY-MM-DD") : "" }));
+								}}
+								slotProps={{ textField: { size: "small" } }}
+							/>
+						</div>
+						<div className="box flex !flex-row items-center gap-2 flex-nowrap !max-w-full flex-1">
+							<FormControl
+								className="flex-1" 
+								size="small" sx={{ minWidth: 160 }}>
+								<InputLabel id="agents-sort-label">Sort</InputLabel>
+								<Select
+									labelId="agents-sort-label"
+									label="Sort"
+									value={currentSortOption}
+									onChange={(e) => {
+										const v = e.target.value as SortOption;
+										if (v === "name-asc") setFilters((f) => ({ ...f, sortBy: "name", sortOrder: "ASC" }));
+										else if (v === "name-desc") setFilters((f) => ({ ...f, sortBy: "name", sortOrder: "DESC" }));
+										else if (v === "oldest") setFilters((f) => ({ ...f, sortBy: "createdAt", sortOrder: "ASC" }));
+										else setFilters((f) => ({ ...f, sortBy: "createdAt", sortOrder: "DESC" }));
+									}}
+								>
+									<MenuItem value="name-asc">Name A-Z</MenuItem>
+									<MenuItem value="name-desc">Name Z-A</MenuItem>
+									<MenuItem value="newest">Newest</MenuItem>
+									<MenuItem value="oldest">Oldest</MenuItem>
+								</Select>
+							</FormControl>
+						</div>
+					</LocalizationProvider>
+
+					{/* Removed duplicate/hidden native date and sort fields */}
+
+					{/* <div className="box">
+						<span className="w-full h-9 px-2 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs inline-flex items-center gap-1.5"><span className="truncate">10 Jan - 10 Mar</span> <img src="/images/icons/calender-icon.svg" alt="" className="h-5 w-auto ml-auto dark:filter dark:brightness-0 dark:invert" /></span>
+					</div>
+
+					<div className="box">
+						<select name="" id="" className="w-full h-9 p-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs">
+							<option value="">Sort by</option>
+						</select>
+					</div> */}
+
+					<div className="box">
+						<button
+							onClick={() => navigate(pagePaths.aiAgent.add)}
+							className="w-full py-1 px-3 min-h-10 bg-brand-600 hover:bg-[var(--brand-500)] text-white text-sm font-semibold rounded-[8px] transition cursor-pointer outline-none"
+						>
+							Add AI Agents
+						</button>
 					</div>
 				</div>
 

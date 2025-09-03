@@ -104,7 +104,11 @@ const AiAgentLogsTable3: React.FC = () => {
 
     return (
         <>
-            <BackButton />
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-5">
+                <div className="relative pl-9.5 min-h-9">
+                    <BackButton />
+                </div>
+            </div>
             <TableContainer>
                 <Table>
                     <TableHead>

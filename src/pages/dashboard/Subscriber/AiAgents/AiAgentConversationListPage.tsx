@@ -73,68 +73,72 @@ const AiAgentConversationListPage: React.FC = () => {
     const totalPages = Math.ceil(total / limit);
 
     return (
-        <Box>
-            <BackButton />
-            <Typography variant="h6" gutterBottom>
-                Intercom Auto-Responder for AI-Driven Customer Support
-            </Typography>
-
-            <TableContainer component={Paper} sx={{ mb: 2 }}>
-                <Table>
-                    <TableHead>
-                        <TableRow>
-                            <TableCell>ID</TableCell>
-                            <TableCell>Sender</TableCell>
-                            <TableCell className="whitespace-nowrap">User Name</TableCell>
-                            <TableCell>Status</TableCell>
-                            <TableCell className="whitespace-nowrap">Transfered To Human</TableCell>
-                            <TableCell className="whitespace-nowrap">Created At</TableCell>
-                            <TableCell align="right">Action</TableCell>
-                        </TableRow>
-                    </TableHead>
-                    <TableBody>
-                        {items.length === 0 ? (
+        <>
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-5">
+                <div className="relative pl-9.5">
+                    <BackButton />
+                    <h2 className="text-gray-900 dark:text-white text-lg font-semibold">Intercom Auto-Responder for AI-Driven Customer Support</h2>
+                </div>
+            </div>
+            
+            <div className="mt-2">
+                <TableContainer>
+                    <Table>
+                        <TableHead>
                             <TableRow>
-                                <TableCell colSpan={7} align="center">
-                                    No data available.
-                                </TableCell>
+                                <TableCell>ID</TableCell>
+                                <TableCell>Sender</TableCell>
+                                <TableCell className="whitespace-nowrap">User Name</TableCell>
+                                <TableCell>Status</TableCell>
+                                <TableCell className="whitespace-nowrap">Transfered To Human</TableCell>
+                                <TableCell className="whitespace-nowrap">Created At</TableCell>
+                                <TableCell align="right">Action</TableCell>
                             </TableRow>
-                        ) : (
-                            items.map((msg) => (
-                                <TableRow key={msg.id}>
-                                    <TableCell>{msg.id}</TableCell>
-                                    <TableCell>{msg.senderAddress}</TableCell>
-                                    <TableCell>{msg.userName || "—"}</TableCell>
-                                    <TableCell>{msg.status}</TableCell>
-                                    <TableCell>{msg.transferToHuman ? "Yes" : "No"}</TableCell>
-                                    <TableCell>{new Date(msg.createdAt).toLocaleString()}</TableCell>
-                                    <TableCell align="right">
-                                        <IconButton size="small" onClick={(e) => handleMenuOpen(e, msg.id)}>
-                                            <MoreVertical />
-                                        </IconButton>
-                                        <Menu
-                                            anchorEl={anchorEls[msg.id]}
-                                            open={Boolean(anchorEls[msg.id])}
-                                            onClose={() => handleMenuClose(msg.id)}
-                                            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-                                            transformOrigin={{ vertical: "top", horizontal: "right" }}
-                                        >
-                                            <MenuItem onClick={() => handleDetails(msg.id)}>Details</MenuItem>
-                                        </Menu>
+                        </TableHead>
+                        <TableBody>
+                            {items.length === 0 ? (
+                                <TableRow>
+                                    <TableCell colSpan={7} align="center">
+                                        No data available.
                                     </TableCell>
                                 </TableRow>
-                            ))
-                        )}
-                    </TableBody>
-                </Table>
-            </TableContainer>
+                            ) : (
+                                items.map((msg) => (
+                                    <TableRow key={msg.id}>
+                                        <TableCell>{msg.id}</TableCell>
+                                        <TableCell>{msg.senderAddress}</TableCell>
+                                        <TableCell>{msg.userName || "—"}</TableCell>
+                                        <TableCell>{msg.status}</TableCell>
+                                        <TableCell>{msg.transferToHuman ? "Yes" : "No"}</TableCell>
+                                        <TableCell>{new Date(msg.createdAt).toLocaleString()}</TableCell>
+                                        <TableCell align="right">
+                                            <IconButton size="small" onClick={(e) => handleMenuOpen(e, msg.id)}>
+                                                <MoreVertical />
+                                            </IconButton>
+                                            <Menu
+                                                anchorEl={anchorEls[msg.id]}
+                                                open={Boolean(anchorEls[msg.id])}
+                                                onClose={() => handleMenuClose(msg.id)}
+                                                anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+                                                transformOrigin={{ vertical: "top", horizontal: "right" }}
+                                            >
+                                                <MenuItem onClick={() => handleDetails(msg.id)}>Details</MenuItem>
+                                            </Menu>
+                                        </TableCell>
+                                    </TableRow>
+                                ))
+                            )}
+                        </TableBody>
+                    </Table>
+                </TableContainer>
 
-            {items.length > 0 && (
-                <Box display="flex" justifyContent="center" mt={4}>
-                    <Pagination count={totalPages} page={page} onChange={(_, value) => setPage(value)} color="primary" shape="rounded" />
-                </Box>
-            )}
-        </Box>
+                {items.length > 0 && (
+                    <Box display="flex" justifyContent="center" mt={4}>
+                        <Pagination count={totalPages} page={page} onChange={(_, value) => setPage(value)} color="primary" shape="rounded" />
+                    </Box>
+                )}
+            </div>
+        </>
     );
 };
 
