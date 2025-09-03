@@ -246,8 +246,8 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
                                 </label>
                             </div>
                         ))}
-                        {submitted && errors.role && <p className="text-red-500 col-span-2">{errors.role.message}</p>}
                     </div>
+                    {submitted && errors.role && <p className="text-red-500 col-span-2 mt-3">{errors.role.message}</p>}
 
 
                     <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] my-8"></div>
