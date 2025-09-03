@@ -12,6 +12,9 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
     const user = useSelector((state: RootState) => state.auth.user);
     const [searchParams] = useSearchParams();
     const [hasCalledCheckout, setHasCalledCheckout] = useState(false);
+    
+    // Check if we're on billing success/cancel pages to avoid loops
+    const isOnBillingPage = window.location.pathname.includes('/billing/success') || window.location.pathname.includes('/billing/cancel');
 
     // Only call subscription API for subscribers
     const shouldFetchSubscription = user?.role === USER_ROLES.SUBSCRIBER;
@@ -26,6 +29,12 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
     // Handle subscription check and call checkout API if subscription is null
     useEffect(() => {
         const handleSubscriptionCheck = async () => {
+            // Skip if we're on billing pages to avoid infinite loops after Stripe redirect
+            if (isOnBillingPage) {
+                console.log('SubscriptionCheck - On billing page, skipping subscription check');
+                return;
+            }
+
             // Only proceed if we have subscription data and haven't called checkout yet
             if (!subscriptionData || hasCalledCheckout) return;
 
@@ -87,10 +96,10 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
             }
         };
 
-        if (!isLoading && !isError && subscriptionData && shouldFetchSubscription && user) {
+        if (!isLoading && !isError && subscriptionData && shouldFetchSubscription && user && !isOnBillingPage) {
             handleSubscriptionCheck();
         }
-    }, [subscriptionData, isLoading, isError, checkoutBlank, checkoutResolve, hasCalledCheckout, shouldFetchSubscription, user, searchParams]);
+    }, [subscriptionData, isLoading, isError, checkoutBlank, checkoutResolve, hasCalledCheckout, shouldFetchSubscription, user, searchParams, isOnBillingPage]);
 
     // Show loader while checking subscription for subscribers
     if (shouldFetchSubscription && isLoading) {
