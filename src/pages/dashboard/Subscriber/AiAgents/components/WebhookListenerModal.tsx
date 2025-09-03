@@ -17,7 +17,7 @@ export const WebhookListenerModal: React.FC<ModalProps> = ({ open, onClose, onSu
     const payloadString = `{
     "message": "hi",
     "user_id": 1234,
-    "user_name": "Souvik Mondal" // optional
+    "user_name": "John Doe" // optional
 }`;
 
     const copyUrl = () => {
