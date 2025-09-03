@@ -1,5 +1,6 @@
 import { apiSlice } from "@/store/slices/apiSlice";
 import type { ApiResponse } from "@/types";
+import { getDashboardBillingSuccessUrl, getDashboardBillingCancelUrl } from "@/configs/env";
 
 interface CheckoutPlanRequest {
     planKey: string;
@@ -141,6 +142,37 @@ export interface PlanCatalogItem {
     includedMemberSeats: number | null;
     sortOrder: number;
     isActive: boolean;
+}
+
+export interface PlanDetailsResponse {
+    key: string;
+    name: string;
+    minTermMonths: number;
+    includedMemberSeats: number;
+    defaultCreditLimit: number;
+    defaultAgentLimit: number;
+    defaultTemplateLimit: number;
+    defaultCorrectionGraceDays: number | null;
+    autoAdjustOnGraceEnd: boolean;
+    autoAdjustPolicy: string;
+    isSelfServe: boolean;
+    isActive: boolean;
+    sortOrder: number;
+    stripeProductId: string;
+    prices: Array<{
+        cadence: "monthly" | "yearly";
+        stripePriceId: string;
+        currency: string;
+    }>;
+    features: Array<{
+        key: string;
+        name: string;
+        permissions: Array<{
+            key: string;
+            name: string;
+        }>;
+    }>;
+    eligibleAddonKeys: string[];
 }
 
 export interface CreditsResponse {
@@ -363,8 +395,8 @@ export const subscriptionApi = apiSlice.injectEndpoints({
                 url: "/subscription/checkout/resolve",
                 method: "POST",
                 body: {
-                    successUrl: "https://app-staging.bellagent.ai/dashboard/billing/success",
-                    cancelUrl: "https://app-staging.bellagent.ai/dashboard/billing/cancel"
+                    successUrl: getDashboardBillingSuccessUrl(),
+                    cancelUrl: getDashboardBillingCancelUrl()
                 },
             }),
             transformResponse: (response: ApiResponse<CheckoutResolveResponse>) => {
@@ -397,6 +429,19 @@ export const subscriptionApi = apiSlice.injectEndpoints({
                 method: "GET",
             }),
             transformResponse: (response: ApiResponse<PlanCatalogItem[]>) => {
+                if (!response.success) throw new Error(response.message);
+                return response.data;
+            },
+            providesTags: ["Subscription"],
+        }),
+
+        // ✅ Get plan details by key
+        getPlanByKey: builder.query<PlanDetailsResponse, { planKey: string }>({
+            query: ({ planKey }) => ({
+                url: `/subscription/catalog/plans/${planKey}`,
+                method: "GET",
+            }),
+            transformResponse: (response: ApiResponse<PlanDetailsResponse>) => {
                 if (!response.success) throw new Error(response.message);
                 return response.data;
             },
@@ -514,6 +559,7 @@ export const {
     useCheckoutBlankMutation,
     useGetAddonsCatalogQuery,
     useGetPlansCatalogQuery,
+    useGetPlanByKeyQuery,
     useGetCreditsQuery,
     usePurchaseAddonsMutation,
     useCancelSubscriptionMutation,

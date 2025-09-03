@@ -16,3 +16,10 @@ export const envConfig = {
 export const IS_PRODUCTION = envConfig.ENVIRONMENT === "production";
 export const IS_DEVELOPMENT = envConfig.ENVIRONMENT === "development";
 export const IS_LOCAL = !IS_PRODUCTION && !IS_DEVELOPMENT;
+
+// Billing URL helpers
+export const getBillingSuccessUrl = () => `${envConfig.CURRENT_URL}/billing/success`;
+export const getBillingCancelUrl = () => `${envConfig.CURRENT_URL}/billing/cancel`;
+export const getDashboardBillingSuccessUrl = () => `${envConfig.CURRENT_URL}/dashboard/billing/success`;
+export const getDashboardBillingCancelUrl = () => `${envConfig.CURRENT_URL}/dashboard/billing/cancel`;
+export const getDashboardUrl = (type?: string) => type ? `${envConfig.CURRENT_URL}/dashboard?type=${type}` : `${envConfig.CURRENT_URL}/dashboard`;

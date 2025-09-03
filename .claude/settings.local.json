@@ -14,7 +14,8 @@
       "Bash(timeout 15 npm run dev -- --port 5174)",
       "Bash(grep:*)",
       "mcp__ide__getDiagnostics",
-      "Bash(npm run typecheck:*)"
+      "Bash(npm run typecheck:*)",
+      "Bash(npm run:*)"
     ],
     "deny": []
   }
