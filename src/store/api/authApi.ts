@@ -191,6 +191,48 @@ export const authApi = apiSlice.injectEndpoints({
             },
         }),
 
+        // Delete Account
+         deleteAccount: builder.mutation<
+            { success: boolean; 
+              message: string,
+              data?: {
+              wouldDelete?: {
+                    userProfile: boolean;
+                    agentsCount: number;
+                    usersAppRow: boolean;
+                    authUser: boolean;
+                };
+                };
+             }, // expected response type
+            {
+                confirmPhrase: string;
+                reason: string;
+                password: string;
+                dryRun?: boolean;
+            }
+            >({
+            query: (body) => ({
+                url: "auth/delete-account", // ✅ URL
+                method: "POST",
+                body,
+            }),
+            transformResponse: (response: {
+            success: boolean;
+            message: string;
+            data?: {
+            wouldDelete?: {
+                userProfile: boolean;
+                agentsCount: number;
+                usersAppRow: boolean;
+                authUser: boolean;
+            };
+            };
+            }) => {
+                if (!response.success) throw new Error(response.message);
+                return response; // 🔥 now it includes success, message, and data
+            },
+        }),
+
     })
 });
 
@@ -205,5 +247,6 @@ export const {
     useUpdateStepQuestionsMutation,
     useUpdateProfileMutation,
 
-    useGetProfileMeQuery
+    useGetProfileMeQuery,
+    useDeleteAccountMutation
 } = authApi;
