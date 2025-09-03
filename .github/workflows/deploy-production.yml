@@ -19,16 +19,16 @@ jobs:
 
       - name: Create .env file
         run: |
-          echo "VITE_PUBLIC_APP_NAME=${{ vars.STAGING_VITE_PUBLIC_APP_NAME }}" >> .env
-          echo "VITE_API_BASE_URL=${{ vars.STAGING_VITE_API_BASE_URL }}" >> .env
-          echo "VITE_HOMEPAGE=${{ vars.STAGING_VITE_HOMEPAGE }}" >> .env
-          echo "VITE_PUBLIC_URL=${{ vars.STAGING_VITE_PUBLIC_URL }}" >> .env
-          echo "VITE_DEBUG=${{ vars.STAGING_VITE_DEBUG }}" >> .env
-          echo "VITE_ENCRYPTION_KEY=${{ secrets.STAGING_VITE_ENCRYPTION_KEY }}" >> .env
-          echo "VITE_SUPABASE_URL=${{ secrets.STAGING_VITE_SUPABASE_URL }}" >> .env
-          echo "VITE_SUPABASE_ANON_KEY=${{ secrets.STAGING_VITE_SUPABASE_ANON_KEY }}" >> .env
-          echo "VITE_INTEGRATION_WORKSPACE_JWT_TOKEN=${{ secrets.STAGING_INTEGRATION_WORKSPACE_JWT_TOKEN }}" >> .env
-          echo "VITE_AI_BASE_URL=${{ secrets.STAGING_VITE_AI_BASE_URL }}" >> .env
+          echo "VITE_PUBLIC_APP_NAME=${{ vars.PRODUCTION_VITE_PUBLIC_APP_NAME }}" >> .env
+          echo "VITE_API_BASE_URL=${{ vars.PRODUCTION_VITE_API_BASE_URL }}" >> .env
+          echo "VITE_HOMEPAGE=${{ vars.PRODUCTION_VITE_HOMEPAGE }}" >> .env
+          echo "VITE_PUBLIC_URL=${{ vars.PRODUCTION_VITE_PUBLIC_URL }}" >> .env
+          echo "VITE_DEBUG=${{ vars.PRODUCTION_VITE_DEBUG }}" >> .env
+          echo "VITE_ENCRYPTION_KEY=${{ secrets.PRODUCTION_VITE_ENCRYPTION_KEY }}" >> .env
+          echo "VITE_SUPABASE_URL=${{ secrets.PRODUCTION_VITE_SUPABASE_URL }}" >> .env
+          echo "VITE_SUPABASE_ANON_KEY=${{ secrets.PRODUCTION_VITE_SUPABASE_ANON_KEY }}" >> .env
+          echo "VITE_INTEGRATION_WORKSPACE_JWT_TOKEN=${{ secrets.PRODUCTION_INTEGRATION_WORKSPACE_JWT_TOKEN }}" >> .env
+          echo "VITE_AI_BASE_URL=${{ secrets.PRODUCTION_VITE_AI_BASE_URL }}" >> .env
 
       - name: Install Dependencies and Build
         run: |
@@ -38,19 +38,19 @@ jobs:
       - name: Clean target directory on server
         uses: appleboy/ssh-action@master
         with:
-          host: ${{ vars.STAGING_SERVER_IP }}
-          username: ${{ vars.STAGING_SERVER_UNAME }}
-          port: ${{ vars.STAGING_SERVER_PORT }}
-          key: ${{ secrets.STAGING_SERVER_SSH_KEY }}
+          host: ${{ vars.PRODUCTION_SERVER_IP }}
+          username: ${{ vars.PRODUCTION_SERVER_UNAME }}
+          port: ${{ vars.PRODUCTION_SERVER_PORT }}
+          key: ${{ secrets.PRODUCTION_SERVER_SSH_KEY }}
           script: |
             rm -rf /var/www/html/BELLAGENT_FE2/*
 
       - name: Deploy via SCP to Staging
         uses: appleboy/scp-action@master
         with:
-          host: ${{ vars.STAGING_SERVER_IP }}
-          username: ${{ vars.STAGING_SERVER_UNAME }}
-          port: ${{ vars.STAGING_SERVER_PORT }}
-          key: ${{ secrets.STAGING_SERVER_SSH_KEY }}
+          host: ${{ vars.PRODUCTION_SERVER_IP }}
+          username: ${{ vars.PRODUCTION_SERVER_UNAME }}
+          port: ${{ vars.PRODUCTION_SERVER_PORT }}
+          key: ${{ secrets.PRODUCTION_SERVER_SSH_KEY }}
           source: "dist/**"
           target: "/var/www/html/BELLAGENT_FE2/"
