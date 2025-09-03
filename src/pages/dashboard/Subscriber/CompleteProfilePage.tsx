@@ -208,7 +208,7 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
                     <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 my-8"></div>
 
                     {!normalizedSearch && <h3 className="text-gray-900 dark:text-white text-[24px] sm:text-[26px] mb-4 font-semibold"> {jobCategories.find(j => j.id === activeCatId)?.name} </h3>}
-                    <div className="flex flex-wrap items-start sm:mx-[-15px] justify-center">
+                    <div className="flex flex-wrap items-start sm:mx-[-15px] justify-start">
                         {normalizedSearch && matchingRoles.length === 0 && (
                             <div className="text-center mt-4">
                                 <p className="text-gray-600">No matching roles found.</p>
