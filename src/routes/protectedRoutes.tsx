@@ -73,10 +73,16 @@ export const protectedRoutes: RouteObject[] = [
                         element: (
                             <PermissionMiddleware
                                 permissions={[
+                                    // Admin-side
                                     PERMISSION_SLUGS.USERS.VIEW,
                                     PERMISSION_SLUGS.USERS.MANAGE,
                                     PERMISSION_SLUGS.ROLES.VIEW,
                                     PERMISSION_SLUGS.ROLES.MANAGE,
+                                    // Subscriber-side
+                                    PERMISSION_SLUGS.SUBSCRIBER_USERS.VIEW,
+                                    PERMISSION_SLUGS.SUBSCRIBER_USERS.MANAGE,
+                                    PERMISSION_SLUGS.SUBSCRIBER_ROLES.VIEW,
+                                    PERMISSION_SLUGS.SUBSCRIBER_ROLES.MANAGE,
                                 ]}
                             >
                                 {lazyLoader(
@@ -185,7 +191,7 @@ export const protectedRoutes: RouteObject[] = [
                             </PermissionMiddleware>
                         ),
                     },
-                    {
+                    /* {
                         path: "subscriber-users",
                         element: (
                             <PermissionMiddleware permissions={[
@@ -206,7 +212,7 @@ export const protectedRoutes: RouteObject[] = [
                                 {lazyLoader(() => import("@/pages/dashboard/Subscriber/SubscriberRolesPage"))}
                             </PermissionMiddleware>
                         ),
-                    },
+                    }, */
                     // AI Agents Routes
                     {
                         path: "ai-agents",
@@ -505,7 +511,7 @@ export const protectedRoutes: RouteObject[] = [
                         ]
                     },
                     // Agent Performance
-                     {
+                    {
                         path: "agent-performance",
                         element: <PermissionMiddleware permissions={[PERMISSION_SLUGS.AGENT_PERFORMANCE_SUBSCRIBER.VIEW]}>
                             {lazyLoader(
