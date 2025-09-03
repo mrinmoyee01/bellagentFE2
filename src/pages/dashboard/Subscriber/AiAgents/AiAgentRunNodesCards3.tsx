@@ -21,6 +21,7 @@ import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import timezone from "dayjs/plugin/timezone";
 import { Search as SearchIcon } from "lucide-react";
+import { toast } from 'react-toastify';
 
 import BackButton from '@/components/ui/BackButton';
 import { pagePaths } from '@/configs/pagePaths';
@@ -52,7 +53,10 @@ const AiAgentRunNodesCards3: React.FC = () => {
         return dayjs(startLocalDate).isAfter(dayjs(endLocalDate));
     }, [startLocalDate, endLocalDate]);
     const onApply = () => {
-        if (rangeInvalid) return;
+        if (rangeInvalid) {
+            toast.warning("Start date cannot be after End date");
+            return;
+        }
         setAppliedFilters({ startDate: startLocalDate, endDate: endLocalDate, tz: userTz, sortOrder });
         setPage(1);
     };
