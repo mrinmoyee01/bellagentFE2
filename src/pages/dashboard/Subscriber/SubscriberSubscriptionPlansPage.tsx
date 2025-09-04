@@ -5,9 +5,9 @@ import { useDispatch } from "react-redux";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 
-import { 
-    useGetCurrentSubscriptionQuery, 
-    useGetPlansCatalogQuery, 
+import {
+    useGetCurrentSubscriptionQuery,
+    useGetPlansCatalogQuery,
     useGetCreditsQuery,
     useGetAddonsCatalogQuery,
     useGetPlanByKeyQuery,
@@ -115,15 +115,15 @@ const Subscription = () => {
 
     // Delete Account state
 
-     const [open, setOpen] = React.useState(false);
-     const [step, setStep] = React.useState<"reason" | "password">("reason");
-     const [reason, setReason] = React.useState("");
-     const [password, setPassword] = React.useState("");
-     const [reasonError, setReasonError] = React.useState(false);
+    const [open, setOpen] = React.useState(false);
+    const [step, setStep] = React.useState<"reason" | "password">("reason");
+    const [reason, setReason] = React.useState("");
+    const [password, setPassword] = React.useState("");
+    const [reasonError, setReasonError] = React.useState(false);
 
-     const [deleteInfo, setDeleteInfo] = React.useState<any>(null);
-     const [openConfirmDialog, setOpenConfirmDialog] = React.useState(false);
-     const [isDelete, setIsDelete] = React.useState(false);
+    const [deleteInfo, setDeleteInfo] = React.useState<any>(null);
+    const [openConfirmDialog, setOpenConfirmDialog] = React.useState(false);
+    const [isDelete, setIsDelete] = React.useState(false);
 
     // API Hooks
     const { data: currentSubscription, isLoading: isLoadingSubscription, error: subscriptionError } = useGetCurrentSubscriptionQuery();
@@ -134,16 +134,16 @@ const Subscription = () => {
     const { data: billingTransactions, isLoading: isLoadingTransactions, error: transactionsError } = useGetBillingTransactionsQuery();
     const { data: templatesData, isLoading: isLoadingTemplates, error: templatesError } = useGetTemplatesForSubscriptionQuery();
     const { data: selectedTemplatesData, isLoading: isLoadingSelectedTemplates, error: selectedTemplatesError } = useGetSelectedTemplatesQuery();
-    
+
     // Get plan details for addon services modal
     const currentPlanKey = currentSubscription?.subscription?.planKey;
     const targetPlanKey = currentPlanChange?.targetPlanKey;
-    
+
     // For upgrade flow, get target plan details; otherwise get current plan details
     const planKeyForAddons = upgradeFlowStep === 'addons' ? targetPlanKey : currentPlanKey;
-    
+
     const { data: planDetails, isLoading: isLoadingPlanDetails, error: planDetailsError } = useGetPlanByKeyQuery(
-        { planKey: planKeyForAddons || '' }, 
+        { planKey: planKeyForAddons || '' },
         { skip: !planKeyForAddons || !addonsModalOpen }
     );
 
@@ -154,30 +154,30 @@ const Subscription = () => {
     const [restartPlan, { isLoading: isRestartingPlan }] = useRestartPlanMutation();
 
     // Delete API Hooks
-    const [deleteAccount, { isLoading:isDeleteLoad }] = useDeleteAccountMutation();
+    const [deleteAccount, { isLoading: isDeleteLoad }] = useDeleteAccountMutation();
 
     // Helper functions
     const formatDate = (dateString: string) => {
         const date = new Date(dateString);
-        return date.toLocaleDateString('en-US', { 
-            year: 'numeric', 
-            month: 'short', 
-            day: 'numeric' 
+        return date.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
         });
     };
 
     // Determine if plan change is upgrade or downgrade
     const getPlanChangeType = (currentPlan: any, targetPlan: any): 'upgrade' | 'downgrade' | 'same' | 'reactivate' => {
         if (!currentPlan || !targetPlan) return 'same';
-        
+
         // If subscription is canceled, treat same plan as reactivation
         if (currentSubscription?.subscription?.status === 'canceled' && currentPlan.key === targetPlan.key) {
             return 'reactivate';
         }
-        
+
         const currentSortOrder = currentPlan.sortOrder || 0;
         const targetSortOrder = targetPlan.sortOrder || 0;
-        
+
         if (targetSortOrder > currentSortOrder) return 'upgrade';
         if (targetSortOrder < currentSortOrder) return 'downgrade';
         return 'same';
@@ -223,7 +223,7 @@ const Subscription = () => {
     const handleAddonChange = (addonKey: string, field: 'selected' | 'quantity', value: boolean | number) => {
         const restrictions = getAddonQuantityRestrictions(addonKey);
         const isPurchased = isAddonPurchased(addonKey);
-        
+
         setSelectedAddons((prev: Record<string, AddonSelection>) => ({
             ...prev,
             [addonKey]: {
@@ -235,8 +235,8 @@ const Subscription = () => {
                 // If checking, set to appropriate default quantity
                 ...(field === 'selected' && value && (!prev[addonKey] || prev[addonKey].quantity === 0) ? { quantity: restrictions.defaultQuantity } : {}),
                 // Enforce max quantity limit only for View Logs if not purchased, otherwise no limit
-                ...(field === 'quantity' && typeof value === 'number' ? { 
-                    quantity: addonKey === 'view_logs_addon' && !isPurchased 
+                ...(field === 'quantity' && typeof value === 'number' ? {
+                    quantity: addonKey === 'view_logs_addon' && !isPurchased
                         ? Math.min(Math.max(value, 0), restrictions.maxQuantity)
                         : Math.max(value, 0)
                 } : {})
@@ -252,14 +252,14 @@ const Subscription = () => {
             const { targetPlanKey, cadence, changeType } = currentPlanChange;
             const targetPlan = getTargetPlan(targetPlanKey);
             const planName = targetPlan?.name || targetPlanKey;
-            
+
             const addonLines = (Object.entries(selectedAddons) as [string, AddonSelection][])
                 .filter(([, addon]) => addon.selected && addon.quantity > 0)
                 .map(([addonKey, addon]) => ({
                     addonKey,
                     quantity: addon.quantity
                 }));
-            
+
             let message = `Are you sure you want to upgrade to ${planName}?`;
             const addedTemplatesCount = Object.values(templateStates).filter(state => state === 'ADD').length;
             if (addedTemplatesCount > 0) {
@@ -268,10 +268,10 @@ const Subscription = () => {
             if (addonLines.length > 0) {
                 message += ` You will also add ${addonLines.length} addon${addonLines.length > 1 ? 's' : ''}.`;
             }
-            
+
             setAddonsModalOpen(false);
             setUpgradeFlowStep(null);
-            
+
             showConfirmModal({
                 title: 'Confirm Upgrade',
                 message,
@@ -357,13 +357,13 @@ const Subscription = () => {
     const handlePlanChange = React.useCallback(async (targetPlanKey: string, cadence: "monthly" | "yearly" = "monthly") => {
         try {
             console.log('handlePlanChange called with:', { targetPlanKey, cadence }); // Debug log
-            
+
             const currentPlan = getCurrentPlan();
             const targetPlan = getTargetPlan(targetPlanKey);
             const changeType = getPlanChangeType(currentPlan, targetPlan);
-            
+
             console.log('Plan change details:', { currentPlan: currentPlan?.key, targetPlan: targetPlan?.key, changeType }); // Debug log
-            
+
             if (changeType === 'same') {
                 showNotificationModal({
                     title: 'Same Plan',
@@ -383,24 +383,24 @@ const Subscription = () => {
             // For upgrades or downgrades, show template selection modal
             if (changeType === 'upgrade' || changeType === 'downgrade') {
                 console.log('Opening template modal for:', changeType); // Debug log
-                
+
                 // Initialize template states based on current selected templates
                 const initialStates: Record<string, 'KEEP' | 'DROP' | 'ADD'> = {};
-                
+
                 // Set current templates to KEEP by default
                 selectedTemplatesData?.templates?.forEach(template => {
                     initialStates[template.id] = 'KEEP';
                 });
-                
+
                 setTemplateStates(initialStates);
                 setTemplateModalOpen(true);
-                
+
                 console.log('Template modal should be open now, templateModalOpen state set to true'); // Debug log
             } else {
                 // For reactivation, proceed directly
                 const actionText = 'Reactivate';
                 const planName = targetPlan?.name || targetPlanKey;
-                
+
                 showConfirmModal({
                     title: `${actionText} Plan`,
                     message: `Are you sure you want to reactivate your ${planName} subscription?`,
@@ -427,10 +427,10 @@ const Subscription = () => {
             const targetPlan = plansCatalog.find(plan => plan.key === upgradeParam);
             if (targetPlan) {
                 console.log('Auto-triggering upgrade flow for:', upgradeParam); // Debug log
-                
+
                 // Clear the URL parameter
                 setSearchParams(new URLSearchParams());
-                
+
                 // Trigger the upgrade flow
                 setTimeout(() => {
                     console.log('Calling handlePlanChange for:', upgradeParam); // Debug log
@@ -464,9 +464,9 @@ const Subscription = () => {
             if (response.stripeCheckoutSessionUrl) {
                 window.location.href = response.stripeCheckoutSessionUrl;
             } else {
-                const actionText = changeType === 'upgrade' ? 'Upgrade' : 
-                                  changeType === 'downgrade' ? 'Downgrade' : 
-                                  changeType === 'reactivate' ? 'Reactivation' : 'Plan Change';
+                const actionText = changeType === 'upgrade' ? 'Upgrade' :
+                    changeType === 'downgrade' ? 'Downgrade' :
+                        changeType === 'reactivate' ? 'Reactivation' : 'Plan Change';
                 showNotificationModal({
                     title: `${actionText} Initiated`,
                     message: `Your ${actionText.toLowerCase()} has been initiated successfully.`,
@@ -507,9 +507,9 @@ const Subscription = () => {
             if (response.stripeCheckoutSessionUrl) {
                 window.location.href = response.stripeCheckoutSessionUrl;
             } else {
-                const actionText = changeType === 'upgrade' ? 'Upgrade' : 
-                                  changeType === 'downgrade' ? 'Downgrade' : 
-                                  changeType === 'reactivate' ? 'Reactivation' : 'Plan Change';
+                const actionText = changeType === 'upgrade' ? 'Upgrade' :
+                    changeType === 'downgrade' ? 'Downgrade' :
+                        changeType === 'reactivate' ? 'Reactivation' : 'Plan Change';
                 showNotificationModal({
                     title: `${actionText} Initiated`,
                     message: `Your ${actionText.toLowerCase()} has been initiated successfully.`,
@@ -531,7 +531,7 @@ const Subscription = () => {
         try {
             const targetPlan = getTargetPlan(planKey);
             const planName = targetPlan?.name || planKey;
-            
+
             showConfirmModal({
                 title: 'Buy Again',
                 message: `Are you sure you want to restart your ${planName} subscription?`,
@@ -598,36 +598,36 @@ const Subscription = () => {
 
     // Handle Delete Account
 
-     const handleNext = () => {
-    if (!reason.trim()) {
-      setReasonError(true);
-      return;
-    }
-    setReasonError(false);
-    setStep("password");
-  };
-
-    const handleDeleteDryRun  = async () => {
-         setIsDelete(true);
-        try {
-        setIsDelete(true);
-        const res = await deleteAccount({
-        confirmPhrase: "DELETE MY ACCOUNT", // fixed phrase
-        reason,                              // from state
-        password,                            // from state
-        dryRun: true                        // warning for  delete
-        }).unwrap();
-         console.log(res)
-        setIsDelete(false);
-        if (res.success && res.data?.wouldDelete) {
-             setDeleteInfo(res.data.wouldDelete);
-              setOpen(false);
-              setStep("reason");
-              setReasonError(false);
-              setOpenConfirmDialog(true);
+    const handleNext = () => {
+        if (!reason.trim()) {
+            setReasonError(true);
+            return;
         }
+        setReasonError(false);
+        setStep("password");
+    };
+
+    const handleDeleteDryRun = async () => {
+        setIsDelete(true);
+        try {
+            setIsDelete(true);
+            const res = await deleteAccount({
+                confirmPhrase: "DELETE MY ACCOUNT", // fixed phrase
+                reason,                              // from state
+                password,                            // from state
+                dryRun: true                        // warning for  delete
+            }).unwrap();
+            console.log(res)
+            setIsDelete(false);
+            if (res.success && res.data?.wouldDelete) {
+                setDeleteInfo(res.data.wouldDelete);
+                setOpen(false);
+                setStep("reason");
+                setReasonError(false);
+                setOpenConfirmDialog(true);
+            }
         } catch (err: any) {
-             setIsDelete(false);
+            setIsDelete(false);
             console.error(err);
             toast.error(err?.data?.message || "Failed to delete account");
         }
@@ -637,20 +637,20 @@ const Subscription = () => {
         try {
             setIsDelete(true);
             const res = await deleteAccount({
-            confirmPhrase: "DELETE MY ACCOUNT", // fixed phrase
-            reason,                              // from state
-            password,                            // from state
-            dryRun: false                        // final   delete
+                confirmPhrase: "DELETE MY ACCOUNT", // fixed phrase
+                reason,                              // from state
+                password,                            // from state
+                dryRun: false                        // final   delete
             }).unwrap();
             setIsDelete(false);
 
             if (res.success) {
-            handleLogout();
+                handleLogout();
             }
         } catch (err: any) {
             setIsDelete(false);
             console.error(err);
-             toast.error(err?.data?.message || "Failed to delete account");
+            toast.error(err?.data?.message || "Failed to delete account");
         }
     };
 
@@ -663,8 +663,8 @@ const Subscription = () => {
     };
 
     const handleLogout = async () => {
-            await performLogout(dispatch, navigate);
-        };
+        await performLogout(dispatch, navigate);
+    };
 
     // Template selection handlers
     const handleTemplateStateChange = (templateId: string, state: 'KEEP' | 'DROP' | 'ADD' | 'NONE') => {
@@ -713,115 +713,115 @@ const Subscription = () => {
     return (
         <>
 
-         {/* Step-wise Popup  for Delete Account*/}
-      <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
-        <DialogTitle>
-          {step === "reason" ? "Why are you deleting your account?" : "Confirm with password"}
-          <IconButton
-            aria-label="close"
-            onClick={handleClose}
-            sx={{ position: "absolute", right: 8, top: 8 }}
-          >
-            <CloseIcon />
-          </IconButton>
-        </DialogTitle>
+            {/* Step-wise Popup  for Delete Account*/}
+            <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
+                <DialogTitle>
+                    {step === "reason" ? "Why are you deleting your account?" : "Confirm with password"}
+                    <IconButton
+                        aria-label="close"
+                        onClick={handleClose}
+                        sx={{ position: "absolute", right: 8, top: 8 }}
+                    >
+                        <CloseIcon />
+                    </IconButton>
+                </DialogTitle>
 
-        <DialogContent dividers>
-          {step === "reason" ? (
-            <TextField
-              fullWidth
-              label="Reason"
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              margin="normal"
-              error={reasonError}
-              helperText={reasonError ? "Please provide a reason." : ""}
-            />
-          ) : (
-            <TextField
-              fullWidth
-              label="Password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              margin="normal"
-            />
-          )}
-        </DialogContent>
+                <DialogContent dividers>
+                    {step === "reason" ? (
+                        <TextField
+                            fullWidth
+                            label="Reason"
+                            value={reason}
+                            onChange={(e) => setReason(e.target.value)}
+                            margin="normal"
+                            error={reasonError}
+                            helperText={reasonError ? "Please provide a reason." : ""}
+                        />
+                    ) : (
+                        <TextField
+                            fullWidth
+                            label="Password"
+                            type="password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            margin="normal"
+                        />
+                    )}
+                </DialogContent>
 
-        <DialogActions>
-          <Button onClick={handleClose}>Cancel</Button>
-          {step === "reason" ? (
-            <Button onClick={handleNext} variant="contained" color="primary">
-              Next
-            </Button>
-          ) : (
-            <Button
-                onClick={handleDeleteDryRun}
-                color="error"
-                variant="contained"
-                disabled={isDeleteLoad}
-                >
-                 Delete
-                {isDeleteLoad && (
-                    <CircularProgress
-                    size={18}
-                    sx={{ marginLeft: 1, color: "white" }} // spacing + white color
-                    />
-                )}
-                </Button>
-          )}
-        </DialogActions>
-      </Dialog>
+                <DialogActions>
+                    <Button onClick={handleClose}>Cancel</Button>
+                    {step === "reason" ? (
+                        <Button onClick={handleNext} variant="contained" color="primary">
+                            Next
+                        </Button>
+                    ) : (
+                        <Button
+                            onClick={handleDeleteDryRun}
+                            color="error"
+                            variant="contained"
+                            disabled={isDeleteLoad}
+                        >
+                            Delete
+                            {isDeleteLoad && (
+                                <CircularProgress
+                                    size={18}
+                                    sx={{ marginLeft: 1, color: "white" }} // spacing + white color
+                                />
+                            )}
+                        </Button>
+                    )}
+                </DialogActions>
+            </Dialog>
 
-      {/* Final Delete */}
+            {/* Final Delete */}
 
-       <Dialog
-            open={openConfirmDialog}
-            onClose={(reason) => {
-                if (reason !== "backdropClick" && reason !== "escapeKeyDown") {
-                setOpenConfirmDialog(false);
-                }
-            }}
-            disableEscapeKeyDown
+            <Dialog
+                open={openConfirmDialog}
+                onClose={(reason) => {
+                    if (reason !== "backdropClick" && reason !== "escapeKeyDown") {
+                        setOpenConfirmDialog(false);
+                    }
+                }}
+                disableEscapeKeyDown
             >
-            <DialogTitle fontWeight="bold" color="error">
-                Are you absolutely sure?
-            </DialogTitle>
+                <DialogTitle fontWeight="bold" color="error">
+                    Are you absolutely sure?
+                </DialogTitle>
 
-            <DialogContent dividers>
-                <DialogContentText component="div">
-                If you delete your account:
-                <ul style={{ marginTop: 8, paddingLeft: 20 }}>
-                    <li>Your profile will be deleted</li>
-                    <li>
-                    <b>{deleteInfo?.agentsCount ?? 0}</b> agents will be removed
-                    </li>
-                    <li>Associated users will also be removed</li>
-                </ul>
-                </DialogContentText>
-            </DialogContent>
+                <DialogContent dividers>
+                    <DialogContentText component="div">
+                        If you delete your account:
+                        <ul style={{ marginTop: 8, paddingLeft: 20 }}>
+                            <li>Your profile will be deleted</li>
+                            <li>
+                                <b>{deleteInfo?.agentsCount ?? 0}</b> agents will be removed
+                            </li>
+                            <li>Associated users will also be removed</li>
+                        </ul>
+                    </DialogContentText>
+                </DialogContent>
 
-            <DialogActions sx={{ px: 3, pb: 2 }}>
-                <Button
-                onClick={() => setOpenConfirmDialog(false)}
-                variant="outlined"
-                color="inherit"
-                >
-                Cancel
-                </Button>
-                <Button
-                onClick={handleFinalDelete}
-                color="error"
-                variant="contained"
-                disabled={isDelete}
-                >
-                Confirm Delete
-                {isDelete && (
-                    <CircularProgress size={18} sx={{ ml: 1, color: "white" }} />
-                )}
-                </Button>
-            </DialogActions>
+                <DialogActions sx={{ px: 3, pb: 2 }}>
+                    <Button
+                        onClick={() => setOpenConfirmDialog(false)}
+                        variant="outlined"
+                        color="inherit"
+                    >
+                        Cancel
+                    </Button>
+                    <Button
+                        onClick={handleFinalDelete}
+                        color="error"
+                        variant="contained"
+                        disabled={isDelete}
+                    >
+                        Confirm Delete
+                        {isDelete && (
+                            <CircularProgress size={18} sx={{ ml: 1, color: "white" }} />
+                        )}
+                    </Button>
+                </DialogActions>
             </Dialog>
 
 
@@ -831,7 +831,7 @@ const Subscription = () => {
                 {/* RIGHT PANEL */}
                 <div className="w-full max-h-screen overflow-auto px-8 py-6 bg-[#FBFAFF] dark:bg-transparent">
                     <div className="flex items-center border-b-1 border-b-gray-200 pb-5">
-                        
+
                     </div>
 
                     <div className="mt-4">
@@ -839,8 +839,8 @@ const Subscription = () => {
 
                             <div className="flex flex-col w-1/3 p-3 gap-6">
                                 <div className="wh-box flex flex-col items-center">
-                                    <Avatar 
-                                        alt={getInitials(meData?.data?.fullName || '')} 
+                                    <Avatar
+                                        alt={getInitials(meData?.data?.fullName || '')}
                                         src={meData?.data?.avatarUrl || "/static/images/avatar/1.jpg"}
                                         className="!w-36 !h-36 !bg-[#1EADEF] !text-[68px] font-semibold"
                                     >
@@ -856,13 +856,13 @@ const Subscription = () => {
                                         {currentSubscription?.subscription.planName || 'Loading...'}
                                     </span>
                                     <span className="text-gray-600 text-sm bg-gray-100 rounded-[20px] px-3 py-2.5 mt-1">
-                                        Started on - {meData?.data?.profile?.createdAt ? formatDate(meData.data.profile.createdAt) : 'Loading...'}
+                                        Member Since - {meData?.data?.profile?.createdAt ? formatDate(meData.data.profile.createdAt) : 'Loading...'}
                                     </span>
                                 </div>
                                 <div className="wh-box flex flex-col items-start">
                                     <h2 className="text-gray-900 dark:text-white text-[28px] leading-[36px] font-semibold mt-2.5 first:mt-0">Invoice History</h2>
                                     <span className="text-gray-600 dark:text-gray-200 text-sm leading-[16px] mt-3">View and download your billing history</span>
-                                    <button 
+                                    <button
                                         className="w-full py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none mt-5"
                                         onClick={handleOpenInvoiceHistoryModal}
                                     >
@@ -874,27 +874,26 @@ const Subscription = () => {
                                     <h2 className="text-gray-900 dark:text-white text-[28px] leading-[36px] font-semibold mt-2.5 first:mt-0">Danger Zone</h2>
                                     <span className="text-gray-600 dark:text-gray-200 text-sm leading-[16px] mt-3">Irreversible and destructive actions</span>
                                     <button
-                                     onClick={() => setOpen(true)}
-                                     className="w-full py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none mt-5">Delete Account</button>
+                                        onClick={() => setOpen(true)}
+                                        className="w-full py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none mt-5">Delete Account</button>
                                     <span className="text-gray-600 dark:text-gray-200 text-sm leading-[16px] mt-4">This will permanently delete your account and all associated data.</span>
                                 </div>
                             </div>
 
                             <div className="flex flex-col w-2/3 p-3 gap-6">
-                                
+
                                 {/* Only show My Current Plan if subscription exists */}
                                 {currentSubscription?.subscription && (
                                     <div className="wh-box">
                                         <div className="flex items-center justify-between">
                                             <h3 className="text-gray-900 dark:text-white text-[18px] leading-[26px] font-semibold">My Current Plan</h3>
                                             {currentSubscription.subscription.status && (
-                                                <span className={`inline-flex items-center text-sm font-semibold rounded-[10px] px-3 py-1 min-h-[34px] border ${
-                                                    currentSubscription.subscription.status === 'active' ? 'text-green-600 border-green-600 bg-transparent' :
+                                                <span className={`inline-flex items-center text-sm font-semibold rounded-[10px] px-3 py-1 min-h-[34px] border ${currentSubscription.subscription.status === 'active' ? 'text-green-600 border-green-600 bg-transparent' :
                                                     currentSubscription.subscription.status === 'trialing' ? 'text-blue-600 border-blue-600 bg-transparent' :
-                                                    currentSubscription.subscription.status === 'past_due' ? 'text-orange-600 border-orange-600 bg-transparent' :
-                                                    currentSubscription.subscription.status === 'canceled' ? 'text-red-600 border-red-600 bg-transparent' :
-                                                    'text-gray-600 border-gray-600 bg-transparent'
-                                                }`}>
+                                                        currentSubscription.subscription.status === 'past_due' ? 'text-orange-600 border-orange-600 bg-transparent' :
+                                                            currentSubscription.subscription.status === 'canceled' ? 'text-red-600 border-red-600 bg-transparent' :
+                                                                'text-gray-600 border-gray-600 bg-transparent'
+                                                    }`}>
                                                     {currentSubscription.subscription.status.charAt(0).toUpperCase() + currentSubscription.subscription.status.slice(1)}
                                                 </span>
                                             )}
@@ -912,11 +911,11 @@ const Subscription = () => {
                                                 <span className="inline-flex items-center text-gray-600 text-sm bg-gray-100 rounded-[10px] px-3 py-1 min-h-[34px]">
                                                     {currentSubscription.subscription.status === 'canceled' ? 'Expired' : `Expires On - ${formatDate(currentSubscription.subscription.window.end)}`}
                                                 </span>
-                                            </div>                                        
+                                            </div>
                                         </div>
                                         <div className="flex flex-wrap py-1 -m-2 text-md leading-[18px] text-gray-600 dark:text-gray-200">
                                             <div className="flex items-start gap-3 p-2 w-[70%] [&:nth-child(2n)]:w-[30%]">
-                                                <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto"/>
+                                                <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto" />
                                                 <div className="inline-flex items-center flex-wrap gap-3">
                                                     {currentSubscription.subscription.limits.agentLimit} Premium AI Agent{currentSubscription.subscription.limits.agentLimit > 1 ? 's' : ''}
                                                     {/* <button className="inline-flex items-center gap-1 w-auto h-7 pl-2 pr-1 py-1 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-800 dark:text-white focus:border-blue-500 text-sm self-center cursor-pointer" onClick={handleClick1}>Select {currentSubscription.subscription.limits.agentLimit} agent{currentSubscription.subscription.limits.agentLimit > 1 ? 's' : ''} <img src="/images/icons/down-arrow.svg" alt="" className="h-5 w-auto"/>
@@ -966,21 +965,21 @@ const Subscription = () => {
                                                 </div>
                                             </div>
                                             <div className="flex items-start gap-3 p-2 w-[70%] [&:nth-child(2n)]:w-[30%]">
-                                                <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto"/>
+                                                <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto" />
                                                 <div className="inline-flex flex-wrap">Access Integrations</div>
                                             </div>
                                             <div className="flex items-start gap-3 p-2 w-[70%] [&:nth-child(2n)]:w-[30%]">
-                                                <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto"/>
+                                                <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto" />
                                                 <div className="inline-flex flex-wrap">
                                                     {currentSubscription.subscription.limits.creditsLimit?.toLocaleString() || credits?.limit?.toLocaleString() || '0'} Credits (Tasks ran)
                                                 </div>
                                             </div>
                                             <div className="flex items-start gap-3 p-2 w-[70%] [&:nth-child(2n)]:w-[30%]">
-                                                <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto"/>
+                                                <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto" />
                                                 <div className="inline-flex flex-wrap">Basic support</div>
                                             </div>
                                             <div className="flex items-start gap-3 p-2 w-[70%] [&:nth-child(2n)]:w-[30%]">
-                                                <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto"/>
+                                                <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto" />
                                                 <div className="inline-flex flex-wrap">
                                                     {currentSubscription.subscription.limits.templateLimit || 'Unlimited'} Knowledge Templates
                                                 </div>
@@ -989,7 +988,7 @@ const Subscription = () => {
                                         <div className="flex flex-wrap justify-between mt-3 gap-3 pt-3 border-t-1 border-t-black/20 dark:border-t-gray-700">
                                             {currentSubscription.subscription.status === 'canceled' ? (
                                                 // Canceled subscription: Show Buy Again button only
-                                                <button 
+                                                <button
                                                     className="py-2 px-3 min-h-11 text-white font-semibold rounded-[8px] bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 shadow-[0px_1px_2px_0px_rgba(147,51,234,1)] transition cursor-pointer outline-none ml-auto"
                                                     onClick={() => {
                                                         const currentPlan = getCurrentPlan();
@@ -1004,13 +1003,13 @@ const Subscription = () => {
                                             ) : (
                                                 // Active subscription: Show both buttons
                                                 <>
-                                                    <button 
+                                                    <button
                                                         className="py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none"
                                                         onClick={handleOpenAddonsModal}
                                                     >
                                                         Addon services
                                                     </button>
-                                                    <button 
+                                                    <button
                                                         className="py-2 px-3 min-h-11 text-[#FF1A1A] font-semibold rounded-[8px] border-1 border-[#FF1A1A] hover:text-white hover:bg-[#FF1A1A] shadow-[0px_1px_2px_0px_rgba(255,26,26,1)] transition cursor-pointer outline-none"
                                                         onClick={handleCancelSubscription}
                                                     >
@@ -1018,7 +1017,7 @@ const Subscription = () => {
                                                     </button>
                                                 </>
                                             )}
-                                        </div>                                    
+                                        </div>
                                     </div>
                                 )}
 
@@ -1027,7 +1026,7 @@ const Subscription = () => {
                                     const isPro = plan.key === 'pro';
                                     const isBusiness = plan.key === 'business';
                                     const isCustom = plan.key === 'custom';
-                                    
+
                                     return (
                                         <div key={plan.key} className="wh-box">
                                             <h3 className="text-gray-900 dark:text-white text-[18px] leading-[26px] font-semibold">{plan.name}</h3>
@@ -1052,12 +1051,12 @@ const Subscription = () => {
                                             )}
                                             <div className={`flex flex-wrap py-1 -m-2 text-md leading-[18px] text-gray-600 dark:text-gray-200`}>
                                                 <div className={`flex items-start gap-3 p-2 ${isCustom ? 'w-full' : (isBusiness ? 'w-[50%]' : 'w-[70%] [&:nth-child(2n)]:w-[30%]')}`}>
-                                                    <img src={`/images/icons/check-icon-${isPro ? 'purple' : 'green'}.svg`} alt="" className="h-6 w-auto"/>
+                                                    <img src={`/images/icons/check-icon-${isPro ? 'purple' : 'green'}.svg`} alt="" className="h-6 w-auto" />
                                                     <div className="inline-flex items-center flex-wrap gap-3">
                                                         {plan.defaultAgentLimit ? (
-                                                            isCustom ? 'Unlimited agent capacity' : 
-                                                            isBusiness ? 'Unlimited Premium AI Agents' :
-                                                            `${plan.defaultAgentLimit} Premium AI Agent${plan.defaultAgentLimit > 1 ? 's' : ''}`
+                                                            isCustom ? 'Unlimited agent capacity' :
+                                                                isBusiness ? 'Unlimited Premium AI Agents' :
+                                                                    `${plan.defaultAgentLimit} Premium AI Agent${plan.defaultAgentLimit > 1 ? 's' : ''}`
                                                         ) : 'Unlimited Premium AI Agents'}
                                                         {isPro && (
                                                             <select name="" id="" className="w-auto h-7 px-2 py-1 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm self-center">
@@ -1069,42 +1068,42 @@ const Subscription = () => {
                                                 {!isCustom && (
                                                     <>
                                                         <div className={`flex items-start gap-3 p-2 ${isBusiness ? 'w-[50%]' : 'w-[70%] [&:nth-child(2n)]:w-[30%]'}`}>
-                                                            <img src={`/images/icons/check-icon-${isPro ? 'purple' : 'green'}.svg`} alt="" className="h-6 w-auto"/>
+                                                            <img src={`/images/icons/check-icon-${isPro ? 'purple' : 'green'}.svg`} alt="" className="h-6 w-auto" />
                                                             <div className="inline-flex flex-wrap">Access Integrations</div>
                                                         </div>
                                                         <div className={`flex items-start gap-3 p-2 ${isBusiness ? 'w-[50%]' : 'w-[70%] [&:nth-child(2n)]:w-[30%]'}`}>
-                                                            <img src={`/images/icons/check-icon-${isPro ? 'purple' : 'green'}.svg`} alt="" className="h-6 w-auto"/>
+                                                            <img src={`/images/icons/check-icon-${isPro ? 'purple' : 'green'}.svg`} alt="" className="h-6 w-auto" />
                                                             <div className="inline-flex flex-wrap">
                                                                 {plan.defaultCreditLimit ? `${plan.defaultCreditLimit.toLocaleString()} Credits${isBusiness ? '' : ' (Tasks ran)'}` : 'Unlimited Credits'}
                                                             </div>
                                                         </div>
                                                         {(isPro || isBusiness) && (
                                                             <div className={`flex items-start gap-3 p-2 ${isBusiness ? 'w-[50%]' : 'w-[70%] [&:nth-child(2n)]:w-[30%]'}`}>
-                                                                <img src={`/images/icons/check-icon-${isPro ? 'purple' : 'green'}.svg`} alt="" className="h-6 w-auto"/>
+                                                                <img src={`/images/icons/check-icon-${isPro ? 'purple' : 'green'}.svg`} alt="" className="h-6 w-auto" />
                                                                 <div className="inline-flex flex-wrap">Audit Logs & Reporting</div>
                                                             </div>
                                                         )}
                                                         <div className={`flex items-start gap-3 p-2 ${isBusiness ? 'w-[50%]' : 'w-[70%] [&:nth-child(2n)]:w-[30%]'}`}>
-                                                            <img src={`/images/icons/check-icon-${isPro ? 'purple' : 'green'}.svg`} alt="" className="h-6 w-auto"/>
+                                                            <img src={`/images/icons/check-icon-${isPro ? 'purple' : 'green'}.svg`} alt="" className="h-6 w-auto" />
                                                             <div className="inline-flex flex-wrap">
                                                                 {plan.defaultTemplateLimit ? `${plan.defaultTemplateLimit} Knowledge Templates` : 'Unlimited Knowledge Templates'}
                                                             </div>
                                                         </div>
                                                         <div className={`flex items-start gap-3 p-2 ${isBusiness ? 'w-[50%]' : 'w-[70%] [&:nth-child(2n)]:w-[30%]'}`}>
-                                                            <img src={`/images/icons/check-icon-${isPro ? 'purple' : 'green'}.svg`} alt="" className="h-6 w-auto"/>
+                                                            <img src={`/images/icons/check-icon-${isPro ? 'purple' : 'green'}.svg`} alt="" className="h-6 w-auto" />
                                                             <div className="inline-flex flex-wrap">
                                                                 {isPro ? 'Premium support' : isBusiness ? 'Dedicated support team' : 'Basic support'}
                                                             </div>
                                                         </div>
                                                         {isBusiness && plan.includedMemberSeats && (
                                                             <div className="flex items-start gap-3 p-2 w-[50%]">
-                                                                <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto"/>
+                                                                <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto" />
                                                                 <div className="inline-flex flex-wrap">{plan.includedMemberSeats} users (can add more at checkout)</div>
                                                             </div>
                                                         )}
                                                         {isBusiness && (
                                                             <div className="flex items-start gap-3 p-2 w-[50%]">
-                                                                <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto"/>
+                                                                <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto" />
                                                                 <div className="inline-flex flex-wrap">Admin Controls</div>
                                                             </div>
                                                         )}
@@ -1113,25 +1112,25 @@ const Subscription = () => {
                                                 {isCustom && (
                                                     <>
                                                         <div className="flex items-start gap-3 p-2 w-full">
-                                                            <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto"/>
+                                                            <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto" />
                                                             <div className="inline-flex items-center flex-wrap gap-3">
                                                                 Personalized setup of intelligent agents tailored to your workflows
                                                             </div>
                                                         </div>
                                                         <div className="flex items-start gap-3 p-2 w-full">
-                                                            <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto"/>
+                                                            <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto" />
                                                             <div className="inline-flex items-center flex-wrap gap-3">
                                                                 One-on-one support from a dedicated customer success expert
                                                             </div>
                                                         </div>
                                                         <div className="flex items-start gap-3 p-2 w-full">
-                                                            <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto"/>
+                                                            <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto" />
                                                             <div className="inline-flex items-center flex-wrap gap-3">
                                                                 Assurance your workflows will meet expectations or we'll make it right
                                                             </div>
                                                         </div>
                                                         <div className="flex items-start gap-3 p-2 w-full">
-                                                            <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto"/>
+                                                            <img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto" />
                                                             <div className="inline-flex items-center flex-wrap gap-3">
                                                                 Real-time assistance and hands-on onboarding
                                                             </div>
@@ -1139,8 +1138,8 @@ const Subscription = () => {
                                                     </>
                                                 )}
                                             </div>
-                                            <div className={`flex flex-wrap ${isCustom ? '' : 'justify-end'} mt-3 gap-3 pt-3 border-t-1 border-t-black/20 dark:border-t-gray-700`}>                                        
-                                                <button 
+                                            <div className={`flex flex-wrap ${isCustom ? '' : 'justify-end'} mt-3 gap-3 pt-3 border-t-1 border-t-black/20 dark:border-t-gray-700`}>
+                                                <button
                                                     className={`${isCustom ? 'w-full' : ''} py-2 px-3 min-h-11 ${isCustom ? 'text-[#616161] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80' : 'bg-brand-600 hover:bg-[var(--brand-500)] text-white'} font-semibold rounded-[8px] transition cursor-pointer outline-none`}
                                                     onClick={() => {
                                                         if (isCustom) {
@@ -1154,18 +1153,18 @@ const Subscription = () => {
                                                         }
                                                     }}
                                                 >
-                                                    {(isChangingPlan || isRestartingPlan) ? 'Processing...' : 
-                                                     isCustom ? 'Speak with Sales' : 
-                                                     (() => {
-                                                         const currentPlan = getCurrentPlan();
-                                                         const changeType = getPlanChangeType(currentPlan, plan);
-                                                         return changeType === 'upgrade' ? 'Upgrade' : 
-                                                                changeType === 'downgrade' ? 'Downgrade' : 
-                                                                changeType === 'reactivate' ? 'Reactivate' : 'Select Plan';
-                                                     })()
+                                                    {(isChangingPlan || isRestartingPlan) ? 'Processing...' :
+                                                        isCustom ? 'Speak with Sales' :
+                                                            (() => {
+                                                                const currentPlan = getCurrentPlan();
+                                                                const changeType = getPlanChangeType(currentPlan, plan);
+                                                                return changeType === 'upgrade' ? 'Upgrade' :
+                                                                    changeType === 'downgrade' ? 'Downgrade' :
+                                                                        changeType === 'reactivate' ? 'Reactivate' : 'Select Plan';
+                                                            })()
                                                     }
                                                 </button>
-                                            </div>                                    
+                                            </div>
                                         </div>
                                     );
                                 })}
@@ -1174,13 +1173,13 @@ const Subscription = () => {
                             </div>
 
                         </div>
-                    </div>                    
+                    </div>
                 </div>
             </div>
 
             {/* Addons Modal */}
-            <Dialog 
-                open={addonsModalOpen} 
+            <Dialog
+                open={addonsModalOpen}
                 onClose={handleCloseAddonsModal}
                 maxWidth="md"
                 fullWidth
@@ -1193,8 +1192,8 @@ const Subscription = () => {
                         <h2 className="text-2xl font-semibold text-gray-900 dark:text-white text-center w-full">
                             {upgradeFlowStep === 'addons' ? 'Step 3: Add Optional Services' : 'Addon Services'}
                         </h2>
-                        <IconButton 
-                            onClick={handleCloseAddonsModal} 
+                        <IconButton
+                            onClick={handleCloseAddonsModal}
                             className="!absolute !top-4 !right-4 !bg-purple-600 hover:!bg-purple-700 !text-white !w-8 !h-8"
                         >
                             <CloseIcon fontSize="small" />
@@ -1228,7 +1227,7 @@ const Subscription = () => {
                             </div>
                         </div>
                     )}
-                    
+
                     {(isLoadingAddons || isLoadingPlanDetails) ? (
                         <div className="flex justify-center items-center py-8">
                             <CircularProgress size={24} />
@@ -1293,122 +1292,121 @@ const Subscription = () => {
                                     </div>
                                 </div>
                             )}
-                            
+
                             {addonsCatalog && addonsCatalog.length > 0 ? (
                                 <div>
-                            {/* Header */}
-                            <div className="bg-gradient-to-r from-purple-600 to-purple-700 rounded-t-lg px-6 py-4 grid grid-cols-3 gap-4">
-                                <div className="text-white font-semibold text-lg">Add-On</div>
-                                <div className="text-white font-semibold text-lg text-center">Quantity</div>
-                                <div className="text-white font-semibold text-lg text-right">Price</div>
-                            </div>
-                            
-                            {/* Addon Rows */}
-                            <div className="border border-gray-200 dark:border-neutral-600 border-t-0 rounded-b-lg bg-white dark:bg-neutral-700">
-                                {(() => {
-                                    const eligibleAddons = Array.from(addonsCatalog)
-                                        .filter((addon) => !planDetails?.eligibleAddonKeys || planDetails.eligibleAddonKeys.includes(addon.key))
-                                        .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
-                                    
-                                    return eligibleAddons.map((addon, index) => {
-                                        const getPrice = () => {
-                                            if (addon.key === 'additional_user_seat') return '$24.00/user/month';
-                                            if (addon.key === 'agent_template') return '$58.50 Per template';
-                                            if (addon.key === 'credit_pack_10k') return '$72.00/month';
-                                            if (addon.key === 'view_logs_addon') return '$19.00/month';
-                                            return 'Contact Sales';
-                                        };
-                                        
-                                        const getDisplayName = () => {
-                                            if (addon.key === 'credit_pack_10k') return 'Credit Pack (10,000 credits)';
-                                            return addon.name;
-                                        };
+                                    {/* Header */}
+                                    <div className="bg-gradient-to-r from-purple-600 to-purple-700 rounded-t-lg px-6 py-4 grid grid-cols-3 gap-4">
+                                        <div className="text-white font-semibold text-lg">Add-On</div>
+                                        <div className="text-white font-semibold text-lg text-center">Quantity</div>
+                                        <div className="text-white font-semibold text-lg text-right">Price</div>
+                                    </div>
 
-                                        const isPurchased = isAddonPurchased(addon.key);
-                                        const restrictions = getAddonQuantityRestrictions(addon.key);
-                                        const isViewLogsAndPurchased = addon.key === 'view_logs_addon' && isPurchased;
-                                        
-                                        return (
-                                            <div 
-                                                key={addon.id} 
-                                                className={`px-6 py-4 grid grid-cols-3 gap-4 items-center ${
-                                                    index !== eligibleAddons.length - 1 ? 'border-b border-gray-200 dark:border-neutral-600' : ''
-                                                } ${isViewLogsAndPurchased ? 'bg-gray-50 dark:bg-neutral-750 opacity-75' : ''}`}
-                                        >
-                                            {/* Add-On Column */}
-                                            <div className="flex items-center gap-3">
-                                                {isViewLogsAndPurchased ? (
-                                                    <div className="flex items-center gap-3">
-                                                        <div className="w-5 h-5 bg-green-500 rounded flex items-center justify-center">
-                                                            <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path>
-                                                            </svg>
+                                    {/* Addon Rows */}
+                                    <div className="border border-gray-200 dark:border-neutral-600 border-t-0 rounded-b-lg bg-white dark:bg-neutral-700">
+                                        {(() => {
+                                            const eligibleAddons = Array.from(addonsCatalog)
+                                                .filter((addon) => !planDetails?.eligibleAddonKeys || planDetails.eligibleAddonKeys.includes(addon.key))
+                                                .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+
+                                            return eligibleAddons.map((addon, index) => {
+                                                const getPrice = () => {
+                                                    if (addon.key === 'additional_user_seat') return '$24.00/user/month';
+                                                    if (addon.key === 'agent_template') return '$58.50 Per template';
+                                                    if (addon.key === 'credit_pack_10k') return '$72.00/month';
+                                                    if (addon.key === 'view_logs_addon') return '$19.00/month';
+                                                    return 'Contact Sales';
+                                                };
+
+                                                const getDisplayName = () => {
+                                                    if (addon.key === 'credit_pack_10k') return 'Credit Pack (10,000 credits)';
+                                                    return addon.name;
+                                                };
+
+                                                const isPurchased = isAddonPurchased(addon.key);
+                                                const restrictions = getAddonQuantityRestrictions(addon.key);
+                                                const isViewLogsAndPurchased = addon.key === 'view_logs_addon' && isPurchased;
+
+                                                return (
+                                                    <div
+                                                        key={addon.id}
+                                                        className={`px-6 py-4 grid grid-cols-3 gap-4 items-center ${index !== eligibleAddons.length - 1 ? 'border-b border-gray-200 dark:border-neutral-600' : ''
+                                                            } ${isViewLogsAndPurchased ? 'bg-gray-50 dark:bg-neutral-750 opacity-75' : ''}`}
+                                                    >
+                                                        {/* Add-On Column */}
+                                                        <div className="flex items-center gap-3">
+                                                            {isViewLogsAndPurchased ? (
+                                                                <div className="flex items-center gap-3">
+                                                                    <div className="w-5 h-5 bg-green-500 rounded flex items-center justify-center">
+                                                                        <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path>
+                                                                        </svg>
+                                                                    </div>
+                                                                    <span className="text-gray-700 dark:text-neutral-200 font-medium">{getDisplayName()}</span>
+                                                                    <span className="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 text-xs font-semibold rounded-full">
+                                                                        Already Purchased
+                                                                    </span>
+                                                                </div>
+                                                            ) : (
+                                                                <>
+                                                                    <input
+                                                                        type="checkbox"
+                                                                        className="w-5 h-5 text-purple-600 bg-gray-100 dark:bg-neutral-600 border-gray-300 dark:border-neutral-500 rounded focus:ring-purple-500 focus:ring-2"
+                                                                        checked={selectedAddons[addon.key]?.selected || false}
+                                                                        onChange={(e) => handleAddonChange(addon.key, 'selected', e.target.checked)}
+                                                                    />
+                                                                    <span className="text-gray-700 dark:text-neutral-200 font-medium">{getDisplayName()}</span>
+                                                                    {isPurchased && addon.key !== 'view_logs_addon' && (
+                                                                        <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs font-semibold rounded-full">
+                                                                            Add More
+                                                                        </span>
+                                                                    )}
+                                                                    {addon.key === 'view_logs_addon' && !isPurchased && (
+                                                                        <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs font-semibold rounded-full">
+                                                                            Max: {restrictions.maxQuantity}
+                                                                        </span>
+                                                                    )}
+                                                                </>
+                                                            )}
                                                         </div>
-                                                        <span className="text-gray-700 dark:text-neutral-200 font-medium">{getDisplayName()}</span>
-                                                        <span className="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 text-xs font-semibold rounded-full">
-                                                            Already Purchased
-                                                        </span>
+
+                                                        {/* Quantity Column */}
+                                                        <div className="flex justify-center">
+                                                            {isViewLogsAndPurchased ? (
+                                                                <div className="w-16 px-3 py-2 bg-gray-100 dark:bg-neutral-600 text-gray-500 dark:text-neutral-400 rounded-md text-center font-medium">
+                                                                    -
+                                                                </div>
+                                                            ) : (
+                                                                <input
+                                                                    type="number"
+                                                                    className="w-16 px-3 py-2 border border-gray-300 dark:border-neutral-500 bg-white dark:bg-neutral-600 text-gray-900 dark:text-white rounded-md text-center focus:ring-2 focus:ring-purple-500 focus:border-purple-500 disabled:opacity-50"
+                                                                    value={selectedAddons[addon.key]?.quantity || 0}
+                                                                    min="0"
+                                                                    max={addon.key === 'view_logs_addon' && !isPurchased ? restrictions.maxQuantity : 999}
+                                                                    disabled={!selectedAddons[addon.key]?.selected}
+                                                                    onChange={(e) => {
+                                                                        const value = parseInt(e.target.value) || 0;
+                                                                        const maxValue = addon.key === 'view_logs_addon' && !isPurchased ? restrictions.maxQuantity : 999;
+                                                                        const clampedValue = Math.min(value, maxValue);
+                                                                        handleAddonChange(addon.key, 'quantity', clampedValue);
+                                                                    }}
+                                                                />
+                                                            )}
+                                                        </div>
+
+                                                        {/* Price Column */}
+                                                        <div className="text-right text-gray-700 dark:text-neutral-200 font-medium">
+                                                            {isViewLogsAndPurchased ? (
+                                                                <span className="text-green-600 dark:text-green-400 font-semibold">✓ Owned</span>
+                                                            ) : (
+                                                                getPrice()
+                                                            )}
+                                                        </div>
                                                     </div>
-                                                ) : (
-                                                    <>
-                                                        <input 
-                                                            type="checkbox" 
-                                                            className="w-5 h-5 text-purple-600 bg-gray-100 dark:bg-neutral-600 border-gray-300 dark:border-neutral-500 rounded focus:ring-purple-500 focus:ring-2"
-                                                            checked={selectedAddons[addon.key]?.selected || false}
-                                                            onChange={(e) => handleAddonChange(addon.key, 'selected', e.target.checked)}
-                                                        />
-                                                        <span className="text-gray-700 dark:text-neutral-200 font-medium">{getDisplayName()}</span>
-                                                        {isPurchased && addon.key !== 'view_logs_addon' && (
-                                                            <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs font-semibold rounded-full">
-                                                                Add More
-                                                            </span>
-                                                        )}
-                                                        {addon.key === 'view_logs_addon' && !isPurchased && (
-                                                            <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs font-semibold rounded-full">
-                                                                Max: {restrictions.maxQuantity}
-                                                            </span>
-                                                        )}
-                                                    </>
-                                                )}
-                                            </div>
-                                            
-                                            {/* Quantity Column */}
-                                            <div className="flex justify-center">
-                                                {isViewLogsAndPurchased ? (
-                                                    <div className="w-16 px-3 py-2 bg-gray-100 dark:bg-neutral-600 text-gray-500 dark:text-neutral-400 rounded-md text-center font-medium">
-                                                        -
-                                                    </div>
-                                                ) : (
-                                                    <input 
-                                                        type="number" 
-                                                        className="w-16 px-3 py-2 border border-gray-300 dark:border-neutral-500 bg-white dark:bg-neutral-600 text-gray-900 dark:text-white rounded-md text-center focus:ring-2 focus:ring-purple-500 focus:border-purple-500 disabled:opacity-50"
-                                                        value={selectedAddons[addon.key]?.quantity || 0}
-                                                        min="0"
-                                                        max={addon.key === 'view_logs_addon' && !isPurchased ? restrictions.maxQuantity : 999}
-                                                        disabled={!selectedAddons[addon.key]?.selected}
-                                                        onChange={(e) => {
-                                                            const value = parseInt(e.target.value) || 0;
-                                                            const maxValue = addon.key === 'view_logs_addon' && !isPurchased ? restrictions.maxQuantity : 999;
-                                                            const clampedValue = Math.min(value, maxValue);
-                                                            handleAddonChange(addon.key, 'quantity', clampedValue);
-                                                        }}
-                                                    />
-                                                )}
-                                            </div>
-                                            
-                                            {/* Price Column */}
-                                            <div className="text-right text-gray-700 dark:text-neutral-200 font-medium">
-                                                {isViewLogsAndPurchased ? (
-                                                    <span className="text-green-600 dark:text-green-400 font-semibold">✓ Owned</span>
-                                                ) : (
-                                                    getPrice()
-                                                )}
-                                            </div>
-                                        </div>
-                                    );
-                                });
-                                })()}
-                            </div>
+                                                );
+                                            });
+                                        })()}
+                                    </div>
                                 </div>
                             ) : (
                                 <div className="text-center py-8">
@@ -1421,7 +1419,7 @@ const Subscription = () => {
                 <DialogActions className="!p-6 !pt-4 !justify-center !bg-white dark:!bg-neutral-800">
                     {upgradeFlowStep === 'addons' ? (
                         <div className="flex gap-3">
-                            <button 
+                            <button
                                 className="px-6 py-2 text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-neutral-600 hover:bg-gray-200 dark:hover:bg-neutral-500 font-medium rounded-lg transition-colors"
                                 onClick={() => {
                                     setSelectedAddons({});
@@ -1430,7 +1428,7 @@ const Subscription = () => {
                             >
                                 Skip Add-ons
                             </button>
-                            <button 
+                            <button
                                 className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-semibold py-2 px-8 rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg"
                                 onClick={handlePurchaseAddons}
                             >
@@ -1438,7 +1436,7 @@ const Subscription = () => {
                             </button>
                         </div>
                     ) : (
-                        <button 
+                        <button
                             className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 dark:from-purple-500 dark:to-purple-600 dark:hover:from-purple-600 dark:hover:to-purple-700 text-white font-semibold py-3 px-12 rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg"
                             onClick={handlePurchaseAddons}
                         >
@@ -1449,8 +1447,8 @@ const Subscription = () => {
             </Dialog>
 
             {/* Confirmation Modal */}
-            <Dialog 
-                open={confirmModalOpen} 
+            <Dialog
+                open={confirmModalOpen}
                 onClose={handleConfirmModalClose}
                 maxWidth="sm"
                 fullWidth
@@ -1463,8 +1461,8 @@ const Subscription = () => {
                         <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
                             {confirmModalData?.title}
                         </h2>
-                        <IconButton 
-                            onClick={handleConfirmModalClose} 
+                        <IconButton
+                            onClick={handleConfirmModalClose}
                             className="!absolute !top-4 !right-4 !bg-gray-100 hover:!bg-gray-200 dark:!bg-neutral-700 dark:hover:!bg-neutral-600 !text-gray-600 dark:!text-gray-300 !w-8 !h-8"
                         >
                             <CloseIcon fontSize="small" />
@@ -1473,11 +1471,10 @@ const Subscription = () => {
                 </DialogTitle>
                 <DialogContent className="!p-6 !pt-0 !bg-white dark:!bg-neutral-800">
                     <div className="flex items-start gap-4">
-                        <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${
-                            confirmModalData?.type === 'warning' ? 'bg-orange-100 dark:bg-orange-900/20' :
+                        <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${confirmModalData?.type === 'warning' ? 'bg-orange-100 dark:bg-orange-900/20' :
                             confirmModalData?.type === 'error' ? 'bg-red-100 dark:bg-red-900/20' :
-                            'bg-blue-100 dark:bg-blue-900/20'
-                        }`}>
+                                'bg-blue-100 dark:bg-blue-900/20'
+                            }`}>
                             {confirmModalData?.type === 'warning' && (
                                 <svg className="w-6 h-6 text-orange-600 dark:text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
@@ -1502,18 +1499,17 @@ const Subscription = () => {
                     </div>
                 </DialogContent>
                 <DialogActions className="!p-6 !pt-4 !justify-end !gap-3 !bg-white dark:!bg-neutral-800">
-                    <button 
+                    <button
                         className="px-4 py-2 text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-neutral-600 hover:bg-gray-200 dark:hover:bg-neutral-500 font-medium rounded-lg transition-colors"
                         onClick={handleConfirmModalClose}
                     >
                         Cancel
                     </button>
-                    <button 
-                        className={`px-6 py-2 font-medium rounded-lg transition-colors text-white ${
-                            confirmModalData?.type === 'warning' ? 'bg-orange-600 hover:bg-orange-700' :
+                    <button
+                        className={`px-6 py-2 font-medium rounded-lg transition-colors text-white ${confirmModalData?.type === 'warning' ? 'bg-orange-600 hover:bg-orange-700' :
                             confirmModalData?.type === 'error' ? 'bg-red-600 hover:bg-red-700' :
-                            'bg-blue-600 hover:bg-blue-700'
-                        }`}
+                                'bg-blue-600 hover:bg-blue-700'
+                            }`}
                         onClick={handleConfirmAction}
                     >
                         {confirmModalData?.confirmText || 'Confirm'}
@@ -1522,8 +1518,8 @@ const Subscription = () => {
             </Dialog>
 
             {/* Notification Modal */}
-            <Dialog 
-                open={notificationModalOpen} 
+            <Dialog
+                open={notificationModalOpen}
                 onClose={handleNotificationModalClose}
                 maxWidth="sm"
                 fullWidth
@@ -1536,8 +1532,8 @@ const Subscription = () => {
                         <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
                             {notificationModalData?.title}
                         </h2>
-                        <IconButton 
-                            onClick={handleNotificationModalClose} 
+                        <IconButton
+                            onClick={handleNotificationModalClose}
                             className="!absolute !top-4 !right-4 !bg-gray-100 hover:!bg-gray-200 dark:!bg-neutral-700 dark:hover:!bg-neutral-600 !text-gray-600 dark:!text-gray-300 !w-8 !h-8"
                         >
                             <CloseIcon fontSize="small" />
@@ -1546,12 +1542,11 @@ const Subscription = () => {
                 </DialogTitle>
                 <DialogContent className="!p-6 !pt-0 !bg-white dark:!bg-neutral-800">
                     <div className="flex items-start gap-4">
-                        <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${
-                            notificationModalData?.type === 'success' ? 'bg-green-100 dark:bg-green-900/20' :
+                        <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${notificationModalData?.type === 'success' ? 'bg-green-100 dark:bg-green-900/20' :
                             notificationModalData?.type === 'error' ? 'bg-red-100 dark:bg-red-900/20' :
-                            notificationModalData?.type === 'warning' ? 'bg-orange-100 dark:bg-orange-900/20' :
-                            'bg-blue-100 dark:bg-blue-900/20'
-                        }`}>
+                                notificationModalData?.type === 'warning' ? 'bg-orange-100 dark:bg-orange-900/20' :
+                                    'bg-blue-100 dark:bg-blue-900/20'
+                            }`}>
                             {notificationModalData?.type === 'success' && (
                                 <svg className="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -1581,13 +1576,12 @@ const Subscription = () => {
                     </div>
                 </DialogContent>
                 <DialogActions className="!p-6 !pt-4 !justify-center !bg-white dark:!bg-neutral-800">
-                    <button 
-                        className={`px-8 py-3 font-semibold rounded-lg transition-colors text-white ${
-                            notificationModalData?.type === 'success' ? 'bg-green-600 hover:bg-green-700' :
+                    <button
+                        className={`px-8 py-3 font-semibold rounded-lg transition-colors text-white ${notificationModalData?.type === 'success' ? 'bg-green-600 hover:bg-green-700' :
                             notificationModalData?.type === 'error' ? 'bg-red-600 hover:bg-red-700' :
-                            notificationModalData?.type === 'warning' ? 'bg-orange-600 hover:bg-orange-700' :
-                            'bg-blue-600 hover:bg-blue-700'
-                        }`}
+                                notificationModalData?.type === 'warning' ? 'bg-orange-600 hover:bg-orange-700' :
+                                    'bg-blue-600 hover:bg-blue-700'
+                            }`}
                         onClick={handleNotificationModalClose}
                     >
                         OK
@@ -1596,8 +1590,8 @@ const Subscription = () => {
             </Dialog>
 
             {/* Invoice History Modal */}
-            <Dialog 
-                open={invoiceHistoryModalOpen} 
+            <Dialog
+                open={invoiceHistoryModalOpen}
                 onClose={handleCloseInvoiceHistoryModal}
                 maxWidth="lg"
                 fullWidth
@@ -1608,8 +1602,8 @@ const Subscription = () => {
                 <DialogTitle className="!p-0 !bg-white dark:!bg-neutral-800">
                     <div className="flex items-center justify-between p-6 pb-4 bg-white dark:bg-neutral-800">
                         <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">Invoice History</h2>
-                        <IconButton 
-                            onClick={handleCloseInvoiceHistoryModal} 
+                        <IconButton
+                            onClick={handleCloseInvoiceHistoryModal}
                             className="!absolute !top-4 !right-4 !bg-blue-600 hover:!bg-blue-700 !text-white !w-8 !h-8"
                         >
                             <CloseIcon fontSize="small" />
@@ -1645,11 +1639,10 @@ const Subscription = () => {
                                                 {transaction.id}
                                             </td>
                                             <td className="p-3">
-                                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                                                    transaction.status === 'paid' ? 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400' :
+                                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${transaction.status === 'paid' ? 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400' :
                                                     transaction.status === 'pending' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400' :
-                                                    'bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400'
-                                                }`}>
+                                                        'bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400'
+                                                    }`}>
                                                     {transaction.status.toUpperCase()}
                                                 </span>
                                             </td>
@@ -1663,9 +1656,9 @@ const Subscription = () => {
                                                 {formatDate(transaction.created)}
                                             </td>
                                             <td className="p-3">
-                                                <a 
-                                                    href={transaction.hostedInvoiceUrl} 
-                                                    target="_blank" 
+                                                <a
+                                                    href={transaction.hostedInvoiceUrl}
+                                                    target="_blank"
                                                     rel="noopener noreferrer"
                                                     className="inline-flex items-center text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 text-sm font-medium"
                                                 >
@@ -1689,8 +1682,8 @@ const Subscription = () => {
             </Dialog>
 
             {/* Template Selection Modal */}
-            <Dialog 
-                open={templateModalOpen} 
+            <Dialog
+                open={templateModalOpen}
                 onClose={handleTemplateModalClose}
                 maxWidth="md"
                 fullWidth
@@ -1703,8 +1696,8 @@ const Subscription = () => {
                         <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">
                             Select Required Templates
                         </h2>
-                        <IconButton 
-                            onClick={handleTemplateModalClose} 
+                        <IconButton
+                            onClick={handleTemplateModalClose}
                             className="!absolute !top-4 !right-4 !bg-purple-600 hover:!bg-purple-700 !text-white !w-8 !h-8"
                         >
                             <CloseIcon fontSize="small" />
@@ -1739,7 +1732,7 @@ const Subscription = () => {
                                     const currentState = templateStates[selectedTemplate.id] || 'KEEP';
                                     // Find the full template data from templatesData
                                     const fullTemplate = templatesData?.find(t => t.id === selectedTemplate.id);
-                                    
+
                                     return (
                                         <div key={selectedTemplate.id} className="flex items-center gap-4 p-4 border border-gray-200 dark:border-neutral-600 rounded-lg bg-blue-50 dark:bg-blue-900/20">
                                             <div className="flex-1">
@@ -1790,7 +1783,7 @@ const Subscription = () => {
                                     .map((template) => {
                                         const currentState = templateStates[template.id] || 'NONE';
                                         const isAdded = currentState === 'ADD';
-                                        
+
                                         return (
                                             <div key={template.id} className="flex items-center gap-4 p-4 border border-gray-200 dark:border-neutral-600 rounded-lg hover:bg-gray-50 dark:hover:bg-neutral-700">
                                                 <div className="flex-1">
@@ -1802,11 +1795,10 @@ const Subscription = () => {
                                                     </div>
                                                 </div>
                                                 <button
-                                                    className={`px-4 py-2 text-sm rounded font-medium transition-colors ${
-                                                        isAdded 
-                                                            ? 'bg-purple-600 text-white hover:bg-purple-700' 
-                                                            : 'bg-gray-200 dark:bg-neutral-600 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-neutral-500'
-                                                    }`}
+                                                    className={`px-4 py-2 text-sm rounded font-medium transition-colors ${isAdded
+                                                        ? 'bg-purple-600 text-white hover:bg-purple-700'
+                                                        : 'bg-gray-200 dark:bg-neutral-600 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-neutral-500'
+                                                        }`}
                                                     onClick={() => handleTemplateStateChange(template.id, isAdded ? 'NONE' : 'ADD')}
                                                 >
                                                     {isAdded ? 'Remove' : 'Add'}
@@ -1830,7 +1822,7 @@ const Subscription = () => {
                             ).length;
                             const requiredCount = plansCatalog?.find(p => p.key === currentPlanChange?.targetPlanKey)?.defaultTemplateLimit || 0;
                             const isValid = activeTemplateCount === requiredCount;
-                            
+
                             return (
                                 <div className={`${isValid ? 'text-green-600 dark:text-green-400' : 'text-orange-600 dark:text-orange-400'}`}>
                                     Active Templates: {activeTemplateCount} / {requiredCount} required
@@ -1839,24 +1831,23 @@ const Subscription = () => {
                         })()}
                     </div>
                     <div className="flex gap-3">
-                        <button 
+                        <button
                             className="px-4 py-2 text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-neutral-600 hover:bg-gray-200 dark:hover:bg-neutral-500 font-medium rounded-lg transition-colors"
                             onClick={handleTemplateModalClose}
                         >
                             Cancel
                         </button>
-                        <button 
-                            className={`py-2 px-6 font-semibold rounded-lg transition-all duration-200 ${
-                                (() => {
-                                    const activeTemplateCount = Object.values(templateStates).filter(
-                                        state => state === 'KEEP' || state === 'ADD'
-                                    ).length;
-                                    const requiredCount = plansCatalog?.find(p => p.key === currentPlanChange?.targetPlanKey)?.defaultTemplateLimit || 0;
-                                    return activeTemplateCount === requiredCount;
-                                })()
-                                    ? 'bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white transform hover:scale-105 shadow-lg'
-                                    : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                            }`}
+                        <button
+                            className={`py-2 px-6 font-semibold rounded-lg transition-all duration-200 ${(() => {
+                                const activeTemplateCount = Object.values(templateStates).filter(
+                                    state => state === 'KEEP' || state === 'ADD'
+                                ).length;
+                                const requiredCount = plansCatalog?.find(p => p.key === currentPlanChange?.targetPlanKey)?.defaultTemplateLimit || 0;
+                                return activeTemplateCount === requiredCount;
+                            })()
+                                ? 'bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white transform hover:scale-105 shadow-lg'
+                                : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                                }`}
                             onClick={handleTemplateConfirmation}
                             disabled={(() => {
                                 const activeTemplateCount = Object.values(templateStates).filter(
