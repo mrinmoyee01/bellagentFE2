@@ -245,7 +245,8 @@ const SubscriberDashboardPage = () => {
 										{value}
 										{!!percentage && (
 											<span className="perc">
-												<img src="/images/icons/arrow-up-right.svg" alt="" /> {percentage}%
+												<img src="/images/icons/arrow-up-right.svg" alt="" />
+												<span style={{ color: Number(percentage) > 0 ? 'green' : 'red' }}>{percentage} % </span>
 											</span>
 										)}
 									</h6>
