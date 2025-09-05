@@ -395,6 +395,26 @@ const Subscription = () => {
                                     </div>                                    
                                 </div>
 
+                                {/* =================== */}
+                                <div>
+                                    <div className="mb-4">
+                                        <span className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Full Name</span>
+                                        <div className="inline-flex items-center gap-2 text-gray-500 dark:text-gray-300 text-md">John Doe</div>
+                                    </div>
+                                    <div className="mb-4">
+                                        <span className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Email <span className="text-brand-600">*</span></span>
+                                        <div className="inline-flex items-center gap-2 text-gray-500 dark:text-gray-300 text-md">
+                                            <img src="/images/icons/email-icon.svg" alt="" className="w-5 h-auto"/>
+                                            <span>olivia@untitledui.com</span>
+                                        </div>
+                                    </div>
+                                    <span className="text-sm leading-[20px] text-black dark:text-white">Contact support to change your email address</span>
+                                    <div className="w-full mt-6">
+                                        <button className="py-2 px-4 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Change Password</button>
+                                    </div>
+
+                                </div>
+
                             </div>
 
 

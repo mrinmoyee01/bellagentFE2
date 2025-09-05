@@ -1,3 +1,5 @@
+import { Tooltip } from "@mui/material";
+
 type FlowRunPeriod = "hour" | "day" | "week";
 
 type AgentTotals = {
@@ -104,14 +106,14 @@ export default function AgentTotalsBar({
                                             />
                                         )}
                                         {/* tick label near Y-axis */}
-                                        <div className={"absolute left-0 text-[10px] text-gray-400 " + (tick === 0 ? "translate-y-full" : "-translate-y-1/2")}>{tick}</div>
+                                        <div className={"absolute -top-1.75 left-0 text-[10px] text-gray-400 dark:text-gray-100 " + (tick === 0 ? "-top-3" : "")}>{tick}</div>
                                     </div>
                                 );
                             })}
                         </div>
 
                         {/* Bars */}
-                        <div className="relative h-full flex items-end gap-6 left-5">
+                        <div className="relative h-full flex items-end gap-6 pl-5">
                             {visible.map((agent) => {
                                 const segments = buildSegments(agent);
                                 const total =
@@ -146,17 +148,19 @@ export default function AgentTotalsBar({
                     </div>
 
                     {/* X-axis labels */}
-                    <div className="mt-1 flex items-start gap-6">
+                    <div className="mt-1 flex items-start gap-6 pl-5">
                         {visible.map((agent) => (
-                            <div key={agent.id} className="w-16 text-[10px] text-gray-600 text-center truncate">
-                                {agent.name}
-                            </div>
+                            <Tooltip title={agent.name} placement="top" arrow>
+                                <div key={agent.id} className="w-16 text-[10px] text-gray-600 dark:text-gray-100 text-center truncate cursor-default">
+                                    {agent.name}
+                                </div>
+                            </Tooltip>
                         ))}
                     </div>
                 </div>
 
                 {/* Simple legend from visible segments */}
-                <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-gray-600">
+                <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-gray-600 dark:text-gray-100">
                     {Array.from(
                         new Map(
                             visible
