@@ -10,7 +10,15 @@ import {
 	Button,
 	TextField,
 	IconButton,
+	FormControlLabel,
+	Checkbox,
 } from "@mui/material";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
 import CloseIcon from "@mui/icons-material/Close";
 import { useDispatch } from "react-redux";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -44,6 +52,7 @@ import {
 	getDashboardBillingSuccessUrl,
 	getDashboardBillingCancelUrl,
 } from "@/configs/env";
+// import { Table } from "lucide-react";
 
 const Subscription = () => {
 	const navigate = useNavigate();
@@ -1167,7 +1176,7 @@ const Subscription = () => {
 											</h3>
 											<div className="flex flex-wrap mt-3 gap-3 pb-3 border-b-1 border-b-black/20 dark:border-b-gray-700 mb-3">
 												{!isCustom ? (
-													<span className="text-gray-900 dark:text-white text-[30px] lg:text-[36px] leading-[34px] lg:leading-[38px]">
+													<span className="text-gray-900 dark:text-white text-[24px] md:text-[30px] lg:text-[36px] leading-[30px] md:leading-[34px] lg:leading-[38px]">
 														Contact Sales{" "}
 														<small className="text-gray-500 dark:text-gray-300 text-[24px]">
 															/month
@@ -1424,21 +1433,18 @@ const Subscription = () => {
 				maxWidth="md"
 				fullWidth
 				PaperProps={{
-					className: "!bg-white dark:!bg-neutral-800 !rounded-2xl !shadow-2xl",
+					sx: {
+						width: "100%",
+						maxWidth: "800px",
+						borderRadius: "10px",
+					},
 				}}
 			>
-				<DialogTitle className="!p-0 !bg-white dark:!bg-neutral-800">
-					<div className="flex items-center justify-between p-6 pb-4 bg-white dark:bg-neutral-800">
-						<h2 className="text-2xl font-semibold text-gray-900 dark:text-white text-center w-full">
-							{upgradeFlowStep === "addons" ? "Step 3: Add Optional Services" : "Addon Services"}
-						</h2>
-						<IconButton
-							onClick={handleCloseAddonsModal}
-							className="!absolute !top-4 !right-4 !bg-purple-600 hover:!bg-purple-700 !text-white !w-8 !h-8"
-						>
-							<CloseIcon fontSize="small" />
-						</IconButton>
-					</div>
+				<DialogTitle className="with-close">
+					{upgradeFlowStep === "addons" ? "Step 3: Add Optional Services" : "Addon Services"}
+					<IconButton aria-label="close" onClick={handleCloseAddonsModal} className="absolute top-0 right-0">
+						<CloseIcon />
+					</IconButton>
 				</DialogTitle>
 				<DialogContent className="!p-6 !pt-0 !bg-white dark:!bg-neutral-800">
 					{upgradeFlowStep === "addons" && (
@@ -1556,167 +1562,176 @@ const Subscription = () => {
 							)}
 
 							{addonsCatalog && addonsCatalog.length > 0 ? (
-								<div>
-									{/* Header */}
-									<div className="bg-gradient-to-r from-purple-600 to-purple-700 rounded-t-lg px-6 py-4 grid grid-cols-3 gap-4">
-										<div className="text-white font-semibold text-lg">Add-On</div>
-										<div className="text-white font-semibold text-lg text-center">Quantity</div>
-										<div className="text-white font-semibold text-lg text-right">Price</div>
-									</div>
+								<TableContainer>
+									<Table>
+										<TableHead>
+											<TableRow>
+												<TableCell>Add-On</TableCell>
+												<TableCell>Quantity</TableCell>
+												<TableCell>Price</TableCell>
+											</TableRow>
+										</TableHead>
+										<TableBody>
+											{(() => {
+												const eligibleAddons = Array.from(addonsCatalog)
+													.filter(
+														(addon) =>
+															!planDetails?.eligibleAddonKeys ||
+															planDetails.eligibleAddonKeys.includes(addon.key)
+													)
+													.sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
 
-									{/* Addon Rows */}
-									<div className="border border-gray-200 dark:border-neutral-600 border-t-0 rounded-b-lg bg-white dark:bg-neutral-700">
-										{(() => {
-											const eligibleAddons = Array.from(addonsCatalog)
-												.filter(
-													(addon) =>
-														!planDetails?.eligibleAddonKeys ||
-														planDetails.eligibleAddonKeys.includes(addon.key)
-												)
-												.sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+												return eligibleAddons.map((addon, index) => {
+													const getPrice = () => {
+														if (addon.key === "additional_user_seat")
+															return "$24.00/user/month";
+														if (addon.key === "agent_template")
+															return "$58.50 Per template";
+														if (addon.key === "credit_pack_10k") return "$72.00/month";
+														if (addon.key === "view_logs_addon") return "$19.00/month";
+														return "Contact Sales";
+													};
 
-											return eligibleAddons.map((addon, index) => {
-												const getPrice = () => {
-													if (addon.key === "additional_user_seat")
-														return "$24.00/user/month";
-													if (addon.key === "agent_template") return "$58.50 Per template";
-													if (addon.key === "credit_pack_10k") return "$72.00/month";
-													if (addon.key === "view_logs_addon") return "$19.00/month";
-													return "Contact Sales";
-												};
+													const getDisplayName = () => {
+														if (addon.key === "credit_pack_10k")
+															return "Credit Pack (10,000 credits)";
+														return addon.name;
+													};
 
-												const getDisplayName = () => {
-													if (addon.key === "credit_pack_10k")
-														return "Credit Pack (10,000 credits)";
-													return addon.name;
-												};
+													const isPurchased = isAddonPurchased(addon.key);
+													const restrictions = getAddonQuantityRestrictions(addon.key);
+													const isViewLogsAndPurchased =
+														addon.key === "view_logs_addon" && isPurchased;
 
-												const isPurchased = isAddonPurchased(addon.key);
-												const restrictions = getAddonQuantityRestrictions(addon.key);
-												const isViewLogsAndPurchased =
-													addon.key === "view_logs_addon" && isPurchased;
-
-												return (
-													<div
-														key={addon.id}
-														className={`px-6 py-4 grid grid-cols-3 gap-4 items-center ${
-															index !== eligibleAddons.length - 1
-																? "border-b border-gray-200 dark:border-neutral-600"
-																: ""
-														} ${isViewLogsAndPurchased ? "bg-gray-50 dark:bg-neutral-750 opacity-75" : ""}`}
-													>
-														{/* Add-On Column */}
-														<div className="flex items-center gap-3">
-															{isViewLogsAndPurchased ? (
-																<div className="flex items-center gap-3">
-																	<div className="w-5 h-5 bg-green-500 rounded flex items-center justify-center">
-																		<svg
-																			className="w-3 h-3 text-white"
-																			fill="none"
-																			stroke="currentColor"
-																			viewBox="0 0 24 24"
-																		>
-																			<path
-																				strokeLinecap="round"
-																				strokeLinejoin="round"
-																				strokeWidth="2"
-																				d="M5 13l4 4L19 7"
-																			></path>
-																		</svg>
-																	</div>
-																	<span className="text-gray-700 dark:text-neutral-200 font-medium">
-																		{getDisplayName()}
-																	</span>
-																	<span className="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 text-xs font-semibold rounded-full">
-																		Already Purchased
-																	</span>
-																</div>
-															) : (
-																<>
-																	<input
-																		type="checkbox"
-																		className="w-5 h-5 text-purple-600 bg-gray-100 dark:bg-neutral-600 border-gray-300 dark:border-neutral-500 rounded focus:ring-purple-500 focus:ring-2"
-																		checked={
-																			selectedAddons[addon.key]?.selected || false
-																		}
-																		onChange={(e) =>
-																			handleAddonChange(
-																				addon.key,
-																				"selected",
-																				e.target.checked
-																			)
-																		}
-																	/>
-																	<span className="text-gray-700 dark:text-neutral-200 font-medium">
-																		{getDisplayName()}
-																	</span>
-																	{isPurchased && addon.key !== "view_logs_addon" && (
-																		<span className="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs font-semibold rounded-full">
-																			Add More
+													return (
+														<TableRow
+															key={addon.id}
+															className={`${
+																index !== eligibleAddons.length - 1
+																	? "border-b border-gray-200 dark:border-neutral-600"
+																	: ""
+															} ${isViewLogsAndPurchased ? "bg-gray-50 dark:bg-neutral-750 opacity-75" : ""}`}
+														>
+															{/* Add-On Column */}
+															<TableCell>
+																{isViewLogsAndPurchased ? (
+																	<div className="flex items-center gap-3">
+																		<div className="w-5 h-5 bg-green-500 rounded flex items-center justify-center">
+																			<svg
+																				className="w-3 h-3 text-white"
+																				fill="none"
+																				stroke="currentColor"
+																				viewBox="0 0 24 24"
+																			>
+																				<path
+																					strokeLinecap="round"
+																					strokeLinejoin="round"
+																					strokeWidth="2"
+																					d="M5 13l4 4L19 7"
+																				></path>
+																			</svg>
+																		</div>
+																		<span className="text-gray-700 dark:text-neutral-200 font-medium">
+																			{getDisplayName()}
 																		</span>
-																	)}
-																	{addon.key === "view_logs_addon" &&
-																		!isPurchased && (
-																			<span className="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs font-semibold rounded-full">
-																				Max: {restrictions.maxQuantity}
-																			</span>
-																		)}
-																</>
-															)}
-														</div>
+																		<span className="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 text-xs font-semibold rounded-full">
+																			Already Purchased
+																		</span>
+																	</div>
+																) : (
+																	<>
+																		<FormControlLabel
+																			control={
+																				<Checkbox
+																					checked={
+																						selectedAddons[addon.key]
+																							?.selected || false
+																					}
+																					onChange={(e) =>
+																						handleAddonChange(
+																							addon.key,
+																							"selected",
+																							e.target.checked
+																						)
+																					}
+																				/>
+																			}
+																			label={getDisplayName()}
+																			className="whitespace-nowrap"
+																		/>
+																		{isPurchased &&
+																			addon.key !== "view_logs_addon" && (
+																				<span className="px-2 py-1 bg-brand-100 dark:bg-brand-900 text-brand-800 dark:text-brand-200 text-xs font-semibold rounded-full">
+																					Add More
+																				</span>
+																			)}
+																		{addon.key === "view_logs_addon" &&
+																			!isPurchased && (
+																				<span className="px-2 py-1 bg-brand-100 dark:bg-brand-900 text-brand-800 dark:text-brand-200 text-xs font-semibold rounded-full">
+																					Max: {restrictions.maxQuantity}
+																				</span>
+																			)}
+																	</>
+																)}
+															</TableCell>
 
-														{/* Quantity Column */}
-														<div className="flex justify-center">
-															{isViewLogsAndPurchased ? (
-																<div className="w-16 px-3 py-2 bg-gray-100 dark:bg-neutral-600 text-gray-500 dark:text-neutral-400 rounded-md text-center font-medium">
-																	-
-																</div>
-															) : (
-																<input
-																	type="number"
-																	className="w-16 px-3 py-2 border border-gray-300 dark:border-neutral-500 bg-white dark:bg-neutral-600 text-gray-900 dark:text-white rounded-md text-center focus:ring-2 focus:ring-purple-500 focus:border-purple-500 disabled:opacity-50"
-																	value={selectedAddons[addon.key]?.quantity || 0}
-																	min="0"
-																	max={
-																		addon.key === "view_logs_addon" && !isPurchased
-																			? restrictions.maxQuantity
-																			: 999
-																	}
-																	disabled={!selectedAddons[addon.key]?.selected}
-																	onChange={(e) => {
-																		const value = parseInt(e.target.value) || 0;
-																		const maxValue =
+															{/* Quantity Column */}
+															<TableCell className="!align-middle">
+																{isViewLogsAndPurchased ? (
+																	<div className="w-16 px-3 py-2 bg-gray-100 dark:bg-neutral-600 text-gray-500 dark:text-neutral-400 rounded-md text-center font-medium">
+																		-
+																	</div>
+																) : (
+																	<input
+																		type="number"
+																		className="w-16 h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-center disabled:opacity-50"
+																		value={selectedAddons[addon.key]?.quantity || 0}
+																		min="0"
+																		max={
 																			addon.key === "view_logs_addon" &&
 																			!isPurchased
 																				? restrictions.maxQuantity
-																				: 999;
-																		const clampedValue = Math.min(value, maxValue);
-																		handleAddonChange(
-																			addon.key,
-																			"quantity",
-																			clampedValue
-																		);
-																	}}
-																/>
-															)}
-														</div>
+																				: 999
+																		}
+																		disabled={!selectedAddons[addon.key]?.selected}
+																		onChange={(e) => {
+																			const value = parseInt(e.target.value) || 0;
+																			const maxValue =
+																				addon.key === "view_logs_addon" &&
+																				!isPurchased
+																					? restrictions.maxQuantity
+																					: 999;
+																			const clampedValue = Math.min(
+																				value,
+																				maxValue
+																			);
+																			handleAddonChange(
+																				addon.key,
+																				"quantity",
+																				clampedValue
+																			);
+																		}}
+																	/>
+																)}
+															</TableCell>
 
-														{/* Price Column */}
-														<div className="text-right text-gray-700 dark:text-neutral-200 font-medium">
-															{isViewLogsAndPurchased ? (
-																<span className="text-green-600 dark:text-green-400 font-semibold">
-																	✓ Owned
-																</span>
-															) : (
-																getPrice()
-															)}
-														</div>
-													</div>
-												);
-											});
-										})()}
-									</div>
-								</div>
+															{/* Price Column */}
+															<TableCell className="!align-middle">
+																{isViewLogsAndPurchased ? (
+																	<span className="text-green-600 dark:text-green-400 font-semibold">
+																		✓ Owned
+																	</span>
+																) : (
+																	getPrice()
+																)}
+															</TableCell>
+														</TableRow>
+													);
+												});
+											})()}
+										</TableBody>
+									</Table>
+								</TableContainer>
 							) : (
 								<div className="text-center py-8">
 									<div className="text-gray-500 dark:text-neutral-400">
@@ -1748,7 +1763,7 @@ const Subscription = () => {
 						</div>
 					) : (
 						<button
-							className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 dark:from-purple-500 dark:to-purple-600 dark:hover:from-purple-600 dark:hover:to-purple-700 text-white font-semibold py-3 px-12 rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg"
+							className="w-full max-w-73 py-2 px-4 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
 							onClick={handlePurchaseAddons}
 						>
 							{isPurchasing ? "Processing..." : "Buy Now"}

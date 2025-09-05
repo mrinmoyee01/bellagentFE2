@@ -744,6 +744,12 @@ html.light {
 	}
 	.MuiDialogTitle-root {
 		@apply text-gray-900 dark:text-white text-lg font-semibold text-center px-4 md:px-6;
+		&.with-close {
+			@apply !pr-12 relative text-left;
+			.MuiButtonBase-root {
+				@apply absolute top-2 right-2;
+			}
+		}
 	}
 	.MuiPaper-root {
 		@apply m-4 md:m-8;

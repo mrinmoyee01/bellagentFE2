@@ -119,57 +119,49 @@ const AiAgentRunNodesCards3: React.FC = () => {
 						</div>
 					</div>
 				</div>
-				<Stack
-					direction={{ xs: "column", md: "row" }}
-					spacing={2}
-					alignItems={{ md: "center" }}
-					justifyContent="space-between"
-					sx={{ mb: 3 }}
-				>
-					<Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} alignItems="center">
-						<div className="w-1/2 lg:w-full lg:flex-1 p-2">
-							<DatePicker
-								label="Start"
-								value={start}
-								onChange={setStart}
-								slotProps={{ textField: { size: "small" } }}
-								className="w-full"
-							/>
-						</div>
-						<div className="w-1/2 lg:w-full lg:flex-1 p-2">
-							<DatePicker
-								label="End"
-								value={end}
-								onChange={setEnd}
-								slotProps={{ textField: { size: "small" } }}
-								className="w-full"
-							/>
-						</div>
-						<div className="w-1/2 lg:w-full lg:flex-1 p-2">
-							<FormControl size="small" className="w-full">
-								<InputLabel id="node-sort-by-label">Sort</InputLabel>
-								<Select
-									labelId="node-sort-by-label"
-									label="Sort"
-									value={sortOrder}
-									onChange={(e) => setSortOrder(e.target.value as any)}
-								>
-									<MenuItem value="DESC">Newest</MenuItem>
-									<MenuItem value="ASC">Oldest</MenuItem>
-								</Select>
-							</FormControl>
-						</div>
-						<div className="p-2">
-							<button
-								onClick={onApply}
-								disabled={rangeInvalid}
-								className="py-2 px-3 min-h-11 min-w-25 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
+				<div className="flex flex-wrapflex flex-wrap -mx-2 py-4">
+					<div className="w-1/2 lg:w-full lg:flex-1 p-2">
+						<DatePicker
+							label="Start"
+							value={start}
+							onChange={setStart}
+							slotProps={{ textField: { size: "small" } }}
+							className="w-full"
+						/>
+					</div>
+					<div className="w-1/2 lg:w-full lg:flex-1 p-2">
+						<DatePicker
+							label="End"
+							value={end}
+							onChange={setEnd}
+							slotProps={{ textField: { size: "small" } }}
+							className="w-full"
+						/>
+					</div>
+					<div className="w-1/2 lg:w-full lg:flex-1 p-2">
+						<FormControl size="small" className="w-full">
+							<InputLabel id="node-sort-by-label">Sort</InputLabel>
+							<Select
+								labelId="node-sort-by-label"
+								label="Sort"
+								value={sortOrder}
+								onChange={(e) => setSortOrder(e.target.value as any)}
 							>
-								Apply
-							</button>
-						</div>
-					</Stack>
-				</Stack>
+								<MenuItem value="DESC">Newest</MenuItem>
+								<MenuItem value="ASC">Oldest</MenuItem>
+							</Select>
+						</FormControl>
+					</div>
+					<div className="p-2">
+						<button
+							onClick={onApply}
+							disabled={rangeInvalid}
+							className="py-2 px-3 min-h-11 min-w-25 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
+						>
+							Apply
+						</button>
+					</div>
+				</div>
 			</LocalizationProvider>
 
 			{/* Empty state */}
