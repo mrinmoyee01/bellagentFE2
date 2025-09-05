@@ -1,6 +1,6 @@
 import { Outlet } from "react-router-dom";
 
-import {PageTransition} from "@/components/PageTransition.tsx";
+import { PageTransition } from "@/components/PageTransition.tsx";
 
 /**
  * AuthOutlet Layout:
@@ -8,9 +8,9 @@ import {PageTransition} from "@/components/PageTransition.tsx";
  * - Ensures the theme and branding consistency.
  */
 export const DashboardMainOutlet = () => {
-    return (
-            <PageTransition>
-                <Outlet />
-            </PageTransition>
-    );
+	return (
+		<PageTransition>
+			<Outlet />
+		</PageTransition>
+	);
 };

@@ -5,11 +5,11 @@ import { Providers } from "@/Providers";
 import GlobalProgressBar from "@/components/GlobalProgressBar";
 
 const App = () => (
-    <Providers>
-        <GlobalProgressBar />
-        <AppRoutes />
-        <ToastContainer style={{ zIndex: 10001 }} />
-    </Providers>
+	<Providers>
+		<GlobalProgressBar />
+		<AppRoutes />
+		<ToastContainer style={{ zIndex: 10001 }} />
+	</Providers>
 );
 
 export default App;

@@ -7,35 +7,35 @@ It uses **Vite 6**, **React 19**, **TypeScript 5**, **Tailwind CSS 4**, **Materi
 
 ## Table of Contents
 
--   [Features](#features)
--   [Tech Stack](#tech-stack)
--   [Project Structure](#project-structure)
--   [Getting Started](#getting-started)
-    -   [Prerequisites](#prerequisites)
-    -   [Installation](#installation)
-    -   [Environment Variables](#environment-variables)
-    -   [Run & Build](#run--build)
--   [Routing & App Shell](#routing--app-shell)
--   [State & Data Layer](#state--data-layer)
--   [Authentication](#authentication)
--   [UI & Styling](#ui--styling)
--   [CI/CD (Staging)](#cicd-staging)
--   [Coding Standards](#coding-standards)
--   [Contributing](#contributing)
--   [License](#license)
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+    - [Prerequisites](#prerequisites)
+    - [Installation](#installation)
+    - [Environment Variables](#environment-variables)
+    - [Run & Build](#run--build)
+- [Routing & App Shell](#routing--app-shell)
+- [State & Data Layer](#state--data-layer)
+- [Authentication](#authentication)
+- [UI & Styling](#ui--styling)
+- [CI/CD (Staging)](#cicd-staging)
+- [Coding Standards](#coding-standards)
+- [Contributing](#contributing)
+- [License](#license)
 
 ---
 
 ## Features
 
--   **Authentication** (login, signup, reset password, profile) with typed endpoints and token handling.
--   **Role & Permission** driven navigation, route guards and element-level gates.
--   **Audit Logs** with advanced filtering, debounce search, pagination, modal details.
--   **Content Modules**: Blog & FAQ management.
--   **Subscriber Console**: Plans, subscriptions, usage, and addon management.
--   **AI Agents & Workflows**: Pages and components to initialize, configure, deploy, and inspect runs.
--   **Integrations**: Integration App SDK and provider wiring (e.g., Gmail connector).
--   **Help Center**: FAQ/Help pages and in-app chat pattern.
+- **Authentication** (login, signup, reset password, profile) with typed endpoints and token handling.
+- **Role & Permission** driven navigation, route guards and element-level gates.
+- **Audit Logs** with advanced filtering, debounce search, pagination, modal details.
+- **Content Modules**: Blog & FAQ management.
+- **Subscriber Console**: Plans, subscriptions, usage, and addon management.
+- **AI Agents & Workflows**: Pages and components to initialize, configure, deploy, and inspect runs.
+- **Integrations**: Integration App SDK and provider wiring (e.g., Gmail connector).
+- **Help Center**: FAQ/Help pages and in-app chat pattern.
 
 > Endpoint constants and modules are organized under `src/configs/endpoints.ts` and consumed by RTK Query slices.
 
@@ -43,13 +43,13 @@ It uses **Vite 6**, **React 19**, **TypeScript 5**, **Tailwind CSS 4**, **Materi
 
 ## Tech Stack
 
--   **Core:** React 19, React Router 7, TypeScript 5, Vite 6
--   **Styling:** Tailwind CSS 4, Material UI 7, Framer Motion
--   **State:** Redux Toolkit 2 + RTK Query, redux-persist
--   **Forms & Validation:** react-hook-form, zod
--   **Data/Utils:** dayjs, lodash, jwt-decode
--   **Integrations:** @supabase/supabase-js, @integration-app/\*
--   **UI Utils:** lucide-react icons, react-toastify
+- **Core:** React 19, React Router 7, TypeScript 5, Vite 6
+- **Styling:** Tailwind CSS 4, Material UI 7, Framer Motion
+- **State:** Redux Toolkit 2 + RTK Query, redux-persist
+- **Forms & Validation:** react-hook-form, zod
+- **Data/Utils:** dayjs, lodash, jwt-decode
+- **Integrations:** @supabase/supabase-js, @integration-app/\*
+- **UI Utils:** lucide-react icons, react-toastify
 
 > Versions are pinned in `package.json` for deterministic builds.
 
@@ -75,11 +75,11 @@ src/
 
 **Notable entry points**
 
--   `src/main.tsx` — app bootstrap
--   `src/App.tsx` — route composition
--   `src/store/slices/apiSlice.ts` — shared API layer (base URLs from env)
--   `src/configs/env.ts` — runtime configuration via `VITE_*` variables
--   `vite.config.ts` — Vite plugins, alias `@ → ./src`, build tuning
+- `src/main.tsx` — app bootstrap
+- `src/App.tsx` — route composition
+- `src/store/slices/apiSlice.ts` — shared API layer (base URLs from env)
+- `src/configs/env.ts` — runtime configuration via `VITE_*` variables
+- `vite.config.ts` — Vite plugins, alias `@ → ./src`, build tuning
 
 ---
 
@@ -87,8 +87,8 @@ src/
 
 ### Prerequisites
 
--   **Node.js 20.x** (LTS)
--   **npm** (comes with Node)
+- **Node.js 20.x** (LTS)
+- **npm** (comes with Node)
 
 > The CI uses Node **20**; use the same locally for parity.
 
@@ -146,48 +146,48 @@ npm run lint:fix
 
 **Notes**
 
--   SPA routing is handled by React Router; rewrite rules ensure all paths serve `index.html` in production.
--   Use `npm ci` in CI environments for reproducible installs.
+- SPA routing is handled by React Router; rewrite rules ensure all paths serve `index.html` in production.
+- Use `npm ci` in CI environments for reproducible installs.
 
 ---
 
 ## Routing & App Shell
 
--   **Alias:** Import with `@/…` mapped to `./src`.
--   **Rewrites:** Production rewrites send all requests to `/index.html` for SPA routing (also compatible with Vercel).
--   **Layouts & Outlets:** Auth and Dashboard shells live under `src/routes/outlets` and `src/components/layouts/*`.
+- **Alias:** Import with `@/…` mapped to `./src`.
+- **Rewrites:** Production rewrites send all requests to `/index.html` for SPA routing (also compatible with Vercel).
+- **Layouts & Outlets:** Auth and Dashboard shells live under `src/routes/outlets` and `src/components/layouts/*`.
 
 ---
 
 ## State & Data Layer
 
--   **RTK Query** exposes two API slices:
-    -   `apiSlice` → application API (`API_BASE_URL`)
-    -   `aiApiSlice` → AI API (`AI_BASE_URL`)
--   **Base Query Wrapper** injects the `Authorization: Bearer <token>` header and shows toasts on error.
--   **Auth Slice** persists user + token; a 401 on `/auth/me` triggers a safe logout & cache clear.
+- **RTK Query** exposes two API slices:
+    - `apiSlice` → application API (`API_BASE_URL`)
+    - `aiApiSlice` → AI API (`AI_BASE_URL`)
+- **Base Query Wrapper** injects the `Authorization: Bearer <token>` header and shows toasts on error.
+- **Auth Slice** persists user + token; a 401 on `/auth/me` triggers a safe logout & cache clear.
 
 ---
 
 ## Authentication
 
--   Token is stored in Redux state and mirrored to `localStorage` under the key `bellagent_token` as fallback for header injection.
--   Auth endpoints are typed and grouped under `API_AUTH_PATHS` (login, signup, forgot/reset password, profile).
+- Token is stored in Redux state and mirrored to `localStorage` under the key `bellagent_token` as fallback for header injection.
+- Auth endpoints are typed and grouped under `API_AUTH_PATHS` (login, signup, forgot/reset password, profile).
 
 ---
 
 ## UI & Styling
 
--   **Tailwind CSS 4** via official Vite plugin for utility-first styling.
--   **Material UI 7** components for data tables, dialogs, inputs, and feedback.
--   **Framer Motion** for subtle motion.
--   **React Toastify** for non-blocking alerts.
+- **Tailwind CSS 4** via official Vite plugin for utility-first styling.
+- **Material UI 7** components for data tables, dialogs, inputs, and feedback.
+- **Framer Motion** for subtle motion.
+- **React Toastify** for non-blocking alerts.
 
 ---
 
 ## CI/CD (Staging)
 
--   **GitHub Actions** pipeline on the `staging` branch:
+- **GitHub Actions** pipeline on the `staging` branch:
     1. **ESLint check** and **security scan**
     2. Create `.env` from repository **Variables/Secrets**
     3. **Build** with Node 20
@@ -199,9 +199,9 @@ npm run lint:fix
 
 ## Coding Standards
 
--   **ESLint** with React, TS, security and import-order rules.
--   Strict TS config and modern bundler options.
--   Keep features modular: endpoints in `configs`, store logic in `store`, pages in `pages`, and reusable UI in `components`.
+- **ESLint** with React, TS, security and import-order rules.
+- Strict TS config and modern bundler options.
+- Keep features modular: endpoints in `configs`, store logic in `store`, pages in `pages`, and reusable UI in `components`.
 
 ---
 

@@ -10,8 +10,8 @@ import { cookieStorage } from "@/store/cookieStorage.ts";
 export type FetchArgsWithSkipToast = FetchArgs & { skipToast?: boolean };
 
 interface FactoryOptions {
-  baseUrl: string;
-  logUserOutOn401?: boolean;
+	baseUrl: string;
+	logUserOutOn401?: boolean;
 }
 
 /** Concurrency guard for refresh */
@@ -23,37 +23,37 @@ let refreshPromise: Promise<string | null> | null = null;
  * Returns new access token or null if refresh not possible.
  */
 async function refreshTokens(baseUrl: string, api: BaseQueryApi) {
-  if (isRefreshing) return refreshPromise!;
-  const rt = localStorage.getItem("bellagent_refresh_token");
-  if (!rt) return null;
+	if (isRefreshing) return refreshPromise!;
+	const rt = localStorage.getItem("bellagent_refresh_token");
+	if (!rt) return null;
 
-  isRefreshing = true;
-  refreshPromise = fetch(`${baseUrl}auth/refresh`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-refresh-token": rt },
-    body: JSON.stringify({ refreshToken: rt }),
-  })
-    .then((r) => r.json())
-    .then((json) => {
-      if (!json?.success) throw new Error(json?.message || "Refresh failed");
-      const { accessToken, refreshToken, user } = json.data || {};
-      if (accessToken) {
-        localStorage.setItem("bellagent_token", accessToken);
-        // If backend rotates refresh tokens, persist the latest one
-        if (refreshToken) localStorage.setItem("bellagent_refresh_token", refreshToken);
+	isRefreshing = true;
+	refreshPromise = fetch(`${baseUrl}auth/refresh`, {
+		method: "POST",
+		headers: { "Content-Type": "application/json", "x-refresh-token": rt },
+		body: JSON.stringify({ refreshToken: rt }),
+	})
+		.then((r) => r.json())
+		.then((json) => {
+			if (!json?.success) throw new Error(json?.message || "Refresh failed");
+			const { accessToken, refreshToken, user } = json.data || {};
+			if (accessToken) {
+				localStorage.setItem("bellagent_token", accessToken);
+				// If backend rotates refresh tokens, persist the latest one
+				if (refreshToken) localStorage.setItem("bellagent_refresh_token", refreshToken);
 
-        const currentUser = user || JSON.parse(localStorage.getItem("bellagent_user") || "null");
-        api.dispatch(setUser({ user: currentUser, token: accessToken }));
-        return accessToken as string;
-      }
-      return null;
-    })
-    .finally(() => {
-      isRefreshing = false;
-      refreshPromise = null;
-    });
+				const currentUser = user || JSON.parse(localStorage.getItem("bellagent_user") || "null");
+				api.dispatch(setUser({ user: currentUser, token: accessToken }));
+				return accessToken as string;
+			}
+			return null;
+		})
+		.finally(() => {
+			isRefreshing = false;
+			refreshPromise = null;
+		});
 
-  return refreshPromise;
+	return refreshPromise;
 }
 
 /**
@@ -66,187 +66,185 @@ async function refreshTokens(baseUrl: string, api: BaseQueryApi) {
  * - Trial/profile validations for subscription operations
  */
 export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: FactoryOptions) {
-  const rawBase = fetchBaseQuery({
-    baseUrl,
-    prepareHeaders: (headers, { getState }) => {
-      const state: any = getState();
-      const token = state?.auth?.token || localStorage.getItem("bellagent_token");
-      if (token) headers.set("Authorization", `Bearer ${token}`);
+	const rawBase = fetchBaseQuery({
+		baseUrl,
+		prepareHeaders: (headers, { getState }) => {
+			const state: any = getState();
+			const token = state?.auth?.token || localStorage.getItem("bellagent_token");
+			if (token) headers.set("Authorization", `Bearer ${token}`);
 
-      // If you decide to also send refresh token per-request:
-      // const rt = localStorage.getItem("bellagent_refresh_token");
-      // if (rt) headers.set("x-refresh-token", rt);
+			// If you decide to also send refresh token per-request:
+			// const rt = localStorage.getItem("bellagent_refresh_token");
+			// if (rt) headers.set("x-refresh-token", rt);
 
-      return headers;
-    },
-  });
+			return headers;
+		},
+	});
 
-  return async (
-    args: string | FetchArgsWithSkipToast,
-    api: BaseQueryApi,
-    extraOptions: object
-  ) => {
-    // Extract skipToast and normalize args
-    let skipToast = false;
-    let realArgs: string | FetchArgs = args as any;
+	return async (args: string | FetchArgsWithSkipToast, api: BaseQueryApi, extraOptions: object) => {
+		// Extract skipToast and normalize args
+		let skipToast = false;
+		let realArgs: string | FetchArgs = args as any;
 
-    if (typeof args === "object" && "skipToast" in args) {
-      const { skipToast: _skipToast, ...rest } = args as FetchArgsWithSkipToast;
-      skipToast = _skipToast ?? false;
-      realArgs = rest;
-    }
+		if (typeof args === "object" && "skipToast" in args) {
+			const { skipToast: _skipToast, ...rest } = args as FetchArgsWithSkipToast;
+			skipToast = _skipToast ?? false;
+			realArgs = rest;
+		}
 
-    // Derive url & method for preflight checks
-    const derivedUrl =
-      typeof realArgs === "string" ? realArgs : (realArgs as FetchArgs)?.url ?? "";
-    const derivedMethod =
-      typeof realArgs === "string"
-        ? "GET"
-        : ((realArgs as FetchArgs)?.method ?? "GET").toUpperCase();
+		// Derive url & method for preflight checks
+		const derivedUrl = typeof realArgs === "string" ? realArgs : ((realArgs as FetchArgs)?.url ?? "");
+		const derivedMethod =
+			typeof realArgs === "string" ? "GET" : ((realArgs as FetchArgs)?.method ?? "GET").toUpperCase();
 
-    // -------------------------------
-    // Subscription preflight guards
-    // -------------------------------
+		// -------------------------------
+		// Subscription preflight guards
+		// -------------------------------
 
-    // 1) Add-on purchase during trial requires completed profile (only for subscribers)
-    if (derivedUrl === "/subscription/subscriber/addons/purchase" && derivedMethod === "POST") {
-      const state = api.getState() as any;
-      const user = state?.auth?.user;
-      const subscription = state?.api?.queries?.['getCurrentSubscription(undefined)']?.data;
+		// 1) Add-on purchase during trial requires completed profile (only for subscribers)
+		if (derivedUrl === "/subscription/subscriber/addons/purchase" && derivedMethod === "POST") {
+			const state = api.getState() as any;
+			const user = state?.auth?.user;
+			const subscription = state?.api?.queries?.["getCurrentSubscription(undefined)"]?.data;
 
-      if (subscription?.subscription?.status === "trialing" && user?.role === 'subscriber' && user?.hasProfile === false) {
-        return {
-          error: {
-            status: 403,
-            data: {
-              message:
-                "Please complete your profile before purchasing add-ons during the trial period.",
-              success: false,
-            },
-          },
-        };
-      }
-    }
+			if (
+				subscription?.subscription?.status === "trialing" &&
+				user?.role === "subscriber" &&
+				user?.hasProfile === false
+			) {
+				return {
+					error: {
+						status: 403,
+						data: {
+							message: "Please complete your profile before purchasing add-ons during the trial period.",
+							success: false,
+						},
+					},
+				};
+			}
+		}
 
-    // 2) Trial plan creation requires completed profile (when subscription is null, only for subscribers)
-    if (derivedUrl === "/subscription/checkout/resolve" && derivedMethod === "POST") {
-      const state = api.getState() as any;
-      const user = state?.auth?.user;
+		// 2) Trial plan creation requires completed profile (when subscription is null, only for subscribers)
+		if (derivedUrl === "/subscription/checkout/resolve" && derivedMethod === "POST") {
+			const state = api.getState() as any;
+			const user = state?.auth?.user;
 
-      if (user?.role === 'subscriber' && user?.hasProfile === false) {
-        return {
-          error: {
-            status: 403,
-            data: {
-              message: "Please complete your profile before starting a trial plan.",
-              success: false,
-            },
-          },
-        };
-      }
-    }
+			if (user?.role === "subscriber" && user?.hasProfile === false) {
+				return {
+					error: {
+						status: 403,
+						data: {
+							message: "Please complete your profile before starting a trial plan.",
+							success: false,
+						},
+					},
+				};
+			}
+		}
 
-    // 3) Plan change during trial requires completed profile (only for subscribers)
-    if (derivedUrl === "/subscription/subscriber/plan/change" && derivedMethod === "POST") {
-      const state = api.getState() as any;
-      const user = state?.auth?.user;
-      const subscription = state?.api?.queries?.['getCurrentSubscription(undefined)']?.data;
+		// 3) Plan change during trial requires completed profile (only for subscribers)
+		if (derivedUrl === "/subscription/subscriber/plan/change" && derivedMethod === "POST") {
+			const state = api.getState() as any;
+			const user = state?.auth?.user;
+			const subscription = state?.api?.queries?.["getCurrentSubscription(undefined)"]?.data;
 
-      if (subscription?.subscription?.status === "trialing" && user?.role === 'subscriber' && user?.hasProfile === false) {
-        return {
-          error: {
-            status: 403,
-            data: {
-              message:
-                "Please complete your profile before changing plans during the trial period.",
-              success: false,
-            },
-          },
-        };
-      }
-    }
+			if (
+				subscription?.subscription?.status === "trialing" &&
+				user?.role === "subscriber" &&
+				user?.hasProfile === false
+			) {
+				return {
+					error: {
+						status: 403,
+						data: {
+							message: "Please complete your profile before changing plans during the trial period.",
+							success: false,
+						},
+					},
+				};
+			}
+		}
 
-    // Perform request
-    const res = await rawBase(realArgs as any, api, extraOptions);
+		// Perform request
+		const res = await rawBase(realArgs as any, api, extraOptions);
 
-    // -------------------------------
-    // Error handling + refresh retry
-    // -------------------------------
-    if ("error" in res) {
-      const err = res.error as FetchBaseQueryError & { data?: any };
-      const status = (err as any)?.status;
-      const code = (err as any)?.data?.status; // e.g. 'TOKEN_EXPIRED'
+		// -------------------------------
+		// Error handling + refresh retry
+		// -------------------------------
+		if ("error" in res) {
+			const err = res.error as FetchBaseQueryError & { data?: any };
+			const status = (err as any)?.status;
+			const code = (err as any)?.data?.status; // e.g. 'TOKEN_EXPIRED'
 
-      if (status === 401 || code === "TOKEN_EXPIRED") {
-        try {
-          const newToken = await refreshTokens(baseUrl, api);
-          if (newToken) {
-            // Retry original request with fresh token
-            return await rawBase(realArgs as any, api, extraOptions);
-          }
-        } catch {
-          // fall through to normal error handling
-        }
-      }
+			if (status === 401 || code === "TOKEN_EXPIRED") {
+				try {
+					const newToken = await refreshTokens(baseUrl, api);
+					if (newToken) {
+						// Retry original request with fresh token
+						return await rawBase(realArgs as any, api, extraOptions);
+					}
+				} catch {
+					// fall through to normal error handling
+				}
+			}
 
-      const url = typeof realArgs === "string" ? realArgs : (realArgs as any)?.url;
-      const message =
-        err.data && typeof err.data === "object" && "message" in err.data
-          ? (err.data as any).message
-          : "error" in err
-          ? (err as any).error
-          : "An unexpected error occurred";
+			const url = typeof realArgs === "string" ? realArgs : (realArgs as any)?.url;
+			const message =
+				err.data && typeof err.data === "object" && "message" in err.data
+					? (err.data as any).message
+					: "error" in err
+						? (err as any).error
+						: "An unexpected error occurred";
 
-      // Any error on /auth/me => hard logout
-      if (url && (url.includes("/auth/me") || url.endsWith("/me"))) {
-        if ((window as any)._loggingOut) {
-          // Prevent multiple logout attempts
-          if (message) toast.error(message);
-          return res;
-        }
-        (window as any)._loggingOut = true;
+			// Any error on /auth/me => hard logout
+			if (url && (url.includes("/auth/me") || url.endsWith("/me"))) {
+				if ((window as any)._loggingOut) {
+					// Prevent multiple logout attempts
+					if (message) toast.error(message);
+					return res;
+				}
+				(window as any)._loggingOut = true;
 
-        try {
-          // Clear all possible auth storage
-          await cookieStorage.removeItem("auth");
-          localStorage.removeItem("bellagent_token");
-          localStorage.removeItem("bellagent_user");
-          localStorage.removeItem("bellagent_refresh_token");
-          localStorage.removeItem("persist:auth");
-          localStorage.removeItem("persist:root"); // Sometimes redux-persist uses this
+				try {
+					// Clear all possible auth storage
+					await cookieStorage.removeItem("auth");
+					localStorage.removeItem("bellagent_token");
+					localStorage.removeItem("bellagent_user");
+					localStorage.removeItem("bellagent_refresh_token");
+					localStorage.removeItem("persist:auth");
+					localStorage.removeItem("persist:root"); // Sometimes redux-persist uses this
 
-          // Also clear session storage
-          sessionStorage.clear();
+					// Also clear session storage
+					sessionStorage.clear();
 
-          // Dispatch logout to redux
-          api.dispatch(clearPersistedAuth());
+					// Dispatch logout to redux
+					api.dispatch(clearPersistedAuth());
 
-          // Small delay to ensure storage is cleared before redirect
-          setTimeout(() => {
-            window.location.replace("/auth/login");
-          }, 100);
-        } catch {
-          window.location.replace("/auth/login");
-        }
-      }
-      // For other APIs - only 401 errors trigger logout check/invalidation
-      else if (logUserOutOn401 && err.status === 401) {
-        // You can fine-tune this to your tag strategy
-        api.dispatch({ type: "api/invalidateTags", payload: ["User"] });
-      }
+					// Small delay to ensure storage is cleared before redirect
+					setTimeout(() => {
+						window.location.replace("/auth/login");
+					}, 100);
+				} catch {
+					window.location.replace("/auth/login");
+				}
+			}
+			// For other APIs - only 401 errors trigger logout check/invalidation
+			else if (logUserOutOn401 && err.status === 401) {
+				// You can fine-tune this to your tag strategy
+				api.dispatch({ type: "api/invalidateTags", payload: ["User"] });
+			}
 
-      if (message) toast.error(message);
-    }
-    // -------------------------------
-    // Success toast for mutations
-    // -------------------------------
-    else if (api.type === "mutation" && !skipToast) {
-      const data = res.data as any;
-      const successMessage =
-        data && typeof data === "object" && "message" in data ? data.message : "";
-      if (successMessage) toast.success(successMessage);
-    }
+			if (message) toast.error(message);
+		}
+		// -------------------------------
+		// Success toast for mutations
+		// -------------------------------
+		else if (api.type === "mutation" && !skipToast) {
+			const data = res.data as any;
+			const successMessage = data && typeof data === "object" && "message" in data ? data.message : "";
+			if (successMessage) toast.success(successMessage);
+		}
 
-    return res;
-  };
+		return res;
+	};
 }

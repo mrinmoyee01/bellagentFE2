@@ -220,7 +220,7 @@ export const aiAgentApi = apiSlice.injectEndpoints({
 			transformResponse: (res: ApiResponse<any>) => {
 				if (!res.success) throw new Error(res.message);
 				// Support both shapes: array-only or { data, pagination }
-				const data = Array.isArray(res.data) ? res.data : res.data?.data ?? [];
+				const data = Array.isArray(res.data) ? res.data : (res.data?.data ?? []);
 				const pagination = Array.isArray(res.data) ? null : (res.data?.pagination ?? null);
 				return { data, pagination } as { data: iFlowRun[]; pagination: any };
 			},

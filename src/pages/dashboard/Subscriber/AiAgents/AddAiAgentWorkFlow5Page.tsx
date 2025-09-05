@@ -35,9 +35,7 @@ const ALL_MODAL_TYPES = {
 export type ModalTypes = (typeof ALL_MODAL_TYPES)[keyof typeof ALL_MODAL_TYPES];
 
 // Helper to coerce unknown payloads into the strict union type
-const toInitialData = (
-	d: any
-): { threshold: Threshold; level1?: string; level2?: string; level3?: string } => {
+const toInitialData = (d: any): { threshold: Threshold; level1?: string; level2?: string; level3?: string } => {
 	const t = d?.threshold;
 	const threshold: Threshold = t === "0.26" || t === "0.52" || t === "0.78" ? t : "0.52";
 	return {
@@ -159,11 +157,7 @@ const AddAiAgentWorkFlow5Page = () => {
 		},
 	]);
 
-	const onNodesChange = useCallback(
-		(changes: any) => setNodes((nds) => applyNodeChanges(changes, nds)),
-		[]
-	);
-
+	const onNodesChange = useCallback((changes: any) => setNodes((nds) => applyNodeChanges(changes, nds)), []);
 
 	const startIntro = useCallback(() => {
 		introJs()
@@ -254,9 +248,7 @@ const AddAiAgentWorkFlow5Page = () => {
 		if (!allAgentNodes?.length) return;
 
 		//marking completed modals as completed
-		const completedFromApi = allAgentNodes.flatMap(
-			(n) => n.config?.nodeData?.completedModal || []
-		);
+		const completedFromApi = allAgentNodes.flatMap((n) => n.config?.nodeData?.completedModal || []);
 		setCompletedModals((prev) => {
 			const next = { ...prev };
 			completedFromApi.forEach((modalType) => {
@@ -265,9 +257,7 @@ const AddAiAgentWorkFlow5Page = () => {
 			return next;
 		});
 
-		const completedSteps = new Set<number>(
-			allAgentNodes.map((n) => n.config?.nodeData?.completedNodeId)
-		);
+		const completedSteps = new Set<number>(allAgentNodes.map((n) => n.config?.nodeData?.completedNodeId));
 
 		setNodes((nodes) =>
 			nodes.map((node) => {
@@ -343,11 +333,7 @@ const AddAiAgentWorkFlow5Page = () => {
 					</div>
 					<div className="flex flex-col h-full justify-center flex-1 items-center relative z-1">
 						<div className="w-full relative">
-							<DagEngineCore
-								nodes={nodes}
-								setNodes={setNodes}
-								onNodesChange={onNodesChange}
-							/>
+							<DagEngineCore nodes={nodes} setNodes={setNodes} onNodesChange={onNodesChange} />
 						</div>
 					</div>
 				</div>
@@ -417,9 +403,7 @@ const AddAiAgentWorkFlow5Page = () => {
 							},
 						},
 					};
-					const existing = allAgentNodes?.find(
-						(n) => n.nodeCatalog.key === "template_5_webhook_Listener"
-					);
+					const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_5_webhook_Listener");
 					if (existing) {
 						const resp = await updateAgentNode({
 							id: existing.id,
@@ -478,9 +462,7 @@ const AddAiAgentWorkFlow5Page = () => {
 				/>
 			)}
 
-			{loaderOpen && (
-				<DataProcessingLoaderModal open={loaderOpen} onClose={() => { }} progress={10} />
-			)}
+			{loaderOpen && <DataProcessingLoaderModal open={loaderOpen} onClose={() => {}} progress={10} />}
 		</ReactFlowProvider>
 	);
 };

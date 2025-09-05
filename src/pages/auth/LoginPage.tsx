@@ -15,88 +15,96 @@ import { signInWithGoogle } from "@/libs/supabase/auth";
 import { storeIntentParamsFromUrl, buildUrlWithStoredParams } from "@/utils/intentIdStorage";
 
 const loginSchema = z.object({
-    email: z.string().email("Invalid email address"),
-    password: z
-        .string()
-        .min(8, "Password must be at least 8 characters")
+	email: z.string().email("Invalid email address"),
+	password: z.string().min(8, "Password must be at least 8 characters"),
 });
 
 type typeLoginFormInputs = z.infer<typeof loginSchema>;
 
 const LoginPage = () => {
-    const dispatch = useDispatch();
-    const navigate = useNavigate();
-    const [searchParams] = useSearchParams();
+	const dispatch = useDispatch();
+	const navigate = useNavigate();
+	const [searchParams] = useSearchParams();
 
-    const [login, { isLoading }] = useLoginMutation();
+	const [login, { isLoading }] = useLoginMutation();
 
-    const { register, handleSubmit, formState: { errors }, } = useForm<typeLoginFormInputs>({
-        resolver: zodResolver(loginSchema),
-        defaultValues: { email: '', password: '' },
-    });
+	const {
+		register,
+		handleSubmit,
+		formState: { errors },
+	} = useForm<typeLoginFormInputs>({
+		resolver: zodResolver(loginSchema),
+		defaultValues: { email: "", password: "" },
+	});
 
-    // Store intentId and plan parameters in localStorage when page loads
-    React.useEffect(() => {
-        storeIntentParamsFromUrl(searchParams);
-    }, [searchParams]);
+	// Store intentId and plan parameters in localStorage when page loads
+	React.useEffect(() => {
+		storeIntentParamsFromUrl(searchParams);
+	}, [searchParams]);
 
-    const handlerOnSubmit: SubmitHandler<typeLoginFormInputs> = async (data) => {
-        try {
-            const { user, accessToken, refreshToken } = await login(data).unwrap();
-            if (user && accessToken) {
-                dispatch(setUser({ user, token: accessToken }));
+	const handlerOnSubmit: SubmitHandler<typeLoginFormInputs> = async (data) => {
+		try {
+			const { user, accessToken, refreshToken } = await login(data).unwrap();
+			if (user && accessToken) {
+				dispatch(setUser({ user, token: accessToken }));
 
-                // Save to localStorage for persistence
-                localStorage.setItem('bellagent_token', accessToken);
-                localStorage.setItem('bellagent_user', JSON.stringify(user));
+				// Save to localStorage for persistence
+				localStorage.setItem("bellagent_token", accessToken);
+				localStorage.setItem("bellagent_user", JSON.stringify(user));
 
-                if (refreshToken) {
-                    localStorage.setItem('bellagent_refresh_token', refreshToken);
-                }
-            }
+				if (refreshToken) {
+					localStorage.setItem("bellagent_refresh_token", refreshToken);
+				}
+			}
 
-            // Check hasProfile and redirect accordingly (only subscribers need profile completion)
-            if (user?.hasProfile || user?.role !== 'subscriber') {
-                // Build dashboard URL with stored parameters
-                const dashboardUrl = buildUrlWithStoredParams(pagePaths.dashboard.root);
-                navigate(dashboardUrl, { replace: true });
-                // Note: intentId will be cleared by dashboard resolve API after use
-            } else {
-                // Navigate to complete-profile page (only for subscribers with incomplete profile)
-                navigate(pagePaths.dashboard.completeProfile, { replace: true });
-                // Note: Don't clear intentId here - it will be used when user reaches dashboard
-            }
-        } catch (err) {
-            console.error("Login failed:", err);
-        }
-    };
+			// Check hasProfile and redirect accordingly (only subscribers need profile completion)
+			if (user?.hasProfile || user?.role !== "subscriber") {
+				// Build dashboard URL with stored parameters
+				const dashboardUrl = buildUrlWithStoredParams(pagePaths.dashboard.root);
+				navigate(dashboardUrl, { replace: true });
+				// Note: intentId will be cleared by dashboard resolve API after use
+			} else {
+				// Navigate to complete-profile page (only for subscribers with incomplete profile)
+				navigate(pagePaths.dashboard.completeProfile, { replace: true });
+				// Note: Don't clear intentId here - it will be used when user reaches dashboard
+			}
+		} catch (err) {
+			console.error("Login failed:", err);
+		}
+	};
 
-    const handleGoogleLogin = async () => {
-        const { data, error } = await signInWithGoogle();
-        if (error) {
-            console.error("Google sign-in error:", error);
-        }
-        console.log(data)
-    };
+	const handleGoogleLogin = async () => {
+		const { data, error } = await signInWithGoogle();
+		if (error) {
+			console.error("Google sign-in error:", error);
+		}
+		console.log(data);
+	};
 
+	return (
+		<>
+			<div className="min-h-screen flex flex-col items-center justify-center p-4 pt-15 bg-[url('/images/log-bg.svg')] dark:bg-[url('/images/dark-log-bg.svg')] bg-no-repeat bg-top bg-cente">
+				<ThemeSwitcher2 className="fixed top-2 md:top-4 right-2 md:right-4" />
+				<div className="w-full max-w-90 space-y-8">
+					<div className="text-center">
+						<a className="inline-flex items-center space-x-2" href="/">
+							<img src="/images/bellagent-logo.svg" alt="" className="max-w-[140px] block dark:hidden" />
+							<img
+								src="/images/bellagent-white-logo.svg"
+								alt=""
+								className="max-w-[140px] hidden dark:block"
+							/>
+						</a>
+						<h2 className="mt-6 text-gray-900 dark:text-white text-[30px] leading-[38px] font-semibold text-center">
+							Log in to your account
+						</h2>
+						<p className="mt-2.5 text-md leading-[24px] text-gray-600 dark:text-white font-normal">
+							Welcome back! Please enter your details.
+						</p>
+					</div>
 
-
-    return (
-        <>
-            <div className="min-h-screen flex flex-col items-center justify-center p-4 pt-15 bg-[url('/images/log-bg.svg')] dark:bg-[url('/images/dark-log-bg.svg')] bg-no-repeat bg-top bg-cente">
-                <ThemeSwitcher2 className="fixed top-2 md:top-4 right-2 md:right-4" />
-                <div className="w-full max-w-90 space-y-8">
-                    <div className="text-center">
-                        <a className="inline-flex items-center space-x-2" href="/">
-                            <img src="/images/bellagent-logo.svg" alt="" className="max-w-[140px] block dark:hidden" />
-                            <img src="/images/bellagent-white-logo.svg" alt="" className="max-w-[140px] hidden dark:block" />
-                        </a>
-                        <h2 className="mt-6 text-gray-900 dark:text-white text-[30px] leading-[38px] font-semibold text-center">Log in to your account</h2>
-                        <p className="mt-2.5 text-md leading-[24px] text-gray-600 dark:text-white font-normal">Welcome back! Please enter your details.</p>
-                    </div>
-
-                    <div className="w-full">
-                        {/* <div className="relative mb-4">
+					<div className="w-full">
+						{/* <div className="relative mb-4">
                             <div className="absolute inset-0 flex items-center">
                                 <span className="w-full border-t border-gray-300"></span>
                             </div>
@@ -105,56 +113,104 @@ const LoginPage = () => {
                             </div>
                         </div> */}
 
-                        <div className="items-center justify-center rounded-md bg-gray-50 dark:bg-[#2F333D] grid grid-cols-2 mb-6 border border-gray-200 dark:border-[#515151]" style={{ outline: 'none' }}>
-                            <Link to={searchParams.toString() ? `${pagePaths.auth.register}?${searchParams.toString()}` : pagePaths.auth.register} className="h-9 bg-transparent inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-semibold text-gray-500 dark:text-[#FBFAFF] hover:text-[var(--brand-500)] transition-all outline-none shadow-none border-0 cursor-pointer">Sign Up</Link>
-                            <span data-state="active" className="h-9 bg-white inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-semibold text-gray-700 transition-all shadow-none border border-solid border-gray-300 outline-none cursor-default">Log In</span>
-                        </div>
-                        <div className="w-full">
+						<div
+							className="items-center justify-center rounded-md bg-gray-50 dark:bg-[#2F333D] grid grid-cols-2 mb-6 border border-gray-200 dark:border-[#515151]"
+							style={{ outline: "none" }}
+						>
+							<Link
+								to={
+									searchParams.toString()
+										? `${pagePaths.auth.register}?${searchParams.toString()}`
+										: pagePaths.auth.register
+								}
+								className="h-9 bg-transparent inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-semibold text-gray-500 dark:text-[#FBFAFF] hover:text-[var(--brand-500)] transition-all outline-none shadow-none border-0 cursor-pointer"
+							>
+								Sign Up
+							</Link>
+							<span
+								data-state="active"
+								className="h-9 bg-white inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-semibold text-gray-700 transition-all shadow-none border border-solid border-gray-300 outline-none cursor-default"
+							>
+								Log In
+							</span>
+						</div>
+						<div className="w-full">
+							<div className="mt-2" style={{ animationDuration: "0s" }}>
+								<form className="mb-4" onSubmit={handleSubmit(handlerOnSubmit)}>
+									<CustomInput {...register("email")} label="Email" errMsg={errors.email?.message} />
 
-                            <div className="mt-2" style={{ animationDuration: '0s' }}>
-                                <form className="mb-4" onSubmit={handleSubmit(handlerOnSubmit)}>
+									<CustomInput
+										{...register("password")}
+										label="Password"
+										type="password"
+										errMsg={errors.password?.message}
+									/>
 
-                                    <CustomInput {...register("email")} label="Email" errMsg={errors.email?.message} />
-
-                                    <CustomInput {...register("password")} label="Password" type="password" errMsg={errors.password?.message} />
-
-                                    <div className="flex items-start mb-4">
-                                        <div className="inline-flex pr-2">
-                                            <label className="relative pl-6 text-gray-700 dark:text-white text-sm font-medium">
-                                                <input type="checkbox" className="opacity-0 absolute top-0 left-0 peer" />
-                                                <span className="block w-4 h-4 rounded-sm border border-gray-300 absolute top-0.5 left-0 peer-checked:bg-[var(--brand-700)] 
+									<div className="flex items-start mb-4">
+										<div className="inline-flex pr-2">
+											<label className="relative pl-6 text-gray-700 dark:text-white text-sm font-medium">
+												<input
+													type="checkbox"
+													className="opacity-0 absolute top-0 left-0 peer"
+												/>
+												<span
+													className="block w-4 h-4 rounded-sm border border-gray-300 absolute top-0.5 left-0 peer-checked:bg-[var(--brand-700)] 
                                                 
-                                                before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"></span>Remember for 30 days
-                                            </label>
-                                        </div>
-                                        <Link to={pagePaths.auth.forgotPassword} className="text-sm text-brand-700 font-semibold hover:underline ml-auto" > Forgot password? </Link>
-                                    </div>
-                                    <button
-                                        type="submit"
-                                        className="inline-flex items-center justify-center w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
-                                        disabled={isLoading}>
-                                        {(isLoading) && (
-                                            <div className="inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                                        )}
-                                        {isLoading ? 'Logging in…' : 'Login'}
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={handleGoogleLogin}
-                                        className="flex items-center justify-center gap-2 w-full py-2 min-h-11 bg-white text-gray-700 font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none border border-gray-300 mt-4"><img src="/images/icons/google-icon.svg" alt="" className="block h-6" /> Sign in with Google</button>
+                                                before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"
+												></span>
+												Remember for 30 days
+											</label>
+										</div>
+										<Link
+											to={pagePaths.auth.forgotPassword}
+											className="text-sm text-brand-700 font-semibold hover:underline ml-auto"
+										>
+											{" "}
+											Forgot password?{" "}
+										</Link>
+									</div>
+									<button
+										type="submit"
+										className="inline-flex items-center justify-center w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
+										disabled={isLoading}
+									>
+										{isLoading && (
+											<div className="inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+										)}
+										{isLoading ? "Logging in…" : "Login"}
+									</button>
+									<button
+										type="button"
+										onClick={handleGoogleLogin}
+										className="flex items-center justify-center gap-2 w-full py-2 min-h-11 bg-white text-gray-700 font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none border border-gray-300 mt-4"
+									>
+										<img src="/images/icons/google-icon.svg" alt="" className="block h-6" /> Sign in
+										with Google
+									</button>
 
-                                    <p className="block text-center text-gray-600 dark:text-white text-sm font-normal mt-8">{`Don't have an account?`} <Link to={searchParams.toString() ? `${pagePaths.auth.register}?${searchParams.toString()}` : pagePaths.auth.register} className="text-brand-700 font-semibold cursor-pointer hover:underline">Sign up</Link></p>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
+									<p className="block text-center text-gray-600 dark:text-white text-sm font-normal mt-8">
+										{`Don't have an account?`}{" "}
+										<Link
+											to={
+												searchParams.toString()
+													? `${pagePaths.auth.register}?${searchParams.toString()}`
+													: pagePaths.auth.register
+											}
+											className="text-brand-700 font-semibold cursor-pointer hover:underline"
+										>
+											Sign up
+										</Link>
+									</p>
+								</form>
+							</div>
+						</div>
+					</div>
 
-                    {/* <p className="text-center text-sm text-gray-500">By continuing, you agree to our Terms of Service and Privacy Policy.</p> */}
-                </div>
-            </div>
-
-        </>
-    );
+					{/* <p className="text-center text-sm text-gray-500">By continuing, you agree to our Terms of Service and Privacy Policy.</p> */}
+				</div>
+			</div>
+		</>
+	);
 };
 
 export default LoginPage;

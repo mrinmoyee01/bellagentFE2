@@ -29,10 +29,7 @@ const unifiedMenuList: MenuConfig[] = [
 		text: "Dashboard",
 		icon: <Home size={20} />,
 		to: "/dashboard",
-		permissions: [
-			PERMISSION_SLUGS.DASHBOARD.VIEW_ADMIN,
-			PERMISSION_SLUGS.DASHBOARD.VIEW_SUBSCRIBER,
-		],
+		permissions: [PERMISSION_SLUGS.DASHBOARD.VIEW_ADMIN, PERMISSION_SLUGS.DASHBOARD.VIEW_SUBSCRIBER],
 	},
 	// Admin Menu Items
 	/* {
@@ -71,10 +68,7 @@ const unifiedMenuList: MenuConfig[] = [
 		text: "User Subscription",
 		icon: <UserCheck size={20} />,
 		to: "/dashboard/user-subscriptions",
-		permissions: [
-			PERMISSION_SLUGS.USER_SUBSCRIPTIONS.VIEW,
-			PERMISSION_SLUGS.USER_SUBSCRIPTIONS.MANAGE,
-		],
+		permissions: [PERMISSION_SLUGS.USER_SUBSCRIPTIONS.VIEW, PERMISSION_SLUGS.USER_SUBSCRIPTIONS.MANAGE],
 	},
 	{
 		text: "Plans",
@@ -118,19 +112,13 @@ const unifiedMenuList: MenuConfig[] = [
 		text: "Need Help", // was "Help Center"
 		icon: <ShieldCheck size={20} />,
 		to: "/dashboard/help-center",
-		permissions: [
-			PERMISSION_SLUGS.HELP_CENTER_SUBSCRIBER.VIEW,
-			PERMISSION_SLUGS.HELP_CENTER_SUBSCRIBER.MANAGE,
-		],
+		permissions: [PERMISSION_SLUGS.HELP_CENTER_SUBSCRIBER.VIEW, PERMISSION_SLUGS.HELP_CENTER_SUBSCRIBER.MANAGE],
 	},
 	{
 		text: "Help Center", // was "Need Help"
 		icon: <ShieldCheck size={20} />,
 		to: "/dashboard/need-help",
-		permissions: [
-			PERMISSION_SLUGS.HELP_CENTER_ADMIN.VIEW,
-			PERMISSION_SLUGS.HELP_CENTER_ADMIN.MANAGE,
-		],
+		permissions: [PERMISSION_SLUGS.HELP_CENTER_ADMIN.VIEW, PERMISSION_SLUGS.HELP_CENTER_ADMIN.MANAGE],
 	},
 	{
 		text: "FAQ",

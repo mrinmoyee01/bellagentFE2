@@ -9,22 +9,21 @@ import RootRedirect from "@/components/RootRedirect";
 const basename = envConfig.HOMEPAGE;
 
 const routes: RouteObject[] = [
+	// Default Redirect Based on Auth State
+	{ index: true, element: <RootRedirect /> },
 
-    // Default Redirect Based on Auth State
-    { index: true, element: <RootRedirect /> },
+	// Authentication Routes (For Unauthenticated Users)
+	{
+		path: "/auth",
+		children: authRoutes,
+	},
 
-    // Authentication Routes (For Unauthenticated Users)
-    {
-        path: "/auth",
-        children: authRoutes,
-    },
+	// Protected Routes (For Authenticated Users) - Now unified, no role-based routing
+	...protectedRoutes,
 
-    // Protected Routes (For Authenticated Users) - Now unified, no role-based routing
-    ...protectedRoutes,
-
-    // Not Found Page
-    { path: "/404", element: <NotFoundPage /> },
-    { path: "*", element: <Navigate to="/404" replace /> },
+	// Not Found Page
+	{ path: "/404", element: <NotFoundPage /> },
+	{ path: "*", element: <Navigate to="/404" replace /> },
 ] as RouteObject[];
 
 export const routerConfig = createBrowserRouter(routes, { basename });

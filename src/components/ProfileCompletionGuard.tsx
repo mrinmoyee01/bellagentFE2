@@ -1,21 +1,21 @@
-import React from 'react';
-import { useSelector } from 'react-redux';
+import React from "react";
+import { useSelector } from "react-redux";
 
-import type { RootState } from '@/store/store';
+import type { RootState } from "@/store/store";
 
 interface ProfileCompletionGuardProps {
-    children: React.ReactNode;
+	children: React.ReactNode;
 }
 
 export const ProfileCompletionGuard = ({ children }: ProfileCompletionGuardProps) => {
-    const user = useSelector((state: RootState) => state.auth.user);
-    
-    if (!user) {
-        return <>{children}</>;
-    }
+	const user = useSelector((state: RootState) => state.auth.user);
 
-    // Profile completion redirect logic removed - handled by middleware instead
-    // Just render children without any redirection
+	if (!user) {
+		return <>{children}</>;
+	}
 
-    return <>{children}</>;
+	// Profile completion redirect logic removed - handled by middleware instead
+	// Just render children without any redirection
+
+	return <>{children}</>;
 };

@@ -1,16 +1,16 @@
 export const envConfig = {
-    APP_NAME: import.meta.env.VITE_PUBLIC_APP_NAME || "MyAppName",
-    API_BASE_URL: import.meta.env.VITE_API_BASE_URL || "https://api.example.com/api/",
-    AI_BASE_URL: import.meta.env.VITE_AI_BASE_URL || "https://api.example.com/api/",
-    HOMEPAGE: import.meta.env.VITE_HOMEPAGE || "/",
-    PUBLIC_URL: import.meta.env.VITE_PUBLIC_URL || "http://localhost:3000/",
-    DEBUG: import.meta.env.VITE_DEBUG === "true",
-    ENCRYPTION_KEY: import.meta.env.VITE_ENCRYPTION_KEY || "U29tZVNlY3JldEtleTIzNDU=",
-    SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL || null,
-    CURRENT_URL: import.meta.env.VITE_CURRENT_URL || "https://app-staging.bellagent.ai",
-    SUPABASE_ANON_KEY: import.meta.env.VITE_SUPABASE_ANON_KEY || null,
-    ENVIRONMENT: import.meta.env.VITE_ENVIRONMENT || "development",
-    INTEGRATION_WORKSPACE_JWT_TOKEN: import.meta.env.VITE_INTEGRATION_WORKSPACE_JWT_TOKEN || null,
+	APP_NAME: import.meta.env.VITE_PUBLIC_APP_NAME || "MyAppName",
+	API_BASE_URL: import.meta.env.VITE_API_BASE_URL || "https://api.example.com/api/",
+	AI_BASE_URL: import.meta.env.VITE_AI_BASE_URL || "https://api.example.com/api/",
+	HOMEPAGE: import.meta.env.VITE_HOMEPAGE || "/",
+	PUBLIC_URL: import.meta.env.VITE_PUBLIC_URL || "http://localhost:3000/",
+	DEBUG: import.meta.env.VITE_DEBUG === "true",
+	ENCRYPTION_KEY: import.meta.env.VITE_ENCRYPTION_KEY || "U29tZVNlY3JldEtleTIzNDU=",
+	SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL || null,
+	CURRENT_URL: import.meta.env.VITE_CURRENT_URL || "https://app-staging.bellagent.ai",
+	SUPABASE_ANON_KEY: import.meta.env.VITE_SUPABASE_ANON_KEY || null,
+	ENVIRONMENT: import.meta.env.VITE_ENVIRONMENT || "development",
+	INTEGRATION_WORKSPACE_JWT_TOKEN: import.meta.env.VITE_INTEGRATION_WORKSPACE_JWT_TOKEN || null,
 };
 
 export const IS_PRODUCTION = envConfig.ENVIRONMENT === "production";
@@ -22,4 +22,5 @@ export const getBillingSuccessUrl = () => `${envConfig.CURRENT_URL}/dashboard/bi
 export const getBillingCancelUrl = () => `${envConfig.CURRENT_URL}/dashboard/billing/cancel`;
 export const getDashboardBillingSuccessUrl = () => `${envConfig.CURRENT_URL}/dashboard/billing/success`;
 export const getDashboardBillingCancelUrl = () => `${envConfig.CURRENT_URL}/dashboard/billing/cancel`;
-export const getDashboardUrl = (type?: string) => type ? `${envConfig.CURRENT_URL}/dashboard?type=${type}` : `${envConfig.CURRENT_URL}/dashboard`;
+export const getDashboardUrl = (type?: string) =>
+	type ? `${envConfig.CURRENT_URL}/dashboard?type=${type}` : `${envConfig.CURRENT_URL}/dashboard`;

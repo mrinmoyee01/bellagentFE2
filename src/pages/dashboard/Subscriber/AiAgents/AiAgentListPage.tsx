@@ -274,76 +274,76 @@ const AiAgentListPage = () => {
 					{isLoading || isFetching
 						? Array.from({ length: 6 }).map((_, index) => <SkeletonCard key={index} />)
 						: agents.map((aa) => (
-							<div key={aa.id} className="flex flex-col w-full sm:w-1/2 xl:w-1/3 p-2 lg:p-4">
-								<div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-3 lg:p-5.5 h-full">
-									<div className="flex gap-2 md:flex-col lg:flex-row items-start lg:items-center">
-										<div className="d-inline-block relative min-w-10.5 w-10.5 h-10.5">
-											<div className="d-block w-full h-full rounded-full border border-1 border-gray-200 overflow-hidden">
-												<img
-													src={aa.profilePic || "/images/dummy/user-2.png"}
-													alt=""
-													className="w-full h-full object-cover object-top object-center"
-												/>
+								<div key={aa.id} className="flex flex-col w-full sm:w-1/2 xl:w-1/3 p-2 lg:p-4">
+									<div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-3 lg:p-5.5 h-full">
+										<div className="flex gap-2 md:flex-col lg:flex-row items-start lg:items-center">
+											<div className="d-inline-block relative min-w-10.5 w-10.5 h-10.5">
+												<div className="d-block w-full h-full rounded-full border border-1 border-gray-200 overflow-hidden">
+													<img
+														src={aa.profilePic || "/images/dummy/user-2.png"}
+														alt=""
+														className="w-full h-full object-cover object-top object-center"
+													/>
+												</div>
 											</div>
-										</div>
-										<div className="flex w-full flex-nowrap items-start relative">
-											<div className="inline-flex flex-col pr-2 gap-1">
-												<span className="text-gray-900 dark:text-white text-md xl:text-lg font-semibold break-all">
-													{aa.name}{" "}
+											<div className="flex w-full flex-nowrap items-start relative">
+												<div className="inline-flex flex-col pr-2 gap-1">
+													<span className="text-gray-900 dark:text-white text-md xl:text-lg font-semibold break-all">
+														{aa.name}{" "}
+													</span>
+													<span className="text-gray-600 dark:text-gray-300 text-sm">
+														{aa.crmMailId}{" "}
+													</span>
+												</div>
+												<span
+													ref={aa.id === openMenuId ? menuRef : null}
+													onClick={() => setOpenMenuId(openMenuId === aa.id ? null : aa.id)}
+													className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-700"
+												>
+													<img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
 												</span>
-												<span className="text-gray-600 dark:text-gray-300 text-sm">
-													{aa.crmMailId}{" "}
-												</span>
-											</div>
-											<span
-												ref={aa.id === openMenuId ? menuRef : null}
-												onClick={() => setOpenMenuId(openMenuId === aa.id ? null : aa.id)}
-												className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-700"
-											>
-												<img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
-											</span>
-											{openMenuId === aa.id && (
-												<div className="min-w-21 bg-white dark:bg-gray-800 rounded rounded-[10px] shadow-lg absolute top-0 right-0">
-													<div className="">
-														{aiAgentsPermissions.canManage && (
+												{openMenuId === aa.id && (
+													<div className="min-w-21 bg-white dark:bg-gray-800 rounded rounded-[10px] shadow-lg absolute top-0 right-0">
+														<div className="">
+															{aiAgentsPermissions.canManage && (
+																<Tooltip
+																	title="Reconfigure the agent and redeploy if needed"
+																	arrow
+																	placement="left"
+																>
+																	<button
+																		onClick={() => handleEdit(aa.id)}
+																		className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
+																	>
+																		<img
+																			src="/images/icons/edit-icon.svg"
+																			alt=""
+																			className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
+																		/>
+																		<span>Edit</span>
+																	</button>
+																</Tooltip>
+															)}
 															<Tooltip
-																title="Reconfigure the agent and redeploy if needed"
+																title="View logs of the deployed agent"
 																arrow
 																placement="left"
 															>
 																<button
-																	onClick={() => handleEdit(aa.id)}
+																	type="button"
+																	onClick={() => handlePreview(aa.id)}
 																	className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
 																>
 																	<img
-																		src="/images/icons/edit-icon.svg"
+																		src="/images/icons/preview-icon.svg"
 																		alt=""
 																		className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
 																	/>
-																	<span>Edit</span>
+																	<span>Preview</span>
 																</button>
 															</Tooltip>
-														)}
-														<Tooltip
-															title="View logs of the deployed agent"
-															arrow
-															placement="left"
-														>
-															<button
-																type="button"
-																onClick={() => handlePreview(aa.id)}
-																className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
-															>
-																<img
-																	src="/images/icons/preview-icon.svg"
-																	alt=""
-																	className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
-																/>
-																<span>Preview</span>
-															</button>
-														</Tooltip>
-														{aa?.template?.name ===
-															"Intercom Auto-Responder for AI-Driven Customer Support" && (
+															{aa?.template?.name ===
+																"Intercom Auto-Responder for AI-Driven Customer Support" && (
 																<button
 																	type="button"
 																	onClick={() =>
@@ -359,83 +359,83 @@ const AiAgentListPage = () => {
 																	<span>Conversation</span>
 																</button>
 															)}
-														{aa?.template?.name === "Inbound Lead Qualifier" && (
-															<button
-																type="button"
-																onClick={() =>
-																	navigate(
-																		pagePaths.aiAgent.template1_conversations(
-																			aa.id
+															{aa?.template?.name === "Inbound Lead Qualifier" && (
+																<button
+																	type="button"
+																	onClick={() =>
+																		navigate(
+																			pagePaths.aiAgent.template1_conversations(
+																				aa.id
+																			)
 																		)
-																	)
-																}
-																className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
-															>
-																<img
-																	src="/images/icons/preview-icon.svg"
-																	alt=""
-																	className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
-																/>
-																<span>Conversation</span>
-															</button>
-														)}
-														{aiAgentsPermissions.canManage && (
-															<button
-																onClick={() => openConfirm(aa.id, aa.name)}
-																disabled={deletingIds.includes(aa.id)}
-																className="flex w-full items-center text-xs text-[#FF1A1A] px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
-															>
-																<img
-																	src="/images/icons/delete-icon.svg"
-																	alt=""
-																	className="w-3.5 mr-1.5"
-																/>
-																<span>
-																	{deletingIds.includes(aa.id)
-																		? "Deleting…"
-																		: "Delete"}{" "}
-																</span>
-															</button>
-														)}
+																	}
+																	className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
+																>
+																	<img
+																		src="/images/icons/preview-icon.svg"
+																		alt=""
+																		className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
+																	/>
+																	<span>Conversation</span>
+																</button>
+															)}
+															{aiAgentsPermissions.canManage && (
+																<button
+																	onClick={() => openConfirm(aa.id, aa.name)}
+																	disabled={deletingIds.includes(aa.id)}
+																	className="flex w-full items-center text-xs text-[#FF1A1A] px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
+																>
+																	<img
+																		src="/images/icons/delete-icon.svg"
+																		alt=""
+																		className="w-3.5 mr-1.5"
+																	/>
+																	<span>
+																		{deletingIds.includes(aa.id)
+																			? "Deleting…"
+																			: "Delete"}{" "}
+																	</span>
+																</button>
+															)}
+														</div>
 													</div>
-												</div>
-											)}
+												)}
+											</div>
 										</div>
-									</div>
-									<div className="flex flex-wrap items-start gap-2 mt-4">
-										<span className="text-gray-600 dark:text-white text-sm bg-gray-100 dark:bg-gray-600 rounded rounded-[20px] px-3 py-2.5">
-											{" "}
-											{aa?.template?.name}{" "}
-										</span>
-									</div>
-									<div className="mt-auto">
-										<div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
-									</div>
-									<div className="flex flex-wrap items-center gap-2">
-										{hasPermission(PERMISSION_SLUGS.AI_AGENTS.MANAGE) && (
-											<Tooltip title="Reconfigure the agent and redeploy if needed" arrow>
+										<div className="flex flex-wrap items-start gap-2 mt-4">
+											<span className="text-gray-600 dark:text-white text-sm bg-gray-100 dark:bg-gray-600 rounded rounded-[20px] px-3 py-2.5">
+												{" "}
+												{aa?.template?.name}{" "}
+											</span>
+										</div>
+										<div className="mt-auto">
+											<div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
+										</div>
+										<div className="flex flex-wrap items-center gap-2">
+											{hasPermission(PERMISSION_SLUGS.AI_AGENTS.MANAGE) && (
+												<Tooltip title="Reconfigure the agent and redeploy if needed" arrow>
+													<button
+														onClick={() => handleEdit(aa.id)}
+														type="button"
+														className="w-full flex-1 py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none"
+													>
+														Edit
+													</button>
+												</Tooltip>
+											)}
+											<Tooltip title="View logs of the deployed agent" arrow>
 												<button
-													onClick={() => handleEdit(aa.id)}
+													onClick={() => handlePreview(aa.id)}
 													type="button"
-													className="w-full flex-1 py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none"
+													className="w-full flex-1 py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none whitespace-nowrap"
 												>
-													Edit
+													View Logs
 												</button>
 											</Tooltip>
-										)}
-										<Tooltip title="View logs of the deployed agent" arrow>
-											<button
-												onClick={() => handlePreview(aa.id)}
-												type="button"
-												className="w-full flex-1 py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none whitespace-nowrap"
-											>
-												View Logs
-											</button>
-										</Tooltip>
+										</div>
 									</div>
 								</div>
-							</div>
-						))}
+							))}
 				</div>
 				<Box display="flex" justifyContent="center" mt={4}>
 					<Pagination count={totalPages} page={page} onChange={(_, v) => setPage(v)} color="primary" />

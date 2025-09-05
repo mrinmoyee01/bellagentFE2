@@ -126,20 +126,14 @@ export default function AdminDashboardPage() {
 						<TableBody>
 							{isLoading && (
 								<TableRow>
-									<TableCell
-										colSpan={tableHeader.length}
-										className="!align-middle"
-									>
+									<TableCell colSpan={tableHeader.length} className="!align-middle">
 										Loading ...
 									</TableCell>
 								</TableRow>
 							)}
 							{isError && (
 								<TableRow>
-									<TableCell
-										colSpan={tableHeader.length}
-										className="!align-middle text-red-600"
-									>
+									<TableCell colSpan={tableHeader.length} className="!align-middle text-red-600">
 										{"Failed to load templates"}
 									</TableCell>
 								</TableRow>
@@ -148,13 +142,9 @@ export default function AdminDashboardPage() {
 								!isError &&
 								rows.map((u, i) => (
 									<TableRow key={i}>
-										<TableCell className="!align-middle">
-											{u.templateName}
-										</TableCell>
+										<TableCell className="!align-middle">{u.templateName}</TableCell>
 										<TableCell className="!align-middle">{u.uses}</TableCell>
-										<TableCell className="!align-middle">
-											{u.lastUsedDate}
-										</TableCell>
+										<TableCell className="!align-middle">{u.lastUsedDate}</TableCell>
 										<TableCell className="!align-middle" align="right">
 											<button
 												className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"

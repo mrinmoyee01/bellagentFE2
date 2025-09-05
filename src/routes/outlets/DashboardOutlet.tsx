@@ -1,4 +1,3 @@
-
 import { Outlet } from "react-router-dom";
 
 import { PageTransition } from "@/components/PageTransition.tsx";
@@ -10,9 +9,9 @@ import { PageTransition } from "@/components/PageTransition.tsx";
  * - Only provides page transitions for top-level routes
  */
 export const DashboardMainOutlet = () => {
-    return (
-        <PageTransition>
-            <Outlet />
-        </PageTransition>
-    );
+	return (
+		<PageTransition>
+			<Outlet />
+		</PageTransition>
+	);
 };

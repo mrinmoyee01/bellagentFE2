@@ -1,19 +1,19 @@
 /* keep it minimal or reuse your old styles */
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap");
 :root {
-    color-scheme: light;
+	color-scheme: light;
 }
 
-html{
-    border: none;
+html {
+	border: none;
 }
 body {
-    margin: 0;
-    padding: 0;
-    font-family: "Inter", sans-serif;
-    border: none;
+	margin: 0;
+	padding: 0;
+	font-family: "Inter", sans-serif;
+	border: none;
 }
-*{
-    -webkit-box-sizing: border-box;
-    box-sizing: border-box;
+* {
+	-webkit-box-sizing: border-box;
+	box-sizing: border-box;
 }

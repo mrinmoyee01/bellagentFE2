@@ -19,7 +19,7 @@ interface ModalProps {
 	onClose: () => void;
 	onSubmit: () => void;
 	data: LeadData[][];
-	 message?: string | null;
+	message?: string | null;
 }
 
 export const LeadPreviewModal: React.FC<ModalProps> = ({ open, onClose, onSubmit, data, message }) => {
@@ -87,13 +87,12 @@ export const LeadPreviewModal: React.FC<ModalProps> = ({ open, onClose, onSubmit
 				{message ? (
 					<Typography variant="body1" className="text-center text-red-600 py-8">
 						{" "}
-					    {message}{" "}
+						{message}{" "}
 					</Typography>
 				) : isSubmitDisabled ? (
 					<Typography variant="body1" className="text-center text-red-600 py-8">
 						{" "}
-						We did not find any data to preview. Please check your data source and try
-						again.{" "}
+						We did not find any data to preview. Please check your data source and try again.{" "}
 					</Typography>
 				) : (
 					<TableContainer className="max-h-100">

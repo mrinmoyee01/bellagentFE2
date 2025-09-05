@@ -25,8 +25,7 @@ const AdminManagementPage = () => {
 	const canViewRoles = canViewRolesAdmin || canViewRolesSub;
 	const canViewUsers = canViewUsersAdmin || canViewUsersSub;
 	// Decide which set of pages to render
-	const isSubscriberMode =
-		!canViewRolesAdmin && !canViewUsersAdmin && (canViewRolesSub || canViewUsersSub);
+	const isSubscriberMode = !canViewRolesAdmin && !canViewUsersAdmin && (canViewRolesSub || canViewUsersSub);
 
 	// derive initial tab: respect ?tab=..., else default to "roles" if allowed, otherwise "users"
 	const initialTab = useMemo(() => {
@@ -55,9 +54,7 @@ const AdminManagementPage = () => {
 		return (
 			<div className="flex items-center justify-center min-h-[400px]">
 				<div className="text-center max-w-md mx-auto p-6">
-					<h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">
-						Access Restricted
-					</h2>
+					<h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">Access Restricted</h2>
 					<p className="text-gray-600 dark:text-gray-400">
 						You don&apos;t have the necessary permissions to access this section.
 					</p>

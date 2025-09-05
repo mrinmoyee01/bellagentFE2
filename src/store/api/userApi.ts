@@ -1,262 +1,262 @@
 import { apiSlice } from "@/store/slices/apiSlice";
 import type {
-    iUsers,
-    iCreateUserRequest,
-    iUpdateUserRequest,
-    SubUsersList,
-    QuerySubUsers,
-    SubUserRow,
-    CreateSubUserRequest,
-    UpdateSubUserRequest,
+	iUsers,
+	iCreateUserRequest,
+	iUpdateUserRequest,
+	SubUsersList,
+	QuerySubUsers,
+	SubUserRow,
+	CreateSubUserRequest,
+	UpdateSubUserRequest,
 } from "@/types/userDataTypes";
 import type { ApiResponse } from "@/types";
 import { API_USER_DATA_PATHS } from "@/configs/endpoints";
 
 export const userDataApi = apiSlice.injectEndpoints({
-    endpoints: (builder) => ({
-        getUsers: builder.query<iUsers[], { page?: number; limit?: number; search?: string } | void>({
-            query: (params) => {
-                const queryParams = new URLSearchParams();
-                const queryParamsObj = params || {};
-                if (queryParamsObj.page) queryParams.append("page", queryParamsObj.page.toString());
-                if (queryParamsObj.limit) queryParams.append("limit", queryParamsObj.limit.toString());
-                if (queryParamsObj.search) queryParams.append("search", queryParamsObj.search);
+	endpoints: (builder) => ({
+		getUsers: builder.query<iUsers[], { page?: number; limit?: number; search?: string } | void>({
+			query: (params) => {
+				const queryParams = new URLSearchParams();
+				const queryParamsObj = params || {};
+				if (queryParamsObj.page) queryParams.append("page", queryParamsObj.page.toString());
+				if (queryParamsObj.limit) queryParams.append("limit", queryParamsObj.limit.toString());
+				if (queryParamsObj.search) queryParams.append("search", queryParamsObj.search);
 
-                const queryString = queryParams.toString();
-                return {
-                    url: `${API_USER_DATA_PATHS?.USERS.GET_ALL.path}${queryString ? `?${queryString}` : ""}`,
-                    method: API_USER_DATA_PATHS?.USERS.GET_ALL.method,
-                };
-            },
-            transformResponse: (res: ApiResponse<iUsers[]>) => {
-                if (!res.success) throw new Error(res.message);
-                return res.data;
-            },
-            providesTags: ["User"],
-        }),
+				const queryString = queryParams.toString();
+				return {
+					url: `${API_USER_DATA_PATHS?.USERS.GET_ALL.path}${queryString ? `?${queryString}` : ""}`,
+					method: API_USER_DATA_PATHS?.USERS.GET_ALL.method,
+				};
+			},
+			transformResponse: (res: ApiResponse<iUsers[]>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+			providesTags: ["User"],
+		}),
 
-        getUser: builder.query<iUsers, string>({
-            query: (id) => ({
-                url: API_USER_DATA_PATHS?.USERS.GET_ONE(id).path,
-                method: API_USER_DATA_PATHS?.USERS.GET_ONE(id).method,
-            }),
-            transformResponse: (res: ApiResponse<iUsers>) => {
-                if (!res.success) throw new Error(res.message);
-                return res.data;
-            },
-            providesTags: (_res, _err, id) => [{ type: "User" as const, id }],
-        }),
+		getUser: builder.query<iUsers, string>({
+			query: (id) => ({
+				url: API_USER_DATA_PATHS?.USERS.GET_ONE(id).path,
+				method: API_USER_DATA_PATHS?.USERS.GET_ONE(id).method,
+			}),
+			transformResponse: (res: ApiResponse<iUsers>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+			providesTags: (_res, _err, id) => [{ type: "User" as const, id }],
+		}),
 
-        createUser: builder.mutation<iUsers, iCreateUserRequest>({
-            query: (body) => ({
-                url: API_USER_DATA_PATHS.USERS.CREATE.path,
-                method: API_USER_DATA_PATHS.USERS.CREATE.method,
-                body,
-            }),
-            transformResponse: (res: ApiResponse<iUsers>) => {
-                if (!res.success) throw new Error(res.message);
-                return res.data;
-            },
-            invalidatesTags: ["User", "Auth"],
-            // Optimistic update
-            onQueryStarted: async (body, { dispatch, queryFulfilled }) => {
-                const optimisticUser: iUsers = {
-                    id: `temp-${Date.now()}`,
-                    fullName: body.fullName,
-                    email: body.email,
-                    role: body.role,
-                    phone: body.phone,
-                    createdAt: new Date().toISOString(),
-                    updatedAt: new Date().toISOString(),
-                };
+		createUser: builder.mutation<iUsers, iCreateUserRequest>({
+			query: (body) => ({
+				url: API_USER_DATA_PATHS.USERS.CREATE.path,
+				method: API_USER_DATA_PATHS.USERS.CREATE.method,
+				body,
+			}),
+			transformResponse: (res: ApiResponse<iUsers>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+			invalidatesTags: ["User", "Auth"],
+			// Optimistic update
+			onQueryStarted: async (body, { dispatch, queryFulfilled }) => {
+				const optimisticUser: iUsers = {
+					id: `temp-${Date.now()}`,
+					fullName: body.fullName,
+					email: body.email,
+					role: body.role,
+					phone: body.phone,
+					createdAt: new Date().toISOString(),
+					updatedAt: new Date().toISOString(),
+				};
 
-                const patchResult = dispatch(
-                    userDataApi.util.updateQueryData("getUsers", undefined, (draft) => {
-                        draft.push(optimisticUser);
-                    })
-                );
+				const patchResult = dispatch(
+					userDataApi.util.updateQueryData("getUsers", undefined, (draft) => {
+						draft.push(optimisticUser);
+					})
+				);
 
-                try {
-                    const result = await queryFulfilled;
-                    dispatch(
-                        userDataApi.util.updateQueryData("getUsers", undefined, (draft) => {
-                            const index = draft.findIndex((u) => u.id === optimisticUser.id);
-                            if (index !== -1) {
-                                draft[index] = result.data;
-                            }
-                        })
-                    );
-                } catch {
-                    patchResult.undo();
-                }
-            },
-        }),
+				try {
+					const result = await queryFulfilled;
+					dispatch(
+						userDataApi.util.updateQueryData("getUsers", undefined, (draft) => {
+							const index = draft.findIndex((u) => u.id === optimisticUser.id);
+							if (index !== -1) {
+								draft[index] = result.data;
+							}
+						})
+					);
+				} catch {
+					patchResult.undo();
+				}
+			},
+		}),
 
-        updateUser: builder.mutation<iUsers, { id: string; changes: iUpdateUserRequest }>({
-            query: ({ id, changes }) => ({
-                url: API_USER_DATA_PATHS.USERS.UPDATE(id).path,
-                method: API_USER_DATA_PATHS.USERS.UPDATE(id).method,
-                body: changes,
-            }),
-            transformResponse: (res: ApiResponse<iUsers>) => {
-                if (!res.success) throw new Error(res.message);
-                return res.data;
-            },
-            invalidatesTags: (_res, _err, { id }) => [
-                { type: "User" as const, id },
-                "User",
-                "Auth", // Invalidate auth if current user updated
-            ],
-            // Optimistic update
-            onQueryStarted: async ({ id, changes }, { dispatch, queryFulfilled, getState }) => {
-                const patchResults: any[] = [];
+		updateUser: builder.mutation<iUsers, { id: string; changes: iUpdateUserRequest }>({
+			query: ({ id, changes }) => ({
+				url: API_USER_DATA_PATHS.USERS.UPDATE(id).path,
+				method: API_USER_DATA_PATHS.USERS.UPDATE(id).method,
+				body: changes,
+			}),
+			transformResponse: (res: ApiResponse<iUsers>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+			invalidatesTags: (_res, _err, { id }) => [
+				{ type: "User" as const, id },
+				"User",
+				"Auth", // Invalidate auth if current user updated
+			],
+			// Optimistic update
+			onQueryStarted: async ({ id, changes }, { dispatch, queryFulfilled, getState }) => {
+				const patchResults: any[] = [];
 
-                // Update getUsers cache
-                const usersPatches = dispatch(
-                    userDataApi.util.updateQueryData("getUsers", undefined, (draft) => {
-                        const user = draft.find((u) => u.id === id);
-                        if (user) {
-                            Object.assign(user, changes, { updatedAt: new Date().toISOString() });
-                        }
-                    })
-                );
-                patchResults.push(usersPatches);
+				// Update getUsers cache
+				const usersPatches = dispatch(
+					userDataApi.util.updateQueryData("getUsers", undefined, (draft) => {
+						const user = draft.find((u) => u.id === id);
+						if (user) {
+							Object.assign(user, changes, { updatedAt: new Date().toISOString() });
+						}
+					})
+				);
+				patchResults.push(usersPatches);
 
-                // Update individual getUser cache
-                const userPatches = dispatch(
-                    userDataApi.util.updateQueryData("getUser", id, (draft) => {
-                        Object.assign(draft, changes, { updatedAt: new Date().toISOString() });
-                    })
-                );
-                patchResults.push(userPatches);
+				// Update individual getUser cache
+				const userPatches = dispatch(
+					userDataApi.util.updateQueryData("getUser", id, (draft) => {
+						Object.assign(draft, changes, { updatedAt: new Date().toISOString() });
+					})
+				);
+				patchResults.push(userPatches);
 
-                // If this is the current user's role being updated, update auth state and call /me
-                const state: any = getState();
-                const currentUser = state.auth.user;
-                if (currentUser && currentUser.id === id && changes.role) {
-                    const updatedUser = { ...currentUser, role: changes.role };
-                    const { setUser } = await import("@/store/slices/authSlice");
-                    dispatch(
-                        setUser({
-                            user: updatedUser,
-                            token: state.auth.token,
-                        })
-                    );
+				// If this is the current user's role being updated, update auth state and call /me
+				const state: any = getState();
+				const currentUser = state.auth.user;
+				if (currentUser && currentUser.id === id && changes.role) {
+					const updatedUser = { ...currentUser, role: changes.role };
+					const { setUser } = await import("@/store/slices/authSlice");
+					dispatch(
+						setUser({
+							user: updatedUser,
+							token: state.auth.token,
+						})
+					);
 
-                    // Update localStorage as well
-                    localStorage.setItem("bellagent_user", JSON.stringify(updatedUser));
+					// Update localStorage as well
+					localStorage.setItem("bellagent_user", JSON.stringify(updatedUser));
 
-                    // Force /me API call to get fresh permissions
-                    const { authApi } = await import("@/store/api/authApi");
-                    dispatch(authApi.util.invalidateTags(["User"]));
-                }
+					// Force /me API call to get fresh permissions
+					const { authApi } = await import("@/store/api/authApi");
+					dispatch(authApi.util.invalidateTags(["User"]));
+				}
 
-                try {
-                    await queryFulfilled;
-                } catch {
-                    patchResults.forEach((patch) => patch.undo());
-                    // Revert auth state if needed
-                    if (currentUser && currentUser.id === id && changes.role) {
-                        const { setUser } = await import("@/store/slices/authSlice");
-                        dispatch(
-                            setUser({
-                                user: currentUser,
-                                token: state.auth.token,
-                            })
-                        );
-                    }
-                }
-            },
-        }),
+				try {
+					await queryFulfilled;
+				} catch {
+					patchResults.forEach((patch) => patch.undo());
+					// Revert auth state if needed
+					if (currentUser && currentUser.id === id && changes.role) {
+						const { setUser } = await import("@/store/slices/authSlice");
+						dispatch(
+							setUser({
+								user: currentUser,
+								token: state.auth.token,
+							})
+						);
+					}
+				}
+			},
+		}),
 
-        deleteUser: builder.mutation<void, string>({
-            query: (id) => ({
-                url: API_USER_DATA_PATHS.USERS.DELETE(id).path,
-                method: API_USER_DATA_PATHS.USERS.DELETE(id).method,
-            }),
-            transformResponse: (res: ApiResponse<null>) => {
-                if (!res.success) throw new Error(res.message);
-            },
-            invalidatesTags: (_res, _err, id) => [{ type: "User" as const, id }, "User", "Auth"],
-        }),
+		deleteUser: builder.mutation<void, string>({
+			query: (id) => ({
+				url: API_USER_DATA_PATHS.USERS.DELETE(id).path,
+				method: API_USER_DATA_PATHS.USERS.DELETE(id).method,
+			}),
+			transformResponse: (res: ApiResponse<null>) => {
+				if (!res.success) throw new Error(res.message);
+			},
+			invalidatesTags: (_res, _err, id) => [{ type: "User" as const, id }, "User", "Auth"],
+		}),
 
-        // ===== Subscriber Sub-Users =====
-        getSubUsers: builder.query<SubUsersList, QuerySubUsers | void>({
-            query: (filters) => {
-                const f = filters || {};
-                const params = new URLSearchParams();
-                if (f.search) params.append("search", f.search);
-                if (typeof f.isActive === "boolean") params.append("isActive", String(f.isActive));
-                if (f.page) params.append("page", String(f.page));
-                if (f.limit) params.append("limit", String(f.limit));
-                if (f.sortBy) params.append("sortBy", f.sortBy);
-                if (f.sortOrder) params.append("sortOrder", f.sortOrder);
-                return {
-                    url: `${API_USER_DATA_PATHS.SUB_USERS.GET_ALL.path}${params.toString() ? `?${params.toString()}` : ""}`,
-                    method: API_USER_DATA_PATHS.SUB_USERS.GET_ALL.method,
-                };
-            },
-            transformResponse: (res: ApiResponse<SubUsersList>) => {
-                if (!res.success) throw new Error(res.message);
-                return res.data;
-            },
-            providesTags: ["User"],
-            keepUnusedDataFor: 180,
-        }),
+		// ===== Subscriber Sub-Users =====
+		getSubUsers: builder.query<SubUsersList, QuerySubUsers | void>({
+			query: (filters) => {
+				const f = filters || {};
+				const params = new URLSearchParams();
+				if (f.search) params.append("search", f.search);
+				if (typeof f.isActive === "boolean") params.append("isActive", String(f.isActive));
+				if (f.page) params.append("page", String(f.page));
+				if (f.limit) params.append("limit", String(f.limit));
+				if (f.sortBy) params.append("sortBy", f.sortBy);
+				if (f.sortOrder) params.append("sortOrder", f.sortOrder);
+				return {
+					url: `${API_USER_DATA_PATHS.SUB_USERS.GET_ALL.path}${params.toString() ? `?${params.toString()}` : ""}`,
+					method: API_USER_DATA_PATHS.SUB_USERS.GET_ALL.method,
+				};
+			},
+			transformResponse: (res: ApiResponse<SubUsersList>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+			providesTags: ["User"],
+			keepUnusedDataFor: 180,
+		}),
 
-        createSubUser: builder.mutation<SubUserRow, CreateSubUserRequest>({
-            query: (body) => ({
-                url: API_USER_DATA_PATHS.SUB_USERS.CREATE.path,
-                method: API_USER_DATA_PATHS.SUB_USERS.CREATE.method,
-                body,
-            }),
-            transformResponse: (res: ApiResponse<{ subUser: SubUserRow } | SubUserRow>) => {
-                if (!res.success) throw new Error(res.message);
-                // controller sometimes returns { subUser } shape from service; normalize
-                const dataAny = res.data as any;
-                return (dataAny?.subUser ?? dataAny) as SubUserRow;
-            },
-            invalidatesTags: ["User"],
-        }),
+		createSubUser: builder.mutation<SubUserRow, CreateSubUserRequest>({
+			query: (body) => ({
+				url: API_USER_DATA_PATHS.SUB_USERS.CREATE.path,
+				method: API_USER_DATA_PATHS.SUB_USERS.CREATE.method,
+				body,
+			}),
+			transformResponse: (res: ApiResponse<{ subUser: SubUserRow } | SubUserRow>) => {
+				if (!res.success) throw new Error(res.message);
+				// controller sometimes returns { subUser } shape from service; normalize
+				const dataAny = res.data as any;
+				return (dataAny?.subUser ?? dataAny) as SubUserRow;
+			},
+			invalidatesTags: ["User"],
+		}),
 
-        updateSubUser: builder.mutation<SubUserRow, { id: string; changes: UpdateSubUserRequest }>({
-            query: ({ id, changes }) => ({
-                url: API_USER_DATA_PATHS.SUB_USERS.UPDATE(id).path,
-                method: API_USER_DATA_PATHS.SUB_USERS.UPDATE(id).method,
-                body: changes,
-            }),
-            transformResponse: (res: ApiResponse<SubUserRow>) => {
-                if (!res.success) throw new Error(res.message);
-                return res.data;
-            },
-            invalidatesTags: ["User"],
-        }),
+		updateSubUser: builder.mutation<SubUserRow, { id: string; changes: UpdateSubUserRequest }>({
+			query: ({ id, changes }) => ({
+				url: API_USER_DATA_PATHS.SUB_USERS.UPDATE(id).path,
+				method: API_USER_DATA_PATHS.SUB_USERS.UPDATE(id).method,
+				body: changes,
+			}),
+			transformResponse: (res: ApiResponse<SubUserRow>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+			invalidatesTags: ["User"],
+		}),
 
-        deleteSubUser: builder.mutation<{ deleted: true }, string>({
-            query: (id) => ({
-                url: API_USER_DATA_PATHS.SUB_USERS.DELETE(id).path,
-                method: API_USER_DATA_PATHS.SUB_USERS.DELETE(id).method,
-            }),
-            transformResponse: (res: ApiResponse<{ deleted: true }>) => {
-                if (!res.success) throw new Error(res.message);
-                return res.data;
-            },
-            invalidatesTags: ["User"],
-        }),
-    }),
+		deleteSubUser: builder.mutation<{ deleted: true }, string>({
+			query: (id) => ({
+				url: API_USER_DATA_PATHS.SUB_USERS.DELETE(id).path,
+				method: API_USER_DATA_PATHS.SUB_USERS.DELETE(id).method,
+			}),
+			transformResponse: (res: ApiResponse<{ deleted: true }>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+			invalidatesTags: ["User"],
+		}),
+	}),
 });
 
 export const {
-    useGetUsersQuery,
-    useLazyGetUsersQuery,
-    useGetUserQuery,
-    useLazyGetUserQuery,
-    useCreateUserMutation,
-    useUpdateUserMutation,
-    useDeleteUserMutation,
-    useGetSubUsersQuery,
-    useLazyGetSubUsersQuery,
-    useCreateSubUserMutation,
-    useUpdateSubUserMutation,
-    useDeleteSubUserMutation,
+	useGetUsersQuery,
+	useLazyGetUsersQuery,
+	useGetUserQuery,
+	useLazyGetUserQuery,
+	useCreateUserMutation,
+	useUpdateUserMutation,
+	useDeleteUserMutation,
+	useGetSubUsersQuery,
+	useLazyGetSubUsersQuery,
+	useCreateSubUserMutation,
+	useUpdateSubUserMutation,
+	useDeleteSubUserMutation,
 } = userDataApi;

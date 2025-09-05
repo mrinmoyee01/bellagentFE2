@@ -1,13 +1,4 @@
-import {
-	Dialog,
-	DialogTitle,
-	DialogContent,
-	Tooltip,
-	Checkbox,
-	FormControlLabel,
-	Box,
-	Slider,
-} from "@mui/material";
+import { Dialog, DialogTitle, DialogContent, Tooltip, Checkbox, FormControlLabel, Box, Slider } from "@mui/material";
 import { Info } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
@@ -188,9 +179,7 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
 								</pre>
 							</div>
 							{errors.threshold && (
-								<p className="text-red-500 text-sm mt-1">
-									{errors.threshold.message}
-								</p>
+								<p className="text-red-500 text-sm mt-1">{errors.threshold.message}</p>
 							)}
 						</div>
 
@@ -301,10 +290,11 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
 							type="submit"
 							disabled={isSubmitting || submitting}
 							className={`w-full max-w-73 py-2 px-4 min-h-11 font-semibold rounded-[8px] font-medium transition outline-none
-                            ${isSubmitting || submitting
+                            ${
+								isSubmitting || submitting
 									? "bg-gray-400 text-gray-200 cursor-not-allowed"
 									: "bg-brand-600 hover:bg-brand-400 text-white cursor-pointer"
-								}`}
+							}`}
 						>
 							{(isSubmitting || submitting) && (
 								<div className="inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>

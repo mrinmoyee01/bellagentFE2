@@ -1,308 +1,376 @@
-import { useState, type MouseEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, type MouseEvent } from "react";
+import { Link } from "react-router-dom";
 import {
-  TableContainer,
-  Table,
-  TableHead,
-  TableRow,
-  TableCell,
-  TableBody,
-  Menu,
-  MenuItem,
-  Chip,
-  type ChipProps,
-} from '@mui/material';
+	TableContainer,
+	Table,
+	TableHead,
+	TableRow,
+	TableCell,
+	TableBody,
+	Menu,
+	MenuItem,
+	Chip,
+	type ChipProps,
+} from "@mui/material";
 
-import AddHelpDialog from '@/components/ui/AddHelpDialog';
-import { useCreateHelpMutation, useGetHelpsQuery } from '@/store/api/helpCenterApi';
-import type { iHelp } from '@/types/helpCenterTypes';
-import { usePermissions } from '@/hooks/usePermissions';
+import AddHelpDialog from "@/components/ui/AddHelpDialog";
+import { useCreateHelpMutation, useGetHelpsQuery } from "@/store/api/helpCenterApi";
+import type { iHelp } from "@/types/helpCenterTypes";
+import { usePermissions } from "@/hooks/usePermissions";
 
-const STATUS_BADGE_STYLES: Record<iHelp['status'], ChipProps['color']> = {
-  resolved: 'success',
-  open: 'primary',
-  inprogress: 'warning',
+const STATUS_BADGE_STYLES: Record<iHelp["status"], ChipProps["color"]> = {
+	resolved: "success",
+	open: "primary",
+	inprogress: "warning",
 };
 
 const HelpCenterPage = () => {
-  const { getResourcePermissions } = usePermissions();
-  const { data: helps = [], isLoading, isError } = useGetHelpsQuery();
-  const [createHelpTicket] = useCreateHelpMutation();
-  
-  // Get help center permissions
-  const helpCenterPermissions = getResourcePermissions('help-center');
+	const { getResourcePermissions } = usePermissions();
+	const { data: helps = [], isLoading, isError } = useGetHelpsQuery();
+	const [createHelpTicket] = useCreateHelpMutation();
 
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [selectedHelpId, setSelectedHelpId] = useState<string | null>(null);
+	// Get help center permissions
+	const helpCenterPermissions = getResourcePermissions("help-center");
 
-  // Check if user has view permissions
-  if (!helpCenterPermissions.canView) {
-    return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="text-center">
-          <div className="w-16 h-16 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
-            <svg className="w-8 h-8 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
-          </div>
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Access Denied</h3>
-          <p className="text-sm text-gray-600 dark:text-gray-400">
-            You don&apos;t have permission to view the help center.
-          </p>
-        </div>
-      </div>
-    );
-  }
+	const [dialogOpen, setDialogOpen] = useState(false);
+	const [submitting, setSubmitting] = useState(false);
+	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+	const [selectedHelpId, setSelectedHelpId] = useState<string | null>(null);
 
-  const menuOpen = Boolean(anchorEl);
+	// Check if user has view permissions
+	if (!helpCenterPermissions.canView) {
+		return (
+			<div className="flex items-center justify-center min-h-[400px]">
+				<div className="text-center">
+					<div className="w-16 h-16 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
+						<svg
+							className="w-8 h-8 text-red-600 dark:text-red-400"
+							fill="none"
+							stroke="currentColor"
+							viewBox="0 0 24 24"
+						>
+							<path
+								strokeLinecap="round"
+								strokeLinejoin="round"
+								strokeWidth={2}
+								d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+							/>
+						</svg>
+					</div>
+					<h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Access Denied</h3>
+					<p className="text-sm text-gray-600 dark:text-gray-400">
+						You don&apos;t have permission to view the help center.
+					</p>
+				</div>
+			</div>
+		);
+	}
 
-  const handleMenuClick = (
-    event: MouseEvent<HTMLButtonElement>,
-    helpId: string
-  ) => {
-    setAnchorEl(event.currentTarget);
-    setSelectedHelpId(helpId);
-  };
+	const menuOpen = Boolean(anchorEl);
 
-  const handleMenuClose = () => {
-    setAnchorEl(null);
-    setSelectedHelpId(null);
-  };
+	const handleMenuClick = (event: MouseEvent<HTMLButtonElement>, helpId: string) => {
+		setAnchorEl(event.currentTarget);
+		setSelectedHelpId(helpId);
+	};
 
-  const formatDate = (input: string | Date) => {
-    const date = typeof input === 'string' ? new Date(input) : input;
-    const day = date.getDate();
-    const month = date.toLocaleString('en-US', { month: 'long' });
-    const year = date.getFullYear();
+	const handleMenuClose = () => {
+		setAnchorEl(null);
+		setSelectedHelpId(null);
+	};
 
-    const getOrdinalSuffix = (n: number) => {
-      if (n > 3 && n < 21) return 'th';
-      switch (n % 10) {
-        case 1:
-          return 'st';
-        case 2:
-          return 'nd';
-        case 3:
-          return 'rd';
-        default:
-          return 'th';
-      }
-    };
+	const formatDate = (input: string | Date) => {
+		const date = typeof input === "string" ? new Date(input) : input;
+		const day = date.getDate();
+		const month = date.toLocaleString("en-US", { month: "long" });
+		const year = date.getFullYear();
 
-    return `${day}${getOrdinalSuffix(day)} ${month} ${year}`;
-  };
+		const getOrdinalSuffix = (n: number) => {
+			if (n > 3 && n < 21) return "th";
+			switch (n % 10) {
+				case 1:
+					return "st";
+				case 2:
+					return "nd";
+				case 3:
+					return "rd";
+				default:
+					return "th";
+			}
+		};
 
-  const handleSubmit = async (data: { subject: string; message: string }) => {
-    setSubmitting(true);
-    try {
-      await createHelpTicket(data).unwrap();
-      setDialogOpen(false);
-    } catch (error) {
-      console.error('Error submitting help ticket:', error);
-    } finally {
-      setSubmitting(false);
-    }
-  };
+		return `${day}${getOrdinalSuffix(day)} ${month} ${year}`;
+	};
 
-  return (
-    <div className="space-y-4">
-      {/* Page Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-5">
-        <h2 className="text-gray-900 dark:text-white text-lg font-semibold">
-          Help Center
-          <small className="block w-full  font-normal text-[13px] leading-[17px] mt-1">
-            {helpCenterPermissions.canManage 
-              ? "Submit and manage your support tickets and get help from our team."
-              : "View your support tickets and track their progress."
-            }
-          </small>
-        </h2>
-        <div className="ml-auto">
-          {helpCenterPermissions.canManage && (
-            <button
-              type="button"
-              onClick={() => setDialogOpen(true)}
-              className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none whitespace-nowrap"
-            >
-              New Ticket
-            </button>
-          )}
-        </div>
-      </div>
+	const handleSubmit = async (data: { subject: string; message: string }) => {
+		setSubmitting(true);
+		try {
+			await createHelpTicket(data).unwrap();
+			setDialogOpen(false);
+		} catch (error) {
+			console.error("Error submitting help ticket:", error);
+		} finally {
+			setSubmitting(false);
+		}
+	};
 
-      <TableContainer>
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell className="whitespace-nowrap">Sr No.</TableCell>
-              <TableCell className="whitespace-nowrap">Ticket ID</TableCell>
-              <TableCell>Subject</TableCell>
-              <TableCell>Status</TableCell>
-              <TableCell className="whitespace-nowrap">Date Submitted</TableCell>
-              <TableCell>Action</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {isLoading ? (
-              <TableRow>
-                <TableCell colSpan={6} align="center">
-                  Loading...
-                </TableCell>
-              </TableRow>
-            ) : isError ? (
-              <TableRow>
-                <TableCell colSpan={6} align="center">
-                  Failed to load help data.
-                </TableCell>
-              </TableRow>
-            ) : helps.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={6} align="center">
-                  No help tickets found.
-                </TableCell>
-              </TableRow>
-            ) : (
-              helps.map((help, index) => (
-                <TableRow key={help.id}>
-                  <TableCell>{index + 1}</TableCell>
-                  <TableCell>
-                    <span className="block min-w-[160px]">{help.id}</span>
-                  </TableCell>
-                  <TableCell><span className="block min-w-[160px]">{help.subject}</span></TableCell>
-                  <TableCell>
-                    <Chip
-                      label={help.status === 'inprogress' ? 'In Progress' : help.status.charAt(0).toUpperCase() + help.status.slice(1)}
-                      size="small"                      
-                      color={STATUS_BADGE_STYLES[help.status]}
-                    />
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap">{formatDate(help.createdAt)}</TableCell>
-                  <TableCell>
-                    <button
-                      className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
-                      onClick={(e) => handleMenuClick(e, help.id)}
-                      aria-controls={menuOpen ? 'basic-menu' : undefined}
-                      aria-haspopup="true"
-                      aria-expanded={menuOpen ? 'true' : undefined}
-                    >
-                      <img
-                        src="/images/icons/edit-dots-dark-icon.svg"
-                        alt=""
-                        className="w-5 dark:brightness-1 dark:invert"
-                      />
-                    </button>
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </TableContainer>
+	return (
+		<div className="space-y-4">
+			{/* Page Header */}
+			<div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-5">
+				<h2 className="text-gray-900 dark:text-white text-lg font-semibold">
+					Help Center
+					<small className="block w-full  font-normal text-[13px] leading-[17px] mt-1">
+						{helpCenterPermissions.canManage
+							? "Submit and manage your support tickets and get help from our team."
+							: "View your support tickets and track their progress."}
+					</small>
+				</h2>
+				<div className="ml-auto">
+					{helpCenterPermissions.canManage && (
+						<button
+							type="button"
+							onClick={() => setDialogOpen(true)}
+							className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none whitespace-nowrap"
+						>
+							New Ticket
+						</button>
+					)}
+				</div>
+			</div>
 
-      <Menu
-        anchorEl={anchorEl}
-        open={menuOpen}
-        onClose={handleMenuClose}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-        transformOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-      >
-        {selectedHelpId && (
-          <MenuItem
-            component={Link}
-            to={`/dashboard/help-center/chat/${selectedHelpId}`}
-            onClick={handleMenuClose}
-          >
-            Chat
-          </MenuItem>
-        )}
-      </Menu>
+			<TableContainer>
+				<Table>
+					<TableHead>
+						<TableRow>
+							<TableCell className="whitespace-nowrap">Sr No.</TableCell>
+							<TableCell className="whitespace-nowrap">Ticket ID</TableCell>
+							<TableCell>Subject</TableCell>
+							<TableCell>Status</TableCell>
+							<TableCell className="whitespace-nowrap">Date Submitted</TableCell>
+							<TableCell>Action</TableCell>
+						</TableRow>
+					</TableHead>
+					<TableBody>
+						{isLoading ? (
+							<TableRow>
+								<TableCell colSpan={6} align="center">
+									Loading...
+								</TableCell>
+							</TableRow>
+						) : isError ? (
+							<TableRow>
+								<TableCell colSpan={6} align="center">
+									Failed to load help data.
+								</TableCell>
+							</TableRow>
+						) : helps.length === 0 ? (
+							<TableRow>
+								<TableCell colSpan={6} align="center">
+									No help tickets found.
+								</TableCell>
+							</TableRow>
+						) : (
+							helps.map((help, index) => (
+								<TableRow key={help.id}>
+									<TableCell>{index + 1}</TableCell>
+									<TableCell>
+										<span className="block min-w-[160px]">{help.id}</span>
+									</TableCell>
+									<TableCell>
+										<span className="block min-w-[160px]">{help.subject}</span>
+									</TableCell>
+									<TableCell>
+										<Chip
+											label={
+												help.status === "inprogress"
+													? "In Progress"
+													: help.status.charAt(0).toUpperCase() + help.status.slice(1)
+											}
+											size="small"
+											color={STATUS_BADGE_STYLES[help.status]}
+										/>
+									</TableCell>
+									<TableCell className="whitespace-nowrap">{formatDate(help.createdAt)}</TableCell>
+									<TableCell>
+										<button
+											className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+											onClick={(e) => handleMenuClick(e, help.id)}
+											aria-controls={menuOpen ? "basic-menu" : undefined}
+											aria-haspopup="true"
+											aria-expanded={menuOpen ? "true" : undefined}
+										>
+											<img
+												src="/images/icons/edit-dots-dark-icon.svg"
+												alt=""
+												className="w-5 dark:brightness-1 dark:invert"
+											/>
+										</button>
+									</TableCell>
+								</TableRow>
+							))
+						)}
+					</TableBody>
+				</Table>
+			</TableContainer>
 
-      {/* Help Center Statistics */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-          <div className="flex items-center">
-            <div className="p-2 bg-blue-100 dark:bg-blue-900/20 rounded-lg">
-              <svg className="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Tickets</p>
-              <p className="text-2xl font-semibold text-gray-900 dark:text-white">{helps.length}</p>
-            </div>
-          </div>
-        </div>
-        
-        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-          <div className="flex items-center">
-            <div className="p-2 bg-green-100 dark:bg-green-900/20 rounded-lg">
-              <svg className="w-5 h-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Resolved</p>
-              <p className="text-2xl font-semibold text-gray-900 dark:text-white">{helps.filter(h => h.status === 'resolved').length}</p>
-            </div>
-          </div>
-        </div>
-        
-        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-          <div className="flex items-center">
-            <div className="p-2 bg-yellow-100 dark:bg-yellow-900/20 rounded-lg">
-              <svg className="w-5 h-5 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">In Progress</p>
-              <p className="text-2xl font-semibold text-gray-900 dark:text-white">{helps.filter(h => h.status === 'inprogress').length}</p>
-            </div>
-          </div>
-        </div>
-        
-        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-          <div className="flex items-center">
-            <div className="p-2 bg-purple-100 dark:bg-purple-900/20 rounded-lg">
-              <svg className="w-5 h-5 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
-              </svg>
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Open</p>
-              <p className="text-2xl font-semibold text-gray-900 dark:text-white">{helps.filter(h => h.status === 'open').length}</p>
-            </div>
-          </div>
-        </div>
-      </div>
+			<Menu
+				anchorEl={anchorEl}
+				open={menuOpen}
+				onClose={handleMenuClose}
+				anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+				transformOrigin={{ vertical: "bottom", horizontal: "right" }}
+			>
+				{selectedHelpId && (
+					<MenuItem
+						component={Link}
+						to={`/dashboard/help-center/chat/${selectedHelpId}`}
+						onClick={handleMenuClose}
+					>
+						Chat
+					</MenuItem>
+				)}
+			</Menu>
 
-      {/* View-only message */}
-      {!helpCenterPermissions.canManage && (
-        <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-          <div className="flex items-center gap-2">
-            <svg className="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <h4 className="font-medium text-blue-900 dark:text-blue-100">View-Only Mode</h4>
-          </div>
-          <p className="text-sm text-blue-700 dark:text-blue-300 mt-1">
-            You have read-only access to help tickets. Contact your administrator to submit new tickets.
-          </p>
-        </div>
-      )}
+			{/* Help Center Statistics */}
+			<div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+				<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+					<div className="flex items-center">
+						<div className="p-2 bg-blue-100 dark:bg-blue-900/20 rounded-lg">
+							<svg
+								className="w-5 h-5 text-blue-600 dark:text-blue-400"
+								fill="none"
+								stroke="currentColor"
+								viewBox="0 0 24 24"
+							>
+								<path
+									strokeLinecap="round"
+									strokeLinejoin="round"
+									strokeWidth={2}
+									d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+								/>
+							</svg>
+						</div>
+						<div className="ml-4">
+							<p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Tickets</p>
+							<p className="text-2xl font-semibold text-gray-900 dark:text-white">{helps.length}</p>
+						</div>
+					</div>
+				</div>
 
-      {helpCenterPermissions.canManage && (
-        <AddHelpDialog
-          open={dialogOpen}
-          onClose={() => setDialogOpen(false)}
-          onSubmit={handleSubmit}
-          submitting={submitting}
-        />
-      )}
-    </div>
-  );
+				<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+					<div className="flex items-center">
+						<div className="p-2 bg-green-100 dark:bg-green-900/20 rounded-lg">
+							<svg
+								className="w-5 h-5 text-green-600 dark:text-green-400"
+								fill="none"
+								stroke="currentColor"
+								viewBox="0 0 24 24"
+							>
+								<path
+									strokeLinecap="round"
+									strokeLinejoin="round"
+									strokeWidth={2}
+									d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+								/>
+							</svg>
+						</div>
+						<div className="ml-4">
+							<p className="text-sm font-medium text-gray-600 dark:text-gray-400">Resolved</p>
+							<p className="text-2xl font-semibold text-gray-900 dark:text-white">
+								{helps.filter((h) => h.status === "resolved").length}
+							</p>
+						</div>
+					</div>
+				</div>
+
+				<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+					<div className="flex items-center">
+						<div className="p-2 bg-yellow-100 dark:bg-yellow-900/20 rounded-lg">
+							<svg
+								className="w-5 h-5 text-yellow-600 dark:text-yellow-400"
+								fill="none"
+								stroke="currentColor"
+								viewBox="0 0 24 24"
+							>
+								<path
+									strokeLinecap="round"
+									strokeLinejoin="round"
+									strokeWidth={2}
+									d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+								/>
+							</svg>
+						</div>
+						<div className="ml-4">
+							<p className="text-sm font-medium text-gray-600 dark:text-gray-400">In Progress</p>
+							<p className="text-2xl font-semibold text-gray-900 dark:text-white">
+								{helps.filter((h) => h.status === "inprogress").length}
+							</p>
+						</div>
+					</div>
+				</div>
+
+				<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+					<div className="flex items-center">
+						<div className="p-2 bg-purple-100 dark:bg-purple-900/20 rounded-lg">
+							<svg
+								className="w-5 h-5 text-purple-600 dark:text-purple-400"
+								fill="none"
+								stroke="currentColor"
+								viewBox="0 0 24 24"
+							>
+								<path
+									strokeLinecap="round"
+									strokeLinejoin="round"
+									strokeWidth={2}
+									d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"
+								/>
+							</svg>
+						</div>
+						<div className="ml-4">
+							<p className="text-sm font-medium text-gray-600 dark:text-gray-400">Open</p>
+							<p className="text-2xl font-semibold text-gray-900 dark:text-white">
+								{helps.filter((h) => h.status === "open").length}
+							</p>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			{/* View-only message */}
+			{!helpCenterPermissions.canManage && (
+				<div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+					<div className="flex items-center gap-2">
+						<svg
+							className="w-5 h-5 text-blue-600 dark:text-blue-400"
+							fill="none"
+							stroke="currentColor"
+							viewBox="0 0 24 24"
+						>
+							<path
+								strokeLinecap="round"
+								strokeLinejoin="round"
+								strokeWidth={2}
+								d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+							/>
+						</svg>
+						<h4 className="font-medium text-blue-900 dark:text-blue-100">View-Only Mode</h4>
+					</div>
+					<p className="text-sm text-blue-700 dark:text-blue-300 mt-1">
+						You have read-only access to help tickets. Contact your administrator to submit new tickets.
+					</p>
+				</div>
+			)}
+
+			{helpCenterPermissions.canManage && (
+				<AddHelpDialog
+					open={dialogOpen}
+					onClose={() => setDialogOpen(false)}
+					onSubmit={handleSubmit}
+					submitting={submitting}
+				/>
+			)}
+		</div>
+	);
 };
 
 export default HelpCenterPage;

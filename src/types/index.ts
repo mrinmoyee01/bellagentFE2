@@ -1,16 +1,16 @@
 export type ReqParams = {
-  [key: string]: any
-}
+	[key: string]: any;
+};
 
 export interface ApiResponse<T> {
-  success: boolean;
-  status: number;
-  message: string;
-  data: T;
-  error: any;
+	success: boolean;
+	status: number;
+	message: string;
+	data: T;
+	error: any;
 }
 
 export interface CustomModalProps {
-    open: boolean;
-    onClose: () => void;
+	open: boolean;
+	onClose: () => void;
 }
