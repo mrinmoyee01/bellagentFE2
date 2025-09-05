@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { useParams } from "react-router-dom";
 import {
     Box,
-    Paper,
     Table,
     TableBody,
     TableCell,
@@ -79,82 +78,83 @@ const AiAgentTemplate1ConversationListPage: React.FC = () => {
     const totalPages = Math.ceil(total / limit);
 
     return (
-        <Box>
-            <BackButton />
-            <Typography variant="h6" gutterBottom>
-                Inbound Lead Qualifier
-            </Typography>
-
-            <TableContainer component={Paper} sx={{ mb: 2 }}>
-                <Table>
-                    <TableHead>
-                        <TableRow>
-                            <TableCell>
-                                <strong>ID</strong>
-                            </TableCell>
-                            <TableCell>
-                                <strong>Sender</strong>
-                            </TableCell>
-                            <TableCell>
-                                <strong>Calendy Link Shared</strong>
-                            </TableCell>
-                            <TableCell>
-                                <strong>Conversation End</strong>
-                            </TableCell>
-                            <TableCell>
-                                <strong>Crm Sync Skip</strong>
-                            </TableCell>
-                            <TableCell>
-                                <strong>Created At</strong>
-                            </TableCell>
-                            <TableCell align="right">
-                                <strong>Action</strong>
-                            </TableCell>
-                        </TableRow>
-                    </TableHead>
-                    <TableBody>
-                        {items.length === 0 ? (
+        <div className="flex flex-wrap items-start gap-4 border-b border-gray-200 dark:border-gray-700 pb-5">
+            <div className="relative pl-9.5">
+                <BackButton />
+                <h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">Inbound Lead Qualifier</h2>
+            </div>
+            <div className="mt-3">
+                <TableContainer>
+                    <Table>
+                        <TableHead>
                             <TableRow>
-                                <TableCell colSpan={7} align="center">
-                                    No data available.
+                                <TableCell>
+                                    <strong>ID</strong>
+                                </TableCell>
+                                <TableCell>
+                                    <strong>Sender</strong>
+                                </TableCell>
+                                <TableCell>
+                                    <strong>Calendy Link Shared</strong>
+                                </TableCell>
+                                <TableCell>
+                                    <strong>Conversation End</strong>
+                                </TableCell>
+                                <TableCell>
+                                    <strong>Crm Sync Skip</strong>
+                                </TableCell>
+                                <TableCell>
+                                    <strong>Created At</strong>
+                                </TableCell>
+                                <TableCell align="right">
+                                    <strong>Action</strong>
                                 </TableCell>
                             </TableRow>
-                        ) : (
-                            items.map((msg) => (
-                                <TableRow key={msg.id}>
-                                    <TableCell>{msg.id}</TableCell>
-                                    <TableCell>{msg.senderAddress}</TableCell>
-                                    <TableCell>{msg.isCalendyLinkShared ? "Yes" : "No"}</TableCell>
-                                    <TableCell>{msg.isConversationEnd ? "Yes" : "No"}</TableCell>
-                                    <TableCell>{msg.isCrmSyncSkip ? "Yes" : "No"}</TableCell>
-                                    <TableCell>{new Date(msg.createdAt).toLocaleString()}</TableCell>
-                                    <TableCell align="right">
-                                        <IconButton size="small" onClick={(e) => handleMenuOpen(e, msg.id)}>
-                                            <MoreVertical />
-                                        </IconButton>
-                                        <Menu
-                                            anchorEl={anchorEls[msg.id]}
-                                            open={Boolean(anchorEls[msg.id])}
-                                            onClose={() => handleMenuClose(msg.id)}
-                                            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-                                            transformOrigin={{ vertical: "top", horizontal: "right" }}
-                                        >
-                                            <MenuItem onClick={() => handleDetails(msg)}>Details</MenuItem>
-                                        </Menu>
+                        </TableHead>
+                        <TableBody>
+                            {items.length === 0 ? (
+                                <TableRow>
+                                    <TableCell colSpan={7} align="center">
+                                        No data available.
                                     </TableCell>
                                 </TableRow>
-                            ))
-                        )}
-                    </TableBody>
-                </Table>
-            </TableContainer>
+                            ) : (
+                                items.map((msg) => (
+                                    <TableRow key={msg.id}>
+                                        <TableCell>{msg.id}</TableCell>
+                                        <TableCell>{msg.senderAddress}</TableCell>
+                                        <TableCell>{msg.isCalendyLinkShared ? "Yes" : "No"}</TableCell>
+                                        <TableCell>{msg.isConversationEnd ? "Yes" : "No"}</TableCell>
+                                        <TableCell>{msg.isCrmSyncSkip ? "Yes" : "No"}</TableCell>
+                                        <TableCell>{new Date(msg.createdAt).toLocaleString()}</TableCell>
+                                        <TableCell align="right">
+                                            <IconButton size="small" onClick={(e) => handleMenuOpen(e, msg.id)}>
+                                                <MoreVertical />
+                                            </IconButton>
+                                            <Menu
+                                                anchorEl={anchorEls[msg.id]}
+                                                open={Boolean(anchorEls[msg.id])}
+                                                onClose={() => handleMenuClose(msg.id)}
+                                                anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+                                                transformOrigin={{ vertical: "top", horizontal: "right" }}
+                                            >
+                                                <MenuItem onClick={() => handleDetails(msg)}>Details</MenuItem>
+                                            </Menu>
+                                        </TableCell>
+                                    </TableRow>
+                                ))
+                            )}
+                        </TableBody>
+                    </Table>
+                </TableContainer>
 
-            {items.length > 0 && (
-                <Box display="flex" justifyContent="center" mt={4}>
-                    <Pagination count={totalPages} page={page} onChange={(_, value) => setPage(value)} color="primary" shape="rounded" />
-                </Box>
-            )}
-        </Box>
+                {items.length > 0 && (
+                    <Box display="flex" justifyContent="center" mt={4}>
+                        <Pagination count={totalPages} page={page} onChange={(_, value) => setPage(value)} color="primary" shape="rounded" />
+                    </Box>
+                )}
+            </div>
+        </div>
     );
 };
 

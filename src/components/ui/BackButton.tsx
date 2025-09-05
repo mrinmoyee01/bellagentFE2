@@ -16,7 +16,7 @@ export default function BackButton({ className = "", label = "Back", }: Props) {
                 onClick={() => navigate(-1)}
                 className={
                     [
-                        "inline-flex items-center justify-center p-1.5 cursor-pointer outline-none -mr-3",
+                        "inline-flex items-center justify-center p-1.5 cursor-pointer outline-none absolute -top-1 left-0",
                         className,
                     ].join(" ")
                 }

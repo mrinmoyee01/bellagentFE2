@@ -5,7 +5,6 @@ import {
     Typography,
     CircularProgress,
     LinearProgress,
-    Paper,
     Stack,
     Pagination,
     FormControl,
@@ -96,8 +95,18 @@ const AiAgentRunNodesCards3: React.FC = () => {
 
     return (
         <Box>
-            <BackButton />
             <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <div className="flex flex-wrap items-start gap-4 border-b border-gray-200 dark:border-gray-700 pb-5">
+                    <div className="relative pl-9.5">
+                        <BackButton />
+                        <div className="inline-flex flex-col">
+                            <h2 className="text-gray-900 dark:text-white text-lg font-semibold">
+                                All Nodes
+                            </h2>
+                            <span className="text-sm text-gray-600 dark:text-gray-400 mt-1">{nodeRuns?.pagination?.total ?? nodeRuns?.data?.length ?? 0} total</span>
+                        </div>
+                    </div>
+                </div>
                 <Stack
                     direction={{ xs: "column", md: "row" }}
                     spacing={2}
@@ -105,29 +114,32 @@ const AiAgentRunNodesCards3: React.FC = () => {
                     justifyContent="space-between"
                     sx={{ mb: 3 }}
                 >
-                    <Paper elevation={0} sx={{ p: 2, borderRadius: 3 }} className="bg-gradient-to-r from-indigo-500 to-violet-500">
-                        <Typography variant="h6" fontWeight={700}>All Nodes</Typography>
-                        <Typography variant="body2">{nodeRuns?.pagination?.total ?? nodeRuns?.data?.length ?? 0} total</Typography>
-                    </Paper>
-
                     <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} alignItems="center">
-                        <DatePicker label="Start" value={start} onChange={setStart} slotProps={{ textField: { size: "small" } }} />
-                        <DatePicker label="End" value={end} onChange={setEnd} slotProps={{ textField: { size: "small" } }} />
-                        <FormControl size="small" sx={{ minWidth: 140 }}>
-                            <InputLabel id="node-sort-by-label">Sort</InputLabel>
-                            <Select
-                                labelId="node-sort-by-label"
-                                label="Sort"
-                                value={sortOrder}
-                                onChange={(e) => setSortOrder(e.target.value as any)}
-                            >
-                                <MenuItem value="DESC">Newest</MenuItem>
-                                <MenuItem value="ASC">Oldest</MenuItem>
-                            </Select>
-                        </FormControl>
-                        <button onClick={onApply}>
-                            Apply
-                        </button>
+                        <div className="w-1/2 lg:w-full lg:flex-1 p-2">
+                            <DatePicker label="Start" value={start} onChange={setStart} slotProps={{ textField: { size: "small" } }} className="w-full" />
+                        </div>
+                        <div className="w-1/2 lg:w-full lg:flex-1 p-2">
+                            <DatePicker label="End" value={end} onChange={setEnd} slotProps={{ textField: { size: "small" } }} className="w-full" />
+                        </div>
+                        <div className="w-1/2 lg:w-full lg:flex-1 p-2">
+                            <FormControl size="small" className="w-full">
+                                <InputLabel id="node-sort-by-label">Sort</InputLabel>
+                                <Select
+                                    labelId="node-sort-by-label"
+                                    label="Sort"
+                                    value={sortOrder}
+                                    onChange={(e) => setSortOrder(e.target.value as any)}
+                                >
+                                    <MenuItem value="DESC">Newest</MenuItem>
+                                    <MenuItem value="ASC">Oldest</MenuItem>
+                                </Select>
+                            </FormControl>
+                        </div>
+                        <div className="p-2">
+                            <button onClick={onApply} disabled={rangeInvalid} className="py-2 px-3 min-h-11 min-w-25 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">
+                                Apply
+                            </button>
+                        </div>
                     </Stack>
                 </Stack>
             </LocalizationProvider>
@@ -146,10 +158,10 @@ const AiAgentRunNodesCards3: React.FC = () => {
             <div className='flex flex-wrap -m-2 lg:-m-4'>
                 {(nodeRuns?.data ?? []).map((nodeRun, idx) => (
                     <div key={idx} className='flex flex-col w-full sm:w-1/2 xl:w-1/3 p-2 lg:p-4'>
-                        <div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-3 lg:p-5.5">
+                        <div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-3 lg:p-5.5 h-full">
                             <div className="inline-flex flex-col gap-1">
                                 <div
-                                    className='text-gray-900 dark:text-white text-md xl:text-lg font-semibold text-wrap-force'>
+                                    className='text-gray-900 dark:text-white text-md xl:text-lg font-semibold text-wrap-force break-all'>
                                     {nodeRun.nodeKey}
                                 </div>
                                 <div className='text-success-700 text-sm font-semibold'>
@@ -169,19 +181,19 @@ const AiAgentRunNodesCards3: React.FC = () => {
                             </Box>
                             <Box className="flex flex-col items-start gap-2 mt-4">
                                 <div className='text-gray-600 dark:text-white text-sm text-center
-                                     bg-gray-100 dark:bg-gray-600 rounded rounded-full px-3 py-2.5 flex-1'>
+                                     bg-gray-100 dark:bg-gray-600 rounded-full px-3 py-2.5 flex-1'>
                                     Started: {new Date(nodeRun.startedAt).toLocaleString()}
                                 </div>
                                 {nodeRun.finishedAt && (
                                     <div className='text-gray-600 dark:text-white text-sm text-center 
-                                        bg-gray-100 dark:bg-gray-600 rounded rounded-full px-3 py-2.5 flex-1'>
+                                        bg-gray-100 dark:bg-gray-600 rounded-full px-3 py-2.5 flex-1'>
                                         Finished: {new Date(nodeRun.finishedAt).toLocaleString()}
                                     </div>
                                 )}
                             </Box>
-                            <div className="mt-auto"></div>
-                            <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 
-                                my-5"></div>
+                            <div className="mt-auto">
+                                <div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 my-5"></div>
+                            </div>
                             <button type='button'
                                 className='w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none'
                                 onClick={() => navigate(pagePaths.aiAgent.showNodeLogsTable3(rundId!, nodeRun.id, agentId!))}

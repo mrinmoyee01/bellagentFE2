@@ -206,3 +206,13 @@ export const useCaseData = [
         ],
     },
 ];
+
+
+export const SubscriptionStatus = {
+    ACTIVE: 'active',
+    TRIALING: 'trialing',
+    PAST_DUE: 'past_due', // reserved (not currently used; GRACE is applied on failure)
+    GRACE: 'grace',
+    SUSPENDED: 'suspended',
+    CANCELED: 'canceled',
+}
