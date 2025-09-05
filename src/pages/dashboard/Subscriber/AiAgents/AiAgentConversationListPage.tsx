@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { useParams } from "react-router-dom";
 import {
     Box,
-    Paper,
     Table,
     TableBody,
     TableCell,
@@ -80,7 +79,7 @@ const AiAgentConversationListPage: React.FC = () => {
                     <h2 className="text-gray-900 dark:text-white text-lg font-semibold">Intercom Auto-Responder for AI-Driven Customer Support</h2>
                 </div>
             </div>
-            
+
             <div className="mt-2">
                 <TableContainer>
                     <Table>
