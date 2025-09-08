@@ -129,7 +129,7 @@ const AgentPerformancePage = () => {
 		handleMenuClose();
 		const res = await getAIAgentById(selectedAgentId).unwrap();
 		if (res && res?.template?.id) {
-			navigate(pagePaths.aiAgent.editAiAgent(selectedAgentId));
+			navigate(pagePaths.aiAgent.editAiAgent(selectedAgentId, res?.template?.id));
 		}
 	};
 
