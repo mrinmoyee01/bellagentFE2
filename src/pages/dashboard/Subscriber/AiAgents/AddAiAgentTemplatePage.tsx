@@ -110,7 +110,7 @@ const AddAiAgentTemplatePage = () => {
 												{t.name}{" "}
 											</h2>
 											<span className="w-full text-gray-600 dark:text-gray-300 text-sm text-center">
-												Lorem Ipsum Doler sit
+												{t.description}
 											</span>
 											{/* <div className="inline-flex ml-auto absolute top-0 -right-2">
                                             <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-700">
