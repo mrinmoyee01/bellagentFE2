@@ -1,4 +1,3 @@
-// AdminUserSubscriptionPage.tsx
 import * as React from "react";
 import { TableContainer, Table, TableHead, TableRow, TableCell, TableBody } from "@mui/material";
 import Menu from "@mui/material/Menu";

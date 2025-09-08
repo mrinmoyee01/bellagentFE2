@@ -109,6 +109,10 @@ export const API_USER_DATA_PATHS = {
 		UPDATE: (id: string) => ({ path: `/users/sub-users/${id}`, method: "PATCH" }), // body: { fullName?, email?, metadata?, roleId? }
 		DELETE: (id: string) => ({ path: `/users/sub-users/${id}`, method: "DELETE" }),
 	},
+
+	USER_SUBSCRIPTIONS: {
+		GET_ALL: { path: "/users/with-subscriptions", method: "GET" },
+	},
 } as const;
 export const API_AI_AGENT_PATHS = {
 	CREATE_STEP_ONE: { path: "/template-engine/agents", method: "POST" },
