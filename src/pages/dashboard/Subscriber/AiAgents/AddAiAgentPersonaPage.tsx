@@ -77,13 +77,13 @@ const AddAiAgentPersonaPage = () => {
 			const templateName = agentInfo?.template?.name || "";
 			const templateId = agentInfo?.template?.id || "";
 
-			if (templateName === "Inbound Lead Qualifier") {
+			if (templateName === "LeadLens") {
 				if (agentId) navigate(pagePaths.aiAgent.editWorkflow1(Id!, templateId));
 				else navigate(pagePaths.aiAgent.addWorkflow1(Id!, templateId));
-			} else if (templateName === "LinkedIn Lead Researcher") {
+			} else if (templateName === "ProfilePilot") {
 				if (agentId) navigate(pagePaths.aiAgent.editWorkflow3(Id!, templateId));
 				else navigate(pagePaths.aiAgent.addWorkflow3(Id!, templateId));
-			} else if (templateName === "Intercom Auto-Responder for AI-Driven Customer Support") {
+			} else if (templateName === "SupportFlow") {
 				if (agentId) navigate(pagePaths.aiAgent.editWorkflow5(Id!, templateId));
 				else navigate(pagePaths.aiAgent.addWorkflow5(Id!, templateId));
 			}

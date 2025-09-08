@@ -114,14 +114,14 @@ const AddAiAgentDeploymentPage3 = () => {
                                 onClick={() => navigate(-1)}
                                 className="py-2 px-3 min-h-11 min-w-30 border border-gray-400 text-gray-600 font-semibold hover:bg-gray-300 hover:border-gray-300 hover:text-gray-800 dark:text-gray-400 rounded-[8px] transition cursor-pointer outline-none"
                                 >
-                                {agentInfo?.template?.name === "LinkedIn Lead Researcher"
+                                {agentInfo?.template?.name === "ProfilePilot"
                                     ? "Reset"
                                     : "Back"}
                                 </button> */}
 							<button
 								type="button"
 								onClick={() => {
-									if (agentInfo?.template?.name === "LinkedIn Lead Researcher") {
+									if (agentInfo?.template?.name === "ProfilePilot") {
 										const templateId = agentInfo?.template?.id || "";
 										// Reset button → navigate with state
 										navigate(pagePaths.aiAgent.addWorkflow3(id!, templateId), {
@@ -134,7 +134,7 @@ const AddAiAgentDeploymentPage3 = () => {
 								}}
 								className="py-2 px-3 min-h-11 min-w-30 border border-gray-400 text-gray-600 font-semibold hover:bg-gray-300 hover:border-gray-300 hover:text-gray-800 dark:text-gray-400 rounded-[8px] transition cursor-pointer outline-none"
 							>
-								{agentInfo?.template?.name === "LinkedIn Lead Researcher" ? "Reset" : "Back"}
+								{agentInfo?.template?.name === "ProfilePilot" ? "Reset" : "Back"}
 							</button>
 							<button
 								type="button"

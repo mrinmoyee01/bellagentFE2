@@ -81,7 +81,7 @@ const AiAgentTemplate1ConversationListPage: React.FC = () => {
 			<div className="relative pl-9.5">
 				<BackButton />
 				<h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">
-					Inbound Lead Qualifier
+					LeadLens
 				</h2>
 			</div>
 			<div className="mt-3">

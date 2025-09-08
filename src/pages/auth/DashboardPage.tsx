@@ -185,7 +185,7 @@ const DashboardPage = () => {
 									</div>
 									<div className="flex items-start gap-2 mt-4">
 										<span className="text-gray-600 text-sm bg-gray-100 rounded rounded-[20px] px-3 py-2.5">
-											Inbound Lead Qualifier
+											LeadLens
 										</span>
 									</div>
 									<div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] mt-8 mb-5.5"></div>
@@ -229,7 +229,7 @@ const DashboardPage = () => {
 									</div>
 									<div className="flex items-start gap-2 mt-4">
 										<span className="text-gray-600 text-sm bg-gray-100 rounded rounded-[20px] px-3 py-2.5">
-											Inbound Lead Qualifier
+											LeadLens
 										</span>
 									</div>
 									<div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] mt-8 mb-5.5"></div>
@@ -414,7 +414,7 @@ const DashboardPage = () => {
 								<div className="flex flex-col border border-[#b9b9b9] rounded rounded-[10px] p-5">
 									<div className="flex flex-col items-center relative px-9 gap-1 min-h-30">
 										<h2 className="text-gray-900 text-lg font-semibold text-center w-full">
-											Inbound Lead Qualifier
+											LeadLens
 										</h2>
 										<span className="w-full text-gray-600 text-sm text-center">
 											Lorem Ipsum Doler sit
@@ -480,7 +480,7 @@ const DashboardPage = () => {
 								<div className="flex flex-col border border-[#b9b9b9] rounded rounded-[10px] p-5">
 									<div className="flex flex-col items-center relative px-9 gap-1 min-h-30">
 										<h2 className="text-gray-900 text-lg font-semibold text-center w-full">
-											LinkedIn Lead Researcher
+											ProfilePilot
 										</h2>
 										<span className="w-full text-gray-600 text-sm text-center">
 											Lorem Ipsum Doler sit
