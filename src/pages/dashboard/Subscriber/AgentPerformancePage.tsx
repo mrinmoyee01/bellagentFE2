@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
 	Box,
@@ -22,12 +22,12 @@ import { Search as SearchIcon } from "lucide-react";
 import { ConfirmationModal } from "@/components";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetAiAgentsQuery, useDeleteAiAgentMutation, useLazyGetAiAgentQuery } from "@/store/api/aiAgentApi";
-import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
+import { usePermissions } from "@/hooks/usePermissions";
 import { useGetTemplatesQuery } from "@/store/api/templateApi";
 
 const AgentPerformancePage = () => {
 	const navigate = useNavigate();
-	const { hasPermission, getResourcePermissions } = usePermissions();
+	const { getResourcePermissions } = usePermissions();
 	const { data: templates } = useGetTemplatesQuery();
 
 	// All hooks must be called before any early returns
@@ -58,7 +58,6 @@ const AgentPerformancePage = () => {
 		sortOrder,
 	});
 	const agents = paged?.data || [];
-	const totalPages = paged?.pagination?.totalPages || 0;
 
 	const [deleteAiAgent] = useDeleteAiAgentMutation();
 	const [getAIAgentById] = useLazyGetAiAgentQuery();
@@ -106,11 +105,6 @@ const AgentPerformancePage = () => {
 		);
 	}
 
-	const openConfirm = (id: string, name: string) => {
-		setToDelete({ id, name });
-		setConfirmOpen(true);
-		setOpenMenuId(null);
-	};
 	const closeConfirm = () => {
 		setConfirmOpen(false);
 		setToDelete(null);
@@ -128,10 +122,6 @@ const AgentPerformancePage = () => {
 		} finally {
 			setDeletingIds((ids) => ids.filter((id) => id !== toDelete.id));
 		}
-	};
-
-	const handlePreview = (id: string) => {
-		navigate(pagePaths.aiAgent.showRunsCard3(id));
 	};
 
 	const handleEdit = async () => {
