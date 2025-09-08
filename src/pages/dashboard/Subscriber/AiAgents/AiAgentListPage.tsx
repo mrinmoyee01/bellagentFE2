@@ -134,7 +134,7 @@ const AiAgentListPage = () => {
 	const handleEdit = async (id: string) => {
 		const res = await getAIAgentById(id).unwrap();
 		if (res && res?.template?.id) {
-			navigate(pagePaths.aiAgent.editAiAgent(id));
+			navigate(pagePaths.aiAgent.editAiAgent(id, res?.template?.id));
 		}
 	};
 

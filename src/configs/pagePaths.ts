@@ -20,10 +20,11 @@ export const pagePaths = {
 		edit: "/dashboard/ai-agents/edit",
 
 		initialization: (templateId: string) => `/dashboard/ai-agents/add/initialization?templateId=${templateId}`,
-		addPersona: (id: string) => `/dashboard/ai-agents/add/persona/${id}`,
+		// addPersona: (id: string) => `/dashboard/ai-agents/add/persona/${id}`,
 
-		editAiAgent: (id: string | number) => `/dashboard/ai-agents/edit/initialization/${id}?`,
-		editPersona: (id: string | number) => `/dashboard/ai-agents/edit/persona/${id}?agentId=${id}`,
+		editAiAgent: (id: string | number, templateId: string) =>
+			`/dashboard/ai-agents/edit/initialization/${id}?templateId=${templateId}`,
+		// editPersona: (id: string | number) => `/dashboard/ai-agents/edit/persona/${id}?agentId=${id}`,
 
 		addWorkflow1: (id: string, templateId: string) =>
 			`/dashboard/ai-agents/add/workflow-1/${id}?templateId=${templateId}`,
