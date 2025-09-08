@@ -1153,7 +1153,7 @@ const Subscription = () => {
 														? "Cancelling..."
 														: currentSubscription.subscription.upcoming.cancelAtPeriodEnd
 															? "Reactivate Subscription"
-															: "Stop Subscription"}
+															: "Cancel Subscription"}
 												</button>
 											</>
 										)}
