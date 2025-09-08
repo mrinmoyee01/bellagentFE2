@@ -282,7 +282,7 @@ const Subscription = () => {
                                                             
                                                             before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"
 															></span>{" "}
-															Inbound Lead Qualifier
+															LeadLens
 														</label>
 													</MenuItem>
 													<MenuItem>
@@ -310,7 +310,7 @@ const Subscription = () => {
                                                             
                                                             before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"
 															></span>{" "}
-															LinkedIn Lead Researcher
+															ProfilePilot
 														</label>
 													</MenuItem>
 													<MenuItem>
@@ -338,7 +338,7 @@ const Subscription = () => {
                                                             
                                                             before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"
 															></span>{" "}
-															Intercom Auto-Responder for AI-Driven Customer Support
+															SupportFlow
 														</label>
 													</MenuItem>
 												</Menu>

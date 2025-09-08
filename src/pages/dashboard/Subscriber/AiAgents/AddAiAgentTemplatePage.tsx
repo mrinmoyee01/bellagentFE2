@@ -14,11 +14,9 @@ const AddAiAgentTemplatePage = () => {
 	const handleSelectTemplate = async (template: iTemplate) => {
 		try {
 			const templateId = template.id;
-			if (template.name === "Inbound Lead Qualifier") navigate(pagePaths.aiAgent.initialization(templateId));
-			else if (template.name === "LinkedIn Lead Researcher")
-				navigate(pagePaths.aiAgent.initialization(templateId));
-			else if (template.name === "Intercom Auto-Responder for AI-Driven Customer Support")
-				navigate(pagePaths.aiAgent.initialization(templateId));
+			if (template.name === "LeadLens") navigate(pagePaths.aiAgent.initialization(templateId));
+			else if (template.name === "ProfilePilot") navigate(pagePaths.aiAgent.initialization(templateId));
+			else if (template.name === "SupportFlow") navigate(pagePaths.aiAgent.initialization(templateId));
 		} catch (err) {
 			console.error("❌ Failed to set template to agent:", err);
 		}

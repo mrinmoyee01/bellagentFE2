@@ -1042,7 +1042,7 @@ const Subscription = () => {
                                                                 <input type="checkbox" className="opacity-0 absolute top-0 left-0 peer" />
                                                                 <span className="block w-4 h-4 rounded-sm border border-gray-300 absolute top-0.5 left-0 peer-checked:bg-[var(--brand-700)] 
                                                                 
-                                                                before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"></span> Inbound Lead Qualifier
+                                                                before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"></span> LeadLens
                                                             </label>
                                                         </MenuItem>
                                                         <MenuItem>
@@ -1058,7 +1058,7 @@ const Subscription = () => {
                                                                 <input type="checkbox" className="opacity-0 absolute top-0 left-0 peer" />
                                                                 <span className="block w-4 h-4 rounded-sm border border-gray-300 absolute top-0.5 left-0 peer-checked:bg-[var(--brand-700)] 
                                                                 
-                                                                before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"></span> LinkedIn Lead Researcher
+                                                                before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"></span> ProfilePilot
                                                             </label>
                                                         </MenuItem>                                                    
                                                         <MenuItem>
@@ -1074,7 +1074,7 @@ const Subscription = () => {
                                                                 <input type="checkbox" className="opacity-0 absolute top-0 left-0 peer" />
                                                                 <span className="block w-4 h-4 rounded-sm border border-gray-300 absolute top-0.5 left-0 peer-checked:bg-[var(--brand-700)] 
                                                                 
-                                                                before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"></span> Intercom Auto-Responder for AI-Driven Customer Support
+                                                                before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"></span> SupportFlow
                                                             </label>
                                                         </MenuItem>
                                                     </Menu> */}

@@ -305,9 +305,7 @@ const AddAiAgentWorkFlow5Page = () => {
 	return (
 		<ReactFlowProvider>
 			<div className="flex items-center pb-5">
-				<h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">
-					Intercom Auto-Responder for AI-Driven Customer Support
-				</h2>
+				<h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">SupportFlow</h2>
 			</div>
 			{creatingAgentNode ? (
 				<div className="min-h-[400px] flex items-center justify-center">
