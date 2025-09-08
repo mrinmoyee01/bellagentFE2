@@ -112,6 +112,7 @@ const AddAiAgentWorkFlow1Page = () => {
 	});
 
 	const nodeStatusRef = useRef(nodeStatus);
+	const selectedChannelRef = useRef(selectedChannel);
 
 	const hasRunIntro = useRef<boolean>(false);
 
@@ -134,10 +135,43 @@ const AddAiAgentWorkFlow1Page = () => {
 				label: "Select Channel",
 				channelOptions: channelOptions,
 				status: NODE_STATUS.PENDING,
-				onChange: (value: string) => {
+				onChange: async (value: string) => {
 					setSelectedChannel(value);
 					const selected = channelOptions.find((item) => item.value === value);
-					if (selected?.onClick) selected.onClick();
+					if (value === "website_chatbot") {
+						// For custom channel, persist "select_channel" node immediately
+						try {
+							const nodePayload = {
+								templateId,
+								agentId: id!,
+								nodeOrder: 1,
+								isActive: true,
+								nodeCatalogKey: "select_channel",
+								config: {
+									nodeData: {
+										completedModal: ["inputChannel"],
+										completedNodeId: 1,
+										selectedChannel: "website_chatbot",
+									},
+								},
+							};
+
+							const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "select_channel");
+							if (existing) {
+								await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+							} else {
+								await createAgentNode(nodePayload).unwrap();
+							}
+
+							await getAllNodes().unwrap();
+							handleDialogSubmit("inputChannel");
+						} catch (err) {
+							console.error("❌ Failed to create/update select_channel node for website_chatbot:", err);
+						}
+					} else {
+						// For integration-app channels, keep previous behavior
+						if (selected?.onClick) selected.onClick();
+					}
 
 					setNodes((prev) =>
 						prev.map((node) => (node.id === "1" ? { ...node, data: { ...node.data, value } } : node))
@@ -200,9 +234,12 @@ const AddAiAgentWorkFlow1Page = () => {
 				label: "Deployment",
 				onThreeDots: async () => {
 					if (nodeStatusRef.current.qualified) {
-						navigate(
-							`${pagePaths.aiAgent.addDeployment1(id!)}?channel=${encodeURIComponent(selectedChannel)}`
-						);
+						const target =
+							selectedChannelRef.current === "website_chatbot"
+								? pagePaths.aiAgent.addDeployment1(id!)
+								: pagePaths.aiAgent.addDeployment3(id!);
+
+						navigate(`${target}?channel=${encodeURIComponent(selectedChannel)}`);
 					} else toast.warning("Please complete the previous step before proceeding.");
 				},
 			},
@@ -445,6 +482,10 @@ const AddAiAgentWorkFlow1Page = () => {
 	useEffect(() => {
 		nodeStatusRef.current = nodeStatus;
 	}, [nodeStatus]);
+
+	useEffect(() => {
+		selectedChannelRef.current = selectedChannel;
+	}, [selectedChannel]);
 
 	useEffect(() => {
 		loadChannels();
