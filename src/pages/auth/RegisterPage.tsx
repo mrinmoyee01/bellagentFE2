@@ -199,7 +199,7 @@ const RegisterWizard = () => {
 											<img src="/images/register-image.png" alt="" className="w-full h-auto" />
 										</div>
 										<h2 className="text-[24px] font-semibold text-white text-center mt-10">
-											Introducing Proactifi
+											Introducing Bellagent
 										</h2>
 										<p className="text-sm font-normal text-brand-200 text-center mt-3">
 											Powerful, self-serve product and growth analytics to help you convert,
@@ -211,7 +211,7 @@ const RegisterWizard = () => {
 											<img src="/images/register-image-2.png" alt="" className="w-full h-auto" />
 										</div>
 										<h2 className="text-[24px] font-semibold text-white text-center mt-10">
-											Introducing Proactifi
+											Introducing Bellagent
 										</h2>
 										<p className="text-sm font-normal text-brand-200 text-center mt-3">
 											Powerful, self-serve product and growth analytics to help you convert,
@@ -223,7 +223,7 @@ const RegisterWizard = () => {
 											<img src="/images/register-image-3.png" alt="" className="w-full h-auto" />
 										</div>
 										<h2 className="text-[24px] font-semibold text-white text-center mt-10">
-											Introducing Proactifi
+											Introducing Bellagent
 										</h2>
 										<p className="text-sm font-normal text-brand-200 text-center mt-3">
 											Powerful, self-serve product and growth analytics to help you convert,

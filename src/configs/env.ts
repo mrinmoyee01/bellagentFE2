@@ -1,5 +1,5 @@
 export const envConfig = {
-	APP_NAME: import.meta.env.VITE_PUBLIC_APP_NAME || "MyAppName",
+	APP_NAME: import.meta.env.VITE_PUBLIC_APP_NAME || "Bellagent",
 	API_BASE_URL: import.meta.env.VITE_API_BASE_URL || "https://api.example.com/api/",
 	AI_BASE_URL: import.meta.env.VITE_AI_BASE_URL || "https://api.example.com/api/",
 	HOMEPAGE: import.meta.env.VITE_HOMEPAGE || "/",
