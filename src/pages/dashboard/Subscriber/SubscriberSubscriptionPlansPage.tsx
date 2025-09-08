@@ -311,7 +311,7 @@ const Subscription = () => {
 					quantity: addon.quantity,
 				}));
 
-			let message = `Are you sure you want to upgrade to ${planName}?`;
+			let message = `Are you sure you want to update your plan to ${planName}?`;
 			const addedTemplatesCount = Object.values(templateStates).filter((state) => state === "ADD").length;
 			if (addedTemplatesCount > 0) {
 				message += ` You will add ${addedTemplatesCount} template${addedTemplatesCount > 1 ? "s" : ""}.`;
@@ -324,9 +324,9 @@ const Subscription = () => {
 			setUpgradeFlowStep(null);
 
 			showConfirmModal({
-				title: "Confirm Upgrade",
+				title: "Confirm Plan Update",
 				message,
-				confirmText: "Upgrade Plan",
+				confirmText: "Update Plan",
 				type: "info",
 				onConfirm: () => performPlanChangeWithAddons(targetPlanKey, cadence, changeType, addonLines),
 			});
@@ -1465,8 +1465,8 @@ const Subscription = () => {
 										/>
 									</svg>
 								</div>
-								<h3 className="font-semibold text-green-800 dark:text-green-300">
-									Upgrade in Progress
+								<h3 className="font-semibold text-green-800 dark:text-green-300 capitalize">
+									{currentPlanChange?.changeType || "plan change"} in Progress
 								</h3>
 							</div>
 							<div className="text-green-700 dark:text-green-300 text-sm">
@@ -1742,7 +1742,7 @@ const Subscription = () => {
 						</div>
 					)}
 				</DialogContent>
-				<DialogActions className="!p-6 !pt-4 !justify-center !bg-white dark:!bg-neutral-800">
+				<DialogActions className="!p-6 !pt-4 !justify-center !bg-white dark:!bg-neutral-800 capitalize">
 					{upgradeFlowStep === "addons" ? (
 						<div className="flex gap-3">
 							<button
@@ -1758,7 +1758,9 @@ const Subscription = () => {
 								className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-semibold py-2 px-8 rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg"
 								onClick={handlePurchaseAddons}
 							>
-								{isPurchasing ? "Processing..." : "Continue with Upgrade"}
+								{isPurchasing
+									? "Processing..."
+									: `Continue with ${currentPlanChange?.changeType || "Plan Change"}`}
 							</button>
 						</div>
 					) : (
