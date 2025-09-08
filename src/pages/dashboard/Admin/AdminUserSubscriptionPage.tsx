@@ -110,7 +110,7 @@ const AdminUserSubscriptionPage: React.FC = () => {
 		<>
 			<div className="flex flex-wrap gap-3 items-center pb-4">
 				<h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] leading-[26px] md:leading-[28px] font-semibold pr-4 inline-flex flex-col items-start">
-					Subscription &amp; Billing
+					{`Subscription & Billing`}
 				</h2>
 			</div>
 
@@ -247,7 +247,7 @@ const AdminUserSubscriptionPage: React.FC = () => {
 				</TableContainer>
 
 				{/* Pagination — match AiAgentListPage: centered, rounded */}
-				{users.length > 0 && (
+				{users.length > 0 && !isLoading && !isFetching && (
 					<Box display="flex" justifyContent="center" mt={4}>
 						<MuiPagination
 							count={pagination.totalPages}
