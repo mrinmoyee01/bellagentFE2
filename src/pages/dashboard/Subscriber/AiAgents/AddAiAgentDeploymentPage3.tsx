@@ -69,12 +69,13 @@ const AddAiAgentDeploymentPage3 = () => {
 							alt=""
 							className="w-3.5 md:w-4 lg:w-5 self-center dark:filter dark:brightness-0 dark:invert"
 						/>
-						<button
+						{/* PERSONA NODE - HIDDEN */}
+						{/* <button
 							type="button"
 							className="py-1 md:py-2 px-3 min-h-7 md:min-h-9 lg:min-h-11 text-[12px] md:text-[13px] lg:text-sm bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
 						>
 							AI Agent Persona
-						</button>
+						</button> */}
 						<img
 							src="/images/icons/arrow-right.svg"
 							alt=""

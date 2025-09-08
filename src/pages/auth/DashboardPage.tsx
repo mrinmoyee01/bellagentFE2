@@ -272,13 +272,13 @@ const DashboardPage = () => {
 							Agent Initialization
 						</button>
 						<img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center" />
-						<button
+						{/* <button
 							type="button"
 							className="py-2 px-3 min-h-11 bg-gray-200 hover:bg-[var(--brand-500)] text-gray-900 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
 						>
 							AI Agent Persona
 						</button>
-						<img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center" />
+						<img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center" /> */}
 						<button
 							type="button"
 							className="py-2 px-3 min-h-11 bg-gray-200 hover:bg-[var(--brand-500)] text-gray-900 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
@@ -339,13 +339,13 @@ const DashboardPage = () => {
 							Agent Initialization
 						</button>
 						<img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center" />
-						<button
+						{/* <button
 							type="button"
 							className="py-2 px-3 min-h-11 bg-brand-500 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
 						>
 							AI Agent Persona
 						</button>
-						<img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center" />
+						<img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center" /> */}
 						<button
 							type="button"
 							className="py-2 px-3 min-h-11 bg-gray-200 hover:bg-[var(--brand-500)] text-gray-900 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
@@ -393,13 +393,13 @@ const DashboardPage = () => {
 							Agent Initialization
 						</button>
 						<img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center" />
-						<button
+						{/* <button
 							type="button"
 							className="py-2 px-3 min-h-11 bg-gray-200 hover:bg-[var(--brand-500)] text-gray-900 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
 						>
 							AI Agent Persona
 						</button>
-						<img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center" />
+						<img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center" /> */}
 						<button
 							type="button"
 							className="py-2 px-3 min-h-11 bg-brand-500 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
