@@ -134,7 +134,7 @@ const AiAgentListPage = () => {
 	const handleEdit = async (id: string) => {
 		const res = await getAIAgentById(id).unwrap();
 		if (res && res?.template?.id) {
-			navigate(pagePaths.aiAgent.editAiAgent(id));
+			navigate(pagePaths.aiAgent.editAiAgent(id, res?.template?.id));
 		}
 	};
 
@@ -342,8 +342,7 @@ const AiAgentListPage = () => {
 																	<span>Preview</span>
 																</button>
 															</Tooltip>
-															{aa?.template?.name ===
-																"Intercom Auto-Responder for AI-Driven Customer Support" && (
+															{aa?.template?.name === "SupportFlow" && (
 																<button
 																	type="button"
 																	onClick={() =>
@@ -359,7 +358,7 @@ const AiAgentListPage = () => {
 																	<span>Conversation</span>
 																</button>
 															)}
-															{aa?.template?.name === "Inbound Lead Qualifier" && (
+															{aa?.template?.name === "LeadLens" && (
 																<button
 																	type="button"
 																	onClick={() =>

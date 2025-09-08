@@ -6,13 +6,14 @@ import { useForm } from "react-hook-form";
 
 import AiAgentAddImageModal from "./components/AiAgentAddImageModal";
 
-import { CustomInput, CustomTextArea } from "@/components";
+import { CustomInput } from "@/components";
 import {
 	useCreateAiAgentStepOneMutation,
 	useGetAiAgentQuery,
 	useUpdateAiAgentMutation,
 	useUpdateAiAgentTemplateMutation,
 } from "@/store/api/aiAgentApi";
+import { useGetTemplateQuery } from "@/store/api/templateApi";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 import BackButton from "@/components/ui/BackButton";
@@ -38,12 +39,12 @@ const initSchema = z.object({
 		.min(3, "Agent name must be at least 3 characters")
 		.max(50, "Agent name can be at most 50 characters")
 		.regex(/^[A-Za-z0-9\- ]+$/, "Only letters, numbers, spaces and dashes allowed"),
-	agentDescription: z
-		.string()
-		.trim() // 🔑 removes leading/trailing spaces before validating
-		.min(10, "Description must be at least 10 characters")
-		.max(250, "Description can be at most 250 characters")
-		.regex(/^[\w\s.,!?'"()-]+$/, "Only letters, numbers, spaces, and common punctuation allowed"),
+	// agentDescription: z
+	// 	.string()
+	// 	.trim() // 🔑 removes leading/trailing spaces before validating
+	// 	.min(10, "Description must be at least 10 characters")
+	// 	.max(250, "Description can be at most 250 characters")
+	// 	.regex(/^[\w\s.,!?'"()-]+$/, "Only letters, numbers, spaces, and common punctuation allowed"),
 });
 type InitFormValues = z.infer<typeof initSchema>;
 
@@ -55,10 +56,38 @@ const AddAiAgentInitializationPage = () => {
 	const [updateAiAgentDetail, { isLoading: updatingDetail }] = useUpdateAiAgentMutation();
 
 	const { data: aiAgentDetail } = useGetAiAgentQuery(id!, { skip: !id });
+	const { data: templateData } = useGetTemplateQuery(templateId, { skip: !templateId });
 
 	const navigate = useNavigate();
 	const [createStepOne, { isLoading }] = useCreateAiAgentStepOneMutation();
 	const [getUploadUrl] = useGetPresignedS3UrlMutation();
+
+	// Helper function to navigate to appropriate workflow based on template
+	const navigateToWorkflow = (agentId: string, templateName: string, templateId: string, isEdit = false) => {
+		if (templateName === "LeadLens") {
+			navigate(
+				isEdit
+					? pagePaths.aiAgent.editWorkflow1(agentId, templateId)
+					: pagePaths.aiAgent.addWorkflow1(agentId, templateId)
+			);
+		} else if (templateName === "ProfilePilot") {
+			navigate(
+				isEdit
+					? pagePaths.aiAgent.editWorkflow3(agentId, templateId)
+					: pagePaths.aiAgent.addWorkflow3(agentId, templateId)
+			);
+		} else if (templateName === "SupportFlow") {
+			navigate(
+				isEdit
+					? pagePaths.aiAgent.editWorkflow5(agentId, templateId)
+					: pagePaths.aiAgent.addWorkflow5(agentId, templateId)
+			);
+		}
+		/* else {
+			// Fallback to persona page if template not recognized
+			navigate(isEdit ? pagePaths.aiAgent.editPersona(agentId) : pagePaths.aiAgent.addPersona(agentId));
+		} */
+	};
 	const [uploading, setUploading] = useState(false);
 
 	const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -77,7 +106,7 @@ const AddAiAgentInitializationPage = () => {
 		reValidateMode: "onChange",
 		defaultValues: {
 			agentName: "",
-			agentDescription: "",
+			// agentDescription: "",
 		},
 	});
 
@@ -118,16 +147,18 @@ const AddAiAgentInitializationPage = () => {
 				await updateAiAgentDetail({
 					id: id,
 					changes: {
-						description: data.agentDescription,
+						description: "", // Empty description since field is commented out
 						profilePic: avatarUrl,
 					},
 				}).unwrap();
 
-				navigate(pagePaths.aiAgent.editPersona(id));
+				// Navigate directly to workflow, skipping persona page
+				const templateName = templateData?.name || "";
+				navigateToWorkflow(id, templateName, templateId, true);
 			} else {
 				const newAgent = await createStepOne({
 					name: data.agentName,
-					description: data.agentDescription,
+					description: "", // Empty description since field is commented out
 					profilePic: avatarUrl,
 				}).unwrap();
 				await updateAiAgentTemplate({
@@ -135,7 +166,9 @@ const AddAiAgentInitializationPage = () => {
 					changes: { agentId: newAgent.id, templateId },
 				}).unwrap();
 
-				navigate(pagePaths.aiAgent.addPersona(newAgent.id));
+				// Navigate directly to workflow, skipping persona page
+				const templateName = templateData?.name || "";
+				navigateToWorkflow(newAgent.id, templateName, templateId, false);
 			}
 		} catch (e) {
 			console.log(e);
@@ -158,12 +191,12 @@ const AddAiAgentInitializationPage = () => {
 			setSelectedFile(null);
 			reset({
 				agentName: aiAgentDetail.name,
-				agentDescription: aiAgentDetail.description,
+				// agentDescription: aiAgentDetail.description,
 			});
 		} else {
 			reset({
 				agentName: "",
-				agentDescription: "",
+				// agentDescription: "",
 			});
 			setSelectedFile(null);
 		}
@@ -172,7 +205,7 @@ const AddAiAgentInitializationPage = () => {
 	// Real time Character Counters
 
 	const nameValue = watch("agentName")?.trim() || "";
-	const descValue = watch("agentDescription")?.trim() || "";
+	// const descValue = watch("agentDescription")?.trim() || "";
 
 	const getCounterColor = (length: number, max: number) => {
 		if (length >= max) return "text-red-600"; // exceeded
@@ -212,7 +245,7 @@ const AddAiAgentInitializationPage = () => {
 				>
 					Agent Initialization
 				</button>
-				<img
+				{/* <img
 					src="/images/icons/arrow-right.svg"
 					alt=""
 					className="w-3.5 md:w-4 lg:w-5 self-center dark:filter dark:brightness-0 dark:invert"
@@ -222,7 +255,7 @@ const AddAiAgentInitializationPage = () => {
 					className="py-1 md:py-2 px-3 min-h-7 md:min-h-9 lg:min-h-11 text-[12px] md:text-[13px] lg:text-sm bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
 				>
 					AI Agent Persona
-				</button>
+				</button> */}
 				<img
 					src="/images/icons/arrow-right.svg"
 					alt=""
@@ -297,7 +330,7 @@ const AddAiAgentInitializationPage = () => {
 							{nameValue.length}/50
 						</div>
 					</div>
-					<div className="mb-4">
+					{/* <div className="mb-4">
 						<CustomTextArea
 							label="Agent Description"
 							{...register("agentDescription")}
@@ -308,7 +341,7 @@ const AddAiAgentInitializationPage = () => {
 						<div className={`text-sm mt-1 text-right ${getCounterColor(descValue.length, 250)}`}>
 							{descValue.length}/250
 						</div>
-					</div>
+					</div> */}
 					<div className="flex items-center justify-center">
 						<button
 							disabled={

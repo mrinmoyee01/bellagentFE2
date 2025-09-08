@@ -32,7 +32,7 @@ import {
 	useUpdateAgentNodeMutation,
 } from "@/store/api/agentNodeApi";
 // import MapCrmModal from './components/MapCrmModal';
-import { NODE_STATUS } from "@/helpers/constants";
+import { NODE_STATUS, predefinedCustomChannels } from "@/helpers/constants";
 import { useEvaluateLeadMutation } from "@/store/api/aiApisViaBackend";
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 
@@ -112,6 +112,7 @@ const AddAiAgentWorkFlow1Page = () => {
 	});
 
 	const nodeStatusRef = useRef(nodeStatus);
+	const selectedChannelRef = useRef(selectedChannel);
 
 	const hasRunIntro = useRef<boolean>(false);
 
@@ -134,10 +135,43 @@ const AddAiAgentWorkFlow1Page = () => {
 				label: "Select Channel",
 				channelOptions: channelOptions,
 				status: NODE_STATUS.PENDING,
-				onChange: (value: string) => {
+				onChange: async (value: string) => {
 					setSelectedChannel(value);
 					const selected = channelOptions.find((item) => item.value === value);
-					if (selected?.onClick) selected.onClick();
+					if (value === "website_chatbot") {
+						// For custom channel, persist "select_channel" node immediately
+						try {
+							const nodePayload = {
+								templateId,
+								agentId: id!,
+								nodeOrder: 1,
+								isActive: true,
+								nodeCatalogKey: "select_channel",
+								config: {
+									nodeData: {
+										completedModal: ["inputChannel"],
+										completedNodeId: 1,
+										selectedChannel: "website_chatbot",
+									},
+								},
+							};
+
+							const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "select_channel");
+							if (existing) {
+								await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+							} else {
+								await createAgentNode(nodePayload).unwrap();
+							}
+
+							await getAllNodes().unwrap();
+							handleDialogSubmit("inputChannel");
+						} catch (err) {
+							console.error("❌ Failed to create/update select_channel node for website_chatbot:", err);
+						}
+					} else {
+						// For integration-app channels, keep previous behavior
+						if (selected?.onClick) selected.onClick();
+					}
 
 					setNodes((prev) =>
 						prev.map((node) => (node.id === "1" ? { ...node, data: { ...node.data, value } } : node))
@@ -200,9 +234,12 @@ const AddAiAgentWorkFlow1Page = () => {
 				label: "Deployment",
 				onThreeDots: async () => {
 					if (nodeStatusRef.current.qualified) {
-						navigate(
-							`${pagePaths.aiAgent.addDeployment1(id!)}?channel=${encodeURIComponent(selectedChannel)}`
-						);
+						const target =
+							selectedChannelRef.current === "website_chatbot"
+								? pagePaths.aiAgent.addDeployment1(id!)
+								: pagePaths.aiAgent.addDeployment3(id!);
+
+						navigate(`${target}?channel=${encodeURIComponent(selectedChannel)}`);
 					} else toast.warning("Please complete the previous step before proceeding.");
 				},
 			},
@@ -411,7 +448,7 @@ const AddAiAgentWorkFlow1Page = () => {
 				};
 			});
 
-			const allChannels = [...integrationAppChannels];
+			const allChannels = [...integrationAppChannels, ...predefinedCustomChannels];
 
 			const filteredAndSorted = template1ChannelKeys
 				.map((key) => allChannels.find((channel) => channel.value === key))
@@ -445,6 +482,10 @@ const AddAiAgentWorkFlow1Page = () => {
 	useEffect(() => {
 		nodeStatusRef.current = nodeStatus;
 	}, [nodeStatus]);
+
+	useEffect(() => {
+		selectedChannelRef.current = selectedChannel;
+	}, [selectedChannel]);
 
 	useEffect(() => {
 		loadChannels();
@@ -644,7 +685,7 @@ const AddAiAgentWorkFlow1Page = () => {
 	return (
 		<ReactFlowProvider>
 			<div className="flex items-center pb-5">
-				<h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4"> Inbound Lead Qualifier </h2>
+				<h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4"> LeadLens </h2>
 				{/* <div className="ml-auto">
                     <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200">
                         <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />

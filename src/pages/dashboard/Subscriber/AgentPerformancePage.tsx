@@ -1,43 +1,48 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-	Pagination,
 	Box,
 	FormControl,
 	InputLabel,
 	Select,
 	MenuItem,
-	Tooltip,
 	TextField,
 	InputAdornment,
+	Table,
+	TableBody,
+	TableCell,
+	TableContainer,
+	TableHead,
+	TableRow,
+	TablePagination,
+	Menu,
 } from "@mui/material";
 import { Search as SearchIcon } from "lucide-react";
 
 import { ConfirmationModal } from "@/components";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetAiAgentsQuery, useDeleteAiAgentMutation, useLazyGetAiAgentQuery } from "@/store/api/aiAgentApi";
-import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
+import { usePermissions } from "@/hooks/usePermissions";
 import { useGetTemplatesQuery } from "@/store/api/templateApi";
 
 const AgentPerformancePage = () => {
 	const navigate = useNavigate();
-	const { hasPermission, getResourcePermissions } = usePermissions();
+	const { getResourcePermissions } = usePermissions();
 	const { data: templates } = useGetTemplatesQuery();
 
 	// All hooks must be called before any early returns
-	const [page, setPage] = useState(1);
+	const [page, setPage] = useState(0); // Table pagination starts from 0
+	const [rowsPerPage, setRowsPerPage] = useState(10);
 	const [templateId, setTemplateId] = useState("");
 	const [search, setSearch] = useState<string>("");
 	const [sortBy, setSortBy] = useState<string>("createdAt");
 	const [sortOrder, setSortOrder] = useState<"ASC" | "DESC">("DESC");
 
 	const [deletingIds, setDeletingIds] = useState<string[]>([]);
-	const [openMenuId, setOpenMenuId] = useState<string | number | null>(null);
-	const menuRef = useRef<HTMLDivElement>(null);
+	const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
+	const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null);
 	const [confirmOpen, setConfirmOpen] = useState(false);
 	const [toDelete, setToDelete] = useState<{ id: string; name: string } | null>(null);
-
-	const limit = 12;
 	const {
 		data: paged,
 		isLoading,
@@ -45,30 +50,28 @@ const AgentPerformancePage = () => {
 		isFetching,
 		refetch,
 	} = useGetAiAgentsQuery({
-		page,
-		limit,
+		page: page + 1, // API expects 1-based pagination
+		limit: rowsPerPage,
 		templateId: templateId || undefined,
 		search,
 		sortBy,
 		sortOrder,
 	});
 	const agents = paged?.data || [];
-	const totalPages = paged?.pagination?.totalPages || 0;
 
 	const [deleteAiAgent] = useDeleteAiAgentMutation();
 	const [getAIAgentById] = useLazyGetAiAgentQuery();
 
-	// useEffect hook must also be before any early returns
-	useEffect(() => {
-		function onClickOutside(e: MouseEvent) {
-			if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-				setOpenMenuId(null);
-			}
-		}
-		// listen for 'click' instead of 'mousedown'
-		document.addEventListener("click", onClickOutside);
-		return () => document.removeEventListener("click", onClickOutside);
-	}, []);
+	// Menu handling functions
+	const handleRowMenuOpen = (event: React.MouseEvent<HTMLElement>, agentId: string) => {
+		setMenuAnchor(event.currentTarget);
+		setSelectedAgentId(agentId);
+	};
+
+	const handleMenuClose = () => {
+		setMenuAnchor(null);
+		setSelectedAgentId(null);
+	};
 
 	// Get AI agents permissions
 	const aiAgentsPermissions = getResourcePermissions("ai-agents");
@@ -102,11 +105,6 @@ const AgentPerformancePage = () => {
 		);
 	}
 
-	const openConfirm = (id: string, name: string) => {
-		setToDelete({ id, name });
-		setConfirmOpen(true);
-		setOpenMenuId(null);
-	};
 	const closeConfirm = () => {
 		setConfirmOpen(false);
 		setToDelete(null);
@@ -126,39 +124,23 @@ const AgentPerformancePage = () => {
 		}
 	};
 
-	const handlePreview = (id: string) => {
-		navigate(pagePaths.aiAgent.showRunsCard3(id));
+	const handleEdit = async () => {
+		if (!selectedAgentId) return;
+		handleMenuClose();
+		const res = await getAIAgentById(selectedAgentId).unwrap();
+		if (res && res?.template?.id) {
+			navigate(pagePaths.aiAgent.editAiAgent(selectedAgentId, res?.template?.id));
+		}
 	};
 
-	const handleEdit = async (id: string) => {
-		const res = await getAIAgentById(id).unwrap();
-		if (res && res?.template?.id) {
-			navigate(pagePaths.aiAgent.editAiAgent(id));
-		}
+	const handleViewLogs = () => {
+		if (!selectedAgentId) return;
+		handleMenuClose();
+		navigate(pagePaths.aiAgent.showRunsCard3(selectedAgentId));
 	};
 
 	// if (isLoading) return <div className="p-8">Loading agents…</div>;
 	if (isError) return <div className="p-8 text-red-600">Failed to load agents.</div>;
-
-	const SkeletonCard = () => (
-		<div className="flex flex-col w-1/3 p-4 animate-pulse">
-			<div className="flex flex-col border border-gray-300 rounded-[10px] p-5.5">
-				<div className="flex items-center mb-4">
-					<div className="w-12 h-12 rounded-full bg-gray-300"></div>
-					<div className="ml-4 flex-1 space-y-2">
-						<div className="h-4 bg-gray-300 rounded w-3/4"></div>
-						<div className="h-3 bg-gray-200 rounded w-1/2"></div>
-					</div>
-				</div>
-				<div className="h-6 w-1/2 bg-gray-200 rounded-full mb-6"></div>
-				<div className="h-0.5 w-full bg-gray-300 mb-6"></div>
-				<div className="flex gap-2">
-					<div className="h-10 w-full bg-gray-300 rounded-full"></div>
-					<div className="h-10 w-full bg-gray-300 rounded-full"></div>
-				</div>
-			</div>
-		</div>
-	);
 
 	return (
 		<>
@@ -185,7 +167,7 @@ const AgentPerformancePage = () => {
 							value={search}
 							onChange={(e) => {
 								setSearch(e.target.value);
-								setPage(1);
+								setPage(0);
 							}}
 							size="small"
 							className="w-full"
@@ -206,7 +188,7 @@ const AgentPerformancePage = () => {
 								label="Template"
 								onChange={(e) => {
 									setTemplateId(e.target.value as string);
-									setPage(1);
+									setPage(0);
 								}}
 							>
 								<MenuItem value="">All Templates</MenuItem>
@@ -226,7 +208,7 @@ const AgentPerformancePage = () => {
 								label="Sort By"
 								onChange={(e) => {
 									setSortBy(e.target.value as string);
-									setPage(1);
+									setPage(0);
 								}}
 							>
 								<MenuItem value="createdAt">Created Date</MenuItem>
@@ -243,7 +225,7 @@ const AgentPerformancePage = () => {
 								label="Order"
 								onChange={(e) => {
 									setSortOrder(e.target.value as "ASC" | "DESC");
-									setPage(1);
+									setPage(0);
 								}}
 							>
 								<MenuItem value="ASC">Ascending</MenuItem>
@@ -252,175 +234,97 @@ const AgentPerformancePage = () => {
 						</FormControl>
 					</div>
 				</Box>
+				{/* Empty state when no agents after search/filter */}
+				{!isLoading && !isFetching && agents.length === 0 && (
+					<div className="w-full py-12 flex flex-col items-center justify-center text-center">
+						{/* simple visual hint */}
+						<div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4">
+							{/* Using existing SearchIcon import */}
+							<SearchIcon className="w-7 h-7 text-gray-500 dark:text-gray-400" />
+						</div>
+						<p className="text-gray-700 dark:text-gray-300 font-medium">No data found</p>
+						{search.trim() && (
+							<p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Try changing your search.</p>
+						)}
+					</div>
+				)}
+				<TableContainer>
+					<Table>
+						<TableHead>
+							<TableRow>
+								{["Sr No.", "Agent Name", "Template", "Status", "Action"].map((h, idx) => (
+									<TableCell key={h} align={idx === 4 ? "right" : "left"}>
+										{h}
+									</TableCell>
+								))}
+							</TableRow>
+						</TableHead>
+						<TableBody>
+							{isLoading || isFetching ? (
+								<TableRow>
+									<TableCell colSpan={5}>Loading…</TableCell>
+								</TableRow>
+							) : agents.length === 0 ? (
+								<TableRow>
+									<TableCell colSpan={5}>No agents found.</TableCell>
+								</TableRow>
+							) : (
+								agents.map((aa, i) => (
+									<TableRow key={aa.id}>
+										<TableCell className="!align-middle">{page * rowsPerPage + i + 1}</TableCell>
+										<TableCell className="!align-middle">
+											<span className="block min-w-[200px]">{aa.name}</span>
+										</TableCell>
+										<TableCell className="!align-middle">
+											<span className="block min-w-[160px]">{aa.template?.name ?? "—"}</span>
+										</TableCell>
+										<TableCell className="!align-middle">
+											{aa.isPublished ? "Active" : "Inactive"}
+										</TableCell>
+										<TableCell className="!align-middle" align="right">
+											<button
+												className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+												onClick={(e) => handleRowMenuOpen(e, aa.id)}
+												type="button"
+												aria-haspopup="true"
+											>
+												<img
+													src="/images/icons/edit-dots-dark-icon.svg"
+													alt=""
+													className="w-5 dark:brightness-1 dark:invert"
+												/>
+											</button>
+										</TableCell>
+									</TableRow>
+								))
+							)}
+						</TableBody>
+					</Table>
+				</TableContainer>
 
-				<div className="flex flex-wrap -m-2 lg:-m-4">
-					{isLoading || isFetching
-						? Array.from({ length: 6 }).map((_, index) => <SkeletonCard key={index} />)
-						: agents.map((aa) => (
-								<div key={aa.id} className="flex flex-col w-full sm:w-1/2 xl:w-1/3 p-2 lg:p-4">
-									<div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded-[10px] p-3 md:p-5.5">
-										<div className="flex gap-2 md:flex-col lg:flex-row items-start lg:items-center">
-											<div className="d-inline-block relative min-w-10.5 h-10.5">
-												<div className="d-block w-full h-full rounded-full border-1 border-gray-200 overflow-hidden">
-													<img
-														src={aa.profilePic || "/images/dummy/user-2.png"}
-														alt=""
-														className="w-full h-full object-cover object-[top_center]"
-													/>
-												</div>
-											</div>
-											<div className="flex w-full flex-nowrap items-start relative">
-												<div className="inline-flex flex-col pr-2 gap-1">
-													<span className="text-gray-900 dark:text-white text-md xl:text-lg font-semibold break-all">
-														{aa.name}
-													</span>
-													<span className="text-gray-600 dark:text-gray-300 text-sm">
-														{aa.crmMailId}{" "}
-													</span>
-												</div>
-												<span
-													ref={aa.id === openMenuId ? menuRef : null}
-													onClick={() => setOpenMenuId(openMenuId === aa.id ? null : aa.id)}
-													className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-700"
-												>
-													<img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
-												</span>
-												{openMenuId === aa.id && (
-													<div className="min-w-21 bg-white dark:bg-gray-800 rounded-[10px] shadow-lg absolute top-0 right-0">
-														<div className="">
-															{aiAgentsPermissions.canManage && (
-																<Tooltip
-																	title="Reconfigure the agent and redeploy if needed"
-																	arrow
-																	placement="left"
-																>
-																	<button
-																		onClick={() => handleEdit(aa.id)}
-																		className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
-																	>
-																		<img
-																			src="/images/icons/edit-icon.svg"
-																			alt=""
-																			className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
-																		/>
-																		<span>Edit</span>
-																	</button>
-																</Tooltip>
-															)}
-															<Tooltip
-																title="View logs of the deployed agent"
-																arrow
-																placement="left"
-															>
-																<button
-																	type="button"
-																	onClick={() => handlePreview(aa.id)}
-																	className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
-																>
-																	<img
-																		src="/images/icons/preview-icon.svg"
-																		alt=""
-																		className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
-																	/>
-																	<span>Preview</span>
-																</button>
-															</Tooltip>
-															{aa?.template?.name ===
-																"Intercom Auto-Responder for AI-Driven Customer Support" && (
-																<button
-																	type="button"
-																	onClick={() =>
-																		navigate(pagePaths.aiAgent.conversations(aa.id))
-																	}
-																	className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
-																>
-																	<img
-																		src="/images/icons/preview-icon.svg"
-																		alt=""
-																		className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
-																	/>
-																	<span>Conversation</span>
-																</button>
-															)}
-															{aa?.template?.name === "Inbound Lead Qualifier" && (
-																<button
-																	type="button"
-																	onClick={() =>
-																		navigate(
-																			pagePaths.aiAgent.template1_conversations(
-																				aa.id
-																			)
-																		)
-																	}
-																	className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
-																>
-																	<img
-																		src="/images/icons/preview-icon.svg"
-																		alt=""
-																		className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
-																	/>
-																	<span>Conversation</span>
-																</button>
-															)}
-															{aiAgentsPermissions.canManage && (
-																<button
-																	onClick={() => openConfirm(aa.id, aa.name)}
-																	disabled={deletingIds.includes(aa.id)}
-																	className="flex w-full items-center text-xs text-[#FF1A1A] px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
-																>
-																	<img
-																		src="/images/icons/delete-icon.svg"
-																		alt=""
-																		className="w-3.5 mr-1.5"
-																	/>
-																	<span>
-																		{deletingIds.includes(aa.id)
-																			? "Deleting…"
-																			: "Delete"}{" "}
-																	</span>
-																</button>
-															)}
-														</div>
-													</div>
-												)}
-											</div>
-										</div>
-										<div className="flex items-start gap-2 mt-4">
-											<span className="text-gray-600 dark:text-white text-sm bg-gray-100 dark:bg-gray-600 rounded-[20px] px-3 py-2.5">
-												{" "}
-												{aa?.template?.name}{" "}
-											</span>
-										</div>
-										<div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
-										<div className="flex items-center gap-2">
-											{hasPermission(PERMISSION_SLUGS.AI_AGENTS.MANAGE) && (
-												<Tooltip title="Reconfigure the agent and redeploy if needed" arrow>
-													<button
-														onClick={() => handleEdit(aa.id)}
-														type="button"
-														className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none"
-													>
-														Edit
-													</button>
-												</Tooltip>
-											)}
-											<Tooltip title="View logs of the deployed agent" arrow>
-												<button
-													onClick={() => handlePreview(aa.id)}
-													type="button"
-													className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none"
-												>
-													View Logs
-												</button>
-											</Tooltip>
-										</div>
-									</div>
-								</div>
-							))}
-				</div>
-				<Box display="flex" justifyContent="center" mt={4}>
-					<Pagination count={totalPages} page={page} onChange={(_, v) => setPage(v)} color="primary" />
-				</Box>
+				{/* Pagination Control */}
+				<TablePagination
+					component="div"
+					count={paged?.pagination?.total || 0} // total records from API
+					page={page}
+					onPageChange={(_, newPage) => setPage(newPage)}
+					rowsPerPage={rowsPerPage}
+					onRowsPerPageChange={(e) => {
+						setRowsPerPage(parseInt(e.target.value, 10));
+						setPage(0); // reset to first page when page size changes
+					}}
+					rowsPerPageOptions={[5, 10, 25, 50]}
+				/>
+				<Menu
+					anchorEl={menuAnchor}
+					open={Boolean(menuAnchor)}
+					onClose={handleMenuClose}
+					anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+					transformOrigin={{ vertical: "top", horizontal: "right" }}
+				>
+					<MenuItem onClick={handleEdit}>Edit</MenuItem>
+					<MenuItem onClick={handleViewLogs}>View Logs</MenuItem>
+				</Menu>
 			</div>
 
 			<ConfirmationModal
