@@ -8,30 +8,15 @@ import {
 	TableBody,
 	Menu,
 	MenuItem,
-	Pagination,
-	Select,
-	FormControl,
-	InputLabel,
+	Pagination as MuiPagination,
+	Box,
+	CircularProgress,
 } from "@mui/material";
 
 import { usePermissions } from "@/hooks/usePermissions";
 import { useGetUsersWithSubscriptionsQuery } from "@/store/api/userApi";
 
-/**
- * AdminUserSubscriptionPage
- *
- * - Fetches users with subscription data using useGetUsersWithSubscriptionsQuery
- * - Implements pagination (page and pageSize)
- * - Preserves the existing design/layout
- *
- * Notes:
- * - All inline comments are in English.
- * - UI text remains consistent with original component.
- */
-
-const DEFAULT_PAGE = 1;
-const DEFAULT_LIMIT = 10;
-const LIMIT_OPTIONS = [5, 10, 20, 50];
+const limit = 10;
 
 const AdminUserSubscriptionPage: React.FC = () => {
 	// Permissions
@@ -39,8 +24,7 @@ const AdminUserSubscriptionPage: React.FC = () => {
 	const userSubscriptionPermissions = getResourcePermissions("user-subscriptions");
 
 	// Pagination state
-	const [page, setPage] = React.useState<number>(DEFAULT_PAGE);
-	const [limit, setLimit] = React.useState<number>(DEFAULT_LIMIT);
+	const [page, setPage] = React.useState<number>(1);
 
 	// For row action menu
 	const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
@@ -118,13 +102,6 @@ const AdminUserSubscriptionPage: React.FC = () => {
 		window.scrollTo({ top: 0, behavior: "smooth" });
 	};
 
-	const handleLimitChange = (event: any) => {
-		const newLimit = Number(event.target.value);
-		setLimit(newLimit);
-		// reset to first page when page size changed
-		setPage(1);
-	};
-
 	// Derived data
 	const users: any[] = data?.data ?? []; // data shape: { data: [...], pagination: {...} }
 	const pagination = data?.pagination ?? { total: 0, page: page, limit: limit, totalPages: 0 };
@@ -138,32 +115,6 @@ const AdminUserSubscriptionPage: React.FC = () => {
 			</div>
 
 			<div className="wh-box mt-4">
-				{/* Top controls: simple info + page size selector */}
-				<div className="flex items-center justify-between mb-3">
-					<div className="text-sm text-gray-600 dark:text-gray-400">
-						{isLoading || isFetching ? "Loading subscriptions..." : `Total: ${pagination.total ?? 0}`}
-					</div>
-
-					<div className="flex items-center gap-3">
-						<FormControl size="small" variant="standard" className="min-w-[120px]">
-							<InputLabel id="limit-select-label">Rows</InputLabel>
-							<Select
-								labelId="limit-select-label"
-								value={String(limit)}
-								onChange={handleLimitChange}
-								label="Rows"
-								/* keep MUI default styling; tailwind wrapper handles space */
-							>
-								{LIMIT_OPTIONS.map((opt) => (
-									<MenuItem key={opt} value={String(opt)}>
-										{opt}
-									</MenuItem>
-								))}
-							</Select>
-						</FormControl>
-					</div>
-				</div>
-
 				<TableContainer>
 					<Table>
 						<TableHead>
@@ -180,139 +131,132 @@ const AdminUserSubscriptionPage: React.FC = () => {
 						</TableHead>
 
 						<TableBody>
-							{/* Loading or empty state */}
-							{(isLoading || isFetching) && (
+							{/* Loading state: show circular loader similar UX across app */}
+							{isLoading || isFetching ? (
 								<TableRow>
-									<TableCell colSpan={8} className="!align-middle text-center py-8">
-										Loading...
+									<TableCell colSpan={8} className="!align-middle !text-center py-8">
+										<CircularProgress size={24} />
 									</TableCell>
 								</TableRow>
-							)}
-
-							{!isLoading && !isFetching && users.length === 0 && (
-								<TableRow>
-									<TableCell colSpan={8} className="!align-middle text-center py-8">
-										No subscriptions found.
-									</TableCell>
-								</TableRow>
-							)}
-
-							{/* Rows */}
-							{users.map((u: any, index: number) => {
-								const srNo = (pagination.page - 1) * pagination.limit + index + 1;
-								const fullName =
-									u?.user_metadata?.full_name ??
-									u?.user_metadata?.fullName ??
-									u?.user_metadata?.fullName ??
-									u?.user_metadata?.fullName ??
-									u?.user_metadata?.fullName ??
-									u?.user_metadata?.fullName ??
-									u?.user_metadata?.fullName ??
-									u?.user_metadata?.fullName ??
-									u?.user_metadata?.fullName ??
-									u?.user_metadata?.fullName ??
-									u?.user_metadata?.fullName ??
-									u?.user_metadata?.fullName ??
-									u?.email ??
-									"-";
-								// some records might have different metadata keys, try a few fallbacks
-								const email = u?.email ?? u?.user_metadata?.email ?? "-";
-								const subscription = u?.subscription;
-								const planName = subscription?.planName ?? subscription?.plan_key ?? "-";
-								const startDate = subscription?.periodStart ?? subscription?.billingCycleStart ?? null;
-								const endDate = subscription?.periodEnd ?? subscription?.billingCycleEnd ?? null;
-								const status = subscription?.status ? subscription.status : "Not Active";
-
-								return (
-									<TableRow key={u.id || srNo}>
-										<TableCell className="!align-middle">
-											{srNo.toString().padStart(2, "0")}
-										</TableCell>
-										<TableCell className="!align-middle">{fullName}</TableCell>
-										<TableCell className="!align-middle">{email}</TableCell>
-										<TableCell className="!align-middle">{planName}</TableCell>
-										<TableCell className="!align-middle">{formatDate(startDate)}</TableCell>
-										<TableCell className="!align-middle">{formatDate(endDate)}</TableCell>
-										<TableCell className="!align-middle">
-											<span
-												className={`inline-flex items-center font-semibold ${
-													status.toLowerCase() === "active" ||
-													status.toLowerCase() === "trialing"
-														? "text-success-500"
-														: "text-error-500"
-												}`}
+							) : (
+								<>
+									{/* Empty state */}
+									{!isLoading && !isFetching && users.length === 0 && (
+										<TableRow>
+											<TableCell
+												colSpan={8}
+												className="!align-middle text-center py-10 text-gray-500 dark:text-gray-400"
 											>
-												{status}
-											</span>
-										</TableCell>
-										<TableCell>
-											{userSubscriptionPermissions.canView && (
-												<>
-													<button
-														className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
-														onClick={(e) => userDropdownClick(e, u.id)}
-														aria-controls={open ? "basic-menu" : undefined}
-														aria-haspopup="true"
-														aria-expanded={open ? "true" : undefined}
-													>
-														<img
-															src="/images/icons/edit-dots-dark-icon.svg"
-															alt=""
-															className="w-5 dark:brightness-1 dark:invert"
-														/>
-													</button>
+												No data found
+											</TableCell>
+										</TableRow>
+									)}
 
-													<Menu
-														anchorEl={anchorEl}
-														open={open && selectedUserId === u.id}
-														onClose={handleClose}
-														anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-														transformOrigin={{ vertical: "bottom", horizontal: "right" }}
+									{/* Rows */}
+									{users.map((u: any, index: number) => {
+										const srNo = (pagination.page - 1) * pagination.limit + index + 1;
+										const fullName = u?.user_metadata?.full_name ?? "-";
+										const email = u?.email ?? u?.user_metadata?.email ?? "-";
+										const subscription = u?.subscription;
+										const planName = subscription?.planName ?? subscription?.plan_key ?? "-";
+										const startDate =
+											subscription?.periodStart ?? subscription?.billingCycleStart ?? null;
+										const endDate =
+											subscription?.periodEnd ?? subscription?.billingCycleEnd ?? null;
+										const status = subscription?.status ? subscription.status : "Not Active";
+
+										return (
+											<TableRow key={u.id || srNo}>
+												<TableCell className="!align-middle">
+													{srNo.toString().padStart(2, "0")}
+												</TableCell>
+												<TableCell className="!align-middle">{fullName}</TableCell>
+												<TableCell className="!align-middle">{email}</TableCell>
+												<TableCell className="!align-middle">{planName}</TableCell>
+												<TableCell className="!align-middle">{formatDate(startDate)}</TableCell>
+												<TableCell className="!align-middle">{formatDate(endDate)}</TableCell>
+												<TableCell className="!align-middle">
+													<span
+														className={`inline-flex items-center font-semibold ${
+															status.toLowerCase() === "active" ||
+															status.toLowerCase() === "trialing"
+																? "text-success-500"
+																: "text-error-500"
+														}`}
 													>
-														{userSubscriptionPermissions.canManage && (
-															<MenuItem
-																onClick={() => {
-																	/* TODO: implement change status action */ handleClose();
+														{status}
+													</span>
+												</TableCell>
+												<TableCell>
+													{userSubscriptionPermissions.canView && (
+														<>
+															<button
+																className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+																onClick={(e) => userDropdownClick(e, u.id)}
+																aria-controls={open ? "basic-menu" : undefined}
+																aria-haspopup="true"
+																aria-expanded={open ? "true" : undefined}
+															>
+																<img
+																	src="/images/icons/edit-dots-dark-icon.svg"
+																	alt=""
+																	className="w-5 dark:brightness-1 dark:invert"
+																/>
+															</button>
+
+															<Menu
+																anchorEl={anchorEl}
+																open={open && selectedUserId === u.id}
+																onClose={handleClose}
+																anchorOrigin={{
+																	vertical: "bottom",
+																	horizontal: "right",
+																}}
+																transformOrigin={{
+																	vertical: "bottom",
+																	horizontal: "right",
 																}}
 															>
-																Change status
-															</MenuItem>
-														)}
-														<MenuItem
-															onClick={() => {
-																/* TODO: implement preview action */ handleClose();
-															}}
-														>
-															Preview
-														</MenuItem>
-													</Menu>
-												</>
-											)}
-										</TableCell>
-									</TableRow>
-								);
-							})}
+																{userSubscriptionPermissions.canManage && (
+																	<MenuItem
+																		onClick={() => {
+																			/* TODO: implement change status action */ handleClose();
+																		}}
+																	>
+																		Change status
+																	</MenuItem>
+																)}
+																<MenuItem
+																	onClick={() => {
+																		/* TODO: implement preview action */ handleClose();
+																	}}
+																>
+																	Preview
+																</MenuItem>
+															</Menu>
+														</>
+													)}
+												</TableCell>
+											</TableRow>
+										);
+									})}
+								</>
+							)}
 						</TableBody>
 					</Table>
 				</TableContainer>
 
-				{/* Pagination controls */}
-				{pagination.totalPages > 0 && (
-					<div className="flex items-center justify-between gap-4 mt-4">
-						<div className="text-sm text-gray-600 dark:text-gray-400">
-							Page {pagination.page} of {pagination.totalPages} • {pagination.total} total
-						</div>
-
-						<div className="flex items-center gap-4">
-							<Pagination
-								count={pagination.totalPages}
-								page={pagination.page}
-								onChange={handlePageChange}
-								shape="rounded"
-								/* keep default styling */
-							/>
-						</div>
-					</div>
+				{/* Pagination — match AiAgentListPage: centered, rounded */}
+				{users.length > 0 && (
+					<Box display="flex" justifyContent="center" mt={4}>
+						<MuiPagination
+							count={pagination.totalPages}
+							page={page}
+							onChange={handlePageChange}
+							color="primary"
+							shape="rounded"
+						/>
+					</Box>
 				)}
 			</div>
 		</>
