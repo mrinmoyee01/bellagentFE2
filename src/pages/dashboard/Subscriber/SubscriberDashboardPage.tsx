@@ -211,8 +211,10 @@ const SubscriberDashboardPage = () => {
 
 	const handleEdit = () => {
 		if (!selectedAgentId) return;
-		// navigate to edit page using selectedAgentId
-		navigate(pagePaths.aiAgent.editAiAgent(selectedAgentId));
+		// find the agent in current list
+		const agent = agents.find((a) => a.id === selectedAgentId);
+		const templateId = agent?.template?.id ?? ""; // template id from API response
+		navigate(pagePaths.aiAgent.editAiAgent(selectedAgentId, templateId));
 		handleMenuClose();
 	};
 
