@@ -64,7 +64,7 @@ const AddAiAgentDeploymentPage3 = () => {
 						>
 							Agent Initialization
 						</button>
-						<img
+						{/* <img
 							src="/images/icons/arrow-right.svg"
 							alt=""
 							className="w-3.5 md:w-4 lg:w-5 self-center dark:filter dark:brightness-0 dark:invert"
