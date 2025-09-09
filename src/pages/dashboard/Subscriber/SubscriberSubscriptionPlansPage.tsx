@@ -40,6 +40,8 @@ import {
 } from "@/store/api/subscriptionApi";
 import { useDeleteAccountMutation, useGetMeQuery } from "@/store/api/authApi";
 import { performLogout } from "@/store/authHelpers";
+import { useGetAiAgentsQuery, useSoftDeleteAgentsMutation } from "@/store/api/aiAgentApi";
+import type { iAiAgent } from "@/types/aiAgentTypes";
 
 interface AddonSelection {
 	selected: boolean;
@@ -136,7 +138,7 @@ const Subscription = () => {
 	} | null>(null);
 
 	// Enhanced upgrade/downgrade flow state
-	const [upgradeFlowStep, setUpgradeFlowStep] = React.useState<"templates" | "addons" | null>(null);
+	const [upgradeFlowStep, setUpgradeFlowStep] = React.useState<"templates" | "addons" | "agents" | null>(null);
 
 	// Delete Account state
 
@@ -186,6 +188,25 @@ const Subscription = () => {
 
 	// For upgrade flow, get target plan details; otherwise get current plan details
 	const planKeyForAddons = upgradeFlowStep === "addons" ? targetPlanKey : currentPlanKey;
+
+	// ===== AGENT SELECTION (only when over selected plan limit) =====
+	const [agentsModalOpen, setAgentsModalOpen] = React.useState(false);
+	const [keepAgentIds, setKeepAgentIds] = React.useState<Set<string>>(new Set());
+	const [pendingPlanChange, setPendingPlanChange] = React.useState<{
+		targetPlanKey: string;
+		cadence: "monthly" | "yearly";
+		changeType: "upgrade" | "downgrade" | "reactivate";
+		addonLines: { addonKey: string; quantity: number }[];
+	} | null>(null);
+	const { data: allAgentsPaged } = useGetAiAgentsQuery({ page: 1, limit: 1000 });
+	const allAgents: iAiAgent[] = allAgentsPaged?.data ?? [];
+	const [softDeleteAgents, { isLoading: isSoftDeleting }] = useSoftDeleteAgentsMutation();
+
+	const currentAgentsUsed = currentSubscription?.subscription?.usage?.agentsUsed || 0; // filecite: usage.agentsUsed
+	const getPlanByKey = (key?: string | null) => (plansCatalog || []).find((p) => p.key === key);
+	const selectedPlan = getPlanByKey(targetPlanKey || null);
+	const selectedPlanAgentLimit = selectedPlan?.defaultAgentLimit ?? null; // filecite: plan defaultAgentLimit
+	const isAgentLimitUnlimited = selectedPlanAgentLimit === null;
 
 	const {
 		data: planDetails,
@@ -328,7 +349,16 @@ const Subscription = () => {
 				message,
 				confirmText: "Update Plan",
 				type: "info",
-				onConfirm: () => performPlanChangeWithAddons(targetPlanKey, cadence, changeType, addonLines),
+				onConfirm: () => {
+					// NEW: if agent limit will be exceeded, run agents selection step first
+					if (typeof mustRunAgentsStep === "function" && mustRunAgentsStep()) {
+						// openAgentsSelection expects the same payload we would pass to performPlanChangeWithAddons
+						openAgentsSelection?.({ targetPlanKey, cadence, changeType, addonLines });
+					} else {
+						// proceed directly if agents step not required
+						performPlanChangeWithAddons(targetPlanKey, cadence, changeType, addonLines);
+					}
+				},
 			});
 			return;
 		}
@@ -661,6 +691,109 @@ const Subscription = () => {
 				type: "error",
 			});
 		}
+	};
+
+	// ---------- NEW: decide if we need agents step ----------
+	const mustRunAgentsStep = React.useCallback(() => {
+		if (!selectedPlan) return false;
+		if (isAgentLimitUnlimited) return false;
+		return currentAgentsUsed > (selectedPlanAgentLimit as number);
+	}, [selectedPlan, isAgentLimitUnlimited, currentAgentsUsed, selectedPlanAgentLimit]);
+
+	// ---------- NEW: open agents modal with defaults ----------
+	const openAgentsSelection = React.useCallback(
+		(planChange: {
+			targetPlanKey: string;
+			cadence: "monthly" | "yearly";
+			changeType: "upgrade" | "downgrade" | "reactivate";
+			addonLines: { addonKey: string; quantity: number }[];
+		}) => {
+			setPendingPlanChange(planChange);
+			// Preselect ALL to KEEP; user will unselect extras
+			setKeepAgentIds(new Set(allAgents.map((a) => a.id)));
+			setUpgradeFlowStep("agents");
+			setAgentsModalOpen(true);
+		},
+		[allAgents]
+	);
+
+	const requiredKeepMax = isAgentLimitUnlimited ? Infinity : (selectedPlanAgentLimit as number);
+	const overBy = Math.max(0, currentAgentsUsed - (isFinite(requiredKeepMax) ? requiredKeepMax : currentAgentsUsed));
+	const keepCount = keepAgentIds.size;
+	const mustUnselectAtLeast = Math.max(0, keepCount - (isFinite(requiredKeepMax) ? requiredKeepMax : keepCount));
+	const canContinueAgents = mustUnselectAtLeast === 0;
+
+	const onToggleKeep = (id: string) => {
+		setKeepAgentIds((prev) => {
+			const next = new Set(prev);
+			if (next.has(id)) next.delete(id);
+			else next.add(id);
+			return next;
+		});
+	};
+
+	const handleAgentsConfirm = async () => {
+		if (!pendingPlanChange) return;
+		const toDelete = allAgents.filter((a) => !keepAgentIds.has(a.id)).map((a) => a.id);
+		try {
+			if (toDelete.length > 0) {
+				await softDeleteAgents({ ids: toDelete }).unwrap();
+			}
+			setAgentsModalOpen(false);
+			setUpgradeFlowStep(null);
+			const { targetPlanKey, cadence, changeType, addonLines } = pendingPlanChange;
+			await performPlanChangeWithAddons(targetPlanKey, cadence, changeType, addonLines);
+		} catch (err) {
+			console.error("Soft delete failed", err);
+			showNotificationModal({
+				title: "Action Failed",
+				message: "Could not prune extra agents. Please try again.",
+				type: "error",
+			});
+		}
+	};
+
+	const AgentsSelectionDialog = () => {
+		if (!agentsModalOpen) return null;
+		return (
+			<Dialog open={agentsModalOpen} onClose={() => setAgentsModalOpen(false)} fullWidth maxWidth="md">
+				<DialogTitle>Select AI agents to KEEP</DialogTitle>
+				<DialogContent dividers>
+					<DialogContentText sx={{ mb: 2 }}>
+						You currently have <b>{currentAgentsUsed}</b> agents. The selected plan allows{" "}
+						{isAgentLimitUnlimited ? <b>unlimited</b> : <b>{selectedPlanAgentLimit}</b>} agents.
+						{overBy > 0 && (
+							<>
+								{" "}
+								You need to <b>unselect at least {overBy}</b> agent(s) to continue.
+							</>
+						)}
+					</DialogContentText>
+					<div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+						{allAgents.map((a) => (
+							<label key={a.id} className="flex items-center gap-3 border rounded-md p-3">
+								<input
+									type="checkbox"
+									checked={keepAgentIds.has(a.id)}
+									onChange={() => onToggleKeep(a.id)}
+								/>
+								<span className="font-medium">{a.name || a.id}</span>
+							</label>
+						))}
+					</div>
+				</DialogContent>
+				<DialogActions>
+					<Button onClick={() => setAgentsModalOpen(false)}>Cancel</Button>
+					<Button
+						variant="contained"
+						disabled={!canContinueAgents || isSoftDeleting}
+						onClick={handleAgentsConfirm}
+					>
+						{isSoftDeleting ? "Applying..." : "Soft delete unselected & Continue"}
+					</Button>
+				</DialogActions>
+			</Dialog>
+		);
 	};
 
 	// Loading state
@@ -2390,6 +2523,7 @@ const Subscription = () => {
 					</div>
 				</DialogActions>
 			</Dialog>
+			<AgentsSelectionDialog />
 		</>
 	);
 };
