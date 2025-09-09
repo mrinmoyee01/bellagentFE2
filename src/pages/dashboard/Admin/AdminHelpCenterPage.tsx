@@ -197,7 +197,7 @@ const AdminHelpCenterPage = () => {
 								: "View user support tickets and track their status."}
 						</p>
 					</div>
-					{adminHelpCenterPermissions.canManage && (
+					{/* {adminHelpCenterPermissions.canManage && (
 						<div className="flex gap-2">
 							<button className="px-4 py-2 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 rounded text-sm transition">
 								Export Reports
@@ -206,10 +206,120 @@ const AdminHelpCenterPage = () => {
 								Bulk Actions
 							</button>
 						</div>
-					)}
+					)} */}
 				</div>
 
 				<div className="wh-box mt-4">
+					{/* Admin Help Center Statistics */}
+					<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
+						<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+							<div className="flex items-center">
+								<div className="p-2 bg-blue-100 dark:bg-blue-900/20 rounded-lg">
+									<svg
+										className="w-5 h-5 text-blue-600 dark:text-blue-400"
+										fill="none"
+										stroke="currentColor"
+										viewBox="0 0 24 24"
+									>
+										<path
+											strokeLinecap="round"
+											strokeLinejoin="round"
+											strokeWidth={2}
+											d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+										/>
+									</svg>
+								</div>
+								<div className="ml-4">
+									<p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+										Total Tickets
+									</p>
+									<p className="text-2xl font-semibold text-gray-900 dark:text-white">
+										{helps.length}
+									</p>
+								</div>
+							</div>
+						</div>
+
+						<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+							<div className="flex items-center">
+								<div className="p-2 bg-red-100 dark:bg-red-900/20 rounded-lg">
+									<svg
+										className="w-5 h-5 text-red-600 dark:text-red-400"
+										fill="none"
+										stroke="currentColor"
+										viewBox="0 0 24 24"
+									>
+										<path
+											strokeLinecap="round"
+											strokeLinejoin="round"
+											strokeWidth={2}
+											d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+										/>
+									</svg>
+								</div>
+								<div className="ml-4">
+									<p className="text-sm font-medium text-gray-600 dark:text-gray-400">Open</p>
+									<p className="text-2xl font-semibold text-gray-900 dark:text-white">
+										{helps.filter((h) => h.status === "open").length}
+									</p>
+								</div>
+							</div>
+						</div>
+
+						<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+							<div className="flex items-center">
+								<div className="p-2 bg-yellow-100 dark:bg-yellow-900/20 rounded-lg">
+									<svg
+										className="w-5 h-5 text-yellow-600 dark:text-yellow-400"
+										fill="none"
+										stroke="currentColor"
+										viewBox="0 0 24 24"
+									>
+										<path
+											strokeLinecap="round"
+											strokeLinejoin="round"
+											strokeWidth={2}
+											d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+										/>
+									</svg>
+								</div>
+								<div className="ml-4">
+									<p className="text-sm font-medium text-gray-600 dark:text-gray-400">Inprogress</p>
+									<p className="text-2xl font-semibold text-gray-900 dark:text-white">
+										{helps.filter((h) => h.status === "inprogress").length}
+									</p>
+								</div>
+							</div>
+						</div>
+
+						<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+							<div className="flex items-center">
+								<div className="p-2 bg-green-100 dark:bg-green-900/20 rounded-lg">
+									<svg
+										className="w-5 h-5 text-green-600 dark:text-green-400"
+										fill="none"
+										stroke="currentColor"
+										viewBox="0 0 24 24"
+									>
+										<path
+											strokeLinecap="round"
+											strokeLinejoin="round"
+											strokeWidth={2}
+											d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+										/>
+									</svg>
+								</div>
+								<div className="ml-4">
+									<p className="text-sm font-medium text-gray-600 dark:text-gray-400">Resolved</p>
+									<p className="text-2xl font-semibold text-gray-900 dark:text-white">
+										{/* {Math.floor(helps.filter((h) => h.status === "resolved").length * 0.3)} */}
+										{helps.filter((h) => h.status === "resolved").length}
+									</p>
+								</div>
+							</div>
+						</div>
+					</div>
+
 					<TableContainer>
 						<Table>
 							<TableHead>
@@ -218,7 +328,7 @@ const AdminHelpCenterPage = () => {
 									<TableCell className="whitespace-nowrap">Ticket ID</TableCell>
 									<TableCell>User</TableCell>
 									<TableCell>Subject</TableCell>
-									<TableCell>Priority</TableCell>
+									{/* <TableCell>Priority</TableCell> */}
 									<TableCell>Status</TableCell>
 									<TableCell className="whitespace-nowrap">Date Submitted</TableCell>
 									<TableCell>Action</TableCell>
@@ -246,7 +356,7 @@ const AdminHelpCenterPage = () => {
 								) : (
 									helps.map((help, index) => {
 										// Mock additional data for admin view
-										const priority = ["High", "Medium", "Low"][Math.floor(Math.random() * 3)];
+										// const priority = ["High", "Medium", "Low"][Math.floor(Math.random() * 3)];
 										const userName = ["John Doe", "Jane Smith", "Mike Johnson", "Sarah Wilson"][
 											Math.floor(Math.random() * 4)
 										];
@@ -273,7 +383,7 @@ const AdminHelpCenterPage = () => {
 														{help.subject}
 													</div>
 												</TableCell>
-												<TableCell>
+												{/* <TableCell>
 													<span
 														className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
 															priority === "High"
@@ -285,7 +395,7 @@ const AdminHelpCenterPage = () => {
 													>
 														{priority}
 													</span>
-												</TableCell>
+												</TableCell> */}
 												<TableCell>
 													{/* <span className={`font-semibold ${STATUS_BADGE_STYLES[help.status]}`}>
                           {help.status === 'inprogress'
@@ -349,145 +459,30 @@ const AdminHelpCenterPage = () => {
 
 									...(adminHelpCenterPermissions.canManage
 										? [
-												<MenuItem key="assign" onClick={handleMenuClose}>
-													Assign Agent
-												</MenuItem>,
-												<MenuItem key="priority" onClick={handleMenuClose}>
-													Change Priority
-												</MenuItem>,
+												// <MenuItem key="assign" onClick={handleMenuClose}>
+												// 	Assign Agent
+												// </MenuItem>,
+												// <MenuItem key="priority" onClick={handleMenuClose}>
+												// 	Change Priority
+												// </MenuItem>,
 												<MenuItem
 													key="status"
 													onClick={() => handleStatus(selectedHelp.status)}
 												>
 													Update Status
 												</MenuItem>,
-												<MenuItem
-													key="archive"
-													onClick={handleMenuClose}
-													className="text-red-600"
-												>
-													Archive Ticket
-												</MenuItem>,
+												// <MenuItem
+												// 	key="archive"
+												// 	onClick={handleMenuClose}
+												// 	className="text-red-600"
+												// >
+												// 	Archive Ticket
+												// </MenuItem>,
 											]
 										: []),
 								]
 							: null}
 					</Menu>
-
-					{/* Admin Help Center Statistics */}
-					<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
-						<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-							<div className="flex items-center">
-								<div className="p-2 bg-blue-100 dark:bg-blue-900/20 rounded-lg">
-									<svg
-										className="w-5 h-5 text-blue-600 dark:text-blue-400"
-										fill="none"
-										stroke="currentColor"
-										viewBox="0 0 24 24"
-									>
-										<path
-											strokeLinecap="round"
-											strokeLinejoin="round"
-											strokeWidth={2}
-											d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-										/>
-									</svg>
-								</div>
-								<div className="ml-4">
-									<p className="text-sm font-medium text-gray-600 dark:text-gray-400">
-										Total Tickets
-									</p>
-									<p className="text-2xl font-semibold text-gray-900 dark:text-white">
-										{helps.length}
-									</p>
-								</div>
-							</div>
-						</div>
-
-						<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-							<div className="flex items-center">
-								<div className="p-2 bg-red-100 dark:bg-red-900/20 rounded-lg">
-									<svg
-										className="w-5 h-5 text-red-600 dark:text-red-400"
-										fill="none"
-										stroke="currentColor"
-										viewBox="0 0 24 24"
-									>
-										<path
-											strokeLinecap="round"
-											strokeLinejoin="round"
-											strokeWidth={2}
-											d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-										/>
-									</svg>
-								</div>
-								<div className="ml-4">
-									<p className="text-sm font-medium text-gray-600 dark:text-gray-400">
-										High Priority
-									</p>
-									<p className="text-2xl font-semibold text-gray-900 dark:text-white">
-										{Math.floor(helps.length * 0.2)}
-									</p>
-								</div>
-							</div>
-						</div>
-
-						<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-							<div className="flex items-center">
-								<div className="p-2 bg-yellow-100 dark:bg-yellow-900/20 rounded-lg">
-									<svg
-										className="w-5 h-5 text-yellow-600 dark:text-yellow-400"
-										fill="none"
-										stroke="currentColor"
-										viewBox="0 0 24 24"
-									>
-										<path
-											strokeLinecap="round"
-											strokeLinejoin="round"
-											strokeWidth={2}
-											d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-										/>
-									</svg>
-								</div>
-								<div className="ml-4">
-									<p className="text-sm font-medium text-gray-600 dark:text-gray-400">
-										Pending Response
-									</p>
-									<p className="text-2xl font-semibold text-gray-900 dark:text-white">
-										{helps.filter((h) => h.status === "open").length}
-									</p>
-								</div>
-							</div>
-						</div>
-
-						<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-							<div className="flex items-center">
-								<div className="p-2 bg-green-100 dark:bg-green-900/20 rounded-lg">
-									<svg
-										className="w-5 h-5 text-green-600 dark:text-green-400"
-										fill="none"
-										stroke="currentColor"
-										viewBox="0 0 24 24"
-									>
-										<path
-											strokeLinecap="round"
-											strokeLinejoin="round"
-											strokeWidth={2}
-											d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-										/>
-									</svg>
-								</div>
-								<div className="ml-4">
-									<p className="text-sm font-medium text-gray-600 dark:text-gray-400">
-										Resolved Today
-									</p>
-									<p className="text-2xl font-semibold text-gray-900 dark:text-white">
-										{Math.floor(helps.filter((h) => h.status === "resolved").length * 0.3)}
-									</p>
-								</div>
-							</div>
-						</div>
-					</div>
 
 					{/* View-only message */}
 					{!adminHelpCenterPermissions.canManage && (

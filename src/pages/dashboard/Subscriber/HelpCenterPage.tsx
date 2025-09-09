@@ -138,99 +138,6 @@ const HelpCenterPage = () => {
 				</div>
 			</div>
 
-			<TableContainer>
-				<Table>
-					<TableHead>
-						<TableRow>
-							<TableCell className="whitespace-nowrap">Sr No.</TableCell>
-							<TableCell className="whitespace-nowrap">Ticket ID</TableCell>
-							<TableCell>Subject</TableCell>
-							<TableCell>Status</TableCell>
-							<TableCell className="whitespace-nowrap">Date Submitted</TableCell>
-							<TableCell>Action</TableCell>
-						</TableRow>
-					</TableHead>
-					<TableBody>
-						{isLoading ? (
-							<TableRow>
-								<TableCell colSpan={6} align="center">
-									Loading...
-								</TableCell>
-							</TableRow>
-						) : isError ? (
-							<TableRow>
-								<TableCell colSpan={6} align="center">
-									Failed to load help data.
-								</TableCell>
-							</TableRow>
-						) : helps.length === 0 ? (
-							<TableRow>
-								<TableCell colSpan={6} align="center">
-									No help tickets found.
-								</TableCell>
-							</TableRow>
-						) : (
-							helps.map((help, index) => (
-								<TableRow key={help.id}>
-									<TableCell>{index + 1}</TableCell>
-									<TableCell>
-										<span className="block min-w-[160px]">{help.id}</span>
-									</TableCell>
-									<TableCell>
-										<span className="block min-w-[160px]">{help.subject}</span>
-									</TableCell>
-									<TableCell>
-										<Chip
-											label={
-												help.status === "inprogress"
-													? "In Progress"
-													: help.status.charAt(0).toUpperCase() + help.status.slice(1)
-											}
-											size="small"
-											color={STATUS_BADGE_STYLES[help.status]}
-										/>
-									</TableCell>
-									<TableCell className="whitespace-nowrap">{formatDate(help.createdAt)}</TableCell>
-									<TableCell>
-										<button
-											className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
-											onClick={(e) => handleMenuClick(e, help.id)}
-											aria-controls={menuOpen ? "basic-menu" : undefined}
-											aria-haspopup="true"
-											aria-expanded={menuOpen ? "true" : undefined}
-										>
-											<img
-												src="/images/icons/edit-dots-dark-icon.svg"
-												alt=""
-												className="w-5 dark:brightness-1 dark:invert"
-											/>
-										</button>
-									</TableCell>
-								</TableRow>
-							))
-						)}
-					</TableBody>
-				</Table>
-			</TableContainer>
-
-			<Menu
-				anchorEl={anchorEl}
-				open={menuOpen}
-				onClose={handleMenuClose}
-				anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-				transformOrigin={{ vertical: "bottom", horizontal: "right" }}
-			>
-				{selectedHelpId && (
-					<MenuItem
-						component={Link}
-						to={`/dashboard/help-center/chat/${selectedHelpId}`}
-						onClick={handleMenuClose}
-					>
-						Chat
-					</MenuItem>
-				)}
-			</Menu>
-
 			{/* Help Center Statistics */}
 			<div className="grid grid-cols-1 md:grid-cols-4 gap-4">
 				<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
@@ -335,6 +242,99 @@ const HelpCenterPage = () => {
 					</div>
 				</div>
 			</div>
+
+			<TableContainer>
+				<Table>
+					<TableHead>
+						<TableRow>
+							<TableCell className="whitespace-nowrap">Sr No.</TableCell>
+							<TableCell className="whitespace-nowrap">Ticket ID</TableCell>
+							<TableCell>Subject</TableCell>
+							<TableCell>Status</TableCell>
+							<TableCell className="whitespace-nowrap">Date Submitted</TableCell>
+							<TableCell>Action</TableCell>
+						</TableRow>
+					</TableHead>
+					<TableBody>
+						{isLoading ? (
+							<TableRow>
+								<TableCell colSpan={6} align="center">
+									Loading...
+								</TableCell>
+							</TableRow>
+						) : isError ? (
+							<TableRow>
+								<TableCell colSpan={6} align="center">
+									Failed to load help data.
+								</TableCell>
+							</TableRow>
+						) : helps.length === 0 ? (
+							<TableRow>
+								<TableCell colSpan={6} align="center">
+									No help tickets found.
+								</TableCell>
+							</TableRow>
+						) : (
+							helps.map((help, index) => (
+								<TableRow key={help.id}>
+									<TableCell>{index + 1}</TableCell>
+									<TableCell>
+										<span className="block min-w-[160px]">{help.id}</span>
+									</TableCell>
+									<TableCell>
+										<span className="block min-w-[160px]">{help.subject}</span>
+									</TableCell>
+									<TableCell>
+										<Chip
+											label={
+												help.status === "inprogress"
+													? "In Progress"
+													: help.status.charAt(0).toUpperCase() + help.status.slice(1)
+											}
+											size="small"
+											color={STATUS_BADGE_STYLES[help.status]}
+										/>
+									</TableCell>
+									<TableCell className="whitespace-nowrap">{formatDate(help.createdAt)}</TableCell>
+									<TableCell>
+										<button
+											className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+											onClick={(e) => handleMenuClick(e, help.id)}
+											aria-controls={menuOpen ? "basic-menu" : undefined}
+											aria-haspopup="true"
+											aria-expanded={menuOpen ? "true" : undefined}
+										>
+											<img
+												src="/images/icons/edit-dots-dark-icon.svg"
+												alt=""
+												className="w-5 dark:brightness-1 dark:invert"
+											/>
+										</button>
+									</TableCell>
+								</TableRow>
+							))
+						)}
+					</TableBody>
+				</Table>
+			</TableContainer>
+
+			<Menu
+				anchorEl={anchorEl}
+				open={menuOpen}
+				onClose={handleMenuClose}
+				anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+				transformOrigin={{ vertical: "bottom", horizontal: "right" }}
+			>
+				{selectedHelpId && (
+					<MenuItem
+						component={Link}
+						to={`/dashboard/help-center/chat/${selectedHelpId}`}
+						onClick={handleMenuClose}
+					>
+						Chat
+					</MenuItem>
+				)}
+			</Menu>
 
 			{/* View-only message */}
 			{!helpCenterPermissions.canManage && (
