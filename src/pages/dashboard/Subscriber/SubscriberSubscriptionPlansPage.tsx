@@ -2180,18 +2180,23 @@ const Subscription = () => {
 								</h3>
 							</div>
 							<div className="text-blue-700 dark:text-blue-300 text-sm">
-								You must select exactly{" "}
-								<strong>
-									{plansCatalog?.find((p) => p.key === currentPlanChange.targetPlanKey)
-										?.defaultTemplateLimit || 0}{" "}
-									template
-									{(plansCatalog?.find((p) => p.key === currentPlanChange.targetPlanKey)
-										?.defaultTemplateLimit || 0) !== 1
-										? "s"
-										: ""}
-								</strong>{" "}
-								for this plan. This selection is mandatory to proceed with your{" "}
-								{currentPlanChange.changeType}.
+								{(plansCatalog?.find((p) => p.key === currentPlanChange.targetPlanKey)
+									?.defaultTemplateLimit || 0) > 0 && (
+									<>
+										You must select exactly{" "}
+										<strong>
+											{plansCatalog?.find((p) => p.key === currentPlanChange.targetPlanKey)
+												?.defaultTemplateLimit || 0}{" "}
+											template
+											{(plansCatalog?.find((p) => p.key === currentPlanChange.targetPlanKey)
+												?.defaultTemplateLimit || 0) > 1
+												? "s"
+												: ""}
+										</strong>{" "}
+										for this plan.
+									</>
+								)}
+								This selection is mandatory to proceed with your {currentPlanChange.changeType}.
 							</div>
 						</div>
 					)}
@@ -2334,11 +2339,13 @@ const Subscription = () => {
 							const isValid = activeTemplateCount === requiredCount;
 
 							return (
-								<div
-									className={`${isValid ? "text-green-600 dark:text-green-400" : "text-orange-600 dark:text-orange-400"}`}
-								>
-									Active Templates: {activeTemplateCount} / {requiredCount} required
-								</div>
+								Number(requiredCount) > 0 && (
+									<div
+										className={`${isValid ? "text-green-600 dark:text-green-400" : "text-orange-600 dark:text-orange-400"}`}
+									>
+										Active Templates: {activeTemplateCount} / {requiredCount} required
+									</div>
+								)
 							);
 						})()}
 					</div>
