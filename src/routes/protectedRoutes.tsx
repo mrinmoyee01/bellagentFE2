@@ -1,5 +1,5 @@
 import React from "react";
-import { Navigate, type RouteObject } from "react-router-dom";
+import { Navigate, Outlet, type RouteObject } from "react-router-dom";
 import type { JSX } from "react";
 
 import AuthMiddleware from "@/middleware/AuthMiddleware.tsx";
@@ -28,6 +28,7 @@ import { PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import AiAgentConversationDetailsPage from "@/pages/dashboard/Subscriber/AiAgents/AiAgentConversationDetailsPage";
 import AiAgentTemplate1ConversationListPage from "@/pages/dashboard/Subscriber/AiAgents/AiAgentTemplate1ConversationListPage";
 import AiAgentTemplate1ConversationDetailsPage from "@/pages/dashboard/Subscriber/AiAgents/AiAgentTemplate1ConversationDetailsPage";
+import { AgentCreationLimitGuard } from "@/middleware/AgentCreationLimitGuard";
 
 export const protectedRoutes: RouteObject[] = [
 	{
@@ -275,6 +276,13 @@ export const protectedRoutes: RouteObject[] = [
 							},
 							{
 								path: "add",
+								element: (
+									<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+										<AgentCreationLimitGuard>
+											<Outlet />
+										</AgentCreationLimitGuard>
+									</PermissionMiddleware>
+								),
 								children: [
 									{
 										index: true,
