@@ -285,11 +285,11 @@ const Subscription = () => {
 				// Enforce max quantity limit only for View Logs if not purchased, otherwise no limit
 				...(field === "quantity" && typeof value === "number"
 					? {
-						quantity:
-							addonKey === "view_logs_addon" && !isPurchased
-								? Math.min(Math.max(value, 0), restrictions.maxQuantity)
-								: Math.max(value, 0),
-					}
+							quantity:
+								addonKey === "view_logs_addon" && !isPurchased
+									? Math.min(Math.max(value, 0), restrictions.maxQuantity)
+									: Math.max(value, 0),
+						}
 					: {}),
 			},
 		}));
@@ -991,17 +991,18 @@ const Subscription = () => {
 										</h3>
 										{currentSubscription?.subscription?.status && (
 											<span
-												className={`inline-flex items-center text-sm font-semibold rounded-[10px] px-3 py-1 min-h-[34px] border ${currentSubscription?.subscription?.status === "active"
-													? "text-green-600 border-green-600 bg-transparent"
-													: currentSubscription?.subscription?.status === "trialing"
-														? "text-blue-600 border-blue-600 bg-transparent"
-														: currentSubscription?.subscription?.status === "past_due"
-															? "text-orange-600 border-orange-600 bg-transparent"
-															: currentSubscription?.subscription?.status ===
-																"canceled"
-																? "text-red-600 border-red-600 bg-transparent"
-																: "text-gray-600 border-gray-600 bg-transparent"
-													}`}
+												className={`inline-flex items-center text-sm font-semibold rounded-[10px] px-3 py-1 min-h-[34px] border ${
+													currentSubscription?.subscription?.status === "active"
+														? "text-green-600 border-green-600 bg-transparent"
+														: currentSubscription?.subscription?.status === "trialing"
+															? "text-blue-600 border-blue-600 bg-transparent"
+															: currentSubscription?.subscription?.status === "past_due"
+																? "text-orange-600 border-orange-600 bg-transparent"
+																: currentSubscription?.subscription?.status ===
+																	  "canceled"
+																	? "text-red-600 border-red-600 bg-transparent"
+																	: "text-gray-600 border-gray-600 bg-transparent"
+												}`}
 											>
 												{currentSubscription?.subscription?.status.charAt(0).toUpperCase() +
 													currentSubscription?.subscription?.status.slice(1)}
@@ -1405,19 +1406,19 @@ const Subscription = () => {
 														: isCustom
 															? "Speak with Sales"
 															: (() => {
-																const currentPlan = getCurrentPlan();
-																const changeType = getPlanChangeType(
-																	currentPlan,
-																	plan
-																);
-																return changeType === "upgrade"
-																	? "Upgrade"
-																	: changeType === "downgrade"
-																		? "Downgrade"
-																		: changeType === "reactivate"
-																			? "Reactivate"
-																			: "Select Plan";
-															})()}
+																	const currentPlan = getCurrentPlan();
+																	const changeType = getPlanChangeType(
+																		currentPlan,
+																		plan
+																	);
+																	return changeType === "upgrade"
+																		? "Upgrade"
+																		: changeType === "downgrade"
+																			? "Downgrade"
+																			: changeType === "reactivate"
+																				? "Reactivate"
+																				: "Select Plan";
+																})()}
 												</button>
 											</div>
 										</div>
@@ -1608,10 +1609,11 @@ const Subscription = () => {
 													return (
 														<TableRow
 															key={addon.id}
-															className={`${index !== eligibleAddons.length - 1
-																? "border-b border-gray-200 dark:border-neutral-600"
-																: ""
-																} ${isViewLogsAndPurchased ? "bg-gray-50 dark:bg-neutral-750 opacity-75" : ""}`}
+															className={`${
+																index !== eligibleAddons.length - 1
+																	? "border-b border-gray-200 dark:border-neutral-600"
+																	: ""
+															} ${isViewLogsAndPurchased ? "bg-gray-50 dark:bg-neutral-750 opacity-75" : ""}`}
 														>
 															{/* Add-On Column */}
 															<TableCell>
@@ -1690,7 +1692,7 @@ const Subscription = () => {
 																		min="0"
 																		max={
 																			addon.key === "view_logs_addon" &&
-																				!isPurchased
+																			!isPurchased
 																				? restrictions.maxQuantity
 																				: 999
 																		}
@@ -1699,7 +1701,7 @@ const Subscription = () => {
 																			const value = parseInt(e.target.value) || 0;
 																			const maxValue =
 																				addon.key === "view_logs_addon" &&
-																					!isPurchased
+																				!isPurchased
 																					? restrictions.maxQuantity
 																					: 999;
 																			const clampedValue = Math.min(
@@ -1801,12 +1803,13 @@ const Subscription = () => {
 				<DialogContent className="!p-6 !pt-0 !bg-white dark:!bg-neutral-800">
 					<div className="flex items-start gap-4">
 						<div
-							className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${confirmModalData?.type === "warning"
-								? "bg-orange-100 dark:bg-orange-900/20"
-								: confirmModalData?.type === "error"
-									? "bg-red-100 dark:bg-red-900/20"
-									: "bg-blue-100 dark:bg-blue-900/20"
-								}`}
+							className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${
+								confirmModalData?.type === "warning"
+									? "bg-orange-100 dark:bg-orange-900/20"
+									: confirmModalData?.type === "error"
+										? "bg-red-100 dark:bg-red-900/20"
+										: "bg-blue-100 dark:bg-blue-900/20"
+							}`}
 						>
 							{confirmModalData?.type === "warning" && (
 								<svg
@@ -1869,12 +1872,13 @@ const Subscription = () => {
 						Cancel
 					</button>
 					<button
-						className={`px-6 py-2 font-medium rounded-lg transition-colors text-white ${confirmModalData?.type === "warning"
-							? "bg-orange-600 hover:bg-orange-700"
-							: confirmModalData?.type === "error"
-								? "bg-red-600 hover:bg-red-700"
-								: "bg-blue-600 hover:bg-blue-700"
-							}`}
+						className={`px-6 py-2 font-medium rounded-lg transition-colors text-white ${
+							confirmModalData?.type === "warning"
+								? "bg-orange-600 hover:bg-orange-700"
+								: confirmModalData?.type === "error"
+									? "bg-red-600 hover:bg-red-700"
+									: "bg-blue-600 hover:bg-blue-700"
+						}`}
 						onClick={handleConfirmAction}
 					>
 						{confirmModalData?.confirmText || "Confirm"}
@@ -1908,14 +1912,15 @@ const Subscription = () => {
 				<DialogContent className="!p-6 !pt-0 !bg-white dark:!bg-neutral-800">
 					<div className="flex items-start gap-4">
 						<div
-							className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${notificationModalData?.type === "success"
-								? "bg-green-100 dark:bg-green-900/20"
-								: notificationModalData?.type === "error"
-									? "bg-red-100 dark:bg-red-900/20"
-									: notificationModalData?.type === "warning"
-										? "bg-orange-100 dark:bg-orange-900/20"
-										: "bg-blue-100 dark:bg-blue-900/20"
-								}`}
+							className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${
+								notificationModalData?.type === "success"
+									? "bg-green-100 dark:bg-green-900/20"
+									: notificationModalData?.type === "error"
+										? "bg-red-100 dark:bg-red-900/20"
+										: notificationModalData?.type === "warning"
+											? "bg-orange-100 dark:bg-orange-900/20"
+											: "bg-blue-100 dark:bg-blue-900/20"
+							}`}
 						>
 							{notificationModalData?.type === "success" && (
 								<svg
@@ -1987,14 +1992,15 @@ const Subscription = () => {
 				</DialogContent>
 				<DialogActions className="!p-6 !pt-4 !justify-center !bg-white dark:!bg-neutral-800">
 					<button
-						className={`px-8 py-3 font-semibold rounded-lg transition-colors text-white ${notificationModalData?.type === "success"
-							? "bg-green-600 hover:bg-green-700"
-							: notificationModalData?.type === "error"
-								? "bg-red-600 hover:bg-red-700"
-								: notificationModalData?.type === "warning"
-									? "bg-orange-600 hover:bg-orange-700"
-									: "bg-blue-600 hover:bg-blue-700"
-							}`}
+						className={`px-8 py-3 font-semibold rounded-lg transition-colors text-white ${
+							notificationModalData?.type === "success"
+								? "bg-green-600 hover:bg-green-700"
+								: notificationModalData?.type === "error"
+									? "bg-red-600 hover:bg-red-700"
+									: notificationModalData?.type === "warning"
+										? "bg-orange-600 hover:bg-orange-700"
+										: "bg-blue-600 hover:bg-blue-700"
+						}`}
 						onClick={handleNotificationModalClose}
 					>
 						OK
@@ -2068,12 +2074,13 @@ const Subscription = () => {
 											</td>
 											<td className="p-3">
 												<span
-													className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${transaction.status === "paid"
-														? "bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400"
-														: transaction.status === "pending"
-															? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400"
-															: "bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400"
-														}`}
+													className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+														transaction.status === "paid"
+															? "bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400"
+															: transaction.status === "pending"
+																? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400"
+																: "bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400"
+													}`}
 												>
 													{transaction.status.toUpperCase()}
 												</span>
@@ -2174,22 +2181,25 @@ const Subscription = () => {
 								</h3>
 							</div>
 							<div className="text-blue-700 dark:text-blue-300 text-sm">
-								{(plansCatalog?.find((p) => p.key === currentPlanChange.targetPlanKey)
-									?.defaultTemplateLimit || 0) > 0 && (
-										<>
-											You must select exactly{" "}
-											<strong>
-												{plansCatalog?.find((p) => p.key === currentPlanChange.targetPlanKey)
-													?.defaultTemplateLimit || 0}{" "}
-												template
-												{(plansCatalog?.find((p) => p.key === currentPlanChange.targetPlanKey)
-													?.defaultTemplateLimit || 0) > 1
-													? "s"
-													: ""}
-											</strong>{" "}
-											for this plan.
-										</>
-									)}
+								{(() => {
+									// NOTE: defaultTemplateLimit === null => Unlimited (no exact-count requirement)
+									const limit =
+										plansCatalog?.find((p) => p.key === currentPlanChange.targetPlanKey)
+											?.defaultTemplateLimit ?? null;
+									if (limit !== null && limit > 0) {
+										return (
+											<>
+												You must select exactly{" "}
+												<strong>
+													{limit} template{limit > 1 ? "s" : ""}
+												</strong>{" "}
+												for this plan.
+											</>
+										);
+									}
+									// For Unlimited (null) we don't force exact count
+									return <>You can select any number of templates (Unlimited).</>;
+								})()}
 								This selection is mandatory to proceed with your {currentPlanChange.changeType}.
 							</div>
 						</div>
@@ -2297,10 +2307,11 @@ const Subscription = () => {
 													</div>
 												</div>
 												<button
-													className={`px-4 py-2 text-sm rounded font-medium transition-colors ${isAdded
-														? "bg-purple-600 text-white hover:bg-purple-700"
-														: "bg-gray-200 dark:bg-neutral-600 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-neutral-500"
-														}`}
+													className={`px-4 py-2 text-sm rounded font-medium transition-colors ${
+														isAdded
+															? "bg-purple-600 text-white hover:bg-purple-700"
+															: "bg-gray-200 dark:bg-neutral-600 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-neutral-500"
+													}`}
 													onClick={() =>
 														handleTemplateStateChange(template.id, isAdded ? "NONE" : "ADD")
 													}
@@ -2328,18 +2339,17 @@ const Subscription = () => {
 							).length;
 							const requiredCount =
 								plansCatalog?.find((p) => p.key === currentPlanChange?.targetPlanKey)
-									?.defaultTemplateLimit as number | null | undefined;
-							const isValid =
-								typeof requiredCount !== "number" || activeTemplateCount === requiredCount;
+									?.defaultTemplateLimit ?? null; // null => Unlimited
+							const isValid = requiredCount === null || activeTemplateCount === requiredCount;
 
 							return (
-								(typeof requiredCount === "number" && requiredCount > 0) && (
-									<div
-										className={`${isValid ? "text-green-600 dark:text-green-400" : "text-orange-600 dark:text-orange-400"}`}
-									>
-										Active Templates: {activeTemplateCount} / {requiredCount} required
-									</div>
-								)
+								<div
+									className={`${isValid ? "text-green-600 dark:text-green-400" : "text-orange-600 dark:text-orange-400"}`}
+								>
+									Active Templates: {activeTemplateCount}
+									{" / "}
+									{requiredCount === null ? "Unlimited" : `${requiredCount} required`}
+								</div>
 							);
 						})()}
 					</div>
@@ -2351,18 +2361,19 @@ const Subscription = () => {
 							Cancel
 						</button>
 						<button
-							className={`py-2 px-6 font-semibold rounded-lg transition-all duration-200 ${(() => {
-								const activeTemplateCount = Object.values(templateStates).filter(
-									(state) => state === "KEEP" || state === "ADD"
-								).length;
-								const requiredCount =
-									plansCatalog?.find((p) => p.key === currentPlanChange?.targetPlanKey)
-										?.defaultTemplateLimit as number | null | undefined;
-								return typeof requiredCount !== "number" || activeTemplateCount === requiredCount;
-							})()
-								? "bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white transform hover:scale-105 shadow-lg"
-								: "bg-gray-300 text-gray-500 cursor-not-allowed"
-								}`}
+							className={`py-2 px-6 font-semibold rounded-lg transition-all duration-200 ${
+								(() => {
+									const activeTemplateCount = Object.values(templateStates).filter(
+										(state) => state === "KEEP" || state === "ADD"
+									).length;
+									const requiredCount =
+										plansCatalog?.find((p) => p.key === currentPlanChange?.targetPlanKey)
+											?.defaultTemplateLimit ?? null; // null => Unlimited
+									return requiredCount === null || activeTemplateCount === requiredCount;
+								})()
+									? "bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white transform hover:scale-105 shadow-lg"
+									: "bg-gray-300 text-gray-500 cursor-not-allowed"
+							}`}
 							onClick={handleTemplateConfirmation}
 							disabled={(() => {
 								const activeTemplateCount = Object.values(templateStates).filter(
@@ -2370,8 +2381,8 @@ const Subscription = () => {
 								).length;
 								const requiredCount =
 									plansCatalog?.find((p) => p.key === currentPlanChange?.targetPlanKey)
-										?.defaultTemplateLimit as number | null | undefined;
-								return typeof requiredCount === "number" && activeTemplateCount !== requiredCount;
+										?.defaultTemplateLimit ?? null; // null => Unlimited
+								return !(requiredCount === null || activeTemplateCount === requiredCount);
 							})()}
 						>
 							Continue
