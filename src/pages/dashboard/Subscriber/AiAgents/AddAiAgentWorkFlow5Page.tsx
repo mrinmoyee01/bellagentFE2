@@ -320,7 +320,7 @@ const AddAiAgentWorkFlow5Page = () => {
 							type="button"
 							className="start-now-btn py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
 						>
-							Start Now
+							Guide Me
 						</button>
 						<AutoCloseModal
 							open={!!channelError}
@@ -331,7 +331,16 @@ const AddAiAgentWorkFlow5Page = () => {
 					</div>
 					<div className="flex flex-col h-full justify-center flex-1 items-center relative z-1">
 						<div className="w-full relative">
-							<DagEngineCore nodes={nodes} setNodes={setNodes} onNodesChange={onNodesChange} />
+							<DagEngineCore
+								nodes={nodes}
+								setNodes={setNodes}
+								onNodesChange={onNodesChange}
+								onNodeClick={(node) => {
+									if (node.data.onThreeDots) {
+										node.data.onThreeDots();
+									}
+								}}
+							/>
 						</div>
 					</div>
 				</div>

@@ -357,9 +357,9 @@ const AdminHelpCenterPage = () => {
 									helps.map((help, index) => {
 										// Mock additional data for admin view
 										// const priority = ["High", "Medium", "Low"][Math.floor(Math.random() * 3)];
-										const userName = ["John Doe", "Jane Smith", "Mike Johnson", "Sarah Wilson"][
-											Math.floor(Math.random() * 4)
-										];
+										// const userName = ["John Doe", "Jane Smith", "Mike Johnson", "Sarah Wilson"][
+										// 	Math.floor(Math.random() * 4)
+										// ];
 
 										return (
 											<TableRow key={help.id}>
@@ -369,13 +369,13 @@ const AdminHelpCenterPage = () => {
 												</TableCell>
 												<TableCell>
 													<div className="flex items-center gap-2">
-														<div className="w-8 h-8 bg-gradient-to-br from-brand-500 to-brand-600 rounded-full flex items-center justify-center text-white text-sm font-semibold">
+														{/* <div className="w-8 h-8 bg-gradient-to-br from-brand-500 to-brand-600 rounded-full flex items-center justify-center text-white text-sm font-semibold">
 															{userName
 																.split(" ")
 																.map((n) => n[0])
 																.join("")}
-														</div>
-														<span className="font-medium">{userName}</span>
+														</div> */}
+														<span className="font-medium">{help?.userId}</span>
 													</div>
 												</TableCell>
 												<TableCell className="max-w-xs">
