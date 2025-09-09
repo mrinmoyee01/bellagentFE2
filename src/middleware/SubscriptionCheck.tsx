@@ -92,7 +92,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 						console.log(
 							"SubscriptionCheck - No intentId found, subscription is null, calling trial checkout API"
 						);
-						const checkoutResponse = await checkoutBlank().unwrap();
+						/* const checkoutResponse = await checkoutBlank().unwrap();
 						console.log("SubscriptionCheck - Trial checkout response:", checkoutResponse);
 
 						// Redirect to Stripe checkout URL if available
@@ -102,7 +102,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 								checkoutResponse.stripeCheckoutSessionUrl
 							);
 							window.location.href = checkoutResponse.stripeCheckoutSessionUrl;
-						}
+						} */
 					}
 
 					setHasCalledCheckout(true);
