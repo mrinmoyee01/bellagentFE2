@@ -230,8 +230,8 @@ const Subscription = () => {
 	};
 
 	const getCurrentPlan = () => {
-		if (!currentSubscription || !plansCatalog) return null;
-		return plansCatalog.find((plan) => plan.key === currentSubscription.subscription.planKey);
+		if (!currentSubscription?.subscription || !plansCatalog) return null;
+		return plansCatalog.find((plan) => plan.key === currentSubscription?.subscription?.planKey);
 	};
 
 	const getTargetPlan = (planKey: string) => {
@@ -247,8 +247,8 @@ const Subscription = () => {
 
 	// Helper function to get current plan details (available for future use)
 	// const getCurrentPlanDetails = () => {
-	//     if (!currentSubscription || !plansCatalog) return null;
-	//     return plansCatalog.find(plan => plan.key === currentSubscription.subscription.planKey);
+	//     if (!currentSubscription?.subscription || !plansCatalog) return null;
+	//     return plansCatalog.find(plan => plan.key === currentSubscription?.subscription?.planKey);
 	// };
 
 	// Check if addon is already purchased
@@ -935,7 +935,7 @@ const Subscription = () => {
 									{meData?.data?.email || "Loading..."}
 								</span>
 								<span className="text-gray-600 dark:text-gray-200 text-sm leading-[16px] text-center mt-5">
-									{currentSubscription?.subscription.planName || "Loading..."}
+									{currentSubscription?.subscription?.planName ?? "No active plan"}
 								</span>
 								<span className="text-gray-600 text-sm bg-gray-100 rounded-[20px] px-3 py-2.5 mt-1">
 									Member Since -{" "}
@@ -988,39 +988,41 @@ const Subscription = () => {
 										<h3 className="text-gray-900 dark:text-white text-[18px] leading-[26px] font-semibold">
 											My Current Plan
 										</h3>
-										{currentSubscription.subscription.status && (
+										{currentSubscription?.subscription?.status && (
 											<span
 												className={`inline-flex items-center text-sm font-semibold rounded-[10px] px-3 py-1 min-h-[34px] border ${
-													currentSubscription.subscription.status === "active"
+													currentSubscription?.subscription?.status === "active"
 														? "text-green-600 border-green-600 bg-transparent"
-														: currentSubscription.subscription.status === "trialing"
+														: currentSubscription?.subscription?.status === "trialing"
 															? "text-blue-600 border-blue-600 bg-transparent"
-															: currentSubscription.subscription.status === "past_due"
+															: currentSubscription?.subscription?.status === "past_due"
 																? "text-orange-600 border-orange-600 bg-transparent"
-																: currentSubscription.subscription.status === "canceled"
+																: currentSubscription?.subscription?.status ===
+																	  "canceled"
 																	? "text-red-600 border-red-600 bg-transparent"
 																	: "text-gray-600 border-gray-600 bg-transparent"
 												}`}
 											>
-												{currentSubscription.subscription.status.charAt(0).toUpperCase() +
-													currentSubscription.subscription.status.slice(1)}
+												{currentSubscription?.subscription?.status.charAt(0).toUpperCase() +
+													currentSubscription?.subscription?.status.slice(1)}
 											</span>
 										)}
 									</div>
 									<div className="flex flex-wrap mt-3 gap-3 pb-3 border-b-1 border-b-black/20 dark:border-b-gray-700 mb-3">
 										<div className="inline-flex flex-wrap gap-3">
 											<span className="inline-flex items-center text-brand-600 text-md leading-[20px] font-semibold text-center bg-[#E5DDFF] rounded-[10px] px-3 py-1 min-h-[34px]">
-												{currentSubscription.subscription.planName}
+												{currentSubscription?.subscription?.planName}
 											</span>
 											<span className="inline-flex items-center text-gray-600 text-sm bg-gray-100 rounded-[10px] px-3 py-1 min-h-[34px]">
-												Started on - {formatDate(currentSubscription.subscription.window.start)}
+												Started on -{" "}
+												{formatDate(currentSubscription?.subscription?.window.start)}
 											</span>
 										</div>
 										<div className="inline-flex flex-wrap gap-3 ml-auto">
 											<span className="inline-flex items-center text-gray-600 text-sm bg-gray-100 rounded-[10px] px-3 py-1 min-h-[34px]">
-												{currentSubscription.subscription.status === "canceled"
+												{currentSubscription?.subscription?.status === "canceled"
 													? "Expired"
-													: `Expires On - ${formatDate(currentSubscription.subscription.window.end)}`}
+													: `Expires On - ${formatDate(currentSubscription?.subscription?.window.end)}`}
 											</span>
 										</div>
 									</div>
@@ -1032,9 +1034,9 @@ const Subscription = () => {
 												className="h-6 w-auto"
 											/>
 											<div className="inline-flex items-center flex-wrap gap-3">
-												{currentSubscription.subscription.limits.agentLimit} Premium AI Agent
-												{currentSubscription.subscription.limits.agentLimit > 1 ? "s" : ""}
-												{/* <button className="inline-flex items-center gap-1 w-auto h-7 pl-2 pr-1 py-1 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-800 dark:text-white focus:border-blue-500 text-sm self-center cursor-pointer" onClick={handleClick1}>Select {currentSubscription.subscription.limits.agentLimit} agent{currentSubscription.subscription.limits.agentLimit > 1 ? 's' : ''} <img src="/images/icons/down-arrow.svg" alt="" className="h-5 w-auto"/>
+												{currentSubscription?.subscription?.limits.agentLimit} Premium AI Agent
+												{currentSubscription?.subscription?.limits.agentLimit > 1 ? "s" : ""}
+												{/* <button className="inline-flex items-center gap-1 w-auto h-7 pl-2 pr-1 py-1 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-800 dark:text-white focus:border-blue-500 text-sm self-center cursor-pointer" onClick={handleClick1}>Select {currentSubscription?.subscription?.limits.agentLimit} agent{currentSubscription?.subscription?.limits.agentLimit > 1 ? 's' : ''} <img src="/images/icons/down-arrow.svg" alt="" className="h-5 w-auto"/>
                                                     </button>
                                                     <Menu anchorEl={anchorEl1} open={open1} onClose={handleClose1}>
                                                         <MenuItem>
@@ -1095,7 +1097,7 @@ const Subscription = () => {
 												className="h-6 w-auto"
 											/>
 											<div className="inline-flex flex-wrap">
-												{currentSubscription.subscription.limits.creditsLimit?.toLocaleString() ||
+												{currentSubscription?.subscription?.limits.creditsLimit?.toLocaleString() ||
 													credits?.limit?.toLocaleString() ||
 													"0"}{" "}
 												Credits (Tasks ran)
@@ -1116,13 +1118,13 @@ const Subscription = () => {
 												className="h-6 w-auto"
 											/>
 											<div className="inline-flex flex-wrap">
-												{currentSubscription.subscription.limits.templateLimit || "Unlimited"}{" "}
+												{currentSubscription?.subscription?.limits.templateLimit || "Unlimited"}{" "}
 												Knowledge Templates
 											</div>
 										</div>
 									</div>
 									<div className="flex flex-wrap justify-between mt-3 gap-3 pt-3 border-t-1 border-t-black/20 dark:border-t-gray-700">
-										{currentSubscription.subscription.status === "canceled" ? (
+										{currentSubscription?.subscription?.status === "canceled" ? (
 											// Canceled subscription: Show Buy Again button only
 											<button
 												className="py-2 px-3 min-h-11 text-white font-semibold rounded-[8px] bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 shadow-[0px_1px_2px_0px_rgba(147,51,234,1)] transition cursor-pointer outline-none ml-auto"
@@ -1151,7 +1153,7 @@ const Subscription = () => {
 												>
 													{isCancelling
 														? "Cancelling..."
-														: currentSubscription.subscription.upcoming.cancelAtPeriodEnd
+														: currentSubscription?.subscription?.upcoming.cancelAtPeriodEnd
 															? "Reactivate Subscription"
 															: "Cancel Subscription"}
 												</button>
@@ -1163,7 +1165,7 @@ const Subscription = () => {
 
 							{/* Dynamic Plans Catalog */}
 							{plansCatalog
-								?.filter((plan) => plan.key !== currentSubscription?.subscription.planKey)
+								?.filter((plan) => plan.key !== currentSubscription?.subscription?.planKey)
 								.map((plan) => {
 									const isPro = plan.key === "pro";
 									const isBusiness = plan.key === "business";
