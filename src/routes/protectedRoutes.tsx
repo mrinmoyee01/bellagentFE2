@@ -98,31 +98,6 @@ export const protectedRoutes: RouteObject[] = [
 							</PermissionMiddleware>
 						),
 					},
-					// Admin Routes (formerly /dashboard/admin/*)
-					/* {
-						path: "users",
-						element: (
-							<PermissionMiddleware permissions={[PERMISSION_SLUGS.USERS.VIEW, PERMISSION_SLUGS.USERS.MANAGE]}>
-								{lazyLoader(
-									() => import("@/pages/dashboard/Admin/AdminUserPage"),
-									(Comp: React.ComponentType<any>) =>
-										withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
-								)}
-							</PermissionMiddleware>
-						),
-					},
-					{
-						path: "roles",
-						element: (
-							<PermissionMiddleware permissions={[PERMISSION_SLUGS.ROLES.VIEW, PERMISSION_SLUGS.ROLES.MANAGE]}>
-								{lazyLoader(
-									() => import("@/pages/dashboard/Admin/AdminRolePage"),
-									(Comp: React.ComponentType<any>) =>
-										withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (props: unknown) => JSX.Element
-								)}
-							</PermissionMiddleware>
-						),
-					}, */
 					{
 						path: "audit-logs",
 						element: (
@@ -229,28 +204,6 @@ export const protectedRoutes: RouteObject[] = [
 							</PermissionMiddleware>
 						),
 					},
-					/* {
-						path: "subscriber-users",
-						element: (
-							<PermissionMiddleware permissions={[
-								PERMISSION_SLUGS.SUBSCRIBER_USERS.VIEW,
-								PERMISSION_SLUGS.SUBSCRIBER_USERS.MANAGE
-							]}>
-								{lazyLoader(() => import("@/pages/dashboard/Subscriber/SubscriberUsersPage"))}
-							</PermissionMiddleware>
-						),
-					},
-					{
-						path: "subscriber-roles",
-						element: (
-							<PermissionMiddleware permissions={[
-								PERMISSION_SLUGS.SUBSCRIBER_ROLES.VIEW,
-								PERMISSION_SLUGS.SUBSCRIBER_ROLES.MANAGE
-							]}>
-								{lazyLoader(() => import("@/pages/dashboard/Subscriber/SubscriberRolesPage"))}
-							</PermissionMiddleware>
-						),
-					}, */
 					// AI Agents Routes
 					{
 						path: "ai-agents",
@@ -382,6 +335,13 @@ export const protectedRoutes: RouteObject[] = [
 							},
 							{
 								path: "edit",
+								element: (
+									<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+										<AgentCreationLimitGuard>
+											<Outlet />
+										</AgentCreationLimitGuard>
+									</PermissionMiddleware>
+								),
 								children: [
 									{
 										path: "initialization/:id",

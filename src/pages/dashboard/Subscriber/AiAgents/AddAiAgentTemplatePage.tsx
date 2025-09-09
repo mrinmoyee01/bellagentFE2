@@ -17,7 +17,7 @@ const AddAiAgentTemplatePage = () => {
 	const handleSelectTemplate = (template: iTemplate) => {
 		if (loading) return;
 		if (!canCreate) {
-			toast.info(`Agent limit reached (${used}/${limit}). Please upgrade to add more agents.`);
+			toast.info(`Agent limit reached (${used}/${limit}). Please upgrade your subscription plan.`);
 			return;
 		}
 		const templateId = template.id;
