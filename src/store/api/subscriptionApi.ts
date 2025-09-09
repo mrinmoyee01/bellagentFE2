@@ -463,7 +463,10 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 				if (!response.success) throw new Error(response.message);
 				return response.data;
 			},
-			providesTags: ["Subscription"],
+			// Use a dedicated tag to avoid unrelated invalidations
+			providesTags: ["PlansCatalog"],
+			// Keep cached for a day and avoid automatic refetches
+			keepUnusedDataFor: 3600, // 1 hour
 		}),
 
 		// ✅ Get plan details by key
