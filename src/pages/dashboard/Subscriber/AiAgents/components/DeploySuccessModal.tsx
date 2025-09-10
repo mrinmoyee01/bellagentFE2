@@ -30,9 +30,10 @@ const DeploySuccessModal: FC<DeploySuccessModalProps> = ({ open, onClose, onSubm
 							Successfully Deployed
 						</h2>
 						<span className="block w-full text-gray-600 dark:text-gray-200 text-sm !leading-7 text-center font-sm mt-4">
-							It was in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and
+							{/* It was in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and
 							more with desktop publishing software like Aldus PageMaker including versions of Lorem
-							Ipsum.
+							Ipsum. */}
+							Your agent is live! - now let it handle the heavy lifting for you.
 						</span>
 						<div className="flex justify-center mt-8">
 							<button

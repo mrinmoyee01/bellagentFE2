@@ -217,7 +217,7 @@ const AddAiAgentWorkFlow1Page = () => {
 			data: {
 				text: "",
 				status: NODE_STATUS.PENDING,
-				label: "Qualified lead conversion ",
+				label: "Qualified Lead: Personalize Thank You Note",
 				onThreeDots: () => {
 					if (nodeStatusRef.current.mapCrmData) setDialogStates((d) => ({ ...d, qualified: true }));
 					else toast.warning("Please complete the previous step before proceeding.");
