@@ -5,6 +5,7 @@ export interface iHelp {
 	status: "resolved" | "open" | "inprogress";
 	createdAt: Date;
 	updatedAt?: Date;
+	userId: string;
 	messages?: iHelpMessage[]; // ✅ Add this if your API includes it
 }
 

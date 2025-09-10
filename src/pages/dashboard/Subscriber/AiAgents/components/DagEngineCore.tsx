@@ -45,9 +45,10 @@ interface DagEngineCoreProps {
 	setNodes: any;
 	onNodesChange: any;
 	channelOptions?: any[];
+	onNodeClick?: (node: any) => void; // parent callback
 }
 
-export const DagEngineCore = ({ nodes, setNodes, onNodesChange, channelOptions }: DagEngineCoreProps) => {
+export const DagEngineCore = ({ nodes, setNodes, onNodesChange, channelOptions, onNodeClick }: DagEngineCoreProps) => {
 	const reactFlowWrapper = useRef(null);
 	const { screenToFlowPosition, getNodes, getEdges } = useReactFlow();
 	const [selectedNodeId, setSelectedNodeId] = useState(null);
@@ -106,6 +107,11 @@ export const DagEngineCore = ({ nodes, setNodes, onNodesChange, channelOptions }
 		if (!permanentNodeIds.has(node.id)) {
 			setSelectedNodeId(node.id);
 			setTextareaValue(node.data.text || "");
+		}
+
+		// ✅ Parent er three-dots logic call kora
+		if (typeof onNodeClick === "function") {
+			onNodeClick(node); // ekhane node pass korchi
 		}
 	};
 

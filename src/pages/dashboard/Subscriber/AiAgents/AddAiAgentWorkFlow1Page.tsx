@@ -705,7 +705,7 @@ const AddAiAgentWorkFlow1Page = () => {
 							type="button"
 							className="start-now-btn py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
 						>
-							Start Now
+							Guide Me
 						</button>
 						<AutoCloseModal
 							open={!!channelError}
@@ -721,6 +721,11 @@ const AddAiAgentWorkFlow1Page = () => {
 								setNodes={setNodes}
 								onNodesChange={onNodesChange}
 								channelOptions={channelOptions}
+								onNodeClick={(node) => {
+									if (node.data.onThreeDots) {
+										node.data.onThreeDots();
+									}
+								}}
 							/>
 						</div>
 					</div>

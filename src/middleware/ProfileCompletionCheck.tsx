@@ -16,8 +16,6 @@ export const ProfileCompletionCheck = ({ children }: { children: ReactNode }) =>
 
 	// Redirect logic removed - SmartRedirect component handles all initial routing
 	// This middleware now only handles API calls when needed
-	console.log("ProfileCompletionCheck - Middleware loaded, letting SmartRedirect handle routing");
-
 	if (isLoading) return <PageLoader />;
 
 	return <>{children}</>;

@@ -1,20 +1,46 @@
-// AdminUserSubscriptionPage.tsx
 import * as React from "react";
-import { TableContainer, Table, TableHead, TableRow, TableCell, TableBody } from "@mui/material";
-import Menu from "@mui/material/Menu";
-import MenuItem from "@mui/material/MenuItem";
+import {
+	TableContainer,
+	Table,
+	TableHead,
+	TableRow,
+	TableCell,
+	TableBody,
+	Menu,
+	MenuItem,
+	Pagination as MuiPagination,
+	Box,
+	CircularProgress,
+} from "@mui/material";
 
 import { usePermissions } from "@/hooks/usePermissions";
+import { useGetUsersWithSubscriptionsQuery } from "@/store/api/userApi";
 
-const AdminUserSubscriptionPage = () => {
+const limit = 10;
+
+const AdminUserSubscriptionPage: React.FC = () => {
+	// Permissions
 	const { getResourcePermissions } = usePermissions();
-
-	// Get user subscription permissions
 	const userSubscriptionPermissions = getResourcePermissions("user-subscriptions");
 
-	const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+	// Pagination state
+	const [page, setPage] = React.useState<number>(1);
 
-	// Check if user has view permissions
+	// For row action menu
+	const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+	const [selectedUserId, setSelectedUserId] = React.useState<string | null>(null);
+	const open = Boolean(anchorEl);
+
+	// Fetch users with subscriptions
+	const { data, isLoading, isFetching } = useGetUsersWithSubscriptionsQuery(
+		{ page, limit },
+		{
+			// keep cached results a little while; refetch on arg change automatically
+			refetchOnMountOrArgChange: true,
+		}
+	);
+
+	// If user doesn't have view permission, show Access Denied UI (keeps original design)
 	if (!userSubscriptionPermissions.canView) {
 		return (
 			<div className="flex items-center justify-center min-h-[400px]">
@@ -43,114 +69,52 @@ const AdminUserSubscriptionPage = () => {
 		);
 	}
 
-	const subscriptionList = [
-		{
-			srNo: "01",
-			username: "John Doe",
-			emailID: "john.doe@email.com",
-			planeName: "Basic Plan",
-			startDate: "10 Jan 2025",
-			endDate: "31 Dec 2025",
-			status: "Active",
-		},
-		{
-			srNo: "02",
-			username: "John Doe",
-			emailID: "john.doe@email.com",
-			planeName: "Basic Plan",
-			startDate: "10 Jan 2025",
-			endDate: "31 Dec 2025",
-			status: "Not Active",
-		},
-		{
-			srNo: "03",
-			username: "John Doe",
-			emailID: "john.doe@email.com",
-			planeName: "Basic Plan",
-			startDate: "10 Jan 2025",
-			endDate: "31 Dec 2025",
-			status: "Active",
-		},
-		{
-			srNo: "04",
-			username: "John Doe",
-			emailID: "john.doe@email.com",
-			planeName: "Basic Plan",
-			startDate: "10 Jan 2025",
-			endDate: "31 Dec 2025",
-			status: "Active",
-		},
-		{
-			srNo: "05",
-			username: "John Doe",
-			emailID: "john.doe@email.com",
-			planeName: "Basic Plan",
-			startDate: "10 Jan 2025",
-			endDate: "31 Dec 2025",
-			status: "Active",
-		},
-		{
-			srNo: "06",
-			username: "John Doe",
-			emailID: "john.doe@email.com",
-			planeName: "Basic Plan",
-			startDate: "10 Jan 2025",
-			endDate: "31 Dec 2025",
-			status: "Active",
-		},
-		{
-			srNo: "07",
-			username: "John Doe",
-			emailID: "john.doe@email.com",
-			planeName: "Basic Plan",
-			startDate: "10 Jan 2025",
-			endDate: "31 Dec 2025",
-			status: "Not Active",
-		},
-		{
-			srNo: "08",
-			username: "John Doe",
-			emailID: "john.doe@email.com",
-			planeName: "Basic Plan",
-			startDate: "10 Jan 2025",
-			endDate: "31 Dec 2025",
-			status: "Active",
-		},
-		{
-			srNo: "09",
-			username: "John Doe",
-			emailID: "john.doe@email.com",
-			planeName: "Basic Plan",
-			startDate: "10 Jan 2025",
-			endDate: "31 Dec 2025",
-			status: "Active",
-		},
-		{
-			srNo: "10",
-			username: "John Doe",
-			emailID: "john.doe@email.com",
-			planeName: "Basic Plan",
-			startDate: "10 Jan 2025",
-			endDate: "31 Dec 2025",
-			status: "Active",
-		},
-	];
-	const open = Boolean(anchorEl);
-	const userDropdownClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-		setAnchorEl(event.currentTarget);
+	// Helper: format date to readable form
+	const formatDate = (iso?: string | null) => {
+		if (!iso) return "-";
+		try {
+			const d = new Date(iso);
+			// Use en-GB style like "10 Sep 2025"
+			return d.toLocaleDateString("en-GB", {
+				day: "2-digit",
+				month: "short",
+				year: "numeric",
+			});
+		} catch {
+			return iso;
+		}
 	};
-	const handleClose = () => setAnchorEl(null);
+
+	// Menu handlers
+	const userDropdownClick = (event: React.MouseEvent<HTMLButtonElement>, userId: string) => {
+		setAnchorEl(event.currentTarget);
+		setSelectedUserId(userId);
+	};
+	const handleClose = () => {
+		setAnchorEl(null);
+		setSelectedUserId(null);
+	};
+
+	// Pagination handlers
+	const handlePageChange = (_: React.ChangeEvent<unknown>, value: number) => {
+		setPage(value);
+		// scroll to top of table (optional)
+		window.scrollTo({ top: 0, behavior: "smooth" });
+	};
+
+	// Derived data
+	const users: any[] = data?.data ?? []; // data shape: { data: [...], pagination: {...} }
+	const pagination = data?.pagination ?? { total: 0, page: page, limit: limit, totalPages: 0 };
 
 	return (
 		<>
 			<div className="flex flex-wrap gap-3 items-center pb-4">
 				<h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] leading-[26px] md:leading-[28px] font-semibold pr-4 inline-flex flex-col items-start">
-					Subscription &amp; Billing
+					{`Subscription & Billing`}
 				</h2>
-				{/* <div className="ml-auto"></div> */}
 			</div>
+
 			<div className="wh-box mt-4">
-				{/* <h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-3">Subscription &amp; Billing</h3> */}
 				<TableContainer>
 					<Table>
 						<TableHead>
@@ -165,60 +129,135 @@ const AdminUserSubscriptionPage = () => {
 								<TableCell>Action</TableCell>
 							</TableRow>
 						</TableHead>
+
 						<TableBody>
-							{subscriptionList.map((data, index) => (
-								<TableRow key={index}>
-									<TableCell className="!align-middle">{data.srNo}</TableCell>
-									<TableCell className="!align-middle">{data.username}</TableCell>
-									<TableCell className="!align-middle">{data.emailID}</TableCell>
-									<TableCell className="!align-middle">{data.planeName}</TableCell>
-									<TableCell className="!align-middle">{data.startDate}</TableCell>
-									<TableCell className="!align-middle">{data.endDate}</TableCell>
-									<TableCell className="!align-middle">
-										<span
-											className={`inline-flex items-center font-semibold ${
-												data.status === "Active" ? "text-success-500" : "text-error-500"
-											}`}
-										>
-											{data.status}
-										</span>
-									</TableCell>
-									<TableCell>
-										{userSubscriptionPermissions.canView && (
-											<>
-												<button
-													className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
-													onClick={userDropdownClick}
-													aria-controls={open ? "basic-menu" : undefined}
-													aria-haspopup="true"
-													aria-expanded={open ? "true" : undefined}
-												>
-													<img
-														src="/images/icons/edit-dots-dark-icon.svg"
-														alt=""
-														className="w-5 dark:brightness-1 dark:invert"
-													/>
-												</button>
-												<Menu
-													anchorEl={anchorEl}
-													open={open}
-													onClose={handleClose}
-													anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-													transformOrigin={{ vertical: "bottom", horizontal: "right" }}
-												>
-													{userSubscriptionPermissions.canManage && (
-														<MenuItem>Change status</MenuItem>
-													)}
-													<MenuItem>Preview</MenuItem>
-												</Menu>
-											</>
-										)}
+							{/* Loading state: show circular loader similar UX across app */}
+							{isLoading || isFetching ? (
+								<TableRow>
+									<TableCell colSpan={8} className="!align-middle !text-center py-8">
+										<CircularProgress size={24} />
 									</TableCell>
 								</TableRow>
-							))}
+							) : (
+								<>
+									{/* Empty state */}
+									{!isLoading && !isFetching && users.length === 0 && (
+										<TableRow>
+											<TableCell
+												colSpan={8}
+												className="!align-middle text-center py-10 text-gray-500 dark:text-gray-400"
+											>
+												No data found
+											</TableCell>
+										</TableRow>
+									)}
+
+									{/* Rows */}
+									{users.map((u: any, index: number) => {
+										const srNo = (pagination.page - 1) * pagination.limit + index + 1;
+										const fullName = u?.user_metadata?.full_name ?? "-";
+										const email = u?.email ?? u?.user_metadata?.email ?? "-";
+										const subscription = u?.subscription;
+										const planName = subscription?.planName ?? subscription?.plan_key ?? "-";
+										const startDate =
+											subscription?.periodStart ?? subscription?.billingCycleStart ?? null;
+										const endDate =
+											subscription?.periodEnd ?? subscription?.billingCycleEnd ?? null;
+										const status = subscription?.status ? subscription.status : "Not Active";
+
+										return (
+											<TableRow key={u.id || srNo}>
+												<TableCell className="!align-middle">
+													{srNo.toString().padStart(2, "0")}
+												</TableCell>
+												<TableCell className="!align-middle">{fullName}</TableCell>
+												<TableCell className="!align-middle">{email}</TableCell>
+												<TableCell className="!align-middle">{planName}</TableCell>
+												<TableCell className="!align-middle">{formatDate(startDate)}</TableCell>
+												<TableCell className="!align-middle">{formatDate(endDate)}</TableCell>
+												<TableCell className="!align-middle">
+													<span
+														className={`inline-flex items-center font-semibold ${
+															status.toLowerCase() === "active" ||
+															status.toLowerCase() === "trialing"
+																? "text-success-500"
+																: "text-error-500"
+														}`}
+													>
+														{status}
+													</span>
+												</TableCell>
+												<TableCell>
+													{userSubscriptionPermissions.canView && (
+														<>
+															<button
+																className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+																onClick={(e) => userDropdownClick(e, u.id)}
+																aria-controls={open ? "basic-menu" : undefined}
+																aria-haspopup="true"
+																aria-expanded={open ? "true" : undefined}
+															>
+																<img
+																	src="/images/icons/edit-dots-dark-icon.svg"
+																	alt=""
+																	className="w-5 dark:brightness-1 dark:invert"
+																/>
+															</button>
+
+															<Menu
+																anchorEl={anchorEl}
+																open={open && selectedUserId === u.id}
+																onClose={handleClose}
+																anchorOrigin={{
+																	vertical: "bottom",
+																	horizontal: "right",
+																}}
+																transformOrigin={{
+																	vertical: "bottom",
+																	horizontal: "right",
+																}}
+															>
+																{userSubscriptionPermissions.canManage && (
+																	<MenuItem
+																		onClick={() => {
+																			/* TODO: implement change status action */ handleClose();
+																		}}
+																	>
+																		Change status
+																	</MenuItem>
+																)}
+																<MenuItem
+																	onClick={() => {
+																		/* TODO: implement preview action */ handleClose();
+																	}}
+																>
+																	Preview
+																</MenuItem>
+															</Menu>
+														</>
+													)}
+												</TableCell>
+											</TableRow>
+										);
+									})}
+								</>
+							)}
 						</TableBody>
 					</Table>
 				</TableContainer>
+
+				{/* Pagination — match AiAgentListPage: centered, rounded */}
+				{users.length > 0 && !isLoading && !isFetching && (
+					<Box display="flex" justifyContent="center" mt={4}>
+						<MuiPagination
+							count={pagination.totalPages}
+							page={page}
+							onChange={handlePageChange}
+							color="primary"
+							shape="rounded"
+						/>
+					</Box>
+				)}
 			</div>
 		</>
 	);

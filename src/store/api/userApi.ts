@@ -12,6 +12,31 @@ import type {
 import type { ApiResponse } from "@/types";
 import { API_USER_DATA_PATHS } from "@/configs/endpoints";
 
+type Paginated<T> = {
+	data: T[];
+	pagination: { total: number; page: number; limit: number; totalPages: number };
+};
+
+export type UserWithSubscription = {
+	id: string;
+	email: string;
+	user_metadata?: { fullName?: string; phone?: string };
+	app_roles?: Array<{ id: string; slug: string } | string>; // depends on backend
+	profileId?: string | null;
+	subscription: null | {
+		accountId: string;
+		status: string;
+		planKey: string | null;
+		planName: string | null;
+		periodStart: string | null;
+		periodEnd: string | null;
+		currentPeriodEnd: string | null;
+		cancelAtPeriodEnd: boolean | null;
+		creditsLimit: number | null;
+		creditsUsed: number | null;
+	};
+};
+
 export const userDataApi = apiSlice.injectEndpoints({
 	endpoints: (builder) => ({
 		getUsers: builder.query<iUsers[], { page?: number; limit?: number; search?: string } | void>({
@@ -243,6 +268,28 @@ export const userDataApi = apiSlice.injectEndpoints({
 			},
 			invalidatesTags: ["User"],
 		}),
+
+		getUsersWithSubscriptions: builder.query<
+			Paginated<UserWithSubscription>,
+			{ page?: number; limit?: number } | void
+		>({
+			query: (params) => {
+				const qp = new URLSearchParams();
+				const p = params || {};
+				if (p?.page) qp.append("page", String(p.page));
+				if (p?.limit) qp.append("pageSize", String(p.limit));
+				const qs = qp.toString();
+				return {
+					url: `${API_USER_DATA_PATHS.USER_SUBSCRIPTIONS.GET_ALL.path}${qs ? `?${qs}` : ""}`,
+					method: API_USER_DATA_PATHS.USER_SUBSCRIPTIONS.GET_ALL.method,
+				};
+			},
+			transformResponse: (res: { success: boolean; data: Paginated<UserWithSubscription> }) => {
+				if (!res?.success) throw new Error("Failed to load user subscriptions");
+				return res.data;
+			},
+			providesTags: ["User"],
+		}),
 	}),
 });
 
@@ -259,4 +306,5 @@ export const {
 	useCreateSubUserMutation,
 	useUpdateSubUserMutation,
 	useDeleteSubUserMutation,
+	useGetUsersWithSubscriptionsQuery,
 } = userDataApi;

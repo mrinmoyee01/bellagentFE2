@@ -587,7 +587,7 @@ const SubscriberDashboardPage = () => {
 					<div className="wh-box mt-4 first:m-0">
 						<div className="table-head">
 							<h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold self-center">
-								Data Preparation
+								Activity Insights
 							</h3>
 							<div className="table-head-right !justify-end !self-center">
 								<div className="inline-flex flex-wrap gap-1">

@@ -1,25 +1,27 @@
 import { useNavigate } from "react-router-dom";
 import { Fragment } from "react/jsx-runtime";
+import { toast } from "react-toastify";
 
 import SectionLazyLoader from "@/components/SectionLazyLoader";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetTemplatesQuery } from "@/store/api/templateApi";
 import type { iTemplate } from "@/types/templateTypes";
 import BackButton from "@/components/ui/BackButton";
+import { useAgentCreationAllowance } from "@/hooks/useAgentCreationAllowance";
 
 const AddAiAgentTemplatePage = () => {
 	const navigate = useNavigate();
 	const { data: templates, isLoading } = useGetTemplatesQuery();
+	const { canCreate, used, limit, loading } = useAgentCreationAllowance();
 
-	const handleSelectTemplate = async (template: iTemplate) => {
-		try {
-			const templateId = template.id;
-			if (template.name === "LeadLens") navigate(pagePaths.aiAgent.initialization(templateId));
-			else if (template.name === "ProfilePilot") navigate(pagePaths.aiAgent.initialization(templateId));
-			else if (template.name === "SupportFlow") navigate(pagePaths.aiAgent.initialization(templateId));
-		} catch (err) {
-			console.error("❌ Failed to set template to agent:", err);
+	const handleSelectTemplate = (template: iTemplate) => {
+		if (loading) return;
+		if (!canCreate) {
+			toast.warning(`Agent limit reached (${used}/${limit}). Please upgrade your subscription plan.`);
+			return;
 		}
+		const templateId = template.id;
+		navigate(pagePaths.aiAgent.initialization(templateId));
 	};
 
 	if (isLoading)

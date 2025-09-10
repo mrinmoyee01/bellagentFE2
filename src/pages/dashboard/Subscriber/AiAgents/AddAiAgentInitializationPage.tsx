@@ -17,6 +17,7 @@ import { useGetTemplateQuery } from "@/store/api/templateApi";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 import BackButton from "@/components/ui/BackButton";
+import { useAgentCreationAllowance } from "@/hooks/useAgentCreationAllowance";
 
 const avatarList = [
 	"https://proactifi.s3.us-east-1.amazonaws.com/chinese_man/1753871493942-2534.jpg",
@@ -51,6 +52,8 @@ type InitFormValues = z.infer<typeof initSchema>;
 const AddAiAgentInitializationPage = () => {
 	const templateId = new URLSearchParams(location.search).get("templateId")!;
 	const { id } = useParams<{ id: string }>();
+
+	const { canCreate, loading } = useAgentCreationAllowance();
 
 	const [updateAiAgentTemplate, { isLoading: updatingTemplate }] = useUpdateAiAgentTemplateMutation();
 	const [updateAiAgentDetail, { isLoading: updatingDetail }] = useUpdateAiAgentMutation();
@@ -201,6 +204,12 @@ const AddAiAgentInitializationPage = () => {
 			setSelectedFile(null);
 		}
 	}, [id, aiAgentDetail, reset]);
+
+	useEffect(() => {
+		if (!loading && !canCreate) {
+			navigate(pagePaths.aiAgent.list, { replace: true });
+		}
+	}, [loading, canCreate, navigate]);
 
 	// Real time Character Counters
 

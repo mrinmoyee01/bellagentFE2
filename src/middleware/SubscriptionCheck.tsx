@@ -96,13 +96,13 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 						console.log("SubscriptionCheck - Trial checkout response:", checkoutResponse);
 
 						// Redirect to Stripe checkout URL if available
-						if (checkoutResponse?.stripeCheckoutSessionUrl) {
+						/* if (checkoutResponse?.stripeCheckoutSessionUrl) {
 							console.log(
 								"SubscriptionCheck - Redirecting to Stripe trial checkout:",
 								checkoutResponse.stripeCheckoutSessionUrl
 							);
 							window.location.href = checkoutResponse.stripeCheckoutSessionUrl;
-						}
+						} */
 					}
 
 					setHasCalledCheckout(true);
@@ -136,14 +136,6 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 	if (shouldFetchSubscription && isLoading) {
 		return <PageLoader />;
 	}
-
-	// Log subscription check results
-	console.log("SubscriptionCheck - Middleware loaded", {
-		userRole: user?.role,
-		shouldFetchSubscription,
-		subscriptionData,
-		hasCalledCheckout,
-	});
 
 	// Note: This middleware only applies to subscribers
 	// Admins go directly to dashboard without subscription checks

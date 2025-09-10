@@ -97,6 +97,17 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 		const derivedMethod =
 			typeof realArgs === "string" ? "GET" : ((realArgs as FetchArgs)?.method ?? "GET").toUpperCase();
 
+		// -----------------------------------------
+		// Preflight: avoid calling /auth/me without token
+		// -----------------------------------------
+		if ((derivedUrl === "/auth/me" || derivedUrl?.includes("/auth/me")) && derivedMethod === "GET") {
+			const state = api.getState() as any;
+			const token = state?.auth?.token || localStorage.getItem("bellagent_token");
+			if (!token) {
+				console.log("token NOT found");
+			}
+		}
+
 		// -------------------------------
 		// Subscription preflight guards
 		// -------------------------------
