@@ -235,19 +235,19 @@ const AgentPerformancePage = () => {
 					</div>
 				</Box>
 				{/* Empty state when no agents after search/filter */}
-				{!isLoading && !isFetching && agents.length === 0 && (
-					<div className="w-full py-12 flex flex-col items-center justify-center text-center">
-						{/* simple visual hint */}
-						<div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4">
-							{/* Using existing SearchIcon import */}
-							<SearchIcon className="w-7 h-7 text-gray-500 dark:text-gray-400" />
-						</div>
-						<p className="text-gray-700 dark:text-gray-300 font-medium">No data found</p>
-						{search.trim() && (
+				{/* {!isLoading && !isFetching && agents.length === 0 && ( */}
+				{/* <div className="w-full py-12 flex flex-col items-center justify-center text-center"> */}
+				{/* simple visual hint */}
+				{/* <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4"> */}
+				{/* Using existing SearchIcon import */}
+				{/* <SearchIcon className="w-7 h-7 text-gray-500 dark:text-gray-400" /> */}
+				{/* </div> */}
+				{/* <p className="text-gray-700 dark:text-gray-300 font-medium">No data found</p> */}
+				{/* {search.trim() && (
 							<p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Try changing your search.</p>
-						)}
-					</div>
-				)}
+						)} */}
+				{/* </div> */}
+				{/* )} */}
 				<TableContainer>
 					<Table>
 						<TableHead>
