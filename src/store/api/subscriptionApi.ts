@@ -24,6 +24,23 @@ interface CheckoutResolveResponse {
 	stripeCheckoutSessionUrl: string;
 }
 
+export interface ActiveAddon {
+	id: string;
+	name: string;
+	quantity: number;
+	purchasedAt: string;
+	nextRenewalDate: string | null;
+}
+
+export interface CancelAddonsRequest {
+	ids: string[];
+}
+
+export interface CancelAddonsResponse {
+	canceled: Array<{ id: string; name: string }>;
+	rejected: string[];
+}
+
 // ---------- Add-on types ----------
 export interface iAddon {
 	id?: string;
@@ -463,7 +480,10 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 				if (!response.success) throw new Error(response.message);
 				return response.data;
 			},
-			providesTags: ["Subscription"],
+			// Use a dedicated tag to avoid unrelated invalidations
+			providesTags: ["PlansCatalog"],
+			// Keep cached for a day and avoid automatic refetches
+			keepUnusedDataFor: 3600, // 1 hour
 		}),
 
 		// ✅ Get plan details by key
@@ -601,6 +621,32 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 			},
 			providesTags: ["Template", "Subscription"],
 		}),
+
+		getSubscriberActiveAddons: builder.query<ActiveAddon[], void>({
+			query: () => ({
+				url: "/subscriber/addons",
+				method: "GET",
+			}),
+			transformResponse: (res: ApiResponse<ActiveAddon[]>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data ?? [];
+			},
+			providesTags: ["ActiveAddons", "Subscription"],
+		}),
+
+		cancelSubscriberAddons: builder.mutation<CancelAddonsResponse, CancelAddonsRequest>({
+			query: (payload) => ({
+				url: "/subscriber/addons/cancel",
+				method: "POST",
+				body: payload,
+				skipToast: true,
+			}),
+			transformResponse: (res: ApiResponse<CancelAddonsResponse>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+			invalidatesTags: ["ActiveAddons", "Subscription"],
+		}),
 	}),
 	overrideExisting: false,
 });
@@ -626,4 +672,6 @@ export const {
 	useGetCreditLogsQuery,
 	useGetTemplatesForSubscriptionQuery,
 	useGetSelectedTemplatesQuery,
+	useGetSubscriberActiveAddonsQuery,
+	useCancelSubscriberAddonsMutation,
 } = subscriptionApi;

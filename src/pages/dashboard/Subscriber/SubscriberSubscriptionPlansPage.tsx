@@ -40,6 +40,9 @@ import {
 } from "@/store/api/subscriptionApi";
 import { useDeleteAccountMutation, useGetMeQuery } from "@/store/api/authApi";
 import { performLogout } from "@/store/authHelpers";
+import { useGetAiAgentsQuery, useSoftDeleteAgentsMutation } from "@/store/api/aiAgentApi";
+import type { iAiAgent } from "@/types/aiAgentTypes";
+import ManageAddonsModal from "@/components/billing/ManageAddonsModal";
 
 interface AddonSelection {
 	selected: boolean;
@@ -72,6 +75,11 @@ const Subscription = () => {
 			setSelectedAddons({});
 		}
 	};
+
+	const [manageAddonsOpen, setManageAddonsOpen] = React.useState(false);
+
+	const handleOpenManageAddons = () => setManageAddonsOpen(true);
+	const handleCloseManageAddons = () => setManageAddonsOpen(false);
 
 	// Invoice History modal states
 	const [invoiceHistoryModalOpen, setInvoiceHistoryModalOpen] = React.useState(false);
@@ -136,7 +144,7 @@ const Subscription = () => {
 	} | null>(null);
 
 	// Enhanced upgrade/downgrade flow state
-	const [upgradeFlowStep, setUpgradeFlowStep] = React.useState<"templates" | "addons" | null>(null);
+	const [upgradeFlowStep, setUpgradeFlowStep] = React.useState<"templates" | "addons" | "agents" | null>(null);
 
 	// Delete Account state
 
@@ -187,6 +195,25 @@ const Subscription = () => {
 	// For upgrade flow, get target plan details; otherwise get current plan details
 	const planKeyForAddons = upgradeFlowStep === "addons" ? targetPlanKey : currentPlanKey;
 
+	// ===== AGENT SELECTION (only when over selected plan limit) =====
+	const [agentsModalOpen, setAgentsModalOpen] = React.useState(false);
+	const [keepAgentIds, setKeepAgentIds] = React.useState<Set<string>>(new Set());
+	const [pendingPlanChange, setPendingPlanChange] = React.useState<{
+		targetPlanKey: string;
+		cadence: "monthly" | "yearly";
+		changeType: "upgrade" | "downgrade" | "reactivate";
+		addonLines: { addonKey: string; quantity: number }[];
+	} | null>(null);
+	const { data: allAgentsPaged } = useGetAiAgentsQuery({ page: 1, limit: 1000 });
+	const allAgents: iAiAgent[] = allAgentsPaged?.data ?? [];
+	const [softDeleteAgents, { isLoading: isSoftDeleting }] = useSoftDeleteAgentsMutation();
+
+	const currentAgentsUsed = currentSubscription?.subscription?.usage?.agentsUsed || 0; // filecite: usage.agentsUsed
+	const getPlanByKey = (key?: string | null) => (plansCatalog || []).find((p) => p.key === key);
+	const selectedPlan = getPlanByKey(targetPlanKey || null);
+	const selectedPlanAgentLimit = selectedPlan?.defaultAgentLimit ?? null; // filecite: plan defaultAgentLimit
+	const isAgentLimitUnlimited = selectedPlanAgentLimit === null;
+
 	const {
 		data: planDetails,
 		isLoading: isLoadingPlanDetails,
@@ -230,8 +257,8 @@ const Subscription = () => {
 	};
 
 	const getCurrentPlan = () => {
-		if (!currentSubscription || !plansCatalog) return null;
-		return plansCatalog.find((plan) => plan.key === currentSubscription.subscription.planKey);
+		if (!currentSubscription?.subscription || !plansCatalog) return null;
+		return plansCatalog.find((plan) => plan.key === currentSubscription?.subscription?.planKey);
 	};
 
 	const getTargetPlan = (planKey: string) => {
@@ -247,8 +274,8 @@ const Subscription = () => {
 
 	// Helper function to get current plan details (available for future use)
 	// const getCurrentPlanDetails = () => {
-	//     if (!currentSubscription || !plansCatalog) return null;
-	//     return plansCatalog.find(plan => plan.key === currentSubscription.subscription.planKey);
+	//     if (!currentSubscription?.subscription || !plansCatalog) return null;
+	//     return plansCatalog.find(plan => plan.key === currentSubscription?.subscription?.planKey);
 	// };
 
 	// Check if addon is already purchased
@@ -314,10 +341,10 @@ const Subscription = () => {
 			let message = `Are you sure you want to update your plan to ${planName}?`;
 			const addedTemplatesCount = Object.values(templateStates).filter((state) => state === "ADD").length;
 			if (addedTemplatesCount > 0) {
-				message += ` You will add ${addedTemplatesCount} template${addedTemplatesCount > 1 ? "s" : ""}.`;
+				message += ` (${addedTemplatesCount} Template${addedTemplatesCount > 1 ? "s" : ""})`;
 			}
 			if (addonLines.length > 0) {
-				message += ` You will also add ${addonLines.length} addon${addonLines.length > 1 ? "s" : ""}.`;
+				message += ` (${addonLines.length} Addon${addonLines.length > 1 ? "s" : ""})`;
 			}
 
 			setAddonsModalOpen(false);
@@ -328,7 +355,16 @@ const Subscription = () => {
 				message,
 				confirmText: "Update Plan",
 				type: "info",
-				onConfirm: () => performPlanChangeWithAddons(targetPlanKey, cadence, changeType, addonLines),
+				onConfirm: () => {
+					// NEW: if agent limit will be exceeded, run agents selection step first
+					if (typeof mustRunAgentsStep === "function" && mustRunAgentsStep()) {
+						// openAgentsSelection expects the same payload we would pass to performPlanChangeWithAddons
+						openAgentsSelection?.({ targetPlanKey, cadence, changeType, addonLines });
+					} else {
+						// proceed directly if agents step not required
+						performPlanChangeWithAddons(targetPlanKey, cadence, changeType, addonLines);
+					}
+				},
 			});
 			return;
 		}
@@ -663,6 +699,109 @@ const Subscription = () => {
 		}
 	};
 
+	// ---------- NEW: decide if we need agents step ----------
+	const mustRunAgentsStep = React.useCallback(() => {
+		if (!selectedPlan) return false;
+		if (isAgentLimitUnlimited) return false;
+		return currentAgentsUsed > (selectedPlanAgentLimit as number);
+	}, [selectedPlan, isAgentLimitUnlimited, currentAgentsUsed, selectedPlanAgentLimit]);
+
+	// ---------- NEW: open agents modal with defaults ----------
+	const openAgentsSelection = React.useCallback(
+		(planChange: {
+			targetPlanKey: string;
+			cadence: "monthly" | "yearly";
+			changeType: "upgrade" | "downgrade" | "reactivate";
+			addonLines: { addonKey: string; quantity: number }[];
+		}) => {
+			setPendingPlanChange(planChange);
+			// Preselect ALL to KEEP; user will unselect extras
+			setKeepAgentIds(new Set(allAgents.map((a) => a.id)));
+			setUpgradeFlowStep("agents");
+			setAgentsModalOpen(true);
+		},
+		[allAgents]
+	);
+
+	const requiredKeepMax = isAgentLimitUnlimited ? Infinity : (selectedPlanAgentLimit as number);
+	const overBy = Math.max(0, currentAgentsUsed - (isFinite(requiredKeepMax) ? requiredKeepMax : currentAgentsUsed));
+	const keepCount = keepAgentIds.size;
+	const mustUnselectAtLeast = Math.max(0, keepCount - (isFinite(requiredKeepMax) ? requiredKeepMax : keepCount));
+	const canContinueAgents = mustUnselectAtLeast === 0;
+
+	const onToggleKeep = (id: string) => {
+		setKeepAgentIds((prev) => {
+			const next = new Set(prev);
+			if (next.has(id)) next.delete(id);
+			else next.add(id);
+			return next;
+		});
+	};
+
+	const handleAgentsConfirm = async () => {
+		if (!pendingPlanChange) return;
+		const toDelete = allAgents.filter((a) => !keepAgentIds.has(a.id)).map((a) => a.id);
+		try {
+			if (toDelete.length > 0) {
+				await softDeleteAgents({ ids: toDelete }).unwrap();
+			}
+			setAgentsModalOpen(false);
+			setUpgradeFlowStep(null);
+			const { targetPlanKey, cadence, changeType, addonLines } = pendingPlanChange;
+			await performPlanChangeWithAddons(targetPlanKey, cadence, changeType, addonLines);
+		} catch (err) {
+			console.error("Soft delete failed", err);
+			showNotificationModal({
+				title: "Action Failed",
+				message: "Could not prune extra agents. Please try again.",
+				type: "error",
+			});
+		}
+	};
+
+	const AgentsSelectionDialog = () => {
+		if (!agentsModalOpen) return null;
+		return (
+			<Dialog open={agentsModalOpen} onClose={() => setAgentsModalOpen(false)} fullWidth maxWidth="md">
+				<DialogTitle>Select AI agents to KEEP</DialogTitle>
+				<DialogContent dividers>
+					<DialogContentText sx={{ mb: 2 }}>
+						You currently have <b>{currentAgentsUsed}</b> agents. The selected plan allows{" "}
+						{isAgentLimitUnlimited ? <b>unlimited</b> : <b>{selectedPlanAgentLimit}</b>} agents.
+						{overBy > 0 && (
+							<>
+								{" "}
+								You need to <b>unselect at least {overBy}</b> agent(s) to continue.
+							</>
+						)}
+					</DialogContentText>
+					<div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+						{allAgents.map((a) => (
+							<label key={a.id} className="flex items-center gap-3 border rounded-md p-3">
+								<input
+									type="checkbox"
+									checked={keepAgentIds.has(a.id)}
+									onChange={() => onToggleKeep(a.id)}
+								/>
+								<span className="font-medium">{a.name || a.id}</span>
+							</label>
+						))}
+					</div>
+				</DialogContent>
+				<DialogActions>
+					<Button onClick={() => setAgentsModalOpen(false)}>Cancel</Button>
+					<Button
+						variant="contained"
+						disabled={!canContinueAgents || isSoftDeleting}
+						onClick={handleAgentsConfirm}
+					>
+						{isSoftDeleting ? "Applying..." : "Soft delete unselected & Continue"}
+					</Button>
+				</DialogActions>
+			</Dialog>
+		);
+	};
+
 	// Loading state
 	if (
 		isLoadingSubscription ||
@@ -780,7 +919,8 @@ const Subscription = () => {
 
 		const { targetPlanKey } = currentPlanChange;
 		const targetPlan = getTargetPlan(targetPlanKey);
-		const requiredTemplateCount = targetPlan?.defaultTemplateLimit || 0;
+		// If defaultTemplateLimit is null/undefined, treat as Unlimited (no exact count requirement)
+		const requiredTemplateCount = targetPlan?.defaultTemplateLimit as number | null | undefined;
 
 		// Count templates that will be active (KEEP + ADD)
 		const activeTemplateCount = Object.values(templateStates).filter(
@@ -788,7 +928,7 @@ const Subscription = () => {
 		).length;
 
 		// Validate exact template count requirement
-		if (activeTemplateCount !== requiredTemplateCount) {
+		if (typeof requiredTemplateCount === "number" && activeTemplateCount !== requiredTemplateCount) {
 			showNotificationModal({
 				title: "Template Selection Required",
 				message: `You must have exactly ${requiredTemplateCount} template${requiredTemplateCount !== 1 ? "s" : ""} for this plan. Currently you will have: ${activeTemplateCount}`,
@@ -928,14 +1068,14 @@ const Subscription = () => {
 								>
 									{getInitials(meData?.data?.fullName || "")}
 								</Avatar>
-								<h2 className="text-gray-900 dark:text-white text-[24px] leading-[30px] lg:text-[28px] lg:leading-[36px] font-semibold text-center mt-2.5 first:mt-0">
+								<h2 className="text-gray-900 dark:text-white text-[24px] leading-[30px] lg:text-[28px] lg:leading-[36px] font-semibold text-center mt-2.5 first:mt-0 capitalize">
 									{meData?.data?.fullName || "Loading..."}
 								</h2>
-								<span className="text-gray-600 dark:text-gray-200 text-sm leading-[16px] text-center mt-1">
+								<span className="text-gray-600 dark:text-gray-200 text-sm leading-[16px] text-center mt-1 lowercase">
 									{meData?.data?.email || "Loading..."}
 								</span>
 								<span className="text-gray-600 dark:text-gray-200 text-sm leading-[16px] text-center mt-5">
-									{currentSubscription?.subscription.planName || "Loading..."}
+									{currentSubscription?.subscription?.planName ?? "No active plan"}
 								</span>
 								<span className="text-gray-600 text-sm bg-gray-100 rounded-[20px] px-3 py-2.5 mt-1">
 									Member Since -{" "}
@@ -988,39 +1128,41 @@ const Subscription = () => {
 										<h3 className="text-gray-900 dark:text-white text-[18px] leading-[26px] font-semibold">
 											My Current Plan
 										</h3>
-										{currentSubscription.subscription.status && (
+										{currentSubscription?.subscription?.status && (
 											<span
 												className={`inline-flex items-center text-sm font-semibold rounded-[10px] px-3 py-1 min-h-[34px] border ${
-													currentSubscription.subscription.status === "active"
+													currentSubscription?.subscription?.status === "active"
 														? "text-green-600 border-green-600 bg-transparent"
-														: currentSubscription.subscription.status === "trialing"
+														: currentSubscription?.subscription?.status === "trialing"
 															? "text-blue-600 border-blue-600 bg-transparent"
-															: currentSubscription.subscription.status === "past_due"
+															: currentSubscription?.subscription?.status === "past_due"
 																? "text-orange-600 border-orange-600 bg-transparent"
-																: currentSubscription.subscription.status === "canceled"
+																: currentSubscription?.subscription?.status ===
+																	  "canceled"
 																	? "text-red-600 border-red-600 bg-transparent"
 																	: "text-gray-600 border-gray-600 bg-transparent"
 												}`}
 											>
-												{currentSubscription.subscription.status.charAt(0).toUpperCase() +
-													currentSubscription.subscription.status.slice(1)}
+												{currentSubscription?.subscription?.status.charAt(0).toUpperCase() +
+													currentSubscription?.subscription?.status.slice(1)}
 											</span>
 										)}
 									</div>
 									<div className="flex flex-wrap mt-3 gap-3 pb-3 border-b-1 border-b-black/20 dark:border-b-gray-700 mb-3">
 										<div className="inline-flex flex-wrap gap-3">
 											<span className="inline-flex items-center text-brand-600 text-md leading-[20px] font-semibold text-center bg-[#E5DDFF] rounded-[10px] px-3 py-1 min-h-[34px]">
-												{currentSubscription.subscription.planName}
+												{currentSubscription?.subscription?.planName}
 											</span>
 											<span className="inline-flex items-center text-gray-600 text-sm bg-gray-100 rounded-[10px] px-3 py-1 min-h-[34px]">
-												Started on - {formatDate(currentSubscription.subscription.window.start)}
+												Started on -{" "}
+												{formatDate(currentSubscription?.subscription?.window.start)}
 											</span>
 										</div>
 										<div className="inline-flex flex-wrap gap-3 ml-auto">
 											<span className="inline-flex items-center text-gray-600 text-sm bg-gray-100 rounded-[10px] px-3 py-1 min-h-[34px]">
-												{currentSubscription.subscription.status === "canceled"
+												{currentSubscription?.subscription?.status === "canceled"
 													? "Expired"
-													: `Expires On - ${formatDate(currentSubscription.subscription.window.end)}`}
+													: `Expires On - ${formatDate(currentSubscription?.subscription?.window.end)}`}
 											</span>
 										</div>
 									</div>
@@ -1032,9 +1174,9 @@ const Subscription = () => {
 												className="h-6 w-auto"
 											/>
 											<div className="inline-flex items-center flex-wrap gap-3">
-												{currentSubscription.subscription.limits.agentLimit} Premium AI Agent
-												{currentSubscription.subscription.limits.agentLimit > 1 ? "s" : ""}
-												{/* <button className="inline-flex items-center gap-1 w-auto h-7 pl-2 pr-1 py-1 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-800 dark:text-white focus:border-blue-500 text-sm self-center cursor-pointer" onClick={handleClick1}>Select {currentSubscription.subscription.limits.agentLimit} agent{currentSubscription.subscription.limits.agentLimit > 1 ? 's' : ''} <img src="/images/icons/down-arrow.svg" alt="" className="h-5 w-auto"/>
+												{currentSubscription?.subscription?.limits.agentLimit} Premium AI Agent
+												{currentSubscription?.subscription?.limits.agentLimit > 1 ? "s" : ""}
+												{/* <button className="inline-flex items-center gap-1 w-auto h-7 pl-2 pr-1 py-1 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-800 dark:text-white focus:border-blue-500 text-sm self-center cursor-pointer" onClick={handleClick1}>Select {currentSubscription?.subscription?.limits.agentLimit} agent{currentSubscription?.subscription?.limits.agentLimit > 1 ? 's' : ''} <img src="/images/icons/down-arrow.svg" alt="" className="h-5 w-auto"/>
                                                     </button>
                                                     <Menu anchorEl={anchorEl1} open={open1} onClose={handleClose1}>
                                                         <MenuItem>
@@ -1095,7 +1237,7 @@ const Subscription = () => {
 												className="h-6 w-auto"
 											/>
 											<div className="inline-flex flex-wrap">
-												{currentSubscription.subscription.limits.creditsLimit?.toLocaleString() ||
+												{currentSubscription?.subscription?.limits.creditsLimit?.toLocaleString() ||
 													credits?.limit?.toLocaleString() ||
 													"0"}{" "}
 												Credits (Tasks ran)
@@ -1116,13 +1258,13 @@ const Subscription = () => {
 												className="h-6 w-auto"
 											/>
 											<div className="inline-flex flex-wrap">
-												{currentSubscription.subscription.limits.templateLimit || "Unlimited"}{" "}
+												{currentSubscription?.subscription?.limits.templateLimit || "Unlimited"}{" "}
 												Knowledge Templates
 											</div>
 										</div>
 									</div>
 									<div className="flex flex-wrap justify-between mt-3 gap-3 pt-3 border-t-1 border-t-black/20 dark:border-t-gray-700">
-										{currentSubscription.subscription.status === "canceled" ? (
+										{currentSubscription?.subscription?.status === "canceled" ? (
 											// Canceled subscription: Show Buy Again button only
 											<button
 												className="py-2 px-3 min-h-11 text-white font-semibold rounded-[8px] bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 shadow-[0px_1px_2px_0px_rgba(147,51,234,1)] transition cursor-pointer outline-none ml-auto"
@@ -1143,7 +1285,13 @@ const Subscription = () => {
 													className="py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none"
 													onClick={handleOpenAddonsModal}
 												>
-													Addon services
+													{`Add Addon(s)`}
+												</button>
+												<button
+													onClick={handleOpenManageAddons}
+													className="py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none"
+												>
+													{`Manage AddOn(s)`}
 												</button>
 												<button
 													className="py-2 px-3 min-h-11 text-[#FF1A1A] font-semibold rounded-[8px] border-1 border-[#FF1A1A] hover:text-white hover:bg-[#FF1A1A] shadow-[0px_1px_2px_0px_rgba(255,26,26,1)] transition cursor-pointer outline-none"
@@ -1151,7 +1299,7 @@ const Subscription = () => {
 												>
 													{isCancelling
 														? "Cancelling..."
-														: currentSubscription.subscription.upcoming.cancelAtPeriodEnd
+														: currentSubscription?.subscription?.upcoming.cancelAtPeriodEnd
 															? "Reactivate Subscription"
 															: "Cancel Subscription"}
 												</button>
@@ -1163,7 +1311,7 @@ const Subscription = () => {
 
 							{/* Dynamic Plans Catalog */}
 							{plansCatalog
-								?.filter((plan) => plan.key !== currentSubscription?.subscription.planKey)
+								?.filter((plan) => plan.key !== currentSubscription?.subscription?.planKey)
 								.map((plan) => {
 									const isPro = plan.key === "pro";
 									const isBusiness = plan.key === "business";
@@ -2178,18 +2326,26 @@ const Subscription = () => {
 								</h3>
 							</div>
 							<div className="text-blue-700 dark:text-blue-300 text-sm">
-								You must select exactly{" "}
-								<strong>
-									{plansCatalog?.find((p) => p.key === currentPlanChange.targetPlanKey)
-										?.defaultTemplateLimit || 0}{" "}
-									template
-									{(plansCatalog?.find((p) => p.key === currentPlanChange.targetPlanKey)
-										?.defaultTemplateLimit || 0) !== 1
-										? "s"
-										: ""}
-								</strong>{" "}
-								for this plan. This selection is mandatory to proceed with your{" "}
-								{currentPlanChange.changeType}.
+								{(() => {
+									// NOTE: defaultTemplateLimit === null => Unlimited (no exact-count requirement)
+									const limit =
+										plansCatalog?.find((p) => p.key === currentPlanChange.targetPlanKey)
+											?.defaultTemplateLimit ?? null;
+									if (limit !== null && limit > 0) {
+										return (
+											<>
+												You must select exactly{" "}
+												<strong>
+													{limit} template{limit > 1 ? "s" : ""}
+												</strong>{" "}
+												for this plan.
+											</>
+										);
+									}
+									// For Unlimited (null) we don't force exact count
+									return <>You can select any number of templates (Unlimited).</>;
+								})()}
+								This selection is mandatory to proceed with your {currentPlanChange.changeType}.
 							</div>
 						</div>
 					)}
@@ -2328,14 +2484,16 @@ const Subscription = () => {
 							).length;
 							const requiredCount =
 								plansCatalog?.find((p) => p.key === currentPlanChange?.targetPlanKey)
-									?.defaultTemplateLimit || 0;
-							const isValid = activeTemplateCount === requiredCount;
+									?.defaultTemplateLimit ?? null; // null => Unlimited
+							const isValid = requiredCount === null || activeTemplateCount === requiredCount;
 
 							return (
 								<div
 									className={`${isValid ? "text-green-600 dark:text-green-400" : "text-orange-600 dark:text-orange-400"}`}
 								>
-									Active Templates: {activeTemplateCount} / {requiredCount} required
+									Active Templates: {activeTemplateCount}
+									{" / "}
+									{requiredCount === null ? "Unlimited" : `${requiredCount} required`}
 								</div>
 							);
 						})()}
@@ -2355,8 +2513,8 @@ const Subscription = () => {
 									).length;
 									const requiredCount =
 										plansCatalog?.find((p) => p.key === currentPlanChange?.targetPlanKey)
-											?.defaultTemplateLimit || 0;
-									return activeTemplateCount === requiredCount;
+											?.defaultTemplateLimit ?? null; // null => Unlimited
+									return requiredCount === null || activeTemplateCount === requiredCount;
 								})()
 									? "bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white transform hover:scale-105 shadow-lg"
 									: "bg-gray-300 text-gray-500 cursor-not-allowed"
@@ -2368,8 +2526,8 @@ const Subscription = () => {
 								).length;
 								const requiredCount =
 									plansCatalog?.find((p) => p.key === currentPlanChange?.targetPlanKey)
-										?.defaultTemplateLimit || 0;
-								return activeTemplateCount !== requiredCount;
+										?.defaultTemplateLimit ?? null; // null => Unlimited
+								return !(requiredCount === null || activeTemplateCount === requiredCount);
 							})()}
 						>
 							Continue
@@ -2377,6 +2535,8 @@ const Subscription = () => {
 					</div>
 				</DialogActions>
 			</Dialog>
+			<AgentsSelectionDialog />
+			<ManageAddonsModal open={manageAddonsOpen} onClose={handleCloseManageAddons} />
 		</>
 	);
 };

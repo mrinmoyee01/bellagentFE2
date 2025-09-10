@@ -137,14 +137,6 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 		return <PageLoader />;
 	}
 
-	// Log subscription check results
-	console.log("SubscriptionCheck - Middleware loaded", {
-		userRole: user?.role,
-		shouldFetchSubscription,
-		subscriptionData,
-		hasCalledCheckout,
-	});
-
 	// Note: This middleware only applies to subscribers
 	// Admins go directly to dashboard without subscription checks
 	return <>{children}</>;

@@ -281,6 +281,19 @@ export const aiAgentApi = apiSlice.injectEndpoints({
 			},
 			providesTags: ["AiAgent"],
 		}),
+
+		softDeleteAgents: builder.mutation<{ success: boolean; message: string }, { ids: string[] }>({
+			query: (body) => ({
+				url: API_AI_AGENT_PATHS.SOFT_DELETE_BULK.path,
+				method: API_AI_AGENT_PATHS.SOFT_DELETE_BULK.method,
+				body,
+			}),
+			transformResponse: (res: ApiResponse<{ success: boolean; message: string } | null>) => {
+				if (!res.success) throw new Error(res.message);
+				return { success: true, message: res.message };
+			},
+			invalidatesTags: ["AiAgent"],
+		}),
 	}),
 });
 
@@ -301,4 +314,5 @@ export const {
 	useGetAgentPublishCountsQuery,
 	useGetWeeklyFlowRunCompareQuery,
 	useGetAgentFlowRunTotalsQuery,
+	useSoftDeleteAgentsMutation,
 } = aiAgentApi;
