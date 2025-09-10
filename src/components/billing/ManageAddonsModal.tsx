@@ -18,13 +18,14 @@ import {
 	Divider,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
+import { toast } from "react-toastify";
+
 import {
 	useGetSubscriberActiveAddonsQuery,
 	useCancelSubscriberAddonsMutation,
 	useGetCurrentSubscriptionQuery,
 	type ActiveAddon,
 } from "@/store/api/subscriptionApi";
-import { toast } from "react-toastify";
 
 type Props = { open: boolean; onClose: () => void };
 
