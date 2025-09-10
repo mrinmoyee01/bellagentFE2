@@ -143,12 +143,23 @@ export interface AddonCatalogItem {
 	sortOrder: number;
 }
 
+interface PlanPricing {
+	cadence: string;
+	currency: string;
+	pricingText: string;
+	isDefault: boolean;
+	discountPercent: number | null;
+}
+
 export interface PlanCatalogItem {
 	key: string;
 	name: string;
+	subtitle: string | null;
+	publicFeatures: string[] | null;
+	trialFirstForFirstTime: boolean;
 	minTermMonths: number;
-	defaultCreditLimit: number;
-	defaultAgentLimit: number;
+	defaultCreditLimit: number | null;
+	defaultAgentLimit: number | null;
 	defaultTemplateLimit: number | null;
 	isDefault: boolean;
 	defaultCorrectionGraceDays: number | null;
@@ -159,6 +170,7 @@ export interface PlanCatalogItem {
 	includedMemberSeats: number | null;
 	sortOrder: number;
 	isActive: boolean;
+	pricing: PlanPricing[];
 }
 
 export interface PlanDetailsResponse {

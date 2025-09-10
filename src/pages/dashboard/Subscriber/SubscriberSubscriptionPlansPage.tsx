@@ -1323,16 +1323,16 @@ const Subscription = () => {
 												{plan.name}
 											</h3>
 											<div className="flex flex-wrap mt-3 gap-3 pb-3 border-b-1 border-b-black/20 dark:border-b-gray-700 mb-3">
-												{!isCustom ? (
-													<span className="text-gray-900 dark:text-white text-[24px] md:text-[30px] lg:text-[36px] leading-[30px] md:leading-[34px] lg:leading-[38px]">
-														Contact Sales{" "}
-														<small className="text-gray-500 dark:text-gray-300 text-[24px]">
-															/month
-														</small>
+												{isCustom ? (
+													<span className="text-gray-600 dark:text-gray-200 text-[16px] leading-[20px]">
+														Contact Sales
 													</span>
 												) : (
-													<span className="text-gray-600 dark:text-gray-200 text-[16px] leading-[20px]">
-														Flexible Pricing Options
+													<span className="text-gray-900 dark:text-white text-[24px] md:text-[30px] lg:text-[36px] leading-[30px] md:leading-[34px] lg:leading-[38px]">
+														{plan.pricing.find((p) => p.cadence === "monthly")
+															?.pricingText ||
+															plan.pricing[0]?.pricingText ||
+															"Contact Sales"}
 													</span>
 												)}
 											</div>
@@ -1351,136 +1351,21 @@ const Subscription = () => {
 											<div
 												className={`flex flex-wrap py-1 -m-2 text-md leading-[18px] text-gray-600 dark:text-gray-200`}
 											>
-												<div
-													className={`flex items-start gap-3 p-2 ${isCustom ? "w-full" : isBusiness ? "w-full md:w-[50%]" : "w-full md:w-[70%] md:[&:nth-child(2n)]:w-[30%]"}`}
-												>
-													<img
-														src={`/images/icons/check-icon-${isPro ? "purple" : "green"}.svg`}
-														alt=""
-														className="h-6 w-auto"
-													/>
-													<div className="inline-flex items-center flex-wrap gap-3">
-														{plan.defaultAgentLimit
-															? isCustom
-																? "Unlimited agent capacity"
-																: isBusiness
-																	? "Unlimited Premium AI Agents"
-																	: `${plan.defaultAgentLimit} Premium AI Agent${plan.defaultAgentLimit > 1 ? "s" : ""}`
-															: "Unlimited Premium AI Agents"}
-														{isPro && (
-															<select
-																name=""
-																id=""
-																className="w-auto h-7 px-2 py-1 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm self-center"
-															>
-																<option value="">
-																	Select {plan.defaultAgentLimit} agent
-																	{plan.defaultAgentLimit > 1 ? "s" : ""}
-																</option>
-															</select>
-														)}
-													</div>
-												</div>
-												{!isCustom && (
-													<>
+												{plan.publicFeatures ? (
+													plan.publicFeatures.map((feature, index) => (
 														<div
-															className={`flex items-start gap-3 p-2 ${isBusiness ? "w-full md:w-[50%]" : "w-full md:w-[70%] md:[&:nth-child(2n)]:w-[30%]"}`}
+															key={index}
+															className={`flex items-start gap-3 p-2 ${isCustom ? "w-full" : isBusiness ? "w-full md:w-[50%]" : "w-full md:w-[70%] md:[&:nth-child(2n)]:w-[30%]"}`}
 														>
 															<img
 																src={`/images/icons/check-icon-${isPro ? "purple" : "green"}.svg`}
 																alt=""
 																className="h-6 w-auto"
 															/>
-															<div className="inline-flex flex-wrap">
-																Access Integrations
-															</div>
+															<div className="inline-flex flex-wrap">{feature}</div>
 														</div>
-														<div
-															className={`flex items-start gap-3 p-2 ${isBusiness ? "w-full md:w-[50%]" : "w-full md:w-[70%] md:[&:nth-child(2n)]:w-[30%]"}`}
-														>
-															<img
-																src={`/images/icons/check-icon-${isPro ? "purple" : "green"}.svg`}
-																alt=""
-																className="h-6 w-auto"
-															/>
-															<div className="inline-flex flex-wrap">
-																{plan.defaultCreditLimit
-																	? `${plan.defaultCreditLimit.toLocaleString()} Credits${isBusiness ? "" : " (Tasks ran)"}`
-																	: "Unlimited Credits"}
-															</div>
-														</div>
-														{(isPro || isBusiness) && (
-															<div
-																className={`flex items-start gap-3 p-2 ${isBusiness ? "w-full md:w-[50%]" : "w-full md:w-[70%] md:[&:nth-child(2n)]:w-[30%]"}`}
-															>
-																<img
-																	src={`/images/icons/check-icon-${isPro ? "purple" : "green"}.svg`}
-																	alt=""
-																	className="h-6 w-auto"
-																/>
-																<div className="inline-flex flex-wrap">
-																	Audit Logs & Reporting
-																</div>
-															</div>
-														)}
-														<div
-															className={`flex items-start gap-3 p-2 ${isBusiness ? "w-full md:w-[50%]" : "w-full md:w-[70%] md:[&:nth-child(2n)]:w-[30%]"}`}
-														>
-															<img
-																src={`/images/icons/check-icon-${isPro ? "purple" : "green"}.svg`}
-																alt=""
-																className="h-6 w-auto"
-															/>
-															<div className="inline-flex flex-wrap">
-																{plan.defaultTemplateLimit
-																	? `${plan.defaultTemplateLimit} Knowledge Templates`
-																	: "Unlimited Knowledge Templates"}
-															</div>
-														</div>
-														<div
-															className={`flex items-start gap-3 p-2 ${isBusiness ? "w-full md:w-[50%]" : "w-full md:w-[70%] md:[&:nth-child(2n)]:w-[30%]"}`}
-														>
-															<img
-																src={`/images/icons/check-icon-${isPro ? "purple" : "green"}.svg`}
-																alt=""
-																className="h-6 w-auto"
-															/>
-															<div className="inline-flex flex-wrap">
-																{isPro
-																	? "Premium support"
-																	: isBusiness
-																		? "Dedicated support team"
-																		: "Basic support"}
-															</div>
-														</div>
-														{isBusiness && plan.includedMemberSeats && (
-															<div className="flex items-start gap-3 p-2 w-full md:w-[50%]">
-																<img
-																	src="/images/icons/check-icon-green.svg"
-																	alt=""
-																	className="h-6 w-auto"
-																/>
-																<div className="inline-flex flex-wrap">
-																	{plan.includedMemberSeats} users (can add more at
-																	checkout)
-																</div>
-															</div>
-														)}
-														{isBusiness && (
-															<div className="flex items-start gap-3 p-2 w-full md:w-[50%]">
-																<img
-																	src="/images/icons/check-icon-green.svg"
-																	alt=""
-																	className="h-6 w-auto"
-																/>
-																<div className="inline-flex flex-wrap">
-																	Admin Controls
-																</div>
-															</div>
-														)}
-													</>
-												)}
-												{isCustom && (
+													))
+												) : isCustom ? (
 													<>
 														<div className="flex items-start gap-3 p-2 w-full">
 															<img
@@ -1526,6 +1411,17 @@ const Subscription = () => {
 															</div>
 														</div>
 													</>
+												) : (
+													<div className="flex items-start gap-3 p-2 w-full">
+														<img
+															src="/images/icons/check-icon-green.svg"
+															alt=""
+															className="h-6 w-auto"
+														/>
+														<div className="inline-flex flex-wrap">
+															Contact us for feature details
+														</div>
+													</div>
 												)}
 											</div>
 											<div
