@@ -38,7 +38,7 @@ import {
 	useGetTemplatesForSubscriptionQuery,
 	useGetSelectedTemplatesQuery,
 	useCheckoutPlanMutation,
-	useCheckoutResolveMutation,
+	// useCheckoutResolveMutation,
 } from "@/store/api/subscriptionApi";
 import { useDeleteAccountMutation, useGetMeQuery } from "@/store/api/authApi";
 import { performLogout } from "@/store/authHelpers";
@@ -181,9 +181,11 @@ const Subscription = () => {
 	const { data: plansCatalog, isLoading: isLoadingPlans, error: plansError } = useGetPlansCatalogQuery();
 	const [checkoutPlan, { isLoading: isPaying }] = useCheckoutPlanMutation();
 	const [userSelectedPlan, setUserSelectedPlan] = React.useState<Plan | null>(null);
+	console.log(isPaying, setUserSelectedPlan, userSelectedPlan, checkoutPlan);
 	const { data: credits, isLoading: isLoadingCredits, error: creditsError } = useGetCreditsQuery();
-	const [selectedTemplates, setSelectedTemplates] = React.useState<string[]>([]);
+	// const [selectedTemplates, setSelectedTemplates] = React.useState<string[]>([]);
 	const [showTrialConfirm, setShowTrialConfirm] = React.useState(false);
+	console.log(showTrialConfirm, setShowTrialConfirm);
 	const {
 		data: addonsCatalog,
 		isLoading: isLoadingAddons,
@@ -260,7 +262,7 @@ const Subscription = () => {
 		});
 	};
 
-	const handleSelectPlan = (p: Plan) => {
+	/* const handleSelectPlan = (p: Plan) => {
 		setUserSelectedPlan(p);
 		if (p.trialFirstForFirstTime) {
 			// Show "Enjoy 7 days trial..." message
@@ -269,19 +271,19 @@ const Subscription = () => {
 			// go to template selection directly
 			openTemplatePicker();
 		}
-	};
+	}; */
 
-	const openTemplatePicker = () => {
+	/* const openTemplatePicker = () => {
 		// your existing modal/page for templates
 		// Ensure user can select up to `templatesLimit` templates
-	};
+	}; */
 
-	const onConfirmTrial = () => {
+	/* const onConfirmTrial = () => {
 		setShowTrialConfirm(false);
 		openTemplatePicker();
-	};
+	}; */
 
-	const onProceedToCheckout = async () => {
+	/* const onProceedToCheckout = async () => {
 		if (!userSelectedPlan) return;
 		// If you need to attach the chosen template ids, include them in your backend request model (if supported).
 		const res = await checkoutPlan({
@@ -292,7 +294,7 @@ const Subscription = () => {
 		}).unwrap();
 
 		window.location.href = res.url; // send to Stripe checkout
-	};
+	}; */
 
 	// Determine if plan change is upgrade or downgrade
 	const getPlanChangeType = (currentPlan: any, targetPlan: any): "upgrade" | "downgrade" | "same" | "reactivate" => {

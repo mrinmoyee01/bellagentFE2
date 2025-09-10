@@ -50,7 +50,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 			}
 
 			// New: If user has no subscription yet, force them to the subscription plans page
-			const isOnSubscriptionPlansPage = window.location.pathname.includes("/dashboard/subscription-plans");
+			// const isOnSubscriptionPlansPage = window.location.pathname.includes("/dashboard/subscription-plans");
 
 			// Only proceed if we have subscription data and haven't called checkout yet
 			if (!subscriptionData || hasCalledCheckout) return;
