@@ -58,7 +58,9 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	const used = currentSubscription?.subscription?.usage?.creditsUsed ?? 0;
 	const limit = currentSubscription?.subscription?.limits?.creditsLimit ?? 0;
 	const percent = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
+	const remainingPercent = 100 - percent; // remaining percentage
 	const usageFetching = subscriptionLoading;
+	const isLowCredit = remainingPercent <= 10; // ✅ 10% or less remaining
 
 	// Find current and next upgrade plan based on current subscription
 	const currentPlan = useMemo(() => {
@@ -141,10 +143,19 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 
 	const filteredMenuList = useMemo(() => {
 		return unifiedMenuList.filter((menuItem) => {
+			if (!currentPlan) {
+				return unifiedMenuList.filter((menuItem) => menuItem.text !== "Admin");
+			}
+
 			// Exclude Settings, Need Help, and Help Center from main menu
 			const excludedItems = ["Need Help", "Help Center", "Settings"];
 			if (excludedItems.includes(menuItem.text)) {
 				return false;
+			}
+
+			//  Show Admin menu if current plan is business
+			if (menuItem.text === "Admin") {
+				return currentPlan.key === "business";
 			}
 
 			// Filter by search query
@@ -171,6 +182,11 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 				return false;
 			}
 
+			// ❌ Hide Admin menu if current plan is business
+			if (currentPlan?.key === "business" && menuItem.text === "Admin") {
+				return false;
+			}
+
 			// Filter by search query
 			if (searchQuery.trim() && !menuItem.text.toLowerCase().includes(searchQuery.toLowerCase())) {
 				return false;
@@ -192,8 +208,10 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	};
 
 	const open = Boolean(anchorEl);
-	const userDropdownClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-		setAnchorEl(event.currentTarget);
+	const anchorRef = React.useRef<HTMLDivElement | null>(null);
+	const userDropdownClick = () => {
+		// setAnchorEl(event.currentTarget);
+		setAnchorEl(anchorRef.current);
 	};
 	const handleClose = () => setAnchorEl(null);
 
@@ -388,9 +406,14 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 									<button
 										onClick={handleUpgradeClick}
 										disabled={subscriptionLoading || plansLoading}
-										className="w-full py-2 px-3 mt-4 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+										className={`w-full py-2 px-3 mt-4 min-h-11 font-semibold rounded-[8px] transition cursor-pointer outline-none disabled:opacity-50 disabled:cursor-not-allowed
+										${
+											isLowCredit
+												? "bg-brand-600 hover:bg-[var(--brand-500)] text-white" // ✅ blue when <=10% credit left
+												: "bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white" // default grey
+										}`}
 									>
-										{subscriptionLoading || plansLoading ? "Loading..." : "Upgrade"}
+										{subscriptionLoading || plansLoading ? "Loading..." : "Boost Credit"}
 									</button>
 								)}
 							</div>
@@ -421,7 +444,9 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 						)}
 
 						<div
-							className={`flex items-center border border-gray-200 dark:border-gray-500 rounded-[12px] mt-4 relative ${isActive ? "p-1.5" : "p-3"}`}
+							ref={anchorRef}
+							onClick={userDropdownClick}
+							className={`flex items-center border border-gray-200 dark:border-gray-500 rounded-[12px] mt-4 relative cursor-pointer ${isActive ? "p-1.5" : "p-3"}`}
 						>
 							<div className="relative min-w-10 h-10">
 								<div className="w-full h-full rounded-full overflow-hidden border border-gray-200">
@@ -444,42 +469,44 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 										{user?.email}
 									</span>
 								</div>
-								<button
+								{/* <button
+								    id="user-dropdown-btn"
 									className={`flex justify-center items-center ml-auto w-6 h-6 min-w-6 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none ${isActive ? "absolute top-0 left-0 w-full h-full opacity-0" : ""}`}
 									onClick={userDropdownClick}
 									aria-controls={open ? "basic-menu" : undefined}
 									aria-haspopup="true"
 									aria-expanded={open ? "true" : undefined}
-								>
-									<img src="/images/icons/up-down-arrow.svg" alt="" className="w-4" />
-								</button>
-								<Menu
-									id="basic-menu"
-									anchorEl={anchorEl}
-									open={open}
-									onClose={handleClose}
-									anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-									transformOrigin={{ vertical: "bottom", horizontal: "right" }}
-								>
-									{(hasPermission(PERMISSION_SLUGS.PROFILE.VIEW) ||
-										hasPermission(PERMISSION_SLUGS.PROFILE.MANAGE)) && (
-										<MenuItem
-											onClick={() => {
-												handleClose();
-												navigate("/dashboard/profile");
-											}}
-										>
-											My Profile
-										</MenuItem>
-									)}
-									{showLogout && (
-										<MenuItem onClick={handleLogout} className="danger">
-											Logout
-										</MenuItem>
-									)}
-								</Menu>
+								> */}
+								<img src="/images/icons/up-down-arrow.svg" alt="" className="w-4" />
+								{/* </button> */}
 							</div>
 						</div>
+
+						<Menu
+							id="basic-menu"
+							anchorEl={anchorEl}
+							open={open}
+							onClose={handleClose}
+							anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+							transformOrigin={{ vertical: "bottom", horizontal: "right" }}
+						>
+							{(hasPermission(PERMISSION_SLUGS.PROFILE.VIEW) ||
+								hasPermission(PERMISSION_SLUGS.PROFILE.MANAGE)) && (
+								<MenuItem
+									onClick={() => {
+										handleClose();
+										navigate("/dashboard/profile");
+									}}
+								>
+									My Profile
+								</MenuItem>
+							)}
+							{showLogout && (
+								<MenuItem onClick={handleLogout} className="danger">
+									Logout
+								</MenuItem>
+							)}
+						</Menu>
 					</div>
 				</div>
 			</div>

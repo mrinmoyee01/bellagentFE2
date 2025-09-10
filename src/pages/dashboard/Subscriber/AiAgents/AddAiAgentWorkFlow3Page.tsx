@@ -229,7 +229,7 @@ const AddAiAgentWorkFlow3Page = () => {
 			type: "textNode",
 			position: { x: 560, y: 200 },
 			data: {
-				label: "Let Ai Summarize & Score Company",
+				label: "Let AI Summarize & Score Profile",
 				text: "",
 				onThreeDots: () => {
 					const { CANDIDATE_PROFILE_FIELDS, COMPANY_PROFILE_FIELDS } = modalStatusRef.current;

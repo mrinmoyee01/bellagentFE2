@@ -46,25 +46,6 @@ const unifiedMenuList: MenuConfig[] = [
     }, */
 
 	{
-		text: "Admin",
-		icon: <ShieldCheck size={20} />,
-		to: "/dashboard/admin",
-		// Show Admin menu if user can manage either Admin users/roles OR Subscriber users/roles
-		permissions: [
-			// Admin-side
-			PERMISSION_SLUGS.USERS.VIEW,
-			PERMISSION_SLUGS.USERS.MANAGE,
-			PERMISSION_SLUGS.ROLES.VIEW,
-			PERMISSION_SLUGS.ROLES.MANAGE,
-			// Subscriber-side
-			PERMISSION_SLUGS.SUBSCRIBER_USERS.VIEW,
-			PERMISSION_SLUGS.SUBSCRIBER_USERS.MANAGE,
-			PERMISSION_SLUGS.SUBSCRIBER_ROLES.VIEW,
-			PERMISSION_SLUGS.SUBSCRIBER_ROLES.MANAGE,
-		],
-	},
-
-	{
 		text: "User Subscription",
 		icon: <UserCheck size={20} />,
 		to: "/dashboard/user-subscriptions",
@@ -75,12 +56,6 @@ const unifiedMenuList: MenuConfig[] = [
 		icon: <Users size={20} />,
 		to: "/dashboard/plans",
 		permissions: [PERMISSION_SLUGS.PLANS.VIEW, PERMISSION_SLUGS.PLANS.MANAGE],
-	},
-	{
-		text: "Subscription Plans",
-		icon: <CreditCard size={20} />,
-		to: "/dashboard/subscription-plans",
-		permissions: [PERMISSION_SLUGS.SUBSCRIPTION_PLANS.VIEW, PERMISSION_SLUGS.SUBSCRIPTION_PLANS.MANAGE],
 	},
 	{
 		text: "Audit Logs",
@@ -100,6 +75,30 @@ const unifiedMenuList: MenuConfig[] = [
 		icon: <TrendingUp size={20} />,
 		to: "/dashboard/agent-performance",
 		permissions: [PERMISSION_SLUGS.AGENT_PERFORMANCE_SUBSCRIBER.VIEW],
+	},
+	{
+		text: "Subscription Plans",
+		icon: <CreditCard size={20} />,
+		to: "/dashboard/subscription-plans",
+		permissions: [PERMISSION_SLUGS.SUBSCRIPTION_PLANS.VIEW, PERMISSION_SLUGS.SUBSCRIPTION_PLANS.MANAGE],
+	},
+	{
+		text: "Admin",
+		icon: <ShieldCheck size={20} />,
+		to: "/dashboard/admin",
+		// Show Admin menu if user can manage either Admin users/roles OR Subscriber users/roles
+		permissions: [
+			// Admin-side
+			PERMISSION_SLUGS.USERS.VIEW,
+			PERMISSION_SLUGS.USERS.MANAGE,
+			PERMISSION_SLUGS.ROLES.VIEW,
+			PERMISSION_SLUGS.ROLES.MANAGE,
+			// Subscriber-side
+			PERMISSION_SLUGS.SUBSCRIBER_USERS.VIEW,
+			PERMISSION_SLUGS.SUBSCRIBER_USERS.MANAGE,
+			PERMISSION_SLUGS.SUBSCRIBER_ROLES.VIEW,
+			PERMISSION_SLUGS.SUBSCRIBER_ROLES.MANAGE,
+		],
 	},
 	{
 		text: "Templates",
