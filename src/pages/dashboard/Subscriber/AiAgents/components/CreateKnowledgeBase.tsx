@@ -139,7 +139,7 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 				},
 			}}
 		>
-			<DialogTitle>Create Knowlwdge Base</DialogTitle>
+			<DialogTitle>Create Knowledge Base</DialogTitle>
 			<DialogContent>
 				<form onSubmit={onFormSubmit} noValidate>
 					<div className="mb-4">

@@ -51,8 +51,7 @@ const DataProcessingLoaderModal: FC<CustomProps> = (props) => {
 							{title || `Processing`}
 						</h2>
 						<span className="block text-sm text-[#8E8E8E] dark:text-gray-200 text-center mt-3">
-							{subTitle ||
-								`Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged.`}
+							{subTitle || `Hold tight — we’re getting everything set up for you.`}
 						</span>
 					</div>
 				</div>
