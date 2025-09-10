@@ -172,11 +172,14 @@ const Subscription = () => {
 		error: addonsError,
 	} = useGetAddonsCatalogQuery({ activeOnly: true });
 	const { data: meData, isLoading: isLoadingMe, error: meError } = useGetMeQuery();
+	// Only fetch billing transactions when a subscription exists
 	const {
 		data: billingTransactions,
 		isLoading: isLoadingTransactions,
 		error: transactionsError,
-	} = useGetBillingTransactionsQuery();
+	} = useGetBillingTransactionsQuery(undefined, {
+		skip: !currentSubscription?.subscription,
+	});
 	const {
 		data: templatesData,
 		isLoading: isLoadingTemplates,
