@@ -91,7 +91,7 @@ export const protectedRoutes: RouteObject[] = [
 								{lazyLoader(
 									() => import("@/pages/dashboard/Admin/AdminManagementPage"),
 									(Comp: React.ComponentType<any>) =>
-										withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (
+										withPageMeta(Comp, PROTECTED_PAGE_META.ADMIN_MANAGEMENT) as unknown as (
 											props: unknown
 										) => JSX.Element
 								)}
@@ -107,7 +107,7 @@ export const protectedRoutes: RouteObject[] = [
 								{lazyLoader(
 									() => import("@/pages/dashboard/AuditLogPage"),
 									(Comp: React.ComponentType<any>) =>
-										withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (
+										withPageMeta(Comp, PROTECTED_PAGE_META.AUDIT_LOGS) as unknown as (
 											props: unknown
 										) => JSX.Element
 								)}
@@ -161,7 +161,7 @@ export const protectedRoutes: RouteObject[] = [
 								{lazyLoader(
 									() => import("@/pages/dashboard/Admin/AdminPlanPage"),
 									(Comp: React.ComponentType<any>) =>
-										withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (
+										withPageMeta(Comp, PROTECTED_PAGE_META.PLAN_MANAGEMENT) as unknown as (
 											props: unknown
 										) => JSX.Element
 								)}
@@ -180,7 +180,7 @@ export const protectedRoutes: RouteObject[] = [
 								{lazyLoader(
 									() => import("@/pages/dashboard/Subscriber/SubscriberSubscriptionPlansPage"),
 									(Comp: React.ComponentType<any>) =>
-										withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (
+										withPageMeta(Comp, PROTECTED_PAGE_META.SUBSCRIPTION_PLANS) as unknown as (
 											props: unknown
 										) => JSX.Element
 								)}
@@ -197,7 +197,7 @@ export const protectedRoutes: RouteObject[] = [
 								{lazyLoader(
 									() => import("@/pages/dashboard/Subscriber/SubscriberTemplatesManagementPage"),
 									(Comp: React.ComponentType<any>) =>
-										withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (
+										withPageMeta(Comp, PROTECTED_PAGE_META.TEMPLATES) as unknown as (
 											props: unknown
 										) => JSX.Element
 								)}
@@ -220,7 +220,7 @@ export const protectedRoutes: RouteObject[] = [
 										{lazyLoader(
 											() => import("@/pages/dashboard/Subscriber/AiAgents/AiAgentListPage"),
 											(Comp: React.ComponentType<any>) =>
-												withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (
+												withPageMeta(Comp, PROTECTED_PAGE_META.MY_AI_AGENTS) as unknown as (
 													props: unknown
 												) => JSX.Element
 										)}
@@ -530,7 +530,7 @@ export const protectedRoutes: RouteObject[] = [
 										{lazyLoader(
 											() => import("@/pages/dashboard/BlogPage"),
 											(Comp: React.ComponentType<any>) =>
-												withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (
+												withPageMeta(Comp, PROTECTED_PAGE_META.BLOG) as unknown as (
 													props: unknown
 												) => JSX.Element
 										)}
@@ -588,7 +588,7 @@ export const protectedRoutes: RouteObject[] = [
 										{lazyLoader(
 											() => import("@/pages/dashboard/FAQPage"),
 											(Comp: React.ComponentType<any>) =>
-												withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (
+												withPageMeta(Comp, PROTECTED_PAGE_META.FAQ) as unknown as (
 													props: unknown
 												) => JSX.Element
 										)}
@@ -619,7 +619,7 @@ export const protectedRoutes: RouteObject[] = [
 								{lazyLoader(
 									() => import("@/pages/dashboard/Subscriber/AgentPerformancePage"),
 									(Comp: React.ComponentType<any>) =>
-										withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (
+										withPageMeta(Comp, PROTECTED_PAGE_META.AGENT_PERFORMANCE) as unknown as (
 											props: unknown
 										) => JSX.Element
 								)}
@@ -639,7 +639,7 @@ export const protectedRoutes: RouteObject[] = [
 								{lazyLoader(
 									() => import("@/pages/dashboard/Subscriber/HelpCenterPage"),
 									(Comp: React.ComponentType<any>) =>
-										withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (
+										withPageMeta(Comp, PROTECTED_PAGE_META.HELP_CENTER) as unknown as (
 											props: unknown
 										) => JSX.Element
 								)}
@@ -719,7 +719,7 @@ export const protectedRoutes: RouteObject[] = [
 								{lazyLoader(
 									() => import("@/pages/dashboard/UnifiedSettingsPage"),
 									(Comp: React.ComponentType<any>) =>
-										withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (
+										withPageMeta(Comp, PROTECTED_PAGE_META.SETTINGS) as unknown as (
 											props: unknown
 										) => JSX.Element
 								)}
@@ -736,7 +736,7 @@ export const protectedRoutes: RouteObject[] = [
 								{lazyLoader(
 									() => import("@/pages/dashboard/MyProfilePage"),
 									(Comp: React.ComponentType<any>) =>
-										withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (
+										withPageMeta(Comp, PROTECTED_PAGE_META.MY_PROFILE) as unknown as (
 											props: unknown
 										) => JSX.Element
 								)}

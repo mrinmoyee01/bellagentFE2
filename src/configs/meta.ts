@@ -26,6 +26,58 @@ const PROTECTED_PAGE_META = {
 		title: "Dashboard",
 		description: "Get an overview of your account performance and activities.",
 	},
+	MY_AI_AGENTS: {
+		title: "My AI Agents",
+		description: "Manage and monitor your AI agents.",
+	},
+	SUBSCRIPTION_PLANS: {
+		title: "Subscription Plans",
+		description: "Choose the perfect plan for your needs.",
+	},
+	TEMPLATES: {
+		title: "Templates",
+		description: "Manage your knowledge templates.",
+	},
+	AGENT_PERFORMANCE: {
+		title: "Agent Performance",
+		description: "Monitor the performance of your AI agents.",
+	},
+	HELP_CENTER: {
+		title: "Help Center",
+		description: "Get help and support for your account.",
+	},
+	SETTINGS: {
+		title: "Settings",
+		description: "Configure your account settings.",
+	},
+	MY_PROFILE: {
+		title: "My Profile",
+		description: "Manage your profile information.",
+	},
+	AUDIT_LOGS: {
+		title: "Audit Logs",
+		description: "View system audit logs and activities.",
+	},
+	BLOG: {
+		title: "Blog",
+		description: "Read our latest blog posts and updates.",
+	},
+	FAQ: {
+		title: "FAQ",
+		description: "Frequently asked questions and answers.",
+	},
+	ADMIN_MANAGEMENT: {
+		title: "Admin Management",
+		description: "Administrative management and controls.",
+	},
+	USER_MANAGEMENT: {
+		title: "User Management",
+		description: "Manage users and permissions.",
+	},
+	PLAN_MANAGEMENT: {
+		title: "Plan Management",
+		description: "Manage subscription plans and pricing.",
+	},
 };
 
 export { AUTH_PAGE_META, PROTECTED_PAGE_META };
