@@ -146,6 +146,7 @@ export interface AddonCatalogItem {
 export interface PlanCatalogItem {
 	key: string;
 	name: string;
+	subtitle?: string | null;
 	minTermMonths: number;
 	defaultCreditLimit: number;
 	defaultAgentLimit: number;
@@ -159,6 +160,7 @@ export interface PlanCatalogItem {
 	includedMemberSeats: number | null;
 	sortOrder: number;
 	isActive: boolean;
+	trialFirstForFirstTime?: boolean;
 }
 
 export interface PlanDetailsResponse {

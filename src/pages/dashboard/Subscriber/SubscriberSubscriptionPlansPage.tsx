@@ -37,13 +37,14 @@ import {
 	useGetBillingTransactionsQuery,
 	useGetTemplatesForSubscriptionQuery,
 	useGetSelectedTemplatesQuery,
+	useCheckoutPlanMutation,
+	useCheckoutResolveMutation,
 } from "@/store/api/subscriptionApi";
 import { useDeleteAccountMutation, useGetMeQuery } from "@/store/api/authApi";
 import { performLogout } from "@/store/authHelpers";
 import { useGetAiAgentsQuery, useSoftDeleteAgentsMutation } from "@/store/api/aiAgentApi";
 import type { iAiAgent } from "@/types/aiAgentTypes";
 import ManageAddonsModal from "@/components/billing/ManageAddonsModal";
-
 interface AddonSelection {
 	selected: boolean;
 	quantity: number;
@@ -56,6 +57,15 @@ import {
 	getDashboardBillingCancelUrl,
 } from "@/configs/env";
 // import { Table } from "lucide-react";
+
+type Plan = {
+	key: string;
+	name: string;
+	subtitle?: string | null;
+	trialFirstForFirstTime: boolean;
+	defaultTemplateLimit?: number | null;
+	// ... other fields from your response
+};
 
 const Subscription = () => {
 	const navigate = useNavigate();
@@ -146,6 +156,10 @@ const Subscription = () => {
 	// Enhanced upgrade/downgrade flow state
 	const [upgradeFlowStep, setUpgradeFlowStep] = React.useState<"templates" | "addons" | "agents" | null>(null);
 
+	// Initial selection flags
+	const [isInitialSelection, setIsInitialSelection] = React.useState(false);
+	const [isTrialFlow, setIsTrialFlow] = React.useState(false);
+
 	// Delete Account state
 
 	const [open, setOpen] = React.useState(false);
@@ -165,7 +179,11 @@ const Subscription = () => {
 		error: subscriptionError,
 	} = useGetCurrentSubscriptionQuery();
 	const { data: plansCatalog, isLoading: isLoadingPlans, error: plansError } = useGetPlansCatalogQuery();
+	const [checkoutPlan, { isLoading: isPaying }] = useCheckoutPlanMutation();
+	const [userSelectedPlan, setUserSelectedPlan] = React.useState<Plan | null>(null);
 	const { data: credits, isLoading: isLoadingCredits, error: creditsError } = useGetCreditsQuery();
+	const [selectedTemplates, setSelectedTemplates] = React.useState<string[]>([]);
+	const [showTrialConfirm, setShowTrialConfirm] = React.useState(false);
 	const {
 		data: addonsCatalog,
 		isLoading: isLoadingAddons,
@@ -211,10 +229,10 @@ const Subscription = () => {
 	const allAgents: iAiAgent[] = allAgentsPaged?.data ?? [];
 	const [softDeleteAgents, { isLoading: isSoftDeleting }] = useSoftDeleteAgentsMutation();
 
-	const currentAgentsUsed = currentSubscription?.subscription?.usage?.agentsUsed || 0; // filecite: usage.agentsUsed
+	const currentAgentsUsed = currentSubscription?.subscription?.usage?.agentsUsed || 0;
 	const getPlanByKey = (key?: string | null) => (plansCatalog || []).find((p) => p.key === key);
 	const selectedPlan = getPlanByKey(targetPlanKey || null);
-	const selectedPlanAgentLimit = selectedPlan?.defaultAgentLimit ?? null; // filecite: plan defaultAgentLimit
+	const selectedPlanAgentLimit = selectedPlan?.defaultAgentLimit ?? null;
 	const isAgentLimitUnlimited = selectedPlanAgentLimit === null;
 
 	const {
@@ -240,6 +258,40 @@ const Subscription = () => {
 			month: "short",
 			day: "numeric",
 		});
+	};
+
+	const handleSelectPlan = (p: Plan) => {
+		setUserSelectedPlan(p);
+		if (p.trialFirstForFirstTime) {
+			// Show "Enjoy 7 days trial..." message
+			setShowTrialConfirm(true);
+		} else {
+			// go to template selection directly
+			openTemplatePicker();
+		}
+	};
+
+	const openTemplatePicker = () => {
+		// your existing modal/page for templates
+		// Ensure user can select up to `templatesLimit` templates
+	};
+
+	const onConfirmTrial = () => {
+		setShowTrialConfirm(false);
+		openTemplatePicker();
+	};
+
+	const onProceedToCheckout = async () => {
+		if (!userSelectedPlan) return;
+		// If you need to attach the chosen template ids, include them in your backend request model (if supported).
+		const res = await checkoutPlan({
+			planKey: userSelectedPlan.key,
+			cadence: "monthly", // or control with your UI
+			successUrl: getDashboardBillingSuccessUrl(),
+			cancelUrl: getDashboardBillingCancelUrl(),
+		}).unwrap();
+
+		window.location.href = res.url; // send to Stripe checkout
 	};
 
 	// Determine if plan change is upgrade or downgrade
@@ -443,7 +495,7 @@ const Subscription = () => {
 		}
 	};
 
-	// Handle plan change (upgrade/downgrade)
+	// Handle plan change (upgrade/downgrade) or initial selection
 	const handlePlanChange = React.useCallback(
 		async (targetPlanKey: string, cadence: "monthly" | "yearly" = "monthly") => {
 			try {
@@ -451,6 +503,33 @@ const Subscription = () => {
 
 				const currentPlan = getCurrentPlan();
 				const targetPlan = getTargetPlan(targetPlanKey);
+
+				// If the user has no current subscription yet, treat this as initial selection
+				if (!currentSubscription?.subscription) {
+					setIsInitialSelection(true);
+					// For trial-eligible plans, show a friendly trial message before proceeding
+					if (targetPlan?.trialFirstForFirstTime) {
+						showConfirmModal({
+							title: "Free Trial",
+							message: "Enjoy 7 days trial. After that your plan will start",
+							confirmText: "Continue",
+							type: "info",
+							onConfirm: () => {
+								setCurrentPlanChange({ targetPlanKey, cadence, changeType: "upgrade" });
+								setIsTrialFlow(true);
+								setTemplateModalOpen(true);
+							},
+						});
+					} else {
+						// Non-trial initial selection: go straight to template selection
+						setCurrentPlanChange({ targetPlanKey, cadence, changeType: "upgrade" });
+						setIsTrialFlow(false);
+						setTemplateModalOpen(true);
+					}
+					return;
+				}
+
+				// Existing flow for upgrade/downgrade/reactivate
 				const changeType = getPlanChangeType(currentPlan, targetPlan);
 
 				console.log("Plan change details:", {
@@ -940,7 +1019,20 @@ const Subscription = () => {
 			return;
 		}
 
-		// Proceed to addon selection (mandatory step for both upgrade and downgrade)
+		// Proceed next step
+		// For initial selection with trial, skip Add-ons and go straight to checkout
+		if (isInitialSelection && isTrialFlow) {
+			setTemplateModalOpen(false);
+			setUpgradeFlowStep(null);
+			// Treat as an upgrade-type change for flow purposes
+			performPlanChange(currentPlanChange.targetPlanKey, currentPlanChange.cadence, "upgrade");
+			// reset flags after initiating
+			setIsInitialSelection(false);
+			setIsTrialFlow(false);
+			return;
+		}
+
+		// Otherwise continue to Add-ons selection
 		setTemplateModalOpen(false);
 		setUpgradeFlowStep("addons");
 		setAddonsModalOpen(true);
@@ -951,6 +1043,8 @@ const Subscription = () => {
 		setCurrentPlanChange(null);
 		setTemplateStates({});
 		setUpgradeFlowStep(null);
+		setIsInitialSelection(false);
+		setIsTrialFlow(false);
 	};
 
 	return (
@@ -2540,6 +2634,14 @@ const Subscription = () => {
 			</Dialog>
 			<AgentsSelectionDialog />
 			<ManageAddonsModal open={manageAddonsOpen} onClose={handleCloseManageAddons} />
+			{/* {showTrialConfirm && selectedPlan?.trialFirstForFirstTime && (
+				<ConfirmationModal
+					title="Enjoy 7 days trial"
+					description="Enjoy 7 days trial. After that your plan will start."
+					onCancel={() => setShowTrialConfirm(false)}
+					onConfirm={onConfirmTrial}
+				/>
+			)} */}
 		</>
 	);
 };
