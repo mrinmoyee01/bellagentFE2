@@ -14,7 +14,7 @@ export const AgentCreationLimitGuard = ({ children }: { children: ReactNode }) =
 	useEffect(() => {
 		if (!loading && !canCreate) {
 			// show a friendly toast and kick back to the list
-			toast.info(`Agent limit reached (${used}/${limit}). Please upgrade your subscription plan.`);
+			toast.warning(`Agent limit reached (${used}/${limit}). Please upgrade your subscription plan.`);
 			navigate(pagePaths.aiAgent.list, { replace: true, state: { reason: "agent_limit" } });
 		}
 	}, [loading, canCreate, used, limit, navigate]);
