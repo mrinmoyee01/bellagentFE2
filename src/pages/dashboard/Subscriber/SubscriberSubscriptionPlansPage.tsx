@@ -2339,7 +2339,7 @@ const Subscription = () => {
 					)}
 
 					{/* Current Templates Section */}
-					{/* {selectedTemplatesData?.templates && selectedTemplatesData.templates.length > 0 && (
+					{selectedTemplatesData?.templates && selectedTemplatesData.templates.length > 0 && (
 						<div className="mb-6">
 							<h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
 								Current Templates
@@ -2400,7 +2400,7 @@ const Subscription = () => {
 								})}
 							</div>
 						</div>
-					)} */}
+					)}
 
 					{/* Available Templates Section */}
 					<div>
@@ -2410,12 +2410,12 @@ const Subscription = () => {
 						<div className="space-y-3">
 							{templatesData && templatesData.length > 0 ? (
 								templatesData
-									/* .filter(
+									.filter(
 										(template) =>
 											!selectedTemplatesData?.templates?.some(
 												(currentTemplate) => currentTemplate.id === template.id
 											)
-									) */
+									)
 									.map((template) => {
 										const currentState = templateStates[template.id] || "NONE";
 										const isAdded = currentState === "ADD";
