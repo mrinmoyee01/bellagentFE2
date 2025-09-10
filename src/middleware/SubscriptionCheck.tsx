@@ -96,13 +96,13 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 						console.log("SubscriptionCheck - Trial checkout response:", checkoutResponse);
 
 						// Redirect to Stripe checkout URL if available
-						if (checkoutResponse?.stripeCheckoutSessionUrl) {
+						/* if (checkoutResponse?.stripeCheckoutSessionUrl) {
 							console.log(
 								"SubscriptionCheck - Redirecting to Stripe trial checkout:",
 								checkoutResponse.stripeCheckoutSessionUrl
 							);
 							window.location.href = checkoutResponse.stripeCheckoutSessionUrl;
-						}
+						} */
 					}
 
 					setHasCalledCheckout(true);
