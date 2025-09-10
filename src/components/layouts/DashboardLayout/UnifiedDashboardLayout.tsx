@@ -92,9 +92,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	}, [currentPlan, plansCatalog, currentSubscription]);
 
 	const handleUpgradeClick = () => {
-		if (nextUpgradePlan) {
-			setShowUpgradeModal(true);
-		}
+		navigate(`/dashboard/subscription-plans`);
 	};
 
 	const handleUpgradeModalClose = () => {
