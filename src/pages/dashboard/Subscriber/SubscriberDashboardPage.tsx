@@ -693,15 +693,11 @@ const SubscriberDashboardPage = () => {
 									{getNextUpgradePlan && (
 										<button
 											className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-xs text-white font-semibold rounded-[8px] transition cursor-pointer outline-none w-full"
-											onClick={() =>
-												navigate(
-													`/dashboard/subscription-plans?upgrade=${getNextUpgradePlan.key}`
-												)
-											}
+											onClick={() => navigate(`/dashboard/subscription-plans`)}
 										>
 											{currentSubscription?.subscription?.status === "trialing"
 												? "Convert Trial to Paid"
-												: `Upgrade to ${getNextUpgradePlan.name}`}
+												: `Upgrade`}
 										</button>
 									)}
 									<button
