@@ -1,8 +1,14 @@
 import { useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";
+import { useGetMeQuery } from "@/store/api/authApi";
 
 export const useAgentCreationAllowance = () => {
-	// fetch current subscription; this hook is already used elsewhere
-	const { data, isLoading, isError } = useGetCurrentSubscriptionQuery();
+	// Call useGetMeQuery first to ensure fresh user data
+	const { data: meData, isLoading: isMeLoading, isError: isMeError } = useGetMeQuery();
+
+	// fetch current subscription only after useGetMeQuery succeeds
+	const { data, isLoading, isError } = useGetCurrentSubscriptionQuery(undefined, {
+		skip: isMeLoading || isMeError || !meData,
+	});
 
 	const limit = data?.subscription?.limits?.agentLimit ?? 0;
 	const used = data?.subscription?.usage?.agentsUsed ?? 0;
@@ -11,8 +17,8 @@ export const useAgentCreationAllowance = () => {
 	const canCreate = used < limit;
 
 	return {
-		loading: isLoading,
-		error: isError,
+		loading: isMeLoading || isLoading,
+		error: isMeError || isError,
 		canCreate,
 		used,
 		limit,

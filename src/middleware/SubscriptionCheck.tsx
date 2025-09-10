@@ -4,11 +4,14 @@ import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 
 import type { RootState } from "@/store/store";
 import { useCheckoutResolveMutation, useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";
+import { useGetMeQuery } from "@/store/api/authApi";
 import { USER_ROLES } from "@/helpers/constants";
 import PageLoader from "@/components/PageLoader";
 import { getStoredIntentId, clearStoredIntentParams } from "@/utils/intentIdStorage";
 
 export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
+	// Call useGetMeQuery first to ensure fresh user data
+	const { data: meData, isLoading: isMeLoading, isError: isMeError } = useGetMeQuery();
 	const user = useSelector((state: RootState) => state.auth.user);
 	const location = useLocation();
 	const [checkoutResolve] = useCheckoutResolveMutation();
@@ -20,8 +23,8 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 	const isOnBillingPage =
 		window.location.pathname.includes("/billing/success") || window.location.pathname.includes("/billing/cancel");
 
-	// Only call subscription API for subscribers
-	const shouldFetchSubscription = user?.role === USER_ROLES.SUBSCRIBER;
+	// Only call subscription API for subscribers AND only after useGetMeQuery succeeds
+	const shouldFetchSubscription = !isMeLoading && !isMeError && meData && user?.role === USER_ROLES.SUBSCRIBER;
 
 	const {
 		data: subscriptionData,
@@ -121,7 +124,11 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 		isOnBillingPage,
 	]);
 
-	// Show loader while checking subscription for subscribers
+	// Show loader while checking user data first, then subscription for subscribers
+	if (isMeLoading) {
+		return <PageLoader />;
+	}
+
 	if (shouldFetchSubscription && isLoading) {
 		return <PageLoader />;
 	}

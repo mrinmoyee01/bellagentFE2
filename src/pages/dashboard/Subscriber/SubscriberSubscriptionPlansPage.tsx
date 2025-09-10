@@ -38,7 +38,6 @@ import {
 	useGetTemplatesForSubscriptionQuery,
 	useGetSelectedTemplatesQuery,
 	useCheckoutPlanMutation,
-	// useCheckoutResolveMutation,
 } from "@/store/api/subscriptionApi";
 import { useDeleteAccountMutation, useGetMeQuery } from "@/store/api/authApi";
 import { performLogout } from "@/store/authHelpers";
@@ -58,14 +57,14 @@ import {
 } from "@/configs/env";
 // import { Table } from "lucide-react";
 
-type Plan = {
-	key: string;
-	name: string;
-	subtitle?: string | null;
-	trialFirstForFirstTime: boolean;
-	defaultTemplateLimit?: number | null;
-	// ... other fields from your response
-};
+// type Plan = {
+// 	key: string;
+// 	name: string;
+// 	subtitle?: string | null;
+// 	trialFirstForFirstTime: boolean;
+// 	defaultTemplateLimit?: number | null;
+// 	// ... other fields from your response
+// };
 
 const Subscription = () => {
 	const navigate = useNavigate();
@@ -172,17 +171,31 @@ const Subscription = () => {
 	const [openConfirmDialog, setOpenConfirmDialog] = React.useState(false);
 	const [isDelete, setIsDelete] = React.useState(false);
 
-	// API Hooks
+	// API Hooks - Call useGetMeQuery first
+	const { data: meData, isLoading: isLoadingMe, error: meError } = useGetMeQuery();
+
+	// Other API calls only after useGetMeQuery succeeds
 	const {
 		data: currentSubscription,
 		isLoading: isLoadingSubscription,
 		error: subscriptionError,
-	} = useGetCurrentSubscriptionQuery();
-	const { data: plansCatalog, isLoading: isLoadingPlans, error: plansError } = useGetPlansCatalogQuery();
-	const [checkoutPlan, { isLoading: isPaying }] = useCheckoutPlanMutation();
-	const [userSelectedPlan, setUserSelectedPlan] = React.useState<Plan | null>(null);
-	console.log(isPaying, setUserSelectedPlan, userSelectedPlan, checkoutPlan);
-	const { data: credits, isLoading: isLoadingCredits, error: creditsError } = useGetCreditsQuery();
+	} = useGetCurrentSubscriptionQuery(undefined, {
+		skip: isLoadingMe || !!meError || !meData,
+	});
+	const {
+		data: plansCatalog,
+		isLoading: isLoadingPlans,
+		error: plansError,
+	} = useGetPlansCatalogQuery(undefined, {
+		skip: isLoadingMe || !!meError || !meData,
+	});
+	const {
+		data: credits,
+		isLoading: isLoadingCredits,
+		error: creditsError,
+	} = useGetCreditsQuery(undefined, {
+		skip: isLoadingMe || !!meError || !meData,
+	});
 	// const [selectedTemplates, setSelectedTemplates] = React.useState<string[]>([]);
 	const [showTrialConfirm, setShowTrialConfirm] = React.useState(false);
 	console.log(showTrialConfirm, setShowTrialConfirm);
@@ -190,26 +203,34 @@ const Subscription = () => {
 		data: addonsCatalog,
 		isLoading: isLoadingAddons,
 		error: addonsError,
-	} = useGetAddonsCatalogQuery({ activeOnly: true });
-	const { data: meData, isLoading: isLoadingMe, error: meError } = useGetMeQuery();
-	// Only fetch billing transactions when a subscription exists
+	} = useGetAddonsCatalogQuery(
+		{ activeOnly: true },
+		{
+			skip: isLoadingMe || !!meError || !meData,
+		}
+	);
+	// Only fetch billing transactions when useGetMeQuery succeeds and subscription exists
 	const {
 		data: billingTransactions,
 		isLoading: isLoadingTransactions,
 		error: transactionsError,
 	} = useGetBillingTransactionsQuery(undefined, {
-		skip: !currentSubscription?.subscription,
+		skip: isLoadingMe || !!meError || !meData || !currentSubscription?.subscription,
 	});
 	const {
 		data: templatesData,
 		isLoading: isLoadingTemplates,
 		error: templatesError,
-	} = useGetTemplatesForSubscriptionQuery();
+	} = useGetTemplatesForSubscriptionQuery(undefined, {
+		skip: isLoadingMe || !!meError || !meData,
+	});
 	const {
 		data: selectedTemplatesData,
 		isLoading: isLoadingSelectedTemplates,
 		error: selectedTemplatesError,
-	} = useGetSelectedTemplatesQuery();
+	} = useGetSelectedTemplatesQuery(undefined, {
+		skip: isLoadingMe || !!meError || !meData,
+	});
 
 	// Get plan details for addon services modal
 	const currentPlanKey = currentSubscription?.subscription?.planKey;
@@ -248,6 +269,7 @@ const Subscription = () => {
 	const [cancelSubscription, { isLoading: isCancelling }] = useCancelSubscriptionMutation();
 	const [changePlan, { isLoading: isChangingPlan }] = useChangePlanMutation();
 	const [restartPlan, { isLoading: isRestartingPlan }] = useRestartPlanMutation();
+	const [checkoutPlan] = useCheckoutPlanMutation();
 
 	// Delete API Hooks
 	const [deleteAccount, { isLoading: isDeleteLoad }] = useDeleteAccountMutation();
@@ -626,6 +648,27 @@ const Subscription = () => {
 		}
 	}, [searchParams, plansCatalog, currentSubscription, setSearchParams, handlePlanChange]);
 
+	// Auto-open template modal for users with null subscription
+	React.useEffect(() => {
+		if (currentSubscription?.subscription === null && selectedTemplatesData?.templates && !templateModalOpen) {
+			// Set up template states for null subscription users
+			const initialStates: Record<string, "KEEP" | "DROP" | "ADD" | "NONE"> = {};
+			selectedTemplatesData.templates.forEach((template) => {
+				initialStates[template.id] = "NONE"; // Start with none selected
+			});
+
+			setTemplateStates(initialStates);
+			setTemplateModalOpen(true);
+
+			// Set a dummy plan change to make the modal work (will be ignored in checkout)
+			setCurrentPlanChange({
+				targetPlanKey: "starter", // Default plan for null subscription
+				cadence: "monthly",
+				changeType: "upgrade",
+			});
+		}
+	}, [currentSubscription?.subscription, selectedTemplatesData?.templates, templateModalOpen]);
+
 	const performPlanChange = async (
 		targetPlanKey: string,
 		cadence: "monthly" | "yearly",
@@ -998,11 +1041,12 @@ const Subscription = () => {
 		}));
 	};
 
-	const handleTemplateConfirmation = () => {
+	const handleTemplateConfirmation = async () => {
 		if (!currentPlanChange) return;
 
 		const { targetPlanKey } = currentPlanChange;
 		const targetPlan = getTargetPlan(targetPlanKey);
+
 		// If defaultTemplateLimit is null/undefined, treat as Unlimited (no exact count requirement)
 		const requiredTemplateCount = targetPlan?.defaultTemplateLimit as number | null | undefined;
 
@@ -1021,6 +1065,57 @@ const Subscription = () => {
 			return;
 		}
 
+		// Check if subscription is null - if so, skip addons and call checkout resolve directly
+		if (currentSubscription?.subscription === null) {
+			try {
+				// For null subscription, user must select at least one template
+				const selectedTemplates = Object.entries(templateStates).filter(([, state]) => state === "ADD");
+
+				if (selectedTemplates.length === 0) {
+					showNotificationModal({
+						title: "Template Selection Required",
+						message: "Please select at least one template to get started.",
+						type: "warning",
+					});
+					return;
+				}
+
+				// Templates will be handled in the checkout flow, no need to pass them separately
+
+				// Get success and cancel URLs
+				const successUrl = `${window.location.origin}/dashboard/billing/success`;
+				const cancelUrl = `${window.location.origin}/dashboard/billing/cancel`;
+
+				// Call checkout plan with starter as default for null subscription users
+				const checkoutPayload = {
+					planKey: "starter", // Default plan for new users
+					cadence: "monthly" as const,
+					successUrl,
+					cancelUrl,
+				};
+
+				const checkoutResponse = await checkoutPlan(checkoutPayload).unwrap();
+
+				// Redirect to Stripe checkout URL if available
+				if (checkoutResponse?.url) {
+					// Close template modal
+					setTemplateModalOpen(false);
+					setUpgradeFlowStep(null);
+					setCurrentPlanChange(null);
+					setTemplateStates({});
+
+					// Redirect to checkout
+					window.location.href = checkoutResponse.url;
+					return;
+				}
+			} catch (error) {
+				console.error("Failed to resolve checkout:", error);
+				toast.error("Failed to process checkout. Please try again.");
+				return;
+			}
+		}
+
+		// Existing flow for users with active subscriptions
 		// Proceed next step
 		// For initial selection with trial, skip Add-ons and go straight to checkout
 		if (isInitialSelection && isTrialFlow) {
@@ -2275,7 +2370,8 @@ const Subscription = () => {
 			{/* Template Selection Modal */}
 			<Dialog
 				open={templateModalOpen}
-				onClose={handleTemplateModalClose}
+				onClose={currentSubscription?.subscription === null ? undefined : handleTemplateModalClose}
+				disableEscapeKeyDown={currentSubscription?.subscription === null}
 				maxWidth="md"
 				fullWidth
 				PaperProps={{
@@ -2285,14 +2381,18 @@ const Subscription = () => {
 				<DialogTitle className="!p-0 !bg-white dark:!bg-neutral-800">
 					<div className="flex items-center justify-between p-6 pb-4 bg-white dark:bg-neutral-800">
 						<h2 className="text-2xl font-semibold text-gray-900 dark:text-white">
-							Select Required Templates
+							{currentSubscription?.subscription === null
+								? "Select Templates to Get Started"
+								: "Select Required Templates"}
 						</h2>
-						<IconButton
-							onClick={handleTemplateModalClose}
-							className="!absolute !top-4 !right-4 !bg-purple-600 hover:!bg-purple-700 !text-white !w-8 !h-8"
-						>
-							<CloseIcon fontSize="small" />
-						</IconButton>
+						{currentSubscription?.subscription !== null && (
+							<IconButton
+								onClick={handleTemplateModalClose}
+								className="!absolute !top-4 !right-4 !bg-purple-600 hover:!bg-purple-700 !text-white !w-8 !h-8"
+							>
+								<CloseIcon fontSize="small" />
+							</IconButton>
+						)}
 					</div>
 				</DialogTitle>
 				<DialogContent className="!p-6 !pt-0 !bg-white dark:!bg-neutral-800">
@@ -2494,12 +2594,14 @@ const Subscription = () => {
 						})()}
 					</div>
 					<div className="flex gap-3">
-						<button
-							className="px-4 py-2 text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-neutral-600 hover:bg-gray-200 dark:hover:bg-neutral-500 font-medium rounded-lg transition-colors"
-							onClick={handleTemplateModalClose}
-						>
-							Cancel
-						</button>
+						{currentSubscription?.subscription !== null && (
+							<button
+								className="px-4 py-2 text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-neutral-600 hover:bg-gray-200 dark:hover:bg-neutral-500 font-medium rounded-lg transition-colors"
+								onClick={handleTemplateModalClose}
+							>
+								Cancel
+							</button>
+						)}
 						<button
 							className={`py-2 px-6 font-semibold rounded-lg transition-all duration-200 ${
 								(() => {
