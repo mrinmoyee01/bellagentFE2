@@ -42,6 +42,7 @@ import { useDeleteAccountMutation, useGetMeQuery } from "@/store/api/authApi";
 import { performLogout } from "@/store/authHelpers";
 import { useGetAiAgentsQuery, useSoftDeleteAgentsMutation } from "@/store/api/aiAgentApi";
 import type { iAiAgent } from "@/types/aiAgentTypes";
+import ManageAddonsModal from "@/components/billing/ManageAddonsModal";
 
 interface AddonSelection {
 	selected: boolean;
@@ -74,6 +75,11 @@ const Subscription = () => {
 			setSelectedAddons({});
 		}
 	};
+
+	const [manageAddonsOpen, setManageAddonsOpen] = React.useState(false);
+
+	const handleOpenManageAddons = () => setManageAddonsOpen(true);
+	const handleCloseManageAddons = () => setManageAddonsOpen(false);
 
 	// Invoice History modal states
 	const [invoiceHistoryModalOpen, setInvoiceHistoryModalOpen] = React.useState(false);
@@ -1281,7 +1287,10 @@ const Subscription = () => {
 												>
 													{`Add Addon(s)`}
 												</button>
-												<button className="py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none">
+												<button
+													onClick={handleOpenManageAddons}
+													className="py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none"
+												>
 													{`Manage AddOn(s)`}
 												</button>
 												<button
@@ -2527,6 +2536,7 @@ const Subscription = () => {
 				</DialogActions>
 			</Dialog>
 			<AgentsSelectionDialog />
+			<ManageAddonsModal open={manageAddonsOpen} onClose={handleCloseManageAddons} />
 		</>
 	);
 };

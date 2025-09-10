@@ -36,6 +36,7 @@ export const apiSlice = createApi({
 		"FAQ",
 		"Subscription",
 		"PlansCatalog",
+		"ActiveAddons",
 		// "SubscriptionUsage", // COMMENTED: subscription/usage API temporarily disabled
 	],
 	endpoints: () => ({}),
