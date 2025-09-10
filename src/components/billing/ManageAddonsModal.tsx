@@ -55,7 +55,11 @@ export default function ManageAddonsModal({ open, onClose }: Props) {
 	const toggle = (id: string) => {
 		setSelected((prev) => {
 			const copy = new Set(prev);
-			copy.has(id) ? copy.delete(id) : copy.add(id);
+			if (copy.has(id)) {
+				copy.delete(id);
+			} else {
+				copy.add(id);
+			}
 			return copy;
 		});
 	};
@@ -95,7 +99,9 @@ export default function ManageAddonsModal({ open, onClose }: Props) {
 			<DialogTitle sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
 				<Stack direction="row" spacing={1} alignItems="center">
 					<Typography variant="h6">Manage Add-ons</Typography>
-					{!!addons.length && <Chip label={`${addons.length} active`} size="small" variant="outlined" />}
+					{addons.length > 0 ? (
+						<Chip label={`${addons.length} active`} size="small" variant="outlined" />
+					) : null}
 				</Stack>
 				<Button onClick={onClose} size="small" startIcon={<CloseIcon />}>
 					Close
