@@ -767,10 +767,9 @@ export default function CompleteProfileWizard() {
 			await refetch();
 			// Preserve intentId and other parameters when redirecting after profile completion
 			const currentParams = searchParams.toString();
-			const dashboardUrl = currentParams
-				? `${pagePaths.dashboard.subscriber}?${currentParams}`
-				: pagePaths.dashboard.subscriber;
-			navigate(dashboardUrl, { replace: true });
+			const plansPath = "/dashboard/subscription-plans";
+			const targetUrl = currentParams ? `${plansPath}?${currentParams}` : plansPath;
+			navigate(targetUrl, { replace: true });
 		} catch (error) {
 			console.error("Failed to update profile:", error);
 		}
