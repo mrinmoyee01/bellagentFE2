@@ -8,6 +8,7 @@ import { useGetMeQuery } from "@/store/api/authApi";
 import { USER_ROLES } from "@/helpers/constants";
 import PageLoader from "@/components/PageLoader";
 import { getStoredIntentId, clearStoredIntentParams } from "@/utils/intentIdStorage";
+import { getDashboardBillingSuccessUrl, getDashboardBillingCancelUrl } from "@/configs/env";
 
 export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 	// Call useGetMeQuery first to ensure fresh user data
@@ -74,7 +75,11 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 
 				try {
 					if (intentId) {
-						const checkoutResponse = await checkoutResolve({ intentId }).unwrap();
+						const checkoutResponse = await checkoutResolve({
+							intentId,
+							successUrl: getDashboardBillingSuccessUrl(),
+							cancelUrl: getDashboardBillingCancelUrl(),
+						}).unwrap();
 						// Clear stored intentId after successful resolve
 						clearStoredIntentParams();
 

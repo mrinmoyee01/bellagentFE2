@@ -1,8 +1,17 @@
 import * as React from "react";
 import { Avatar, CircularProgress } from "@mui/material";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
+
+import AddOnModal from "./components/AddOnModal";
+import TemplateSelectionModal from "./components/TemplateSelectionModal";
+import InvoiceHistoryModal from "./components/InvoiceHistoryModal";
+import NotificationModal from "./components/NotificationModal";
+import AgentsSelectionDialog from "./components/AgentsSelectionDialog";
+import DeleteAccountStepModal from "./components/DeleteAccountStepModal";
+import DeleteAccountFinalModal from "./components/DeleteAccountFinalModal";
+import SubscriptionConfirmationModal from "./components/SubscriptionConfirmationModal";
 
 import {
 	useGetCurrentSubscriptionQuery,
@@ -17,28 +26,21 @@ import {
 	useGetBillingTransactionsQuery,
 	useGetTemplatesForSubscriptionQuery,
 	useGetSelectedTemplatesQuery,
-	useCheckoutPlanMutation,
+	useCheckoutIntentMutation,
+	useCheckoutResolveMutation,
 } from "@/store/api/subscriptionApi";
 import { useDeleteAccountMutation, useGetMeQuery } from "@/store/api/authApi";
 import { performLogout } from "@/store/authHelpers";
 import { useGetAiAgentsQuery, useSoftDeleteAgentsMutation } from "@/store/api/aiAgentApi";
 import type { iAiAgent } from "@/types/aiAgentTypes";
+import type { RootState } from "@/store/store";
 import ManageAddonsModal from "@/components/billing/ManageAddonsModal";
-
 import {
 	getBillingSuccessUrl,
 	getBillingCancelUrl,
 	getDashboardBillingSuccessUrl,
 	getDashboardBillingCancelUrl,
 } from "@/configs/env";
-import AddOnModal from "./components/AddOnModal";
-import TemplateSelectionModal from "./components/TemplateSelectionModal";
-import InvoiceHistoryModal from "./components/InvoiceHistoryModal";
-import NotificationModal from "./components/NotificationModal";
-import AgentsSelectionDialog from "./components/AgentsSelectionDialog";
-import DeleteAccountStepModal from "./components/DeleteAccountStepModal";
-import DeleteAccountFinalModal from "./components/DeleteAccountFinalModal";
-import SubscriptionConfirmationModal from "./components/SubscriptionConfirmationModal";
 // import { Table } from "lucide-react";
 
 // type Plan = {
@@ -58,6 +60,7 @@ interface AddonSelection {
 const Subscription = () => {
 	const navigate = useNavigate();
 	const dispatch = useDispatch();
+	const user = useSelector((state: RootState) => state.auth.user);
 	const [searchParams, setSearchParams] = useSearchParams();
 	// Removed unused variables: anchorEl, open, userDropdownClick, handleClose, anchorEl1, open1, handleClick1, handleClose1
 
@@ -147,6 +150,7 @@ const Subscription = () => {
 	// Initial selection flags
 	const [isInitialSelection, setIsInitialSelection] = React.useState(false);
 	const [isTrialFlow, setIsTrialFlow] = React.useState(false);
+	const [hasShownAutoModal, setHasShownAutoModal] = React.useState(false);
 
 	// Delete Account state
 
@@ -258,7 +262,8 @@ const Subscription = () => {
 	const [cancelSubscription, { isLoading: isCancelling }] = useCancelSubscriptionMutation();
 	const [changePlan, { isLoading: isChangingPlan }] = useChangePlanMutation();
 	const [restartPlan, { isLoading: isRestartingPlan }] = useRestartPlanMutation();
-	const [checkoutPlan] = useCheckoutPlanMutation();
+	const [checkoutIntent, { isLoading: isCreatingIntent }] = useCheckoutIntentMutation();
+	const [checkoutResolve, { isLoading: isResolvingCheckout }] = useCheckoutResolveMutation();
 
 	// Delete API Hooks
 	const [deleteAccount, { isLoading: isDeleteLoad }] = useDeleteAccountMutation();
@@ -637,26 +642,31 @@ const Subscription = () => {
 		}
 	}, [searchParams, plansCatalog, currentSubscription, setSearchParams, handlePlanChange]);
 
-	// Auto-open template modal for users with null subscription
+	// Auto-open template modal for subscribers with null subscription
 	React.useEffect(() => {
-		if (currentSubscription?.subscription === null && selectedTemplatesData?.templates && !templateModalOpen) {
-			// Set up template states for null subscription users
+		if (
+			user?.role === "subscriber" &&
+			currentSubscription?.subscription === null &&
+			selectedTemplatesData?.templates &&
+			!templateModalOpen &&
+			!hasShownAutoModal
+		) {
+			// Set initial template states
 			const initialStates: Record<string, "KEEP" | "DROP" | "ADD" | "NONE"> = {};
 			selectedTemplatesData.templates.forEach((template) => {
-				initialStates[template.id] = "NONE"; // Start with none selected
+				initialStates[template.id] = "NONE";
 			});
-
 			setTemplateStates(initialStates);
 			setTemplateModalOpen(true);
-
-			// Set a dummy plan change to make the modal work (will be ignored in checkout)
 			setCurrentPlanChange({
-				targetPlanKey: "starter", // Default plan for null subscription
+				targetPlanKey: "starter",
 				cadence: "monthly",
 				changeType: "upgrade",
 			});
+			setHasShownAutoModal(true);
 		}
-	}, [currentSubscription?.subscription, selectedTemplatesData?.templates, templateModalOpen]);
+	}, [user, currentSubscription, selectedTemplatesData, templateModalOpen, hasShownAutoModal]);
+	// Users can now access logout without being forced into template selection
 
 	const performPlanChange = async (
 		targetPlanKey: string,
@@ -1014,10 +1024,33 @@ const Subscription = () => {
 		// Check if subscription is null - if so, skip addons and call checkout resolve directly
 		if (currentSubscription?.subscription === null) {
 			try {
-				// For null subscription, user must select at least one template
+				// Get success and cancel URLs from config
+				const successUrl = getDashboardBillingSuccessUrl();
+				const cancelUrl = getDashboardBillingCancelUrl();
+
+				// For subscribers with null subscription, convert templateIntents to preselectedTemplateIds
 				const selectedTemplates = Object.entries(templateStates).filter(([, state]) => state === "ADD");
 
-				if (selectedTemplates.length === 0) {
+				let intentPayload: any = {
+					successUrl,
+					cancelUrl,
+				};
+
+				if (selectedTemplates.length > 0) {
+					// For subscribers with null subscription, use preselectedTemplateIds instead of templateIntents
+					if (user?.role === "subscriber" && currentSubscription?.subscription === null) {
+						intentPayload.preselectedTemplateIds = selectedTemplates.map(([templateId]) => templateId);
+					} else {
+						// For other cases, use templateIntents (existing behavior)
+						const templateIntents = selectedTemplates.map(([templateId]) => ({
+							templateId,
+							intent: "ADD" as const,
+							allocation: "PLAN" as const,
+						}));
+						intentPayload.templateIntents = templateIntents;
+					}
+				} else {
+					// No templates selected - this shouldn't happen but handle gracefully
 					showNotificationModal({
 						title: "Template Selection Required",
 						message: "Please select at least one template to get started.",
@@ -1026,24 +1059,19 @@ const Subscription = () => {
 					return;
 				}
 
-				// Templates will be handled in the checkout flow, no need to pass them separately
+				// Step 1: Create checkout intent
+				const intentResponse = await checkoutIntent(intentPayload).unwrap();
+				const { intentId } = intentResponse;
 
-				// Get success and cancel URLs
-				const successUrl = `${window.location.origin}/dashboard/billing/success`;
-				const cancelUrl = `${window.location.origin}/dashboard/billing/cancel`;
-
-				// Call checkout plan with starter as default for null subscription users
-				const checkoutPayload = {
-					planKey: "starter", // Default plan for new users
-					cadence: "monthly" as const,
+				// Step 2: Resolve checkout with intent ID and URLs
+				const resolveResponse = await checkoutResolve({
+					intentId,
 					successUrl,
 					cancelUrl,
-				};
-
-				const checkoutResponse = await checkoutPlan(checkoutPayload).unwrap();
+				}).unwrap();
 
 				// Redirect to Stripe checkout URL if available
-				if (checkoutResponse?.url) {
+				if (resolveResponse?.stripeCheckoutSessionUrl) {
 					// Close template modal
 					setTemplateModalOpen(false);
 					setUpgradeFlowStep(null);
@@ -1051,7 +1079,7 @@ const Subscription = () => {
 					setTemplateStates({});
 
 					// Redirect to checkout
-					window.location.href = checkoutResponse.url;
+					window.location.href = resolveResponse.stripeCheckoutSessionUrl;
 					return;
 				}
 			} catch (error) {
@@ -1377,6 +1405,48 @@ const Subscription = () => {
 								</div>
 							)}
 
+							{/* Welcome section for null subscription users */}
+							{currentSubscription?.subscription === null && user?.role === "subscriber" && (
+								<div className="wh-box">
+									<h3 className="text-gray-900 dark:text-white text-[18px] leading-[26px] font-semibold">
+										Welcome to Bellagent!
+									</h3>
+									<p className="text-gray-600 dark:text-gray-200 text-sm leading-[20px] mt-3 mb-4">
+										Get started by selecting templates and choosing a plan that works for you.
+									</p>
+									<button
+										onClick={() => {
+											// Set up template states for null subscription users
+											if (selectedTemplatesData?.templates) {
+												const initialStates: Record<string, "KEEP" | "DROP" | "ADD" | "NONE"> =
+													{};
+												selectedTemplatesData.templates.forEach((template) => {
+													initialStates[template.id] = "NONE";
+												});
+												setTemplateStates(initialStates);
+												setTemplateModalOpen(true);
+												setCurrentPlanChange({
+													targetPlanKey: "starter",
+													cadence: "monthly",
+													changeType: "upgrade",
+												});
+											}
+										}}
+										disabled={isCreatingIntent || isResolvingCheckout}
+										className="py-2 px-4 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-semibold rounded-[8px] transition cursor-pointer outline-none flex items-center gap-2"
+									>
+										{(isCreatingIntent || isResolvingCheckout) && (
+											<div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+										)}
+										{isCreatingIntent
+											? "Creating Intent..."
+											: isResolvingCheckout
+												? "Processing..."
+												: "Get Started - Select Templates"}
+									</button>
+								</div>
+							)}
+
 							{/* Dynamic Plans Catalog */}
 							{plansCatalog
 								?.filter((plan) => plan.key !== currentSubscription?.subscription?.planKey)
@@ -1492,44 +1562,50 @@ const Subscription = () => {
 													</div>
 												)}
 											</div>
-											<div
-												className={`flex flex-wrap ${isCustom ? "" : "justify-end"} mt-3 gap-3 pt-3 border-t-1 border-t-black/20 dark:border-t-gray-700`}
-											>
-												<button
-													className={`${isCustom ? "w-full" : ""} py-2 px-3 min-h-11 ${isCustom ? "text-[#616161] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80" : "bg-brand-600 hover:bg-[var(--brand-500)] text-white"} font-semibold rounded-[8px] transition cursor-pointer outline-none`}
-													onClick={() => {
-														if (isCustom) {
-															showNotificationModal({
-																title: "Contact Sales",
-																message:
-																	"Please contact our sales team for custom pricing and enterprise solutions.",
-																type: "info",
-															});
-														} else {
-															handlePlanChange(plan.key, "monthly");
-														}
-													}}
+											{/* Hide Select Plan button if subscription is null and user is subscriber */}
+											{!(
+												currentSubscription?.subscription === null &&
+												user?.role === "subscriber"
+											) && (
+												<div
+													className={`flex flex-wrap ${isCustom ? "" : "justify-end"} mt-3 gap-3 pt-3 border-t-1 border-t-black/20 dark:border-t-gray-700`}
 												>
-													{isChangingPlan || isRestartingPlan
-														? "Processing..."
-														: isCustom
-															? "Speak with Sales"
-															: (() => {
-																	const currentPlan = getCurrentPlan();
-																	const changeType = getPlanChangeType(
-																		currentPlan,
-																		plan
-																	);
-																	return changeType === "upgrade"
-																		? "Upgrade"
-																		: changeType === "downgrade"
-																			? "Downgrade"
-																			: changeType === "reactivate"
-																				? "Reactivate"
-																				: "Select Plan";
-																})()}
-												</button>
-											</div>
+													<button
+														className={`${isCustom ? "w-full" : ""} py-2 px-3 min-h-11 ${isCustom ? "text-[#616161] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80" : "bg-brand-600 hover:bg-[var(--brand-500)] text-white"} font-semibold rounded-[8px] transition cursor-pointer outline-none`}
+														onClick={() => {
+															if (isCustom) {
+																showNotificationModal({
+																	title: "Contact Sales",
+																	message:
+																		"Please contact our sales team for custom pricing and enterprise solutions.",
+																	type: "info",
+																});
+															} else {
+																handlePlanChange(plan.key, "monthly");
+															}
+														}}
+													>
+														{isChangingPlan || isRestartingPlan
+															? "Processing..."
+															: isCustom
+																? "Speak with Sales"
+																: (() => {
+																		const currentPlan = getCurrentPlan();
+																		const changeType = getPlanChangeType(
+																			currentPlan,
+																			plan
+																		);
+																		return changeType === "upgrade"
+																			? "Upgrade"
+																			: changeType === "downgrade"
+																				? "Downgrade"
+																				: changeType === "reactivate"
+																					? "Reactivate"
+																					: "Select Plan";
+																	})()}
+													</button>
+												</div>
+											)}
 										</div>
 									);
 								})}
@@ -1598,6 +1674,8 @@ const Subscription = () => {
 				handleTemplateModalClose={handleTemplateModalClose}
 				selectedTemplatesData={selectedTemplatesData}
 				templatesData={templatesData}
+				isCreatingIntent={isCreatingIntent}
+				isResolvingCheckout={isResolvingCheckout}
 			/>
 
 			<AgentsSelectionDialog

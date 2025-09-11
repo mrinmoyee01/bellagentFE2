@@ -13,7 +13,7 @@ import ShoppingCartCheckoutIcon from "@mui/icons-material/ShoppingCartCheckout";
 import { X } from "lucide-react";
 
 import { useCheckoutAddonMutation, type iAddon } from "@/store/api/subscriptionApi";
-import { envConfig } from "@/configs/env";
+import { getDashboardBillingSuccessUrl, getDashboardBillingCancelUrl } from "@/configs/env";
 
 /**
  * AddonsModal
@@ -51,12 +51,11 @@ export default function AddonsModal({ open, onClose }: AddonsModalProps) {
 	const handleProceed = async () => {
 		if (!selectedAddon) return;
 		try {
-			const basePath = `${envConfig.CURRENT_URL}/dashboard`;
 			const payload = {
 				addonKey: selectedAddon.key,
 				quantity: qty,
-				successUrl: `${basePath}/billing/success`,
-				cancelUrl: `${basePath}/billing/cancel`,
+				successUrl: getDashboardBillingSuccessUrl(),
+				cancelUrl: getDashboardBillingCancelUrl(),
 			};
 			const res = await checkout(payload).unwrap();
 			// Redirect to Stripe checkout

@@ -153,6 +153,11 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	// Filter main menu list based on permissions, search and current plan
 	const filteredMenuList = useMemo(() => {
 		return unifiedMenuList.filter((menuItem) => {
+			// If subscription is null and user is a subscriber, only show "Subscription Plans" menu item
+			if (currentSubscription?.subscription === null && user?.role === "subscriber") {
+				return menuItem.text === "Subscription Plans";
+			}
+
 			// If currentPlan is not yet resolved, hide only the Admin item.
 			if (!currentPlan) return menuItem.text !== "Admin";
 
@@ -182,11 +187,17 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 			// If no permission requirements, show the item
 			return true;
 		});
-	}, [hasPermission, hasAnyPermission, searchQuery, currentPlan]);
+	}, [currentSubscription, user, hasPermission, hasAnyPermission, searchQuery, currentPlan]);
 
 	// Bottom items: Settings, Need Help, Help Center (and any items that are meant for bottom)
 	const bottomMenuItems = useMemo(() => {
 		return unifiedMenuList.filter((menuItem) => {
+			// If subscription is null and user is a subscriber, hide all bottom menu items
+			// (logout will be handled separately in the user dropdown)
+			if (currentSubscription?.subscription === null && user?.role === "subscriber") {
+				return false;
+			}
+
 			// Include only Settings, Need Help, and Help Center in this group
 			const includedItems = ["Need Help", "Help Center", "Settings"];
 			if (!includedItems.includes(menuItem.text)) {
@@ -213,7 +224,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 			// If no permission requirements, show the item
 			return true;
 		});
-	}, [hasPermission, hasAnyPermission, searchQuery, currentPlan]); // include currentPlan so re-compute happens when plan updates
+	}, [currentSubscription, user, hasPermission, hasAnyPermission, searchQuery, currentPlan]); // include currentPlan so re-compute happens when plan updates
 
 	const handleLogout = async () => {
 		await performLogout(dispatch, navigate);
@@ -381,30 +392,31 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 
 					{/* USER PROFILE / Credits section at bottom */}
 					<div className="mt-auto p-2.75 pt-0">
-						{/* Credit Usage Section - Show only if user has permission */}
-						{safeHasPermission(PERMISSION_SLUGS.CREDITS.VIEW) && (
-							<div
-								className={`bg-gray-100 dark:bg-[var(--gray-800)] p-4 -mx-2.75 ${isActive ? "hidden" : ""}`}
-							>
-								<div className="flex items-center justify-between">
-									<span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">
-										Credit Usage{" "}
-									</span>
-									<Tooltip title="View Credit Usage Logs" arrow>
-										<IconButton
-											size="small"
-											onClick={() => setShowCreditLogs(true)}
-											className="!bh-white"
-										>
-											<HistoryIcon fontSize="small" className="dark:!fill-white" />
-										</IconButton>
-									</Tooltip>
-								</div>
+						{/* Credit Usage Section - Show only if user has permission and not a subscriber with null subscription */}
+						{safeHasPermission(PERMISSION_SLUGS.CREDITS.VIEW) &&
+							!(currentSubscription?.subscription === null && user?.role === "subscriber") && (
+								<div
+									className={`bg-gray-100 dark:bg-[var(--gray-800)] p-4 -mx-2.75 ${isActive ? "hidden" : ""}`}
+								>
+									<div className="flex items-center justify-between">
+										<span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">
+											Credit Usage{" "}
+										</span>
+										<Tooltip title="View Credit Usage Logs" arrow>
+											<IconButton
+												size="small"
+												onClick={() => setShowCreditLogs(true)}
+												className="!bh-white"
+											>
+												<HistoryIcon fontSize="small" className="dark:!fill-white" />
+											</IconButton>
+										</Tooltip>
+									</div>
 
-								<LinearProgress
-									variant="determinate"
-									value={percent}
-									className="
+									<LinearProgress
+										variant="determinate"
+										value={percent}
+										className="
                                         !h-0.75
                                         rounded-full
                                         !bg-gray-300
@@ -412,30 +424,30 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                                         [&>.MuiLinearProgress-bar]:rounded-full 
                                         [&>.MuiLinearProgress-bar]:!bg-[#5FC859]
                                     "
-								/>
-								<span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">
-									{usageFetching
-										? "Updating…"
-										: `${used.toLocaleString()} / ${limit.toLocaleString()}`}
-								</span>
+									/>
+									<span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">
+										{usageFetching
+											? "Updating…"
+											: `${used.toLocaleString()} / ${limit.toLocaleString()}`}
+									</span>
 
-								{/* Upgrade Button - Show only if user has manage credits permission and next plan exists */}
-								{safeHasPermission(PERMISSION_SLUGS.CREDITS.MANAGE) && nextUpgradePlan && (
-									<button
-										onClick={handleUpgradeClick}
-										disabled={subscriptionLoading || plansLoading}
-										className={`w-full py-2 px-3 mt-4 min-h-11 font-semibold rounded-[8px] transition cursor-pointer outline-none disabled:opacity-50 disabled:cursor-not-allowed
+									{/* Upgrade Button - Show only if user has manage credits permission and next plan exists */}
+									{safeHasPermission(PERMISSION_SLUGS.CREDITS.MANAGE) && nextUpgradePlan && (
+										<button
+											onClick={handleUpgradeClick}
+											disabled={subscriptionLoading || plansLoading}
+											className={`w-full py-2 px-3 mt-4 min-h-11 font-semibold rounded-[8px] transition cursor-pointer outline-none disabled:opacity-50 disabled:cursor-not-allowed
 										${
 											isLowCredit
 												? "bg-brand-600 hover:bg-[var(--brand-500)] text-white"
 												: "bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white"
 										}`}
-									>
-										{subscriptionLoading || plansLoading ? "Loading..." : "Boost Credit"}
-									</button>
-								)}
-							</div>
-						)}
+										>
+											{subscriptionLoading || plansLoading ? "Loading..." : "Boost Credit"}
+										</button>
+									)}
+								</div>
+							)}
 
 						{/* Bottom Menu Items (Settings, Need Help, Help Center) */}
 						{bottomMenuItems.length > 0 && (
@@ -512,16 +524,17 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 							transformOrigin={{ vertical: "bottom", horizontal: "right" }}
 						>
 							{(safeHasPermission(PERMISSION_SLUGS.PROFILE.VIEW) ||
-								safeHasPermission(PERMISSION_SLUGS.PROFILE.MANAGE)) && (
-								<MenuItem
-									onClick={() => {
-										handleClose();
-										navigate("/dashboard/profile");
-									}}
-								>
-									My Profile
-								</MenuItem>
-							)}
+								safeHasPermission(PERMISSION_SLUGS.PROFILE.MANAGE)) &&
+								!(currentSubscription?.subscription === null && user?.role === "subscriber") && (
+									<MenuItem
+										onClick={() => {
+											handleClose();
+											navigate("/dashboard/profile");
+										}}
+									>
+										My Profile
+									</MenuItem>
+								)}
 							{showLogout && (
 								<MenuItem onClick={handleLogout} className="danger">
 									Logout

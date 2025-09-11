@@ -13,12 +13,13 @@ const TemplateSelectionModal = (props: any) => {
 		handleTemplateModalClose,
 		selectedTemplatesData,
 		templatesData,
+		isCreatingIntent,
+		isResolvingCheckout,
 	} = props;
 	return (
 		<Dialog
 			open={templateModalOpen}
-			onClose={currentSubscription?.subscription === null ? undefined : handleTemplateModalClose}
-			disableEscapeKeyDown={currentSubscription?.subscription === null}
+			onClose={handleTemplateModalClose}
 			maxWidth="md"
 			fullWidth
 			PaperProps={{
@@ -32,14 +33,12 @@ const TemplateSelectionModal = (props: any) => {
 							? "Select Templates to Get Started"
 							: "Select Required Templates"}
 					</h2>
-					{currentSubscription?.subscription !== null && (
-						<IconButton
-							onClick={handleTemplateModalClose}
-							className="!absolute !top-4 !right-4 !bg-purple-600 hover:!bg-purple-700 !text-white !w-8 !h-8"
-						>
-							<CloseIcon fontSize="small" />
-						</IconButton>
-					)}
+					<IconButton
+						onClick={handleTemplateModalClose}
+						className="!absolute !top-4 !right-4 !bg-purple-600 hover:!bg-purple-700 !text-white !w-8 !h-8"
+					>
+						<CloseIcon fontSize="small" />
+					</IconButton>
 				</div>
 			</DialogTitle>
 			<DialogContent className="!p-6 !pt-0 !bg-white dark:!bg-neutral-800">
@@ -233,28 +232,31 @@ const TemplateSelectionModal = (props: any) => {
 					})()}
 				</div>
 				<div className="flex gap-3">
-					{currentSubscription?.subscription !== null && (
-						<button
-							className="px-4 py-2 text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-neutral-600 hover:bg-gray-200 dark:hover:bg-neutral-500 font-medium rounded-lg transition-colors"
-							onClick={handleTemplateModalClose}
-						>
-							Cancel
-						</button>
-					)}
 					<button
-						className={`py-2 px-6 font-semibold rounded-lg transition-all duration-200 ${
-							(() => {
-								const activeTemplateCount = Object.values(templateStates).filter(
-									(state) => state === "KEEP" || state === "ADD"
-								).length;
-								const requiredCount =
-									plansCatalog?.find((p: any) => p.key === currentPlanChange?.targetPlanKey)
-										?.defaultTemplateLimit ?? null; // null => Unlimited
-								return requiredCount === null || activeTemplateCount === requiredCount;
-							})()
+						className="px-4 py-2 text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-neutral-600 hover:bg-gray-200 dark:hover:bg-neutral-500 font-medium rounded-lg transition-colors"
+						onClick={handleTemplateModalClose}
+					>
+						Cancel
+					</button>
+					<button
+						className={`py-2 px-6 font-semibold rounded-lg transition-all duration-200 flex items-center gap-2 ${(() => {
+							const activeTemplateCount = Object.values(templateStates).filter(
+								(state) => state === "KEEP" || state === "ADD"
+							).length;
+							const requiredCount =
+								plansCatalog?.find((p: any) => p.key === currentPlanChange?.targetPlanKey)
+									?.defaultTemplateLimit ?? null; // null => Unlimited
+							const isValidSelection = requiredCount === null || activeTemplateCount === requiredCount;
+							const isLoading = isCreatingIntent || isResolvingCheckout;
+
+							if (isLoading) {
+								return "bg-gray-400 text-white cursor-not-allowed";
+							}
+
+							return isValidSelection
 								? "bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white transform hover:scale-105 shadow-lg"
-								: "bg-gray-300 text-gray-500 cursor-not-allowed"
-						}`}
+								: "bg-gray-300 text-gray-500 cursor-not-allowed";
+						})()}`}
 						onClick={handleTemplateConfirmation}
 						disabled={(() => {
 							const activeTemplateCount = Object.values(templateStates).filter(
@@ -263,10 +265,16 @@ const TemplateSelectionModal = (props: any) => {
 							const requiredCount =
 								plansCatalog?.find((p: any) => p.key === currentPlanChange?.targetPlanKey)
 									?.defaultTemplateLimit ?? null; // null => Unlimited
-							return !(requiredCount === null || activeTemplateCount === requiredCount);
+							const isValidSelection = requiredCount === null || activeTemplateCount === requiredCount;
+							const isLoading = isCreatingIntent || isResolvingCheckout;
+
+							return !isValidSelection || isLoading;
 						})()}
 					>
-						Continue
+						{(isCreatingIntent || isResolvingCheckout) && (
+							<div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+						)}
+						{isCreatingIntent ? "Creating Intent..." : isResolvingCheckout ? "Processing..." : "Continue"}
 					</button>
 				</div>
 			</DialogActions>

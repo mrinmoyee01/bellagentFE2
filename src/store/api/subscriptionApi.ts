@@ -15,13 +15,31 @@ interface CheckoutPlanResponse {
 }
 
 interface CheckoutResolveRequest {
-	intentId?: string;
+	intentId: string;
+	successUrl: string;
+	cancelUrl: string;
 }
 
 interface CheckoutResolveResponse {
 	draftId: string;
 	stripeCheckoutSessionId: string;
 	stripeCheckoutSessionUrl: string;
+}
+
+interface CheckoutIntentRequest {
+	templateIntents?: {
+		templateId: string;
+		intent: "ADD";
+		allocation: "PLAN";
+	}[];
+	preselectedTemplateIds?: string[];
+	successUrl: string;
+	cancelUrl: string;
+}
+
+interface CheckoutIntentResponse {
+	intentId: string;
+	expiresAt: string;
 }
 
 export interface ActiveAddon {
@@ -466,6 +484,20 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 			invalidatesTags: ["Subscription"],
 		}),
 
+		// ✅ Create checkout intent with template intents for null subscription
+		checkoutIntent: builder.mutation<CheckoutIntentResponse, CheckoutIntentRequest>({
+			query: (payload) => ({
+				url: "/subscription/checkout/intent",
+				method: "POST",
+				body: payload,
+			}),
+			transformResponse: (response: ApiResponse<CheckoutIntentResponse>) => {
+				if (!response.success) throw new Error(response.message);
+				return response.data;
+			},
+			invalidatesTags: ["Subscription"],
+		}),
+
 		// ✅ Get add-ons catalog with active only filter
 		getAddonsCatalog: builder.query<AddonCatalogItem[], { activeOnly?: boolean }>({
 			query: (params = {}) => ({
@@ -672,6 +704,7 @@ export const {
 	useCheckoutResolveMutation,
 	useGetCurrentSubscriptionQuery,
 	useCheckoutBlankMutation,
+	useCheckoutIntentMutation,
 	useGetAddonsCatalogQuery,
 	useGetPlansCatalogQuery,
 	useGetPlanByKeyQuery,

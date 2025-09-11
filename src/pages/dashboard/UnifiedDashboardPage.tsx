@@ -12,6 +12,7 @@ import { useCheckoutResolveMutation } from "@/store/api/subscriptionApi";
 import { useGetMeQuery } from "@/store/api/authApi";
 import { pagePaths } from "@/configs/pagePaths";
 import { getStoredIntentId, clearStoredIntentParams } from "@/utils/intentIdStorage";
+import { getDashboardBillingSuccessUrl, getDashboardBillingCancelUrl } from "@/configs/env";
 
 // Lazy load the dashboard components
 const AdminDashboardPage = lazy(() => import("@/pages/dashboard/Admin/AdminDashboardPage"));
@@ -104,7 +105,11 @@ const UnifiedDashboardPage = () => {
 				if (type === "trialSuccess" || type === "trialCancel") return;
 
 				// Call checkout resolve API
-				const payload = { intentId };
+				const payload = {
+					intentId,
+					successUrl: getDashboardBillingSuccessUrl(),
+					cancelUrl: getDashboardBillingCancelUrl(),
+				};
 				console.log("Dashboard: Calling checkout resolve with payload:", payload);
 
 				const response = await checkoutResolve(payload).unwrap();
