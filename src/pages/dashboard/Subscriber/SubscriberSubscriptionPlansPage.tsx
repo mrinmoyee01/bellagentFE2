@@ -1,17 +1,5 @@
 import * as React from "react";
-import {
-	Avatar,
-	CircularProgress,
-	Dialog,
-	DialogTitle,
-	DialogContent,
-	DialogContentText,
-	DialogActions,
-	Button,
-	TextField,
-	IconButton,
-} from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
+import { Avatar, CircularProgress } from "@mui/material";
 import { useDispatch } from "react-redux";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -50,6 +38,7 @@ import NotificationModal from "./components/NotificationModal";
 import { ConfirmationModal } from "@/components";
 import AgentsSelectionDialog from "./components/AgentsSelectionDialog";
 import DeleteAccountStepModal from "./components/DeleteAccountStepModal";
+import DeleteAccountFinalModal from "./components/DeleteAccountFinalModal";
 // import { Table } from "lucide-react";
 
 // type Plan = {
@@ -1118,43 +1107,13 @@ const Subscription = () => {
 			/>
 
 			{/* Final Delete */}
-
-			<Dialog
-				open={openConfirmDialog}
-				onClose={(reason) => {
-					if (reason !== "backdropClick" && reason !== "escapeKeyDown") {
-						setOpenConfirmDialog(false);
-					}
-				}}
-				disableEscapeKeyDown
-			>
-				<DialogTitle fontWeight="bold" color="error">
-					Are you absolutely sure?
-				</DialogTitle>
-
-				<DialogContent dividers>
-					<DialogContentText component="div">
-						If you delete your account:
-						<ul style={{ marginTop: 8, paddingLeft: 20 }}>
-							<li>Your profile will be deleted</li>
-							<li>
-								<b>{deleteInfo?.agentsCount ?? 0}</b> agents will be removed
-							</li>
-							<li>Associated users will also be removed</li>
-						</ul>
-					</DialogContentText>
-				</DialogContent>
-
-				<DialogActions sx={{ px: 3, pb: 2 }}>
-					<Button onClick={() => setOpenConfirmDialog(false)} variant="outlined" color="inherit">
-						Cancel
-					</Button>
-					<Button onClick={handleFinalDelete} color="error" variant="contained" disabled={isDelete}>
-						Confirm Delete
-						{isDelete && <CircularProgress size={18} sx={{ ml: 1, color: "white" }} />}
-					</Button>
-				</DialogActions>
-			</Dialog>
+			<DeleteAccountFinalModal
+				openConfirmDialog={openConfirmDialog}
+				setOpenConfirmDialog={setOpenConfirmDialog}
+				deleteInfo={deleteInfo}
+				handleFinalDelete={handleFinalDelete}
+				isDelete={isDelete}
+			/>
 
 			<div
 				className="min-h-screen 
