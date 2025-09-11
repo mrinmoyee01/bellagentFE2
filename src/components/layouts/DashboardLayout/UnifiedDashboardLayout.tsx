@@ -141,9 +141,12 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 
 	const filteredMenuList = useMemo(() => {
 		return unifiedMenuList.filter((menuItem) => {
-			if (!currentPlan) {
+			/* if (!currentPlan) {
 				return unifiedMenuList.filter((menuItem) => menuItem.text !== "Admin");
-			}
+			} */
+
+			// Until currentPlan resolves, hide only the Admin item; keep permission checks for others.
+			if (!currentPlan) return menuItem.text !== "Admin";
 
 			// Exclude Settings, Need Help, and Help Center from main menu
 			const excludedItems = ["Need Help", "Help Center", "Settings"];
@@ -170,7 +173,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 			// If no permission requirements, show the item
 			return true;
 		});
-	}, [hasPermission, hasAnyPermission, searchQuery]);
+	}, [hasPermission, hasAnyPermission, searchQuery, currentPlan]);
 
 	const bottomMenuItems = useMemo(() => {
 		return unifiedMenuList.filter((menuItem) => {
