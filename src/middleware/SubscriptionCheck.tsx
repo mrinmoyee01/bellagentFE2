@@ -133,7 +133,8 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 		return <PageLoader />;
 	}
 
-	if (!hasActive) {
+	// Only enforce subscription requirement for subscribers
+	if (user?.role === USER_ROLES.SUBSCRIBER && !hasActive) {
 		// if not already on the allowed page, lock them in
 		const path = location.pathname;
 		const isAllowed = [...allowList].some((p) => path.startsWith(p));
