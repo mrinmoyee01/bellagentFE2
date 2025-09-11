@@ -35,10 +35,10 @@ import AddOnModal from "./components/AddOnModal";
 import TemplateSelectionModal from "./components/TemplateSelectionModal";
 import InvoiceHistoryModal from "./components/InvoiceHistoryModal";
 import NotificationModal from "./components/NotificationModal";
-import { ConfirmationModal } from "@/components";
 import AgentsSelectionDialog from "./components/AgentsSelectionDialog";
 import DeleteAccountStepModal from "./components/DeleteAccountStepModal";
 import DeleteAccountFinalModal from "./components/DeleteAccountFinalModal";
+import SubscriptionConfirmationModal from "./components/SubscriptionConfirmationModal";
 // import { Table } from "lucide-react";
 
 // type Plan = {
@@ -1562,7 +1562,7 @@ const Subscription = () => {
 			/>
 
 			{/* Confirmation Modal */}
-			<ConfirmationModal
+			<SubscriptionConfirmationModal
 				confirmModalOpen={confirmModalOpen}
 				handleConfirmModalClose={handleConfirmModalClose}
 				confirmModalData={confirmModalData}

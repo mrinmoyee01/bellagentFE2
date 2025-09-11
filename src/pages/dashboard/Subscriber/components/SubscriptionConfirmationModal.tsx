@@ -1,7 +1,7 @@
 import { Dialog, DialogTitle, DialogContent, DialogActions, IconButton } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 
-const ConfirmationModal = (props: any) => {
+const SubscriptionConfirmationModal = (props: any) => {
 	const { confirmModalOpen, handleConfirmModalClose, confirmModalData, handleConfirmAction } = props;
 	return (
 		<Dialog
@@ -112,4 +112,4 @@ const ConfirmationModal = (props: any) => {
 	);
 };
 
-export default ConfirmationModal;
+export default SubscriptionConfirmationModal;
