@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { type ReactNode, useMemo } from "react";
+import React, { useState, useMemo } from "react";
+import { type ReactNode } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { LinearProgress, Tooltip, Dialog, DialogTitle, DialogContent, CircularProgress } from "@mui/material";
@@ -36,6 +36,18 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	const dispatch = useDispatch();
 	const user = useSelector((state: RootState) => state.auth.user);
 	const { hasPermission, hasAnyPermission } = usePermissions();
+
+	// Wrap permission calls to be safe if permissions are still loading or undefined.
+	// These wrappers ensure we always return a boolean.
+	const safeHasPermission = (slug?: string | null) => {
+		if (!slug) return false;
+		return Boolean(typeof hasPermission === "function" && hasPermission(slug));
+	};
+	const safeHasAnyPermission = (slugs?: string[] | null) => {
+		if (!slugs || !Array.isArray(slugs) || slugs.length === 0) return false;
+		return Boolean(typeof hasAnyPermission === "function" && hasAnyPermission(slugs));
+	};
+
 	const [showAddons, setShowAddons] = useState(false);
 	const [showUpgradeModal, setShowUpgradeModal] = useState(false);
 	const [showCreditLogs, setShowCreditLogs] = useState(false);
@@ -60,28 +72,28 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	const percent = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
 	const remainingPercent = 100 - percent; // remaining percentage
 	const usageFetching = subscriptionLoading;
-	const isLowCredit = remainingPercent <= 10; // ✅ 10% or less remaining
+	const isLowCredit = remainingPercent <= 10; // 10% or less remaining
 
-	// Find current and next upgrade plan based on current subscription
+	// Find current plan object from plansCatalog (safe)
 	const currentPlan = useMemo(() => {
 		if (!currentSubscription?.subscription || !plansCatalog) return null;
 		const currentPlanKey = currentSubscription.subscription.planKey;
 		return plansCatalog.find((plan) => plan.key === currentPlanKey) || null;
 	}, [currentSubscription, plansCatalog]);
 
+	// Compute next upgrade plan
 	const nextUpgradePlan = useMemo(() => {
 		if (!currentPlan || !plansCatalog || !currentSubscription?.subscription) return null;
 
 		const subscriptionStatus = currentSubscription.subscription.status;
 
-		// Special case: If subscription status is "trialing", upgrade to the same plan (convert trial to paid)
+		// If trialing => upgrade to same plan to convert trial to paid
 		if (subscriptionStatus === "trialing") {
-			return currentPlan; // Same plan, just converting from trial to paid
+			return currentPlan;
 		}
 
-		// If subscription status is "active", find next higher plan for upgrade
+		// If active => find next higher plan (by sortOrder)
 		if (subscriptionStatus === "active") {
-			// Find the next plan with higher sortOrder
 			const availablePlans = plansCatalog
 				.filter((plan) => plan.isActive && plan.sortOrder > currentPlan.sortOrder)
 				.sort((a, b) => a.sortOrder - b.sortOrder);
@@ -89,7 +101,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 			return availablePlans[0] || null;
 		}
 
-		// For all other statuses (past_due, canceled, etc.), upgrade to current plan
+		// For other statuses, return current plan as fallback
 		return currentPlan;
 	}, [currentPlan, plansCatalog, currentSubscription]);
 
@@ -107,7 +119,6 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 
 	const handleUpgradeUpdate = () => {
 		if (nextUpgradePlan) {
-			// Navigate to subscription plans page with upgrade parameter to use enhanced upgrade flow
 			setShowUpgradeModal(false);
 			navigate(`/dashboard/subscription-plans?upgrade=${nextUpgradePlan.key}`);
 		}
@@ -139,21 +150,21 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 		}
 	};
 
+	// Filter main menu list based on permissions, search and current plan
 	const filteredMenuList = useMemo(() => {
 		return unifiedMenuList.filter((menuItem) => {
-			if (!currentPlan) {
-				return unifiedMenuList.filter((menuItem) => menuItem.text !== "Admin");
-			}
+			// If currentPlan is not yet resolved, hide only the Admin item.
+			if (!currentPlan) return menuItem.text !== "Admin";
 
-			// Exclude Settings, Need Help, and Help Center from main menu
+			// Exclude certain bottom-only items from the main menu
 			const excludedItems = ["Need Help", "Help Center", "Settings"];
 			if (excludedItems.includes(menuItem.text)) {
 				return false;
 			}
 
-			//  Show Admin menu if current plan is business
+			// Show Admin menu only if current plan is 'business' (case-insensitive)
 			if (menuItem.text === "Admin") {
-				return currentPlan.key === "business";
+				return String(currentPlan?.key ?? "").toLowerCase() === "business";
 			}
 
 			// Filter by search query
@@ -161,20 +172,22 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 				return false;
 			}
 
+			// Permission checks (use safe wrappers)
 			if (menuItem.permission) {
-				return hasPermission(menuItem.permission);
+				return safeHasPermission(menuItem.permission);
 			}
 			if (menuItem.permissions && menuItem.permissions.length > 0) {
-				return hasAnyPermission(menuItem.permissions);
+				return safeHasAnyPermission(menuItem.permissions);
 			}
 			// If no permission requirements, show the item
 			return true;
 		});
-	}, [hasPermission, hasAnyPermission, searchQuery]);
+	}, [hasPermission, hasAnyPermission, searchQuery, currentPlan]);
 
+	// Bottom items: Settings, Need Help, Help Center (and any items that are meant for bottom)
 	const bottomMenuItems = useMemo(() => {
 		return unifiedMenuList.filter((menuItem) => {
-			// Include only Settings, Need Help, and Help Center
+			// Include only Settings, Need Help, and Help Center in this group
 			const includedItems = ["Need Help", "Help Center", "Settings"];
 			if (!includedItems.includes(menuItem.text)) {
 				return false;
@@ -190,16 +203,17 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 				return false;
 			}
 
+			// Permission checks (use safe wrappers)
 			if (menuItem.permission) {
-				return hasPermission(menuItem.permission);
+				return safeHasPermission(menuItem.permission);
 			}
 			if (menuItem.permissions && menuItem.permissions.length > 0) {
-				return hasAnyPermission(menuItem.permissions);
+				return safeHasAnyPermission(menuItem.permissions);
 			}
 			// If no permission requirements, show the item
 			return true;
 		});
-	}, [hasPermission, hasAnyPermission, searchQuery]);
+	}, [hasPermission, hasAnyPermission, searchQuery, currentPlan]); // include currentPlan so re-compute happens when plan updates
 
 	const handleLogout = async () => {
 		await performLogout(dispatch, navigate);
@@ -208,7 +222,6 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	const open = Boolean(anchorEl);
 	const anchorRef = React.useRef<HTMLDivElement | null>(null);
 	const userDropdownClick = () => {
-		// setAnchorEl(event.currentTarget);
 		setAnchorEl(anchorRef.current);
 	};
 	const handleClose = () => setAnchorEl(null);
@@ -223,14 +236,17 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 
 	return (
 		<div className="flex">
-			{/* Sidebar */}
+			{/* Sidebar overlay for mobile */}
 			<div
 				className={`block md:hidden fixed top-0 left-0 w-full h-full z-49 bg-gray-900/80 dark:bg-white/40 transition-all duration-400 ${smisActive ? "opacity-100 visible" : "opacity-0 invisible"} ${smisActive ? "left-0 w-64" : "-left-74 w-64"}`}
 			></div>
+
+			{/* Sidebar */}
 			<div
 				className={`flex flex-col z-50 border-r-1 border-r-gray-200 dark:border-r-gray-700 top-0 h-screen transition-all duration-400 fixed top-0 md:relative md:left-0 bg-[var(--background)]
                 ${isActive ? "md:w-20" : "w-64 lg:w-74"} ${smisActive ? "left-0 w-64" : "-left-64 w-64"}`}
 			>
+				{/* Collapse toggle */}
 				<div className="hidden md:inline-flex justify-center items-center absolute top-1/2 translate-y-[-50%] left-full rounded-tr-[100px] rounded-br-[100px] w-8 h-36 text-gray-800 dark:text-white outline-none overflow-hidden">
 					<button
 						className="inline-flex justify-end items-center bg-gray-200 dark:bg-gray-800 w-36 h-full absolute top-0 right-0 z-0 rounded-full cursor-pointer"
@@ -243,12 +259,16 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 						)}
 					</button>
 				</div>
+
+				{/* Mobile menu toggle */}
 				<button
 					className="inline-flex md:hidden justify-center items-center absolute top-1 left-full bg-brand-500 rounded-tr-[4px] rounded-br-[4px] w-8 h-10 text-white cursor-pointer outline-none"
 					onClick={() => setsmIsActive(!smisActive)}
 				>
 					<LucideMenu size={26} />
 				</button>
+
+				{/* Scrollable content */}
 				<div className="flex flex-col h-full overflow-y-auto overflow-x-hidden">
 					{/* Logo + Search */}
 					<div className="block pb-2.75 pt-5 px-3 bg-[var(--background)] sticky top-0 z-1">
@@ -256,7 +276,6 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 							className={`flex items-center min-h-[30px] ${isActive ? "justify-center" : "justify-between"}`}
 						>
 							<Link className="inline-flex items-center space-x-2" to="/">
-								{/* {title} */}
 								<img
 									src="/images/bellagent-logo.svg"
 									alt=""
@@ -267,7 +286,6 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 									alt=""
 									className={`h-7.5 hidden ${isActive ? "hidden" : "dark:block"}`}
 								/>
-
 								<img
 									src="/images/bellagent-logo-icon.svg"
 									alt=""
@@ -276,6 +294,8 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 							</Link>
 							<ThemeSwitcher2 className={`${isActive ? "hidden" : ""}`} />
 						</div>
+
+						{/* Search input */}
 						<div className={`block w-full relative mt-3 ${isActive ? "invisible" : ""}`}>
 							<button className="absolute left-0 top-0 w-11 h-full flex items-center justify-center">
 								<img
@@ -359,10 +379,10 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 						</div>
 					</div>
 
-					{/* USER PROFILE */}
+					{/* USER PROFILE / Credits section at bottom */}
 					<div className="mt-auto p-2.75 pt-0">
 						{/* Credit Usage Section - Show only if user has permission */}
-						{hasPermission(PERMISSION_SLUGS.CREDITS.VIEW) && (
+						{safeHasPermission(PERMISSION_SLUGS.CREDITS.VIEW) && (
 							<div
 								className={`bg-gray-100 dark:bg-[var(--gray-800)] p-4 -mx-2.75 ${isActive ? "hidden" : ""}`}
 							>
@@ -393,22 +413,22 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                                         [&>.MuiLinearProgress-bar]:!bg-[#5FC859]
                                     "
 								/>
-								{/* <span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">400 / 400</span> */}
 								<span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">
 									{usageFetching
 										? "Updating…"
 										: `${used.toLocaleString()} / ${limit.toLocaleString()}`}
 								</span>
-								{/* Upgrade Button - Show only if user has permission and next plan exists */}
-								{hasPermission(PERMISSION_SLUGS.CREDITS.MANAGE) && nextUpgradePlan && (
+
+								{/* Upgrade Button - Show only if user has manage credits permission and next plan exists */}
+								{safeHasPermission(PERMISSION_SLUGS.CREDITS.MANAGE) && nextUpgradePlan && (
 									<button
 										onClick={handleUpgradeClick}
 										disabled={subscriptionLoading || plansLoading}
 										className={`w-full py-2 px-3 mt-4 min-h-11 font-semibold rounded-[8px] transition cursor-pointer outline-none disabled:opacity-50 disabled:cursor-not-allowed
 										${
 											isLowCredit
-												? "bg-brand-600 hover:bg-[var(--brand-500)] text-white" // ✅ blue when <=10% credit left
-												: "bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white" // default grey
+												? "bg-brand-600 hover:bg-[var(--brand-500)] text-white"
+												: "bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white"
 										}`}
 									>
 										{subscriptionLoading || plansLoading ? "Loading..." : "Boost Credit"}
@@ -417,7 +437,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 							</div>
 						)}
 
-						{/* Bottom Menu Items (Settings, Need Help, Help Center) - below credits */}
+						{/* Bottom Menu Items (Settings, Need Help, Help Center) */}
 						{bottomMenuItems.length > 0 && (
 							<div className={`space-y-0.5 mt-4 `}>
 								{bottomMenuItems.map(({ text, icon, to }) => (
@@ -441,6 +461,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 							</div>
 						)}
 
+						{/* User card / avatar */}
 						<div
 							ref={anchorRef}
 							onClick={userDropdownClick}
@@ -449,13 +470,15 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 							<div className="relative min-w-10 h-10">
 								<div className="w-full h-full rounded-full overflow-hidden border border-gray-200">
 									<img
-										src="/images/dummy/user-1.jpg"
+										// Use user's avatar if available, otherwise fallback to dummy image
+										src={user?.avatarUrl ?? "/images/dummy/user-1.jpg"}
 										alt="User"
 										className="w-full h-full object-cover object-center"
 									/>
 								</div>
 								<span className="w-3.5 h-3.5 bg-success-500 rounded-full border-2 border-white absolute -bottom-[2px] -right-[2px]" />
 							</div>
+
 							<div className="flex w-full items-start max-w-[calc(100%-40px)]">
 								<div
 									className={`flex flex-col max-w-[calc(100%-16px)] overflow-hidden ${isActive ? "w-0 h-0" : "pl-2 pr-2"}`}
@@ -476,10 +499,10 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 									aria-expanded={open ? "true" : undefined}
 								> */}
 								<img src="/images/icons/up-down-arrow.svg" alt="" className="w-4" />
-								{/* </button> */}
 							</div>
 						</div>
 
+						{/* Dropdown menu */}
 						<Menu
 							id="basic-menu"
 							anchorEl={anchorEl}
@@ -488,8 +511,8 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 							anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
 							transformOrigin={{ vertical: "bottom", horizontal: "right" }}
 						>
-							{(hasPermission(PERMISSION_SLUGS.PROFILE.VIEW) ||
-								hasPermission(PERMISSION_SLUGS.PROFILE.MANAGE)) && (
+							{(safeHasPermission(PERMISSION_SLUGS.PROFILE.VIEW) ||
+								safeHasPermission(PERMISSION_SLUGS.PROFILE.MANAGE)) && (
 								<MenuItem
 									onClick={() => {
 										handleClose();
@@ -510,10 +533,11 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 			</div>
 
 			{/* Main Content Area */}
-			{/* bg-[#FBFAFF] dark:bg-gray-900 */}
 			<div className="w-full max-h-screen overflow-auto px-3 md:px-9 pt-14 pb-3 md:pb-6 md:pt-6 flex flex-col">
 				{children}
 			</div>
+
+			{/* Modals */}
 			<AddonsModal open={showAddons} onClose={() => setShowAddons(false)} />
 			<UpgradeModal
 				open={showUpgradeModal}
@@ -550,6 +574,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 						</IconButton>
 					</div>
 				</DialogTitle>
+
 				<DialogContent className="!p-6 !pt-0 !bg-white dark:!bg-neutral-800">
 					{creditLogsLoading ? (
 						<div className="flex justify-center items-center py-8">
