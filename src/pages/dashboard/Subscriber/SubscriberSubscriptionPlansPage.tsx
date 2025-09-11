@@ -140,12 +140,15 @@ const Subscription = () => {
 	const [templateModalOpen, setTemplateModalOpen] = React.useState(false);
 	const [currentPlanChange, setCurrentPlanChange] = React.useState<{
 		targetPlanKey: string;
-		cadence: "monthly" | "yearly";
+		cadence: "monthly" | "yearly" | "annual";
 		changeType: "upgrade" | "downgrade" | "reactivate";
 	} | null>(null);
 
 	// Enhanced upgrade/downgrade flow state
 	const [upgradeFlowStep, setUpgradeFlowStep] = React.useState<"templates" | "addons" | "agents" | null>(null);
+
+	// Billing cadence state
+	const [billingCadence, setBillingCadence] = React.useState<"monthly" | "yearly">("monthly");
 
 	// Initial selection flags
 	const [isInitialSelection, setIsInitialSelection] = React.useState(false);
@@ -237,7 +240,7 @@ const Subscription = () => {
 	const [keepAgentIds, setKeepAgentIds] = React.useState<Set<string>>(new Set());
 	const [pendingPlanChange, setPendingPlanChange] = React.useState<{
 		targetPlanKey: string;
-		cadence: "monthly" | "yearly";
+		cadence: "monthly" | "yearly" | "annual";
 		changeType: "upgrade" | "downgrade" | "reactivate";
 		addonLines: { addonKey: string; quantity: number }[];
 	} | null>(null);
@@ -515,7 +518,7 @@ const Subscription = () => {
 
 	// Handle plan change (upgrade/downgrade) or initial selection
 	const handlePlanChange = React.useCallback(
-		async (targetPlanKey: string, cadence: "monthly" | "yearly" = "monthly") => {
+		async (targetPlanKey: string, cadence: "monthly" | "yearly" | "annual" = "monthly") => {
 			try {
 				console.log("handlePlanChange called with:", { targetPlanKey, cadence }); // Debug log
 
@@ -636,11 +639,12 @@ const Subscription = () => {
 				// Trigger the upgrade flow
 				setTimeout(() => {
 					console.log("Calling handlePlanChange for:", upgradeParam); // Debug log
-					handlePlanChange(upgradeParam, "monthly");
+					const apiCadence = billingCadence === "yearly" ? "annual" : billingCadence;
+					handlePlanChange(upgradeParam, apiCadence);
 				}, 500); // Small delay to ensure page is loaded
 			}
 		}
-	}, [searchParams, plansCatalog, currentSubscription, setSearchParams, handlePlanChange]);
+	}, [searchParams, plansCatalog, currentSubscription, setSearchParams, handlePlanChange, billingCadence]);
 
 	// Auto-open template modal for subscribers with null subscription
 	React.useEffect(() => {
@@ -660,17 +664,17 @@ const Subscription = () => {
 			setTemplateModalOpen(true);
 			setCurrentPlanChange({
 				targetPlanKey: "starter",
-				cadence: "monthly",
+				cadence: billingCadence === "yearly" ? "annual" : billingCadence,
 				changeType: "upgrade",
 			});
 			setHasShownAutoModal(true);
 		}
-	}, [user, currentSubscription, selectedTemplatesData, templateModalOpen, hasShownAutoModal]);
+	}, [user, currentSubscription, selectedTemplatesData, templateModalOpen, hasShownAutoModal, billingCadence]);
 	// Users can now access logout without being forced into template selection
 
 	const performPlanChange = async (
 		targetPlanKey: string,
-		cadence: "monthly" | "yearly",
+		cadence: "monthly" | "yearly" | "annual",
 		changeType: "upgrade" | "downgrade" | "reactivate"
 	) => {
 		try {
@@ -722,7 +726,7 @@ const Subscription = () => {
 
 	const performPlanChangeWithAddons = async (
 		targetPlanKey: string,
-		cadence: "monthly" | "yearly",
+		cadence: "monthly" | "yearly" | "annual",
 		changeType: "upgrade" | "downgrade" | "reactivate",
 		addonLines: { addonKey: string; quantity: number }[]
 	) => {
@@ -774,7 +778,7 @@ const Subscription = () => {
 	};
 
 	// Handle restart plan (for "Buy Again" button on cancelled subscriptions)
-	const handleRestartPlan = async (planKey: string, cadence: "monthly" | "yearly" = "monthly") => {
+	const handleRestartPlan = async (planKey: string, cadence: "monthly" | "yearly" | "annual" = "monthly") => {
 		try {
 			const targetPlan = getTargetPlan(planKey);
 			const planName = targetPlan?.name || planKey;
@@ -796,7 +800,7 @@ const Subscription = () => {
 		}
 	};
 
-	const performRestartPlan = async (planKey: string, cadence: "monthly" | "yearly") => {
+	const performRestartPlan = async (planKey: string, cadence: "monthly" | "yearly" | "annual") => {
 		try {
 			const response = await restartPlan({
 				planKey,
@@ -836,7 +840,7 @@ const Subscription = () => {
 	const openAgentsSelection = React.useCallback(
 		(planChange: {
 			targetPlanKey: string;
-			cadence: "monthly" | "yearly";
+			cadence: "monthly" | "yearly" | "annual";
 			changeType: "upgrade" | "downgrade" | "reactivate";
 			addonLines: { addonKey: string; quantity: number }[];
 		}) => {
@@ -1367,7 +1371,9 @@ const Subscription = () => {
 												onClick={() => {
 													const currentPlan = getCurrentPlan();
 													if (currentPlan) {
-														handleRestartPlan(currentPlan.key, "monthly");
+														const apiCadence =
+															billingCadence === "yearly" ? "annual" : billingCadence;
+														handleRestartPlan(currentPlan.key, apiCadence);
 													}
 												}}
 												disabled={isRestartingPlan}
@@ -1427,7 +1433,7 @@ const Subscription = () => {
 												setTemplateModalOpen(true);
 												setCurrentPlanChange({
 													targetPlanKey: "starter",
-													cadence: "monthly",
+													cadence: billingCadence === "yearly" ? "annual" : billingCadence,
 													changeType: "upgrade",
 												});
 											}
@@ -1447,31 +1453,100 @@ const Subscription = () => {
 								</div>
 							)}
 
+							{/* Billing Cadence Toggle */}
+							<div className="wh-box">
+								<div className="flex flex-col items-center justify-center space-y-3">
+									<h3 className="text-gray-900 dark:text-white text-lg font-semibold">
+										Choose Billing Frequency
+									</h3>
+									<div className="flex items-center bg-gray-100 dark:bg-neutral-700 rounded-lg p-1">
+										<button
+											onClick={() => setBillingCadence("monthly")}
+											className={`px-6 py-3 text-sm font-medium rounded-md transition-all duration-200 ${
+												billingCadence === "monthly"
+													? "bg-white dark:bg-neutral-600 text-gray-900 dark:text-white shadow-sm scale-105"
+													: "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+											}`}
+										>
+											Monthly
+											{billingCadence === "monthly" && (
+												<span className="ml-2 w-2 h-2 bg-blue-500 rounded-full inline-block"></span>
+											)}
+										</button>
+										<button
+											onClick={() => setBillingCadence("yearly")}
+											className={`px-6 py-3 text-sm font-medium rounded-md transition-all duration-200 ${
+												billingCadence === "yearly"
+													? "bg-white dark:bg-neutral-600 text-gray-900 dark:text-white shadow-sm scale-105"
+													: "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+											}`}
+										>
+											Yearly
+											{billingCadence === "yearly" && (
+												<span className="ml-2 w-2 h-2 bg-blue-500 rounded-full inline-block"></span>
+											)}
+											<span className="ml-2 px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 text-xs rounded-full">
+												Save 30%
+											</span>
+										</button>
+									</div>
+								</div>
+							</div>
+
 							{/* Dynamic Plans Catalog */}
 							{plansCatalog
 								?.filter((plan) => plan.key !== currentSubscription?.subscription?.planKey)
+								?.filter((plan) => {
+									// Custom plan should always be shown
+									if (plan.key === "custom") {
+										return true;
+									}
+									// If yearly is selected, only show plans that have annual pricing
+									if (billingCadence === "yearly") {
+										return plan.pricing.some((p) => p.cadence === "annual");
+									}
+									// For monthly, show all plans
+									return true;
+								})
 								.map((plan) => {
 									const isPro = plan.key === "pro";
 									const isBusiness = plan.key === "business";
 									const isCustom = plan.key === "custom";
+
+									// Get pricing for selected cadence (API uses "annual" for yearly)
+									const actualCadence = billingCadence === "yearly" ? "annual" : billingCadence;
+									const selectedPricing =
+										plan.pricing.find((p) => p.cadence === actualCadence) || plan.pricing[0];
+
+									// Only show if plan has pricing for the selected cadence, fallback to available pricing
+									const finalPricing = selectedPricing || plan.pricing[0];
 
 									return (
 										<div key={plan.key} className="wh-box">
 											<h3 className="text-gray-900 dark:text-white text-[18px] leading-[26px] font-semibold">
 												{plan.name}
 											</h3>
+											{plan.subtitle && (
+												<p className="text-gray-600 dark:text-gray-400 text-sm mt-1">
+													{plan.subtitle}
+												</p>
+											)}
 											<div className="flex flex-wrap mt-3 gap-3 pb-3 border-b-1 border-b-black/20 dark:border-b-gray-700 mb-3">
 												{isCustom ? (
 													<span className="text-gray-600 dark:text-gray-200 text-[16px] leading-[20px]">
 														Contact Sales
 													</span>
 												) : (
-													<span className="text-gray-900 dark:text-white text-[24px] md:text-[30px] lg:text-[36px] leading-[30px] md:leading-[34px] lg:leading-[38px]">
-														{plan.pricing.find((p) => p.cadence === "monthly")
-															?.pricingText ||
-															plan.pricing[0]?.pricingText ||
-															"Contact Sales"}
-													</span>
+													<div className="flex flex-col space-y-3 w-full">
+														{/* Current selected pricing with animation */}
+														<div className="flex flex-col transition-all duration-300 ease-in-out">
+															<div className="flex items-baseline gap-2 mb-1">
+																<span className="text-gray-900 dark:text-white text-[24px] md:text-[30px] lg:text-[36px] leading-[30px] md:leading-[34px] lg:leading-[38px] font-bold">
+																	{finalPricing?.pricingText || "Contact Sales"}
+																</span>
+															</div>
+														</div>
+													</div>
 												)}
 											</div>
 											{isBusiness && (
@@ -1581,7 +1656,12 @@ const Subscription = () => {
 																	type: "info",
 																});
 															} else {
-																handlePlanChange(plan.key, "monthly");
+																// Convert "yearly" to "annual" for API
+																const apiCadence =
+																	billingCadence === "yearly"
+																		? "annual"
+																		: billingCadence;
+																handlePlanChange(plan.key, apiCadence);
 															}
 														}}
 													>

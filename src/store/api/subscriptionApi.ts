@@ -6,7 +6,7 @@ interface CheckoutPlanRequest {
 	planKey: string;
 	successUrl: string;
 	cancelUrl: string;
-	cadence: "monthly" | "yearly";
+	cadence: "monthly" | "yearly" | "annual";
 }
 
 interface CheckoutPlanResponse {
@@ -207,7 +207,7 @@ export interface PlanDetailsResponse {
 	sortOrder: number;
 	stripeProductId: string;
 	prices: Array<{
-		cadence: "monthly" | "yearly";
+		cadence: "monthly" | "yearly" | "annual";
 		stripePriceId: string;
 		currency: string;
 	}>;
@@ -251,7 +251,7 @@ interface AddonPurchaseResponse {
 // ---------- Plan Change Types ----------
 interface PlanChangeRequest {
 	targetPlanKey: string;
-	cadence: "monthly" | "yearly";
+	cadence: "monthly" | "yearly" | "annual";
 	addonLines: {
 		addonKey: string;
 		quantity: number;
@@ -281,7 +281,7 @@ interface SubscriptionCancelResponse {
 // ---------- Plan Restart Types ----------
 interface PlanRestartRequest {
 	planKey: string;
-	cadence: "monthly" | "yearly";
+	cadence: "monthly" | "yearly" | "annual";
 	successUrl: string;
 	cancelUrl: string;
 }
@@ -362,7 +362,7 @@ export interface iSubscription {
 	planKey: string;
 	planName: string;
 	price: number;
-	cadence: "monthly" | "yearly";
+	cadence: "monthly" | "yearly" | "annual";
 	status: "active" | "canceled" | "past_due";
 	renewsAt: string | null;
 	addons: {
