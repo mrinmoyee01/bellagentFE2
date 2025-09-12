@@ -20,6 +20,7 @@ import {
 	Button,
 	LinearProgress,
 	Divider,
+	CardActionArea,
 } from "@mui/material";
 import { Close, Search, CheckCircle, Info, Warning } from "@mui/icons-material";
 
@@ -72,20 +73,16 @@ const AgentsSelectionDialog: React.FC<AgentsSelectionDialogProps | any> = (props
 
 	// Optional helpers (do not change existing single-toggle logic)
 	const handleSelectAll = React.useCallback(() => {
-		// Ensure all become kept; call onToggleKeep only for those not currently kept
 		for (const a of filteredAgents) {
 			if (!keepAgentIds.has(a.id)) onToggleKeep(a.id);
 		}
 	}, [filteredAgents, keepAgentIds, onToggleKeep]);
 
 	const handleUnselectAll = React.useCallback(() => {
-		// Ensure all become unkept; call onToggleKeep only for those currently kept
 		for (const a of filteredAgents) {
 			if (keepAgentIds.has(a.id)) onToggleKeep(a.id);
 		}
 	}, [filteredAgents, keepAgentIds, onToggleKeep]);
-
-	// return <h2>Test </h2>
 
 	return (
 		<Dialog
@@ -206,10 +203,10 @@ const AgentsSelectionDialog: React.FC<AgentsSelectionDialogProps | any> = (props
 
 					<Stack direction="row" gap={1} sx={{ ml: "auto" }}>
 						<Button variant="outlined" size="small" onClick={handleSelectAll}>
-							Select all (shown)
+							Select all
 						</Button>
-						<Button variant="text" size="small" onClick={handleUnselectAll}>
-							Unselect all (shown)
+						<Button variant="outlined" size="small" onClick={handleUnselectAll}>
+							Unselect all
 						</Button>
 					</Stack>
 				</Box>
@@ -217,12 +214,7 @@ const AgentsSelectionDialog: React.FC<AgentsSelectionDialogProps | any> = (props
 				<Divider />
 
 				{/* Cards list */}
-				<Box
-					sx={{
-						p: 2,
-						pt: 2,
-					}}
-				>
+				<Box sx={{ p: 2, pt: 2 }}>
 					<Box
 						sx={{
 							display: "grid",
@@ -249,42 +241,62 @@ const AgentsSelectionDialog: React.FC<AgentsSelectionDialogProps | any> = (props
 										"&:hover": { boxShadow: 2 },
 									}}
 								>
-									<CardHeader
-										avatar={
-											<Avatar src={a.avatarUrl} alt={displayName}>
-												{initials}
-											</Avatar>
-										}
-										action={
-											<Checkbox
-												checked={checked}
-												onChange={() => onToggleKeep(a.id)}
-												color="primary"
-												inputProps={{ "aria-label": `Keep ${displayName}` }}
-											/>
-										}
-										title={
-											<Typography variant="subtitle1" fontWeight={600} noWrap title={displayName}>
-												{displayName}
-											</Typography>
-										}
-										subheader={
-											<Typography variant="caption" color="text.secondary" noWrap title={a.id}>
-												ID: {a.id}
-											</Typography>
-										}
-										sx={{ pb: 0.5 }}
-									/>
-									<CardContent sx={{ pt: 0.5 }}>
-										<Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
-											<Chip
-												size="small"
-												color={checked ? "success" : "default"}
-												variant={checked ? "filled" : "outlined"}
-												label={checked ? "Kept" : "Not kept"}
-											/>
-										</Stack>
-									</CardContent>
+									{/* Make entire card clickable to toggle selection */}
+									<CardActionArea
+										onClick={() => onToggleKeep(a.id)}
+										sx={{ borderRadius: 2, cursor: "pointer" }}
+									>
+										<CardHeader
+											avatar={
+												<Avatar src={a.avatarUrl} alt={displayName}>
+													{initials}
+												</Avatar>
+											}
+											action={
+												<Checkbox
+													checked={checked}
+													onChange={() => onToggleKeep(a.id)}
+													onClick={(e) => {
+														// Prevent bubbling to CardActionArea to avoid double toggle
+														e.stopPropagation();
+													}}
+													color="primary"
+													inputProps={{ "aria-label": `Keep ${displayName}` }}
+												/>
+											}
+											title={
+												<Typography
+													variant="subtitle1"
+													fontWeight={600}
+													noWrap
+													title={displayName}
+												>
+													{displayName}
+												</Typography>
+											}
+											subheader={
+												<Typography
+													variant="caption"
+													color="text.secondary"
+													noWrap
+													title={a.id}
+												>
+													ID: {a.id}
+												</Typography>
+											}
+											sx={{ pb: 0.5 }}
+										/>
+										<CardContent sx={{ pt: 0.5 }}>
+											<Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
+												<Chip
+													size="small"
+													color={checked ? "success" : "default"}
+													variant={checked ? "filled" : "outlined"}
+													label={checked ? "Kept" : "Not kept"}
+												/>
+											</Stack>
+										</CardContent>
+									</CardActionArea>
 								</Card>
 							);
 						})}
