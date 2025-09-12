@@ -39,7 +39,7 @@ type AgentsSelectionDialogProps = {
 	keepAgentIds: Set<string>;
 };
 
-const AgentsSelectionDialog: React.FC<AgentsSelectionDialogProps | any> = (props) => {
+const AgentsSelectionDialog: React.FC<AgentsSelectionDialogProps> = (props) => {
 	const {
 		agentsModalOpen,
 		setAgentsModalOpen,
@@ -55,10 +55,12 @@ const AgentsSelectionDialog: React.FC<AgentsSelectionDialogProps | any> = (props
 		keepAgentIds,
 	} = props;
 
-	// Early return (preserve original behavior)
-	if (!agentsModalOpen) return null;
+	// ------------------------------
+	// IMPORTANT: hooks must be called unconditionally (always in same order).
+	// So we declare hooks BEFORE any early return.
+	// ------------------------------
 
-	// Local UI state (non-breaking enhancement)
+	// Local UI state
 	const [query, setQuery] = React.useState<string>("");
 
 	// Derived values
@@ -67,22 +69,27 @@ const AgentsSelectionDialog: React.FC<AgentsSelectionDialogProps | any> = (props
 
 	const filteredAgents = React.useMemo(() => {
 		const q = query.trim().toLowerCase();
-		if (!q) return allAgents;
-		return allAgents.filter((a: any) => (a.name || a.id).toLowerCase().includes(q));
+		if (!q) return allAgents ?? [];
+		return (allAgents ?? []).filter((a: any) => ((a.name || a.id) + "").toLowerCase().includes(q));
 	}, [allAgents, query]);
 
-	// Optional helpers (do not change existing single-toggle logic)
+	// Bulk action handlers
 	const handleSelectAll = React.useCallback(() => {
+		// iterate filtered list and ensure each is kept
 		for (const a of filteredAgents) {
 			if (!keepAgentIds.has(a.id)) onToggleKeep(a.id);
 		}
 	}, [filteredAgents, keepAgentIds, onToggleKeep]);
 
 	const handleUnselectAll = React.useCallback(() => {
+		// iterate filtered list and ensure each is un-kept
 		for (const a of filteredAgents) {
 			if (keepAgentIds.has(a.id)) onToggleKeep(a.id);
 		}
 	}, [filteredAgents, keepAgentIds, onToggleKeep]);
+
+	// If modal is closed, don't mount UI (preserve previous behavior).
+	if (!agentsModalOpen) return null;
 
 	return (
 		<Dialog
@@ -174,7 +181,7 @@ const AgentsSelectionDialog: React.FC<AgentsSelectionDialogProps | any> = (props
 
 				<Divider />
 
-				{/* Toolbar: search + bulk actions (safe, optional) */}
+				{/* Toolbar: search + bulk actions */}
 				<Box
 					sx={{
 						px: 2,
