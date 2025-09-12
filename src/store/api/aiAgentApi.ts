@@ -4,7 +4,6 @@ import type {
 	iAiAgent,
 	iCreateAiAgentStepOneRequest,
 	iUpdatePersonaRequest,
-	iUpdateFinalStepRequest,
 	iUpdateAiAgentRequest,
 	iUpdateTemplateRequest,
 	iFlowRun,
@@ -117,22 +116,6 @@ export const aiAgentApi = apiSlice.injectEndpoints({
 				skipToast: true,
 			}),
 			transformResponse: (res: ApiResponse<{ id: string; templateId: string }>) => {
-				if (!res.success) throw new Error(res.message);
-				return res.data;
-			},
-			invalidatesTags: (_res, _err, { id }) => [{ type: "AiAgent" as const, id }],
-		}),
-
-		updateAiAgentFinal: builder.mutation<
-			{ id: string; isPublish: boolean },
-			{ id: string; changes: iUpdateFinalStepRequest }
-		>({
-			query: ({ id, changes }) => ({
-				url: API_AI_AGENT_PATHS.UPDATE_FINAL(id).path,
-				method: API_AI_AGENT_PATHS.UPDATE_FINAL(id).method,
-				body: changes,
-			}),
-			transformResponse: (res: ApiResponse<{ id: string; isPublish: boolean }>) => {
 				if (!res.success) throw new Error(res.message);
 				return res.data;
 			},
@@ -304,7 +287,6 @@ export const {
 	useCreateAiAgentStepOneMutation,
 	useUpdateAiAgentPersonaMutation,
 	useUpdateAiAgentTemplateMutation,
-	useUpdateAiAgentFinalMutation,
 	useUpdateAiAgentMutation,
 	useDeleteAiAgentMutation,
 	usePublishAiAgentMutation,
