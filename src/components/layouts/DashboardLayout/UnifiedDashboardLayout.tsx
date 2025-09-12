@@ -158,8 +158,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 				return menuItem.text === "Subscription Plans";
 			}
 
-			// If currentPlan is not yet resolved, hide only the Admin item.
-			if (!currentPlan) return menuItem.text !== "Admin";
+			// Do not gate by plan resolution; rely on permissions only.
 
 			// Exclude certain bottom-only items from the main menu
 			const excludedItems = ["Need Help", "Help Center", "Settings"];
@@ -167,10 +166,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 				return false;
 			}
 
-			// Show Admin menu only if current plan is 'business' (case-insensitive)
-			if (menuItem.text === "Admin") {
-				return String(currentPlan?.key ?? "").toLowerCase() === "business";
-			}
+			// Admin menu visibility is controlled by permissions, not plan.
 
 			// Filter by search query
 			if (searchQuery.trim() && !menuItem.text.toLowerCase().includes(searchQuery.toLowerCase())) {
@@ -205,9 +201,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 			}
 
 			// ❌ Hide Admin menu if current plan is business
-			if (currentPlan?.key === "business" && menuItem.text === "Admin") {
-				return false;
-			}
+			// No plan-based gating for Admin here
 
 			// Filter by search query
 			if (searchQuery.trim() && !menuItem.text.toLowerCase().includes(searchQuery.toLowerCase())) {
