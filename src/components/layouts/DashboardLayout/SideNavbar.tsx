@@ -13,57 +13,57 @@ import { usePermissions } from "@/hooks/usePermissions";
 
 /* // Menu Config
 const menuItems = [
-    {
-        label: "Dashboard",
-        path: "/dashboard/subscriber",
-        icon: "/images/icons/dashboard-icon.svg",
-        exact: true,
-    },
-    {
-        label: "My AI Agents",
-        path: "/dashboard/subscriber/ai-agents",
-        icon: "/images/icons/ai-agent-icon.svg",
-    },
-    {
-        label: "Agent Performance",
-        path: " ",
-        icon: "/images/icons/agent-performance-icon.svg",
-    },
-    {
-        label: "Template Management",
-        path: "/dashboard/subscriber/templates-management",
-        icon: "/images/icons/template-icon.svg",
-    },
-    {
-        label: "Roles",
-        path: "/dashboard/subscriber-roles",
-        icon: "/images/icons/pie-chart-icon.svg",
-    },
-    {
-        label: "Users",
-        path: "/dashboard/subscriber-users",
-        icon: "/images/icons/users-icon.svg",
-    },
-    {
-        label: "Blog",
-        path: "/dashboard/blog",
-        icon: "/images/icons/settings-icon.svg",
-    },
-    {
-        label: "FAQ",
-        path: "/dashboard/faq",
-        icon: "/images/icons/settings-icon.svg",
-    },
-    {
-        label: "Settings",
-        path: "/dashboard/settings",
-        icon: "/images/icons/settings-icon.svg",
-    },
-    {
-        label: "Need Help?",
-        path: "/dashboard/help-center",
-        icon: "/images/icons/settings-icon.svg",
-    },
+	{
+		label: "Dashboard",
+		path: "/dashboard/subscriber",
+		icon: "/images/icons/dashboard-icon.svg",
+		exact: true,
+	},
+	{
+		label: "My AI Agents",
+		path: "/dashboard/subscriber/ai-agents",
+		icon: "/images/icons/ai-agent-icon.svg",
+	},
+	{
+		label: "Agent Performance",
+		path: " ",
+		icon: "/images/icons/agent-performance-icon.svg",
+	},
+	{
+		label: "Template Management",
+		path: "/dashboard/subscriber/templates-management",
+		icon: "/images/icons/template-icon.svg",
+	},
+	{
+		label: "Roles",
+		path: "/dashboard/subscriber-roles",
+		icon: "/images/icons/pie-chart-icon.svg",
+	},
+	{
+		label: "Users",
+		path: "/dashboard/subscriber-users",
+		icon: "/images/icons/users-icon.svg",
+	},
+	{
+		label: "Blog",
+		path: "/dashboard/blog",
+		icon: "/images/icons/settings-icon.svg",
+	},
+	{
+		label: "FAQ",
+		path: "/dashboard/faq",
+		icon: "/images/icons/settings-icon.svg",
+	},
+	{
+		label: "Settings",
+		path: "/dashboard/settings",
+		icon: "/images/icons/settings-icon.svg",
+	},
+	{
+		label: "Need Help?",
+		path: "/dashboard/help-center",
+		icon: "/images/icons/settings-icon.svg",
+	},
 ]; */
 
 const SideNavbar = () => {
@@ -106,7 +106,6 @@ const SideNavbar = () => {
 
 	const handlePurchaseCredits = () => {
 		if (selectedCreditPack) {
-			console.log("Purchasing credit pack:", selectedCreditPack);
 			setPurchaseDialogOpen(false);
 			setSelectedCreditPack(null);
 		}
@@ -114,7 +113,6 @@ const SideNavbar = () => {
 
 	const handleGrantCredits = () => {
 		if (grantAmount && grantReason) {
-			console.log("Granting credits:", { amount: grantAmount, reason: grantReason });
 			setGrantDialogOpen(false);
 			setGrantAmount("");
 			setGrantReason("");

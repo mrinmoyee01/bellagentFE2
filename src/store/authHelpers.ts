@@ -25,8 +25,6 @@ export const performLogout = async (
 		if (navigate) {
 			navigate("/auth/login", { replace: true });
 		}
-
-		console.log("Logout completed successfully");
 	} catch (error) {
 		console.error("Error during logout:", error);
 		// Still dispatch logout even if cookie clearing fails

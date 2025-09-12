@@ -56,7 +56,6 @@ export const UnifiedDashboardOutlet = () => {
 			if (success && apiUser) {
 				// CRITICAL: Check if subscriber needs profile completion BEFORE setting as ready
 				if (apiUser.role === "subscriber" && apiUser.hasProfile === false) {
-					console.log("UnifiedDashboardOutlet - Subscriber needs profile completion, redirecting...");
 					redirectingRef.current = true;
 					const currentParams = searchParams.toString();
 					const completeProfileUrl = currentParams

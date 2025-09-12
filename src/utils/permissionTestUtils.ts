@@ -204,7 +204,6 @@ export const permissionTestScenarios = [
 // Function to log test results
 export function logPermissionTest(user: TestUser, testResults: any) {
 	console.group(`🔒 Permission Test for ${user.email}`);
-	console.log("User role:", user.role);
 	console.log(
 		"Permissions:",
 		user.roleWithPermission.permissions.map((p) => p.slug)

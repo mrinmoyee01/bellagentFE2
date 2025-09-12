@@ -35,8 +35,6 @@ export default function CheckoutSuccessPage() {
 
 				// Clear intentId from localStorage and URL only after we've confirmed subscription status
 				clearStoredIntentParams();
-
-				console.log("CheckoutSuccessPage - Subscription status checked and intentId cleared");
 			} catch (error) {
 				console.error("CheckoutSuccessPage - Error checking subscription status:", error);
 				// Clear intentId even on error to prevent infinite loops

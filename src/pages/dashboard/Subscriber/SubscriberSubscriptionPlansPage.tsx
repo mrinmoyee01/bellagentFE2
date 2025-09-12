@@ -191,9 +191,7 @@ const Subscription = () => {
 	} = useGetCreditsQuery(undefined, {
 		skip: isLoadingMe || !!meError || !meData,
 	});
-	// const [selectedTemplates, setSelectedTemplates] = React.useState<string[]>([]);
-	const [showTrialConfirm, setShowTrialConfirm] = React.useState(false);
-	console.log(showTrialConfirm, setShowTrialConfirm);
+
 	const {
 		data: addonsCatalog,
 		isLoading: isLoadingAddons,
@@ -552,8 +550,6 @@ const Subscription = () => {
 	const handlePlanChange = React.useCallback(
 		async (targetPlanKey: string, cadence: "monthly" | "yearly" | "annual" = "monthly") => {
 			try {
-				console.log("handlePlanChange called with:", { targetPlanKey, cadence }); // Debug log
-
 				const currentPlan = getCurrentPlan();
 				const targetPlan = getTargetPlan(targetPlanKey);
 
@@ -595,12 +591,6 @@ const Subscription = () => {
 				// Existing flow for upgrade/downgrade/reactivate
 				const changeType = getPlanChangeType(currentPlan, targetPlan);
 
-				console.log("Plan change details:", {
-					currentPlan: currentPlan?.key,
-					targetPlan: targetPlan?.key,
-					changeType,
-				}); // Debug log
-
 				if (changeType === "same") {
 					showNotificationModal({
 						title: "Same Plan",
@@ -619,8 +609,6 @@ const Subscription = () => {
 
 				// For upgrades or downgrades, check if target plan has unlimited templates
 				if (changeType === "upgrade" || changeType === "downgrade") {
-					console.log("Opening template modal for:", changeType); // Debug log
-
 					// Check if target plan has unlimited templates (defaultTemplateLimit is null)
 					if (targetPlan?.defaultTemplateLimit === null) {
 						// Skip template modal for unlimited template plans, go directly to addons
@@ -639,8 +627,6 @@ const Subscription = () => {
 
 					setTemplateStates(initialStates);
 					setTemplateModalOpen(true);
-
-					console.log("Template modal should be open now, templateModalOpen state set to true"); // Debug log
 				} else {
 					// For reactivation, proceed directly
 					const actionText = "Reactivate";
@@ -681,14 +667,11 @@ const Subscription = () => {
 			// Find the target plan
 			const targetPlan = plansCatalog.find((plan) => plan.key === upgradeParam);
 			if (targetPlan) {
-				console.log("Auto-triggering upgrade flow for:", upgradeParam); // Debug log
-
 				// Clear the URL parameter
 				setSearchParams(new URLSearchParams());
 
 				// Trigger the upgrade flow
 				setTimeout(() => {
-					console.log("Calling handlePlanChange for:", upgradeParam); // Debug log
 					const apiCadence = billingCadence === "yearly" ? "annual" : billingCadence;
 					handlePlanChange(upgradeParam, apiCadence);
 				}, 500); // Small delay to ensure page is loaded
@@ -1014,7 +997,6 @@ const Subscription = () => {
 				password, // from state
 				dryRun: true, // warning for  delete
 			}).unwrap();
-			console.log(res);
 			setIsDelete(false);
 			if (res.success && res.data?.wouldDelete) {
 				setDeleteInfo(res.data.wouldDelete);

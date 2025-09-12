@@ -2,7 +2,7 @@ import React, { useState, useRef } from "react";
 import { Upload, X, Image as ImageIcon, AlertCircle } from "lucide-react";
 import { Box, Button, Typography, Paper, Alert, CircularProgress, IconButton } from "@mui/material";
 
-import { resizeImage, getImageDimensions, formatFileSize } from "@/utils/imageUtils";
+import { resizeImage, getImageDimensions } from "@/utils/imageUtils";
 
 interface ImageUploaderProps {
 	label: string;
@@ -67,10 +67,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
 
 			if (autoResize) {
 				// Get original dimensions for reference
-				const dimensions = await getImageDimensions(file);
-				console.log(
-					`Original image dimensions: ${dimensions.width}x${dimensions.height} (${formatFileSize(file.size)})`
-				);
+				await getImageDimensions(file);
 
 				// Resize and compress the image
 				result = await resizeImage(file, {
@@ -79,8 +76,6 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
 					quality,
 					format: file.type.includes("png") ? "png" : "jpeg",
 				});
-
-				console.log("Image optimized successfully");
 			} else {
 				// Convert file to base64 data URL without resizing
 				const reader = new FileReader();

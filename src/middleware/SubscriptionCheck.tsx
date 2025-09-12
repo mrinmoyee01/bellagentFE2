@@ -49,7 +49,6 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 		const handleSubscriptionCheck = async () => {
 			// Skip if we're on billing pages to avoid infinite loops after Stripe redirect
 			if (isOnBillingPage) {
-				console.log("SubscriptionCheck - On billing page, skipping subscription check");
 				return;
 			}
 
@@ -58,8 +57,6 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 
 			// Only proceed if we have subscription data and haven't called checkout yet
 			if (!subscriptionData || hasCalledCheckout) return;
-
-			console.log("SubscriptionCheck - Subscription data:", subscriptionData);
 
 			// If subscription is null, redirect to subscription plans page (after profile completion)
 			if (subscriptionData.subscription === null) {
@@ -85,10 +82,6 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 
 						// Redirect to Stripe checkout URL if available
 						if (checkoutResponse?.stripeCheckoutSessionUrl) {
-							console.log(
-								"SubscriptionCheck - Redirecting to Stripe checkout:",
-								checkoutResponse.stripeCheckoutSessionUrl
-							);
 							window.location.href = checkoutResponse.stripeCheckoutSessionUrl;
 						}
 					} else {

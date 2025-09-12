@@ -705,7 +705,6 @@ export default function CompleteProfileWizard() {
 		if (!meLoading && !meError && meData?.success && meData.data) {
 			const userData = meData.data;
 			if (userData.hasProfile) {
-				console.log("CompleteProfilePage - hasProfile is true, redirecting to dashboard");
 				// Preserve intentId and other parameters when redirecting
 				const currentParams = searchParams.toString();
 				const dashboardUrl = currentParams
@@ -719,12 +718,6 @@ export default function CompleteProfileWizard() {
 
 	// Check if profile is already complete - if so, redirect to dashboard
 	useEffect(() => {
-		console.log("CompleteProfilePage - Profile check:", {
-			isLoading,
-			profileResponse,
-			pathname: window.location.pathname,
-		});
-
 		if (!isLoading && profileResponse) {
 			// If profile API returned success with complete data, redirect to dashboard
 			if (profileResponse.success === true && profileResponse.data) {
@@ -732,7 +725,6 @@ export default function CompleteProfileWizard() {
 				const isProfileComplete = profile.aiTask && profile.industry && profile.jobCategory && profile.jobRole;
 
 				if (isProfileComplete) {
-					console.log("CompleteProfilePage - Profile is complete, redirecting to dashboard");
 					// Preserve intentId and other parameters when redirecting
 					const currentParams = searchParams.toString();
 					const dashboardUrl = currentParams
@@ -741,12 +733,10 @@ export default function CompleteProfileWizard() {
 					navigate(dashboardUrl, { replace: true });
 					return;
 				}
-				console.log("CompleteProfilePage - Profile incomplete, staying on page");
 			}
 
 			// If profile not found, stay on page to complete it
 			if (profileResponse.success === false) {
-				console.log("CompleteProfilePage - Profile not found, staying on page to complete");
 			}
 		}
 	}, [profileResponse, isLoading, navigate]);

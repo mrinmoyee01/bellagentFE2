@@ -39,8 +39,6 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
 	const [showPassword, setShowPassword] = useState(false);
 	const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-	console.log(isLoading);
-
 	const [errors, setErrors] = useState({
 		fullName: "",
 		email: "",

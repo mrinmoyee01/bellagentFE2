@@ -61,36 +61,25 @@ const RegisterWizard = () => {
 
 	const handlerOnSubmit = async () => {
 		try {
-			console.log("Starting registration process...");
 			const ok = await trigger(["fullName", "email", "password"]);
 			if (!ok) {
-				console.log("Form validation failed");
 				return;
 			}
 			const { fullName, email, password } = getValues();
-			console.log("Form validated, calling API...");
-			const result = await registerUser({ fullName, email, password }).unwrap();
-			console.log("Registration successful:", result);
-			console.log("Navigating to login page...");
+			await registerUser({ fullName, email, password }).unwrap();
 
 			// Build login path with stored parameters (intentId stays in localStorage for email verification)
 			const loginPath = buildUrlWithStoredParams(pagePaths.auth.login);
 
-			console.log("Login path with stored params:", loginPath);
-
 			// Try multiple approaches to ensure redirect works
 			try {
 				navigate(loginPath);
-				console.log("React Router navigation completed");
 			} catch (navError) {
 				console.error("React Router navigation failed:", navError);
 				// Fallback to window.location
 				window.location.href = loginPath;
-				console.log("Window location redirect completed");
 			}
-		} catch (error) {
-			console.log("Registration error:", error);
-		}
+		} catch (error) {}
 	};
 
 	const handleGoogleLogin = async () => {

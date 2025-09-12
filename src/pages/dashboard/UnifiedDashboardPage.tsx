@@ -110,10 +110,8 @@ const UnifiedDashboardPage = () => {
 					successUrl: getDashboardBillingSuccessUrl(),
 					cancelUrl: getDashboardBillingCancelUrl(),
 				};
-				console.log("Dashboard: Calling checkout resolve with payload:", payload);
 
 				const response = await checkoutResolve(payload).unwrap();
-				console.log("Dashboard: Checkout resolve response:", response);
 
 				// Clear stored intentId after successful resolve
 				clearStoredIntentParams();

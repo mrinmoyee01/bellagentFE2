@@ -137,7 +137,6 @@ const SubscriberRolesPage = () => {
 				// For update: never send slug (and for immutable roles you should already be
 				// skipping name/description at the modal level)
 				const { slug, ...updatePayload } = payload;
-				console.log(slug);
 				await updateRole({ id: String(roleData.id), changes: updatePayload }).unwrap();
 			} else {
 				await createRole(payload).unwrap();

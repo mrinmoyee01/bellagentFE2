@@ -133,8 +133,7 @@ export const DagEngineCore = ({ nodes, setNodes, onNodesChange, channelOptions, 
 		(event: any, connectionState: any) => {
 			if (!connectionState.isValid) return;
 			const { clientX, clientY } = "changedTouches" in event ? event.changedTouches[0] : event;
-			const position = screenToFlowPosition({ x: clientX, y: clientY });
-			console.log("Suggested new node position:", position);
+			screenToFlowPosition({ x: clientX, y: clientY });
 			// Here you can trigger modal or new node logic
 		},
 		[screenToFlowPosition]

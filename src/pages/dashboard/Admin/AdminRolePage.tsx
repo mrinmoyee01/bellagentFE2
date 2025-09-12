@@ -100,7 +100,6 @@ const RolePage = () => {
 			if (roleData.id) {
 				const { slug, ...updatePayload } = payload;
 				await updateRole({ id: String(roleData.id), changes: updatePayload }).unwrap();
-				console.log(slug);
 			} else {
 				await createRole(payload).unwrap();
 			}
@@ -139,12 +138,10 @@ const RolePage = () => {
 	};
 
 	const handleDeleteClick = () => {
-		console.log("menuRole ==============>>>>>>>  ", menuRole);
 		setConfirmDeleteOpen(true);
 	};
 
 	const handleConfirmDelete = async () => {
-		console.log("menuRole 222222222  ==============>>>>>>>  ", menuRole);
 		if (!menuRole?.id) return;
 		try {
 			await deleteRole(String(menuRole.id)).unwrap();
