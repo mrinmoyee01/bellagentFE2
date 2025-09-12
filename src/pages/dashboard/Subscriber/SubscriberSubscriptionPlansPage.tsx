@@ -399,98 +399,81 @@ const Subscription = () => {
 
 	// Handle addon purchase
 	const handlePurchaseAddons = async () => {
-		// Check if we're in upgrade flow
-		if (upgradeFlowStep === "addons" && currentPlanChange) {
-			// Finalize the upgrade with selected addons and templates
-			const { targetPlanKey, cadence, changeType } = currentPlanChange;
-			const targetPlan = getTargetPlan(targetPlanKey);
-			const planName = targetPlan?.name || targetPlanKey;
+		// In plan-change flow: build next steps, then Agents -> Confirmation
+		if (upgradeFlowStep) {
+			const { targetPlanKey, cadence, changeType } = currentPlanChange || {};
+			if (!targetPlanKey || !cadence || !changeType) return;
 
 			const addonLines = (Object.entries(selectedAddons) as [string, AddonSelection][])
 				.filter(([, addon]) => addon.selected && addon.quantity > 0)
-				.map(([addonKey, addon]) => ({
-					addonKey,
-					quantity: addon.quantity,
-				}));
-
-			let message = `Are you sure you want to update your plan to ${planName}?`;
-			const addedTemplatesCount = Object.values(templateStates).filter((state) => state === "ADD").length;
-			if (addedTemplatesCount > 0) {
-				message += ` (${addedTemplatesCount} Template${addedTemplatesCount > 1 ? "s" : ""})`;
-			}
-			if (addonLines.length > 0) {
-				message += ` (${addonLines.length} Addon${addonLines.length > 1 ? "s" : ""})`;
-			}
+				.map(([addonKey, addon]) => ({ addonKey, quantity: addon.quantity }));
 
 			setAddonsModalOpen(false);
 			setUpgradeFlowStep(null);
 
-			showConfirmModal({
-				title: "Confirm Plan Update",
-				message,
-				confirmText: "Update Plan",
-				type: "info",
-				onConfirm: async () => {
-					// Check if this is a first-time subscriber with null subscription
-					if (user?.role === "subscriber" && currentSubscription?.subscription === null) {
-						// Use intent/resolve flow for first-time subscribers
+			// First-time checkout (no subscription): go straight to final confirmation (no agents step)
+			if (user?.role === "subscriber" && currentSubscription?.subscription === null) {
+				const planName = getTargetPlan(targetPlanKey)?.name || targetPlanKey;
+				let message = `Are you sure you want to update your plan to ${planName}?`;
+				const addedTemplatesCount = Object.values(templateStates).filter((s) => s === "ADD").length;
+				if (addedTemplatesCount > 0) {
+					message += ` (${addedTemplatesCount} Template${addedTemplatesCount > 1 ? "s" : ""})`;
+				}
+				if (addonLines.length > 0) {
+					message += ` (${addonLines.length} Addon${addonLines.length > 1 ? "s" : ""})`;
+				}
+				showConfirmModal({
+					title: "Confirm Plan Update",
+					message,
+					confirmText: "Proceed to Checkout",
+					type: "info",
+					onConfirm: async () => {
 						try {
 							const successUrl = getDashboardBillingSuccessUrl();
 							const cancelUrl = getDashboardBillingCancelUrl();
-
-							// Convert templates to preselectedTemplateIds
-							const selectedTemplates = Object.entries(templateStates).filter(
-								([, state]) => state === "ADD"
-							);
-
-							// Create intent payload with plan, cadence, and templates
-							const intentPayload: any = {
-								planKey: targetPlanKey,
-								cadence: cadence,
-								successUrl,
-								cancelUrl,
-							};
-
-							// Include templates if any are selected
+							const selectedTemplates = Object.entries(templateStates).filter(([, s]) => s === "ADD");
+							const intentPayload: any = { planKey: targetPlanKey, cadence, successUrl, cancelUrl };
 							if (selectedTemplates.length > 0) {
 								intentPayload.preselectedTemplateIds = selectedTemplates.map(
 									([templateId]) => templateId
 								);
 							}
-
-							// Create checkout intent
-							const intentResponse = await checkoutIntent(intentPayload).unwrap();
-							const { intentId } = intentResponse;
-
-							// Resolve checkout with intent ID and URLs
-							const resolveResponse = await checkoutResolve({
-								intentId,
-								successUrl,
-								cancelUrl,
-							}).unwrap();
-
-							// Redirect to Stripe checkout
+							const { intentId } = await checkoutIntent(intentPayload).unwrap();
+							const resolveResponse = await checkoutResolve({ intentId, successUrl, cancelUrl }).unwrap();
 							if (resolveResponse?.stripeCheckoutSessionUrl) {
 								window.location.href = resolveResponse.stripeCheckoutSessionUrl;
-								return;
 							}
 						} catch (error) {
 							console.error("Failed to process first-time checkout:", error);
 							toast.error("Failed to process checkout. Please try again.");
-							return;
 						}
-					} else {
-						// Use change plan API for existing subscribers
-						if (typeof mustRunAgentsStep === "function" && mustRunAgentsStep()) {
-							// openAgentsSelection expects the same payload we would pass to performPlanChangeWithAddons
-							openAgentsSelection?.({ targetPlanKey, cadence, changeType, addonLines });
-						} else {
-							// proceed directly if agents step not required
-							performPlanChangeWithAddons(targetPlanKey, cadence, changeType, addonLines);
-						}
-					}
-				},
-			});
+					},
+				});
+				return;
+			}
+
+			// Existing subscription: if agent pruning needed, open Agents step first; else show final confirmation directly
+			const planChange = { targetPlanKey, cadence, changeType, addonLines };
+			if (mustRunAgentsStep()) {
+				openAgentsSelection(planChange);
+			} else {
+				const planName = getTargetPlan(targetPlanKey)?.name || targetPlanKey;
+				let message = `Are you sure you want to update your plan to ${planName}?`;
+				const addedTemplatesCount = Object.values(templateStates).filter((s) => s === "ADD").length;
+				if (addedTemplatesCount > 0) {
+					message += ` (${addedTemplatesCount} Template${addedTemplatesCount > 1 ? "s" : ""})`;
+				}
+				if (addonLines.length > 0) {
+					message += ` (${addonLines.length} Addon${addonLines.length > 1 ? "s" : ""})`;
+				}
+				showConfirmModal({
+					title: "Confirm Plan Update",
+					message,
+					confirmText: "Update Plan",
+					type: "info",
+					onConfirm: () => performPlanChangeWithAddons(targetPlanKey, cadence, changeType, addonLines),
+				});
+			}
 			return;
 		}
 
@@ -942,10 +925,30 @@ const Subscription = () => {
 			if (toDelete.length > 0) {
 				await softDeleteAgents({ ids: toDelete }).unwrap();
 			}
+			// Close agents step, then show final confirmation
 			setAgentsModalOpen(false);
 			setUpgradeFlowStep(null);
+
 			const { targetPlanKey, cadence, changeType, addonLines } = pendingPlanChange;
-			await performPlanChangeWithAddons(targetPlanKey, cadence, changeType, addonLines);
+			const planName = getPlanByKey(targetPlanKey)?.name || targetPlanKey;
+			let message = `Are you sure you want to update your plan to ${planName}?`;
+			const addedTemplatesCount = Object.values(templateStates).filter((s) => s === "ADD").length;
+			if (addedTemplatesCount > 0) {
+				message += ` (${addedTemplatesCount} Template${addedTemplatesCount > 1 ? "s" : ""})`;
+			}
+			if (addonLines.length > 0) {
+				message += ` (${addonLines.length} Addon${addonLines.length > 1 ? "s" : ""})`;
+			}
+
+			showConfirmModal({
+				title: "Confirm Plan Update",
+				message,
+				confirmText: "Update Plan",
+				type: "info",
+				onConfirm: async () => {
+					await performPlanChangeWithAddons(targetPlanKey, cadence, changeType, addonLines);
+				},
+			});
 		} catch (err) {
 			console.error("Soft delete failed", err);
 			showNotificationModal({
