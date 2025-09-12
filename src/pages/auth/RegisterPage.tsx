@@ -79,7 +79,9 @@ const RegisterWizard = () => {
 				// Fallback to window.location
 				window.location.href = loginPath;
 			}
-		} catch (error) {}
+		} catch (err: any) {
+			console.log(err);
+		}
 	};
 
 	const handleGoogleLogin = async () => {

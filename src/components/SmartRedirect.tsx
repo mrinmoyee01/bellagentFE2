@@ -1,5 +1,6 @@
 import React from "react";
 import { Navigate, useSearchParams } from "react-router-dom";
+
 import { useGetMeQuery } from "@/store/api/authApi";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
 
