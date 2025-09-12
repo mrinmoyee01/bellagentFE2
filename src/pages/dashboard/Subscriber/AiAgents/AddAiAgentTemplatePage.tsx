@@ -1,18 +1,27 @@
 import { useNavigate } from "react-router-dom";
-import { Fragment } from "react/jsx-runtime";
 import { toast } from "react-toastify";
 
 import SectionLazyLoader from "@/components/SectionLazyLoader";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetTemplatesQuery } from "@/store/api/templateApi";
+import { useGetSelectedTemplatesQuery } from "@/store/api/subscriptionApi";
 import type { iTemplate } from "@/types/templateTypes";
 import BackButton from "@/components/ui/BackButton";
 import { useAgentCreationAllowance } from "@/hooks/useAgentCreationAllowance";
+import { Fragment } from "react/jsx-runtime";
 
 const AddAiAgentTemplatePage = () => {
 	const navigate = useNavigate();
-	const { data: templates, isLoading } = useGetTemplatesQuery();
+	const { data: templates, isLoading: isLoadingAll } = useGetTemplatesQuery(); // all templates
+	const { data: selectedTemplatesData, isLoading: isLoadingSelected } = useGetSelectedTemplatesQuery();
+
 	const { canCreate, used, limit, loading } = useAgentCreationAllowance();
+
+	// Build a Set of selected template IDs for O(1) lookup
+	const selectedIds = new Set(selectedTemplatesData?.templates?.map((t) => t.id) ?? []);
+
+	// Filter only selected templates
+	const visibleTemplates: iTemplate[] = (templates ?? []).filter((t) => selectedIds.has(t.id));
 
 	const handleSelectTemplate = (template: iTemplate) => {
 		if (loading) return;
@@ -20,17 +29,38 @@ const AddAiAgentTemplatePage = () => {
 			toast.warning(`Agent limit reached (${used}/${limit}). Please upgrade your subscription plan.`);
 			return;
 		}
-		const templateId = template.id;
-		navigate(pagePaths.aiAgent.initialization(templateId));
+		navigate(pagePaths.aiAgent.initialization(template.id));
 	};
 
-	if (isLoading)
+	// Combine loaders
+	if (isLoadingAll || isLoadingSelected) {
 		return (
 			<div className="min-h-[400px] flex items-center justify-center">
 				<SectionLazyLoader />
 			</div>
 		);
+	}
 
+	// Empty-state if no selected templates
+	if (!visibleTemplates.length) {
+		return (
+			<>
+				<div className="flex items-center gap-3 border-b-1 border-b-gray-200 dark:border-b-gray-700 pb-5">
+					<div className="relative pl-9.5">
+						<BackButton />
+						<h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">
+							Start creating AI Agents
+						</h2>
+					</div>
+				</div>
+				<div className="min-h-[300px] flex items-center justify-center text-gray-600 dark:text-gray-400">
+					No templates selected in your plan. Please select templates from Subscription.
+				</div>
+			</>
+		);
+	}
+
+	// ↓↓↓ where you rendered all templates earlier, render `visibleTemplates` instead of `templates`
 	return (
 		<>
 			<div className="flex items-center gap-3 border-b-1 border-b-gray-200 dark:border-b-gray-700 pb-5">
@@ -102,8 +132,8 @@ const AddAiAgentTemplatePage = () => {
 
 			<div className="pt-8">
 				<div className="flex flex-wrap -mx-1.25 -my-4">
-					{templates &&
-						templates?.map((t) => (
+					{visibleTemplates &&
+						visibleTemplates?.map((t) => (
 							<Fragment key={t.id}>
 								<div className="flex flex-col w-full sm:w-1/2 xl:w-1/3 px-1.25 py-4">
 									<div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-4 lg:p-5">
