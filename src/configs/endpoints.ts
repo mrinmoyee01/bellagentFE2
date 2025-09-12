@@ -43,14 +43,6 @@ export const API_MASTER_DATA_PATHS = {
 		DELETE: (id: string) => ({ path: `/master-data/industries/${id}`, method: "DELETE" }),
 	},
 
-	CONNECTOR_CHANNELS: {
-		GET_ALL: { path: "/template-engine/template-apps", method: "GET" },
-		CREATE: { path: "/template-engine/template-apps", method: "POST" },
-		GET_ONE: (id: string) => ({ path: `/template-engine/template-apps/${id}`, method: "GET" }),
-		UPDATE: (id: string) => ({ path: `/template-engine/template-apps/${id}`, method: "PATCH" }),
-		DELETE: (id: string) => ({ path: `/template-engine/template-apps/${id}`, method: "DELETE" }),
-	},
-
 	TEMPLATE_QUESTIONS: {
 		CREATE: { path: "/template-engine/template-questions", method: "POST" },
 		GET_ALL: { path: "/template-engine/template-questions", method: "GET" },
@@ -143,19 +135,6 @@ export const API_TEMPLATE_PATHS = {
 	UPDATE: (id: string) => ({ path: `/template-engine/templates/${id}`, method: "PATCH" }),
 	DELETE: (id: string) => ({ path: `/template-engine/templates/${id}`, method: "DELETE" }),
 	AGENT_USAGE: { path: "/template-engine/templates/agent-usage", method: "GET" },
-} as const;
-
-export const API_CONNECTOR_CHANNELS = {
-	GET_ALL: { path: "/template-engine/template-apps", method: "GET" },
-	CREATE: { path: "/template-engine/template-apps", method: "POST" },
-	GET_ONE: (id: string) => ({ path: `/template-engine/template-apps/${id}`, method: "GET" }),
-	UPDATE: (id: string) => ({ path: `/template-engine/template-apps/${id}`, method: "PATCH" }),
-	DELETE: (id: string) => ({ path: `/template-engine/template-apps/${id}`, method: "DELETE" }),
-
-	BY_TEMPLATE: (templateId: string) => ({
-		path: `/template-engine/template-apps/by-template/${templateId}`,
-		method: "GET",
-	}),
 } as const;
 
 export const API_INTEGRATION_APP_PATHS = {
