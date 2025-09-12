@@ -27,6 +27,8 @@ interface CheckoutResolveResponse {
 }
 
 interface CheckoutIntentRequest {
+	planKey?: string;
+	cadence?: "monthly" | "yearly" | "annual";
 	templateIntents?: {
 		templateId: string;
 		intent: "ADD";

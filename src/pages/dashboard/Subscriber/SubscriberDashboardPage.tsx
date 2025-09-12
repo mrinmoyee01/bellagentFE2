@@ -16,6 +16,7 @@ import {
 } from "@mui/material";
 import { UserCircle, RefreshCw, Link } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
@@ -32,9 +33,11 @@ import {
 import { useGetCurrentSubscriptionQuery, useGetPlansCatalogQuery } from "@/store/api/subscriptionApi";
 import SearchInput from "@/components/ui/SearchInput";
 import { pagePaths } from "@/configs/pagePaths";
+import type { RootState } from "@/store/store";
 
 const SubscriberDashboardPage = () => {
 	const navigate = useNavigate();
+	const user = useSelector((state: RootState) => state.auth.user);
 
 	const [menuAnchor, setMenuAnchor] = React.useState<HTMLElement | null>(null);
 	const [selectedAgentId, setSelectedAgentId] = React.useState<string | null>(null);
@@ -227,13 +230,15 @@ const SubscriberDashboardPage = () => {
 
 	return (
 		<>
-			{/* Page Header */}
-			<div className="space-y-1">
-				<h1 className="text-2xl font-semibold text-foreground tracking-tight">Welcome to Bellagent</h1>
-				{/* <p className="text-sm text-muted-foreground">
-                    Your no-code AI workspace to build and deploy intelligent agents effortlessly.
-                </p> */}
-			</div>
+			{/* Page Header - conditionally hide "Welcome to Bellagent" for subscribers with null subscription */}
+			{!(user?.role === "subscriber" && currentSubscription?.subscription === null) && (
+				<div className="space-y-1">
+					<h1 className="text-2xl font-semibold text-foreground tracking-tight">Welcome to Bellagent</h1>
+					{/* <p className="text-sm text-muted-foreground">
+						Your no-code AI workspace to build and deploy intelligent agents effortlessly.
+					</p> */}
+				</div>
+			)}
 
 			{/* Dashboard Content Placeholder */}
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 hidden">

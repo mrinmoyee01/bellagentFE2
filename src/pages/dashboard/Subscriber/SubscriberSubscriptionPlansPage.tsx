@@ -153,7 +153,6 @@ const Subscription = () => {
 	// Initial selection flags
 	const [isInitialSelection, setIsInitialSelection] = React.useState(false);
 	const [isTrialFlow, setIsTrialFlow] = React.useState(false);
-	const [hasShownAutoModal, setHasShownAutoModal] = React.useState(false);
 
 	// Delete Account state
 
@@ -431,14 +430,64 @@ const Subscription = () => {
 				message,
 				confirmText: "Update Plan",
 				type: "info",
-				onConfirm: () => {
-					// NEW: if agent limit will be exceeded, run agents selection step first
-					if (typeof mustRunAgentsStep === "function" && mustRunAgentsStep()) {
-						// openAgentsSelection expects the same payload we would pass to performPlanChangeWithAddons
-						openAgentsSelection?.({ targetPlanKey, cadence, changeType, addonLines });
+				onConfirm: async () => {
+					// Check if this is a first-time subscriber with null subscription
+					if (user?.role === "subscriber" && currentSubscription?.subscription === null) {
+						// Use intent/resolve flow for first-time subscribers
+						try {
+							const successUrl = getDashboardBillingSuccessUrl();
+							const cancelUrl = getDashboardBillingCancelUrl();
+
+							// Convert templates to preselectedTemplateIds
+							const selectedTemplates = Object.entries(templateStates).filter(
+								([, state]) => state === "ADD"
+							);
+
+							// Create intent payload with plan, cadence, and templates
+							const intentPayload: any = {
+								planKey: targetPlanKey,
+								cadence: cadence,
+								successUrl,
+								cancelUrl,
+							};
+
+							// Include templates if any are selected
+							if (selectedTemplates.length > 0) {
+								intentPayload.preselectedTemplateIds = selectedTemplates.map(
+									([templateId]) => templateId
+								);
+							}
+
+							// Create checkout intent
+							const intentResponse = await checkoutIntent(intentPayload).unwrap();
+							const { intentId } = intentResponse;
+
+							// Resolve checkout with intent ID and URLs
+							const resolveResponse = await checkoutResolve({
+								intentId,
+								successUrl,
+								cancelUrl,
+							}).unwrap();
+
+							// Redirect to Stripe checkout
+							if (resolveResponse?.stripeCheckoutSessionUrl) {
+								window.location.href = resolveResponse.stripeCheckoutSessionUrl;
+								return;
+							}
+						} catch (error) {
+							console.error("Failed to process first-time checkout:", error);
+							toast.error("Failed to process checkout. Please try again.");
+							return;
+						}
 					} else {
-						// proceed directly if agents step not required
-						performPlanChangeWithAddons(targetPlanKey, cadence, changeType, addonLines);
+						// Use change plan API for existing subscribers
+						if (typeof mustRunAgentsStep === "function" && mustRunAgentsStep()) {
+							// openAgentsSelection expects the same payload we would pass to performPlanChangeWithAddons
+							openAgentsSelection?.({ targetPlanKey, cadence, changeType, addonLines });
+						} else {
+							// proceed directly if agents step not required
+							performPlanChangeWithAddons(targetPlanKey, cadence, changeType, addonLines);
+						}
 					}
 				},
 			});
@@ -528,22 +577,32 @@ const Subscription = () => {
 				// If the user has no current subscription yet, treat this as initial selection
 				if (!currentSubscription?.subscription) {
 					setIsInitialSelection(true);
-					// For trial-eligible plans, show a friendly trial message before proceeding
+					setCurrentPlanChange({ targetPlanKey, cadence, changeType: "upgrade" });
+
+					// Check if plan has unlimited templates (defaultTemplateLimit is null)
+					if (targetPlan?.defaultTemplateLimit === null) {
+						// Skip template modal for unlimited template plans, go directly to addons
+						setIsTrialFlow(targetPlan?.trialFirstForFirstTime || false);
+						setUpgradeFlowStep("addons");
+						setAddonsModalOpen(true);
+						return;
+					}
+
+					// For plans with template limits, show template selection
+					// Check if plan supports trial for first time users
 					if (targetPlan?.trialFirstForFirstTime) {
 						showConfirmModal({
-							title: "Free Trial",
+							title: "Free Trial Available",
 							message: "Enjoy 7 days trial. After that your plan will start",
 							confirmText: "Continue",
 							type: "info",
 							onConfirm: () => {
-								setCurrentPlanChange({ targetPlanKey, cadence, changeType: "upgrade" });
 								setIsTrialFlow(true);
 								setTemplateModalOpen(true);
 							},
 						});
 					} else {
-						// Non-trial initial selection: go straight to template selection
-						setCurrentPlanChange({ targetPlanKey, cadence, changeType: "upgrade" });
+						// Non-trial initial selection: user must buy the plan for the first time
 						setIsTrialFlow(false);
 						setTemplateModalOpen(true);
 					}
@@ -575,9 +634,17 @@ const Subscription = () => {
 					changeType,
 				});
 
-				// For upgrades or downgrades, show template selection modal
+				// For upgrades or downgrades, check if target plan has unlimited templates
 				if (changeType === "upgrade" || changeType === "downgrade") {
 					console.log("Opening template modal for:", changeType); // Debug log
+
+					// Check if target plan has unlimited templates (defaultTemplateLimit is null)
+					if (targetPlan?.defaultTemplateLimit === null) {
+						// Skip template modal for unlimited template plans, go directly to addons
+						setUpgradeFlowStep("addons");
+						setAddonsModalOpen(true);
+						return;
+					}
 
 					// Initialize template states based on current selected templates
 					const initialStates: Record<string, "KEEP" | "DROP" | "ADD"> = {};
@@ -646,30 +713,30 @@ const Subscription = () => {
 		}
 	}, [searchParams, plansCatalog, currentSubscription, setSearchParams, handlePlanChange, billingCadence]);
 
-	// Auto-open template modal for subscribers with null subscription
-	React.useEffect(() => {
-		if (
-			user?.role === "subscriber" &&
-			currentSubscription?.subscription === null &&
-			selectedTemplatesData?.templates &&
-			!templateModalOpen &&
-			!hasShownAutoModal
-		) {
-			// Set initial template states
-			const initialStates: Record<string, "KEEP" | "DROP" | "ADD" | "NONE"> = {};
-			selectedTemplatesData.templates.forEach((template) => {
-				initialStates[template.id] = "NONE";
-			});
-			setTemplateStates(initialStates);
-			setTemplateModalOpen(true);
-			setCurrentPlanChange({
-				targetPlanKey: "starter",
-				cadence: billingCadence === "yearly" ? "annual" : billingCadence,
-				changeType: "upgrade",
-			});
-			setHasShownAutoModal(true);
-		}
-	}, [user, currentSubscription, selectedTemplatesData, templateModalOpen, hasShownAutoModal, billingCadence]);
+	// Auto-open template modal for subscribers with null subscription - DISABLED for new flow
+	// React.useEffect(() => {
+	// 	if (
+	// 		user?.role === "subscriber" &&
+	// 		currentSubscription?.subscription === null &&
+	// 		selectedTemplatesData?.templates &&
+	// 		!templateModalOpen &&
+	// 		!hasShownAutoModal
+	// 	) {
+	// 		// Set initial template states
+	// 		const initialStates: Record<string, "KEEP" | "DROP" | "ADD" | "NONE"> = {};
+	// 		selectedTemplatesData.templates.forEach((template) => {
+	// 			initialStates[template.id] = "NONE";
+	// 		});
+	// 		setTemplateStates(initialStates);
+	// 		setTemplateModalOpen(true);
+	// 		setCurrentPlanChange({
+	// 			targetPlanKey: "starter",
+	// 			cadence: billingCadence === "yearly" ? "annual" : billingCadence,
+	// 			changeType: "upgrade",
+	// 		});
+	// 		setHasShownAutoModal(true);
+	// 	}
+	// }, [user, currentSubscription, selectedTemplatesData, templateModalOpen, hasShownAutoModal, billingCadence]);
 	// Users can now access logout without being forced into template selection
 
 	const performPlanChange = async (
@@ -1025,8 +1092,8 @@ const Subscription = () => {
 			return;
 		}
 
-		// Check if subscription is null - if so, skip addons and call checkout resolve directly
-		if (currentSubscription?.subscription === null) {
+		// Check if user is subscriber with null subscription - use intent/resolve instead of change plan API
+		if (user?.role === "subscriber" && currentSubscription?.subscription === null) {
 			try {
 				// Get success and cancel URLs from config
 				const successUrl = getDashboardBillingSuccessUrl();
@@ -1035,26 +1102,9 @@ const Subscription = () => {
 				// For subscribers with null subscription, convert templateIntents to preselectedTemplateIds
 				const selectedTemplates = Object.entries(templateStates).filter(([, state]) => state === "ADD");
 
-				let intentPayload: any = {
-					successUrl,
-					cancelUrl,
-				};
-
-				if (selectedTemplates.length > 0) {
-					// For subscribers with null subscription, use preselectedTemplateIds instead of templateIntents
-					if (user?.role === "subscriber" && currentSubscription?.subscription === null) {
-						intentPayload.preselectedTemplateIds = selectedTemplates.map(([templateId]) => templateId);
-					} else {
-						// For other cases, use templateIntents (existing behavior)
-						const templateIntents = selectedTemplates.map(([templateId]) => ({
-							templateId,
-							intent: "ADD" as const,
-							allocation: "PLAN" as const,
-						}));
-						intentPayload.templateIntents = templateIntents;
-					}
-				} else {
-					// No templates selected - this shouldn't happen but handle gracefully
+				// For unlimited template plans, templates are optional
+				if (targetPlan?.defaultTemplateLimit !== null && selectedTemplates.length === 0) {
+					// Only require templates for plans with template limits
 					showNotificationModal({
 						title: "Template Selection Required",
 						message: "Please select at least one template to get started.",
@@ -1063,26 +1113,36 @@ const Subscription = () => {
 					return;
 				}
 
-				// Step 1: Create checkout intent
+				// Create intent payload with plan key and cadence
+				const intentPayload: any = {
+					planKey: currentPlanChange.targetPlanKey,
+					cadence: currentPlanChange.cadence,
+					successUrl,
+					cancelUrl,
+				};
+
+				// Only include templates if any are selected
+				if (selectedTemplates.length > 0) {
+					intentPayload.preselectedTemplateIds = selectedTemplates.map(([templateId]) => templateId);
+				}
+
+				// Create checkout intent
 				const intentResponse = await checkoutIntent(intentPayload).unwrap();
 				const { intentId } = intentResponse;
 
-				// Step 2: Resolve checkout with intent ID and URLs
+				// Resolve checkout with intent ID and URLs
 				const resolveResponse = await checkoutResolve({
 					intentId,
 					successUrl,
 					cancelUrl,
 				}).unwrap();
 
-				// Redirect to Stripe checkout URL if available
+				// Close template modal and redirect to Stripe checkout
 				if (resolveResponse?.stripeCheckoutSessionUrl) {
-					// Close template modal
 					setTemplateModalOpen(false);
 					setUpgradeFlowStep(null);
 					setCurrentPlanChange(null);
 					setTemplateStates({});
-
-					// Redirect to checkout
 					window.location.href = resolveResponse.stripeCheckoutSessionUrl;
 					return;
 				}
@@ -1093,21 +1153,65 @@ const Subscription = () => {
 			}
 		}
 
-		// Existing flow for users with active subscriptions
-		// Proceed next step
-		// For initial selection with trial, skip Add-ons and go straight to checkout
-		if (isInitialSelection && isTrialFlow) {
-			setTemplateModalOpen(false);
-			setUpgradeFlowStep(null);
-			// Treat as an upgrade-type change for flow purposes
-			performPlanChange(currentPlanChange.targetPlanKey, currentPlanChange.cadence, "upgrade");
-			// reset flags after initiating
-			setIsInitialSelection(false);
-			setIsTrialFlow(false);
-			return;
+		// For subscriber with null subscription doing trial, use intent/resolve flow
+		if (
+			isInitialSelection &&
+			isTrialFlow &&
+			user?.role === "subscriber" &&
+			currentSubscription?.subscription === null
+		) {
+			try {
+				// Get success and cancel URLs from config
+				const successUrl = getDashboardBillingSuccessUrl();
+				const cancelUrl = getDashboardBillingCancelUrl();
+
+				// Convert templates to preselectedTemplateIds
+				const selectedTemplates = Object.entries(templateStates).filter(([, state]) => state === "ADD");
+
+				// Create intent payload for trial users
+				const intentPayload: any = {
+					planKey: currentPlanChange.targetPlanKey,
+					cadence: currentPlanChange.cadence,
+					successUrl,
+					cancelUrl,
+				};
+
+				// Include templates if any are selected
+				if (selectedTemplates.length > 0) {
+					intentPayload.preselectedTemplateIds = selectedTemplates.map(([templateId]) => templateId);
+				}
+
+				// Create checkout intent
+				const intentResponse = await checkoutIntent(intentPayload).unwrap();
+				const { intentId } = intentResponse;
+
+				// Resolve checkout with intent ID and URLs
+				const resolveResponse = await checkoutResolve({
+					intentId,
+					successUrl,
+					cancelUrl,
+				}).unwrap();
+
+				// Close modals and redirect to Stripe checkout
+				if (resolveResponse?.stripeCheckoutSessionUrl) {
+					setTemplateModalOpen(false);
+					setUpgradeFlowStep(null);
+					setCurrentPlanChange(null);
+					setTemplateStates({});
+					setIsInitialSelection(false);
+					setIsTrialFlow(false);
+					window.location.href = resolveResponse.stripeCheckoutSessionUrl;
+					return;
+				}
+			} catch (error) {
+				console.error("Failed to process trial checkout:", error);
+				toast.error("Failed to process checkout. Please try again.");
+				return;
+			}
 		}
 
-		// Otherwise continue to Add-ons selection
+		// For initial selection without trial (buy plan), continue to Add-ons selection
+		// For existing subscription changes, also continue to Add-ons selection
 		setTemplateModalOpen(false);
 		setUpgradeFlowStep("addons");
 		setAddonsModalOpen(true);
@@ -1411,48 +1515,6 @@ const Subscription = () => {
 								</div>
 							)}
 
-							{/* Welcome section for null subscription users */}
-							{currentSubscription?.subscription === null && user?.role === "subscriber" && (
-								<div className="wh-box">
-									<h3 className="text-gray-900 dark:text-white text-[18px] leading-[26px] font-semibold">
-										Welcome to Bellagent!
-									</h3>
-									<p className="text-gray-600 dark:text-gray-200 text-sm leading-[20px] mt-3 mb-4">
-										Get started by selecting templates and choosing a plan that works for you.
-									</p>
-									<button
-										onClick={() => {
-											// Set up template states for null subscription users
-											if (selectedTemplatesData?.templates) {
-												const initialStates: Record<string, "KEEP" | "DROP" | "ADD" | "NONE"> =
-													{};
-												selectedTemplatesData.templates.forEach((template) => {
-													initialStates[template.id] = "NONE";
-												});
-												setTemplateStates(initialStates);
-												setTemplateModalOpen(true);
-												setCurrentPlanChange({
-													targetPlanKey: "starter",
-													cadence: billingCadence === "yearly" ? "annual" : billingCadence,
-													changeType: "upgrade",
-												});
-											}
-										}}
-										disabled={isCreatingIntent || isResolvingCheckout}
-										className="py-2 px-4 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-semibold rounded-[8px] transition cursor-pointer outline-none flex items-center gap-2"
-									>
-										{(isCreatingIntent || isResolvingCheckout) && (
-											<div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-										)}
-										{isCreatingIntent
-											? "Creating Intent..."
-											: isResolvingCheckout
-												? "Processing..."
-												: "Get Started - Select Templates"}
-									</button>
-								</div>
-							)}
-
 							{/* Billing Cadence Toggle */}
 							<div className="wh-box">
 								<div className="flex flex-col items-center justify-center space-y-3">
@@ -1495,7 +1557,14 @@ const Subscription = () => {
 
 							{/* Dynamic Plans Catalog */}
 							{plansCatalog
-								?.filter((plan) => plan.key !== currentSubscription?.subscription?.planKey)
+								?.filter((plan) => {
+									// For users with null subscription, show all plans
+									if (currentSubscription?.subscription === null) {
+										return true;
+									}
+									// For existing users, filter out their current plan
+									return plan.key !== currentSubscription?.subscription?.planKey;
+								})
 								?.filter((plan) => {
 									// Custom plan should always be shown
 									if (plan.key === "custom") {
@@ -1637,55 +1706,56 @@ const Subscription = () => {
 													</div>
 												)}
 											</div>
-											{/* Hide Select Plan button if subscription is null and user is subscriber */}
-											{!(
-												currentSubscription?.subscription === null &&
-												user?.role === "subscriber"
-											) && (
-												<div
-													className={`flex flex-wrap ${isCustom ? "" : "justify-end"} mt-3 gap-3 pt-3 border-t-1 border-t-black/20 dark:border-t-gray-700`}
+											{/* Show Select Plan button for all users */}
+											<div
+												className={`flex flex-wrap ${isCustom ? "" : "justify-end"} mt-3 gap-3 pt-3 border-t-1 border-t-black/20 dark:border-t-gray-700`}
+											>
+												<button
+													className={`${isCustom ? "w-full" : ""} py-2 px-3 min-h-11 ${isCustom ? "text-[#616161] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80" : "bg-brand-600 hover:bg-[var(--brand-500)] text-white"} font-semibold rounded-[8px] transition cursor-pointer outline-none`}
+													onClick={() => {
+														if (isCustom) {
+															showNotificationModal({
+																title: "Contact Sales",
+																message:
+																	"Please contact our sales team for custom pricing and enterprise solutions.",
+																type: "info",
+															});
+														} else {
+															// Convert "yearly" to "annual" for API
+															const apiCadence =
+																billingCadence === "yearly" ? "annual" : billingCadence;
+															handlePlanChange(plan.key, apiCadence);
+														}
+													}}
 												>
-													<button
-														className={`${isCustom ? "w-full" : ""} py-2 px-3 min-h-11 ${isCustom ? "text-[#616161] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80" : "bg-brand-600 hover:bg-[var(--brand-500)] text-white"} font-semibold rounded-[8px] transition cursor-pointer outline-none`}
-														onClick={() => {
-															if (isCustom) {
-																showNotificationModal({
-																	title: "Contact Sales",
-																	message:
-																		"Please contact our sales team for custom pricing and enterprise solutions.",
-																	type: "info",
-																});
-															} else {
-																// Convert "yearly" to "annual" for API
-																const apiCadence =
-																	billingCadence === "yearly"
-																		? "annual"
-																		: billingCadence;
-																handlePlanChange(plan.key, apiCadence);
-															}
-														}}
-													>
-														{isChangingPlan || isRestartingPlan
-															? "Processing..."
-															: isCustom
-																? "Speak with Sales"
-																: (() => {
-																		const currentPlan = getCurrentPlan();
-																		const changeType = getPlanChangeType(
-																			currentPlan,
-																			plan
-																		);
-																		return changeType === "upgrade"
-																			? "Upgrade"
-																			: changeType === "downgrade"
-																				? "Downgrade"
-																				: changeType === "reactivate"
-																					? "Reactivate"
-																					: "Select Plan";
-																	})()}
-													</button>
-												</div>
-											)}
+													{isChangingPlan || isRestartingPlan
+														? "Processing..."
+														: isCustom
+															? "Speak with Sales"
+															: (() => {
+																	const currentPlan = getCurrentPlan();
+																	const changeType = getPlanChangeType(
+																		currentPlan,
+																		plan
+																	);
+
+																	// For existing subscription changes (upgrade/downgrade/reactivate)
+																	if (changeType === "upgrade") return "Upgrade";
+																	if (changeType === "downgrade") return "Downgrade";
+																	if (changeType === "reactivate")
+																		return "Reactivate";
+
+																	// For first-time plan selection (no current subscription)
+																	if (!currentSubscription?.subscription) {
+																		return plan.trialFirstForFirstTime
+																			? "Start Trial"
+																			: "Buy Plan";
+																	}
+
+																	return "Select Plan";
+																})()}
+												</button>
+											</div>
 										</div>
 									);
 								})}
