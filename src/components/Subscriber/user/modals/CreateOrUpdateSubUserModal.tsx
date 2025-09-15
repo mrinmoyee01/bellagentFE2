@@ -56,11 +56,10 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 
 	const canSubmit = useMemo(() => {
 		if (isEdit) {
-			return !!fullName && !!email;
+			return !!fullName && !!email && !!roleId;
 		}
-		// create requires password; roleId optional (backend supports assigning if provided)
-		return !!fullName && !!email && !!password;
-	}, [isEdit, fullName, email, password]);
+		return !!fullName && !!email && !!password && !!roleId;
+	}, [isEdit, fullName, email, password, roleId]);
 
 	const handleSubmit = async () => {
 		if (!canSubmit) return;
@@ -69,7 +68,7 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 				id: initial.profileId,
 				fullName: fullName || undefined,
 				email: email || undefined,
-				roleId: roleId || undefined,
+				roleId: roleId,
 			};
 			await onSave(payload);
 			return;
@@ -79,8 +78,7 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 			email,
 			password,
 			phone: phone || undefined,
-			// optional role assignment if you want
-			roleId: roleId || "",
+			roleId: roleId,
 		};
 		await onSave(payload);
 	};
@@ -119,17 +117,16 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 						fullWidth
 					/>
 
-					<FormControl fullWidth>
-						<InputLabel id="role-label">Role</InputLabel>
+					<FormControl fullWidth required>
+						<InputLabel id="role-label" required>
+							Role
+						</InputLabel>
 						<Select
 							labelId="role-label"
-							label="Role (optional)"
+							label="Role"
 							value={roleId}
 							onChange={(e) => setRoleId(String(e.target.value))}
 						>
-							<MenuItem value="">
-								<em>None</em>
-							</MenuItem>
 							{roles.map((r) => (
 								<MenuItem key={r.id} value={r.id}>
 									{r.name}
