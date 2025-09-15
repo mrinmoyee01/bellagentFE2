@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { Fragment } from "react/jsx-runtime";
 
 import SectionLazyLoader from "@/components/SectionLazyLoader";
 import { pagePaths } from "@/configs/pagePaths";
@@ -8,7 +9,6 @@ import { useGetSelectedTemplatesQuery } from "@/store/api/subscriptionApi";
 import type { iTemplate } from "@/types/templateTypes";
 import BackButton from "@/components/ui/BackButton";
 import { useAgentCreationAllowance } from "@/hooks/useAgentCreationAllowance";
-import { Fragment } from "react/jsx-runtime";
 
 const AddAiAgentTemplatePage = () => {
 	const navigate = useNavigate();

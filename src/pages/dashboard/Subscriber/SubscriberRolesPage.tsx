@@ -33,7 +33,6 @@ import { PermissionGate } from "@/components/auth/PermissionGate";
 type RoleSaveArg = {
 	id?: number;
 	name?: string; // optional (create/update উভয় কেসেই)
-	slug?: string; // optional; update হলে বাদ দেব
 	description?: string; // optional (immutable update এ বাদ দেব)
 	permission_ids: string[]; // required
 };
@@ -130,7 +129,6 @@ const SubscriberRolesPage = () => {
 
 		if (roleData.name !== undefined) payload.name = roleData.name;
 		if (roleData.description !== undefined) payload.description = roleData.description;
-		if (roleData.slug !== undefined) payload.slug = roleData.slug;
 
 		try {
 			if (roleData.id) {

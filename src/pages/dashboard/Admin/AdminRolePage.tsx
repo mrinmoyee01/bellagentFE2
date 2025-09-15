@@ -77,7 +77,6 @@ const RolePage = () => {
 	const handleSave = async (roleData: {
 		id?: number;
 		name?: string;
-		slug?: string;
 		description?: string;
 		permission_ids: string[];
 	}) => {
@@ -91,9 +90,6 @@ const RolePage = () => {
 		}
 		if (roleData.description !== undefined) {
 			payload.description = roleData.description;
-		}
-		if (roleData.slug !== undefined) {
-			payload.slug = roleData.slug;
 		}
 
 		try {

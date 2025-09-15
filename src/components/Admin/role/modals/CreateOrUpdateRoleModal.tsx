@@ -14,13 +14,7 @@ type PermissionGroup = {
 
 type Props = {
 	onClose: () => void;
-	onSave: (roleData: {
-		id?: number;
-		name?: string;
-		slug?: string;
-		description?: string;
-		permission_ids: string[];
-	}) => void;
+	onSave: (roleData: { id?: number; name?: string; description?: string; permission_ids: string[] }) => void;
 	role?: {
 		id?: number;
 		name: string;
@@ -237,7 +231,6 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 		const payload = {
 			id: role?.id,
 			name: role?.id && role?.is_mutable === false ? undefined : roleName.trim(),
-			slug: role?.id ? undefined : roleName.toLowerCase().replace(/\s+/g, "-"),
 			description: role?.id && role?.is_mutable === false ? undefined : description.trim() || "",
 			permission_ids: Array.from(selectedPermissions),
 		};
