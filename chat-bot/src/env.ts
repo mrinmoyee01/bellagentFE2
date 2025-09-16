@@ -10,7 +10,7 @@ type EnvShape = {
 // Cast to our shape to get typed access (safe for optional values)
 const ENV = (import.meta.env as unknown as EnvShape) || {};
 
-const RAW_API_BASE = ENV.VITE_API_BASE_URL || "https://api.example.com/api";
+const RAW_API_BASE = (ENV.VITE_API_BASE_URL || "https://api.example.com") + "/api";
 // normalize: remove trailing slashes once
 const API_BASE_URL = RAW_API_BASE.replace(/\/+$/, "");
 

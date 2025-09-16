@@ -110,7 +110,7 @@ Create a `.env` file in the project root. These variables configure runtime beha
 | Key                                    | Required | Description                                   | Example                            |
 | -------------------------------------- | -------- | --------------------------------------------- | ---------------------------------- |
 | `VITE_PUBLIC_APP_NAME`                 | ✅       | App display name                              | `Bellagent`                        |
-| `VITE_API_BASE_URL`                    | ✅       | REST API base URL for app services            | `https://api.example.com/api/`     |
+| `VITE_API_BASE_URL`                    | ✅       | REST API base URL for app services            | `https://api.example.com`          |
 | `VITE_AI_BASE_URL`                     | ✅       | Base URL for AI-related endpoints             | `https://ai.example.com/api/`      |
 | `VITE_HOMEPAGE`                        | ✅       | SPA homepage path                             | `/`                                |
 | `VITE_PUBLIC_URL`                      | ✅       | Public base URL (for assets/links)            | `https://app.example.com/`         |
