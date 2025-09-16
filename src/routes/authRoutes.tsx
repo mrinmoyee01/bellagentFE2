@@ -16,7 +16,7 @@ export const authRoutes: RouteObject[] = [
 			</AuthMiddleware>
 		),
 		children: [
-			{ index: true, element: <Navigate to="login" replace /> },
+			// { index: true, element: <Navigate to="login" replace /> },
 			{
 				path: "login",
 				element: lazyLoader(

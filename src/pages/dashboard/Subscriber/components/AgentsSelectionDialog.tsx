@@ -112,13 +112,13 @@ const AgentsSelectionDialog: React.FC<AgentsSelectionDialogProps> = (props) => {
 					py: 1.5,
 					pl: 2,
 					pr: 1,
-					bgcolor: (t) => (t.palette.mode === "dark" ? "neutral.900" : "grey.50"),
+					// bgcolor: (t) => (t.palette.mode === "dark" ? "neutral.900" : "grey.50"),
 					borderBottom: 1,
 					borderColor: "divider",
 				}}
 			>
 				<Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
-					<Stack direction="row" alignItems="center" gap={1.25}>
+					<Stack direction="row" alignItems="center" gap={1.25} sx={{ flexWrap: "wrap" }}>
 						<Typography variant="h6" fontWeight={700}>
 							Select AI agents to KEEP
 						</Typography>
@@ -152,7 +152,7 @@ const AgentsSelectionDialog: React.FC<AgentsSelectionDialogProps> = (props) => {
 					</Stack>
 
 					<IconButton onClick={() => setAgentsModalOpen(false)} size="small" aria-label="Close">
-						<Close />
+						<Close className="dark:!fill-white" />
 					</IconButton>
 				</Stack>
 			</DialogTitle>
@@ -164,8 +164,8 @@ const AgentsSelectionDialog: React.FC<AgentsSelectionDialogProps> = (props) => {
 				}}
 			>
 				{/* Context text */}
-				<Box sx={{ px: 2, py: 2 }}>
-					<Typography variant="body2" color="text.secondary">
+				<Box sx={{ px: 0, py: 2 }}>
+					<Typography variant="body2" className="text-gray-900 dark:text-white">
 						You currently have <b>{currentAgentsUsed}</b> agent{currentAgentsUsed === 1 ? "" : "s"}. The
 						selected plan allows {isAgentLimitUnlimited ? <b>unlimited</b> : <b>{planLimitLabel}</b>} agent
 						{isAgentLimitUnlimited || (selectedPlanAgentLimit ?? 0) === 1 ? "" : "s"}.
@@ -184,7 +184,7 @@ const AgentsSelectionDialog: React.FC<AgentsSelectionDialogProps> = (props) => {
 				{/* Toolbar: search + bulk actions */}
 				<Box
 					sx={{
-						px: 2,
+						px: 0,
 						py: 1.5,
 						display: "flex",
 						gap: 1,
@@ -221,7 +221,7 @@ const AgentsSelectionDialog: React.FC<AgentsSelectionDialogProps> = (props) => {
 				<Divider />
 
 				{/* Cards list */}
-				<Box sx={{ p: 2, pt: 2 }}>
+				<Box sx={{ py: 2 }}>
 					<Box
 						sx={{
 							display: "grid",
@@ -244,9 +244,11 @@ const AgentsSelectionDialog: React.FC<AgentsSelectionDialogProps> = (props) => {
 									key={a.id}
 									variant="outlined"
 									sx={{
+										margin: "0px !important",
 										borderRadius: 2,
 										"&:hover": { boxShadow: 2 },
 									}}
+									className="dark:!bg-gray-700 hover:dark:!bg-gray-600"
 								>
 									{/* Make entire card clickable to toggle selection */}
 									<CardActionArea
@@ -254,6 +256,13 @@ const AgentsSelectionDialog: React.FC<AgentsSelectionDialogProps> = (props) => {
 										sx={{ borderRadius: 2, cursor: "pointer" }}
 									>
 										<CardHeader
+											sx={{
+												display: "flex",
+												"& .MuiCardHeader-content": {
+													width: "calc(100% - 90px)",
+												},
+											}}
+											className="!px-3 !pt-3 !pb-1"
 											avatar={
 												<Avatar src={a.avatarUrl} alt={displayName}>
 													{initials}
@@ -277,6 +286,8 @@ const AgentsSelectionDialog: React.FC<AgentsSelectionDialogProps> = (props) => {
 													fontWeight={600}
 													noWrap
 													title={displayName}
+													sx={{ display: "block" }}
+													className="dark:text-white"
 												>
 													{displayName}
 												</Typography>
@@ -287,13 +298,14 @@ const AgentsSelectionDialog: React.FC<AgentsSelectionDialogProps> = (props) => {
 													color="text.secondary"
 													noWrap
 													title={a.id}
+													sx={{ display: "block" }}
+													className="dark:!text-gray-200"
 												>
 													ID: {a.id}
 												</Typography>
 											}
-											sx={{ pb: 0.5 }}
 										/>
-										<CardContent sx={{ pt: 0.5 }}>
+										<CardContent className="!px-3 !pt-0 !pb-3">
 											<Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
 												<Chip
 													size="small"
@@ -329,7 +341,7 @@ const AgentsSelectionDialog: React.FC<AgentsSelectionDialogProps> = (props) => {
 				sx={{
 					p: 2,
 					pt: 1.5,
-					bgcolor: (t) => (t.palette.mode === "dark" ? "neutral.900" : "background.paper"),
+					// bgcolor: (t) => (t.palette.mode === "dark" ? "neutral.900" : "background.paper"),
 					borderTop: 1,
 					borderColor: "divider",
 					justifyContent: "space-between",
@@ -370,16 +382,21 @@ const AgentsSelectionDialog: React.FC<AgentsSelectionDialogProps> = (props) => {
 				</Stack>
 
 				<Stack direction="row" gap={1}>
-					<Button onClick={() => setAgentsModalOpen(false)} disabled={isSoftDeleting}>
+					<button
+						onClick={() => setAgentsModalOpen(false)}
+						disabled={isSoftDeleting}
+						className="px-4 py-2 text-sm rounded-md bg-gray-100 hover:bg-gray-200 dark:bg-neutral-700 dark:hover:bg-neutral-600 text-gray-700 dark:text-gray-300 transition-colors duration-200"
+					>
 						Cancel
-					</Button>
-					<Button
-						variant="contained"
+					</button>
+					<button
+						// variant="contained"
 						disabled={!canContinueAgents || isSoftDeleting}
 						onClick={handleAgentsConfirm}
+						className="py-1 px-3 min-h-9 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
 					>
 						{isSoftDeleting ? "Applying..." : "Continue"}
-					</Button>
+					</button>
 				</Stack>
 			</DialogActions>
 		</Dialog>
