@@ -564,9 +564,16 @@ const Subscription = () => {
 					if (targetPlan?.defaultTemplateLimit === null) {
 						// For unlimited template plans, include all available templates
 						if (templatesData && templatesData.length > 0) {
-							const allTemplateStates: Record<string, "ADD"> = {};
+							const allTemplateStates: Record<string, "KEEP" | "ADD"> = {};
+
+							// Get user's currently selected templates
+							const currentTemplateIds = new Set(
+								selectedTemplatesData?.templates?.map((t: any) => t.id) || []
+							);
+
 							templatesData.forEach((template: any) => {
-								allTemplateStates[template.id] = "ADD";
+								// Use KEEP for existing templates, ADD for new ones
+								allTemplateStates[template.id] = currentTemplateIds.has(template.id) ? "KEEP" : "ADD";
 							});
 							setTemplateStates(allTemplateStates);
 						}
@@ -624,9 +631,16 @@ const Subscription = () => {
 					if (targetPlan?.defaultTemplateLimit === null) {
 						// For unlimited template plans, include all available templates
 						if (templatesData && templatesData.length > 0) {
-							const allTemplateStates: Record<string, "ADD"> = {};
+							const allTemplateStates: Record<string, "KEEP" | "ADD"> = {};
+
+							// Get user's currently selected templates
+							const currentTemplateIds = new Set(
+								selectedTemplatesData?.templates?.map((t: any) => t.id) || []
+							);
+
 							templatesData.forEach((template: any) => {
-								allTemplateStates[template.id] = "ADD";
+								// Use KEEP for existing templates, ADD for new ones
+								allTemplateStates[template.id] = currentTemplateIds.has(template.id) ? "KEEP" : "ADD";
 							});
 							setTemplateStates(allTemplateStates);
 						}
