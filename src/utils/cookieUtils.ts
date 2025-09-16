@@ -232,8 +232,10 @@ declare global {
  * Hook to listen for cookie consent changes
  */
 export const setupCookieConsentListener = (): void => {
-	window.addEventListener("cookieConsentUpdated", (event: CustomEvent) => {
-		const { preferences } = event.detail;
+	window.addEventListener("cookieConsentUpdated", (event) => {
+		// cast to the custom event type
+		const customEvent = event as CustomEvent<{ preferences: CookiePreferences }>;
+		const { preferences } = customEvent.detail;
 		CookieManager.initializeAll(preferences);
 	});
 };
