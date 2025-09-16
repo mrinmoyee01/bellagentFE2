@@ -20,9 +20,10 @@ const registerSchema = z.object({
 		.string()
 		.min(2, "Full name must be at least 2 characters")
 		.regex(/^[A-Za-z\s]+$/, "Full name can only contain letters and spaces"),
-	email: z.string().email("Invalid email address"),
+	email: z.string().min(1, "Email is required").email("Invalid email address"),
 	password: z
 		.string()
+		.min(1, "Password is required")
 		.min(8, "Password must be at least 8 characters")
 		.regex(
 			/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/,

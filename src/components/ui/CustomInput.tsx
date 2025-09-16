@@ -46,7 +46,7 @@ const CustomInput = (props: Props) => {
 						aria-label={show ? "Hide password" : "Show password"}
 						tabIndex={-1}
 					>
-						{show ? <EyeOff size={18} /> : <Eye size={18} />}
+						{show ? <Eye size={18} /> : <EyeOff size={18} />}
 					</button>
 				)}
 			</div>

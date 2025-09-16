@@ -22,6 +22,10 @@ const AUTH_PAGE_META = {
 };
 
 const PROTECTED_PAGE_META = {
+	COMPLETE_PROFILE: {
+		title: "Complete Profile",
+		description: "Get an overview of your account performance and activities.",
+	},
 	DASHBOARD: {
 		title: "Dashboard",
 		description: "Get an overview of your account performance and activities.",
