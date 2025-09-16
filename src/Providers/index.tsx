@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/Providers/ThemeProvider.tsx";
 import { persistor, store } from "@/store/store.ts";
 import { ImageCacheProvider } from "@/contexts/ImageCacheContext.tsx";
 import { IntegrationProvider } from "@/Providers/IntegrationProvider.tsx";
+import { CookieConsentProvider } from "@/contexts/CookieConsentContext.tsx";
 
 export const Providers = ({ children }: { children: ReactNode }) => {
 	return (
@@ -13,9 +14,11 @@ export const Providers = ({ children }: { children: ReactNode }) => {
 			<Provider store={store}>
 				<ImageCacheProvider>
 					<IntegrationProvider>
-						<PersistGate loading={null} persistor={persistor}>
-							{(bootstrapped) => (bootstrapped ? children : null)}
-						</PersistGate>
+						<CookieConsentProvider>
+							<PersistGate loading={null} persistor={persistor}>
+								{(bootstrapped) => (bootstrapped ? children : null)}
+							</PersistGate>
+						</CookieConsentProvider>
 					</IntegrationProvider>
 				</ImageCacheProvider>
 			</Provider>
