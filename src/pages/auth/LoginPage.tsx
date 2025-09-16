@@ -15,8 +15,8 @@ import { signInWithGoogle } from "@/libs/supabase/auth";
 import { storeIntentParamsFromUrl, buildUrlWithStoredParams } from "@/utils/intentIdStorage";
 
 const loginSchema = z.object({
-	email: z.string().email("Invalid email address"),
-	password: z.string().min(8, "Password must be at least 8 characters"),
+	email: z.string().min(1, "Email is required").email("Invalid email address"),
+	password: z.string().min(1, "Password is required").min(8, "Password must be at least 8 characters"),
 });
 
 type typeLoginFormInputs = z.infer<typeof loginSchema>;

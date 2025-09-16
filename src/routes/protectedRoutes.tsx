@@ -13,7 +13,7 @@ import { UnifiedDashboardOutlet } from "@/routes/outlets/UnifiedDashboardOutlet.
 import { pagePaths } from "@/configs/pagePaths.ts";
 import { withPageMeta } from "@/hocs/withPageMeta";
 import { PROTECTED_PAGE_META } from "@/configs/meta.ts";
-import CompleteProfileWizard from "@/pages/dashboard/Subscriber/CompleteProfilePage";
+// import CompleteProfileWizard from "@/pages/dashboard/Subscriber/CompleteProfilePage";
 import { SubscriberOnlyGuard } from "@/components/SubscriberOnlyGuard";
 import AddAiAgentDeploymentPage1 from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentDeploymentPage1";
 import AddAiAgentDeploymentPage3 from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentDeploymentPage3";
@@ -47,11 +47,25 @@ export const protectedRoutes: RouteObject[] = [
 				element: <SmartRedirect />,
 			},
 			// Top-level complete-profile route (no layout conflicts) - Only for subscribers
+			// {
+			// 	path: "complete-profile",
+			// 	element: (
+			// 		<SubscriberOnlyGuard>
+			// 			<CompleteProfileWizard />
+			// 		</SubscriberOnlyGuard>
+			// 	),
+			// },
 			{
 				path: "complete-profile",
 				element: (
 					<SubscriberOnlyGuard>
-						<CompleteProfileWizard />
+						{lazyLoader(
+							() => import("@/pages/dashboard/Subscriber/CompleteProfilePage"),
+							(Comp: React.ComponentType<any>) =>
+								withPageMeta(Comp, PROTECTED_PAGE_META.COMPLETE_PROFILE) as unknown as (
+									props: unknown
+								) => JSX.Element
+						)}
 					</SubscriberOnlyGuard>
 				),
 			},
