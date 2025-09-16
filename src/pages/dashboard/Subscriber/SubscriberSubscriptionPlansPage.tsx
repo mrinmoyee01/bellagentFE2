@@ -28,6 +28,7 @@ import {
 	useGetSelectedTemplatesQuery,
 	useCheckoutIntentMutation,
 	useCheckoutResolveMutation,
+	type AgentContinuityPayload,
 } from "@/store/api/subscriptionApi";
 import { useDeleteAccountMutation, useGetMeQuery } from "@/store/api/authApi";
 import { performLogout } from "@/store/authHelpers";
@@ -51,8 +52,6 @@ import {
 // 	defaultTemplateLimit?: number | null;
 // 	// ... other fields from your response
 // };
-
-type ApiCadence = "monthly" | "annual" | "quarterly";
 
 interface AddonSelection {
 	selected: boolean;
@@ -725,8 +724,8 @@ const Subscription = () => {
 
 			const response = await changePlan({
 				targetPlanKey,
-				cadence,
-				addonLines: [], // No addons by default - will be enhanced later
+				cadence: (cadence === "yearly" ? "annual" : cadence) as "monthly" | "quarterly" | "annual",
+				addonLines: [],
 				templateIntents,
 				successUrl: getBillingSuccessUrl(),
 				cancelUrl: getBillingCancelUrl(),
@@ -765,7 +764,7 @@ const Subscription = () => {
 		cadence: "monthly" | "yearly" | "annual",
 		changeType: "upgrade" | "downgrade" | "reactivate",
 		addonLines: { addonKey: string; quantity: number }[],
-		agentContinuity?: { mode: "keep" | "new"; keepAgentIds?: string[]; targetAgentLimit?: number | null }
+		agentContinuity?: AgentContinuityPayload | null
 	) => {
 		try {
 			// Build template intents based on template states
@@ -780,11 +779,11 @@ const Subscription = () => {
 			const response = await changePlan({
 				targetPlanKey,
 				cadence: (cadence === "yearly" ? "annual" : cadence) as "monthly" | "quarterly" | "annual",
-				addonLines,
+				addonLines: addonLines,
 				templateIntents,
+				agentContinuity,
 				successUrl: getBillingSuccessUrl(),
 				cancelUrl: getBillingCancelUrl(),
-				agentContinuity: agentContinuity ?? null,
 			}).unwrap();
 
 			// Redirect to Stripe checkout URL if available
@@ -960,8 +959,8 @@ const Subscription = () => {
 			message += ` (${addonLines.length} Addon${addonLines.length > 1 ? "s" : ""})`;
 		}
 
-		const continuity = {
-			mode: "keep" as const,
+		const continuity: AgentContinuityPayload = {
+			mode: "keep",
 			keepAgentIds: Array.from(keepAgentIds),
 		};
 
