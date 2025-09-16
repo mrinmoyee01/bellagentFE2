@@ -191,7 +191,7 @@ const GeneratePromptModal: React.FC<ModalProps> = ({
 		setAskUpdate(false);
 		setHasAgreedToPrompt(true);
 		setShowSatisfactionDialog(false);
-		toast.info("You can submit the prompt now");
+		toast.success("You can submit the prompt now");
 	};
 
 	// send instruction and get AI response

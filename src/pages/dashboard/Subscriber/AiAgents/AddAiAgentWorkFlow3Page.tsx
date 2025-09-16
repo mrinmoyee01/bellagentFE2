@@ -47,6 +47,7 @@ import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
 
 const ALL_MODAL_TYPES = {
 	USE_CASE: "USE_CASE",
+
 	PASTE_LINK: "PASTE_LINK",
 	MANNUAL_ENTRY: "MANNUAL_ENTRY",
 	UPLOAD_GOOGLE_SHEET: "UPLOAD_GOOGLE_SHEET",
