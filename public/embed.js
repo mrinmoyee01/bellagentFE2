@@ -27,16 +27,24 @@
 
 		panel = document.createElement("div");
 		panel.id = BOT_WIDGET_ID;
+
+		// panel container
 		panel.style.position = "fixed";
 		panel.style.bottom = "65px";
 		panel.style.right = "20px";
 		panel.style.width = "400px";
 		panel.style.height = "500px";
 		panel.style.border = "none";
-		// panel.style.borderRadius = '8px';
 		panel.style.overflow = "hidden";
-		panel.style.display = "none";
+		panel.style.display = "none"; // default hidden
 		panel.style.zIndex = "99999";
+		// animation styles
+		panel.style.opacity = "0";
+		panel.style.transform = "translateY(12px)";
+		panel.style.transition = "opacity 180ms ease, transform 220ms cubic-bezier(.2,.8,.2,1)";
+		panel.style.borderRadius = "14px";
+		panel.style.boxShadow = "0 16px 40px rgba(0,0,0,0.18)";
+		panel.style.background = "transparent";
 		document.body.appendChild(panel);
 
 		const iframe = document.createElement("iframe");
@@ -66,12 +74,40 @@
 		button.style.fontSize = "24px";
 		button.style.cursor = "pointer";
 		button.style.zIndex = "100000";
+		button.style.boxShadow = "0 8px 24px rgba(96,44,251,0.35)";
+		button.style.transition = "transform 160ms ease, box-shadow 160ms ease";
+		button.setAttribute("aria-label", "Open chat");
+		button.setAttribute("aria-expanded", "false");
+		button.addEventListener("mouseenter", () => (button.style.transform = "translateY(-2px)"));
+		button.addEventListener("mouseleave", () => (button.style.transform = "translateY(0)"));
 		document.body.appendChild(button);
+
+		let closingTimer = null;
+		function openPanel() {
+			if (closingTimer) {
+				clearTimeout(closingTimer);
+				closingTimer = null;
+			}
+			panel.style.display = "block";
+			requestAnimationFrame(() => {
+				panel.style.opacity = "1";
+				panel.style.transform = "translateY(0)";
+			});
+			button.setAttribute("aria-expanded", "true");
+		}
+		function closePanel() {
+			panel.style.opacity = "0";
+			panel.style.transform = "translateY(12px)";
+			button.setAttribute("aria-expanded", "false");
+			closingTimer = setTimeout(() => {
+				panel.style.display = "none";
+			}, 220);
+		}
 
 		button.addEventListener("click", () => {
 			const visible = panel.style.display === "block";
-			panel.style.display = visible ? "none" : "block";
 			if (!visible) {
+				openPanel();
 				const threadKey = getThreadKey();
 				const pageUrl = location.href;
 				const params = new URLSearchParams({
@@ -84,6 +120,8 @@
 
 				const src = `${WIDGET_URL}?${params.toString()}`; // always absolute
 				if (iframe.src !== src) iframe.src = src;
+			} else {
+				closePanel();
 			}
 		});
 

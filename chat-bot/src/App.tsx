@@ -26,6 +26,7 @@ export default function App() {
 	const activeFlowRunIdRef = useRef<string | null>(null);
 	const foundForActiveFlowRef = useRef<boolean>(false);
 	const isTickingRef = useRef<boolean>(false);
+	const [isBotTyping, setIsBotTyping] = useState(false);
 
 	// Helper: safely extract the inner conversation object regardless of { data } vs { data: { data } }
 	function pickConversationInner(raw: any) {
@@ -53,6 +54,9 @@ export default function App() {
 
 		// mark found for current flow & stop polling
 		foundForActiveFlowRef.current = true;
+
+		// stop typing once we receive assistant message
+		setIsBotTyping(false);
 		if (pollTimerRef.current) {
 			window.clearInterval(pollTimerRef.current);
 			pollTimerRef.current = null;
@@ -77,6 +81,7 @@ export default function App() {
 		foundForActiveFlowRef.current = false;
 		lastSeenConversationIdRef.current = null;
 		isTickingRef.current = false;
+		setIsBotTyping(true); // waiting for the first assistant response for this flow
 
 		// One immediate tick
 		(async () => {
@@ -164,6 +169,7 @@ export default function App() {
 			if (fr) setFlowRunId(fr);
 		} catch (err) {
 			console.error(err);
+			setIsBotTyping(false);
 		}
 	});
 
@@ -226,6 +232,7 @@ export default function App() {
 							mt: "10px",
 						}}
 						elevation={1}
+						className="msg-bubble"
 					>
 						<Typography
 							variant="body2"
@@ -238,6 +245,25 @@ export default function App() {
 						</Typography>
 					</Paper>
 				))}
+				{/* Assistant typing indicator */}
+				{isBotTyping && (
+					<Paper
+						elevation={1}
+						className="msg-bubble"
+						sx={{
+							alignSelf: "flex-start",
+							bgcolor: "#fff",
+							borderRadius: "10px 10px 10px 0",
+							mt: "10px",
+						}}
+					>
+						<Box className="typing-bubble">
+							<span className="typing-dot" />
+							<span className="typing-dot" />
+							<span className="typing-dot" />
+						</Box>
+					</Paper>
+				)}
 			</Box>
 
 			{/* Footer: email form first, then normal input */}
