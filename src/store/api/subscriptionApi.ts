@@ -250,22 +250,24 @@ interface AddonPurchaseResponse {
 	stripeCheckoutSessionUrl: string | null;
 }
 
+export type AgentContinuityPayload =
+	| { mode: "keep"; keepAgentIds: string[]; targetAgentLimit?: number | null }
+	| { mode: "new"; targetAgentLimit?: number | null };
+
 // ---------- Plan Change Types ----------
-interface PlanChangeRequest {
+export interface PlanChangeRequest {
 	targetPlanKey: string;
-	cadence: "monthly" | "yearly" | "annual";
-	addonLines: {
-		addonKey: string;
-		quantity: number;
-	}[];
-	templateIntents: {
+	cadence: "monthly" | "quarterly" | "annual"; // keep aligned with backend
+	addonLines: Array<{ addonKey: string; quantity: number }>;
+	templateIntents: Array<{
 		templateId: string;
 		intent: "KEEP" | "ADD" | "DROP";
 		allocation?: "PLAN" | "ADDON";
 		allocateToBundleKey?: string;
-	}[];
-	successUrl: string;
-	cancelUrl: string;
+	}>;
+	agentContinuity?: AgentContinuityPayload | null;
+	successUrl?: string;
+	cancelUrl?: string;
 }
 
 interface PlanChangeResponse {
@@ -587,10 +589,10 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 
 		// ✅ Change subscription plan (upgrade/downgrade)
 		changePlan: builder.mutation<PlanChangeResponse, PlanChangeRequest>({
-			query: (payload) => ({
+			query: (body) => ({
 				url: "/subscription/subscriber/plan/change",
 				method: "POST",
-				body: payload,
+				body,
 			}),
 			transformResponse: (response: ApiResponse<PlanChangeResponse>) => {
 				if (!response.success) throw new Error(response.message);

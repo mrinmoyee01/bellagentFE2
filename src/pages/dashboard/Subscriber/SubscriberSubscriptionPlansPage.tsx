@@ -31,7 +31,7 @@ import {
 } from "@/store/api/subscriptionApi";
 import { useDeleteAccountMutation, useGetMeQuery } from "@/store/api/authApi";
 import { performLogout } from "@/store/authHelpers";
-import { useGetAiAgentsQuery, useSoftDeleteAgentsMutation } from "@/store/api/aiAgentApi";
+import { useGetAiAgentsQuery } from "@/store/api/aiAgentApi";
 import type { iAiAgent } from "@/types/aiAgentTypes";
 import type { RootState } from "@/store/store";
 import ManageAddonsModal from "@/components/billing/ManageAddonsModal";
@@ -51,6 +51,8 @@ import {
 // 	defaultTemplateLimit?: number | null;
 // 	// ... other fields from your response
 // };
+
+type ApiCadence = "monthly" | "annual" | "quarterly";
 
 interface AddonSelection {
 	selected: boolean;
@@ -243,7 +245,8 @@ const Subscription = () => {
 	} | null>(null);
 	const { data: allAgentsPaged } = useGetAiAgentsQuery({ page: 1, limit: 1000 });
 	const allAgents: iAiAgent[] = allAgentsPaged?.data ?? [];
-	const [softDeleteAgents, { isLoading: isSoftDeleting }] = useSoftDeleteAgentsMutation();
+	// const [softDeleteAgents, { isLoading: isSoftDeleting }] = useSoftDeleteAgentsMutation();
+	const isSoftDeleting = false; // keep prop satisfied for dialog UI
 
 	const currentAgentsUsed = currentSubscription?.subscription?.usage?.agentsUsed || 0;
 	const getPlanByKey = (key?: string | null) => (plansCatalog || []).find((p) => p.key === key);
@@ -761,7 +764,8 @@ const Subscription = () => {
 		targetPlanKey: string,
 		cadence: "monthly" | "yearly" | "annual",
 		changeType: "upgrade" | "downgrade" | "reactivate",
-		addonLines: { addonKey: string; quantity: number }[]
+		addonLines: { addonKey: string; quantity: number }[],
+		agentContinuity?: { mode: "keep" | "new"; keepAgentIds?: string[]; targetAgentLimit?: number | null }
 	) => {
 		try {
 			// Build template intents based on template states
@@ -775,11 +779,12 @@ const Subscription = () => {
 
 			const response = await changePlan({
 				targetPlanKey,
-				cadence,
+				cadence: (cadence === "yearly" ? "annual" : cadence) as "monthly" | "quarterly" | "annual",
 				addonLines,
 				templateIntents,
 				successUrl: getBillingSuccessUrl(),
 				cancelUrl: getBillingCancelUrl(),
+				agentContinuity: agentContinuity ?? null,
 			}).unwrap();
 
 			// Redirect to Stripe checkout URL if available
@@ -903,7 +908,7 @@ const Subscription = () => {
 
 	const handleAgentsConfirm = async () => {
 		if (!pendingPlanChange) return;
-		const toDelete = allAgents.filter((a) => !keepAgentIds.has(a.id)).map((a) => a.id);
+		/* const toDelete = allAgents.filter((a) => !keepAgentIds.has(a.id)).map((a) => a.id);
 		try {
 			if (toDelete.length > 0) {
 				await softDeleteAgents({ ids: toDelete }).unwrap();
@@ -939,7 +944,36 @@ const Subscription = () => {
 				message: "Could not prune extra agents. Please try again.",
 				type: "error",
 			});
+		} */
+		// Close agents modal first
+		setAgentsModalOpen(false);
+		setUpgradeFlowStep(null);
+
+		const { targetPlanKey, cadence, changeType, addonLines } = pendingPlanChange;
+		const planName = getPlanByKey(targetPlanKey)?.name || targetPlanKey;
+		let message = `Are you sure you want to update your plan to ${planName}?`;
+		const addedTemplatesCount = Object.values(templateStates).filter((s) => s === "ADD").length;
+		if (addedTemplatesCount > 0) {
+			message += ` (${addedTemplatesCount} Template${addedTemplatesCount > 1 ? "s" : ""})`;
 		}
+		if (addonLines.length > 0) {
+			message += ` (${addonLines.length} Addon${addonLines.length > 1 ? "s" : ""})`;
+		}
+
+		const continuity = {
+			mode: "keep" as const,
+			keepAgentIds: Array.from(keepAgentIds),
+		};
+
+		showConfirmModal({
+			title: "Confirm Plan Update",
+			message,
+			confirmText: "Update Plan",
+			type: "info",
+			onConfirm: async () => {
+				await performPlanChangeWithAddons(targetPlanKey, cadence, changeType, addonLines, continuity);
+			},
+		});
 	};
 
 	// Loading state
