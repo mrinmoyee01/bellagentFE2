@@ -1,6 +1,8 @@
 import React, { useEffect } from "react";
+
 import { CookieBanner } from "./CookieBanner";
 import { CookiePreferencesModal } from "./CookiePreferencesModal";
+
 import { useCookieConsent } from "@/contexts/CookieConsentContext";
 import { CookieManager, setupCookieConsentListener } from "@/utils/cookieUtils";
 

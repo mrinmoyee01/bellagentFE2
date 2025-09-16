@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, ReactNode } from "react";
+
 import type { CookieConsentContextProps, CookieConsentState, CookiePreferences } from "@/types/cookieConsentTypes";
 
 const CookieConsentContext = createContext<CookieConsentContextProps | undefined>(undefined);

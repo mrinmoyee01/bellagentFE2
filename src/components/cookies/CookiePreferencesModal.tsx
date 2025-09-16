@@ -4,16 +4,15 @@ import {
 	DialogTitle,
 	DialogContent,
 	DialogActions,
-	Typography,
 	Switch,
 	FormControlLabel,
-	Divider,
 	IconButton,
 	Accordion,
 	AccordionSummary,
 	AccordionDetails,
 } from "@mui/material";
 import { Close as CloseIcon, ExpandMore as ExpandMoreIcon } from "@mui/icons-material";
+
 import { ReactButton } from "@/components/ui/ReactButton";
 import { useCookieConsent } from "@/contexts/CookieConsentContext";
 import type { CookiePreferences, CookieInfo } from "@/types/cookieConsentTypes";

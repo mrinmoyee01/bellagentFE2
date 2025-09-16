@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
+
 import { useCookieConsent } from "@/contexts/CookieConsentContext";
 import { CookieManager } from "@/utils/cookieUtils";
 
