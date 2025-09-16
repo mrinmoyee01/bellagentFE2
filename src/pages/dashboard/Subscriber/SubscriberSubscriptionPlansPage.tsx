@@ -562,6 +562,15 @@ const Subscription = () => {
 
 					// Check if plan has unlimited templates (defaultTemplateLimit is null)
 					if (targetPlan?.defaultTemplateLimit === null) {
+						// For unlimited template plans, include all available templates
+						if (templatesData && templatesData.length > 0) {
+							const allTemplateStates: Record<string, "ADD"> = {};
+							templatesData.forEach((template: any) => {
+								allTemplateStates[template.id] = "ADD";
+							});
+							setTemplateStates(allTemplateStates);
+						}
+
 						// Skip template modal for unlimited template plans, go directly to addons
 						setIsTrialFlow(targetPlan?.trialFirstForFirstTime || false);
 						setUpgradeFlowStep("addons");
@@ -613,6 +622,15 @@ const Subscription = () => {
 				if (changeType === "upgrade" || changeType === "downgrade") {
 					// Check if target plan has unlimited templates (defaultTemplateLimit is null)
 					if (targetPlan?.defaultTemplateLimit === null) {
+						// For unlimited template plans, include all available templates
+						if (templatesData && templatesData.length > 0) {
+							const allTemplateStates: Record<string, "ADD"> = {};
+							templatesData.forEach((template: any) => {
+								allTemplateStates[template.id] = "ADD";
+							});
+							setTemplateStates(allTemplateStates);
+						}
+
 						// Skip template modal for unlimited template plans, go directly to addons
 						setUpgradeFlowStep("addons");
 						setAddonsModalOpen(true);
