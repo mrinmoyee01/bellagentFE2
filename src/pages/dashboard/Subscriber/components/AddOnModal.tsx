@@ -53,7 +53,7 @@ const AddOnModal = (props: any) => {
 			}}
 		>
 			<DialogTitle className="with-close">
-				{upgradeFlowStep === "addons" ? "Step 3: Add Optional Services" : "Addon Services"}
+				{upgradeFlowStep === "addons" ? "Add Optional Services" : "Addon Services"}
 				<IconButton aria-label="close" onClick={handleCloseAddonsModal} className="absolute top-0 right-0">
 					<CloseIcon />
 				</IconButton>
@@ -363,9 +363,7 @@ const AddOnModal = (props: any) => {
 							className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-semibold py-2 px-8 rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg"
 							onClick={handlePurchaseAddons}
 						>
-							{isPurchasing
-								? "Processing..."
-								: `Continue with ${currentPlanChange?.changeType || "Plan Change"}`}
+							{isPurchasing ? "Processing..." : `Continue`}
 						</button>
 					</div>
 				) : (

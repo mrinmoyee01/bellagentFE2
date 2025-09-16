@@ -378,7 +378,7 @@ const AgentsSelectionDialog: React.FC<AgentsSelectionDialogProps> = (props) => {
 						disabled={!canContinueAgents || isSoftDeleting}
 						onClick={handleAgentsConfirm}
 					>
-						{isSoftDeleting ? "Applying..." : "Soft delete unselected & Continue"}
+						{isSoftDeleting ? "Applying..." : "Continue"}
 					</Button>
 				</Stack>
 			</DialogActions>
