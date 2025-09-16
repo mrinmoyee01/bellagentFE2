@@ -145,7 +145,7 @@ export const CookiePreferencesModal: React.FC = () => {
 		>
 			<AccordionSummary
 				expandIcon={<ExpandMoreIcon className="text-gray-600 dark:text-gray-400" />}
-				className="bg-gray-50 dark:bg-gray-700 rounded-t-xl hover:bg-gray-100 dark:hover:bg-gray-600"
+				className="bg-gray-50 dark:bg-gray-700 rounded-t-xl hover:bg-gray-100 dark:hover:bg-gray-600 cursor-pointer"
 			>
 				<div className="flex items-center justify-between w-full mr-4">
 					<div>
@@ -161,10 +161,11 @@ export const CookiePreferencesModal: React.FC = () => {
 								onChange={(e) => handlePreferenceChange(category, e.target.checked)}
 								disabled={category === "necessary"}
 								color="primary"
+								className="cursor-pointer"
 							/>
 						}
 						label=""
-						className="ml-auto"
+						className="ml-auto cursor-pointer"
 						onClick={(e) => e.stopPropagation()}
 					/>
 				</div>
@@ -211,7 +212,7 @@ export const CookiePreferencesModal: React.FC = () => {
 				<IconButton
 					onClick={closePreferences}
 					size="small"
-					className="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800"
+					className="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer"
 				>
 					<CloseIcon />
 				</IconButton>

@@ -11,7 +11,7 @@ export const envConfig = {
 	SUPABASE_ANON_KEY: import.meta.env.VITE_SUPABASE_ANON_KEY || null,
 	ENVIRONMENT: import.meta.env.VITE_ENVIRONMENT || "development",
 	INTEGRATION_WORKSPACE_JWT_TOKEN: import.meta.env.VITE_INTEGRATION_WORKSPACE_JWT_TOKEN || null,
-	VITE_GA_MEASUREMENT_ID: import.meta.env.VITE_GA_MEASUREMENT_ID || "G-00GWYE5V92",
+	VITE_GA_MEASUREMENT_ID: import.meta.env.VITE_GA_MEASUREMENT_ID || "G-xxxxxxxxx",
 };
 
 export const IS_PRODUCTION = envConfig.ENVIRONMENT === "production";

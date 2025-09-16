@@ -27,7 +27,7 @@ export const CookieBanner: React.FC = () => {
 							<IconButton
 								onClick={handleClose}
 								size="small"
-								className="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 -mt-1 -mr-1"
+								className="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 -mt-1 -mr-1 cursor-pointer"
 							>
 								<CloseIcon fontSize="small" />
 							</IconButton>
