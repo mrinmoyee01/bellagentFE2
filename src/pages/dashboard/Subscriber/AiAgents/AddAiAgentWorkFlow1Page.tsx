@@ -234,13 +234,12 @@ const AddAiAgentWorkFlow1Page = () => {
 				label: "Deployment",
 				onThreeDots: async () => {
 					if (nodeStatusRef.current.qualified) {
-						const target =
-							selectedChannelRef.current === "website_chatbot"
-								? pagePaths.aiAgent.addDeployment1(id!)
-								: pagePaths.aiAgent.addDeployment3(id!);
-
-						navigate(`${target}?channel=${encodeURIComponent(selectedChannel)}`);
-					} else toast.warning("Please complete the previous step before proceeding.");
+						// Always go to Deployment-3 regardless of channel selection
+						const target = pagePaths.aiAgent.addDeployment3(id!);
+						navigate(target);
+					} else {
+						toast.warning("Please complete the previous step before proceeding.");
+					}
 				},
 			},
 			className: "deployment",

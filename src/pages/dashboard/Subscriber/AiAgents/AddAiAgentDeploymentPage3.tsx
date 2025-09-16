@@ -5,6 +5,7 @@ import DeploySuccessModal from "./components/DeploySuccessModal";
 
 import { useGetAiAgentQuery, usePublishAiAgentMutation } from "@/store/api/aiAgentApi";
 import { pagePaths } from "@/configs/pagePaths";
+import { useGetAllNodesForAgentQuery } from "@/store/api/agentNodeApi";
 // import { pagePaths } from "@/configs/pagePaths";
 
 const AddAiAgentDeploymentPage3 = () => {
@@ -22,11 +23,22 @@ const AddAiAgentDeploymentPage3 = () => {
 	const [publishAiAgent] = usePublishAiAgentMutation();
 	const [isSuccessOpen, setIsSuccessOpen] = useState(false);
 
+	// Fetch nodes to detect selected channel (saved earlier in 'select_channel' node)
+	const { data: agentNodes } = useGetAllNodesForAgentQuery(id!, { skip: !id });
+	const selectedChannel = agentNodes?.find((n: any) => n?.nodeCatalog?.key === "select_channel")?.config?.nodeData
+		?.selectedChannel;
+
 	const handleCreate = async () => {
 		try {
 			await publishAiAgent(id!).unwrap();
-			setIsSuccessOpen(true);
-			// navigate(pagePaths.aiAgent.list);
+			// setIsSuccessOpen(true);
+
+			// If website_chatbot → after publish, go to Deployment-1 to show copy-ready script
+			if (selectedChannel === "website_chatbot") {
+				navigate(pagePaths.aiAgent.addDeployment1(id!));
+			} else {
+				setIsSuccessOpen(true);
+			}
 		} catch (err) {
 			console.error("Failed to finalize agent", err);
 		}
