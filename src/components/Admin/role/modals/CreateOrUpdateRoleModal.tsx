@@ -3,6 +3,7 @@ import { X, Info } from "lucide-react";
 import { Checkbox, FormControlLabel, Tooltip } from "@mui/material";
 
 import { useLazyGetRoleQuery } from "@/store/api/rolePermissionApi";
+import { useGetMeQuery } from "@/store/api/authApi";
 import type { iPermissions } from "@/types/rolePermissionDataTypes";
 import { usePermissions } from "@/hooks/usePermissions";
 
@@ -29,6 +30,7 @@ type Props = {
 
 const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, viewOnly = false }: Props) => {
 	const [getRole, { isLoading }] = useLazyGetRoleQuery();
+	const { data: getMe, isLoading: getMeLoading } = useGetMeQuery();
 	const [roleName, setRoleName] = useState(role?.name || "");
 	const [description, setDescription] = useState(role?.description || "");
 	const [selectedPermissions, setSelectedPermissions] = useState<Set<string>>(new Set());
@@ -39,7 +41,24 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 	// Only allow granting permissions the current user already has
 	const { hasManagePermission, hasViewPermission } = usePermissions();
 
-	// Filter the full permission list down to only what the current user can grant
+	// Filter permissions based on current user's role
+	const roleFilteredPermissions = useMemo(() => {
+		// If user role is "subscriber", filter out credits and subscription-plans permissions
+		if (getMe?.data?.role === "subscriber") {
+			return availablePermissions.filter((permission) => {
+				const slug = permission.slug.toLowerCase();
+				// Remove permissions related to credits and subscription plans
+				return (
+					!slug.includes("credits") &&
+					!slug.includes("subscription-plans") &&
+					!slug.includes("subscription-plan")
+				);
+			});
+		}
+		return availablePermissions;
+	}, [availablePermissions, getMe?.data?.role]);
+
+	// Filter the role-filtered permission list down to only what the current user can grant
 	const grantablePermissions = useMemo(() => {
 		const canGrant = (p: iPermissions) => {
 			const base = p.slug.replace(/^(view|manage)-/, "");
@@ -47,8 +66,8 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 			if (p.slug.startsWith("view-")) return hasViewPermission(base) || hasManagePermission(base);
 			return false;
 		};
-		return availablePermissions.filter(canGrant);
-	}, [availablePermissions, hasManagePermission, hasViewPermission]);
+		return roleFilteredPermissions.filter(canGrant);
+	}, [roleFilteredPermissions, hasManagePermission, hasViewPermission]);
 
 	// Group permissions by category
 	const groupedPermissions = grantablePermissions
@@ -77,7 +96,24 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 			if (role?.id) {
 				try {
 					const roleData = await getRole(String(role.id)).unwrap();
-					const permissionIds = new Set<string>(roleData.permissions?.map((p: iPermissions) => p.id) || []);
+					// Filter out permissions that are not allowed for the current user role
+					const allowedPermissionIds =
+						roleData.permissions
+							?.filter((p: iPermissions) => {
+								// If user is subscriber, exclude credits and subscription-plan permissions
+								if (getMe?.data?.role === "subscriber") {
+									const slug = p.slug.toLowerCase();
+									return (
+										!slug.includes("credits") &&
+										!slug.includes("subscription-plans") &&
+										!slug.includes("subscription-plan")
+									);
+								}
+								return true;
+							})
+							.map((p: iPermissions) => p.id) || [];
+
+					const permissionIds = new Set<string>(allowedPermissionIds);
 					setSelectedPermissions(permissionIds);
 					setRoleName(roleData.name || "");
 					setDescription(roleData.description || "");
@@ -90,16 +126,31 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 				}
 			} else if (role?.permissions) {
 				// Handle existing role data passed as prop
-				const permissionIds = new Set<string>(role.permissions.map((p) => p.id));
+				const allowedPermissions = role.permissions.filter((p) => {
+					// If user is subscriber, exclude credits and subscription-plan permissions
+					if (getMe?.data?.role === "subscriber") {
+						const slug = p.slug.toLowerCase();
+						return (
+							!slug.includes("credits") &&
+							!slug.includes("subscription-plans") &&
+							!slug.includes("subscription-plan")
+						);
+					}
+					return true;
+				});
+				const permissionIds = new Set<string>(allowedPermissions.map((p) => p.id));
 				setSelectedPermissions(permissionIds);
 			}
 		};
 
-		initializePermissions();
-	}, [role?.id, role?.permissions, getRole]);
+		// Only initialize after we have user data
+		if (!getMeLoading) {
+			initializePermissions();
+		}
+	}, [role?.id, role?.permissions, getRole, getMe?.data?.role, getMeLoading]);
 
 	const togglePermission = (permissionId: string) => {
-		const permission = availablePermissions.find((p) => p.id === permissionId);
+		const permission = grantablePermissions.find((p) => p.id === permissionId);
 		if (!permission) return;
 
 		setSelectedPermissions((prev) => {
@@ -111,7 +162,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 				if (permission.slug.startsWith("view-")) {
 					// Check if there's a corresponding manage permission that's selected
 					const baseCategory = permission.slug.replace(/^view-/, "");
-					const managePermission = availablePermissions.find((p) => p.slug === `manage-${baseCategory}`);
+					const managePermission = grantablePermissions.find((p) => p.slug === `manage-${baseCategory}`);
 
 					// Don't allow unchecking view if manage is selected
 					if (managePermission && newSet.has(managePermission.id)) {
@@ -124,8 +175,8 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 				// After removing a permission, check if this was the last child permission
 				// and remove parent selection if no children remain
 				const baseCategory = permission.slug.replace(/^(view|manage)-/, "");
-				const viewPermission = availablePermissions.find((p) => p.slug === `view-${baseCategory}`);
-				const managePermission = availablePermissions.find((p) => p.slug === `manage-${baseCategory}`);
+				const viewPermission = grantablePermissions.find((p) => p.slug === `view-${baseCategory}`);
+				const managePermission = grantablePermissions.find((p) => p.slug === `manage-${baseCategory}`);
 
 				const stillHasView = viewPermission && newSet.has(viewPermission.id);
 				const stillHasManage = managePermission && newSet.has(managePermission.id);
@@ -139,7 +190,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 				if (permission.slug.startsWith("manage-")) {
 					// When selecting manage, also select corresponding view
 					const baseCategory = permission.slug.replace(/^manage-/, "");
-					const viewPermission = availablePermissions.find((p) => p.slug === `view-${baseCategory}`);
+					const viewPermission = grantablePermissions.find((p) => p.slug === `view-${baseCategory}`);
 
 					if (viewPermission) {
 						newSet.add(viewPermission.id);
@@ -186,11 +237,11 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 	const isViewPermissionDisabled = (viewPermissionId: string) => {
 		if (viewOnly) return true;
 
-		const viewPermission = availablePermissions.find((p) => p.id === viewPermissionId);
+		const viewPermission = grantablePermissions.find((p) => p.id === viewPermissionId);
 		if (!viewPermission || !viewPermission.slug.startsWith("view-")) return false;
 
 		const base = viewPermission.slug.replace(/^view-/, "");
-		const managePermission = availablePermissions.find((p) => p.slug === `manage-${base}`);
+		const managePermission = grantablePermissions.find((p) => p.slug === `manage-${base}`);
 
 		return !!(managePermission && selectedPermissions.has(managePermission.id));
 	};
@@ -246,6 +297,19 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 			setSubmitting(false);
 		}
 	};
+
+	// Show loading if we're still fetching user data
+	if (getMeLoading) {
+		return (
+			<div className="fixed inset-0 bg-black/50 z-50 flex flex-col items-center justify-center p-4">
+				<div className="relative bg-white dark:bg-neutral-900 max-w-2xl w-full rounded-lg shadow-xl border border-gray-200 dark:border-neutral-700 flex flex-col max-h-[90vh]">
+					<div className="absolute inset-0 bg-white/70 dark:bg-neutral-900/70 flex items-center justify-center z-50">
+						<div className="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-8 w-8"></div>
+					</div>
+				</div>
+			</div>
+		);
+	}
 
 	return (
 		<div className="fixed inset-0 bg-black/50 z-50 flex flex-col items-center justify-center p-4">
@@ -448,19 +512,6 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 								);
 							})}
 							{permissionError && <p className="text-red-500 text-xs mt-2">{permissionError}</p>}
-
-							{/* <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                                <div className="text-xs text-blue-700 dark:text-blue-300">
-                                    <strong>Selected Permissions:</strong> {selectedPermissions.size} 
-                                    {selectedPermissions.size > 0 && (
-                                        <span className="ml-2">
-                                            ({Array.from(selectedPermissions).map(id => 
-                                                availablePermissions.find(p => p.id === id)?.name
-                                            ).filter(Boolean).join(", ")})
-                                        </span>
-                                    )}
-                                </div>
-                            </div> */}
 						</div>
 					</div>
 				</div>
