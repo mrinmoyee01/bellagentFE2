@@ -1,0 +1,149 @@
+name: Development Pipeline (FE2)
+
+on:
+  push:
+    branches: [development]
+  pull_request:
+    branches: [development]
+    types: [opened, synchronize, reopened]
+
+jobs:
+  eslint:
+    name: ESLint Check
+    runs-on: ubuntu-latest
+    environment: development
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 20
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+  security_scan:
+    name: ESLint Security Scan
+    runs-on: ubuntu-latest
+    needs: eslint
+    if: success()
+    environment: development
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 20
+          cache: "npm"
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Run ESLint Security Scan
+        run: npm run lint
+
+      - name: Slack Notification (Security Scan Success)
+        if: success()
+        uses: rtCamp/action-slack-notify@v2
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SLACK_USERNAME: "Bellagent"
+          SLACK_ICON: "https://colourlex.com/wp-content/uploads/2020/02/ultramarine-blue-pigment.jpg"
+          SLACK_COLOR: "#36A64F"
+          SLACK_MESSAGE: |
+            🛡 *Bellagent Development Pipeline (FE2)* — Security scan passed 
+            *Repository:* `${{ github.repository }}`  
+            *Branch:* `${{ github.ref_name }}`
+
+      - name: Slack Notification (Security Scan Failure)
+        if: failure()
+        uses: rtCamp/action-slack-notify@v2
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SLACK_USERNAME: "Bellagent"
+          SLACK_ICON: "https://colourlex.com/wp-content/uploads/2020/02/ultramarine-blue-pigment.jpg"
+          SLACK_COLOR: "#FF0000"
+          SLACK_MESSAGE: |
+            🚨 *Bellagent Development Pipeline (FE2)* — Security scan failed  
+            *Repository:* `${{ github.repository }}`  
+            *Branch:* `${{ github.ref_name }}`
+
+  sonarqube:
+    name: SonarQube Scan
+    runs-on: ubuntu-latest
+    needs: security_scan
+    if: success()
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Needed for better relevancy of analysis
+
+      - name: SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+  deploy:
+    name: Deploy to Development (FE2)
+    runs-on: ubuntu-latest
+    needs: sonarqube
+    if: success()
+    environment: development
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 20
+          cache: "npm"
+
+      - name: Create .env file
+        run: |
+          echo "VITE_PUBLIC_APP_NAME=${{ vars.VITE_PUBLIC_APP_NAME }}" >> .env
+          echo "VITE_API_BASE_URL=${{ vars.VITE_API_BASE_URL }}" >> .env
+          echo "VITE_HOMEPAGE=${{ vars.VITE_HOMEPAGE }}" >> .env
+          echo "VITE_PUBLIC_URL=${{ vars.VITE_PUBLIC_URL }}" >> .env
+          echo "VITE_ENVIRONMENT=${{ vars.VITE_ENVIRONMENT }}" >> .env
+          echo "VITE_DEBUG=${{ vars.VITE_DEBUG }}" >> .env
+          echo "VITE_SUPABASE_URL=${{ vars.VITE_SUPABASE_URL }}" >> .env
+          echo "VITE_INTEGRATION_WORKSPACE_JWT_TOKEN=${{ secrets.VITE_INTEGRATION_WORKSPACE_JWT_TOKEN }}" >> .env
+          echo "VITE_AI_BASE_URL=${{ secrets.VITE_AI_BASE_URL }}" >> .env
+          echo "VITE_SUPABASE_ANON_KEY=${{ secrets.VITE_SUPABASE_ANON_KEY }}" >> .env
+          echo "VITE_ENCRYPTION_KEY=${{ secrets.VITE_ENCRYPTION_KEY }}" >> .env
+
+      - name: Install Dependencies and Build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Clean target directory on server
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ vars.SERVER_IP }}
+          username: ${{ vars.SERVER_UNAME }}
+          port: ${{ vars.SERVER_PORT }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: rm -rf /var/www/html/BELLAGENT_FE2/*
+
+      - name: Deploy via SCP to Development
+        uses: appleboy/scp-action@master
+        with:
+          host: ${{ vars.SERVER_IP }}
+          username: ${{ vars.SERVER_UNAME }}
+          port: ${{ vars.SERVER_PORT }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          source: "dist/**"
+          target: "/var/www/html/BELLAGENT_FE2/"
