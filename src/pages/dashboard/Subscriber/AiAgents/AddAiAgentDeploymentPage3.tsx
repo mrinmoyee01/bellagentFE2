@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { useState } from "react";
 
 import DeploySuccessModal from "./components/DeploySuccessModal";
@@ -10,6 +10,8 @@ import { useGetAllNodesForAgentQuery } from "@/store/api/agentNodeApi";
 
 const AddAiAgentDeploymentPage3 = () => {
 	const { id } = useParams<{ id: string }>();
+	const location = useLocation();
+	const flowRunId = (location.state as { flowRunId?: string } | null)?.flowRunId;
 
 	const {
 		data: agentInfo,
@@ -164,7 +166,17 @@ const AddAiAgentDeploymentPage3 = () => {
 			<DeploySuccessModal
 				open={isSuccessOpen}
 				onClose={() => {}}
-				onSubmit={() => navigate(pagePaths.aiAgent.list)}
+				onSubmit={() => {
+					if (flowRunId && id) {
+						// Deep-link to the run -> nodes view for this agent
+						navigate(pagePaths.aiAgent.showRunNodesCard3(flowRunId, id));
+					} else if (id) {
+						// Fallback: show Runs list if flowRunId wasn't available
+						navigate(pagePaths.aiAgent.showRunsCard3(id));
+					} else {
+						navigate(pagePaths.aiAgent.list);
+					}
+				}}
 			/>
 		</>
 	);

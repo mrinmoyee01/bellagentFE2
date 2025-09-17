@@ -149,6 +149,7 @@ const AddAiAgentWorkFlow3Page = () => {
 	const hasRunIntro = useRef<boolean>(false);
 
 	const modalStatusRef = useRef(completedModals);
+	const flowRunIdRef = useRef(flowRunId);
 	const dataTypeRef = useRef(dataType);
 
 	const lastProgressRef = useRef<number | null>(null);
@@ -273,7 +274,9 @@ const AddAiAgentWorkFlow3Page = () => {
 				onThreeDots: async () => {
 					const { SYNC_CRM } = modalStatusRef.current;
 					if (SYNC_CRM) {
-						navigate(pagePaths.aiAgent.addDeployment3(id!));
+						const target = pagePaths.aiAgent.addDeployment3(id!);
+						// Pass flowRunId via location.state so deployment page can deep-link after publish
+						navigate(`${target}`, { state: { flowRunId: flowRunIdRef.current } });
 					} else {
 						toast.warning("Please complete the previous step before proceeding.");
 					}
@@ -598,6 +601,10 @@ const AddAiAgentWorkFlow3Page = () => {
 	useEffect(() => {
 		modalStatusRef.current = completedModals;
 	}, [completedModals]);
+
+	useEffect(() => {
+		flowRunIdRef.current = flowRunId;
+	}, [flowRunId]);
 
 	useEffect(() => {
 		dataTypeRef.current = dataType;
