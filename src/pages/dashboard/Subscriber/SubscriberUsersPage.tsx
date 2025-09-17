@@ -70,11 +70,12 @@ const SubscriberUsersPage: React.FC = () => {
 		setAnchorEl(null);
 	};
 
-	const handleView = () => {
+	/* const handleView = () => {
 		setSelected(menuUser);
 		setShowModal(true);
 		handleMenuClose();
-	};
+	}; */
+
 	const handleEdit = () => {
 		setSelected(menuUser);
 		setShowModal(true);
@@ -201,7 +202,7 @@ const SubscriberUsersPage: React.FC = () => {
 			</div>
 
 			<Menu anchorEl={anchorEl} open={menuOpen} onClose={handleMenuClose}>
-				<MenuItem onClick={handleView}>View</MenuItem>
+				{/* <MenuItem onClick={handleView}>View</MenuItem> */}
 				<MenuItem onClick={handleEdit}>Edit</MenuItem>
 				<MenuItem onClick={handleDeleteClick} className="text-red-600">
 					Delete
