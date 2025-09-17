@@ -400,7 +400,7 @@ const Subscription = () => {
 	// Handle addon purchase
 	const handlePurchaseAddons = async () => {
 		// In plan-change flow: build next steps, then Agents -> Confirmation
-		if (upgradeFlowStep) {
+		if (upgradeFlowStep || (user?.role === "subscriber" && currentSubscription?.subscription === null)) {
 			const { targetPlanKey, cadence, changeType } = currentPlanChange || {};
 			if (!targetPlanKey || !cadence || !changeType) return;
 
@@ -419,9 +419,9 @@ const Subscription = () => {
 				if (addedTemplatesCount > 0) {
 					message += ` (${addedTemplatesCount} Template${addedTemplatesCount > 1 ? "s" : ""})`;
 				}
-				if (addonLines.length > 0) {
-					message += ` (${addonLines.length} Addon${addonLines.length > 1 ? "s" : ""})`;
-				}
+				// if (addonLines.length > 0) {
+				// 	message += ` (${addonLines.length} Addon${addonLines.length > 1 ? "s" : ""})`;
+				// }
 				showConfirmModal({
 					title: "Confirm Plan Update",
 					message,
@@ -577,11 +577,13 @@ const Subscription = () => {
 							});
 							setTemplateStates(allTemplateStates);
 						}
+						setUpgradeFlowStep("addons");
 
 						// Skip template modal for unlimited template plans, go directly to addons
 						setIsTrialFlow(targetPlan?.trialFirstForFirstTime || false);
-						setUpgradeFlowStep("addons");
-						setAddonsModalOpen(true);
+						handlePurchaseAddons();
+						// setUpgradeFlowStep("addons");
+						// setAddonsModalOpen(true);
 						return;
 					}
 
