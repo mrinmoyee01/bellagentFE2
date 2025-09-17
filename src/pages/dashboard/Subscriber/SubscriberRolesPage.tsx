@@ -51,6 +51,10 @@ const SubscriberRolesPage = () => {
 	const [updateRole, { isLoading: isUpdating }] = useUpdateRoleMutation();
 	const [deleteRole, { isLoading: isDeleting }] = useDeleteRoleMutation();
 
+	// Hide specific permissions from the Role Management UI (Subscriber side)
+	const HIDDEN_PERMISSION_SLUGS = new Set<string>(["manage-subscription-plans", "view-subscription-plans"]);
+	const filteredPermissions = permissions.filter((p) => !HIDDEN_PERMISSION_SLUGS.has(p.slug));
+
 	// subscriber-roles permissions (same shape as admin roles)
 	const rolePermissions = getResourcePermissions("subscriber-roles");
 
@@ -257,7 +261,7 @@ const SubscriberRolesPage = () => {
 					}}
 					onSave={handleSave}
 					role={selectedRole}
-					availablePermissions={permissions}
+					availablePermissions={filteredPermissions}
 					viewOnly={!rolePermissions.canManage}
 				/>
 			)}

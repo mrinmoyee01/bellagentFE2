@@ -3,7 +3,7 @@ export const envConfig = {
 	API_BASE_URL: (import.meta.env.VITE_API_BASE_URL || "https://api.example.com") + "/api/",
 	AI_BASE_URL: import.meta.env.VITE_AI_BASE_URL || "https://api.example.com/api/",
 	HOMEPAGE: import.meta.env.VITE_HOMEPAGE || "/",
-	PUBLIC_URL: import.meta.env.VITE_PUBLIC_URL || "http://localhost:3000/",
+	PUBLIC_URL: import.meta.env.VITE_PUBLIC_URL || "http://localhost:5173",
 	DEBUG: import.meta.env.VITE_DEBUG === "true",
 	ENCRYPTION_KEY: import.meta.env.VITE_ENCRYPTION_KEY || "U29tZVNlY3JldEtleTIzNDU=",
 	SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL || null,
@@ -11,7 +11,7 @@ export const envConfig = {
 	SUPABASE_ANON_KEY: import.meta.env.VITE_SUPABASE_ANON_KEY || null,
 	ENVIRONMENT: import.meta.env.VITE_ENVIRONMENT || "development",
 	INTEGRATION_WORKSPACE_JWT_TOKEN: import.meta.env.VITE_INTEGRATION_WORKSPACE_JWT_TOKEN || null,
-	VITE_GA_MEASUREMENT_ID: import.meta.env.VITE_GA_MEASUREMENT_ID || "G-xxxxxxxxx",
+	VITE_GA_MEASUREMENT_ID: import.meta.env.VITE_GA_MEASUREMENT_ID || "G-XXXXXXXXX",
 };
 
 export const IS_PRODUCTION = envConfig.ENVIRONMENT === "production";
@@ -19,9 +19,9 @@ export const IS_DEVELOPMENT = envConfig.ENVIRONMENT === "development";
 export const IS_LOCAL = !IS_PRODUCTION && !IS_DEVELOPMENT;
 
 // Billing URL helpers
-export const getBillingSuccessUrl = () => `${envConfig.PUBLIC_URL}/dashboard/billing/success`;
-export const getBillingCancelUrl = () => `${envConfig.PUBLIC_URL}/dashboard/billing/cancel`;
-export const getDashboardBillingSuccessUrl = () => `${envConfig.PUBLIC_URL}/dashboard/billing/success`;
-export const getDashboardBillingCancelUrl = () => `${envConfig.PUBLIC_URL}/dashboard/billing/cancel`;
+export const getBillingSuccessUrl = () => `${envConfig.PUBLIC_URL}dashboard/billing/success`;
+export const getBillingCancelUrl = () => `${envConfig.PUBLIC_URL}dashboard/billing/cancel`;
+export const getDashboardBillingSuccessUrl = () => `${envConfig.PUBLIC_URL}dashboard/billing/success`;
+export const getDashboardBillingCancelUrl = () => `${envConfig.PUBLIC_URL}dashboard/billing/cancel`;
 export const getDashboardUrl = (type?: string) =>
-	type ? `${envConfig.PUBLIC_URL}/dashboard?type=${type}` : `${envConfig.PUBLIC_URL}/dashboard`;
+	type ? `${envConfig.PUBLIC_URL}dashboard?type=${type}` : `${envConfig.PUBLIC_URL}dashboard`;
