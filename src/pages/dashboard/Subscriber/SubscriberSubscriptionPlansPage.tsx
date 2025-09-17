@@ -28,10 +28,11 @@ import {
 	useGetSelectedTemplatesQuery,
 	useCheckoutIntentMutation,
 	useCheckoutResolveMutation,
+	type AgentContinuityPayload,
 } from "@/store/api/subscriptionApi";
 import { useDeleteAccountMutation, useGetMeQuery } from "@/store/api/authApi";
 import { performLogout } from "@/store/authHelpers";
-import { useGetAiAgentsQuery, useSoftDeleteAgentsMutation } from "@/store/api/aiAgentApi";
+import { useGetAiAgentsQuery } from "@/store/api/aiAgentApi";
 import type { iAiAgent } from "@/types/aiAgentTypes";
 import type { RootState } from "@/store/store";
 import ManageAddonsModal from "@/components/billing/ManageAddonsModal";
@@ -140,7 +141,7 @@ const Subscription = () => {
 	const [templateModalOpen, setTemplateModalOpen] = React.useState(false);
 	const [currentPlanChange, setCurrentPlanChange] = React.useState<{
 		targetPlanKey: string;
-		cadence: "monthly" | "yearly" | "annual";
+		cadence: "monthly" | "annual";
 		changeType: "upgrade" | "downgrade" | "reactivate";
 	} | null>(null);
 
@@ -148,7 +149,7 @@ const Subscription = () => {
 	const [upgradeFlowStep, setUpgradeFlowStep] = React.useState<"templates" | "addons" | "agents" | null>(null);
 
 	// Billing cadence state
-	const [billingCadence, setBillingCadence] = React.useState<"monthly" | "yearly">("monthly");
+	const [billingCadence, setBillingCadence] = React.useState<"monthly" | "annual">("monthly");
 
 	// Initial selection flags
 	const [isInitialSelection, setIsInitialSelection] = React.useState(false);
@@ -191,9 +192,7 @@ const Subscription = () => {
 	} = useGetCreditsQuery(undefined, {
 		skip: isLoadingMe || !!meError || !meData,
 	});
-	// const [selectedTemplates, setSelectedTemplates] = React.useState<string[]>([]);
-	const [showTrialConfirm, setShowTrialConfirm] = React.useState(false);
-	console.log(showTrialConfirm, setShowTrialConfirm);
+
 	const {
 		data: addonsCatalog,
 		isLoading: isLoadingAddons,
@@ -239,13 +238,14 @@ const Subscription = () => {
 	const [keepAgentIds, setKeepAgentIds] = React.useState<Set<string>>(new Set());
 	const [pendingPlanChange, setPendingPlanChange] = React.useState<{
 		targetPlanKey: string;
-		cadence: "monthly" | "yearly" | "annual";
+		cadence: "monthly" | "annual";
 		changeType: "upgrade" | "downgrade" | "reactivate";
 		addonLines: { addonKey: string; quantity: number }[];
 	} | null>(null);
 	const { data: allAgentsPaged } = useGetAiAgentsQuery({ page: 1, limit: 1000 });
 	const allAgents: iAiAgent[] = allAgentsPaged?.data ?? [];
-	const [softDeleteAgents, { isLoading: isSoftDeleting }] = useSoftDeleteAgentsMutation();
+	// const [softDeleteAgents, { isLoading: isSoftDeleting }] = useSoftDeleteAgentsMutation();
+	const isSoftDeleting = false; // keep prop satisfied for dialog UI
 
 	const currentAgentsUsed = currentSubscription?.subscription?.usage?.agentsUsed || 0;
 	const getPlanByKey = (key?: string | null) => (plansCatalog || []).find((p) => p.key === key);
@@ -399,98 +399,81 @@ const Subscription = () => {
 
 	// Handle addon purchase
 	const handlePurchaseAddons = async () => {
-		// Check if we're in upgrade flow
-		if (upgradeFlowStep === "addons" && currentPlanChange) {
-			// Finalize the upgrade with selected addons and templates
-			const { targetPlanKey, cadence, changeType } = currentPlanChange;
-			const targetPlan = getTargetPlan(targetPlanKey);
-			const planName = targetPlan?.name || targetPlanKey;
+		// In plan-change flow: build next steps, then Agents -> Confirmation
+		if (upgradeFlowStep) {
+			const { targetPlanKey, cadence, changeType } = currentPlanChange || {};
+			if (!targetPlanKey || !cadence || !changeType) return;
 
 			const addonLines = (Object.entries(selectedAddons) as [string, AddonSelection][])
 				.filter(([, addon]) => addon.selected && addon.quantity > 0)
-				.map(([addonKey, addon]) => ({
-					addonKey,
-					quantity: addon.quantity,
-				}));
-
-			let message = `Are you sure you want to update your plan to ${planName}?`;
-			const addedTemplatesCount = Object.values(templateStates).filter((state) => state === "ADD").length;
-			if (addedTemplatesCount > 0) {
-				message += ` (${addedTemplatesCount} Template${addedTemplatesCount > 1 ? "s" : ""})`;
-			}
-			if (addonLines.length > 0) {
-				message += ` (${addonLines.length} Addon${addonLines.length > 1 ? "s" : ""})`;
-			}
+				.map(([addonKey, addon]) => ({ addonKey, quantity: addon.quantity }));
 
 			setAddonsModalOpen(false);
 			setUpgradeFlowStep(null);
 
-			showConfirmModal({
-				title: "Confirm Plan Update",
-				message,
-				confirmText: "Update Plan",
-				type: "info",
-				onConfirm: async () => {
-					// Check if this is a first-time subscriber with null subscription
-					if (user?.role === "subscriber" && currentSubscription?.subscription === null) {
-						// Use intent/resolve flow for first-time subscribers
+			// First-time checkout (no subscription): go straight to final confirmation (no agents step)
+			if (user?.role === "subscriber" && currentSubscription?.subscription === null) {
+				const planName = getTargetPlan(targetPlanKey)?.name || targetPlanKey;
+				let message = `Are you sure you want to update your plan to ${planName}?`;
+				const addedTemplatesCount = Object.values(templateStates).filter((s) => s === "ADD").length;
+				if (addedTemplatesCount > 0) {
+					message += ` (${addedTemplatesCount} Template${addedTemplatesCount > 1 ? "s" : ""})`;
+				}
+				if (addonLines.length > 0) {
+					message += ` (${addonLines.length} Addon${addonLines.length > 1 ? "s" : ""})`;
+				}
+				showConfirmModal({
+					title: "Confirm Plan Update",
+					message,
+					confirmText: "Proceed to Checkout",
+					type: "info",
+					onConfirm: async () => {
 						try {
 							const successUrl = getDashboardBillingSuccessUrl();
 							const cancelUrl = getDashboardBillingCancelUrl();
-
-							// Convert templates to preselectedTemplateIds
-							const selectedTemplates = Object.entries(templateStates).filter(
-								([, state]) => state === "ADD"
-							);
-
-							// Create intent payload with plan, cadence, and templates
-							const intentPayload: any = {
-								planKey: targetPlanKey,
-								cadence: cadence,
-								successUrl,
-								cancelUrl,
-							};
-
-							// Include templates if any are selected
+							const selectedTemplates = Object.entries(templateStates).filter(([, s]) => s === "ADD");
+							const intentPayload: any = { planKey: targetPlanKey, cadence, successUrl, cancelUrl };
 							if (selectedTemplates.length > 0) {
 								intentPayload.preselectedTemplateIds = selectedTemplates.map(
 									([templateId]) => templateId
 								);
 							}
-
-							// Create checkout intent
-							const intentResponse = await checkoutIntent(intentPayload).unwrap();
-							const { intentId } = intentResponse;
-
-							// Resolve checkout with intent ID and URLs
-							const resolveResponse = await checkoutResolve({
-								intentId,
-								successUrl,
-								cancelUrl,
-							}).unwrap();
-
-							// Redirect to Stripe checkout
+							const { intentId } = await checkoutIntent(intentPayload).unwrap();
+							const resolveResponse = await checkoutResolve({ intentId, successUrl, cancelUrl }).unwrap();
 							if (resolveResponse?.stripeCheckoutSessionUrl) {
 								window.location.href = resolveResponse.stripeCheckoutSessionUrl;
-								return;
 							}
 						} catch (error) {
 							console.error("Failed to process first-time checkout:", error);
 							toast.error("Failed to process checkout. Please try again.");
-							return;
 						}
-					} else {
-						// Use change plan API for existing subscribers
-						if (typeof mustRunAgentsStep === "function" && mustRunAgentsStep()) {
-							// openAgentsSelection expects the same payload we would pass to performPlanChangeWithAddons
-							openAgentsSelection?.({ targetPlanKey, cadence, changeType, addonLines });
-						} else {
-							// proceed directly if agents step not required
-							performPlanChangeWithAddons(targetPlanKey, cadence, changeType, addonLines);
-						}
-					}
-				},
-			});
+					},
+				});
+				return;
+			}
+
+			// Existing subscription: if agent pruning needed, open Agents step first; else show final confirmation directly
+			const planChange = { targetPlanKey, cadence, changeType, addonLines };
+			if (mustRunAgentsStep()) {
+				openAgentsSelection(planChange);
+			} else {
+				const planName = getTargetPlan(targetPlanKey)?.name || targetPlanKey;
+				let message = `Are you sure you want to update your plan to ${planName}?`;
+				const addedTemplatesCount = Object.values(templateStates).filter((s) => s === "ADD").length;
+				if (addedTemplatesCount > 0) {
+					message += ` (${addedTemplatesCount} Template${addedTemplatesCount > 1 ? "s" : ""})`;
+				}
+				if (addonLines.length > 0) {
+					message += ` (${addonLines.length} Addon${addonLines.length > 1 ? "s" : ""})`;
+				}
+				showConfirmModal({
+					title: "Confirm Plan Update",
+					message,
+					confirmText: "Update Plan",
+					type: "info",
+					onConfirm: () => performPlanChangeWithAddons(targetPlanKey, cadence, changeType, addonLines),
+				});
+			}
 			return;
 		}
 
@@ -567,10 +550,8 @@ const Subscription = () => {
 
 	// Handle plan change (upgrade/downgrade) or initial selection
 	const handlePlanChange = React.useCallback(
-		async (targetPlanKey: string, cadence: "monthly" | "yearly" | "annual" = "monthly") => {
+		async (targetPlanKey: string, cadence: "monthly" | "annual" = "monthly") => {
 			try {
-				console.log("handlePlanChange called with:", { targetPlanKey, cadence }); // Debug log
-
 				const currentPlan = getCurrentPlan();
 				const targetPlan = getTargetPlan(targetPlanKey);
 
@@ -628,12 +609,6 @@ const Subscription = () => {
 				// Existing flow for upgrade/downgrade/reactivate
 				const changeType = getPlanChangeType(currentPlan, targetPlan);
 
-				console.log("Plan change details:", {
-					currentPlan: currentPlan?.key,
-					targetPlan: targetPlan?.key,
-					changeType,
-				}); // Debug log
-
 				if (changeType === "same") {
 					showNotificationModal({
 						title: "Same Plan",
@@ -652,8 +627,6 @@ const Subscription = () => {
 
 				// For upgrades or downgrades, check if target plan has unlimited templates
 				if (changeType === "upgrade" || changeType === "downgrade") {
-					console.log("Opening template modal for:", changeType); // Debug log
-
 					// Check if target plan has unlimited templates (defaultTemplateLimit is null)
 					if (targetPlan?.defaultTemplateLimit === null) {
 						// For unlimited template plans, include all available templates
@@ -688,8 +661,6 @@ const Subscription = () => {
 
 					setTemplateStates(initialStates);
 					setTemplateModalOpen(true);
-
-					console.log("Template modal should be open now, templateModalOpen state set to true"); // Debug log
 				} else {
 					// For reactivation, proceed directly
 					const actionText = "Reactivate";
@@ -730,15 +701,12 @@ const Subscription = () => {
 			// Find the target plan
 			const targetPlan = plansCatalog.find((plan) => plan.key === upgradeParam);
 			if (targetPlan) {
-				console.log("Auto-triggering upgrade flow for:", upgradeParam); // Debug log
-
 				// Clear the URL parameter
 				setSearchParams(new URLSearchParams());
 
 				// Trigger the upgrade flow
 				setTimeout(() => {
-					console.log("Calling handlePlanChange for:", upgradeParam); // Debug log
-					const apiCadence = billingCadence === "yearly" ? "annual" : billingCadence;
+					const apiCadence = billingCadence === "annual" ? "annual" : billingCadence;
 					handlePlanChange(upgradeParam, apiCadence);
 				}, 500); // Small delay to ensure page is loaded
 			}
@@ -773,7 +741,7 @@ const Subscription = () => {
 
 	const performPlanChange = async (
 		targetPlanKey: string,
-		cadence: "monthly" | "yearly" | "annual",
+		cadence: "monthly" | "annual",
 		changeType: "upgrade" | "downgrade" | "reactivate"
 	) => {
 		try {
@@ -788,8 +756,8 @@ const Subscription = () => {
 
 			const response = await changePlan({
 				targetPlanKey,
-				cadence,
-				addonLines: [], // No addons by default - will be enhanced later
+				cadence: (cadence === "annual" ? "annual" : cadence) as "monthly" | "annual",
+				addonLines: [],
 				templateIntents,
 				successUrl: getBillingSuccessUrl(),
 				cancelUrl: getBillingCancelUrl(),
@@ -825,9 +793,10 @@ const Subscription = () => {
 
 	const performPlanChangeWithAddons = async (
 		targetPlanKey: string,
-		cadence: "monthly" | "yearly" | "annual",
+		cadence: "monthly" | "annual",
 		changeType: "upgrade" | "downgrade" | "reactivate",
-		addonLines: { addonKey: string; quantity: number }[]
+		addonLines: { addonKey: string; quantity: number }[],
+		agentContinuity?: AgentContinuityPayload | null
 	) => {
 		try {
 			// Build template intents based on template states
@@ -841,9 +810,10 @@ const Subscription = () => {
 
 			const response = await changePlan({
 				targetPlanKey,
-				cadence,
-				addonLines,
+				cadence: (cadence === "annual" ? "annual" : cadence) as "monthly" | "annual",
+				addonLines: addonLines,
 				templateIntents,
+				agentContinuity,
 				successUrl: getBillingSuccessUrl(),
 				cancelUrl: getBillingCancelUrl(),
 			}).unwrap();
@@ -877,7 +847,7 @@ const Subscription = () => {
 	};
 
 	// Handle restart plan (for "Buy Again" button on cancelled subscriptions)
-	const handleRestartPlan = async (planKey: string, cadence: "monthly" | "yearly" | "annual" = "monthly") => {
+	const handleRestartPlan = async (planKey: string, cadence: "monthly" | "annual" = "monthly") => {
 		try {
 			const targetPlan = getTargetPlan(planKey);
 			const planName = targetPlan?.name || planKey;
@@ -899,7 +869,7 @@ const Subscription = () => {
 		}
 	};
 
-	const performRestartPlan = async (planKey: string, cadence: "monthly" | "yearly" | "annual") => {
+	const performRestartPlan = async (planKey: string, cadence: "monthly" | "annual") => {
 		try {
 			const response = await restartPlan({
 				planKey,
@@ -939,7 +909,7 @@ const Subscription = () => {
 	const openAgentsSelection = React.useCallback(
 		(planChange: {
 			targetPlanKey: string;
-			cadence: "monthly" | "yearly" | "annual";
+			cadence: "monthly" | "annual";
 			changeType: "upgrade" | "downgrade" | "reactivate";
 			addonLines: { addonKey: string; quantity: number }[];
 		}) => {
@@ -969,15 +939,35 @@ const Subscription = () => {
 
 	const handleAgentsConfirm = async () => {
 		if (!pendingPlanChange) return;
-		const toDelete = allAgents.filter((a) => !keepAgentIds.has(a.id)).map((a) => a.id);
+		/* const toDelete = allAgents.filter((a) => !keepAgentIds.has(a.id)).map((a) => a.id);
 		try {
 			if (toDelete.length > 0) {
 				await softDeleteAgents({ ids: toDelete }).unwrap();
 			}
+			// Close agents step, then show final confirmation
 			setAgentsModalOpen(false);
 			setUpgradeFlowStep(null);
+
 			const { targetPlanKey, cadence, changeType, addonLines } = pendingPlanChange;
-			await performPlanChangeWithAddons(targetPlanKey, cadence, changeType, addonLines);
+			const planName = getPlanByKey(targetPlanKey)?.name || targetPlanKey;
+			let message = `Are you sure you want to update your plan to ${planName}?`;
+			const addedTemplatesCount = Object.values(templateStates).filter((s) => s === "ADD").length;
+			if (addedTemplatesCount > 0) {
+				message += ` (${addedTemplatesCount} Template${addedTemplatesCount > 1 ? "s" : ""})`;
+			}
+			if (addonLines.length > 0) {
+				message += ` (${addonLines.length} Addon${addonLines.length > 1 ? "s" : ""})`;
+			}
+
+			showConfirmModal({
+				title: "Confirm Plan Update",
+				message,
+				confirmText: "Update Plan",
+				type: "info",
+				onConfirm: async () => {
+					await performPlanChangeWithAddons(targetPlanKey, cadence, changeType, addonLines);
+				},
+			});
 		} catch (err) {
 			console.error("Soft delete failed", err);
 			showNotificationModal({
@@ -985,7 +975,36 @@ const Subscription = () => {
 				message: "Could not prune extra agents. Please try again.",
 				type: "error",
 			});
+		} */
+		// Close agents modal first
+		setAgentsModalOpen(false);
+		setUpgradeFlowStep(null);
+
+		const { targetPlanKey, cadence, changeType, addonLines } = pendingPlanChange;
+		const planName = getPlanByKey(targetPlanKey)?.name || targetPlanKey;
+		let message = `Are you sure you want to update your plan to ${planName}?`;
+		const addedTemplatesCount = Object.values(templateStates).filter((s) => s === "ADD").length;
+		if (addedTemplatesCount > 0) {
+			message += ` (${addedTemplatesCount} Template${addedTemplatesCount > 1 ? "s" : ""})`;
 		}
+		if (addonLines.length > 0) {
+			message += ` (${addonLines.length} Addon${addonLines.length > 1 ? "s" : ""})`;
+		}
+
+		const continuity: AgentContinuityPayload = {
+			mode: "keep",
+			keepAgentIds: Array.from(keepAgentIds),
+		};
+
+		showConfirmModal({
+			title: "Confirm Plan Update",
+			message,
+			confirmText: "Update Plan",
+			type: "info",
+			onConfirm: async () => {
+				await performPlanChangeWithAddons(targetPlanKey, cadence, changeType, addonLines, continuity);
+			},
+		});
 	};
 
 	// Loading state
@@ -1043,7 +1062,6 @@ const Subscription = () => {
 				password, // from state
 				dryRun: true, // warning for  delete
 			}).unwrap();
-			console.log(res);
 			setIsDelete(false);
 			if (res.success && res.data?.wouldDelete) {
 				setDeleteInfo(res.data.wouldDelete);
@@ -1508,7 +1526,7 @@ const Subscription = () => {
 													const currentPlan = getCurrentPlan();
 													if (currentPlan) {
 														const apiCadence =
-															billingCadence === "yearly" ? "annual" : billingCadence;
+															billingCadence === "annual" ? "annual" : billingCadence;
 														handleRestartPlan(currentPlan.key, apiCadence);
 													}
 												}}
@@ -1576,15 +1594,15 @@ const Subscription = () => {
 											)}
 										</button>
 										<button
-											onClick={() => setBillingCadence("yearly")}
+											onClick={() => setBillingCadence("annual")}
 											className={`px-6 py-3 text-sm font-medium rounded-md transition-all duration-200 ${
-												billingCadence === "yearly"
+												billingCadence === "annual"
 													? "bg-white dark:bg-neutral-600 text-gray-900 dark:text-white shadow-sm scale-105"
 													: "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
 											}`}
 										>
 											Yearly
-											{billingCadence === "yearly" && (
+											{billingCadence === "annual" && (
 												<span className="ml-2 w-2 h-2 bg-blue-500 rounded-full inline-block"></span>
 											)}
 											<span className="ml-2 px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 text-xs rounded-full">
@@ -1611,7 +1629,7 @@ const Subscription = () => {
 										return true;
 									}
 									// If yearly is selected, only show plans that have annual pricing
-									if (billingCadence === "yearly") {
+									if (billingCadence === "annual") {
 										return plan.pricing.some((p) => p.cadence === "annual");
 									}
 									// For monthly, show all plans
@@ -1623,7 +1641,7 @@ const Subscription = () => {
 									const isCustom = plan.key === "custom";
 
 									// Get pricing for selected cadence (API uses "annual" for yearly)
-									const actualCadence = billingCadence === "yearly" ? "annual" : billingCadence;
+									const actualCadence = billingCadence === "annual" ? "annual" : billingCadence;
 									const selectedPricing =
 										plan.pricing.find((p) => p.cadence === actualCadence) || plan.pricing[0];
 
@@ -1763,7 +1781,7 @@ const Subscription = () => {
 														} else {
 															// Convert "yearly" to "annual" for API
 															const apiCadence =
-																billingCadence === "yearly" ? "annual" : billingCadence;
+																billingCadence === "annual" ? "annual" : billingCadence;
 															handlePlanChange(plan.key, apiCadence);
 														}
 													}}

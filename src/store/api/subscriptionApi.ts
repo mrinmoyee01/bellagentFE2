@@ -285,7 +285,7 @@ interface SubscriptionCancelResponse {
 // ---------- Plan Restart Types ----------
 interface PlanRestartRequest {
 	planKey: string;
-	cadence: "monthly" | "yearly" | "annual";
+	cadence: "monthly" | "annual";
 	successUrl: string;
 	cancelUrl: string;
 }
