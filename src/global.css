@@ -980,6 +980,15 @@ html.light {
 		@apply text-black;
 	}
 }
+.MuiChip-root.MuiChip-outlinedSuccess {
+	@apply border-[var(--success-500)] text-[var(--success-500)];
+}
+.MuiChip-root.MuiChip-outlinedDefault {
+	@apply dark:text-gray-200;
+	.MuiChip-icon {
+		@apply dark:text-gray-200;
+	}
+}
 
 /* WORKFLOW INFO BOX */
 .introjs-tooltip {
