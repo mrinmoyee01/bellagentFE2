@@ -400,7 +400,7 @@ const Subscription = () => {
 	// Handle addon purchase
 	const handlePurchaseAddons = async () => {
 		// In plan-change flow: build next steps, then Agents -> Confirmation
-		if (upgradeFlowStep || (user?.role === "subscriber" && currentSubscription?.subscription === null)) {
+		if (upgradeFlowStep) {
 			const { targetPlanKey, cadence, changeType } = currentPlanChange || {};
 			if (!targetPlanKey || !cadence || !changeType) return;
 
@@ -419,9 +419,9 @@ const Subscription = () => {
 				if (addedTemplatesCount > 0) {
 					message += ` (${addedTemplatesCount} Template${addedTemplatesCount > 1 ? "s" : ""})`;
 				}
-				// if (addonLines.length > 0) {
-				// 	message += ` (${addonLines.length} Addon${addonLines.length > 1 ? "s" : ""})`;
-				// }
+				if (addonLines.length > 0) {
+					message += ` (${addonLines.length} Addon${addonLines.length > 1 ? "s" : ""})`;
+				}
 				showConfirmModal({
 					title: "Confirm Plan Update",
 					message,
@@ -557,6 +557,64 @@ const Subscription = () => {
 
 				// If the user has no current subscription yet, treat this as initial selection
 				if (!currentSubscription?.subscription) {
+					// For subscribers with null subscription, show confirmation then directly create intent without showing addons
+					if (user?.role === "subscriber") {
+						const planName = targetPlan?.name || targetPlanKey;
+						const isTrialPlan = targetPlan?.trialFirstForFirstTime;
+
+						showConfirmModal({
+							title: isTrialPlan ? "Start Free Trial" : "Confirm Plan Purchase",
+							message: isTrialPlan
+								? `Start your 7-day free trial for the ${planName} plan. After the trial, your subscription will begin.`
+								: `Are you sure you want to purchase the ${planName} plan?`,
+							confirmText:
+								isCreatingIntent || isResolvingCheckout
+									? "Processing..."
+									: isTrialPlan
+										? "Start Trial"
+										: "Proceed to Checkout",
+							type: "info",
+							onConfirm: async () => {
+								try {
+									const successUrl = getDashboardBillingSuccessUrl();
+									const cancelUrl = getDashboardBillingCancelUrl();
+
+									// Create intent payload for direct purchase
+									const intentPayload: any = {
+										planKey: targetPlanKey,
+										cadence,
+										successUrl,
+										cancelUrl,
+									};
+
+									// Create checkout intent directly
+									const intentResponse = await checkoutIntent(intentPayload).unwrap();
+									const { intentId } = intentResponse;
+
+									// Resolve checkout with intent ID and URLs
+									const resolveResponse = await checkoutResolve({
+										intentId,
+										successUrl,
+										cancelUrl,
+									}).unwrap();
+
+									// Redirect to Stripe checkout directly
+									if (resolveResponse?.stripeCheckoutSessionUrl) {
+										window.location.href = resolveResponse.stripeCheckoutSessionUrl;
+									}
+								} catch (error) {
+									console.error("Failed to create direct checkout:", error);
+									showNotificationModal({
+										title: "Checkout Failed",
+										message: "Failed to process checkout. Please try again.",
+										type: "error",
+									});
+								}
+							},
+						});
+						return;
+					}
+
 					setIsInitialSelection(true);
 					setCurrentPlanChange({ targetPlanKey, cadence, changeType: "upgrade" });
 
@@ -577,13 +635,11 @@ const Subscription = () => {
 							});
 							setTemplateStates(allTemplateStates);
 						}
-						setUpgradeFlowStep("addons");
 
 						// Skip template modal for unlimited template plans, go directly to addons
 						setIsTrialFlow(targetPlan?.trialFirstForFirstTime || false);
-						handlePurchaseAddons();
-						// setUpgradeFlowStep("addons");
-						// setAddonsModalOpen(true);
+						setUpgradeFlowStep("addons");
+						setAddonsModalOpen(true);
 						return;
 					}
 
@@ -695,6 +751,9 @@ const Subscription = () => {
 			showConfirmModal,
 		]
 	);
+
+	// Get intent parameter from URL
+	const intentParam = searchParams.get("intent");
 
 	// Auto-trigger upgrade flow from sidebar
 	React.useEffect(() => {
@@ -1545,20 +1604,29 @@ const Subscription = () => {
 												{isCancelling ? "Cancelling..." : "Cancel Trial"}
 											</button>
 										) : (
-											// Active subscription: Show addon buttons
+											// Active subscription: Show addon buttons (but hide for create intent when subscription is null)
 											<>
-												<button
-													className="py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none"
-													onClick={handleOpenAddonsModal}
-												>
-													{`Add Addon(s)`}
-												</button>
-												<button
-													onClick={handleOpenManageAddons}
-													className="py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none"
-												>
-													{`Manage AddOn(s)`}
-												</button>
+												{/* Only show add-on buttons if not (subscriber with null subscription and create intent) */}
+												{!(
+													user?.role === "subscriber" &&
+													currentSubscription?.subscription === null &&
+													intentParam === "create"
+												) && (
+													<>
+														<button
+															className="py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none"
+															onClick={handleOpenAddonsModal}
+														>
+															{`Add Addon(s)`}
+														</button>
+														<button
+															onClick={handleOpenManageAddons}
+															className="py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none"
+														>
+															{`Manage AddOn(s)`}
+														</button>
+													</>
+												)}
 												<button
 													className="py-2 px-3 min-h-11 text-[#FF1A1A] font-semibold rounded-[8px] border-1 border-[#FF1A1A] hover:text-white hover:bg-[#FF1A1A] shadow-[0px_1px_2px_0px_rgba(255,26,26,1)] transition cursor-pointer outline-none"
 													onClick={handleCancelSubscription}
@@ -1788,7 +1856,10 @@ const Subscription = () => {
 														}
 													}}
 												>
-													{isChangingPlan || isRestartingPlan
+													{isChangingPlan ||
+													isRestartingPlan ||
+													isCreatingIntent ||
+													isResolvingCheckout
 														? "Processing..."
 														: isCustom
 															? "Speak with Sales"
