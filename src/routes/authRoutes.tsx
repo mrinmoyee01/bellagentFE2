@@ -1,4 +1,4 @@
-import { Navigate, type RouteObject } from "react-router-dom";
+import { type RouteObject } from "react-router-dom";
 import type { JSX } from "react";
 
 import AuthMiddleware from "@/middleware/AuthMiddleware";
