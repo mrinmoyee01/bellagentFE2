@@ -21,7 +21,7 @@ const menuItems = [
 	},
 	{
 		label: "My AI Agents",
-		path: "/dashboard/subscriber/ai-agents",
+		path: "/dashboard/ai-agents",
 		icon: "/images/icons/ai-agent-icon.svg",
 	},
 	{
