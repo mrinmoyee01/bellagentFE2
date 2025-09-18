@@ -28,3 +28,4 @@ dist-ssr
 .claude
 .claude/settings.local.json
 1.html
+AGENTS.md
