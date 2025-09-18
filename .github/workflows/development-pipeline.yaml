@@ -123,6 +123,8 @@ jobs:
           echo "VITE_AI_BASE_URL=${{ secrets.VITE_AI_BASE_URL }}" >> .env
           echo "VITE_SUPABASE_ANON_KEY=${{ secrets.VITE_SUPABASE_ANON_KEY }}" >> .env
           echo "VITE_ENCRYPTION_KEY=${{ secrets.VITE_ENCRYPTION_KEY }}" >> .env
+          echo "VITE_GA_MEASUREMENT_ID=${{ secrets.VITE_GA_MEASUREMENT_ID }}" >> .env
+
 
       - name: Install Dependencies and Build
         run: |
