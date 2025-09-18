@@ -309,6 +309,7 @@ ssh server 'cd /var/www/html/BELLAGENT_FE2 && tar -xzf dist_<prev_build>.tar.gz'
 2. **Environment (staging)**
     - `.env` auto-created in CI; লোকালে `VITE_API_BASE_URL`, `VITE_ENVIRONMENT=staging` সেট করুন (assumption)।
 3. **Safe test run (read-only)**
+
     ```bash
     npm run lint
     npm run typecheck
@@ -316,12 +317,15 @@ ssh server 'cd /var/www/html/BELLAGENT_FE2 && tar -xzf dist_<prev_build>.tar.gz'
     ```
 
     - লিন্ট কনফিগে TS/React/Security rules প্রযোজ্য (eslint config) fileciteturn1file2L25-L37
+
 4. **First propose→apply dry-run**
+
     ```bash
     codex exec --dry-run -- plan --out agent-logs/onboard/plan.json
     ```
 
     - কোনো write নয়; শুধুই পরিকল্পনা।
+
 5. **Review endpoints map:** `src/configs/endpoints.ts` – auth/user paths, `/auth/me` ইত্যাদি। fileciteturn1file3L67-L78
 6. **State/API basics:** `src/store/slices/apiSlice.ts` & `baseQueryWithToast` (401→logout) fileciteturn1file0L59-L63
 
@@ -693,6 +697,7 @@ ssh server 'cd /var/www/html/BELLAGENT_FE2 && tar -xzf dist_<prev_build>.tar.gz'
 2. **Environment (staging)**
     - `.env` is created in CI; locally set `VITE_API_BASE_URL` and `VITE_ENVIRONMENT=staging` (assumption).
 3. **Safe test run (read-only)**
+
     ```bash
     npm run lint
     npm run typecheck
@@ -700,12 +705,15 @@ ssh server 'cd /var/www/html/BELLAGENT_FE2 && tar -xzf dist_<prev_build>.tar.gz'
     ```
 
     - Lint config enforces TS/React/security rules (source: repo path)
+
 4. **First propose→apply dry-run**
+
     ```bash
     codex exec --dry-run -- plan --out agent-logs/onboard/plan.json
     ```
 
     - No writes; plan only.
+
 5. **Review endpoints map:** `src/configs/endpoints.ts` — auth/user paths, `/auth/me`, etc. (source: repo path)
 6. **State/API basics:** `src/store/slices/apiSlice.ts` & `baseQueryWithToast` (401 → logout) (source: repo path)
 
