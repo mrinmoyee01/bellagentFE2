@@ -18,12 +18,15 @@ import {
 	useMarkAllAsReadMutation,
 	useMarkOneAsReadMutation,
 } from "@/store/api/notificationsApi";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { markAllRead, setUnreadCount } from "@/store/slices/notificationsSlice";
+import type { RootState } from "@/store/store";
 
 export default function NotificationBell() {
 	const dispatch = useDispatch();
+	const unreadCount = useSelector((s: RootState) => s.notifications.unreadCount);
 	const { data: unread = 0, refetch: refetchUnread } = useGetUnreadCountQuery();
+	const derivedUnread = Math.max(unreadCount ?? 0, unread ?? 0);
 	const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
 	// lazy pagination
@@ -36,7 +39,7 @@ export default function NotificationBell() {
 	const sentinelRef = useRef<HTMLDivElement | null>(null);
 
 	useEffect(() => {
-		dispatch(setUnreadCount(unread));
+		dispatch(setUnreadCount(unread ?? 0));
 	}, [unread, dispatch]);
 
 	const handleOpen = (e: React.MouseEvent<HTMLElement>) => {
@@ -76,6 +79,8 @@ export default function NotificationBell() {
 
 	const onClickItem = async (notificationId: string, link?: string | null) => {
 		await markOne({ notificationId }).unwrap();
+		const nextCount = Math.max(0, (unreadCount ?? 0) - 1);
+		dispatch(setUnreadCount(nextCount));
 		await refetchUnread();
 		if (link) window.location.href = link;
 	};
@@ -92,7 +97,7 @@ export default function NotificationBell() {
 	return (
 		<>
 			<IconButton onClick={handleOpen} aria-label="Notifications">
-				<Badge badgeContent={unread} color="error">
+				<Badge badgeContent={derivedUnread} color="error">
 					<NotificationsNoneIcon />
 				</Badge>
 			</IconButton>
@@ -107,7 +112,7 @@ export default function NotificationBell() {
 			>
 				<div className="flex items-center justify-between p-3">
 					<Typography variant="subtitle1">Notifications</Typography>
-					<Button size="small" onClick={onMarkAll} disabled={markingAll || unread === 0}>
+					<Button size="small" onClick={onMarkAll} disabled={markingAll || derivedUnread === 0}>
 						Mark all as read
 					</Button>
 				</div>
