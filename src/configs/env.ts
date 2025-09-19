@@ -25,3 +25,5 @@ export const getDashboardBillingSuccessUrl = () => `${envConfig.PUBLIC_URL}dashb
 export const getDashboardBillingCancelUrl = () => `${envConfig.PUBLIC_URL}dashboard/billing/cancel`;
 export const getDashboardUrl = (type?: string) =>
 	type ? `${envConfig.PUBLIC_URL}dashboard?type=${type}` : `${envConfig.PUBLIC_URL}dashboard`;
+
+export const socketOrigin = () => `${import.meta.env.VITE_API_BASE_URL || "https://api.example.com"}`;
