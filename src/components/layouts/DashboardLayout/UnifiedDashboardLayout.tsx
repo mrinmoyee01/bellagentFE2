@@ -23,6 +23,7 @@ import {
 	useGetPlansCatalogQuery,
 	useGetCreditLogsQuery,
 } from "@/store/api/subscriptionApi";
+import AppHeader from "@/components/layouts/AppHeader";
 
 interface UnifiedDashboardLayoutProps {
 	children: ReactNode;
@@ -539,9 +540,12 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 				</div>
 			</div>
 
-			{/* Main Content Area */}
-			<div className="w-full max-h-screen overflow-auto px-3 md:px-9 pt-14 pb-3 md:pb-6 md:pt-6 flex flex-col">
-				{children}
+			<div className="w-full max-h-screen overflow-auto">
+				<AppHeader />
+				{/* Main Content Area */}
+				<div className="w-full max-h-screen overflow-auto px-3 md:px-9 pt-14 pb-3 md:pb-6 md:pt-6 flex flex-col">
+					{children}
+				</div>
 			</div>
 
 			{/* Modals */}
