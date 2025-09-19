@@ -15,8 +15,8 @@ export type NotificationDelivery = {
 	channel: "socket" | "email" | "slack";
 	status: "queued" | "sent" | "failed";
 	readAt: string | null;
-	sentAt: string | null;
-	errorMessage: string | null;
+	sentAt?: string | null;
+	errorMessage?: string | null;
 };
 
 export type NotificationItem = {
@@ -40,8 +40,8 @@ type NotificationListDto = {
 		channel: "socket" | "email" | "slack";
 		status: "queued" | "sent" | "failed";
 		readAt: string | null;
-		sentAt: string | null;
-		errorMessage: string | null;
+		sentAt?: string | null;
+		errorMessage?: string | null;
 	}>;
 };
 

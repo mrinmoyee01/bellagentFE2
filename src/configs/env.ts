@@ -1,8 +1,10 @@
 const resolveApiBaseUrl = () => {
 	const raw = (import.meta.env.VITE_API_BASE_URL || "https://api.example.com").trim();
 	const trimmed = raw.replace(/\/+$/, "");
-	const base = trimmed.endsWith("/api") ? trimmed : (`${trimmed}/api` as const);
-	return `${base}/` as const;
+	if (trimmed.endsWith("/api")) {
+		return `${trimmed}/`;
+	}
+	return `${trimmed}/api/`;
 };
 
 export const envConfig = {
