@@ -6,6 +6,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 import Button from "@mui/material/Button";
 import List from "@mui/material/List";
 import ListItem from "@mui/material/ListItem";
+import ListItemButton from "@mui/material/ListItemButton";
 import ListItemText from "@mui/material/ListItemText";
 import Typography from "@mui/material/Typography";
 import Divider from "@mui/material/Divider";
@@ -73,13 +74,20 @@ export default function NotificationBell() {
 		await refetchUnread();
 	};
 
-	const onClickItem = async (id: string, link?: string | null) => {
-		await markOne({ deliveryId: id }).unwrap();
+	const onClickItem = async (notificationId: string, link?: string | null) => {
+		await markOne({ notificationId }).unwrap();
 		await refetchUnread();
 		if (link) window.location.href = link;
 	};
 
-	const items = data?.items ?? [];
+	const items = useMemo(
+		() =>
+			(data?.items ?? []).map((n) => ({
+				...n,
+				read: n.read ?? n.deliveries.every((delivery) => Boolean(delivery.readAt)),
+			})),
+		[data]
+	);
 
 	return (
 		<>
@@ -107,32 +115,32 @@ export default function NotificationBell() {
 				<div className="overflow-auto" style={{ maxHeight: 460 }}>
 					<List sx={{ py: 0 }}>
 						{items.map((n) => (
-							<ListItem
-								key={n.id}
-								button
-								onClick={() => onClickItem(n.id, n.link)}
-								sx={{ opacity: n.read ? 0.6 : 1 }}
-							>
-								<ListItemText
-									primary={
-										<div className="flex items-start justify-between">
-											<Typography variant="subtitle2" sx={{ fontWeight: n.read ? 400 : 600 }}>
-												{n.title}
-											</Typography>
-											{!n.read && <span className="mt-1 h-2 w-2 rounded-full bg-blue-500" />}
-										</div>
-									}
-									secondary={
-										<>
-											<Typography variant="body2">{n.description}</Typography>
-											{n.createdAt && (
-												<Typography variant="caption" sx={{ display: "block", mt: 0.5 }}>
-													{new Date(n.createdAt).toLocaleString()}
+							<ListItem key={n.id} disablePadding>
+								<ListItemButton
+									onClick={() => onClickItem(n.id, n.link)}
+									sx={{ opacity: n.read ? 0.6 : 1 }}
+								>
+									<ListItemText
+										primary={
+											<div className="flex items-start justify-between">
+												<Typography variant="subtitle2" sx={{ fontWeight: n.read ? 400 : 600 }}>
+													{n.title}
 												</Typography>
-											)}
-										</>
-									}
-								/>
+												{!n.read && <span className="mt-1 h-2 w-2 rounded-full bg-blue-500" />}
+											</div>
+										}
+										secondary={
+											<>
+												<Typography variant="body2">{n.description}</Typography>
+												{n.createdAt && (
+													<Typography variant="caption" sx={{ display: "block", mt: 0.5 }}>
+														{new Date(n.createdAt).toLocaleString()}
+													</Typography>
+												)}
+											</>
+										}
+									/>
+								</ListItemButton>
 							</ListItem>
 						))}
 						{isFetching && (

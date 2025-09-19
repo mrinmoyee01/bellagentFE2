@@ -1,12 +1,14 @@
+import type { NotificationDelivery } from "@/store/api/notificationsApi";
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
 export type NotificationItem = {
 	id?: string;
 	title: string;
 	description: string;
-	link?: string;
+	link?: string | null;
 	createdAt?: string;
 	read?: boolean;
+	deliveries?: NotificationDelivery[];
 };
 
 type State = {

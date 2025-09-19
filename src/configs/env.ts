@@ -1,6 +1,13 @@
+const resolveApiBaseUrl = () => {
+	const raw = (import.meta.env.VITE_API_BASE_URL || "https://api.example.com").trim();
+	const trimmed = raw.replace(/\/+$/, "");
+	const base = trimmed.endsWith("/api") ? trimmed : (`${trimmed}/api` as const);
+	return `${base}/` as const;
+};
+
 export const envConfig = {
 	APP_NAME: import.meta.env.VITE_PUBLIC_APP_NAME || "Bellagent",
-	API_BASE_URL: (import.meta.env.VITE_API_BASE_URL || "https://api.example.com") + "/api/",
+	API_BASE_URL: resolveApiBaseUrl(),
 	AI_BASE_URL: import.meta.env.VITE_AI_BASE_URL || "https://api.example.com/api/",
 	HOMEPAGE: import.meta.env.VITE_HOMEPAGE || "/",
 	PUBLIC_URL: import.meta.env.VITE_PUBLIC_URL || "http://localhost:5173",

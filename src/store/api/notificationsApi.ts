@@ -2,20 +2,51 @@ import { apiSlice } from "@/store/slices/apiSlice";
 import { API_NOTIFICATION_PATHS } from "@/configs/endpoints";
 import type { ApiResponse } from "@/types";
 
+type Paginated<T> = {
+	items: T[];
+	page: number;
+	limit: number;
+	total: number;
+};
+
+// types
+export type NotificationDelivery = {
+	id: string;
+	channel: "socket" | "email" | "slack";
+	status: "queued" | "sent" | "failed";
+	readAt: string | null;
+	sentAt: string | null;
+	errorMessage: string | null;
+};
+
 export type NotificationItem = {
 	id: string;
 	title: string;
 	description: string;
 	link?: string | null;
 	createdAt: string;
-	read?: boolean;
+	deliveries: NotificationDelivery[];
+	read: boolean;
 };
 
-type Paginated<T> = {
-	items: T[];
-	page: number;
-	limit: number;
-	total: number;
+type NotificationListDto = {
+	id: string;
+	title: string;
+	description: string;
+	link: string | null;
+	createdAt: string;
+	deliveries: Array<{
+		id: string;
+		channel: "socket" | "email" | "slack";
+		status: "queued" | "sent" | "failed";
+		readAt: string | null;
+		sentAt: string | null;
+		errorMessage: string | null;
+	}>;
+};
+
+type NotificationListResponse = ApiResponse<NotificationListDto[]> & {
+	pagination: { page: number; limit: number; total: number };
 };
 
 export type NotificationChannel = "socket" | "email" | "slack";
@@ -47,9 +78,9 @@ export const notificationsApi = apiSlice.injectEndpoints({
 				method: API_NOTIFICATION_PATHS.UNREAD_COUNT.method,
 				skipToast: true,
 			}),
-			transformResponse: (res: ApiResponse<{ count: number }>) => {
+			transformResponse: (res: ApiResponse<{ unreadCount: number }>) => {
 				if (!res.success) throw new Error(res.message);
-				return res.data.count;
+				return res.data.unreadCount;
 			},
 			providesTags: ["Notifications"],
 		}),
@@ -60,9 +91,31 @@ export const notificationsApi = apiSlice.injectEndpoints({
 				method: API_NOTIFICATION_PATHS.LIST_ALL.method,
 				skipToast: true,
 			}),
-			transformResponse: (res: ApiResponse<Paginated<NotificationItem>>) => {
+			transformResponse: (res: NotificationListResponse) => {
 				if (!res.success) throw new Error(res.message);
-				return res.data;
+				const items = (res.data ?? []).map<NotificationItem>((item) => ({
+					id: item.id,
+					title: item.title,
+					description: item.description,
+					link: item.link,
+					createdAt: item.createdAt,
+					deliveries: (item.deliveries ?? []).map((delivery) => ({
+						id: delivery.id,
+						channel: delivery.channel,
+						status: delivery.status,
+						readAt: delivery.readAt,
+						sentAt: delivery.sentAt,
+						errorMessage: delivery.errorMessage,
+					})),
+					read: (item.deliveries ?? []).every((delivery) => Boolean(delivery.readAt)),
+				}));
+				const pagination = res.pagination ?? { page: 1, limit: items.length, total: items.length };
+				return {
+					items,
+					page: pagination.page,
+					limit: pagination.limit,
+					total: pagination.total,
+				};
 			},
 			serializeQueryArgs: ({ endpointName }) => endpointName,
 			merge: (currentCache, newItems) => {
@@ -88,17 +141,28 @@ export const notificationsApi = apiSlice.injectEndpoints({
 			invalidatesTags: ["Notifications"],
 		}),
 
-		markOneAsRead: builder.mutation<{ success: boolean }, { deliveryId: string }>({
-			query: ({ deliveryId }) => ({
+		markOneAsRead: builder.mutation<{ success: boolean }, { notificationId: string }>({
+			query: ({ notificationId }) => ({
 				url: API_NOTIFICATION_PATHS.MARK_ONE.path,
 				method: API_NOTIFICATION_PATHS.MARK_ONE.method,
-				body: { deliveryId },
+				body: { notificationId, read: true },
 				skipToast: true,
 			}),
-			async onQueryStarted({ deliveryId }, { dispatch, queryFulfilled }) {
+			async onQueryStarted({ notificationId }, { dispatch, queryFulfilled }) {
 				const patch = dispatch(
 					notificationsApi.util.updateQueryData("getAllNotifications", { page: 1, limit: 20 }, (draft) => {
-						draft.items = draft.items.map((n) => (n.id === deliveryId ? { ...n, read: true } : n));
+						const markedAt = new Date().toISOString();
+						draft.items = draft.items.map((n) =>
+							n.id === notificationId
+								? {
+										...n,
+										read: true,
+										deliveries: n.deliveries.map((delivery) =>
+											delivery.readAt ? delivery : { ...delivery, readAt: markedAt }
+										),
+									}
+								: n
+						);
 					})
 				);
 				try {

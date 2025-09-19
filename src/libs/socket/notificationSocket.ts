@@ -1,10 +1,12 @@
 import { io, Socket } from "socket.io-client";
 
-type NotificationPayload = {
+export type NotificationPayload = {
 	id?: string;
+	notificationId?: string;
+	deliveryId?: string;
 	title: string;
 	description: string;
-	link?: string;
+	link?: string | null;
 	createdAt?: string;
 };
 

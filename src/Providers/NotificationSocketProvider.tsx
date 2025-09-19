@@ -21,10 +21,35 @@ export function NotificationSocketProvider({ children }: { children: ReactNode }
 		const socket = NotificationSocket.getInstance(origin);
 
 		if (userId) {
-			socket.connect(userId, (n) => {
-				dispatch(addOne(n));
-				if (n?.title) {
-					toast.info(n.title, { toastId: `notif-${n.id || n.createdAt || Math.random()}` });
+			socket.connect(userId, (payload) => {
+				const fallbackId =
+					typeof crypto !== "undefined" && "randomUUID" in crypto
+						? crypto.randomUUID()
+						: `socket-${Date.now()}`;
+				const createdAt = payload.createdAt ?? new Date().toISOString();
+				const normalized = {
+					id: payload.notificationId ?? payload.id ?? payload.deliveryId ?? fallbackId,
+					title: payload.title,
+					description: payload.description,
+					link: payload.link ?? null,
+					createdAt,
+					read: false,
+					deliveries: payload.deliveryId
+						? [
+								{
+									id: payload.deliveryId,
+									channel: "socket" as const,
+									status: "sent" as const,
+									readAt: null,
+									sentAt: createdAt,
+									errorMessage: null,
+								},
+							]
+						: [],
+				};
+				dispatch(addOne(normalized));
+				if (normalized.title) {
+					toast.info(normalized.title, { toastId: `notif-${normalized.id}` });
 				}
 			});
 			return () => {
