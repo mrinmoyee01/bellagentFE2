@@ -2,7 +2,7 @@ import React, { useState, useMemo } from "react";
 import { type ReactNode } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
-import { LinearProgress, Tooltip, Dialog, DialogTitle, DialogContent, CircularProgress } from "@mui/material";
+import { LinearProgress, Tooltip, Dialog, DialogTitle, DialogContent, CircularProgress, Avatar } from "@mui/material";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -234,6 +234,16 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	const [isActive, setIsActive] = useState(false);
 	const [smisActive, setsmIsActive] = useState(false);
 
+	// Generate initials from full_name
+	const getInitials = (name: string) => {
+		if (!name) return "";
+		return name
+			.split(" ")
+			.map((n) => n[0])
+			.join("")
+			.toUpperCase();
+	};
+
 	// Don't render if user is not available
 	if (!user) {
 		return <div>Loading...</div>;
@@ -406,19 +416,26 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 											</IconButton>
 										</Tooltip>
 									</div>
+									<Tooltip title={percent}>
+										<LinearProgress
+											variant="determinate"
+											value={percent}
+											className={`
+										!h-1 rounded-full my-1.5
+										!bg-gray-300 dark:!bg-gray-700   // ✅ track (background)
 
-									<LinearProgress
-										variant="determinate"
-										value={percent}
-										className="
-                                        !h-0.75
-                                        rounded-full
-                                        !bg-gray-300
-                                        my-1.25
-                                        [&>.MuiLinearProgress-bar]:rounded-full 
-                                        [&>.MuiLinearProgress-bar]:!bg-[#5FC859]
-                                    "
-									/>
+										[&>.MuiLinearProgress-bar]:rounded-full
+										[&>.MuiLinearProgress-bar]:transition-colors [&>.MuiLinearProgress-bar]:duration-300
+										${
+											percent >= 95
+												? "[&>.MuiLinearProgress-bar]:!bg-red-500" // 🔴 Critical
+												: percent >= 70
+													? "[&>.MuiLinearProgress-bar]:!bg-yellow-500" // 🟡 Warning
+													: "[&>.MuiLinearProgress-bar]:!bg-green-500" // 🟢 Normal
+										}
+									`}
+										/>
+									</Tooltip>
 									<span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">
 										{usageFetching
 											? "Updating…"
@@ -475,12 +492,31 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 						>
 							<div className="relative min-w-10 h-10">
 								<div className="w-full h-full rounded-full overflow-hidden border border-gray-200">
-									<img
+									{/* <img
 										// Use user's avatar if available, otherwise fallback to dummy image
 										src={user?.avatarUrl ?? "/images/dummy/user-1.jpg"}
 										alt="User"
 										className="w-full h-full object-cover object-center"
-									/>
+									/> */}
+									{/* {!imgError && user?.avatarUrl ? (
+										<img
+										src={user.avatarUrl}
+										alt={user?.fullName || "User"}
+										className="w-full h-full object-cover object-center"
+										onError={() => setImgError(true)}
+										/>
+									) : (
+										<span className="text-white font-semibold">
+										{getInitials(user?.fullName || "User")}
+										</span>
+									)} */}
+									<Avatar
+										alt={getInitials(user?.fullName || "")}
+										src={user?.fullName || "/static/images/avatar/1.jpg"}
+										className="w-full h-full object-cover object-center"
+									>
+										{getInitials(user?.fullName || "")}
+									</Avatar>
 								</div>
 								<span className="w-3.5 h-3.5 bg-success-500 rounded-full border-2 border-white absolute -bottom-[2px] -right-[2px]" />
 							</div>

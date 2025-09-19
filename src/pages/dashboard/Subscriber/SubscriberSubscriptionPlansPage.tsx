@@ -1607,9 +1607,9 @@ const Subscription = () => {
 											{billingCadence === "annual" && (
 												<span className="ml-2 w-2 h-2 bg-blue-500 rounded-full inline-block"></span>
 											)}
-											<span className="ml-2 px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 text-xs rounded-full">
+											{/* <span className="ml-2 px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 text-xs rounded-full">
 												Save 30%
-											</span>
+											</span> */}
 										</button>
 									</div>
 								</div>
