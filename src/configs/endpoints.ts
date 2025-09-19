@@ -12,6 +12,13 @@ export const API_AUTH_PATHS = {
 	GET_PROFILE_ME: { path: "/user/profile/me", method: "GET" },
 } as const;
 
+export const API_NOTIFICATION_PATHS = {
+	UNREAD_COUNT: { path: "/notifications/unread/count", method: "GET" },
+	LIST_ALL: { path: "/notifications/all", method: "GET" }, // ?page=&limit=
+	MARK_ONE: { path: "/notifications/read", method: "PATCH" }, // body: { deliveryId }
+	MARK_ALL: { path: "/notifications/read/all", method: "PATCH" },
+} as const;
+
 export const API_MASTER_DATA_PATHS = {
 	JOB_CATEGORIES: {
 		GET_ALL: { path: "/master-data/job-categories", method: "GET" },
