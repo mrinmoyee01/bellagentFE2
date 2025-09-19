@@ -1333,7 +1333,7 @@ const Subscription = () => {
 								<span className="text-gray-600 dark:text-gray-200 text-sm leading-[16px] text-center mt-5">
 									{currentSubscription?.subscription?.planName ?? "No active plan"}
 								</span>
-								<span className="text-gray-600 text-sm bg-gray-100 rounded-[20px] px-3 py-2.5 mt-1">
+								<span className="text-sm bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-white rounded-[20px] px-3 py-2.5 mt-1">
 									Member Since -{" "}
 									{meData?.data?.profile?.createdAt
 										? formatDate(meData.data.profile.createdAt)
@@ -1406,16 +1406,16 @@ const Subscription = () => {
 									</div>
 									<div className="flex flex-wrap mt-3 gap-3 pb-3 border-b-1 border-b-black/20 dark:border-b-gray-700 mb-3">
 										<div className="inline-flex flex-wrap gap-3">
-											<span className="inline-flex items-center text-brand-600 text-md leading-[20px] font-semibold text-center bg-[#E5DDFF] rounded-[10px] px-3 py-1 min-h-[34px]">
+											<span className="inline-flex items-center text-md leading-[20px] font-semibold text-center bg-[#E5DDFF] dark:bg-[#433b5f] text-brand-600 dark:text-[var(--brand-400)] rounded-[10px] px-3 py-1 min-h-[34px]">
 												{currentSubscription?.subscription?.planName}
 											</span>
-											<span className="inline-flex items-center text-gray-600 text-sm bg-gray-100 rounded-[10px] px-3 py-1 min-h-[34px]">
+											<span className="inline-flex items-center text-sm bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-100 rounded-[10px] px-3 py-1 min-h-[34px]">
 												Started on -{" "}
 												{formatDate(currentSubscription?.subscription?.window.start)}
 											</span>
 										</div>
 										<div className="inline-flex flex-wrap gap-3 ml-auto">
-											<span className="inline-flex items-center text-gray-600 text-sm bg-gray-100 rounded-[10px] px-3 py-1 min-h-[34px]">
+											<span className="inline-flex items-center text-sm bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-100 rounded-[10px] px-3 py-1 min-h-[34px]">
 												{currentSubscription?.subscription?.status === "canceled"
 													? "Expired"
 													: `Expires On - ${formatDate(currentSubscription?.subscription?.window.end)}`}
