@@ -154,8 +154,8 @@ export default function AgentTotalsBar({ loading, error, data, onRetry, topN = 5
 
 					{/* X-axis labels */}
 					<div className="mt-1 flex items-start gap-6 pl-5">
-						{visible.map((agent) => (
-							<Tooltip title={agent.name} placement="top" arrow>
+						{visible.map((agent, idx) => (
+							<Tooltip key={idx} title={agent.name} placement="top" arrow>
 								<div
 									key={agent.id}
 									className="w-16 text-[10px] text-gray-600 dark:text-gray-100 text-center truncate cursor-default"
