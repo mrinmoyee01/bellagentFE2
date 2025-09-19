@@ -131,9 +131,15 @@ export default function NotificationBell() {
 										}
 										secondary={
 											<>
-												<Typography variant="body2">{n.description}</Typography>
+												<Typography variant="body2" component="span" sx={{ display: "block" }}>
+													{n.description}
+												</Typography>
 												{n.createdAt && (
-													<Typography variant="caption" sx={{ display: "block", mt: 0.5 }}>
+													<Typography
+														variant="caption"
+														component="span"
+														sx={{ display: "block", mt: 0.5 }}
+													>
 														{new Date(n.createdAt).toLocaleString()}
 													</Typography>
 												)}
