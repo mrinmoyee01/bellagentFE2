@@ -14,7 +14,7 @@ import {
 	InputLabel,
 	Select,
 } from "@mui/material";
-import { UserCircle, RefreshCw, Link } from "lucide-react";
+import { UserCircle, RefreshCw, Link, ArrowUp, ArrowDown } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
@@ -272,10 +272,14 @@ const SubscriberDashboardPage = () => {
 										{value}
 										{!!percentage && (
 											<span className="perc">
-												<img src="/images/icons/arrow-up-right.svg" alt="" />
-												<span style={{ color: Number(percentage) > 0 ? "green" : "red" }}>
-													{percentage} %{" "}
-												</span>
+												{/* <img src="/images/icons/arrow-up-right.svg" alt="" /> */}
+												{Number(percentage) > 0 ? (
+													<ArrowUp size={16} color="#16a34a" strokeWidth={2.5} /> // green
+												) : (
+													<ArrowDown size={16} color="#ef4444" strokeWidth={2.5} /> // red
+												)}
+												{/* <span style={{ color: Number(percentage) > 0 ? "green" : "red" }}> */}
+												<span style={{ color: "black" }}>{percentage} % </span>
 											</span>
 										)}
 									</h6>

@@ -431,19 +431,6 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 		//     providesTags: ["SubscriptionUsage"],
 		// }),
 
-		// ✅ Get current subscription (with Auth required)
-		getSubscription: builder.query<iSubscription, void>({
-			query: () => ({
-				url: "/subscription",
-				method: "GET",
-			}),
-			transformResponse: (res: ApiResponse<iSubscription>) => {
-				if (!res.success || !res.data) throw new Error(res.message || "Failed to fetch subscription");
-				return res.data;
-			},
-			providesTags: ["Subscription"],
-		}),
-
 		// ✅ Checkout resolve - creates checkout session based on intentId
 		checkoutResolve: builder.mutation<CheckoutResolveResponse, CheckoutResolveRequest>({
 			query: (payload) => ({
@@ -704,7 +691,6 @@ export const {
 	useGetAdminAddonsQuery,
 	useCheckoutAddonMutation,
 	// useGetUsageQuery, // COMMENTED: subscription/usage API temporarily disabled
-	useGetSubscriptionQuery,
 	useCheckoutResolveMutation,
 	useGetCurrentSubscriptionQuery,
 	useCheckoutBlankMutation,

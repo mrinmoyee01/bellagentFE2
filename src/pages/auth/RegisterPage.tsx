@@ -51,9 +51,14 @@ const RegisterWizard = () => {
 		trigger,
 		getValues,
 		handleSubmit,
+		reset,
 		register,
 		formState: { errors },
 	} = methods;
+
+	React.useEffect(() => {
+		reset({ fullName: "", email: "", password: "" });
+	}, [reset]);
 
 	// Store intentId and plan parameters in localStorage when page loads
 	React.useEffect(() => {
@@ -138,18 +143,24 @@ const RegisterWizard = () => {
 										label="Full Name"
 										{...register("fullName")}
 										errMsg={errors.fullName?.message}
+										required
+										autoComplete="new-fullName"
 									/>
 									<CustomInput
 										{...register("email")}
 										label="Email"
 										type="email"
 										errMsg={errors.email?.message}
+										required
+										autoComplete="new-email"
 									/>
 									<CustomInput
 										{...register("password")}
 										label="Password"
 										type="password"
 										errMsg={errors.password?.message}
+										required
+										autoComplete="new-password"
 									/>
 									<button
 										type="submit"

@@ -3,8 +3,6 @@ import React from "react";
 import { Card, CardContent, Button } from "@mui/material";
 import { Check } from "lucide-react";
 
-import { useGetSubscriptionQuery } from "@/store/api/subscriptionApi";
-
 const plans = [
 	{
 		name: "Free Plan",
@@ -45,8 +43,6 @@ const plans = [
 ];
 
 const SubscriptionPage: React.FC = () => {
-	const { data: plansRes } = useGetSubscriptionQuery();
-	console.log(plansRes);
 	return (
 		<div className="p-6">
 			<h2 className="text-2xl font-semibold mb-6 text-center">Subscription Plans</h2>

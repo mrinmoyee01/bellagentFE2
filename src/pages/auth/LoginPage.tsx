@@ -31,11 +31,16 @@ const LoginPage = () => {
 	const {
 		register,
 		handleSubmit,
+		reset,
 		formState: { errors },
 	} = useForm<typeLoginFormInputs>({
 		resolver: zodResolver(loginSchema),
 		defaultValues: { email: "", password: "" },
 	});
+
+	React.useEffect(() => {
+		reset({ email: "", password: "" });
+	}, [reset]);
 
 	// Store intentId and plan parameters in localStorage when page loads
 	React.useEffect(() => {
@@ -137,13 +142,21 @@ const LoginPage = () => {
 						<div className="w-full">
 							<div className="mt-2" style={{ animationDuration: "0s" }}>
 								<form className="mb-4" onSubmit={handleSubmit(handlerOnSubmit)}>
-									<CustomInput {...register("email")} label="Email" errMsg={errors.email?.message} />
+									<CustomInput
+										{...register("email")}
+										label="Email"
+										errMsg={errors.email?.message}
+										required
+										autoComplete="new-email"
+									/>
 
 									<CustomInput
 										{...register("password")}
 										label="Password"
 										type="password"
 										errMsg={errors.password?.message}
+										required
+										autoComplete="new-password"
 									/>
 
 									<div className="flex items-start mb-4">

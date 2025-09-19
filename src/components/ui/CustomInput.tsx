@@ -9,10 +9,11 @@ type Props = InputHTMLAttributes<HTMLInputElement> & {
 	placeholder?: string;
 	errMsg?: string;
 	disabled?: boolean;
+	required?: boolean;
 };
 
 const CustomInput = (props: Props) => {
-	const { label, name, type = "text", placeholder = "", errMsg, disabled = false, ...restProps } = props;
+	const { label, required, name, type = "text", placeholder = "", errMsg, disabled = false, ...restProps } = props;
 
 	const isPassword = type === "password";
 	const [show, setShow] = useState(false);
@@ -23,7 +24,7 @@ const CustomInput = (props: Props) => {
 	return (
 		<div className="mb-4">
 			<label htmlFor={name} className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
-				{label}
+				{label} {required && <span className="text-red-500">*</span>}
 			</label>
 
 			{/* only this wrapper is relative */}

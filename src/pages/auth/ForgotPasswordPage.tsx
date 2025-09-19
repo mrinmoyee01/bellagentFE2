@@ -9,7 +9,7 @@ import { useForgotPasswordMutation } from "@/store/api/authApi";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 
 const forgotPasswordSchema = z.object({
-	email: z.string().email("Invalid email address"),
+	email: z.string().min(1, "Email is required").email("Invalid email address"),
 });
 type ForgotForm = z.infer<typeof forgotPasswordSchema>;
 
