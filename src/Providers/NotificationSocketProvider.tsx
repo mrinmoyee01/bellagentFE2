@@ -22,10 +22,7 @@ export function NotificationSocketProvider({ children }: { children: ReactNode }
 
 		if (userId) {
 			socket.connect(userId, (payload) => {
-				const fallbackId =
-					typeof crypto !== "undefined" && "randomUUID" in crypto
-						? crypto.randomUUID()
-						: `socket-${Date.now()}`;
+				const fallbackId = `socket-${Date.now()}`;
 				const createdAt = payload.createdAt ?? new Date().toISOString();
 				const normalized = {
 					id: payload.notificationId ?? payload.id ?? payload.deliveryId ?? fallbackId,

@@ -51,6 +51,7 @@ export class NotificationSocket {
 		});
 		// Backend emits "notification"
 		this.socket.on("notification", (payload: NotificationPayload) => {
+			console.log(payload, "payload");
 			onNotification(payload);
 		});
 
