@@ -11,6 +11,8 @@ sudo chmod -R 755 /var/www/html/BELLAGENT_FE2
 if systemctl is-active --quiet nginx; then
   echo "Restarting Nginx..."
   sudo systemctl restart nginx
+else
+  echo "Nginx is not running, skipping restart."
 fi
 
 echo "AfterInstall completed."

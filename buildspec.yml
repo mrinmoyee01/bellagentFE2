@@ -44,9 +44,11 @@ phases:
       - echo "Building Vite React application..."
       - npm run build
 
-      - echo "Packaging deployment folder..."
+      - echo "Preparing deployment folder..."
       - mkdir -p deploy
       - cp -r dist/* deploy/
+      - cp appspec.yml deploy/
+      - cp -r scripts deploy/
 
 artifacts:
   files:
