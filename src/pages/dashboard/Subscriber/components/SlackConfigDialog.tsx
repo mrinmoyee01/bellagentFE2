@@ -1,0 +1,152 @@
+import type { SyntheticEvent } from "react";
+import CloseIcon from "@mui/icons-material/Close";
+import {
+	Box,
+	Dialog,
+	DialogActions,
+	DialogContent,
+	DialogTitle,
+	Divider,
+	IconButton,
+	Tab,
+	Tabs,
+	TextField,
+	Typography,
+} from "@mui/material";
+
+import { Button } from "@/components/ui/ButtonVariants";
+
+const FIELD_DEFINITIONS = [
+	{ field: "status", meaning: "Current state (e.g., Draft, Published)" },
+	{ field: "report_url", meaning: "Direct link to the entity in Bellagent" },
+	{ field: "title", meaning: "Event title (e.g., [Bellagent] Agent: Created)" },
+	{ field: "description", meaning: "Short message describing the event" },
+] as const;
+
+type SlackConfigDialogProps = {
+	open: boolean;
+	busy: boolean;
+	slackTab: 0 | 1;
+	onTabChange: (value: 0 | 1) => void;
+	webhookUrl: string;
+	onWebhookChange: (value: string) => void;
+	botToken: string;
+	onBotTokenChange: (value: string) => void;
+	channelId: string;
+	onChannelIdChange: (value: string) => void;
+	onClose: () => void;
+	onSave: () => void;
+};
+
+const SlackConfigDialog = ({
+	open,
+	busy,
+	slackTab,
+	onTabChange,
+	webhookUrl,
+	onWebhookChange,
+	botToken,
+	onBotTokenChange,
+	channelId,
+	onChannelIdChange,
+	onClose,
+	onSave,
+}: SlackConfigDialogProps) => {
+	const handleTabChange = (_: SyntheticEvent, value: number) => {
+		onTabChange((value === 0 ? 0 : 1) as 0 | 1);
+	};
+
+	const handleDialogClose = (_: unknown, _reason?: "backdropClick" | "escapeKeyDown") => {
+		if (busy) {
+			return;
+		}
+
+		onClose();
+	};
+
+	return (
+		<Dialog open={open} onClose={handleDialogClose} fullWidth maxWidth="sm">
+			<DialogTitle sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+				<Typography variant="h6">Configure Slack</Typography>
+				<IconButton onClick={() => !busy && onClose()} disabled={busy}>
+					<CloseIcon />
+				</IconButton>
+			</DialogTitle>
+			<DialogContent dividers>
+				<Box sx={{ mb: 2 }}>
+					<Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
+						Payload fields
+					</Typography>
+					<Divider sx={{ mb: 1 }} />
+					<Box sx={{ display: "grid", gap: 1.25 }}>
+						{FIELD_DEFINITIONS.map((item) => (
+							<Box sx={{ display: "flex", gap: 1.5, alignItems: "flex-start" }} key={item.field}>
+								<Typography
+									variant="body2"
+									sx={{ fontWeight: 600, textTransform: "capitalize", minWidth: 110 }}
+								>
+									{item.field}
+								</Typography>
+								<Typography variant="body2" sx={{ color: "text.secondary" }}>
+									{item.meaning}
+								</Typography>
+							</Box>
+						))}
+					</Box>
+				</Box>
+				<Tabs
+					value={slackTab}
+					onChange={handleTabChange}
+					variant="fullWidth"
+					aria-label="Slack config mode"
+					sx={{ mb: 2 }}
+				>
+					<Tab label="Incoming Webhook" />
+					<Tab label="Bot Token" />
+				</Tabs>
+
+				{slackTab === 0 ? (
+					<Box sx={{ mt: 1, display: "grid", gap: 2 }}>
+						<TextField
+							label="Slack Incoming Webhook URL"
+							placeholder="https://hooks.slack.com/services/..."
+							fullWidth
+							value={webhookUrl}
+							onChange={(event) => onWebhookChange(event.target.value)}
+							helperText="Provide a valid Slack webhook URL."
+						/>
+					</Box>
+				) : (
+					<Box sx={{ mt: 1, display: "grid", gap: 2 }}>
+						<TextField
+							label="Bot Token"
+							placeholder="xoxb-***"
+							fullWidth
+							value={botToken}
+							onChange={(event) => onBotTokenChange(event.target.value)}
+							helperText="Slack Bot User OAuth Token."
+						/>
+						<TextField
+							label="Channel ID"
+							placeholder="C0123456789"
+							fullWidth
+							value={channelId}
+							onChange={(event) => onChannelIdChange(event.target.value)}
+							helperText="Target Slack channel ID."
+						/>
+					</Box>
+				)}
+			</DialogContent>
+			<DialogActions sx={{ p: 2 }}>
+				<Button variant="outline" onClick={onClose} disabled={busy}>
+					Cancel
+				</Button>
+				<Button className="bg-indigo-600 hover:bg-indigo-700 text-white" onClick={onSave} disabled={busy}>
+					Save & Enable
+				</Button>
+			</DialogActions>
+		</Dialog>
+	);
+};
+
+export default SlackConfigDialog;

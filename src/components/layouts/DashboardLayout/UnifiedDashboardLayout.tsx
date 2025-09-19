@@ -15,7 +15,6 @@ import unifiedMenuList from "@/configs/menuConfig";
 import type { RootState } from "@/store/store";
 import { performLogout } from "@/store/authHelpers";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
-import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import AddonsModal from "@/components/billing/AddonsModal";
 import UpgradeModal from "@/components/modals/UpgradeModal";
 import {
@@ -279,7 +278,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 					{/* Logo + Search */}
 					<div className="block pb-2.75 pt-5 px-3 bg-[var(--background)] sticky top-0 z-1">
 						<div
-							className={`flex items-center min-h-[30px] ${isActive ? "justify-center" : "justify-between"}`}
+							className={`flex items-center min-h-[30px] ${isActive ? "justify-center" : "justify-start"}`}
 						>
 							<Link className="inline-flex items-center space-x-2" to="/">
 								<img
@@ -298,7 +297,6 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 									className={`h-7.5 ${isActive ? "block" : "hidden"}`}
 								/>
 							</Link>
-							<ThemeSwitcher2 className={`${isActive ? "hidden" : ""}`} />
 						</div>
 
 						{/* Search input */}

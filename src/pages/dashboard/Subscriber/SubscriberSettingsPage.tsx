@@ -7,18 +7,10 @@ import {
 	Divider,
 	FormControlLabel,
 	Grid,
-	IconButton,
 	Switch,
 	Typography,
-	Dialog,
-	DialogTitle,
-	DialogContent,
-	DialogActions,
-	TextField,
-	Tab,
-	Tabs,
+	CircularProgress,
 } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
 
 import {
 	useGetPreferencesQuery,
@@ -28,6 +20,7 @@ import {
 } from "@/store/api/notificationsApi";
 import { Button } from "@/components/ui/ButtonVariants"; // if you have, else replace with <button>
 import { toast } from "react-toastify";
+import SlackConfigDialog from "./components/SlackConfigDialog";
 
 /** UI helper */
 function SectionCard(props: { title: string; subtitle?: string; children: React.ReactNode }) {
@@ -75,6 +68,7 @@ const SubscriberSettingsPage = () => {
 	}, [data]);
 
 	const busy = isLoading || isFetching || savingToggle || savingSlack;
+	const initialLoading = (isLoading || isFetching) && !localPrefs;
 
 	/** Toggle any channel */
 	const handleToggle = async (channel: "socket" | "email" | "slack", enabled: boolean) => {
@@ -157,6 +151,22 @@ const SubscriberSettingsPage = () => {
 		}
 	};
 
+	const handleSlackClose = () => {
+		if (!busy) {
+			setSlackOpen(false);
+		}
+	};
+
+	if (initialLoading) {
+		return (
+			<Box className="p-6 md:p-8 max-w-5xl mx-auto">
+				<Box className="flex min-h-[240px] items-center justify-center">
+					<CircularProgress />
+				</Box>
+			</Box>
+		);
+	}
+
 	return (
 		<Box className="p-6 md:p-8 max-w-5xl mx-auto">
 			<Typography variant="h5" className="font-semibold mb-6">
@@ -237,71 +247,20 @@ const SubscriberSettingsPage = () => {
 				</Grid>
 			</Grid>
 
-			{/* Slack Config Dialog */}
-			<Dialog open={slackOpen} onClose={() => !busy && setSlackOpen(false)} fullWidth maxWidth="sm">
-				<DialogTitle sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-					<Typography variant="h6">Configure Slack</Typography>
-					<IconButton onClick={() => !busy && setSlackOpen(false)}>
-						<CloseIcon />
-					</IconButton>
-				</DialogTitle>
-				<DialogContent dividers>
-					<Tabs
-						value={slackTab}
-						onChange={(_, v) => setSlackTab(v)}
-						variant="fullWidth"
-						aria-label="Slack config mode"
-						sx={{ mb: 2 }}
-					>
-						<Tab label="Incoming Webhook" />
-						<Tab label="Bot Token" />
-					</Tabs>
-
-					{slackTab === 0 ? (
-						<Box sx={{ mt: 1, display: "grid", gap: 2 }}>
-							<TextField
-								label="Slack Incoming Webhook URL"
-								placeholder="https://hooks.slack.com/services/..."
-								fullWidth
-								value={webhookUrl}
-								onChange={(e) => setWebhookUrl(e.target.value)}
-								helperText="Provide a valid Slack webhook URL."
-							/>
-						</Box>
-					) : (
-						<Box sx={{ mt: 1, display: "grid", gap: 2 }}>
-							<TextField
-								label="Bot Token"
-								placeholder="xoxb-***"
-								fullWidth
-								value={botToken}
-								onChange={(e) => setBotToken(e.target.value)}
-								helperText="Slack Bot User OAuth Token."
-							/>
-							<TextField
-								label="Channel ID"
-								placeholder="C0123456789"
-								fullWidth
-								value={channelId}
-								onChange={(e) => setChannelId(e.target.value)}
-								helperText="Target Slack channel ID."
-							/>
-						</Box>
-					)}
-				</DialogContent>
-				<DialogActions sx={{ p: 2 }}>
-					<Button variant="outline" onClick={() => setSlackOpen(false)} disabled={busy}>
-						Cancel
-					</Button>
-					<Button
-						className="bg-indigo-600 hover:bg-indigo-700 text-white"
-						onClick={handleSaveSlack}
-						disabled={busy}
-					>
-						Save & Enable
-					</Button>
-				</DialogActions>
-			</Dialog>
+			<SlackConfigDialog
+				open={slackOpen}
+				busy={busy}
+				slackTab={slackTab}
+				onTabChange={(value) => setSlackTab(value)}
+				webhookUrl={webhookUrl}
+				onWebhookChange={setWebhookUrl}
+				botToken={botToken}
+				onBotTokenChange={setBotToken}
+				channelId={channelId}
+				onChannelIdChange={setChannelId}
+				onClose={handleSlackClose}
+				onSave={handleSaveSlack}
+			/>
 		</Box>
 	);
 };
