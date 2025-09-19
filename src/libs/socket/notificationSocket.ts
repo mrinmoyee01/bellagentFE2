@@ -15,21 +15,54 @@ export class NotificationSocket {
 	private socket: Socket | null = null;
 	private baseUrl: string;
 	private namespace = "/ws/notifications";
+	private currentUserId: string | null = null;
+
+	private static normalizeBaseUrl(raw: string) {
+		return raw.replace(/\/+$/, "");
+	}
 
 	private constructor(baseUrl: string) {
-		this.baseUrl = baseUrl.replace(/\/+$/, "");
+		this.baseUrl = NotificationSocket.normalizeBaseUrl(baseUrl);
 	}
 
 	static getInstance(baseUrl: string) {
-		if (!this._instance) this._instance = new NotificationSocket(baseUrl);
+		const normalized = NotificationSocket.normalizeBaseUrl(baseUrl);
+		if (!this._instance) {
+			this._instance = new NotificationSocket(normalized);
+		} else {
+			this._instance.baseUrl = normalized;
+		}
 		return this._instance;
 	}
 
 	connect(userId: string, onNotification: (n: NotificationPayload) => void) {
-		if (this.socket?.connected) return;
-		// Create socket with auth-based room join (backend expects auth.userId)
-		this.socket = io(`${this.baseUrl}${this.namespace}`, {
-			auth: { userId },
+		const trimmedUserId = String(userId ?? "").trim();
+		if (!trimmedUserId) {
+			return;
+		}
+
+		const attachNotificationHandler = (target: Socket) => {
+			target.off("notification");
+			target.on("notification", (payload: NotificationPayload) => {
+				if (import.meta.env.VITE_DEBUG === "true") {
+					console.log("[Socket] notification", payload);
+				}
+				onNotification(payload);
+			});
+		};
+
+		if (this.socket && this.socket.connected && this.currentUserId === trimmedUserId) {
+			attachNotificationHandler(this.socket);
+			return;
+		}
+
+		if (this.socket) {
+			this.socket.removeAllListeners();
+			this.socket.disconnect();
+		}
+
+		const socket = io(`${this.baseUrl}${this.namespace}`, {
+			auth: { userId: trimmedUserId },
 			withCredentials: true,
 			autoConnect: false,
 			reconnection: true,
@@ -39,23 +72,23 @@ export class NotificationSocket {
 			transports: ["websocket", "polling"],
 		});
 
-		this.socket.on("connect", () => {
+		socket.on("connect", () => {
 			if (import.meta.env.VITE_DEBUG === "true") {
-				console.log("[Socket] connected", this.socket?.id);
+				console.log("[Socket] connected", socket.id);
 			}
 		});
-		this.socket.on("disconnect", (reason) => {
+
+		socket.on("disconnect", (reason) => {
 			if (import.meta.env.VITE_DEBUG === "true") {
 				console.log("[Socket] disconnected:", reason);
 			}
 		});
-		// Backend emits "notification"
-		this.socket.on("notification", (payload: NotificationPayload) => {
-			console.log(payload, "payload");
-			onNotification(payload);
-		});
 
-		this.socket.connect();
+		attachNotificationHandler(socket);
+
+		this.socket = socket;
+		this.currentUserId = trimmedUserId;
+		socket.connect();
 	}
 
 	disconnect() {
@@ -63,6 +96,7 @@ export class NotificationSocket {
 		this.socket.removeAllListeners();
 		this.socket.disconnect();
 		this.socket = null;
+		this.currentUserId = null;
 	}
 }
 

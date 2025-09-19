@@ -14,7 +14,7 @@ import { envConfig } from "@/configs/env";
  */
 export function NotificationSocketProvider({ children }: { children: ReactNode }) {
 	const dispatch = useDispatch();
-	const userId = useSelector((s: RootState) => s.auth?.user?.id as string | undefined);
+	const userId = useSelector((s: RootState) => s.auth?.user?.sub as string | undefined);
 
 	useEffect(() => {
 		const origin = deriveSocketOriginFromApiBase(envConfig.API_BASE_URL);
