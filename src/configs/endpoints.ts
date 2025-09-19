@@ -17,6 +17,10 @@ export const API_NOTIFICATION_PATHS = {
 	LIST_ALL: { path: "/notifications/all", method: "GET" }, // ?page=&limit=
 	MARK_ONE: { path: "/notifications/read", method: "PATCH" }, // body: { deliveryId }
 	MARK_ALL: { path: "/notifications/read/all", method: "PATCH" },
+
+	SUBSCRIBE_GET: { path: "/notifications/subscribe", method: "GET" },
+	SUBSCRIBE_UPDATE: { path: "/notifications/subscribe", method: "PATCH" }, // body: { channel, enabled }
+	SLACK_CONFIG: { path: "/notifications/slack/config", method: "PATCH" }, // body: { enabled: true, (webhookUrl) OR (botToken + channelId) }
 } as const;
 
 export const API_MASTER_DATA_PATHS = {

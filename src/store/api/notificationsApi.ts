@@ -18,6 +18,27 @@ type Paginated<T> = {
 	total: number;
 };
 
+export type NotificationChannel = "socket" | "email" | "slack";
+
+export type NotificationPreferences = {
+	subscriptions: {
+		socket: { enabled: boolean };
+		email: { enabled: boolean };
+		slack: { enabled: boolean };
+	};
+	slack: {
+		configured: boolean;
+		enabled: boolean;
+		channelId: string | null;
+		hasWebhook: boolean;
+		hasBotToken: boolean;
+		webhookUrl?: string | null;
+		botToken?: string | null;
+	};
+};
+// backend response shape: success + message + data: { subscriptions, slack }  (ref service.getMyChannelPreferences)
+// :contentReference[oaicite:3]{index=3}
+
 export const notificationsApi = apiSlice.injectEndpoints({
 	endpoints: (builder) => ({
 		getUnreadCount: builder.query<number, void>({
@@ -54,7 +75,7 @@ export const notificationsApi = apiSlice.injectEndpoints({
 			forceRefetch({ currentArg, previousArg }) {
 				return currentArg?.page !== previousArg?.page || currentArg?.limit !== previousArg?.limit;
 			},
-			providesTags: (result) => ["Notifications"],
+			providesTags: ["Notifications"],
 		}),
 
 		markAllAsRead: builder.mutation<{ success: boolean }, void>({
@@ -88,6 +109,58 @@ export const notificationsApi = apiSlice.injectEndpoints({
 			},
 			invalidatesTags: ["Notifications"],
 		}),
+
+		// ============ Settings: Get My Prefs ============
+		getPreferences: builder.query<NotificationPreferences, void>({
+			query: () => ({
+				url: API_NOTIFICATION_PATHS.SUBSCRIBE_GET.path,
+				method: API_NOTIFICATION_PATHS.SUBSCRIBE_GET.method,
+				skipToast: true,
+			}),
+			transformResponse: (res: ApiResponse<NotificationPreferences>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+			providesTags: ["Notifications"],
+		}),
+
+		// ============ Settings: Toggle Channel ============
+		updateSubscription: builder.mutation<{ success: boolean }, { channel: NotificationChannel; enabled: boolean }>({
+			query: (body) => ({
+				url: API_NOTIFICATION_PATHS.SUBSCRIBE_UPDATE.path,
+				method: API_NOTIFICATION_PATHS.SUBSCRIBE_UPDATE.method,
+				body,
+			}),
+			async onQueryStarted({ channel, enabled }, { dispatch, queryFulfilled }) {
+				// optimistic update for getPreferences
+				const patch = dispatch(
+					notificationsApi.util.updateQueryData("getPreferences", undefined, (draft) => {
+						if (draft?.subscriptions?.[channel]) {
+							(draft.subscriptions as any)[channel].enabled = enabled;
+						}
+					})
+				);
+				try {
+					await queryFulfilled;
+				} catch {
+					patch.undo();
+				}
+			},
+			invalidatesTags: ["Notifications"],
+		}),
+
+		// ============ Settings: Upsert Slack Config ============
+		upsertSlackConfig: builder.mutation<
+			{ success: boolean },
+			{ enabled: true; webhookUrl: string } | { enabled: true; botToken: string; channelId: string }
+		>({
+			query: (body) => ({
+				url: API_NOTIFICATION_PATHS.SLACK_CONFIG.path,
+				method: API_NOTIFICATION_PATHS.SLACK_CONFIG.method,
+				body,
+			}),
+			invalidatesTags: ["Notifications"],
+		}),
 	}),
 	overrideExisting: true,
 });
@@ -97,4 +170,7 @@ export const {
 	useLazyGetAllNotificationsQuery,
 	useMarkAllAsReadMutation,
 	useMarkOneAsReadMutation,
+	useGetPreferencesQuery,
+	useUpdateSubscriptionMutation,
+	useUpsertSlackConfigMutation,
 } = notificationsApi;
