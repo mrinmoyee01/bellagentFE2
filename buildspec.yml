@@ -1,0 +1,57 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 20
+    commands:
+      - echo "Installing SonarScanner..."
+      - npm install -g sonar-scanner
+      - echo "Installing dependencies..."
+      - npm ci
+
+  pre_build:
+    commands:
+      - echo "Running ESLint check..."
+      - npm run lint || exit 1
+
+      - echo "Running Security Scan..."
+      - npm audit --production || true
+
+      - echo "Creating .env file for Vite..."
+      - |
+        cat <<EOF > .env
+        VITE_PUBLIC_APP_NAME=${VITE_PUBLIC_APP_NAME}
+        VITE_API_BASE_URL=${VITE_API_BASE_URL}
+        VITE_HOMEPAGE=${VITE_HOMEPAGE}
+        VITE_PUBLIC_URL=${VITE_PUBLIC_URL}
+        VITE_ENVIRONMENT=${VITE_ENVIRONMENT}
+        VITE_DEBUG=${VITE_DEBUG}
+        VITE_SUPABASE_URL=${VITE_SUPABASE_URL}
+        VITE_INTEGRATION_WORKSPACE_JWT_TOKEN=${VITE_INTEGRATION_WORKSPACE_JWT_TOKEN}
+        VITE_AI_BASE_URL=${VITE_AI_BASE_URL}
+        VITE_SUPABASE_ANON_KEY=${VITE_SUPABASE_ANON_KEY}
+        VITE_ENCRYPTION_KEY=${VITE_ENCRYPTION_KEY}
+        VITE_GA_MEASUREMENT_ID=${VITE_GA_MEASUREMENT_ID}
+        EOF
+      - echo ".env file created"
+
+  build:
+    commands:
+      - echo "Running SonarQube/SonarCloud Scan..."
+      - sonar-scanner \
+          -Dsonar.token=${SONAR_TOKEN} \
+          -Dsonar.projectKey=BellagentReady_Bellagent-FE2 \
+          -Dsonar.organization=bellagentready
+
+      - echo "Building Vite React application..."
+      - npm run build
+
+      - echo "Packaging deployment folder..."
+      - mkdir -p deploy
+      - cp -r dist/* deploy/
+
+artifacts:
+  files:
+    - '**/*'
+  base-directory: deploy
