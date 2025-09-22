@@ -13,7 +13,7 @@ phases:
   pre_build:
     commands:
       - echo "Running ESLint check..."
-      - npm run lint || true   # continue even if warnings
+      - npm run lint || true   
 
       - echo "Running Security Scan..."
       - npm audit --omit=dev || true
