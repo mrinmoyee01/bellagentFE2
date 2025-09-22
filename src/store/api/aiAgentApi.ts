@@ -81,6 +81,7 @@ export const aiAgentApi = apiSlice.injectEndpoints({
 				url: API_AI_AGENT_PATHS.CREATE_STEP_ONE.path,
 				method: API_AI_AGENT_PATHS.CREATE_STEP_ONE.method,
 				body,
+				skipToast: true,
 			}),
 			transformResponse: (res: ApiResponse<iAiAgent>) => {
 				if (!res.success) throw new Error(res.message);
@@ -150,6 +151,7 @@ export const aiAgentApi = apiSlice.injectEndpoints({
 			query: (id) => ({
 				url: API_AI_AGENT_PATHS.PUBLISH(id).path,
 				method: API_AI_AGENT_PATHS.PUBLISH(id).method,
+				skipToast: true,
 			}),
 			transformResponse: (res: ApiResponse<{ id: string; isPublished: boolean }>) => {
 				if (!res.success) throw new Error(res.message);
