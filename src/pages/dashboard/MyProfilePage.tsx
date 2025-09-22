@@ -554,17 +554,6 @@ const MyProfilePage = () => {
 									</p>
 								</div>
 							</div>
-							<div className="flex items-center p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/80 transition-colors">
-								<div className="w-8 h-8 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center mr-4">
-									<User className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-								</div>
-								<div className="flex-1">
-									<p className="text-sm font-medium text-gray-900 dark:text-white">User ID</p>
-									<p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5 font-mono">
-										{user?.sub?.slice(0, 8)}...
-									</p>
-								</div>
-							</div>
 						</div>
 					</div>
 
@@ -581,7 +570,7 @@ const MyProfilePage = () => {
 								<div className="flex items-center gap-3 mb-2">
 									<Shield className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
 									<p className="text-base font-semibold text-indigo-900 dark:text-indigo-100">
-										{user.roleWithPermission?.name}
+										{user.roleWithPermission?.slug}
 									</p>
 								</div>
 								<p className="text-sm text-indigo-700 dark:text-indigo-300 leading-relaxed">
@@ -597,20 +586,12 @@ const MyProfilePage = () => {
 										{user.roleWithPermission?.permissions.length}
 									</p>
 								</div>
-								<div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
-									<p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide font-medium">
-										Role Type
-									</p>
-									<p className="text-lg font-bold text-gray-900 dark:text-white mt-1">
-										{user.roleWithPermission?.is_mutable ? "Custom" : "System"}
-									</p>
-								</div>
 							</div>
 						</div>
 					</div>
 
 					{/* Account Status */}
-					<div className="wh-box lg:col-span-2 hover:shadow-lg transition-shadow duration-200 border-gray-200 dark:border-gray-700">
+					{/* <div className="wh-box lg:col-span-2 hover:shadow-lg transition-shadow duration-200 border-gray-200 dark:border-gray-700">
 						<div className="flex items-center gap-3 mb-6">
 							<div className="w-10 h-10 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg flex items-center justify-center">
 								<Activity className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
@@ -622,11 +603,10 @@ const MyProfilePage = () => {
 								<div className="flex flex-wrap gap-3 items-center justify-between">
 									<div className="flex flex-wrap items-center gap-3">
 										<div
-											className={`w-12 h-12 rounded-full flex items-center justify-center ${
-												user.isOnboarded
-													? "bg-green-100 dark:bg-green-900/30"
-													: "bg-yellow-100 dark:bg-yellow-900/30"
-											}`}
+											className={`w-12 h-12 rounded-full flex items-center justify-center ${user.isOnboarded
+												? "bg-green-100 dark:bg-green-900/30"
+												: "bg-yellow-100 dark:bg-yellow-900/30"
+												}`}
 										>
 											{user.isOnboarded ? (
 												<CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400" />
@@ -644,11 +624,10 @@ const MyProfilePage = () => {
 										</div>
 									</div>
 									<span
-										className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[12px] sm:text-sm font-semibold border ${
-											user.isOnboarded
-												? "bg-green-100 text-green-800 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800/50"
-												: "bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-300 dark:border-yellow-800/50"
-										}`}
+										className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[12px] sm:text-sm font-semibold border ${user.isOnboarded
+											? "bg-green-100 text-green-800 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800/50"
+											: "bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-300 dark:border-yellow-800/50"
+											}`}
 									>
 										{user.isOnboarded ? "Complete" : "Incomplete"}
 									</span>
@@ -658,11 +637,10 @@ const MyProfilePage = () => {
 								<div className="flex flex-wrap gap-3 items-center justify-between">
 									<div className="flex flex-wrap items-center gap-3">
 										<div
-											className={`w-12 h-12 rounded-full flex items-center justify-center ${
-												user.isQuestionnairesCompleted
-													? "bg-green-100 dark:bg-green-900/30"
-													: "bg-yellow-100 dark:bg-yellow-900/30"
-											}`}
+											className={`w-12 h-12 rounded-full flex items-center justify-center ${user.isQuestionnairesCompleted
+												? "bg-green-100 dark:bg-green-900/30"
+												: "bg-yellow-100 dark:bg-yellow-900/30"
+												}`}
 										>
 											{user.isQuestionnairesCompleted ? (
 												<CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400" />
@@ -680,18 +658,17 @@ const MyProfilePage = () => {
 										</div>
 									</div>
 									<span
-										className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[12px] sm:text-sm font-semibold border ${
-											user.isQuestionnairesCompleted
-												? "bg-green-100 text-green-800 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800/50"
-												: "bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-300 dark:border-yellow-800/50"
-										}`}
+										className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[12px] sm:text-sm font-semibold border ${user.isQuestionnairesCompleted
+											? "bg-green-100 text-green-800 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800/50"
+											: "bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-300 dark:border-yellow-800/50"
+											}`}
 									>
 										{user.isQuestionnairesCompleted ? "Complete" : "Incomplete"}
 									</span>
 								</div>
 							</div>
 						</div>
-					</div>
+					</div> */}
 				</div>
 			)}
 
