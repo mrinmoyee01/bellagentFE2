@@ -343,7 +343,7 @@ const Subscription = () => {
 
 	const getInitials = (fullName: string) => {
 		if (!fullName) return "";
-		const names = fullName.split(" ");
+		const names = fullName.split(" ").filter((_n, i) => i < 2);
 		return names.map((name) => name.charAt(0).toUpperCase()).join("");
 	};
 
