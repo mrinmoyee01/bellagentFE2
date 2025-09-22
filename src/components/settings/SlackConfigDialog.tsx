@@ -1,4 +1,4 @@
-import * as React from "react";
+﻿import * as React from "react";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, type SubmitHandler } from "react-hook-form";
@@ -127,22 +127,22 @@ const SlackConfigDialog = ({
 	React.useEffect(() => {
 		if (open && !wasOpen.current) {
 			reset({ slackTab, webhookUrl, botToken, channelId });
+			wasOpen.current = true;
 		}
-		wasOpen.current = open;
-	}, [open, slackTab, webhookUrl, botToken, channelId, reset]);
+	}, [open, reset, slackTab, webhookUrl, botToken, channelId]);
 
 	React.useEffect(() => {
-		setValue("slackTab", slackTab, { shouldValidate: true, shouldDirty: false });
-	}, [slackTab, setValue]);
+		if (open) {
+			setValue("slackTab", slackTab);
+		}
+	}, [open, slackTab, setValue]);
 
 	const webhookRegistration = register("webhookUrl", {
 		onChange: (event) => onWebhookChange(event.target.value),
 	});
-
 	const botTokenRegistration = register("botToken", {
 		onChange: (event) => onBotTokenChange(event.target.value),
 	});
-
 	const channelIdRegistration = register("channelId", {
 		onChange: (event) => onChannelIdChange(event.target.value),
 	});
