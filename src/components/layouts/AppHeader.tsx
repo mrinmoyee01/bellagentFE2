@@ -1,10 +1,11 @@
-import NotificationBell from "@/components/notifications/NotificationBell";
-import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import { useSelector } from "react-redux";
-import type { RootState } from "@/store/store";
-import { performLogout } from "@/store/authHelpers";
 import { useDispatch } from "react-redux";
 import Button from "@mui/material/Button";
+
+import NotificationBell from "@/components/notifications/NotificationBell";
+import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
+import type { RootState } from "@/store/store";
+import { performLogout } from "@/store/authHelpers";
 
 export default function AppHeader() {
 	const dispatch = useDispatch();

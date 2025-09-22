@@ -11,6 +11,7 @@ import ListItemText from "@mui/material/ListItemText";
 import Typography from "@mui/material/Typography";
 import Divider from "@mui/material/Divider";
 import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
+import { useDispatch } from "react-redux";
 
 import {
 	useGetUnreadCountQuery,
@@ -18,7 +19,6 @@ import {
 	useMarkAllAsReadMutation,
 	useMarkOneAsReadMutation,
 } from "@/store/api/notificationsApi";
-import { useDispatch } from "react-redux";
 import { markAllRead, setUnreadCount } from "@/store/slices/notificationsSlice";
 
 export default function NotificationBell() {

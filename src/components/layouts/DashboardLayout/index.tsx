@@ -1,5 +1,6 @@
 // src/components/layouts/DashboardLayout/index.tsx
 import type { ReactNode } from "react";
+
 import SideNavbar from "@/components/layouts/DashboardLayout/SideNavbar";
 // ✅ add this line
 import AppHeader from "@/components/layouts/AppHeader";

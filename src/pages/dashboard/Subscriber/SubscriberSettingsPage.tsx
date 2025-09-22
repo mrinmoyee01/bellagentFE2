@@ -11,6 +11,9 @@ import {
 	Typography,
 	CircularProgress,
 } from "@mui/material";
+import { toast } from "react-toastify";
+
+import SlackConfigDialog from "./components/SlackConfigDialog";
 
 import {
 	useGetPreferencesQuery,
@@ -19,8 +22,6 @@ import {
 	type NotificationPreferences,
 } from "@/store/api/notificationsApi";
 import { Button } from "@/components/ui/ButtonVariants"; // if you have, else replace with <button>
-import { toast } from "react-toastify";
-import SlackConfigDialog from "./components/SlackConfigDialog";
 
 /** UI helper */
 function SectionCard(props: { title: string; subtitle?: string; children: React.ReactNode }) {
