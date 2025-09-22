@@ -1,29 +1,15 @@
 import { useNavigate, useParams } from "react-router-dom";
 // import { useState } from "react";
 import { toast } from "react-toastify";
-// import DeploySuccessModal from "./components/DeploySuccessModal";
 
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
-// import { pagePaths } from "@/configs/pagePaths";
 
 const AddAiAgentDeploymentPage1 = () => {
 	const { id } = useParams<{ id: string }>();
 	const { data: agentInfo, isLoading: isAgentLoading } = useGetAiAgentQuery(id!, { skip: !id });
 	const navigate = useNavigate();
-	/* const [publishAiAgent] = usePublishAiAgentMutation();
-	const [isSuccessOpen, setIsSuccessOpen] = useState(false); */
-
-	/* const handleCreate = async () => {
-		try {
-			await publishAiAgent(id!).unwrap();
-			setIsSuccessOpen(true);
-			// navigate(pagePaths.aiAgent.list);
-		} catch (err) {
-			console.error("Failed to finalize agent", err);
-		}
-	}; */
 
 	const EMBED_BASE = window.location.origin;
 	const isPublished = !!agentInfo?.isPublished;
@@ -221,12 +207,6 @@ const AddAiAgentDeploymentPage1 = () => {
 					Go to list
 				</button>
 			</div>
-
-			{/* <DeploySuccessModal
-				open={isSuccessOpen}
-				onClose={() => { }}
-				onSubmit={() => navigate(pagePaths.aiAgent.list)}
-			/> */}
 		</>
 	);
 };
