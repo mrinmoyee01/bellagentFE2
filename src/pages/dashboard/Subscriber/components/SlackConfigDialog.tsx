@@ -12,6 +12,11 @@ import {
 	Tabs,
 	TextField,
 	Typography,
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableRow,
 } from "@mui/material";
 
 import { Button } from "@/components/ui/ButtonVariants";
@@ -56,7 +61,10 @@ const SlackConfigDialog = ({
 		onTabChange((value === 0 ? 0 : 1) as 0 | 1);
 	};
 
-	const handleDialogClose = (_: unknown, _reason?: "backdropClick" | "escapeKeyDown") => {
+	const handleDialogClose = (event: unknown, reason?: "backdropClick" | "escapeKeyDown") => {
+		void event;
+		void reason;
+
 		if (busy) {
 			return;
 		}
@@ -67,32 +75,37 @@ const SlackConfigDialog = ({
 	return (
 		<Dialog open={open} onClose={handleDialogClose} fullWidth maxWidth="sm">
 			<DialogTitle sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-				<Typography variant="h6">Configure Slack</Typography>
+				<Typography component="span" variant="h6">
+					Configure Slack
+				</Typography>
 				<IconButton onClick={() => !busy && onClose()} disabled={busy}>
 					<CloseIcon />
 				</IconButton>
 			</DialogTitle>
 			<DialogContent dividers>
 				<Box sx={{ mb: 2 }}>
-					<Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
+					<Typography component="span" variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
 						Payload fields
 					</Typography>
 					<Divider sx={{ mb: 1 }} />
-					<Box sx={{ display: "grid", gap: 1.25 }}>
-						{FIELD_DEFINITIONS.map((item) => (
-							<Box sx={{ display: "flex", gap: 1.5, alignItems: "flex-start" }} key={item.field}>
-								<Typography
-									variant="body2"
-									sx={{ fontWeight: 600, textTransform: "capitalize", minWidth: 110 }}
-								>
-									{item.field}
-								</Typography>
-								<Typography variant="body2" sx={{ color: "text.secondary" }}>
-									{item.meaning}
-								</Typography>
-							</Box>
-						))}
-					</Box>
+					<Table size="small" aria-label="Slack payload fields">
+						<TableHead>
+							<TableRow>
+								<TableCell sx={{ fontWeight: 600, textTransform: "capitalize" }}>Field</TableCell>
+								<TableCell sx={{ fontWeight: 600 }}>Meaning</TableCell>
+							</TableRow>
+						</TableHead>
+						<TableBody>
+							{FIELD_DEFINITIONS.map((item) => (
+								<TableRow key={item.field}>
+									<TableCell sx={{ fontWeight: 600, textTransform: "capitalize", width: 160 }}>
+										{item.field}
+									</TableCell>
+									<TableCell sx={{ color: "text.secondary" }}>{item.meaning}</TableCell>
+								</TableRow>
+							))}
+						</TableBody>
+					</Table>
 				</Box>
 				<Tabs
 					value={slackTab}
