@@ -20,9 +20,11 @@ import {
 	useMarkOneAsReadMutation,
 } from "@/store/api/notificationsApi";
 import { markAllRead, setUnreadCount } from "@/store/slices/notificationsSlice";
+import { useNavigate } from "react-router-dom";
 
 export default function NotificationBell() {
 	const dispatch = useDispatch();
+	const navigate = useNavigate();
 	const { data: unread = 0, refetch: refetchUnread } = useGetUnreadCountQuery();
 	const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
@@ -76,8 +78,8 @@ export default function NotificationBell() {
 
 	const onClickItem = async (notificationId: string, link?: string | null) => {
 		await markOne({ notificationId }).unwrap();
-		await refetchUnread();
-		if (link) window.location.href = link;
+		refetchUnread();
+		if (link) navigate(link);
 	};
 
 	const items = useMemo(
