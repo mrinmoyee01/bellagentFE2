@@ -149,6 +149,7 @@ const AddAiAgentWorkFlow3Page = () => {
 	const hasRunIntro = useRef<boolean>(false);
 
 	const modalStatusRef = useRef(completedModals);
+	const agentDataRef = useRef(AgentData);
 	const flowRunIdRef = useRef(flowRunId);
 	const dataTypeRef = useRef(dataType);
 
@@ -198,6 +199,11 @@ const AddAiAgentWorkFlow3Page = () => {
 				text: "",
 				dropdownOptions: [],
 				onThreeDots: () => {
+					if (isEdit && agentDataRef.current?.isPublished) {
+						toast.warning("Published agents cannot update the use case.");
+						return;
+					}
+
 					setModal({ type: ALL_MODAL_TYPES.USE_CASE });
 				},
 				status: NODE_STATUS.PENDING,
@@ -623,6 +629,10 @@ const AddAiAgentWorkFlow3Page = () => {
 	useEffect(() => {
 		loadChannels();
 	}, []);
+
+	useEffect(() => {
+		agentDataRef.current = AgentData;
+	}, [AgentData]);
 
 	useEffect(() => {
 		modalStatusRef.current = completedModals;
