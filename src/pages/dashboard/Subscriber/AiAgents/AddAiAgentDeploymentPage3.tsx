@@ -20,9 +20,10 @@ const AddAiAgentDeploymentPage3 = () => {
 	} = useGetAiAgentQuery(id!, {
 		skip: !id, // skip query if id is undefined
 	});
+	const isPublished = Boolean(agentInfo?.isPublished);
 
 	const navigate = useNavigate();
-	const [publishAiAgent] = usePublishAiAgentMutation();
+	const [publishAiAgent, { isLoading: isPublishing }] = usePublishAiAgentMutation();
 	const [isSuccessOpen, setIsSuccessOpen] = useState(false);
 
 	// Fetch nodes to detect selected channel (saved earlier in 'select_channel' node)
@@ -31,16 +32,24 @@ const AddAiAgentDeploymentPage3 = () => {
 		?.selectedChannel;
 
 	const handleCreate = async () => {
-		try {
-			await publishAiAgent(id!).unwrap();
-			// setIsSuccessOpen(true);
+		if (!id) return;
 
-			// If website_chatbot → after publish, go to Deployment-1 to show copy-ready script
+		const handlePostPublishNavigation = () => {
 			if (selectedChannel === "website_chatbot") {
-				navigate(pagePaths.aiAgent.addDeployment1(id!));
+				navigate(pagePaths.aiAgent.addDeployment1(id));
 			} else {
 				setIsSuccessOpen(true);
 			}
+		};
+
+		if (isPublished) {
+			handlePostPublishNavigation();
+			return;
+		}
+
+		try {
+			await publishAiAgent(id).unwrap();
+			handlePostPublishNavigation();
 		} catch (err) {
 			console.error("Failed to finalize agent", err);
 		}
@@ -154,9 +163,10 @@ const AddAiAgentDeploymentPage3 = () => {
 							<button
 								type="button"
 								onClick={handleCreate}
-								className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
+								disabled={isPublishing}
+								className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none disabled:opacity-60 disabled:cursor-not-allowed"
 							>
-								Create Agent
+								{isPublished ? "Continue" : "Publish Agent"}
 							</button>
 						</div>
 					</div>
@@ -167,15 +177,13 @@ const AddAiAgentDeploymentPage3 = () => {
 				open={isSuccessOpen}
 				onClose={() => {}}
 				onSubmit={() => {
-					if (flowRunId && id) {
+					if (agentInfo?.template?.name === "ProfilePilot" && flowRunId && id) {
 						// Deep-link to the run -> nodes view for this agent
 						navigate(pagePaths.aiAgent.showRunNodesCard3(flowRunId, id));
-					} else if (id) {
-						// Fallback: show Runs list if flowRunId wasn't available
-						navigate(pagePaths.aiAgent.showRunsCard3(id));
-					} else {
-						navigate(pagePaths.aiAgent.list);
+						return;
 					}
+
+					navigate(pagePaths.aiAgent.list);
 				}}
 			/>
 		</>
