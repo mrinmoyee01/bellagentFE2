@@ -194,7 +194,7 @@ const AddAiAgentWorkFlow3Page = () => {
 			type: "textNode",
 			position: { x: -280, y: 200 },
 			data: {
-				label: "Define Use Case",
+				label: "Use Case",
 				text: "",
 				dropdownOptions: [],
 				onThreeDots: () => {
@@ -841,7 +841,6 @@ const AddAiAgentWorkFlow3Page = () => {
 					setSelectedUseCase({ businessFunction, useCaseType });
 					setCompletedModals((prev) => ({ ...prev, USE_CASE: true }));
 					setModal({});
-					const summary = [businessFunction, useCaseType].filter(Boolean).join(" - ");
 					setNodes((nodes) =>
 						nodes.map((n) => {
 							if (n.id === "0") {
@@ -849,7 +848,6 @@ const AddAiAgentWorkFlow3Page = () => {
 									...n,
 									data: {
 										...n.data,
-										text: summary,
 										status: NODE_STATUS.COMPLETED,
 									},
 								};
