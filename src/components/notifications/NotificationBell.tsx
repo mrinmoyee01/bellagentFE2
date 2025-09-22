@@ -12,6 +12,7 @@ import Typography from "@mui/material/Typography";
 import Divider from "@mui/material/Divider";
 import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
 import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 
 import {
 	useGetUnreadCountQuery,
@@ -20,7 +21,6 @@ import {
 	useMarkOneAsReadMutation,
 } from "@/store/api/notificationsApi";
 import { markAllRead, setUnreadCount } from "@/store/slices/notificationsSlice";
-import { useNavigate } from "react-router-dom";
 
 export default function NotificationBell() {
 	const dispatch = useDispatch();
