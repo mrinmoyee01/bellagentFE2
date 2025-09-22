@@ -73,6 +73,9 @@ const SubscriberSettingsPage = () => {
 
 	/** Toggle any channel */
 	const handleToggle = async (channel: "socket" | "email" | "slack", enabled: boolean) => {
+		if (channel === "socket") {
+			return;
+		}
 		// Slack On → must have config first
 		if (channel === "slack" && enabled) {
 			const configured =
@@ -182,7 +185,7 @@ const SubscriberSettingsPage = () => {
 								<Switch
 									checked={!!localPrefs?.subscriptions.socket.enabled}
 									onChange={(e) => handleToggle("socket", e.target.checked)}
-									disabled={busy || !localPrefs}
+									disabled
 								/>
 							}
 							label={localPrefs?.subscriptions.socket.enabled ? "Enabled" : "Disabled"}
