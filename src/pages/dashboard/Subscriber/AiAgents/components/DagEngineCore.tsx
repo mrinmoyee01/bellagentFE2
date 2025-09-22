@@ -20,7 +20,7 @@ import TextNode from "./TextNode";
 import { ConfirmationModal } from "@/components/ConfirmationModal";
 import { themeColor } from "@/helpers/constants";
 
-export const permanentNodeIds = new Set(["1", "2", "3", "4", "5"]);
+export const permanentNodeIds = new Set(["0", "1", "2", "3", "4", "5"]);
 
 const modalBoxStyle = {
 	background: "#fff",
@@ -56,6 +56,13 @@ export const DagEngineCore = ({ nodes, setNodes, onNodesChange, channelOptions, 
 	const [pendingDeleteId, setPendingDeleteId] = useState(null);
 
 	const [edges, setEdges, onEdgesChange] = useEdgesState([
+		{
+			id: "e0-1",
+			source: "0",
+			target: "1",
+			style: { stroke: themeColor },
+			markerEnd: { type: MarkerType.ArrowClosed, color: themeColor },
+		},
 		{
 			id: "e1-2",
 			source: "1",

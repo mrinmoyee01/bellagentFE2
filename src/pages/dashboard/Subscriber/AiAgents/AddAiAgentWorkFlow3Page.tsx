@@ -190,6 +190,21 @@ const AddAiAgentWorkFlow3Page = () => {
 
 	const [nodes, setNodes] = useState<Node[]>([
 		{
+			id: "0",
+			type: "textNode",
+			position: { x: -280, y: 200 },
+			data: {
+				label: "Define Use Case",
+				text: "",
+				dropdownOptions: [],
+				onThreeDots: () => {
+					setModal({ type: ALL_MODAL_TYPES.USE_CASE });
+				},
+				status: NODE_STATUS.PENDING,
+			},
+			className: "use-case-node",
+		},
+		{
 			id: "1",
 			type: "textNode",
 			position: { x: 0, y: 200 },
@@ -198,7 +213,9 @@ const AddAiAgentWorkFlow3Page = () => {
 				text: "",
 				dropdownOptions: [],
 				onThreeDots: () => {
-					setModal({ type: ALL_MODAL_TYPES.USE_CASE });
+					if (!modalStatusRef.current.USE_CASE) {
+						toast.warning("Please complete the previous step before proceeding.");
+					}
 				},
 				status: NODE_STATUS.PENDING,
 			},
@@ -297,6 +314,15 @@ const AddAiAgentWorkFlow3Page = () => {
 				prevLabel: "Back",
 				doneLabel: "Finish",
 				steps: [
+					{
+						element: ".use-case-node",
+						intro: `
+                        <div style="text-align: center;">
+                            <h2><strong>Define Your Use Case</strong></h2>
+                            <p style="margin: 0;">Choose what this agent should solve first.</p>
+                        </div>
+                    `,
+					},
 					{
 						element: ".select-channel-node",
 						intro: `
@@ -635,46 +661,45 @@ const AddAiAgentWorkFlow3Page = () => {
 	useEffect(() => {
 		if (!allAgentNodes?.length) return;
 
-		//marking completed modals as completed
-		// const completedFromApi = allAgentNodes.flatMap(n => n.config?.nodeData?.completedModal || []);
-		// setCompletedModals(prev => {
-		//     const next = { ...prev };
-		//     completedFromApi.forEach(modalType => {
-		//         if (modalType in next) next[modalType as keyof typeof next] = true;
-		//     });
-		//     return next;
-		// });
+		const loadsProspectsNode = allAgentNodes.find((n) => n.nodeCatalog.key === "template_3_loads_prospects");
+		const persistedUseCase = loadsProspectsNode?.config?.nodeData?.selectedUseCase;
+		const useCaseSummary = [persistedUseCase?.businessFunction, persistedUseCase?.useCaseType]
+			.filter(Boolean)
+			.join(" - ");
+		const hasPersistedUseCase = Boolean(useCaseSummary);
+
+		if (persistedUseCase && !modalStatusRef.current.USE_CASE) {
+			setCompletedModals((prev) => ({ ...prev, USE_CASE: true }));
+		}
 
 		const completedSteps = new Set<number>(allAgentNodes.map((n) => n.config?.nodeData?.completedNodeId));
 
-		// setNodes((nodes) =>
-		//     nodes.map((node) => {
-		//         const step = Number(node.id);
-		//         return {
-		//             ...node,
-		//             data: {
-		//                 ...node.data,
-		//                 status: completedSteps.has(step) ? NODE_STATUS.COMPLETED : step < 5 ? NODE_STATUS.PENDING : undefined,
-		//             },
-		//         };
-		//     })
-		// );
 		setNodes((nodes) =>
 			nodes.map((node) => {
-				const step = Number(node.id);
-
-				// 🔑 Reset case
 				if (resetType === "linkedin-reset") {
 					return {
 						...node,
 						data: {
 							...node.data,
 							status: NODE_STATUS.PENDING,
+							...(node.id === "0" ? { text: "" } : {}),
 						},
 					};
 				}
 
-				// 🔑 Normal case
+				if (node.id === "0") {
+					return {
+						...node,
+						data: {
+							...node.data,
+							text: useCaseSummary,
+							status: hasPersistedUseCase ? NODE_STATUS.COMPLETED : NODE_STATUS.PENDING,
+						},
+					};
+				}
+
+				const step = Number(node.id);
+
 				return {
 					...node,
 					data: {
@@ -694,20 +719,17 @@ const AddAiAgentWorkFlow3Page = () => {
 			if (!nd) return;
 
 			switch (apiNode.nodeCatalog.key) {
-				// 1️⃣ “Loads Prospects” → sets dataType, previewLeadData & selectedUseCase
 				case "template_3_loads_prospects":
 					if (nd.dataType) setDataType(nd.dataType);
 					if (nd.previewLeadData) setPreviewLeadData(nd.previewLeadData);
 					if (nd.selectedUseCase) setSelectedUseCase(nd.selectedUseCase);
 					break;
 
-				// 2️⃣ “Enrich With LinkedIn Insights” → sets selectedProfileFields & nodeRunId
 				case "template_3_enrich_with_linkedIn_insights":
 					if (nd.selectedProfileFields) setSelectedProfileFields(nd.selectedProfileFields);
 					if (nd.nodeRunId) setNodeRunId(nd.nodeRunId);
 					break;
 
-				// 3️⃣ “Let AI Summarize & Score Company” → sets generatedPrompt, flowRunId & enrichedCompaniesFromAi
 				case "template_3_let_ai_summarize_and_score_company":
 					if (nd.prompt) setGeneratedPrompt(nd.prompt);
 					if (nd.flowRunId) setFlowRunId(nd.flowRunId);
@@ -715,7 +737,6 @@ const AddAiAgentWorkFlow3Page = () => {
 					if (nd.nodeRunId) setAiDataSyncRunId(nd.nodeRunId);
 					break;
 
-				// 4️⃣ “Sync to CRM” → sets crmData, selectedCRM, mapping & customerToken
 				case "template_3_sync_to_crm":
 					if (nd.crmData) setCrmData(nd.crmData);
 					if (nd.crm) setSelectedCRM(nd.crm);
@@ -820,13 +841,28 @@ const AddAiAgentWorkFlow3Page = () => {
 					setSelectedUseCase({ businessFunction, useCaseType });
 					setCompletedModals((prev) => ({ ...prev, USE_CASE: true }));
 					setModal({});
+					const summary = [businessFunction, useCaseType].filter(Boolean).join(" - ");
 					setNodes((nodes) =>
 						nodes.map((n) => {
-							if (n.id !== "1") return n;
-							return {
-								...n,
-								data: { ...n.data, dropdownOptions: ALL_DROPDOWN_OPTIONS },
-							};
+							if (n.id === "0") {
+								return {
+									...n,
+									data: {
+										...n.data,
+										text: summary,
+										status: NODE_STATUS.COMPLETED,
+									},
+								};
+							}
+
+							if (n.id === "1") {
+								return {
+									...n,
+									data: { ...n.data, dropdownOptions: ALL_DROPDOWN_OPTIONS },
+								};
+							}
+
+							return n;
 						})
 					);
 				}}
