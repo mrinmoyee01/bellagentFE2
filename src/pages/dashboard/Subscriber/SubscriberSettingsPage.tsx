@@ -1,137 +1,267 @@
-import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
-import { usePermissions } from "@/hooks/usePermissions";
+import * as React from "react";
+import {
+	Box,
+	Card,
+	CardContent,
+	CardHeader,
+	Divider,
+	FormControlLabel,
+	Grid,
+	Switch,
+	Typography,
+	CircularProgress,
+} from "@mui/material";
+
+import {
+	useGetPreferencesQuery,
+	useUpdateSubscriptionMutation,
+	useUpsertSlackConfigMutation,
+	type NotificationPreferences,
+} from "@/store/api/notificationsApi";
+import { Button } from "@/components/ui/ButtonVariants"; // if you have, else replace with <button>
+import { toast } from "react-toastify";
+import SlackConfigDialog from "./components/SlackConfigDialog";
+
+/** UI helper */
+function SectionCard(props: { title: string; subtitle?: string; children: React.ReactNode }) {
+	return (
+		<Card
+			sx={{
+				borderRadius: 3,
+				boxShadow: "0 8px 30px rgba(0,0,0,0.06)",
+				border: "1px solid rgba(99,102,241,0.12)",
+				background: "linear-gradient(180deg, #ffffff, #fafaff)",
+			}}
+		>
+			<CardHeader
+				title={<Typography variant="h6">{props.title}</Typography>}
+				subheader={props.subtitle && <Typography variant="body2">{props.subtitle}</Typography>}
+			/>
+			<Divider />
+			<CardContent>{props.children}</CardContent>
+		</Card>
+	);
+}
 
 const SubscriberSettingsPage = () => {
-	const { getResourcePermissions } = usePermissions();
+	const { data, isLoading, isFetching } = useGetPreferencesQuery();
+	const [updateSubscription, { isLoading: savingToggle }] = useUpdateSubscriptionMutation();
+	const [upsertSlackConfig, { isLoading: savingSlack }] = useUpsertSlackConfigMutation();
 
-	// Get subscriber settings permissions
-	const subscriberSettingsPermissions = getResourcePermissions("subscriber-settings");
+	const [localPrefs, setLocalPrefs] = React.useState<NotificationPreferences | null>(null);
 
-	// Check if user has view permissions
-	if (!subscriberSettingsPermissions.canView) {
+	// Slack dialog state
+	const [slackOpen, setSlackOpen] = React.useState(false);
+	const [slackTab, setSlackTab] = React.useState<0 | 1>(0); // 0=Webhook, 1=Bot
+	const [webhookUrl, setWebhookUrl] = React.useState("");
+	const [botToken, setBotToken] = React.useState("");
+	const [channelId, setChannelId] = React.useState("");
+
+	React.useEffect(() => {
+		if (data) {
+			setLocalPrefs(data);
+			// prefill slack form from secrets if backend ever returns with includeSecrets=true
+			if (data.slack?.webhookUrl) setWebhookUrl(data.slack.webhookUrl);
+			if (data.slack?.botToken) setBotToken(data.slack.botToken);
+			if (data.slack?.channelId) setChannelId(data.slack.channelId || "");
+		}
+	}, [data]);
+
+	const busy = isLoading || isFetching || savingToggle || savingSlack;
+	const initialLoading = (isLoading || isFetching) && !localPrefs;
+
+	/** Toggle any channel */
+	const handleToggle = async (channel: "socket" | "email" | "slack", enabled: boolean) => {
+		// Slack On → must have config first
+		if (channel === "slack" && enabled) {
+			const configured =
+				localPrefs?.slack?.configured || localPrefs?.slack?.hasWebhook || localPrefs?.slack?.hasBotToken;
+			if (!configured) {
+				setSlackOpen(true);
+				return;
+			}
+		}
+
+		try {
+			await updateSubscription({ channel, enabled }).unwrap();
+			setLocalPrefs((prev) =>
+				prev
+					? {
+							...prev,
+							subscriptions: { ...prev.subscriptions, [channel]: { enabled } },
+						}
+					: prev
+			);
+		} catch (e: any) {
+			console.error(e);
+		}
+	};
+
+	/** Save Slack config then enable Slack subscription */
+	const handleSaveSlack = async () => {
+		// validation: either webhook OR (bot+channel)
+		const usingWebhook = slackTab === 0;
+		if (usingWebhook) {
+			if (!webhookUrl?.trim()) {
+				toast.error("Please provide a valid Slack Incoming Webhook URL.");
+				return;
+			}
+		} else {
+			if (!botToken?.trim() || !channelId?.trim()) {
+				toast.error("Please provide Slack Bot Token and Channel ID.");
+				return;
+			}
+		}
+
+		try {
+			if (usingWebhook) {
+				await upsertSlackConfig({ enabled: true, webhookUrl: webhookUrl.trim() }).unwrap();
+			} else {
+				await upsertSlackConfig({
+					enabled: true,
+					botToken: botToken.trim(),
+					channelId: channelId.trim(),
+				}).unwrap();
+			}
+			// now ensure subscription enabled
+			await updateSubscription({ channel: "slack", enabled: true }).unwrap();
+
+			// update local UI state
+			setLocalPrefs((prev) =>
+				prev
+					? {
+							...prev,
+							subscriptions: { ...prev.subscriptions, slack: { enabled: true } },
+							slack: {
+								...prev.slack,
+								configured: true,
+								enabled: true,
+								hasWebhook: usingWebhook ? true : prev.slack.hasWebhook,
+								hasBotToken: usingWebhook ? prev.slack.hasBotToken : true,
+								channelId: usingWebhook ? prev.slack.channelId : channelId.trim(),
+							},
+						}
+					: prev
+			);
+
+			setSlackOpen(false);
+			toast.success("Slack configured successfully.");
+		} catch (e: any) {
+			console.error(e);
+		}
+	};
+
+	const handleSlackClose = () => {
+		if (!busy) {
+			setSlackOpen(false);
+		}
+	};
+
+	if (initialLoading) {
 		return (
-			<div className="flex items-center justify-center min-h-[400px]">
-				<div className="text-center">
-					<div className="w-16 h-16 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
-						<svg
-							className="w-8 h-8 text-red-600 dark:text-red-400"
-							fill="none"
-							stroke="currentColor"
-							viewBox="0 0 24 24"
-						>
-							<path
-								strokeLinecap="round"
-								strokeLinejoin="round"
-								strokeWidth={2}
-								d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-							/>
-						</svg>
-					</div>
-					<h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Access Denied</h3>
-					<p className="text-sm text-gray-600 dark:text-gray-400">
-						You don&apos;t have permission to view subscriber settings.
-					</p>
-				</div>
-			</div>
+			<Box className="p-6 md:p-8 max-w-5xl mx-auto">
+				<Box className="flex min-h-[240px] items-center justify-center">
+					<CircularProgress />
+				</Box>
+			</Box>
 		);
 	}
+
 	return (
-		<div className="space-y-4">
-			{/* Page Header */}
-			<div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-5">
-				<h2 className="text-gray-900 dark:text-white text-lg font-semibold">
-					Workspace Settings
-					<small className="block w-full  font-normal text-[13px] leading-[17px] mt-1">
-						Configure general settings, branding, and preferences for your Bellagent workspace.
-					</small>
-				</h2>
-				{subscriberSettingsPermissions.canManage && (
-					<div className="ml-auto flex gap-2">
-						<button className="inline-flex items-center justify-center text-center gap-1.5 py-2 px-3 min-h-11 border border-gray-400 hover:border-[var(--brand-500)] hover:bg-[var(--brand-500)] text-gray-600 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none sm:min-w-22 whitespace-nowrap">
-							Reset
-						</button>
-						<button className="inline-flex items-center justify-center text-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none sm:min-w-22 whitespace-nowrap">
-							Save
-						</button>
-					</div>
-				)}
-			</div>
+		<Box className="p-6 md:p-8 max-w-5xl mx-auto">
+			<Typography variant="h5" className="font-semibold mb-6">
+				Notification Settings
+			</Typography>
 
-			{/* Settings Form */}
-			<div className="wh-box w-full sm:w-1/2">
-				{/* Workspace Name */}
-				<div className="mb-4">
-					<label htmlFor="workspace" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
-						Workspace Name
-					</label>
-					<input
-						id="workspace"
-						type="text"
-						placeholder="e.g. Bellagent HQ"
-						defaultValue="My Workspace"
-						className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-						disabled={!subscriberSettingsPermissions.canManage}
-					/>
-					{!subscriberSettingsPermissions.canManage && (
-						<p className="text-xs text-muted-foreground">
-							Read-only: Contact admin to modify workspace settings
-						</p>
-					)}
-				</div>
-
-				{/* Contact Email */}
-				<div className="mb-4">
-					<label htmlFor="email" className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
-						Contact Email
-					</label>
-					<input
-						id="email"
-						type="email"
-						placeholder="your@email.com"
-						defaultValue="user@example.com"
-						className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-						disabled={!subscriberSettingsPermissions.canManage}
-					/>
-				</div>
-
-				{/* Theme Preference */}
-				<div className="mb-4">
-					<label className="block text-sm font-medium text-foreground">Theme Preference</label>
-					<div className="flex flex-wrap items-center justify-between gap-3 w-full min-h-11 px-4 py-1.5 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-						<span className="text-sm text-muted-foreground">
-							Toggle light/dark mode for your dashboard experience.
-						</span>
-						<ThemeSwitcher2 />
-					</div>
-				</div>
-
-				{/* View-only message */}
-				{!subscriberSettingsPermissions.canManage && (
-					<div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-						<div className="flex items-center gap-2">
-							<svg
-								className="w-5 h-5 text-blue-600 dark:text-blue-400"
-								fill="none"
-								stroke="currentColor"
-								viewBox="0 0 24 24"
-							>
-								<path
-									strokeLinecap="round"
-									strokeLinejoin="round"
-									strokeWidth={2}
-									d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+			<Grid container spacing={3}>
+				<Grid size={{ xs: 12, md: 6 }}>
+					<SectionCard title="In-app (Socket)" subtitle="Receive notifications inside the app in real-time.">
+						<FormControlLabel
+							control={
+								<Switch
+									checked={!!localPrefs?.subscriptions.socket.enabled}
+									onChange={(e) => handleToggle("socket", e.target.checked)}
+									disabled={busy || !localPrefs}
 								/>
-							</svg>
-							<h4 className="font-medium text-blue-900 dark:text-blue-100">View-Only Mode</h4>
+							}
+							label={localPrefs?.subscriptions.socket.enabled ? "Enabled" : "Disabled"}
+						/>
+					</SectionCard>
+				</Grid>
+
+				<Grid size={{ xs: 12, md: 6 }}>
+					<SectionCard title="Email" subtitle="Get notifications delivered to your inbox.">
+						<FormControlLabel
+							control={
+								<Switch
+									checked={!!localPrefs?.subscriptions.email.enabled}
+									onChange={(e) => handleToggle("email", e.target.checked)}
+									disabled={busy || !localPrefs}
+								/>
+							}
+							label={localPrefs?.subscriptions.email.enabled ? "Enabled" : "Disabled"}
+						/>
+					</SectionCard>
+				</Grid>
+
+				<Grid size={12}>
+					<SectionCard
+						title="Slack"
+						subtitle="Enable Slack alerts via either Incoming Webhook or a Bot Token."
+					>
+						<div className="flex items-center justify-between gap-4">
+							<div className="flex-1">
+								<Typography variant="body2" className="text-gray-600">
+									{localPrefs?.slack?.configured
+										? localPrefs?.slack?.hasWebhook
+											? "Configured via Webhook URL."
+											: "Configured via Bot Token."
+										: "Not configured yet."}
+									{localPrefs?.slack?.channelId ? ` Channel: ${localPrefs.slack.channelId}` : ""}
+								</Typography>
+							</div>
+
+							<div className="flex items-center gap-3">
+								<Button
+									onClick={() => setSlackOpen(true)}
+									variant="outline"
+									className="whitespace-nowrap"
+									disabled={busy}
+								>
+									{localPrefs?.slack?.configured ? "Edit Config" : "Configure"}
+								</Button>
+
+								<FormControlLabel
+									control={
+										<Switch
+											checked={!!localPrefs?.subscriptions.slack.enabled}
+											onChange={(e) => handleToggle("slack", e.target.checked)}
+											disabled={busy || !localPrefs}
+										/>
+									}
+									label={localPrefs?.subscriptions.slack.enabled ? "Enabled" : "Disabled"}
+								/>
+							</div>
 						</div>
-						<p className="text-sm text-blue-700 dark:text-blue-300 mt-1">
-							You have read-only access to workspace settings. Contact your administrator to request
-							changes.
-						</p>
-					</div>
-				)}
-			</div>
-		</div>
+					</SectionCard>
+				</Grid>
+			</Grid>
+
+			<SlackConfigDialog
+				open={slackOpen}
+				busy={busy}
+				slackTab={slackTab}
+				onTabChange={(value) => setSlackTab(value)}
+				webhookUrl={webhookUrl}
+				onWebhookChange={setWebhookUrl}
+				botToken={botToken}
+				onBotTokenChange={setBotToken}
+				channelId={channelId}
+				onChannelIdChange={setChannelId}
+				onClose={handleSlackClose}
+				onSave={handleSaveSlack}
+			/>
+		</Box>
 	);
 };
 

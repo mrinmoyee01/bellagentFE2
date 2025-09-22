@@ -5,6 +5,7 @@ import authReducer from "@/store/slices/authSlice";
 import { apiSlice, aiApiSlice } from "@/store/slices/apiSlice.ts";
 import { cookieStorage } from "@/store/cookieStorage.ts";
 import { envConfig } from "@/configs/env.ts";
+import notificationsReducer from "@/store/slices/notificationsSlice";
 
 // Configure Redux Persist with custom cookie storage
 const authPersistConfig = {
@@ -16,6 +17,7 @@ const authPersistConfig = {
 
 const rootReducer = combineReducers({
 	auth: persistReducer(authPersistConfig, authReducer),
+	notifications: notificationsReducer,
 	[apiSlice.reducerPath]: apiSlice.reducer,
 	[aiApiSlice.reducerPath]: aiApiSlice.reducer,
 });

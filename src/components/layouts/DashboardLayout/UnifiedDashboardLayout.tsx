@@ -15,7 +15,6 @@ import unifiedMenuList from "@/configs/menuConfig";
 import type { RootState } from "@/store/store";
 import { performLogout } from "@/store/authHelpers";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
-import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import AddonsModal from "@/components/billing/AddonsModal";
 import UpgradeModal from "@/components/modals/UpgradeModal";
 import {
@@ -23,6 +22,7 @@ import {
 	useGetPlansCatalogQuery,
 	useGetCreditLogsQuery,
 } from "@/store/api/subscriptionApi";
+import AppHeader from "@/components/layouts/AppHeader";
 
 interface UnifiedDashboardLayoutProps {
 	children: ReactNode;
@@ -288,7 +288,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 					{/* Logo + Search */}
 					<div className="block pb-2.75 pt-5 px-3 bg-[var(--background)] sticky top-0 z-1">
 						<div
-							className={`flex items-center min-h-[30px] ${isActive ? "justify-center" : "justify-between"}`}
+							className={`flex items-center min-h-[30px] ${isActive ? "justify-center" : "justify-start"}`}
 						>
 							<Link className="inline-flex items-center space-x-2" to="/">
 								<img
@@ -307,7 +307,6 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 									className={`h-7.5 ${isActive ? "block" : "hidden"}`}
 								/>
 							</Link>
-							<ThemeSwitcher2 className={`${isActive ? "hidden" : ""}`} />
 						</div>
 
 						{/* Search input */}
@@ -575,9 +574,12 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 				</div>
 			</div>
 
-			{/* Main Content Area */}
-			<div className="w-full max-h-screen overflow-auto px-3 md:px-9 pt-14 pb-3 md:pb-6 md:pt-6 flex flex-col">
-				{children}
+			<div className="w-full max-h-screen overflow-auto">
+				<AppHeader />
+				{/* Main Content Area */}
+				<div className="w-full max-h-screen overflow-auto px-3 md:px-9 pt-14 pb-3 md:pb-6 md:pt-6 flex flex-col">
+					{children}
+				</div>
 			</div>
 
 			{/* Modals */}

@@ -1,6 +1,15 @@
+const resolveApiBaseUrl = () => {
+	const raw = (import.meta.env.VITE_API_BASE_URL || "https://api.example.com").trim();
+	const trimmed = raw.replace(/\/+$/, "");
+	if (trimmed.endsWith("/api")) {
+		return `${trimmed}/`;
+	}
+	return `${trimmed}/api/`;
+};
+
 export const envConfig = {
 	APP_NAME: import.meta.env.VITE_PUBLIC_APP_NAME || "Bellagent",
-	API_BASE_URL: (import.meta.env.VITE_API_BASE_URL || "https://api.example.com") + "/api/",
+	API_BASE_URL: resolveApiBaseUrl(),
 	AI_BASE_URL: import.meta.env.VITE_AI_BASE_URL || "https://api.example.com/api/",
 	HOMEPAGE: import.meta.env.VITE_HOMEPAGE || "/",
 	PUBLIC_URL: import.meta.env.VITE_PUBLIC_URL || "http://localhost:5173",
@@ -25,3 +34,5 @@ export const getDashboardBillingSuccessUrl = () => `${envConfig.PUBLIC_URL}dashb
 export const getDashboardBillingCancelUrl = () => `${envConfig.PUBLIC_URL}dashboard/billing/cancel`;
 export const getDashboardUrl = (type?: string) =>
 	type ? `${envConfig.PUBLIC_URL}dashboard?type=${type}` : `${envConfig.PUBLIC_URL}dashboard`;
+
+export const socketOrigin = () => `${import.meta.env.VITE_API_BASE_URL || "https://api.example.com"}`;
