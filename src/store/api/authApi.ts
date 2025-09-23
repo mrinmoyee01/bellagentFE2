@@ -78,14 +78,14 @@ export const authApi = apiSlice.injectEndpoints({
 			},
 		}),
 
-		resetPassword: builder.mutation<void, { token: string; password: string }>({
-			query: ({ token, password }) => ({
+		resetPassword: builder.mutation<void, { token: string; refreshToken: string; password: string }>({
+			query: ({ token, refreshToken, password }) => ({
 				url: API_AUTH_PATHS.RESET_PASSWORD.path,
 				method: API_AUTH_PATHS.RESET_PASSWORD.method,
 				headers: {
 					Authorization: `Bearer ${token}`,
 				},
-				body: { password },
+				body: { token, refreshToken, password },
 			}),
 			transformResponse: (response: ApiResponse<null>) => {
 				if (!response.success) throw new Error(response.message);

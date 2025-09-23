@@ -30,6 +30,7 @@ type ResetForm = z.infer<typeof resetPasswordSchema>;
 const ResetPasswordPage = () => {
 	const navigate = useNavigate();
 	const [token, setToken] = useState<string | null>(null);
+	const [refreshToken, setRefreshToken] = useState<string | null>(null);
 
 	const [resetPassword, { isLoading }] = useResetPasswordMutation();
 
@@ -43,13 +44,13 @@ const ResetPasswordPage = () => {
 	});
 
 	const onSubmit: SubmitHandler<ResetForm> = async ({ password }) => {
-		if (!token) {
-			toast.error("Reset token missing. Please try again.");
+		if (!token || !refreshToken) {
+			toast.error("Reset link is invalid or expired. Please request a new one.");
 			return;
 		}
 
 		try {
-			await resetPassword({ token, password }).unwrap();
+			await resetPassword({ token, refreshToken, password }).unwrap();
 			navigate(pagePaths.auth.login, { replace: true });
 		} catch (err) {
 			console.error("Reset failed:", err);
@@ -57,6 +58,8 @@ const ResetPasswordPage = () => {
 	};
 
 	useEffect(() => {
+		// Parse the hash fragment coming from the email link:
+		// e.g. https://.../auth/reset-password#access_token=...&refresh_token=...&type=recovery
 		const hashParams = new URLSearchParams(window.location.hash.slice(1));
 		const error = hashParams.get("error");
 		const errorDescription = hashParams.get("error_description");
@@ -64,15 +67,21 @@ const ResetPasswordPage = () => {
 		if (error) {
 			toast.error(errorDescription || "Invalid or expired reset link.");
 			navigate(pagePaths.auth.forgotPassword, { replace: true });
-		} else {
-			const accessToken = hashParams.get("access_token");
-			if (accessToken) {
-				setToken(accessToken);
-			} else {
-				toast.error("No token found. Please request a new password reset link.");
-				navigate(pagePaths.auth.forgotPassword, { replace: true });
-			}
+			return;
 		}
+
+		const accessToken = hashParams.get("access_token");
+		const rToken = hashParams.get("refresh_token");
+
+		if (accessToken && rToken) {
+			setToken(accessToken);
+			setRefreshToken(rToken);
+			return;
+		}
+
+		// Fallback / guard rails
+		toast.error("Reset link is incomplete. Please request a new password reset link.");
+		navigate(pagePaths.auth.forgotPassword, { replace: true });
 	}, []);
 
 	return (
