@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, type SubmitHandler } from "react-hook-form";
@@ -29,6 +29,8 @@ type ResetForm = z.infer<typeof resetPasswordSchema>;
 
 const ResetPasswordPage = () => {
 	const navigate = useNavigate();
+
+	const location = useLocation();
 	const [token, setToken] = useState<string | null>(null);
 
 	const [resetPassword, { isLoading }] = useResetPasswordMutation();
@@ -57,23 +59,28 @@ const ResetPasswordPage = () => {
 	};
 
 	useEffect(() => {
-		const hashParams = new URLSearchParams(window.location.hash.slice(1));
-		const error = hashParams.get("error");
-		const errorDescription = hashParams.get("error_description");
-
+		const searchParams = new URLSearchParams(location.search);
+		const hashValue = location.hash.startsWith("#") ? location.hash.slice(1) : location.hash;
+		const hashParams = new URLSearchParams(hashValue);
+		const params =
+			searchParams.has("access_token") || searchParams.has("error") || searchParams.has("error_description")
+				? searchParams
+				: hashParams;
+		const error = params.get("error");
+		const errorDescription = params.get("error_description");
 		if (error) {
 			toast.error(errorDescription || "Invalid or expired reset link.");
 			navigate(pagePaths.auth.forgotPassword, { replace: true });
-		} else {
-			const accessToken = hashParams.get("access_token");
-			if (accessToken) {
-				setToken(accessToken);
-			} else {
-				toast.error("No token found. Please request a new password reset link.");
-				navigate(pagePaths.auth.forgotPassword, { replace: true });
-			}
+			return;
 		}
-	}, []);
+		const accessToken = params.get("access_token");
+		if (accessToken) {
+			setToken(accessToken);
+			return;
+		}
+		toast.error("No token found. Please request a new password reset link.");
+		navigate(pagePaths.auth.forgotPassword, { replace: true });
+	}, [location.search, location.hash, navigate]);
 
 	return (
 		<>
