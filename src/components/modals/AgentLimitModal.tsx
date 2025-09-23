@@ -53,7 +53,7 @@ export const AgentLimitModal: FC<AgentLimitModalProps> = ({ open, used, limit, o
 							<button
 								type="button"
 								onClick={onClose}
-								className="absolute right-5 top-5 inline-flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-gray-200 text-gray-700 transition hover:text-slate-700 dark:border-slate-700/70 dark:bg-slate-800/80 dark:text-slate-300 cursor-pointer outline-none"
+								className="absolute right-5 top-5 inline-flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-gray-200 text-gray-700 transition dark:border-slate-700/70 dark:bg-slate-800/80 dark:text-slate-300 cursor-pointer outline-none"
 								aria-label="Close"
 							>
 								<X size={18} />
