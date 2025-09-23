@@ -20,6 +20,8 @@ import {
 import { Search as SearchIcon } from "lucide-react";
 
 import { ConfirmationModal } from "@/components";
+import { AgentLimitModal } from "@/components/modals/AgentLimitModal";
+import { useAgentLimitModal } from "@/hooks/useAgentLimitModal";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetAiAgentsQuery, useDeleteAiAgentMutation, useLazyGetAiAgentQuery } from "@/store/api/aiAgentApi";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -43,6 +45,13 @@ const AgentPerformancePage = () => {
 	const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null);
 	const [confirmOpen, setConfirmOpen] = useState(false);
 	const [toDelete, setToDelete] = useState<{ id: string; name: string } | null>(null);
+	const {
+		open: agentLimitModalOpen,
+		usage: agentLimitUsage,
+		closeModal: closeAgentLimitModal,
+		goToUpgrade: goToAgentUpgrade,
+		ensureAgentAccess,
+	} = useAgentLimitModal();
 	const {
 		data: paged,
 		isLoading,
@@ -127,10 +136,12 @@ const AgentPerformancePage = () => {
 	const handleEdit = async () => {
 		if (!selectedAgentId) return;
 		handleMenuClose();
-		const res = await getAIAgentById(selectedAgentId).unwrap();
-		if (res && res?.template?.id) {
-			navigate(pagePaths.aiAgent.editAiAgent(selectedAgentId, res?.template?.id));
-		}
+		await ensureAgentAccess(async () => {
+			const res = await getAIAgentById(selectedAgentId).unwrap();
+			if (res && res?.template?.id) {
+				navigate(pagePaths.aiAgent.editAiAgent(selectedAgentId, res?.template?.id));
+			}
+		});
 	};
 
 	const handleViewLogs = () => {
@@ -339,6 +350,13 @@ const AgentPerformancePage = () => {
 				loading={toDelete ? deletingIds.includes(toDelete.id) : false}
 				onConfirm={handleConfirmDelete}
 				onCancel={closeConfirm}
+			/>
+			<AgentLimitModal
+				open={agentLimitModalOpen}
+				used={agentLimitUsage.used}
+				limit={agentLimitUsage.limit}
+				onClose={closeAgentLimitModal}
+				onUpgrade={goToAgentUpgrade}
 			/>
 		</>
 	);

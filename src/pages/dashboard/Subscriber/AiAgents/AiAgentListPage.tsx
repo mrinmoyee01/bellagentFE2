@@ -14,6 +14,8 @@ import {
 import { Search as SearchIcon } from "lucide-react";
 
 import { ConfirmationModal } from "@/components";
+import { AgentLimitModal } from "@/components/modals/AgentLimitModal";
+import { useAgentLimitModal } from "@/hooks/useAgentLimitModal";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetAiAgentsQuery, useDeleteAiAgentMutation, useLazyGetAiAgentQuery } from "@/store/api/aiAgentApi";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
@@ -58,6 +60,13 @@ const AiAgentListPage = () => {
 
 	const [deleteAiAgent] = useDeleteAiAgentMutation();
 	const [getAIAgentById] = useLazyGetAiAgentQuery();
+	const {
+		open: agentLimitModalOpen,
+		usage: agentLimitUsage,
+		closeModal: closeAgentLimitModal,
+		goToUpgrade: goToAgentUpgrade,
+		ensureAgentAccess,
+	} = useAgentLimitModal();
 
 	// useEffect hook must also be before any early returns
 	useEffect(() => {
@@ -127,15 +136,21 @@ const AiAgentListPage = () => {
 		}
 	};
 
+	const handleAddAgent = () => {
+		ensureAgentAccess(() => navigate(pagePaths.aiAgent.add));
+	};
+
 	const handlePreview = (id: string) => {
 		navigate(pagePaths.aiAgent.showRunsCard3(id));
 	};
 
 	const handleEdit = async (id: string) => {
-		const res = await getAIAgentById(id).unwrap();
-		if (res && res?.template?.id) {
-			navigate(pagePaths.aiAgent.editAiAgent(id, res?.template?.id));
-		}
+		await ensureAgentAccess(async () => {
+			const res = await getAIAgentById(id).unwrap();
+			if (res && res?.template?.id) {
+				navigate(pagePaths.aiAgent.editAiAgent(id, res?.template?.id));
+			}
+		});
 	};
 
 	// if (isLoading) return <div className="p-8">Loading agents…</div>;
@@ -169,7 +184,7 @@ const AiAgentListPage = () => {
 					<h2 className="text-gray-900 dark:text-white text-lg font-semibold">My AI agents</h2>
 				</div>
 				{aiAgentsPermissions.canManage && (
-					<div className="ml-auto" onClick={() => navigate(pagePaths.aiAgent.add)}>
+					<div className="ml-auto" onClick={handleAddAgent}>
 						<button
 							type="button"
 							className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
@@ -440,6 +455,14 @@ const AiAgentListPage = () => {
 					<Pagination count={totalPages} page={page} onChange={(_, v) => setPage(v)} color="primary" />
 				</Box>
 			</div>
+
+			<AgentLimitModal
+				open={agentLimitModalOpen}
+				used={agentLimitUsage.used}
+				limit={agentLimitUsage.limit}
+				onClose={closeAgentLimitModal}
+				onUpgrade={goToAgentUpgrade}
+			/>
 
 			<ConfirmationModal
 				open={confirmOpen}

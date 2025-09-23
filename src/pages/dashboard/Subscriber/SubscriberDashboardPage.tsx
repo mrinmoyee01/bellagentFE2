@@ -32,6 +32,8 @@ import {
 } from "@/store/api/aiAgentApi";
 import { useGetCurrentSubscriptionQuery, useGetPlansCatalogQuery } from "@/store/api/subscriptionApi";
 import SearchInput from "@/components/ui/SearchInput";
+import { AgentLimitModal } from "@/components/modals/AgentLimitModal";
+import { useAgentLimitModal } from "@/hooks/useAgentLimitModal";
 import { pagePaths } from "@/configs/pagePaths";
 import type { RootState } from "@/store/store";
 
@@ -98,6 +100,14 @@ const SubscriberDashboardPage = () => {
 	});
 	const agents = agentsPaged?.data ?? [];
 	const agentsPagination = agentsPaged?.pagination ?? 0;
+
+	const {
+		open: agentLimitModalOpen,
+		usage: agentLimitUsage,
+		closeModal: closeAgentLimitModal,
+		goToUpgrade: goToAgentUpgrade,
+		ensureAgentAccess,
+	} = useAgentLimitModal();
 
 	// Subscription helper functions
 	const getCurrentPlan = React.useMemo(() => {
@@ -212,15 +222,18 @@ const SubscriberDashboardPage = () => {
 		setSelectedAgentId(null);
 	};
 
-	const handleEdit = () => {
-		if (!selectedAgentId) return;
-		// find the agent in current list
-		const agent = agents.find((a) => a.id === selectedAgentId);
-		const templateId = agent?.template?.id ?? ""; // template id from API response
-		navigate(pagePaths.aiAgent.editAiAgent(selectedAgentId, templateId));
-		handleMenuClose();
+	const handleAddAgent = () => {
+		ensureAgentAccess(() => navigate(pagePaths.aiAgent.add));
 	};
 
+	const handleEdit = () => {
+		if (!selectedAgentId) return;
+		const agentId = selectedAgentId;
+		const agent = agents.find((a) => a.id === agentId);
+		const templateId = agent?.template?.id ?? "";
+		handleMenuClose();
+		ensureAgentAccess(() => navigate(pagePaths.aiAgent.editAiAgent(agentId, templateId)));
+	};
 	const handleViewLogs = () => {
 		if (!selectedAgentId) return;
 		// navigate to logs page using selectedAgentId
@@ -389,7 +402,7 @@ const SubscriberDashboardPage = () => {
 
 					{/* <div className="box">
 						<button
-							onClick={() => navigate(pagePaths.aiAgent.add)}
+							onClick={handleAddAgent}
 							className="py-1 px-3 min-h-9 bg-brand-600 hover:bg-[var(--brand-500)] text-white text-sm font-semibold rounded-[8px] transition cursor-pointer outline-none"
 						>
 							Add AI Agents
@@ -480,7 +493,7 @@ const SubscriberDashboardPage = () => {
 
 					<div className="box">
 						<button
-							onClick={() => navigate(pagePaths.aiAgent.add)}
+							onClick={handleAddAgent}
 							className="w-full py-1 px-3 min-h-10 bg-brand-600 hover:bg-[var(--brand-500)] text-white text-sm font-semibold rounded-[8px] transition cursor-pointer outline-none"
 						>
 							Add AI Agents
@@ -721,6 +734,13 @@ const SubscriberDashboardPage = () => {
 					</div>
 				</div>
 			</div>
+			<AgentLimitModal
+				open={agentLimitModalOpen}
+				used={agentLimitUsage.used}
+				limit={agentLimitUsage.limit}
+				onClose={closeAgentLimitModal}
+				onUpgrade={goToAgentUpgrade}
+			/>
 		</>
 	);
 };
