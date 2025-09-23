@@ -44,6 +44,7 @@ import {
 import { NODE_STATUS } from "@/helpers/constants";
 import { useCheckAnalyzeCompaniesLeadStatusQuery, type LeadData } from "@/store/api/aiApis";
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
+import { envConfig } from "@/configs/env";
 
 const ALL_MODAL_TYPES = {
 	USE_CASE: "USE_CASE",
@@ -1223,7 +1224,7 @@ const AddAiAgentWorkFlow3Page = () => {
 								nodeCatalogKey: "template_3_let_ai_summarize_and_score_company",
 								config: {
 									isRunTimeProcess: true,
-									api_url: "https://py-dev.bellagent.ai/api/v1/multiple-companies-lead",
+									api_url: `${envConfig.AI_BASE_URL}/api/v1/multiple-companies-lead`,
 									flowRunId,
 									data: {
 										message_data: enrichedDataList.filter((s: any) => !!s.enrichedData),
