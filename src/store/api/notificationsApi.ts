@@ -119,8 +119,16 @@ export const notificationsApi = apiSlice.injectEndpoints({
 			},
 			serializeQueryArgs: ({ endpointName }) => endpointName,
 			merge: (currentCache, newItems) => {
-				const seen = new Set(currentCache.items.map((i) => i.id));
-				currentCache.items = currentCache.items.concat(newItems.items.filter((i) => !seen.has(i.id)));
+				if (newItems.page <= 1) {
+					const latestIds = new Set(newItems.items.map((item) => item.id));
+					currentCache.items = newItems.items.concat(
+						currentCache.items.filter((item) => !latestIds.has(item.id))
+					);
+				} else {
+					const existingIds = new Set(currentCache.items.map((item) => item.id));
+					const appended = newItems.items.filter((item) => !existingIds.has(item.id));
+					currentCache.items = currentCache.items.concat(appended);
+				}
 				currentCache.page = newItems.page;
 				currentCache.limit = newItems.limit;
 				currentCache.total = newItems.total;
