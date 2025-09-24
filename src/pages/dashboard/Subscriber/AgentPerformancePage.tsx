@@ -171,12 +171,11 @@ const AgentPerformancePage = () => {
 
 			{/** =======================
 			 *  Summary Cards (Top KPI)
-			 *  — Design based on provided screenshot
 			 *  — Responsive: 1 / 2 / 3 columns
 			 *  ======================= */}
 			<div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 				{/* Inbound lead qualifier Agent */}
-				<div className="rounded-2xl border border-violet-200/70 bg-violet-50/60 dark:bg-violet-950/20 p-4 shadow-sm">
+				<div className="rounded-2xl border border-violet-200/70 bg-gray-300  dark:bg-violet-950/20 p-4 shadow-sm">
 					<div className="flex items-start justify-between">
 						<div>
 							<h3 className="text-gray-900 dark:text-white font-semibold">
@@ -216,7 +215,7 @@ const AgentPerformancePage = () => {
 				</div>
 
 				{/* LI Agents */}
-				<div className="rounded-2xl border border-violet-200/70 bg-violet-50/60 dark:bg-violet-950/20 p-4 shadow-sm">
+				<div className="rounded-2xl border border-violet-200/70 bg-gray-300  dark:bg-violet-950/20 p-4 shadow-sm">
 					<div className="flex items-start justify-between">
 						<h3 className="text-gray-900 dark:text-white font-semibold">LI Agents</h3>
 						<span className="inline-flex items-center text-xs font-medium px-2 py-1 rounded-full bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300">
@@ -245,7 +244,7 @@ const AgentPerformancePage = () => {
 				</div>
 
 				{/* Intercom Leads */}
-				<div className="rounded-2xl border border-violet-200/70 bg-violet-50/60 dark:bg-violet-950/20 p-4 shadow-sm">
+				<div className="rounded-2xl border border-violet-200/70 bg-gray-300  dark:bg-violet-950/20 p-4 shadow-sm">
 					<div className="flex items-start justify-between">
 						<h3 className="text-gray-900 dark:text-white font-semibold">Intercom Leads</h3>
 						<span className="inline-flex items-center text-xs font-medium px-2 py-1 rounded-full bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300">
