@@ -12,6 +12,7 @@ import AgentsSelectionDialog from "./components/AgentsSelectionDialog";
 import DeleteAccountStepModal from "./components/DeleteAccountStepModal";
 import DeleteAccountFinalModal from "./components/DeleteAccountFinalModal";
 import SubscriptionConfirmationModal from "./components/SubscriptionConfirmationModal";
+import UpcomingChangesModal from "./components/UpcomingChangesModal";
 
 import {
 	useGetCurrentSubscriptionQuery,
@@ -87,6 +88,10 @@ const Subscription = () => {
 	const [invoiceHistoryModalOpen, setInvoiceHistoryModalOpen] = React.useState(false);
 	const handleOpenInvoiceHistoryModal = () => setInvoiceHistoryModalOpen(true);
 	const handleCloseInvoiceHistoryModal = () => setInvoiceHistoryModalOpen(false);
+
+	const [upcomingModalOpen, setUpcomingModalOpen] = React.useState(false);
+	const handleOpenUpcomingModal = () => setUpcomingModalOpen(true);
+	const handleCloseUpcomingModal = () => setUpcomingModalOpen(false);
 
 	// Confirmation modal states
 	const [confirmModalOpen, setConfirmModalOpen] = React.useState(false);
@@ -1538,6 +1543,41 @@ const Subscription = () => {
 										<h3 className="text-gray-900 dark:text-white text-[18px] leading-[26px] font-semibold">
 											My Current Plan
 										</h3>
+										{/* Upcoming changes trigger */}
+										{(() => {
+											const up = currentSubscription?.subscription?.upcoming;
+											const hasDrafts = (up?.drafts?.length ?? 0) > 0;
+											const hasCancel = !!up?.cancelAtPeriodEnd;
+											if (!hasDrafts && !hasCancel) return null;
+											return (
+												<button
+													type="button"
+													onClick={handleOpenUpcomingModal}
+													className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium border border-brand-600 text-brand-700 hover:bg-brand-50 dark:text-brand-300 dark:border-brand-500 dark:hover:bg-brand-900/20"
+													title="View upcoming subscription changes"
+												>
+													<svg
+														xmlns="http://www.w3.org/2000/svg"
+														className="h-4 w-4"
+														fill="none"
+														viewBox="0 0 24 24"
+														stroke="currentColor"
+													>
+														<path
+															strokeLinecap="round"
+															strokeLinejoin="round"
+															strokeWidth="2"
+															d="M8 7V3m8 4V3M3 11h18M5 19h14a2 2 0 002-2v-6H3v6a2 2 0 002 2z"
+														/>
+													</svg>
+													Upcoming changes
+													<span className="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full text-xs bg-brand-600 text-white">
+														{(up?.drafts?.length ?? 0) + (up?.cancelAtPeriodEnd ? 1 : 0)}
+													</span>
+												</button>
+											);
+										})()}
+
 										{currentSubscription?.subscription?.status && (
 											<span
 												className={`inline-flex items-center text-sm font-semibold rounded-[10px] px-3 py-1 min-h-[34px] border ${
@@ -2069,14 +2109,13 @@ const Subscription = () => {
 				keepAgentIds={keepAgentIds}
 			/>
 			<ManageAddonsModal open={manageAddonsOpen} onClose={handleCloseManageAddons} />
-			{/* {showTrialConfirm && selectedPlan?.trialFirstForFirstTime && (
-				<ConfirmationModal
-					title="Enjoy 7 days trial"
-					description="Enjoy 7 days trial. After that your plan will start."
-					onCancel={() => setShowTrialConfirm(false)}
-					onConfirm={onConfirmTrial}
-				/>
-			)} */}
+			{/* Upcoming Changes Modal */}
+			<UpcomingChangesModal
+				open={upcomingModalOpen}
+				onClose={handleCloseUpcomingModal}
+				upcoming={currentSubscription?.subscription?.upcoming}
+				formatDate={formatDate}
+			/>
 		</>
 	);
 };
