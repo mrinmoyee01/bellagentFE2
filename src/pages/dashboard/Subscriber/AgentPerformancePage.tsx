@@ -25,12 +25,28 @@ import { useAgentLimitModal } from "@/hooks/useAgentLimitModal";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetAiAgentsQuery, useDeleteAiAgentMutation, useLazyGetAiAgentQuery } from "@/store/api/aiAgentApi";
 import { usePermissions } from "@/hooks/usePermissions";
-import { useGetTemplatesQuery } from "@/store/api/templateApi";
+import { useGetTemplatesQuery, useGetTemplateMetricsQuery } from "@/store/api/templateApi";
+
+function humanizeMetricKey(key: string) {
+	// normalize metric keys like "totalInteractions" -> "Total Interactions"
+	return key
+		.replace(/_/g, " ")
+		.replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+		.replace(/\s+/g, " ")
+		.trim()
+		.replace(/\w\S*/g, (txt) => txt.charAt(0).toUpperCase() + txt.slice(1));
+}
 
 const AgentPerformancePage = () => {
 	const navigate = useNavigate();
 	const { getResourcePermissions } = usePermissions();
 	const { data: templates } = useGetTemplatesQuery();
+
+	const {
+		data: allTemplateMetrics = [],
+		isLoading: isMetricsLoading,
+		isError: isMetricsError,
+	} = useGetTemplateMetricsQuery();
 
 	// All hooks must be called before any early returns
 	const [page, setPage] = useState(0); // Table pagination starts from 0
@@ -169,108 +185,83 @@ const AgentPerformancePage = () => {
                 )} */}
 			</div>
 
-			{/** =======================
-			 *  Summary Cards (Top KPI)
-			 *  — Responsive: 1 / 2 / 3 columns
+			{/* =======================
+			 *  Dynamic Summary Cards (Top KPI)
 			 *  ======================= */}
 			<div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-				{/* Inbound lead qualifier Agent */}
-				<div className="rounded-2xl border border-violet-200/70 bg-gray-300  dark:bg-violet-950/20 p-4 shadow-sm">
-					<div className="flex items-start justify-between">
-						<div>
-							<h3 className="text-gray-900 dark:text-white font-semibold">
-								Inbound lead qualifier
-								<span className="block">Agent</span>
-							</h3>
-						</div>
-						<span className="inline-flex items-center text-xs font-medium px-2 py-1 rounded-full bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300">
-							Active
-						</span>
-					</div>
-
-					<div className="mt-4 space-y-3 text-sm">
-						<div className="flex items-center justify-between">
-							<span className="text-gray-600 dark:text-gray-300">Total Interactions</span>
-							<span className="font-semibold text-gray-900 dark:text-white">1,248</span>
-						</div>
-						<div className="flex items-center justify-between">
-							<span className="text-gray-600 dark:text-gray-300">Total Channel Active</span>
-							<span className="font-semibold text-gray-900 dark:text-white">3</span>
-						</div>
-						<div className="flex items-center justify-between">
-							<span className="text-gray-600 dark:text-gray-300">Leads Synced to CRM</span>
-							<span className="font-semibold text-gray-900 dark:text-white">642</span>
-						</div>
-					</div>
-
-					<div className="mt-5">
-						<button
-							type="button"
-							onClick={() => navigate("/dashboard/subscriber/ai-agents")}
-							className="w-full md:w-auto px-4 py-2 text-violet-700 dark:text-violet-300 font-medium rounded-lg bg-white hover:bg-violet-100 dark:bg-transparent dark:hover:bg-violet-900/30 border border-violet-200/70 dark:border-violet-800 transition"
+				{/* Loading skeletons */}
+				{isMetricsLoading &&
+					Array.from({ length: 3 }).map((_, i) => (
+						<div
+							key={`skeleton-${i}`}
+							className="rounded-2xl border border-violet-200/70 bg-white dark:bg-violet-950/20 p-4 shadow-sm animate-pulse"
 						>
-							View Agents
-						</button>
-					</div>
-				</div>
+							<div className="h-5 w-2/3 bg-gray-200 dark:bg-gray-700 rounded mb-4" />
+							<div className="space-y-3">
+								<div className="h-4 w-full bg-gray-200 dark:bg-gray-700 rounded" />
+								<div className="h-4 w-5/6 bg-gray-200 dark:bg-gray-700 rounded" />
+								<div className="h-4 w-2/3 bg-gray-200 dark:bg-gray-700 rounded" />
+							</div>
+						</div>
+					))}
 
-				{/* LI Agents */}
-				<div className="rounded-2xl border border-violet-200/70 bg-gray-300  dark:bg-violet-950/20 p-4 shadow-sm">
-					<div className="flex items-start justify-between">
-						<h3 className="text-gray-900 dark:text-white font-semibold">LI Agents</h3>
-						<span className="inline-flex items-center text-xs font-medium px-2 py-1 rounded-full bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300">
-							Active
-						</span>
+				{/* Error state */}
+				{isMetricsError && !isMetricsLoading && (
+					<div className="col-span-full rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 p-4 text-sm text-red-700 dark:text-red-300">
+						Failed to load metrics. Please try again.
 					</div>
-					<div className="mt-4 space-y-3 text-sm">
-						<div className="flex items-center justify-between">
-							<span className="text-gray-600 dark:text-gray-300">Total Leads uploaded</span>
-							<span className="font-semibold text-gray-900 dark:text-white">1,248</span>
-						</div>
-						<div className="flex items-center justify-between">
-							<span className="text-gray-600 dark:text-gray-300">Total Channel Active</span>
-							<span className="font-semibold text-gray-900 dark:text-white">3</span>
-						</div>
-					</div>
-					<div className="mt-5">
-						<button
-							type="button"
-							onClick={() => navigate("/dashboard/subscriber/ai-agents")}
-							className="w-full md:w-auto px-4 py-2 text-violet-700 dark:text-violet-300 font-medium rounded-lg bg-white hover:bg-violet-100 dark:bg-transparent dark:hover:bg-violet-900/30 border border-violet-200/70 dark:border-violet-800 transition"
-						>
-							View Agents
-						</button>
-					</div>
-				</div>
+				)}
 
-				{/* Intercom Leads */}
-				<div className="rounded-2xl border border-violet-200/70 bg-gray-300  dark:bg-violet-950/20 p-4 shadow-sm">
-					<div className="flex items-start justify-between">
-						<h3 className="text-gray-900 dark:text-white font-semibold">Intercom Leads</h3>
-						<span className="inline-flex items-center text-xs font-medium px-2 py-1 rounded-full bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300">
-							Active
-						</span>
+				{/* Empty state */}
+				{!isMetricsLoading && !isMetricsError && allTemplateMetrics.length === 0 && (
+					<div className="col-span-full rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-transparent p-6 text-center">
+						<p className="text-gray-600 dark:text-gray-300 text-sm">No metrics available yet.</p>
 					</div>
-					<div className="mt-4 space-y-3 text-sm">
-						<div className="flex items-center justify-between">
-							<span className="text-gray-600 dark:text-gray-300">Total Interactions</span>
-							<span className="font-semibold text-gray-900 dark:text-white">1,248</span>
-						</div>
-						<div className="flex items-center justify-between">
-							<span className="text-gray-600 dark:text-gray-300">Leads Transferred to Human</span>
-							<span className="font-semibold text-gray-900 dark:text-white">3</span>
-						</div>
-					</div>
-					<div className="mt-5">
-						<button
-							type="button"
-							onClick={() => navigate("/dashboard/subscriber/ai-agents")}
-							className="w-full md:w-auto px-4 py-2 text-violet-700 dark:text-violet-300 font-medium rounded-lg bg-white hover:bg-violet-100 dark:bg-transparent dark:hover:bg-violet-900/30 border border-violet-200/70 dark:border-violet-800 transition"
+				)}
+
+				{/* Data cards */}
+				{!isMetricsLoading &&
+					!isMetricsError &&
+					allTemplateMetrics.map((tpl) => (
+						<div
+							key={tpl.id}
+							className="rounded-2xl border border-violet-200/70 bg-white dark:bg-violet-950/20 p-4 shadow-sm"
 						>
-							View Agents
-						</button>
-					</div>
-				</div>
+							<div className="flex items-start justify-between">
+								<div>
+									<h3 className="text-gray-900 dark:text-white font-semibold">{tpl.name}</h3>
+									{tpl.description && (
+										<p className="text-xs text-gray-600 dark:text-gray-300 mt-1">
+											{tpl.description}
+										</p>
+									)}
+								</div>
+							</div>
+
+							<div className="mt-4 space-y-3 text-sm">
+								{Object.entries(tpl.metrics || {}).map(([key, val]) => (
+									<div key={key} className="flex items-center justify-between">
+										<span className="text-gray-600 dark:text-gray-300">
+											{humanizeMetricKey(key)}
+										</span>
+										<span className="font-semibold text-gray-900 dark:text-white">
+											{Number(val) || 0}
+										</span>
+									</div>
+								))}
+							</div>
+
+							<div className="mt-5">
+								<button
+									type="button"
+									onClick={() => navigate(pagePaths.aiAgent.list)}
+									className="w-full md:w-auto px-4 py-2 text-violet-700 dark:text-violet-300 font-medium rounded-lg bg-white hover:bg-violet-100 dark:bg-transparent dark:hover:bg-violet-900/30 border border-violet-200/70 dark:border-violet-800 transition"
+								>
+									View Agents
+								</button>
+							</div>
+						</div>
+					))}
 			</div>
 
 			<div className="pt-8">
