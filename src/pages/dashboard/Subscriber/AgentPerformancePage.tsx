@@ -169,6 +169,111 @@ const AgentPerformancePage = () => {
                 )} */}
 			</div>
 
+			{/** =======================
+			 *  Summary Cards (Top KPI)
+			 *  — Design based on provided screenshot
+			 *  — Responsive: 1 / 2 / 3 columns
+			 *  ======================= */}
+			<div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+				{/* Inbound lead qualifier Agent */}
+				<div className="rounded-2xl border border-violet-200/70 bg-violet-50/60 dark:bg-violet-950/20 p-4 shadow-sm">
+					<div className="flex items-start justify-between">
+						<div>
+							<h3 className="text-gray-900 dark:text-white font-semibold">
+								Inbound lead qualifier
+								<span className="block">Agent</span>
+							</h3>
+						</div>
+						<span className="inline-flex items-center text-xs font-medium px-2 py-1 rounded-full bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300">
+							Active
+						</span>
+					</div>
+
+					<div className="mt-4 space-y-3 text-sm">
+						<div className="flex items-center justify-between">
+							<span className="text-gray-600 dark:text-gray-300">Total Interactions</span>
+							<span className="font-semibold text-gray-900 dark:text-white">1,248</span>
+						</div>
+						<div className="flex items-center justify-between">
+							<span className="text-gray-600 dark:text-gray-300">Total Channel Active</span>
+							<span className="font-semibold text-gray-900 dark:text-white">3</span>
+						</div>
+						<div className="flex items-center justify-between">
+							<span className="text-gray-600 dark:text-gray-300">Leads Synced to CRM</span>
+							<span className="font-semibold text-gray-900 dark:text-white">642</span>
+						</div>
+					</div>
+
+					<div className="mt-5">
+						<button
+							type="button"
+							onClick={() => navigate("/dashboard/subscriber/ai-agents")}
+							className="w-full md:w-auto px-4 py-2 text-violet-700 dark:text-violet-300 font-medium rounded-lg bg-white hover:bg-violet-100 dark:bg-transparent dark:hover:bg-violet-900/30 border border-violet-200/70 dark:border-violet-800 transition"
+						>
+							View Agents
+						</button>
+					</div>
+				</div>
+
+				{/* LI Agents */}
+				<div className="rounded-2xl border border-violet-200/70 bg-violet-50/60 dark:bg-violet-950/20 p-4 shadow-sm">
+					<div className="flex items-start justify-between">
+						<h3 className="text-gray-900 dark:text-white font-semibold">LI Agents</h3>
+						<span className="inline-flex items-center text-xs font-medium px-2 py-1 rounded-full bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300">
+							Active
+						</span>
+					</div>
+					<div className="mt-4 space-y-3 text-sm">
+						<div className="flex items-center justify-between">
+							<span className="text-gray-600 dark:text-gray-300">Total Leads uploaded</span>
+							<span className="font-semibold text-gray-900 dark:text-white">1,248</span>
+						</div>
+						<div className="flex items-center justify-between">
+							<span className="text-gray-600 dark:text-gray-300">Total Channel Active</span>
+							<span className="font-semibold text-gray-900 dark:text-white">3</span>
+						</div>
+					</div>
+					<div className="mt-5">
+						<button
+							type="button"
+							onClick={() => navigate("/dashboard/subscriber/ai-agents")}
+							className="w-full md:w-auto px-4 py-2 text-violet-700 dark:text-violet-300 font-medium rounded-lg bg-white hover:bg-violet-100 dark:bg-transparent dark:hover:bg-violet-900/30 border border-violet-200/70 dark:border-violet-800 transition"
+						>
+							View Agents
+						</button>
+					</div>
+				</div>
+
+				{/* Intercom Leads */}
+				<div className="rounded-2xl border border-violet-200/70 bg-violet-50/60 dark:bg-violet-950/20 p-4 shadow-sm">
+					<div className="flex items-start justify-between">
+						<h3 className="text-gray-900 dark:text-white font-semibold">Intercom Leads</h3>
+						<span className="inline-flex items-center text-xs font-medium px-2 py-1 rounded-full bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300">
+							Active
+						</span>
+					</div>
+					<div className="mt-4 space-y-3 text-sm">
+						<div className="flex items-center justify-between">
+							<span className="text-gray-600 dark:text-gray-300">Total Interactions</span>
+							<span className="font-semibold text-gray-900 dark:text-white">1,248</span>
+						</div>
+						<div className="flex items-center justify-between">
+							<span className="text-gray-600 dark:text-gray-300">Leads Transferred to Human</span>
+							<span className="font-semibold text-gray-900 dark:text-white">3</span>
+						</div>
+					</div>
+					<div className="mt-5">
+						<button
+							type="button"
+							onClick={() => navigate("/dashboard/subscriber/ai-agents")}
+							className="w-full md:w-auto px-4 py-2 text-violet-700 dark:text-violet-300 font-medium rounded-lg bg-white hover:bg-violet-100 dark:bg-transparent dark:hover:bg-violet-900/30 border border-violet-200/70 dark:border-violet-800 transition"
+						>
+							View Agents
+						</button>
+					</div>
+				</div>
+			</div>
+
 			<div className="pt-8">
 				<Box className="flex flex-wrap -mx-2 -mt-2 mb-6">
 					<div className="w-full md:w-full lg:w-2/5 p-2">
