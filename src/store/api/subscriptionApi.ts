@@ -9,6 +9,11 @@ interface CheckoutPlanRequest {
 	cadence: "monthly" | "yearly" | "annual";
 }
 
+// Cancel Upcoming Event
+interface CancelUpcomingEventResponse {
+	draftId: string;
+}
+
 interface CheckoutPlanResponse {
 	url: string;
 	sessionId: string;
@@ -682,6 +687,21 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 			},
 			invalidatesTags: ["ActiveAddons", "Subscription"],
 		}),
+
+		// 🔴 Cancel a scheduled upcoming event (plan switch / addons) at next renewal
+		cancelUpcomingEvent: builder.mutation<CancelUpcomingEventResponse, string>({
+			query: (draftId) => ({
+				url: `/subscription/subscriber/plan/upcoming-event/${draftId}`,
+				method: "DELETE",
+				skipToast: true, // we'll handle toast in the component
+			}),
+			transformResponse: (res: ApiResponse<CancelUpcomingEventResponse>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+			// Refresh current subscription so 'upcoming' is updated everywhere
+			invalidatesTags: ["Subscription"],
+		}),
 	}),
 	overrideExisting: false,
 });
@@ -709,4 +729,5 @@ export const {
 	useGetSelectedTemplatesQuery,
 	useGetSubscriberActiveAddonsQuery,
 	useCancelSubscriberAddonsMutation,
+	useCancelUpcomingEventMutation,
 } = subscriptionApi;
