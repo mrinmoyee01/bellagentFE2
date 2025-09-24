@@ -1,4 +1,4 @@
-import { type ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import { useSelector } from "react-redux";
 
 import type { RootState } from "@/store/store";
@@ -17,9 +17,24 @@ export const ProfileCompletionCheck = ({ children }: { children: ReactNode }) =>
 		skip: !shouldFetchProfile,
 	});
 
+	// Debug logging
+	useEffect(() => {
+		console.log("ProfileCompletionCheck states:", {
+			isMeLoading,
+			isLoading,
+			isMeError,
+			userRole: user?.role,
+			hasProfile: user?.hasProfile,
+			shouldFetchProfile,
+		});
+	}, [isMeLoading, isLoading, isMeError, user?.role, user?.hasProfile, shouldFetchProfile]);
+
 	// Redirect logic removed - SmartRedirect component handles all initial routing
 	// This middleware now only handles API calls when needed
-	if (isMeLoading || isLoading) return <PageLoader />;
+	if (isMeLoading || isLoading) {
+		console.log("ProfileCompletionCheck: Showing PageLoader", { isMeLoading, isLoading });
+		return <PageLoader />;
+	}
 
 	return <>{children}</>;
 };

@@ -29,7 +29,8 @@ import {
 	useGetSelectedTemplatesQuery,
 	useCheckoutIntentMutation,
 	useCheckoutResolveMutation,
-	type AgentContinuityPayload,
+	// Removed AgentContinuityPayload since we're not using add-ons during upgrades
+	// type AgentContinuityPayload,
 } from "@/store/api/subscriptionApi";
 import { useDeleteAccountMutation, useGetMeQuery } from "@/store/api/authApi";
 import { performLogout } from "@/store/authHelpers";
@@ -111,15 +112,15 @@ const Subscription = () => {
 		type: "success" | "error" | "warning" | "info";
 	} | null>(null);
 
-	const showConfirmModal = (data: typeof confirmModalData) => {
+	const showConfirmModal = React.useCallback((data: typeof confirmModalData) => {
 		setConfirmModalData(data);
 		setConfirmModalOpen(true);
-	};
+	}, []);
 
-	const showNotificationModal = (data: typeof notificationModalData) => {
+	const showNotificationModal = React.useCallback((data: typeof notificationModalData) => {
 		setNotificationModalData(data);
 		setNotificationModalOpen(true);
-	};
+	}, []);
 
 	const handleConfirmModalClose = () => {
 		setConfirmModalOpen(false);
@@ -320,31 +321,37 @@ const Subscription = () => {
 	}; */
 
 	// Determine if plan change is upgrade or downgrade
-	const getPlanChangeType = (currentPlan: any, targetPlan: any): "upgrade" | "downgrade" | "same" | "reactivate" => {
-		if (!currentPlan || !targetPlan) return "same";
+	const getPlanChangeType = React.useCallback(
+		(currentPlan: any, targetPlan: any): "upgrade" | "downgrade" | "same" | "reactivate" => {
+			if (!currentPlan || !targetPlan) return "same";
 
-		// If subscription is canceled, treat same plan as reactivation
-		if (currentSubscription?.subscription?.status === "canceled" && currentPlan.key === targetPlan.key) {
-			return "reactivate";
-		}
+			// If subscription is canceled, treat same plan as reactivation
+			if (currentSubscription?.subscription?.status === "canceled" && currentPlan.key === targetPlan.key) {
+				return "reactivate";
+			}
 
-		const currentSortOrder = currentPlan.sortOrder || 0;
-		const targetSortOrder = targetPlan.sortOrder || 0;
+			const currentSortOrder = currentPlan.sortOrder || 0;
+			const targetSortOrder = targetPlan.sortOrder || 0;
 
-		if (targetSortOrder > currentSortOrder) return "upgrade";
-		if (targetSortOrder < currentSortOrder) return "downgrade";
-		return "same";
-	};
+			if (targetSortOrder > currentSortOrder) return "upgrade";
+			if (targetSortOrder < currentSortOrder) return "downgrade";
+			return "same";
+		},
+		[currentSubscription?.subscription?.status]
+	);
 
-	const getCurrentPlan = () => {
+	const getCurrentPlan = React.useCallback(() => {
 		if (!currentSubscription?.subscription || !plansCatalog) return null;
 		return plansCatalog.find((plan) => plan.key === currentSubscription?.subscription?.planKey);
-	};
+	}, [currentSubscription?.subscription, plansCatalog]);
 
-	const getTargetPlan = (planKey: string) => {
-		if (!plansCatalog) return null;
-		return plansCatalog.find((plan) => plan.key === planKey);
-	};
+	const getTargetPlan = React.useCallback(
+		(planKey: string) => {
+			if (!plansCatalog) return null;
+			return plansCatalog.find((plan) => plan.key === planKey);
+		},
+		[plansCatalog]
+	);
 
 	const getInitials = (fullName: string) => {
 		if (!fullName) return "";
@@ -484,7 +491,9 @@ const Subscription = () => {
 					message,
 					confirmText: "Update Plan",
 					type: "info",
-					onConfirm: () => performPlanChangeWithAddons(targetPlanKey, cadence, changeType, addonLines),
+					// Skip add-ons during upgrade/downgrade - use regular plan change instead
+					// onConfirm: () => performPlanChangeWithAddons(targetPlanKey, cadence, changeType, addonLines),
+					onConfirm: () => performPlanChange(targetPlanKey, cadence, changeType),
 				});
 			}
 			return;
@@ -659,10 +668,53 @@ const Subscription = () => {
 							setTemplateStates(allTemplateStates);
 						}
 
-						// Skip template modal for unlimited template plans, go directly to addons
-						setIsTrialFlow(targetPlan?.trialFirstForFirstTime || false);
-						setUpgradeFlowStep("addons");
-						setAddonsModalOpen(true);
+						// Skip template modal for unlimited template plans, go directly to confirmation
+						// Skip add-ons during upgrade/downgrade - they should be managed separately
+						// setIsTrialFlow(targetPlan?.trialFirstForFirstTime || false);
+						// setUpgradeFlowStep("addons");
+						// setAddonsModalOpen(true);
+
+						// Show final confirmation directly
+						const planName = targetPlan?.name || targetPlanKey;
+						showConfirmModal({
+							title: "Confirm Plan Purchase",
+							message: `Are you sure you want to purchase the ${planName} plan?`,
+							confirmText: "Proceed to Checkout",
+							type: "info",
+							onConfirm: async () => {
+								try {
+									const successUrl = getDashboardBillingSuccessUrl();
+									const cancelUrl = getDashboardBillingCancelUrl();
+									const intentPayload: any = {
+										planKey: targetPlanKey,
+										cadence,
+										successUrl,
+										cancelUrl,
+									};
+
+									// For pro and business plans, send all available template IDs
+									if (targetPlanKey === "pro" || targetPlanKey === "business") {
+										if (templatesData && templatesData.length > 0) {
+											intentPayload.preselectedTemplateIds = templatesData.map(
+												(template: any) => template.id
+											);
+										}
+									}
+									const { intentId } = await checkoutIntent(intentPayload).unwrap();
+									const resolveResponse = await checkoutResolve({
+										intentId,
+										successUrl,
+										cancelUrl,
+									}).unwrap();
+									if (resolveResponse?.stripeCheckoutSessionUrl) {
+										window.location.href = resolveResponse.stripeCheckoutSessionUrl;
+									}
+								} catch (error) {
+									console.error("Failed to process checkout:", error);
+									toast.error("Failed to process checkout. Please try again.");
+								}
+							},
+						});
 						return;
 					}
 
@@ -734,9 +786,25 @@ const Subscription = () => {
 							setTemplateStates(allTemplateStates);
 						}
 
-						// Skip template modal for unlimited template plans, go directly to addons
-						setUpgradeFlowStep("addons");
-						setAddonsModalOpen(true);
+						// Skip template modal for unlimited template plans, go directly to confirmation
+						// Skip add-ons during upgrade/downgrade - they should be managed separately
+						// setUpgradeFlowStep("addons");
+						// setAddonsModalOpen(true);
+
+						// Show final confirmation directly
+						const planName = targetPlan?.name || targetPlanKey;
+						const actionText = changeType === "upgrade" ? "Upgrade" : "Downgrade";
+						console.log("actionText", actionText);
+						showConfirmModal({
+							title: `${actionText} Plan`,
+							message: `Are you sure you want to ${actionText.toLowerCase()} to ${planName}?`,
+							confirmText: `${actionText} Plan`,
+							type: "info",
+							onConfirm: () =>
+								actionText === "Downgrade"
+									? setAgentsModalOpen(true)
+									: performPlanChange(targetPlanKey, cadence, changeType),
+						});
 						return;
 					}
 
@@ -780,6 +848,14 @@ const Subscription = () => {
 			setCurrentPlanChange,
 			setTemplateModalOpen,
 			showConfirmModal,
+			checkoutIntent,
+			checkoutResolve,
+			currentSubscription?.subscription,
+			isCreatingIntent,
+			isResolvingCheckout,
+			selectedTemplatesData?.templates,
+			templatesData,
+			user?.role,
 		]
 	);
 
@@ -831,112 +907,117 @@ const Subscription = () => {
 	// }, [user, currentSubscription, selectedTemplatesData, templateModalOpen, hasShownAutoModal, billingCadence]);
 	// Users can now access logout without being forced into template selection
 
-	const performPlanChange = async (
-		targetPlanKey: string,
-		cadence: "monthly" | "annual",
-		changeType: "upgrade" | "downgrade" | "reactivate"
-	) => {
-		try {
-			// Build template intents based on template states
-			const templateIntents = Object.entries(templateStates)
-				.filter(([, intent]) => intent !== "NONE") // Exclude templates with no state change
-				.map(([templateId, intent]) => ({
-					templateId,
-					intent: intent as "KEEP" | "ADD" | "DROP", // Type assertion after filtering
-					allocation: intent === "ADD" ? ("PLAN" as const) : undefined,
-				}));
+	const performPlanChange = React.useCallback(
+		async (
+			targetPlanKey: string,
+			cadence: "monthly" | "annual",
+			changeType: "upgrade" | "downgrade" | "reactivate"
+		) => {
+			try {
+				// Build template intents based on template states
+				const templateIntents = Object.entries(templateStates)
+					.filter(([, intent]) => intent !== "NONE") // Exclude templates with no state change
+					.map(([templateId, intent]) => ({
+						templateId,
+						intent: intent as "KEEP" | "ADD" | "DROP", // Type assertion after filtering
+						allocation: intent === "ADD" ? ("PLAN" as const) : undefined,
+					}));
 
-			const response = await changePlan({
-				targetPlanKey,
-				cadence: (cadence === "annual" ? "annual" : cadence) as "monthly" | "annual",
-				addonLines: [],
-				templateIntents,
-				successUrl: getBillingSuccessUrl(),
-				cancelUrl: getBillingCancelUrl(),
-			}).unwrap();
+				const response = await changePlan({
+					targetPlanKey,
+					cadence: (cadence === "annual" ? "annual" : cadence) as "monthly" | "annual",
+					// Skip add-ons during upgrade/downgrade - they should be managed separately
+					addonLines: [], // Empty array since we're not adding any add-ons
+					templateIntents,
+					successUrl: getBillingSuccessUrl(),
+					cancelUrl: getBillingCancelUrl(),
+				}).unwrap();
 
-			// Redirect to Stripe checkout URL if available
-			if (response.stripeCheckoutSessionUrl) {
-				window.location.href = response.stripeCheckoutSessionUrl;
-			} else {
-				const actionText =
-					changeType === "upgrade"
-						? "Upgrade"
-						: changeType === "downgrade"
-							? "Downgrade"
-							: changeType === "reactivate"
-								? "Reactivation"
-								: "Plan Change";
+				// Redirect to Stripe checkout URL if available
+				if (response.stripeCheckoutSessionUrl) {
+					window.location.href = response.stripeCheckoutSessionUrl;
+				} else {
+					const actionText =
+						changeType === "upgrade"
+							? "Upgrade"
+							: changeType === "downgrade"
+								? "Downgrade"
+								: changeType === "reactivate"
+									? "Reactivation"
+									: "Plan Change";
+					showNotificationModal({
+						title: `${actionText} Initiated`,
+						message: `Your ${actionText.toLowerCase()} has been initiated successfully.`,
+						type: "success",
+					});
+				}
+			} catch (error) {
+				console.error("Failed to change plan:", error);
 				showNotificationModal({
-					title: `${actionText} Initiated`,
-					message: `Your ${actionText.toLowerCase()} has been initiated successfully.`,
-					type: "success",
+					title: "Plan Change Failed",
+					message: `Failed to ${changeType === "reactivate" ? "reactivate" : changeType} plan. Please try again.`,
+					type: "error",
 				});
 			}
-		} catch (error) {
-			console.error("Failed to change plan:", error);
-			showNotificationModal({
-				title: "Plan Change Failed",
-				message: `Failed to ${changeType === "reactivate" ? "reactivate" : changeType} plan. Please try again.`,
-				type: "error",
-			});
-		}
-	};
+		},
+		[templateStates, changePlan, showNotificationModal]
+	);
 
-	const performPlanChangeWithAddons = async (
-		targetPlanKey: string,
-		cadence: "monthly" | "annual",
-		changeType: "upgrade" | "downgrade" | "reactivate",
-		addonLines: { addonKey: string; quantity: number }[],
-		agentContinuity?: AgentContinuityPayload | null
-	) => {
-		try {
-			// Build template intents based on template states
-			const templateIntents = Object.entries(templateStates)
-				.filter(([, intent]) => intent !== "NONE") // Exclude templates with no state change
-				.map(([templateId, intent]) => ({
-					templateId,
-					intent: intent as "KEEP" | "ADD" | "DROP", // Type assertion after filtering
-					allocation: intent === "ADD" ? ("PLAN" as const) : undefined,
-				}));
+	// Commented out performPlanChangeWithAddons - Add-ons should be managed separately
+	// const performPlanChangeWithAddons = async (
+	// 	targetPlanKey: string,
+	// 	cadence: "monthly" | "annual",
+	// 	changeType: "upgrade" | "downgrade" | "reactivate",
+	// 	addonLines: { addonKey: string; quantity: number }[],
+	// 	agentContinuity?: AgentContinuityPayload | null
+	// ) => {
+	// 	try {
+	// 		// Build template intents based on template states
+	// 		const templateIntents = Object.entries(templateStates)
+	// 			.filter(([, intent]) => intent !== "NONE") // Exclude templates with no state change
+	// 			.map(([templateId, intent]) => ({
+	// 				templateId,
+	// 				intent: intent as "KEEP" | "ADD" | "DROP", // Type assertion after filtering
+	// 				allocation: intent === "ADD" ? ("PLAN" as const) : undefined,
+	// 			}));
 
-			const response = await changePlan({
-				targetPlanKey,
-				cadence: (cadence === "annual" ? "annual" : cadence) as "monthly" | "annual",
-				addonLines: addonLines,
-				templateIntents,
-				agentContinuity,
-				successUrl: getBillingSuccessUrl(),
-				cancelUrl: getBillingCancelUrl(),
-			}).unwrap();
+	// 		const response = await changePlan({
+	// 			targetPlanKey,
+	// 			cadence: (cadence === "annual" ? "annual" : cadence) as "monthly" | "annual",
+	// 			addonLines: addonLines,
+	// 			templateIntents,
+	// 			agentContinuity,
+	// 			successUrl: getBillingSuccessUrl(),
+	// 			cancelUrl: getBillingCancelUrl(),
+	// 		}).unwrap();
 
-			// Redirect to Stripe checkout URL if available
-			if (response.stripeCheckoutSessionUrl) {
-				window.location.href = response.stripeCheckoutSessionUrl;
-			} else {
-				const actionText =
-					changeType === "upgrade"
-						? "Upgrade"
-						: changeType === "downgrade"
-							? "Downgrade"
-							: changeType === "reactivate"
-								? "Reactivation"
-								: "Plan Change";
-				showNotificationModal({
-					title: `${actionText} Initiated`,
-					message: `Your ${actionText.toLowerCase()} has been initiated successfully.`,
-					type: "success",
-				});
-			}
-		} catch (error) {
-			console.error("Failed to change plan with addons:", error);
-			showNotificationModal({
-				title: "Plan Change Failed",
-				message: `Failed to ${changeType === "reactivate" ? "reactivate" : changeType} plan with addons. Please try again.`,
-				type: "error",
-			});
-		}
-	};
+	// 		// Redirect to Stripe checkout URL if available
+	// 		if (response.stripeCheckoutSessionUrl) {
+	// 			window.location.href = response.stripeCheckoutSessionUrl;
+	// 		} else {
+	// 			const actionText =
+	// 				changeType === "upgrade"
+	// 					? "Upgrade"
+	// 					: changeType === "downgrade"
+	// 						? "Downgrade"
+	// 						: changeType === "reactivate"
+	// 							? "Reactivation"
+	// 							: "Plan Change";
+	// 			showNotificationModal({
+	// 				title: `${actionText} Initiated`,
+	// 				message: `Your ${actionText.toLowerCase()} has been initiated successfully.`,
+	// 				type: "success",
+	// 			});
+	// 		}
+	// 	} catch (error) {
+	// 		console.error("Failed to change plan with addons:", error);
+	// 		showNotificationModal({
+	// 			title: "Plan Change Failed",
+	// 			message: `Failed to ${changeType === "reactivate" ? "reactivate" : changeType} plan with addons. Please try again.`,
+	// 			type: "error",
+	// 		});
+	// 	}
+	// };
 
 	// Handle restart plan (for "Buy Again" button on cancelled subscriptions)
 	const handleRestartPlan = async (planKey: string, cadence: "monthly" | "annual" = "monthly") => {
@@ -992,9 +1073,25 @@ const Subscription = () => {
 
 	// ---------- NEW: decide if we need agents step ----------
 	const mustRunAgentsStep = React.useCallback(() => {
-		if (!selectedPlan) return false;
-		if (isAgentLimitUnlimited) return false;
-		return currentAgentsUsed > (selectedPlanAgentLimit as number);
+		console.log("mustRunAgentsStep check:", {
+			selectedPlan: selectedPlan?.key,
+			selectedPlanAgentLimit,
+			isAgentLimitUnlimited,
+			currentAgentsUsed,
+			needsAgentSelection: currentAgentsUsed > (selectedPlanAgentLimit as number),
+		});
+
+		if (!selectedPlan) {
+			console.log("mustRunAgentsStep: No selected plan");
+			return false;
+		}
+		if (isAgentLimitUnlimited) {
+			console.log("mustRunAgentsStep: Unlimited agent limit");
+			return false;
+		}
+		const needsSelection = currentAgentsUsed > (selectedPlanAgentLimit as number);
+		console.log("mustRunAgentsStep result:", needsSelection);
+		return needsSelection;
 	}, [selectedPlan, isAgentLimitUnlimited, currentAgentsUsed, selectedPlanAgentLimit]);
 
 	// ---------- NEW: open agents modal with defaults ----------
@@ -1057,7 +1154,9 @@ const Subscription = () => {
 				confirmText: "Update Plan",
 				type: "info",
 				onConfirm: async () => {
-					await performPlanChangeWithAddons(targetPlanKey, cadence, changeType, addonLines);
+					// Skip add-ons during upgrade/downgrade - use regular plan change instead
+					// await performPlanChangeWithAddons(targetPlanKey, cadence, changeType, addonLines);
+					performPlanChange(targetPlanKey, cadence, changeType);
 				},
 			});
 		} catch (err) {
@@ -1083,10 +1182,11 @@ const Subscription = () => {
 			message += ` (${addonLines.length} Addon${addonLines.length > 1 ? "s" : ""})`;
 		}
 
-		const continuity: AgentContinuityPayload = {
-			mode: "keep",
-			keepAgentIds: Array.from(keepAgentIds),
-		};
+		// Commented out since we're not using performPlanChangeWithAddons anymore
+		// const continuity: AgentContinuityPayload = {
+		// 	mode: "keep",
+		// 	keepAgentIds: Array.from(keepAgentIds),
+		// };
 
 		showConfirmModal({
 			title: "Confirm Plan Update",
@@ -1094,44 +1194,58 @@ const Subscription = () => {
 			confirmText: "Update Plan",
 			type: "info",
 			onConfirm: async () => {
-				await performPlanChangeWithAddons(targetPlanKey, cadence, changeType, addonLines, continuity);
+				// Skip add-ons during upgrade/downgrade - use regular plan change instead
+				// await performPlanChangeWithAddons(targetPlanKey, cadence, changeType, addonLines, continuity);
+				performPlanChange(targetPlanKey, cadence, changeType);
 			},
 		});
 	};
 
-	// Loading state
-	if (
-		isLoadingSubscription ||
-		isLoadingPlans ||
-		isLoadingCredits ||
-		isLoadingAddons ||
-		isLoadingMe ||
-		isLoadingTemplates ||
-		isLoadingSelectedTemplates
-	) {
-		return (
-			<div className="flex justify-center items-center h-64">
-				<CircularProgress />
-			</div>
-		);
-	}
+	// Debug loading states
+	React.useEffect(() => {
+		console.log("Loading states:", {
+			isLoadingMe,
+			isLoadingSubscription,
+			isLoadingPlans,
+			isLoadingCredits,
+			isLoadingAddons,
+			isLoadingTemplates,
+			isLoadingSelectedTemplates,
+			meError: !!meError,
+			meData: !!meData,
+		});
+	}, [
+		isLoadingMe,
+		isLoadingSubscription,
+		isLoadingPlans,
+		isLoadingCredits,
+		isLoadingAddons,
+		isLoadingTemplates,
+		isLoadingSelectedTemplates,
+		meError,
+		meData,
+	]);
 
-	// Error state
-	if (
-		subscriptionError ||
-		plansError ||
-		creditsError ||
-		addonsError ||
-		meError ||
-		templatesError ||
-		selectedTemplatesError
-	) {
-		return (
-			<div className="flex justify-center items-center h-64">
-				<div className="text-red-500">Error loading data. Please try again.</div>
-			</div>
-		);
-	}
+	// Log other errors but don't block the page
+	React.useEffect(() => {
+		if (
+			subscriptionError ||
+			plansError ||
+			creditsError ||
+			addonsError ||
+			templatesError ||
+			selectedTemplatesError
+		) {
+			console.error("API Errors:", {
+				subscriptionError,
+				plansError,
+				creditsError,
+				addonsError,
+				templatesError,
+				selectedTemplatesError,
+			});
+		}
+	}, [subscriptionError, plansError, creditsError, addonsError, templatesError, selectedTemplatesError]);
 
 	// Handle Delete Account
 
@@ -1421,11 +1535,104 @@ const Subscription = () => {
 			}
 		}
 
-		// For initial selection without trial (buy plan), continue to Add-ons selection
-		// For existing subscription changes, also continue to Add-ons selection
+		// For initial selection without trial (buy plan), skip add-ons and go to confirmation
+		// For existing subscription changes, also skip add-ons
+		// Add-ons should be managed separately, not during upgrade/downgrade
 		setTemplateModalOpen(false);
-		setUpgradeFlowStep("addons");
-		setAddonsModalOpen(true);
+		// setUpgradeFlowStep("addons");
+		// setAddonsModalOpen(true);
+
+		// Show final confirmation for plan change
+		if (currentPlanChange) {
+			const { targetPlanKey, cadence, changeType } = currentPlanChange;
+			const targetPlan = getTargetPlan(targetPlanKey);
+			const planName = targetPlan?.name || targetPlanKey;
+
+			if (user?.role === "subscriber" && currentSubscription?.subscription === null) {
+				// First-time purchase - use intent flow
+				showConfirmModal({
+					title: "Confirm Plan Purchase",
+					message: `Are you sure you want to purchase the ${planName} plan?`,
+					confirmText: "Proceed to Checkout",
+					type: "info",
+					onConfirm: async () => {
+						try {
+							const successUrl = getDashboardBillingSuccessUrl();
+							const cancelUrl = getDashboardBillingCancelUrl();
+							const selectedTemplates = Object.entries(templateStates).filter(
+								([, state]) => state === "ADD"
+							);
+							const intentPayload: any = { planKey: targetPlanKey, cadence, successUrl, cancelUrl };
+
+							if (targetPlanKey === "pro" || targetPlanKey === "business") {
+								if (templatesData && templatesData.length > 0) {
+									intentPayload.preselectedTemplateIds = templatesData.map(
+										(template: any) => template.id
+									);
+								}
+							} else if (selectedTemplates.length > 0) {
+								intentPayload.preselectedTemplateIds = selectedTemplates.map(
+									([templateId]) => templateId
+								);
+							}
+
+							const { intentId } = await checkoutIntent(intentPayload).unwrap();
+							const resolveResponse = await checkoutResolve({ intentId, successUrl, cancelUrl }).unwrap();
+							if (resolveResponse?.stripeCheckoutSessionUrl) {
+								setCurrentPlanChange(null);
+								setTemplateStates({});
+								window.location.href = resolveResponse.stripeCheckoutSessionUrl;
+							}
+						} catch (error) {
+							console.error("Failed to process checkout:", error);
+							toast.error("Failed to process checkout. Please try again.");
+						}
+					},
+				});
+			} else {
+				// Existing subscription change - check if we need agent selection first
+				const planChange = { targetPlanKey, cadence, changeType, addonLines: [] }; // No add-ons
+
+				console.log("Checking if agent selection is needed for plan change:", planChange);
+
+				// Check agent limits for the target plan specifically
+				const targetPlan = getTargetPlan(targetPlanKey);
+				const targetAgentLimit = targetPlan?.defaultAgentLimit ?? null;
+				const isTargetUnlimited = targetAgentLimit === null;
+				const needsAgentSelection = !isTargetUnlimited && currentAgentsUsed > targetAgentLimit;
+
+				console.log("Agent selection check:", {
+					targetPlanKey,
+					targetAgentLimit,
+					currentAgentsUsed,
+					needsAgentSelection,
+				});
+
+				if (needsAgentSelection) {
+					console.log("Opening agent selection modal");
+					// Need to select agents first before final confirmation
+					openAgentsSelection(planChange);
+				} else {
+					console.log("No agent selection needed, going to final confirmation");
+					// No agent selection needed, go directly to final confirmation
+					const actionText =
+						changeType === "upgrade" ? "Upgrade" : changeType === "downgrade" ? "Downgrade" : "Change";
+					let message = `Are you sure you want to ${actionText.toLowerCase()} to ${planName}?`;
+					const addedTemplatesCount = Object.values(templateStates).filter((s) => s === "ADD").length;
+					if (addedTemplatesCount > 0) {
+						message += ` (${addedTemplatesCount} Template${addedTemplatesCount > 1 ? "s" : ""})`;
+					}
+
+					showConfirmModal({
+						title: `${actionText} Plan`,
+						message,
+						confirmText: `${actionText} Plan`,
+						type: "info",
+						onConfirm: () => performPlanChange(targetPlanKey, cadence, changeType),
+					});
+				}
+			}
+		}
 	};
 
 	const handleTemplateModalClose = () => {
@@ -1436,6 +1643,37 @@ const Subscription = () => {
 		setIsInitialSelection(false);
 		setIsTrialFlow(false);
 	};
+
+	// Loading state - only show loading if actually loading, not if skipped due to dependency
+	const isActuallyLoading =
+		isLoadingMe ||
+		(!meError &&
+			meData &&
+			(isLoadingSubscription ||
+				isLoadingPlans ||
+				isLoadingCredits ||
+				isLoadingAddons ||
+				isLoadingTemplates ||
+				isLoadingSelectedTemplates));
+
+	if (isActuallyLoading) {
+		return (
+			<div className="flex justify-center items-center h-64">
+				<CircularProgress />
+				<div className="ml-4 text-sm text-gray-600">Loading subscription data...</div>
+			</div>
+		);
+	}
+
+	// Error state - but only show error if it's a critical error (like meError)
+	if (meError) {
+		console.error("Me API Error:", meError);
+		return (
+			<div className="flex justify-center items-center h-64">
+				<div className="text-red-500">Error loading user data. Please try refreshing the page.</div>
+			</div>
+		);
+	}
 
 	return (
 		<>
