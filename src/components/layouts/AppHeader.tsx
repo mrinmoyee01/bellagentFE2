@@ -1,6 +1,5 @@
 import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
-import Button from "@mui/material/Button";
 
 import NotificationBell from "@/components/notifications/NotificationBell";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
