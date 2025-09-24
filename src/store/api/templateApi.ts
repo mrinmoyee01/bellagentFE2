@@ -13,6 +13,13 @@ export interface iTemplateAgentUsage {
 	updatedAt: string;
 }
 
+export interface iTemplateMetricsItem {
+	id: string;
+	name: string;
+	description?: string;
+	metrics: Record<string, number>;
+}
+
 export interface QueryAgentUsage {
 	order?: "ASC" | "DESC";
 	onlyUsed?: boolean;
@@ -111,6 +118,18 @@ export const templateApi = apiSlice.injectEndpoints({
 			},
 			providesTags: ["Template"],
 		}),
+
+		getTemplateMetrics: builder.query<iTemplateMetricsItem[], void>({
+			query: () => ({
+				url: API_TEMPLATE_PATHS.METRICS.path,
+				method: API_TEMPLATE_PATHS.METRICS.method,
+			}),
+			transformResponse: (res: ApiResponse<iTemplateMetricsItem[]>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data ?? [];
+			},
+			providesTags: ["Template"],
+		}),
 	}),
 });
 
@@ -121,4 +140,5 @@ export const {
 	useUpdateTemplateMutation,
 	useDeleteTemplateMutation,
 	useGetTemplateAgentUsageQuery,
+	useGetTemplateMetricsQuery,
 } = templateApi;
