@@ -95,7 +95,7 @@ export default function NotificationBell() {
 		<>
 			<IconButton onClick={handleOpen} aria-label="Notifications">
 				<Badge badgeContent={unread} color="error">
-					<NotificationsNoneIcon />
+					<NotificationsNoneIcon className="text-gray-500 dark:text-gray-300" />
 				</Badge>
 			</IconButton>
 
@@ -105,15 +105,23 @@ export default function NotificationBell() {
 				onClose={handleClose}
 				anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
 				transformOrigin={{ vertical: "top", horizontal: "right" }}
-				PaperProps={{ sx: { width: 400, maxHeight: 520 } }}
+				PaperProps={{ sx: { width: 400, maxHeight: 520, borderRadius: "8px" } }}
+				className="[&>.MuiPaper-root]:!bg-white dark:[&>.MuiPaper-root]:!bg-gray-700"
 			>
 				<div className="flex items-center justify-between p-3">
-					<Typography variant="subtitle1">Notifications</Typography>
-					<Button size="small" onClick={onMarkAll} disabled={markingAll || unread === 0}>
+					<Typography variant="subtitle1" className="!font-bold !text-[18px] dark:text-white">
+						Notifications
+					</Typography>
+					<Button
+						size="small"
+						onClick={onMarkAll}
+						disabled={markingAll || unread === 0}
+						className="!text-[var(--brand-600)] dark:!text-[var(--brand-400)]"
+					>
 						Mark all as read
 					</Button>
 				</div>
-				<Divider />
+				<Divider className="dark:!border-gray-500" />
 				<div className="overflow-auto" style={{ maxHeight: 460 }}>
 					<List sx={{ py: 0 }}>
 						{items.map((n) => (
@@ -123,24 +131,33 @@ export default function NotificationBell() {
 									sx={{ opacity: n.read ? 0.6 : 1 }}
 								>
 									<ListItemText
+										className="!m-0"
 										primary={
 											<div className="flex items-start justify-between">
-												<Typography variant="subtitle2" sx={{ fontWeight: n.read ? 400 : 600 }}>
+												<Typography
+													variant="subtitle2"
+													sx={{ fontWeight: n.read ? 400 : 600 }}
+													className="!text-[13.5px] text-brand-700 dark:text-[var(--brand-400)]"
+												>
 													{n.title}
 												</Typography>
-												{!n.read && <span className="mt-1 h-2 w-2 rounded-full bg-blue-500" />}
+												{!n.read && <span className="mt-1 h-2 w-2 rounded-full bg-brand-500" />}
 											</div>
 										}
 										secondary={
 											<>
-												<Typography variant="body2" component="span" sx={{ display: "block" }}>
+												<Typography
+													variant="body2"
+													component="span"
+													className="block !text-[13px] leading-[15px] text-gray-700 dark:text-gray-50 !mt-1"
+												>
 													{n.description}
 												</Typography>
 												{n.createdAt && (
 													<Typography
 														variant="caption"
 														component="span"
-														sx={{ display: "block", mt: 0.5 }}
+														className="block text-right !text-[10px] !leading-[12px] !font-semibold !text-gray-500 dark:!text-gray-300"
 													>
 														{new Date(n.createdAt).toLocaleString()}
 													</Typography>

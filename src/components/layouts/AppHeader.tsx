@@ -23,9 +23,12 @@ export default function AppHeader() {
 			<div className="flex items-center gap-2">
 				<NotificationBell />
 				{user && (
-					<Button size="small" onClick={onLogout}>
+					<button
+						onClick={onLogout}
+						className="text-error-600 text-sm leading-[16px] font-semibold cursor-pointer ml-1 px-3 py-1.5 rounded-[4px] transition-all duration-400 hover:bg-[var(--error-500)]/12"
+					>
 						Logout
-					</Button>
+					</button>
 				)}
 			</div>
 		</header>
