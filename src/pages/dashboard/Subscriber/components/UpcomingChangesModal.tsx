@@ -136,63 +136,69 @@ export default function UpcomingChangesModal({ open, onClose, upcoming, formatDa
 											</tr>
 										</thead>
 										<tbody>
-											{drafts.map((d) => (
-												<tr
-													key={d.id}
-													className="border-t border-gray-100 dark:border-neutral-700 text-sm"
-												>
-													<td className="p-3">
-														<Chip
-															label={d.action}
-															size="small"
-															color={getActionChipColor(d.action) as any}
-															variant="outlined"
-														/>
-													</td>
-													<td className="p-3">
-														{d.targetPlanKey ? (
-															<span className="inline-flex items-center gap-1.5">
-																<span className="font-medium text-gray-900 dark:text-white">
-																	{d.targetPlanKey}
+											{drafts
+												?.filter((d) => d.action === "switch")
+												.map((d) => (
+													<tr
+														key={d.id}
+														className="border-t border-gray-100 dark:border-neutral-700 text-sm"
+													>
+														<td className="p-3">
+															<Chip
+																label={d.action}
+																size="small"
+																color={getActionChipColor(d.action) as any}
+																variant="outlined"
+															/>
+														</td>
+														<td className="p-3">
+															{d.targetPlanKey ? (
+																<span className="inline-flex items-center gap-1.5">
+																	<span className="font-medium text-gray-900 dark:text-white">
+																		{d.targetPlanKey}
+																	</span>
 																</span>
-															</span>
-														) : (
-															<span className="text-gray-500 dark:text-gray-400">—</span>
-														)}
-													</td>
-													<td className="p-3">
-														{d?.effectiveAt && formatDate(d.effectiveAt)}
-													</td>
-													<td className="p-3">
-														{d.note ? (
-															<span className="text-gray-700 dark:text-gray-200">
-																{d.note}
-															</span>
-														) : (
-															<span className="text-gray-500 dark:text-gray-400">—</span>
-														)}
-													</td>
-													<td className="p-3 text-right">
-														<Tooltip title="Cancel this scheduled change">
-															<span>
-																<button
-																	type="button"
-																	onClick={() => onAskCancel(d.id)}
-																	disabled={isCancelLoading && confirmId === d.id}
-																	className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium border border-red-600 text-red-700 hover:bg-red-50 dark:text-red-300 dark:border-red-500 dark:hover:bg-red-900/20 disabled:opacity-60"
-																>
-																	{isCancelLoading && confirmId === d.id ? (
-																		<CircularProgress size={16} />
-																	) : (
-																		<CancelScheduleSendOutlined fontSize="small" />
-																	)}
-																	Cancel
-																</button>
-															</span>
-														</Tooltip>
-													</td>
-												</tr>
-											))}
+															) : (
+																<span className="text-gray-500 dark:text-gray-400">
+																	—
+																</span>
+															)}
+														</td>
+														<td className="p-3">
+															{d?.effectiveAt && formatDate(d.effectiveAt)}
+														</td>
+														<td className="p-3">
+															{d.note ? (
+																<span className="text-gray-700 dark:text-gray-200">
+																	{d.note}
+																</span>
+															) : (
+																<span className="text-gray-500 dark:text-gray-400">
+																	—
+																</span>
+															)}
+														</td>
+														<td className="p-3 text-right">
+															<Tooltip title="Cancel this scheduled change">
+																<span>
+																	<button
+																		type="button"
+																		onClick={() => onAskCancel(d.id)}
+																		disabled={isCancelLoading && confirmId === d.id}
+																		className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium border border-red-600 text-red-700 hover:bg-red-50 dark:text-red-300 dark:border-red-500 dark:hover:bg-red-900/20 disabled:opacity-60"
+																	>
+																		{isCancelLoading && confirmId === d.id ? (
+																			<CircularProgress size={16} />
+																		) : (
+																			<CancelScheduleSendOutlined fontSize="small" />
+																		)}
+																		Cancel
+																	</button>
+																</span>
+															</Tooltip>
+														</td>
+													</tr>
+												))}
 										</tbody>
 									</table>
 								</div>
