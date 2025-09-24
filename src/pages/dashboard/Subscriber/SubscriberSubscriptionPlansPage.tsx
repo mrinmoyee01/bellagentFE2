@@ -1708,18 +1708,20 @@ const Subscription = () => {
 													intentParam === "create"
 												) && (
 													<>
-														<button
-															className="py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none"
-															onClick={handleOpenAddonsModal}
-														>
-															{`Add Addon(s)`}
-														</button>
-														<button
-															onClick={handleOpenManageAddons}
-															className="py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none"
-														>
-															{`Manage AddOn(s)`}
-														</button>
+														<div className="inline-flex flex-wrap gap-4 items-start">
+															<button
+																className="py-2 px-3 min-h-11 text-[#616161] dark:text-gray-300 font-semibold rounded-[8px] border-1 border-gray-400/80 dark:border-gray-300/80 shadow-[0px_1px_2px_0px_#616161] hover:text-white hover:border-[var(--brand-700)] hover:bg-[var(--brand-700)] transition cursor-pointer outline-none"
+																onClick={handleOpenAddonsModal}
+															>
+																{`Add Addon(s)`}
+															</button>
+															<button
+																onClick={handleOpenManageAddons}
+																className="py-2 px-3 min-h-11 text-[#616161] dark:text-gray-300 font-semibold rounded-[8px] border-1 border-gray-400/80 dark:border-gray-300/80 shadow-[0px_1px_2px_0px_#616161] hover:text-white hover:border-[var(--brand-700)] hover:bg-[var(--brand-700)] transition cursor-pointer outline-none"
+															>
+																{`Manage AddOn(s)`}
+															</button>
+														</div>
 													</>
 												)}
 												<button
