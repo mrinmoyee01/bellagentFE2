@@ -5,7 +5,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { LinearProgress, Tooltip, Dialog, DialogTitle, DialogContent, CircularProgress, Avatar } from "@mui/material";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
-import { ChevronLeft, ChevronRight, PanelLeft } from "lucide-react";
+import { PanelLeft } from "lucide-react";
 import { Menu as LucideMenu } from "lucide-react";
 import { IconButton } from "@mui/material";
 import HistoryIcon from "@mui/icons-material/History";

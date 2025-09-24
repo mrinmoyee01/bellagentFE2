@@ -105,13 +105,15 @@ export const AgentLimitModal: FC<AgentLimitModalProps> = ({ open, used, limit, o
 										<ArrowUpRight size={18} />
 									</button>
 
-									<button
-										type="button"
-										onClick={onClose}
-										className="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-full transition cursor-pointer outline-none"
-									>
-										Maybe later
-									</button>
+									<div className="block text-center mt-2 mb-8">
+										<button
+											type="button"
+											onClick={onClose}
+											className="inline-flex items-center justify-center gap-1.5 text-brand-600 dark:text-[var(--brand-400)] font-semibold transition-all cursor-pointer hover:underline outline-none"
+										>
+											Maybe later
+										</button>
+									</div>
 								</div>
 
 								<p className="text-xs text-slate-400 dark:text-slate-500">
