@@ -5,6 +5,7 @@ import EventOutlined from "@mui/icons-material/EventOutlined";
 import CancelScheduleSendOutlined from "@mui/icons-material/CancelScheduleSendOutlined";
 import { useState } from "react";
 import { toast } from "react-toastify";
+
 import { ConfirmationModal } from "@/components/ConfirmationModal";
 import { useCancelUpcomingEventMutation } from "@/store/api/subscriptionApi";
 
