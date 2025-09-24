@@ -19,6 +19,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 
 	const [searchParams] = useSearchParams();
 	const [hasCalledCheckout, setHasCalledCheckout] = useState(false);
+	const [loadingTimeout, setLoadingTimeout] = useState(false);
 
 	// Check if we're on billing success/cancel pages to avoid loops
 	const isOnBillingPage =
@@ -122,12 +123,27 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 		isOnBillingPage,
 	]);
 
+	// Debug logging for loading states
+	useEffect(() => {
+		console.log("SubscriptionCheck states:", {
+			isMeLoading,
+			shouldFetchSubscription,
+			isLoading,
+			isError,
+			hasSubscription: Boolean(subscriptionData?.subscription?.id),
+			userRole: user?.role,
+			pathname: location.pathname,
+		});
+	}, [isMeLoading, shouldFetchSubscription, isLoading, isError, subscriptionData, user, location.pathname]);
+
 	// Show loader while checking user data first, then subscription for subscribers
 	if (isMeLoading) {
+		console.log("SubscriptionCheck: Showing loader - isMeLoading");
 		return <PageLoader />;
 	}
 
 	if (shouldFetchSubscription && isLoading) {
+		console.log("SubscriptionCheck: Showing loader - shouldFetchSubscription && isLoading");
 		return <PageLoader />;
 	}
 
