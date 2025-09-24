@@ -5,7 +5,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { LinearProgress, Tooltip, Dialog, DialogTitle, DialogContent, CircularProgress, Avatar } from "@mui/material";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, PanelLeft } from "lucide-react";
 import { Menu as LucideMenu } from "lucide-react";
 import { IconButton } from "@mui/material";
 import HistoryIcon from "@mui/icons-material/History";
@@ -262,7 +262,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
                 ${isActive ? "md:w-20" : "w-64 lg:w-74"} ${smisActive ? "left-0 w-64" : "-left-64 w-64"}`}
 			>
 				{/* Collapse toggle */}
-				<div className="hidden md:inline-flex justify-center items-center absolute top-1/2 translate-y-[-50%] left-full rounded-tr-[100px] rounded-br-[100px] w-8 h-36 text-gray-800 dark:text-white outline-none overflow-hidden">
+				{/* <div className="hidden md:inline-flex justify-center items-center absolute top-1/2 translate-y-[-50%] left-full rounded-tr-[100px] rounded-br-[100px] w-8 h-36 text-gray-800 dark:text-white outline-none overflow-hidden">
 					<button
 						className="inline-flex justify-end items-center bg-gray-200 dark:bg-gray-800 w-36 h-full absolute top-0 right-0 z-0 rounded-full cursor-pointer"
 						onClick={() => setIsActive(!isActive)}
@@ -273,7 +273,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 							<ChevronLeft size={26} className="relative z-1 -left-1" />
 						)}
 					</button>
-				</div>
+				</div> */}
 
 				{/* Mobile menu toggle */}
 				<button
@@ -286,9 +286,9 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 				{/* Scrollable content */}
 				<div className="flex flex-col h-full overflow-y-auto overflow-x-hidden">
 					{/* Logo + Search */}
-					<div className="block pb-2.75 pt-5 px-3 bg-[var(--background)] sticky top-0 z-1">
+					<div className="block pb-2.75 pt-3 px-3 bg-[var(--background)] sticky top-0 z-1">
 						<div
-							className={`flex items-center min-h-[30px] ${isActive ? "justify-center" : "justify-start"}`}
+							className={`flex items-center min-h-[30px] relative ${isActive ? "justify-center" : "justify-start gap-x-3"}`}
 						>
 							<Link className="inline-flex items-center space-x-2" to="/">
 								<img
@@ -307,6 +307,23 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 									className={`h-7.5 ${isActive ? "block" : "hidden"}`}
 								/>
 							</Link>
+
+							<button
+								className={`inline-flex justify-center items-center rounded-[6px] p-0 w-9 h-9 cursor-pointer transition-all duration-400 absolute right-0 ${isActive ? " bg-gray-100 dark:bg-gray-700 w-13.25 opacity-0 hover:opacity-100 top-0 right-0" : "-top-0.75 hover:bg-gray-100 dark:hover:bg-gray-700"}`}
+								onClick={() => setIsActive(!isActive)}
+							>
+								{isActive ? (
+									<PanelLeft
+										size={18}
+										className="relative z-1 -left-0.25 text-gray-800 dark:text-white"
+									/>
+								) : (
+									<PanelLeft
+										size={18}
+										className="relative z-1 -left-0.25 text-gray-500/80 dark:text-gray-400"
+									/>
+								)}
+							</button>
 						</div>
 
 						{/* Search input */}

@@ -16,16 +16,19 @@ export default function AppHeader() {
 	};
 
 	return (
-		<header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between border-b bg-white/80 px-4 backdrop-blur dark:bg-neutral-900/70">
+		<header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between bg-[var(--background)] px-4 border-b-1 border-b-gray-200 dark:border-b-gray-700">
 			<div className="flex items-center gap-2">
 				<ThemeSwitcher2 />
 			</div>
 			<div className="flex items-center gap-2">
 				<NotificationBell />
 				{user && (
-					<Button size="small" onClick={onLogout}>
+					<button
+						onClick={onLogout}
+						className="text-error-600 text-sm leading-[16px] font-semibold cursor-pointer ml-1 px-3 py-1.5 rounded-[4px] transition-all duration-400 hover:bg-[var(--error-500)]/12"
+					>
 						Logout
-					</Button>
+					</button>
 				)}
 			</div>
 		</header>
