@@ -154,51 +154,63 @@ const TemplateSelectionModal = (props: any) => {
 					<h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Available Templates</h3>
 					<div className="space-y-3">
 						{templatesData && templatesData.length > 0 ? (
-							templatesData
-								.filter(
+							(() => {
+								// For starter plan trial with null subscription, show first 3 templates
+								if (
+									currentSubscription?.subscription === null &&
+									currentPlanChange?.targetPlanKey === "starter" &&
+									plansCatalog?.find((p: any) => p.key === "starter")?.trialFirstForFirstTime &&
+									currentPlanChange?.changeType === "upgrade"
+								) {
+									// Show first 3 templates from all available templates
+									return templatesData.slice(0, 3);
+								}
+
+								// For all other cases, filter out already selected templates
+								return templatesData.filter(
 									(template: any) =>
 										!selectedTemplatesData?.templates?.some(
 											(currentTemplate: any) => currentTemplate.id === template.id
 										)
-								)
-								.map((template: any) => {
-									const currentState = templateStates[template.id] || "NONE";
-									const isAdded = currentState === "ADD";
+								);
+							})().map((template: any) => {
+								const currentState = templateStates[template.id] || "NONE";
+								const isAdded = currentState === "ADD";
 
-									return (
-										<div
-											key={template.id}
-											className="flex items-center gap-4 p-4 border border-gray-200 dark:border-neutral-600 rounded-lg hover:bg-gray-50 dark:hover:bg-neutral-700"
-										>
-											<div className="flex-1">
-												<h4 className="font-semibold text-gray-900 dark:text-white">
-													{template.name}
-												</h4>
-												<p className="text-gray-600 dark:text-gray-300 text-sm mt-1">
-													{template.description}
-												</p>
-												<div className="flex items-center gap-4 mt-2 text-xs text-gray-500 dark:text-gray-400">
-													<span>Burn Rate: {template.burnRate}/task</span>
-													<span>
-														Created: {new Date(template.createdAt).toLocaleDateString()}
-													</span>
-												</div>
+								return (
+									<div
+										key={template.id}
+										className="flex items-center gap-4 p-4 border border-gray-200 dark:border-neutral-600 rounded-lg hover:bg-gray-50 dark:hover:bg-neutral-700"
+									>
+										<div className="flex-1">
+											<h4 className="font-semibold text-gray-900 dark:text-white">
+												{template.name}
+											</h4>
+											<p className="text-gray-600 dark:text-gray-300 text-sm mt-1">
+												{template.description}
+											</p>
+											<div className="flex items-center gap-4 mt-2 text-xs text-gray-500 dark:text-gray-400">
+												<span>Burn Rate: {template.burnRate}/task</span>
+												<span>
+													Created: {new Date(template.createdAt).toLocaleDateString()}
+												</span>
 											</div>
-											<button
-												className={`px-4 py-2 text-sm rounded font-medium transition-colors ${
-													isAdded
-														? "bg-purple-600 text-white hover:bg-purple-700"
-														: "bg-gray-200 dark:bg-neutral-600 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-neutral-500"
-												}`}
-												onClick={() =>
-													handleTemplateStateChange(template.id, isAdded ? "NONE" : "ADD")
-												}
-											>
-												{isAdded ? "Remove" : "Add"}
-											</button>
 										</div>
-									);
-								})
+										<button
+											className={`px-4 py-2 text-sm rounded font-medium transition-colors ${
+												isAdded
+													? "bg-purple-600 text-white hover:bg-purple-700"
+													: "bg-gray-200 dark:bg-neutral-600 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-neutral-500"
+											}`}
+											onClick={() =>
+												handleTemplateStateChange(template.id, isAdded ? "NONE" : "ADD")
+											}
+										>
+											{isAdded ? "Remove" : "Add"}
+										</button>
+									</div>
+								);
+							})
 						) : (
 							<div className="text-center py-8">
 								<div className="text-gray-500 dark:text-neutral-400">
