@@ -1,6 +1,6 @@
 import { cookieStorage } from "@/store/cookieStorage";
 import { clearPersistedAuth } from "@/store/slices/authSlice";
-import { signOut } from "@/libs/supabase/auth";
+/* import { signOut } from "@/libs/supabase/auth"; */
 import type { AppDispatch } from "@/store/store";
 import { apiSlice, aiApiSlice } from "@/store/slices/apiSlice";
 
@@ -10,16 +10,25 @@ export const performLogout = async (
 ) => {
 	try {
 		// Sign out from Supabase (handles Google auth sessions)
-		signOut();
+		// mark: prevent any in-flight refresh during logout
+		(window as any)._loggingOut = true;
 
-		// Clear the persisted auth cookie
+		/* Supabase sign-out (best-effort)
+		signOut(); */
+
+		// Clear persisted auth artifacts (cookie + LS)
 		await cookieStorage.removeItem("auth");
-
-		// Clear all localStorage items related to authentication
 		localStorage.removeItem("bellagent_token");
 		localStorage.removeItem("bellagent_user");
-		localStorage.removeItem("bellagent_refresh_token");
-		// Clear the Redux state with the action that returns initial state
+		localStorage.removeItem("bellagent_refresh_token"); // <-- critical
+
+		// Reset RTK Query caches so no query retries after logout
+		try {
+			dispatch(apiSlice.util.resetApiState());
+			dispatch(aiApiSlice.util.resetApiState());
+		} catch {}
+
+		// Clear redux auth slice
 		dispatch(clearPersistedAuth());
 
 		// ✅ Hard-reset all RTK Query caches so the next user sees fresh data
@@ -33,9 +42,13 @@ export const performLogout = async (
 	} catch (error) {
 		console.error("Error during logout:", error);
 		// Still dispatch logout even if cookie clearing fails
+		try {
+			dispatch(apiSlice.util.resetApiState());
+			dispatch(aiApiSlice.util.resetApiState());
+		} catch {}
 		dispatch(clearPersistedAuth());
-		dispatch(apiSlice.util.resetApiState());
-		dispatch(aiApiSlice.util.resetApiState());
+		// dispatch(apiSlice.util.resetApiState());
+		// dispatch(aiApiSlice.util.resetApiState());
 
 		// Still redirect even if there's an error
 		if (navigate) {

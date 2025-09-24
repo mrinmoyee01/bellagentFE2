@@ -100,11 +100,15 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 		// -----------------------------------------
 		// Preflight: avoid calling /auth/me without token
 		// -----------------------------------------
+		// HARD GUARD: never call /auth/me if no access token
 		if ((derivedUrl === "/auth/me" || derivedUrl?.includes("/auth/me")) && derivedMethod === "GET") {
 			const state = api.getState() as any;
 			const token = state?.auth?.token || localStorage.getItem("bellagent_token");
 			if (!token) {
-				console.log("token NOT found");
+				// Short-circuit without network; also don't toast
+				return {
+					data: { success: false, message: "Not authenticated", data: null },
+				} as any;
 			}
 		}
 
@@ -187,7 +191,12 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 			const status = (err as any)?.status;
 			const code = (err as any)?.data?.status; // e.g. 'TOKEN_EXPIRED'
 
-			if (status === 401 || code === "TOKEN_EXPIRED") {
+			// Only try refresh if we actually have a refresh token and we are NOT in the middle of logout
+			if (
+				(status === 401 || code === "TOKEN_EXPIRED") &&
+				!(window as any)._loggingOut &&
+				!!localStorage.getItem("bellagent_refresh_token")
+			) {
 				try {
 					const newToken = await refreshTokens(baseUrl, api);
 					if (newToken) {
