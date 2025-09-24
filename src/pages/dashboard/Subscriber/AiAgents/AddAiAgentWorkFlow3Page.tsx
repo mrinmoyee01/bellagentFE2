@@ -807,7 +807,16 @@ const AddAiAgentWorkFlow3Page = () => {
 					</div>
 					<div className="flex flex-col h-full justify-center flex-1 items-center relative z-1">
 						<div className="w-full relative">
-							<DagEngineCore nodes={nodes} setNodes={setNodes} onNodesChange={onNodesChange} />
+							<DagEngineCore
+								nodes={nodes}
+								setNodes={setNodes}
+								onNodesChange={onNodesChange}
+								onNodeClick={(node) => {
+									if (node.data.onThreeDots) {
+										node.data.onThreeDots();
+									}
+								}}
+							/>
 						</div>
 					</div>
 				</div>
