@@ -309,13 +309,19 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 							</Link>
 
 							<button
-								className={`inline-flex justify-center items-center rounded-[6px] p-0 w-9 h-9 cursor-pointer transition-all duration-400 hover:bg-gray-100 absolute right-0 ${isActive ? " bg-gray-100 w-13.25 opacity-0 hover:opacity-100 top-0 right-0" : "-top-0.75 hover:bg-gray-100"}`}
+								className={`inline-flex justify-center items-center rounded-[6px] p-0 w-9 h-9 cursor-pointer transition-all duration-400 absolute right-0 ${isActive ? " bg-gray-100 dark:bg-gray-700 w-13.25 opacity-0 hover:opacity-100 top-0 right-0" : "-top-0.75 hover:bg-gray-100 dark:hover:bg-gray-700"}`}
 								onClick={() => setIsActive(!isActive)}
 							>
 								{isActive ? (
-									<PanelLeft size={18} className="relative z-1 -left-0.25 text-gray-600" />
+									<PanelLeft
+										size={18}
+										className="relative z-1 -left-0.25 text-gray-800 dark:text-white"
+									/>
 								) : (
-									<PanelLeft size={18} className="relative z-1 -left-0.25 text-gray-600" />
+									<PanelLeft
+										size={18}
+										className="relative z-1 -left-0.25 text-gray-500/80 dark:text-gray-400"
+									/>
 								)}
 							</button>
 						</div>
