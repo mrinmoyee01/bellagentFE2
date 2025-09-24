@@ -433,7 +433,15 @@ const Subscription = () => {
 							const cancelUrl = getDashboardBillingCancelUrl();
 							const selectedTemplates = Object.entries(templateStates).filter(([, s]) => s === "ADD");
 							const intentPayload: any = { planKey: targetPlanKey, cadence, successUrl, cancelUrl };
-							if (selectedTemplates.length > 0) {
+
+							// For pro and business plans, send all available template IDs
+							if (targetPlanKey === "pro" || targetPlanKey === "business") {
+								if (templatesData && templatesData.length > 0) {
+									intentPayload.preselectedTemplateIds = templatesData.map(
+										(template: any) => template.id
+									);
+								}
+							} else if (selectedTemplates.length > 0) {
 								intentPayload.preselectedTemplateIds = selectedTemplates.map(
 									([templateId]) => templateId
 								);
@@ -558,7 +566,8 @@ const Subscription = () => {
 				// If the user has no current subscription yet, treat this as initial selection
 				if (!currentSubscription?.subscription) {
 					// For subscribers with null subscription, show confirmation then directly create intent without showing addons
-					if (user?.role === "subscriber") {
+					// BUT exclude starter plan which should go through template selection
+					if (user?.role === "subscriber" && targetPlanKey !== "starter") {
 						const planName = targetPlan?.name || targetPlanKey;
 						const isTrialPlan = targetPlan?.trialFirstForFirstTime;
 
@@ -586,6 +595,15 @@ const Subscription = () => {
 										successUrl,
 										cancelUrl,
 									};
+
+									// For pro and business plans, send all available template IDs
+									if (targetPlanKey === "pro" || targetPlanKey === "business") {
+										if (templatesData && templatesData.length > 0) {
+											intentPayload.preselectedTemplateIds = templatesData.map(
+												(template: any) => template.id
+											);
+										}
+									}
 
 									// Create checkout intent directly
 									const intentResponse = await checkoutIntent(intentPayload).unwrap();
@@ -644,8 +662,16 @@ const Subscription = () => {
 					}
 
 					// For plans with template limits, show template selection
-					// Check if plan supports trial for first time users
-					if (targetPlan?.trialFirstForFirstTime) {
+					// For starter plan trial (new users only), filter templates to show only starter-appropriate templates
+					if (targetPlan?.key === "starter" && targetPlan?.trialFirstForFirstTime) {
+						// Clear template states - no pre-selection for starter plan trial
+						setTemplateStates({});
+
+						// For starter plan trial, open template selection modal first, then show trial confirmation
+						setIsTrialFlow(true);
+						setTemplateModalOpen(true);
+					} else if (targetPlan?.trialFirstForFirstTime) {
+						// Other plans with trial
 						showConfirmModal({
 							title: "Free Trial Available",
 							message: "Enjoy 7 days trial. After that your plan will start",
@@ -1205,6 +1231,65 @@ const Subscription = () => {
 
 		// Check if user is subscriber with null subscription - use intent/resolve instead of change plan API
 		if (user?.role === "subscriber" && currentSubscription?.subscription === null) {
+			// For starter plan trial, show confirmation modal first before creating intent
+			if (targetPlanKey === "starter" && targetPlan?.trialFirstForFirstTime && isTrialFlow) {
+				const selectedTemplates = Object.entries(templateStates).filter(([, state]) => state === "ADD");
+
+				showConfirmModal({
+					title: "Free Trial Available",
+					message: "Enjoy 7 days trial. After that your plan will start",
+					confirmText: "Start Trial",
+					type: "info",
+					onConfirm: async () => {
+						try {
+							const successUrl = getDashboardBillingSuccessUrl();
+							const cancelUrl = getDashboardBillingCancelUrl();
+
+							// Create intent payload for starter trial
+							const intentPayload: any = {
+								planKey: targetPlanKey,
+								cadence: currentPlanChange.cadence,
+								successUrl,
+								cancelUrl,
+							};
+
+							// Include templates if any are selected
+							if (selectedTemplates.length > 0) {
+								intentPayload.preselectedTemplateIds = selectedTemplates.map(
+									([templateId]) => templateId
+								);
+							}
+
+							// Create checkout intent
+							const intentResponse = await checkoutIntent(intentPayload).unwrap();
+							const { intentId } = intentResponse;
+
+							// Resolve checkout with intent ID and URLs
+							const resolveResponse = await checkoutResolve({
+								intentId,
+								successUrl,
+								cancelUrl,
+							}).unwrap();
+
+							// Close template modal and redirect to Stripe checkout
+							if (resolveResponse?.stripeCheckoutSessionUrl) {
+								setTemplateModalOpen(false);
+								setUpgradeFlowStep(null);
+								setCurrentPlanChange(null);
+								setTemplateStates({});
+								setIsTrialFlow(false);
+								window.location.href = resolveResponse.stripeCheckoutSessionUrl;
+								return;
+							}
+						} catch (error) {
+							console.error("Failed to process starter trial checkout:", error);
+							toast.error("Failed to process checkout. Please try again.");
+						}
+					},
+				});
+				return;
+			}
+
 			try {
 				// Get success and cancel URLs from config
 				const successUrl = getDashboardBillingSuccessUrl();
@@ -1232,8 +1317,13 @@ const Subscription = () => {
 					cancelUrl,
 				};
 
-				// Only include templates if any are selected
-				if (selectedTemplates.length > 0) {
+				// For pro and business plans, send all available template IDs
+				if (currentPlanChange.targetPlanKey === "pro" || currentPlanChange.targetPlanKey === "business") {
+					if (templatesData && templatesData.length > 0) {
+						intentPayload.preselectedTemplateIds = templatesData.map((template: any) => template.id);
+					}
+				} else if (selectedTemplates.length > 0) {
+					// Only include templates if any are selected
 					intentPayload.preselectedTemplateIds = selectedTemplates.map(([templateId]) => templateId);
 				}
 
@@ -1287,8 +1377,13 @@ const Subscription = () => {
 					cancelUrl,
 				};
 
-				// Include templates if any are selected
-				if (selectedTemplates.length > 0) {
+				// For pro and business plans, send all available template IDs
+				if (currentPlanChange.targetPlanKey === "pro" || currentPlanChange.targetPlanKey === "business") {
+					if (templatesData && templatesData.length > 0) {
+						intentPayload.preselectedTemplateIds = templatesData.map((template: any) => template.id);
+					}
+				} else if (selectedTemplates.length > 0) {
+					// Include templates if any are selected
 					intentPayload.preselectedTemplateIds = selectedTemplates.map(([templateId]) => templateId);
 				}
 
