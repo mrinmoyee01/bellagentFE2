@@ -38,11 +38,11 @@ const initSchema = z.object({
 		.string()
 		.trim() // 🔑 removes leading/trailing spaces before validating
 		.min(3, "Agent name must be at least 3 characters")
-		.max(50, "Agent name can be at most 50 characters")
+		.max(50, "Agent name can not be more than 50 characters")
 		.regex(/^[A-Za-z0-9\- ]+$/, "Only letters, numbers, spaces and dashes allowed"),
 	// agentDescription: z
 	// 	.string()
-	// 	.trim() // 🔑 removes leading/trailing spaces before validating
+	// 	.trim() // 🔑 removes leading/trailing spaces before validAgent name can not be more than 50 charactersating
 	// 	.min(10, "Description must be at least 10 characters")
 	// 	.max(250, "Description can be at most 250 characters")
 	// 	.regex(/^[\w\s.,!?'"()-]+$/, "Only letters, numbers, spaces, and common punctuation allowed"),
