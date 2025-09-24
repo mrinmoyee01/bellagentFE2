@@ -1784,7 +1784,8 @@ const Subscription = () => {
 										{/* Upcoming changes trigger */}
 										{(() => {
 											const up = currentSubscription?.subscription?.upcoming;
-											const hasDrafts = (up?.drafts?.length ?? 0) > 0;
+											const hasDrafts =
+												(up?.drafts?.filter((d) => d.action === "switch")?.length ?? 0) > 0;
 											const hasCancel = !!up?.cancelAtPeriodEnd;
 											if (!hasDrafts && !hasCancel) return null;
 											return (
@@ -1810,7 +1811,8 @@ const Subscription = () => {
 													</svg>
 													Upcoming changes
 													<span className="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full text-xs bg-brand-600 text-white">
-														{(up?.drafts?.length ?? 0) + (up?.cancelAtPeriodEnd ? 1 : 0)}
+														{(up?.drafts?.filter((d) => d.action === "switch")?.length ??
+															0) + (up?.cancelAtPeriodEnd ? 1 : 0)}
 													</span>
 												</button>
 											);
