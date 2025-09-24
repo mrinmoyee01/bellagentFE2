@@ -1,7 +1,12 @@
-import { Dialog, DialogTitle, DialogContent, IconButton, Chip, Tooltip } from "@mui/material";
+import { Dialog, DialogTitle, DialogContent, IconButton, Chip, Tooltip, CircularProgress } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import InfoOutlined from "@mui/icons-material/InfoOutlined";
 import EventOutlined from "@mui/icons-material/EventOutlined";
+import CancelScheduleSendOutlined from "@mui/icons-material/CancelScheduleSendOutlined";
+import { useState, useMemo } from "react";
+import { toast } from "react-toastify";
+import { ConfirmationModal } from "@/components/ConfirmationModal";
+import { useCancelUpcomingEventMutation } from "@/store/api/subscriptionApi";
 
 // Types kept inline for local clarity. Prefer importing from central types if available.
 type Draft = {
@@ -49,6 +54,24 @@ export default function UpcomingChangesModal({ open, onClose, upcoming, formatDa
 	const cancellationAt = upcoming?.cancellationEffectiveAt ?? null;
 
 	const showNothing = !hasCancelAtPeriodEnd && drafts.length === 0;
+
+	// 🔴 cancel upcoming event state & mutation
+	const [confirmId, setConfirmId] = useState<string | null>(null);
+	const [cancelUpcoming, { isLoading: isCancelLoading }] = useCancelUpcomingEventMutation();
+
+	const onAskCancel = (id: string) => setConfirmId(id);
+	const onCloseConfirm = () => setConfirmId(null);
+	const onConfirmCancel = async () => {
+		if (!confirmId) return;
+		try {
+			await cancelUpcoming(confirmId).unwrap();
+			toast.success("Upcoming change canceled");
+			setConfirmId(null);
+		} catch (err: any) {
+			const msg = err?.data?.message || err?.message || "Failed to cancel";
+			toast.error(msg);
+		}
+	};
 
 	return (
 		<Dialog
@@ -104,6 +127,7 @@ export default function UpcomingChangesModal({ open, onClose, upcoming, formatDa
 											<th className="p-3 font-medium">Target</th>
 											<th className="p-3 font-medium">Effective at</th>
 											<th className="p-3 font-medium">Note</th>
+											<th className="p-3 font-medium text-right">Actions</th>
 										</tr>
 									</thead>
 									<tbody>
@@ -140,6 +164,25 @@ export default function UpcomingChangesModal({ open, onClose, upcoming, formatDa
 													) : (
 														<span className="text-gray-500 dark:text-gray-400">—</span>
 													)}
+												</td>
+												<td className="p-3 text-right">
+													<Tooltip title="Cancel this scheduled change">
+														<span>
+															<button
+																type="button"
+																onClick={() => onAskCancel(d.id)}
+																disabled={isCancelLoading && confirmId === d.id}
+																className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium border border-red-600 text-red-700 hover:bg-red-50 dark:text-red-300 dark:border-red-500 dark:hover:bg-red-900/20 disabled:opacity-60"
+															>
+																{isCancelLoading && confirmId === d.id ? (
+																	<CircularProgress size={16} />
+																) : (
+																	<CancelScheduleSendOutlined fontSize="small" />
+																)}
+																Cancel
+															</button>
+														</span>
+													</Tooltip>
 												</td>
 											</tr>
 										))}
