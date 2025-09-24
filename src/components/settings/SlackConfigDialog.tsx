@@ -23,6 +23,7 @@ import {
 } from "@mui/material";
 
 import { Button } from "@/components/ui/ButtonVariants";
+import { X } from "lucide-react";
 
 const FIELD_DEFINITIONS = [
 	{ field: "status", meaning: "Current state (e.g., Draft, Published)" },
@@ -170,13 +171,17 @@ const SlackConfigDialog = ({
 
 	return (
 		<Dialog open={open} onClose={handleDialogClose} fullWidth maxWidth="sm">
-			<DialogTitle sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-				<Typography component="span" variant="h6">
-					Configure Slack
-				</Typography>
-				<IconButton onClick={() => !busy && onClose()} disabled={busy}>
-					<CloseIcon />
-				</IconButton>
+			<DialogTitle className="flex items-center justify-between">
+				<div className="flex items-center gap-3">
+					<span>Configure Slack</span>
+				</div>
+				<button
+					onClick={() => !busy && onClose()}
+					disabled={busy}
+					className="w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center transition-colors cursor-pointer"
+				>
+					<X className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+				</button>
 			</DialogTitle>
 			<DialogContent dividers>
 				<Box
@@ -186,7 +191,7 @@ const SlackConfigDialog = ({
 					sx={{ display: "flex", flexDirection: "column", gap: 2 }}
 				>
 					<Box sx={{ mb: 2 }}>
-						<Typography component="span" variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
+						<Typography component="span" variant="subtitle2" className="block !mb-3 !font-bold">
 							Payload fields
 						</Typography>
 						<Divider sx={{ mb: 1 }} />

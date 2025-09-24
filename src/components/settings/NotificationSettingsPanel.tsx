@@ -192,99 +192,126 @@ const NotificationSettingsPanel = ({
 	return (
 		<Box {...containerProps}>
 			{!hideTitle && (
-				<Typography variant="h5" className="font-semibold mb-6">
-					{title}
-				</Typography>
+				<div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-5">
+					<h2 className="text-gray-900 dark:text-white text-lg font-semibold">{title}</h2>
+				</div>
 			)}
 
-			<Grid container spacing={3}>
-				<Grid size={{ xs: 12, md: 6 }}>
-					<SectionCard title="In-app (Socket)" subtitle="Receive notifications inside the app in real-time.">
-						<FormControlLabel
-							control={
-								<Switch
-									checked={!!localPrefs?.subscriptions.socket.enabled}
-									onChange={(event) => handleToggle("socket", event.target.checked)}
-									disabled
-								/>
-							}
-							label={localPrefs?.subscriptions.socket.enabled ? "Enabled" : "Disabled"}
-						/>
-					</SectionCard>
-				</Grid>
-
-				<Grid size={{ xs: 12, md: 6 }}>
-					<SectionCard title="Email" subtitle="Get notifications delivered to your inbox.">
-						<FormControlLabel
-							control={
-								<Switch
-									checked={!!localPrefs?.subscriptions.email.enabled}
-									onChange={(event) => handleToggle("email", event.target.checked)}
-									disabled={busy || !localPrefs || !canManage}
-								/>
-							}
-							label={localPrefs?.subscriptions.email.enabled ? "Enabled" : "Disabled"}
-						/>
-					</SectionCard>
-				</Grid>
-
-				<Grid size={12}>
-					<SectionCard
-						title="Slack"
-						subtitle="Enable Slack alerts via either Incoming Webhook or a Bot Token."
+			<div className="pt-8">
+				<Grid container spacing={3}>
+					<Grid
+						size={{ xs: 12, md: 6 }}
+						className="dark:[&>.MuiPaper-root]:!bg-none dark:[&>.MuiPaper-root]:!bg-[var(--gray-950)]/50 dark:[&>.MuiPaper-root]:!text-white
+					dark:[&>.MuiPaper-root>.MuiDivider-root]:!border-gray-700
+					dark:[&_.MuiTypography-root]:!text-white
+					dark:[&_.MuiSwitch-track]:!bg-gray-500
+										dark:[&_.MuiSwitch-track]:!opacity-100
+					"
 					>
-						<div className="flex items-center justify-between gap-4">
-							<div className="flex-1">
-								<Typography variant="body2" className="text-gray-600">
-									{localPrefs?.slack?.configured
-										? localPrefs?.slack?.hasWebhook
-											? "Configured via Webhook URL."
-											: "Configured via Bot Token."
-										: "Not configured yet."}
-									{localPrefs?.slack?.channelId ? ` Channel: ${localPrefs.slack.channelId}` : ""}
-								</Typography>
-							</div>
+						<SectionCard
+							title="In-app (Socket)"
+							subtitle="Receive notifications inside the app in real-time."
+						>
+							<FormControlLabel
+								control={
+									<Switch
+										checked={!!localPrefs?.subscriptions.socket.enabled}
+										onChange={(event) => handleToggle("socket", event.target.checked)}
+										disabled
+									/>
+								}
+								label={localPrefs?.subscriptions.socket.enabled ? "Enabled" : "Disabled"}
+							/>
+						</SectionCard>
+					</Grid>
 
-							<div className="flex items-center gap-3">
-								<Button
-									onClick={() => canManage && setSlackOpen(true)}
-									variant="outline"
-									className="whitespace-nowrap"
-									disabled={busy || !localPrefs || !canManage}
-								>
-									{localPrefs?.slack?.configured ? "Edit Config" : "Configure"}
-								</Button>
+					<Grid
+						size={{ xs: 12, md: 6 }}
+						className="dark:[&>.MuiPaper-root]:!bg-none dark:[&>.MuiPaper-root]:!bg-[var(--gray-950)]/50 dark:[&>.MuiPaper-root]:!text-white
+					dark:[&>.MuiPaper-root>.MuiDivider-root]:!border-gray-700
+					dark:[&_.MuiTypography-root]:!text-white
+					dark:[&_.MuiSwitch-track]:!bg-gray-500
+					dark:[&_.MuiSwitch-track]:!opacity-100
+					"
+					>
+						<SectionCard title="Email" subtitle="Get notifications delivered to your inbox.">
+							<FormControlLabel
+								control={
+									<Switch
+										checked={!!localPrefs?.subscriptions.email.enabled}
+										onChange={(event) => handleToggle("email", event.target.checked)}
+										disabled={busy || !localPrefs || !canManage}
+									/>
+								}
+								label={localPrefs?.subscriptions.email.enabled ? "Enabled" : "Disabled"}
+							/>
+						</SectionCard>
+					</Grid>
 
-								<FormControlLabel
-									control={
-										<Switch
-											checked={!!localPrefs?.subscriptions.slack.enabled}
-											onChange={(event) => handleToggle("slack", event.target.checked)}
-											disabled={busy || !localPrefs || !canManage}
-										/>
-									}
-									label={localPrefs?.subscriptions.slack.enabled ? "Enabled" : "Disabled"}
-								/>
+					<Grid
+						size={12}
+						className="dark:[&>.MuiPaper-root]:!bg-none dark:[&>.MuiPaper-root]:!bg-[var(--gray-950)]/50 dark:[&>.MuiPaper-root]:!text-white
+					dark:[&>.MuiPaper-root>.MuiDivider-root]:!border-gray-700
+					dark:[&_.MuiTypography-root]:!text-white
+					"
+					>
+						<SectionCard
+							title="Slack"
+							subtitle="Enable Slack alerts via either Incoming Webhook or a Bot Token."
+						>
+							<div className="flex items-center justify-between gap-4">
+								<div className="flex-1">
+									<Typography variant="body2" className="text-gray-600">
+										{localPrefs?.slack?.configured
+											? localPrefs?.slack?.hasWebhook
+												? "Configured via Webhook URL."
+												: "Configured via Bot Token."
+											: "Not configured yet."}
+										{localPrefs?.slack?.channelId ? ` Channel: ${localPrefs.slack.channelId}` : ""}
+									</Typography>
+								</div>
+
+								<div className="flex items-center gap-3">
+									<Button
+										onClick={() => canManage && setSlackOpen(true)}
+										variant="outline"
+										className="whitespace-nowrap"
+										disabled={busy || !localPrefs || !canManage}
+									>
+										{localPrefs?.slack?.configured ? "Edit Config" : "Configure"}
+									</Button>
+
+									<FormControlLabel
+										control={
+											<Switch
+												checked={!!localPrefs?.subscriptions.slack.enabled}
+												onChange={(event) => handleToggle("slack", event.target.checked)}
+												disabled={busy || !localPrefs || !canManage}
+											/>
+										}
+										label={localPrefs?.subscriptions.slack.enabled ? "Enabled" : "Disabled"}
+									/>
+								</div>
 							</div>
-						</div>
-					</SectionCard>
+						</SectionCard>
+					</Grid>
 				</Grid>
-			</Grid>
 
-			<SlackConfigDialog
-				open={slackOpen}
-				busy={busy}
-				slackTab={slackTab}
-				onTabChange={(value) => setSlackTab(value)}
-				webhookUrl={webhookUrl}
-				onWebhookChange={setWebhookUrl}
-				botToken={botToken}
-				onBotTokenChange={setBotToken}
-				channelId={channelId}
-				onChannelIdChange={setChannelId}
-				onClose={handleSlackClose}
-				onSave={handleSaveSlack}
-			/>
+				<SlackConfigDialog
+					open={slackOpen}
+					busy={busy}
+					slackTab={slackTab}
+					onTabChange={(value) => setSlackTab(value)}
+					webhookUrl={webhookUrl}
+					onWebhookChange={setWebhookUrl}
+					botToken={botToken}
+					onBotTokenChange={setBotToken}
+					channelId={channelId}
+					onChannelIdChange={setChannelId}
+					onClose={handleSlackClose}
+					onSave={handleSaveSlack}
+				/>
+			</div>
 		</Box>
 	);
 };

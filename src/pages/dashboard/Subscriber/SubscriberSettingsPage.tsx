@@ -4,7 +4,7 @@ const SubscriberSettingsPage = () => {
 	return (
 		<NotificationSettingsPanel
 			containerProps={{
-				className: "p-6 md:p-8 max-w-5xl mx-auto",
+				className: "",
 			}}
 		/>
 	);
