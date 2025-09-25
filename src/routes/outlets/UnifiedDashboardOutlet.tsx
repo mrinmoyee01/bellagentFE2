@@ -53,23 +53,6 @@ export const UnifiedDashboardOutlet = () => {
 			const apiUser = response.data;
 
 			if (success && apiUser) {
-				// ✅ allowlist: plans + billing pages are allowed before profile completion
-				const path = window.location.pathname || "";
-				const allow = [
-					"/dashboard/subscription-plans",
-					"/dashboard/billing/success",
-					"/dashboard/billing/cancel",
-				];
-				const isAllowed = allow.some((p) => path.startsWith(p));
-
-				if (apiUser.role === "subscriber" && apiUser.hasProfile === false && !isAllowed) {
-					redirectingRef.current = true;
-					const qs = searchParams.toString();
-					const url = qs ? `/complete-profile?${qs}` : "/complete-profile";
-					navigate(url, { replace: true });
-					return;
-				}
-
 				// ✅ set user and mark ready
 				const currentToken = token || localStorage.getItem("bellagent_token") || "";
 				dispatch(setUser({ user: apiUser, token: currentToken }));

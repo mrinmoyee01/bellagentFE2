@@ -28,13 +28,6 @@ export const SmartRedirect: React.FC = () => {
 		return <Navigate to="/auth/login" replace />;
 	}
 
-	/* // For subscribers with incomplete profile: ALWAYS go to complete-profile (NEVER dashboard)
-	if (user.role === "subscriber" && user.hasProfile === false) {
-		const currentParams = searchParams.toString();
-		const completeProfileUrl = currentParams ? `/complete-profile?${currentParams}` : "/complete-profile";
-		return <Navigate to={completeProfileUrl} replace />;
-	} */
-
 	// For everyone else (admins, subscribers with complete profile): go to dashboard
 	const currentParams = searchParams.toString();
 	// const dashboardUrl = currentParams ? `/dashboard?${currentParams}` : "/dashboard";

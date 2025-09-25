@@ -637,7 +637,7 @@ export default function CompleteProfileWizard() {
 	const [searchParams] = useSearchParams();
 	const [showPaymentSuccessPopup, setShowPaymentSuccessPopup] = useState(false);
 
-	const { data: meData, isLoading, refetch, isError: meError } = useGetMeQuery();
+	const { data: meData, isLoading, refetch } = useGetMeQuery();
 	const apiUser = (meData as any)?.data ?? meData ?? null;
 
 	// 2) or fallback: redux state (if already populated by middleware)
@@ -712,22 +712,6 @@ export default function CompleteProfileWizard() {
 	const [step, setStep] = useState(1);
 	const { handleSubmit, trigger } = methods;
 
-	// Check hasProfile from me API and redirect to dashboard if true
-	useEffect(() => {
-		if (!isLoading && !meError && meData?.success && meData.data) {
-			const userData = meData.data;
-			if (userData.hasProfile) {
-				// Preserve intentId and other parameters when redirecting
-				const currentParams = searchParams.toString();
-				const dashboardUrl = currentParams
-					? `${pagePaths.dashboard.root}?${currentParams}`
-					: pagePaths.dashboard.root;
-				navigate(dashboardUrl, { replace: true });
-				return;
-			}
-		}
-	}, [meData, isLoading, meError, navigate, searchParams]);
-
 	// Check if profile is already complete - if so, redirect to dashboard
 	useEffect(() => {
 		if (!isLoading && profileResponse) {
@@ -767,11 +751,6 @@ export default function CompleteProfileWizard() {
 				jobRole: data.role,
 			}).unwrap();
 			await refetch();
-			// Preserve intentId and other parameters when redirecting after profile completion
-			/* const currentParams = searchParams.toString();
-			const plansPath = "/dashboard/subscription-plans";
-			const targetUrl = currentParams ? `${plansPath}?${currentParams}` : plansPath;
-			navigate(targetUrl, { replace: true }); */
 			navigate("/dashboard", { replace: true });
 		} catch (error) {
 			console.error("Failed to update profile:", error);
