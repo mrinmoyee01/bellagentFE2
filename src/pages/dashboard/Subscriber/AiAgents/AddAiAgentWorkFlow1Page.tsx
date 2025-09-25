@@ -807,7 +807,7 @@ const AddAiAgentWorkFlow1Page = () => {
 			<AutomateCrmDialog
 				options={[
 					...allIntegrationChannels
-						.filter((ac) => !!["hubspot", "salesforce", "zoho-crm"].includes(ac.key))
+						.filter((ac) => !!["hubspot", "salesforce", "zoho-crm", "pipedrive"].includes(ac.key))
 						.map((ch) => ({
 							id: ch.id,
 							value: ch.key,
