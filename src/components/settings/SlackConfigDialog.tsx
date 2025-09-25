@@ -2,7 +2,6 @@
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, type SubmitHandler } from "react-hook-form";
-import CloseIcon from "@mui/icons-material/Close";
 import {
 	Box,
 	Dialog,
@@ -10,7 +9,6 @@ import {
 	DialogContent,
 	DialogTitle,
 	Divider,
-	IconButton,
 	Tab,
 	Tabs,
 	TextField,
@@ -21,9 +19,9 @@ import {
 	TableHead,
 	TableRow,
 } from "@mui/material";
+import { X } from "lucide-react";
 
 import { Button } from "@/components/ui/ButtonVariants";
-import { X } from "lucide-react";
 
 const FIELD_DEFINITIONS = [
 	{ field: "status", meaning: "Current state (e.g., Draft, Published)" },

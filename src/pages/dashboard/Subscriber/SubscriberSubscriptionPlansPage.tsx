@@ -1161,7 +1161,6 @@ const Subscription = () => {
 		[allAgents, getPlanByKey]
 	);
 
-	const requiredKeepMax = isAgentLimitUnlimited ? Infinity : (selectedPlanAgentLimit as number);
 	const overBy = isAgentLimitUnlimited ? 0 : Math.max(0, currentAgentsUsed - (selectedPlanAgentLimit as number));
 	const keepCount = keepAgentIds.size;
 	const mustUnselectAtLeast = isAgentLimitUnlimited ? 0 : Math.max(0, keepCount - (selectedPlanAgentLimit as number));
