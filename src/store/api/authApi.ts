@@ -125,11 +125,31 @@ export const authApi = apiSlice.injectEndpoints({
 			// Keep the result cached for 5 minutes
 			keepUnusedDataFor: 300, // 5 minutes in seconds
 			// transformResponse: (response: ApiResponse<iUser>) => response,
-			transformResponse: (response: any) => {
-				const apiUser = response?.data ?? response;
-				const aiTaskId = apiUser?.profile?.aiTaskId ?? apiUser?.profile?.data?.aiTaskId ?? null;
-				const hasProfile = Boolean(aiTaskId);
-				return { ...apiUser, hasProfile, _rawResponse: response };
+			transformResponse: (res: ApiResponse<iUser>) => {
+				// Ensure success and normalize profile completeness in a single place
+				if (!res?.success || !res?.data) return res;
+				const user = res.data;
+				const p = user.profile;
+				const isProfileComplete =
+					Boolean(p?.aiTaskId) &&
+					Boolean(p?.industryId) &&
+					Boolean(p?.jobCategoryId) &&
+					Boolean(p?.jobRoleId);
+
+				// Backward compatibility: keep hasProfile but make it reflect full completeness
+				const normalized: iUser = {
+					...user,
+					hasProfile: isProfileComplete,
+					// Optional: expose the stricter flag for future-proofing
+					// (no breaking change; other parts can start reading isProfileComplete)
+					// @ts-expect-error extend at runtime
+					isProfileComplete: isProfileComplete,
+				};
+
+				return {
+					...res,
+					data: normalized,
+				};
 			},
 		}),
 

@@ -52,7 +52,15 @@ export const DashboardGuard: React.FC<DashboardGuardProps> = ({ children }) => {
 		try {
 			const parsedUser = JSON.parse(storedUser);
 			// Apply the same logic using stored user data
-			if (parsedUser?.role === "subscriber" && parsedUser?.hasProfile === false) {
+			const pathname = window.location.pathname || "";
+			const allowList = new Set<string>([
+				"/dashboard/subscription-plans",
+				"/dashboard/billing/success",
+				"/dashboard/billing/cancel",
+				"/complete-profile",
+			]);
+			const isAllowed = [...allowList].some((p) => pathname.startsWith(p));
+			if (parsedUser?.role === "subscriber" && parsedUser?.hasProfile === false && !isAllowed) {
 				const currentParams = searchParams.toString();
 				const completeProfileUrl = currentParams ? `/complete-profile?${currentParams}` : "/complete-profile";
 				return <Navigate to={completeProfileUrl} replace />;
@@ -76,7 +84,15 @@ export const DashboardGuard: React.FC<DashboardGuardProps> = ({ children }) => {
 
 	if (user) {
 		// BLOCK dashboard access for subscribers with incomplete profiles
-		if (user.role === "subscriber" && user.hasProfile === false) {
+		const pathname = window.location.pathname || "";
+		const allowList = new Set<string>([
+			"/dashboard/subscription-plans",
+			"/dashboard/billing/success",
+			"/dashboard/billing/cancel",
+			"/complete-profile",
+		]);
+		const isAllowed = [...allowList].some((p) => pathname.startsWith(p));
+		if (user.role === "subscriber" && user.hasProfile === false && !isAllowed) {
 			const currentParams = searchParams.toString();
 			const completeProfileUrl = currentParams ? `/complete-profile?${currentParams}` : "/complete-profile";
 			return <Navigate to={completeProfileUrl} replace />;

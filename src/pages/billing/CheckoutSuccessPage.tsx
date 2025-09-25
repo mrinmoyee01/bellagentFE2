@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { Link } from "react-router-dom";
+import { useGetMeQuery } from "@/store/api/authApi";
 
 import { subscriptionApi, useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";
 // COMMENTED: subscription/usage API temporarily disabled
@@ -17,6 +18,8 @@ export default function CheckoutSuccessPage() {
 		isFetching: isSubscriptionFetching,
 	} = useGetCurrentSubscriptionQuery();
 	const [subscriptionChecked, setSubscriptionChecked] = useState(false);
+	const { data: me } = useGetMeQuery();
+	const hasProfile = me?.data?.hasProfile === true;
 
 	useEffect(() => {
 		const checkSubscriptionStatus = async () => {
@@ -90,10 +93,10 @@ export default function CheckoutSuccessPage() {
 
 			<div className="mt-8">
 				<Link
-					to="/dashboard"
+					to={hasProfile ? "/dashboard" : "/complete-profile"}
 					className="inline-flex items-center px-4 py-2 rounded-md bg-[#5FC859] text-white font-medium"
 				>
-					Go to Dashboard
+					{hasProfile ? "Go to Dashboard" : "Complete your profile"}
 				</Link>
 			</div>
 		</div>

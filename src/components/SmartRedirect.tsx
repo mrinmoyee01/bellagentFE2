@@ -5,6 +5,7 @@ import { useGetMeQuery } from "@/store/api/authApi";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
 import { PERMISSION_SLUGS, usePermissions } from "@/hooks/usePermissions";
 import { pagePaths } from "@/configs/pagePaths";
+import { useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";
 
 export const SmartRedirect: React.FC = () => {
 	const [searchParams] = useSearchParams();
@@ -25,10 +26,19 @@ export const SmartRedirect: React.FC = () => {
 
 	const user = response.data;
 
-	// Wait for complete user data - if hasProfile is undefined, user data is still loading
-	// CRITICAL: For subscribers, we must wait for hasProfile data to avoid dashboard -> complete-profile flickering
-	if (user.role === "subscriber" && user.hasProfile === undefined) {
+	// Prefer subscription-first flow:
+	// 1) If no active subscription → plans
+	// 2) Else if profile incomplete → complete-profile
+	let subSkip = user.role !== "subscriber";
+	const { data: subRes, isLoading: subLoading } = useGetCurrentSubscriptionQuery(undefined, { skip: subSkip });
+	if (!subSkip && (subLoading || user.hasProfile === undefined)) {
 		return <SectionLazyLoader />;
+	}
+	const hasActiveSub = !!subRes?.subscription?.id;
+	if (user.role === "subscriber" && !hasActiveSub) {
+		const qs = searchParams.toString();
+		const url = qs ? `/dashboard/subscription-plans?${qs}` : "/dashboard/subscription-plans";
+		return <Navigate to={url} replace />;
 	}
 
 	// For subscribers with incomplete profile: ALWAYS go to complete-profile (NEVER dashboard)

@@ -28,16 +28,24 @@ export const ProfileCompletionCheck = ({ children }: { children: ReactNode }) =>
 		isSubscriber &&
 		(!profile || !profile.aiTaskId || !profile.industryId || !profile.jobCategoryId || !profile.jobRoleId);
 
-	// allow-list: let user stay on complete-profile route itself
-	const onCompleteProfilePage = location.pathname.includes("/complete-profile");
+	const pathname = location.pathname;
+	const onCompleteProfilePage = pathname.startsWith("/complete-profile");
+	// Allow subscription flow pages even if profile is incomplete
+	const allowList = new Set<string>([
+		"/dashboard/subscription-plans",
+		"/dashboard/billing/success",
+		"/dashboard/billing/cancel",
+		"/complete-profile",
+	]);
+	const isAllowed = [...allowList].some((p) => pathname.startsWith(p));
 
 	useEffect(() => {
-		if (!isMeLoading && !isMeError && isProfileIncomplete && !onCompleteProfilePage) {
+		if (!isMeLoading && !isMeError && isProfileIncomplete && !isAllowed) {
 			const qs = searchParams.toString();
 			const url = qs ? `/complete-profile?${qs}` : "/complete-profile";
 			navigate(url, { replace: true });
 		}
-	}, [isMeLoading, isMeError, isProfileIncomplete, onCompleteProfilePage, searchParams, navigate]);
+	}, [isMeLoading, isMeError, isProfileIncomplete, isAllowed, searchParams, navigate]);
 
 	if (isMeLoading) {
 		return <PageLoader />;
