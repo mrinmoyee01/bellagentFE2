@@ -7,7 +7,7 @@ import { useState, useEffect } from "react";
 import TrialPopup from "./AiAgents/components/TrialPopup";
 import PaymentSuccessPopup from "./AiAgents/components/PaymentSuccessPopup";
 
-import { useGetProfileMeQuery, useUpdateStepQuestionsMutation, useGetMeQuery } from "@/store/api/authApi";
+import { useUpdateStepQuestionsMutation, useGetMeQuery } from "@/store/api/authApi";
 import {
 	useGetJobCategoriesQuery,
 	useGetAiTasksQuery,
@@ -20,6 +20,8 @@ import { pagePaths } from "@/configs/pagePaths";
 import { getDashboardUrl } from "@/configs/env";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
+import { useSelector } from "react-redux";
+import type { RootState } from "@/store/store";
 
 // import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 
@@ -635,6 +637,17 @@ export default function CompleteProfileWizard() {
 	const [searchParams] = useSearchParams();
 	const [showPaymentSuccessPopup, setShowPaymentSuccessPopup] = useState(false);
 
+	const { data: meData, isLoading, refetch, isError: meError } = useGetMeQuery();
+	const apiUser = (meData as any)?.data ?? meData ?? null;
+
+	// 2) or fallback: redux state (if already populated by middleware)
+	const user = useSelector((state: RootState) => state.auth.user) || apiUser;
+
+	const profileResponse = user?.profile ?? null;
+	// use `profile` to pre-fill form, and on successful submit
+	// invalidate /auth/me or dispatch setUser so guards see updated profile
+	// e.g., dispatch(apiSlice.util.invalidateTags(["User"]))
+
 	// check plan active or not
 	// const { data: entitlementsResponse } = useGetEntitlementsQuery();
 	const [showTrialPopup, setShowTrialPopup] = useState(false);
@@ -682,11 +695,10 @@ export default function CompleteProfileWizard() {
 	// Checkout resolve logic removed from complete-profile page
 	// The checkout/resolve API should not be called on the /complete-profile page
 
-	const { data: profileResponse, isLoading, refetch } = useGetProfileMeQuery();
 	const [updateStepQuestions] = useUpdateStepQuestionsMutation();
 
 	// Call me API to get latest user info and check hasProfile
-	const { data: meData, isLoading: meLoading, isError: meError } = useGetMeQuery();
+
 	const methods = useForm<ProfileForm>({
 		resolver: zodResolver(profileSchema),
 		defaultValues: {
@@ -702,7 +714,7 @@ export default function CompleteProfileWizard() {
 
 	// Check hasProfile from me API and redirect to dashboard if true
 	useEffect(() => {
-		if (!meLoading && !meError && meData?.success && meData.data) {
+		if (!isLoading && !meError && meData?.success && meData.data) {
 			const userData = meData.data;
 			if (userData.hasProfile) {
 				// Preserve intentId and other parameters when redirecting
@@ -714,7 +726,7 @@ export default function CompleteProfileWizard() {
 				return;
 			}
 		}
-	}, [meData, meLoading, meError, navigate, searchParams]);
+	}, [meData, isLoading, meError, navigate, searchParams]);
 
 	// Check if profile is already complete - if so, redirect to dashboard
 	useEffect(() => {

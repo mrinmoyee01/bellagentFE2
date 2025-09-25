@@ -9,7 +9,7 @@ export const API_AUTH_PATHS = {
 	ANS_STEP_QUESTIONS: { path: "/user/profile", method: "POST" },
 	GET_ME: { path: "/auth/me", method: "GET" },
 	UPDATE_ME: { path: "/auth/me", method: "PATCH" },
-	GET_PROFILE_ME: { path: "/user/profile/me", method: "GET" },
+	// GET_PROFILE_ME: { path: "/user/profile/me", method: "GET" },
 } as const;
 
 export const API_NOTIFICATION_PATHS = {

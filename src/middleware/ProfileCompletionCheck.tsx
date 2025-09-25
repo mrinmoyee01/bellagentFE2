@@ -1,38 +1,45 @@
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, useEffect, useMemo } from "react";
 import { useSelector } from "react-redux";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 import type { RootState } from "@/store/store";
-import { useGetProfileMeQuery, useGetMeQuery } from "@/store/api/authApi";
+import { useGetMeQuery } from "@/store/api/authApi";
 import PageLoader from "@/components/PageLoader";
 
 export const ProfileCompletionCheck = ({ children }: { children: ReactNode }) => {
 	// Call useGetMeQuery first to ensure fresh user data
 	const { data: meData, isLoading: isMeLoading, isError: isMeError } = useGetMeQuery();
 	const user = useSelector((state: RootState) => state.auth.user);
+	const navigate = useNavigate();
+	const location = useLocation();
+	const [searchParams] = useSearchParams();
 
-	// Only call /user/profile/me if useGetMeQuery succeeds AND role === "subscriber" AND hasProfile === false
-	const shouldFetchProfile =
-		!isMeLoading && !isMeError && meData && user?.role === "subscriber" && user?.hasProfile === false;
-	const { isLoading } = useGetProfileMeQuery(undefined, {
-		skip: !shouldFetchProfile,
-	});
+	// be resilient about API envelope shape
+	const apiUser: any = useMemo(() => {
+		// some places return { success, data }, others may return user directly
+		const raw = (meData as any) ?? null;
+		return raw?.data ?? raw ?? null;
+	}, [meData]);
 
-	// Debug logging
+	const profile = apiUser?.profile ?? null;
+	const isSubscriber = (apiUser?.role || user?.role) === "subscriber";
+
+	const isProfileIncomplete =
+		isSubscriber &&
+		(!profile || !profile.aiTaskId || !profile.industryId || !profile.jobCategoryId || !profile.jobRoleId);
+
+	// allow-list: let user stay on complete-profile route itself
+	const onCompleteProfilePage = location.pathname.includes("/complete-profile");
+
 	useEffect(() => {
-		console.log("ProfileCompletionCheck states:", {
-			isMeLoading,
-			isLoading,
-			isMeError,
-			userRole: user?.role,
-			hasProfile: user?.hasProfile,
-			shouldFetchProfile,
-		});
-	}, [isMeLoading, isLoading, isMeError, user?.role, user?.hasProfile, shouldFetchProfile]);
+		if (!isMeLoading && !isMeError && isProfileIncomplete && !onCompleteProfilePage) {
+			const qs = searchParams.toString();
+			const url = qs ? `/complete-profile?${qs}` : "/complete-profile";
+			navigate(url, { replace: true });
+		}
+	}, [isMeLoading, isMeError, isProfileIncomplete, onCompleteProfilePage, searchParams, navigate]);
 
-	// Redirect logic removed - SmartRedirect component handles all initial routing
-	// This middleware now only handles API calls when needed
-	if (isMeLoading || isLoading) {
-		console.log("ProfileCompletionCheck: Showing PageLoader", { isMeLoading, isLoading });
+	if (isMeLoading) {
 		return <PageLoader />;
 	}
 
