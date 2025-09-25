@@ -38,12 +38,11 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 	});
 	const hasActive = Boolean(subscriptionData?.subscription?.id);
 
-	// Correct allowlist to match actual routes
+	// Allow only plans & billing status pages when there is NO active subscription
 	const allowList = new Set<string>([
 		"/dashboard/subscription-plans",
 		"/dashboard/billing/success",
 		"/dashboard/billing/cancel",
-		"/complete-profile",
 	]);
 
 	// Handle subscription check and call checkout API if subscription is null
@@ -61,12 +60,13 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 			if (!subscriptionData || hasCalledCheckout) return;
 
 			// If subscription is null, redirect to subscription plans page (after profile completion)
-			if (subscriptionData.subscription === null) {
+			/* if (subscriptionData.subscription === null) {
 				// Check if user has completed profile first
 				if (user?.hasProfile === false) {
 					return;
-				}
+				} */
 
+			if (subscriptionData.subscription === null) {
 				// Clear any leftover intent params to avoid stale redirects
 				const urlIntentId = searchParams.get("intentId");
 				const storedIntentId = getStoredIntentId();
@@ -125,17 +125,15 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 	]);
 
 	// Debug logging for loading states
-	useEffect(() => {
-		console.log("SubscriptionCheck states:", {
-			isMeLoading,
-			shouldFetchSubscription,
-			isLoading,
-			isError,
-			hasSubscription: Boolean(subscriptionData?.subscription?.id),
-			userRole: user?.role,
-			pathname: location.pathname,
-		});
-	}, [isMeLoading, shouldFetchSubscription, isLoading, isError, subscriptionData, user, location.pathname]);
+	useEffect(() => {}, [
+		isMeLoading,
+		shouldFetchSubscription,
+		isLoading,
+		isError,
+		subscriptionData,
+		user,
+		location.pathname,
+	]);
 
 	// Show loader while checking user data first, then subscription for subscribers
 	if (isMeLoading) {
@@ -154,7 +152,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 		const path = location.pathname;
 		const isAllowed = [...allowList].some((p) => path.startsWith(p));
 		if (!isAllowed) {
-			return <Navigate to="/dashboard/subscription-plans" replace state={{ reason: "no_plan" }} />;
+			return <Navigate to="/dashboard/subscription-plans" replace state={{ reason: "no_subscription" }} />;
 		}
 	}
 

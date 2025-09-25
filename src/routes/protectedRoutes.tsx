@@ -34,11 +34,11 @@ export const protectedRoutes: RouteObject[] = [
 	{
 		element: (
 			<AuthMiddleware requireAuth={true} redirectPath={pagePaths.auth.login}>
-				<ProfileCompletionCheck>
-					<SubscriptionCheck>
+				<SubscriptionCheck>
+					<ProfileCompletionCheck>
 						<DashboardMainOutlet />
-					</SubscriptionCheck>
-				</ProfileCompletionCheck>
+					</ProfileCompletionCheck>
+				</SubscriptionCheck>
 			</AuthMiddleware>
 		),
 		children: [

@@ -98,6 +98,12 @@ export default function CheckoutSuccessPage() {
 				>
 					{hasProfile ? "Go to Dashboard" : "Complete your profile"}
 				</Link>
+				<Link
+					to="/complete-profile"
+					className="inline-flex items-center px-4 py-2 rounded-md bg-[#5FC859] text-white font-medium"
+				>
+					Continue to Complete Profile
+				</Link>
 			</div>
 		</div>
 	);

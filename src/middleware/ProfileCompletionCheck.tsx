@@ -1,6 +1,9 @@
 import { type ReactNode, useEffect, useMemo } from "react";
 import { useSelector } from "react-redux";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams, Navigate } from "react-router-dom";
+
+import { useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";
+import { USER_ROLES } from "@/helpers/constants";
 
 import type { RootState } from "@/store/store";
 import { useGetMeQuery } from "@/store/api/authApi";
@@ -13,6 +16,32 @@ export const ProfileCompletionCheck = ({ children }: { children: ReactNode }) =>
 	const navigate = useNavigate();
 	const location = useLocation();
 	const [searchParams] = useSearchParams();
+
+	// const user = meData?.data;
+
+	const shouldCheckSub = !!user && user.role === USER_ROLES.SUBSCRIBER && !isMeLoading && !isMeError;
+	const { data: subData, isLoading: isSubLoading } = useGetCurrentSubscriptionQuery(undefined, {
+		skip: !shouldCheckSub,
+	});
+	const hasActive = Boolean(subData?.subscription?.id);
+
+	// If subscriber has NO active subscription, never allow anything except plans/billing
+	if (user?.role === USER_ROLES.SUBSCRIBER && !hasActive) {
+		const allowList = new Set<string>([
+			"/dashboard/subscription-plans",
+			"/dashboard/billing/success",
+			"/dashboard/billing/cancel",
+		]);
+		const path = location.pathname;
+		const isAllowed = [...allowList].some((p) => path.startsWith(p));
+		if (!isAllowed) {
+			return <Navigate to="/dashboard/subscription-plans" replace />;
+		}
+		return <>{children}</>;
+	}
+
+	// At this point subscriber has an active subscription => enforce profile completion
+	const isProfileComplete = user?.hasProfile === true || (user as any)?.isProfileComplete === true;
 
 	// be resilient about API envelope shape
 	const apiUser: any = useMemo(() => {
@@ -47,8 +76,14 @@ export const ProfileCompletionCheck = ({ children }: { children: ReactNode }) =>
 		}
 	}, [isMeLoading, isMeError, isProfileIncomplete, isAllowed, searchParams, navigate]);
 
-	if (isMeLoading) {
-		return <PageLoader />;
+	// Loader states
+	if (isMeLoading || (shouldCheckSub && isSubLoading)) return <PageLoader />;
+
+	if (user?.role === USER_ROLES.SUBSCRIBER && !isProfileComplete) {
+		// Only allow the complete-profile page itself until finished
+		if (!location.pathname.startsWith("/complete-profile")) {
+			return <Navigate to="/complete-profile" replace />;
+		}
 	}
 
 	return <>{children}</>;

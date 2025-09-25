@@ -6,6 +6,7 @@ import SectionLazyLoader from "@/components/SectionLazyLoader";
 import { PERMISSION_SLUGS, usePermissions } from "@/hooks/usePermissions";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";
+import { USER_ROLES } from "@/helpers/constants";
 
 export const SmartRedirect: React.FC = () => {
 	const [searchParams] = useSearchParams();
@@ -34,18 +35,30 @@ export const SmartRedirect: React.FC = () => {
 	if (!subSkip && (subLoading || user.hasProfile === undefined)) {
 		return <SectionLazyLoader />;
 	}
-	const hasActiveSub = !!subRes?.subscription?.id;
+	const hasActiveSub = Boolean(subRes?.subscription?.id);
 	if (user.role === "subscriber" && !hasActiveSub) {
 		const qs = searchParams.toString();
 		const url = qs ? `/dashboard/subscription-plans?${qs}` : "/dashboard/subscription-plans";
 		return <Navigate to={url} replace />;
 	}
 
-	// For subscribers with incomplete profile: ALWAYS go to complete-profile (NEVER dashboard)
+	/* // For subscribers with incomplete profile: ALWAYS go to complete-profile (NEVER dashboard)
 	if (user.role === "subscriber" && user.hasProfile === false) {
 		const currentParams = searchParams.toString();
 		const completeProfileUrl = currentParams ? `/complete-profile?${currentParams}` : "/complete-profile";
 		return <Navigate to={completeProfileUrl} replace />;
+	} */
+
+	// NEW: subscription-first then profile
+	if (user.role === USER_ROLES.SUBSCRIBER) {
+		if (!hasActiveSub) {
+			return <Navigate to="/dashboard/subscription-plans" replace />;
+		}
+		if (user.hasProfile === false || (user as any)?.isProfileComplete === false) {
+			const currentParams = searchParams.toString();
+			const completeProfileUrl = currentParams ? `/complete-profile?${currentParams}` : "/complete-profile";
+			return <Navigate to={completeProfileUrl} replace />;
+		}
 	}
 
 	// For everyone else (admins, subscribers with complete profile): go to dashboard

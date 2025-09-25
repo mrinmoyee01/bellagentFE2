@@ -22,6 +22,12 @@ export default function CheckoutCancelPage() {
 				>
 					Go to Dashboard
 				</Link>
+				<Link
+					to="/dashboard/subscription-plans"
+					className="inline-flex items-center px-4 py-2 rounded-md bg-gray-900 text-white dark:bg-white dark:text-gray-900 font-medium"
+				>
+					Back to Plans
+				</Link>
 			</div>
 		</div>
 	);
