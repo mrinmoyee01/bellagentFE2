@@ -57,7 +57,6 @@ export const DashboardGuard: React.FC<DashboardGuardProps> = ({ children }) => {
 				"/dashboard/subscription-plans",
 				"/dashboard/billing/success",
 				"/dashboard/billing/cancel",
-				"/complete-profile",
 			]);
 			const isAllowed = [...allowList].some((p) => pathname.startsWith(p));
 			if (parsedUser?.role === "subscriber" && parsedUser?.hasProfile === false && !isAllowed) {
@@ -89,7 +88,6 @@ export const DashboardGuard: React.FC<DashboardGuardProps> = ({ children }) => {
 			"/dashboard/subscription-plans",
 			"/dashboard/billing/success",
 			"/dashboard/billing/cancel",
-			"/complete-profile",
 		]);
 		const isAllowed = [...allowList].some((p) => pathname.startsWith(p));
 		if (user.role === "subscriber" && user.hasProfile === false && !isAllowed) {

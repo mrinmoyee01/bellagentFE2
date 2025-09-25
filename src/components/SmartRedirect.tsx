@@ -8,6 +8,11 @@ import { pagePaths } from "@/configs/pagePaths";
 import { useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";
 import { USER_ROLES } from "@/helpers/constants";
 
+/* 
+1) subscriber & no active sub ⇒ /dashboard/subscription-plans
+2) subscriber & profile incomplete ⇒ /complete-profile 
+*/
+
 export const SmartRedirect: React.FC = () => {
 	const [searchParams] = useSearchParams();
 	const { hasPermission } = usePermissions();

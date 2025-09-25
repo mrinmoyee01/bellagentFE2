@@ -36,7 +36,8 @@ export const protectedRoutes: RouteObject[] = [
 			<AuthMiddleware requireAuth={true} redirectPath={pagePaths.auth.login}>
 				<SubscriptionCheck>
 					<ProfileCompletionCheck>
-						<DashboardMainOutlet />
+						{/* <DashboardMainOutlet /> */}
+						<UnifiedDashboardOutlet />
 					</ProfileCompletionCheck>
 				</SubscriptionCheck>
 			</AuthMiddleware>

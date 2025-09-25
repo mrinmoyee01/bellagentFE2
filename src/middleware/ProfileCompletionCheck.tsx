@@ -57,6 +57,8 @@ export const ProfileCompletionCheck = ({ children }: { children: ReactNode }) =>
 		isSubscriber &&
 		(!profile || !profile.aiTaskId || !profile.industryId || !profile.jobCategoryId || !profile.jobRoleId);
 
+	if (isMeLoading) return <PageLoader />;
+
 	const pathname = location.pathname;
 	const onCompleteProfilePage = pathname.startsWith("/complete-profile");
 	// Allow subscription flow pages even if profile is incomplete
@@ -66,7 +68,7 @@ export const ProfileCompletionCheck = ({ children }: { children: ReactNode }) =>
 		"/dashboard/billing/cancel",
 		"/complete-profile",
 	]);
-	const isAllowed = [...allowList].some((p) => pathname.startsWith(p));
+	const isAllowed = [...allowList].some((p) => location.pathname.startsWith(p));
 
 	useEffect(() => {
 		if (!isMeLoading && !isMeError && isProfileIncomplete && !isAllowed) {
@@ -84,6 +86,10 @@ export const ProfileCompletionCheck = ({ children }: { children: ReactNode }) =>
 		if (!location.pathname.startsWith("/complete-profile")) {
 			return <Navigate to="/complete-profile" replace />;
 		}
+	}
+
+	if (isProfileIncomplete && !isAllowed) {
+		return <Navigate to="/complete-profile" replace />;
 	}
 
 	return <>{children}</>;

@@ -51,9 +51,9 @@ export const UnifiedDashboardOutlet = () => {
 		// Handle successful API response
 		if (response && !isLoading) {
 			const success = response.success;
-			const apiUser = response.data;
+			// const apiUser = response.data;
 
-			if (success && apiUser) {
+			/* if (success && apiUser) {
 				// CRITICAL: Check if subscriber needs profile completion BEFORE setting as ready
 				if (apiUser.role === "subscriber" && apiUser.hasProfile === false) {
 					redirectingRef.current = true;
@@ -75,7 +75,7 @@ export const UnifiedDashboardOutlet = () => {
 
 				setIsReady(true);
 				return;
-			}
+			} */
 
 			if (!success) {
 				redirectingRef.current = true;
