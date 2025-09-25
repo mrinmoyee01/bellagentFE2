@@ -139,24 +139,6 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 			}
 		}
 
-		// 2) Trial plan creation requires completed profile (when subscription is null, only for subscribers)
-		if (derivedUrl === "/subscription/checkout/resolve" && derivedMethod === "POST") {
-			const state = api.getState() as any;
-			const user = state?.auth?.user;
-
-			if (user?.role === "subscriber" && user?.hasProfile === false) {
-				return {
-					error: {
-						status: 403,
-						data: {
-							message: "Please complete your profile before starting a trial plan.",
-							success: false,
-						},
-					},
-				};
-			}
-		}
-
 		// 3) Plan change during trial requires completed profile (only for subscribers)
 		if (derivedUrl === "/subscription/subscriber/plan/change" && derivedMethod === "POST") {
 			const state = api.getState() as any;
