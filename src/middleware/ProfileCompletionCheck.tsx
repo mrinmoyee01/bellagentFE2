@@ -1,7 +1,6 @@
-import { type ReactNode, useEffect, useMemo } from "react";
+import { type ReactNode, useMemo } from "react";
 import { useSelector } from "react-redux";
-import { useLocation, useNavigate, useSearchParams, Navigate } from "react-router-dom";
-
+import { useLocation, useSearchParams, Navigate } from "react-router-dom";
 import { useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";
 import { USER_ROLES } from "@/helpers/constants";
 
@@ -13,7 +12,6 @@ export const ProfileCompletionCheck = ({ children }: { children: ReactNode }) =>
 	// Call useGetMeQuery first to ensure fresh user data
 	const { data: meData, isLoading: isMeLoading, isError: isMeError } = useGetMeQuery();
 	const user = useSelector((state: RootState) => state.auth.user);
-	const navigate = useNavigate();
 	const location = useLocation();
 	const [searchParams] = useSearchParams();
 
@@ -59,8 +57,8 @@ export const ProfileCompletionCheck = ({ children }: { children: ReactNode }) =>
 
 	if (isMeLoading) return <PageLoader />;
 
-	const pathname = location.pathname;
-	const onCompleteProfilePage = pathname.startsWith("/complete-profile");
+	// const pathname = location.pathname;
+	// const onCompleteProfilePage = pathname.startsWith("/complete-profile");
 	// Allow subscription flow pages even if profile is incomplete
 	const allowList = new Set<string>([
 		"/dashboard/subscription-plans",
@@ -69,14 +67,6 @@ export const ProfileCompletionCheck = ({ children }: { children: ReactNode }) =>
 		"/complete-profile",
 	]);
 	const isAllowed = [...allowList].some((p) => location.pathname.startsWith(p));
-
-	useEffect(() => {
-		if (!isMeLoading && !isMeError && isProfileIncomplete && !isAllowed) {
-			const qs = searchParams.toString();
-			const url = qs ? `/complete-profile?${qs}` : "/complete-profile";
-			navigate(url, { replace: true });
-		}
-	}, [isMeLoading, isMeError, isProfileIncomplete, isAllowed, searchParams, navigate]);
 
 	// Loader states
 	if (isMeLoading || (shouldCheckSub && isSubLoading)) return <PageLoader />;
@@ -90,6 +80,13 @@ export const ProfileCompletionCheck = ({ children }: { children: ReactNode }) =>
 
 	if (isProfileIncomplete && !isAllowed) {
 		return <Navigate to="/complete-profile" replace />;
+	}
+
+	// Declarative redirect only (no useEffect + setState)
+	if (!isMeLoading && !isMeError && isProfileIncomplete && !isAllowed) {
+		const qs = searchParams.toString();
+		const url = qs ? `/complete-profile?${qs}` : `/complete-profile`;
+		return <Navigate to={url} replace />;
 	}
 
 	return <>{children}</>;
