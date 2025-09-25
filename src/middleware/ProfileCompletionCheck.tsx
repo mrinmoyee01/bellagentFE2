@@ -1,72 +1,33 @@
-import { type ReactNode, useMemo } from "react";
+import { type ReactNode } from "react";
 import { useSelector } from "react-redux";
-import { useLocation, useSearchParams, Navigate } from "react-router-dom";
-import { useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";
+import { useLocation, Navigate } from "react-router-dom";
 import { USER_ROLES } from "@/helpers/constants";
-
 import type { RootState } from "@/store/store";
 import { useGetMeQuery } from "@/store/api/authApi";
 import PageLoader from "@/components/PageLoader";
 
 export const ProfileCompletionCheck = ({ children }: { children: ReactNode }) => {
 	// Call useGetMeQuery first to ensure fresh user data
-	const { data: meData, isLoading: isMeLoading, isError: isMeError } = useGetMeQuery();
+	const { data: meData, isLoading: isMeLoading } = useGetMeQuery();
 	const user = useSelector((state: RootState) => state.auth.user);
 	const location = useLocation();
-	const [searchParams] = useSearchParams();
 
 	// const user = meData?.data;
+	// SubscriptionCheck runs before this; if subscriber had no sub, user wouldn't reach here (except allowlisted pages).
 
-	const shouldCheckSub = !!user && user.role === USER_ROLES.SUBSCRIBER && !isMeLoading && !isMeError;
-	const { data: subData, isLoading: isSubLoading } = useGetCurrentSubscriptionQuery(undefined, {
-		skip: !shouldCheckSub,
-	});
-	const hasActive = Boolean(subData?.subscription?.id);
+	const apiUser: any = (meData as any)?.data ?? (meData as any) ?? null;
 
-	// If subscriber has NO active subscription, never allow anything except plans/billing
-	if (user?.role === USER_ROLES.SUBSCRIBER && !hasActive) {
-		const allowList = new Set<string>([
-			"/dashboard/subscription-plans",
-			"/dashboard/billing/success",
-			"/dashboard/billing/cancel",
-		]);
-		const path = location.pathname;
-		const isAllowed = [...allowList].some((p) => path.startsWith(p));
-		if (!isAllowed) {
-			return <Navigate to="/dashboard/subscription-plans" replace />;
-		}
-		return <>{children}</>;
-	}
-
-	// At this point subscriber has an active subscription => enforce profile completion
+	const isSubscriber = (apiUser?.role || user?.role) === USER_ROLES.SUBSCRIBER;
 	const isProfileComplete = user?.hasProfile === true || (user as any)?.isProfileComplete === true;
-
-	// be resilient about API envelope shape
-	const apiUser: any = useMemo(() => {
-		// some places return { success, data }, others may return user directly
-		const raw = (meData as any) ?? null;
-		return raw?.data ?? raw ?? null;
-	}, [meData]);
-
-	const profile = apiUser?.profile ?? null;
-	const isSubscriber = (apiUser?.role || user?.role) === "subscriber";
-
-	const isProfileIncomplete =
-		isSubscriber &&
-		(!profile || !profile.aiTaskId || !profile.industryId || !profile.jobCategoryId || !profile.jobRoleId);
 
 	if (isMeLoading) return <PageLoader />;
 
-	// const pathname = location.pathname;
-	// const onCompleteProfilePage = pathname.startsWith("/complete-profile");
-	// Allow subscription flow pages even if profile is incomplete
-	const allowList = new Set<string>([
-		"/dashboard/subscription-plans",
-		"/dashboard/billing/success",
-		"/dashboard/billing/cancel",
-		"/complete-profile",
-	]);
-	const isAllowed = [...allowList].some((p) => location.pathname.startsWith(p));
+	// Only enforce profile completion for subscribers, and only outside /complete-profile
+	if (isSubscriber && !isProfileComplete) {
+		if (!location.pathname.startsWith("/complete-profile")) {
+			return <Navigate to="/complete-profile" replace />;
+		}
+	}
 
 	// Loader states
 	if (isMeLoading || (shouldCheckSub && isSubLoading)) return <PageLoader />;
@@ -76,10 +37,6 @@ export const ProfileCompletionCheck = ({ children }: { children: ReactNode }) =>
 		if (!location.pathname.startsWith("/complete-profile")) {
 			return <Navigate to="/complete-profile" replace />;
 		}
-	}
-
-	if (isProfileIncomplete && !isAllowed) {
-		return <Navigate to="/complete-profile" replace />;
 	}
 
 	// Declarative redirect only (no useEffect + setState)

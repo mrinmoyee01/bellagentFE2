@@ -43,7 +43,6 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 		"/dashboard/subscription-plans",
 		"/dashboard/billing/success",
 		"/dashboard/billing/cancel",
-		"/complete-profile",
 	]);
 
 	// Handle subscription check and call checkout API if subscription is null
