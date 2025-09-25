@@ -1079,20 +1079,27 @@ const Subscription = () => {
 			isAgentLimitUnlimited,
 			currentAgentsUsed,
 			needsAgentSelection: currentAgentsUsed > (selectedPlanAgentLimit as number),
+			currentPlanChange,
 		});
 
-		if (!selectedPlan) {
-			console.log("mustRunAgentsStep: No selected plan");
+		if (!selectedPlan || !currentPlanChange) {
+			console.log("mustRunAgentsStep: No selected plan or current plan change");
 			return false;
 		}
 		if (isAgentLimitUnlimited) {
 			console.log("mustRunAgentsStep: Unlimited agent limit");
 			return false;
 		}
+		// Only show agent selection for downgrades when agent count exceeds target limit
+		const isDowngrade = currentPlanChange.changeType === "downgrade";
+		if (!isDowngrade) {
+			console.log("mustRunAgentsStep: Not a downgrade, skipping agent selection");
+			return false;
+		}
 		const needsSelection = currentAgentsUsed > (selectedPlanAgentLimit as number);
 		console.log("mustRunAgentsStep result:", needsSelection);
 		return needsSelection;
-	}, [selectedPlan, isAgentLimitUnlimited, currentAgentsUsed, selectedPlanAgentLimit]);
+	}, [selectedPlan, isAgentLimitUnlimited, currentAgentsUsed, selectedPlanAgentLimit, currentPlanChange]);
 
 	// ---------- NEW: open agents modal with defaults ----------
 	const openAgentsSelection = React.useCallback(
@@ -1599,12 +1606,14 @@ const Subscription = () => {
 				const targetPlan = getTargetPlan(targetPlanKey);
 				const targetAgentLimit = targetPlan?.defaultAgentLimit ?? null;
 				const isTargetUnlimited = targetAgentLimit === null;
-				const needsAgentSelection = !isTargetUnlimited && currentAgentsUsed > targetAgentLimit;
+				const needsAgentSelection =
+					!isTargetUnlimited && currentAgentsUsed > targetAgentLimit && changeType === "downgrade";
 
 				console.log("Agent selection check:", {
 					targetPlanKey,
 					targetAgentLimit,
 					currentAgentsUsed,
+					changeType,
 					needsAgentSelection,
 				});
 
