@@ -188,30 +188,6 @@ const SlackConfigDialog = ({
 					id="slack-config-form"
 					sx={{ display: "flex", flexDirection: "column", gap: 2 }}
 				>
-					<Box sx={{ mb: 2 }}>
-						<Typography component="span" variant="subtitle2" className="block !mb-3 !font-bold">
-							Payload fields
-						</Typography>
-						<Divider sx={{ mb: 1 }} />
-						<Table size="small" aria-label="Slack payload fields">
-							<TableHead>
-								<TableRow>
-									<TableCell sx={{ fontWeight: 600, textTransform: "capitalize" }}>Field</TableCell>
-									<TableCell sx={{ fontWeight: 600 }}>Meaning</TableCell>
-								</TableRow>
-							</TableHead>
-							<TableBody>
-								{FIELD_DEFINITIONS.map((item) => (
-									<TableRow key={item.field}>
-										<TableCell sx={{ fontWeight: 600, textTransform: "capitalize", width: 160 }}>
-											{item.field}
-										</TableCell>
-										<TableCell sx={{ color: "text.secondary" }}>{item.meaning}</TableCell>
-									</TableRow>
-								))}
-							</TableBody>
-						</Table>
-					</Box>
 					<Tabs
 						value={slackTab}
 						onChange={handleTabChange}
@@ -255,6 +231,37 @@ const SlackConfigDialog = ({
 								helperText={errors.channelId?.message ?? "Target Slack channel ID."}
 								{...channelIdRegistration}
 							/>
+						</Box>
+					)}
+
+					{slackTab === 0 && (
+						<Box sx={{ mb: 2 }}>
+							<Typography component="span" variant="subtitle2" className="block !mb-3 !font-bold">
+								Webhook Payload Set Up Guidance
+							</Typography>
+							<Divider sx={{ mb: 1 }} />
+							<Table size="small" aria-label="Slack payload fields">
+								<TableHead>
+									<TableRow>
+										<TableCell sx={{ fontWeight: 600, textTransform: "capitalize" }}>
+											Field
+										</TableCell>
+										<TableCell sx={{ fontWeight: 600 }}>Meaning</TableCell>
+									</TableRow>
+								</TableHead>
+								<TableBody>
+									{FIELD_DEFINITIONS.map((item) => (
+										<TableRow key={item.field}>
+											<TableCell
+												sx={{ fontWeight: 600, textTransform: "capitalize", width: 160 }}
+											>
+												{item.field}
+											</TableCell>
+											<TableCell sx={{ color: "text.secondary" }}>{item.meaning}</TableCell>
+										</TableRow>
+									))}
+								</TableBody>
+							</Table>
 						</Box>
 					)}
 				</Box>
