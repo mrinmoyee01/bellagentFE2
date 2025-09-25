@@ -190,11 +190,12 @@ const AiAgentRunsCards3: React.FC = () => {
 										<span className="text-gray-900 dark:text-white text-md xl:text-lg font-semibold break-all">
 											{node.agent.name}
 										</span>
-										<span className="text-gray-600 dark:text-gray-300 text-[13px] md:text-sm">{`Run Id: ${node.id}`}</span>
-										<span className="text-success-700 text-[13px] md:text-sm font-semibold">
-											{node.agent.name}
-										</span>
 									</div>
+									<hr
+										className="border-t border-gray-300"
+										role="separator"
+										aria-orientation="horizontal"
+									/>
 									<div className="ml-auto">
 										<span className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-700">
 											<img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
