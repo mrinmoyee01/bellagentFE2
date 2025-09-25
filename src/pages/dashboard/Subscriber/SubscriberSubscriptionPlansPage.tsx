@@ -796,18 +796,16 @@ const Subscription = () => {
 						const actionText = changeType === "upgrade" ? "Upgrade" : "Downgrade";
 						console.log("actionText", actionText);
 
-						// For downgrades, check if agent selection is needed
+						// Set the plan change context first
+						setCurrentPlanChange({
+							targetPlanKey,
+							cadence,
+							changeType,
+						});
+
 						if (actionText === "Downgrade") {
+							// For downgrades, check if agent selection is needed first
 							const addonLines: { addonKey: string; quantity: number }[] = [];
-
-							// Set the plan change context first so mustRunAgentsStep() can access it
-							setCurrentPlanChange({
-								targetPlanKey,
-								cadence,
-								changeType,
-							});
-
-							// Check if current agents exceed the target plan limit
 							const targetPlan = getTargetPlan(targetPlanKey);
 							const targetAgentLimit = targetPlan?.defaultAgentLimit ?? null;
 							const currentAgentsCount = currentSubscription?.subscription?.usage?.agentsUsed || 0;
@@ -815,14 +813,21 @@ const Subscription = () => {
 								targetAgentLimit !== null && currentAgentsCount > targetAgentLimit;
 
 							if (needsAgentSelection) {
+								// Show agent selection modal first, confirmation will be shown after
 								const planChange = { targetPlanKey, cadence, changeType, addonLines };
 								openAgentsSelection(planChange);
 							} else {
-								// No agent selection needed, go directly to plan change
-								performPlanChange(targetPlanKey, cadence, changeType);
+								// No agent selection needed, show confirmation before API call
+								showConfirmModal({
+									title: `${actionText} Plan`,
+									message: `Are you sure you want to ${actionText.toLowerCase()} to ${planName}?`,
+									confirmText: `${actionText} Plan`,
+									type: "info",
+									onConfirm: () => performPlanChange(targetPlanKey, cadence, changeType),
+								});
 							}
 						} else {
-							// For upgrades, show confirmation then proceed
+							// For upgrades, show confirmation before API call
 							showConfirmModal({
 								title: `${actionText} Plan`,
 								message: `Are you sure you want to ${actionText.toLowerCase()} to ${planName}?`,
