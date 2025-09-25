@@ -794,7 +794,6 @@ const Subscription = () => {
 						// Show final confirmation directly or check if agents step is needed
 						const planName = targetPlan?.name || targetPlanKey;
 						const actionText = changeType === "upgrade" ? "Upgrade" : "Downgrade";
-						console.log("actionText", actionText);
 
 						// Set the plan change context first
 						setCurrentPlanChange({
@@ -1104,31 +1103,18 @@ const Subscription = () => {
 
 	// ---------- NEW: decide if we need agents step ----------
 	const mustRunAgentsStep = React.useCallback(() => {
-		console.log("mustRunAgentsStep check:", {
-			selectedPlan: selectedPlan?.key,
-			selectedPlanAgentLimit,
-			isAgentLimitUnlimited,
-			currentAgentsUsed,
-			needsAgentSelection: currentAgentsUsed > (selectedPlanAgentLimit as number),
-			currentPlanChange,
-		});
-
 		if (!selectedPlan || !currentPlanChange) {
-			console.log("mustRunAgentsStep: No selected plan or current plan change");
 			return false;
 		}
 		if (isAgentLimitUnlimited) {
-			console.log("mustRunAgentsStep: Unlimited agent limit");
 			return false;
 		}
 		// Only show agent selection for downgrades when agent count exceeds target limit
 		const isDowngrade = currentPlanChange.changeType === "downgrade";
 		if (!isDowngrade) {
-			console.log("mustRunAgentsStep: Not a downgrade, skipping agent selection");
 			return false;
 		}
 		const needsSelection = currentAgentsUsed > (selectedPlanAgentLimit as number);
-		console.log("mustRunAgentsStep result:", needsSelection);
 		return needsSelection;
 	}, [selectedPlan, isAgentLimitUnlimited, currentAgentsUsed, selectedPlanAgentLimit, currentPlanChange]);
 
@@ -1630,8 +1616,6 @@ const Subscription = () => {
 				// Existing subscription change - check if we need agent selection first
 				const planChange = { targetPlanKey, cadence, changeType, addonLines: [] }; // No add-ons
 
-				console.log("Checking if agent selection is needed for plan change:", planChange);
-
 				// Check agent limits for the target plan specifically
 				const targetPlan = getTargetPlan(targetPlanKey);
 				const targetAgentLimit = targetPlan?.defaultAgentLimit ?? null;
@@ -1639,20 +1623,10 @@ const Subscription = () => {
 				const needsAgentSelection =
 					!isTargetUnlimited && currentAgentsUsed > targetAgentLimit && changeType === "downgrade";
 
-				console.log("Agent selection check:", {
-					targetPlanKey,
-					targetAgentLimit,
-					currentAgentsUsed,
-					changeType,
-					needsAgentSelection,
-				});
-
 				if (needsAgentSelection) {
-					console.log("Opening agent selection modal");
 					// Need to select agents first before final confirmation
 					openAgentsSelection(planChange);
 				} else {
-					console.log("No agent selection needed, going to final confirmation");
 					// No agent selection needed, go directly to final confirmation
 					const actionText =
 						changeType === "upgrade" ? "Upgrade" : changeType === "downgrade" ? "Downgrade" : "Change";
