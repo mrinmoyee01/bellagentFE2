@@ -791,20 +791,46 @@ const Subscription = () => {
 						// setUpgradeFlowStep("addons");
 						// setAddonsModalOpen(true);
 
-						// Show final confirmation directly
+						// Show final confirmation directly or check if agents step is needed
 						const planName = targetPlan?.name || targetPlanKey;
 						const actionText = changeType === "upgrade" ? "Upgrade" : "Downgrade";
 						console.log("actionText", actionText);
-						showConfirmModal({
-							title: `${actionText} Plan`,
-							message: `Are you sure you want to ${actionText.toLowerCase()} to ${planName}?`,
-							confirmText: `${actionText} Plan`,
-							type: "info",
-							onConfirm: () =>
-								actionText === "Downgrade"
-									? setAgentsModalOpen(true)
-									: performPlanChange(targetPlanKey, cadence, changeType),
-						});
+
+						// For downgrades, check if agent selection is needed
+						if (actionText === "Downgrade") {
+							const addonLines: { addonKey: string; quantity: number }[] = [];
+
+							// Set the plan change context first so mustRunAgentsStep() can access it
+							setCurrentPlanChange({
+								targetPlanKey,
+								cadence,
+								changeType,
+							});
+
+							// Check if current agents exceed the target plan limit
+							const targetPlan = getTargetPlan(targetPlanKey);
+							const targetAgentLimit = targetPlan?.defaultAgentLimit ?? null;
+							const currentAgentsCount = currentSubscription?.subscription?.usage?.agentsUsed || 0;
+							const needsAgentSelection =
+								targetAgentLimit !== null && currentAgentsCount > targetAgentLimit;
+
+							if (needsAgentSelection) {
+								const planChange = { targetPlanKey, cadence, changeType, addonLines };
+								openAgentsSelection(planChange);
+							} else {
+								// No agent selection needed, go directly to plan change
+								performPlanChange(targetPlanKey, cadence, changeType);
+							}
+						} else {
+							// For upgrades, show confirmation then proceed
+							showConfirmModal({
+								title: `${actionText} Plan`,
+								message: `Are you sure you want to ${actionText.toLowerCase()} to ${planName}?`,
+								confirmText: `${actionText} Plan`,
+								type: "info",
+								onConfirm: () => performPlanChange(targetPlanKey, cadence, changeType),
+							});
+						}
 						return;
 					}
 
@@ -1110,18 +1136,30 @@ const Subscription = () => {
 			addonLines: { addonKey: string; quantity: number }[];
 		}) => {
 			setPendingPlanChange(planChange);
-			// Preselect ALL to KEEP; user will unselect extras
-			setKeepAgentIds(new Set(allAgents.map((a) => a.id)));
+
+			// Get the target plan limit
+			const targetPlan = getPlanByKey(planChange.targetPlanKey);
+			const targetAgentLimit = targetPlan?.defaultAgentLimit ?? null;
+
+			if (targetAgentLimit === null) {
+				// Unlimited agents - preselect all
+				setKeepAgentIds(new Set(allAgents.map((a) => a.id)));
+			} else {
+				// Limited agents - preselect up to the limit to give user a good starting point
+				const agentsToKeep = allAgents.slice(0, targetAgentLimit);
+				setKeepAgentIds(new Set(agentsToKeep.map((a) => a.id)));
+			}
+
 			setUpgradeFlowStep("agents");
 			setAgentsModalOpen(true);
 		},
-		[allAgents]
+		[allAgents, getPlanByKey]
 	);
 
 	const requiredKeepMax = isAgentLimitUnlimited ? Infinity : (selectedPlanAgentLimit as number);
-	const overBy = Math.max(0, currentAgentsUsed - (isFinite(requiredKeepMax) ? requiredKeepMax : currentAgentsUsed));
+	const overBy = isAgentLimitUnlimited ? 0 : Math.max(0, currentAgentsUsed - (selectedPlanAgentLimit as number));
 	const keepCount = keepAgentIds.size;
-	const mustUnselectAtLeast = Math.max(0, keepCount - (isFinite(requiredKeepMax) ? requiredKeepMax : keepCount));
+	const mustUnselectAtLeast = isAgentLimitUnlimited ? 0 : Math.max(0, keepCount - (selectedPlanAgentLimit as number));
 	const canContinueAgents = mustUnselectAtLeast === 0;
 
 	const onToggleKeep = (id: string) => {
