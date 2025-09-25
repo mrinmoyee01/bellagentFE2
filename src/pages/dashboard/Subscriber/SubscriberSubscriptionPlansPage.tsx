@@ -1209,19 +1209,7 @@ const Subscription = () => {
 	};
 
 	// Debug loading states
-	React.useEffect(() => {
-		console.log("Loading states:", {
-			isLoadingMe,
-			isLoadingSubscription,
-			isLoadingPlans,
-			isLoadingCredits,
-			isLoadingAddons,
-			isLoadingTemplates,
-			isLoadingSelectedTemplates,
-			meError: !!meError,
-			meData: !!meData,
-		});
-	}, [
+	React.useEffect(() => {}, [
 		isLoadingMe,
 		isLoadingSubscription,
 		isLoadingPlans,

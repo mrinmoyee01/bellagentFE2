@@ -48,34 +48,37 @@ export const UnifiedDashboardOutlet = () => {
 	useEffect(() => {
 		if (redirectingRef.current) return;
 
-		// Handle successful API response
 		if (response && !isLoading) {
 			const success = response.success;
-			// const apiUser = response.data;
+			const apiUser = response.data;
 
-			/* if (success && apiUser) {
-				// CRITICAL: Check if subscriber needs profile completion BEFORE setting as ready
-				if (apiUser.role === "subscriber" && apiUser.hasProfile === false) {
+			if (success && apiUser) {
+				// ✅ allowlist: plans + billing pages are allowed before profile completion
+				const path = window.location.pathname || "";
+				const allow = [
+					"/dashboard/subscription-plans",
+					"/dashboard/billing/success",
+					"/dashboard/billing/cancel",
+				];
+				const isAllowed = allow.some((p) => path.startsWith(p));
+
+				if (apiUser.role === "subscriber" && apiUser.hasProfile === false && !isAllowed) {
 					redirectingRef.current = true;
-					const currentParams = searchParams.toString();
-					const completeProfileUrl = currentParams
-						? `/complete-profile?${currentParams}`
-						: "/complete-profile";
-					navigate(completeProfileUrl, { replace: true });
+					const qs = searchParams.toString();
+					const url = qs ? `/complete-profile?${qs}` : "/complete-profile";
+					navigate(url, { replace: true });
 					return;
 				}
 
-				// Get token from Redux or localStorage
+				// ✅ set user and mark ready
 				const currentToken = token || localStorage.getItem("bellagent_token") || "";
 				dispatch(setUser({ user: apiUser, token: currentToken }));
-
-				// Save to localStorage
 				localStorage.setItem("bellagent_token", currentToken);
 				localStorage.setItem("bellagent_user", JSON.stringify(apiUser));
 
 				setIsReady(true);
 				return;
-			} */
+			}
 
 			if (!success) {
 				redirectingRef.current = true;
@@ -84,21 +87,19 @@ export const UnifiedDashboardOutlet = () => {
 			}
 		}
 
-		// If we have a persisted user and token, stay logged in even if /me fails
 		if (token && user && !response && error) {
-			setIsReady(true); // Use existing user data
+			setIsReady(true);
 			return;
 		}
 
-		// Only logout on auth errors if no persisted token/user
 		if (error && !isLoading && !token && !user) {
-			const errorStatus = (error as any)?.status;
-			if (errorStatus === 401 || errorStatus === 403) {
+			const status = (error as any)?.status;
+			if (status === 401 || status === 403) {
 				redirectingRef.current = true;
 				navigate("/auth/login", { replace: true });
 			}
 		}
-	}, [response, isLoading, error, navigate, dispatch, token, user]);
+	}, [response, isLoading, error, navigate, dispatch, token, user, searchParams]);
 
 	// Profile completion logic moved to DashboardGuard - this outlet only handles auth loading
 
