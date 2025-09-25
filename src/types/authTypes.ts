@@ -111,7 +111,9 @@ export interface iResetPasswordRequest {
 }
 
 export interface iUpdatePasswordRequest {
-	password: string;
+	currentPassword: string;
+	newPassword: string;
+	confirmPassword: string;
 }
 
 export interface iLoginResponse {
