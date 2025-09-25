@@ -124,8 +124,13 @@ export const authApi = apiSlice.injectEndpoints({
 			providesTags: ["User"],
 			// Keep the result cached for 5 minutes
 			keepUnusedDataFor: 300, // 5 minutes in seconds
-			// No transform necessary — return raw response
-			transformResponse: (response: ApiResponse<iUser>) => response,
+			// transformResponse: (response: ApiResponse<iUser>) => response,
+			transformResponse: (response: any) => {
+				const apiUser = response?.data ?? response;
+				const aiTaskId = apiUser?.profile?.aiTaskId ?? apiUser?.profile?.data?.aiTaskId ?? null;
+				const hasProfile = Boolean(aiTaskId);
+				return { ...apiUser, hasProfile, _rawResponse: response };
+			},
 		}),
 
 		/* getProfileMe: builder.query<ApiResponse<iProfileUser>, void>({
