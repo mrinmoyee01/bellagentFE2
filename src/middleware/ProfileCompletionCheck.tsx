@@ -14,50 +14,58 @@ export const ProfileCompletionCheck = ({ children }: { children: ReactNode }) =>
 	const location = useLocation();
 	const [searchParams] = useSearchParams();
 
+	// Normalize user object from /api/auth/me single source of truth
 	const meUser: any = useMemo(() => (meData as any)?.data ?? (meData as any) ?? null, [meData]);
 	const role = (meUser?.role ?? userFromStore?.role) as string | undefined;
-	const isProfileComplete = Boolean(meUser?.hasProfile) || Boolean(meUser?.profile?.aiTaskId); // derive from /api/auth/me single source of truth
 
-	// We also need subscription here to avoid sending non-subscribers to /complete-profile.
-	const { data: subData, isLoading: isSubLoading } = useGetCurrentSubscriptionQuery(undefined, {
-		skip: !role || role !== USER_ROLES.SUBSCRIBER,
-	});
-	const hasActiveSubscription = Boolean(subData?.subscription?.id);
+	// Profile completeness (strict) – rely on /api/auth/me transform
+	const isProfileComplete =
+		Boolean(meUser?.hasProfile) || Boolean(meUser?.isProfileComplete) || Boolean(meUser?.profile?.aiTaskId);
 
 	const isSubscriber = role === USER_ROLES.SUBSCRIBER;
 
-	// Allowlist for pages that must stay reachable even when profile is incomplete
-	const allowPrefixes = [
-		"/dashboard/subscription-plans",
-		"/dashboard/billing-success",
-		"/dashboard/billing-cancel",
-		"/complete-profile",
-	];
+	// We need subscription info so we don't push non-subscribers to /complete-profile
+	const { data: subData, isLoading: isSubLoading } = useGetCurrentSubscriptionQuery(undefined, {
+		skip: !isSubscriber,
+	});
+	const hasActiveSubscription = Boolean(subData?.subscription?.id);
 
-	// Subscription requirement is enforced by SubscriptionCheck;
-	if (isSubscriber && !isProfileComplete) {
-		const allowed = allowPrefixes.some((p) => location.pathname.startsWith(p));
-		if (!allowed) return <Navigate to="/complete-profile" replace />;
+	// While user/subscription are loading, avoid any redirects (prevents flicker/loops)
+	if (isMeLoading || (isSubscriber && isSubLoading)) {
+		return <PageLoader />;
 	}
 
-	if (isMeLoading || isSubLoading) return <PageLoader />;
+	// Non-subscribers are not subject to this guard
+	if (!isSubscriber) {
+		return <>{children}</>;
+	}
 
 	const pathname = location.pathname;
+
+	// Allowlist: pages that must always be reachable during onboarding/billing
+	const allowPrefixes = [
+		"/dashboard/subscription-plans",
+		// common success/cancel patterns (cover both styles to avoid path drift)
+		"/dashboard/billing/success",
+		"/dashboard/billing/cancel",
+		// profile page itself
+		"/complete-profile",
+	];
 	const isAllowed = allowPrefixes.some((p) => pathname.startsWith(p));
 
-	// Guard logic (subscriber only):
-	// 1) If no active subscription, do nothing here (outer SubscriptionCheck will handle).
+	// If subscriber has NO active subscription, do nothing here.
+	// The outer SubscriptionCheck guard will force them to /dashboard/subscription-plans.
 	if (!hasActiveSubscription) {
 		return <>{children}</>;
 	}
 
-	// 2) Active sub but profile incomplete ⇒ force /complete-profile (unless already there / allowed).
+	// At this point: subscription is active ⇒ enforce profile completion.
 	if (!isProfileComplete && !isAllowed) {
 		const qs = searchParams.toString();
 		return <Navigate to={qs ? `/complete-profile?${qs}` : "/complete-profile"} replace />;
 	}
 
-	// 3) Optionally, if profile complete and user tries to open /complete-profile, send to dashboard root.
+	// If profile already complete but user opens /complete-profile, send them to dashboard
 	if (isProfileComplete && pathname.startsWith("/complete-profile")) {
 		return <Navigate to="/dashboard" replace />;
 	}
