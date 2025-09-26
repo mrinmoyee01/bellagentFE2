@@ -1,4 +1,4 @@
-import { type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useSelector } from "react-redux";
 import { useLocation, Navigate } from "react-router-dom";
 
@@ -22,8 +22,20 @@ export const ProfileCompletionCheck = ({ children }: { children: ReactNode }) =>
 	const isSubscriber = role === USER_ROLES.SUBSCRIBER;
 	const isProfileComplete = meUser?.hasProfile === true || (meUser as any)?.isProfileComplete === true;
 
-	// Only enforce profile completion for subscribers; subscription is already enforced by SubscriptionCheck.
-	if (isSubscriber && !isProfileComplete && !location.pathname.startsWith("/complete-profile")) {
+	// Allowlist for pages that must stay reachable even when profile is incomplete
+	const allowPrefix = useMemo(
+		() => [
+			"/dashboard/subscription-plans",
+			"/dashboard/billing/success",
+			"/dashboard/billing/cancel",
+			"/complete-profile",
+		],
+		[]
+	);
+	const isAllowedHere = allowPrefix.some((p) => location.pathname.startsWith(p));
+
+	// Subscription requirement is enforced by SubscriptionCheck;
+	if (isSubscriber && !isProfileComplete && !isAllowedHere) {
 		return <Navigate to="/complete-profile" replace />;
 	}
 

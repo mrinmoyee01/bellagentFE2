@@ -39,6 +39,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 	const hasActive = Boolean(subscriptionData?.subscription?.id);
 
 	// Allow only plans & billing status pages when there is NO active subscription
+	// IMPORTANT: Do NOT include /complete-profile here.
 	const allowList = new Set<string>([
 		"/dashboard/subscription-plans",
 		"/dashboard/billing/success",
@@ -149,13 +150,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 		const path = location.pathname;
 		const isAllowed = [...allowList].some((p) => path.startsWith(p));
 		if (!isAllowed) {
-			return (
-				<Navigate
-					to="/dashboard/subscription-plans"
-					replace
-					state={{ reason: "no_plan", reason2: "no_subscription" }}
-				/>
-			);
+			return <Navigate to="/dashboard/subscription-plans" replace state={{ reason: "no_plan" }} />;
 		}
 	}
 

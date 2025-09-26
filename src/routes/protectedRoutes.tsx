@@ -37,7 +37,6 @@ export const protectedRoutes: RouteObject[] = [
 				<SubscriptionCheck>
 					<ProfileCompletionCheck>
 						<DashboardMainOutlet />
-						{/* <UnifiedDashboardOutlet /> */}
 					</ProfileCompletionCheck>
 				</SubscriptionCheck>
 			</AuthMiddleware>
