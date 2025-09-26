@@ -125,7 +125,7 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 			if (
 				subscription?.subscription?.status === "trialing" &&
 				user?.role === "subscriber" &&
-				user?.hasProfile === false
+				user?.isQuestionnairesCompleted === false
 			) {
 				return {
 					error: {
@@ -148,7 +148,7 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 			if (
 				subscription?.subscription?.status === "trialing" &&
 				user?.role === "subscriber" &&
-				user?.hasProfile === false
+				user?.isQuestionnairesCompleted === false
 			) {
 				return {
 					error: {

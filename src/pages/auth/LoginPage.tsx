@@ -63,7 +63,7 @@ const LoginPage = () => {
 			}
 
 			// Check hasProfile and redirect accordingly (only subscribers need profile completion)
-			if (user?.hasProfile || user?.role !== "subscriber") {
+			if (user?.isQuestionnairesCompleted || user?.role !== "subscriber") {
 				// Build dashboard URL with stored parameters
 				const dashboardUrl = buildUrlWithStoredParams(pagePaths.dashboard.root);
 				navigate(dashboardUrl, { replace: true });

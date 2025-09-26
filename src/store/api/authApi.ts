@@ -126,25 +126,29 @@ export const authApi = apiSlice.injectEndpoints({
 			keepUnusedDataFor: 300, // 5 minutes in seconds
 			// transformResponse: (response: ApiResponse<iUser>) => response,
 			transformResponse: (res: ApiResponse<iUser>) => {
-				// Ensure success and normalize profile completeness in a single place
 				if (!res?.success || !res?.data) return res;
 				const user = res.data;
 				const p = user.profile;
+				// STRICT completeness: all 4 required fields must exist
 				const isProfileComplete =
 					Boolean(p?.aiTaskId) &&
 					Boolean(p?.industryId) &&
 					Boolean(p?.jobCategoryId) &&
 					Boolean(p?.jobRoleId);
 
-				// Backward compatibility: keep hasProfile but make it reflect full completeness
 				const normalized: iUser = {
 					...user,
-					hasProfile: isProfileComplete,
-					// Optional: expose the stricter flag for future-proofing
-					// (no breaking change; other parts can start reading isProfileComplete)
-					// @ts-expect-error extend at runtime
-					isProfileComplete: isProfileComplete,
+					// Force hasProfile to follow STRICT completeness (ignore backend's hasProfile)
+					isQuestionnairesCompleted: isProfileComplete,
+					// also expose a dedicated flag if other parts want it
+					// @ts-expect-error runtime extension
+					isProfileComplete,
 				};
+
+				console.log({
+					...res,
+					data: normalized,
+				});
 
 				return {
 					...res,

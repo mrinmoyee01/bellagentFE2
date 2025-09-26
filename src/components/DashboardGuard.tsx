@@ -59,7 +59,7 @@ export const DashboardGuard: React.FC<DashboardGuardProps> = ({ children }) => {
 				"/dashboard/billing/cancel",
 			]);
 			const isAllowed = [...allowList].some((p) => pathname.startsWith(p));
-			if (parsedUser?.role === "subscriber" && parsedUser?.hasProfile === false && !isAllowed) {
+			if (parsedUser?.role === "subscriber" && parsedUser?.isQuestionnairesCompleted === false && !isAllowed) {
 				const currentParams = searchParams.toString();
 				const completeProfileUrl = currentParams ? `/complete-profile?${currentParams}` : "/complete-profile";
 				return <Navigate to={completeProfileUrl} replace />;
@@ -77,7 +77,7 @@ export const DashboardGuard: React.FC<DashboardGuardProps> = ({ children }) => {
 	}
 
 	// If API is loading AND user doesn't have complete data, show loader
-	if (isLoading && user && user.role === "subscriber" && user.hasProfile === undefined) {
+	if (isLoading && user && user.role === "subscriber" && user.isQuestionnairesCompleted === undefined) {
 		return <SectionLazyLoader />;
 	}
 
@@ -90,7 +90,7 @@ export const DashboardGuard: React.FC<DashboardGuardProps> = ({ children }) => {
 			"/dashboard/billing/cancel",
 		]);
 		const isAllowed = [...allowList].some((p) => pathname.startsWith(p));
-		if (user.role === "subscriber" && user.hasProfile === false && !isAllowed) {
+		if (user.role === "subscriber" && user.isQuestionnairesCompleted === false && !isAllowed) {
 			const currentParams = searchParams.toString();
 			const completeProfileUrl = currentParams ? `/complete-profile?${currentParams}` : "/complete-profile";
 			return <Navigate to={completeProfileUrl} replace />;

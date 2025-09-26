@@ -19,8 +19,12 @@ export const ProfileCompletionCheck = ({ children }: { children: ReactNode }) =>
 	const role = (meUser?.role ?? userFromStore?.role) as string | undefined;
 
 	// Profile completeness (strict) – rely on /api/auth/me transform
+	const prof = meUser?.profile;
 	const isProfileComplete =
-		Boolean(meUser?.hasProfile) || Boolean(meUser?.isProfileComplete) || Boolean(meUser?.profile?.aiTaskId);
+		Boolean(prof?.aiTaskId) &&
+		Boolean(prof?.industryId) &&
+		Boolean(prof?.jobCategoryId) &&
+		Boolean(prof?.jobRoleId);
 
 	const isSubscriber = role === USER_ROLES.SUBSCRIBER;
 

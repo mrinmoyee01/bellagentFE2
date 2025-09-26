@@ -19,7 +19,7 @@ export default function CheckoutSuccessPage() {
 	} = useGetCurrentSubscriptionQuery();
 	const [subscriptionChecked, setSubscriptionChecked] = useState(false);
 	const { data: me } = useGetMeQuery();
-	const hasProfile = me?.data?.hasProfile === true;
+	const isQuestionnairesCompleted = me?.data?.isQuestionnairesCompleted === true;
 
 	useEffect(() => {
 		const checkSubscriptionStatus = async () => {
@@ -93,10 +93,10 @@ export default function CheckoutSuccessPage() {
 
 			<div className="mt-8">
 				<Link
-					to={hasProfile ? "/dashboard" : "/complete-profile"}
+					to={isQuestionnairesCompleted ? "/dashboard" : "/complete-profile"}
 					className="inline-flex items-center px-4 py-2 rounded-md bg-[#5FC859] text-white font-medium"
 				>
-					{hasProfile ? "Go to Dashboard" : "Complete your profile"}
+					{isQuestionnairesCompleted ? "Go to Dashboard" : "Complete your profile"}
 				</Link>
 				<Link
 					to="/complete-profile"
