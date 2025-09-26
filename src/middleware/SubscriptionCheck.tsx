@@ -154,6 +154,15 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 		}
 	}
 
+	if (!isLoading && !isError) {
+		const hasActive = Boolean(subscriptionData?.subscription?.id);
+		const currentPath = location.pathname;
+		const isAllowed = [...allowList].some((p) => currentPath.startsWith(p));
+		if (!hasActive && !isAllowed) {
+			return <Navigate to="/dashboard/subscription-plans" replace />;
+		}
+	}
+
 	// Note: This middleware only applies to subscribers
 	// Admins go directly to dashboard without subscription checks
 	return <>{children}</>;
