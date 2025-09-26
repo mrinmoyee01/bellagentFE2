@@ -27,12 +27,13 @@ import {
 } from "lucide-react";
 import { toast } from "react-toastify";
 import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 
 import SubscriptionPage from "./SubscriptionPage";
 
 import { useGetMeQuery, useUpdatePasswordMutation, useUpdateProfileMutation } from "@/store/api/authApi";
-import { apiSlice } from "@/store/slices/apiSlice";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
+import { performLogout } from "@/store/authHelpers";
 
 interface UserProfile {
 	sub?: string;
@@ -63,6 +64,7 @@ interface UserProfile {
 
 const MyProfilePage = () => {
 	const dispatch = useDispatch();
+	const navigate = useNavigate();
 	const { data: response, isLoading, error } = useGetMeQuery();
 	const [updatePassword, { isLoading: isUpdatingPassword }] = useUpdatePasswordMutation();
 	const [updateProfile, { isLoading: isUpdatingProfile }] = useUpdateProfileMutation();
@@ -290,15 +292,13 @@ const MyProfilePage = () => {
 			setShowChangePasswordModal(false);
 
 			// Invalidate /me API to refetch user data with RTK Query tags
-			dispatch(apiSlice.util.invalidateTags(["User"]));
-
-			toast.success("Password changed successfully!");
+			// dispatch(apiSlice.util.invalidateTags(["User"]));
+			await performLogout(dispatch, navigate);
+			// toast.success("Password changed successfully!");
 		} catch (error: any) {
 			// Handle API errors
-			if (error?.message) {
-				toast.error(`Error: ${error.message}`);
-			} else {
-				toast.error("Failed to change password. Please try again.");
+			if (error?.status === 401) {
+				toast.error(`Error: ${error.data.message}`);
 			}
 		}
 	};
@@ -1030,9 +1030,18 @@ const MyProfilePage = () => {
 										<input
 											type={passwordVisibility.currentPassword ? "text" : "password"}
 											value={passwordForm.currentPassword}
-											onChange={(e) =>
-												setPasswordForm({ ...passwordForm, currentPassword: e.target.value })
-											}
+											// onChange={(e) =>
+											// 	setPasswordForm({ ...passwordForm, currentPassword: e.target.value })
+											// }
+											onChange={(e) => {
+												const value = e.target.value;
+												setPasswordForm({ ...passwordForm, currentPassword: value });
+
+												setPasswordErrors((prev) => ({
+													...prev,
+													currentPassword: value ? "" : "Current password is required",
+												}));
+											}}
 											placeholder="Enter current password"
 											className={`w-full pl-10 pr-12 py-3 border rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none ${passwordErrors.currentPassword ? "border-red-500 dark:border-red-500" : "border-gray-300 dark:border-gray-600"}`}
 										/>
@@ -1063,9 +1072,18 @@ const MyProfilePage = () => {
 										<input
 											type={passwordVisibility.newPassword ? "text" : "password"}
 											value={passwordForm.newPassword}
-											onChange={(e) =>
-												setPasswordForm({ ...passwordForm, newPassword: e.target.value })
-											}
+											// onChange={(e) =>
+											// 	setPasswordForm({ ...passwordForm, newPassword: e.target.value })
+											// }
+											onChange={(e) => {
+												const value = e.target.value;
+												setPasswordForm({ ...passwordForm, newPassword: value });
+
+												setPasswordErrors((prev) => ({
+													...prev,
+													newPassword: validatePassword(value),
+												}));
+											}}
 											placeholder="Enter new password"
 											className={`w-full pl-10 pr-12 py-3 border rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none ${passwordErrors.newPassword ? "border-red-500 dark:border-red-500" : "border-gray-300 dark:border-gray-600"}`}
 										/>
@@ -1100,9 +1118,22 @@ const MyProfilePage = () => {
 										<input
 											type={passwordVisibility.confirmPassword ? "text" : "password"}
 											value={passwordForm.confirmPassword}
-											onChange={(e) =>
-												setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })
-											}
+											// onChange={(e) =>
+											// 	setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })
+											// }
+											onChange={(e) => {
+												const value = e.target.value;
+												setPasswordForm({ ...passwordForm, confirmPassword: value });
+
+												setPasswordErrors((prev) => ({
+													...prev,
+													confirmPassword: !value
+														? "Please confirm your new password"
+														: passwordForm.newPassword && passwordForm.newPassword !== value
+															? "Passwords do not match"
+															: "",
+												}));
+											}}
 											placeholder="Confirm new password"
 											className={`w-full pl-10 pr-12 py-3 border rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none ${passwordErrors.confirmPassword ? "border-red-500 dark:border-red-500" : "border-gray-300 dark:border-gray-600"}`}
 										/>
