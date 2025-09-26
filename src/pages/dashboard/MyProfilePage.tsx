@@ -282,7 +282,11 @@ const MyProfilePage = () => {
 		}
 
 		try {
-			await updatePassword({ password: passwordForm.newPassword }).unwrap();
+			await updatePassword({
+				currentPassword: passwordForm.currentPassword,
+				newPassword: passwordForm.newPassword,
+				confirmPassword: passwordForm.confirmPassword,
+			}).unwrap();
 			setShowChangePasswordModal(false);
 
 			// Invalidate /me API to refetch user data with RTK Query tags

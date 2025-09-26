@@ -1,8 +1,9 @@
-import { Dialog, DialogTitle, DialogContent } from "@mui/material";
+import { Dialog, DialogTitle, DialogContent, Tooltip, IconButton } from "@mui/material";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useMemo, useState, type FC } from "react";
+import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 import { getUserFriendlyName } from "@/helpers/utils";
@@ -139,7 +140,24 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 				},
 			}}
 		>
-			<DialogTitle>Create Knowledge Base</DialogTitle>
+			{/* <DialogTitle>Create Knowledge Base ===</DialogTitle> */}
+			<DialogTitle className="flex items-center justify-between">
+				<span>Create Knowledge Base</span>
+				<Tooltip title="Read Documentation">
+					<IconButton
+						edge="end"
+						aria-label="open documentation"
+						onClick={() =>
+							window.open(
+								"https://docs.google.com/document/d/1sk79kcSSQO1yB6-Xm4olGMFoVWtgY5RXe3utIPRtmtM/edit?tab=t.2nmcc9kfe1bx",
+								"_blank"
+							)
+						}
+					>
+						<DescriptionOutlinedIcon />
+					</IconButton>
+				</Tooltip>
+			</DialogTitle>
 			<DialogContent>
 				<form onSubmit={onFormSubmit} noValidate>
 					<div className="mb-4">
