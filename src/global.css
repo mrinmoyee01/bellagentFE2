@@ -997,6 +997,12 @@ html.light {
 		@apply text-black;
 	}
 }
+.MuiChip-root.MuiChip-filled.light-green {
+	@apply bg-[#E4FFE3] dark:bg-[#315030];
+	.MuiChip-label {
+		@apply text-[#067200] dark:text-[#35be2d];
+	}
+}
 .MuiChip-root.MuiChip-outlinedSuccess {
 	@apply border-[var(--success-500)] text-[var(--success-500)];
 }

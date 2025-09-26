@@ -17,6 +17,7 @@ import {
 	TablePagination,
 	Menu,
 } from "@mui/material";
+import Chip from "@mui/material/Chip";
 import { Search as SearchIcon } from "lucide-react";
 
 import { ConfirmationModal } from "@/components";
@@ -188,80 +189,87 @@ const AgentPerformancePage = () => {
 			{/* =======================
 			 *  Dynamic Summary Cards (Top KPI)
 			 *  ======================= */}
-			<div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-				{/* Loading skeletons */}
-				{isMetricsLoading &&
-					Array.from({ length: 3 }).map((_, i) => (
-						<div
-							key={`skeleton-${i}`}
-							className="rounded-2xl border border-violet-200/70 bg-white dark:bg-violet-950/20 p-4 shadow-sm animate-pulse"
-						>
-							<div className="h-5 w-2/3 bg-gray-200 dark:bg-gray-700 rounded mb-4" />
-							<div className="space-y-3">
-								<div className="h-4 w-full bg-gray-200 dark:bg-gray-700 rounded" />
-								<div className="h-4 w-5/6 bg-gray-200 dark:bg-gray-700 rounded" />
-								<div className="h-4 w-2/3 bg-gray-200 dark:bg-gray-700 rounded" />
+			<div className="mt-8">
+				<div className="flex flex-wrap -m-2 lg:-m-4">
+					{/* Loading skeletons */}
+					{isMetricsLoading &&
+						Array.from({ length: 3 }).map((_, i) => (
+							<div className="flex flex-col w-full sm:w-1/2 xl:w-1/3 p-2 lg:p-4" key={`skeleton-${i}`}>
+								<div className="rounded-2xl border border-violet-200/70 bg-white dark:bg-violet-950/20 p-4 shadow-sm animate-pulse">
+									<div className="h-5 w-2/3 bg-gray-200 dark:bg-gray-700 rounded mb-4" />
+									<div className="space-y-3">
+										<div className="h-4 w-full bg-gray-200 dark:bg-gray-700 rounded" />
+										<div className="h-4 w-5/6 bg-gray-200 dark:bg-gray-700 rounded" />
+										<div className="h-4 w-2/3 bg-gray-200 dark:bg-gray-700 rounded" />
+									</div>
+								</div>
 							</div>
+						))}
+
+					{/* Error state */}
+					{isMetricsError && !isMetricsLoading && (
+						<div className="col-span-full rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 p-4 text-sm text-red-700 dark:text-red-300">
+							Failed to load metrics. Please try again.
 						</div>
-					))}
+					)}
 
-				{/* Error state */}
-				{isMetricsError && !isMetricsLoading && (
-					<div className="col-span-full rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 p-4 text-sm text-red-700 dark:text-red-300">
-						Failed to load metrics. Please try again.
-					</div>
-				)}
+					{/* Empty state */}
+					{!isMetricsLoading && !isMetricsError && allTemplateMetrics.length === 0 && (
+						<div className="col-span-full rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-transparent p-6 text-center">
+							<p className="text-gray-600 dark:text-gray-300 text-sm">No metrics available yet.</p>
+						</div>
+					)}
 
-				{/* Empty state */}
-				{!isMetricsLoading && !isMetricsError && allTemplateMetrics.length === 0 && (
-					<div className="col-span-full rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-transparent p-6 text-center">
-						<p className="text-gray-600 dark:text-gray-300 text-sm">No metrics available yet.</p>
-					</div>
-				)}
-
-				{/* Data cards */}
-				{!isMetricsLoading &&
-					!isMetricsError &&
-					allTemplateMetrics.map((tpl) => (
-						<div
-							key={tpl.id}
-							className="rounded-2xl border border-violet-200/70 bg-white dark:bg-violet-950/20 p-4 shadow-sm"
-						>
-							<div className="flex items-start justify-between">
-								<div>
-									<h3 className="text-gray-900 dark:text-white font-semibold">{tpl.name}</h3>
+					{/* Data cards */}
+					{!isMetricsLoading &&
+						!isMetricsError &&
+						allTemplateMetrics.map((tpl) => (
+							<div className="flex flex-col w-full sm:w-1/2 xl:w-1/3 p-2 lg:p-4" key={tpl.id}>
+								<div className="flex flex-col bg-[#F1EDFF] border border-[#BAA3FF] dark:bg-[#2c2544] dark:border-gray-500 rounded-[10px] p-3 lg:p-5.5 h-full">
+									<div className="flex items-start gap-3">
+										<h3 className="text-gray-900 dark:text-white text-[18px] leading-[28px] font-semibold w-full flex-1 pr-3 [word-break:break-word]">
+											{tpl.name}
+										</h3>
+										<Chip label="Active" className="light-green ml-auto" />
+										<span className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-white hover:dark:bg-gray-600">
+											<img alt="" className="w-5" src="/images/icons/dots-vertical.svg" />
+										</span>
+									</div>
 									{tpl.description && (
-										<p className="text-xs text-gray-600 dark:text-gray-300 mt-1">
+										<p className="block text-[13px] leading-[17px] text-gray-600 dark:text-gray-300 font-medium mt-3">
 											{tpl.description}
 										</p>
 									)}
+
+									<div className="mt-4 space-y-3 text-sm">
+										{Object.entries(tpl.metrics || {}).map(([key, val]) => (
+											<div
+												key={key}
+												className="flex items-center justify-between border-b-1 border-b-[#B8B8B8] m-0 py-2.5"
+											>
+												<span className="text-sm leading-[18px] text-gray-600 dark:text-gray-300 font-medium">
+													{humanizeMetricKey(key)}
+												</span>
+												<span className="text-sm leading-[18px] text-black dark:text-white font-bold">
+													{Number(val) || 0}
+												</span>
+											</div>
+										))}
+									</div>
+
+									<div className="flex flex-wrap items-center gap-2 mt-auto pt-8">
+										<button
+											type="button"
+											onClick={() => navigate(pagePaths.aiAgent.list)}
+											className="w-full flex-1 py-1 px-3 min-h-9 bg-white dark:bg-[#4e456c] text-sm text-brand-600 dark:text-white hover:bg-[var(--brand-500)] hover:text-white rounded-full transition-all duration-500 cursor-pointer outline-none"
+										>
+											View Agents
+										</button>
+									</div>
 								</div>
 							</div>
-
-							<div className="mt-4 space-y-3 text-sm">
-								{Object.entries(tpl.metrics || {}).map(([key, val]) => (
-									<div key={key} className="flex items-center justify-between">
-										<span className="text-gray-600 dark:text-gray-300">
-											{humanizeMetricKey(key)}
-										</span>
-										<span className="font-semibold text-gray-900 dark:text-white">
-											{Number(val) || 0}
-										</span>
-									</div>
-								))}
-							</div>
-
-							<div className="mt-5">
-								<button
-									type="button"
-									onClick={() => navigate(pagePaths.aiAgent.list)}
-									className="w-full md:w-auto px-4 py-2 text-violet-700 dark:text-violet-300 font-medium rounded-lg bg-white hover:bg-violet-100 dark:bg-transparent dark:hover:bg-violet-900/30 border border-violet-200/70 dark:border-violet-800 transition"
-								>
-									View Agents
-								</button>
-							</div>
-						</div>
-					))}
+						))}
+				</div>
 			</div>
 
 			<div className="pt-8">
