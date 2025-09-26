@@ -661,6 +661,24 @@ export default function CompleteProfileWizard() {
 	//     }
 	// }, [entitlementsResponse]);
 
+	if (!isLoading && meData?.success && meData.data) {
+		const prof = meData.data.profile;
+		const isProfileComplete =
+			Boolean(prof?.aiTaskId) &&
+			Boolean(prof?.industryId) &&
+			Boolean(prof?.jobCategoryId) &&
+			Boolean(prof?.jobRoleId);
+
+		if (isProfileComplete) {
+			const currentParams = searchParams.toString();
+			const dashboardUrl = currentParams
+				? `${pagePaths.dashboard.root}?${currentParams}`
+				: pagePaths.dashboard.root;
+			navigate(dashboardUrl, { replace: true });
+			return;
+		}
+	}
+
 	const handleStartTrial = async () => {
 		try {
 			const payload = {
@@ -696,8 +714,6 @@ export default function CompleteProfileWizard() {
 	// The checkout/resolve API should not be called on the /complete-profile page
 
 	const [updateStepQuestions] = useUpdateStepQuestionsMutation();
-
-	// Call me API to get latest user info and check hasProfile
 
 	const methods = useForm<ProfileForm>({
 		resolver: zodResolver(profileSchema),

@@ -125,17 +125,6 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 		isOnBillingPage,
 	]);
 
-	// Debug logging for loading states
-	useEffect(() => {}, [
-		isMeLoading,
-		shouldFetchSubscription,
-		isLoading,
-		isError,
-		subscriptionData,
-		user,
-		location.pathname,
-	]);
-
 	// Show loader while checking user data first, then subscription for subscribers
 	if (isMeLoading) {
 		return <PageLoader />;
