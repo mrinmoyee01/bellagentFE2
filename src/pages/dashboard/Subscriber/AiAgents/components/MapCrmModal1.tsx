@@ -59,6 +59,19 @@ const salesforceSchema = z.object({
 		.max(255, "Max length is 255"),
 });
 
+// Zod schema for Pipedrive custom field creation (same shape as HubSpot UI)
+const pipedriveSchema = z.object({
+	name: z.string().nonempty("Key is required"),
+	label: z.string().nonempty("Label is required"),
+	type: z.enum(["string", "number", "boolean"], {
+		errorMap: () => ({ message: "Type is required" }),
+	}),
+	fieldType: z.enum(["text", "number", "boolean"], {
+		errorMap: () => ({ message: "Field type is required" }),
+	}),
+	description: z.string().optional(), // optional; not sent to API payload
+});
+
 // Utility function to slugify text
 const slugify = (text: string): string => {
 	return text
@@ -72,7 +85,7 @@ const slugify = (text: string): string => {
 type HubspotFormValues = z.infer<typeof hubspotSchema>;
 type ZohoFormValues = z.infer<typeof zohoSchema>;
 type SalesForceFormValues = z.infer<typeof salesforceSchema>;
-
+type PipedriveFormValues = z.infer<typeof pipedriveSchema>;
 interface CrmFieldDef {
 	type: "string" | "number" | "boolean" | string;
 	title?: string;
@@ -117,9 +130,18 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 	const isHubspot = selectedCRM === "hubspot";
 	const isZoho = selectedCRM === "zoho-crm";
 	const isSalesforce = selectedCRM === "salesforce";
+	const isPipedrive = selectedCRM === "pipedrive";
 
 	// choose the appropriate schema based on CRM
-	const schema = isHubspot ? hubspotSchema : isZoho ? zohoSchema : isSalesforce ? salesforceSchema : hubspotSchema;
+	const schema = isHubspot
+		? hubspotSchema
+		: isZoho
+			? zohoSchema
+			: isSalesforce
+				? salesforceSchema
+				: isPipedrive
+					? pipedriveSchema
+					: hubspotSchema;
 	const {
 		register,
 		handleSubmit,
@@ -127,12 +149,12 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 		reset,
 		setValue,
 		watch,
-	} = useForm<HubspotFormValues & ZohoFormValues & SalesForceFormValues>({
+	} = useForm<HubspotFormValues & ZohoFormValues & SalesForceFormValues & PipedriveFormValues>({
 		resolver: zodResolver(schema as any),
 		defaultValues: {
 			type: "string" as any,
 			// fieldType: (isHubspot || isSalesforce ? "text" : "string") as any,
-			fieldType: (isHubspot ? "text" : "string") as any,
+			fieldType: (isHubspot || isPipedrive ? "text" : "string") as any,
 			data_type: "text" as any,
 			length: 50,
 		},
@@ -143,11 +165,11 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 	const fieldLabelValue = watch("field_label");
 
 	useEffect(() => {
-		if (labelValue && (isHubspot || isSalesforce)) {
+		if (labelValue && (isHubspot || isSalesforce || isPipedrive)) {
 			const slugifiedKey = slugify(labelValue);
 			setValue("name", slugifiedKey);
 		}
-	}, [labelValue, isHubspot, isSalesforce, setValue]);
+	}, [labelValue, isHubspot, isSalesforce, isPipedrive, setValue]);
 
 	useEffect(() => {
 		if (fieldLabelValue && isZoho) {
@@ -232,6 +254,16 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 					groupName,
 					fieldType: formData.fieldType,
 					description: formData.description || "",
+				};
+			} else if (isPipedrive) {
+				const groupName = selectionType === "Business Profile" ? "companyinformation" : "contactinformation";
+				body = {
+					name: formData.name,
+					label: formData.label,
+					type: formData.type, // "string" (for text)
+					fieldType: formData.fieldType, // "text"
+					groupName,
+					hidden: false,
 				};
 			} else if (isZoho) {
 				// Zoho expects fields array
@@ -329,7 +361,7 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 					</div>
 				) : (
 					<>
-						{(isHubspot || isZoho || isSalesforce) && (
+						{(isHubspot || isZoho || isSalesforce || isPipedrive) && (
 							<>
 								<div className="flex justify-end mb-4">
 									<button
@@ -345,7 +377,7 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 									<div className="mb-6 p-4 border border-gray-300 dark:border-[#BABABA] rounded-md">
 										<h3 className="text-lg font-semibold mb-4">Add Option</h3>
 										<form onSubmit={handleSubmit(handleAddOption)} className="space-y-4">
-											{isHubspot && (
+											{(isHubspot || isPipedrive) && (
 												<>
 													{/* HubSpot fields */}
 													<div>
