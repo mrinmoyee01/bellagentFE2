@@ -6,11 +6,6 @@ import SectionLazyLoader from "@/components/SectionLazyLoader";
 import { PERMISSION_SLUGS, usePermissions } from "@/hooks/usePermissions";
 import { pagePaths } from "@/configs/pagePaths";
 
-/* 
-1) subscriber & no active sub ⇒ /dashboard/subscription-plans
-2) subscriber & profile incomplete ⇒ /complete-profile 
-*/
-
 export const SmartRedirect: React.FC = () => {
 	const [searchParams] = useSearchParams();
 	const { hasPermission } = usePermissions();
