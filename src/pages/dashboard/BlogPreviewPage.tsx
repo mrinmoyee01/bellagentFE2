@@ -140,9 +140,15 @@ const BlogPreviewPage = () => {
 									"& p": {
 										marginBottom: "1em",
 									},
-									"& ul, & ol": {
+									"& ul": {
 										marginLeft: "1.5em",
 										marginBottom: "1em",
+										listStyleType: "disc", // ✅ bullets
+									},
+									"& ol": {
+										marginLeft: "1.5em",
+										marginBottom: "1em",
+										listStyleType: "decimal", // ✅ numbers
 									},
 									"& blockquote": {
 										borderLeft: "4px solid var(--brand-500)",
