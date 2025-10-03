@@ -268,7 +268,7 @@ const FAQPage = () => {
 								</div>
 								{openIndex === idx && (
 									<div
-										className="flex flex-col text-gray-600 dark:text-gray-200 text-[15px] leading-[24px] font-normal pt-2 pb-4"
+										className="flex flex-col text-gray-600 dark:text-gray-200 text-[15px] leading-[24px] font-normal pt-2 pb-4 [&_ul]:list-disc [&_ul]:ml-5 [&_ol]:list-decimal [&_ol]:ml-5 [&_li]:my-1"
 										dangerouslySetInnerHTML={{ __html: faq.answer }}
 									/>
 								)}

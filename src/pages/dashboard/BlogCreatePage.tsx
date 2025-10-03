@@ -71,31 +71,87 @@ const BlogCreatePage = () => {
 		}
 	}, [blogPermissions.canCreate, blogPermissions.canEdit, navigate, isEditMode]);
 
+	// Single field validate (real-time)
+	const validateField = (field: keyof BlogFormData, value: any) => {
+		let errorMsg = "";
+
+		if (field === "title" && !String(value).trim()) {
+			errorMsg = "Title is required";
+		}
+		if (field === "description" && (!String(value).trim() || value === "<br>" || value === "<p><br></p>")) {
+			errorMsg = "Blog Content is required";
+		}
+		if (field === "authorName" && !String(value).trim()) {
+			errorMsg = "Author name is required";
+		}
+		if (field === "category" && !String(value).trim()) {
+			errorMsg = "Category is required";
+		}
+		// if (field === "images" && (!value[1] || !value[1].trim())) {
+		// 	setValidationErrors((prev) => ({ ...prev, thumbnailImage: "Thumbnail image is required" }));
+		// 	return false;
+		// }
+
+		if (field === "images") {
+			if (!value[1] || !value[1].trim()) {
+				setValidationErrors((prev) => ({ ...prev, thumbnailImage: "Thumbnail image is required" }));
+				return false;
+			} else {
+				// Clear thumbnailImage error if valid
+				setValidationErrors((prev) => {
+					// eslint-disable-next-line @typescript-eslint/no-unused-vars
+					const { thumbnailImage, ...rest } = prev;
+					return rest;
+				});
+				return true;
+			}
+		}
+
+		setValidationErrors((prev) => ({ ...prev, [field]: errorMsg }));
+		return errorMsg === "";
+	};
+
+	// Input change handler
+	const handleFieldChange = (field: keyof BlogFormData, value: any) => {
+		setFormData((prev) => ({ ...prev, [field]: value }));
+		validateField(field, value);
+	};
+
+	// const validateForm = () => {
+	// 	const errors: Record<string, string> = {};
+
+	// 	if (!formData.title.trim()) {
+	// 		errors.title = "Title is required";
+	// 	}
+
+	// 	if (!formData.description.trim() || formData.description === "<br>" || formData.description === "<p><br></p>") {
+	// 		errors.description = "Description is required";
+	// 	}
+
+	// 	if (!formData.authorName.trim()) {
+	// 		errors.authorName = "Author name is required";
+	// 	}
+
+	// 	if (!formData.category.trim()) {
+	// 		errors.category = "Category is required";
+	// 	}
+
+	// 	if (!formData.images[1] || !formData.images[1].trim()) {
+	// 		errors.thumbnailImage = "Thumbnail image is required";
+	// 	}
+
+	// 	setValidationErrors(errors);
+	// 	return Object.keys(errors).length === 0;
+	// };
+
+	// Full form validate
 	const validateForm = () => {
-		const errors: Record<string, string> = {};
-
-		if (!formData.title.trim()) {
-			errors.title = "Title is required";
-		}
-
-		if (!formData.description.trim() || formData.description === "<br>" || formData.description === "<p><br></p>") {
-			errors.description = "Description is required";
-		}
-
-		if (!formData.authorName.trim()) {
-			errors.authorName = "Author name is required";
-		}
-
-		if (!formData.category.trim()) {
-			errors.category = "Category is required";
-		}
-
-		if (!formData.images[1] || !formData.images[1].trim()) {
-			errors.thumbnailImage = "Thumbnail image is required";
-		}
-
-		setValidationErrors(errors);
-		return Object.keys(errors).length === 0;
+		let valid = true;
+		(Object.keys(formData) as (keyof BlogFormData)[]).forEach((field) => {
+			const ok = validateField(field, formData[field]);
+			if (!ok) valid = false;
+		});
+		return valid;
 	};
 
 	const handleSubmit = async () => {
@@ -252,7 +308,8 @@ const BlogCreatePage = () => {
 										type="text"
 										placeholder="Enter an engaging title for your blog..."
 										value={formData.title}
-										onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+										// onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+										onChange={(e) => handleFieldChange("title", e.target.value)}
 										className={`w-full h-11 px-4 py-2 border rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${validationErrors.title ? "border-red-500" : "border-gray-300 dark:border-[#BABABA]"}`}
 									/>
 									{validationErrors.title && (
@@ -273,7 +330,8 @@ const BlogCreatePage = () => {
 								</div>
 								<RichTextEditor
 									value={formData.description}
-									onChange={(value) => setFormData({ ...formData, description: value })}
+									// onChange={(value) => setFormData({ ...formData, description: value })}
+									onChange={(value) => handleFieldChange("description", value)}
 									placeholder="Write your blog content here... Use the toolbar above to format your text."
 									minHeight={400}
 								/>
@@ -301,7 +359,8 @@ const BlogCreatePage = () => {
 											id="author"
 											type="text"
 											value={formData.authorName}
-											onChange={(e) => setFormData({ ...formData, authorName: e.target.value })}
+											// onChange={(e) => setFormData({ ...formData, authorName: e.target.value })}
+											onChange={(e) => handleFieldChange("authorName", e.target.value)}
 											className={`w-full h-11 px-4 py-2 border rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${validationErrors.authorName ? "border-red-500" : "border-gray-300 dark:border-[#BABABA]"}`}
 										/>
 										{validationErrors.authorName && (
@@ -320,7 +379,8 @@ const BlogCreatePage = () => {
 											type="text"
 											placeholder="Enter category (e.g., Frontend, Backend, DevOps...)"
 											value={formData.category}
-											onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+											// onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+											onChange={(e) => handleFieldChange("category", e.target.value)}
 											className={`w-full h-11 px-4 py-2 border rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${validationErrors.category ? "border-red-500" : "border-gray-300 dark:border-[#BABABA]"}`}
 										/>
 										{validationErrors.category && (
@@ -391,12 +451,19 @@ const BlogCreatePage = () => {
 									<ImageUploader
 										label="Thumbnail Image *"
 										value={formData.images[1]}
-										onChange={(url) =>
-											setFormData({
-												...formData,
-												images: [formData.images[0], url],
-											})
-										}
+										// onChange={(url) =>
+										// 	setFormData({
+										// 		...formData,
+										// 		images: [formData.images[0], url],
+										// 	})
+										// }
+										onChange={(url: any, errorMsg: any) => {
+											if (errorMsg) {
+												setValidationErrors((prev) => ({ ...prev, thumbnailImage: errorMsg }));
+											} else {
+												handleFieldChange("images", [formData.images[0], url]);
+											}
+										}}
 										helperText="Image for the blog card thumbnail (required - recommended: 400x300px)"
 										maxSizeMB={5}
 										acceptedFormats={["image/jpeg", "image/jpg", "image/png", "image/webp"]}

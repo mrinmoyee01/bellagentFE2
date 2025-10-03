@@ -128,6 +128,13 @@ const BlogPage = () => {
 		return html.replace(/<[^>]*>/g, "");
 	};
 
+	const decodeHtmlEntities = (html: string): string => {
+		if (typeof window === "undefined") return html; // SSR safe
+		const parser = new DOMParser();
+		const decoded = parser.parseFromString(html, "text/html");
+		return decoded.documentElement.textContent || "";
+	};
+
 	return (
 		<>
 			<div className="flex flex-wrap gap-3 items-center pb-4">
@@ -320,7 +327,7 @@ const BlogPage = () => {
 										{blog.title}
 									</h3>
 									<p className="text-gray-600 dark:text-gray-300 text-[16px] leading-[24px] mt-1 line-clamp-2">
-										{stripHtml(blog.description)}
+										{decodeHtmlEntities(stripHtml(blog.description))}
 									</p>
 								</div>
 							</div>
