@@ -39,8 +39,6 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 	});
 	const hasActive = Boolean(subscriptionData?.subscription?.id);
 
-	console.log({ subscriptionData, meData, user });
-
 	// Allow only plans & billing status pages when there is NO active subscription
 	// IMPORTANT: Do NOT include /complete-profile here.
 	const allowList = new Set<string>(["/billing/success", "/billing/cancel", "/onboarding-plans"]);

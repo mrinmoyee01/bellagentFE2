@@ -145,11 +145,6 @@ export const authApi = apiSlice.injectEndpoints({
 					isProfileComplete,
 				};
 
-				console.log({
-					...res,
-					data: normalized,
-				});
-
 				return {
 					...res,
 					data: normalized,
