@@ -144,7 +144,7 @@ export const aiAgentApi = apiSlice.injectEndpoints({
 			transformResponse: (res: ApiResponse<null>) => {
 				if (!res.success) throw new Error(res.message);
 			},
-			invalidatesTags: (_res, _err, id) => [{ type: "AiAgent" as const, id }],
+			invalidatesTags: (_res, _err, id) => [{ type: "AiAgent" as const, id }, "AiAgent"],
 		}),
 
 		publishAiAgent: builder.mutation<{ id: string; isPublished: boolean }, string>({
