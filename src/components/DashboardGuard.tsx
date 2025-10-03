@@ -53,11 +53,7 @@ export const DashboardGuard: React.FC<DashboardGuardProps> = ({ children }) => {
 			const parsedUser = JSON.parse(storedUser);
 			// Apply the same logic using stored user data
 			const pathname = window.location.pathname || "";
-			const allowList = new Set<string>([
-				"/dashboard/subscription-plans",
-				"/dashboard/billing/success",
-				"/dashboard/billing/cancel",
-			]);
+			const allowList = new Set<string>(["/dashboard/subscription-plans", "/billing/success", "/billing/cancel"]);
 			const isAllowed = [...allowList].some((p) => pathname.startsWith(p));
 			if (parsedUser?.role === "subscriber" && parsedUser?.isQuestionnairesCompleted === false && !isAllowed) {
 				const currentParams = searchParams.toString();
@@ -84,11 +80,7 @@ export const DashboardGuard: React.FC<DashboardGuardProps> = ({ children }) => {
 	if (user) {
 		// BLOCK dashboard access for subscribers with incomplete profiles
 		const pathname = window.location.pathname || "";
-		const allowList = new Set<string>([
-			"/dashboard/subscription-plans",
-			"/dashboard/billing/success",
-			"/dashboard/billing/cancel",
-		]);
+		const allowList = new Set<string>(["/dashboard/subscription-plans", "/billing/success", "/billing/cancel"]);
 		const isAllowed = [...allowList].some((p) => pathname.startsWith(p));
 		if (user.role === "subscriber" && user.isQuestionnairesCompleted === false && !isAllowed) {
 			const currentParams = searchParams.toString();

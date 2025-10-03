@@ -23,8 +23,8 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 
 	// Check if we're on billing success/cancel pages to avoid loops
 	const isOnBillingPage =
-		window.location.pathname.startsWith("/dashboard/billing/success") ||
-		window.location.pathname.startsWith("/dashboard/billing/cancel");
+		window.location.pathname.startsWith("/billing/success") ||
+		window.location.pathname.startsWith("/billing/cancel");
 
 	// Only call subscription API for subscribers AND only after useGetMeQuery succeeds
 	const shouldFetchSubscription = !isMeLoading && !isMeError && meData && user?.role === USER_ROLES.SUBSCRIBER;
@@ -40,11 +40,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 
 	// Allow only plans & billing status pages when there is NO active subscription
 	// IMPORTANT: Do NOT include /complete-profile here.
-	const allowList = new Set<string>([
-		"/dashboard/subscription-plans",
-		"/dashboard/billing/success",
-		"/dashboard/billing/cancel",
-	]);
+	const allowList = new Set<string>(["/dashboard/subscription-plans", "/billing/success", "/billing/cancel"]);
 
 	// Handle subscription check and call checkout API if subscription is null
 	useEffect(() => {

@@ -50,8 +50,8 @@ export const ProfileCompletionCheck = ({ children }: { children: ReactNode }) =>
 	const allowPrefixes = [
 		"/dashboard/subscription-plans",
 		// common success/cancel patterns (cover both styles to avoid path drift)
-		"/dashboard/billing/success",
-		"/dashboard/billing/cancel",
+		"/billing/success",
+		"/billing/cancel",
 		// profile page itself
 		"/complete-profile",
 	];
