@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { Link } from "react-router-dom";
-import { useGetMeQuery } from "@/store/api/authApi";
 
+import { useGetMeQuery } from "@/store/api/authApi";
 import { subscriptionApi, useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";
 // COMMENTED: subscription/usage API temporarily disabled
 // import { subscriptionApi, useGetUsageQuery, useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";

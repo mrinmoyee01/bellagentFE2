@@ -3,6 +3,7 @@ import { FormProvider, useForm, useFormContext, type SubmitHandler } from "react
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState, useEffect } from "react";
+import { useSelector } from "react-redux";
 
 import TrialPopup from "./AiAgents/components/TrialPopup";
 import PaymentSuccessPopup from "./AiAgents/components/PaymentSuccessPopup";
@@ -20,7 +21,6 @@ import { pagePaths } from "@/configs/pagePaths";
 import { getDashboardUrl } from "@/configs/env";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
-import { useSelector } from "react-redux";
 import type { RootState } from "@/store/store";
 
 // import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";

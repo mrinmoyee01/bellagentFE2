@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
+import { useSelector } from "react-redux";
 
 import { clearStoredIntentParams } from "@/utils/intentIdStorage";
-import { useSelector } from "react-redux";
 import type { RootState } from "@/store/store";
 
 export default function CheckoutCancelPage() {

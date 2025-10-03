@@ -1,4 +1,5 @@
 import { createSlice, type PayloadAction, createAction } from "@reduxjs/toolkit";
+
 import type { CurrentSubscriptionResponse } from "@/store/api/subscriptionApi";
 import type { iUser } from "@/types/authTypes";
 
