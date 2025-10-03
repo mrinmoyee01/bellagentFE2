@@ -155,17 +155,17 @@ export const authApi = apiSlice.injectEndpoints({
 				try {
 					const { data } = await queryFulfilled;
 					const state: any = getState();
-					const currentToken = state?.auth?.token ?? null;
+					// Prefer redux token; if missing (e.g., after hard refresh) fall back to localStorage.
+					const currentToken =
+						state?.auth?.token ??
+						(typeof window !== "undefined" ? localStorage.getItem("bellagent_token") : null);
 					const currentSubscription = state?.auth?.subscription ?? null;
 					if (data?.data) {
 						const { setUser } = await import("@/store/slices/authSlice");
-						dispatch(
-							setUser({
-								user: data.data,
-								token: currentToken,
-								subscription: currentSubscription,
-							})
-						);
+
+						const payload: any = { user: data.data, subscription: currentSubscription };
+						if (currentToken) payload.token = currentToken;
+						dispatch(setUser(payload));
 						// keep localStorage in sync with latest user
 						try {
 							localStorage.setItem("bellagent_user", JSON.stringify(data.data));
@@ -213,7 +213,9 @@ export const authApi = apiSlice.injectEndpoints({
 					const { data } = await queryFulfilled;
 					// Update the user in Redux state
 					const currentState = (dispatch as any).getState?.();
-					const currentToken = currentState?.auth?.token;
+					const currentToken =
+						currentState?.auth?.token ??
+						(typeof window !== "undefined" ? localStorage.getItem("bellagent_token") : null);
 					// const currentRefreshToken = currentState?.auth?.refreshToken;
 
 					if (currentToken) {

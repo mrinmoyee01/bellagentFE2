@@ -467,15 +467,13 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 					const { data } = await queryFulfilled;
 					const state: any = getState();
 					const currentUser = state?.auth?.user ?? null;
-					const currentToken = state?.auth?.token ?? null;
+					const currentToken =
+						state?.auth?.token ??
+						(typeof window !== "undefined" ? localStorage.getItem("bellagent_token") : null);
 					const { setUser } = await import("@/store/slices/authSlice");
-					dispatch(
-						setUser({
-							user: currentUser,
-							token: currentToken,
-							subscription: data?.subscription ?? null,
-						})
-					);
+					const payload: any = { user: currentUser, subscription: data?.subscription ?? null };
+					if (currentToken) payload.token = currentToken;
+					dispatch(setUser(payload));
 				} catch {
 					// noop
 				}
