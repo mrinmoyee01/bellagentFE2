@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Avatar, CircularProgress } from "@mui/material";
+import { CircularProgress } from "@mui/material";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -29,8 +29,6 @@ import {
 	useGetSelectedTemplatesQuery,
 	useCheckoutIntentMutation,
 	useCheckoutResolveMutation,
-	// Removed AgentContinuityPayload since we're not using add-ons during upgrades
-	// type AgentContinuityPayload,
 } from "@/store/api/subscriptionApi";
 import { useDeleteAccountMutation, useGetMeQuery } from "@/store/api/authApi";
 import { performLogout } from "@/store/authHelpers";
@@ -45,15 +43,6 @@ import {
 	getDashboardBillingCancelUrl,
 } from "@/configs/env";
 // import { Table } from "lucide-react";
-
-// type Plan = {
-// 	key: string;
-// 	name: string;
-// 	subtitle?: string | null;
-// 	trialFirstForFirstTime: boolean;
-// 	defaultTemplateLimit?: number | null;
-// 	// ... other fields from your response
-// };
 
 interface AddonSelection {
 	selected: boolean;
@@ -87,7 +76,6 @@ const onBoardingPlans = () => {
 
 	// Invoice History modal states
 	const [invoiceHistoryModalOpen, setInvoiceHistoryModalOpen] = React.useState(false);
-	const handleOpenInvoiceHistoryModal = () => setInvoiceHistoryModalOpen(true);
 	const handleCloseInvoiceHistoryModal = () => setInvoiceHistoryModalOpen(false);
 
 	const [upcomingModalOpen, setUpcomingModalOpen] = React.useState(false);
@@ -286,40 +274,6 @@ const onBoardingPlans = () => {
 		});
 	};
 
-	/* const handleSelectPlan = (p: Plan) => {
-		setUserSelectedPlan(p);
-		if (p.trialFirstForFirstTime) {
-			// Show "Enjoy 7 days trial..." message
-			setShowTrialConfirm(true);
-		} else {
-			// go to template selection directly
-			openTemplatePicker();
-		}
-	}; */
-
-	/* const openTemplatePicker = () => {
-		// your existing modal/page for templates
-		// Ensure user can select up to `templatesLimit` templates
-	}; */
-
-	/* const onConfirmTrial = () => {
-		setShowTrialConfirm(false);
-		openTemplatePicker();
-	}; */
-
-	/* const onProceedToCheckout = async () => {
-		if (!userSelectedPlan) return;
-		// If you need to attach the chosen template ids, include them in your backend request model (if supported).
-		const res = await checkoutPlan({
-			planKey: userSelectedPlan.key,
-			cadence: "monthly", // or control with your UI
-			successUrl: getDashboardBillingSuccessUrl(),
-			cancelUrl: getDashboardBillingCancelUrl(),
-		}).unwrap();
-
-		window.location.href = res.url; // send to Stripe checkout
-	}; */
-
 	// Determine if plan change is upgrade or downgrade
 	const getPlanChangeType = React.useCallback(
 		(currentPlan: any, targetPlan: any): "upgrade" | "downgrade" | "same" | "reactivate" => {
@@ -352,18 +306,6 @@ const onBoardingPlans = () => {
 		},
 		[plansCatalog]
 	);
-
-	const getInitials = (fullName: string) => {
-		if (!fullName) return "";
-		const names = fullName.split(" ").filter((_n, i) => i < 2);
-		return names.map((name) => name.charAt(0).toUpperCase()).join("");
-	};
-
-	// Helper function to get current plan details (available for future use)
-	// const getCurrentPlanDetails = () => {
-	//     if (!currentSubscription?.subscription || !plansCatalog) return null;
-	//     return plansCatalog.find(plan => plan.key === currentSubscription?.subscription?.planKey);
-	// };
 
 	// Check if addon is already purchased
 	const isAddonPurchased = (addonKey: string): boolean => {
@@ -668,12 +610,6 @@ const onBoardingPlans = () => {
 							setTemplateStates(allTemplateStates);
 						}
 
-						// Skip template modal for unlimited template plans, go directly to confirmation
-						// Skip add-ons during upgrade/downgrade - they should be managed separately
-						// setIsTrialFlow(targetPlan?.trialFirstForFirstTime || false);
-						// setUpgradeFlowStep("addons");
-						// setAddonsModalOpen(true);
-
 						// Show final confirmation directly
 						const planName = targetPlan?.name || targetPlanKey;
 						showConfirmModal({
@@ -785,11 +721,6 @@ const onBoardingPlans = () => {
 							});
 							setTemplateStates(allTemplateStates);
 						}
-
-						// Skip template modal for unlimited template plans, go directly to confirmation
-						// Skip add-ons during upgrade/downgrade - they should be managed separately
-						// setUpgradeFlowStep("addons");
-						// setAddonsModalOpen(true);
 
 						// Show final confirmation directly or check if agents step is needed
 						const planName = targetPlan?.name || targetPlanKey;
@@ -911,32 +842,6 @@ const onBoardingPlans = () => {
 		}
 	}, [searchParams, plansCatalog, currentSubscription, setSearchParams, handlePlanChange, billingCadence]);
 
-	// Auto-open template modal for subscribers with null subscription - DISABLED for new flow
-	// React.useEffect(() => {
-	// 	if (
-	// 		user?.role === "subscriber" &&
-	// 		currentSubscription?.subscription === null &&
-	// 		selectedTemplatesData?.templates &&
-	// 		!templateModalOpen &&
-	// 		!hasShownAutoModal
-	// 	) {
-	// 		// Set initial template states
-	// 		const initialStates: Record<string, "KEEP" | "DROP" | "ADD" | "NONE"> = {};
-	// 		selectedTemplatesData.templates.forEach((template) => {
-	// 			initialStates[template.id] = "NONE";
-	// 		});
-	// 		setTemplateStates(initialStates);
-	// 		setTemplateModalOpen(true);
-	// 		setCurrentPlanChange({
-	// 			targetPlanKey: "starter",
-	// 			cadence: billingCadence === "yearly" ? "annual" : billingCadence,
-	// 			changeType: "upgrade",
-	// 		});
-	// 		setHasShownAutoModal(true);
-	// 	}
-	// }, [user, currentSubscription, selectedTemplatesData, templateModalOpen, hasShownAutoModal, billingCadence]);
-	// Users can now access logout without being forced into template selection
-
 	const performPlanChange = React.useCallback(
 		async (
 			targetPlanKey: string,
@@ -992,62 +897,6 @@ const onBoardingPlans = () => {
 		},
 		[templateStates, changePlan, showNotificationModal]
 	);
-
-	// Commented out performPlanChangeWithAddons - Add-ons should be managed separately
-	// const performPlanChangeWithAddons = async (
-	// 	targetPlanKey: string,
-	// 	cadence: "monthly" | "annual",
-	// 	changeType: "upgrade" | "downgrade" | "reactivate",
-	// 	addonLines: { addonKey: string; quantity: number }[],
-	// 	agentContinuity?: AgentContinuityPayload | null
-	// ) => {
-	// 	try {
-	// 		// Build template intents based on template states
-	// 		const templateIntents = Object.entries(templateStates)
-	// 			.filter(([, intent]) => intent !== "NONE") // Exclude templates with no state change
-	// 			.map(([templateId, intent]) => ({
-	// 				templateId,
-	// 				intent: intent as "KEEP" | "ADD" | "DROP", // Type assertion after filtering
-	// 				allocation: intent === "ADD" ? ("PLAN" as const) : undefined,
-	// 			}));
-
-	// 		const response = await changePlan({
-	// 			targetPlanKey,
-	// 			cadence: (cadence === "annual" ? "annual" : cadence) as "monthly" | "annual",
-	// 			addonLines: addonLines,
-	// 			templateIntents,
-	// 			agentContinuity,
-	// 			successUrl: getBillingSuccessUrl(),
-	// 			cancelUrl: getBillingCancelUrl(),
-	// 		}).unwrap();
-
-	// 		// Redirect to Stripe checkout URL if available
-	// 		if (response.stripeCheckoutSessionUrl) {
-	// 			window.location.href = response.stripeCheckoutSessionUrl;
-	// 		} else {
-	// 			const actionText =
-	// 				changeType === "upgrade"
-	// 					? "Upgrade"
-	// 					: changeType === "downgrade"
-	// 						? "Downgrade"
-	// 						: changeType === "reactivate"
-	// 							? "Reactivation"
-	// 							: "Plan Change";
-	// 			showNotificationModal({
-	// 				title: `${actionText} Initiated`,
-	// 				message: `Your ${actionText.toLowerCase()} has been initiated successfully.`,
-	// 				type: "success",
-	// 			});
-	// 		}
-	// 	} catch (error) {
-	// 		console.error("Failed to change plan with addons:", error);
-	// 		showNotificationModal({
-	// 			title: "Plan Change Failed",
-	// 			message: `Failed to ${changeType === "reactivate" ? "reactivate" : changeType} plan with addons. Please try again.`,
-	// 			type: "error",
-	// 		});
-	// 	}
-	// };
 
 	// Handle restart plan (for "Buy Again" button on cancelled subscriptions)
 	const handleRestartPlan = async (planKey: string, cadence: "monthly" | "annual" = "monthly") => {
@@ -1163,45 +1012,7 @@ const onBoardingPlans = () => {
 
 	const handleAgentsConfirm = async () => {
 		if (!pendingPlanChange) return;
-		/* const toDelete = allAgents.filter((a) => !keepAgentIds.has(a.id)).map((a) => a.id);
-		try {
-			if (toDelete.length > 0) {
-				await softDeleteAgents({ ids: toDelete }).unwrap();
-			}
-			// Close agents step, then show final confirmation
-			setAgentsModalOpen(false);
-			setUpgradeFlowStep(null);
 
-			const { targetPlanKey, cadence, changeType, addonLines } = pendingPlanChange;
-			const planName = getPlanByKey(targetPlanKey)?.name || targetPlanKey;
-			let message = `Are you sure you want to update your plan to ${planName}?`;
-			const addedTemplatesCount = Object.values(templateStates).filter((s) => s === "ADD").length;
-			if (addedTemplatesCount > 0) {
-				message += ` (${addedTemplatesCount} Template${addedTemplatesCount > 1 ? "s" : ""})`;
-			}
-			if (addonLines.length > 0) {
-				message += ` (${addonLines.length} Addon${addonLines.length > 1 ? "s" : ""})`;
-			}
-
-			showConfirmModal({
-				title: "Confirm Plan Update",
-				message,
-				confirmText: "Update Plan",
-				type: "info",
-				onConfirm: async () => {
-					// Skip add-ons during upgrade/downgrade - use regular plan change instead
-					// await performPlanChangeWithAddons(targetPlanKey, cadence, changeType, addonLines);
-					performPlanChange(targetPlanKey, cadence, changeType);
-				},
-			});
-		} catch (err) {
-			console.error("Soft delete failed", err);
-			showNotificationModal({
-				title: "Action Failed",
-				message: "Could not prune extra agents. Please try again.",
-				type: "error",
-			});
-		} */
 		// Close agents modal first
 		setAgentsModalOpen(false);
 		setUpgradeFlowStep(null);
@@ -1216,12 +1027,6 @@ const onBoardingPlans = () => {
 		if (addonLines.length > 0) {
 			message += ` (${addonLines.length} Addon${addonLines.length > 1 ? "s" : ""})`;
 		}
-
-		// Commented out since we're not using performPlanChangeWithAddons anymore
-		// const continuity: AgentContinuityPayload = {
-		// 	mode: "keep",
-		// 	keepAgentIds: Array.from(keepAgentIds),
-		// };
 
 		showConfirmModal({
 			title: "Confirm Plan Update",
@@ -1558,8 +1363,6 @@ const onBoardingPlans = () => {
 			}
 		}
 
-		// For initial selection without trial (buy plan), skip add-ons and go to confirmation
-		// For existing subscription changes, also skip add-ons
 		// Add-ons should be managed separately, not during upgrade/downgrade
 		setTemplateModalOpen(false);
 		// setUpgradeFlowStep("addons");
@@ -1724,561 +1527,425 @@ const onBoardingPlans = () => {
                 </div> */}
 
 				<div className="w-full">
-					<div className="flex flex-wrap -m-3">
-						<div className="flex flex-col w-full lg:w-1/3 p-3 gap-6">
-							<div className="wh-box flex flex-col items-center">
-								<Avatar
-									alt={getInitials(meData?.data?.fullName || "")}
-									src={meData?.data?.avatarUrl || "/static/images/avatar/1.jpg"}
-									className="!w-28 xl:!w-36 !h-28 xl:!h-36 !bg-[#1EADEF] !text-[50px] xl:!text-[68px] font-semibold"
-								>
-									{getInitials(meData?.data?.fullName || "")}
-								</Avatar>
-								<h2 className="text-gray-900 dark:text-white text-[24px] leading-[30px] lg:text-[28px] lg:leading-[36px] font-semibold text-center mt-2.5 first:mt-0 capitalize">
-									{meData?.data?.fullName || "Loading..."}
-								</h2>
-								<span className="text-gray-600 dark:text-gray-200 text-sm leading-[16px] text-center mt-1 lowercase">
-									{meData?.data?.email || "Loading..."}
-								</span>
-								<span className="text-gray-600 dark:text-gray-200 text-sm leading-[16px] text-center mt-5">
-									{currentSubscription?.subscription?.planName ?? "No active plan"}
-								</span>
-								<span className="text-sm bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-white rounded-[20px] px-3 py-2.5 mt-1">
-									Member Since -{" "}
-									{meData?.data?.profile?.createdAt
-										? formatDate(meData.data.profile.createdAt)
-										: "Loading..."}
-								</span>
+					<div className="m-3">
+						{/* Only show My Current Plan if subscription exists */}
+						{currentSubscription?.subscription && (
+							<div className="wh-box">
+								<div className="flex items-center justify-between">
+									<h3 className="text-gray-900 dark:text-white text-[18px] leading-[26px] font-semibold">
+										My Current Plan
+									</h3>
+									{/* Upcoming changes trigger */}
+									{(() => {
+										const up = currentSubscription?.subscription?.upcoming;
+										const hasDrafts =
+											(up?.drafts?.filter((d) => d.action === "switch")?.length ?? 0) > 0;
+										const hasCancel = !!up?.cancelAtPeriodEnd;
+										if (!hasDrafts && !hasCancel) return null;
+										return (
+											<button
+												type="button"
+												onClick={handleOpenUpcomingModal}
+												className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium border border-brand-600 text-brand-700 hover:bg-brand-50 dark:text-brand-300 dark:border-brand-500 dark:hover:bg-brand-900/20"
+												title="View upcoming subscription changes"
+											>
+												<svg
+													xmlns="http://www.w3.org/2000/svg"
+													className="h-4 w-4"
+													fill="none"
+													viewBox="0 0 24 24"
+													stroke="currentColor"
+												>
+													<path
+														strokeLinecap="round"
+														strokeLinejoin="round"
+														strokeWidth="2"
+														d="M8 7V3m8 4V3M3 11h18M5 19h14a2 2 0 002-2v-6H3v6a2 2 0 002 2z"
+													/>
+												</svg>
+												Upcoming changes
+												<span className="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full text-xs bg-brand-600 text-white">
+													{(up?.drafts?.filter((d) => d.action === "switch")?.length ?? 0) +
+														(up?.cancelAtPeriodEnd ? 1 : 0)}
+												</span>
+											</button>
+										);
+									})()}
+
+									{currentSubscription?.subscription?.status && (
+										<span
+											className={`inline-flex items-center text-sm font-semibold rounded-[10px] px-3 py-1 min-h-[34px] border ${
+												currentSubscription?.subscription?.status === "active"
+													? "text-green-600 border-green-600 bg-transparent"
+													: currentSubscription?.subscription?.status === "trialing"
+														? "text-blue-600 border-blue-600 bg-transparent"
+														: currentSubscription?.subscription?.status === "past_due"
+															? "text-orange-600 border-orange-600 bg-transparent"
+															: currentSubscription?.subscription?.status === "canceled"
+																? "text-red-600 border-red-600 bg-transparent"
+																: "text-gray-600 border-gray-600 bg-transparent"
+											}`}
+										>
+											{currentSubscription?.subscription?.status.charAt(0).toUpperCase() +
+												currentSubscription?.subscription?.status.slice(1)}
+										</span>
+									)}
+								</div>
+								<div className="flex flex-wrap mt-3 gap-3 pb-3 border-b-1 border-b-black/20 dark:border-b-gray-700 mb-3">
+									<div className="inline-flex flex-wrap gap-3">
+										<span className="inline-flex items-center text-md leading-[20px] font-semibold text-center bg-[#E5DDFF] dark:bg-[#433b5f] text-brand-600 dark:text-[var(--brand-400)] rounded-[10px] px-3 py-1 min-h-[34px]">
+											{currentSubscription?.subscription?.planName}
+										</span>
+										<span className="inline-flex items-center text-sm bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-100 rounded-[10px] px-3 py-1 min-h-[34px]">
+											Started on - {formatDate(currentSubscription?.subscription?.window.start)}
+										</span>
+									</div>
+									<div className="inline-flex flex-wrap gap-3 ml-auto">
+										<span className="inline-flex items-center text-sm bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-100 rounded-[10px] px-3 py-1 min-h-[34px]">
+											{currentSubscription?.subscription?.status === "canceled"
+												? "Expired"
+												: `Expires On - ${formatDate(currentSubscription?.subscription?.window.end)}`}
+										</span>
+									</div>
+								</div>
+								<div className="flex flex-wrap py-1 -m-2 text-md leading-[18px] text-gray-600 dark:text-gray-200">
+									<div className="flex items-start gap-3 p-2 w-full md:w-[60%] md:[&:nth-child(2n)]:w-[40%]">
+										<img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto" />
+										<div className="inline-flex items-center flex-wrap gap-3">
+											{currentSubscription?.subscription?.limits.agentLimit} Premium AI Agent
+											{currentSubscription?.subscription?.limits.agentLimit > 1 ? "s" : ""}
+										</div>
+									</div>
+									<div className="flex items-start gap-3 p-2 w-full md:w-[60%] md:[&:nth-child(2n)]:w-[40%]">
+										<img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto" />
+										<div className="inline-flex flex-wrap">Access Integrations</div>
+									</div>
+									<div className="flex items-start gap-3 p-2 w-full md:w-[60%] md:[&:nth-child(2n)]:w-[40%]">
+										<img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto" />
+										<div className="inline-flex flex-wrap">
+											{currentSubscription?.subscription?.limits.creditsLimit?.toLocaleString() ||
+												credits?.limit?.toLocaleString() ||
+												"0"}{" "}
+											Credits (Tasks ran)
+										</div>
+									</div>
+									<div className="flex items-start gap-3 p-2 w-full md:w-[60%] md:[&:nth-child(2n)]:w-[40%]">
+										<img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto" />
+										<div className="inline-flex flex-wrap">Basic support</div>
+									</div>
+									<div className="flex items-start gap-3 p-2 w-full md:w-[60%] md:[&:nth-child(2n)]:w-[40%]">
+										<img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto" />
+										<div className="inline-flex flex-wrap">
+											{currentSubscription?.subscription?.limits.templateLimit || "Unlimited"}{" "}
+											Knowledge Templates
+										</div>
+									</div>
+								</div>
+								<div className="flex flex-wrap justify-between mt-3 gap-3 pt-3 border-t-1 border-t-black/20 dark:border-t-gray-700">
+									{currentSubscription?.subscription?.status === "canceled" ? (
+										// Canceled subscription: Show Buy Again button only
+										<button
+											className="py-2 px-3 min-h-11 text-white font-semibold rounded-[8px] bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 shadow-[0px_1px_2px_0px_rgba(147,51,234,1)] transition cursor-pointer outline-none ml-auto"
+											onClick={() => {
+												const currentPlan = getCurrentPlan();
+												if (currentPlan) {
+													const apiCadence =
+														billingCadence === "annual" ? "annual" : billingCadence;
+													handleRestartPlan(currentPlan.key, apiCadence);
+												}
+											}}
+											disabled={isRestartingPlan}
+										>
+											{isRestartingPlan ? "Processing..." : "Buy Again"}
+										</button>
+									) : currentSubscription?.subscription?.status === "trialing" ? (
+										// Trial subscription: Hide addon buttons, only show cancel
+										<button
+											className="py-2 px-3 min-h-11 text-[#FF1A1A] font-semibold rounded-[8px] border-1 border-[#FF1A1A] hover:text-white hover:bg-[#FF1A1A] shadow-[0px_1px_2px_0px_rgba(255,26,26,1)] transition cursor-pointer outline-none ml-auto"
+											onClick={handleCancelSubscription}
+										>
+											{isCancelling ? "Cancelling..." : "Cancel Trial"}
+										</button>
+									) : (
+										// Active subscription: Show addon buttons (but hide for create intent when subscription is null)
+										<>
+											{/* Only show add-on buttons if not (subscriber with null subscription and create intent) */}
+											{!(
+												user?.role === "subscriber" &&
+												currentSubscription?.subscription === null &&
+												intentParam === "create"
+											) && (
+												<>
+													<button
+														className="py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none"
+														onClick={handleOpenAddonsModal}
+													>
+														{`Add Addon(s)`}
+													</button>
+													<button
+														onClick={handleOpenManageAddons}
+														className="py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none"
+													>
+														{`Manage AddOn(s)`}
+													</button>
+												</>
+											)}
+											<button
+												className="py-2 px-3 min-h-11 text-[#FF1A1A] font-semibold rounded-[8px] border-1 border-[#FF1A1A] hover:text-white hover:bg-[#FF1A1A] shadow-[0px_1px_2px_0px_rgba(255,26,26,1)] transition cursor-pointer outline-none"
+												onClick={handleCancelSubscription}
+											>
+												{isCancelling
+													? "Cancelling..."
+													: currentSubscription?.subscription?.upcoming.cancelAtPeriodEnd
+														? "Reactivate Subscription"
+														: "Cancel Subscription"}
+											</button>
+										</>
+									)}
+								</div>
 							</div>
-							<div className="wh-box flex flex-col items-start">
-								<h2 className="text-gray-900 dark:text-white text-[24px] leading-[30px] lg:text-[28px] lg:leading-[36px] font-semibold mt-2.5 first:mt-0">
-									Invoice History
-								</h2>
-								<span className="text-gray-600 dark:text-gray-200 text-sm leading-[16px] mt-3">
-									View and download your billing history
-								</span>
-								<button
-									className="w-full py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none mt-5"
-									onClick={handleOpenInvoiceHistoryModal}
-								>
-									View Invoice History
-								</button>
-								<span className="text-gray-600 dark:text-gray-200 text-sm leading-[16px] mt-4">
-									Access all your past invoices and payment records.
-								</span>
-							</div>
-							<div className="wh-box flex flex-col items-start">
-								<h2 className="text-gray-900 dark:text-white text-[24px] leading-[30px] lg:text-[28px] lg:leading-[36px] font-semibold mt-2.5 first:mt-0">
-									Danger Zone
-								</h2>
-								<span className="text-gray-600 dark:text-gray-200 text-sm leading-[16px] mt-3">
-									Irreversible and destructive actions
-								</span>
-								<button
-									onClick={() => setOpen(true)}
-									className="w-full py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none mt-5"
-								>
-									Delete Account
-								</button>
-								<span className="text-gray-600 dark:text-gray-200 text-sm leading-[16px] mt-4">
-									This will permanently delete your account and all associated data.
-								</span>
+						)}
+
+						{/* Billing Cadence Toggle */}
+						<div className="wh-box">
+							<div className="flex flex-col items-center justify-center space-y-3">
+								<h3 className="text-gray-900 dark:text-white text-lg font-semibold">
+									Choose Billing Frequency
+								</h3>
+								<div className="flex items-center bg-gray-100 dark:bg-neutral-700 rounded-lg p-1">
+									<button
+										onClick={() => setBillingCadence("monthly")}
+										className={`px-6 py-3 text-sm font-medium rounded-md transition-all duration-200 ${
+											billingCadence === "monthly"
+												? "bg-white dark:bg-neutral-600 text-gray-900 dark:text-white shadow-sm scale-105"
+												: "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+										}`}
+									>
+										Monthly
+										{billingCadence === "monthly" && (
+											<span className="ml-2 w-2 h-2 bg-blue-500 rounded-full inline-block"></span>
+										)}
+									</button>
+									<button
+										onClick={() => setBillingCadence("annual")}
+										className={`px-6 py-3 text-sm font-medium rounded-md transition-all duration-200 ${
+											billingCadence === "annual"
+												? "bg-white dark:bg-neutral-600 text-gray-900 dark:text-white shadow-sm scale-105"
+												: "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+										}`}
+									>
+										Yearly
+										{billingCadence === "annual" && (
+											<span className="ml-2 w-2 h-2 bg-blue-500 rounded-full inline-block"></span>
+										)}
+										{/* <span className="ml-2 px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 text-xs rounded-full">
+												Save 30%
+											</span> */}
+									</button>
+								</div>
 							</div>
 						</div>
 
-						<div className="flex flex-col w-full lg:w-2/3 p-3 gap-6">
-							{/* Only show My Current Plan if subscription exists */}
-							{currentSubscription?.subscription && (
-								<div className="wh-box">
-									<div className="flex items-center justify-between">
-										<h3 className="text-gray-900 dark:text-white text-[18px] leading-[26px] font-semibold">
-											My Current Plan
-										</h3>
-										{/* Upcoming changes trigger */}
-										{(() => {
-											const up = currentSubscription?.subscription?.upcoming;
-											const hasDrafts =
-												(up?.drafts?.filter((d) => d.action === "switch")?.length ?? 0) > 0;
-											const hasCancel = !!up?.cancelAtPeriodEnd;
-											if (!hasDrafts && !hasCancel) return null;
-											return (
-												<button
-													type="button"
-													onClick={handleOpenUpcomingModal}
-													className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium border border-brand-600 text-brand-700 hover:bg-brand-50 dark:text-brand-300 dark:border-brand-500 dark:hover:bg-brand-900/20"
-													title="View upcoming subscription changes"
-												>
-													<svg
-														xmlns="http://www.w3.org/2000/svg"
-														className="h-4 w-4"
-														fill="none"
-														viewBox="0 0 24 24"
-														stroke="currentColor"
-													>
-														<path
-															strokeLinecap="round"
-															strokeLinejoin="round"
-															strokeWidth="2"
-															d="M8 7V3m8 4V3M3 11h18M5 19h14a2 2 0 002-2v-6H3v6a2 2 0 002 2z"
-														/>
-													</svg>
-													Upcoming changes
-													<span className="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full text-xs bg-brand-600 text-white">
-														{(up?.drafts?.filter((d) => d.action === "switch")?.length ??
-															0) + (up?.cancelAtPeriodEnd ? 1 : 0)}
-													</span>
-												</button>
-											);
-										})()}
-
-										{currentSubscription?.subscription?.status && (
-											<span
-												className={`inline-flex items-center text-sm font-semibold rounded-[10px] px-3 py-1 min-h-[34px] border ${
-													currentSubscription?.subscription?.status === "active"
-														? "text-green-600 border-green-600 bg-transparent"
-														: currentSubscription?.subscription?.status === "trialing"
-															? "text-blue-600 border-blue-600 bg-transparent"
-															: currentSubscription?.subscription?.status === "past_due"
-																? "text-orange-600 border-orange-600 bg-transparent"
-																: currentSubscription?.subscription?.status ===
-																	  "canceled"
-																	? "text-red-600 border-red-600 bg-transparent"
-																	: "text-gray-600 border-gray-600 bg-transparent"
-												}`}
-											>
-												{currentSubscription?.subscription?.status.charAt(0).toUpperCase() +
-													currentSubscription?.subscription?.status.slice(1)}
-											</span>
-										)}
-									</div>
-									<div className="flex flex-wrap mt-3 gap-3 pb-3 border-b-1 border-b-black/20 dark:border-b-gray-700 mb-3">
-										<div className="inline-flex flex-wrap gap-3">
-											<span className="inline-flex items-center text-md leading-[20px] font-semibold text-center bg-[#E5DDFF] dark:bg-[#433b5f] text-brand-600 dark:text-[var(--brand-400)] rounded-[10px] px-3 py-1 min-h-[34px]">
-												{currentSubscription?.subscription?.planName}
-											</span>
-											<span className="inline-flex items-center text-sm bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-100 rounded-[10px] px-3 py-1 min-h-[34px]">
-												Started on -{" "}
-												{formatDate(currentSubscription?.subscription?.window.start)}
-											</span>
-										</div>
-										<div className="inline-flex flex-wrap gap-3 ml-auto">
-											<span className="inline-flex items-center text-sm bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-100 rounded-[10px] px-3 py-1 min-h-[34px]">
-												{currentSubscription?.subscription?.status === "canceled"
-													? "Expired"
-													: `Expires On - ${formatDate(currentSubscription?.subscription?.window.end)}`}
-											</span>
-										</div>
-									</div>
-									<div className="flex flex-wrap py-1 -m-2 text-md leading-[18px] text-gray-600 dark:text-gray-200">
-										<div className="flex items-start gap-3 p-2 w-full md:w-[60%] md:[&:nth-child(2n)]:w-[40%]">
-											<img
-												src="/images/icons/check-icon-green.svg"
-												alt=""
-												className="h-6 w-auto"
-											/>
-											<div className="inline-flex items-center flex-wrap gap-3">
-												{currentSubscription?.subscription?.limits.agentLimit} Premium AI Agent
-												{currentSubscription?.subscription?.limits.agentLimit > 1 ? "s" : ""}
-												{/* <button className="inline-flex items-center gap-1 w-auto h-7 pl-2 pr-1 py-1 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-800 dark:text-white focus:border-blue-500 text-sm self-center cursor-pointer" onClick={handleClick1}>Select {currentSubscription?.subscription?.limits.agentLimit} agent{currentSubscription?.subscription?.limits.agentLimit > 1 ? 's' : ''} <img src="/images/icons/down-arrow.svg" alt="" className="h-5 w-auto"/>
-                                                    </button>
-                                                    <Menu anchorEl={anchorEl1} open={open1} onClose={handleClose1}>
-                                                        <MenuItem>
-                                                            <label className="relative pl-6 text-gray-700 dark:text-white text-sm font-medium">
-                                                                <input type="checkbox" className="opacity-0 absolute top-0 left-0 peer" />
-                                                                <span className="block w-4 h-4 rounded-sm border border-gray-300 absolute top-0.5 left-0 peer-checked:bg-[var(--brand-700)] 
-                                                                
-                                                                before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"></span> LeadLens
-                                                            </label>
-                                                        </MenuItem>
-                                                        <MenuItem>
-                                                            <label className="relative pl-6 text-gray-700 dark:text-white text-sm font-medium">
-                                                                <input type="checkbox" className="opacity-0 absolute top-0 left-0 peer" />
-                                                                <span className="block w-4 h-4 rounded-sm border border-gray-300 absolute top-0.5 left-0 peer-checked:bg-[var(--brand-700)] 
-                                                                
-                                                                before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"></span> Outbound Prospecting Agent
-                                                            </label>
-                                                        </MenuItem>                                                    
-                                                        <MenuItem>
-                                                            <label className="relative pl-6 text-gray-700 dark:text-white text-sm font-medium">
-                                                                <input type="checkbox" className="opacity-0 absolute top-0 left-0 peer" />
-                                                                <span className="block w-4 h-4 rounded-sm border border-gray-300 absolute top-0.5 left-0 peer-checked:bg-[var(--brand-700)] 
-                                                                
-                                                                before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"></span> ProfilePilot
-                                                            </label>
-                                                        </MenuItem>                                                    
-                                                        <MenuItem>
-                                                            <label className="relative pl-6 text-gray-700 dark:text-white text-sm font-medium">
-                                                                <input type="checkbox" className="opacity-0 absolute top-0 left-0 peer" />
-                                                                <span className="block w-4 h-4 rounded-sm border border-gray-300 absolute top-0.5 left-0 peer-checked:bg-[var(--brand-700)] 
-                                                                
-                                                                before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"></span> Lifecycle Nurture Agent for Post-Signup Email Automation
-                                                            </label>
-                                                        </MenuItem>                                                   
-                                                        <MenuItem>
-                                                            <label className="relative pl-6 text-gray-700 dark:text-white text-sm font-medium">
-                                                                <input type="checkbox" className="opacity-0 absolute top-0 left-0 peer" />
-                                                                <span className="block w-4 h-4 rounded-sm border border-gray-300 absolute top-0.5 left-0 peer-checked:bg-[var(--brand-700)] 
-                                                                
-                                                                before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"></span> SupportFlow
-                                                            </label>
-                                                        </MenuItem>
-                                                    </Menu> */}
-											</div>
-										</div>
-										<div className="flex items-start gap-3 p-2 w-full md:w-[60%] md:[&:nth-child(2n)]:w-[40%]">
-											<img
-												src="/images/icons/check-icon-green.svg"
-												alt=""
-												className="h-6 w-auto"
-											/>
-											<div className="inline-flex flex-wrap">Access Integrations</div>
-										</div>
-										<div className="flex items-start gap-3 p-2 w-full md:w-[60%] md:[&:nth-child(2n)]:w-[40%]">
-											<img
-												src="/images/icons/check-icon-green.svg"
-												alt=""
-												className="h-6 w-auto"
-											/>
-											<div className="inline-flex flex-wrap">
-												{currentSubscription?.subscription?.limits.creditsLimit?.toLocaleString() ||
-													credits?.limit?.toLocaleString() ||
-													"0"}{" "}
-												Credits (Tasks ran)
-											</div>
-										</div>
-										<div className="flex items-start gap-3 p-2 w-full md:w-[60%] md:[&:nth-child(2n)]:w-[40%]">
-											<img
-												src="/images/icons/check-icon-green.svg"
-												alt=""
-												className="h-6 w-auto"
-											/>
-											<div className="inline-flex flex-wrap">Basic support</div>
-										</div>
-										<div className="flex items-start gap-3 p-2 w-full md:w-[60%] md:[&:nth-child(2n)]:w-[40%]">
-											<img
-												src="/images/icons/check-icon-green.svg"
-												alt=""
-												className="h-6 w-auto"
-											/>
-											<div className="inline-flex flex-wrap">
-												{currentSubscription?.subscription?.limits.templateLimit || "Unlimited"}{" "}
-												Knowledge Templates
-											</div>
-										</div>
-									</div>
-									<div className="flex flex-wrap justify-between mt-3 gap-3 pt-3 border-t-1 border-t-black/20 dark:border-t-gray-700">
-										{currentSubscription?.subscription?.status === "canceled" ? (
-											// Canceled subscription: Show Buy Again button only
-											<button
-												className="py-2 px-3 min-h-11 text-white font-semibold rounded-[8px] bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 shadow-[0px_1px_2px_0px_rgba(147,51,234,1)] transition cursor-pointer outline-none ml-auto"
-												onClick={() => {
-													const currentPlan = getCurrentPlan();
-													if (currentPlan) {
-														const apiCadence =
-															billingCadence === "annual" ? "annual" : billingCadence;
-														handleRestartPlan(currentPlan.key, apiCadence);
-													}
-												}}
-												disabled={isRestartingPlan}
-											>
-												{isRestartingPlan ? "Processing..." : "Buy Again"}
-											</button>
-										) : currentSubscription?.subscription?.status === "trialing" ? (
-											// Trial subscription: Hide addon buttons, only show cancel
-											<button
-												className="py-2 px-3 min-h-11 text-[#FF1A1A] font-semibold rounded-[8px] border-1 border-[#FF1A1A] hover:text-white hover:bg-[#FF1A1A] shadow-[0px_1px_2px_0px_rgba(255,26,26,1)] transition cursor-pointer outline-none ml-auto"
-												onClick={handleCancelSubscription}
-											>
-												{isCancelling ? "Cancelling..." : "Cancel Trial"}
-											</button>
-										) : (
-											// Active subscription: Show addon buttons (but hide for create intent when subscription is null)
-											<>
-												{/* Only show add-on buttons if not (subscriber with null subscription and create intent) */}
-												{!(
-													user?.role === "subscriber" &&
-													currentSubscription?.subscription === null &&
-													intentParam === "create"
-												) && (
-													<>
-														<button
-															className="py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none"
-															onClick={handleOpenAddonsModal}
-														>
-															{`Add Addon(s)`}
-														</button>
-														<button
-															onClick={handleOpenManageAddons}
-															className="py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none"
-														>
-															{`Manage AddOn(s)`}
-														</button>
-													</>
-												)}
-												<button
-													className="py-2 px-3 min-h-11 text-[#FF1A1A] font-semibold rounded-[8px] border-1 border-[#FF1A1A] hover:text-white hover:bg-[#FF1A1A] shadow-[0px_1px_2px_0px_rgba(255,26,26,1)] transition cursor-pointer outline-none"
-													onClick={handleCancelSubscription}
-												>
-													{isCancelling
-														? "Cancelling..."
-														: currentSubscription?.subscription?.upcoming.cancelAtPeriodEnd
-															? "Reactivate Subscription"
-															: "Cancel Subscription"}
-												</button>
-											</>
-										)}
-									</div>
-								</div>
-							)}
-
-							{/* Billing Cadence Toggle */}
-							<div className="wh-box">
-								<div className="flex flex-col items-center justify-center space-y-3">
-									<h3 className="text-gray-900 dark:text-white text-lg font-semibold">
-										Choose Billing Frequency
-									</h3>
-									<div className="flex items-center bg-gray-100 dark:bg-neutral-700 rounded-lg p-1">
-										<button
-											onClick={() => setBillingCadence("monthly")}
-											className={`px-6 py-3 text-sm font-medium rounded-md transition-all duration-200 ${
-												billingCadence === "monthly"
-													? "bg-white dark:bg-neutral-600 text-gray-900 dark:text-white shadow-sm scale-105"
-													: "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
-											}`}
-										>
-											Monthly
-											{billingCadence === "monthly" && (
-												<span className="ml-2 w-2 h-2 bg-blue-500 rounded-full inline-block"></span>
-											)}
-										</button>
-										<button
-											onClick={() => setBillingCadence("annual")}
-											className={`px-6 py-3 text-sm font-medium rounded-md transition-all duration-200 ${
-												billingCadence === "annual"
-													? "bg-white dark:bg-neutral-600 text-gray-900 dark:text-white shadow-sm scale-105"
-													: "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
-											}`}
-										>
-											Yearly
-											{billingCadence === "annual" && (
-												<span className="ml-2 w-2 h-2 bg-blue-500 rounded-full inline-block"></span>
-											)}
-											{/* <span className="ml-2 px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 text-xs rounded-full">
-												Save 30%
-											</span> */}
-										</button>
-									</div>
-								</div>
-							</div>
-
-							{/* Dynamic Plans Catalog */}
-							{plansCatalog
-								?.filter((plan) => {
-									// For users with null subscription, show all plans
-									if (currentSubscription?.subscription === null) {
-										return true;
-									}
-									// For existing users, filter out their current plan
-									return plan.key !== currentSubscription?.subscription?.planKey;
-								})
-								?.filter((plan) => {
-									// Custom plan should always be shown
-									if (plan.key === "custom") {
-										return true;
-									}
-									// If yearly is selected, only show plans that have annual pricing
-									if (billingCadence === "annual") {
-										return plan.pricing.some((p) => p.cadence === "annual");
-									}
-									// For monthly, show all plans
+						{/* Dynamic Plans Catalog */}
+						{plansCatalog
+							?.filter((plan) => {
+								// For users with null subscription, show all plans
+								if (currentSubscription?.subscription === null) {
 									return true;
-								})
-								.map((plan) => {
-									const isPro = plan.key === "pro";
-									const isBusiness = plan.key === "business";
-									const isCustom = plan.key === "custom";
+								}
+								// For existing users, filter out their current plan
+								return plan.key !== currentSubscription?.subscription?.planKey;
+							})
+							?.filter((plan) => {
+								// Custom plan should always be shown
+								if (plan.key === "custom") {
+									return true;
+								}
+								// If yearly is selected, only show plans that have annual pricing
+								if (billingCadence === "annual") {
+									return plan.pricing.some((p) => p.cadence === "annual");
+								}
+								// For monthly, show all plans
+								return true;
+							})
+							.map((plan) => {
+								const isPro = plan.key === "pro";
+								const isBusiness = plan.key === "business";
+								const isCustom = plan.key === "custom";
 
-									// Get pricing for selected cadence (API uses "annual" for yearly)
-									const actualCadence = billingCadence === "annual" ? "annual" : billingCadence;
-									const selectedPricing =
-										plan.pricing.find((p) => p.cadence === actualCadence) || plan.pricing[0];
+								// Get pricing for selected cadence (API uses "annual" for yearly)
+								const actualCadence = billingCadence === "annual" ? "annual" : billingCadence;
+								const selectedPricing =
+									plan.pricing.find((p) => p.cadence === actualCadence) || plan.pricing[0];
 
-									// Only show if plan has pricing for the selected cadence, fallback to available pricing
-									const finalPricing = selectedPricing || plan.pricing[0];
+								// Only show if plan has pricing for the selected cadence, fallback to available pricing
+								const finalPricing = selectedPricing || plan.pricing[0];
 
-									return (
-										<div key={plan.key} className="wh-box">
-											<h3 className="text-gray-900 dark:text-white text-[18px] leading-[26px] font-semibold">
-												{plan.name}
-											</h3>
-											{plan.subtitle && (
-												<p className="text-gray-600 dark:text-gray-400 text-sm mt-1">
-													{plan.subtitle}
-												</p>
-											)}
-											<div className="flex flex-wrap mt-3 gap-3 pb-3 border-b-1 border-b-black/20 dark:border-b-gray-700 mb-3">
-												{isCustom ? (
-													<span className="text-gray-600 dark:text-gray-200 text-[16px] leading-[20px]">
-														Contact Sales
-													</span>
-												) : (
-													<div className="flex flex-col space-y-3 w-full">
-														{/* Current selected pricing with animation */}
-														<div className="flex flex-col transition-all duration-300 ease-in-out">
-															<div className="flex items-baseline gap-2 mb-1">
-																<span className="text-gray-900 dark:text-white text-[24px] md:text-[30px] lg:text-[36px] leading-[30px] md:leading-[34px] lg:leading-[38px] font-bold">
-																	{finalPricing?.pricingText || "Contact Sales"}
-																</span>
-															</div>
+								return (
+									<div key={plan.key} className="wh-box">
+										<h3 className="text-gray-900 dark:text-white text-[18px] leading-[26px] font-semibold">
+											{plan.name}
+										</h3>
+										{plan.subtitle && (
+											<p className="text-gray-600 dark:text-gray-400 text-sm mt-1">
+												{plan.subtitle}
+											</p>
+										)}
+										<div className="flex flex-wrap mt-3 gap-3 pb-3 border-b-1 border-b-black/20 dark:border-b-gray-700 mb-3">
+											{isCustom ? (
+												<span className="text-gray-600 dark:text-gray-200 text-[16px] leading-[20px]">
+													Contact Sales
+												</span>
+											) : (
+												<div className="flex flex-col space-y-3 w-full">
+													{/* Current selected pricing with animation */}
+													<div className="flex flex-col transition-all duration-300 ease-in-out">
+														<div className="flex items-baseline gap-2 mb-1">
+															<span className="text-gray-900 dark:text-white text-[24px] md:text-[30px] lg:text-[36px] leading-[30px] md:leading-[34px] lg:leading-[38px] font-bold">
+																{finalPricing?.pricingText || "Contact Sales"}
+															</span>
 														</div>
-													</div>
-												)}
-											</div>
-											{isBusiness && (
-												<div className="flex flex-wrap mb-3">
-													<div className="inline-flex flex-wrap items-start gap-2 bg-brand-50 dark:bg-white/5 border-1 border-brand-200 dark:border-[var(--brand-500)]/40 p-0.75 pr-3 rounded-full text-brand-700 text-[12px] leading-[16px] font-medium">
-														<span className="bg-white dark:bg-white/80 border-1 border-brand-200 px-1.5 py-0.5 rounded-full">
-															Just for you
-														</span>
-														<span className="self-center">
-															30% discount for annual signup
-														</span>
 													</div>
 												</div>
 											)}
-											<div
-												className={`flex flex-wrap py-1 -m-2 text-md leading-[18px] text-gray-600 dark:text-gray-200`}
-											>
-												{plan.publicFeatures ? (
-													plan.publicFeatures.map((feature, index) => (
-														<div
-															key={index}
-															className={`flex items-start gap-3 p-2 ${isCustom ? "w-full" : isBusiness ? "w-full md:w-[50%]" : "w-full md:w-[70%] md:[&:nth-child(2n)]:w-[30%]"}`}
-														>
-															<img
-																src={`/images/icons/check-icon-${isPro ? "purple" : "green"}.svg`}
-																alt=""
-																className="h-6 w-auto"
-															/>
-															<div className="inline-flex flex-wrap">{feature}</div>
-														</div>
-													))
-												) : isCustom ? (
-													<>
-														<div className="flex items-start gap-3 p-2 w-full">
-															<img
-																src="/images/icons/check-icon-green.svg"
-																alt=""
-																className="h-6 w-auto"
-															/>
-															<div className="inline-flex items-center flex-wrap gap-3">
-																Personalized setup of intelligent agents tailored to
-																your workflows
-															</div>
-														</div>
-														<div className="flex items-start gap-3 p-2 w-full">
-															<img
-																src="/images/icons/check-icon-green.svg"
-																alt=""
-																className="h-6 w-auto"
-															/>
-															<div className="inline-flex items-center flex-wrap gap-3">
-																One-on-one support from a dedicated customer success
-																expert
-															</div>
-														</div>
-														<div className="flex items-start gap-3 p-2 w-full">
-															<img
-																src="/images/icons/check-icon-green.svg"
-																alt=""
-																className="h-6 w-auto"
-															/>
-															<div className="inline-flex items-center flex-wrap gap-3">
-																Assurance your workflows will meet expectations or we'll
-																make it right
-															</div>
-														</div>
-														<div className="flex items-start gap-3 p-2 w-full">
-															<img
-																src="/images/icons/check-icon-green.svg"
-																alt=""
-																className="h-6 w-auto"
-															/>
-															<div className="inline-flex items-center flex-wrap gap-3">
-																Real-time assistance and hands-on onboarding
-															</div>
-														</div>
-													</>
-												) : (
+										</div>
+										{isBusiness && (
+											<div className="flex flex-wrap mb-3">
+												<div className="inline-flex flex-wrap items-start gap-2 bg-brand-50 dark:bg-white/5 border-1 border-brand-200 dark:border-[var(--brand-500)]/40 p-0.75 pr-3 rounded-full text-brand-700 text-[12px] leading-[16px] font-medium">
+													<span className="bg-white dark:bg-white/80 border-1 border-brand-200 px-1.5 py-0.5 rounded-full">
+														Just for you
+													</span>
+													<span className="self-center">30% discount for annual signup</span>
+												</div>
+											</div>
+										)}
+										<div
+											className={`flex flex-wrap py-1 -m-2 text-md leading-[18px] text-gray-600 dark:text-gray-200`}
+										>
+											{plan.publicFeatures ? (
+												plan.publicFeatures.map((feature, index) => (
+													<div
+														key={index}
+														className={`flex items-start gap-3 p-2 ${isCustom ? "w-full" : isBusiness ? "w-full md:w-[50%]" : "w-full md:w-[70%] md:[&:nth-child(2n)]:w-[30%]"}`}
+													>
+														<img
+															src={`/images/icons/check-icon-${isPro ? "purple" : "green"}.svg`}
+															alt=""
+															className="h-6 w-auto"
+														/>
+														<div className="inline-flex flex-wrap">{feature}</div>
+													</div>
+												))
+											) : isCustom ? (
+												<>
 													<div className="flex items-start gap-3 p-2 w-full">
 														<img
 															src="/images/icons/check-icon-green.svg"
 															alt=""
 															className="h-6 w-auto"
 														/>
-														<div className="inline-flex flex-wrap">
-															Contact us for feature details
+														<div className="inline-flex items-center flex-wrap gap-3">
+															Personalized setup of intelligent agents tailored to your
+															workflows
 														</div>
 													</div>
-												)}
-											</div>
-											{/* Show Select Plan button for all users */}
-											<div
-												className={`flex flex-wrap ${isCustom ? "" : "justify-end"} mt-3 gap-3 pt-3 border-t-1 border-t-black/20 dark:border-t-gray-700`}
-											>
-												<button
-													className={`${isCustom ? "w-full" : ""} py-2 px-3 min-h-11 ${isCustom ? "text-[#616161] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80" : "bg-brand-600 hover:bg-[var(--brand-500)] text-white"} font-semibold rounded-[8px] transition cursor-pointer outline-none`}
-													onClick={() => {
-														if (isCustom) {
-															showNotificationModal({
-																title: "Contact Sales",
-																message:
-																	"Please contact our sales team for custom pricing and enterprise solutions.",
-																type: "info",
-															});
-														} else {
-															// Convert "yearly" to "annual" for API
-															const apiCadence =
-																billingCadence === "annual" ? "annual" : billingCadence;
-															handlePlanChange(plan.key, apiCadence);
-														}
-													}}
-												>
-													{isChangingPlan ||
-													isRestartingPlan ||
-													isCreatingIntent ||
-													isResolvingCheckout
-														? "Processing..."
-														: isCustom
-															? "Speak with Sales"
-															: (() => {
-																	const currentPlan = getCurrentPlan();
-																	const changeType = getPlanChangeType(
-																		currentPlan,
-																		plan
-																	);
-
-																	// For existing subscription changes (upgrade/downgrade/reactivate)
-																	if (changeType === "upgrade") return "Upgrade";
-																	if (changeType === "downgrade") return "Downgrade";
-																	if (changeType === "reactivate")
-																		return "Reactivate";
-
-																	// For first-time plan selection (no current subscription)
-																	if (!currentSubscription?.subscription) {
-																		return plan.trialFirstForFirstTime
-																			? "Start Trial"
-																			: "Buy Plan";
-																	}
-
-																	return "Select Plan";
-																})()}
-												</button>
-											</div>
+													<div className="flex items-start gap-3 p-2 w-full">
+														<img
+															src="/images/icons/check-icon-green.svg"
+															alt=""
+															className="h-6 w-auto"
+														/>
+														<div className="inline-flex items-center flex-wrap gap-3">
+															One-on-one support from a dedicated customer success expert
+														</div>
+													</div>
+													<div className="flex items-start gap-3 p-2 w-full">
+														<img
+															src="/images/icons/check-icon-green.svg"
+															alt=""
+															className="h-6 w-auto"
+														/>
+														<div className="inline-flex items-center flex-wrap gap-3">
+															Assurance your workflows will meet expectations or we'll
+															make it right
+														</div>
+													</div>
+													<div className="flex items-start gap-3 p-2 w-full">
+														<img
+															src="/images/icons/check-icon-green.svg"
+															alt=""
+															className="h-6 w-auto"
+														/>
+														<div className="inline-flex items-center flex-wrap gap-3">
+															Real-time assistance and hands-on onboarding
+														</div>
+													</div>
+												</>
+											) : (
+												<div className="flex items-start gap-3 p-2 w-full">
+													<img
+														src="/images/icons/check-icon-green.svg"
+														alt=""
+														className="h-6 w-auto"
+													/>
+													<div className="inline-flex flex-wrap">
+														Contact us for feature details
+													</div>
+												</div>
+											)}
 										</div>
-									);
-								})}
-						</div>
+										{/* Show Select Plan button for all users */}
+										<div
+											className={`flex flex-wrap ${isCustom ? "" : "justify-end"} mt-3 gap-3 pt-3 border-t-1 border-t-black/20 dark:border-t-gray-700`}
+										>
+											<button
+												className={`${isCustom ? "w-full" : ""} py-2 px-3 min-h-11 ${isCustom ? "text-[#616161] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80" : "bg-brand-600 hover:bg-[var(--brand-500)] text-white"} font-semibold rounded-[8px] transition cursor-pointer outline-none`}
+												onClick={() => {
+													if (isCustom) {
+														showNotificationModal({
+															title: "Contact Sales",
+															message:
+																"Please contact our sales team for custom pricing and enterprise solutions.",
+															type: "info",
+														});
+													} else {
+														// Convert "yearly" to "annual" for API
+														const apiCadence =
+															billingCadence === "annual" ? "annual" : billingCadence;
+														handlePlanChange(plan.key, apiCadence);
+													}
+												}}
+											>
+												{isChangingPlan ||
+												isRestartingPlan ||
+												isCreatingIntent ||
+												isResolvingCheckout
+													? "Processing..."
+													: isCustom
+														? "Speak with Sales"
+														: (() => {
+																const currentPlan = getCurrentPlan();
+																const changeType = getPlanChangeType(currentPlan, plan);
+
+																// For existing subscription changes (upgrade/downgrade/reactivate)
+																if (changeType === "upgrade") return "Upgrade";
+																if (changeType === "downgrade") return "Downgrade";
+																if (changeType === "reactivate") return "Reactivate";
+
+																// For first-time plan selection (no current subscription)
+																if (!currentSubscription?.subscription) {
+																	return plan.trialFirstForFirstTime
+																		? "Start Trial"
+																		: "Buy Plan";
+																}
+
+																return "Select Plan";
+															})()}
+											</button>
+										</div>
+									</div>
+								);
+							})}
 					</div>
 				</div>
 			</div>
