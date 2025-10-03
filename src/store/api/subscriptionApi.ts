@@ -461,6 +461,25 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 				return response.data;
 			},
 			providesTags: ["Subscription"],
+			// After fetching subscription, stash it in Redux auth.subscription (keep user/token)
+			onQueryStarted: async (_arg, { dispatch, queryFulfilled, getState }) => {
+				try {
+					const { data } = await queryFulfilled;
+					const state: any = getState();
+					const currentUser = state?.auth?.user ?? null;
+					const currentToken = state?.auth?.token ?? null;
+					const { setUser } = await import("@/store/slices/authSlice");
+					dispatch(
+						setUser({
+							user: currentUser,
+							token: currentToken,
+							subscription: data?.subscription ?? null,
+						})
+					);
+				} catch {
+					// noop
+				}
+			},
 		}),
 
 		// ✅ Call checkout resolve API with success/cancel URLs when subscription is null

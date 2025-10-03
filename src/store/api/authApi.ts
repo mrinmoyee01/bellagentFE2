@@ -150,6 +150,31 @@ export const authApi = apiSlice.injectEndpoints({
 					data: normalized,
 				};
 			},
+			// After fetching /auth/me, update Redux auth.user (keep existing token/subscription)
+			onQueryStarted: async (_arg, { dispatch, queryFulfilled, getState }) => {
+				try {
+					const { data } = await queryFulfilled;
+					const state: any = getState();
+					const currentToken = state?.auth?.token ?? null;
+					const currentSubscription = state?.auth?.subscription ?? null;
+					if (data?.data) {
+						const { setUser } = await import("@/store/slices/authSlice");
+						dispatch(
+							setUser({
+								user: data.data,
+								token: currentToken,
+								subscription: currentSubscription,
+							})
+						);
+						// keep localStorage in sync with latest user
+						try {
+							localStorage.setItem("bellagent_user", JSON.stringify(data.data));
+						} catch {}
+					}
+				} catch {
+					// noop
+				}
+			},
 		}),
 
 		/* getProfileMe: builder.query<ApiResponse<iProfileUser>, void>({
