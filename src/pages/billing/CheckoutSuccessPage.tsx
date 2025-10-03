@@ -98,6 +98,7 @@ export default function CheckoutSuccessPage() {
 				>
 					{isQuestionnairesCompleted ? "Go to Dashboard" : "Complete your profile"}
 				</Link>
+				<div className="w-8 inline-flex"></div>
 				<Link
 					to="/complete-profile"
 					className="inline-flex items-center px-4 py-2 rounded-md bg-[#5FC859] text-white font-medium"

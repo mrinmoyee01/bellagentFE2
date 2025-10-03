@@ -29,6 +29,7 @@ import AiAgentConversationDetailsPage from "@/pages/dashboard/Subscriber/AiAgent
 import AiAgentTemplate1ConversationListPage from "@/pages/dashboard/Subscriber/AiAgents/AiAgentTemplate1ConversationListPage";
 import AiAgentTemplate1ConversationDetailsPage from "@/pages/dashboard/Subscriber/AiAgents/AiAgentTemplate1ConversationDetailsPage";
 import { AgentCreationLimitGuard } from "@/middleware/AgentCreationLimitGuard";
+import UnifiedDashboardLayout from "@/components/layouts/DashboardLayout/UnifiedDashboardLayout";
 
 export const protectedRoutes: RouteObject[] = [
 	{
@@ -88,22 +89,30 @@ export const protectedRoutes: RouteObject[] = [
 				children: [
 					{
 						path: "success",
-						element: lazyLoader(
-							() => import("@/pages/billing/CheckoutSuccessPage"),
-							(Comp: React.ComponentType<any>) =>
-								withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (
-									props: unknown
-								) => JSX.Element
+						element: (
+							<UnifiedDashboardLayout>
+								{lazyLoader(
+									() => import("@/pages/billing/CheckoutSuccessPage"),
+									(Comp: React.ComponentType<any>) =>
+										withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (
+											props: unknown
+										) => JSX.Element
+								)}
+							</UnifiedDashboardLayout>
 						),
 					},
 					{
 						path: "cancel",
-						element: lazyLoader(
-							() => import("@/pages/billing/CheckoutCancelPage"),
-							(Comp: React.ComponentType<any>) =>
-								withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (
-									props: unknown
-								) => JSX.Element
+						element: (
+							<UnifiedDashboardLayout>
+								{lazyLoader(
+									() => import("@/pages/billing/CheckoutCancelPage"),
+									(Comp: React.ComponentType<any>) =>
+										withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (
+											props: unknown
+										) => JSX.Element
+								)}
+							</UnifiedDashboardLayout>
 						),
 					},
 				],
