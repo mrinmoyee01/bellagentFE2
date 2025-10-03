@@ -42,7 +42,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 
 	// Allow only plans & billing status pages when there is NO active subscription
 	// IMPORTANT: Do NOT include /complete-profile here.
-	const allowList = new Set<string>(["/billing/success", "/billing/cancel"]);
+	const allowList = new Set<string>(["/billing/success", "/billing/cancel", "/onboarding-plans"]);
 
 	// Handle subscription check and call checkout API if subscription is null
 	useEffect(() => {
@@ -137,7 +137,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 		const path = location.pathname;
 		const isAllowed = [...allowList].some((p) => path.startsWith(p));
 		if (!isAllowed) {
-			return <Navigate to="/dashboard/subscription-plans" replace state={{ reason: "no_plan" }} />;
+			return <Navigate to="/onboarding-plans" replace state={{ reason: "no_plan" }} />;
 		}
 	}
 
@@ -146,7 +146,20 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 		const currentPath = location.pathname;
 		const isAllowed = [...allowList].some((p) => currentPath.startsWith(p));
 		if (!hasActive && !isAllowed) {
-			return <Navigate to="/dashboard/subscription-plans" replace />;
+			// Still unsubscribed → trap to onboarding-plans
+			return <Navigate to="/onboarding-plans" replace />;
+		}
+
+		// If user has an active subscription, they must not see onboarding-plans anymore.
+		if (hasActive && currentPath.startsWith("/onboarding-plans")) {
+			// Derive profile completion from /auth/me (same as ProfileCompletionCheck)
+			const prof = (meData as any)?.data?.profile;
+			const isProfileComplete =
+				Boolean(prof?.aiTaskId) &&
+				Boolean(prof?.industryId) &&
+				Boolean(prof?.jobCategoryId) &&
+				Boolean(prof?.jobRoleId);
+			return <Navigate to={isProfileComplete ? "/dashboard" : "/complete-profile"} replace />;
 		}
 	}
 
