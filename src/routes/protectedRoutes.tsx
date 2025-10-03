@@ -56,6 +56,25 @@ export const protectedRoutes: RouteObject[] = [
 			// 	),
 			// },
 			{
+				path: "onboarding-plans",
+				element: (
+					<PermissionMiddleware
+						permissions={[
+							PERMISSION_SLUGS.SUBSCRIPTION_PLANS.VIEW,
+							PERMISSION_SLUGS.SUBSCRIPTION_PLANS.MANAGE,
+						]}
+					>
+						{lazyLoader(
+							() => import("@/pages/dashboard/Subscriber/SubscriberSubscriptionPlansPage"),
+							(Comp: React.ComponentType<any>) =>
+								withPageMeta(Comp, PROTECTED_PAGE_META.SUBSCRIPTION_PLANS) as unknown as (
+									props: unknown
+								) => JSX.Element
+						)}
+					</PermissionMiddleware>
+				),
+			},
+			{
 				path: "complete-profile",
 				element: (
 					<SubscriberOnlyGuard>
@@ -69,6 +88,7 @@ export const protectedRoutes: RouteObject[] = [
 					</SubscriberOnlyGuard>
 				),
 			},
+
 			// Unified dashboard routes
 			{
 				path: "dashboard",
