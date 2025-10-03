@@ -38,7 +38,7 @@ import { performLogout } from "@/store/authHelpers";
 interface UserProfile {
 	sub?: string;
 	email: string;
-	role: string;
+	// role: string;
 	roleWithPermission?: {
 		id: string;
 		slug: string;

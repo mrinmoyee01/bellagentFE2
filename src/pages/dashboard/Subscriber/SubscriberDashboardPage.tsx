@@ -244,7 +244,7 @@ const SubscriberDashboardPage = () => {
 	return (
 		<>
 			{/* Page Header - conditionally hide "Welcome to Bellagent" for subscribers with null subscription */}
-			{!(user?.role === "subscriber" && currentSubscription?.subscription === null) && (
+			{!(user?.roleWithPermission?.slug === "subscriber" && currentSubscription?.subscription === null) && (
 				<div className="space-y-1">
 					<h1 className="text-2xl font-semibold text-foreground tracking-tight">Welcome to Bellagent</h1>
 					{/* <p className="text-sm text-muted-foreground">

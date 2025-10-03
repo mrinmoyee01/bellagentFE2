@@ -44,7 +44,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 	// Filter permissions based on current user's role
 	const roleFilteredPermissions = useMemo(() => {
 		// If user role is "subscriber", filter out credits and subscription-plans permissions
-		if (getMe?.data?.role === "subscriber") {
+		if (getMe?.data?.roleWithPermission?.slug === "subscriber") {
 			return availablePermissions.filter((permission) => {
 				const slug = permission.slug.toLowerCase();
 				// Remove permissions related to credits and subscription plans
@@ -56,7 +56,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 			});
 		}
 		return availablePermissions;
-	}, [availablePermissions, getMe?.data?.role]);
+	}, [availablePermissions, getMe?.data?.roleWithPermission?.slug]);
 
 	// Filter the role-filtered permission list down to only what the current user can grant
 	const grantablePermissions = useMemo(() => {
@@ -101,7 +101,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 						roleData.permissions
 							?.filter((p: iPermissions) => {
 								// If user is subscriber, exclude credits and subscription-plan permissions
-								if (getMe?.data?.role === "subscriber") {
+								if (getMe?.data?.roleWithPermission?.slug === "subscriber") {
 									const slug = p.slug.toLowerCase();
 									return (
 										!slug.includes("credits") &&
@@ -128,7 +128,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 				// Handle existing role data passed as prop
 				const allowedPermissions = role.permissions.filter((p) => {
 					// If user is subscriber, exclude credits and subscription-plan permissions
-					if (getMe?.data?.role === "subscriber") {
+					if (getMe?.data?.roleWithPermission?.slug === "subscriber") {
 						const slug = p.slug.toLowerCase();
 						return (
 							!slug.includes("credits") &&
@@ -147,7 +147,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 		if (!getMeLoading) {
 			initializePermissions();
 		}
-	}, [role?.id, role?.permissions, getRole, getMe?.data?.role, getMeLoading]);
+	}, [role?.id, role?.permissions, getRole, getMe?.data?.roleWithPermission?.slug, getMeLoading]);
 
 	const togglePermission = (permissionId: string) => {
 		const permission = grantablePermissions.find((p) => p.id === permissionId);

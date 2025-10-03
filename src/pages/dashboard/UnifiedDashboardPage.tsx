@@ -55,10 +55,10 @@ const UnifiedDashboardPage = () => {
 
 	// Handle plan parameter for subscribers only
 	useEffect(() => {
-		if (planParam && user?.role === USER_ROLES.SUBSCRIBER && hasSubscriberDashboard) {
+		if (planParam && user?.roleWithPermission?.slug === USER_ROLES.SUBSCRIBER && hasSubscriberDashboard) {
 			setShowCheckoutModal(true);
 		}
-	}, [planParam, user?.role, hasSubscriberDashboard]);
+	}, [planParam, user?.roleWithPermission?.slug, hasSubscriberDashboard]);
 
 	// Handle success/cancel responses
 	useEffect(() => {

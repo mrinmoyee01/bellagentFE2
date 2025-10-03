@@ -154,7 +154,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	const filteredMenuList = useMemo(() => {
 		return unifiedMenuList.filter((menuItem) => {
 			// If subscription is null and user is a subscriber, only show "Subscription Plans" menu item
-			if (currentSubscription?.subscription === null && user?.role === "subscriber") {
+			if (currentSubscription?.subscription === null && user?.roleWithPermission?.slug === "subscriber") {
 				return menuItem.text === "Subscription Plans";
 			}
 
@@ -190,7 +190,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 		return unifiedMenuList.filter((menuItem) => {
 			// If subscription is null and user is a subscriber, hide all bottom menu items
 			// (logout will be handled separately in the user dropdown)
-			if (currentSubscription?.subscription === null && user?.role === "subscriber") {
+			if (currentSubscription?.subscription === null && user?.roleWithPermission?.slug === "subscriber") {
 				return false;
 			}
 
@@ -414,7 +414,10 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 					<div className="mt-auto p-2.75 pt-0">
 						{/* Credit Usage Section - Show only if user has permission and not a subscriber with null subscription */}
 						{safeHasPermission(PERMISSION_SLUGS.CREDITS.VIEW) &&
-							!(currentSubscription?.subscription === null && user?.role === "subscriber") && (
+							!(
+								currentSubscription?.subscription === null &&
+								user?.roleWithPermission?.slug === "subscriber"
+							) && (
 								<div
 									className={`bg-gray-100 dark:bg-[var(--gray-800)] p-4 -mx-2.75 ${isActive ? "hidden" : ""}`}
 								>
@@ -571,7 +574,10 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 						>
 							{(safeHasPermission(PERMISSION_SLUGS.PROFILE.VIEW) ||
 								safeHasPermission(PERMISSION_SLUGS.PROFILE.MANAGE)) &&
-								!(currentSubscription?.subscription === null && user?.role === "subscriber") && (
+								!(
+									currentSubscription?.subscription === null &&
+									user?.roleWithPermission?.slug === "subscriber"
+								) && (
 									<MenuItem
 										onClick={() => {
 											handleClose();

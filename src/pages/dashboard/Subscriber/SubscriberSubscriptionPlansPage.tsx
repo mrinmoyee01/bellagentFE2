@@ -424,7 +424,7 @@ const Subscription = () => {
 			setUpgradeFlowStep(null);
 
 			// First-time checkout (no subscription): go straight to final confirmation (no agents step)
-			if (user?.role === "subscriber" && currentSubscription?.subscription === null) {
+			if (user?.roleWithPermission?.slug === "subscriber" && currentSubscription?.subscription === null) {
 				const planName = getTargetPlan(targetPlanKey)?.name || targetPlanKey;
 				let message = `Are you sure you want to update your plan to ${planName}?`;
 				const addedTemplatesCount = Object.values(templateStates).filter((s) => s === "ADD").length;
@@ -581,7 +581,7 @@ const Subscription = () => {
 				if (!currentSubscription?.subscription) {
 					// For subscribers with null subscription, show confirmation then directly create intent without showing addons
 					// BUT exclude starter plan which should go through template selection
-					if (user?.role === "subscriber" && targetPlanKey !== "starter") {
+					if (user?.roleWithPermission?.slug === "subscriber" && targetPlanKey !== "starter") {
 						const planName = targetPlan?.name || targetPlanKey;
 						const isTrialPlan = targetPlan?.trialFirstForFirstTime;
 
@@ -885,7 +885,7 @@ const Subscription = () => {
 			isResolvingCheckout,
 			selectedTemplatesData?.templates,
 			templatesData,
-			user?.role,
+			user?.roleWithPermission?.slug,
 		]
 	);
 
@@ -1372,7 +1372,7 @@ const Subscription = () => {
 		}
 
 		// Check if user is subscriber with null subscription - use intent/resolve instead of change plan API
-		if (user?.role === "subscriber" && currentSubscription?.subscription === null) {
+		if (user?.roleWithPermission?.slug === "subscriber" && currentSubscription?.subscription === null) {
 			// For starter plan trial, show confirmation modal first before creating intent
 			if (targetPlanKey === "starter" && targetPlan?.trialFirstForFirstTime && isTrialFlow) {
 				const selectedTemplates = Object.entries(templateStates).filter(([, state]) => state === "ADD");
@@ -1500,7 +1500,7 @@ const Subscription = () => {
 		if (
 			isInitialSelection &&
 			isTrialFlow &&
-			user?.role === "subscriber" &&
+			user?.roleWithPermission?.slug === "subscriber" &&
 			currentSubscription?.subscription === null
 		) {
 			try {
@@ -1571,7 +1571,7 @@ const Subscription = () => {
 			const targetPlan = getTargetPlan(targetPlanKey);
 			const planName = targetPlan?.name || targetPlanKey;
 
-			if (user?.role === "subscriber" && currentSubscription?.subscription === null) {
+			if (user?.roleWithPermission?.slug === "subscriber" && currentSubscription?.subscription === null) {
 				// First-time purchase - use intent flow
 				showConfirmModal({
 					title: "Confirm Plan Purchase",
@@ -1996,7 +1996,7 @@ const Subscription = () => {
 											<>
 												{/* Only show add-on buttons if not (subscriber with null subscription and create intent) */}
 												{!(
-													user?.role === "subscriber" &&
+													user?.roleWithPermission?.slug === "subscriber" &&
 													currentSubscription?.subscription === null &&
 													intentParam === "create"
 												) && (

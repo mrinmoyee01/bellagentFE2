@@ -27,7 +27,8 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 		window.location.pathname.startsWith("/billing/cancel");
 
 	// Only call subscription API for subscribers AND only after useGetMeQuery succeeds
-	const shouldFetchSubscription = !isMeLoading && !isMeError && meData && user?.role === USER_ROLES.SUBSCRIBER;
+	const shouldFetchSubscription =
+		!isMeLoading && !isMeError && meData && meData?.data?.roleWithPermission?.slug === USER_ROLES.SUBSCRIBER;
 
 	const {
 		data: subscriptionData,
@@ -38,7 +39,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 	});
 	const hasActive = Boolean(subscriptionData?.subscription?.id);
 
-	console.log({ subscriptionData, meData });
+	console.log({ subscriptionData, meData, user });
 
 	// Allow only plans & billing status pages when there is NO active subscription
 	// IMPORTANT: Do NOT include /complete-profile here.
@@ -109,7 +110,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 			}
 		};
 
-		if (!isLoading && !isError && subscriptionData && shouldFetchSubscription && user && !isOnBillingPage) {
+		if (!isLoading && !isError && subscriptionData && shouldFetchSubscription && meData && !isOnBillingPage) {
 			handleSubscriptionCheck();
 		}
 	}, [
@@ -118,7 +119,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 		isError,
 		hasCalledCheckout,
 		shouldFetchSubscription,
-		user,
+		meData,
 		searchParams,
 		isOnBillingPage,
 	]);
@@ -133,7 +134,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 	}
 
 	// Only enforce subscription requirement for subscribers
-	if (user?.role === USER_ROLES.SUBSCRIBER && !hasActive) {
+	if (user?.roleWithPermission?.slug === USER_ROLES.SUBSCRIBER && !hasActive) {
 		const path = location.pathname;
 		const isAllowed = [...allowList].some((p) => path.startsWith(p));
 		if (!isAllowed) {

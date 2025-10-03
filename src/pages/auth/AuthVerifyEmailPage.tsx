@@ -6,7 +6,7 @@ import { supabase } from "@/libs/supabaseClient.ts";
 import { setUser } from "@/store/slices/authSlice";
 import { pagePaths } from "@/configs/pagePaths";
 import type { iUser } from "@/types/authTypes";
-import { type typeUserRole, USER_ROLES } from "@/helpers/constants";
+import { /* type typeUserRole, */ USER_ROLES } from "@/helpers/constants";
 import { buildUrlWithStoredParams } from "@/utils/intentIdStorage";
 
 const AuthVerifyEmailPage = () => {
@@ -48,12 +48,13 @@ const AuthVerifyEmailPage = () => {
 
 			const supUser = session.user;
 			const metadata = supUser.user_metadata as Record<string, any> | undefined;
-			const roleFromMeta: typeUserRole = (metadata?.role as iUser["role"]) ?? USER_ROLES.SUBSCRIBER;
+			const roleFromMeta: string /* typeUserRole */ =
+				(metadata?.role as iUser["roleWithPermission"])?.slug ?? USER_ROLES.SUBSCRIBER;
 
 			const appUser: iUser = {
 				id: supUser.id,
 				email: supUser.email!,
-				role: roleFromMeta,
+				// role: roleFromMeta,
 				fullName: metadata?.full_name,
 				isVerified: true,
 				// Set default values for new required fields

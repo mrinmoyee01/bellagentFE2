@@ -73,7 +73,12 @@ export const DashboardGuard: React.FC<DashboardGuardProps> = ({ children }) => {
 	}
 
 	// If API is loading AND user doesn't have complete data, show loader
-	if (isLoading && user && user.role === "subscriber" && user.isQuestionnairesCompleted === undefined) {
+	if (
+		isLoading &&
+		user &&
+		user.roleWithPermission?.slug === "subscriber" &&
+		user.isQuestionnairesCompleted === undefined
+	) {
 		return <SectionLazyLoader />;
 	}
 
@@ -82,7 +87,7 @@ export const DashboardGuard: React.FC<DashboardGuardProps> = ({ children }) => {
 		const pathname = window.location.pathname || "";
 		const allowList = new Set<string>(["/billing/success", "/billing/cancel", "/complete-profile"]);
 		const isAllowed = [...allowList].some((p) => pathname.startsWith(p));
-		if (user.role === "subscriber" && user.isQuestionnairesCompleted === false && !isAllowed) {
+		if (user.roleWithPermission?.slug === "subscriber" && user.isQuestionnairesCompleted === false && !isAllowed) {
 			const currentParams = searchParams.toString();
 			const completeProfileUrl = currentParams ? `/complete-profile?${currentParams}` : "/complete-profile";
 			return <Navigate to={completeProfileUrl} replace />;

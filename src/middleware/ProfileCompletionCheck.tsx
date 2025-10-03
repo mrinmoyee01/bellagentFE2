@@ -16,7 +16,7 @@ export const ProfileCompletionCheck = ({ children }: { children: ReactNode }) =>
 
 	// Normalize user object from /api/auth/me single source of truth
 	const meUser: any = useMemo(() => (meData as any)?.data ?? (meData as any) ?? null, [meData]);
-	const role = (meUser?.role ?? userFromStore?.role) as string | undefined;
+	const role = (meUser?.role ?? userFromStore?.roleWithPermission?.slug) as string | undefined;
 
 	// Profile completeness (strict) – rely on /api/auth/me transform
 	const prof = meUser?.profile;
