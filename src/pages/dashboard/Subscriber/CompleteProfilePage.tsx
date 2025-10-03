@@ -653,6 +653,18 @@ export default function CompleteProfileWizard() {
 	const [showTrialPopup, setShowTrialPopup] = useState(false);
 	const [startTrial] = useStartTrialMutation();
 	// const [checkoutResolve] = useCheckoutResolveMutation();
+	const [updateStepQuestions] = useUpdateStepQuestionsMutation();
+	const [step, setStep] = useState(1);
+
+	const methods = useForm<ProfileForm>({
+		resolver: zodResolver(profileSchema),
+		defaultValues: {
+			category: "",
+			role: "",
+			task: "",
+			industry: "",
+		},
+	});
 
 	// page load entitlement check
 	// useEffect(() => {
@@ -660,6 +672,43 @@ export default function CompleteProfileWizard() {
 	//         setShowTrialPopup(true); // entitlement fail then show trial popup
 	//     }
 	// }, [entitlementsResponse]);
+
+	useEffect(() => {
+		if (!isLoading && profileResponse) {
+			// If profile API returned success with complete data, redirect to dashboard
+			if (profileResponse.success === true && profileResponse.data) {
+				const profile: any = profileResponse.data;
+				const isProfileComplete = profile.aiTask && profile.industry && profile.jobCategory && profile.jobRole;
+
+				if (isProfileComplete) {
+					// Preserve intentId and other parameters when redirecting
+					const currentParams = searchParams.toString();
+					const dashboardUrl = currentParams
+						? `${pagePaths.dashboard.subscriber}?${currentParams}`
+						: pagePaths.dashboard.subscriber;
+					navigate(dashboardUrl, { replace: true });
+					return;
+				}
+			}
+
+			// If profile not found, stay on page to complete it
+			if (profileResponse.success === false) {
+			}
+		}
+	}, [profileResponse, isLoading, navigate]);
+
+	useEffect(() => {
+		const params = new URLSearchParams(location.search);
+		const type = params.get("type");
+
+		if (type === "success") {
+			setShowPaymentSuccessPopup(true);
+			setShowTrialPopup(false); // hide trial popup if success
+		} else if (type === "cancel") {
+			setShowTrialPopup(true);
+			setShowPaymentSuccessPopup(false);
+		}
+	}, [location.search]);
 
 	if (!isLoading && meData?.success && meData.data) {
 		const prof = meData.data.profile;
@@ -697,61 +746,12 @@ export default function CompleteProfileWizard() {
 		}
 	};
 
-	useEffect(() => {
-		const params = new URLSearchParams(location.search);
-		const type = params.get("type");
-
-		if (type === "success") {
-			setShowPaymentSuccessPopup(true);
-			setShowTrialPopup(false); // hide trial popup if success
-		} else if (type === "cancel") {
-			setShowTrialPopup(true);
-			setShowPaymentSuccessPopup(false);
-		}
-	}, [location.search]);
-
 	// Checkout resolve logic removed from complete-profile page
 	// The checkout/resolve API should not be called on the /complete-profile page
 
-	const [updateStepQuestions] = useUpdateStepQuestionsMutation();
-
-	const methods = useForm<ProfileForm>({
-		resolver: zodResolver(profileSchema),
-		defaultValues: {
-			category: "",
-			role: "",
-			task: "",
-			industry: "",
-		},
-	});
-
-	const [step, setStep] = useState(1);
 	const { handleSubmit, trigger } = methods;
 
 	// Check if profile is already complete - if so, redirect to dashboard
-	useEffect(() => {
-		if (!isLoading && profileResponse) {
-			// If profile API returned success with complete data, redirect to dashboard
-			if (profileResponse.success === true && profileResponse.data) {
-				const profile: any = profileResponse.data;
-				const isProfileComplete = profile.aiTask && profile.industry && profile.jobCategory && profile.jobRole;
-
-				if (isProfileComplete) {
-					// Preserve intentId and other parameters when redirecting
-					const currentParams = searchParams.toString();
-					const dashboardUrl = currentParams
-						? `${pagePaths.dashboard.subscriber}?${currentParams}`
-						: pagePaths.dashboard.subscriber;
-					navigate(dashboardUrl, { replace: true });
-					return;
-				}
-			}
-
-			// If profile not found, stay on page to complete it
-			if (profileResponse.success === false) {
-			}
-		}
-	}, [profileResponse, isLoading, navigate]);
 
 	const next = async (fields: Array<keyof ProfileForm>) => {
 		const ok = await trigger(fields);

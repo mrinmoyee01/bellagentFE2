@@ -61,7 +61,7 @@ export const protectedRoutes: RouteObject[] = [
 				element: (
 					<>
 						{lazyLoader(
-							() => import("@/pages/dashboard/Subscriber/onBoardingPlans"),
+							() => import("@/pages/dashboard/Subscriber/OnBoardingPlans"),
 							(Comp: React.ComponentType<any>) =>
 								withPageMeta(Comp, PROTECTED_PAGE_META.SUBSCRIPTION_PLANS) as unknown as (
 									props: unknown

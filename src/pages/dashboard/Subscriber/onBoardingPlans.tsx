@@ -49,7 +49,7 @@ interface AddonSelection {
 	quantity: number;
 }
 
-const onBoardingPlans = () => {
+const OnBoardingPlans = () => {
 	const navigate = useNavigate();
 	const dispatch = useDispatch();
 	const user = useSelector((state: RootState) => state.auth.user);
@@ -2040,4 +2040,4 @@ const onBoardingPlans = () => {
 	);
 };
 
-export default onBoardingPlans;
+export default OnBoardingPlans;
