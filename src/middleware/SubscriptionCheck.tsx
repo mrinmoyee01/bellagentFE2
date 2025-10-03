@@ -38,9 +38,11 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 	});
 	const hasActive = Boolean(subscriptionData?.subscription?.id);
 
+	console.log({ subscriptionData, meData });
+
 	// Allow only plans & billing status pages when there is NO active subscription
 	// IMPORTANT: Do NOT include /complete-profile here.
-	const allowList = new Set<string>(["/dashboard/subscription-plans", "/billing/success", "/billing/cancel"]);
+	const allowList = new Set<string>(["/billing/success", "/billing/cancel"]);
 
 	// Handle subscription check and call checkout API if subscription is null
 	useEffect(() => {

@@ -47,14 +47,8 @@ export const ProfileCompletionCheck = ({ children }: { children: ReactNode }) =>
 	const pathname = location.pathname;
 
 	// Allowlist: pages that must always be reachable during onboarding/billing
-	const allowPrefixes = [
-		"/dashboard/subscription-plans",
-		// common success/cancel patterns (cover both styles to avoid path drift)
-		"/billing/success",
-		"/billing/cancel",
-		// profile page itself
-		"/complete-profile",
-	];
+	const allowPrefixes = ["/billing/success", "/billing/cancel", "/complete-profile"];
+
 	const isAllowed = allowPrefixes.some((p) => pathname.startsWith(p));
 
 	// If subscriber has NO active subscription, do nothing here.
