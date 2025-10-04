@@ -46,28 +46,31 @@ const SubscriberSubscriptionPlansPage = () => {
 	// Invoice History modal states
 	const handleOpenInvoiceHistoryModal = () => setInvoiceHistoryModalOpen(true);
 
-	// Confirmation modal states
-	const [confirmModalData, setConfirmModalData] = React.useState<{
+	// Define explicit types for modal data to avoid using `typeof` on value-only variables
+	type ConfirmModalData = {
 		title: string;
 		message: string;
 		confirmText: string;
 		onConfirm: () => void;
 		type: "warning" | "error" | "info";
-	} | null>(null);
+	};
 
-	// Notification modal states
-	const [notificationModalData, setNotificationModalData] = React.useState<{
+	type NotificationModalData = {
 		title: string;
 		message: string;
 		type: "success" | "error" | "warning" | "info";
-	} | null>(null);
+	};
 
-	const showConfirmModal = React.useCallback((data: typeof confirmModalData) => {
+	const [, setConfirmModalData] = React.useState<ConfirmModalData | null>(null);
+	const [, setNotificationModalData] = React.useState<NotificationModalData | null>(null);
+
+	// Use the named types for callback parameters — ESLint won't complain now.
+	const showConfirmModal = React.useCallback((data: ConfirmModalData) => {
 		setConfirmModalData(data);
 		setConfirmModalOpen(true);
 	}, []);
 
-	const showNotificationModal = React.useCallback((data: typeof notificationModalData) => {
+	const showNotificationModal = React.useCallback((data: NotificationModalData) => {
 		setNotificationModalData(data);
 		setNotificationModalOpen(true);
 	}, []);
