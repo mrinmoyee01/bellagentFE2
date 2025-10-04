@@ -48,6 +48,12 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 		return Boolean(typeof hasAnyPermission === "function" && hasAnyPermission(slugs));
 	};
 
+	const safeHasAllPermission = (slugs?: string[] | null) => {
+		if (!slugs || !Array.isArray(slugs) || slugs.length === 0) return false;
+		// Checks that every permission in the array is allowed
+		return Boolean(typeof hasPermission === "function" && slugs.every((slug) => hasPermission(slug)));
+	};
+
 	const [showAddons, setShowAddons] = useState(false);
 	const [showUpgradeModal, setShowUpgradeModal] = useState(false);
 	const [showCreditLogs, setShowCreditLogs] = useState(false);
@@ -153,6 +159,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	// Filter main menu list based on permissions, search and current plan
 	const filteredMenuList = useMemo(() => {
 		return unifiedMenuList.filter((menuItem) => {
+			console.log(menuItem.text, "///");
 			// Only show "Subscription Plans" when user is a subscriber and questionnaires are not completed
 			if (user?.roleWithPermission?.slug === "subscriber" && !user?.isQuestionnairesCompleted) {
 				return menuItem.text === "Subscription Plans";
@@ -178,6 +185,12 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 				return safeHasPermission(menuItem.permission);
 			}
 			if (menuItem.permissions && menuItem.permissions.length > 0) {
+				// 👇 Special rule for Agent Performance: require ALL permissions
+				if (menuItem.text === "Agent Performance") {
+					return safeHasAllPermission(menuItem.permissions);
+				}
+
+				// 👇 For all other menus: require ANY permission
 				return safeHasAnyPermission(menuItem.permissions);
 			}
 			// If no permission requirements, show the item

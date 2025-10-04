@@ -260,7 +260,8 @@ const AgentPerformancePage = () => {
 									<div className="flex flex-wrap items-center gap-2 mt-auto pt-8">
 										<button
 											type="button"
-											onClick={() => navigate(pagePaths.aiAgent.list)}
+											// onClick={() => navigate(pagePaths.aiAgent.list)}
+											onClick={() => navigate(`${pagePaths.aiAgent.list}?id=${tpl.id}`)}
 											className="w-full flex-1 py-1 px-3 min-h-9 bg-white dark:bg-[#4e456c] text-sm text-brand-600 dark:text-white hover:bg-[var(--brand-500)] hover:text-white rounded-full transition-all duration-500 cursor-pointer outline-none"
 										>
 											View Agents

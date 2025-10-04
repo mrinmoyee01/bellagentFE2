@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
 	Pagination,
 	Box,
@@ -38,6 +38,12 @@ const AiAgentListPage = () => {
 	const menuRef = useRef<HTMLDivElement>(null);
 	const [confirmOpen, setConfirmOpen] = useState(false);
 	const [toDelete, setToDelete] = useState<{ id: string; name: string } | null>(null);
+
+	const [searchParams] = useSearchParams();
+	useEffect(() => {
+		const id = searchParams.get("id");
+		setTemplateId(id ?? "");
+	}, [searchParams]);
 
 	const limit = 12;
 	const { data: templates } = useGetTemplatesQuery();

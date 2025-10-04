@@ -678,7 +678,12 @@ export const protectedRoutes: RouteObject[] = [
 					{
 						path: "agent-performance",
 						element: (
-							<PermissionMiddleware permissions={[PERMISSION_SLUGS.AGENT_PERFORMANCE_SUBSCRIBER.VIEW]}>
+							<PermissionMiddleware
+								permissions={[
+									PERMISSION_SLUGS.AGENT_PERFORMANCE_SUBSCRIBER.VIEW,
+									PERMISSION_SLUGS.AI_AGENTS.VIEW,
+								]}
+							>
 								{lazyLoader(
 									() => import("@/pages/dashboard/Subscriber/AgentPerformancePage"),
 									(Comp: React.ComponentType<any>) =>
