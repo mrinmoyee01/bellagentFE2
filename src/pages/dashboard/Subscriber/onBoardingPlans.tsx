@@ -1,7 +1,7 @@
 import * as React from "react";
 import { CircularProgress } from "@mui/material";
-import { useDispatch, useSelector } from "react-redux";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 
 import AddOnModal from "./components/AddOnModal";
@@ -9,8 +9,6 @@ import TemplateSelectionModal from "./components/TemplateSelectionModal";
 import InvoiceHistoryModal from "./components/InvoiceHistoryModal";
 import NotificationModal from "./components/NotificationModal";
 import AgentsSelectionDialog from "./components/AgentsSelectionDialog";
-import DeleteAccountStepModal from "./components/DeleteAccountStepModal";
-import DeleteAccountFinalModal from "./components/DeleteAccountFinalModal";
 import SubscriptionConfirmationModal from "./components/SubscriptionConfirmationModal";
 import UpcomingChangesModal from "./components/UpcomingChangesModal";
 
@@ -30,8 +28,7 @@ import {
 	useCheckoutIntentMutation,
 	useCheckoutResolveMutation,
 } from "@/store/api/subscriptionApi";
-import { useDeleteAccountMutation, useGetMeQuery } from "@/store/api/authApi";
-import { performLogout } from "@/store/authHelpers";
+import { useGetMeQuery } from "@/store/api/authApi";
 import { useGetAiAgentsQuery } from "@/store/api/aiAgentApi";
 import type { iAiAgent } from "@/types/aiAgentTypes";
 import type { RootState } from "@/store/store";
@@ -50,8 +47,6 @@ interface AddonSelection {
 }
 
 const OnBoardingPlans = () => {
-	const navigate = useNavigate();
-	const dispatch = useDispatch();
 	const user = useSelector((state: RootState) => state.auth.user);
 	const [searchParams, setSearchParams] = useSearchParams();
 	// Removed unused variables: anchorEl, open, userDropdownClick, handleClose, anchorEl1, open1, handleClick1, handleClose1
@@ -148,18 +143,6 @@ const OnBoardingPlans = () => {
 	// Initial selection flags
 	const [isInitialSelection, setIsInitialSelection] = React.useState(false);
 	const [isTrialFlow, setIsTrialFlow] = React.useState(false);
-
-	// Delete Account state
-
-	const [open, setOpen] = React.useState(false);
-	const [step, setStep] = React.useState<"reason" | "password">("reason");
-	const [reason, setReason] = React.useState("");
-	const [password, setPassword] = React.useState("");
-	const [reasonError, setReasonError] = React.useState(false);
-
-	const [deleteInfo, setDeleteInfo] = React.useState<any>(null);
-	const [openConfirmDialog, setOpenConfirmDialog] = React.useState(false);
-	const [isDelete, setIsDelete] = React.useState(false);
 
 	// API Hooks - Call useGetMeQuery first
 	const { data: meData, isLoading: isLoadingMe, error: meError } = useGetMeQuery();
@@ -260,9 +243,6 @@ const OnBoardingPlans = () => {
 	const [restartPlan, { isLoading: isRestartingPlan }] = useRestartPlanMutation();
 	const [checkoutIntent, { isLoading: isCreatingIntent }] = useCheckoutIntentMutation();
 	const [checkoutResolve, { isLoading: isResolvingCheckout }] = useCheckoutResolveMutation();
-
-	// Delete API Hooks
-	const [deleteAccount, { isLoading: isDeleteLoad }] = useDeleteAccountMutation();
 
 	// Helper functions
 	const formatDate = (dateString: string) => {
@@ -1075,75 +1055,6 @@ const OnBoardingPlans = () => {
 		}
 	}, [subscriptionError, plansError, creditsError, addonsError, templatesError, selectedTemplatesError]);
 
-	// Handle Delete Account
-
-	const handleNext = () => {
-		if (!reason.trim()) {
-			setReasonError(true);
-			return;
-		}
-		setReasonError(false);
-		setStep("password");
-	};
-
-	const handleDeleteDryRun = async () => {
-		setIsDelete(true);
-		try {
-			setIsDelete(true);
-			const res = await deleteAccount({
-				confirmPhrase: "DELETE MY ACCOUNT", // fixed phrase
-				reason, // from state
-				password, // from state
-				dryRun: true, // warning for  delete
-			}).unwrap();
-			setIsDelete(false);
-			if (res.success && res.data?.wouldDelete) {
-				setDeleteInfo(res.data.wouldDelete);
-				setOpen(false);
-				setStep("reason");
-				setReasonError(false);
-				setOpenConfirmDialog(true);
-			}
-		} catch (err: any) {
-			setIsDelete(false);
-			console.error(err);
-			toast.error(err?.data?.message || "Failed to delete account");
-		}
-	};
-
-	const handleFinalDelete = async () => {
-		try {
-			setIsDelete(true);
-			const res = await deleteAccount({
-				confirmPhrase: "DELETE MY ACCOUNT", // fixed phrase
-				reason, // from state
-				password, // from state
-				dryRun: false, // final   delete
-			}).unwrap();
-			setIsDelete(false);
-
-			if (res.success) {
-				handleLogout();
-			}
-		} catch (err: any) {
-			setIsDelete(false);
-			console.error(err);
-			toast.error(err?.data?.message || "Failed to delete account");
-		}
-	};
-
-	const handleClose = () => {
-		setOpen(false);
-		setStep("reason");
-		setReason("");
-		setPassword("");
-		setReasonError(false);
-	};
-
-	const handleLogout = async () => {
-		await performLogout(dispatch, navigate);
-	};
-
 	// Template selection handlers
 	const handleTemplateStateChange = (templateId: string, state: "KEEP" | "DROP" | "ADD" | "NONE") => {
 		setTemplateStates((prev) => ({
@@ -1493,29 +1404,6 @@ const OnBoardingPlans = () => {
 
 	return (
 		<>
-			<DeleteAccountStepModal
-				open={open}
-				handleClose={handleClose}
-				step={step}
-				reason={reason}
-				reasonError={reasonError}
-				setReason={setReason}
-				password={password}
-				setPassword={setPassword}
-				handleNext={handleNext}
-				handleDeleteDryRun={handleDeleteDryRun}
-				isDeleteLoad={isDeleteLoad}
-			/>
-
-			{/* Final Delete */}
-			<DeleteAccountFinalModal
-				openConfirmDialog={openConfirmDialog}
-				setOpenConfirmDialog={setOpenConfirmDialog}
-				deleteInfo={deleteInfo}
-				handleFinalDelete={handleFinalDelete}
-				isDelete={isDelete}
-			/>
-
 			<div
 				className="min-h-screen 
                 px-3 md:px-9 pt-14 pb-3 md:pb-6 md:pt-6 
