@@ -4,6 +4,7 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
+import { Loader2 } from "lucide-react";
 
 import TrialPopup from "./AiAgents/components/TrialPopup";
 import PaymentSuccessPopup from "./AiAgents/components/PaymentSuccessPopup";
@@ -22,7 +23,6 @@ import { getDashboardUrl } from "@/configs/env";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
 import type { RootState } from "@/store/store";
-import { Loader2 } from "lucide-react";
 
 // import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 
