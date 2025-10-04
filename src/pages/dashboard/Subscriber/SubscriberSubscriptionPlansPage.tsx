@@ -6,6 +6,7 @@ import { toast } from "react-toastify";
 
 import DeleteAccountStepModal from "./components/DeleteAccountStepModal";
 import DeleteAccountFinalModal from "./components/DeleteAccountFinalModal";
+import OnBoardingPlans from "./OnBoardingPlans";
 
 import {
 	useGetCurrentSubscriptionQuery,
@@ -31,7 +32,6 @@ import {
 	getDashboardBillingSuccessUrl,
 	getDashboardBillingCancelUrl,
 } from "@/configs/env";
-import OnBoardingPlans from "./OnBoardingPlans";
 
 const SubscriberSubscriptionPlansPage = () => {
 	const navigate = useNavigate();
