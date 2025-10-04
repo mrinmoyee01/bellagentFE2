@@ -1404,7 +1404,7 @@ const OnBoardingPlans = () => {
 
 	return (
 		<>
-			<div className="p-5">
+			<div className="p-2">
 				{/* Only show My Current Plan if subscription exists */}
 				{currentSubscription?.subscription && (
 					<div className="wh-box">
