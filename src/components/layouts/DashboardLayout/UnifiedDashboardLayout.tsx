@@ -153,8 +153,8 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	// Filter main menu list based on permissions, search and current plan
 	const filteredMenuList = useMemo(() => {
 		return unifiedMenuList.filter((menuItem) => {
-			// If subscription is null and user is a subscriber, only show "Subscription Plans" menu item
-			if (currentSubscription?.subscription === null && user?.roleWithPermission?.slug === "subscriber") {
+			// Only show "Subscription Plans" when user is a subscriber and questionnaires are not completed
+			if (user?.roleWithPermission?.slug === "subscriber" && !user?.isQuestionnairesCompleted) {
 				return menuItem.text === "Subscription Plans";
 			}
 
@@ -188,9 +188,8 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	// Bottom items: Settings, Need Help, Help Center (and any items that are meant for bottom)
 	const bottomMenuItems = useMemo(() => {
 		return unifiedMenuList.filter((menuItem) => {
-			// If subscription is null and user is a subscriber, hide all bottom menu items
-			// (logout will be handled separately in the user dropdown)
-			if (currentSubscription?.subscription === null && user?.roleWithPermission?.slug === "subscriber") {
+			// Hide all bottom items while questionnaires are pending for subscribers
+			if (user?.roleWithPermission?.slug === "subscriber" && user?.isQuestionnairesCompleted === false) {
 				return false;
 			}
 
@@ -462,20 +461,23 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 									</span>
 
 									{/* Upgrade Button - Show only if user has manage credits permission and next plan exists */}
-									{safeHasPermission(PERMISSION_SLUGS.CREDITS.MANAGE) && nextUpgradePlan && (
-										<button
-											onClick={handleUpgradeClick}
-											disabled={subscriptionLoading || plansLoading}
-											className={`w-full py-2 px-3 mt-4 min-h-11 font-semibold rounded-[8px] transition cursor-pointer outline-none disabled:opacity-50 disabled:cursor-not-allowed
+									{safeHasPermission(PERMISSION_SLUGS.CREDITS.MANAGE) &&
+										nextUpgradePlan &&
+										user?.roleWithPermission?.slug === "subscriber" &&
+										!!user?.isQuestionnairesCompleted && (
+											<button
+												onClick={handleUpgradeClick}
+												disabled={subscriptionLoading || plansLoading}
+												className={`w-full py-2 px-3 mt-4 min-h-11 font-semibold rounded-[8px] transition cursor-pointer outline-none disabled:opacity-50 disabled:cursor-not-allowed
 										${
 											isLowCredit
 												? "bg-brand-600 hover:bg-[var(--brand-500)] text-white"
 												: "bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white"
 										}`}
-										>
-											{subscriptionLoading || plansLoading ? "Loading..." : "Boost Credit"}
-										</button>
-									)}
+											>
+												{subscriptionLoading || plansLoading ? "Loading..." : "Boost Credit"}
+											</button>
+										)}
 								</div>
 							)}
 
@@ -575,8 +577,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 							{(safeHasPermission(PERMISSION_SLUGS.PROFILE.VIEW) ||
 								safeHasPermission(PERMISSION_SLUGS.PROFILE.MANAGE)) &&
 								!(
-									currentSubscription?.subscription === null &&
-									user?.roleWithPermission?.slug === "subscriber"
+									user?.roleWithPermission?.slug === "subscriber" && !user?.isQuestionnairesCompleted
 								) && (
 									<MenuItem
 										onClick={() => {
