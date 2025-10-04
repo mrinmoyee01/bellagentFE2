@@ -74,7 +74,7 @@ const unifiedMenuList: MenuConfig[] = [
 		text: "Agent Performance",
 		icon: <TrendingUp size={20} />,
 		to: "/dashboard/agent-performance",
-		permissions: [PERMISSION_SLUGS.AGENT_PERFORMANCE_SUBSCRIBER.VIEW],
+		permissions: [PERMISSION_SLUGS.AGENT_PERFORMANCE_SUBSCRIBER.VIEW, PERMISSION_SLUGS.AI_AGENTS.VIEW],
 	},
 	{
 		text: "Subscription Plans",

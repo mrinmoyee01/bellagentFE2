@@ -6,6 +6,7 @@ import dayjs from "dayjs";
 import { useGetHelpByIdQuery, useSendMessageMutation, useUpdateHelpStatusMutation } from "@/store/api/helpCenterApi";
 import { useGetMeQuery } from "@/store/api/authApi";
 import { usePermissions } from "@/hooks/usePermissions";
+import BackButton from "@/components/ui/BackButton";
 
 const AdminHelpCenterChatPage = () => {
 	const { id } = useParams();
@@ -107,7 +108,12 @@ const AdminHelpCenterChatPage = () => {
 	return (
 		<>
 			<div className="flex flex-wrap gap-3 items-center">
-				<h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">Help</h2>
+				<div className="relative pl-9.5">
+					<BackButton />
+					<h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">
+						Help
+					</h2>
+				</div>
 			</div>
 			<div className="wh-box mt-4 h-[calc(100%-64px)] flex-1 flex flex-col">
 				<div className="flex flex-wrap gap-3 items-start justify-between pb-2.5">
