@@ -31,7 +31,7 @@ import {
 	getDashboardBillingSuccessUrl,
 	getDashboardBillingCancelUrl,
 } from "@/configs/env";
-import OnBoardingPlans from "./OnBoardingPlans";
+import OnBoardingPlans from "./OnBoardingPlans2";
 
 const SubscriberSubscriptionPlansPage = () => {
 	const navigate = useNavigate();
