@@ -4,10 +4,14 @@ import { toast } from "react-toastify";
 
 // import { type RootState } from "@/store/store";   // commented to avoid circular dependency
 import { clearPersistedAuth, setUser } from "./authSlice";
-
 import { cookieStorage } from "@/store/cookieStorage.ts";
+import { ensureIdempotencyHeader } from "@/utils/idempotency";
 
-export type FetchArgsWithSkipToast = FetchArgs & { skipToast?: boolean };
+export type FetchArgsWithSkipToast = FetchArgs & {
+	skipToast?: boolean;
+	/** Optional: provide your own Idempotency-Key for explicit retries */
+	idempotencyKey?: string;
+};
 
 interface FactoryOptions {
 	baseUrl: string;
@@ -96,6 +100,15 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 		const derivedUrl = typeof realArgs === "string" ? realArgs : ((realArgs as FetchArgs)?.url ?? "");
 		const derivedMethod =
 			typeof realArgs === "string" ? "GET" : ((realArgs as FetchArgs)?.method ?? "GET").toUpperCase();
+
+		// --- Idempotency-Key injection for mutating calls ---
+		if (typeof realArgs === "object") {
+			const method = derivedMethod;
+			if (method === "POST" || method === "PUT" || method === "PATCH" || method === "DELETE") {
+				const explicitKey = (args as any)?.idempotencyKey;
+				realArgs = ensureIdempotencyHeader(realArgs as FetchArgs, explicitKey);
+			}
+		}
 
 		// -----------------------------------------
 		// Preflight: avoid calling /auth/me without token
