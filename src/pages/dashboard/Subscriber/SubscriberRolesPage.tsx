@@ -28,12 +28,11 @@ import {
 import { PERMISSION_SLUGS, usePermissions } from "@/hooks/usePermissions";
 import { PermissionGate } from "@/components/auth/PermissionGate";
 
-// ✅ union type: create case-এ name বাধ্যতামূলক, update case-এ ঐচ্ছিক
 // ✅ Use a wider param type matching the modal's onSave
 type RoleSaveArg = {
 	id?: number;
-	name?: string; // optional (create/update উভয় কেসেই)
-	description?: string; // optional (immutable update এ বাদ দেব)
+	name?: string; // optional (create/update)
+	description?: string; // optional (immutable update)
 	permission_ids: string[]; // required
 };
 
