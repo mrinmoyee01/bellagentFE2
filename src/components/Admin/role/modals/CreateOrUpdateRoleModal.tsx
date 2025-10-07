@@ -43,18 +43,6 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 
 	// Filter permissions based on current user's role
 	const roleFilteredPermissions = useMemo(() => {
-		// If user role is "subscriber", filter out credits and subscription-plans permissions
-		if (getMe?.data?.roleWithPermission?.slug === "subscriber") {
-			return availablePermissions.filter((permission) => {
-				const slug = permission.slug.toLowerCase();
-				// Remove permissions related to credits and subscription plans
-				return (
-					!slug.includes("credits") &&
-					!slug.includes("subscription-plans") &&
-					!slug.includes("subscription-plan")
-				);
-			});
-		}
 		return availablePermissions;
 	}, [availablePermissions, getMe?.data?.roleWithPermission?.slug]);
 
@@ -97,21 +85,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 				try {
 					const roleData = await getRole(String(role.id)).unwrap();
 					// Filter out permissions that are not allowed for the current user role
-					const allowedPermissionIds =
-						roleData.permissions
-							?.filter((p: iPermissions) => {
-								// If user is subscriber, exclude credits and subscription-plan permissions
-								if (getMe?.data?.roleWithPermission?.slug === "subscriber") {
-									const slug = p.slug.toLowerCase();
-									return (
-										!slug.includes("credits") &&
-										!slug.includes("subscription-plans") &&
-										!slug.includes("subscription-plan")
-									);
-								}
-								return true;
-							})
-							.map((p: iPermissions) => p.id) || [];
+					const allowedPermissionIds = roleData.permissions.map((p: iPermissions) => p.id) || [];
 
 					const permissionIds = new Set<string>(allowedPermissionIds);
 					setSelectedPermissions(permissionIds);
@@ -126,18 +100,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 				}
 			} else if (role?.permissions) {
 				// Handle existing role data passed as prop
-				const allowedPermissions = role.permissions.filter((p) => {
-					// If user is subscriber, exclude credits and subscription-plan permissions
-					if (getMe?.data?.roleWithPermission?.slug === "subscriber") {
-						const slug = p.slug.toLowerCase();
-						return (
-							!slug.includes("credits") &&
-							!slug.includes("subscription-plans") &&
-							!slug.includes("subscription-plan")
-						);
-					}
-					return true;
-				});
+				const allowedPermissions = role.permissions;
 				const permissionIds = new Set<string>(allowedPermissions.map((p) => p.id));
 				setSelectedPermissions(permissionIds);
 			}

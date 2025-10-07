@@ -52,7 +52,7 @@ const SubscriberRolesPage = () => {
 	const [deleteRole, { isLoading: isDeleting }] = useDeleteRoleMutation();
 
 	// Hide specific permissions from the Role Management UI (Subscriber side)
-	const HIDDEN_PERMISSION_SLUGS = new Set<string>(["manage-subscription-plans", "view-subscription-plans"]);
+	const HIDDEN_PERMISSION_SLUGS = new Set<string>([]);
 	const filteredPermissions = permissions.filter((p) => !HIDDEN_PERMISSION_SLUGS.has(p.slug));
 
 	// subscriber-roles permissions (same shape as admin roles)
