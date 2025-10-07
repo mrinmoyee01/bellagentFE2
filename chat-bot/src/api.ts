@@ -33,6 +33,14 @@ export interface SaveTranscriptRequest {
 
 // Minimal idempotency helper (scoped to chatbot bundle)
 const _idemCache = new Map<string, string>();
+function generateCorrelationId(): string {
+	try {
+		if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+	} catch {}
+	const rnd = (len = 8) => Array.from({ length: len }, () => Math.floor(Math.random() * 16).toString(16)).join("");
+	return `${rnd(8)}-${rnd(4)}-${rnd(4)}-${rnd(4)}-${rnd(12)}`.toLowerCase();
+}
+
 function generateIdempotencyKey(): string {
 	try {
 		if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
@@ -68,6 +76,8 @@ export async function saveTranscript(botSlug: string, req: SaveTranscriptRequest
 			"Content-Type": "application/json",
 			// Use a deterministic key per (botSlug + threadKey) so quick retries don't duplicate
 			"Idempotency-Key": getOrCreateKey("save-transcript", `${botSlug}:${req.threadKey}`),
+			"X-Correlation-Id": generateCorrelationId(),
+			"X-Case-Tag": `chatbot:save-transcript:${botSlug}`,
 		},
 		body: JSON.stringify(req),
 	});
@@ -116,6 +126,8 @@ export async function postDataFeed(payload: DataFeedPayload): Promise<DataFeedRe
 					.filter(Boolean)
 					.join("|")
 			),
+			"X-Correlation-Id": generateCorrelationId(),
+			"X-Case-Tag": `chatbot:data-feed:${payload?.sender_app?.key || "unknown"}`,
 		},
 		body: JSON.stringify(payload),
 	});

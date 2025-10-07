@@ -1,6 +1,7 @@
 import { fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import type { FetchArgs, BaseQueryApi, FetchBaseQueryError } from "@reduxjs/toolkit/query";
 import { toast } from "react-toastify";
+import { ensureCorrelationHeaders, extractCorrelationFromMeta } from "@/utils/correlation";
 
 // import { type RootState } from "@/store/store";   // commented to avoid circular dependency
 import { clearPersistedAuth, setUser } from "./authSlice";
@@ -8,9 +9,14 @@ import { cookieStorage } from "@/store/cookieStorage.ts";
 import { ensureIdempotencyHeader } from "@/utils/idempotency";
 
 export type FetchArgsWithSkipToast = FetchArgs & {
+	/** do not show global toast messages for this call */
 	skipToast?: boolean;
-	/** Optional: provide your own Idempotency-Key for explicit retries */
+	/** override Idempotency-Key for mutating requests */
 	idempotencyKey?: string;
+	/** override X-Correlation-Id for this call (otherwise auto-generated) */
+	correlationId?: string;
+	/** optional tag for grouping in observability dashboards (sent as X-Case-Tag) */
+	caseTag?: string;
 };
 
 interface FactoryOptions {
@@ -101,13 +107,21 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 		const derivedMethod =
 			typeof realArgs === "string" ? "GET" : ((realArgs as FetchArgs)?.method ?? "GET").toUpperCase();
 
-		// --- Idempotency-Key injection for mutating calls ---
+		// Attach headers before sending
 		if (typeof realArgs === "object") {
 			const method = derivedMethod;
+			// Idempotency for mutations (already in place)
 			if (method === "POST" || method === "PUT" || method === "PATCH" || method === "DELETE") {
 				const explicitKey = (args as any)?.idempotencyKey;
 				realArgs = ensureIdempotencyHeader(realArgs as FetchArgs, explicitKey);
 			}
+			// Correlation always (both queries & mutations)
+			const explicitCorrelationId = (args as any)?.correlationId;
+			const caseTag = (args as any)?.caseTag;
+			realArgs = ensureCorrelationHeaders(realArgs as FetchArgs, {
+				explicitCorrelationId,
+				caseTag,
+			});
 		}
 
 		// -----------------------------------------
@@ -185,6 +199,11 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 			const err = res.error as FetchBaseQueryError & { data?: any };
 			const status = (err as any)?.status;
 			const code = (err as any)?.data?.status; // e.g. 'TOKEN_EXPIRED'
+			// Pull correlation info from meta if available
+			const { correlationId, caseTag } = extractCorrelationFromMeta((res as any)?.meta);
+			// Best-effort: if meta missing, try to fish from error headers (some adapters attach it)
+			const fallbackCorrelation = (err as any)?.meta?.response?.headers?.get?.("x-correlation-id") || undefined;
+			const cid = correlationId || fallbackCorrelation;
 
 			// Only try refresh if we actually have a refresh token and we are NOT in the middle of logout
 			if (
@@ -250,6 +269,18 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 			}
 
 			if (message) toast.error(message);
+			// Structured console log for incident reports / Sentry breadcrumb
+			try {
+				// eslint-disable-next-line no-console
+				console.error("[API ERROR]", {
+					url: derivedUrl,
+					method: derivedMethod,
+					status,
+					code,
+					correlationId: cid,
+					caseTag,
+				});
+			} catch {}
 		}
 		// -------------------------------
 		// Success toast for mutations
