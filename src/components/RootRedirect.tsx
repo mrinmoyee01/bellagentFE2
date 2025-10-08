@@ -1,18 +1,17 @@
-import { useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { useMemo } from "react";
 import { jwtDecode } from "jwt-decode";
 
 import type { RootState } from "@/store/store";
 import { pagePaths } from "@/configs/pagePaths";
+import { SmartRedirect } from "@/components/SmartRedirect";
 
 interface DecodedToken {
 	exp: number;
 }
 
 const RootRedirect = () => {
-	const navigate = useNavigate();
 	const [searchParams] = useSearchParams();
 	const user = useSelector((state: RootState) => state.auth.user);
 	const token = useSelector((state: RootState) => state.auth.token);
@@ -30,18 +29,14 @@ const RootRedirect = () => {
 
 	const isAuthenticated = isAuthenticatedFromSlice && user && isTokenValid;
 
-	useEffect(() => {
-		const planParam = searchParams.get("plan");
-		const queryString = planParam ? `?plan=${planParam}` : "";
+	if (isAuthenticated) {
+		return <SmartRedirect />;
+	}
 
-		if (isAuthenticated) {
-			navigate(`${pagePaths.dashboard.root}${queryString}`, { replace: true });
-		} else {
-			navigate(`${pagePaths.auth.login}${queryString}`, { replace: true });
-		}
-	}, [isAuthenticated, searchParams, navigate]);
-
-	return null;
+	// Not authenticated: login এ পাঠাই (intent/query params preserve)
+	const plan = searchParams.get("plan");
+	const authUrl = plan ? `${pagePaths.auth.login}?plan=${encodeURIComponent(plan)}` : pagePaths.auth.login;
+	return <Navigate to={authUrl} replace />;
 };
 
 export default RootRedirect;
