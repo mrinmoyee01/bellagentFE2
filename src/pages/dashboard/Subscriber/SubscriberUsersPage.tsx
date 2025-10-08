@@ -29,11 +29,13 @@ import {
 import type { SubUserRow, QuerySubUsers, CreateSubUserRequest, UpdateSubUserRequest } from "@/types/userDataTypes";
 import { useGetRolesQuery } from "@/store/api/rolePermissionApi";
 import SearchInput from "@/components/ui/SearchInput";
+import { PERMISSION_SLUGS, usePermissions } from "@/hooks/usePermissions";
 
 const SubscriberUsersPage: React.FC = () => {
 	// query params (basic search/pagination – expand later if needed)
 	const [search, setSearch] = useState<string>("");
 	const query: QuerySubUsers = useMemo(() => ({ page: 1, limit: 25, search }), [search]);
+	const { hasAnyPermission } = usePermissions();
 
 	// data hooks
 	const { data: list, isLoading, isFetching, refetch } = useGetSubUsersQuery(query);
@@ -55,6 +57,8 @@ const SubscriberUsersPage: React.FC = () => {
 	const [menuUser, setMenuUser] = useState<SubUserRow | null>(null);
 	const menuOpen = Boolean(anchorEl);
 	const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+
+	const canManageUsers = hasAnyPermission([PERMISSION_SLUGS.USERS.MANAGE, PERMISSION_SLUGS.SUBSCRIBER_USERS.MANAGE]);
 
 	// Handlers
 	const handleNew = () => {
@@ -123,7 +127,7 @@ const SubscriberUsersPage: React.FC = () => {
 			<div className="flex items-center justify-between">
 				<div>
 					<Typography variant="h5" className="font-semibold">
-						Subscriber — Sub Users
+						Sub Users
 					</Typography>
 					<Typography className="text-muted-foreground">Manage your sub-users. Total: {total}</Typography>
 				</div>
@@ -136,7 +140,7 @@ const SubscriberUsersPage: React.FC = () => {
 						debounceMs={500}
 						className="w-64"
 					/>
-					<Button onClick={handleNew}>Add Sub User</Button>
+					{canManageUsers && <Button onClick={handleNew}>Add Sub User</Button>}
 				</div>
 			</div>
 
@@ -150,7 +154,7 @@ const SubscriberUsersPage: React.FC = () => {
 								<TableCell>Role</TableCell>
 								<TableCell>Active</TableCell>
 								<TableCell>Created</TableCell>
-								<TableCell align="right">Actions</TableCell>
+								{canManageUsers && <TableCell align="right">Actions</TableCell>}
 							</TableRow>
 						</TableHead>
 						<TableBody>
@@ -183,15 +187,17 @@ const SubscriberUsersPage: React.FC = () => {
 											<TableCell>{u.role?.name ?? "—"}</TableCell>
 											<TableCell>{isActive}</TableCell>
 											<TableCell>{created}</TableCell>
-											<TableCell align="right">
-												<IconButton
-													aria-label="more"
-													onClick={(e) => handleMenuOpen(e, u)}
-													size="small"
-												>
-													<MoreVertIcon />
-												</IconButton>
-											</TableCell>
+											{canManageUsers && (
+												<TableCell align="right">
+													<IconButton
+														aria-label="more"
+														onClick={(e) => handleMenuOpen(e, u)}
+														size="small"
+													>
+														<MoreVertIcon />
+													</IconButton>
+												</TableCell>
+											)}
 										</TableRow>
 									);
 								})
