@@ -39,6 +39,8 @@ import {
 	getDashboardBillingSuccessUrl,
 	getDashboardBillingCancelUrl,
 } from "@/configs/env";
+import { PERMISSION_SLUGS, usePermissions } from "@/hooks/usePermissions";
+
 // import { Table } from "lucide-react";
 
 interface AddonSelection {
@@ -94,6 +96,11 @@ const OnBoardingPlans = () => {
 		message: string;
 		type: "success" | "error" | "warning" | "info";
 	} | null>(null);
+
+	// ---- Permission flags (UI visibility only) ----
+	const { hasPermission } = usePermissions();
+	const canManageAddons = hasPermission(PERMISSION_SLUGS.CREDITS.MANAGE);
+	const canManageSubPlans = hasPermission(PERMISSION_SLUGS.SUBSCRIPTION_PLANS.MANAGE);
 
 	const showConfirmModal = React.useCallback((data: typeof confirmModalData) => {
 		setConfirmModalData(data);
@@ -1419,32 +1426,34 @@ const OnBoardingPlans = () => {
 								const hasCancel = !!up?.cancelAtPeriodEnd;
 								if (!hasDrafts && !hasCancel) return null;
 								return (
-									<button
-										type="button"
-										onClick={handleOpenUpcomingModal}
-										className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium border border-brand-600 text-brand-700 hover:bg-brand-50 dark:text-brand-300 dark:border-brand-500 dark:hover:bg-brand-900/20"
-										title="View upcoming subscription changes"
-									>
-										<svg
-											xmlns="http://www.w3.org/2000/svg"
-											className="h-4 w-4"
-											fill="none"
-											viewBox="0 0 24 24"
-											stroke="currentColor"
+									canManageSubPlans && (
+										<button
+											type="button"
+											onClick={handleOpenUpcomingModal}
+											className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium border border-brand-600 text-brand-700 hover:bg-brand-50 dark:text-brand-300 dark:border-brand-500 dark:hover:bg-brand-900/20"
+											title="View upcoming subscription changes"
 										>
-											<path
-												strokeLinecap="round"
-												strokeLinejoin="round"
-												strokeWidth="2"
-												d="M8 7V3m8 4V3M3 11h18M5 19h14a2 2 0 002-2v-6H3v6a2 2 0 002 2z"
-											/>
-										</svg>
-										Upcoming changes
-										<span className="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full text-xs bg-brand-600 text-white">
-											{(up?.drafts?.filter((d) => d.action === "switch")?.length ?? 0) +
-												(up?.cancelAtPeriodEnd ? 1 : 0)}
-										</span>
-									</button>
+											<svg
+												xmlns="http://www.w3.org/2000/svg"
+												className="h-4 w-4"
+												fill="none"
+												viewBox="0 0 24 24"
+												stroke="currentColor"
+											>
+												<path
+													strokeLinecap="round"
+													strokeLinejoin="round"
+													strokeWidth="2"
+													d="M8 7V3m8 4V3M3 11h18M5 19h14a2 2 0 002-2v-6H3v6a2 2 0 002 2z"
+												/>
+											</svg>
+											Upcoming changes
+											<span className="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full text-xs bg-brand-600 text-white">
+												{(up?.drafts?.filter((d) => d.action === "switch")?.length ?? 0) +
+													(up?.cancelAtPeriodEnd ? 1 : 0)}
+											</span>
+										</button>
+									)
 								);
 							})()}
 
@@ -1534,47 +1543,53 @@ const OnBoardingPlans = () => {
 									{isRestartingPlan ? "Processing..." : "Buy Again"}
 								</button>
 							) : currentSubscription?.subscription?.status === "trialing" ? (
-								// Trial subscription: Hide addon buttons, only show cancel
-								<button
-									className="py-2 px-3 min-h-11 text-[#FF1A1A] font-semibold rounded-[8px] border-1 border-[#FF1A1A] hover:text-white hover:bg-[#FF1A1A] shadow-[0px_1px_2px_0px_rgba(255,26,26,1)] transition cursor-pointer outline-none ml-auto"
-									onClick={handleCancelSubscription}
-								>
-									{isCancelling ? "Cancelling..." : "Cancel Trial"}
-								</button>
+								<>
+									{canManageSubPlans && (
+										<button
+											className="py-2 px-3 min-h-11 text-[#FF1A1A] font-semibold rounded-[8px] border-1 border-[#FF1A1A] hover:text-white hover:bg-[#FF1A1A] shadow-[0px_1px_2px_0px_rgba(255,26,26,1)] transition cursor-pointer outline-none ml-auto"
+											onClick={handleCancelSubscription}
+										>
+											{isCancelling ? "Cancelling..." : "Cancel Trial"}
+										</button>
+									)}
+								</>
 							) : (
 								// Active subscription: Show addon buttons (but hide for create intent when subscription is null)
 								<>
 									{/* Only show add-on buttons if not (subscriber with null subscription and create intent) */}
 									{!(
 										user?.roleWithPermission?.slug === "subscriber" &&
-										currentSubscription?.subscription === null &&
+										currentSubscription?.subscription == null &&
 										intentParam === "create"
-									) && (
-										<>
-											<button
-												className="py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none"
-												onClick={handleOpenAddonsModal}
-											>
-												{`Add Addon(s)`}
-											</button>
-											<button
-												onClick={handleOpenManageAddons}
-												className="py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none"
-											>
-												{`Manage AddOn(s)`}
-											</button>
-										</>
+									) &&
+										canManageAddons && (
+											<>
+												<button
+													className="py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none"
+													onClick={handleOpenAddonsModal}
+												>
+													{`Add Addon(s)`}
+												</button>
+												<button
+													onClick={handleOpenManageAddons}
+													className="py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none"
+												>
+													{`Manage AddOn(s)`}
+												</button>
+											</>
+										)}
+									{canManageSubPlans && (
+										<button
+											className="py-2 px-3 min-h-11 text-[#FF1A1A] font-semibold rounded-[8px] border-1 border-[#FF1A1A] hover:text-white hover:bg-[#FF1A1A] shadow-[0px_1px_2px_0px_rgba(255,26,26,1)] transition cursor-pointer outline-none"
+											onClick={handleCancelSubscription}
+										>
+											{isCancelling
+												? "Cancelling..."
+												: currentSubscription?.subscription?.upcoming.cancelAtPeriodEnd
+													? "Reactivate Subscription"
+													: "Cancel Subscription"}
+										</button>
 									)}
-									<button
-										className="py-2 px-3 min-h-11 text-[#FF1A1A] font-semibold rounded-[8px] border-1 border-[#FF1A1A] hover:text-white hover:bg-[#FF1A1A] shadow-[0px_1px_2px_0px_rgba(255,26,26,1)] transition cursor-pointer outline-none"
-										onClick={handleCancelSubscription}
-									>
-										{isCancelling
-											? "Cancelling..."
-											: currentSubscription?.subscription?.upcoming.cancelAtPeriodEnd
-												? "Reactivate Subscription"
-												: "Cancel Subscription"}
-									</button>
 								</>
 							)}
 						</div>
@@ -1764,52 +1779,57 @@ const OnBoardingPlans = () => {
 										</div>
 									)}
 								</div>
-								{/* Show Select Plan button for all users */}
-								<div
-									className={`flex flex-wrap ${isCustom ? "" : "justify-end"} mt-3 gap-3 pt-3 border-t-1 border-t-black/20 dark:border-t-gray-700`}
-								>
-									<button
-										className={`${isCustom ? "w-full" : ""} py-2 px-3 min-h-11 ${isCustom ? "text-[#616161] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80" : "bg-brand-600 hover:bg-[var(--brand-500)] text-white"} font-semibold rounded-[8px] transition cursor-pointer outline-none`}
-										onClick={() => {
-											if (isCustom) {
-												showNotificationModal({
-													title: "Contact Sales",
-													message:
-														"Please contact our sales team for custom pricing and enterprise solutions.",
-													type: "info",
-												});
-											} else {
-												// Convert "yearly" to "annual" for API
-												const apiCadence =
-													billingCadence === "annual" ? "annual" : billingCadence;
-												handlePlanChange(plan.key, apiCadence);
-											}
-										}}
+
+								{canManageSubPlans && (
+									<div
+										className={`flex flex-wrap ${isCustom ? "" : "justify-end"} mt-3 gap-3 pt-3 border-t-1 border-t-black/20 dark:border-t-gray-700`}
 									>
-										{isChangingPlan || isRestartingPlan || isCreatingIntent || isResolvingCheckout
-											? "Processing..."
-											: isCustom
-												? "Speak with Sales"
-												: (() => {
-														const currentPlan = getCurrentPlan();
-														const changeType = getPlanChangeType(currentPlan, plan);
+										<button
+											className={`${isCustom ? "w-full" : ""} py-2 px-3 min-h-11 ${isCustom ? "text-[#616161] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80" : "bg-brand-600 hover:bg-[var(--brand-500)] text-white"} font-semibold rounded-[8px] transition cursor-pointer outline-none`}
+											onClick={() => {
+												if (isCustom) {
+													showNotificationModal({
+														title: "Contact Sales",
+														message:
+															"Please contact our sales team for custom pricing and enterprise solutions.",
+														type: "info",
+													});
+												} else {
+													// Convert "yearly" to "annual" for API
+													const apiCadence =
+														billingCadence === "annual" ? "annual" : billingCadence;
+													handlePlanChange(plan.key, apiCadence);
+												}
+											}}
+										>
+											{isChangingPlan ||
+											isRestartingPlan ||
+											isCreatingIntent ||
+											isResolvingCheckout
+												? "Processing..."
+												: isCustom
+													? "Speak with Sales"
+													: (() => {
+															const currentPlan = getCurrentPlan();
+															const changeType = getPlanChangeType(currentPlan, plan);
 
-														// For existing subscription changes (upgrade/downgrade/reactivate)
-														if (changeType === "upgrade") return "Upgrade";
-														if (changeType === "downgrade") return "Downgrade";
-														if (changeType === "reactivate") return "Reactivate";
+															// For existing subscription changes (upgrade/downgrade/reactivate)
+															if (changeType === "upgrade") return "Upgrade";
+															if (changeType === "downgrade") return "Downgrade";
+															if (changeType === "reactivate") return "Reactivate";
 
-														// For first-time plan selection (no current subscription)
-														if (!currentSubscription?.subscription) {
-															return plan.trialFirstForFirstTime
-																? "Start Trial"
-																: "Buy Plan";
-														}
+															// For first-time plan selection (no current subscription)
+															if (!currentSubscription?.subscription) {
+																return plan.trialFirstForFirstTime
+																	? "Start Trial"
+																	: "Buy Plan";
+															}
 
-														return "Select Plan";
-													})()}
-									</button>
-								</div>
+															return "Select Plan";
+														})()}
+										</button>
+									</div>
+								)}
 							</div>
 						);
 					})}
