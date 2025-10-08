@@ -292,7 +292,7 @@ const SubscriberDashboardPage = () => {
 													<ArrowDown size={16} color="#ef4444" strokeWidth={2.5} /> // red
 												)}
 												{/* <span style={{ color: Number(percentage) > 0 ? "green" : "red" }}> */}
-												<span style={{ color: "black" }}>{percentage} % </span>
+												<span>{percentage} % </span>
 											</span>
 										)}
 									</h6>

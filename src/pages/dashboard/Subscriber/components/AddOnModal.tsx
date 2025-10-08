@@ -55,10 +55,10 @@ const AddOnModal = (props: any) => {
 			<DialogTitle className="with-close">
 				{upgradeFlowStep === "addons" ? "Add Optional Services" : "Addon Services"}
 				<IconButton aria-label="close" onClick={handleCloseAddonsModal} className="absolute top-0 right-0">
-					<CloseIcon />
+					<CloseIcon className="dark:text-white" />
 				</IconButton>
 			</DialogTitle>
-			<DialogContent className="!p-6 !pt-0 !bg-white dark:!bg-neutral-800">
+			<DialogContent dividers>
 				{upgradeFlowStep === "addons" && (
 					<div className="mb-6 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-700">
 						<div className="flex items-center gap-2 mb-2">
@@ -264,6 +264,8 @@ const AddOnModal = (props: any) => {
 																						e.target.checked
 																					)
 																				}
+																				size="small"
+																				className="dark:[&>svg]:!fill-gray-200 dark:[&.Mui-checked>svg]:!fill-[var(--brand-500)]"
 																			/>
 																		}
 																		label={getDisplayName()}
@@ -347,7 +349,7 @@ const AddOnModal = (props: any) => {
 					</div>
 				)}
 			</DialogContent>
-			<DialogActions className="!p-6 !pt-4 !justify-center !bg-white dark:!bg-neutral-800 capitalize">
+			<DialogActions sx={{ px: 3, py: 2 }}>
 				{upgradeFlowStep === "addons" ? (
 					<div className="flex gap-3">
 						<button

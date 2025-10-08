@@ -173,7 +173,7 @@ export default function AddonsModal({ open, onClose }: AddonsModalProps) {
 					</span>
 					<button
 						type="submit"
-						className="w-auto py-2 px-4 ml-auto min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] font-medium transition duration-300 cursor-pointer outline-none"
+						className="w-auto py-2 px-4 ml-auto min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition duration-300 cursor-pointer outline-none"
 						onClick={handleProceed}
 					>
 						<ShoppingCartCheckoutIcon /> Proceed to Checkout

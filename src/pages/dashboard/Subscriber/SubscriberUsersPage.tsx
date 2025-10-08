@@ -189,13 +189,16 @@ const SubscriberUsersPage: React.FC = () => {
 											<TableCell>{created}</TableCell>
 											{canManageUsers && (
 												<TableCell align="right">
-													<IconButton
-														aria-label="more"
+													<button
+														className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
 														onClick={(e) => handleMenuOpen(e, u)}
-														size="small"
 													>
-														<MoreVertIcon />
-													</IconButton>
+														<img
+															src="/images/icons/edit-dots-dark-icon.svg"
+															alt=""
+															className="w-5 dark:brightness-1 dark:invert"
+														/>
+													</button>
 												</TableCell>
 											)}
 										</TableRow>

@@ -16,6 +16,7 @@ import {
 	CircularProgress,
 	Alert,
 	Divider,
+	IconButton,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { toast } from "react-toastify";
@@ -95,17 +96,29 @@ export default function ManageAddonsModal({ open, onClose }: Props) {
 	};
 
 	return (
-		<Dialog open={open} onClose={onClose} PaperProps={{ sx: { width: "100%", maxWidth: 720, borderRadius: 2 } }}>
-			<DialogTitle sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+		<Dialog
+			open={open}
+			onClose={onClose}
+			maxWidth="md"
+			fullWidth
+			PaperProps={{
+				sx: {
+					width: "100%",
+					maxWidth: "800px",
+					borderRadius: "10px",
+				},
+			}}
+		>
+			<DialogTitle className="with-close">
 				<Stack direction="row" spacing={1} alignItems="center">
 					<Typography variant="h6">Manage Add-ons</Typography>
 					{addons.length > 0 ? (
 						<Chip label={`${addons.length} active`} size="small" variant="outlined" />
 					) : null}
 				</Stack>
-				<Button onClick={onClose} size="small" startIcon={<CloseIcon />}>
-					Close
-				</Button>
+				<IconButton aria-label="close" onClick={onClose} className="absolute top-0 right-0">
+					<CloseIcon className="dark:text-white" />
+				</IconButton>
 			</DialogTitle>
 
 			<DialogContent dividers>
@@ -132,6 +145,8 @@ export default function ManageAddonsModal({ open, onClose }: Props) {
 									checked={allChecked}
 									indeterminate={selected.size > 0 && !allChecked}
 									onChange={toggleAll}
+									size="small"
+									className="dark:[&>svg]:!fill-gray-200 dark:[&.Mui-checked>svg]:!fill-[var(--brand-500)]"
 								/>
 								<Typography variant="body2">Select all</Typography>
 							</Stack>
@@ -139,7 +154,7 @@ export default function ManageAddonsModal({ open, onClose }: Props) {
 								Tip: You can cancel multiple add-ons in one go.
 							</Typography>
 						</Stack>
-						<Divider sx={{ mb: 1 }} />
+						<Divider sx={{ mb: 1 }} className="dark:!border-gray-600" />
 						<List sx={{ maxHeight: 360, overflowY: "auto" }}>
 							{addons.map((a: ActiveAddon) => (
 								<ListItem
@@ -158,11 +173,16 @@ export default function ManageAddonsModal({ open, onClose }: Props) {
 											edge="start"
 											checked={selected.has(a.id)}
 											onChange={() => toggle(a.id)}
+											size="small"
+											className="dark:[&>svg]:!fill-gray-200 dark:[&.Mui-checked>svg]:!fill-[var(--brand-500)]"
 										/>
 									</ListItemIcon>
 									<ListItemText
 										primary={a.name}
-										secondary={`Purchased at: ${formatDate(a.purchasedAt)}`}
+										secondary={`Purchased at aa: ${formatDate(a.purchasedAt)}`}
+										secondaryTypographyProps={{
+											className: "dark:!text-white dark:!opacity-70",
+										}}
 									/>
 								</ListItem>
 							))}
@@ -172,17 +192,22 @@ export default function ManageAddonsModal({ open, onClose }: Props) {
 			</DialogContent>
 
 			<DialogActions sx={{ px: 3, py: 2 }}>
-				<Button onClick={onClose} color="inherit">
+				<button
+					onClick={onClose}
+					color="inherit"
+					className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold min-h-[40px] flex items-center"
+				>
 					Close
-				</Button>
-				<Button
-					variant="contained"
-					color="error"
+				</button>
+				<button
+					// variant="contained"
+					// color="error"
 					disabled={isCancelling || selected.size === 0}
 					onClick={handleCancelSelected}
+					className="inline-flex items-center justify-center py-2 px-3 min-h-11 font-semibold rounded-[8px] transition-all bg-brand-600 hover:bg-[var(--brand-500)] text-white cursor-pointer"
 				>
 					{isCancelling ? "Cancelling…" : `Cancel selected (${selected.size})`}
-				</Button>
+				</button>
 			</DialogActions>
 		</Dialog>
 	);

@@ -429,7 +429,7 @@ const MyProfilePage = () => {
 			<div className="wh-box mb-6 bg-gradient-to-r from-brand-50 via-white to-brand-50 dark:from-brand-900/10 dark:via-gray-900 dark:to-brand-900/10 border-brand-200 dark:border-brand-800/50">
 				<div className="flex flex-col sm:flex-row items-center sm:items-start sm:items-center gap-6 text-center sm:text-left">
 					<div className="relative group">
-						<div className="w-24 h-24 bg-gradient-to-br from-brand-500 to-brand-600 rounded-full flex items-center justify-center text-white text-2xl font-semibold shadow-lg ring-4 ring-white dark:ring-gray-800 overflow-hidden">
+						<div className="w-24 h-24 bg-gradient-to-br from-[var(--brand-500)] to-[var(--brand-600)] rounded-full flex items-center justify-center text-white text-2xl font-semibold shadow-lg ring-4 ring-gray-300 dark:ring-gray-800 overflow-hidden">
 							{getProfileImage() ? (
 								<img
 									src={getProfileImage()!}
@@ -487,7 +487,7 @@ const MyProfilePage = () => {
 			</div>
 
 			{/* Tab Navigation */}
-			<div className="sticky top-0 bg-white dark:bg-gray-900 z-10 border-b border-gray-200 dark:border-gray-700">
+			<div className="sticky top-0 z-10 border-b border-gray-200 dark:border-gray-700">
 				<nav className="-mb-px flex space-x-8">
 					<button
 						onClick={() => setActiveTab("overview")}
