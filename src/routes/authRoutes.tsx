@@ -11,7 +11,7 @@ import { AUTH_PAGE_META } from "@/configs/meta.ts";
 export const authRoutes: RouteObject[] = [
 	{
 		element: (
-			<AuthMiddleware requireAuth={false} redirectPath={pagePaths.dashboard.root}>
+			<AuthMiddleware requireAuth={false} redirectPath={pagePaths.home}>
 				<AuthOutlet />
 			</AuthMiddleware>
 		),
