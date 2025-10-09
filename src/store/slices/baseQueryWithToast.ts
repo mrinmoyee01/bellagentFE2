@@ -6,7 +6,7 @@ import { toast } from "react-toastify";
 import { clearPersistedAuth, setUser } from "./authSlice";
 
 import { cookieStorage } from "@/store/cookieStorage.ts";
-import { ensureIdempotencyHeader } from "@/utils/idempotency";
+import { ensureIdempotencyHeader, generateIdempotencyKey } from "@/utils/idempotency";
 
 export type FetchArgsWithSkipToast = FetchArgs & {
 	skipToast?: boolean;
@@ -35,7 +35,11 @@ async function refreshTokens(baseUrl: string, api: BaseQueryApi) {
 	isRefreshing = true;
 	refreshPromise = fetch(`${baseUrl}auth/refresh`, {
 		method: "POST",
-		headers: { "Content-Type": "application/json", "x-refresh-token": rt },
+		headers: {
+			"Content-Type": "application/json",
+			"x-refresh-token": rt,
+			"Idempotency-Key": generateIdempotencyKey(),
+		},
 		body: JSON.stringify({ refreshToken: rt }),
 	})
 		.then((r) => r.json())
