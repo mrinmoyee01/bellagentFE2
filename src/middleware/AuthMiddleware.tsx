@@ -40,36 +40,31 @@ const isTokenActive = (value?: string | null) => {
 const AuthMiddleware = ({ requireAuth = false, redirectPath, children }: AuthMiddlewareProps) => {
 	const location = useLocation();
 	const user = useSelector((state: RootState) => state.auth.user);
-	const token = useSelector((state: RootState) => state.auth.token);
+	const sliceToken = useSelector((state: RootState) => state.auth.token);
 	const isAuthenticatedFromSlice = useSelector((state: RootState) => state.auth.isAuthenticated);
 
-	const isTokenValid = useMemo(() => isTokenActive(token), [token]);
-	const hasReduxAuth = Boolean(isAuthenticatedFromSlice && user && token);
+	// LocalStorage fallback eliminates flicker on hard refresh/direct URL
+	const effectiveToken = sliceToken || localStorage.getItem("bellagent_token") || "";
+	const isTokenValid = useMemo(() => isTokenActive(effectiveToken), [effectiveToken]);
+	const hasReduxAuth = Boolean(isAuthenticatedFromSlice && user && sliceToken);
 
-	// Redirect authenticated users away from public routes
-	// IMPORTANT: do NOT rely on localStorage-only "persisted session" to avoid login <-> root flicker
-	const shouldRedirectAuthenticatedUser = !requireAuth && hasReduxAuth && isTokenValid;
+	/**
+	 * BLOCK AUTH PAGES WHEN LOGGED IN:
+	 * - If route is public (requireAuth === false) AND we have a valid token (even if Redux hasn't hydrated user yet),
+	 *   immediately redirect to dashboard (or provided redirectPath). This prevents ever seeing /auth/* when logged in.
+	 */
+	const shouldRedirectAuthenticatedUser = !requireAuth && isTokenValid;
 
-	// Handle invalid/expired tokens - temporarily disabled to prevent loops
-	// if (!isTokenValid && token) {
-	//     performLogout(dispatch);
-	//     return <Navigate to={pagePaths.auth.login} replace />;
-	// }
-
-	// Public route: redirect authenticated users
 	if (shouldRedirectAuthenticatedUser) {
-		// Preserve query parameters when redirecting from auth routes
 		const searchParams = new URLSearchParams(location.search);
 		const queryString = searchParams.toString();
 		const targetPath = redirectPath || pagePaths.dashboard.root;
 		const redirectTo = queryString ? `${targetPath}?${queryString}` : targetPath;
-
+		console.log(hasReduxAuth);
 		return <Navigate to={redirectTo} replace />;
 	}
 
-	// Protected route: Let dashboard outlet handle authentication
-	// Don't redirect here, let UnifiedDashboardOutlet call /me API first
-
+	// For protected routes (requireAuth === true), leave enforcement to downstream guards/outlets
 	return <>{children || <Outlet />}</>;
 };
 
