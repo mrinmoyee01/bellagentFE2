@@ -4,7 +4,6 @@ import {
 	DialogTitle,
 	DialogContent,
 	DialogActions,
-	Button,
 	List,
 	ListItem,
 	ListItemIcon,
