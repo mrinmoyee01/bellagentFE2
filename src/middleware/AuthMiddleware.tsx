@@ -45,17 +45,10 @@ const AuthMiddleware = ({ requireAuth = false, redirectPath, children }: AuthMid
 
 	const isTokenValid = useMemo(() => isTokenActive(token), [token]);
 	const hasReduxAuth = Boolean(isAuthenticatedFromSlice && user && token);
-	const hasPersistedSession = useMemo(() => {
-		if (typeof window === "undefined") return false;
-		const storedToken = window.localStorage.getItem("bellagent_token");
-		const storedUser = window.localStorage.getItem("bellagent_user");
-		if (!storedToken || !storedUser || storedUser === "null") {
-			return false;
-		}
-		return isTokenActive(storedToken);
-	}, [token, user, isAuthenticatedFromSlice]);
-	const shouldRedirectAuthenticatedUser =
-		!requireAuth && ((hasReduxAuth && isTokenValid) || (!hasReduxAuth && hasPersistedSession));
+
+	// Redirect authenticated users away from public routes
+	// IMPORTANT: do NOT rely on localStorage-only "persisted session" to avoid login <-> root flicker
+	const shouldRedirectAuthenticatedUser = !requireAuth && hasReduxAuth && isTokenValid;
 
 	// Handle invalid/expired tokens - temporarily disabled to prevent loops
 	// if (!isTokenValid && token) {
