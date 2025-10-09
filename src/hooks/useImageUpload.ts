@@ -26,7 +26,21 @@ export const useImageUpload = (options: UseImageUploadOptions = {}): UseImageUpl
 	const [error, setError] = useState<string | null>(null);
 
 	const getFileExtension = (fileName: string): string => {
-		return fileName.slice(((fileName.lastIndexOf(".") - 1) >>> 0) + 1).toLowerCase();
+		if (!fileName) return "";
+
+		// Extract the basename in case a path was provided
+		const parts = fileName.split(/[/\\]/); // handles forward/back slashes
+		const baseName = parts[parts.length - 1];
+
+		const lastDot = baseName.lastIndexOf(".");
+		// If no dot found (-1) OR dot is first char (0) -> treat as no extension
+		if (lastDot <= 0) return "";
+
+		// slice after last dot, ensure lowercase, and strip any accidental leading dots
+		return baseName
+			.slice(lastDot + 1)
+			.toLowerCase()
+			.replace(/^\.+/, "");
 	};
 
 	const validateFile = (file: File): string | null => {

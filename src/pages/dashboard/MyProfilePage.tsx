@@ -24,6 +24,7 @@ import {
 	Edit,
 	KeyRound,
 	Camera,
+	Loader2, // spinner for upload overlay
 } from "lucide-react";
 import { toast } from "react-toastify";
 import { useDispatch } from "react-redux";
@@ -34,6 +35,7 @@ import SubscriptionPage from "./SubscriptionPage";
 import { useGetMeQuery, useUpdatePasswordMutation, useUpdateProfileMutation } from "@/store/api/authApi";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import { performLogout } from "@/store/authHelpers";
+import { useImageUpload } from "@/hooks/useImageUpload"; // ← presigned URL hook
 
 interface UserProfile {
 	sub?: string;
@@ -93,16 +95,25 @@ const MyProfilePage = () => {
 		newPassword: "",
 		confirmPassword: "",
 	});
-	const [profilePicture, setProfilePicture] = useState<string | null>(null);
+	const [profilePicture] = useState<string | null>(null);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
-	// Initialize profile picture from localStorage
-	React.useEffect(() => {
-		const savedPicture = localStorage.getItem("profile_picture");
-		if (savedPicture) {
-			setProfilePicture(savedPicture);
-		}
-	}, []);
+	// Image upload via presigned URL (shared implementation)
+	const { uploadImage, isUploading } = useImageUpload({
+		maxSizeInMB: 5,
+		onSuccess: async (publicUrl: string) => {
+			// update form & backend profile once S3 upload succeeds
+			setProfileForm((prev) => ({ ...prev, avatarUrl: publicUrl }));
+			try {
+				await updateProfile({ avatarUrl: publicUrl }).unwrap();
+			} catch (e: any) {
+				console.log(e);
+			}
+		},
+		onError: (msg: string) => {
+			toast.error(msg || "Image upload failed");
+		},
+	});
 
 	if (isLoading) {
 		return (
@@ -178,29 +189,14 @@ const MyProfilePage = () => {
 		setShowChangePasswordModal(true);
 	};
 
-	const handleAvatarUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+	// New: use presigned URL upload flow
+	const handleAvatarUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
 		const file = event.target.files?.[0];
-		if (file) {
-			// Validate file type
-			if (!file.type.startsWith("image/")) {
-				toast.error("Please select a valid image file");
-				return;
-			}
-
-			// Validate file size (max 5MB)
-			if (file.size > 5 * 1024 * 1024) {
-				toast.error("Image size should be less than 5MB");
-				return;
-			}
-
-			// Create a URL for preview
-			const imageUrl = URL.createObjectURL(file);
-			setProfileForm((prev) => ({ ...prev, avatarUrl: imageUrl }));
-
-			// TODO: Upload to actual file storage service
-			// For now, we'll use the preview URL
-			console.log("File selected:", file);
-		}
+		if (!file) return;
+		// Delegate validation + presigned upload to the shared hook
+		await uploadImage(file);
+		// input value reset so selecting same file again re-triggers onChange
+		event.currentTarget.value = "";
 	};
 
 	const handleSaveProfile = async () => {
@@ -309,27 +305,6 @@ const MyProfilePage = () => {
 			[field]: !prev[field],
 		}));
 	};
-
-	// const handleProfilePictureUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-	//   const file = event.target.files?.[0];
-	//   if (file) {
-	//     const reader = new FileReader();
-	//     reader.onload = (e) => {
-	//       const result = e.target?.result as string;
-	//       setProfilePicture(result);
-	//       localStorage.setItem('profile_picture', result);
-	//     };
-	//     reader.readAsDataURL(file);
-	//   }
-	// };
-
-	// const removeProfilePicture = () => {
-	//   setProfilePicture(null);
-	//   localStorage.removeItem('profile_picture');
-	//   if (fileInputRef.current) {
-	//     fileInputRef.current.value = '';
-	//   }
-	// };
 
 	const getInitials = (name: string | null, email: string) => {
 		if (name && name.trim()) {
@@ -442,21 +417,33 @@ const MyProfilePage = () => {
 						</div>
 
 						{/* Camera overlay for upload */}
-						{/* {hasPermission(PERMISSION_SLUGS.PROFILE.MANAGE) && (
-              <>
-                <div className="absolute inset-0 bg-black bg-opacity-50 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer"
-                  onClick={() => fileInputRef.current?.click()}>
-                  <Camera className="w-6 h-6 text-white" />
-                </div>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  onChange={handleProfilePictureUpload}
-                  className="hidden"
-                />
-              </>
-            )} */}
+						{hasPermission(PERMISSION_SLUGS.PROFILE.MANAGE) && (
+							<>
+								<div
+									// className="absolute inset-0 bg-black bg-opacity-50 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer"
+
+									className="absolute inset-0 rounded-full flex items-center justify-center transition-opacity cursor-pointer bg-black/50 opacity-0 group-hover:opacity-100"
+									onClick={() => (!isUploading ? fileInputRef.current?.click() : null)}
+								>
+									{isUploading ? (
+										<div className="flex items-center gap-2 text-white">
+											<Loader2 className="w-5 h-5 animate-spin" />
+											<span className="text-xs">Uploading...</span>
+										</div>
+									) : (
+										<Camera className="w-6 h-6 text-white" />
+									)}
+								</div>
+								<input
+									ref={fileInputRef}
+									type="file"
+									accept="image/*"
+									className="hidden"
+									onChange={handleAvatarUpload}
+									disabled={isUploading}
+								/>
+							</>
+						)}
 
 						<div className="absolute -bottom-0 -right-0 w-6 h-6 bg-green-500 border-2 border-white dark:border-gray-800 rounded-full flex items-center justify-center">
 							<CheckCircle className="w-3 h-3 text-white" />
@@ -593,86 +580,6 @@ const MyProfilePage = () => {
 							</div>
 						</div>
 					</div>
-
-					{/* Account Status */}
-					{/* <div className="wh-box lg:col-span-2 hover:shadow-lg transition-shadow duration-200 border-gray-200 dark:border-gray-700">
-						<div className="flex items-center gap-3 mb-6">
-							<div className="w-10 h-10 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg flex items-center justify-center">
-								<Activity className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-							</div>
-							<h3 className="text-lg font-semibold text-gray-900 dark:text-white">Account Status</h3>
-						</div>
-						<div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-							<div className="group p-3 sm:p-4 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800/50 dark:to-gray-800/80 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-md transition-all">
-								<div className="flex flex-wrap gap-3 items-center justify-between">
-									<div className="flex flex-wrap items-center gap-3">
-										<div
-											className={`w-12 h-12 rounded-full flex items-center justify-center ${user.isOnboarded
-												? "bg-green-100 dark:bg-green-900/30"
-												: "bg-yellow-100 dark:bg-yellow-900/30"
-												}`}
-										>
-											{user.isOnboarded ? (
-												<CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400" />
-											) : (
-												<AlertCircle className="w-6 h-6 text-yellow-600 dark:text-yellow-400" />
-											)}
-										</div>
-										<div>
-											<p className="text-base font-semibold text-gray-900 dark:text-white">
-												Onboarding
-											</p>
-											<p className="text-sm text-gray-600 dark:text-gray-400">
-												Profile setup status
-											</p>
-										</div>
-									</div>
-									<span
-										className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[12px] sm:text-sm font-semibold border ${user.isOnboarded
-											? "bg-green-100 text-green-800 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800/50"
-											: "bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-300 dark:border-yellow-800/50"
-											}`}
-									>
-										{user.isOnboarded ? "Complete" : "Incomplete"}
-									</span>
-								</div>
-							</div>
-							<div className="group p-3 sm:p-4 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800/50 dark:to-gray-800/80 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-md transition-all">
-								<div className="flex flex-wrap gap-3 items-center justify-between">
-									<div className="flex flex-wrap items-center gap-3">
-										<div
-											className={`w-12 h-12 rounded-full flex items-center justify-center ${user.isQuestionnairesCompleted
-												? "bg-green-100 dark:bg-green-900/30"
-												: "bg-yellow-100 dark:bg-yellow-900/30"
-												}`}
-										>
-											{user.isQuestionnairesCompleted ? (
-												<CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400" />
-											) : (
-												<AlertCircle className="w-6 h-6 text-yellow-600 dark:text-yellow-400" />
-											)}
-										</div>
-										<div>
-											<p className="text-base font-semibold text-gray-900 dark:text-white">
-												Questionnaire
-											</p>
-											<p className="text-sm text-gray-600 dark:text-gray-400">
-												Survey completion
-											</p>
-										</div>
-									</div>
-									<span
-										className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[12px] sm:text-sm font-semibold border ${user.isQuestionnairesCompleted
-											? "bg-green-100 text-green-800 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800/50"
-											: "bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-300 dark:border-yellow-800/50"
-											}`}
-									>
-										{user.isQuestionnairesCompleted ? "Complete" : "Incomplete"}
-									</span>
-								</div>
-							</div>
-						</div>
-					</div> */}
 				</div>
 			)}
 
