@@ -271,7 +271,12 @@ const NotificationSettingsPanel = ({
 									</Typography>
 								</div>
 
-								<div className="flex items-center gap-3">
+								<div
+									className="flex items-center gap-3
+									dark:[&_.MuiSwitch-track]:!bg-gray-500
+									dark:[&_.MuiSwitch-track]:!opacity-100
+								"
+								>
 									<Button
 										onClick={() => canManage && setSlackOpen(true)}
 										variant="outline"
