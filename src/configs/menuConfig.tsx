@@ -31,19 +31,6 @@ const unifiedMenuList: MenuConfig[] = [
 		to: "/dashboard",
 		permissions: [PERMISSION_SLUGS.DASHBOARD.VIEW_ADMIN, PERMISSION_SLUGS.DASHBOARD.VIEW_SUBSCRIBER],
 	},
-	// Admin Menu Items
-	/* {
-        text: "Users",
-        icon: <User size={20} />,
-        to: "/dashboard/users",
-        permissions: [PERMISSION_SLUGS.USERS.VIEW, PERMISSION_SLUGS.USERS.MANAGE]
-    },
-    {
-        text: "Roles",
-        icon: <ShieldCheck size={20} />,
-        to: "/dashboard/roles",
-        permissions: [PERMISSION_SLUGS.ROLES.VIEW, PERMISSION_SLUGS.ROLES.MANAGE]
-    }, */
 
 	{
 		text: "User Subscription",

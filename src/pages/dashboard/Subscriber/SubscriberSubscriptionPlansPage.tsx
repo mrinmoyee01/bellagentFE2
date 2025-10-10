@@ -18,10 +18,8 @@ import {
 	useGetSelectedTemplatesQuery,
 	useCheckoutIntentMutation,
 	useCheckoutResolveMutation,
-	// Removed AgentContinuityPayload since we're not using add-ons during upgrades
-	// type AgentContinuityPayload,
 } from "@/store/api/subscriptionApi";
-import { useDeleteAccountMutation, useGetMeQuery } from "@/store/api/authApi";
+import { useDeleteAccountMutation } from "@/store/api/authApi";
 import { performLogout } from "@/store/authHelpers";
 import { useGetAiAgentsQuery } from "@/store/api/aiAgentApi";
 import type { iAiAgent } from "@/types/aiAgentTypes";
@@ -106,49 +104,29 @@ const SubscriberSubscriptionPlansPage = () => {
 	const [openConfirmDialog, setOpenConfirmDialog] = React.useState(false);
 	const [isDelete, setIsDelete] = React.useState(false);
 
-	// API Hooks - Call useGetMeQuery first
-	const { data: meData, isLoading: isLoadingMe, error: meError } = useGetMeQuery();
+	const meData = useSelector((state: RootState) => state.auth.user);
 
 	// Other API calls only after useGetMeQuery succeeds
 	const {
 		data: currentSubscription,
 		isLoading: isLoadingSubscription,
 		error: subscriptionError,
-	} = useGetCurrentSubscriptionQuery(undefined, {
-		skip: isLoadingMe || !!meError || !meData,
-	});
-	const {
-		data: plansCatalog,
-		isLoading: isLoadingPlans,
-		error: plansError,
-	} = useGetPlansCatalogQuery(undefined, {
-		skip: isLoadingMe || !!meError || !meData,
-	});
-	const { isLoading: isLoadingCredits, error: creditsError } = useGetCreditsQuery(undefined, {
-		skip: isLoadingMe || !!meError || !meData,
-	});
+	} = useGetCurrentSubscriptionQuery();
+	const { data: plansCatalog, isLoading: isLoadingPlans, error: plansError } = useGetPlansCatalogQuery();
+	const { isLoading: isLoadingCredits, error: creditsError } = useGetCreditsQuery();
 
-	const { isLoading: isLoadingAddons, error: addonsError } = useGetAddonsCatalogQuery(
-		{ activeOnly: true },
-		{
-			skip: isLoadingMe || !!meError || !meData,
-		}
-	);
+	const { isLoading: isLoadingAddons, error: addonsError } = useGetAddonsCatalogQuery({ activeOnly: true });
 
 	const {
 		data: templatesData,
 		isLoading: isLoadingTemplates,
 		error: templatesError,
-	} = useGetTemplatesForSubscriptionQuery(undefined, {
-		skip: isLoadingMe || !!meError || !meData,
-	});
+	} = useGetTemplatesForSubscriptionQuery();
 	const {
 		data: selectedTemplatesData,
 		isLoading: isLoadingSelectedTemplates,
 		error: selectedTemplatesError,
-	} = useGetSelectedTemplatesQuery(undefined, {
-		skip: isLoadingMe || !!meError || !meData,
-	});
+	} = useGetSelectedTemplatesQuery();
 
 	// ===== AGENT SELECTION (only when over selected plan limit) =====
 	const [, setAgentsModalOpen] = React.useState(false);
@@ -767,19 +745,6 @@ const SubscriberSubscriptionPlansPage = () => {
 		[allAgents, getPlanByKey]
 	);
 
-	// Debug loading states
-	React.useEffect(() => {}, [
-		isLoadingMe,
-		isLoadingSubscription,
-		isLoadingPlans,
-		isLoadingCredits,
-		isLoadingAddons,
-		isLoadingTemplates,
-		isLoadingSelectedTemplates,
-		meError,
-		meData,
-	]);
-
 	// Log other errors but don't block the page
 	React.useEffect(() => {
 		if (
@@ -872,31 +837,19 @@ const SubscriberSubscriptionPlansPage = () => {
 
 	// Loading state - only show loading if actually loading, not if skipped due to dependency
 	const isActuallyLoading =
-		isLoadingMe ||
-		(!meError &&
-			meData &&
-			(isLoadingSubscription ||
-				isLoadingPlans ||
-				isLoadingCredits ||
-				isLoadingAddons ||
-				isLoadingTemplates ||
-				isLoadingSelectedTemplates));
+		meData &&
+		(isLoadingSubscription ||
+			isLoadingPlans ||
+			isLoadingCredits ||
+			isLoadingAddons ||
+			isLoadingTemplates ||
+			isLoadingSelectedTemplates);
 
 	if (isActuallyLoading) {
 		return (
 			<div className="flex justify-center items-center h-64">
 				<CircularProgress />
 				<div className="ml-4 text-sm text-gray-600">Loading subscription data...</div>
-			</div>
-		);
-	}
-
-	// Error state - but only show error if it's a critical error (like meError)
-	if (meError) {
-		console.error("Me API Error:", meError);
-		return (
-			<div className="flex justify-center items-center h-64">
-				<div className="text-red-500">Error loading user data. Please try refreshing the page.</div>
 			</div>
 		);
 	}
@@ -941,26 +894,24 @@ const SubscriberSubscriptionPlansPage = () => {
 						<div className="flex flex-col w-full lg:w-1/3 p-3 gap-6">
 							<div className="wh-box flex flex-col items-center">
 								<Avatar
-									alt={getInitials(meData?.data?.fullName || "")}
-									src={meData?.data?.avatarUrl || "/static/images/avatar/1.jpg"}
+									alt={getInitials(meData?.fullName || "")}
+									src={meData?.avatarUrl || "/static/images/avatar/1.jpg"}
 									className="!w-28 xl:!w-36 !h-28 xl:!h-36 !bg-[#1EADEF] !text-[50px] xl:!text-[68px] font-semibold"
 								>
-									{getInitials(meData?.data?.fullName || "")}
+									{getInitials(meData?.fullName || "")}
 								</Avatar>
 								<h2 className="text-gray-900 dark:text-white text-[24px] leading-[30px] lg:text-[28px] lg:leading-[36px] font-semibold text-center mt-2.5 first:mt-0 capitalize">
-									{meData?.data?.fullName || "Loading..."}
+									{meData?.fullName || "Loading..."}
 								</h2>
 								<span className="text-gray-600 dark:text-gray-200 text-sm leading-[16px] text-center mt-1 lowercase">
-									{meData?.data?.email || "Loading..."}
+									{meData?.email || "Loading..."}
 								</span>
 								<span className="text-gray-600 dark:text-gray-200 text-sm leading-[16px] text-center mt-5">
 									{currentSubscription?.subscription?.planName ?? "No active plan"}
 								</span>
 								<span className="text-sm bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-white rounded-[20px] px-3 py-2.5 mt-1">
 									Member Since -{" "}
-									{meData?.data?.profile?.createdAt
-										? formatDate(meData.data.profile.createdAt)
-										: "Loading..."}
+									{meData?.profile?.createdAt ? formatDate(meData?.profile?.createdAt) : "Loading..."}
 								</span>
 							</div>
 							<div className="wh-box flex flex-col items-start">

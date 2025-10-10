@@ -47,15 +47,6 @@ export const protectedRoutes: RouteObject[] = [
 				index: true,
 				element: <SmartRedirect />,
 			},
-			// Top-level complete-profile route (no layout conflicts) - Only for subscribers
-			// {
-			// 	path: "complete-profile",
-			// 	element: (
-			// 		<SubscriberOnlyGuard>
-			// 			<CompleteProfileWizard />
-			// 		</SubscriberOnlyGuard>
-			// 	),
-			// },
 			{
 				path: "onboarding-plans",
 				element: (
@@ -336,24 +327,6 @@ export const protectedRoutes: RouteObject[] = [
 											</PermissionMiddleware>
 										),
 									},
-									/* {
-										path: "persona/:id",
-										element: (
-											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
-												{lazyLoader(
-													() =>
-														import(
-															"@/pages/dashboard/Subscriber/AiAgents/AddAiAgentPersonaPage"
-														),
-													(Comp: React.ComponentType<any>) =>
-														withPageMeta(
-															Comp,
-															PROTECTED_PAGE_META.DASHBOARD
-														) as unknown as (props: unknown) => JSX.Element
-												)}
-											</PermissionMiddleware>
-										),
-									}, */
 									{
 										path: "workflow-1/:id",
 										element: (
@@ -424,24 +397,6 @@ export const protectedRoutes: RouteObject[] = [
 											</PermissionMiddleware>
 										),
 									},
-									/* {
-										path: "persona/:id",
-										element: (
-											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
-												{lazyLoader(
-													() =>
-														import(
-															"@/pages/dashboard/Subscriber/AiAgents/AddAiAgentPersonaPage"
-														),
-													(Comp: React.ComponentType<any>) =>
-														withPageMeta(
-															Comp,
-															PROTECTED_PAGE_META.DASHBOARD
-														) as unknown as (props: unknown) => JSX.Element
-												)}
-											</PermissionMiddleware>
-										),
-									}, */
 									{
 										path: "workflow-1/:id",
 										element: (

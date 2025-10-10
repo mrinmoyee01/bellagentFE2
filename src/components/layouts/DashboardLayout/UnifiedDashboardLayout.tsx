@@ -212,9 +212,6 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 				return false;
 			}
 
-			// ❌ Hide Admin menu if current plan is business
-			// No plan-based gating for Admin here
-
 			// Filter by search query
 			if (searchQuery.trim() && !menuItem.text.toLowerCase().includes(searchQuery.toLowerCase())) {
 				return false;
@@ -273,20 +270,6 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 				className={`flex flex-col z-50 border-r-1 border-r-gray-200 dark:border-r-gray-700 top-0 h-screen transition-all duration-400 fixed top-0 md:relative md:left-0 bg-[var(--background)]
                 ${isActive ? "md:w-20" : "w-64 lg:w-74"} ${smisActive ? "left-0 w-64" : "-left-64 w-64"}`}
 			>
-				{/* Collapse toggle */}
-				{/* <div className="hidden md:inline-flex justify-center items-center absolute top-1/2 translate-y-[-50%] left-full rounded-tr-[100px] rounded-br-[100px] w-8 h-36 text-gray-800 dark:text-white outline-none overflow-hidden">
-					<button
-						className="inline-flex justify-end items-center bg-gray-200 dark:bg-gray-800 w-36 h-full absolute top-0 right-0 z-0 rounded-full cursor-pointer"
-						onClick={() => setIsActive(!isActive)}
-					>
-						{isActive ? (
-							<ChevronRight size={26} className="relative z-1 -left-1" />
-						) : (
-							<ChevronLeft size={26} className="relative z-1 -left-1" />
-						)}
-					</button>
-				</div> */}
-
 				{/* Mobile menu toggle */}
 				<button
 					className="inline-flex md:hidden justify-center items-center absolute top-1 left-full bg-brand-500 rounded-tr-[4px] rounded-br-[4px] w-8 h-10 text-white cursor-pointer outline-none"
@@ -526,27 +509,9 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 						>
 							<div className="relative min-w-10 h-10">
 								<div className="w-full h-full rounded-full overflow-hidden border border-gray-200">
-									{/* <img
-										// Use user's avatar if available, otherwise fallback to dummy image
-										src={user?.avatarUrl ?? "/images/dummy/user-1.jpg"}
-										alt="User"
-										className="w-full h-full object-cover object-center"
-									/> */}
-									{/* {!imgError && user?.avatarUrl ? (
-										<img
-										src={user.avatarUrl}
-										alt={user?.fullName || "User"}
-										className="w-full h-full object-cover object-center"
-										onError={() => setImgError(true)}
-										/>
-									) : (
-										<span className="text-white font-semibold">
-										{getInitials(user?.fullName || "User")}
-										</span>
-									)} */}
 									<Avatar
 										alt={getInitials(user?.fullName || "")}
-										src={user?.fullName || "/static/images/avatar/1.jpg"}
+										src={user?.avatarUrl || ""}
 										className="w-full h-full object-cover object-center"
 									>
 										{getInitials(user?.fullName || "")}
@@ -566,14 +531,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 										{user?.email}
 									</span>
 								</div>
-								{/* <button
-								    id="user-dropdown-btn"
-									className={`flex justify-center items-center ml-auto w-6 h-6 min-w-6 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none ${isActive ? "absolute top-0 left-0 w-full h-full opacity-0" : ""}`}
-									onClick={userDropdownClick}
-									aria-controls={open ? "basic-menu" : undefined}
-									aria-haspopup="true"
-									aria-expanded={open ? "true" : undefined}
-								> */}
+
 								<img src="/images/icons/up-down-arrow.svg" alt="" className="w-4" />
 							</div>
 						</div>
