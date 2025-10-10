@@ -1,6 +1,7 @@
 import React from "react";
 import { User, Mail, Phone } from "lucide-react";
 import { useSelector } from "react-redux";
+
 import type { RootState } from "@/store/store";
 
 const OverviewTab: React.FC = () => {

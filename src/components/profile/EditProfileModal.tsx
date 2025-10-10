@@ -3,7 +3,6 @@ import { Dialog, CircularProgress } from "@mui/material";
 import { User, Edit, X, Phone } from "lucide-react";
 import { toast } from "react-toastify";
 import { useSelector } from "react-redux";
-
 import { z } from "zod";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -185,7 +184,6 @@ export default function EditProfileModal({ open, onClose }: EditProfileModalProp
 			await updateProfile(payload).unwrap();
 			onClose();
 		} catch (err: any) {
-			// eslint-disable-next-line no-console
 			console.error("Failed to update profile:", err);
 		}
 	};
