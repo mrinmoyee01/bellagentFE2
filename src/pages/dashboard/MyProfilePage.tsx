@@ -192,11 +192,11 @@ const MyProfilePage = () => {
 			</div>
 
 			{/* Tab Content */}
-			{activeTab === "overview" && <OverviewTab />}
-
-			{activeTab === "subscription" && <SubscriptionPage />}
-
-			{activeTab === "permissions" && <PermissionsTab permissionsByCategory={permissionsByCategory} />}
+			<div className="pt-4">
+				{activeTab === "overview" && <OverviewTab />}
+				{activeTab === "subscription" && <SubscriptionPage />}
+				{activeTab === "permissions" && <PermissionsTab permissionsByCategory={permissionsByCategory} />}
+			</div>
 
 			<AllPermissionsModal open={showPermissionsModal} onClose={() => setShowPermissionsModal(false)} />
 
