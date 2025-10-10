@@ -21,28 +21,31 @@ export default function EditProfileModal({ open, onClose }: EditProfileModalProp
 	const [updateProfile, { isLoading: isUpdatingProfile }] = useUpdateProfileMutation();
 	const user = useSelector((state: RootState) => state.auth.user);
 
+	// ---------- Validation schema (no transforms here; just validation) ----------
 	const profileSchema = useMemo(
 		() =>
 			z
 				.object({
 					fullName: z
 						.string()
-						.trim()
-						.transform((v) => v.replace(/\s+/g, " "))
 						.min(2, "Full name must be at least 2 characters")
 						.max(80, "Full name is too long"),
 					phone: z
 						.string()
-						.trim()
 						.optional()
-						.transform((v) => (v ? v.replace(/[^\d+]/g, "") : "")) // keep digits & leading +
-						.refine((v) => !v || /^\+?\d{7,15}$/.test(v), "Enter a valid phone number"),
-					// avatarUrl will be resolved on submit (after upload)
-					avatarUrl: z.string().url().optional().or(z.literal("")),
+						.refine((v) => {
+							if (!v) return true;
+							// sanitize lightly here for validation: allow + and digits, 7-15 digits
+							const cleaned = v.trim().replace(/[^\d+]/g, "");
+							return /^\+?\d{7,15}$/.test(cleaned);
+						}, "Enter a valid phone number"),
+					// avatarUrl is optional here; we will set after upload
+					avatarUrl: z.string().optional(),
 				})
 				.strict(),
 		[]
 	);
+
 	type ProfileForm = z.infer<typeof profileSchema>;
 
 	const {
@@ -50,7 +53,6 @@ export default function EditProfileModal({ open, onClose }: EditProfileModalProp
 		handleSubmit,
 		formState: { errors, isSubmitting },
 		reset,
-		getValues,
 		setValue,
 	} = useForm<ProfileForm>({
 		resolver: zodResolver(profileSchema),
@@ -68,10 +70,14 @@ export default function EditProfileModal({ open, onClose }: EditProfileModalProp
 	const ACCEPTED_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif"];
 	const MAX_SIZE_MB = 5;
 
+	// ---------- Pick file handler: only local preview, no upload ----------
 	const onPickFile = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const file = e.target.files?.[0] ?? null;
+		// clear input to allow selecting same file again if needed
 		e.currentTarget.value = "";
+
 		if (!file) return;
+
 		if (!ACCEPTED_TYPES.includes(file.type)) {
 			toast.error("Please select a valid image (jpg, jpeg, png, webp, gif)");
 			return;
@@ -80,11 +86,21 @@ export default function EditProfileModal({ open, onClose }: EditProfileModalProp
 			toast.error(`File size must be < ${MAX_SIZE_MB}MB`);
 			return;
 		}
+
+		// revoke previous preview if present
+		if (previewUrl) {
+			try {
+				URL.revokeObjectURL(previewUrl);
+			} catch {
+				/* ignore */
+			}
+		}
+
 		// create local preview
 		const url = URL.createObjectURL(file);
 		setSelectedFile(file);
 		setPreviewUrl(url);
-		// clear any previous avatarUrl (we will set after upload on submit)
+		// clear previous avatarUrl form value, we'll set actual URL after upload on submit
 		setValue("avatarUrl", "");
 	};
 
@@ -97,33 +113,53 @@ export default function EditProfileModal({ open, onClose }: EditProfileModalProp
 				avatarUrl: user?.avatarUrl ?? "",
 			});
 			setSelectedFile(null);
+			// revoke previous preview and clear
+			if (previewUrl) {
+				try {
+					URL.revokeObjectURL(previewUrl);
+				} catch {
+					/* ignore */
+				}
+			}
 			setPreviewUrl("");
 		}
-		// cleanup preview URL
+
+		// cleanup on unmount
 		return () => {
-			if (previewUrl) URL.revokeObjectURL(previewUrl);
+			if (previewUrl) {
+				try {
+					URL.revokeObjectURL(previewUrl);
+				} catch {
+					/* ignore */
+				}
+			}
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [open]);
 
-	// Image upload hook (we'll call only on submit)
+	// Image upload hook (we call only on submit)
 	const { uploadImage, isUploading } = useImageUpload({
 		maxSizeInMB: MAX_SIZE_MB,
 		onError: (msg) => toast.error(msg || "Image upload failed"),
 	});
 
-	// ---------- Submit ----------
+	// ---------- Submit handler ----------
 	const onSubmit: SubmitHandler<ProfileForm> = async (raw) => {
 		try {
-			// 1) Optional avatar upload (only if a new file picked)
-			let avatarUrl = raw.avatarUrl || "";
+			// 1) Sanitize values here (do not rely on transform in schema to avoid ZodEffects typing issues)
+			const sanitizedFullName = raw.fullName.trim().replace(/\s+/g, " ");
+			const sanitizedPhone = raw.phone ? raw.phone.trim().replace(/[^\d+]/g, "") : "";
+			// avatarUrl will be set after upload if selectedFile present
+			let avatarUrl = raw.avatarUrl ?? "";
+
+			// 2) Optional avatar upload (only if a new file picked)
 			if (selectedFile) {
 				const uploaded = await uploadImage(selectedFile);
 				if (!uploaded) throw new Error("Image upload failed");
 				avatarUrl = uploaded;
 			}
 
-			// 2) Prepare minimal payload (only changed fields)
+			// 3) Prepare minimal payload: only changed fields
 			const payload: Record<string, string> = {};
 			const current = {
 				fullName: (user?.fullName ?? "").trim().replace(/\s+/g, " "),
@@ -131,10 +167,11 @@ export default function EditProfileModal({ open, onClose }: EditProfileModalProp
 				avatarUrl: user?.avatarUrl ?? "",
 			};
 			const next = {
-				fullName: raw.fullName,
-				phone: raw.phone || "",
+				fullName: sanitizedFullName,
+				phone: sanitizedPhone,
 				avatarUrl,
 			};
+
 			if (next.fullName && next.fullName !== current.fullName) payload.fullName = next.fullName;
 			if (next.phone !== current.phone) payload.phone = next.phone;
 			if (next.avatarUrl && next.avatarUrl !== current.avatarUrl) payload.avatarUrl = next.avatarUrl;
@@ -146,12 +183,10 @@ export default function EditProfileModal({ open, onClose }: EditProfileModalProp
 			}
 
 			await updateProfile(payload).unwrap();
-			toast.success("Profile updated successfully!");
 			onClose();
 		} catch (err: any) {
 			// eslint-disable-next-line no-console
 			console.error("Failed to update profile:", err);
-			toast.error(err?.message || "Failed to update profile");
 		}
 	};
 
@@ -182,6 +217,7 @@ export default function EditProfileModal({ open, onClose }: EditProfileModalProp
 					</button>
 				</div>
 			</div>
+
 			<form onSubmit={handleSubmit(onSubmit)}>
 				<div className="px-6 py-5 space-y-6">
 					{/* Avatar picker with preview */}
@@ -192,6 +228,8 @@ export default function EditProfileModal({ open, onClose }: EditProfileModalProp
 						<div className="flex items-center gap-4">
 							<div className="w-16 h-16 rounded-full overflow-hidden bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
 								{previewUrl ? (
+									// local preview (object URL)
+									// eslint-disable-next-line jsx-a11y/img-redundant-alt
 									<img src={previewUrl} alt="preview" className="w-full h-full object-cover" />
 								) : user?.avatarUrl ? (
 									<img src={user.avatarUrl} alt="avatar" className="w-full h-full object-cover" />
@@ -199,6 +237,7 @@ export default function EditProfileModal({ open, onClose }: EditProfileModalProp
 									<User className="text-gray-400" />
 								)}
 							</div>
+
 							<div className="flex items-center gap-3">
 								<input
 									ref={fileInputRef}
@@ -215,13 +254,22 @@ export default function EditProfileModal({ open, onClose }: EditProfileModalProp
 								>
 									{isUploading ? "Uploading..." : "Choose image"}
 								</button>
+
 								{previewUrl && (
 									<button
 										type="button"
 										onClick={() => {
-											if (previewUrl) URL.revokeObjectURL(previewUrl);
+											if (previewUrl) {
+												try {
+													URL.revokeObjectURL(previewUrl);
+												} catch {
+													/* ignore */
+												}
+											}
 											setPreviewUrl("");
 											setSelectedFile(null);
+											// restore avatarUrl form field to existing user avatar (if any)
+											setValue("avatarUrl", user?.avatarUrl ?? "");
 										}}
 										className="px-3 py-2 border rounded-lg text-sm hover:bg-gray-50 dark:hover:bg-gray-800"
 									>
