@@ -1,4 +1,3 @@
-// src/components/SubscriptionPage.tsx
 import React from "react";
 import { Card, CardContent, Button } from "@mui/material";
 import { Check } from "lucide-react";

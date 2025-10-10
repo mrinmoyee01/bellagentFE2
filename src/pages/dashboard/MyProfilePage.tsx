@@ -1,26 +1,5 @@
-import { useState, type ReactElement } from "react";
-import {
-	User,
-	Mail,
-	Phone,
-	Shield,
-	CheckCircle,
-	AlertCircle,
-	Eye,
-	Settings as SettingsIcon,
-	Users,
-	UserCog,
-	BarChart3,
-	Zap,
-	Lock,
-	CreditCard,
-	Activity,
-	Layout,
-	Bot,
-	PaletteIcon as Template,
-	Edit,
-	KeyRound,
-} from "lucide-react";
+import { useState } from "react";
+import { Shield, CheckCircle, AlertCircle, Lock, Edit, KeyRound } from "lucide-react";
 import { useSelector } from "react-redux";
 
 import SubscriptionPage from "./SubscriptionPage";
@@ -30,6 +9,8 @@ import EditProfileModal from "@/components/profile/EditProfileModal";
 import ChangePasswordModal from "@/components/profile/ChangePasswordModal";
 import AllPermissionsModal from "@/components/profile/AllPermissionsModal";
 import type { RootState } from "@/store/store";
+import OverviewTab from "@/components/profile/OverviewTab";
+import PermissionsTab from "@/components/profile/PermissionsTab";
 
 const MyProfilePage = () => {
 	const user = useSelector((state: RootState) => state.auth.user);
@@ -83,33 +64,6 @@ const MyProfilePage = () => {
 		if (profilePicture) return profilePicture;
 		if (user?.avatarUrl) return user.avatarUrl;
 		return null;
-	};
-
-	const formatCategoryName = (category: string) => {
-		return category
-			.split("-")
-			.map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-			.join(" ");
-	};
-
-	const getCategoryIcon = (category: string) => {
-		const iconMap: Record<string, ReactElement> = {
-			users: <Users className="w-5 h-5" />,
-			roles: <UserCog className="w-5 h-5" />,
-			"admin-dashboard": <Layout className="w-5 h-5" />,
-			"subscriber-dashboard": <Layout className="w-5 h-5" />,
-			"audit-logs": <Activity className="w-5 h-5" />,
-			"user-subscriptions": <CreditCard className="w-5 h-5" />,
-			plans: <BarChart3 className="w-5 h-5" />,
-			settings: <SettingsIcon className="w-5 h-5" />,
-			"ai-agents": <Bot className="w-5 h-5" />,
-			templates: <Template className="w-5 h-5" />,
-			"subscriber-users": <Users className="w-5 h-5" />,
-			"subscriber-roles": <UserCog className="w-5 h-5" />,
-			"subscriber-settings": <SettingsIcon className="w-5 h-5" />,
-			credits: <Zap className="w-5 h-5" />,
-		};
-		return iconMap[category] || <Lock className="w-5 h-5" />;
 	};
 
 	// Group permissions by category
@@ -238,176 +192,11 @@ const MyProfilePage = () => {
 			</div>
 
 			{/* Tab Content */}
-			{activeTab === "overview" && (
-				<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-					{/* Personal Information */}
-					<div className="wh-box hover:shadow-lg transition-shadow duration-200 border-gray-200 dark:border-gray-700">
-						<div className="flex items-center gap-3 mb-6">
-							<div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
-								<User className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-							</div>
-							<h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-								Personal Information
-							</h3>
-						</div>
-						<div className="space-y-5">
-							<div className="flex items-center p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/80 transition-colors">
-								<div className="w-8 h-8 bg-red-100 dark:bg-red-900/30 rounded-lg flex items-center justify-center mr-4">
-									<Mail className="w-4 h-4 text-red-600 dark:text-red-400" />
-								</div>
-								<div className="flex-1">
-									<p className="text-sm font-medium text-gray-900 dark:text-white">Email Address</p>
-									<p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5 break-all">
-										{user?.email}
-									</p>
-								</div>
-							</div>
-							<div className="flex items-center p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/80 transition-colors">
-								<div className="w-8 h-8 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center mr-4">
-									<Phone className="w-4 h-4 text-green-600 dark:text-green-400" />
-								</div>
-								<div className="flex-1">
-									<p className="text-sm font-medium text-gray-900 dark:text-white">Phone Number</p>
-									<p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5 break-all">
-										{user?.phone || "Not provided"}
-									</p>
-								</div>
-							</div>
-						</div>
-					</div>
-
-					{/* Role Information */}
-					<div className="wh-box hover:shadow-lg transition-shadow duration-200 border-gray-200 dark:border-gray-700">
-						<div className="flex items-center gap-3 mb-6">
-							<div className="w-10 h-10 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg flex items-center justify-center">
-								<Shield className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-							</div>
-							<h3 className="text-lg font-semibold text-gray-900 dark:text-white">Role & Access</h3>
-						</div>
-						<div className="space-y-4">
-							<div className="p-4 bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-lg border border-indigo-200 dark:border-indigo-800/50">
-								<div className="flex items-center gap-3 mb-2">
-									<Shield className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-									<p className="text-base font-semibold text-indigo-900 dark:text-indigo-100">
-										{user?.roleWithPermission?.slug}
-									</p>
-								</div>
-								<p className="text-sm text-indigo-700 dark:text-indigo-300 leading-relaxed">
-									{user?.roleWithPermission?.description}
-								</p>
-							</div>
-							<div className="grid grid-cols-2 gap-4">
-								<div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
-									<p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide font-medium">
-										Total Permissions
-									</p>
-									<p className="text-lg font-bold text-gray-900 dark:text-white mt-1">
-										{user?.roleWithPermission?.permissions.length}
-									</p>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			)}
+			{activeTab === "overview" && <OverviewTab />}
 
 			{activeTab === "subscription" && <SubscriptionPage />}
 
-			{activeTab === "permissions" && (
-				<div>
-					<div className="flex items-center justify-between mb-6">
-						<h3 className="text-lg font-medium text-gray-900 dark:text-white">Your Permissions</h3>
-						<span className="text-sm text-gray-600 dark:text-gray-400">
-							{user?.roleWithPermission?.permissions.length} total permissions
-						</span>
-					</div>
-
-					<div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-						{Object.entries(permissionsByCategory || {}).map(([category, permissions]) => (
-							<div key={category} className="wh-box group hover:shadow-md transition-shadow duration-200">
-								{/* Card Header */}
-								<div className="flex items-center gap-3 mb-4">
-									<div className="w-10 h-10 bg-brand-100 dark:bg-brand-900/30 rounded-lg flex items-center justify-center text-brand-600 dark:text-brand-400 group-hover:bg-brand-200 dark:group-hover:bg-brand-900/50 transition-colors">
-										{getCategoryIcon(category)}
-									</div>
-									<div>
-										<h4 className="font-semibold text-gray-900 dark:text-white">
-											{formatCategoryName(category)}
-										</h4>
-										<p className="text-xs text-gray-500 dark:text-gray-400">
-											{permissions.length} permission{permissions.length > 1 ? "s" : ""}
-										</p>
-									</div>
-								</div>
-
-								{/* Permissions List */}
-								<div className="space-y-3">
-									{permissions.map((permission) => (
-										<div
-											key={permission.id}
-											className="flex  items-start justify-between p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/80 transition-colors"
-										>
-											<div className="flex items-start gap-3 flex-1">
-												<div
-													className={`w-2 h-2 rounded-full mt-2 flex-shrink-0 ${
-														permission.action === "Manage"
-															? "bg-green-500 shadow-sm shadow-green-500/50"
-															: "bg-blue-500 shadow-sm shadow-blue-500/50"
-													}`}
-												/>
-												<div className="min-w-0 flex-1">
-													<p className="text-sm font-medium text-gray-900 dark:text-white leading-tight">
-														{permission.name}
-													</p>
-													<p className="text-xs text-gray-600 dark:text-gray-400 mt-1 leading-relaxed">
-														{permission.description}
-													</p>
-												</div>
-											</div>
-											<div className="flex-shrink-0 ml-3">
-												<span
-													className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium border ${
-														permission.action === "Manage"
-															? "bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-400 dark:border-green-800/50"
-															: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800/50"
-													}`}
-												>
-													{permission.action === "Manage" ? (
-														<SettingsIcon className="w-3 h-3 mr-1" />
-													) : (
-														<Eye className="w-3 h-3 mr-1" />
-													)}
-													{permission.action}
-												</span>
-											</div>
-										</div>
-									))}
-								</div>
-
-								{/* Card Footer - Permission Summary */}
-								<div className="mt-4 pt-3 border-t border-gray-200 dark:border-gray-700">
-									<div className="flex items-center justify-between text-xs">
-										<span className="text-gray-500 dark:text-gray-400">Access Level</span>
-										<div className="flex items-center gap-2">
-											{permissions.some((p) => p.action === "Manage") && (
-												<span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">
-													Full Access
-												</span>
-											)}
-											{permissions.some((p) => p.action === "View") &&
-												!permissions.some((p) => p.action === "Manage") && (
-													<span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400">
-														Read Only
-													</span>
-												)}
-										</div>
-									</div>
-								</div>
-							</div>
-						))}
-					</div>
-				</div>
-			)}
+			{activeTab === "permissions" && <PermissionsTab permissionsByCategory={permissionsByCategory} />}
 
 			<AllPermissionsModal open={showPermissionsModal} onClose={() => setShowPermissionsModal(false)} />
 
