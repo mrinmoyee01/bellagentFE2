@@ -89,15 +89,6 @@ export interface CheckoutAddonResponse {
 	url: string;
 }
 
-// COMMENTED: subscription/usage API temporarily disabled
-// export type iUsageSummary = {
-//     credits: {
-//         max: number;
-//         used: number;
-//         remaining: number;
-//     };
-// };
-
 // ---------- New API Types ----------
 export interface CurrentSubscriptionResponse {
 	profileId: string;
@@ -422,20 +413,6 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 			},
 		}),
 
-		// NEW: fetch usage to show in header & refresh after success
-		// COMMENTED: subscription/usage API temporarily disabled
-		// getUsage: builder.query<iUsageSummary, void>({
-		//     query: () => ({
-		//         url: "/subscription/usage",
-		//         method: "GET",
-		//     }),
-		//     transformResponse: (res: ApiResponse<iUsageSummary>) => {
-		//         if (!res.success || !res.data) throw new Error(res.message || "Failed to fetch usage");
-		//         return res.data;
-		//     },
-		//     providesTags: ["SubscriptionUsage"],
-		// }),
-
 		// ✅ Checkout resolve - creates checkout session based on intentId
 		checkoutResolve: builder.mutation<CheckoutResolveResponse, CheckoutResolveRequest>({
 			query: (payload) => ({
@@ -727,7 +704,6 @@ export const {
 	useCheckoutPlanMutation,
 	useGetAdminAddonsQuery,
 	useCheckoutAddonMutation,
-	// useGetUsageQuery, // COMMENTED: subscription/usage API temporarily disabled
 	useCheckoutResolveMutation,
 	useGetCurrentSubscriptionQuery,
 	useCheckoutBlankMutation,

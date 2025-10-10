@@ -159,40 +159,6 @@ const SubscriberSubscriptionPlansPage = () => {
 		});
 	};
 
-	/* const handleSelectPlan = (p: Plan) => {
-		setUserSelectedPlan(p);
-		if (p.trialFirstForFirstTime) {
-			// Show "Enjoy 7 days trial..." message
-			setShowTrialConfirm(true);
-		} else {
-			// go to template selection directly
-			openTemplatePicker();
-		}
-	}; */
-
-	/* const openTemplatePicker = () => {
-		// your existing modal/page for templates
-		// Ensure user can select up to `templatesLimit` templates
-	}; */
-
-	/* const onConfirmTrial = () => {
-		setShowTrialConfirm(false);
-		openTemplatePicker();
-	}; */
-
-	/* const onProceedToCheckout = async () => {
-		if (!userSelectedPlan) return;
-		// If you need to attach the chosen template ids, include them in your backend request model (if supported).
-		const res = await checkoutPlan({
-			planKey: userSelectedPlan.key,
-			cadence: "monthly", // or control with your UI
-			successUrl: getDashboardBillingSuccessUrl(),
-			cancelUrl: getDashboardBillingCancelUrl(),
-		}).unwrap();
-
-		window.location.href = res.url; // send to Stripe checkout
-	}; */
-
 	// Determine if plan change is upgrade or downgrade
 	const getPlanChangeType = React.useCallback(
 		(currentPlan: any, targetPlan: any): "upgrade" | "downgrade" | "same" | "reactivate" => {
@@ -231,12 +197,6 @@ const SubscriberSubscriptionPlansPage = () => {
 		const names = fullName.split(" ").filter((_n, i) => i < 2);
 		return names.map((name) => name.charAt(0).toUpperCase()).join("");
 	};
-
-	// Helper function to get current plan details (available for future use)
-	// const getCurrentPlanDetails = () => {
-	//     if (!currentSubscription?.subscription || !plansCatalog) return null;
-	//     return plansCatalog.find(plan => plan.key === currentSubscription?.subscription?.planKey);
-	// };
 
 	// Handle plan change (upgrade/downgrade) or initial selection
 	const handlePlanChange = React.useCallback(
@@ -335,12 +295,6 @@ const SubscriberSubscriptionPlansPage = () => {
 							});
 							setTemplateStates(allTemplateStates);
 						}
-
-						// Skip template modal for unlimited template plans, go directly to confirmation
-						// Skip add-ons during upgrade/downgrade - they should be managed separately
-						// setIsTrialFlow(targetPlan?.trialFirstForFirstTime || false);
-						// setUpgradeFlowStep("addons");
-						// setAddonsModalOpen(true);
 
 						// Show final confirmation directly
 						const planName = targetPlan?.name || targetPlanKey;
@@ -453,11 +407,6 @@ const SubscriberSubscriptionPlansPage = () => {
 							});
 							setTemplateStates(allTemplateStates);
 						}
-
-						// Skip template modal for unlimited template plans, go directly to confirmation
-						// Skip add-ons during upgrade/downgrade - they should be managed separately
-						// setUpgradeFlowStep("addons");
-						// setAddonsModalOpen(true);
 
 						// Show final confirmation directly or check if agents step is needed
 						const planName = targetPlan?.name || targetPlanKey;
@@ -578,32 +527,6 @@ const SubscriberSubscriptionPlansPage = () => {
 		}
 	}, [searchParams, plansCatalog, currentSubscription, setSearchParams, handlePlanChange, billingCadence]);
 
-	// Auto-open template modal for subscribers with null subscription - DISABLED for new flow
-	// React.useEffect(() => {
-	// 	if (
-	// 		user?.role === "subscriber" &&
-	// 		currentSubscription?.subscription === null &&
-	// 		selectedTemplatesData?.templates &&
-	// 		!templateModalOpen &&
-	// 		!hasShownAutoModal
-	// 	) {
-	// 		// Set initial template states
-	// 		const initialStates: Record<string, "KEEP" | "DROP" | "ADD" | "NONE"> = {};
-	// 		selectedTemplatesData.templates.forEach((template) => {
-	// 			initialStates[template.id] = "NONE";
-	// 		});
-	// 		setTemplateStates(initialStates);
-	// 		setTemplateModalOpen(true);
-	// 		setCurrentPlanChange({
-	// 			targetPlanKey: "starter",
-	// 			cadence: billingCadence === "yearly" ? "annual" : billingCadence,
-	// 			changeType: "upgrade",
-	// 		});
-	// 		setHasShownAutoModal(true);
-	// 	}
-	// }, [user, currentSubscription, selectedTemplatesData, templateModalOpen, hasShownAutoModal, billingCadence]);
-	// Users can now access logout without being forced into template selection
-
 	const performPlanChange = React.useCallback(
 		async (
 			targetPlanKey: string,
@@ -659,62 +582,6 @@ const SubscriberSubscriptionPlansPage = () => {
 		},
 		[templateStates, changePlan, showNotificationModal]
 	);
-
-	// Commented out performPlanChangeWithAddons - Add-ons should be managed separately
-	// const performPlanChangeWithAddons = async (
-	// 	targetPlanKey: string,
-	// 	cadence: "monthly" | "annual",
-	// 	changeType: "upgrade" | "downgrade" | "reactivate",
-	// 	addonLines: { addonKey: string; quantity: number }[],
-	// 	agentContinuity?: AgentContinuityPayload | null
-	// ) => {
-	// 	try {
-	// 		// Build template intents based on template states
-	// 		const templateIntents = Object.entries(templateStates)
-	// 			.filter(([, intent]) => intent !== "NONE") // Exclude templates with no state change
-	// 			.map(([templateId, intent]) => ({
-	// 				templateId,
-	// 				intent: intent as "KEEP" | "ADD" | "DROP", // Type assertion after filtering
-	// 				allocation: intent === "ADD" ? ("PLAN" as const) : undefined,
-	// 			}));
-
-	// 		const response = await changePlan({
-	// 			targetPlanKey,
-	// 			cadence: (cadence === "annual" ? "annual" : cadence) as "monthly" | "annual",
-	// 			addonLines: addonLines,
-	// 			templateIntents,
-	// 			agentContinuity,
-	// 			successUrl: getBillingSuccessUrl(),
-	// 			cancelUrl: getBillingCancelUrl(),
-	// 		}).unwrap();
-
-	// 		// Redirect to Stripe checkout URL if available
-	// 		if (response.stripeCheckoutSessionUrl) {
-	// 			window.location.href = response.stripeCheckoutSessionUrl;
-	// 		} else {
-	// 			const actionText =
-	// 				changeType === "upgrade"
-	// 					? "Upgrade"
-	// 					: changeType === "downgrade"
-	// 						? "Downgrade"
-	// 						: changeType === "reactivate"
-	// 							? "Reactivation"
-	// 							: "Plan Change";
-	// 			showNotificationModal({
-	// 				title: `${actionText} Initiated`,
-	// 				message: `Your ${actionText.toLowerCase()} has been initiated successfully.`,
-	// 				type: "success",
-	// 			});
-	// 		}
-	// 	} catch (error) {
-	// 		console.error("Failed to change plan with addons:", error);
-	// 		showNotificationModal({
-	// 			title: "Plan Change Failed",
-	// 			message: `Failed to ${changeType === "reactivate" ? "reactivate" : changeType} plan with addons. Please try again.`,
-	// 			type: "error",
-	// 		});
-	// 	}
-	// };
 
 	// ---------- NEW: open agents modal with defaults ----------
 	const openAgentsSelection = React.useCallback(
