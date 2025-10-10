@@ -9,7 +9,6 @@ import DeleteAccountFinalModal from "./components/DeleteAccountFinalModal";
 import OnBoardingPlans from "./OnBoardingPlans";
 
 import {
-	useGetCurrentSubscriptionQuery,
 	useGetPlansCatalogQuery,
 	useGetCreditsQuery,
 	useGetAddonsCatalogQuery,
@@ -35,6 +34,7 @@ const SubscriberSubscriptionPlansPage = () => {
 	const navigate = useNavigate();
 	const dispatch = useDispatch();
 	const user = useSelector((state: RootState) => state.auth.user);
+	const currentSubscription = useSelector((state: RootState) => state.auth.subscription);
 	const [searchParams, setSearchParams] = useSearchParams();
 	const [, setConfirmModalOpen] = React.useState(false);
 
@@ -106,27 +106,13 @@ const SubscriberSubscriptionPlansPage = () => {
 
 	const meData = useSelector((state: RootState) => state.auth.user);
 
-	// Other API calls only after useGetMeQuery succeeds
-	const {
-		data: currentSubscription,
-		isLoading: isLoadingSubscription,
-		error: subscriptionError,
-	} = useGetCurrentSubscriptionQuery();
-	const { data: plansCatalog, isLoading: isLoadingPlans, error: plansError } = useGetPlansCatalogQuery();
-	const { isLoading: isLoadingCredits, error: creditsError } = useGetCreditsQuery();
+	const { data: plansCatalog, isLoading: isLoadingPlans } = useGetPlansCatalogQuery();
+	const { isLoading: isLoadingCredits } = useGetCreditsQuery();
 
-	const { isLoading: isLoadingAddons, error: addonsError } = useGetAddonsCatalogQuery({ activeOnly: true });
+	const { isLoading: isLoadingAddons } = useGetAddonsCatalogQuery({ activeOnly: true });
 
-	const {
-		data: templatesData,
-		isLoading: isLoadingTemplates,
-		error: templatesError,
-	} = useGetTemplatesForSubscriptionQuery();
-	const {
-		data: selectedTemplatesData,
-		isLoading: isLoadingSelectedTemplates,
-		error: selectedTemplatesError,
-	} = useGetSelectedTemplatesQuery();
+	const { data: templatesData, isLoading: isLoadingTemplates } = useGetTemplatesForSubscriptionQuery();
+	const { data: selectedTemplatesData, isLoading: isLoadingSelectedTemplates } = useGetSelectedTemplatesQuery();
 
 	// ===== AGENT SELECTION (only when over selected plan limit) =====
 	const [, setAgentsModalOpen] = React.useState(false);
@@ -165,7 +151,7 @@ const SubscriberSubscriptionPlansPage = () => {
 			if (!currentPlan || !targetPlan) return "same";
 
 			// If subscription is canceled, treat same plan as reactivation
-			if (currentSubscription?.subscription?.status === "canceled" && currentPlan.key === targetPlan.key) {
+			if (currentSubscription?.status === "canceled" && currentPlan.key === targetPlan.key) {
 				return "reactivate";
 			}
 
@@ -176,13 +162,13 @@ const SubscriberSubscriptionPlansPage = () => {
 			if (targetSortOrder < currentSortOrder) return "downgrade";
 			return "same";
 		},
-		[currentSubscription?.subscription?.status]
+		[currentSubscription?.status]
 	);
 
 	const getCurrentPlan = React.useCallback(() => {
-		if (!currentSubscription?.subscription || !plansCatalog) return null;
-		return plansCatalog.find((plan) => plan.key === currentSubscription?.subscription?.planKey);
-	}, [currentSubscription?.subscription, plansCatalog]);
+		if (!currentSubscription || !plansCatalog) return null;
+		return plansCatalog.find((plan) => plan.key === currentSubscription?.planKey);
+	}, [currentSubscription, plansCatalog]);
 
 	const getTargetPlan = React.useCallback(
 		(planKey: string) => {
@@ -206,7 +192,7 @@ const SubscriberSubscriptionPlansPage = () => {
 				const targetPlan = getTargetPlan(targetPlanKey);
 
 				// If the user has no current subscription yet, treat this as initial selection
-				if (!currentSubscription?.subscription) {
+				if (!currentSubscription) {
 					// For subscribers with null subscription, show confirmation then directly create intent without showing addons
 					// BUT exclude starter plan which should go through template selection
 					if (user?.roleWithPermission?.slug === "subscriber" && targetPlanKey !== "starter") {
@@ -424,7 +410,7 @@ const SubscriberSubscriptionPlansPage = () => {
 							const addonLines: { addonKey: string; quantity: number }[] = [];
 							const targetPlan = getTargetPlan(targetPlanKey);
 							const targetAgentLimit = targetPlan?.defaultAgentLimit ?? null;
-							const currentAgentsCount = currentSubscription?.subscription?.usage?.agentsUsed || 0;
+							const currentAgentsCount = currentSubscription?.usage?.agentsUsed || 0;
 							const needsAgentSelection =
 								targetAgentLimit !== null && currentAgentsCount > targetAgentLimit;
 
@@ -497,7 +483,7 @@ const SubscriberSubscriptionPlansPage = () => {
 			showConfirmModal,
 			checkoutIntent,
 			checkoutResolve,
-			currentSubscription?.subscription,
+			currentSubscription,
 			isCreatingIntent,
 			isResolvingCheckout,
 			selectedTemplatesData?.templates,
@@ -612,29 +598,6 @@ const SubscriberSubscriptionPlansPage = () => {
 		[allAgents, getPlanByKey]
 	);
 
-	// Log other errors but don't block the page
-	React.useEffect(() => {
-		if (
-			subscriptionError ||
-			plansError ||
-			creditsError ||
-			addonsError ||
-			templatesError ||
-			selectedTemplatesError
-		) {
-			console.error("API Errors:", {
-				subscriptionError,
-				plansError,
-				creditsError,
-				addonsError,
-				templatesError,
-				selectedTemplatesError,
-			});
-		}
-	}, [subscriptionError, plansError, creditsError, addonsError, templatesError, selectedTemplatesError]);
-
-	// Handle Delete Account
-
 	const handleNext = () => {
 		if (!reason.trim()) {
 			setReasonError(true);
@@ -705,12 +668,7 @@ const SubscriberSubscriptionPlansPage = () => {
 	// Loading state - only show loading if actually loading, not if skipped due to dependency
 	const isActuallyLoading =
 		meData &&
-		(isLoadingSubscription ||
-			isLoadingPlans ||
-			isLoadingCredits ||
-			isLoadingAddons ||
-			isLoadingTemplates ||
-			isLoadingSelectedTemplates);
+		(isLoadingPlans || isLoadingCredits || isLoadingAddons || isLoadingTemplates || isLoadingSelectedTemplates);
 
 	if (isActuallyLoading) {
 		return (
@@ -774,7 +732,7 @@ const SubscriberSubscriptionPlansPage = () => {
 									{meData?.email || "Loading..."}
 								</span>
 								<span className="text-gray-600 dark:text-gray-200 text-sm leading-[16px] text-center mt-5">
-									{currentSubscription?.subscription?.planName ?? "No active plan"}
+									{currentSubscription?.planName ?? "No active plan"}
 								</span>
 								<span className="text-sm bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-white rounded-[20px] px-3 py-2.5 mt-1">
 									Member Since -{" "}
