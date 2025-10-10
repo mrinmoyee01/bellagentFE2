@@ -1,10 +1,14 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Dialog, CircularProgress } from "@mui/material";
-import { User, Edit, X, Camera, Phone } from "lucide-react";
+import { User, Edit, X, Phone } from "lucide-react";
 import { toast } from "react-toastify";
 import { useSelector } from "react-redux";
 
-import useImageUpload from "@/hooks/useImageUpload";
+import { z } from "zod";
+import { useForm, type SubmitHandler } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+import { useImageUpload } from "@/hooks/useImageUpload";
 import { useUpdateProfileMutation } from "@/store/api/authApi";
 import type { RootState } from "@/store/store";
 
@@ -17,67 +21,139 @@ export default function EditProfileModal({ open, onClose }: EditProfileModalProp
 	const [updateProfile, { isLoading: isUpdatingProfile }] = useUpdateProfileMutation();
 	const user = useSelector((state: RootState) => state.auth.user);
 
-	const [profileForm, setProfileForm] = useState({
-		fullName: "",
-		phone: "",
-		avatarUrl: "",
+	const profileSchema = useMemo(
+		() =>
+			z
+				.object({
+					fullName: z
+						.string()
+						.trim()
+						.transform((v) => v.replace(/\s+/g, " "))
+						.min(2, "Full name must be at least 2 characters")
+						.max(80, "Full name is too long"),
+					phone: z
+						.string()
+						.trim()
+						.optional()
+						.transform((v) => (v ? v.replace(/[^\d+]/g, "") : "")) // keep digits & leading +
+						.refine((v) => !v || /^\+?\d{7,15}$/.test(v), "Enter a valid phone number"),
+					// avatarUrl will be resolved on submit (after upload)
+					avatarUrl: z.string().url().optional().or(z.literal("")),
+				})
+				.strict(),
+		[]
+	);
+	type ProfileForm = z.infer<typeof profileSchema>;
+
+	const {
+		register,
+		handleSubmit,
+		formState: { errors, isSubmitting },
+		reset,
+		getValues,
+		setValue,
+	} = useForm<ProfileForm>({
+		resolver: zodResolver(profileSchema),
+		defaultValues: {
+			fullName: user?.fullName ?? "",
+			phone: user?.phone ?? "",
+			avatarUrl: user?.avatarUrl ?? "",
+		},
 	});
 
 	const fileInputRef = useRef<HTMLInputElement | null>(null);
+	const [selectedFile, setSelectedFile] = useState<File | null>(null);
+	const [previewUrl, setPreviewUrl] = useState<string>("");
 
-	const handleAvatarUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-		const file = event.target.files?.[0];
+	const ACCEPTED_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif"];
+	const MAX_SIZE_MB = 5;
+
+	const onPickFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+		const file = e.target.files?.[0] ?? null;
+		e.currentTarget.value = "";
 		if (!file) return;
-		// Delegate validation + presigned upload to the shared hook
-		await uploadImage(file);
-		// input value reset so selecting same file again re-triggers onChange
-		event.currentTarget.value = "";
+		if (!ACCEPTED_TYPES.includes(file.type)) {
+			toast.error("Please select a valid image (jpg, jpeg, png, webp, gif)");
+			return;
+		}
+		if (file.size > MAX_SIZE_MB * 1024 * 1024) {
+			toast.error(`File size must be < ${MAX_SIZE_MB}MB`);
+			return;
+		}
+		// create local preview
+		const url = URL.createObjectURL(file);
+		setSelectedFile(file);
+		setPreviewUrl(url);
+		// clear any previous avatarUrl (we will set after upload on submit)
+		setValue("avatarUrl", "");
 	};
 
-	const handleSaveProfile = async () => {
+	useEffect(() => {
+		// initialize defaults when modal opens
+		if (open) {
+			reset({
+				fullName: user?.fullName ?? "",
+				phone: user?.phone ?? "",
+				avatarUrl: user?.avatarUrl ?? "",
+			});
+			setSelectedFile(null);
+			setPreviewUrl("");
+		}
+		// cleanup preview URL
+		return () => {
+			if (previewUrl) URL.revokeObjectURL(previewUrl);
+		};
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [open]);
+
+	// Image upload hook (we'll call only on submit)
+	const { uploadImage, isUploading } = useImageUpload({
+		maxSizeInMB: MAX_SIZE_MB,
+		onError: (msg) => toast.error(msg || "Image upload failed"),
+	});
+
+	// ---------- Submit ----------
+	const onSubmit: SubmitHandler<ProfileForm> = async (raw) => {
 		try {
-			const updateData: any = {};
-
-			// Only include changed fields
-			if (profileForm.fullName !== (user?.fullName || "")) {
-				updateData.fullName = profileForm.fullName;
-			}
-			if (profileForm.phone !== (user?.phone || "")) {
-				updateData.phone = profileForm.phone;
-			}
-			if (profileForm.avatarUrl !== (user?.avatarUrl || "") && profileForm.avatarUrl) {
-				updateData.avatarUrl = profileForm.avatarUrl;
+			// 1) Optional avatar upload (only if a new file picked)
+			let avatarUrl = raw.avatarUrl || "";
+			if (selectedFile) {
+				const uploaded = await uploadImage(selectedFile);
+				if (!uploaded) throw new Error("Image upload failed");
+				avatarUrl = uploaded;
 			}
 
-			// Only call API if there are changes
-			if (Object.keys(updateData).length > 0) {
-				await updateProfile(updateData).unwrap();
-				toast.success("Profile updated successfully!");
+			// 2) Prepare minimal payload (only changed fields)
+			const payload: Record<string, string> = {};
+			const current = {
+				fullName: (user?.fullName ?? "").trim().replace(/\s+/g, " "),
+				phone: (user?.phone ?? "").trim(),
+				avatarUrl: user?.avatarUrl ?? "",
+			};
+			const next = {
+				fullName: raw.fullName,
+				phone: raw.phone || "",
+				avatarUrl,
+			};
+			if (next.fullName && next.fullName !== current.fullName) payload.fullName = next.fullName;
+			if (next.phone !== current.phone) payload.phone = next.phone;
+			if (next.avatarUrl && next.avatarUrl !== current.avatarUrl) payload.avatarUrl = next.avatarUrl;
+
+			if (Object.keys(payload).length === 0) {
+				toast.info("No changes to update.");
+				onClose();
+				return;
 			}
 
+			await updateProfile(payload).unwrap();
+			toast.success("Profile updated successfully!");
 			onClose();
-		} catch (error: any) {
-			console.error("Failed to update profile:", error);
-			toast.error(error?.message || "Failed to update profile");
+		} catch (err: any) {
+			// eslint-disable-next-line no-console
+			console.error("Failed to update profile:", err);
+			toast.error(err?.message || "Failed to update profile");
 		}
 	};
-
-	// Image upload via presigned URL (shared implementation)
-	const { uploadImage, isUploading } = useImageUpload({
-		maxSizeInMB: 5,
-		onSuccess: async (publicUrl: string) => {
-			// update form & backend profile once S3 upload succeeds
-			setProfileForm((prev) => ({ ...prev, avatarUrl: publicUrl }));
-			try {
-				await updateProfile({ avatarUrl: publicUrl }).unwrap();
-			} catch (e: any) {
-				console.log(e);
-			}
-		},
-		onError: (msg: string) => {
-			toast.error(msg || "Image upload failed");
-		},
-	});
 
 	return (
 		<Dialog
@@ -106,112 +182,109 @@ export default function EditProfileModal({ open, onClose }: EditProfileModalProp
 					</button>
 				</div>
 			</div>
-			<div className="p-6 bg-white dark:bg-gray-900">
-				<div className="space-y-6">
+			<form onSubmit={handleSubmit(onSubmit)}>
+				<div className="px-6 py-5 space-y-6">
+					{/* Avatar picker with preview */}
 					<div>
-						<h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-							<User className="w-5 h-5" />
-							Personal Information
-						</h3>
-						<div className="space-y-4">
-							<div className="flex flex-col items-center space-y-4">
-								<div className="relative">
-									<div className="w-24 h-24 rounded-full overflow-hidden bg-gray-100 dark:bg-gray-800 border-4 border-white dark:border-gray-700 shadow-lg">
-										{profileForm.avatarUrl ? (
-											<img
-												src={profileForm.avatarUrl}
-												alt="Profile"
-												className="w-full h-full object-cover"
-											/>
-										) : (
-											<div className="w-full h-full flex items-center justify-center text-gray-400">
-												<User className="w-8 h-8" />
-											</div>
-										)}
-									</div>
+						<label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+							Profile picture
+						</label>
+						<div className="flex items-center gap-4">
+							<div className="w-16 h-16 rounded-full overflow-hidden bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
+								{previewUrl ? (
+									<img src={previewUrl} alt="preview" className="w-full h-full object-cover" />
+								) : user?.avatarUrl ? (
+									<img src={user.avatarUrl} alt="avatar" className="w-full h-full object-cover" />
+								) : (
+									<User className="text-gray-400" />
+								)}
+							</div>
+							<div className="flex items-center gap-3">
+								<input
+									ref={fileInputRef}
+									type="file"
+									accept="image/*"
+									onChange={onPickFile}
+									className="hidden"
+								/>
+								<button
+									type="button"
+									onClick={() => fileInputRef.current?.click()}
+									disabled={isUploading || isSubmitting}
+									className="px-3 py-2 border rounded-lg text-sm hover:bg-gray-50 dark:hover:bg-gray-800 disabled:opacity-60"
+								>
+									{isUploading ? "Uploading..." : "Choose image"}
+								</button>
+								{previewUrl && (
 									<button
 										type="button"
-										onClick={() => fileInputRef.current?.click()}
-										className="absolute -bottom-0.5 -right-0.5 w-8 h-8 bg-brand-600 hover:bg-brand-700 text-white rounded-full flex items-center justify-center shadow-lg transition-colors cursor-pointer"
+										onClick={() => {
+											if (previewUrl) URL.revokeObjectURL(previewUrl);
+											setPreviewUrl("");
+											setSelectedFile(null);
+										}}
+										className="px-3 py-2 border rounded-lg text-sm hover:bg-gray-50 dark:hover:bg-gray-800"
 									>
-										{isUploading ? <CircularProgress size={18} /> : <Camera className="w-4 h-4" />}
+										Remove
 									</button>
-									<input
-										ref={fileInputRef}
-										type="file"
-										accept="image/*"
-										onChange={handleAvatarUpload}
-										className="hidden"
-									/>
-								</div>
-								<div className="text-center">
-									<p className="text-sm text-gray-600 dark:text-gray-400">
-										Click the camera icon to upload a new avatar
-									</p>
-									<p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
-										Max 5MB, JPG, PNG supported
-									</p>
-								</div>
-							</div>
-
-							<div>
-								<label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-									Full Name
-								</label>
-								<div className="relative">
-									<div className="absolute inset-y-0 left-0 pl-3 flex items-center">
-										<User className="w-4 h-4 text-gray-400" />
-									</div>
-									<input
-										type="text"
-										value={profileForm.fullName}
-										onChange={(e) => setProfileForm({ ...profileForm, fullName: e.target.value })}
-										placeholder="Enter your full name"
-										className="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none"
-									/>
-								</div>
-							</div>
-
-							<div>
-								<label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-									Phone Number
-								</label>
-								<div className="relative">
-									<div className="absolute inset-y-0 left-0 pl-3 flex items-center">
-										<Phone className="w-4 h-4 text-gray-400" />
-									</div>
-									<input
-										type="text"
-										value={profileForm.phone}
-										onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
-										placeholder="Enter your phone number"
-										className="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none"
-									/>
-								</div>
+								)}
 							</div>
 						</div>
+						<p className="mt-2 text-xs text-gray-500">Max {MAX_SIZE_MB}MB — jpg, jpeg, png, webp, gif</p>
+					</div>
+
+					{/* Full name */}
+					<div>
+						<label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+							Full name
+						</label>
+						<input
+							type="text"
+							placeholder="Your full name"
+							{...register("fullName")}
+							className={`w-full px-3 py-2 border rounded-lg bg-white dark:bg-gray-800 outline-none ${
+								errors.fullName ? "border-red-500" : "border-gray-300 dark:border-gray-600"
+							}`}
+						/>
+						{errors.fullName && <p className="text-red-500 text-xs mt-1">{errors.fullName.message}</p>}
+					</div>
+
+					{/* Phone */}
+					<div>
+						<label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Phone</label>
+						<div className="relative">
+							<input
+								type="tel"
+								placeholder="+91XXXXXXXXXX"
+								{...register("phone")}
+								className={`w-full pl-10 pr-3 py-2 border rounded-lg bg-white dark:bg-gray-800 outline-none ${
+									errors.phone ? "border-red-500" : "border-gray-300 dark:border-gray-600"
+								}`}
+							/>
+							<Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+						</div>
+						{errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone.message}</p>}
 					</div>
 				</div>
 
-				<div className="flex items-center justify-end gap-3 pt-6 border-t border-gray-200 dark:border-gray-700 mt-6">
+				<div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 dark:border-gray-700">
 					<button
-						onClick={onClose}
-						className="px-6 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer"
 						type="button"
+						onClick={onClose}
+						className="px-6 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
 					>
 						Cancel
 					</button>
 					<button
-						onClick={handleSaveProfile}
-						disabled={isUpdatingProfile}
-						className="px-6 py-2 bg-brand-600 hover:bg-brand-700 disabled:bg-brand-400 cursor-pointer disabled:cursor-not-allowed text-white rounded-lg transition-colors flex items-center gap-2"
-						type="button"
+						type="submit"
+						disabled={isSubmitting || isUpdatingProfile || isUploading}
+						className="px-6 py-2 bg-brand-600 hover:bg-brand-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg transition-colors flex items-center gap-2"
 					>
-						{isUpdatingProfile && <CircularProgress size={16} className="text-white" />}
-						{isUpdatingProfile ? "Saving..." : "Save Changes"}
+						{(isSubmitting || isUpdatingProfile) && <CircularProgress size={16} className="text-white" />}
+						{isSubmitting || isUpdatingProfile ? "Saving..." : "Save changes"}
 					</button>
 				</div>
-			</div>
+			</form>
 		</Dialog>
 	);
 }
