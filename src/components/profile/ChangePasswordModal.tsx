@@ -1,26 +1,32 @@
-import { Dialog, CircularProgress } from "@mui/material";
+import React, { useCallback, useMemo, useState } from "react";
+import {
+	Dialog,
+	DialogTitle,
+	DialogContent,
+	DialogActions,
+	Button,
+	TextField,
+	InputAdornment,
+	IconButton,
+	CircularProgress,
+	Box,
+	Typography,
+	useTheme,
+} from "@mui/material";
 import { KeyRound, X, Eye, EyeOff } from "lucide-react";
-import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, type SubmitHandler } from "react-hook-form";
-import { toast } from "react-toastify";
+import { useForm, Controller, type SubmitHandler } from "react-hook-form";
 
 import { performLogout } from "@/store/authHelpers";
 import { useUpdatePasswordMutation } from "@/store/api/authApi";
 
-interface ChangePasswordModalProps {
-	open: boolean;
-	onClose: () => void;
-}
-
 /**
  * Validation schema
  *
- * - Use proper regex (\\d corrected to \d via regex literal)
- * - Ensure confirm password matches new password
+ * - Keep strong password rules and confirm password check.
  */
 const PasswordSchema = z
 	.object({
@@ -41,285 +47,286 @@ const PasswordSchema = z
 
 type PasswordForm = z.infer<typeof PasswordSchema>;
 
+interface ChangePasswordModalProps {
+	open: boolean;
+	onClose: () => void;
+}
+
+/**
+ * Reusable password field to keep UI consistent and accessible.
+ *
+ * Props use explicit English names to follow codebase standard.
+ */
+function PasswordField({
+	name,
+	label,
+	control,
+	error,
+	helperText,
+	autoComplete,
+	onToggleVisibility,
+	visible,
+}: {
+	name: keyof PasswordForm;
+	label: string;
+	control: any; // Controller control type
+	error?: string | undefined;
+	helperText?: React.ReactNode;
+	autoComplete?: string;
+	value?: string;
+	onToggleVisibility?: () => void;
+	visible?: boolean;
+}) {
+	return (
+		<Controller
+			name={name as any}
+			control={control}
+			render={({ field }) => (
+				<TextField
+					{...field}
+					id={String(name)}
+					label={label}
+					type={visible ? "text" : "password"}
+					fullWidth
+					variant="outlined"
+					autoComplete={autoComplete}
+					error={Boolean(error)}
+					helperText={error ?? helperText}
+					inputProps={{
+						"aria-invalid": Boolean(error),
+						// turn off spellcheck/autocorrect for passwords
+						autoCorrect: "off",
+						spellCheck: false,
+					}}
+					InputProps={{
+						startAdornment: (
+							<InputAdornment position="start" sx={{ mr: 1 }}>
+								<KeyRound aria-hidden />
+							</InputAdornment>
+						),
+						endAdornment: (
+							<InputAdornment position="end">
+								<IconButton
+									aria-label={visible ? `Hide ${label}` : `Show ${label}`}
+									onClick={onToggleVisibility}
+									edge="end"
+									size="large"
+								>
+									{visible ? <EyeOff /> : <Eye />}
+								</IconButton>
+							</InputAdornment>
+						),
+					}}
+				/>
+			)}
+		/>
+	);
+}
+
 export default function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps) {
 	const dispatch = useDispatch();
 	const navigate = useNavigate();
+	const theme = useTheme();
 
-	// RTK query mutation for updating password
+	// RTK Query mutation
 	const [updatePassword, { isLoading: isUpdatingPassword }] = useUpdatePasswordMutation();
 
-	// Visibility toggles for password fields
-	const [passwordVisibility, setPasswordVisibility] = useState({
+	// Password visibility state for each field
+	const [visibility, setVisibility] = useState({
 		currentPassword: false,
 		newPassword: false,
 		confirmPassword: false,
 	});
 
-	const togglePasswordVisibility = (field: keyof typeof passwordVisibility) => {
-		setPasswordVisibility((prev) => ({ ...prev, [field]: !prev[field] }));
-	};
+	const toggleVisibility = useCallback((key: keyof typeof visibility) => {
+		setVisibility((prev) => ({ ...prev, [key]: !prev[key] }));
+	}, []);
 
 	const {
-		register,
+		control,
 		handleSubmit,
 		reset,
 		formState: { errors, isSubmitting },
 	} = useForm<PasswordForm>({
 		resolver: zodResolver(PasswordSchema),
-		// validate on blur so users see messages after they leave a field, revalidate on change
 		mode: "onBlur",
 		reValidateMode: "onChange",
 		defaultValues: { currentPassword: "", newPassword: "", confirmPassword: "" },
 	});
 
+	const handleClose = useCallback(() => {
+		// Clear values and reset visibility on close to prevent leaking sensitive info
+		reset();
+		setVisibility({ currentPassword: false, newPassword: false, confirmPassword: false });
+		onClose();
+	}, [onClose, reset]);
+
 	const onSubmit: SubmitHandler<PasswordForm> = async (values) => {
 		try {
-			// call API (unwrap to throw on error)
 			await updatePassword({
 				currentPassword: values.currentPassword,
 				newPassword: values.newPassword,
 				confirmPassword: values.confirmPassword,
 			}).unwrap();
 
-			// success feedback
-			toast.success("Password updated successfully. Please log in again.");
-
-			// clear form & close modal
+			// Reset & close
 			reset();
 			onClose();
 
-			// optional: logout user for security
+			// Logout for security (optional but recommended)
 			await performLogout(dispatch, navigate);
 		} catch (err: any) {
-			// show toast and set local serverError so it appears in modal
+			// Log and show toast error. You can surface server messages to the form if desired.
 			console.error("ChangePasswordModal:onSubmit error ->", err);
 		}
 	};
 
-	// small helper to render input classes consistently
-	const inputBase =
-		"w-full pl-10 pr-12 py-3 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-0 transition-colors";
+	// Memoized helper for submit disabled state
+	const isBusy = isSubmitting || isUpdatingPassword;
 
-	const inputBorder = (hasError?: boolean) =>
-		hasError
-			? "border border-red-500 focus:ring-red-500"
-			: "border border-gray-300 dark:border-gray-700 focus:ring-[var(--brand-500)]";
+	// Paper styling uses theme so it respects light/dark automatically
+	const paperSx = useMemo(
+		() => ({
+			bgcolor: "background.paper",
+			color: "text.primary",
+			borderRadius: 2,
+			boxShadow: theme.shadows[24],
+		}),
+		[theme.shadows]
+	);
 
 	return (
 		<Dialog
 			open={open}
-			onClose={onClose}
+			onClose={handleClose}
+			aria-labelledby="change-password-title"
 			maxWidth="sm"
 			fullWidth
 			PaperProps={{
-				className: "bg-transparent shadow-2xl rounded-lg overflow-hidden",
-				sx: { boxShadow: "0 10px 30px rgba(2,6,23,0.2)" },
+				sx: paperSx,
 			}}
-			aria-labelledby="change-password-title"
 		>
-			<div className="w-full max-w-[520px] mx-auto bg-white dark:bg-gray-900 rounded-lg">
-				{/* Header */}
-				<div className="flex items-center justify-between p-5 border-b border-gray-200 dark:border-gray-700">
-					<div className="flex items-center gap-3">
-						<KeyRound className="w-5 h-5 text-red-600" aria-hidden />
-						<h2 id="change-password-title" className="text-gray-900 dark:text-white text-lg font-semibold">
-							Change Password
-						</h2>
-					</div>
+			<DialogTitle
+				id="change-password-title"
+				sx={{
+					display: "flex",
+					alignItems: "center",
+					justifyContent: "space-between",
+					gap: 2,
+					px: { xs: 2, sm: 3 },
+					py: { xs: 1.5, sm: 2 },
+					borderBottom: 1,
+					borderColor: "divider",
+				}}
+			>
+				<Box display="flex" alignItems="center" gap={1}>
+					<KeyRound aria-hidden />
+					<Typography component="h2" variant="h6" noWrap>
+						Change Password
+					</Typography>
+				</Box>
 
-					<button
-						onClick={() => {
-							onClose();
-						}}
-						aria-label="Close change password"
-						className="w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-offset-0"
-						type="button"
-					>
-						<X className="w-5 h-5 text-gray-500 dark:text-gray-400" />
-					</button>
-				</div>
+				<IconButton onClick={handleClose} aria-label="Close change password dialog" size="large" sx={{ ml: 1 }}>
+					<X />
+				</IconButton>
+			</DialogTitle>
 
-				{/* Form */}
-				<form autoComplete="off" onSubmit={handleSubmit(onSubmit)} noValidate>
-					<div className="p-5 space-y-4">
-						{/* Current Password */}
-						<div>
-							<label
-								htmlFor="currentPassword"
-								className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-							>
-								Current Password
-							</label>
+			<DialogContent
+				dividers
+				sx={{
+					px: { xs: 2, sm: 3 },
+					py: { xs: 2, sm: 3 },
+				}}
+			>
+				<Box
+					component="form"
+					id="change-password-form"
+					onSubmit={handleSubmit(onSubmit)}
+					noValidate
+					autoComplete="off"
+					sx={{
+						display: "grid",
+						gap: 2,
+						// responsive columns could be added if needed
+					}}
+				>
+					{/* Current Password */}
+					<PasswordField
+						name="currentPassword"
+						label="Current Password"
+						control={control}
+						error={errors.currentPassword?.message}
+						autoComplete="current-password"
+						visible={visibility.currentPassword}
+						onToggleVisibility={() => toggleVisibility("currentPassword")}
+					/>
 
-							<div className="relative">
-								<KeyRound className="absolute left-3 top-3 w-4 h-4 text-gray-400" aria-hidden />
-								<input
-									id="currentPassword"
-									{...register("currentPassword")}
-									name="currentPassword"
-									type={passwordVisibility.currentPassword ? "text" : "password"}
-									autoComplete="current-password"
-									autoCorrect="off"
-									spellCheck={false}
-									aria-invalid={!!errors.currentPassword}
-									aria-describedby={errors.currentPassword ? "currentPassword-error" : undefined}
-									className={`${inputBase} ${inputBorder(!!errors.currentPassword)}`}
-								/>
-								<button
-									type="button"
-									onClick={() => togglePasswordVisibility("currentPassword")}
-									className="absolute right-3 top-3 text-gray-400 hover:text-gray-600 focus:outline-none"
-									aria-label={
-										passwordVisibility.currentPassword
-											? "Hide current password"
-											: "Show current password"
-									}
-								>
-									{passwordVisibility.currentPassword ? (
-										<EyeOff className="w-5 h-5" />
-									) : (
-										<Eye className="w-5 h-5" />
-									)}
-								</button>
-							</div>
+					{/* New Password */}
+					<PasswordField
+						name="newPassword"
+						label="New Password"
+						control={control}
+						error={errors.newPassword?.message}
+						helperText={
+							<Typography variant="caption" component="span">
+								Must be 8+ characters and include uppercase, lowercase, a number, and a special
+								character (@$!%*?&).
+							</Typography>
+						}
+						autoComplete="new-password"
+						visible={visibility.newPassword}
+						onToggleVisibility={() => toggleVisibility("newPassword")}
+					/>
 
-							{errors.currentPassword && (
-								<p id="currentPassword-error" className="text-red-500 text-xs mt-1">
-									{errors.currentPassword.message}
-								</p>
-							)}
-						</div>
+					{/* Confirm Password */}
+					<PasswordField
+						name="confirmPassword"
+						label="Confirm New Password"
+						control={control}
+						error={errors.confirmPassword?.message}
+						autoComplete="new-password"
+						visible={visibility.confirmPassword}
+						onToggleVisibility={() => toggleVisibility("confirmPassword")}
+					/>
+				</Box>
+			</DialogContent>
 
-						{/* New Password */}
-						<div>
-							<label
-								htmlFor="newPassword"
-								className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-							>
-								New Password
-							</label>
+			<DialogActions
+				sx={{
+					px: { xs: 2, sm: 3 },
+					py: { xs: 2, sm: 2 },
+					borderTop: 1,
+					borderColor: "divider",
+				}}
+			>
+				<Button
+					onClick={handleClose}
+					disabled={isBusy}
+					variant="outlined"
+					size="medium"
+					sx={{ textTransform: "none" }}
+				>
+					Cancel
+				</Button>
 
-							<div className="relative">
-								<KeyRound className="absolute left-3 top-3 w-4 h-4 text-gray-400" aria-hidden />
-								<input
-									id="newPassword"
-									{...register("newPassword")}
-									name="newPassword"
-									type={passwordVisibility.newPassword ? "text" : "password"}
-									autoComplete="new-password"
-									autoCorrect="off"
-									spellCheck={false}
-									aria-invalid={!!errors.newPassword}
-									aria-describedby={errors.newPassword ? "newPassword-error" : "password-helptext"}
-									className={`${inputBase} ${inputBorder(!!errors.newPassword)}`}
-								/>
-								<button
-									type="button"
-									onClick={() => togglePasswordVisibility("newPassword")}
-									className="absolute right-3 top-3 text-gray-400 hover:text-gray-600 focus:outline-none"
-									aria-label={
-										passwordVisibility.newPassword ? "Hide new password" : "Show new password"
-									}
-								>
-									{passwordVisibility.newPassword ? (
-										<EyeOff className="w-5 h-5" />
-									) : (
-										<Eye className="w-5 h-5" />
-									)}
-								</button>
-							</div>
-
-							{errors.newPassword ? (
-								<p id="newPassword-error" className="text-red-500 text-xs mt-1">
-									{errors.newPassword.message}
-								</p>
-							) : (
-								<div id="password-helptext" className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-									Must be 8+ characters and include uppercase, lowercase, a number, and a special
-									character (@$!%*?&).
-								</div>
-							)}
-						</div>
-
-						{/* Confirm Password */}
-						<div>
-							<label
-								htmlFor="confirmPassword"
-								className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-							>
-								Confirm New Password
-							</label>
-
-							<div className="relative">
-								<KeyRound className="absolute left-3 top-3 w-4 h-4 text-gray-400" aria-hidden />
-								<input
-									id="confirmPassword"
-									{...register("confirmPassword")}
-									name="confirmPassword"
-									type={passwordVisibility.confirmPassword ? "text" : "password"}
-									autoComplete="new-password"
-									autoCorrect="off"
-									spellCheck={false}
-									aria-invalid={!!errors.confirmPassword}
-									aria-describedby={errors.confirmPassword ? "confirmPassword-error" : undefined}
-									className={`${inputBase} ${inputBorder(!!errors.confirmPassword)}`}
-								/>
-								<button
-									type="button"
-									onClick={() => togglePasswordVisibility("confirmPassword")}
-									className="absolute right-3 top-3 text-gray-400 hover:text-gray-600 focus:outline-none"
-									aria-label={
-										passwordVisibility.confirmPassword
-											? "Hide confirm password"
-											: "Show confirm password"
-									}
-								>
-									{passwordVisibility.confirmPassword ? (
-										<EyeOff className="w-5 h-5" />
-									) : (
-										<Eye className="w-5 h-5" />
-									)}
-								</button>
-							</div>
-
-							{errors.confirmPassword && (
-								<p id="confirmPassword-error" className="text-red-500 text-xs mt-1">
-									{errors.confirmPassword.message}
-								</p>
-							)}
-						</div>
-					</div>
-
-					{/* Actions */}
-					<div className="px-5 pb-5 border-t border-gray-200 dark:border-gray-700 flex justify-end gap-2">
-						<button
-							type="button"
-							onClick={() => {
-								onClose();
-							}}
-							className="px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors focus:outline-none focus:ring-2"
-							disabled={isSubmitting || isUpdatingPassword}
-						>
-							Cancel
-						</button>
-
-						<button
-							type="submit"
-							disabled={isSubmitting || isUpdatingPassword}
-							className="px-4 py-2 bg-brand-600 text-white rounded hover:bg-brand-700 disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2 focus:outline-none focus:ring-2"
-						>
-							{isSubmitting || isUpdatingPassword ? (
-								<>
-									<CircularProgress size={16} thickness={5} sx={{ color: "white" }} />
-									<span>Updating…</span>
-								</>
-							) : (
-								<span>Update Password</span>
-							)}
-						</button>
-					</div>
-				</form>
-			</div>
+				<Button
+					type="submit"
+					form="change-password-form"
+					variant="contained"
+					size="medium"
+					disabled={isBusy}
+					sx={{ textTransform: "none", ml: 1 }}
+				>
+					{isBusy ? (
+						<Box display="inline-flex" alignItems="center" gap={1}>
+							<CircularProgress size={18} thickness={5} color="inherit" />
+							<Typography component="span">Updating…</Typography>
+						</Box>
+					) : (
+						"Update Password"
+					)}
+				</Button>
+			</DialogActions>
 		</Dialog>
 	);
 }
