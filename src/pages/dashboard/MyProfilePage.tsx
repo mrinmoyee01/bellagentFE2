@@ -132,14 +132,14 @@ const MyProfilePage = () => {
 						</div>
 					</div>
 					<div className="flex-1">
-						<h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+						<h2 className="text-2xl font-bold text-gray-900 dark:text-white capitalize">
 							{user?.fullName || "No name provided"}
 						</h2>
 						<p className="text-gray-600 dark:text-gray-300 mt-1 text-lg break-all">{user?.email}</p>
-						<div className="flex items-center gap-3 mt-4">
+						<div className="flex items-center gap-3 mt-4 capitalize">
 							<span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-brand-100 text-brand-800 dark:bg-brand-900/30 dark:text-brand-200 border border-brand-200 dark:border-brand-800/50">
 								<Shield className="w-4 h-4 mr-2" />
-								{user?.roleWithPermission?.name}
+								{user?.roleWithPermission?.slug}
 							</span>
 							{hasPermission(PERMISSION_SLUGS.PROFILE.VIEW) && (
 								<button
