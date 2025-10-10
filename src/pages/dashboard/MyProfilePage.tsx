@@ -21,12 +21,14 @@ import {
 	Edit,
 	KeyRound,
 } from "lucide-react";
+import { useSelector } from "react-redux";
+
 import SubscriptionPage from "./SubscriptionPage";
+
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import EditProfileModal from "@/components/profile/EditProfileModal";
 import ChangePasswordModal from "@/components/profile/ChangePasswordModal";
 import AllPermissionsModal from "@/components/profile/AllPermissionsModal";
-import { useSelector } from "react-redux";
 import type { RootState } from "@/store/store";
 
 const MyProfilePage = () => {

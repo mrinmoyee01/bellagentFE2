@@ -1,10 +1,11 @@
 import React, { useRef, useState } from "react";
 import { Dialog, CircularProgress } from "@mui/material";
 import { User, Edit, X, Camera, Phone } from "lucide-react";
-import useImageUpload from "@/hooks/useImageUpload";
-import { useUpdateProfileMutation } from "@/store/api/authApi";
 import { toast } from "react-toastify";
 import { useSelector } from "react-redux";
+
+import useImageUpload from "@/hooks/useImageUpload";
+import { useUpdateProfileMutation } from "@/store/api/authApi";
 import type { RootState } from "@/store/store";
 
 export interface EditProfileModalProps {

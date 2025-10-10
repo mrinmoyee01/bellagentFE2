@@ -1,11 +1,12 @@
-import { useUpdatePasswordMutation } from "@/store/api/authApi";
 import { Dialog, CircularProgress } from "@mui/material";
 import { KeyRound, X, Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { performLogout } from "@/store/authHelpers";
 import { toast } from "react-toastify";
+
+import { performLogout } from "@/store/authHelpers";
+import { useUpdatePasswordMutation } from "@/store/api/authApi";
 
 interface ChangePasswordModalProps {
 	open: boolean;
