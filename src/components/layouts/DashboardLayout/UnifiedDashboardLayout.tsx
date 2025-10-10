@@ -336,6 +336,11 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 								onChange={(e) => setSearchQuery(e.target.value)}
 								className="w-full h-11 px-4 py-2 pr-10 pl-11 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs"
 								placeholder="Search menu items..."
+								name="q"
+								autoComplete="off"
+								autoCorrect="off"
+								spellCheck={false}
+								inputMode="search"
 							/>
 							{searchQuery && (
 								<button
