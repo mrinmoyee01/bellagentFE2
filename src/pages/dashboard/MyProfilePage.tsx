@@ -25,14 +25,9 @@ import {
 	Loader2, // spinner for upload overlay
 } from "lucide-react";
 import { toast } from "react-toastify";
-import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
-
 import SubscriptionPage from "./SubscriptionPage";
-
-import { useGetMeQuery, useUpdatePasswordMutation, useUpdateProfileMutation } from "@/store/api/authApi";
+import { useGetMeQuery, useUpdateProfileMutation } from "@/store/api/authApi";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
-import { performLogout } from "@/store/authHelpers";
 import { useImageUpload } from "@/hooks/useImageUpload"; // ← presigned URL hook
 import EditProfileModal from "@/components/profile/EditProfileModal";
 import ChangePasswordModal from "@/components/profile/ChangePasswordModal";
@@ -66,10 +61,7 @@ interface UserProfile {
 }
 
 const MyProfilePage = () => {
-	const dispatch = useDispatch();
-	const navigate = useNavigate();
 	const { data: response, isLoading, error } = useGetMeQuery();
-	const [updatePassword, { isLoading: isUpdatingPassword }] = useUpdatePasswordMutation();
 	const [updateProfile, { isLoading: isUpdatingProfile }] = useUpdateProfileMutation();
 	const { hasPermission } = usePermissions();
 	const [activeTab, setActiveTab] = useState("overview");
@@ -81,21 +73,7 @@ const MyProfilePage = () => {
 		phone: "",
 		avatarUrl: "",
 	});
-	const [passwordForm, setPasswordForm] = useState({
-		currentPassword: "",
-		newPassword: "",
-		confirmPassword: "",
-	});
-	const [passwordVisibility, setPasswordVisibility] = useState({
-		currentPassword: false,
-		newPassword: false,
-		confirmPassword: false,
-	});
-	const [passwordErrors, setPasswordErrors] = useState({
-		currentPassword: "",
-		newPassword: "",
-		confirmPassword: "",
-	});
+
 	const [profilePicture] = useState<string | null>(null);
 	// make ref's element type explicitly nullable to match the modal prop
 	const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -172,24 +150,7 @@ const MyProfilePage = () => {
 		setShowEditProfileModal(true);
 	};
 
-	const handleChangePassword = () => {
-		setPasswordForm({
-			currentPassword: "",
-			newPassword: "",
-			confirmPassword: "",
-		});
-		setPasswordErrors({
-			currentPassword: "",
-			newPassword: "",
-			confirmPassword: "",
-		});
-		setPasswordVisibility({
-			currentPassword: false,
-			newPassword: false,
-			confirmPassword: false,
-		});
-		setShowChangePasswordModal(true);
-	};
+	const handleChangePassword = () => setShowChangePasswordModal(true);
 
 	// New: use presigned URL upload flow
 	const handleAvatarUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -227,85 +188,6 @@ const MyProfilePage = () => {
 			console.error("Failed to update profile:", error);
 			toast.error(error?.message || "Failed to update profile");
 		}
-	};
-
-	const validatePassword = (password: string): string => {
-		if (!password) return "Password is required";
-		if (password.length < 8) return "Password must be at least 8 characters long";
-		if (!/(?=.*[a-z])/.test(password)) return "Password must contain at least one lowercase letter";
-		if (!/(?=.*[A-Z])/.test(password)) return "Password must contain at least one uppercase letter";
-		if (!/(?=.*\d)/.test(password)) return "Password must contain at least one number";
-		if (!/(?=.*[@$!%*?&])/.test(password)) return "Password must contain at least one special character (@$!%*?&)";
-		return "";
-	};
-
-	const handleSavePassword = async () => {
-		// Reset errors
-		setPasswordErrors({
-			currentPassword: "",
-			newPassword: "",
-			confirmPassword: "",
-		});
-
-		let hasErrors = false;
-		const newErrors = {
-			currentPassword: "",
-			newPassword: "",
-			confirmPassword: "",
-		};
-
-		// Validate current password
-		if (!passwordForm.currentPassword) {
-			newErrors.currentPassword = "Current password is required";
-			hasErrors = true;
-		}
-
-		// Validate new password
-		const newPasswordError = validatePassword(passwordForm.newPassword);
-		if (newPasswordError) {
-			newErrors.newPassword = newPasswordError;
-			hasErrors = true;
-		}
-
-		// Validate confirm password
-		if (!passwordForm.confirmPassword) {
-			newErrors.confirmPassword = "Please confirm your new password";
-			hasErrors = true;
-		} else if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-			newErrors.confirmPassword = "Passwords do not match";
-			hasErrors = true;
-		}
-
-		if (hasErrors) {
-			setPasswordErrors(newErrors);
-			return;
-		}
-
-		try {
-			await updatePassword({
-				currentPassword: passwordForm.currentPassword,
-				newPassword: passwordForm.newPassword,
-				confirmPassword: passwordForm.confirmPassword,
-			}).unwrap();
-			setShowChangePasswordModal(false);
-
-			// Invalidate /me API to refetch user data with RTK Query tags
-			// dispatch(apiSlice.util.invalidateTags(["User"]));
-			await performLogout(dispatch, navigate);
-			// toast.success("Password changed successfully!");
-		} catch (error: any) {
-			// Handle API errors
-			if (error?.status === 401) {
-				toast.error(`Error: ${error.data.message}`);
-			}
-		}
-	};
-
-	const togglePasswordVisibility = (field: keyof typeof passwordVisibility) => {
-		setPasswordVisibility((prev) => ({
-			...prev,
-			[field]: !prev[field],
-		}));
 	};
 
 	const getInitials = (name: string | null, email: string) => {
@@ -703,17 +585,7 @@ const MyProfilePage = () => {
 			/>
 
 			{/* Change Password Modal - extracted to separate component */}
-			<ChangePasswordModal
-				open={showChangePasswordModal}
-				onClose={() => setShowChangePasswordModal(false)}
-				passwordForm={passwordForm}
-				setPasswordForm={setPasswordForm}
-				passwordVisibility={passwordVisibility}
-				togglePasswordVisibility={togglePasswordVisibility}
-				passwordErrors={passwordErrors}
-				handleSavePassword={handleSavePassword}
-				isUpdatingPassword={isUpdatingPassword}
-			/>
+			<ChangePasswordModal open={showChangePasswordModal} onClose={() => setShowChangePasswordModal(false)} />
 		</>
 	);
 };

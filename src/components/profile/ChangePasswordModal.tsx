@@ -1,48 +1,121 @@
+import { useUpdatePasswordMutation } from "@/store/api/authApi";
 import { Dialog, CircularProgress } from "@mui/material";
 import { KeyRound, X, Eye, EyeOff } from "lucide-react";
-
-interface PasswordForm {
-	currentPassword: string;
-	newPassword: string;
-	confirmPassword: string;
-}
-
-interface PasswordVisibility {
-	currentPassword: boolean;
-	newPassword: boolean;
-	confirmPassword: boolean;
-}
-
-interface PasswordErrors {
-	currentPassword: string;
-	newPassword: string;
-	confirmPassword: string;
-}
+import { useState } from "react";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { performLogout } from "@/store/authHelpers";
+import { toast } from "react-toastify";
 
 interface ChangePasswordModalProps {
 	open: boolean;
 	onClose: () => void;
-	passwordForm: PasswordForm;
-	setPasswordForm: React.Dispatch<React.SetStateAction<PasswordForm>>;
-	passwordVisibility: PasswordVisibility;
-	togglePasswordVisibility: (field: keyof PasswordVisibility) => void;
-	passwordErrors: PasswordErrors;
-	handleSavePassword: () => Promise<void> | void;
-	isUpdatingPassword: boolean;
 }
 
 // UI-only modal component. Logic (validation + API) resides in parent.
-export default function ChangePasswordModal({
-	open,
-	onClose,
-	passwordForm,
-	setPasswordForm,
-	passwordVisibility,
-	togglePasswordVisibility,
-	passwordErrors,
-	handleSavePassword,
-	isUpdatingPassword,
-}: ChangePasswordModalProps) {
+export default function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps) {
+	const dispatch = useDispatch();
+	const navigate = useNavigate();
+
+	const [updatePassword, { isLoading: isUpdatingPassword }] = useUpdatePasswordMutation();
+
+	const [passwordForm, setPasswordForm] = useState({
+		currentPassword: "",
+		newPassword: "",
+		confirmPassword: "",
+	});
+
+	const [passwordVisibility, setPasswordVisibility] = useState({
+		currentPassword: false,
+		newPassword: false,
+		confirmPassword: false,
+	});
+
+	const [passwordErrors, setPasswordErrors] = useState({
+		currentPassword: "",
+		newPassword: "",
+		confirmPassword: "",
+	});
+
+	const togglePasswordVisibility = (field: keyof typeof passwordVisibility) => {
+		setPasswordVisibility((prev) => ({
+			...prev,
+			[field]: !prev[field],
+		}));
+	};
+
+	const validatePassword = (password: string): string => {
+		if (!password) return "Password is required";
+		if (password.length < 8) return "Password must be at least 8 characters long";
+		if (!/(?=.*[a-z])/.test(password)) return "Password must contain at least one lowercase letter";
+		if (!/(?=.*[A-Z])/.test(password)) return "Password must contain at least one uppercase letter";
+		if (!/(?=.*\d)/.test(password)) return "Password must contain at least one number";
+		if (!/(?=.*[@$!%*?&])/.test(password)) return "Password must contain at least one special character (@$!%*?&)";
+		return "";
+	};
+
+	const handleSavePassword = async () => {
+		// Reset errors
+		setPasswordErrors({
+			currentPassword: "",
+			newPassword: "",
+			confirmPassword: "",
+		});
+
+		let hasErrors = false;
+		const newErrors = {
+			currentPassword: "",
+			newPassword: "",
+			confirmPassword: "",
+		};
+
+		// Validate current password
+		if (!passwordForm.currentPassword) {
+			newErrors.currentPassword = "Current password is required";
+			hasErrors = true;
+		}
+
+		// Validate new password
+		const newPasswordError = validatePassword(passwordForm.newPassword);
+		if (newPasswordError) {
+			newErrors.newPassword = newPasswordError;
+			hasErrors = true;
+		}
+
+		// Validate confirm password
+		if (!passwordForm.confirmPassword) {
+			newErrors.confirmPassword = "Please confirm your new password";
+			hasErrors = true;
+		} else if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+			newErrors.confirmPassword = "Passwords do not match";
+			hasErrors = true;
+		}
+
+		if (hasErrors) {
+			setPasswordErrors(newErrors);
+			return;
+		}
+
+		try {
+			await updatePassword({
+				currentPassword: passwordForm.currentPassword,
+				newPassword: passwordForm.newPassword,
+				confirmPassword: passwordForm.confirmPassword,
+			}).unwrap();
+			onClose();
+
+			// Invalidate /me API to refetch user data with RTK Query tags
+			// dispatch(apiSlice.util.invalidateTags(["User"]));
+			await performLogout(dispatch, navigate);
+			// toast.success("Password changed successfully!");
+		} catch (error: any) {
+			// Handle API errors
+			if (error?.status === 401) {
+				toast.error(`Error: ${error.data.message}`);
+			}
+		}
+	};
+
 	return (
 		<Dialog
 			open={open}
