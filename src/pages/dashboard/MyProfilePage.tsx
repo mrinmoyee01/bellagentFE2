@@ -1,5 +1,4 @@
-import React, { useState, useRef, type ReactElement } from "react";
-import { CircularProgress } from "@mui/material";
+import { useState, type ReactElement } from "react";
 import {
 	User,
 	Mail,
@@ -21,108 +20,25 @@ import {
 	PaletteIcon as Template,
 	Edit,
 	KeyRound,
-	Camera,
-	Loader2, // spinner for upload overlay
 } from "lucide-react";
-import { toast } from "react-toastify";
 import SubscriptionPage from "./SubscriptionPage";
-import { useGetMeQuery, useUpdateProfileMutation } from "@/store/api/authApi";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
-import { useImageUpload } from "@/hooks/useImageUpload"; // ← presigned URL hook
 import EditProfileModal from "@/components/profile/EditProfileModal";
 import ChangePasswordModal from "@/components/profile/ChangePasswordModal";
 import AllPermissionsModal from "@/components/profile/AllPermissionsModal";
-
-interface UserProfile {
-	sub?: string;
-	email: string;
-	// role: string;
-	roleWithPermission?: {
-		id: string;
-		slug: string;
-		name: string;
-		description: string;
-		is_mutable: boolean;
-		created_at: string;
-		permissions: Array<{
-			id: string;
-			name: string;
-			slug: string;
-			created_at: string;
-			is_mutable: boolean;
-			description: string;
-		}>;
-	};
-	fullName: string | null;
-	avatarUrl?: string | null;
-	phone?: string | null;
-	isOnboarded?: boolean;
-	isQuestionnairesCompleted?: boolean;
-}
+import { useSelector } from "react-redux";
+import type { RootState } from "@/store/store";
 
 const MyProfilePage = () => {
-	const { data: response, isLoading, error } = useGetMeQuery();
-	const [updateProfile, { isLoading: isUpdatingProfile }] = useUpdateProfileMutation();
+	const user = useSelector((state: RootState) => state.auth.user);
+
 	const { hasPermission } = usePermissions();
 	const [activeTab, setActiveTab] = useState("overview");
 	const [showPermissionsModal, setShowPermissionsModal] = useState(false);
 	const [showEditProfileModal, setShowEditProfileModal] = useState(false);
 	const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
-	const [profileForm, setProfileForm] = useState({
-		fullName: "",
-		phone: "",
-		avatarUrl: "",
-	});
 
 	const [profilePicture] = useState<string | null>(null);
-	// make ref's element type explicitly nullable to match the modal prop
-	const fileInputRef = useRef<HTMLInputElement | null>(null);
-
-	// Image upload via presigned URL (shared implementation)
-	const { uploadImage, isUploading } = useImageUpload({
-		maxSizeInMB: 5,
-		onSuccess: async (publicUrl: string) => {
-			// update form & backend profile once S3 upload succeeds
-			setProfileForm((prev) => ({ ...prev, avatarUrl: publicUrl }));
-			try {
-				await updateProfile({ avatarUrl: publicUrl }).unwrap();
-			} catch (e: any) {
-				console.log(e);
-			}
-		},
-		onError: (msg: string) => {
-			toast.error(msg || "Image upload failed");
-		},
-	});
-
-	if (isLoading) {
-		return (
-			<div className="flex items-center justify-center min-h-[400px]">
-				<div className="flex flex-col items-center gap-3">
-					<CircularProgress size={32} />
-					<p className="text-sm text-gray-600 dark:text-gray-400">Loading your profile...</p>
-				</div>
-			</div>
-		);
-	}
-
-	if (error || !response?.success) {
-		return (
-			<div className="flex items-center justify-center min-h-[400px]">
-				<div className="text-center">
-					<div className="w-16 h-16 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
-						<AlertCircle className="w-8 h-8 text-red-600 dark:text-red-400" />
-					</div>
-					<h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Failed to load profile</h3>
-					<p className="text-sm text-gray-600 dark:text-gray-400">
-						{error ? "Network error occurred" : response?.message || "Unknown error"}
-					</p>
-				</div>
-			</div>
-		);
-	}
-
-	const user: UserProfile = response.data;
 
 	// Additional safety check - redirect if user doesn't have view permission
 	if (!hasPermission(PERMISSION_SLUGS.PROFILE.VIEW) && !hasPermission(PERMISSION_SLUGS.PROFILE.MANAGE)) {
@@ -141,54 +57,9 @@ const MyProfilePage = () => {
 		);
 	}
 
-	const handleEditProfile = () => {
-		setProfileForm({
-			fullName: user.fullName || "",
-			phone: user.phone || "",
-			avatarUrl: user.avatarUrl || "",
-		});
-		setShowEditProfileModal(true);
-	};
+	const handleEditProfile = () => setShowEditProfileModal(true);
 
 	const handleChangePassword = () => setShowChangePasswordModal(true);
-
-	// New: use presigned URL upload flow
-	const handleAvatarUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-		const file = event.target.files?.[0];
-		if (!file) return;
-		// Delegate validation + presigned upload to the shared hook
-		await uploadImage(file);
-		// input value reset so selecting same file again re-triggers onChange
-		event.currentTarget.value = "";
-	};
-
-	const handleSaveProfile = async () => {
-		try {
-			const updateData: any = {};
-
-			// Only include changed fields
-			if (profileForm.fullName !== (user.fullName || "")) {
-				updateData.fullName = profileForm.fullName;
-			}
-			if (profileForm.phone !== (user.phone || "")) {
-				updateData.phone = profileForm.phone;
-			}
-			if (profileForm.avatarUrl !== (user.avatarUrl || "") && profileForm.avatarUrl) {
-				updateData.avatarUrl = profileForm.avatarUrl;
-			}
-
-			// Only call API if there are changes
-			if (Object.keys(updateData).length > 0) {
-				await updateProfile(updateData).unwrap();
-				toast.success("Profile updated successfully!");
-			}
-
-			setShowEditProfileModal(false);
-		} catch (error: any) {
-			console.error("Failed to update profile:", error);
-			toast.error(error?.message || "Failed to update profile");
-		}
-	};
 
 	const getInitials = (name: string | null, email: string) => {
 		if (name && name.trim()) {
@@ -208,7 +79,7 @@ const MyProfilePage = () => {
 
 	const getProfileImage = () => {
 		if (profilePicture) return profilePicture;
-		if (user.avatarUrl) return user.avatarUrl;
+		if (user?.avatarUrl) return user.avatarUrl;
 		return null;
 	};
 
@@ -240,7 +111,7 @@ const MyProfilePage = () => {
 	};
 
 	// Group permissions by category
-	const permissionsByCategory = user.roleWithPermission?.permissions.reduce(
+	const permissionsByCategory = user?.roleWithPermission?.permissions?.reduce(
 		(acc, permission) => {
 			const category = permission.slug.split("-").slice(1).join("-");
 			const action = permission.slug.startsWith("view-") ? "View" : "Manage";
@@ -296,38 +167,9 @@ const MyProfilePage = () => {
 									className="w-full h-full rounded-full object-cover"
 								/>
 							) : (
-								getInitials(user.fullName, user.email)
+								getInitials(user?.fullName || "", user?.email || "")
 							)}
 						</div>
-
-						{/* Camera overlay for upload */}
-						{hasPermission(PERMISSION_SLUGS.PROFILE.MANAGE) && (
-							<>
-								<div
-									// className="absolute inset-0 bg-black bg-opacity-50 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer"
-
-									className="absolute inset-0 rounded-full flex items-center justify-center transition-opacity cursor-pointer bg-black/50 opacity-0 group-hover:opacity-100"
-									onClick={() => (!isUploading ? fileInputRef.current?.click() : null)}
-								>
-									{isUploading ? (
-										<div className="flex items-center gap-2 text-white">
-											<Loader2 className="w-5 h-5 animate-spin" />
-											<span className="text-xs">Uploading...</span>
-										</div>
-									) : (
-										<Camera className="w-6 h-6 text-white" />
-									)}
-								</div>
-								<input
-									ref={fileInputRef}
-									type="file"
-									accept="image/*"
-									className="hidden"
-									onChange={handleAvatarUpload}
-									disabled={isUploading}
-								/>
-							</>
-						)}
 
 						<div className="absolute -bottom-0 -right-0 w-6 h-6 bg-green-500 border-2 border-white dark:border-gray-800 rounded-full flex items-center justify-center">
 							<CheckCircle className="w-3 h-3 text-white" />
@@ -335,13 +177,13 @@ const MyProfilePage = () => {
 					</div>
 					<div className="flex-1">
 						<h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-							{user.fullName || "No name provided"}
+							{user?.fullName || "No name provided"}
 						</h2>
-						<p className="text-gray-600 dark:text-gray-300 mt-1 text-lg break-all">{user.email}</p>
+						<p className="text-gray-600 dark:text-gray-300 mt-1 text-lg break-all">{user?.email}</p>
 						<div className="flex items-center gap-3 mt-4">
 							<span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-brand-100 text-brand-800 dark:bg-brand-900/30 dark:text-brand-200 border border-brand-200 dark:border-brand-800/50">
 								<Shield className="w-4 h-4 mr-2" />
-								{user.roleWithPermission?.name}
+								{user?.roleWithPermission?.name}
 							</span>
 							{hasPermission(PERMISSION_SLUGS.PROFILE.VIEW) && (
 								<button
@@ -349,7 +191,7 @@ const MyProfilePage = () => {
 									className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors cursor-pointer"
 								>
 									<Lock className="w-4 h-4 mr-2" />
-									{user.roleWithPermission?.permissions.length} permissions
+									{user?.roleWithPermission?.permissions.length} permissions
 								</button>
 							)}
 						</div>
@@ -414,7 +256,7 @@ const MyProfilePage = () => {
 								<div className="flex-1">
 									<p className="text-sm font-medium text-gray-900 dark:text-white">Email Address</p>
 									<p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5 break-all">
-										{user.email}
+										{user?.email}
 									</p>
 								</div>
 							</div>
@@ -425,7 +267,7 @@ const MyProfilePage = () => {
 								<div className="flex-1">
 									<p className="text-sm font-medium text-gray-900 dark:text-white">Phone Number</p>
 									<p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5 break-all">
-										{user.phone || "Not provided"}
+										{user?.phone || "Not provided"}
 									</p>
 								</div>
 							</div>
@@ -445,11 +287,11 @@ const MyProfilePage = () => {
 								<div className="flex items-center gap-3 mb-2">
 									<Shield className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
 									<p className="text-base font-semibold text-indigo-900 dark:text-indigo-100">
-										{user.roleWithPermission?.slug}
+										{user?.roleWithPermission?.slug}
 									</p>
 								</div>
 								<p className="text-sm text-indigo-700 dark:text-indigo-300 leading-relaxed">
-									{user.roleWithPermission?.description}
+									{user?.roleWithPermission?.description}
 								</p>
 							</div>
 							<div className="grid grid-cols-2 gap-4">
@@ -458,7 +300,7 @@ const MyProfilePage = () => {
 										Total Permissions
 									</p>
 									<p className="text-lg font-bold text-gray-900 dark:text-white mt-1">
-										{user.roleWithPermission?.permissions.length}
+										{user?.roleWithPermission?.permissions.length}
 									</p>
 								</div>
 							</div>
@@ -474,7 +316,7 @@ const MyProfilePage = () => {
 					<div className="flex items-center justify-between mb-6">
 						<h3 className="text-lg font-medium text-gray-900 dark:text-white">Your Permissions</h3>
 						<span className="text-sm text-gray-600 dark:text-gray-400">
-							{user.roleWithPermission?.permissions.length} total permissions
+							{user?.roleWithPermission?.permissions.length} total permissions
 						</span>
 					</div>
 
@@ -565,24 +407,10 @@ const MyProfilePage = () => {
 				</div>
 			)}
 
-			<AllPermissionsModal
-				open={showPermissionsModal}
-				onClose={() => setShowPermissionsModal(false)}
-				user={user}
-			/>
+			<AllPermissionsModal open={showPermissionsModal} onClose={() => setShowPermissionsModal(false)} />
 
 			{/* Edit Profile Modal - extracted to separate component */}
-			<EditProfileModal
-				open={showEditProfileModal}
-				onClose={() => setShowEditProfileModal(false)}
-				profileForm={profileForm}
-				setProfileForm={setProfileForm}
-				fileInputRef={fileInputRef}
-				handleAvatarUpload={handleAvatarUpload}
-				handleSaveProfile={handleSaveProfile}
-				isUploading={isUploading}
-				isUpdatingProfile={isUpdatingProfile}
-			/>
+			<EditProfileModal open={showEditProfileModal} onClose={() => setShowEditProfileModal(false)} />
 
 			{/* Change Password Modal - extracted to separate component */}
 			<ChangePasswordModal open={showChangePasswordModal} onClose={() => setShowChangePasswordModal(false)} />

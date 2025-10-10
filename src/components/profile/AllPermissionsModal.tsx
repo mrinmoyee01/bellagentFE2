@@ -14,32 +14,16 @@ import {
 	Zap,
 	Lock,
 } from "lucide-react";
-
-// Props and minimal user type used by this component.
-interface Permission {
-	id: string;
-	name: string;
-	slug: string;
-	description?: string;
-}
-
-interface RoleWithPermission {
-	id: string;
-	name: string;
-	permissions: Permission[];
-}
-
-interface UserProfileForModal {
-	roleWithPermission?: RoleWithPermission | null;
-}
+import { useSelector } from "react-redux";
+import type { RootState } from "@/store/store";
 
 interface Props {
 	open: boolean;
 	onClose: () => void;
-	user: UserProfileForModal;
 }
 
-export default function AllPermissionsModal({ open, onClose, user }: Props) {
+export default function AllPermissionsModal({ open, onClose }: Props) {
+	const user = useSelector((state: RootState) => state.auth.user);
 	// Helper: format slug -> human friendly
 	const formatCategoryName = (category: string) => {
 		return category
@@ -75,8 +59,8 @@ export default function AllPermissionsModal({ open, onClose, user }: Props) {
 						<div>
 							<h2 className="text-xl font-semibold text-gray-900 dark:text-white">All Permissions</h2>
 							<p className="text-sm text-gray-600 dark:text-gray-400">
-								{user.roleWithPermission?.permissions.length} total permissions for{" "}
-								{user.roleWithPermission?.name}
+								{`Total permissions :`} {user?.roleWithPermission?.permissions.length}
+								{user?.roleWithPermission?.name}
 							</p>
 						</div>
 					</div>
@@ -90,7 +74,7 @@ export default function AllPermissionsModal({ open, onClose, user }: Props) {
 			</div>
 			<div className="p-6 bg-white dark:bg-gray-900">
 				<div className="grid grid-cols-1 gap-4 max-h-96 overflow-y-auto">
-					{user.roleWithPermission?.permissions.map((permission) => {
+					{user?.roleWithPermission?.permissions?.map((permission) => {
 						const category = permission.slug.split("-").slice(1).join("-");
 						const action = permission.slug.startsWith("view-") ? "View" : "Manage";
 

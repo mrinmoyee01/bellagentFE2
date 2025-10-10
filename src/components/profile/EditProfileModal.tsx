@@ -1,36 +1,83 @@
-import React from "react";
+import React, { useRef, useState } from "react";
 import { Dialog, CircularProgress } from "@mui/material";
 import { User, Edit, X, Camera, Phone } from "lucide-react";
-
-interface ProfileForm {
-	fullName: string;
-	phone: string;
-	avatarUrl: string;
-}
+import useImageUpload from "@/hooks/useImageUpload";
+import { useUpdateProfileMutation } from "@/store/api/authApi";
+import { toast } from "react-toastify";
+import { useSelector } from "react-redux";
+import type { RootState } from "@/store/store";
 
 export interface EditProfileModalProps {
 	open: boolean;
 	onClose: () => void;
-	profileForm: ProfileForm;
-	setProfileForm: (form: ProfileForm) => void;
-	fileInputRef: React.RefObject<HTMLInputElement | null>;
-	handleAvatarUpload: (e: React.ChangeEvent<HTMLInputElement>) => Promise<void> | void;
-	handleSaveProfile: () => Promise<void> | void;
-	isUploading: boolean;
-	isUpdatingProfile: boolean;
 }
 
-export default function EditProfileModal({
-	open,
-	onClose,
-	profileForm,
-	setProfileForm,
-	fileInputRef,
-	handleAvatarUpload,
-	handleSaveProfile,
-	isUploading,
-	isUpdatingProfile,
-}: EditProfileModalProps) {
+export default function EditProfileModal({ open, onClose }: EditProfileModalProps) {
+	const [updateProfile, { isLoading: isUpdatingProfile }] = useUpdateProfileMutation();
+	const user = useSelector((state: RootState) => state.auth.user);
+
+	const [profileForm, setProfileForm] = useState({
+		fullName: "",
+		phone: "",
+		avatarUrl: "",
+	});
+
+	const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+	const handleAvatarUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+		const file = event.target.files?.[0];
+		if (!file) return;
+		// Delegate validation + presigned upload to the shared hook
+		await uploadImage(file);
+		// input value reset so selecting same file again re-triggers onChange
+		event.currentTarget.value = "";
+	};
+
+	const handleSaveProfile = async () => {
+		try {
+			const updateData: any = {};
+
+			// Only include changed fields
+			if (profileForm.fullName !== (user?.fullName || "")) {
+				updateData.fullName = profileForm.fullName;
+			}
+			if (profileForm.phone !== (user?.phone || "")) {
+				updateData.phone = profileForm.phone;
+			}
+			if (profileForm.avatarUrl !== (user?.avatarUrl || "") && profileForm.avatarUrl) {
+				updateData.avatarUrl = profileForm.avatarUrl;
+			}
+
+			// Only call API if there are changes
+			if (Object.keys(updateData).length > 0) {
+				await updateProfile(updateData).unwrap();
+				toast.success("Profile updated successfully!");
+			}
+
+			onClose();
+		} catch (error: any) {
+			console.error("Failed to update profile:", error);
+			toast.error(error?.message || "Failed to update profile");
+		}
+	};
+
+	// Image upload via presigned URL (shared implementation)
+	const { uploadImage, isUploading } = useImageUpload({
+		maxSizeInMB: 5,
+		onSuccess: async (publicUrl: string) => {
+			// update form & backend profile once S3 upload succeeds
+			setProfileForm((prev) => ({ ...prev, avatarUrl: publicUrl }));
+			try {
+				await updateProfile({ avatarUrl: publicUrl }).unwrap();
+			} catch (e: any) {
+				console.log(e);
+			}
+		},
+		onError: (msg: string) => {
+			toast.error(msg || "Image upload failed");
+		},
+	});
+
 	return (
 		<Dialog
 			open={open}
