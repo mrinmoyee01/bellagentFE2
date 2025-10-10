@@ -36,6 +36,9 @@ import { useGetMeQuery, useUpdatePasswordMutation, useUpdateProfileMutation } fr
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import { performLogout } from "@/store/authHelpers";
 import { useImageUpload } from "@/hooks/useImageUpload"; // ← presigned URL hook
+import EditProfileModal from "@/components/profile/EditProfileModal";
+import ChangePasswordModal from "@/components/profile/ChangePasswordModal";
+import AllPermissionsModal from "@/components/profile/AllPermissionsModal";
 
 interface UserProfile {
 	sub?: string;
@@ -682,7 +685,7 @@ const MyProfilePage = () => {
 			)}
 
 			{/* All Permissions Modal */}
-			<Dialog open={showPermissionsModal} onClose={() => setShowPermissionsModal(false)} maxWidth="md" fullWidth>
+			{/* <Dialog open={showPermissionsModal} onClose={() => setShowPermissionsModal(false)} maxWidth="md" fullWidth>
 				<div className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
 					<div className="flex items-center justify-between px-6 py-4">
 						<div className="flex items-center gap-3">
@@ -727,11 +730,10 @@ const MyProfilePage = () => {
 												{permission.name}
 											</h4>
 											<span
-												className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium border ${
-													action === "Manage"
-														? "bg-green-50 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-700"
-														: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-700"
-												}`}
+												className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium border ${action === "Manage"
+													? "bg-green-50 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-700"
+													: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-700"
+													}`}
 											>
 												{action === "Manage" ? (
 													<SettingsIcon className="w-3 h-3 mr-1" />
@@ -756,10 +758,16 @@ const MyProfilePage = () => {
 						})}
 					</div>
 				</div>
-			</Dialog>
+			</Dialog> */}
+
+			<AllPermissionsModal
+				open={showPermissionsModal}
+				onClose={() => setShowPermissionsModal(false)}
+				user={user}
+			/>
 
 			{/* Edit Profile Modal */}
-			<Dialog
+			{/* <Dialog
 				open={showEditProfileModal}
 				onClose={() => setShowEditProfileModal(false)}
 				maxWidth="sm"
@@ -792,7 +800,6 @@ const MyProfilePage = () => {
 								Personal Information
 							</h3>
 							<div className="space-y-4">
-								{/* Avatar Upload */}
 								<div className="flex flex-col items-center space-y-4">
 									<div className="relative">
 										<div className="w-24 h-24 rounded-full overflow-hidden bg-gray-100 dark:bg-gray-800 border-4 border-white dark:border-gray-700 shadow-lg">
@@ -890,10 +897,10 @@ const MyProfilePage = () => {
 						</button>
 					</div>
 				</div>
-			</Dialog>
+			</Dialog> */}
 
 			{/* Change Password Modal */}
-			<Dialog
+			{/* <Dialog
 				open={showChangePasswordModal}
 				onClose={() => setShowChangePasswordModal(false)}
 				maxWidth="sm"
@@ -1081,7 +1088,7 @@ const MyProfilePage = () => {
 						</button>
 					</div>
 				</div>
-			</Dialog>
+			</Dialog> */}
 		</>
 	);
 };
