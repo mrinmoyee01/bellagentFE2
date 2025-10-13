@@ -15,7 +15,7 @@ const AddAiAgentTemplatePage = () => {
 	const { data: templates, isLoading: isLoadingAll } = useGetTemplatesQuery(); // all templates
 	const { data: selectedTemplatesData, isLoading: isLoadingSelected } = useGetSelectedTemplatesQuery();
 
-	const { canCreate, used, limit, loading } = useAgentCreationAllowance();
+	const { canCreate, used, limit } = useAgentCreationAllowance();
 
 	// Build a Set of selected template IDs for O(1) lookup
 	const selectedIds = new Set(selectedTemplatesData?.templates?.map((t) => t.id) ?? []);
@@ -24,7 +24,6 @@ const AddAiAgentTemplatePage = () => {
 	const visibleTemplates: iTemplate[] = (templates ?? []).filter((t) => selectedIds.has(t.id));
 
 	const handleSelectTemplate = (template: iTemplate) => {
-		if (loading) return;
 		if (!canCreate) {
 			toast.warning(`Agent limit reached (${used}/${limit}). Please upgrade your subscription plan.`);
 			return;
