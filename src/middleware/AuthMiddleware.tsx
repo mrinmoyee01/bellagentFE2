@@ -53,14 +53,13 @@ const AuthMiddleware = ({ requireAuth = false, redirectPath, children }: AuthMid
 	 * - If route is public (requireAuth === false) AND we have a valid token (even if Redux hasn't hydrated user yet),
 	 *   immediately redirect to dashboard (or provided redirectPath). This prevents ever seeing /auth/* when logged in.
 	 */
-	const shouldRedirectAuthenticatedUser = !requireAuth && isTokenValid;
+	const shouldRedirectAuthenticatedUser = !requireAuth && isTokenValid && hasReduxAuth;
 
 	if (shouldRedirectAuthenticatedUser) {
 		const searchParams = new URLSearchParams(location.search);
 		const queryString = searchParams.toString();
 		const targetPath = redirectPath || pagePaths.dashboard.root;
 		const redirectTo = queryString ? `${targetPath}?${queryString}` : targetPath;
-		console.log(hasReduxAuth);
 		return <Navigate to={redirectTo} replace />;
 	}
 
