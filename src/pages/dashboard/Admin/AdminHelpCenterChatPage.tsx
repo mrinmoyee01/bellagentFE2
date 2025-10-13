@@ -22,6 +22,7 @@ const AdminHelpCenterChatPage = () => {
 
 	const statusOptions = ["resolved", "open", "inprogress"];
 	const [status, setStatus] = useState("");
+
 	useEffect(() => {
 		if (helpData?.status) {
 			setStatus(helpData.status);
@@ -125,19 +126,19 @@ const AdminHelpCenterChatPage = () => {
 						<select
 							name="status"
 							id="status"
-							className="w-[100px] px-2 py-1 border rounded-md text-sm bg-white dark:bg-neutral-800 h-9 outline-[var(--brand-500)] border-gray-300 dark:border-neutral-700"
+							className="w-[120px] px-2 py-1 border rounded-md text-sm bg-white dark:bg-neutral-800 h-9 outline-[var(--brand-500)] border-gray-300 dark:border-neutral-700 capitalize"
 							value={status}
 							onChange={handleChange}
 						>
 							{statusOptions.map((status) => (
-								<option key={status} value={status} selected={helpData.status === status}>
-									{status.charAt(0).toUpperCase() + status.slice(1)}
+								<option className="capitalize" key={status} value={status}>
+									{status === "inprogress" ? "In Progress" : status}
 								</option>
 							))}
 						</select>
 					) : (
 						<span
-							className={`px-3 py-1 rounded-full text-sm font-medium ${
+							className={`px-3 py-1 rounded-full text-sm font-medium capitalize ${
 								helpData.status === "resolved"
 									? "bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-400"
 									: helpData.status === "inprogress"
@@ -145,9 +146,7 @@ const AdminHelpCenterChatPage = () => {
 										: "bg-purple-100 dark:bg-purple-900/20 text-purple-700 dark:text-purple-400"
 							}`}
 						>
-							{helpData.status === "inprogress"
-								? "In Progress"
-								: helpData.status.charAt(0).toUpperCase() + helpData.status.slice(1)}
+							{helpData.status === "inprogress" ? "In Progress" : helpData.status}
 						</span>
 					)}
 				</div>
