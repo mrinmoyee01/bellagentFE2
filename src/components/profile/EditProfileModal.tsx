@@ -227,10 +227,9 @@ export default function EditProfileModal({ open, onClose }: EditProfileModalProp
 							<div className="w-16 h-16 rounded-full overflow-hidden bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
 								{previewUrl ? (
 									// local preview (object URL)
-									// eslint-disable-next-line jsx-a11y/img-redundant-alt
 									<img
 										src={previewUrl}
-										alt="Selected profile picture preview" // meaningful alt instead of 'preview'
+										alt="Profile picture" // meaningful alt instead of 'preview'
 										className="w-full h-full object-cover"
 									/>
 								) : user?.avatarUrl ? (
