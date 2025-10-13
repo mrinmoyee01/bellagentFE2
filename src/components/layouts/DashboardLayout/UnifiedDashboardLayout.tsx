@@ -563,12 +563,10 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 				</div>
 			</div>
 
-			<div className="w-full max-h-screen overflow-auto">
+			<div className="w-full h-screen overflow-auto">
 				<AppHeader />
 				{/* Main Content Area */}
-				<div className="w-full max-h-screen overflow-auto px-3 md:px-9 pt-14 pb-3 md:pb-6 md:pt-6 flex flex-col">
-					{children}
-				</div>
+				<div className="w-full px-3 md:px-9 pt-14 pb-3 md:pb-6 md:pt-6 flex flex-col">{children}</div>
 			</div>
 
 			{/* Modals */}
