@@ -730,23 +730,12 @@ export const protectedRoutes: RouteObject[] = [
 					// Settings - can be for both admin and subscriber
 					{
 						path: "settings",
-						element: (
-							<PermissionMiddleware
-								permissions={[
-									PERMISSION_SLUGS.SETTINGS.VIEW,
-									PERMISSION_SLUGS.SETTINGS.MANAGE,
-									PERMISSION_SLUGS.SUBSCRIBER_SETTINGS.VIEW,
-									PERMISSION_SLUGS.SUBSCRIBER_SETTINGS.MANAGE,
-								]}
-							>
-								{lazyLoader(
-									() => import("@/pages/dashboard/UnifiedSettingsPage"),
-									(Comp: React.ComponentType<any>) =>
-										withPageMeta(Comp, PROTECTED_PAGE_META.SETTINGS) as unknown as (
-											props: unknown
-										) => JSX.Element
-								)}
-							</PermissionMiddleware>
+						element: lazyLoader(
+							() => import("@/pages/dashboard/UnifiedSettingsPage"),
+							(Comp: React.ComponentType<any>) =>
+								withPageMeta(Comp, PROTECTED_PAGE_META.SETTINGS) as unknown as (
+									props: unknown
+								) => JSX.Element
 						),
 					},
 					// Profile - requires view-profile permission

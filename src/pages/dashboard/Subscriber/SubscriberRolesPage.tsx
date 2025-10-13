@@ -56,6 +56,8 @@ const SubscriberRolesPage = () => {
 		"view-subscription-plans",
 		"view-credits",
 		"manage-credits",
+		"view-subscriber-settings",
+		"manage-subscriber-settings",
 	]);
 	const filteredPermissions = permissions.filter((p) => !HIDDEN_PERMISSION_SLUGS.has(p.slug));
 

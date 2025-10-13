@@ -122,12 +122,12 @@ const unifiedMenuList: MenuConfig[] = [
 		text: "Settings",
 		icon: <Settings size={20} />,
 		to: "/dashboard/settings",
-		permissions: [
+		/* permissions: [
 			PERMISSION_SLUGS.SETTINGS.VIEW,
 			PERMISSION_SLUGS.SETTINGS.MANAGE,
 			PERMISSION_SLUGS.SUBSCRIBER_SETTINGS.VIEW,
 			PERMISSION_SLUGS.SUBSCRIBER_SETTINGS.MANAGE,
-		],
+		], */
 	},
 ];
 
