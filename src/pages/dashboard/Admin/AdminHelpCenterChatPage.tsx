@@ -2,17 +2,18 @@ import { useEffect, useState } from "react";
 import { Avatar, CircularProgress } from "@mui/material";
 import { useParams } from "react-router-dom";
 import dayjs from "dayjs";
+import { useSelector } from "react-redux";
 
 import { useGetHelpByIdQuery, useSendMessageMutation, useUpdateHelpStatusMutation } from "@/store/api/helpCenterApi";
-import { useGetMeQuery } from "@/store/api/authApi";
 import { usePermissions } from "@/hooks/usePermissions";
 import BackButton from "@/components/ui/BackButton";
+import type { RootState } from "@/store/store";
 
 const AdminHelpCenterChatPage = () => {
 	const { id } = useParams();
+	const user = useSelector((state: RootState) => state.auth.user);
 	const { getResourcePermissions } = usePermissions();
 	const { data: helpData, isLoading, isError, error } = useGetHelpByIdQuery(id || "");
-	const { data: profileResponse } = useGetMeQuery();
 	const [sendMessage, { isLoading: isSending }] = useSendMessageMutation();
 	const [inputValue, setInputValue] = useState("");
 
@@ -29,7 +30,7 @@ const AdminHelpCenterChatPage = () => {
 
 	const [updateHelpStatus] = useUpdateHelpStatusMutation();
 
-	const loggedInUserId = profileResponse?.data?.sub;
+	const loggedInUserId = user?.sub;
 
 	// Check if user has view permissions
 	if (!adminHelpCenterPermissions.canView) {

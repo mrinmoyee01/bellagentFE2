@@ -53,7 +53,7 @@ const AddAiAgentInitializationPage = () => {
 	const templateId = new URLSearchParams(location.search).get("templateId")!;
 	const { id } = useParams<{ id: string }>();
 
-	const { canCreate, loading } = useAgentCreationAllowance();
+	const { canCreate } = useAgentCreationAllowance();
 
 	const [updateAiAgentTemplate, { isLoading: updatingTemplate }] = useUpdateAiAgentTemplateMutation();
 	const [updateAiAgentDetail, { isLoading: updatingDetail }] = useUpdateAiAgentMutation();
@@ -206,10 +206,10 @@ const AddAiAgentInitializationPage = () => {
 	}, [id, aiAgentDetail, reset]);
 
 	useEffect(() => {
-		if (!loading && !canCreate) {
+		if (!canCreate) {
 			navigate(pagePaths.aiAgent.list, { replace: true });
 		}
-	}, [loading, canCreate, navigate]);
+	}, [canCreate, navigate]);
 
 	// Real time Character Counters
 

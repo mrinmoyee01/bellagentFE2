@@ -1,27 +1,20 @@
-import { useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";
-import { useGetMeQuery } from "@/store/api/authApi";
+import { useSelector } from "react-redux";
+
+import type { RootState } from "@/store/store";
 
 export const useAgentCreationAllowance = () => {
-	// Call useGetMeQuery first to ensure fresh user data
-	const { data: meData, isLoading: isMeLoading, isError: isMeError } = useGetMeQuery();
+	const subscription = useSelector((state: RootState) => state.auth.subscription);
 
-	// fetch current subscription only after useGetMeQuery succeeds
-	const { data, isLoading, isError } = useGetCurrentSubscriptionQuery(undefined, {
-		skip: isMeLoading || isMeError || !meData,
-	});
-
-	const limit = data?.subscription?.limits?.agentLimit ?? 0;
-	const used = data?.subscription?.usage?.agentsUsed ?? 0;
+	const limit = subscription?.limits?.agentLimit ?? 0;
+	const used = subscription?.usage?.agentsUsed ?? 0;
 
 	// if limit is null treat as unlimited; otherwise compare
 	const canCreate = used < limit;
 
 	return {
-		loading: isMeLoading || isLoading,
-		error: isMeError || isError,
 		canCreate,
 		used,
 		limit,
-		subscription: data?.subscription ?? null,
+		subscription: subscription ?? null,
 	};
 };

@@ -35,15 +35,7 @@ export const UnifiedDashboardOutlet = () => {
 	}, [token, dispatch]);
 
 	// Always fetch /me when we have a token - let RTK Query handle caching
-	const {
-		data: response,
-		isLoading,
-		error,
-	} = useGetMeQuery(undefined, {
-		skip: false, // Always try to fetch, let the baseQuery handle auth
-	});
-
-	// No longer need to fetch profile data separately since we use hasProfile from /auth/me
+	const { data: response, isLoading, error } = useGetMeQuery(undefined, { skip: false });
 
 	useEffect(() => {
 		if (redirectingRef.current) return;

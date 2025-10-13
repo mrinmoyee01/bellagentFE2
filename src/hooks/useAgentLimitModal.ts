@@ -20,7 +20,7 @@ type AsyncOrSync<T> = () => Promise<T> | T;
 export const useAgentLimitModal = () => {
 	const navigate = useNavigate();
 	const location = useLocation();
-	const { loading, canCreate, used, limit } = useAgentCreationAllowance();
+	const { canCreate, used, limit } = useAgentCreationAllowance();
 	const [open, setOpen] = useState(false);
 	const [usage, setUsage] = useState<AgentUsage>({ used: 0, limit: 0 });
 
@@ -63,10 +63,6 @@ export const useAgentLimitModal = () => {
 
 	const ensureAgentAccess = useCallback(
 		async <T>(action: AsyncOrSync<T>) => {
-			if (loading) {
-				return await action();
-			}
-
 			if (canCreate) {
 				return await action();
 			}
@@ -74,7 +70,7 @@ export const useAgentLimitModal = () => {
 			showModal();
 			return undefined;
 		},
-		[loading, canCreate, showModal]
+		[canCreate, showModal]
 	);
 
 	return {
@@ -84,7 +80,6 @@ export const useAgentLimitModal = () => {
 		goToUpgrade,
 		ensureAgentAccess,
 		showModal,
-		allowanceLoading: loading,
 		canCreate,
 	};
 };

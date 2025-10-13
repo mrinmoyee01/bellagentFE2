@@ -374,6 +374,36 @@ export interface iSubscription {
 
 export const subscriptionApi = apiSlice.injectEndpoints({
 	endpoints: (builder) => ({
+		// ✅ Get current subscription details for subscriber
+		getCurrentSubscription: builder.query<CurrentSubscriptionResponse, void>({
+			query: () => ({
+				url: "/subscription/subscriber/me",
+				method: "GET",
+			}),
+			transformResponse: (response: ApiResponse<CurrentSubscriptionResponse>) => {
+				if (!response.success) throw new Error(response.message);
+				return response.data;
+			},
+			providesTags: ["Subscription"],
+			// After fetching subscription, stash it in Redux auth.subscription (keep user/token)
+			onQueryStarted: async (_arg, { dispatch, queryFulfilled, getState }) => {
+				try {
+					const { data } = await queryFulfilled;
+					const state: any = getState();
+					const currentUser = state?.auth?.user ?? null;
+					const currentToken =
+						state?.auth?.token ??
+						(typeof window !== "undefined" ? localStorage.getItem("bellagent_token") : null);
+					const { setUser } = await import("@/store/slices/authSlice");
+					const payload: any = { user: currentUser, subscription: data?.subscription ?? null };
+					if (currentToken) payload.token = currentToken;
+					dispatch(setUser(payload));
+				} catch {
+					// noop
+				}
+			},
+		}),
+
 		checkoutPlan: builder.mutation<CheckoutPlanResponse, CheckoutPlanRequest>({
 			query: (payload) => ({
 				url: "/subscription/checkout/plan",
@@ -425,36 +455,6 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 				return response.data;
 			},
 			invalidatesTags: ["Subscription"],
-		}),
-
-		// ✅ Get current subscription details for subscriber
-		getCurrentSubscription: builder.query<CurrentSubscriptionResponse, void>({
-			query: () => ({
-				url: "/subscription/subscriber/me",
-				method: "GET",
-			}),
-			transformResponse: (response: ApiResponse<CurrentSubscriptionResponse>) => {
-				if (!response.success) throw new Error(response.message);
-				return response.data;
-			},
-			providesTags: ["Subscription"],
-			// After fetching subscription, stash it in Redux auth.subscription (keep user/token)
-			onQueryStarted: async (_arg, { dispatch, queryFulfilled, getState }) => {
-				try {
-					const { data } = await queryFulfilled;
-					const state: any = getState();
-					const currentUser = state?.auth?.user ?? null;
-					const currentToken =
-						state?.auth?.token ??
-						(typeof window !== "undefined" ? localStorage.getItem("bellagent_token") : null);
-					const { setUser } = await import("@/store/slices/authSlice");
-					const payload: any = { user: currentUser, subscription: data?.subscription ?? null };
-					if (currentToken) payload.token = currentToken;
-					dispatch(setUser(payload));
-				} catch {
-					// noop
-				}
-			},
 		}),
 
 		// ✅ Call checkout resolve API with success/cancel URLs when subscription is null
@@ -701,11 +701,11 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 });
 
 export const {
+	useGetCurrentSubscriptionQuery,
 	useCheckoutPlanMutation,
 	useGetAdminAddonsQuery,
 	useCheckoutAddonMutation,
 	useCheckoutResolveMutation,
-	useGetCurrentSubscriptionQuery,
 	useCheckoutBlankMutation,
 	useCheckoutIntentMutation,
 	useGetAddonsCatalogQuery,

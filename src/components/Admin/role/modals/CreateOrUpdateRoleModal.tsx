@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { X, Info } from "lucide-react";
 import { Checkbox, FormControlLabel, Tooltip } from "@mui/material";
+import { useSelector } from "react-redux";
 
 import { useLazyGetRoleQuery } from "@/store/api/rolePermissionApi";
-import { useGetMeQuery } from "@/store/api/authApi";
 import type { iPermissions } from "@/types/rolePermissionDataTypes";
 import { usePermissions } from "@/hooks/usePermissions";
+import type { RootState } from "@/store/store";
 
 type PermissionGroup = {
 	category: string;
@@ -30,7 +31,7 @@ type Props = {
 
 const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, viewOnly = false }: Props) => {
 	const [getRole, { isLoading }] = useLazyGetRoleQuery();
-	const { data: getMe, isLoading: getMeLoading } = useGetMeQuery();
+	const user = useSelector((state: RootState) => state.auth.user);
 	const [roleName, setRoleName] = useState(role?.name || "");
 	const [description, setDescription] = useState(role?.description || "");
 	const [selectedPermissions, setSelectedPermissions] = useState<Set<string>>(new Set());
@@ -44,7 +45,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 	// Filter permissions based on current user's role
 	const roleFilteredPermissions = useMemo(() => {
 		return availablePermissions;
-	}, [availablePermissions, getMe?.data?.roleWithPermission?.slug]);
+	}, [availablePermissions, user?.roleWithPermission?.slug]);
 
 	// Filter the role-filtered permission list down to only what the current user can grant
 	const grantablePermissions = useMemo(() => {
@@ -106,11 +107,8 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 			}
 		};
 
-		// Only initialize after we have user data
-		if (!getMeLoading) {
-			initializePermissions();
-		}
-	}, [role?.id, role?.permissions, getRole, getMe?.data?.roleWithPermission?.slug, getMeLoading]);
+		initializePermissions();
+	}, [role?.id, role?.permissions, getRole, user?.roleWithPermission?.slug]);
 
 	const togglePermission = (permissionId: string) => {
 		const permission = grantablePermissions.find((p) => p.id === permissionId);
@@ -260,19 +258,6 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 			setSubmitting(false);
 		}
 	};
-
-	// Show loading if we're still fetching user data
-	if (getMeLoading) {
-		return (
-			<div className="fixed inset-0 bg-black/50 z-50 flex flex-col items-center justify-center p-4">
-				<div className="relative bg-white dark:bg-neutral-900 max-w-2xl w-full rounded-lg shadow-xl border border-gray-200 dark:border-neutral-700 flex flex-col max-h-[90vh]">
-					<div className="absolute inset-0 bg-white/70 dark:bg-neutral-900/70 flex items-center justify-center z-50">
-						<div className="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-8 w-8"></div>
-					</div>
-				</div>
-			</div>
-		);
-	}
 
 	return (
 		<div className="fixed inset-0 bg-black/50 z-50 flex flex-col items-center justify-center p-4">
