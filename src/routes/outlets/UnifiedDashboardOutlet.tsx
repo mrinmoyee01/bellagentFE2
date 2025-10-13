@@ -3,7 +3,6 @@ import { useEffect, useState, useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
 
 import { useGetMeQuery } from "@/store/api/authApi";
-import { subscriptionApi } from "@/store/api/subscriptionApi";
 import { setUser } from "@/store/slices/authSlice";
 import type { RootState } from "@/store/store.ts";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
@@ -37,20 +36,6 @@ export const UnifiedDashboardOutlet = () => {
 
 	// Always fetch /me when we have a token - let RTK Query handle caching
 	const { data: response, isLoading, error } = useGetMeQuery(undefined, { skip: false });
-
-	useEffect(() => {
-		if (!response?.success || !response?.data) return;
-		const roleSlug = response.data?.roleWithPermission?.slug;
-		if (roleSlug === "subscriber") {
-			// fire-and-forget prefetch; subscriptionApi.onQueryStarted will merge into auth slice
-			(dispatch as any)(
-				subscriptionApi.endpoints.getCurrentSubscription.initiate(undefined, {
-					forceRefetch: true,
-					subscribe: false,
-				})
-			);
-		}
-	}, [response, dispatch]);
 
 	useEffect(() => {
 		if (redirectingRef.current) return;
