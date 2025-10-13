@@ -1,25 +1,25 @@
 import { useEffect, useState } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 
-import { useGetMeQuery } from "@/store/api/authApi";
 import { subscriptionApi, useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";
 // COMMENTED: subscription/usage API temporarily disabled
 // import { subscriptionApi, useGetUsageQuery, useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";
 import { clearStoredIntentParams } from "@/utils/intentIdStorage";
+import type { RootState } from "@/store/store";
 
 export default function CheckoutSuccessPage() {
 	const dispatch = useDispatch();
 	// COMMENTED: subscription/usage API temporarily disabled
 	// const { data: usage, refetch, isFetching } = useGetUsageQuery();
+	const user = useSelector((state: RootState) => state.auth.user);
 	const {
 		data: subscription,
 		refetch: refetchSubscription,
 		isFetching: isSubscriptionFetching,
 	} = useGetCurrentSubscriptionQuery();
 	const [subscriptionChecked, setSubscriptionChecked] = useState(false);
-	const { data: me } = useGetMeQuery();
-	const isQuestionnairesCompleted = me?.data?.isQuestionnairesCompleted === true;
+	const isQuestionnairesCompleted = user?.isQuestionnairesCompleted === true;
 
 	useEffect(() => {
 		const checkSubscriptionStatus = async () => {

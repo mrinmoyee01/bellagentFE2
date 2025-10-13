@@ -28,7 +28,6 @@ import {
 	useCheckoutIntentMutation,
 	useCheckoutResolveMutation,
 } from "@/store/api/subscriptionApi";
-import { useGetMeQuery } from "@/store/api/authApi";
 import { useGetAiAgentsQuery } from "@/store/api/aiAgentApi";
 import type { iAiAgent } from "@/types/aiAgentTypes";
 import type { RootState } from "@/store/store";
@@ -151,64 +150,37 @@ const OnBoardingPlans = () => {
 	const [isInitialSelection, setIsInitialSelection] = React.useState(false);
 	const [isTrialFlow, setIsTrialFlow] = React.useState(false);
 
-	// API Hooks - Call useGetMeQuery first
-	const { data: meData, isLoading: isLoadingMe, error: meError } = useGetMeQuery();
-
-	// Other API calls only after useGetMeQuery succeeds
 	const {
 		data: currentSubscription,
 		isLoading: isLoadingSubscription,
 		error: subscriptionError,
-	} = useGetCurrentSubscriptionQuery(undefined, {
-		skip: isLoadingMe || !!meError || !meData,
-	});
-	const {
-		data: plansCatalog,
-		isLoading: isLoadingPlans,
-		error: plansError,
-	} = useGetPlansCatalogQuery(undefined, {
-		skip: isLoadingMe || !!meError || !meData,
-	});
-	const {
-		data: credits,
-		isLoading: isLoadingCredits,
-		error: creditsError,
-	} = useGetCreditsQuery(undefined, {
-		skip: isLoadingMe || !!meError || !meData,
-	});
+	} = useGetCurrentSubscriptionQuery();
+	const { data: plansCatalog, isLoading: isLoadingPlans, error: plansError } = useGetPlansCatalogQuery();
+	const { data: credits, isLoading: isLoadingCredits, error: creditsError } = useGetCreditsQuery();
 
 	const {
 		data: addonsCatalog,
 		isLoading: isLoadingAddons,
 		error: addonsError,
-	} = useGetAddonsCatalogQuery(
-		{ activeOnly: true },
-		{
-			skip: isLoadingMe || !!meError || !meData,
-		}
-	);
+	} = useGetAddonsCatalogQuery({ activeOnly: true });
 	// Only fetch billing transactions when useGetMeQuery succeeds and subscription exists
 	const {
 		data: billingTransactions,
 		isLoading: isLoadingTransactions,
 		error: transactionsError,
 	} = useGetBillingTransactionsQuery(undefined, {
-		skip: isLoadingMe || !!meError || !meData || !currentSubscription?.subscription,
+		skip: !currentSubscription?.subscription,
 	});
 	const {
 		data: templatesData,
 		isLoading: isLoadingTemplates,
 		error: templatesError,
-	} = useGetTemplatesForSubscriptionQuery(undefined, {
-		skip: isLoadingMe || !!meError || !meData,
-	});
+	} = useGetTemplatesForSubscriptionQuery();
 	const {
 		data: selectedTemplatesData,
 		isLoading: isLoadingSelectedTemplates,
 		error: selectedTemplatesError,
-	} = useGetSelectedTemplatesQuery(undefined, {
-		skip: isLoadingMe || !!meError || !meData,
-	});
+	} = useGetSelectedTemplatesQuery();
 
 	// Get plan details for addon services modal
 	const currentPlanKey = currentSubscription?.subscription?.planKey;
@@ -1030,15 +1002,12 @@ const OnBoardingPlans = () => {
 
 	// Debug loading states
 	React.useEffect(() => {}, [
-		isLoadingMe,
 		isLoadingSubscription,
 		isLoadingPlans,
 		isLoadingCredits,
 		isLoadingAddons,
 		isLoadingTemplates,
 		isLoadingSelectedTemplates,
-		meError,
-		meData,
 	]);
 
 	// Log other errors but don't block the page
@@ -1380,31 +1349,18 @@ const OnBoardingPlans = () => {
 
 	// Loading state - only show loading if actually loading, not if skipped due to dependency
 	const isActuallyLoading =
-		isLoadingMe ||
-		(!meError &&
-			meData &&
-			(isLoadingSubscription ||
-				isLoadingPlans ||
-				isLoadingCredits ||
-				isLoadingAddons ||
-				isLoadingTemplates ||
-				isLoadingSelectedTemplates));
+		isLoadingSubscription ||
+		isLoadingPlans ||
+		isLoadingCredits ||
+		isLoadingAddons ||
+		isLoadingTemplates ||
+		isLoadingSelectedTemplates;
 
 	if (isActuallyLoading) {
 		return (
 			<div className="flex justify-center items-center h-64">
 				<CircularProgress />
 				<div className="ml-4 text-sm text-gray-600">Loading subscription data...</div>
-			</div>
-		);
-	}
-
-	// Error state - but only show error if it's a critical error (like meError)
-	if (meError) {
-		console.error("Me API Error:", meError);
-		return (
-			<div className="flex justify-center items-center h-64">
-				<div className="text-red-500">Error loading user data. Please try refreshing the page.</div>
 			</div>
 		);
 	}

@@ -1,25 +1,21 @@
-import { type ReactNode, useMemo } from "react";
+import { type ReactNode } from "react";
 import { useSelector } from "react-redux";
 import { useLocation, Navigate, useSearchParams } from "react-router-dom";
 
-import { useGetMeQuery } from "@/store/api/authApi";
 import { useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";
 import { USER_ROLES } from "@/helpers/constants";
 import type { RootState } from "@/store/store";
 import PageLoader from "@/components/PageLoader";
 
 export const ProfileCompletionCheck = ({ children }: { children: ReactNode }) => {
-	const { data: meData, isLoading: isMeLoading } = useGetMeQuery();
-	const userFromStore = useSelector((state: RootState) => state.auth.user);
+	const user = useSelector((state: RootState) => state.auth.user);
 	const location = useLocation();
 	const [searchParams] = useSearchParams();
 
-	// Normalize user object from /api/auth/me single source of truth
-	const meUser: any = useMemo(() => (meData as any)?.data ?? (meData as any) ?? null, [meData]);
-	const role = (meUser?.role ?? userFromStore?.roleWithPermission?.slug) as string | undefined;
+	const role = user?.roleWithPermission?.slug;
 
 	// Profile completeness (strict) – rely on /api/auth/me transform
-	const prof = meUser?.profile;
+	const prof = user?.profile;
 	const isProfileComplete =
 		Boolean(prof?.aiTaskId) &&
 		Boolean(prof?.industryId) &&
@@ -35,7 +31,7 @@ export const ProfileCompletionCheck = ({ children }: { children: ReactNode }) =>
 	const hasActiveSubscription = Boolean(subData?.subscription?.id);
 
 	// While user/subscription are loading, avoid any redirects (prevents flicker/loops)
-	if (isMeLoading || (isSubscriber && isSubLoading)) {
+	if (isSubscriber && isSubLoading) {
 		return <PageLoader />;
 	}
 
