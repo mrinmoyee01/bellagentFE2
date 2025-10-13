@@ -118,8 +118,12 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 		// -----------------------------------------
 		// Preflight: avoid calling /auth/me without token
 		// -----------------------------------------
-		// HARD GUARD: never call /auth/me if no access token
-		if ((derivedUrl === "/auth/me" || derivedUrl?.includes("/auth/me")) && derivedMethod === "GET") {
+		if (
+			(derivedUrl === "/auth/me" ||
+				derivedUrl?.includes("/auth/me") ||
+				derivedUrl?.includes("/subscription/subscriber/me")) &&
+			derivedMethod === "GET"
+		) {
 			const state = api.getState() as any;
 			const token = state?.auth?.token || localStorage.getItem("bellagent_token");
 			if (!token) {
