@@ -9,6 +9,8 @@ import PageLoader from "@/components/PageLoader";
 
 export const ProfileCompletionCheck = ({ children }: { children: ReactNode }) => {
 	const user = useSelector((state: RootState) => state.auth.user);
+	const sliceToken = useSelector((state: RootState) => state.auth.token);
+
 	const location = useLocation();
 	const [searchParams] = useSearchParams();
 
@@ -26,7 +28,7 @@ export const ProfileCompletionCheck = ({ children }: { children: ReactNode }) =>
 
 	// We need subscription info so we don't push non-subscribers to /complete-profile
 	const { data: subData, isLoading: isSubLoading } = useGetCurrentSubscriptionQuery(undefined, {
-		skip: !isSubscriber,
+		skip: !isSubscriber || !sliceToken,
 	});
 	const hasActiveSubscription = Boolean(subData?.subscription?.id);
 

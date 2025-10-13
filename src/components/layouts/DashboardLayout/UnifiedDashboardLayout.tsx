@@ -17,11 +17,7 @@ import { performLogout } from "@/store/authHelpers";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import AddonsModal from "@/components/billing/AddonsModal";
 import UpgradeModal from "@/components/modals/UpgradeModal";
-import {
-	useGetCurrentSubscriptionQuery,
-	useGetPlansCatalogQuery,
-	useGetCreditLogsQuery,
-} from "@/store/api/subscriptionApi";
+import { useGetPlansCatalogQuery, useGetCreditLogsQuery } from "@/store/api/subscriptionApi";
 import AppHeader from "@/components/layouts/AppHeader";
 
 interface UnifiedDashboardLayoutProps {
@@ -35,6 +31,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	const location = useLocation();
 	const dispatch = useDispatch();
 	const user = useSelector((state: RootState) => state.auth.user);
+	const currentSubscription = useSelector((state: RootState) => state.auth.subscription);
 	const { hasPermission, hasAnyPermission } = usePermissions();
 
 	// Wrap permission calls to be safe if permissions are still loading or undefined.
@@ -61,8 +58,6 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
 	const [searchQuery, setSearchQuery] = useState("");
 
-	// Get current subscription and plans catalog
-	const { data: currentSubscription, isLoading: subscriptionLoading } = useGetCurrentSubscriptionQuery();
 	const { data: plansCatalog, isLoading: plansLoading } = useGetPlansCatalogQuery();
 
 	// Get credit logs when modal is open
@@ -73,25 +68,24 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	} = useGetCreditLogsQuery({ limit: 50 }, { skip: !showCreditLogs });
 
 	// Get credit usage from subscription data
-	const used = currentSubscription?.subscription?.usage?.creditsUsed ?? 0;
-	const limit = currentSubscription?.subscription?.limits?.creditsLimit ?? 0;
+	const used = currentSubscription?.usage?.creditsUsed ?? 0;
+	const limit = currentSubscription?.limits?.creditsLimit ?? 0;
 	const percent = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
 	const remainingPercent = 100 - percent; // remaining percentage
-	const usageFetching = subscriptionLoading;
 	const isLowCredit = remainingPercent <= 10; // 10% or less remaining
 
 	// Find current plan object from plansCatalog (safe)
 	const currentPlan = useMemo(() => {
-		if (!currentSubscription?.subscription || !plansCatalog) return null;
-		const currentPlanKey = currentSubscription.subscription.planKey;
+		if (!currentSubscription || !plansCatalog) return null;
+		const currentPlanKey = currentSubscription.planKey;
 		return plansCatalog.find((plan) => plan.key === currentPlanKey) || null;
 	}, [currentSubscription, plansCatalog]);
 
 	// Compute next upgrade plan
 	const nextUpgradePlan = useMemo(() => {
-		if (!currentPlan || !plansCatalog || !currentSubscription?.subscription) return null;
+		if (!currentPlan || !plansCatalog || !currentSubscription) return null;
 
-		const subscriptionStatus = currentSubscription.subscription.status;
+		const subscriptionStatus = currentSubscription.status;
 
 		// If trialing => upgrade to same plan to convert trial to paid
 		if (subscriptionStatus === "trialing") {
@@ -414,10 +408,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 					<div className="mt-auto p-2.75 pt-0">
 						{/* Credit Usage Section - Show only if user has permission and not a subscriber with null subscription */}
 						{safeHasPermission(PERMISSION_SLUGS.CREDITS.VIEW) &&
-							!(
-								currentSubscription?.subscription === null &&
-								user?.roleWithPermission?.slug === "subscriber"
-							) && (
+							!(currentSubscription === null && user?.roleWithPermission?.slug === "subscriber") && (
 								<div
 									className={`bg-gray-100 dark:bg-[var(--gray-800)] p-4 -mx-2.75 ${isActive ? "hidden" : ""}`}
 								>
@@ -456,9 +447,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 										/>
 									</Tooltip>
 									<span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">
-										{usageFetching
-											? "Updating…"
-											: `${used.toLocaleString()} / ${limit.toLocaleString()}`}
+										{`${used.toLocaleString()} / ${limit.toLocaleString()}`}
 									</span>
 
 									{/* Upgrade Button - Show only if user has manage credits permission and next plan exists */}
@@ -468,7 +457,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 										!!user?.isQuestionnairesCompleted && (
 											<button
 												onClick={handleUpgradeClick}
-												disabled={subscriptionLoading || plansLoading}
+												disabled={plansLoading}
 												className={`w-full py-2 px-3 mt-4 min-h-11 font-semibold rounded-[8px] transition cursor-pointer outline-none disabled:opacity-50 disabled:cursor-not-allowed
 										${
 											isLowCredit
@@ -476,7 +465,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 												: "bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white"
 										}`}
 											>
-												{subscriptionLoading || plansLoading ? "Loading..." : "Boost Credit"}
+												{plansLoading ? "Loading..." : "Boost Credit"}
 											</button>
 										)}
 								</div>

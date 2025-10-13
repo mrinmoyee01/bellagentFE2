@@ -1,20 +1,19 @@
-import { useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";
+import type { RootState } from "@/store/store";
+import { useSelector } from "react-redux";
 
 export const useAgentCreationAllowance = () => {
-	const { data, isLoading, isError } = useGetCurrentSubscriptionQuery();
+	const subscription = useSelector((state: RootState) => state.auth.subscription);
 
-	const limit = data?.subscription?.limits?.agentLimit ?? 0;
-	const used = data?.subscription?.usage?.agentsUsed ?? 0;
+	const limit = subscription?.limits?.agentLimit ?? 0;
+	const used = subscription?.usage?.agentsUsed ?? 0;
 
 	// if limit is null treat as unlimited; otherwise compare
 	const canCreate = used < limit;
 
 	return {
-		loading: isLoading,
-		error: isError,
 		canCreate,
 		used,
 		limit,
-		subscription: data?.subscription ?? null,
+		subscription: subscription ?? null,
 	};
 };

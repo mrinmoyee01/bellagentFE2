@@ -30,7 +30,7 @@ import {
 	useGetAiAgentsQuery,
 	useGetAgentFlowRunTotalsQuery,
 } from "@/store/api/aiAgentApi";
-import { useGetCurrentSubscriptionQuery, useGetPlansCatalogQuery } from "@/store/api/subscriptionApi";
+import { useGetPlansCatalogQuery } from "@/store/api/subscriptionApi";
 import SearchInput from "@/components/ui/SearchInput";
 import { AgentLimitModal } from "@/components/modals/AgentLimitModal";
 import { useAgentLimitModal } from "@/hooks/useAgentLimitModal";
@@ -40,6 +40,7 @@ import type { RootState } from "@/store/store";
 const SubscriberDashboardPage = () => {
 	const navigate = useNavigate();
 	const user = useSelector((state: RootState) => state.auth.user);
+	const currentSubscription = useSelector((state: RootState) => state.auth.subscription);
 
 	const [menuAnchor, setMenuAnchor] = React.useState<HTMLElement | null>(null);
 	const [selectedAgentId, setSelectedAgentId] = React.useState<string | null>(null);
@@ -51,7 +52,6 @@ const SubscriberDashboardPage = () => {
 	const { data: weekly, isLoading: loadingWeekly } = useGetWeeklyFlowRunCompareQuery();
 
 	// Subscription data
-	const { data: currentSubscription, isLoading: isLoadingSubscription } = useGetCurrentSubscriptionQuery();
 	const { data: plansCatalog } = useGetPlansCatalogQuery();
 
 	// Defaults similar to AiAgentRunsCards3: start = first day of last month, end = today
@@ -111,15 +111,15 @@ const SubscriberDashboardPage = () => {
 
 	// Subscription helper functions
 	const getCurrentPlan = React.useMemo(() => {
-		if (!currentSubscription?.subscription || !plansCatalog) return null;
-		const currentPlanKey = currentSubscription.subscription.planKey;
+		if (!currentSubscription || !plansCatalog) return null;
+		const currentPlanKey = currentSubscription.planKey;
 		return plansCatalog.find((plan) => plan.key === currentPlanKey) || null;
 	}, [currentSubscription, plansCatalog]);
 
 	const getNextUpgradePlan = React.useMemo(() => {
-		if (!getCurrentPlan || !plansCatalog || !currentSubscription?.subscription) return null;
+		if (!getCurrentPlan || !plansCatalog || !currentSubscription) return null;
 
-		const subscriptionStatus = currentSubscription.subscription.status;
+		const subscriptionStatus = currentSubscription.status;
 
 		// Special case: If subscription status is "trialing", upgrade to the same plan (convert trial to paid)
 		if (subscriptionStatus === "trialing") {
@@ -244,7 +244,7 @@ const SubscriberDashboardPage = () => {
 	return (
 		<>
 			{/* Page Header - conditionally hide "Welcome to Bellagent" for subscribers with null subscription */}
-			{!(user?.roleWithPermission?.slug === "subscriber" && currentSubscription?.subscription === null) && (
+			{!(user?.roleWithPermission?.slug === "subscriber" && currentSubscription === null) && (
 				<div className="space-y-1">
 					<h1 className="text-2xl font-semibold text-foreground tracking-tight">Welcome to Bellagent</h1>
 					{/* <p className="text-sm text-muted-foreground">
@@ -648,89 +648,79 @@ const SubscriberDashboardPage = () => {
 				</div>
 				<div className="w-full lg:w-1/3 p-2">
 					<div className="wh-box mt-4 first:m-0 min-h-full">
-						{isLoadingSubscription ? (
-							<div className="flex justify-center items-center h-48">
-								<div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand-600"></div>
+						<div className="space-y-6">
+							{/* Header */}
+							<div className="text-center">
+								<img
+									src="/images/icons/subscription-icon.svg"
+									alt=""
+									className="w-15 h-auto mx-auto mb-4"
+								/>
+								<h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold">
+									Subscription Information
+								</h3>
 							</div>
-						) : (
-							<div className="space-y-6">
-								{/* Header */}
-								<div className="text-center">
-									<img
-										src="/images/icons/subscription-icon.svg"
-										alt=""
-										className="w-15 h-auto mx-auto mb-4"
+
+							{/* Current Plan */}
+							<div className="text-center space-y-3">
+								<div className="flex items-center justify-center gap-2">
+									<Chip
+										label={getCurrentPlan ? `${getCurrentPlan.name} Plan` : "No Active Plan"}
+										className={`${getCurrentPlan ? "light-yellow" : "bg-gray-100 text-gray-600"}`}
 									/>
-									<h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold">
-										Subscription Information
-									</h3>
+									{currentSubscription?.status && (
+										<span
+											className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(currentSubscription.status)}`}
+										>
+											{getStatusText(currentSubscription.status)}
+										</span>
+									)}
 								</div>
 
-								{/* Current Plan */}
-								<div className="text-center space-y-3">
-									<div className="flex items-center justify-center gap-2">
-										<Chip
-											label={getCurrentPlan ? `${getCurrentPlan.name} Plan` : "No Active Plan"}
-											className={`${getCurrentPlan ? "light-yellow" : "bg-gray-100 text-gray-600"}`}
-										/>
-										{currentSubscription?.subscription?.status && (
-											<span
-												className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(currentSubscription.subscription.status)}`}
-											>
-												{getStatusText(currentSubscription.subscription.status)}
-											</span>
-										)}
-									</div>
-
-									{/* {currentSubscription?.subscription?.window?.end && (
+								{/* {currentSubscription?.window?.end && (
 										<p className="text-gray-500 text-sm">
-											Next Billing: {formatDate(currentSubscription.subscription.window.end)}
+											Next Billing: {formatDate(currentSubscription.window.end)}
 										</p>
 									)} */}
-									{/* Billing Period Info */}
-									{currentSubscription?.subscription && (
-										<div className="text-center text-xs text-gray-500 space-y-1">
-											{currentSubscription.subscription.window && (
-												<p>
-													Billing Period:{" "}
-													{formatDate(currentSubscription.subscription.window.start)} -{" "}
-													{formatDate(currentSubscription.subscription.window.end)}
-												</p>
-											)}
-											{currentSubscription.subscription.window?.end && (
-												<p>
-													Days Remaining:{" "}
-													{currentSubscription.subscription.window.daysRemaining}
-												</p>
-											)}
-										</div>
-									)}
-								</div>
-
-								{/* Usage Summary */}
-								{/*  */}
-
-								{/* Quick Actions */}
-								<div className="space-y-3">
-									{getNextUpgradePlan && (
-										<button
-											className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-xs text-white font-semibold rounded-[8px] transition cursor-pointer outline-none w-full"
-											onClick={() => navigate(`/dashboard/subscription-plans`)}
-										>
-											{currentSubscription?.subscription?.status === "trialing"
-												? "Convert Trial to Paid"
-												: `Upgrade`}
-										</button>
-									)}
-									<button
-										className="py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-600 text-xs text-gray-900 dark:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none w-full"
-										onClick={() => navigate("/dashboard/subscription-plans")}
-									>
-										Manage Subscription
-									</button>
-								</div>
+								{/* Billing Period Info */}
+								{currentSubscription && (
+									<div className="text-center text-xs text-gray-500 space-y-1">
+										{currentSubscription.window && (
+											<p>
+												Billing Period: {formatDate(currentSubscription.window.start)} -{" "}
+												{formatDate(currentSubscription.window.end)}
+											</p>
+										)}
+										{currentSubscription.window?.end && (
+											<p>Days Remaining: {currentSubscription.window.daysRemaining}</p>
+										)}
+									</div>
+								)}
 							</div>
-						)}
+
+							{/* Usage Summary */}
+							{/*  */}
+
+							{/* Quick Actions */}
+							<div className="space-y-3">
+								{getNextUpgradePlan && (
+									<button
+										className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-xs text-white font-semibold rounded-[8px] transition cursor-pointer outline-none w-full"
+										onClick={() => navigate(`/dashboard/subscription-plans`)}
+									>
+										{currentSubscription?.status === "trialing"
+											? "Convert Trial to Paid"
+											: `Upgrade`}
+									</button>
+								)}
+								<button
+									className="py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-600 text-xs text-gray-900 dark:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none w-full"
+									onClick={() => navigate("/dashboard/subscription-plans")}
+								>
+									Manage Subscription
+								</button>
+							</div>
+						</div>
 					</div>
 				</div>
 			</div>

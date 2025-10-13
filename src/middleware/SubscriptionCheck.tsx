@@ -15,6 +15,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 	// Hooks — MUST be top-level
 	// -----------------------
 	const user = useSelector((state: RootState) => state.auth.user);
+	const sliceToken = useSelector((state: RootState) => state.auth.token);
 	const location = useLocation();
 	const [searchParams] = useSearchParams();
 	const [checkoutResolve] = useCheckoutResolveMutation();
@@ -22,7 +23,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 
 	const roleSlug = user?.roleWithPermission?.slug;
 
-	const shouldFetchSubscription = roleSlug === USER_ROLES.SUBSCRIBER;
+	const shouldFetchSubscription = roleSlug === USER_ROLES.SUBSCRIBER || !sliceToken;
 
 	const {
 		data: subscriptionData,

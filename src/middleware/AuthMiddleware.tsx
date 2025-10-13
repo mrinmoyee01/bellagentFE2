@@ -5,6 +5,7 @@ import { jwtDecode } from "jwt-decode";
 
 import type { RootState } from "@/store/store";
 import { pagePaths } from "@/configs/pagePaths.ts";
+import { useGetMeQuery } from "@/store/api/authApi";
 
 interface AuthMiddlewareProps {
 	requireAuth?: boolean;
@@ -38,6 +39,7 @@ const isTokenActive = (value?: string | null) => {
 };
 
 const AuthMiddleware = ({ requireAuth = false, redirectPath, children }: AuthMiddlewareProps) => {
+	useGetMeQuery();
 	const location = useLocation();
 	const user = useSelector((state: RootState) => state.auth.user);
 	const sliceToken = useSelector((state: RootState) => state.auth.token);
