@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { X, Info } from "lucide-react";
 import { Checkbox, FormControlLabel, Tooltip } from "@mui/material";
+import { useSelector } from "react-redux";
 
 import { useLazyGetRoleQuery } from "@/store/api/rolePermissionApi";
 import type { iPermissions } from "@/types/rolePermissionDataTypes";
 import { usePermissions } from "@/hooks/usePermissions";
-import { useSelector } from "react-redux";
 import type { RootState } from "@/store/store";
 
 type PermissionGroup = {

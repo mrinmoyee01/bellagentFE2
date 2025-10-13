@@ -2,11 +2,11 @@ import { useState } from "react";
 import { Avatar, CircularProgress } from "@mui/material";
 import { useParams } from "react-router-dom";
 import dayjs from "dayjs";
+import { useSelector } from "react-redux";
 
 import { useGetHelpByIdQuery, useSendMessageMutation } from "@/store/api/helpCenterApi";
 import { usePermissions } from "@/hooks/usePermissions";
 import BackButton from "@/components/ui/BackButton";
-import { useSelector } from "react-redux";
 import type { RootState } from "@/store/store";
 
 const HelpCenterChatPage = () => {
