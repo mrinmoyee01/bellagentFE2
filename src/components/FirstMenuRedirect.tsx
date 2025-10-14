@@ -1,6 +1,7 @@
+import { Navigate } from "react-router-dom";
+
 import unifiedMenuList from "@/configs/menuConfig";
 import { usePermissions } from "@/hooks/usePermissions";
-import { Navigate } from "react-router-dom";
 
 export const FirstMenuRedirect = () => {
 	const { hasPermission, hasAnyPermission } = usePermissions();
