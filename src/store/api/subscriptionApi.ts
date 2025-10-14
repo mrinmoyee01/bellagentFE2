@@ -449,6 +449,7 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 				url: "/subscription/checkout/resolve",
 				method: "POST",
 				body: payload,
+				skipToast: true,
 			}),
 			transformResponse: (response: ApiResponse<CheckoutResolveResponse>) => {
 				if (!response.success) throw new Error(response.message);
@@ -480,6 +481,7 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 				url: "/subscription/checkout/intent",
 				method: "POST",
 				body: payload,
+				skipToast: true,
 			}),
 			transformResponse: (response: ApiResponse<CheckoutIntentResponse>) => {
 				if (!response.success) throw new Error(response.message);
