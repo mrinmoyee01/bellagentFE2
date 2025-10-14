@@ -6,7 +6,6 @@ import AuthMiddleware from "@/middleware/AuthMiddleware.tsx";
 import PermissionMiddleware from "@/middleware/PermissionMiddleware.tsx";
 import { ProfileCompletionCheck } from "@/middleware/ProfileCompletionCheck.tsx";
 import { SubscriptionCheck } from "@/middleware/SubscriptionCheck.tsx";
-import { SmartRedirect } from "@/components/SmartRedirect.tsx";
 import { lazyLoader } from "@/hocs/lazyLoader.tsx";
 import { DashboardMainOutlet } from "@/routes/outlets/DashboardOutlets/DashboardMainOutlet.tsx";
 import { UnifiedDashboardOutlet } from "@/routes/outlets/UnifiedDashboardOutlet.tsx";
@@ -30,6 +29,7 @@ import AiAgentTemplate1ConversationListPage from "@/pages/dashboard/Subscriber/A
 import AiAgentTemplate1ConversationDetailsPage from "@/pages/dashboard/Subscriber/AiAgents/AiAgentTemplate1ConversationDetailsPage";
 import { AgentCreationLimitGuard } from "@/middleware/AgentCreationLimitGuard";
 import UnifiedDashboardLayout from "@/components/layouts/DashboardLayout/UnifiedDashboardLayout";
+import { FirstMenuRedirect } from "@/components/FirstMenuRedirect";
 
 export const protectedRoutes: RouteObject[] = [
 	{
@@ -45,7 +45,11 @@ export const protectedRoutes: RouteObject[] = [
 		children: [
 			{
 				index: true,
-				element: <SmartRedirect />,
+				element: (
+					<PermissionMiddleware>
+						<FirstMenuRedirect />
+					</PermissionMiddleware>
+				),
 			},
 			{
 				path: "onboarding-plans",

@@ -34,7 +34,7 @@ const RootRedirect = () => {
 		return <SmartRedirect />;
 	}
 
-	// Not authenticated: login এ পাঠাই (intent/query params preserve)
+	// Not authenticated: send to login (intent/query params preserve)
 	const plan = searchParams.get("plan");
 	const authUrl = plan ? `${pagePaths.auth.login}?plan=${encodeURIComponent(plan)}` : pagePaths.auth.login;
 	return <Navigate to={authUrl} replace />;

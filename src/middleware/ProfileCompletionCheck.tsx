@@ -14,17 +14,15 @@ export const ProfileCompletionCheck = ({ children }: { children: ReactNode }) =>
 	const location = useLocation();
 	const [searchParams] = useSearchParams();
 
-	const role = user?.roleWithPermission?.slug;
-
 	// Profile completeness (strict) – rely on /api/auth/me transform
+	const isSubscriber = user?.roleWithPermission?.slug === USER_ROLES.SUBSCRIBER;
 	const prof = user?.profile;
 	const isProfileComplete =
-		Boolean(prof?.aiTaskId) &&
-		Boolean(prof?.industryId) &&
+		Boolean(user?.isQuestionnairesCompleted) &&
 		Boolean(prof?.jobCategoryId) &&
-		Boolean(prof?.jobRoleId);
-
-	const isSubscriber = role === USER_ROLES.SUBSCRIBER;
+		Boolean(prof?.industryId) &&
+		Boolean(prof?.jobRoleId) &&
+		Boolean(prof?.aiTaskId);
 
 	// We need subscription info so we don't push non-subscribers to /complete-profile
 	const { data: subData, isLoading: isSubLoading } = useGetCurrentSubscriptionQuery(undefined, {

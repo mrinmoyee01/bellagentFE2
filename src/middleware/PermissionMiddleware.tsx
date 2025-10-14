@@ -53,13 +53,13 @@ const PermissionMiddleware = ({
 
 	if (!hasAccess) {
 		// Compute first allowed route from unifiedMenuList
-		const pickFirstAllowedPath = (): string => {
+		const pickFirstAllowedPath = () => {
 			for (const item of unifiedMenuList) {
 				if (item.permission && hasPermission(item.permission)) return item.to;
 				if (item.permissions && hasAnyPermission(item.permissions)) return item.to;
 				if (!item.permission && !item.permissions) return item.to;
 			}
-			return "/dashboard";
+			return "/dashboard/ai-agents";
 		};
 		const target = redirectPath || pickFirstAllowedPath();
 		const qs = searchParams.toString();

@@ -108,8 +108,17 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 		return <PageLoader />;
 	}
 
-	// Guard: enforce subscription requirement for subscriber role
+	/* const sub = subscriptionData?.subscription;
+	const now = Date.now();
+	const windowEnd = sub?.window?.end ? new Date(sub.window.end).getTime() : 0;
+	// Treat as active only if still within window and not cancelled
+	const hasActive =
+		Boolean(sub?.id) &&
+		windowEnd > now &&
+		sub?.status !== "canceled"; */
+
 	const hasActive = Boolean(subscriptionData?.subscription?.id);
+
 	const allowList = new Set<string>(["/billing/success", "/billing/cancel", "/onboarding-plans"]);
 	const currentPath = pathname;
 	const isAllowed = [...allowList].some((p) => currentPath.startsWith(p));
@@ -126,13 +135,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 
 		// If user has active subscription but is on onboarding, send them to dashboard/complete-profile
 		if (hasActive && currentPath.startsWith("/onboarding-plans")) {
-			const prof = user?.profile;
-			const isProfileComplete =
-				Boolean(prof?.aiTaskId) &&
-				Boolean(prof?.industryId) &&
-				Boolean(prof?.jobCategoryId) &&
-				Boolean(prof?.jobRoleId);
-
+			const isProfileComplete = Boolean(user?.isQuestionnairesCompleted);
 			return <Navigate to={isProfileComplete ? "/dashboard" : "/complete-profile"} replace />;
 		}
 	}
