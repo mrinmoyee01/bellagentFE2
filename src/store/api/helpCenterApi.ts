@@ -38,7 +38,7 @@ export const helpCenterApi = apiSlice.injectEndpoints({
 				url: API_HELP_CENTER_PATHS.CREATE.path,
 				method: API_HELP_CENTER_PATHS.CREATE.method,
 				body,
-				skipToast: true,
+				skipSuccessToast: true,
 			}),
 			transformResponse: (res: ApiResponse<iHelp>) => {
 				if (!res.success) throw new Error(res.message);

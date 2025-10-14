@@ -435,7 +435,7 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 				url: "/subscription/checkout/addon",
 				method: "POST",
 				body: payload,
-				skipToast: true,
+				skipSuccessToast: true,
 			}),
 			transformResponse: (response: ApiResponse<CheckoutAddonResponse>) => {
 				if (!response.success) throw new Error(response.message);
@@ -449,7 +449,7 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 				url: "/subscription/checkout/resolve",
 				method: "POST",
 				body: payload,
-				skipToast: true,
+				skipSuccessToast: true,
 			}),
 			transformResponse: (response: ApiResponse<CheckoutResolveResponse>) => {
 				if (!response.success) throw new Error(response.message);
@@ -481,7 +481,7 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 				url: "/subscription/checkout/intent",
 				method: "POST",
 				body: payload,
-				skipToast: true,
+				skipSuccessToast: true,
 			}),
 			transformResponse: (response: ApiResponse<CheckoutIntentResponse>) => {
 				if (!response.success) throw new Error(response.message);
@@ -675,7 +675,7 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 				url: "/subscriber/addons/cancel",
 				method: "POST",
 				body: payload,
-				skipToast: true,
+				skipSuccessToast: true,
 			}),
 			transformResponse: (res: ApiResponse<CancelAddonsResponse>) => {
 				if (!res.success) throw new Error(res.message);
@@ -689,7 +689,7 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 			query: (draftId) => ({
 				url: `/subscription/subscriber/plan/upcoming-event/${draftId}`,
 				method: "DELETE",
-				skipToast: true, // we'll handle toast in the component
+				skipSuccessToast: true,
 			}),
 			transformResponse: (res: ApiResponse<CancelUpcomingEventResponse>) => {
 				if (!res.success) throw new Error(res.message);

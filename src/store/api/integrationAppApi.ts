@@ -15,7 +15,7 @@ export const integrationAppApi = apiSlice.injectEndpoints({
 				url: API_INTEGRATION_APP_PATHS.GENERATE_CUSTOMER_TOKEN.path,
 				method: API_INTEGRATION_APP_PATHS.GENERATE_CUSTOMER_TOKEN.method,
 				body,
-				skipToast: true,
+				skipSuccessToast: true,
 			}),
 			transformResponse: (res: ApiResponse<{ token: string }>) => {
 				if (!res.success) throw new Error(res.message);
@@ -28,7 +28,7 @@ export const integrationAppApi = apiSlice.injectEndpoints({
 				url: API_INTEGRATION_APP_PATHS.CRM_SYNC_CALLBACK.path,
 				method: API_INTEGRATION_APP_PATHS.CRM_SYNC_CALLBACK.method,
 				body,
-				skipToast: true,
+				skipSuccessToast: true,
 				timeout: 300000,
 			}),
 			transformResponse: (res: ApiResponse<any>) => {
@@ -41,7 +41,7 @@ export const integrationAppApi = apiSlice.injectEndpoints({
 				url: "/integration-app/initiate-crm-sync",
 				method: "POST",
 				body,
-				skipToast: true,
+				skipSuccessToast: true,
 			}),
 			transformResponse: (res: ApiResponse<{ job_id: string }>) => {
 				if (!res.success) throw new Error(res.message);
@@ -54,7 +54,7 @@ export const integrationAppApi = apiSlice.injectEndpoints({
 			query: (jobId) => ({
 				url: `/integration-app/crm-sync-result/${jobId}`,
 				method: "GET",
-				skipToast: true,
+				skipSuccessToast: true,
 			}),
 		}),
 	}),
