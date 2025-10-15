@@ -203,41 +203,25 @@ export default function ChangePasswordModal({ open, onClose }: ChangePasswordMod
 			maxWidth="sm"
 			fullWidth
 			PaperProps={{
-				sx: paperSx,
+				sx: {
+					width: "100%",
+					maxWidth: "600px",
+					borderRadius: "10px",
+				},
 			}}
 		>
-			<DialogTitle
-				id="change-password-title"
-				sx={{
-					display: "flex",
-					alignItems: "center",
-					justifyContent: "space-between",
-					gap: 2,
-					px: { xs: 2, sm: 3 },
-					py: { xs: 1.5, sm: 2 },
-					borderBottom: 1,
-					borderColor: "divider",
-				}}
-			>
-				<Box display="flex" alignItems="center" gap={1}>
-					<KeyRound aria-hidden />
-					<Typography component="h2" variant="h6" noWrap>
-						Change Password
-					</Typography>
-				</Box>
-
-				<IconButton onClick={handleClose} aria-label="Close change password dialog" size="large" sx={{ ml: 1 }}>
-					<X />
-				</IconButton>
+			<DialogTitle className="flex items-center justify-between">
+				<div className="flex items-center gap-3">
+					<span>Change Password</span>
+				</div>
+				<button
+					onClick={onClose}
+					className="w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center transition-colors cursor-pointer"
+				>
+					<X className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+				</button>
 			</DialogTitle>
-
-			<DialogContent
-				dividers
-				sx={{
-					px: { xs: 2, sm: 3 },
-					py: { xs: 2, sm: 3 },
-				}}
-			>
+			<DialogContent dividers>
 				<Box
 					component="form"
 					id="change-password-form"
@@ -299,23 +283,23 @@ export default function ChangePasswordModal({ open, onClose }: ChangePasswordMod
 					borderColor: "divider",
 				}}
 			>
-				<Button
+				<button
 					onClick={handleClose}
 					disabled={isBusy}
-					variant="outlined"
-					size="medium"
-					sx={{ textTransform: "none" }}
+					// variant="outlined"
+					// size="medium"
+					className="px-6 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer"
 				>
 					Cancel
-				</Button>
+				</button>
 
-				<Button
+				<button
 					type="submit"
 					form="change-password-form"
-					variant="contained"
-					size="medium"
+					// variant="contained"
+					// size="medium"
 					disabled={isBusy}
-					sx={{ textTransform: "none", ml: 1 }}
+					className="px-6 py-2 bg-brand-600 hover:bg-brand-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg transition-colors flex items-center gap-2 cursor-pointer"
 				>
 					{isBusy ? (
 						<Box display="inline-flex" alignItems="center" gap={1}>
@@ -325,7 +309,7 @@ export default function ChangePasswordModal({ open, onClose }: ChangePasswordMod
 					) : (
 						"Update Password"
 					)}
-				</Button>
+				</button>
 			</DialogActions>
 		</Dialog>
 	);

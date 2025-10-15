@@ -87,7 +87,7 @@ const HelpCenterChatPage = () => {
 					</h2>
 				</div>
 			</div>
-			<div className="wh-box mt-4 h-[calc(100%-64px)] flex-1 flex flex-col">
+			<div className="wh-box mt-4 h-[calc(100vh-160px)] flex flex-col">
 				<div className="flex flex-wrap gap-3 items-start justify-between pb-2.5">
 					<h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[26px] leading-[28px] font-semibold">
 						{helpData.subject}

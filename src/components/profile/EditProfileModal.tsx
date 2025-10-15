@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Dialog, CircularProgress } from "@mui/material";
+import { Dialog, CircularProgress, DialogTitle, DialogContent } from "@mui/material";
 import { User, Edit, X, Phone } from "lucide-react";
 import { toast } from "react-toastify";
 import { useSelector } from "react-redux";
@@ -195,145 +195,150 @@ export default function EditProfileModal({ open, onClose }: EditProfileModalProp
 			maxWidth="sm"
 			fullWidth
 			PaperProps={{
-				className: "bg-white dark:bg-gray-900",
+				sx: {
+					width: "100%",
+					maxWidth: "600px",
+					borderRadius: "10px",
+				},
 			}}
 		>
-			<div className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
-				<div className="flex items-center justify-between px-6 py-4">
-					<div className="flex items-center gap-3">
-						<div className="w-10 h-10 bg-brand-100 dark:bg-brand-900/30 rounded-lg flex items-center justify-center">
-							<Edit className="w-5 h-5 text-brand-600 dark:text-brand-400" />
-						</div>
-						<h2 className="text-xl font-semibold text-gray-900 dark:text-white">Edit Profile</h2>
-					</div>
-					<button
-						onClick={onClose}
-						className="w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center transition-colors cursor-pointer"
-						type="button"
-					>
-						<X className="w-5 h-5 text-gray-500 dark:text-gray-400" />
-					</button>
+			<DialogTitle className="flex items-center justify-between">
+				<div className="flex items-center gap-3">
+					<span>Edit Profile</span>
 				</div>
-			</div>
+				<button
+					onClick={onClose}
+					className="w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center transition-colors cursor-pointer"
+				>
+					<X className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+				</button>
+			</DialogTitle>
+			<DialogContent dividers className="!p-0">
+				<form onSubmit={handleSubmit(onSubmit)}>
+					<div className="px-6 py-5 space-y-6">
+						{/* Avatar picker with preview */}
+						<div>
+							<label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+								Profile picture
+							</label>
+							<div className="flex items-center gap-4">
+								<div className="w-16 h-16 rounded-full overflow-hidden bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
+									{previewUrl ? (
+										// local preview (object URL)
+										<img
+											src={previewUrl}
+											alt="Profile picture" // meaningful alt instead of 'preview'
+											className="w-full h-full object-cover"
+										/>
+									) : user?.avatarUrl ? (
+										<img src={user.avatarUrl} alt="avatar" className="w-full h-full object-cover" />
+									) : (
+										<User className="text-gray-400" />
+									)}
+								</div>
 
-			<form onSubmit={handleSubmit(onSubmit)}>
-				<div className="px-6 py-5 space-y-6">
-					{/* Avatar picker with preview */}
-					<div>
-						<label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-							Profile picture
-						</label>
-						<div className="flex items-center gap-4">
-							<div className="w-16 h-16 rounded-full overflow-hidden bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
-								{previewUrl ? (
-									// local preview (object URL)
-									<img
-										src={previewUrl}
-										alt="Profile picture" // meaningful alt instead of 'preview'
-										className="w-full h-full object-cover"
+								<div className="flex items-center gap-3">
+									<input
+										ref={fileInputRef}
+										type="file"
+										accept="image/*"
+										onChange={onPickFile}
+										className="hidden"
 									/>
-								) : user?.avatarUrl ? (
-									<img src={user.avatarUrl} alt="avatar" className="w-full h-full object-cover" />
-								) : (
-									<User className="text-gray-400" />
-								)}
-							</div>
-
-							<div className="flex items-center gap-3">
-								<input
-									ref={fileInputRef}
-									type="file"
-									accept="image/*"
-									onChange={onPickFile}
-									className="hidden"
-								/>
-								<button
-									type="button"
-									onClick={() => fileInputRef.current?.click()}
-									disabled={isUploading || isSubmitting}
-									className="px-3 py-2 border rounded-lg text-sm hover:bg-gray-50 dark:hover:bg-gray-800 disabled:opacity-60"
-								>
-									{isUploading ? "Uploading..." : "Choose image"}
-								</button>
-
-								{previewUrl && (
 									<button
 										type="button"
-										onClick={() => {
-											if (previewUrl) {
-												try {
-													URL.revokeObjectURL(previewUrl);
-												} catch {
-													/* ignore */
-												}
-											}
-											setPreviewUrl("");
-											setSelectedFile(null);
-											// restore avatarUrl form field to existing user avatar (if any)
-											setValue("avatarUrl", user?.avatarUrl ?? "");
-										}}
-										className="px-3 py-2 border rounded-lg text-sm hover:bg-gray-50 dark:hover:bg-gray-800"
+										onClick={() => fileInputRef.current?.click()}
+										disabled={isUploading || isSubmitting}
+										className="px-3 py-2 border rounded-lg text-sm hover:bg-gray-50 dark:hover:bg-gray-800 disabled:opacity-60 cursor-pointer"
 									>
-										Remove
+										{isUploading ? "Uploading..." : "Choose image"}
 									</button>
-								)}
+
+									{previewUrl && (
+										<button
+											type="button"
+											onClick={() => {
+												if (previewUrl) {
+													try {
+														URL.revokeObjectURL(previewUrl);
+													} catch {
+														/* ignore */
+													}
+												}
+												setPreviewUrl("");
+												setSelectedFile(null);
+												// restore avatarUrl form field to existing user avatar (if any)
+												setValue("avatarUrl", user?.avatarUrl ?? "");
+											}}
+											className="px-3 py-2 border rounded-lg text-sm hover:bg-gray-50 dark:hover:bg-gray-800"
+										>
+											Remove
+										</button>
+									)}
+								</div>
 							</div>
+							<p className="mt-2 text-xs text-gray-500 dark:text-gray-300">
+								Max {MAX_SIZE_MB}MB — jpg, jpeg, png, webp, gif
+							</p>
 						</div>
-						<p className="mt-2 text-xs text-gray-500">Max {MAX_SIZE_MB}MB — jpg, jpeg, png, webp, gif</p>
-					</div>
 
-					{/* Full name */}
-					<div>
-						<label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-							Full name
-						</label>
-						<input
-							type="text"
-							placeholder="Your full name"
-							{...register("fullName")}
-							className={`w-full px-3 py-2 border rounded-lg bg-white dark:bg-gray-800 outline-none ${
-								errors.fullName ? "border-red-500" : "border-gray-300 dark:border-gray-600"
-							}`}
-						/>
-						{errors.fullName && <p className="text-red-500 text-xs mt-1">{errors.fullName.message}</p>}
-					</div>
-
-					{/* Phone */}
-					<div>
-						<label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Phone</label>
-						<div className="relative">
+						{/* Full name */}
+						<div>
+							<label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+								Full name
+							</label>
 							<input
-								type="tel"
-								placeholder="+91XXXXXXXXXX"
-								{...register("phone")}
-								className={`w-full pl-10 pr-3 py-2 border rounded-lg bg-white dark:bg-gray-800 outline-none ${
-									errors.phone ? "border-red-500" : "border-gray-300 dark:border-gray-600"
+								type="text"
+								placeholder="Your full name"
+								{...register("fullName")}
+								className={`w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+									errors.fullName ? "border-red-500" : "border-gray-300 dark:border-gray-600"
 								}`}
 							/>
-							<Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+							{errors.fullName && <p className="text-red-500 text-xs mt-1">{errors.fullName.message}</p>}
 						</div>
-						{errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone.message}</p>}
-					</div>
-				</div>
 
-				<div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 dark:border-gray-700">
-					<button
-						type="button"
-						onClick={onClose}
-						className="px-6 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-					>
-						Cancel
-					</button>
-					<button
-						type="submit"
-						disabled={isSubmitting || isUpdatingProfile || isUploading}
-						className="px-6 py-2 bg-brand-600 hover:bg-brand-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg transition-colors flex items-center gap-2"
-					>
-						{(isSubmitting || isUpdatingProfile) && <CircularProgress size={16} className="text-white" />}
-						{isSubmitting || isUpdatingProfile ? "Saving..." : "Save changes"}
-					</button>
-				</div>
-			</form>
+						{/* Phone */}
+						<div>
+							<label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+								Phone
+							</label>
+							<div className="relative">
+								<input
+									type="tel"
+									placeholder="+91XXXXXXXXXX"
+									{...register("phone")}
+									className={`w-full h-11 pl-9 pr-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+										errors.phone ? "border-red-500" : "border-gray-300 dark:border-gray-600"
+									}`}
+								/>
+								<Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+							</div>
+							{errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone.message}</p>}
+						</div>
+					</div>
+
+					<div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 dark:border-gray-700">
+						<button
+							type="button"
+							onClick={onClose}
+							className="px-6 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer"
+						>
+							Cancel
+						</button>
+						<button
+							type="submit"
+							disabled={isSubmitting || isUpdatingProfile || isUploading}
+							className="px-6 py-2 bg-brand-600 hover:bg-brand-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg transition-colors flex items-center gap-2 cursor-pointer"
+						>
+							{(isSubmitting || isUpdatingProfile) && (
+								<CircularProgress size={16} className="text-white" />
+							)}
+							{isSubmitting || isUpdatingProfile ? "Saving..." : "Save changes"}
+						</button>
+					</div>
+				</form>
+			</DialogContent>
 		</Dialog>
 	);
 }
