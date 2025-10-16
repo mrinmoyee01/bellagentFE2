@@ -32,7 +32,7 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 				url: `/ai-api/lead-evaluation`,
 				method: "POST",
 				body,
-				skipToast: true,
+				skipSuccessToast: true,
 			}),
 			transformResponse: (res: ApiResponse<evaluateLeadOutPut>) => {
 				if (!res.success) throw new Error(res.message);
@@ -45,7 +45,7 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 			query: (agentId) => ({
 				url: `/ai-api/check-document-status?agent_id=${agentId}`,
 				method: "GET",
-				skipToast: true,
+				skipSuccessToast: true,
 			}),
 			transformResponse: (res: ApiResponse<DocumentStatusData>) => {
 				if (!res.success) throw new Error(res.message);

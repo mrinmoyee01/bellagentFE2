@@ -28,12 +28,11 @@ import {
 import { PERMISSION_SLUGS, usePermissions } from "@/hooks/usePermissions";
 import { PermissionGate } from "@/components/auth/PermissionGate";
 
-// ✅ union type: create case-এ name বাধ্যতামূলক, update case-এ ঐচ্ছিক
 // ✅ Use a wider param type matching the modal's onSave
 type RoleSaveArg = {
 	id?: number;
-	name?: string; // optional (create/update উভয় কেসেই)
-	description?: string; // optional (immutable update এ বাদ দেব)
+	name?: string; // optional (create/update)
+	description?: string; // optional (immutable update)
 	permission_ids: string[]; // required
 };
 
@@ -52,7 +51,14 @@ const SubscriberRolesPage = () => {
 	const [deleteRole, { isLoading: isDeleting }] = useDeleteRoleMutation();
 
 	// Hide specific permissions from the Role Management UI (Subscriber side)
-	const HIDDEN_PERMISSION_SLUGS = new Set<string>(["manage-subscription-plans", "view-subscription-plans"]);
+	const HIDDEN_PERMISSION_SLUGS = new Set<string>([
+		"manage-subscription-plans",
+		"view-subscription-plans",
+		"view-credits",
+		"manage-credits",
+		"view-subscriber-settings",
+		"manage-subscriber-settings",
+	]);
 	const filteredPermissions = permissions.filter((p) => !HIDDEN_PERMISSION_SLUGS.has(p.slug));
 
 	// subscriber-roles permissions (same shape as admin roles)
@@ -158,7 +164,7 @@ const SubscriberRolesPage = () => {
 			{/* Header */}
 			<div className="flex items-center justify-between">
 				<div>
-					<h1 className="text-2xl font-semibold text-foreground tracking-tight">Subscriber Roles</h1>
+					<h1 className="text-2xl font-semibold text-foreground tracking-tight">Roles</h1>
 					<p className="text-sm text-muted-foreground">
 						Create and manage workspace roles &amp; permissions.
 					</p>

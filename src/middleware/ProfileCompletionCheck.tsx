@@ -1,41 +1,37 @@
-import { type ReactNode, useMemo } from "react";
+import { type ReactNode } from "react";
 import { useSelector } from "react-redux";
 import { useLocation, Navigate, useSearchParams } from "react-router-dom";
 
-import { useGetMeQuery } from "@/store/api/authApi";
 import { useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";
 import { USER_ROLES } from "@/helpers/constants";
 import type { RootState } from "@/store/store";
 import PageLoader from "@/components/PageLoader";
 
 export const ProfileCompletionCheck = ({ children }: { children: ReactNode }) => {
-	const { data: meData, isLoading: isMeLoading } = useGetMeQuery();
-	const userFromStore = useSelector((state: RootState) => state.auth.user);
+	const user = useSelector((state: RootState) => state.auth.user);
+	const sliceToken = useSelector((state: RootState) => state.auth.token);
+
 	const location = useLocation();
 	const [searchParams] = useSearchParams();
 
-	// Normalize user object from /api/auth/me single source of truth
-	const meUser: any = useMemo(() => (meData as any)?.data ?? (meData as any) ?? null, [meData]);
-	const role = (meUser?.role ?? userFromStore?.roleWithPermission?.slug) as string | undefined;
-
 	// Profile completeness (strict) – rely on /api/auth/me transform
-	const prof = meUser?.profile;
+	const isSubscriber = user?.roleWithPermission?.slug === USER_ROLES.SUBSCRIBER;
+	const prof = user?.profile;
 	const isProfileComplete =
-		Boolean(prof?.aiTaskId) &&
-		Boolean(prof?.industryId) &&
+		Boolean(user?.isQuestionnairesCompleted) &&
 		Boolean(prof?.jobCategoryId) &&
-		Boolean(prof?.jobRoleId);
-
-	const isSubscriber = role === USER_ROLES.SUBSCRIBER;
+		Boolean(prof?.industryId) &&
+		Boolean(prof?.jobRoleId) &&
+		Boolean(prof?.aiTaskId);
 
 	// We need subscription info so we don't push non-subscribers to /complete-profile
 	const { data: subData, isLoading: isSubLoading } = useGetCurrentSubscriptionQuery(undefined, {
-		skip: !isSubscriber,
+		skip: !isSubscriber || !sliceToken,
 	});
 	const hasActiveSubscription = Boolean(subData?.subscription?.id);
 
 	// While user/subscription are loading, avoid any redirects (prevents flicker/loops)
-	if (isMeLoading || (isSubscriber && isSubLoading)) {
+	if (isSubscriber && isSubLoading) {
 		return <PageLoader />;
 	}
 

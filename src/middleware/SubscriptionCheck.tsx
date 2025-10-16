@@ -5,7 +5,6 @@ import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 
 import type { RootState } from "@/store/store";
 import { useCheckoutResolveMutation, useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";
-import { useGetMeQuery } from "@/store/api/authApi";
 import { USER_ROLES } from "@/helpers/constants";
 import PageLoader from "@/components/PageLoader";
 import { getStoredIntentId, clearStoredIntentParams } from "@/utils/intentIdStorage";
@@ -15,18 +14,16 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 	// -----------------------
 	// Hooks — MUST be top-level
 	// -----------------------
-	const { data: meData, isLoading: isMeLoading, isError: isMeError } = useGetMeQuery();
 	const user = useSelector((state: RootState) => state.auth.user);
+	const sliceToken = useSelector((state: RootState) => state.auth.token);
 	const location = useLocation();
 	const [searchParams] = useSearchParams();
 	const [checkoutResolve] = useCheckoutResolveMutation();
 	const [hasCalledCheckout, setHasCalledCheckout] = useState(false);
 
-	// Derive role slug from me endpoint first, fallback to store
-	const roleSlug = meData?.data?.roleWithPermission?.slug ?? user?.roleWithPermission?.slug;
+	const roleSlug = user?.roleWithPermission?.slug;
 
-	// Only call subscription query for subscribers after me loads successfully
-	const shouldFetchSubscription = !isMeLoading && !isMeError && roleSlug === USER_ROLES.SUBSCRIBER;
+	const shouldFetchSubscription = roleSlug === USER_ROLES.SUBSCRIBER || !sliceToken;
 
 	const {
 		data: subscriptionData,
@@ -82,7 +79,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 		};
 
 		// Only call handler when we have needed data and the user should be fetched
-		if (!isSubscriptionLoading && !isSubscriptionError && shouldFetchSubscription && meData && !isOnBillingPage) {
+		if (!isSubscriptionLoading && !isSubscriptionError && shouldFetchSubscription && !isOnBillingPage) {
 			handleSubscriptionCheck();
 		}
 		// Intentionally include dependencies that affect when we should run
@@ -91,7 +88,6 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 		isSubscriptionLoading,
 		isSubscriptionError,
 		shouldFetchSubscription,
-		meData,
 		searchParams,
 		checkoutResolve,
 		hasCalledCheckout,
@@ -102,13 +98,8 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 	// Conditional UI / early returns (AFTER all hooks)
 	// -----------------------
 
-	// While me is loading — show loader
-	if (isMeLoading) {
-		return <PageLoader />;
-	}
-
 	// If NOT a subscriber, skip subscription logic and render children
-	if (!isMeError && roleSlug !== USER_ROLES.SUBSCRIBER) {
+	if (roleSlug !== USER_ROLES.SUBSCRIBER) {
 		return <>{children}</>;
 	}
 
@@ -117,8 +108,17 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 		return <PageLoader />;
 	}
 
-	// Guard: enforce subscription requirement for subscriber role
+	/* const sub = subscriptionData?.subscription;
+	const now = Date.now();
+	const windowEnd = sub?.window?.end ? new Date(sub.window.end).getTime() : 0;
+	// Treat as active only if still within window and not cancelled
+	const hasActive =
+		Boolean(sub?.id) &&
+		windowEnd > now &&
+		sub?.status !== "canceled"; */
+
 	const hasActive = Boolean(subscriptionData?.subscription?.id);
+
 	const allowList = new Set<string>(["/billing/success", "/billing/cancel", "/onboarding-plans"]);
 	const currentPath = pathname;
 	const isAllowed = [...allowList].some((p) => currentPath.startsWith(p));
@@ -135,13 +135,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 
 		// If user has active subscription but is on onboarding, send them to dashboard/complete-profile
 		if (hasActive && currentPath.startsWith("/onboarding-plans")) {
-			const prof = (meData as any)?.data?.profile;
-			const isProfileComplete =
-				Boolean(prof?.aiTaskId) &&
-				Boolean(prof?.industryId) &&
-				Boolean(prof?.jobCategoryId) &&
-				Boolean(prof?.jobRoleId);
-
+			const isProfileComplete = Boolean(user?.isQuestionnairesCompleted);
 			return <Navigate to={isProfileComplete ? "/dashboard" : "/complete-profile"} replace />;
 		}
 	}

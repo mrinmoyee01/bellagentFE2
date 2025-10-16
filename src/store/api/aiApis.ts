@@ -50,7 +50,7 @@ export const masterDataApi = apiSlice.injectEndpoints({
 				url: "/ai-api/extract-companies",
 				method: "POST",
 				body: { link, type, prompt },
-				skipToast: true,
+				skipSuccessToast: true,
 			}),
 			transformResponse: (res: ApiResponse<ExtractCompaniesResponse>) => {
 				if (!res.success) throw new Error(res.message);
@@ -62,7 +62,7 @@ export const masterDataApi = apiSlice.injectEndpoints({
 			query: (id) => ({
 				url: `/ai-api/extract-companies/status?task_id=${id}`,
 				method: "GET",
-				skipToast: true,
+				skipSuccessToast: true,
 			}),
 			transformResponse: (res: ApiResponse<any>) => {
 				if (!res.success) throw new Error(res.message);
@@ -76,7 +76,7 @@ export const masterDataApi = apiSlice.injectEndpoints({
 				url: "/ai-api/update-prompt",
 				method: "POST",
 				body,
-				skipToast: true,
+				skipSuccessToast: true,
 			}),
 			transformResponse: (res: ApiResponse<UpdatePromptResponse>) => {
 				if (!res.success) throw new Error(res.message);

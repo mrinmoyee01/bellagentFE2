@@ -961,10 +961,10 @@ html.light {
 	@apply flex flex-wrap items-end ml-auto gap-3;
 }
 .table-head-filter {
-	@apply flex flex-wrap flex-1 items-start -m-1.5;
+	@apply flex flex-wrap flex-1 items-start -m-2.5;
 }
 .table-head-filter .box {
-	@apply inline-flex flex-col max-w-[200px] p-1.5;
+	@apply inline-flex flex-col max-w-[200px] p-2.5;
 }
 
 @keyframes spin {

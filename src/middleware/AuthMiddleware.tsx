@@ -5,6 +5,7 @@ import { jwtDecode } from "jwt-decode";
 
 import type { RootState } from "@/store/store";
 import { pagePaths } from "@/configs/pagePaths.ts";
+import { useGetMeQuery } from "@/store/api/authApi";
 
 interface AuthMiddlewareProps {
 	requireAuth?: boolean;
@@ -38,45 +39,33 @@ const isTokenActive = (value?: string | null) => {
 };
 
 const AuthMiddleware = ({ requireAuth = false, redirectPath, children }: AuthMiddlewareProps) => {
+	useGetMeQuery();
 	const location = useLocation();
 	const user = useSelector((state: RootState) => state.auth.user);
-	const token = useSelector((state: RootState) => state.auth.token);
+	const sliceToken = useSelector((state: RootState) => state.auth.token);
 	const isAuthenticatedFromSlice = useSelector((state: RootState) => state.auth.isAuthenticated);
 
-	const isTokenValid = useMemo(() => isTokenActive(token), [token]);
-	const hasReduxAuth = Boolean(isAuthenticatedFromSlice && user && token);
-	const hasPersistedSession = useMemo(() => {
-		if (typeof window === "undefined") return false;
-		const storedToken = window.localStorage.getItem("bellagent_token");
-		const storedUser = window.localStorage.getItem("bellagent_user");
-		if (!storedToken || !storedUser || storedUser === "null") {
-			return false;
-		}
-		return isTokenActive(storedToken);
-	}, [token, user, isAuthenticatedFromSlice]);
-	const shouldRedirectAuthenticatedUser =
-		!requireAuth && ((hasReduxAuth && isTokenValid) || (!hasReduxAuth && hasPersistedSession));
+	// LocalStorage fallback eliminates flicker on hard refresh/direct URL
+	const effectiveToken = sliceToken || localStorage.getItem("bellagent_token") || "";
+	const isTokenValid = useMemo(() => isTokenActive(effectiveToken), [effectiveToken]);
+	const hasReduxAuth = Boolean(isAuthenticatedFromSlice && user && sliceToken);
 
-	// Handle invalid/expired tokens - temporarily disabled to prevent loops
-	// if (!isTokenValid && token) {
-	//     performLogout(dispatch);
-	//     return <Navigate to={pagePaths.auth.login} replace />;
-	// }
+	/**
+	 * BLOCK AUTH PAGES WHEN LOGGED IN:
+	 * - If route is public (requireAuth === false) AND we have a valid token (even if Redux hasn't hydrated user yet),
+	 *   immediately redirect to dashboard (or provided redirectPath). This prevents ever seeing /auth/* when logged in.
+	 */
+	const shouldRedirectAuthenticatedUser = !requireAuth && isTokenValid && hasReduxAuth;
 
-	// Public route: redirect authenticated users
 	if (shouldRedirectAuthenticatedUser) {
-		// Preserve query parameters when redirecting from auth routes
 		const searchParams = new URLSearchParams(location.search);
 		const queryString = searchParams.toString();
 		const targetPath = redirectPath || pagePaths.dashboard.root;
 		const redirectTo = queryString ? `${targetPath}?${queryString}` : targetPath;
-
 		return <Navigate to={redirectTo} replace />;
 	}
 
-	// Protected route: Let dashboard outlet handle authentication
-	// Don't redirect here, let UnifiedDashboardOutlet call /me API first
-
+	// For protected routes (requireAuth === true), leave enforcement to downstream guards/outlets
 	return <>{children || <Outlet />}</>;
 };
 

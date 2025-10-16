@@ -6,7 +6,6 @@ import AuthMiddleware from "@/middleware/AuthMiddleware.tsx";
 import PermissionMiddleware from "@/middleware/PermissionMiddleware.tsx";
 import { ProfileCompletionCheck } from "@/middleware/ProfileCompletionCheck.tsx";
 import { SubscriptionCheck } from "@/middleware/SubscriptionCheck.tsx";
-import { SmartRedirect } from "@/components/SmartRedirect.tsx";
 import { lazyLoader } from "@/hocs/lazyLoader.tsx";
 import { DashboardMainOutlet } from "@/routes/outlets/DashboardOutlets/DashboardMainOutlet.tsx";
 import { UnifiedDashboardOutlet } from "@/routes/outlets/UnifiedDashboardOutlet.tsx";
@@ -30,6 +29,7 @@ import AiAgentTemplate1ConversationListPage from "@/pages/dashboard/Subscriber/A
 import AiAgentTemplate1ConversationDetailsPage from "@/pages/dashboard/Subscriber/AiAgents/AiAgentTemplate1ConversationDetailsPage";
 import { AgentCreationLimitGuard } from "@/middleware/AgentCreationLimitGuard";
 import UnifiedDashboardLayout from "@/components/layouts/DashboardLayout/UnifiedDashboardLayout";
+import { FirstMenuRedirect } from "@/components/FirstMenuRedirect";
 
 export const protectedRoutes: RouteObject[] = [
 	{
@@ -45,17 +45,12 @@ export const protectedRoutes: RouteObject[] = [
 		children: [
 			{
 				index: true,
-				element: <SmartRedirect />,
+				element: (
+					<PermissionMiddleware>
+						<FirstMenuRedirect />
+					</PermissionMiddleware>
+				),
 			},
-			// Top-level complete-profile route (no layout conflicts) - Only for subscribers
-			// {
-			// 	path: "complete-profile",
-			// 	element: (
-			// 		<SubscriberOnlyGuard>
-			// 			<CompleteProfileWizard />
-			// 		</SubscriberOnlyGuard>
-			// 	),
-			// },
 			{
 				path: "onboarding-plans",
 				element: (
@@ -336,24 +331,6 @@ export const protectedRoutes: RouteObject[] = [
 											</PermissionMiddleware>
 										),
 									},
-									/* {
-										path: "persona/:id",
-										element: (
-											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
-												{lazyLoader(
-													() =>
-														import(
-															"@/pages/dashboard/Subscriber/AiAgents/AddAiAgentPersonaPage"
-														),
-													(Comp: React.ComponentType<any>) =>
-														withPageMeta(
-															Comp,
-															PROTECTED_PAGE_META.DASHBOARD
-														) as unknown as (props: unknown) => JSX.Element
-												)}
-											</PermissionMiddleware>
-										),
-									}, */
 									{
 										path: "workflow-1/:id",
 										element: (
@@ -424,24 +401,6 @@ export const protectedRoutes: RouteObject[] = [
 											</PermissionMiddleware>
 										),
 									},
-									/* {
-										path: "persona/:id",
-										element: (
-											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
-												{lazyLoader(
-													() =>
-														import(
-															"@/pages/dashboard/Subscriber/AiAgents/AddAiAgentPersonaPage"
-														),
-													(Comp: React.ComponentType<any>) =>
-														withPageMeta(
-															Comp,
-															PROTECTED_PAGE_META.DASHBOARD
-														) as unknown as (props: unknown) => JSX.Element
-												)}
-											</PermissionMiddleware>
-										),
-									}, */
 									{
 										path: "workflow-1/:id",
 										element: (
@@ -678,7 +637,12 @@ export const protectedRoutes: RouteObject[] = [
 					{
 						path: "agent-performance",
 						element: (
-							<PermissionMiddleware permissions={[PERMISSION_SLUGS.AGENT_PERFORMANCE_SUBSCRIBER.VIEW]}>
+							<PermissionMiddleware
+								permissions={[
+									PERMISSION_SLUGS.AGENT_PERFORMANCE_SUBSCRIBER.VIEW,
+									PERMISSION_SLUGS.AI_AGENTS.VIEW,
+								]}
+							>
 								{lazyLoader(
 									() => import("@/pages/dashboard/Subscriber/AgentPerformancePage"),
 									(Comp: React.ComponentType<any>) =>
@@ -770,23 +734,12 @@ export const protectedRoutes: RouteObject[] = [
 					// Settings - can be for both admin and subscriber
 					{
 						path: "settings",
-						element: (
-							<PermissionMiddleware
-								permissions={[
-									PERMISSION_SLUGS.SETTINGS.VIEW,
-									PERMISSION_SLUGS.SETTINGS.MANAGE,
-									PERMISSION_SLUGS.SUBSCRIBER_SETTINGS.VIEW,
-									PERMISSION_SLUGS.SUBSCRIBER_SETTINGS.MANAGE,
-								]}
-							>
-								{lazyLoader(
-									() => import("@/pages/dashboard/UnifiedSettingsPage"),
-									(Comp: React.ComponentType<any>) =>
-										withPageMeta(Comp, PROTECTED_PAGE_META.SETTINGS) as unknown as (
-											props: unknown
-										) => JSX.Element
-								)}
-							</PermissionMiddleware>
+						element: lazyLoader(
+							() => import("@/pages/dashboard/UnifiedSettingsPage"),
+							(Comp: React.ComponentType<any>) =>
+								withPageMeta(Comp, PROTECTED_PAGE_META.SETTINGS) as unknown as (
+									props: unknown
+								) => JSX.Element
 						),
 					},
 					// Profile - requires view-profile permission

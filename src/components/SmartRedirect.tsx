@@ -3,38 +3,38 @@ import { Navigate, useSearchParams } from "react-router-dom";
 
 import { useGetMeQuery } from "@/store/api/authApi";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
-import { PERMISSION_SLUGS, usePermissions } from "@/hooks/usePermissions";
-import { pagePaths } from "@/configs/pagePaths";
+import { usePermissions } from "@/hooks/usePermissions";
+import unifiedMenuList from "@/configs/menuConfig";
 
-// ✅ New: SmartRedirect no longer decides profile/subscription.
-// Those are enforced only by SubscriptionCheck (outer) and ProfileCompletionCheck (inner).
 export const SmartRedirect: React.FC = () => {
 	const [searchParams] = useSearchParams();
-	const { hasPermission } = usePermissions();
+	const { hasPermission, hasAnyPermission } = usePermissions();
 
 	const { data: response, isLoading, error } = useGetMeQuery();
+	const token = typeof window !== "undefined" ? localStorage.getItem("bellagent_token") : null;
 	if (isLoading) return <SectionLazyLoader />;
-	if (error || !response || !response.success) return <Navigate to="/auth/login" replace />;
+	// Do NOT kick to /auth/login if we already have a token – wait for hydration/API.
+	if (error || !response || !response.success) {
+		if (!token) return <Navigate to="/auth/login" replace />;
+		return <SectionLazyLoader />;
+	}
 
+	// Pick the first allowed menu item based on permissions
+	const pickFirstAllowedPath = (): string => {
+		for (const item of unifiedMenuList) {
+			// Support both `permission` (single) and `permissions` (array)
+			if (item.permission && hasPermission(item.permission)) return item.to;
+			if (item.permissions && hasAnyPermission(item.permissions)) return item.to;
+			if (!item.permission && !item.permissions) return item.to; // public item (if any)
+		}
+
+		// Absolute fallback – but still avoid index:
+		return "/dashboard/ai-agents";
+	};
+
+	const target = pickFirstAllowedPath();
 	const currentParams = searchParams.toString();
-	const targets: string[] = [];
-	if (hasPermission(PERMISSION_SLUGS.DASHBOARD.VIEW_SUBSCRIBER)) targets.push(pagePaths.dashboard.root);
-	if (hasPermission(PERMISSION_SLUGS.DASHBOARD.VIEW_ADMIN)) targets.push(pagePaths.dashboard.root);
-	if (hasPermission(PERMISSION_SLUGS.AI_AGENTS.VIEW) || hasPermission(PERMISSION_SLUGS.AI_AGENTS.MANAGE))
-		targets.push(pagePaths.aiAgent.list);
-	if (
-		hasPermission(PERMISSION_SLUGS.HELP_CENTER_SUBSCRIBER.VIEW) ||
-		hasPermission(PERMISSION_SLUGS.HELP_CENTER_SUBSCRIBER.MANAGE)
-	)
-		targets.push("/dashboard/help-center");
-	if (
-		hasPermission(PERMISSION_SLUGS.SETTINGS.VIEW) ||
-		hasPermission(PERMISSION_SLUGS.SETTINGS.MANAGE) ||
-		hasPermission(PERMISSION_SLUGS.SUBSCRIBER_SETTINGS.VIEW) ||
-		hasPermission(PERMISSION_SLUGS.SUBSCRIBER_SETTINGS.MANAGE)
-	)
-		targets.push("/dashboard/settings");
+	const to = currentParams ? `${target}?${currentParams}` : target;
 
-	const target = targets?.[0] || "/dashboard";
-	return <Navigate to={currentParams ? `${target}?${currentParams}` : target} replace />;
+	return <Navigate to={to} replace />;
 };

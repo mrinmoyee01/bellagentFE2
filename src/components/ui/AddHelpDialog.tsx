@@ -46,7 +46,9 @@ const AddHelpDialog = ({ open, onClose, onSubmit, submitting }: AddHelpDialogPro
 			<DialogContent>
 				<form onSubmit={handleSubmit(handleFormSubmit)} noValidate>
 					<div className="flex flex-col w-full px-4 pt-2 pb-3 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 mb-4">
-						<span className="text-gray-600 text-[14px] leading-[20px] mb-4">TO: support@bellagent.ai</span>
+						<span className="text-gray-600 dark:text-gray-100 text-[14px] leading-[20px] mb-4">
+							TO: support@bellagent.ai
+						</span>
 						<div className="flex items-center">
 							<div className="relative min-w-10 h-10">
 								<div className="w-full h-full rounded-full overflow-hidden border border-gray-200">

@@ -5,13 +5,14 @@ import { ensureCorrelationHeaders, extractCorrelationFromMeta } from "@/utils/co
 
 // import { type RootState } from "@/store/store";   // commented to avoid circular dependency
 import { clearPersistedAuth, setUser } from "./authSlice";
+
 import { cookieStorage } from "@/store/cookieStorage.ts";
-import { ensureIdempotencyHeader } from "@/utils/idempotency";
+import { ensureIdempotencyHeader, generateIdempotencyKey } from "@/utils/idempotency";
 
 export type FetchArgsWithSkipToast = FetchArgs & {
-	/** do not show global toast messages for this call */
-	skipToast?: boolean;
-	/** override Idempotency-Key for mutating requests */
+	skipSuccessToast?: boolean;
+	skipErrToast?: boolean;
+	/** Optional: provide your own Idempotency-Key for explicit retries */
 	idempotencyKey?: string;
 	/** override X-Correlation-Id for this call (otherwise auto-generated) */
 	correlationId?: string;
@@ -40,7 +41,11 @@ async function refreshTokens(baseUrl: string, api: BaseQueryApi) {
 	isRefreshing = true;
 	refreshPromise = fetch(`${baseUrl}auth/refresh`, {
 		method: "POST",
-		headers: { "Content-Type": "application/json", "x-refresh-token": rt },
+		headers: {
+			"Content-Type": "application/json",
+			"x-refresh-token": rt,
+			"Idempotency-Key": generateIdempotencyKey(),
+		},
 		body: JSON.stringify({ refreshToken: rt }),
 	})
 		.then((r) => r.json())
@@ -92,13 +97,16 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 	});
 
 	return async (args: string | FetchArgsWithSkipToast, api: BaseQueryApi, extraOptions: object) => {
-		// Extract skipToast and normalize args
-		let skipToast = false;
+		// Extract skipSuccessToast and skipErrToast and normalize args
+		let skipSuccessToast = false;
+		let skipErrToast = false;
 		let realArgs: string | FetchArgs = args as any;
 
-		if (typeof args === "object" && "skipToast" in args) {
-			const { skipToast: _skipToast, ...rest } = args as FetchArgsWithSkipToast;
-			skipToast = _skipToast ?? false;
+		if (typeof args === "object") {
+			// Remove the toast flags before sending to rawBase
+			const { skipSuccessToast: _skipSuccess, skipErrToast: _skipErr, ...rest } = args as FetchArgsWithSkipToast;
+			skipSuccessToast = _skipSuccess ?? false;
+			skipErrToast = _skipErr ?? false;
 			realArgs = rest;
 		}
 
@@ -127,8 +135,12 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 		// -----------------------------------------
 		// Preflight: avoid calling /auth/me without token
 		// -----------------------------------------
-		// HARD GUARD: never call /auth/me if no access token
-		if ((derivedUrl === "/auth/me" || derivedUrl?.includes("/auth/me")) && derivedMethod === "GET") {
+		if (
+			(derivedUrl === "/auth/me" ||
+				derivedUrl?.includes("/auth/me") ||
+				derivedUrl?.includes("/subscription/subscriber/me")) &&
+			derivedMethod === "GET"
+		) {
 			const state = api.getState() as any;
 			const token = state?.auth?.token || localStorage.getItem("bellagent_token");
 			if (!token) {
@@ -234,7 +246,7 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 			if (url && (url.includes("/auth/me") || url.endsWith("/me"))) {
 				if ((window as any)._loggingOut) {
 					// Prevent multiple logout attempts
-					if (message) toast.error(message);
+					if (message && !skipErrToast) toast.error(message);
 					return res;
 				}
 				(window as any)._loggingOut = true;
@@ -268,7 +280,9 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 				api.dispatch({ type: "api/invalidateTags", payload: ["User"] });
 			}
 
-			if (message) toast.error(message);
+			// Show error toast unless caller asked to skip it
+			if (message && !skipErrToast) toast.error(message);
+
 			// Structured console log for incident reports / Sentry breadcrumb
 			try {
 				// eslint-disable-next-line no-console
@@ -285,7 +299,7 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 		// -------------------------------
 		// Success toast for mutations
 		// -------------------------------
-		else if (api.type === "mutation" && !skipToast) {
+		else if (api.type === "mutation" && !skipSuccessToast) {
 			const data = res.data as any;
 			const successMessage = data && typeof data === "object" && "message" in data ? data.message : "";
 			if (successMessage) toast.success(successMessage);

@@ -295,7 +295,7 @@ const BlogPage = () => {
 											{(blogPermissions.canEdit || blogPermissions.canDelete) && (
 												<button
 													onClick={(e) => handleMenuClick(e, blog)}
-													className="p-1.5 rounded-full hover:bg-white/20 transition-colors cursor-pointer"
+													className="p-1.5 rounded-full bg-[var(--brand-700)]/70 hover:bg-[var(--brand-700)]/60 transition-colors cursor-pointer"
 												>
 													<MoreVertical className="w-4 h-4 text-white" />
 												</button>

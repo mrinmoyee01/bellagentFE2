@@ -4,6 +4,7 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
+import { Loader2 } from "lucide-react";
 
 import TrialPopup from "./AiAgents/components/TrialPopup";
 import PaymentSuccessPopup from "./AiAgents/components/PaymentSuccessPopup";
@@ -70,6 +71,7 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
 	const [createJobRole] = useCreateJobRoleMutation();
 
 	const [activeCatId, setActiveCatId] = useState<string>("");
+	const [isBtnLoading, setIsBtnLoading] = useState(false);
 	const [submitted, setSubmitted] = useState(false);
 	const [isAddingRole, setIsAddingRole] = useState(false);
 	const [search, setSearch] = useState<string>("");
@@ -151,9 +153,14 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
 	};
 
 	const onLocalNext = async () => {
+		setIsBtnLoading(true); // start loader
 		const ok = await trigger(["category", "role"]);
 		setSubmitted(true);
-		if (ok) onNext();
+		if (ok) {
+			await onNext();
+		}
+
+		setIsBtnLoading(false); // stop loader
 	};
 
 	useEffect(() => {
@@ -316,9 +323,19 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
 							<button
 								onClick={onLocalNext}
 								type="button"
-								className="w-90 max-w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
+								disabled={isBtnLoading} // disable while loading
+								className={`w-90 max-w-full py-2 min-h-11 ${
+									isBtnLoading ? "bg-brand-400" : "bg-brand-600 hover:bg-brand-400"
+								} text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none flex items-center justify-center gap-2`}
 							>
-								Next
+								{isBtnLoading ? (
+									<>
+										<Loader2 className="animate-spin w-5 h-5" />
+										<span>Processing...</span>
+									</>
+								) : (
+									"Next"
+								)}
 							</button>
 						</div>
 					)}
@@ -341,11 +358,15 @@ const Step2 = ({ onNext }: { onNext(): void }) => {
 	const [search, setSearch] = useState("");
 
 	const [submitted, setSubmitted] = useState(false);
+	const [isBtnLoading, setIsBtnLoading] = useState(false);
 
 	const onLocalNext = async () => {
+		setIsBtnLoading(true); // start loader
 		const ok = await trigger("task");
 		setSubmitted(true);
 		if (ok) onNext();
+
+		setIsBtnLoading(false);
 	};
 
 	if (isLoading) {
@@ -468,9 +489,19 @@ const Step2 = ({ onNext }: { onNext(): void }) => {
 						<button
 							onClick={onLocalNext}
 							type="button"
-							className="w-90 max-w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
+							disabled={isBtnLoading} // disable while loading
+							className={`w-90 max-w-full py-2 min-h-11 ${
+								isBtnLoading ? "bg-brand-400" : "bg-brand-600 hover:bg-brand-400"
+							} text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none flex items-center justify-center gap-2`}
 						>
-							Next
+							{isBtnLoading ? (
+								<>
+									<Loader2 className="animate-spin w-5 h-5" />
+									<span>Processing...</span>
+								</>
+							) : (
+								"Next"
+							)}
 						</button>
 					</div>
 				</div>
@@ -490,13 +521,17 @@ const Step3 = ({ onNext }: { onNext(): void }) => {
 	const { data: industries = [], isLoading } = useGetIndustriesQuery();
 	const [activeIndustryId, setActiveIndustryId] = useState<string>("");
 	const [submitted, setSubmitted] = useState(false);
+	const [isBtnLoading, setIsBtnLoading] = useState(false);
 	const [search, setSearch] = useState("");
 
 	const onLocalNext = async () => {
+		setIsBtnLoading(true);
 		const ok = await trigger("industry");
 		setSubmitted(true);
 		<SectionLazyLoader />;
 		if (ok) onNext();
+
+		setIsBtnLoading(false);
 	};
 
 	if (isLoading) return <SectionLazyLoader />;
@@ -619,9 +654,19 @@ const Step3 = ({ onNext }: { onNext(): void }) => {
 						<button
 							onClick={onLocalNext}
 							type="button"
-							className="w-90 max-w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
+							disabled={isBtnLoading} // disable while loading
+							className={`w-90 max-w-full py-2 min-h-11 ${
+								isBtnLoading ? "bg-brand-400" : "bg-brand-600 hover:bg-brand-400"
+							} text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none flex items-center justify-center gap-2`}
 						>
-							Next
+							{isBtnLoading ? (
+								<>
+									<Loader2 className="animate-spin w-5 h-5" />
+									<span>Processing...</span>
+								</>
+							) : (
+								"Next"
+							)}
 						</button>
 					</div>
 				</div>

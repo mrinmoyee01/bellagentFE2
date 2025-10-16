@@ -44,7 +44,7 @@ export const agentNodeApi = apiSlice.injectEndpoints({
 				url: API_AGENT_NODE_PATHS.CREATE.path,
 				method: API_AGENT_NODE_PATHS.CREATE.method,
 				body,
-				skipToast: true,
+				skipSuccessToast: true,
 			}),
 			transformResponse: (res: ApiResponse<iAgentNode>) => {
 				if (!res.success) throw new Error(res.message);
@@ -59,7 +59,7 @@ export const agentNodeApi = apiSlice.injectEndpoints({
 				url: API_AGENT_NODE_PATHS.UPDATE(id).path,
 				method: API_AGENT_NODE_PATHS.UPDATE(id).method,
 				body: changes,
-				skipToast: true,
+				skipSuccessToast: true,
 			}),
 			transformResponse: (res: ApiResponse<iAgentNode>) => {
 				if (!res.success) throw new Error(res.message);
