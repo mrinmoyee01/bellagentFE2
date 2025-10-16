@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useState } from "react";
 import {
 	Dialog,
 	DialogTitle,
@@ -10,7 +10,6 @@ import {
 	CircularProgress,
 	Box,
 	Typography,
-	useTheme,
 } from "@mui/material";
 import { KeyRound, X, Eye, EyeOff } from "lucide-react";
 import { useDispatch } from "react-redux";
@@ -125,7 +124,6 @@ function PasswordField({
 export default function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps) {
 	const dispatch = useDispatch();
 	const navigate = useNavigate();
-	const theme = useTheme();
 
 	// RTK Query mutation
 	const [updatePassword, { isLoading: isUpdatingPassword }] = useUpdatePasswordMutation();
