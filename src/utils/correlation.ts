@@ -1,12 +1,13 @@
 import type { FetchArgs } from "@reduxjs/toolkit/query";
 
+const rnd = (len = 8) => Array.from({ length: len }, () => Math.floor(Math.random() * 16).toString(16)).join("");
+
 export function generateCorrelationId(): string {
 	try {
 		if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
 			return crypto.randomUUID();
 		}
 	} catch {}
-	const rnd = (len = 8) => Array.from({ length: len }, () => Math.floor(Math.random() * 16).toString(16)).join("");
 	return `${rnd(8)}-${rnd(4)}-${rnd(4)}-${rnd(4)}-${rnd(12)}`.toLowerCase();
 }
 
@@ -34,7 +35,7 @@ export function getSessionCorrelationId(): string {
 }
 
 export function getSessionCaseTag(): string {
-	return getOrInitSessionValue(CASE_TAG_KEY, () => `CASE-${Date.now()}`);
+	return getOrInitSessionValue(CASE_TAG_KEY, () => `CASE-${Date.now().toString(36)}-${rnd(6)}`);
 }
 
 export function getTraceHeaders(): Record<string, string> {
