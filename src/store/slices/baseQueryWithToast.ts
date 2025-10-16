@@ -2,6 +2,7 @@ import { fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import type { FetchArgs, BaseQueryApi, FetchBaseQueryError } from "@reduxjs/toolkit/query";
 import { toast } from "react-toastify";
 import { ensureCorrelationHeaders, extractCorrelationFromMeta } from "@/utils/correlation";
+import { envConfig } from "@/configs/env";
 
 // import { type RootState } from "@/store/store";   // commented to avoid circular dependency
 import { clearPersistedAuth, setUser } from "./authSlice";
@@ -204,6 +205,17 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 		// Perform request
 		const res = await rawBase(realArgs as any, api, extraOptions);
 
+		// ✅ Success path: surface correlation info in dev
+		if (!("error" in res)) {
+			if (envConfig?.DEBUG) {
+				const { correlationId, caseTag } = extractCorrelationFromMeta((res as any)?.meta);
+				if (correlationId || caseTag) {
+					// eslint-disable-next-line no-console
+					console.debug(`[Trace] Response → Correlation: ${correlationId} | Case: ${caseTag}`);
+				}
+			}
+		}
+
 		// -------------------------------
 		// Error handling + refresh retry
 		// -------------------------------
@@ -213,6 +225,11 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 			const code = (err as any)?.data?.status; // e.g. 'TOKEN_EXPIRED'
 			// Pull correlation info from meta if available
 			const { correlationId, caseTag } = extractCorrelationFromMeta((res as any)?.meta);
+			if (envConfig?.DEBUG && (correlationId || caseTag)) {
+				// eslint-disable-next-line no-console
+				console.error(`[Trace] Error → Correlation: ${correlationId} | Case: ${caseTag}`);
+			}
+
 			// Best-effort: if meta missing, try to fish from error headers (some adapters attach it)
 			const fallbackCorrelation = (err as any)?.meta?.response?.headers?.get?.("x-correlation-id") || undefined;
 			const cid = correlationId || fallbackCorrelation;
