@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Dialog, CircularProgress, DialogTitle, DialogContent } from "@mui/material";
-import { User, Edit, X, Phone } from "lucide-react";
+import { User, X, Phone } from "lucide-react";
 import { toast } from "react-toastify";
 import { useSelector } from "react-redux";
 import { z } from "zod";

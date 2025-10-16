@@ -4,7 +4,6 @@ import {
 	DialogTitle,
 	DialogContent,
 	DialogActions,
-	Button,
 	TextField,
 	InputAdornment,
 	IconButton,
@@ -183,17 +182,6 @@ export default function ChangePasswordModal({ open, onClose }: ChangePasswordMod
 
 	// Memoized helper for submit disabled state
 	const isBusy = isSubmitting || isUpdatingPassword;
-
-	// Paper styling uses theme so it respects light/dark automatically
-	const paperSx = useMemo(
-		() => ({
-			bgcolor: "background.paper",
-			color: "text.primary",
-			borderRadius: 2,
-			boxShadow: theme.shadows[24],
-		}),
-		[theme.shadows]
-	);
 
 	return (
 		<Dialog
