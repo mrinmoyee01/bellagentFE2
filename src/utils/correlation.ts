@@ -52,7 +52,7 @@ export function logTraceIdsForDev(): void {
 	try {
 		const cid = sessionStorage.getItem(CORRELATION_KEY) || getSessionCorrelationId();
 		const tag = sessionStorage.getItem(CASE_TAG_KEY) || getSessionCaseTag();
-		// eslint-disable-next-line no-console
+
 		console.info("[Trace] Correlation-ID:", cid, "| Case-Tag:", tag);
 	} catch {}
 }
