@@ -92,6 +92,7 @@ const HelpCenterChatPage = () => {
 					<h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[26px] leading-[28px] font-semibold">
 						{helpData.subject}
 					</h3>
+					{/* THIS IS FOR TEST */}
 					{/* <select
             name="status"
             id="status"
