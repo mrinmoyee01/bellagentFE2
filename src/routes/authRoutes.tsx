@@ -52,7 +52,9 @@ export const authRoutes: RouteObject[] = [
 				element: lazyLoader(
 					() => import("@/pages/auth/AuthVerifyEmailPage.tsx"),
 					(Comp) =>
-						withPageMeta(Comp, AUTH_PAGE_META.FORGOT_PASSWORD) as unknown as (props: unknown) => JSX.Element
+						withPageMeta(Comp, AUTH_PAGE_META.EMAIL_VERIFICATION) as unknown as (
+							props: unknown
+						) => JSX.Element
 				),
 			},
 			{
