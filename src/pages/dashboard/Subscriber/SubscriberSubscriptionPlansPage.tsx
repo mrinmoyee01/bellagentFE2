@@ -726,7 +726,7 @@ const SubscriberSubscriptionPlansPage = () => {
 									{getInitials(meData?.fullName || "")}
 								</Avatar>
 								<h2 className="text-gray-900 dark:text-white text-[24px] leading-[30px] lg:text-[28px] lg:leading-[36px] font-semibold text-center mt-2.5 first:mt-0 capitalize">
-									{meData?.fullName || "Loading..."}
+									{meData?.fullName?.toLowerCase() || "Loading..."}
 								</h2>
 								<span className="text-gray-600 dark:text-gray-200 text-sm leading-[16px] text-center mt-1 lowercase truncate max-w-full">
 									{meData?.email || "Loading..."}

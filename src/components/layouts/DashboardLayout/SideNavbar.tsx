@@ -173,8 +173,8 @@ const SideNavbar = () => {
 					</div>
 					<div className="flex w-full items-start max-w-[calc(100%-40px)]">
 						<div className="flex flex-col pl-2 pr-2 max-w-[calc(100%-16px)]">
-							<span className="text-gray-900 dark:text-gray-200 text-sm font-semibold">
-								{user?.fullName}
+							<span className="text-gray-900 dark:text-gray-200 text-sm font-semibold capitalize">
+								{user?.fullName?.toLowerCase()}
 							</span>
 							<span className="text-gray-600 dark:text-gray-400 text-sm truncate">{user?.email}</span>
 						</div>

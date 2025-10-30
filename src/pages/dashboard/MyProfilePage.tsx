@@ -134,7 +134,7 @@ const MyProfilePage = () => {
 					</div>
 					<div className="flex-1">
 						<h2 className="text-2xl font-bold text-gray-900 dark:text-white capitalize">
-							{user?.fullName || "No name provided"}
+							{user?.fullName?.toLowerCase() || "No name provided"}
 						</h2>
 						<p className="text-gray-600 dark:text-gray-300 mt-1 text-lg break-all">{user?.email}</p>
 						<div className="flex items-center gap-3 mt-4 capitalize">
