@@ -554,6 +554,7 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 				url: "/subscription/subscriber/addons/purchase",
 				method: "POST",
 				body: payload,
+				skipSuccessToast: true,
 			}),
 			transformResponse: (response: ApiResponse<AddonPurchaseResponse>) => {
 				if (!response.success) throw new Error(response.message);
@@ -595,6 +596,7 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 				url: "/subscription/subscriber/plan/restart",
 				method: "POST",
 				body: payload,
+				skipSuccessToast: true,
 			}),
 			transformResponse: (response: ApiResponse<PlanRestartResponse>) => {
 				if (!response.success) throw new Error(response.message);
