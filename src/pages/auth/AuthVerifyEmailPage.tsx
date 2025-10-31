@@ -69,8 +69,6 @@ const AuthVerifyEmailPage = () => {
 			const access_token = session.access_token;
 			const refreshToken = session.refresh_token;
 
-			console.log({ access_token, refreshToken });
-
 			// Store user + token
 			dispatch(setUser({ user: appUser, token: access_token }));
 			if (refreshToken) localStorage.setItem("bellagent_refresh_token", refreshToken);
@@ -78,6 +76,7 @@ const AuthVerifyEmailPage = () => {
 			// Save to localStorage for persistence
 			localStorage.setItem("bellagent_token", session.access_token);
 			localStorage.setItem("bellagent_user", JSON.stringify(appUser));
+			setStatus("success");
 
 			// Redirect based on role with stored intentId parameters
 			if (roleFromMeta === USER_ROLES.ADMIN) {
@@ -87,19 +86,15 @@ const AuthVerifyEmailPage = () => {
 				const subscriberUrl = buildUrlWithStoredParams(pagePaths.dashboard.subscriber);
 				navigate(subscriberUrl, { replace: true });
 			}
-
-			// Note: Don't clear stored parameters here - they will be used by dashboard resolve API
-
-			setStatus("success");
 		})();
-	}, [dispatch, navigate]);
+	}, []);
 
 	if (status === "loading") {
 		return (
 			<div className="flex min-h-screen items-center justify-center bg-white dark:bg-gray-950">
 				<div className="text-center">
 					<div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-indigo-500 mx-auto mb-4" />
-					<p className="text-gray-600 dark:text-gray-300 text-sm">Verifying your session…</p>
+					<p className="text-gray-600 dark:text-gray-300 text-sm">Verifying your session… </p>
 				</div>
 			</div>
 		);
