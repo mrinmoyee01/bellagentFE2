@@ -70,7 +70,7 @@ const AuthVerifyEmailPage = () => {
 			const access_token = session.access_token || hash.get("access_token");
 			const refreshToken = hash.get("refresh_token");
 
-			console.log({ access_token, refreshToken, session });
+			console.log({ access_token, refreshToken, session, hash, hashParams });
 
 			// Store user + token
 			dispatch(setUser({ user: appUser, token: access_token }));
