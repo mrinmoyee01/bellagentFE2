@@ -34,8 +34,9 @@ export const UnifiedDashboardOutlet = () => {
 		}
 	}, [token, dispatch]);
 
-	// Always fetch /me when we have a token - let RTK Query handle caching
-	const { data: response, isLoading, error } = useGetMeQuery(undefined, { skip: false });
+	const lsToken = typeof window !== "undefined" ? localStorage.getItem("bellagent_token") : null;
+	const haveAnyToken = Boolean(token || lsToken);
+	const { data: response, isLoading, error } = useGetMeQuery(undefined, { skip: !haveAnyToken });
 
 	useEffect(() => {
 		if (redirectingRef.current) return;
