@@ -27,6 +27,7 @@ const AuthVerifyEmailPage = () => {
 			if (errorCode) {
 				setStatus("error");
 				setErrorMessage(decodeURIComponent(errorDesc || "Unknown error occurred. Please try again."));
+				navigate(pagePaths.auth.login);
 				return;
 			}
 
@@ -36,6 +37,7 @@ const AuthVerifyEmailPage = () => {
 			if (error) {
 				setStatus("error");
 				setErrorMessage(error.message || "Unexpected error during authentication");
+				navigate(pagePaths.auth.login);
 				return;
 			}
 
@@ -43,6 +45,7 @@ const AuthVerifyEmailPage = () => {
 			if (!session || !session.user?.email) {
 				setStatus("error");
 				setErrorMessage("Invalid session or missing user email.");
+				navigate(pagePaths.auth.login);
 				return;
 			}
 
@@ -63,8 +66,15 @@ const AuthVerifyEmailPage = () => {
 				hasProfile: false,
 			};
 
-			// Store user + token in Redux
-			dispatch(setUser({ user: appUser, token: session.access_token }));
+			const hash = new URLSearchParams(window.location.hash.slice(1));
+			const access_token = session.access_token || hash.get("access_token");
+			const refreshToken = hash.get("refresh_token");
+
+			console.log({ access_token, refreshToken, session });
+
+			// Store user + token
+			dispatch(setUser({ user: appUser, token: access_token }));
+			if (refreshToken) localStorage.setItem("bellagent_refresh_token", refreshToken);
 
 			// Save to localStorage for persistence
 			localStorage.setItem("bellagent_token", session.access_token);
