@@ -70,6 +70,8 @@ const AuthVerifyEmailPage = () => {
 			const access_token = session.access_token || hash.get("access_token");
 			const refreshToken = hash.get("refresh_token");
 
+			console.log({ access_token, refreshToken, session });
+
 			// Store user + token
 			dispatch(setUser({ user: appUser, token: access_token }));
 			if (refreshToken) localStorage.setItem("bellagent_refresh_token", refreshToken);
