@@ -11,6 +11,7 @@ import {
 import RichTextEditor from "@/components/ui/RichTextEditor";
 import ImageUploader from "@/components/ui/ImageUploader";
 import { usePermissions } from "@/hooks/usePermissions";
+import { Box } from "@mui/material";
 
 const BlogCreatePage = () => {
 	const navigate = useNavigate();
@@ -225,13 +226,66 @@ const BlogCreatePage = () => {
 								<p className="text-gray-600 dark:text-gray-300 mb-6">
 									By {formData.authorName || "Author Name"}
 								</p>
-								<div
+								{/* <div
 									className="prose prose-gray dark:prose-invert max-w-none"
 									style={{ lineHeight: 1.7, fontSize: "16px" }}
-									dangerouslySetInnerHTML={{
-										__html: formData.description || "<p>Your blog content will appear here...</p>",
+									// dangerouslySetInnerHTML={{
+									// 	__html: formData.description || "<p>Your blog content will appear here...</p>",
+									// }}
+									dangerouslySetInnerHTML={{ __html: formData.description }}
+								/> */}
+								<Box
+									className="!text-gray-700 dark:!text-gray-100"
+									sx={{
+										"& *": { fontFamily: "inherit !important" },
+										lineHeight: 1.7,
+										fontSize: "16px",
+										// color: 'var(--gray-700)',
+										"& h1, & h2, & h3, & h4, & h5, & h6": {
+											color: "var(--foreground)",
+											fontWeight: 600,
+											marginTop: "1.5em",
+											marginBottom: "0.5em",
+										},
+										"& p": {
+											marginBottom: "1em",
+										},
+										"& ul": {
+											marginLeft: "1.5em",
+											marginBottom: "1em",
+											listStyleType: "disc", // ✅ bullets
+										},
+										"& ol": {
+											marginLeft: "1.5em",
+											marginBottom: "1em",
+											listStyleType: "decimal", // ✅ numbers
+										},
+										"& blockquote": {
+											borderLeft: "4px solid var(--brand-500)",
+											paddingLeft: "1em",
+											margin: "1em 0",
+											fontStyle: "italic",
+											color: "var(--gray-600)",
+										},
+										"& code": {
+											backgroundColor: "var(--gray-100)",
+											padding: "0.2em 0.4em",
+											borderRadius: "4px",
+											fontSize: "0.9em",
+											color: "var(--gray-800)",
+										},
+										"& pre": {
+											backgroundColor: "var(--gray-100)",
+											padding: "1em",
+											borderRadius: "8px",
+											overflow: "auto",
+											marginBottom: "1em",
+										},
 									}}
-								/>
+									dangerouslySetInnerHTML={{
+										__html: formData.description,
+									}}
+								></Box>
 							</div>
 						</div>
 					</div>
