@@ -51,8 +51,8 @@ const AuthVerifyEmailPage = () => {
 
 			const supUser = session.user;
 			const metadata = supUser.user_metadata as Record<string, any> | undefined;
-			const roleFromMeta: string /* typeUserRole */ =
-				(metadata?.role as iUser["roleWithPermission"])?.slug ?? USER_ROLES.SUBSCRIBER;
+			const roleFromMeta: string =
+				(metadata?.role as iUser["roleWithPermission"])?.slug || metadata?.role || USER_ROLES.SUBSCRIBER;
 
 			const appUser: iUser = {
 				id: supUser.id,
@@ -66,11 +66,10 @@ const AuthVerifyEmailPage = () => {
 				hasProfile: false,
 			};
 
-			const hash = new URLSearchParams(window.location.hash.slice(1));
-			const access_token = session.access_token || hash.get("access_token");
-			const refreshToken = hash.get("refresh_token");
+			const access_token = session.access_token;
+			const refreshToken = session.refresh_token;
 
-			console.log({ access_token, refreshToken, session, hash, hashParams });
+			console.log({ access_token, refreshToken });
 
 			// Store user + token
 			dispatch(setUser({ user: appUser, token: access_token }));
