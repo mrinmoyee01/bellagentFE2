@@ -775,7 +775,7 @@ const SubscriberSubscriptionPlansPage = () => {
 							</div>
 						</div>
 
-						<div className="flex flex-col w-full lg:w-2/3 p-3 gap-6">
+						<div className="flex flex-col w-full lg:w-2/3 p-3 gap-6 plane-c-full">
 							<OnBoardingPlans />
 						</div>
 					</div>
