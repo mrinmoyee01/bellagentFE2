@@ -628,7 +628,7 @@ const SubscriberSubscriptionPlansPage = () => {
 		} catch (err: any) {
 			setIsDelete(false);
 			console.error(err);
-			toast.error(err?.data?.message || "Failed to delete account");
+			// toast.error(err?.data?.message || "Failed to delete account");
 		}
 	};
 
@@ -649,7 +649,7 @@ const SubscriberSubscriptionPlansPage = () => {
 		} catch (err: any) {
 			setIsDelete(false);
 			console.error(err);
-			toast.error(err?.data?.message || "Failed to delete account");
+			// toast.error(err?.data?.message || "Failed to delete account");
 		}
 	};
 
