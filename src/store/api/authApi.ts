@@ -264,6 +264,7 @@ export const authApi = apiSlice.injectEndpoints({
 				url: "auth/delete-account", // ✅ URL
 				method: "POST",
 				body,
+				skipSuccessToast: body?.dryRun === true,
 			}),
 			transformResponse: (response: {
 				success: boolean;
