@@ -3,6 +3,7 @@ import { CircularProgress } from "@mui/material";
 import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
+
 import AddOnModal from "./components/AddOnModal";
 import TemplateSelectionModal from "./components/TemplateSelectionModal";
 import NotificationModal from "./components/NotificationModal";

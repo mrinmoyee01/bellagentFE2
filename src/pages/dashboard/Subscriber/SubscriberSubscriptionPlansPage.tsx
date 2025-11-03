@@ -7,6 +7,7 @@ import { toast } from "react-toastify";
 import DeleteAccountStepModal from "./components/DeleteAccountStepModal";
 import DeleteAccountFinalModal from "./components/DeleteAccountFinalModal";
 import OnBoardingPlans from "./OnBoardingPlans";
+import InvoiceHistoryModal from "./components/InvoiceHistoryModal";
 
 import {
 	useGetPlansCatalogQuery,
@@ -29,7 +30,6 @@ import {
 	getDashboardBillingSuccessUrl,
 	getDashboardBillingCancelUrl,
 } from "@/configs/env";
-import InvoiceHistoryModal from "./components/InvoiceHistoryModal";
 import { useGetBillingTransactionsQuery } from "@/store/api/subscriptionApi";
 
 const SubscriberSubscriptionPlansPage = () => {

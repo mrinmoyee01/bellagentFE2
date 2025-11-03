@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Upload, Eye } from "lucide-react";
+import { Box } from "@mui/material";
 
 import {
 	useCreateBlogMutation,
@@ -11,7 +12,6 @@ import {
 import RichTextEditor from "@/components/ui/RichTextEditor";
 import ImageUploader from "@/components/ui/ImageUploader";
 import { usePermissions } from "@/hooks/usePermissions";
-import { Box } from "@mui/material";
 
 const BlogCreatePage = () => {
 	const navigate = useNavigate();
