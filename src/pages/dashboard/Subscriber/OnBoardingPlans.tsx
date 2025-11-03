@@ -3,10 +3,8 @@ import { CircularProgress } from "@mui/material";
 import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
-
 import AddOnModal from "./components/AddOnModal";
 import TemplateSelectionModal from "./components/TemplateSelectionModal";
-import InvoiceHistoryModal from "./components/InvoiceHistoryModal";
 import NotificationModal from "./components/NotificationModal";
 import AgentsSelectionDialog from "./components/AgentsSelectionDialog";
 import SubscriptionConfirmationModal from "./components/SubscriptionConfirmationModal";
@@ -22,7 +20,6 @@ import {
 	useCancelSubscriptionMutation,
 	useChangePlanMutation,
 	useRestartPlanMutation,
-	useGetBillingTransactionsQuery,
 	useGetTemplatesForSubscriptionQuery,
 	useGetSelectedTemplatesQuery,
 	useCheckoutIntentMutation,
@@ -47,12 +44,7 @@ interface AddonSelection {
 	quantity: number;
 }
 
-type Props = {
-	invoiceHistoryModalOpen: boolean;
-	handleCloseInvoiceHistoryModal: () => void;
-};
-
-const OnBoardingPlans = ({ invoiceHistoryModalOpen, handleCloseInvoiceHistoryModal }: Props) => {
+const OnBoardingPlans = () => {
 	const user = useSelector((state: RootState) => state.auth.user);
 	const [searchParams, setSearchParams] = useSearchParams();
 	// Removed unused variables: anchorEl, open, userDropdownClick, handleClose, anchorEl1, open1, handleClick1, handleClose1
@@ -164,14 +156,7 @@ const OnBoardingPlans = ({ invoiceHistoryModalOpen, handleCloseInvoiceHistoryMod
 		isLoading: isLoadingAddons,
 		error: addonsError,
 	} = useGetAddonsCatalogQuery({ activeOnly: true });
-	// Only fetch billing transactions when useGetMeQuery succeeds and subscription exists
-	const {
-		data: billingTransactions,
-		isLoading: isLoadingTransactions,
-		error: transactionsError,
-	} = useGetBillingTransactionsQuery(undefined, {
-		skip: !currentSubscription?.subscription,
-	});
+
 	const {
 		data: templatesData,
 		isLoading: isLoadingTemplates,
@@ -1815,16 +1800,6 @@ const OnBoardingPlans = ({ invoiceHistoryModalOpen, handleCloseInvoiceHistoryMod
 				notificationModalOpen={notificationModalOpen}
 				notificationModalData={notificationModalData}
 				handleNotificationModalClose={handleNotificationModalClose}
-			/>
-
-			{/* Invoice History Modal */}
-			<InvoiceHistoryModal
-				invoiceHistoryModalOpen={invoiceHistoryModalOpen}
-				handleCloseInvoiceHistoryModal={handleCloseInvoiceHistoryModal}
-				isLoadingTransactions={isLoadingTransactions}
-				transactionsError={transactionsError}
-				billingTransactions={billingTransactions}
-				formatDate={formatDate}
 			/>
 
 			{/* Template Selection Modal */}

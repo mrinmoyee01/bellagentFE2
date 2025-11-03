@@ -29,6 +29,8 @@ import {
 	getDashboardBillingSuccessUrl,
 	getDashboardBillingCancelUrl,
 } from "@/configs/env";
+import InvoiceHistoryModal from "./components/InvoiceHistoryModal";
+import { useGetBillingTransactionsQuery } from "@/store/api/subscriptionApi";
 
 const SubscriberSubscriptionPlansPage = () => {
 	const navigate = useNavigate();
@@ -60,6 +62,12 @@ const SubscriberSubscriptionPlansPage = () => {
 
 	const [, setConfirmModalData] = React.useState<ConfirmModalData | null>(null);
 	const [, setNotificationModalData] = React.useState<NotificationModalData | null>(null);
+
+	const {
+		data: billingTransactions,
+		isLoading: isLoadingTransactions,
+		error: transactionsError,
+	} = useGetBillingTransactionsQuery(undefined, { skip: !currentSubscription });
 
 	// Use the named types for callback parameters — ESLint won't complain now.
 	const showConfirmModal = React.useCallback((data: ConfirmModalData) => {
@@ -680,29 +688,6 @@ const SubscriberSubscriptionPlansPage = () => {
 
 	return (
 		<>
-			<DeleteAccountStepModal
-				open={open}
-				handleClose={handleClose}
-				step={step}
-				reason={reason}
-				reasonError={reasonError}
-				setReason={setReason}
-				password={password}
-				setPassword={setPassword}
-				handleNext={handleNext}
-				handleDeleteDryRun={handleDeleteDryRun}
-				isDeleteLoad={isDeleteLoad}
-			/>
-
-			{/* Final Delete */}
-			<DeleteAccountFinalModal
-				openConfirmDialog={openConfirmDialog}
-				setOpenConfirmDialog={setOpenConfirmDialog}
-				deleteInfo={deleteInfo}
-				handleFinalDelete={handleFinalDelete}
-				isDelete={isDelete}
-			/>
-
 			<div
 				className="min-h-screen 
                 px-3 md:px-9 pt-14 pb-3 md:pb-6 md:pt-6 
@@ -775,14 +760,43 @@ const SubscriberSubscriptionPlansPage = () => {
 						</div>
 
 						<div className="flex flex-col w-full lg:w-2/3 p-3 gap-6">
-							<OnBoardingPlans
-								invoiceHistoryModalOpen={invoiceHistoryModalOpen}
-								handleCloseInvoiceHistoryModal={handleCloseInvoiceHistoryModal}
-							/>
+							<OnBoardingPlans />
 						</div>
 					</div>
 				</div>
 			</div>
+
+			<DeleteAccountStepModal
+				open={open}
+				handleClose={handleClose}
+				step={step}
+				reason={reason}
+				reasonError={reasonError}
+				setReason={setReason}
+				password={password}
+				setPassword={setPassword}
+				handleNext={handleNext}
+				handleDeleteDryRun={handleDeleteDryRun}
+				isDeleteLoad={isDeleteLoad}
+			/>
+
+			{/* Final Delete */}
+			<DeleteAccountFinalModal
+				openConfirmDialog={openConfirmDialog}
+				setOpenConfirmDialog={setOpenConfirmDialog}
+				deleteInfo={deleteInfo}
+				handleFinalDelete={handleFinalDelete}
+				isDelete={isDelete}
+			/>
+
+			<InvoiceHistoryModal
+				invoiceHistoryModalOpen={invoiceHistoryModalOpen}
+				handleCloseInvoiceHistoryModal={handleCloseInvoiceHistoryModal}
+				isLoadingTransactions={isLoadingTransactions}
+				transactionsError={transactionsError}
+				billingTransactions={billingTransactions}
+				formatDate={formatDate}
+			/>
 		</>
 	);
 };
