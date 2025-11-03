@@ -38,11 +38,10 @@ const SubscriberSubscriptionPlansPage = () => {
 	const [searchParams, setSearchParams] = useSearchParams();
 	const [, setConfirmModalOpen] = React.useState(false);
 
-	const [, setInvoiceHistoryModalOpen] = React.useState(false);
+	const [invoiceHistoryModalOpen, setInvoiceHistoryModalOpen] = React.useState(false);
+	const handleOpenInvoiceHistoryModal = React.useCallback(() => setInvoiceHistoryModalOpen(true), []);
+	const handleCloseInvoiceHistoryModal = React.useCallback(() => setInvoiceHistoryModalOpen(false), []);
 	const [, setNotificationModalOpen] = React.useState(false);
-
-	// Invoice History modal states
-	const handleOpenInvoiceHistoryModal = () => setInvoiceHistoryModalOpen(true);
 
 	// Define explicit types for modal data to avoid using `typeof` on value-only variables
 	type ConfirmModalData = {
@@ -776,7 +775,10 @@ const SubscriberSubscriptionPlansPage = () => {
 						</div>
 
 						<div className="flex flex-col w-full lg:w-2/3 p-3 gap-6">
-							<OnBoardingPlans />
+							<OnBoardingPlans
+								invoiceHistoryModalOpen={invoiceHistoryModalOpen}
+								handleCloseInvoiceHistoryModal={handleCloseInvoiceHistoryModal}
+							/>
 						</div>
 					</div>
 				</div>

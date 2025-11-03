@@ -47,7 +47,12 @@ interface AddonSelection {
 	quantity: number;
 }
 
-const OnBoardingPlans = () => {
+type Props = {
+	invoiceHistoryModalOpen: boolean;
+	handleCloseInvoiceHistoryModal: () => void;
+};
+
+const OnBoardingPlans = ({ invoiceHistoryModalOpen, handleCloseInvoiceHistoryModal }: Props) => {
 	const user = useSelector((state: RootState) => state.auth.user);
 	const [searchParams, setSearchParams] = useSearchParams();
 	// Removed unused variables: anchorEl, open, userDropdownClick, handleClose, anchorEl1, open1, handleClick1, handleClose1
@@ -69,10 +74,6 @@ const OnBoardingPlans = () => {
 
 	const handleOpenManageAddons = () => setManageAddonsOpen(true);
 	const handleCloseManageAddons = () => setManageAddonsOpen(false);
-
-	// Invoice History modal states
-	const [invoiceHistoryModalOpen, setInvoiceHistoryModalOpen] = React.useState(false);
-	const handleCloseInvoiceHistoryModal = () => setInvoiceHistoryModalOpen(false);
 
 	const [upcomingModalOpen, setUpcomingModalOpen] = React.useState(false);
 	const handleOpenUpcomingModal = () => setUpcomingModalOpen(true);
