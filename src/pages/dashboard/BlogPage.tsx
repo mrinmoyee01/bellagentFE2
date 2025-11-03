@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus, Eye, Edit3, Trash2, MoreVertical, Search, Filter } from "lucide-react";
+import { Box } from "@mui/material";
 
 import { useGetBlogsQuery, useDeleteBlogMutation, useUpdateBlogStatusMutation, type Blog } from "@/store/api/blogApi";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -123,17 +124,6 @@ const BlogPage = () => {
 	};
 
 	const getBannerImage = (images: string[]) => images[0] || "";
-
-	const stripHtml = (html: string) => {
-		return html.replace(/<[^>]*>/g, "");
-	};
-
-	const decodeHtmlEntities = (html: string): string => {
-		if (typeof window === "undefined") return html; // SSR safe
-		const parser = new DOMParser();
-		const decoded = parser.parseFromString(html, "text/html");
-		return decoded.documentElement.textContent || "";
-	};
 
 	return (
 		<>
@@ -327,7 +317,59 @@ const BlogPage = () => {
 										{blog.title}
 									</h3>
 									<p className="text-gray-600 dark:text-gray-300 text-[16px] leading-[24px] mt-1 line-clamp-2">
-										{decodeHtmlEntities(stripHtml(blog.description))}
+										{/* {decodeHtmlEntities(stripHtml(blog.description))} */}
+										<Box
+											className="!text-gray-700 dark:!text-gray-100"
+											sx={{
+												"& *": { fontFamily: "inherit !important" },
+												lineHeight: 1.7,
+												fontSize: "16px",
+												// color: 'var(--gray-700)',
+												"& h1, & h2, & h3, & h4, & h5, & h6": {
+													color: "var(--foreground)",
+													fontWeight: 600,
+													marginTop: "1.5em",
+													marginBottom: "0.5em",
+												},
+												"& p": {
+													marginBottom: "1em",
+												},
+												"& ul": {
+													marginLeft: "1.5em",
+													marginBottom: "1em",
+													listStyleType: "disc", // ✅ bullets
+												},
+												"& ol": {
+													marginLeft: "1.5em",
+													marginBottom: "1em",
+													listStyleType: "decimal", // ✅ numbers
+												},
+												"& blockquote": {
+													borderLeft: "4px solid var(--brand-500)",
+													paddingLeft: "1em",
+													margin: "1em 0",
+													fontStyle: "italic",
+													color: "var(--gray-600)",
+												},
+												"& code": {
+													backgroundColor: "var(--gray-100)",
+													padding: "0.2em 0.4em",
+													borderRadius: "4px",
+													fontSize: "0.9em",
+													color: "var(--gray-800)",
+												},
+												"& pre": {
+													backgroundColor: "var(--gray-100)",
+													padding: "1em",
+													borderRadius: "8px",
+													overflow: "auto",
+													marginBottom: "1em",
+												},
+											}}
+											dangerouslySetInnerHTML={{
+												__html: blog.description,
+											}}
+										></Box>
 									</p>
 								</div>
 							</div>
