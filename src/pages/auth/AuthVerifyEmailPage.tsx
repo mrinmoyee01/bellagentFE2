@@ -51,8 +51,8 @@ const AuthVerifyEmailPage = () => {
 
 			const supUser = session.user;
 			const metadata = supUser.user_metadata as Record<string, any> | undefined;
-			const roleFromMeta: string =
-				(metadata?.role as iUser["roleWithPermission"])?.slug || metadata?.role || USER_ROLES.SUBSCRIBER;
+			const roleFromMeta: string /* typeUserRole */ =
+				(metadata?.role as iUser["roleWithPermission"])?.slug ?? USER_ROLES.SUBSCRIBER;
 
 			const appUser: iUser = {
 				id: supUser.id,
@@ -67,16 +67,12 @@ const AuthVerifyEmailPage = () => {
 			};
 
 			const access_token = session.access_token;
-			const refreshToken = session.refresh_token;
-
 			// Store user + token
 			dispatch(setUser({ user: appUser, token: access_token }));
-			if (refreshToken) localStorage.setItem("bellagent_refresh_token", refreshToken);
 
 			// Save to localStorage for persistence
 			localStorage.setItem("bellagent_token", session.access_token);
 			localStorage.setItem("bellagent_user", JSON.stringify(appUser));
-			setStatus("success");
 
 			// Redirect based on role with stored intentId parameters
 			if (roleFromMeta === USER_ROLES.ADMIN) {
@@ -86,8 +82,10 @@ const AuthVerifyEmailPage = () => {
 				const subscriberUrl = buildUrlWithStoredParams(pagePaths.dashboard.subscriber);
 				navigate(subscriberUrl, { replace: true });
 			}
+
+			setStatus("success");
 		})();
-	}, []);
+	}, [dispatch, navigate]);
 
 	if (status === "loading") {
 		return (

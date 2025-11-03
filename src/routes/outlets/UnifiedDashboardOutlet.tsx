@@ -34,9 +34,7 @@ export const UnifiedDashboardOutlet = () => {
 		}
 	}, [token, dispatch]);
 
-	const lsToken = typeof window !== "undefined" ? localStorage.getItem("bellagent_token") : null;
-	const haveAnyToken = Boolean(token || lsToken);
-	const { data: response, isLoading, error } = useGetMeQuery(undefined, { skip: !haveAnyToken });
+	const { data: response, isLoading, error } = useGetMeQuery(undefined, { skip: false });
 
 	useEffect(() => {
 		if (redirectingRef.current) return;
