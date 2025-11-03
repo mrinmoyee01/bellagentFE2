@@ -153,7 +153,6 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	// Filter main menu list based on permissions, search and current plan
 	const filteredMenuList = useMemo(() => {
 		return unifiedMenuList.filter((menuItem) => {
-			console.log(menuItem.text, "///");
 			// Only show "Subscription Plans" when user is a subscriber and questionnaires are not completed
 			if (user?.roleWithPermission?.slug === "subscriber" && !user?.isQuestionnairesCompleted) {
 				return menuItem.text === "Subscription Plans";
