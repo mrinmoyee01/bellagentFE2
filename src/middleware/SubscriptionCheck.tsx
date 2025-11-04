@@ -119,7 +119,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 
 	const hasActive = Boolean(subscriptionData?.subscription?.id);
 
-	const allowList = new Set<string>(["/billing/success", "/billing/cancel", "/onboarding-plans"]);
+	const allowList = new Set<string>(["/billing", "/onboarding-plans"]);
 	const currentPath = pathname;
 	const isAllowed = [...allowList].some((p) => currentPath.startsWith(p));
 

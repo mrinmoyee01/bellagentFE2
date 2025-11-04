@@ -49,7 +49,7 @@ export const DashboardGuard: React.FC<DashboardGuardProps> = ({ children }) => {
 			const parsedUser = JSON.parse(storedUser);
 			// Apply the same logic using stored user data
 			const pathname = window.location.pathname || "";
-			const allowList = new Set<string>(["/billing/success", "/billing/cancel", "/complete-profile"]);
+			const allowList = new Set<string>(["/billing", "/complete-profile"]);
 			const isAllowed = [...allowList].some((p) => pathname.startsWith(p));
 			if (parsedUser?.role === "subscriber" && parsedUser?.isQuestionnairesCompleted === false && !isAllowed) {
 				const currentParams = searchParams.toString();
@@ -78,6 +78,7 @@ export const DashboardGuard: React.FC<DashboardGuardProps> = ({ children }) => {
 		const pathname = window.location.pathname || "";
 		const allowList = new Set<string>(["/billing/success", "/billing/cancel", "/complete-profile"]);
 		const isAllowed = [...allowList].some((p) => pathname.startsWith(p));
+
 		if (user.roleWithPermission?.slug === "subscriber" && user.isQuestionnairesCompleted === false && !isAllowed) {
 			const currentParams = searchParams.toString();
 			const completeProfileUrl = currentParams ? `/complete-profile?${currentParams}` : "/complete-profile";

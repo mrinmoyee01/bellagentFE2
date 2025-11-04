@@ -81,11 +81,9 @@ export const protectedRoutes: RouteObject[] = [
 			},
 			{
 				element: (
-					<SubscriberOnlyGuard>
-						<UnifiedDashboardLayout>
-							<Outlet />
-						</UnifiedDashboardLayout>
-					</SubscriberOnlyGuard>
+					<UnifiedDashboardLayout>
+						<Outlet />
+					</UnifiedDashboardLayout>
 				),
 				path: "billing",
 				children: [

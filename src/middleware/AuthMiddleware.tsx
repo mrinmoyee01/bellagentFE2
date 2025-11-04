@@ -49,10 +49,10 @@ const AuthMiddleware = ({ requireAuth = false, redirectPath, children }: AuthMid
 	const location = useLocation();
 	const user = useSelector((state: RootState) => state.auth.user);
 	const sliceToken = useSelector((state: RootState) => state.auth.token);
-	useGetMeQuery(undefined, { skip: !sliceToken });
+	const effectiveToken =
+		sliceToken || (typeof window !== "undefined" ? localStorage.getItem("bellagent_token") : null);
+	useGetMeQuery(undefined, { skip: !effectiveToken });
 
-	// LocalStorage fallback eliminates flicker on hard refresh/direct URL
-	const effectiveToken = sliceToken || localStorage.getItem("bellagent_token") || "";
 	const isTokenValid = useMemo(() => isTokenActive(effectiveToken), [effectiveToken]);
 	const hasReduxAuth = Boolean(user && effectiveToken);
 
