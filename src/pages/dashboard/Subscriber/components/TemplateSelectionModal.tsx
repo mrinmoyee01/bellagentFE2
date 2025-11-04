@@ -197,7 +197,7 @@ const TemplateSelectionModal = (props: any) => {
 											</div>
 										</div>
 										<button
-											className={`px-4 py-2 text-sm rounded font-medium transition-colors ${
+											className={`px-4 py-2 text-sm rounded font-medium transition-colors cursor-pointer ${
 												isAdded
 													? "bg-purple-600 text-white hover:bg-purple-700"
 													: "bg-gray-200 dark:bg-neutral-600 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-neutral-500"
