@@ -1564,7 +1564,7 @@ const OnBoardingPlans = () => {
 								className={`px-6 py-3 text-sm font-medium rounded-md transition-all duration-200 ${
 									billingCadence === "monthly"
 										? "bg-white dark:bg-neutral-600 text-gray-900 dark:text-white shadow-sm scale-105"
-										: "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+										: "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 cursor-pointer"
 								}`}
 							>
 								Monthly
@@ -1577,7 +1577,7 @@ const OnBoardingPlans = () => {
 								className={`px-6 py-3 text-sm font-medium rounded-md transition-all duration-200 ${
 									billingCadence === "annual"
 										? "bg-white dark:bg-neutral-600 text-gray-900 dark:text-white shadow-sm scale-105"
-										: "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+										: "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 cursor-pointer"
 								}`}
 							>
 								Yearly
@@ -1738,10 +1738,10 @@ const OnBoardingPlans = () => {
 
 								{canManageSubPlans && (
 									<div
-										className={`flex flex-wrap ${isCustom ? "" : "justify-end"} mt-3 gap-3 pt-3 border-t-1 border-t-black/20 dark:border-t-gray-700`}
+										className={`flex flex-wrap ${isCustom ? "justify-center" : "justify-end"} mt-3 gap-3 pt-3 border-t-1 border-t-black/20 dark:border-t-gray-700`}
 									>
 										<button
-											className={`${isCustom ? "w-full" : ""} py-2 px-3 min-h-11 ${isCustom ? "text-[#616161] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80" : "bg-brand-600 hover:bg-[var(--brand-500)] text-white"} font-semibold rounded-[8px] transition cursor-pointer outline-none`}
+											className={`${isCustom ? " " : ""} ${isCustom ? "min-w-[180px]" : " "} py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none`}
 											onClick={() => {
 												if (isCustom) {
 													showNotificationModal({
