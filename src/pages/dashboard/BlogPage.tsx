@@ -439,20 +439,20 @@ const BlogPage = () => {
 									cannot be undone.
 								</p>
 							</div>
-							<div className="flex items-center justify-end gap-3 p-6 border-t border-gray-200 dark:border-gray-700">
+							<div className="flex items-center justify-between gap-3 p-6 border-t border-gray-200 dark:border-gray-700">
 								<button
 									onClick={() => {
 										setDeleteBlogOpen(false);
 										handleMenuClose();
 									}}
-									className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 font-medium min-h-[40px]"
+									className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer"
 								>
 									Cancel
 								</button>
 								<button
 									onClick={confirmDelete}
 									disabled={isDeleting}
-									className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold min-h-[40px] flex items-center"
+									className="inline-flex items-center gap-1.5 py-1.5 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
 								>
 									{isDeleting && (
 										<div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
