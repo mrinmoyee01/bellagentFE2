@@ -13,7 +13,7 @@ export const SubscriberOnlyGuard = ({ children }: SubscriberOnlyGuardProps) => {
 	const user = useSelector((state: RootState) => state.auth.user);
 
 	// If no user or not a subscriber, redirect to main dashboard
-	if (!user || user.roleWithPermission?.slug !== "subscriber") {
+	if (user?.roleWithPermission?.slug !== "subscriber") {
 		return <Navigate to={pagePaths.dashboard.root} replace />;
 	}
 

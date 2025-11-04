@@ -31,10 +31,10 @@ const authSlice = createSlice({
 		) => {
 			const { user, token, subscription } = action.payload;
 			// Only update what is provided (merge-friendly)
-			if (typeof user !== "undefined") state.user = user ?? state.user;
-			if (typeof token !== "undefined") state.token = token ?? state.token;
-			if (typeof subscription !== "undefined") state.subscription = subscription ?? state.subscription;
-			state.isAuthenticated = !!state.user && !!state.token; // Check both
+			if (typeof user !== "undefined" && user) state.user = user;
+			if (typeof token !== "undefined") state.token = token;
+			if (typeof subscription !== "undefined") state.subscription = subscription;
+			state.isAuthenticated = !!state.user && !!state.token;
 		},
 
 		logout: (state) => {

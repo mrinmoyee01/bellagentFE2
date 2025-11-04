@@ -34,7 +34,7 @@ export const UnifiedDashboardOutlet = () => {
 		}
 	}, [token, dispatch]);
 
-	const { data: response, isLoading, error } = useGetMeQuery(undefined, { skip: false });
+	const { data: response, isLoading, error } = useGetMeQuery(undefined, { skip: !token });
 
 	useEffect(() => {
 		if (redirectingRef.current) return;

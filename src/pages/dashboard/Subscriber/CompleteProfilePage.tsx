@@ -691,8 +691,8 @@ export default function CompleteProfileWizard() {
 	const location = useLocation();
 	const [searchParams] = useSearchParams();
 	const [showPaymentSuccessPopup, setShowPaymentSuccessPopup] = useState(false);
-
-	const { data: meData, isLoading, refetch } = useGetMeQuery();
+	const reduxToken = useSelector((state: RootState) => state.auth.token);
+	const { data: meData, isLoading, refetch } = useGetMeQuery(undefined, { skip: !reduxToken });
 	const apiUser = (meData as any)?.data ?? meData ?? null;
 
 	// 2) or fallback: redux state (if already populated by middleware)

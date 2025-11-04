@@ -23,7 +23,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 
 	const roleSlug = user?.roleWithPermission?.slug;
 
-	const shouldFetchSubscription = roleSlug === USER_ROLES.SUBSCRIBER || !sliceToken;
+	const shouldFetchSubscription = roleSlug === USER_ROLES.SUBSCRIBER && sliceToken;
 
 	const {
 		data: subscriptionData,

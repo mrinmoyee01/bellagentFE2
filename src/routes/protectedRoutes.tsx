@@ -80,34 +80,33 @@ export const protectedRoutes: RouteObject[] = [
 				),
 			},
 			{
+				element: (
+					<SubscriberOnlyGuard>
+						<UnifiedDashboardLayout>
+							<Outlet />
+						</UnifiedDashboardLayout>
+					</SubscriberOnlyGuard>
+				),
 				path: "billing",
 				children: [
 					{
 						path: "success",
-						element: (
-							<UnifiedDashboardLayout>
-								{lazyLoader(
-									() => import("@/pages/billing/CheckoutSuccessPage"),
-									(Comp: React.ComponentType<any>) =>
-										withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (
-											props: unknown
-										) => JSX.Element
-								)}
-							</UnifiedDashboardLayout>
+						element: lazyLoader(
+							() => import("@/pages/billing/CheckoutSuccessPage"),
+							(Comp: React.ComponentType<any>) =>
+								withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (
+									props: unknown
+								) => JSX.Element
 						),
 					},
 					{
 						path: "cancel",
-						element: (
-							<UnifiedDashboardLayout>
-								{lazyLoader(
-									() => import("@/pages/billing/CheckoutCancelPage"),
-									(Comp: React.ComponentType<any>) =>
-										withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (
-											props: unknown
-										) => JSX.Element
-								)}
-							</UnifiedDashboardLayout>
+						element: lazyLoader(
+							() => import("@/pages/billing/CheckoutCancelPage"),
+							(Comp: React.ComponentType<any>) =>
+								withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (
+									props: unknown
+								) => JSX.Element
 						),
 					},
 				],

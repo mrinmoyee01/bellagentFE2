@@ -1,5 +1,5 @@
 import { cookieStorage } from "@/store/cookieStorage";
-import { clearPersistedAuth } from "@/store/slices/authSlice";
+import { logout } from "@/store/slices/authSlice";
 /* import { signOut } from "@/libs/supabase/auth"; */
 import type { AppDispatch } from "@/store/store";
 import { apiSlice, aiApiSlice } from "@/store/slices/apiSlice";
@@ -29,7 +29,7 @@ export const performLogout = async (
 		} catch {}
 
 		// Clear redux auth slice
-		dispatch(clearPersistedAuth());
+		dispatch(logout());
 
 		// ✅ Hard-reset all RTK Query caches so the next user sees fresh data
 		dispatch(apiSlice.util.resetApiState());
@@ -46,7 +46,7 @@ export const performLogout = async (
 			dispatch(apiSlice.util.resetApiState());
 			dispatch(aiApiSlice.util.resetApiState());
 		} catch {}
-		dispatch(clearPersistedAuth());
+		dispatch(logout());
 		// dispatch(apiSlice.util.resetApiState());
 		// dispatch(aiApiSlice.util.resetApiState());
 

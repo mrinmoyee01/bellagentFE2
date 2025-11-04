@@ -2,7 +2,7 @@ import { fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import type { FetchArgs, BaseQueryApi, FetchBaseQueryError } from "@reduxjs/toolkit/query";
 import { toast } from "react-toastify";
 
-import { clearPersistedAuth, setUser } from "./authSlice";
+import { logout, setUser } from "./authSlice";
 
 import { ensureCorrelationHeaders, extractCorrelationFromMeta } from "@/utils/correlation";
 import { envConfig } from "@/configs/env";
@@ -54,16 +54,25 @@ async function refreshTokens(baseUrl: string, api: BaseQueryApi) {
 		.then((r) => r.json())
 		.then((json) => {
 			if (!json?.success) throw new Error(json?.message || "Refresh failed");
+			// (inside the .then after refresh call)
 			const { accessToken, refreshToken, user } = json.data || {};
 			if (accessToken) {
 				localStorage.setItem("bellagent_token", accessToken);
-				// If backend rotates refresh tokens, persist the latest one
 				if (refreshToken) localStorage.setItem("bellagent_refresh_token", refreshToken);
 
-				const currentUser = user || JSON.parse(localStorage.getItem("bellagent_user") || "null");
+				// user may be explicitly null from backend — use null coalescing to avoid falsey-OR
+				const currentUser = user ?? JSON.parse(localStorage.getItem("bellagent_user") || "");
+
+				// If logout started while refresh was in-flight, abort any state updates
+				if ((window as any)._loggingOut) {
+					// return null to signal we couldn't refresh because logout is in progress
+					return null;
+				}
+
 				api.dispatch(setUser({ user: currentUser, token: accessToken }));
 				return accessToken as string;
 			}
+
 			return null;
 		})
 		.finally(() => {
@@ -133,25 +142,6 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 				explicitCorrelationId,
 				caseTag,
 			});
-		}
-
-		// -----------------------------------------
-		// Preflight: avoid calling /auth/me without token
-		// -----------------------------------------
-		if (
-			(derivedUrl === "/auth/me" ||
-				derivedUrl?.includes("/auth/me") ||
-				derivedUrl?.includes("/subscription/subscriber/me")) &&
-			derivedMethod === "GET"
-		) {
-			const state = api.getState() as any;
-			const token = state?.auth?.token || localStorage.getItem("bellagent_token");
-			if (!token) {
-				// Short-circuit without network; also don't toast
-				return {
-					data: { success: false, message: "Not authenticated", data: null },
-				} as any;
-			}
 		}
 
 		// -------------------------------
@@ -281,7 +271,7 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 					sessionStorage.clear();
 
 					// Dispatch logout to redux
-					api.dispatch(clearPersistedAuth());
+					api.dispatch(logout());
 
 					// Small delay to ensure storage is cleared before redirect
 					setTimeout(() => {
