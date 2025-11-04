@@ -7,7 +7,7 @@ export type Role = "user" | "assistant";
 export interface Message {
 	role: Role;
 	text: string;
-	ts: number;
+	ts: number /* test */;
 }
 
 export interface BootstrapResponse {
