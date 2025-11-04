@@ -7,6 +7,7 @@ import {
 	DialogContentText,
 	Button,
 } from "@mui/material";
+//R
 
 const DeleteAccountFinalModal = (props: any) => {
 	const { openConfirmDialog, setOpenConfirmDialog, deleteInfo, handleFinalDelete, isDelete } = props;
