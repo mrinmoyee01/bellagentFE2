@@ -76,7 +76,7 @@ const BlogPage = () => {
 
 	const handleDelete = () => {
 		setDeleteBlogOpen(true);
-		handleMenuClose();
+		// handleMenuClose();
 	};
 
 	const handleAddBlog = () => {
@@ -109,6 +109,7 @@ const BlogPage = () => {
 				await deleteBlog(selectedBlog.id).unwrap();
 				setDeleteBlogOpen(false);
 				setSelectedBlog(null);
+				handleMenuClose();
 			} catch (error) {
 				console.error("Error deleting blog:", error);
 			}
@@ -440,7 +441,10 @@ const BlogPage = () => {
 							</div>
 							<div className="flex items-center justify-end gap-3 p-6 border-t border-gray-200 dark:border-gray-700">
 								<button
-									onClick={() => setDeleteBlogOpen(false)}
+									onClick={() => {
+										setDeleteBlogOpen(false);
+										handleMenuClose();
+									}}
 									className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 font-medium min-h-[40px]"
 								>
 									Cancel
