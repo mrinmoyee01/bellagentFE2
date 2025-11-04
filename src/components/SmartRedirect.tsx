@@ -28,6 +28,12 @@ export const SmartRedirect: React.FC = () => {
 		await performLogout(dispatch, navigate);
 	};
 
+	if (!reduxToken) {
+		const qs = searchParams.toString();
+		const to = qs ? `/dashboard?${qs}` : `/dashboard`;
+		return <Navigate to={to} replace />;
+	}
+
 	// At this point we have a token. If the /me call failed (explicitly not auth), force logout/redirect.
 	if (error || !response?.success) {
 		// We have a token but /auth/me failed -> clear everything and send to login

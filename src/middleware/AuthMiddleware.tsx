@@ -62,7 +62,7 @@ const AuthMiddleware = ({ requireAuth = false, redirectPath, children }: AuthMid
 	const hasOnlyLocalToken = !hasReduxAuth && isTokenValid && !!localStorage.getItem("bellagent_token");
 
 	// ---------- Public/Auth route: logged-in ⇒ redirect (preserve/merge query safely) ----------
-	if (!requireAuth && hasReduxAuth && isTokenValid) {
+	if (!requireAuth && (hasReduxAuth || hasOnlyLocalToken) && isTokenValid) {
 		const target = redirectPath || pagePaths.dashboard.root;
 		const redirectTo = mergeQueryToTarget(target, location.search);
 		return <Navigate to={redirectTo} replace />;
@@ -70,15 +70,10 @@ const AuthMiddleware = ({ requireAuth = false, redirectPath, children }: AuthMid
 
 	// ---------- Protected route: no auth in Redux ⇒ block (allow hydration if only local token) ----------
 	if (requireAuth && !hasReduxAuth && !hasOnlyLocalToken) {
-		// include hash so anchors are preserved for client-side navigation
 		const fullCurrent = location.pathname + location.search + location.hash;
-		const encodedNext = encodeURIComponent(fullCurrent);
-
 		const loginTarget = redirectPath || pagePaths.auth.login;
 		const sep = loginTarget.includes("?") ? "&" : "?";
-		const to = `${loginTarget}${sep}next=${encodedNext}`;
-
-		return <Navigate to={to} replace />;
+		return <Navigate to={`${loginTarget}${sep}next=${encodeURIComponent(fullCurrent)}`} replace />;
 	}
 
 	/**

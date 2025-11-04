@@ -1,4 +1,4 @@
-import { type RouteObject } from "react-router-dom";
+import { type RouteObject, Navigate } from "react-router-dom";
 import type { JSX } from "react";
 
 import AuthMiddleware from "@/middleware/AuthMiddleware";
@@ -16,7 +16,7 @@ export const authRoutes: RouteObject[] = [
 			</AuthMiddleware>
 		),
 		children: [
-			// { index: true, element: <Navigate to="login" replace /> },
+			{ index: true, element: <Navigate to="login" replace /> },
 			{
 				path: "login",
 				element: lazyLoader(
@@ -82,7 +82,7 @@ export const authRoutes: RouteObject[] = [
 				),
 			},
 
-			// { path: "*", element: <Navigate to={pagePaths.auth.login} replace /> },
+			{ path: "*", element: <Navigate to={pagePaths.auth.login} replace /> },
 		],
 	},
 ] as RouteObject[];

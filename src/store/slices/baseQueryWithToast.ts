@@ -144,25 +144,6 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 			});
 		}
 
-		// -----------------------------------------
-		// Preflight: avoid calling /auth/me without token
-		// -----------------------------------------
-		if (
-			(derivedUrl === "/auth/me" ||
-				derivedUrl?.includes("/auth/me") ||
-				derivedUrl?.includes("/subscription/subscriber/me")) &&
-			derivedMethod === "GET"
-		) {
-			const state = api.getState() as any;
-			const token = state?.auth?.token || localStorage.getItem("bellagent_token");
-			if (!token) {
-				// Short-circuit without network; also don't toast
-				return {
-					data: { success: false, message: "Not authenticated", data: null },
-				} as any;
-			}
-		}
-
 		// -------------------------------
 		// Subscription preflight guards
 		// -------------------------------
