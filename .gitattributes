@@ -1,5 +1,24 @@
+# Text files: keep LF in the repo
 * text=auto eol=lf
-*.ts  text eol=lf
-*.tsx text eol=lf
-*.js  text eol=lf
-*.css text eol=lf
+
+# Common web files (optional explicitness)
+*.ts   text eol=lf
+*.tsx  text eol=lf
+*.js   text eol=lf
+*.jsx  text eol=lf
+*.css  text eol=lf
+*.scss text eol=lf
+*.html text eol=lf
+*.json text eol=lf
+*.yml  text eol=lf
+*.md   text eol=lf
+
+# Binary files: never touch line endings
+*.png  -text
+*.jpg  -text
+*.jpeg -text
+*.gif  -text
+*.pdf  -text
+*.ico  -text
+*.woff -text
+*.woff2 -text
