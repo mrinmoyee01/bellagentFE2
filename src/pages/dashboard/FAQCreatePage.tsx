@@ -151,7 +151,7 @@ const FAQCreatePage = () => {
 								{formData.question || "FAQ Question"}
 							</h1>
 							<div
-								className="prose prose-gray dark:prose-invert max-w-none"
+								className="prose prose-gray dark:prose-invert max-w-none font-normal pt-2 pb-4 [&_ul]:list-disc [&_ul]:ml-5 [&_ol]:list-decimal [&_ol]:ml-5 [&_li]:my-1"
 								style={{ lineHeight: 1.7, fontSize: "16px" }}
 								dangerouslySetInnerHTML={{
 									__html: formData.answer || "<p>Your FAQ answer will appear here...</p>",
