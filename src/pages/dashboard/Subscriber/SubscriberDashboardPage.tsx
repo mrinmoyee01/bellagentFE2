@@ -49,23 +49,7 @@ const SubscriberDashboardPage = () => {
 	const { data, isFetching, isError, refetch } = useGetAgentFlowRunTotalsQuery({ period });
 
 	const { data: publishCounts, isLoading: loadingPublish } = useGetAgentPublishCountsQuery();
-	// const { data: weekly, isLoading: loadingWeekly } = useGetWeeklyFlowRunCompareQuery();
-
-	// from permissions array have 'view-ai-agents' checking
-	const hasViewAiAgentsPermission = user?.roleWithPermission?.permissions?.some(
-		(perm: { slug: string }) => perm.slug === "view-ai-agents"
-	);
-	// from permissions array have 'manage-ai-agents' checking
-	const hasManageAiAgentsPermission = user?.roleWithPermission?.permissions?.some(
-		(perm: { slug: string }) => perm.slug === "manage-ai-agents"
-	);
-
-	// now condition add for API skip
-	const shouldFetch = !!hasViewAiAgentsPermission;
-
-	const { data: weekly, isLoading: loadingWeekly } = useGetWeeklyFlowRunCompareQuery(undefined, {
-		skip: !shouldFetch,
-	});
+	const { data: weekly, isLoading: loadingWeekly } = useGetWeeklyFlowRunCompareQuery();
 
 	// Subscription data
 	const { data: plansCatalog } = useGetPlansCatalogQuery();
@@ -105,20 +89,15 @@ const SubscriberDashboardPage = () => {
 	}, [filters.sortBy, filters.sortOrder]);
 
 	// Fetch agents with filters (triggers on any field update)
-	const { data: agentsPaged, isLoading: loadingAgents } = useGetAiAgentsQuery(
-		{
-			page: page + 1,
-			limit: rowsPerPage,
-			search: filters.search || undefined,
-			sortBy: filters.sortBy,
-			sortOrder: filters.sortOrder,
-			startDate: filters.startDate || undefined,
-			endDate: filters.endDate || undefined,
-		},
-		{
-			skip: !shouldFetch, // 👈 this is used with view agents permission
-		}
-	);
+	const { data: agentsPaged, isLoading: loadingAgents } = useGetAiAgentsQuery({
+		page: page + 1,
+		limit: rowsPerPage,
+		search: filters.search || undefined,
+		sortBy: filters.sortBy,
+		sortOrder: filters.sortOrder,
+		startDate: filters.startDate || undefined,
+		endDate: filters.endDate || undefined,
+	});
 	const agents = agentsPaged?.data ?? [];
 	const agentsPagination = agentsPaged?.pagination ?? 0;
 
@@ -324,17 +303,16 @@ const SubscriberDashboardPage = () => {
 				</div>
 			</div>
 
-			{shouldFetch && (
-				<div className="wh-box mt-4 first:m-0">
-					<div className="table-head mb-2">
-						<h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold self-center">
-							Top AI agent
-						</h3>
-						{/* <div className="table-head-right">
+			<div className="wh-box mt-4 first:m-0">
+				<div className="table-head mb-2">
+					<h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold self-center">
+						Top AI agent
+					</h3>
+					{/* <div className="table-head-right">
 					</div> */}
-					</div>
-					<div className="table-head-filter flex items-center !mb-0.5">
-						{/* <div className="box w-full !max-w-full sm:!max-w-[200px]">
+				</div>
+				<div className="table-head-filter flex items-center !mb-0.5">
+					{/* <div className="box w-full !max-w-full sm:!max-w-[200px]">
 						<div className="relative w-full">
 							<input
 								type="text"
@@ -349,7 +327,7 @@ const SubscriberDashboardPage = () => {
 							</div>
 
 							{/* Updated: MUI DatePickers + Combined Sort */}
-						{/* <LocalizationProvider dateAdapter={AdapterDayjs}>
+					{/* <LocalizationProvider dateAdapter={AdapterDayjs}>
 						<div className="box flex items-center gap-2 flex-nowrap">
 							<DatePicker
 								label="Start"
@@ -410,9 +388,9 @@ const SubscriberDashboardPage = () => {
 						</div>
 					</LocalizationProvider> */}
 
-						{/* Removed duplicate/hidden native date and sort fields */}
+					{/* Removed duplicate/hidden native date and sort fields */}
 
-						{/* <div className="box">
+					{/* <div className="box">
                                 <span className="w-full h-9 px-2 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs inline-flex items-center gap-1.5"><span className="truncate">10 Jan - 10 Mar</span> <img src="/images/icons/calender-icon.svg" alt="" className="h-5 w-auto ml-auto dark:filter dark:brightness-0 dark:invert" /></span>
                             </div>
 
@@ -422,7 +400,7 @@ const SubscriberDashboardPage = () => {
                                 </select>
                             </div> */}
 
-						{/* <div className="box">
+					{/* <div className="box">
 						<button
 							onClick={handleAddAgent}
 							className="py-1 px-3 min-h-9 bg-brand-600 hover:bg-[var(--brand-500)] text-white text-sm font-semibold rounded-[8px] transition cursor-pointer outline-none"
@@ -431,82 +409,79 @@ const SubscriberDashboardPage = () => {
 						</button>
 					</div> */}
 
-						{/*</button>
+					{/*</button>
 						</div>
 					</div> */}
 
-						<div className="box flex !flex-row items-center gap-2 flex-nowrap !max-w-full xl:flex-1 !w-full">
-							<SearchInput
-								placeholder="Search agents…"
-								value={filters.search}
-								debounceMs={500}
-								onChange={(val) => setFilters((f) => ({ ...f, search: val }))}
-								className="w-full"
+					<div className="box flex !flex-row items-center gap-2 flex-nowrap !max-w-full xl:flex-1 !w-full">
+						<SearchInput
+							placeholder="Search agents…"
+							value={filters.search}
+							debounceMs={500}
+							onChange={(val) => setFilters((f) => ({ ...f, search: val }))}
+							className="w-full"
+						/>
+					</div>
+
+					{/* Updated: MUI DatePickers + Combined Sort */}
+					<LocalizationProvider dateAdapter={AdapterDayjs}>
+						<div className="box flex !flex-row items-center gap-2 flex-nowrap !max-w-full lg:flex-1 w-1/2">
+							<DatePicker
+								className="flex-1"
+								label="Start"
+								value={start}
+								onChange={(val) => {
+									setStart(val);
+									setFilters((f) => ({
+										...f,
+										startDate: val ? dayjs(val).format("YYYY-MM-DD") : "",
+									}));
+								}}
+								slotProps={{ textField: { size: "small" } }}
 							/>
 						</div>
-
-						{/* Updated: MUI DatePickers + Combined Sort */}
-						<LocalizationProvider dateAdapter={AdapterDayjs}>
-							<div className="box flex !flex-row items-center gap-2 flex-nowrap !max-w-full lg:flex-1 w-1/2">
-								<DatePicker
-									className="flex-1"
-									label="Start"
-									value={start}
-									onChange={(val) => {
-										setStart(val);
-										setFilters((f) => ({
-											...f,
-											startDate: val ? dayjs(val).format("YYYY-MM-DD") : "",
-										}));
+						<div className="box flex !flex-row items-center gap-2 flex-nowrap !max-w-full lg:flex-1 w-1/2">
+							<DatePicker
+								className="flex-1"
+								label="End"
+								value={end}
+								onChange={(val) => {
+									setEnd(val);
+									setFilters((f) => ({ ...f, endDate: val ? dayjs(val).format("YYYY-MM-DD") : "" }));
+								}}
+								slotProps={{ textField: { size: "small" } }}
+							/>
+						</div>
+						<div className="box flex !flex-row items-center gap-2 flex-nowrap !max-w-full flex-1">
+							<FormControl className="flex-1" size="small" sx={{ minWidth: 160 }}>
+								<InputLabel id="agents-sort-label">Sort</InputLabel>
+								<Select
+									labelId="agents-sort-label"
+									label="Sort"
+									value={currentSortOption}
+									onChange={(e) => {
+										const v = e.target.value as SortOption;
+										if (v === "name-asc")
+											setFilters((f) => ({ ...f, sortBy: "name", sortOrder: "ASC" }));
+										else if (v === "name-desc")
+											setFilters((f) => ({ ...f, sortBy: "name", sortOrder: "DESC" }));
+										else if (v === "oldest")
+											setFilters((f) => ({ ...f, sortBy: "createdAt", sortOrder: "ASC" }));
+										else setFilters((f) => ({ ...f, sortBy: "createdAt", sortOrder: "DESC" }));
 									}}
-									slotProps={{ textField: { size: "small" } }}
-								/>
-							</div>
-							<div className="box flex !flex-row items-center gap-2 flex-nowrap !max-w-full lg:flex-1 w-1/2">
-								<DatePicker
-									className="flex-1"
-									label="End"
-									value={end}
-									onChange={(val) => {
-										setEnd(val);
-										setFilters((f) => ({
-											...f,
-											endDate: val ? dayjs(val).format("YYYY-MM-DD") : "",
-										}));
-									}}
-									slotProps={{ textField: { size: "small" } }}
-								/>
-							</div>
-							<div className="box flex !flex-row items-center gap-2 flex-nowrap !max-w-full flex-1">
-								<FormControl className="flex-1" size="small" sx={{ minWidth: 160 }}>
-									<InputLabel id="agents-sort-label">Sort</InputLabel>
-									<Select
-										labelId="agents-sort-label"
-										label="Sort"
-										value={currentSortOption}
-										onChange={(e) => {
-											const v = e.target.value as SortOption;
-											if (v === "name-asc")
-												setFilters((f) => ({ ...f, sortBy: "name", sortOrder: "ASC" }));
-											else if (v === "name-desc")
-												setFilters((f) => ({ ...f, sortBy: "name", sortOrder: "DESC" }));
-											else if (v === "oldest")
-												setFilters((f) => ({ ...f, sortBy: "createdAt", sortOrder: "ASC" }));
-											else setFilters((f) => ({ ...f, sortBy: "createdAt", sortOrder: "DESC" }));
-										}}
-									>
-										<MenuItem value="name-asc">Name A-Z</MenuItem>
-										<MenuItem value="name-desc">Name Z-A</MenuItem>
-										<MenuItem value="newest">Newest</MenuItem>
-										<MenuItem value="oldest">Oldest</MenuItem>
-									</Select>
-								</FormControl>
-							</div>
-						</LocalizationProvider>
+								>
+									<MenuItem value="name-asc">Name A-Z</MenuItem>
+									<MenuItem value="name-desc">Name Z-A</MenuItem>
+									<MenuItem value="newest">Newest</MenuItem>
+									<MenuItem value="oldest">Oldest</MenuItem>
+								</Select>
+							</FormControl>
+						</div>
+					</LocalizationProvider>
 
-						{/* Removed duplicate/hidden native date and sort fields */}
+					{/* Removed duplicate/hidden native date and sort fields */}
 
-						{/* <div className="box">
+					{/* <div className="box">
 						<span className="w-full h-9 px-2 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs inline-flex items-center gap-1.5"><span className="truncate">10 Jan - 10 Mar</span> <img src="/images/icons/calender-icon.svg" alt="" className="h-5 w-auto ml-auto dark:filter dark:brightness-0 dark:invert" /></span>
 					</div>
 
@@ -516,73 +491,65 @@ const SubscriberDashboardPage = () => {
 						</select>
 					</div> */}
 
-						<div className="box">
-							<button
-								onClick={handleAddAgent}
-								className="w-full py-1 px-3 min-h-10 bg-brand-600 hover:bg-[var(--brand-500)] text-white text-sm font-semibold rounded-[8px] transition cursor-pointer outline-none"
-							>
-								Add AI Agents
-							</button>
-						</div>
+					<div className="box">
+						<button
+							onClick={handleAddAgent}
+							className="w-full py-1 px-3 min-h-10 bg-brand-600 hover:bg-[var(--brand-500)] text-white text-sm font-semibold rounded-[8px] transition cursor-pointer outline-none"
+						>
+							Add AI Agents
+						</button>
 					</div>
+				</div>
 
-					<TableContainer>
-						<Table>
-							<TableHead>
+				<TableContainer>
+					<Table>
+						<TableHead>
+							<TableRow>
+								{["Sr No.", "Agent Name", "Template", "Status", "Action"].map((h, idx) => (
+									<TableCell key={h} align={idx === 5 ? "right" : "left"}>
+										{h}
+									</TableCell>
+								))}
+							</TableRow>
+						</TableHead>
+						<TableBody>
+							{loadingAgents ? (
 								<TableRow>
-									{/* header column — Action column shows depend on manage agent permission  */}
-									{/* {["Sr No.", "Agent Name", "Template", "Status", "Action"].map((h, idx) => ( */}
-									{["Sr No.", "Agent Name", "Template", "Status"]
-										.concat(hasManageAiAgentsPermission ? ["Action"] : [])
-										.map((h, idx) => (
-											<TableCell key={h} align={idx === 5 ? "right" : "left"}>
-												{h}
-											</TableCell>
-										))}
+									<TableCell colSpan={5}>Loading…</TableCell>
 								</TableRow>
-							</TableHead>
-							<TableBody>
-								{loadingAgents ? (
-									<TableRow>
-										<TableCell colSpan={hasManageAiAgentsPermission ? 5 : 4}>Loading…</TableCell>
-									</TableRow>
-								) : agents.length === 0 ? (
-									<TableRow>
-										<TableCell colSpan={hasManageAiAgentsPermission ? 5 : 4}>
-											No agents found.
+							) : agents.length === 0 ? (
+								<TableRow>
+									<TableCell colSpan={5}>No agents found.</TableCell>
+								</TableRow>
+							) : (
+								agents.map((u, i) => (
+									<TableRow key={u.id}>
+										<TableCell className="!align-middle">{i + 1}</TableCell>
+										<TableCell className="!align-middle">
+											<span className="block min-w-[200px]">{u.name}</span>
 										</TableCell>
-									</TableRow>
-								) : (
-									agents.map((u, i) => (
-										<TableRow key={u.id}>
-											<TableCell className="!align-middle">{i + 1}</TableCell>
-											<TableCell className="!align-middle">
-												<span className="block min-w-[200px]">{u.name}</span>
-											</TableCell>
-											<TableCell className="!align-middle">
-												<span className="block min-w-[160px]">{u.template?.name ?? "—"}</span>
-											</TableCell>
-											<TableCell className="!align-middle">
-												{" "}
-												{u.isPublished ? "Active" : "Inactive"}
-											</TableCell>
-											{/* 👇 Action column conditionally render হবে */}
-											{hasManageAiAgentsPermission && (
-												<TableCell className="!align-middle" align="right">
-													<button
-														className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
-														// onClick={userDropdownClick}
-														onClick={(e) => handleRowMenuOpen(e, u.id)}
-														type="button"
-														aria-haspopup="true"
-													>
-														<img
-															src="/images/icons/edit-dots-dark-icon.svg"
-															alt=""
-															className="w-5 dark:brightness-1 dark:invert"
-														/>
-													</button>
-													{/* <Menu
+										<TableCell className="!align-middle">
+											<span className="block min-w-[160px]">{u.template?.name ?? "—"}</span>
+										</TableCell>
+										<TableCell className="!align-middle">
+											{" "}
+											{u.isPublished ? "Active" : "Inactive"}
+										</TableCell>
+										<TableCell className="!align-middle" align="right">
+											<button
+												className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+												// onClick={userDropdownClick}
+												onClick={(e) => handleRowMenuOpen(e, u.id)}
+												type="button"
+												aria-haspopup="true"
+											>
+												<img
+													src="/images/icons/edit-dots-dark-icon.svg"
+													alt=""
+													className="w-5 dark:brightness-1 dark:invert"
+												/>
+											</button>
+											{/* <Menu
                                                 anchorEl={anchorEl}
                                                 open={open}
                                                 onClose={handleClose}
@@ -592,98 +559,93 @@ const SubscriberDashboardPage = () => {
                                                 <MenuItem onClick={() => navigate(pagePaths.aiAgent.editAiAgent(u.id))}>Edit</MenuItem>
                                                 <MenuItem onClick={() => navigate(pagePaths.aiAgent.showRunsCard3(u.id))}>View Logs</MenuItem>
                                             </Menu> */}
-												</TableCell>
-											)}
-										</TableRow>
-									))
-								)}
-							</TableBody>
-						</Table>
-					</TableContainer>
+										</TableCell>
+									</TableRow>
+								))
+							)}
+						</TableBody>
+					</Table>
+				</TableContainer>
 
-					{/* Pagination Control */}
-					<TablePagination
-						component="div"
-						count={typeof agentsPagination === "object" ? agentsPagination.total : 0} // total records from API
-						page={page}
-						onPageChange={(_, newPage) => setPage(newPage)}
-						rowsPerPage={rowsPerPage}
-						onRowsPerPageChange={(e) => {
-							setRowsPerPage(parseInt(e.target.value, 10));
-							setPage(0); // reset to first page when page size changes
+				{/* Pagination Control */}
+				<TablePagination
+					component="div"
+					count={typeof agentsPagination === "object" ? agentsPagination.total : 0} // total records from API
+					page={page}
+					onPageChange={(_, newPage) => setPage(newPage)}
+					rowsPerPage={rowsPerPage}
+					onRowsPerPageChange={(e) => {
+						setRowsPerPage(parseInt(e.target.value, 10));
+						setPage(0); // reset to first page when page size changes
+					}}
+					rowsPerPageOptions={[5, 10, 25, 50]}
+				/>
+				<Menu
+					anchorEl={menuAnchor}
+					open={Boolean(menuAnchor)}
+					onClose={handleMenuClose}
+					anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+					transformOrigin={{ vertical: "top", horizontal: "right" }}
+				>
+					<MenuItem
+						onClick={() => {
+							handleEdit();
 						}}
-						rowsPerPageOptions={[5, 10, 25, 50]}
-					/>
-					<Menu
-						anchorEl={menuAnchor}
-						open={Boolean(menuAnchor)}
-						onClose={handleMenuClose}
-						anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-						transformOrigin={{ vertical: "top", horizontal: "right" }}
 					>
-						<MenuItem
-							onClick={() => {
-								handleEdit();
-							}}
-						>
-							Edit
-						</MenuItem>
-						<MenuItem
-							onClick={() => {
-								handleViewLogs();
-							}}
-						>
-							View Logs
-						</MenuItem>
-					</Menu>
-				</div>
-			)}
+						Edit
+					</MenuItem>
+					<MenuItem
+						onClick={() => {
+							handleViewLogs();
+						}}
+					>
+						View Logs
+					</MenuItem>
+				</Menu>
+			</div>
 
 			<div className="flex flex-wrap -m-2 pt-4">
-				{shouldFetch && (
-					<div className="w-full lg:w-2/3 p-2">
-						<div className="wh-box mt-4 first:m-0">
-							<div className="table-head">
-								<h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold self-center">
-									Activity Insights
-								</h3>
-								<div className="table-head-right !justify-end !self-center">
-									<div className="inline-flex flex-wrap gap-1">
-										{(["hour", "day", "week"] as const).map((p) => (
-											<span
-												onClick={() => setPeriod(p)}
-												key={p}
-												className={`table-head-btn ${period === p ? "active" : ""}`}
-											>
-												{p[0].toUpperCase() + p.slice(1)}
-											</span>
-										))}
-									</div>
+				<div className="w-full lg:w-2/3 p-2">
+					<div className="wh-box mt-4 first:m-0">
+						<div className="table-head">
+							<h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold self-center">
+								Activity Insights
+							</h3>
+							<div className="table-head-right !justify-end !self-center">
+								<div className="inline-flex flex-wrap gap-1">
+									{(["hour", "day", "week"] as const).map((p) => (
+										<span
+											onClick={() => setPeriod(p)}
+											key={p}
+											className={`table-head-btn ${period === p ? "active" : ""}`}
+										>
+											{p[0].toUpperCase() + p.slice(1)}
+										</span>
+									))}
 								</div>
 							</div>
-							<div className="mt-4">
-								<AgentTotalsBar
-									loading={isFetching}
-									error={isError}
-									period={period}
-									data={data}
-									onRetry={refetch}
-									onChangePeriod={(p) => setPeriod(p)}
-									topN={5}
-								/>
-								{/* <AgentTotalsBar
+						</div>
+						<div className="mt-4">
+							<AgentTotalsBar
+								loading={isFetching}
+								error={isError}
+								period={period}
+								data={data}
+								onRetry={refetch}
+								onChangePeriod={(p) => setPeriod(p)}
+								topN={5}
+							/>
+							{/* <AgentTotalsBar
                                 loading={isFetching}
                                 error={isError}
                                 items={data?.items ?? []}
                                 onRetry={refetch}
                             /> */}
 
-								{/* <img src="/images/dummy/graph.png" alt="" className="w-full h-auto" /> */}
-							</div>
+							{/* <img src="/images/dummy/graph.png" alt="" className="w-full h-auto" /> */}
 						</div>
 					</div>
-				)}
-
+				</div>
 				<div className="w-full lg:w-1/3 p-2">
 					<div className="wh-box mt-4 first:m-0 min-h-full">
 						<div className="space-y-6">
