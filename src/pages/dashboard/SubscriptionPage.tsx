@@ -49,7 +49,7 @@ const SubscriptionPage: React.FC = () => {
 			{/* ─── Current Plan ───────────────────────────── */}
 			{currentSubscription?.subscription && (
 				<div className="mb-12 text-center">
-					<h2 className="text-2xl font-semibold mb-6">My Current Plan</h2>
+					<h2 className="text-2xl font-semibold mb-6">Current Plan</h2>
 
 					<div className="wh-box max-w-2xl mx-auto text-left">
 						<div className="p-6 md:p-8 flex flex-col space-y-6">
@@ -93,17 +93,6 @@ const SubscriptionPage: React.FC = () => {
 								{currentSubscription.subscription.features?.map((f: string, idx: number) => (
 									<FeatureItem key={idx} text={f} />
 								))}
-							</div>
-
-							<div className="pt-2 text-center">
-								<button
-									disabled
-									className="inline-flex items-center justify-center gap-1.5 py-2 px-4 min-h-11
-                  bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 font-semibold rounded-md
-                  cursor-not-allowed"
-								>
-									Current Plan
-								</button>
 							</div>
 						</div>
 					</div>
