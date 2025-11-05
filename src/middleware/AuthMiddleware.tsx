@@ -38,24 +38,50 @@ const isTokenActive = (value?: string | null) => {
 	}
 };
 
+const mergeQueryToTarget = (targetPath: string, search: string) => {
+	const qs = new URLSearchParams(search).toString(); // no leading '?'
+	if (!qs) return targetPath;
+	const sep = targetPath.includes("?") ? "&" : "?";
+	return `${targetPath}${sep}${qs}`;
+};
+
 const AuthMiddleware = ({ requireAuth = false, redirectPath, children }: AuthMiddlewareProps) => {
-	useGetMeQuery();
 	const location = useLocation();
 	const user = useSelector((state: RootState) => state.auth.user);
 	const sliceToken = useSelector((state: RootState) => state.auth.token);
-	const isAuthenticatedFromSlice = useSelector((state: RootState) => state.auth.isAuthenticated);
+	const effectiveToken =
+		sliceToken || (typeof window !== "undefined" ? localStorage.getItem("bellagent_token") : null);
+	useGetMeQuery(undefined, { skip: !effectiveToken });
 
-	// LocalStorage fallback eliminates flicker on hard refresh/direct URL
-	const effectiveToken = sliceToken || localStorage.getItem("bellagent_token") || "";
 	const isTokenValid = useMemo(() => isTokenActive(effectiveToken), [effectiveToken]);
-	const hasReduxAuth = Boolean(isAuthenticatedFromSlice && user && sliceToken);
+	const hasReduxAuth = Boolean(user && effectiveToken);
+
+	// If the app wants to allow smoother UX on hard refreshes:
+	// "hasOnlyLocalToken" = we don't have Redux auth yet, but there's a valid token in localStorage.
+	// This permits rendering protected UI until /me finishes; change behavior if you prefer strict blocking.
+	const hasOnlyLocalToken = !hasReduxAuth && isTokenValid && !!localStorage.getItem("bellagent_token");
+
+	// ---------- Public/Auth route: logged-in ⇒ redirect (preserve/merge query safely) ----------
+	if (!requireAuth && (hasReduxAuth || hasOnlyLocalToken) && isTokenValid) {
+		const target = redirectPath || pagePaths.dashboard.root;
+		const redirectTo = mergeQueryToTarget(target, location.search);
+		return <Navigate to={redirectTo} replace />;
+	}
+
+	// ---------- Protected route: no auth in Redux ⇒ block (allow hydration if only local token) ----------
+	if (requireAuth && !hasReduxAuth && !hasOnlyLocalToken) {
+		const fullCurrent = location.pathname + location.search + location.hash;
+		const loginTarget = redirectPath || pagePaths.auth.login;
+		const sep = loginTarget.includes("?") ? "&" : "?";
+		return <Navigate to={`${loginTarget}${sep}next=${encodeURIComponent(fullCurrent)}`} replace />;
+	}
 
 	/**
 	 * BLOCK AUTH PAGES WHEN LOGGED IN:
 	 * - If route is public (requireAuth === false) AND we have a valid token (even if Redux hasn't hydrated user yet),
 	 *   immediately redirect to dashboard (or provided redirectPath). This prevents ever seeing /auth/* when logged in.
 	 */
-	const shouldRedirectAuthenticatedUser = !requireAuth && isTokenValid && hasReduxAuth;
+	/* const shouldRedirectAuthenticatedUser = !requireAuth && isTokenValid && hasReduxAuth;
 
 	if (shouldRedirectAuthenticatedUser) {
 		const searchParams = new URLSearchParams(location.search);
@@ -63,7 +89,7 @@ const AuthMiddleware = ({ requireAuth = false, redirectPath, children }: AuthMid
 		const targetPath = redirectPath || pagePaths.dashboard.root;
 		const redirectTo = queryString ? `${targetPath}?${queryString}` : targetPath;
 		return <Navigate to={redirectTo} replace />;
-	}
+	} */
 
 	// For protected routes (requireAuth === true), leave enforcement to downstream guards/outlets
 	return <>{children || <Outlet />}</>;

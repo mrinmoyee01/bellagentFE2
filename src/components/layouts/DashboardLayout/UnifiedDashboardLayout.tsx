@@ -27,8 +27,8 @@ interface UnifiedDashboardLayoutProps {
 }
 
 const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboardLayoutProps) => {
-	const navigate = useNavigate();
 	const location = useLocation();
+	const navigate = useNavigate();
 	const dispatch = useDispatch();
 	const user = useSelector((state: RootState) => state.auth.user);
 	const currentSubscription = useSelector((state: RootState) => state.auth.subscription);

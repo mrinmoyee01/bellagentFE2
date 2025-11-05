@@ -14,7 +14,7 @@ const AuthVerifyEmailPage = () => {
 	const navigate = useNavigate();
 
 	const [status, setStatus] = useState<"loading" | "error" | "success">("loading");
-	const [errorMessage, setErrorMessage] = useState<string | null>(null);
+	// const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
 	useEffect(() => {
 		(async () => {
@@ -22,11 +22,11 @@ const AuthVerifyEmailPage = () => {
 
 			// Step 1: Check for errors returned from Supabase
 			const errorCode = hashParams.get("error");
-			const errorDesc = hashParams.get("error_description");
+			// const errorDesc = hashParams.get("error_description");
 
 			if (errorCode) {
-				setStatus("error");
-				setErrorMessage(decodeURIComponent(errorDesc || "Unknown error occurred. Please try again."));
+				/* setStatus("error");
+				setErrorMessage(decodeURIComponent(errorDesc || "Unknown error occurred. Please try again.")); */
 				navigate(pagePaths.auth.login);
 				return;
 			}
@@ -35,16 +35,16 @@ const AuthVerifyEmailPage = () => {
 			const { data, error } = await supabase.auth.getSession();
 
 			if (error) {
-				setStatus("error");
-				setErrorMessage(error.message || "Unexpected error during authentication");
+				/* setStatus("error");
+				setErrorMessage(error.message || "Unexpected error during authentication"); */
 				navigate(pagePaths.auth.login);
 				return;
 			}
 
 			const session = data?.session;
 			if (!session || !session.user?.email) {
-				setStatus("error");
-				setErrorMessage("Invalid session or missing user email.");
+				/* setStatus("error");
+				setErrorMessage("Invalid session or missing user email."); */
 				navigate(pagePaths.auth.login);
 				return;
 			}
@@ -98,7 +98,7 @@ const AuthVerifyEmailPage = () => {
 		);
 	}
 
-	if (status === "error") {
+	/* if (status === "error") {
 		return (
 			<div className="flex min-h-screen items-center justify-center bg-white dark:bg-gray-950">
 				<div className="text-center max-w-md px-6 py-8 border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 rounded-xl shadow-sm">
@@ -113,7 +113,7 @@ const AuthVerifyEmailPage = () => {
 				</div>
 			</div>
 		);
-	}
+	} */
 
 	return null;
 };
