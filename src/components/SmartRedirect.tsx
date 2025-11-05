@@ -1,12 +1,12 @@
 import React from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 
 import { useGetMeQuery } from "@/store/api/authApi";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
 import { usePermissions } from "@/hooks/usePermissions";
 import unifiedMenuList from "@/configs/menuConfig";
 import { performLogout } from "@/store/authHelpers";
-import { useDispatch, useSelector } from "react-redux";
 import type { RootState } from "@/store/store";
 
 export const SmartRedirect: React.FC = () => {
@@ -38,9 +38,10 @@ export const SmartRedirect: React.FC = () => {
 	if (error || !response?.success) {
 		// We have a token but /auth/me failed -> clear everything and send to login
 		try {
-			console.log({ error, response: response }, "forceLogout");
 			forceLogout();
-		} catch (e) {}
+		} catch (e) {
+			console.log(e);
+		}
 		// Hard redirect (so all state resets)
 		return <Navigate to="/auth/login" replace />;
 	}
