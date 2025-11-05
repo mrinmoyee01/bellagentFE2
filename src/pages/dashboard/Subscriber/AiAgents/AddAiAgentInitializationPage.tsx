@@ -37,7 +37,7 @@ const initSchema = z
 	.object({
 		agentName: z
 			.string()
-			.trim() // 🔑 removes leading/trailing spaces before validating
+			// .trim() // 🔑 removes leading/trailing spaces before validating
 			.min(3, "Agent name must be at least 3 characters")
 			.max(50, "Agent name can not be more than 50 characters")
 			.regex(/^[A-Za-z0-9\- ]+$/, "Only letters, numbers, spaces and dashes allowed"),
@@ -66,14 +66,14 @@ const sanitizeAgentName = (value: string) => {
 	// 3. Remove C0/C1 control characters (including newline/tab)
 	s = s.replace(/[\u0000-\u001F\u007F-\u009F]/g, "");
 	// 4. Trim and collapse whitespace
-	s = s.trim().replace(/\s+/g, " ");
+	// s = s.trim().replace(/\s+/g, " ");
 	// 5. Remove leading/trailing dashes
 	s = s.replace(/^-+|-+$/g, "");
 	// 6. Remove any characters not allowed by our schema (letters, numbers, spaces, hyphen)
 	// NOTE: schema uses ASCII letters; keep consistent here
 	s = s.replace(/[^A-Za-z0-9\- ]+/g, "");
 	// 7. Final trim (in case previous replacements left edges)
-	s = s.trim();
+	// s = s.trim();
 	return s;
 };
 
