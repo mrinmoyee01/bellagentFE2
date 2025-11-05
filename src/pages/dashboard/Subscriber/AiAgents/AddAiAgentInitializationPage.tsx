@@ -33,44 +33,49 @@ const avatarList = [
 	"https://proactifi.s3.us-east-1.amazonaws.com/user-photo-11/1750795846535-9204.jpg",
 ];
 
-// ASCII-only variant (matches your current business rule)
-export const sanitizeAgentName = (value: string) => {
-	let s = (value ?? "").normalize("NFC");
-	// strip zero-width + BOM
+const initSchema = z
+	.object({
+		agentName: z
+			.string()
+			.trim() // 🔑 removes leading/trailing spaces before validating
+			.min(3, "Agent name must be at least 3 characters")
+			.max(50, "Agent name can not be more than 50 characters")
+			.regex(/^[A-Za-z0-9\- ]+$/, "Only letters, numbers, spaces and dashes allowed"),
+		// agentDescription: z
+		// 	.string()
+		// 	.trim() // 🔑 removes leading/trailing spaces before validAgent name can not be more than 50 charactersating
+		// 	.min(10, "Description must be at least 10 characters")
+		// 	.max(250, "Description can be at most 250 characters")
+		// 	.regex(/^[\w\s.,!?'"()-]+$/, "Only letters, numbers, spaces, and common punctuation allowed"),
+	})
+	.strict(); // be strict to reject unknown keys from client
+type InitFormValues = z.infer<typeof initSchema>;
+
+/**
+ * Client-side sanitization helpers
+ *
+ * Important: this is *client-side* sanitization to improve UX and reduce accidental bad inputs.
+ * The server MUST still perform authoritative validation/sanitization.
+ */
+const sanitizeAgentName = (value: string) => {
+	if (!value) return value;
+	// 1. Unicode normalize
+	let s = value.normalize("NFC");
+	// 2. Remove common zero-width + BOM characters
 	s = s.replace(/[\u200B-\u200D\uFEFF]/g, "");
-	// strip control chars (C0/C1)
+	// 3. Remove C0/C1 control characters (including newline/tab)
 	s = s.replace(/[\u0000-\u001F\u007F-\u009F]/g, "");
-	// remove characters not in allow-list (letters, digits, space, hyphen)
+	// 4. Trim and collapse whitespace
+	s = s.trim().replace(/\s+/g, " ");
+	// 5. Remove leading/trailing dashes
+	s = s.replace(/^-+|-+$/g, "");
+	// 6. Remove any characters not allowed by our schema (letters, numbers, spaces, hyphen)
+	// NOTE: schema uses ASCII letters; keep consistent here
 	s = s.replace(/[^A-Za-z0-9\- ]+/g, "");
-	// collapse spaces and dashes
-	s = s.replace(/\s+/g, " ").replace(/\-+/g, "-");
-	// trim spaces and dashes at edges
-	s = s.trim().replace(/^-+|-+$/g, "");
+	// 7. Final trim (in case previous replacements left edges)
+	s = s.trim();
 	return s;
 };
-
-const agentNameSanitized = z.string().transform(sanitizeAgentName);
-
-const agentNameSchema = agentNameSanitized.pipe(
-	z
-		.string()
-		.min(3, "Agent name must be at least 3 characters")
-		.max(50, "Agent name can not be more than 50 characters")
-		.regex(/^[A-Za-z0-9\- ]+$/, "Only letters, numbers, spaces and dashes allowed")
-		// Disallow all-dash or all-space
-		.refine((v) => /[A-Za-z0-9]/.test(v), "Name must contain at least one letter or number")
-);
-
-export const initSchema = z
-	.object({
-		agentName: agentNameSchema,
-	})
-	.strict();
-
-export type InitFormValues = z.infer<typeof initSchema>;
-
-// If you want to allow international names (Unicode letters/digits):
-// s = s.replace(/[^\p{L}\p{N}\- ]+/gu, "");
 
 const AddAiAgentInitializationPage = () => {
 	const templateId = new URLSearchParams(location.search).get("templateId") ?? "";
@@ -128,6 +133,7 @@ const AddAiAgentInitializationPage = () => {
 		formState: { errors, isSubmitting, isValid },
 	} = useForm<InitFormValues>({
 		resolver: zodResolver(initSchema),
+		// mode: "onSubmit",
 		mode: "onChange", // important for real-time validation
 		reValidateMode: "onChange",
 		defaultValues: {
@@ -390,9 +396,7 @@ const AddAiAgentInitializationPage = () => {
 					<div className="mb-4 sm:max-w-1/2 md:max-w-2/3 lg:max-w-1/3">
 						<CustomInput
 							label="Agent Name"
-							{...register("agentName", {
-								setValueAs: sanitizeAgentName, // <- sanitize at source
-							})}
+							{...register("agentName")}
 							errMsg={errors.agentName?.message}
 							disabled={!!id}
 							maxLength={50}
