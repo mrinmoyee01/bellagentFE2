@@ -277,7 +277,7 @@ const AddAiAgentInitializationPage = () => {
 
 	// Real time Character Counters
 
-	const nameValue = watch("agentName")?.trim() || "";
+	const nameValue = watch("agentName") ?? "";
 	// const descValue = watch("agentDescription")?.trim() || "";
 
 	const getCounterColor = (length: number, max: number) => {
@@ -399,6 +399,7 @@ const AddAiAgentInitializationPage = () => {
 							{...register("agentName")}
 							errMsg={errors.agentName?.message}
 							disabled={!!id}
+							maxLength={50}
 						/>
 						<div className={`text-sm mt-1 text-right ${getCounterColor(nameValue.length, 50)}`}>
 							{nameValue.length}/50
