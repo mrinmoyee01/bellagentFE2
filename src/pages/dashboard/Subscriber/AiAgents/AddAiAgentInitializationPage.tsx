@@ -33,22 +33,31 @@ const avatarList = [
 	"https://proactifi.s3.us-east-1.amazonaws.com/user-photo-11/1750795846535-9204.jpg",
 ];
 
+// --- schema + helpers (add or replace existing initSchema and helpers) ---
+const MAX_NAME_CHARS = 50;
+
+const sanitizeFreeText = (value: string) => {
+	if (!value) return "";
+	let s = value.normalize("NFC");
+	s = s.replace(/[\u200B-\u200D\uFEFF]/g, ""); // zero-width/BOM
+	s = s.replace(/[\u0000-\u001F\u007F-\u009F]/g, ""); // control chars
+	// Strip tags (simple)
+	s = s.replace(/<[^>]*>/g, "");
+	// Collapse whitespace & trim
+	s = s.trim().replace(/\s+/g, " ");
+	return s;
+};
+
 const initSchema = z
 	.object({
 		agentName: z
 			.string()
-			.trim() // 🔑 removes leading/trailing spaces before validating
+			.trim()
 			.min(3, "Agent name must be at least 3 characters")
-			.max(50, "Agent name can not be more than 50 characters")
+			.max(MAX_NAME_CHARS, `Agent name can not be more than ${MAX_NAME_CHARS} characters`)
 			.regex(/^[A-Za-z0-9\- ]+$/, "Only letters, numbers, spaces and dashes allowed"),
-		// agentDescription: z
-		// 	.string()
-		// 	.trim() // 🔑 removes leading/trailing spaces before validAgent name can not be more than 50 charactersating
-		// 	.min(10, "Description must be at least 10 characters")
-		// 	.max(250, "Description can be at most 250 characters")
-		// 	.regex(/^[\w\s.,!?'"()-]+$/, "Only letters, numbers, spaces, and common punctuation allowed"),
 	})
-	.strict(); // be strict to reject unknown keys from client
+	.strict();
 type InitFormValues = z.infer<typeof initSchema>;
 
 /**
@@ -130,17 +139,19 @@ const AddAiAgentInitializationPage = () => {
 		reset,
 		watch,
 		setError,
+		setValue,
 		formState: { errors, isSubmitting, isValid },
 	} = useForm<InitFormValues>({
 		resolver: zodResolver(initSchema),
-		// mode: "onSubmit",
-		mode: "onChange", // important for real-time validation
+		mode: "onChange",
 		reValidateMode: "onChange",
 		defaultValues: {
 			agentName: "",
-			// agentDescription: "",
 		},
 	});
+
+	// --- watches for counters ---
+	const nameValue = watch("agentName") ?? "";
 
 	const handleOnSubmit = async (data: InitFormValues) => {
 		try {
@@ -161,7 +172,7 @@ const AddAiAgentInitializationPage = () => {
 				});
 				return;
 			}
-			if (sanitizedAgentName.length > 50) {
+			if (sanitizedAgentName.length > MAX_NAME_CHARS) {
 				setError("agentName", {
 					type: "manual",
 					message: "Agent name is too long after sanitization. Maximum 50 characters.",
@@ -274,11 +285,6 @@ const AddAiAgentInitializationPage = () => {
 			navigate(pagePaths.aiAgent.list, { replace: true });
 		}
 	}, [canCreate, navigate]);
-
-	// Real time Character Counters
-
-	const nameValue = watch("agentName") ?? "";
-	// const descValue = watch("agentDescription")?.trim() || "";
 
 	const getCounterColor = (length: number, max: number) => {
 		if (length >= max) return "text-red-600"; // exceeded
@@ -399,9 +405,16 @@ const AddAiAgentInitializationPage = () => {
 							{...register("agentName")}
 							errMsg={errors.agentName?.message}
 							disabled={!!id}
-							maxLength={50}
+							maxLength={MAX_NAME_CHARS}
+							onBlur={(e) => {
+								// sanitize on blur for better UX (keeps cursor behaviour nicer than onChange sanitizing)
+								const sanitized = sanitizeFreeText(e.target.value);
+								if (sanitized !== e.target.value) {
+									setValue("agentName", sanitized, { shouldValidate: true, shouldDirty: true });
+								}
+							}}
 						/>
-						<div className={`text-sm mt-1 text-right ${getCounterColor(nameValue.length, 50)}`}>
+						<div className={`text-sm mt-1 text-right ${getCounterColor(nameValue.length, MAX_NAME_CHARS)}`}>
 							{nameValue.length}/50
 						</div>
 					</div>
