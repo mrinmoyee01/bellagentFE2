@@ -170,9 +170,12 @@ const SubscriberRolesPage = () => {
 					</p>
 				</div>
 				{rolePermissions.canManage && (
-					<Button onClick={handleNew} variant="default">
+					<button
+						onClick={handleNew}
+						className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
+					>
 						New Role
-					</Button>
+					</button>
 				)}
 			</div>
 
@@ -184,7 +187,7 @@ const SubscriberRolesPage = () => {
 						Loading roles...
 					</div>
 				) : roles.length === 0 ? (
-					<Typography color="text.secondary">No roles found.</Typography>
+					<Typography className="text-gray-600 dark:text-gray-300">No roles found.</Typography>
 				) : (
 					<TableContainer>
 						<Table>

@@ -20,6 +20,8 @@ import UpgradeModal from "@/components/modals/UpgradeModal";
 import { useGetPlansCatalogQuery, useGetCreditLogsQuery } from "@/store/api/subscriptionApi";
 import AppHeader from "@/components/layouts/AppHeader";
 
+import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
+
 interface UnifiedDashboardLayoutProps {
 	children: ReactNode;
 	title?: string;
@@ -558,6 +560,10 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 								</MenuItem>
 							)}
 						</Menu>
+
+						<div className="flex items-center justify-end gap-2 mt-4">
+							<ThemeSwitcher2 />
+						</div>
 					</div>
 				</div>
 			</div>
