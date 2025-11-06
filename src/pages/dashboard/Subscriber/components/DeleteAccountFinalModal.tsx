@@ -1,12 +1,4 @@
-import {
-	CircularProgress,
-	Dialog,
-	DialogTitle,
-	DialogContent,
-	DialogActions,
-	DialogContentText,
-	Button,
-} from "@mui/material";
+import { CircularProgress, Dialog, DialogTitle, DialogContent, DialogActions, DialogContentText } from "@mui/material";
 
 const DeleteAccountFinalModal = (props: any) => {
 	const { openConfirmDialog, setOpenConfirmDialog, deleteInfo, handleFinalDelete, isDelete } = props;

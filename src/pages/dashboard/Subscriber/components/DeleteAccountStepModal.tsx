@@ -1,13 +1,4 @@
-import {
-	CircularProgress,
-	Dialog,
-	DialogTitle,
-	DialogContent,
-	DialogActions,
-	IconButton,
-	TextField,
-	Button,
-} from "@mui/material";
+import { CircularProgress, Dialog, DialogTitle, DialogContent, IconButton, TextField } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 
 const DeleteAccountStepModal = (props: any) => {
