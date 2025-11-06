@@ -186,7 +186,7 @@ const RolePage = () => {
 						Loading roles...
 					</div>
 				) : roles.length === 0 ? (
-					<Typography color="text.secondary">No roles found.</Typography>
+					<Typography className="text-gray-600 dark:text-gray-300">No roles found.</Typography>
 				) : (
 					<TableContainer>
 						<Table>

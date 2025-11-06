@@ -75,7 +75,45 @@ const BlogPreviewPage = () => {
 				</h2>
 			</div>
 
-			<div className="mt-4">
+			<div className="flex flex-col items-center w-[768px] max-w-full mx-auto">
+				<span className="inner-page-smtxt">Published {formatDate(blog.createdAt)}</span>
+				<h2 className="inner-page-title !text-center">{blog.title}</h2>
+				<div className="flex flex-wrap justify-center mt-6 gap-2">
+					<span className="c-tag">{blog.category}</span>
+				</div>
+			</div>
+			<div className="pt-15 lg:pt-20 w-[720px] max-w-full mx-auto details-box">
+				{getBannerImage(blog.images) && (
+					<>
+						<CardMedia
+							component="img"
+							height={300}
+							image={getBannerImage(blog.images)}
+							alt={blog.title}
+							sx={{
+								borderRadius: "12px 12px 0 0",
+							}}
+							onError={(e) => {
+								const target = e.target as HTMLImageElement;
+								target.src = "/images/placeholder-blog.jpg";
+							}}
+						/>
+						<div className="link-text mb-8">
+							<img src="/images/icons/link-icon-gray.svg" alt="" className="absolute top-0 left-0" />
+							Featured image
+						</div>
+					</>
+				)}
+
+				<div
+					className="prose prose-lg dark:prose-invert max-w-none"
+					dangerouslySetInnerHTML={{
+						__html: blog.description,
+					}}
+				/>
+			</div>
+
+			<div className="mt-4 !hidden">
 				{/* Main Content */}
 				<div className="max-w-4xl mx-auto px-6 py-8">
 					<Card className="!rounded-[12px] !border-gray-200 !shadow-ms">
