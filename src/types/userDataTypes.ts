@@ -29,6 +29,7 @@ export interface SubUserAuthLite {
 	id: string;
 	email: string | null;
 	fullName?: string;
+	phone?: string;
 	lastSignInAt?: string | null;
 	isActive?: boolean;
 }
