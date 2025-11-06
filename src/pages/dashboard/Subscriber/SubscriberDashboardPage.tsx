@@ -684,7 +684,7 @@ const SubscriberDashboardPage = () => {
 					</div>
 				)}
 
-				<div className="w-full lg:w-1/3 p-2">
+				<div className={`w-full p-2 ${shouldFetch ? "lg:w-1/3" : ""}`}>
 					<div className="wh-box mt-4 first:m-0 min-h-full">
 						<div className="space-y-6">
 							{/* Header */}
@@ -740,7 +740,7 @@ const SubscriberDashboardPage = () => {
 							{/*  */}
 
 							{/* Quick Actions */}
-							<div className="space-y-3">
+							<div className={`space-y-3 ${shouldFetch ? "" : "w-80 max-w-full mx-auto"}`}>
 								{getNextUpgradePlan && (
 									<button
 										className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-xs text-white font-semibold rounded-[8px] transition cursor-pointer outline-none w-full"
