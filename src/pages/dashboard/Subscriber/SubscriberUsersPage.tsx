@@ -111,9 +111,9 @@ const SubscriberUsersPage: React.FC = () => {
 			} else {
 				await createSubUser(payload as CreateSubUserRequest).unwrap();
 			}
-			await refetch();
 			setShowModal(false);
 			setSelected(null);
+			await refetch();
 		} catch (err: any) {
 			console.error("Failed to save sub-user", err);
 			throw new Error(err?.data?.message || err?.message || "Save failed");
@@ -146,8 +146,9 @@ const SubscriberUsersPage: React.FC = () => {
 						<TableHead>
 							<TableRow>
 								<TableCell>Name</TableCell>
-								<TableCell>Email</TableCell>
 								<TableCell>Role</TableCell>
+								<TableCell>Email</TableCell>
+								<TableCell>Phone</TableCell>
 								<TableCell>Active</TableCell>
 								<TableCell>Created</TableCell>
 								{canManageUsers && <TableCell align="right">Actions</TableCell>}
@@ -156,7 +157,7 @@ const SubscriberUsersPage: React.FC = () => {
 						<TableBody>
 							{isLoading || isFetching ? (
 								<TableRow>
-									<TableCell colSpan={6}>
+									<TableCell colSpan={7}>
 										<div className="flex items-center justify-center py-8">
 											<CircularProgress size={24} />
 										</div>
@@ -164,7 +165,7 @@ const SubscriberUsersPage: React.FC = () => {
 								</TableRow>
 							) : rows.length === 0 ? (
 								<TableRow>
-									<TableCell colSpan={6}>
+									<TableCell colSpan={7}>
 										<div className="flex items-center justify-center py-10 text-muted-foreground">
 											No sub-users found.
 										</div>
@@ -174,13 +175,15 @@ const SubscriberUsersPage: React.FC = () => {
 								rows.map((u) => {
 									const name = u.user?.fullName ?? "—";
 									const email = u.user?.email ?? "—";
+									const phone = u.user?.phone ?? "—";
 									const isActive = (u.user?.isActive ?? true) ? "Yes" : "No";
 									const created = u.createdAt ? new Date(u.createdAt).toLocaleString() : "—";
 									return (
 										<TableRow key={u.profileId}>
 											<TableCell>{name}</TableCell>
-											<TableCell>{email}</TableCell>
 											<TableCell>{u.role?.name ?? "—"}</TableCell>
+											<TableCell>{email}</TableCell>
+											<TableCell>{phone}</TableCell>
 											<TableCell>{isActive}</TableCell>
 											<TableCell>{created}</TableCell>
 											{canManageUsers && (

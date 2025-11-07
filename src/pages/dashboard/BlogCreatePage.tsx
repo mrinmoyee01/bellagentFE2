@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Upload, Eye } from "lucide-react";
-import { Box, CardMedia } from "@mui/material";
+import { CardMedia } from "@mui/material";
 
 import {
 	useCreateBlogMutation,

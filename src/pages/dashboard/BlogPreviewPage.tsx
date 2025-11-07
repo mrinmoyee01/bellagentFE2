@@ -1,7 +1,7 @@
 // import React from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import { Box, Typography, Card, CardMedia, Chip, Alert, CircularProgress } from "@mui/material";
+import { Typography, CardMedia, Alert, CircularProgress } from "@mui/material";
 
 import { useGetBlogByIdQuery } from "@/store/api/blogApi";
 

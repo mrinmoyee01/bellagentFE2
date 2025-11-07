@@ -29,6 +29,7 @@ export interface SubUserAuthLite {
 	id: string;
 	email: string | null;
 	fullName?: string;
+	phone?: string;
 	lastSignInAt?: string | null;
 	isActive?: boolean;
 }
@@ -67,6 +68,7 @@ export interface CreateSubUserRequest {
 export interface UpdateSubUserRequest {
 	fullName?: string;
 	email?: string;
+	phone?: string;
 	roleId?: string;
 	metadata?: Record<string, unknown>; // e.g., { isActive: boolean }
 }

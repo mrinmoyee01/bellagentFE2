@@ -11,7 +11,6 @@ import {
 } from "@mui/material";
 import React, { useEffect, useMemo, useState } from "react";
 
-import { Button } from "@/components/ui/ButtonVariants";
 import type { CreateSubUserRequest, UpdateSubUserRequest, SubUserRow } from "@/types/userDataTypes";
 
 type RoleSlim = { id: string; name: string; slug?: string };
@@ -42,7 +41,7 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 			setFullName(initial.user?.fullName || "");
 			setEmail(initial.user?.email || "");
 			// phone not available on list – keep as blank
-			setPhone("");
+			setPhone(initial.user?.phone || "");
 			setPassword("");
 			setRoleId(initial.role?.id ?? "");
 		} else {
@@ -68,9 +67,11 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 				id: initial.profileId,
 				fullName: fullName || undefined,
 				email: email || undefined,
+				phone: phone || undefined,
 				roleId: roleId,
 			};
 			await onSave(payload);
+			onClose();
 			return;
 		}
 		const payload: CreateSubUserRequest = {
@@ -81,6 +82,7 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 			roleId: roleId,
 		};
 		await onSave(payload);
+		onClose();
 	};
 
 	return (
@@ -141,6 +143,7 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 					<button
 						className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer"
 						onClick={onClose}
+						disabled={!canSubmit || !!loading}
 					>
 						Cancel
 					</button>

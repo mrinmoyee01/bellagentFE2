@@ -198,15 +198,17 @@ export default function ManageAddonsModal({ open, onClose }: Props) {
 				>
 					Close
 				</button>
-				<button
-					// variant="contained"
-					// color="error"
-					disabled={isCancelling || selected.size === 0}
-					onClick={handleCancelSelected}
-					className="inline-flex items-center justify-center py-2 px-3 min-h-11 font-semibold rounded-[8px] transition-all bg-brand-600 hover:bg-[var(--brand-500)] text-white cursor-pointer"
-				>
-					{isCancelling ? "Cancelling…" : `Cancel selected (${selected.size})`}
-				</button>
+				{selected.size > 0 && (
+					<button
+						// variant="contained"
+						// color="error"
+						disabled={isCancelling || selected.size === 0}
+						onClick={handleCancelSelected}
+						className="inline-flex items-center justify-center py-2 px-3 min-h-11 font-semibold rounded-[8px] transition-all bg-brand-600 hover:bg-[var(--brand-500)] text-white cursor-pointer"
+					>
+						{isCancelling ? "Cancelling…" : `Cancel selected (${selected.size})`}
+					</button>
+				)}
 			</DialogActions>
 		</Dialog>
 	);
