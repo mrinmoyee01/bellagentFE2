@@ -463,27 +463,29 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 						</div>
 					</div>
 				</div>
-				<div className="flex gap-3 justify-end items-center p-6 border-t border-gray-200 dark:border-neutral-700">
-					<button
-						type="button"
-						className="px-4 py-2 text-sm rounded-md bg-gray-100 hover:bg-gray-200 dark:bg-neutral-700 dark:hover:bg-neutral-600 text-gray-700 dark:text-gray-300 transition-colors duration-200"
-						onClick={onClose}
-					>
-						{viewOnly ? "Close" : "Cancel"}
-					</button>
-					{!viewOnly && (
+				<div className="flex gap-3 justify-end items-center py-3 px-6 border-t border-gray-200 dark:border-neutral-700">
+					<div className="flex flex-wrap gap-4 justify-center items-center w-full">
 						<button
 							type="button"
-							className="py-2 px-6 min-h-10 bg-brand-600 hover:bg-brand-500 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors duration-200"
-							onClick={validateAndSave}
-							disabled={submitting || !roleName.trim() || selectedPermissions.size === 0}
+							className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer"
+							onClick={onClose}
 						>
-							{submitting && (
-								<span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></span>
-							)}
-							{role?.id ? "Update Role" : "Create Role"}
+							{viewOnly ? "Close" : "Cancel"}
 						</button>
-					)}
+						{!viewOnly && (
+							<button
+								type="button"
+								className="w-auto py-2 px-4 ml-auto min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition duration-300 cursor-pointer outline-none"
+								onClick={validateAndSave}
+								disabled={submitting || !roleName.trim() || selectedPermissions.size === 0}
+							>
+								{submitting && (
+									<span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></span>
+								)}
+								{role?.id ? "Update Role" : "Create Role"}
+							</button>
+						)}
+					</div>
 				</div>
 			</div>
 		</div>

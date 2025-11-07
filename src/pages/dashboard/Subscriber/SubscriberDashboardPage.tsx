@@ -702,10 +702,11 @@ const SubscriberDashboardPage = () => {
 							{/* Current Plan */}
 							<div className="text-center space-y-3">
 								<div className="flex items-center justify-center gap-2">
-									<Chip
-										label={getCurrentPlan ? `${getCurrentPlan.name} Plan` : "No Active Plan"}
-										className={`${getCurrentPlan ? "light-yellow" : "bg-gray-100 text-gray-600"}`}
-									/>
+									<span
+										className={`px-2 py-1 text-xs font-medium rounded-full ${getCurrentPlan ? "bg-warning-200" : "bg-gray-100 text-gray-600"}`}
+									>
+										{getCurrentPlan ? `${getCurrentPlan.name} Plan` : "No Active Plan"}
+									</span>
 									{currentSubscription?.status && (
 										<span
 											className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(currentSubscription.status)}`}
