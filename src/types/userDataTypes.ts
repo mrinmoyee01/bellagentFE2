@@ -68,6 +68,7 @@ export interface CreateSubUserRequest {
 export interface UpdateSubUserRequest {
 	fullName?: string;
 	email?: string;
+	phone?: string;
 	roleId?: string;
 	metadata?: Record<string, unknown>; // e.g., { isActive: boolean }
 }

@@ -68,6 +68,7 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 				id: initial.profileId,
 				fullName: fullName || undefined,
 				email: email || undefined,
+				phone: phone || undefined,
 				roleId: roleId,
 			};
 			await onSave(payload);
