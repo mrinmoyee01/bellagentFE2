@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Shield, CheckCircle, AlertCircle, Lock, Edit, KeyRound } from "lucide-react";
+import { Shield, CheckCircle, AlertCircle, Edit, KeyRound } from "lucide-react";
 import { useSelector } from "react-redux";
 
 import SubscriptionPage from "./SubscriptionPage";
@@ -7,10 +7,8 @@ import SubscriptionPage from "./SubscriptionPage";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import EditProfileModal from "@/components/profile/EditProfileModal";
 import ChangePasswordModal from "@/components/profile/ChangePasswordModal";
-import AllPermissionsModal from "@/components/profile/AllPermissionsModal";
 import type { RootState } from "@/store/store";
 import OverviewTab from "@/components/profile/OverviewTab";
-import PermissionsTab from "@/components/profile/PermissionsTab";
 import { USER_ROLES } from "@/helpers/constants";
 
 const MyProfilePage = () => {
@@ -18,7 +16,6 @@ const MyProfilePage = () => {
 
 	const { hasPermission } = usePermissions();
 	const [activeTab, setActiveTab] = useState("overview");
-	const [showPermissionsModal, setShowPermissionsModal] = useState(false);
 	const [showEditProfileModal, setShowEditProfileModal] = useState(false);
 	const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
 
@@ -66,21 +63,6 @@ const MyProfilePage = () => {
 		if (user?.avatarUrl) return user.avatarUrl;
 		return null;
 	};
-
-	// Group permissions by category
-	const permissionsByCategory = user?.roleWithPermission?.permissions?.reduce(
-		(acc, permission) => {
-			const category = permission.slug.split("-").slice(1).join("-");
-			const action = permission.slug.startsWith("view-") ? "View" : "Manage";
-
-			if (!acc[category]) {
-				acc[category] = [];
-			}
-			acc[category].push({ ...permission, action });
-			return acc;
-		},
-		{} as Record<string, Array<any>>
-	);
 
 	return (
 		<>
@@ -142,15 +124,6 @@ const MyProfilePage = () => {
 								<Shield className="w-4 h-4 mr-2" />
 								{user?.roleWithPermission?.slug}
 							</span>
-							{hasPermission(PERMISSION_SLUGS.PROFILE.VIEW) && (
-								<button
-									onClick={() => setShowPermissionsModal(true)}
-									className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors cursor-pointer"
-								>
-									<Lock className="w-4 h-4 mr-2" />
-									{user?.roleWithPermission?.permissions.length} permissions
-								</button>
-							)}
 						</div>
 					</div>
 				</div>
@@ -181,16 +154,6 @@ const MyProfilePage = () => {
 							Subscription
 						</button>
 					)}
-					<button
-						onClick={() => setActiveTab("permissions")}
-						className={`whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm outline-none ${
-							activeTab === "permissions"
-								? "border-brand-500 text-brand-600 dark:text-brand-400"
-								: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300 cursor-pointer"
-						}`}
-					>
-						Permissions
-					</button>
 				</nav>
 			</div>
 
@@ -198,10 +161,7 @@ const MyProfilePage = () => {
 			<div className="pt-4">
 				{activeTab === "overview" && <OverviewTab />}
 				{activeTab === "subscription" && <SubscriptionPage />}
-				{activeTab === "permissions" && <PermissionsTab permissionsByCategory={permissionsByCategory} />}
 			</div>
-
-			<AllPermissionsModal open={showPermissionsModal} onClose={() => setShowPermissionsModal(false)} />
 
 			{/* Edit Profile Modal - extracted to separate component */}
 			<EditProfileModal open={showEditProfileModal} onClose={() => setShowEditProfileModal(false)} />
