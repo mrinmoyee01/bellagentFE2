@@ -144,6 +144,22 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
                     color: #aaa;
                     font-style: italic;
                 }
+				.rich-text-editor ul,
+				.rich-text-editor ol {
+					margin: 1em 0;
+					padding-left: 40px;
+				}
+				.rich-text-editor ul {
+					list-style-type: disc;   /* bullet points */
+				}
+				.rich-text-editor ol {
+					list-style-type: decimal; /* numbering */
+				}
+
+				.rich-text-editor li {
+					margin: 0.5em 0;
+				}
+
                 .rich-text-editor h1 {
                     font-size: 2em;
                     font-weight: bold;

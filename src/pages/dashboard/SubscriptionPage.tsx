@@ -1,88 +1,103 @@
-// src/components/SubscriptionPage.tsx
 import React from "react";
-import { Card, CardContent, Button } from "@mui/material";
-import { Check } from "lucide-react";
+import { CircularProgress } from "@mui/material";
 
-const plans = [
-	{
-		name: "Free Plan",
-		desc: "Basic features for personal use",
-		price: "$0/month",
-		current: true,
-		features: ["Limited AI Agents", "5,000 Credits", "Basic Templates", "Community Support"],
-	},
-	{
-		name: "Pro Plan",
-		desc: "Advanced features for professionals",
-		price: "$19/month",
-		current: false,
-		features: [
-			"10 Premium AI Agents",
-			"30,000 Credits",
-			"Knowledge Templates",
-			"Access Integrations",
-			"Email Support",
-		],
-	},
-	{
-		name: "Enterprise",
-		desc: "Full access with priority support",
-		price: "$49/month",
-		current: false,
-		features: [
-			"Unlimited Premium AI Agents",
-			"70,000 Credits",
-			"Knowledge Templates",
-			"Access Integrations",
-			"Audit Logs & Reporting",
-			"Admin Controls",
-			"5 users (can add more at checkout)",
-			"Dedicated support team",
-		],
-	},
-];
+import {
+	useGetCreditsQuery,
+	useGetCurrentSubscriptionQuery,
+	useGetPlansCatalogQuery,
+} from "@/store/api/subscriptionApi";
 
 const SubscriptionPage: React.FC = () => {
-	return (
-		<div className="p-6">
-			<h2 className="text-2xl font-semibold mb-6 text-center">Subscription Plans</h2>
+	const { data: credits, isLoading: isLoadingCredits } = useGetCreditsQuery();
+	const { data: currentSubscription, isLoading: isLoadingSubscription } = useGetCurrentSubscriptionQuery();
+	const { isLoading: isLoadingPlans } = useGetPlansCatalogQuery();
 
-			<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-				{plans.map((plan) => (
-					<Card
-						key={plan.name}
-						className="rounded-2xl shadow-lg border border-gray-200 hover:shadow-xl transition"
-					>
-						<CardContent className="p-6 flex flex-col text-center">
-							{/* Title & Description */}
-							<h3 className="text-xl font-semibold mb-2">{plan.name}</h3>
-							<p className="text-gray-500 mb-4">{plan.desc}</p>
+	// ---------------------------
+	// Hooks must be called unconditionally here
+	// ---------------------------
 
-							{/* Price */}
-							<p className="text-3xl font-bold mb-6">{plan.price}</p>
+	const isLoading = isLoadingSubscription || isLoadingPlans || isLoadingCredits;
 
-							{/* Features */}
-							<ul className="grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-4 text-sm text-gray-700 mb-6 text-left">
-								{plan.features.map((feature) => (
-									<li key={feature} className="flex items-center gap-2">
-										<Check className="text-green-500 w-4 h-4" /> {feature}
-									</li>
-								))}
-							</ul>
-
-							{/* Button */}
-							<Button
-								variant={plan.current ? "outlined" : "contained"}
-								color={plan.current ? "inherit" : "primary"}
-								disabled={plan.current}
-								className="rounded-lg px-6 py-2 normal-case font-semibold"
-							>
-								{plan.current ? "Current Plan" : "Upgrade"}
-							</Button>
-						</CardContent>
-					</Card>
-				))}
+	// Loading state
+	if (isLoading) {
+		return (
+			<div className="flex justify-center items-center h-64">
+				<CircularProgress />
+				<div className="ml-4 text-sm text-gray-600 dark:text-gray-300">Loading subscription data...</div>
 			</div>
+		);
+	}
+
+	const formatDate = (dateString: string) => {
+		const date = new Date(dateString);
+		return date.toLocaleDateString("en-US", {
+			year: "numeric",
+			month: "short",
+			day: "numeric",
+		});
+	};
+
+	const FeatureItem = ({ text }: { text: string }) => (
+		<div className="flex items-start gap-2 bg-gray-50 dark:bg-gray-800 rounded-lg px-3 py-2">
+			<img src="/images/icons/check-icon-green.svg" alt="" className="h-5 w-5" />
+			<span className="text-sm text-gray-700 dark:text-gray-200">{text}</span>
+		</div>
+	);
+
+	return (
+		<div className="py-8">
+			{/* ─── Current Plan ───────────────────────────── */}
+			{currentSubscription?.subscription && (
+				<div className="mb-12 text-center">
+					<h2 className="text-2xl font-semibold mb-6">Current Plan</h2>
+
+					<div className="wh-box max-w-2xl mx-auto text-left">
+						<div className="p-6 md:p-8 flex flex-col space-y-6">
+							<div>
+								<h3 className="text-xl font-semibold text-center mb-2">
+									{currentSubscription.subscription.planName}
+								</h3>
+								<p className="text-center text-gray-500 dark:text-gray-400 text-sm">
+									Active subscription details
+								</p>
+							</div>
+
+							<div className="flex justify-between border-y border-gray-200 dark:border-gray-700 py-3">
+								<span className="text-sm text-gray-700 dark:text-gray-300">
+									Started on {formatDate(currentSubscription.subscription.window.start)}
+								</span>
+								<span className="text-sm text-gray-700 dark:text-gray-300">
+									Expires on {formatDate(currentSubscription.subscription.window.end)}
+								</span>
+							</div>
+
+							{/* Current Plan Features */}
+							<div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
+								<FeatureItem
+									text={`${currentSubscription.subscription.limits.agentLimit || 0} Premium AI Agent${
+										currentSubscription.subscription.limits.agentLimit > 1 ? "s" : ""
+									}`}
+								/>
+								<FeatureItem text="Access Integrations" />
+								<FeatureItem
+									text={`${
+										currentSubscription.subscription.limits.creditsLimit?.toLocaleString() ||
+										credits?.limit?.toLocaleString() ||
+										"0"
+									} Credits (Tasks ran)`}
+								/>
+								<FeatureItem text="Basic Support" />
+								<FeatureItem
+									text={`${currentSubscription.subscription.limits.templateLimit || "Unlimited"} Knowledge Templates`}
+								/>
+								{currentSubscription.subscription.features?.map((f: string, idx: number) => (
+									<FeatureItem key={idx} text={f} />
+								))}
+							</div>
+						</div>
+					</div>
+				</div>
+			)}
 		</div>
 	);
 };

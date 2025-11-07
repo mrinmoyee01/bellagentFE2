@@ -2,23 +2,24 @@ import { useState } from "react";
 import { Avatar, CircularProgress } from "@mui/material";
 import { useParams } from "react-router-dom";
 import dayjs from "dayjs";
+import { useSelector } from "react-redux";
 
 import { useGetHelpByIdQuery, useSendMessageMutation } from "@/store/api/helpCenterApi";
-import { useGetMeQuery } from "@/store/api/authApi";
 import { usePermissions } from "@/hooks/usePermissions";
 import BackButton from "@/components/ui/BackButton";
+import type { RootState } from "@/store/store";
 
 const HelpCenterChatPage = () => {
 	const { id } = useParams();
 	const { getResourcePermissions } = usePermissions();
 	const { data: helpData, isLoading, isError, error } = useGetHelpByIdQuery(id || "");
-	const { data: profileResponse } = useGetMeQuery();
 	const [sendMessage, { isLoading: isSending }] = useSendMessageMutation();
 	const [inputValue, setInputValue] = useState("");
+	const user = useSelector((state: RootState) => state.auth.user);
 
 	// Get help center permissions
 	const helpCenterPermissions = getResourcePermissions("help-center");
-	const loggedInUserId = profileResponse?.data?.sub;
+	const loggedInUserId = user?.sub;
 
 	// Check if user has view permissions
 	if (!helpCenterPermissions.canView) {
@@ -86,11 +87,12 @@ const HelpCenterChatPage = () => {
 					</h2>
 				</div>
 			</div>
-			<div className="wh-box mt-4 h-[calc(100%-64px)] flex-1 flex flex-col">
+			<div className="wh-box mt-4 h-[calc(100vh-160px)] flex flex-col">
 				<div className="flex flex-wrap gap-3 items-start justify-between pb-2.5">
 					<h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[26px] leading-[28px] font-semibold">
 						{helpData.subject}
 					</h3>
+					{/* THIS IS FOR TEST */}
 					{/* <select
             name="status"
             id="status"

@@ -1,6 +1,6 @@
 import type { iAiTask, iIndustry, iJobCategory, iJobRole } from "./masterDataTypes";
 
-import type { typeUserRole } from "@/helpers/constants.ts";
+// import type { typeUserRole } from "@/helpers/constants.ts";
 
 export interface iUser {
 	sub?: string;
@@ -8,7 +8,7 @@ export interface iUser {
 	email: string; // Email address
 	fullName: string; // Full name of the user
 	isVerified?: boolean; // Whether the user's email is verified
-	role: typeUserRole;
+	// role: typeUserRole;
 	roleWithPermission?: {
 		id: string;
 		slug: string;
@@ -111,7 +111,9 @@ export interface iResetPasswordRequest {
 }
 
 export interface iUpdatePasswordRequest {
-	password: string;
+	currentPassword: string;
+	newPassword: string;
+	confirmPassword: string;
 }
 
 export interface iLoginResponse {

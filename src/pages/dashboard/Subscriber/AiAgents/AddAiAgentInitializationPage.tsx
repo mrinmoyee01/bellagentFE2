@@ -33,27 +33,64 @@ const avatarList = [
 	"https://proactifi.s3.us-east-1.amazonaws.com/user-photo-11/1750795846535-9204.jpg",
 ];
 
-const initSchema = z.object({
-	agentName: z
-		.string()
-		.trim() // 🔑 removes leading/trailing spaces before validating
-		.min(3, "Agent name must be at least 3 characters")
-		.max(50, "Agent name can not be more than 50 characters")
-		.regex(/^[A-Za-z0-9\- ]+$/, "Only letters, numbers, spaces and dashes allowed"),
-	// agentDescription: z
-	// 	.string()
-	// 	.trim() // 🔑 removes leading/trailing spaces before validAgent name can not be more than 50 charactersating
-	// 	.min(10, "Description must be at least 10 characters")
-	// 	.max(250, "Description can be at most 250 characters")
-	// 	.regex(/^[\w\s.,!?'"()-]+$/, "Only letters, numbers, spaces, and common punctuation allowed"),
-});
+// --- schema + helpers (add or replace existing initSchema and helpers) ---
+const MAX_NAME_CHARS = 50;
+
+const sanitizeFreeText = (value: string) => {
+	if (!value) return "";
+	let s = value.normalize("NFC");
+	s = s.replace(/[\u200B-\u200D\uFEFF]/g, ""); // zero-width/BOM
+	s = s.replace(/[\u0000-\u001F\u007F-\u009F]/g, ""); // control chars
+	// Strip tags (simple)
+	s = s.replace(/<[^>]*>/g, "");
+	// Collapse whitespace & trim
+	s = s.trim().replace(/\s+/g, " ");
+	return s;
+};
+
+const initSchema = z
+	.object({
+		agentName: z
+			.string()
+			.trim()
+			.min(3, "Agent name must be at least 3 characters")
+			.max(MAX_NAME_CHARS, `Agent name can not be more than ${MAX_NAME_CHARS} characters`)
+			.regex(/^[A-Za-z0-9\- ]+$/, "Only letters, numbers, spaces and dashes allowed"),
+	})
+	.strict();
 type InitFormValues = z.infer<typeof initSchema>;
 
+/**
+ * Client-side sanitization helpers
+ *
+ * Important: this is *client-side* sanitization to improve UX and reduce accidental bad inputs.
+ * The server MUST still perform authoritative validation/sanitization.
+ */
+const sanitizeAgentName = (value: string) => {
+	if (!value) return value;
+	// 1. Unicode normalize
+	let s = value.normalize("NFC");
+	// 2. Remove common zero-width + BOM characters
+	s = s.replace(/[\u200B-\u200D\uFEFF]/g, "");
+	// 3. Remove C0/C1 control characters (including newline/tab)
+	s = s.replace(/[\u0000-\u001F\u007F-\u009F]/g, "");
+	// 4. Trim and collapse whitespace
+	s = s.trim().replace(/\s+/g, " ");
+	// 5. Remove leading/trailing dashes
+	s = s.replace(/^-+|-+$/g, "");
+	// 6. Remove any characters not allowed by our schema (letters, numbers, spaces, hyphen)
+	// NOTE: schema uses ASCII letters; keep consistent here
+	s = s.replace(/[^A-Za-z0-9\- ]+/g, "");
+	// 7. Final trim (in case previous replacements left edges)
+	s = s.trim();
+	return s;
+};
+
 const AddAiAgentInitializationPage = () => {
-	const templateId = new URLSearchParams(location.search).get("templateId")!;
+	const templateId = new URLSearchParams(location.search).get("templateId") ?? "";
 	const { id } = useParams<{ id: string }>();
 
-	const { canCreate, loading } = useAgentCreationAllowance();
+	const { canCreate } = useAgentCreationAllowance();
 
 	const [updateAiAgentTemplate, { isLoading: updatingTemplate }] = useUpdateAiAgentTemplateMutation();
 	const [updateAiAgentDetail, { isLoading: updatingDetail }] = useUpdateAiAgentMutation();
@@ -101,20 +138,57 @@ const AddAiAgentInitializationPage = () => {
 		handleSubmit,
 		reset,
 		watch,
+		setError,
+		setValue,
 		formState: { errors, isSubmitting, isValid },
 	} = useForm<InitFormValues>({
 		resolver: zodResolver(initSchema),
-		// mode: "onSubmit",
-		mode: "onChange", // important for real-time validation
+		mode: "onChange",
 		reValidateMode: "onChange",
 		defaultValues: {
 			agentName: "",
-			// agentDescription: "",
 		},
 	});
 
+	// --- watches for counters ---
+	const nameValue = watch("agentName") ?? "";
+
 	const handleOnSubmit = async (data: InitFormValues) => {
 		try {
+			// --- CLIENT-SIDE SANITIZATION BEFORE SENDING TO SERVER ---
+			const sanitizedAgentName = sanitizeAgentName(data.agentName || "");
+			// If sanitization removed/changed content such that constraints break, surface error to user
+			if (!sanitizedAgentName) {
+				setError("agentName", {
+					type: "manual",
+					message: "Agent name is empty after sanitization. Please provide a valid name.",
+				});
+				return;
+			}
+			if (sanitizedAgentName.length < 3) {
+				setError("agentName", {
+					type: "manual",
+					message: "Agent name is too short after sanitization. Use at least 3 characters.",
+				});
+				return;
+			}
+			if (sanitizedAgentName.length > MAX_NAME_CHARS) {
+				setError("agentName", {
+					type: "manual",
+					message: "Agent name is too long after sanitization. Maximum 50 characters.",
+				});
+				return;
+			}
+			// Final allow-list regex check (match zod schema)
+			if (!/^[A-Za-z0-9\- ]+$/.test(sanitizedAgentName)) {
+				setError("agentName", {
+					type: "manual",
+					message: "Agent name contains invalid characters after sanitization.",
+				});
+				return;
+			}
+			// ----------------------------------------------------------------
+
 			let avatarUrl = previewUrl;
 
 			if (selectedFile) {
@@ -160,7 +234,8 @@ const AddAiAgentInitializationPage = () => {
 				navigateToWorkflow(id, templateName, templateId, true);
 			} else {
 				const newAgent = await createStepOne({
-					name: data.agentName,
+					// <-- send sanitized name to server
+					name: sanitizedAgentName,
 					description: "", // Empty description since field is commented out
 					profilePic: avatarUrl,
 				}).unwrap();
@@ -171,7 +246,7 @@ const AddAiAgentInitializationPage = () => {
 
 				// Navigate directly to workflow, skipping persona page
 				const templateName = templateData?.name || "";
-				navigateToWorkflow(newAgent.id, templateName, templateId, false);
+				navigateToWorkflow(newAgent.id, templateId ? templateName : "", templateId, false);
 			}
 		} catch (e) {
 			console.log(e);
@@ -206,15 +281,10 @@ const AddAiAgentInitializationPage = () => {
 	}, [id, aiAgentDetail, reset]);
 
 	useEffect(() => {
-		if (!loading && !canCreate) {
+		if (!canCreate) {
 			navigate(pagePaths.aiAgent.list, { replace: true });
 		}
-	}, [loading, canCreate, navigate]);
-
-	// Real time Character Counters
-
-	const nameValue = watch("agentName")?.trim() || "";
-	// const descValue = watch("agentDescription")?.trim() || "";
+	}, [canCreate, navigate]);
 
 	const getCounterColor = (length: number, max: number) => {
 		if (length >= max) return "text-red-600"; // exceeded
@@ -335,8 +405,16 @@ const AddAiAgentInitializationPage = () => {
 							{...register("agentName")}
 							errMsg={errors.agentName?.message}
 							disabled={!!id}
+							maxLength={MAX_NAME_CHARS}
+							onBlur={(e) => {
+								// sanitize on blur for better UX (keeps cursor behaviour nicer than onChange sanitizing)
+								const sanitized = sanitizeFreeText(e.target.value);
+								if (sanitized !== e.target.value) {
+									setValue("agentName", sanitized, { shouldValidate: true, shouldDirty: true });
+								}
+							}}
 						/>
-						<div className={`text-sm mt-1 text-right ${getCounterColor(nameValue.length, 50)}`}>
+						<div className={`text-sm mt-1 text-right ${getCounterColor(nameValue.length, MAX_NAME_CHARS)}`}>
 							{nameValue.length}/50
 						</div>
 					</div>

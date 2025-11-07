@@ -624,7 +624,7 @@ const Subscription = () => {
 										</div>
 									</div>
 									<div className="flex flex-wrap mt-3 gap-3 pt-3 border-t-1 border-t-black/20 dark:border-t-gray-700">
-										<button className="w-full py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none">
+										<button className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">
 											Speak with Sales
 										</button>
 									</div>

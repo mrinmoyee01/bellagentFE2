@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus, Eye, Edit3, Trash2, MoreVertical, Search, Filter } from "lucide-react";
+import { Box } from "@mui/material";
 
 import { useGetBlogsQuery, useDeleteBlogMutation, useUpdateBlogStatusMutation, type Blog } from "@/store/api/blogApi";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -75,7 +76,7 @@ const BlogPage = () => {
 
 	const handleDelete = () => {
 		setDeleteBlogOpen(true);
-		handleMenuClose();
+		// handleMenuClose();
 	};
 
 	const handleAddBlog = () => {
@@ -108,6 +109,7 @@ const BlogPage = () => {
 				await deleteBlog(selectedBlog.id).unwrap();
 				setDeleteBlogOpen(false);
 				setSelectedBlog(null);
+				handleMenuClose();
 			} catch (error) {
 				console.error("Error deleting blog:", error);
 			}
@@ -123,10 +125,6 @@ const BlogPage = () => {
 	};
 
 	const getBannerImage = (images: string[]) => images[0] || "";
-
-	const stripHtml = (html: string) => {
-		return html.replace(/<[^>]*>/g, "");
-	};
 
 	return (
 		<>
@@ -288,7 +286,7 @@ const BlogPage = () => {
 											{(blogPermissions.canEdit || blogPermissions.canDelete) && (
 												<button
 													onClick={(e) => handleMenuClick(e, blog)}
-													className="p-1.5 rounded-full hover:bg-white/20 transition-colors cursor-pointer"
+													className="p-1.5 rounded-full bg-[var(--brand-700)]/70 hover:bg-[var(--brand-700)]/60 transition-colors cursor-pointer"
 												>
 													<MoreVertical className="w-4 h-4 text-white" />
 												</button>
@@ -320,7 +318,59 @@ const BlogPage = () => {
 										{blog.title}
 									</h3>
 									<p className="text-gray-600 dark:text-gray-300 text-[16px] leading-[24px] mt-1 line-clamp-2">
-										{stripHtml(blog.description)}
+										{/* {decodeHtmlEntities(stripHtml(blog.description))} */}
+										<Box
+											className="!text-gray-700 dark:!text-gray-100"
+											sx={{
+												"& *": { fontFamily: "inherit !important" },
+												lineHeight: 1.7,
+												fontSize: "16px",
+												// color: 'var(--gray-700)',
+												"& h1, & h2, & h3, & h4, & h5, & h6": {
+													color: "var(--foreground)",
+													fontWeight: 600,
+													marginTop: "1.5em",
+													marginBottom: "0.5em",
+												},
+												"& p": {
+													marginBottom: "1em",
+												},
+												"& ul": {
+													marginLeft: "1.5em",
+													marginBottom: "1em",
+													listStyleType: "disc", // ✅ bullets
+												},
+												"& ol": {
+													marginLeft: "1.5em",
+													marginBottom: "1em",
+													listStyleType: "decimal", // ✅ numbers
+												},
+												"& blockquote": {
+													borderLeft: "4px solid var(--brand-500)",
+													paddingLeft: "1em",
+													margin: "1em 0",
+													fontStyle: "italic",
+													color: "var(--gray-600)",
+												},
+												"& code": {
+													backgroundColor: "var(--gray-100)",
+													padding: "0.2em 0.4em",
+													borderRadius: "4px",
+													fontSize: "0.9em",
+													color: "var(--gray-800)",
+												},
+												"& pre": {
+													backgroundColor: "var(--gray-100)",
+													padding: "1em",
+													borderRadius: "8px",
+													overflow: "auto",
+													marginBottom: "1em",
+												},
+											}}
+											dangerouslySetInnerHTML={{
+												__html: blog.description,
+											}}
+										></Box>
 									</p>
 								</div>
 							</div>
@@ -389,17 +439,20 @@ const BlogPage = () => {
 									cannot be undone.
 								</p>
 							</div>
-							<div className="flex items-center justify-end gap-3 p-6 border-t border-gray-200 dark:border-gray-700">
+							<div className="flex items-center justify-between gap-3 p-6 border-t border-gray-200 dark:border-gray-700">
 								<button
-									onClick={() => setDeleteBlogOpen(false)}
-									className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 font-medium min-h-[40px]"
+									onClick={() => {
+										setDeleteBlogOpen(false);
+										handleMenuClose();
+									}}
+									className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer"
 								>
 									Cancel
 								</button>
 								<button
 									onClick={confirmDelete}
 									disabled={isDeleting}
-									className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold min-h-[40px] flex items-center"
+									className="inline-flex items-center gap-1.5 py-1.5 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
 								>
 									{isDeleting && (
 										<div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>

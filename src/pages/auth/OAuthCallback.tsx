@@ -31,8 +31,8 @@ const OAuthCallback = () => {
 			localStorage.setItem("bellagent_token", body.token);
 			localStorage.setItem("bellagent_user", JSON.stringify(body.user));
 
-			// Navigate to dashboard
-			navigate("/dashboard", { replace: true });
+			// Navigate to home
+			navigate("/", { replace: true });
 		})();
 	}, [dispatch, navigate]);
 

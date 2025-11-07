@@ -1,4 +1,4 @@
-import { type RouteObject } from "react-router-dom";
+import { type RouteObject, Navigate } from "react-router-dom";
 import type { JSX } from "react";
 
 import AuthMiddleware from "@/middleware/AuthMiddleware";
@@ -11,12 +11,12 @@ import { AUTH_PAGE_META } from "@/configs/meta.ts";
 export const authRoutes: RouteObject[] = [
 	{
 		element: (
-			<AuthMiddleware requireAuth={false} redirectPath={pagePaths.dashboard.root}>
+			<AuthMiddleware requireAuth={false} redirectPath={pagePaths.home}>
 				<AuthOutlet />
 			</AuthMiddleware>
 		),
 		children: [
-			// { index: true, element: <Navigate to="login" replace /> },
+			{ index: true, element: <Navigate to="login" replace /> },
 			{
 				path: "login",
 				element: lazyLoader(
@@ -52,7 +52,9 @@ export const authRoutes: RouteObject[] = [
 				element: lazyLoader(
 					() => import("@/pages/auth/AuthVerifyEmailPage.tsx"),
 					(Comp) =>
-						withPageMeta(Comp, AUTH_PAGE_META.FORGOT_PASSWORD) as unknown as (props: unknown) => JSX.Element
+						withPageMeta(Comp, AUTH_PAGE_META.EMAIL_VERIFICATION) as unknown as (
+							props: unknown
+						) => JSX.Element
 				),
 			},
 			{
@@ -80,7 +82,7 @@ export const authRoutes: RouteObject[] = [
 				),
 			},
 
-			// { path: "*", element: <Navigate to={pagePaths.auth.login} replace /> },
+			{ path: "*", element: <Navigate to={pagePaths.auth.login} replace /> },
 		],
 	},
 ] as RouteObject[];

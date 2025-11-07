@@ -11,61 +11,6 @@ import type { RootState } from "@/store/store";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import { usePermissions } from "@/hooks/usePermissions";
 
-/* // Menu Config
-const menuItems = [
-	{
-		label: "Dashboard",
-		path: "/dashboard/subscriber",
-		icon: "/images/icons/dashboard-icon.svg",
-		exact: true,
-	},
-	{
-		label: "My AI Agents",
-		path: "/dashboard/ai-agents",
-		icon: "/images/icons/ai-agent-icon.svg",
-	},
-	{
-		label: "Agent Performance",
-		path: " ",
-		icon: "/images/icons/agent-performance-icon.svg",
-	},
-	{
-		label: "Template Management",
-		path: "/dashboard/subscriber/templates-management",
-		icon: "/images/icons/template-icon.svg",
-	},
-	{
-		label: "Roles",
-		path: "/dashboard/subscriber-roles",
-		icon: "/images/icons/pie-chart-icon.svg",
-	},
-	{
-		label: "Users",
-		path: "/dashboard/subscriber-users",
-		icon: "/images/icons/users-icon.svg",
-	},
-	{
-		label: "Blog",
-		path: "/dashboard/blog",
-		icon: "/images/icons/settings-icon.svg",
-	},
-	{
-		label: "FAQ",
-		path: "/dashboard/faq",
-		icon: "/images/icons/settings-icon.svg",
-	},
-	{
-		label: "Settings",
-		path: "/dashboard/settings",
-		icon: "/images/icons/settings-icon.svg",
-	},
-	{
-		label: "Need Help?",
-		path: "/dashboard/help-center",
-		icon: "/images/icons/settings-icon.svg",
-	},
-]; */
-
 const SideNavbar = () => {
 	const user = useSelector((state: RootState) => state.auth.user);
 	const { getResourcePermissions } = usePermissions();
@@ -228,8 +173,8 @@ const SideNavbar = () => {
 					</div>
 					<div className="flex w-full items-start max-w-[calc(100%-40px)]">
 						<div className="flex flex-col pl-2 pr-2 max-w-[calc(100%-16px)]">
-							<span className="text-gray-900 dark:text-gray-200 text-sm font-semibold">
-								{user?.fullName}
+							<span className="text-gray-900 dark:text-gray-200 text-sm font-semibold capitalize">
+								{user?.fullName?.toLowerCase()}
 							</span>
 							<span className="text-gray-600 dark:text-gray-400 text-sm truncate">{user?.email}</span>
 						</div>

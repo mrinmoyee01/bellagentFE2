@@ -6,12 +6,12 @@ import {
 	DialogActions,
 	Switch,
 	FormControlLabel,
-	IconButton,
 	Accordion,
 	AccordionSummary,
 	AccordionDetails,
 } from "@mui/material";
-import { Close as CloseIcon, ExpandMore as ExpandMoreIcon } from "@mui/icons-material";
+import { ExpandMore as ExpandMoreIcon } from "@mui/icons-material";
+import { X } from "lucide-react";
 
 import { ReactButton } from "@/components/ui/ReactButton";
 import { useCookieConsent } from "@/contexts/CookieConsentContext";
@@ -141,14 +141,14 @@ export const CookiePreferencesModal: React.FC = () => {
 	const renderCookieCategory = (category: keyof CookiePreferences, title: string, enabled: boolean) => (
 		<Accordion
 			key={category}
-			className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm"
+			className="!bg-white dark:!bg-gray-800 border !border-gray-200 dark:!border-gray-700 !rounded-[10px] !shadow-none before:!hidden !m-0 !mt-4"
 		>
 			<AccordionSummary
 				expandIcon={<ExpandMoreIcon className="text-gray-600 dark:text-gray-400" />}
 				className="bg-gray-50 dark:bg-gray-700 rounded-t-xl hover:bg-gray-100 dark:hover:bg-gray-600 cursor-pointer"
 			>
-				<div className="flex items-center justify-between w-full mr-4">
-					<div>
+				<div className="flex flex-col sm:flex-row sma:items-center sma:justify-between w-full pr-4">
+					<div className="flex-1 pb-4 sm:pb-0 sm:pr-4">
 						<h4 className="font-semibold text-gray-800 dark:text-white text-base">{title}</h4>
 						<p className="text-gray-600 dark:text-gray-300 mt-1 text-sm">
 							{categoryDescriptions[category]}
@@ -161,11 +161,11 @@ export const CookiePreferencesModal: React.FC = () => {
 								onChange={(e) => handlePreferenceChange(category, e.target.checked)}
 								disabled={category === "necessary"}
 								color="primary"
-								className="cursor-pointer"
+								className="sm-circle"
 							/>
 						}
 						label=""
-						className="ml-auto cursor-pointer"
+						className="!ml-0 cursor-pointer !mr-0"
 						onClick={(e) => e.stopPropagation()}
 					/>
 				</div>
@@ -202,31 +202,31 @@ export const CookiePreferencesModal: React.FC = () => {
 			fullWidth
 			PaperProps={{
 				sx: {
-					borderRadius: "12px",
-					maxHeight: "90vh",
+					width: "100%",
+					maxWidth: "900px",
+					borderRadius: "10px",
 				},
 			}}
 		>
-			<DialogTitle className="flex items-center justify-between pr-2 bg-white dark:bg-gray-900">
-				<h2 className="font-semibold text-gray-800 dark:text-white text-xl">Cookie Preferences</h2>
-				<IconButton
+			<DialogTitle className="flex items-center justify-between">
+				<h2>Cookie Preferences</h2>
+				<button
 					onClick={closePreferences}
-					size="small"
-					className="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer"
+					className="w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center transition-colors cursor-pointer"
 				>
-					<CloseIcon />
-				</IconButton>
+					<X className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+				</button>
 			</DialogTitle>
 
 			<DialogContent dividers className="p-0 bg-white dark:bg-gray-900">
-				<div className="p-6">
+				<div className="">
 					<p className="text-gray-600 dark:text-gray-300 mb-6 text-sm leading-relaxed">
 						We use cookies to enhance your browsing experience and provide personalized content. You can
 						choose which types of cookies to allow. Note that disabling some cookies may impact your
 						experience on our website.
 					</p>
 
-					<div className="space-y-4">
+					<div className="space-y-2">
 						{renderCookieCategory("necessary", "Strictly Necessary Cookies", localPreferences.necessary)}
 						{renderCookieCategory("preferences", "Preference Cookies", localPreferences.preferences)}
 						{renderCookieCategory("analytics", "Analytics Cookies", localPreferences.analytics)}
@@ -235,7 +235,7 @@ export const CookiePreferencesModal: React.FC = () => {
 				</div>
 			</DialogContent>
 
-			<DialogActions className="flex justify-between p-6 bg-white dark:bg-gray-900">
+			<DialogActions className="flex flex-wrap gap-3 justify-between p-6 bg-white dark:bg-gray-900">
 				<div className="flex gap-3">
 					<ReactButton
 						variant="outline"

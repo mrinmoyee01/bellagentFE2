@@ -52,31 +52,31 @@ jobs:
       - name: Run ESLint Security Scan
         run: npm run lint
 
-      - name: Slack Notification (Security Scan Success)
-        if: success()
-        uses: rtCamp/action-slack-notify@v2
-        env:
-          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
-          SLACK_USERNAME: "Bellagent"
-          SLACK_ICON: "https://colourlex.com/wp-content/uploads/2020/02/ultramarine-blue-pigment.jpg"
-          SLACK_COLOR: "#36A64F"
-          SLACK_MESSAGE: |
-            🛡 *Bellagent Development Pipeline (FE2)* — Security scan passed 
-            *Repository:* `${{ github.repository }}`  
-            *Branch:* `${{ github.ref_name }}`
+    #  - name: Slack Notification (Security Scan Success)
+    #    if: success()
+    #    uses: rtCamp/action-slack-notify@v2
+   #     env:
+     #     SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+    #      SLACK_USERNAME: "Bellagent"
+    #      SLACK_ICON: "https://colourlex.com/wp-content/uploads/2020/02/ultramarine-blue-pigment.jpg"
+     #     SLACK_COLOR: "#36A64F"
+    #      SLACK_MESSAGE: |
+    #        🛡 *Bellagent Development Pipeline (FE2)* — Security scan passed 
+    #        *Repository:* `${{ github.repository }}`  
+    #        *Branch:* `${{ github.ref_name }}`
 
-      - name: Slack Notification (Security Scan Failure)
-        if: failure()
-        uses: rtCamp/action-slack-notify@v2
-        env:
-          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
-          SLACK_USERNAME: "Bellagent"
-          SLACK_ICON: "https://colourlex.com/wp-content/uploads/2020/02/ultramarine-blue-pigment.jpg"
-          SLACK_COLOR: "#FF0000"
-          SLACK_MESSAGE: |
-            🚨 *Bellagent Development Pipeline (FE2)* — Security scan failed  
-            *Repository:* `${{ github.repository }}`  
-            *Branch:* `${{ github.ref_name }}`
+     # - name: Slack Notification (Security Scan Failure)
+    #    if: failure()
+   #     uses: rtCamp/action-slack-notify@v2
+    #    env:
+     #     SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+      #    SLACK_USERNAME: "Bellagent"
+       #   SLACK_ICON: "https://colourlex.com/wp-content/uploads/2020/02/ultramarine-blue-pigment.jpg"
+       #   SLACK_COLOR: "#FF0000"
+       #   SLACK_MESSAGE: |
+        #    🚨 *Bellagent Development Pipeline (FE2)* — Security scan failed  
+         #   *Repository:* `${{ github.repository }}`  
+          #  *Branch:* `${{ github.ref_name }}`
 
   sonarqube:
     name: SonarQube Scan

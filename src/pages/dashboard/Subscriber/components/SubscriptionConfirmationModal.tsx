@@ -88,7 +88,7 @@ const SubscriptionConfirmationModal = (props: any) => {
 					</div>
 				</div>
 			</DialogContent>
-			<DialogActions className="!p-6 !pt-4 !justify-end !gap-3 !bg-white dark:!bg-neutral-800">
+			<DialogActions className="!p-6 !pt-4 !justify-end !gap-1.5 !bg-white dark:!bg-neutral-800">
 				<button
 					className="px-4 py-2 text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-neutral-600 hover:bg-gray-200 dark:hover:bg-neutral-500 font-medium rounded-lg transition-colors"
 					onClick={handleConfirmModalClose}
@@ -96,9 +96,9 @@ const SubscriptionConfirmationModal = (props: any) => {
 					Cancel
 				</button>
 				<button
-					className={`px-6 py-2 font-medium rounded-lg transition-colors text-white ${
+					className={`px-6 py-2 font-medium rounded-lg transition-colors text-white cursor-pointer ${
 						confirmModalData?.type === "warning"
-							? "bg-orange-600 hover:bg-orange-700"
+							? "bg-brand-600 hover:bg-[var(--brand-500)]"
 							: confirmModalData?.type === "error"
 								? "bg-red-600 hover:bg-red-700"
 								: "bg-blue-600 hover:bg-blue-700"

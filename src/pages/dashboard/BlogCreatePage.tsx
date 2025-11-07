@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Upload, Eye } from "lucide-react";
+import { CardMedia } from "@mui/material";
 
 import {
 	useCreateBlogMutation,
@@ -35,6 +36,15 @@ const BlogCreatePage = () => {
 	const { getResourcePermissions } = usePermissions();
 	const blogPermissions = getResourcePermissions("admin-blog");
 
+	const formatDate = (dateString: string) => {
+		const date = new Date(dateString);
+		return date.toLocaleDateString("en-US", {
+			year: "numeric",
+			month: "long",
+			day: "numeric",
+		});
+	};
+
 	const [formData, setFormData] = useState<BlogFormData>({
 		title: "",
 		description: "",
@@ -42,6 +52,7 @@ const BlogCreatePage = () => {
 		authorName: "",
 		category: "",
 		isActive: true,
+		createdAt: "",
 	});
 
 	const [showPreview, setShowPreview] = useState(false);
@@ -58,6 +69,7 @@ const BlogCreatePage = () => {
 				authorName: blog.authorName,
 				category: blog.category,
 				isActive: blog.isActive,
+				createdAt: blog.createdAt,
 			});
 		}
 	}, [blogData, isEditMode]);
@@ -71,31 +83,87 @@ const BlogCreatePage = () => {
 		}
 	}, [blogPermissions.canCreate, blogPermissions.canEdit, navigate, isEditMode]);
 
+	// Single field validate (real-time)
+	const validateField = (field: keyof BlogFormData, value: any) => {
+		let errorMsg = "";
+
+		if (field === "title" && !String(value).trim()) {
+			errorMsg = "Title is required";
+		}
+		if (field === "description" && (!String(value).trim() || value === "<br>" || value === "<p><br></p>")) {
+			errorMsg = "Blog Content is required";
+		}
+		if (field === "authorName" && !String(value).trim()) {
+			errorMsg = "Author name is required";
+		}
+		if (field === "category" && !String(value).trim()) {
+			errorMsg = "Category is required";
+		}
+		// if (field === "images" && (!value[1] || !value[1].trim())) {
+		// 	setValidationErrors((prev) => ({ ...prev, thumbnailImage: "Thumbnail image is required" }));
+		// 	return false;
+		// }
+
+		if (field === "images") {
+			if (!value[1] || !value[1].trim()) {
+				setValidationErrors((prev) => ({ ...prev, thumbnailImage: "Thumbnail image is required" }));
+				return false;
+			} else {
+				// Clear thumbnailImage error if valid
+				setValidationErrors((prev) => {
+					// eslint-disable-next-line @typescript-eslint/no-unused-vars
+					const { thumbnailImage, ...rest } = prev;
+					return rest;
+				});
+				return true;
+			}
+		}
+
+		setValidationErrors((prev) => ({ ...prev, [field]: errorMsg }));
+		return errorMsg === "";
+	};
+
+	// Input change handler
+	const handleFieldChange = (field: keyof BlogFormData, value: any) => {
+		setFormData((prev) => ({ ...prev, [field]: value }));
+		validateField(field, value);
+	};
+
+	// const validateForm = () => {
+	// 	const errors: Record<string, string> = {};
+
+	// 	if (!formData.title.trim()) {
+	// 		errors.title = "Title is required";
+	// 	}
+
+	// 	if (!formData.description.trim() || formData.description === "<br>" || formData.description === "<p><br></p>") {
+	// 		errors.description = "Description is required";
+	// 	}
+
+	// 	if (!formData.authorName.trim()) {
+	// 		errors.authorName = "Author name is required";
+	// 	}
+
+	// 	if (!formData.category.trim()) {
+	// 		errors.category = "Category is required";
+	// 	}
+
+	// 	if (!formData.images[1] || !formData.images[1].trim()) {
+	// 		errors.thumbnailImage = "Thumbnail image is required";
+	// 	}
+
+	// 	setValidationErrors(errors);
+	// 	return Object.keys(errors).length === 0;
+	// };
+
+	// Full form validate
 	const validateForm = () => {
-		const errors: Record<string, string> = {};
-
-		if (!formData.title.trim()) {
-			errors.title = "Title is required";
-		}
-
-		if (!formData.description.trim() || formData.description === "<br>" || formData.description === "<p><br></p>") {
-			errors.description = "Description is required";
-		}
-
-		if (!formData.authorName.trim()) {
-			errors.authorName = "Author name is required";
-		}
-
-		if (!formData.category.trim()) {
-			errors.category = "Category is required";
-		}
-
-		if (!formData.images[1] || !formData.images[1].trim()) {
-			errors.thumbnailImage = "Thumbnail image is required";
-		}
-
-		setValidationErrors(errors);
-		return Object.keys(errors).length === 0;
+		let valid = true;
+		(Object.keys(formData) as (keyof BlogFormData)[]).forEach((field) => {
+			const ok = validateField(field, formData[field]);
+			if (!ok) valid = false;
+		});
+		return valid;
 	};
 
 	const handleSubmit = async () => {
@@ -133,7 +201,7 @@ const BlogCreatePage = () => {
 				<div className="flex flex-wrap gap-3 items-center pb-4">
 					<button
 						onClick={() => setShowPreview(false)}
-						className="inline-flex items-center justify-center p-1.5 cursor-pointer outline-none"
+						className="inline-flex items-center justify-center p-1.5 cursor-pointer outline-none -mr-3"
 					>
 						<ArrowLeft className="w-auto h-6 mr-0.5" />
 					</button>
@@ -142,40 +210,60 @@ const BlogCreatePage = () => {
 					</h2>
 				</div>
 
-				<div className="mt-4">
-					{/* Main Content */}
-					<div className="max-w-4xl mx-auto px-6 py-8">
-						<div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
-							{getBannerImage() && (
-								<img
-									src={getBannerImage()}
-									alt={formData.title}
-									className="w-full h-[300px] object-cover rounded-t-xl"
-									onError={(e: React.SyntheticEvent<HTMLImageElement, Event>) => {
-										const target = e.target as HTMLImageElement;
-										target.style.display = "none";
-									}}
-								/>
-							)}
-							<div className="p-8">
-								<div className="flex items-center gap-2 mb-4">
-									{formData.category && (
-										<span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--brand-50)] text-[var(--brand-700)] border border-[var(--brand-200)]">
-											{formData.category}
-										</span>
-									)}
-								</div>
-								<h2 className="inner-page-title">{formData.title || "Blog Title"}</h2>
-								<p className="text-gray-600 dark:text-gray-300 mb-6">
-									By {formData.authorName || "Author Name"}
-								</p>
-								<div
-									className="prose prose-gray dark:prose-invert max-w-none"
-									style={{ lineHeight: 1.7, fontSize: "16px" }}
-									dangerouslySetInnerHTML={{
-										__html: formData.description || "<p>Your blog content will appear here...</p>",
-									}}
-								/>
+				<div className="flex flex-col items-center w-[768px] max-w-full mx-auto">
+					<span className="inner-page-smtxt">Published {formatDate(formData.createdAt)}</span>
+					<h2 className="inner-page-title !text-center">{formData.title || "Blog Title"}</h2>
+					{formData.category && (
+						<div className="flex flex-wrap justify-center mt-6 gap-2">
+							<span className="c-tag">{formData.category}</span>
+						</div>
+					)}
+				</div>
+
+				<div className="pt-15 lg:pt-20 w-[720px] max-w-full mx-auto details-box">
+					{getBannerImage() && (
+						<>
+							<CardMedia
+								component="img"
+								height={300}
+								image={getBannerImage()}
+								alt={formData.title}
+								sx={{
+									borderRadius: "12px 12px 0 0",
+								}}
+								onError={(e) => {
+									const target = e.target as HTMLImageElement;
+									target.src = "/images/placeholder-blog.jpg";
+								}}
+							/>
+							<div className="link-text mb-8">
+								<img src="/images/icons/link-icon-gray.svg" alt="" className="absolute top-0 left-0" />
+								Featured image
+							</div>
+						</>
+					)}
+
+					<div
+						className="prose prose-lg dark:prose-invert max-w-none"
+						dangerouslySetInnerHTML={{
+							__html: formData.description,
+						}}
+					/>
+
+					<div className="mt-8 pt-8 border-t-1 border-gray-200 dark:border-gray-700 flex flex-col sm:flex-row gap-5 items-center">
+						<div className="inline-flex items-center gap-3">
+							<div className="w-12 h-12 bg-gradient-to-b from-[#7152E0] to-[#83B6D2] rounded-full flex items-center justify-center">
+								<span className="text-white font-semibold text-sm">
+									{formData.authorName.charAt(0).toUpperCase()}
+								</span>
+							</div>
+							<div className="inline-flex flex-col">
+								<span className="text-gray-900 dark:text-gray-100 text-[16px] leading-[24px] font-semibold">
+									{formData.authorName || "Author Name"}
+								</span>
+								<span className="text-gray-600 dark:text-gray-300 text-[16px] leading-[24px]">
+									Author
+								</span>
 							</div>
 						</div>
 					</div>
@@ -252,7 +340,8 @@ const BlogCreatePage = () => {
 										type="text"
 										placeholder="Enter an engaging title for your blog..."
 										value={formData.title}
-										onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+										// onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+										onChange={(e) => handleFieldChange("title", e.target.value)}
 										className={`w-full h-11 px-4 py-2 border rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${validationErrors.title ? "border-red-500" : "border-gray-300 dark:border-[#BABABA]"}`}
 									/>
 									{validationErrors.title && (
@@ -273,7 +362,8 @@ const BlogCreatePage = () => {
 								</div>
 								<RichTextEditor
 									value={formData.description}
-									onChange={(value) => setFormData({ ...formData, description: value })}
+									// onChange={(value) => setFormData({ ...formData, description: value })}
+									onChange={(value) => handleFieldChange("description", value)}
 									placeholder="Write your blog content here... Use the toolbar above to format your text."
 									minHeight={400}
 								/>
@@ -301,7 +391,8 @@ const BlogCreatePage = () => {
 											id="author"
 											type="text"
 											value={formData.authorName}
-											onChange={(e) => setFormData({ ...formData, authorName: e.target.value })}
+											// onChange={(e) => setFormData({ ...formData, authorName: e.target.value })}
+											onChange={(e) => handleFieldChange("authorName", e.target.value)}
 											className={`w-full h-11 px-4 py-2 border rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${validationErrors.authorName ? "border-red-500" : "border-gray-300 dark:border-[#BABABA]"}`}
 										/>
 										{validationErrors.authorName && (
@@ -320,7 +411,8 @@ const BlogCreatePage = () => {
 											type="text"
 											placeholder="Enter category (e.g., Frontend, Backend, DevOps...)"
 											value={formData.category}
-											onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+											// onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+											onChange={(e) => handleFieldChange("category", e.target.value)}
 											className={`w-full h-11 px-4 py-2 border rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${validationErrors.category ? "border-red-500" : "border-gray-300 dark:border-[#BABABA]"}`}
 										/>
 										{validationErrors.category && (
@@ -391,12 +483,19 @@ const BlogCreatePage = () => {
 									<ImageUploader
 										label="Thumbnail Image *"
 										value={formData.images[1]}
-										onChange={(url) =>
-											setFormData({
-												...formData,
-												images: [formData.images[0], url],
-											})
-										}
+										// onChange={(url) =>
+										// 	setFormData({
+										// 		...formData,
+										// 		images: [formData.images[0], url],
+										// 	})
+										// }
+										onChange={(url: any, errorMsg: any) => {
+											if (errorMsg) {
+												setValidationErrors((prev) => ({ ...prev, thumbnailImage: errorMsg }));
+											} else {
+												handleFieldChange("images", [formData.images[0], url]);
+											}
+										}}
 										helperText="Image for the blog card thumbnail (required - recommended: 400x300px)"
 										maxSizeMB={5}
 										acceptedFormats={["image/jpeg", "image/jpg", "image/png", "image/webp"]}

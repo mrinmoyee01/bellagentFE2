@@ -89,15 +89,6 @@ export interface CheckoutAddonResponse {
 	url: string;
 }
 
-// COMMENTED: subscription/usage API temporarily disabled
-// export type iUsageSummary = {
-//     credits: {
-//         max: number;
-//         used: number;
-//         remaining: number;
-//     };
-// };
-
 // ---------- New API Types ----------
 export interface CurrentSubscriptionResponse {
 	profileId: string;
@@ -383,6 +374,36 @@ export interface iSubscription {
 
 export const subscriptionApi = apiSlice.injectEndpoints({
 	endpoints: (builder) => ({
+		// ✅ Get current subscription details for subscriber
+		getCurrentSubscription: builder.query<CurrentSubscriptionResponse, void>({
+			query: () => ({
+				url: "/subscription/subscriber/me",
+				method: "GET",
+			}),
+			transformResponse: (response: ApiResponse<CurrentSubscriptionResponse>) => {
+				if (!response.success) throw new Error(response.message);
+				return response.data;
+			},
+			providesTags: ["Subscription"],
+			// After fetching subscription, stash it in Redux auth.subscription (keep user/token)
+			onQueryStarted: async (_arg, { dispatch, queryFulfilled, getState }) => {
+				try {
+					const { data } = await queryFulfilled;
+					const state: any = getState();
+					const currentUser = state?.auth?.user ?? null;
+					const currentToken =
+						state?.auth?.token ??
+						(typeof window !== "undefined" ? localStorage.getItem("bellagent_token") : null);
+					const { setUser } = await import("@/store/slices/authSlice");
+					const payload: any = { user: currentUser, subscription: data?.subscription ?? null };
+					if (currentToken) payload.token = currentToken;
+					dispatch(setUser(payload));
+				} catch {
+					// noop
+				}
+			},
+		}),
+
 		checkoutPlan: builder.mutation<CheckoutPlanResponse, CheckoutPlanRequest>({
 			query: (payload) => ({
 				url: "/subscription/checkout/plan",
@@ -414,7 +435,7 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 				url: "/subscription/checkout/addon",
 				method: "POST",
 				body: payload,
-				skipToast: true,
+				skipSuccessToast: true,
 			}),
 			transformResponse: (response: ApiResponse<CheckoutAddonResponse>) => {
 				if (!response.success) throw new Error(response.message);
@@ -422,45 +443,19 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 			},
 		}),
 
-		// NEW: fetch usage to show in header & refresh after success
-		// COMMENTED: subscription/usage API temporarily disabled
-		// getUsage: builder.query<iUsageSummary, void>({
-		//     query: () => ({
-		//         url: "/subscription/usage",
-		//         method: "GET",
-		//     }),
-		//     transformResponse: (res: ApiResponse<iUsageSummary>) => {
-		//         if (!res.success || !res.data) throw new Error(res.message || "Failed to fetch usage");
-		//         return res.data;
-		//     },
-		//     providesTags: ["SubscriptionUsage"],
-		// }),
-
 		// ✅ Checkout resolve - creates checkout session based on intentId
 		checkoutResolve: builder.mutation<CheckoutResolveResponse, CheckoutResolveRequest>({
 			query: (payload) => ({
 				url: "/subscription/checkout/resolve",
 				method: "POST",
 				body: payload,
+				skipSuccessToast: true,
 			}),
 			transformResponse: (response: ApiResponse<CheckoutResolveResponse>) => {
 				if (!response.success) throw new Error(response.message);
 				return response.data;
 			},
 			invalidatesTags: ["Subscription"],
-		}),
-
-		// ✅ Get current subscription details for subscriber
-		getCurrentSubscription: builder.query<CurrentSubscriptionResponse, void>({
-			query: () => ({
-				url: "/subscription/subscriber/me",
-				method: "GET",
-			}),
-			transformResponse: (response: ApiResponse<CurrentSubscriptionResponse>) => {
-				if (!response.success) throw new Error(response.message);
-				return response.data;
-			},
-			providesTags: ["Subscription"],
 		}),
 
 		// ✅ Call checkout resolve API with success/cancel URLs when subscription is null
@@ -486,6 +481,7 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 				url: "/subscription/checkout/intent",
 				method: "POST",
 				body: payload,
+				skipSuccessToast: true,
 			}),
 			transformResponse: (response: ApiResponse<CheckoutIntentResponse>) => {
 				if (!response.success) throw new Error(response.message);
@@ -558,6 +554,7 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 				url: "/subscription/subscriber/addons/purchase",
 				method: "POST",
 				body: payload,
+				skipSuccessToast: true,
 			}),
 			transformResponse: (response: ApiResponse<AddonPurchaseResponse>) => {
 				if (!response.success) throw new Error(response.message);
@@ -599,6 +596,7 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 				url: "/subscription/subscriber/plan/restart",
 				method: "POST",
 				body: payload,
+				skipSuccessToast: true,
 			}),
 			transformResponse: (response: ApiResponse<PlanRestartResponse>) => {
 				if (!response.success) throw new Error(response.message);
@@ -679,7 +677,7 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 				url: "/subscriber/addons/cancel",
 				method: "POST",
 				body: payload,
-				skipToast: true,
+				skipSuccessToast: true,
 			}),
 			transformResponse: (res: ApiResponse<CancelAddonsResponse>) => {
 				if (!res.success) throw new Error(res.message);
@@ -693,7 +691,7 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 			query: (draftId) => ({
 				url: `/subscription/subscriber/plan/upcoming-event/${draftId}`,
 				method: "DELETE",
-				skipToast: true, // we'll handle toast in the component
+				skipSuccessToast: true,
 			}),
 			transformResponse: (res: ApiResponse<CancelUpcomingEventResponse>) => {
 				if (!res.success) throw new Error(res.message);
@@ -707,12 +705,11 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 });
 
 export const {
+	useGetCurrentSubscriptionQuery,
 	useCheckoutPlanMutation,
 	useGetAdminAddonsQuery,
 	useCheckoutAddonMutation,
-	// useGetUsageQuery, // COMMENTED: subscription/usage API temporarily disabled
 	useCheckoutResolveMutation,
-	useGetCurrentSubscriptionQuery,
 	useCheckoutBlankMutation,
 	useCheckoutIntentMutation,
 	useGetAddonsCatalogQuery,

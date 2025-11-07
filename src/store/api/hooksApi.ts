@@ -78,7 +78,7 @@ export const hooksApi = apiSlice.injectEndpoints({
 				return {
 					url: `/hooks/inbound/${messageId}/conversations?${params}`,
 					method: "GET",
-					skipToast: true,
+					skipSuccessToast: true,
 				};
 			},
 			transformResponse: (res: ApiResponse<PaginatedConversations>) => {

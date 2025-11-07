@@ -1,7 +1,7 @@
 // import React from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import { Box, Typography, Card, CardMedia, Chip, Alert, CircularProgress } from "@mui/material";
+import { Typography, CardMedia, Alert, CircularProgress } from "@mui/material";
 
 import { useGetBlogByIdQuery } from "@/store/api/blogApi";
 
@@ -20,9 +20,10 @@ const BlogPreviewPage = () => {
 	const blog = blogResponse?.data;
 
 	const formatDate = (dateString: string) => {
-		return new Date(dateString).toLocaleDateString("en-US", {
+		const date = new Date(dateString);
+		return date.toLocaleDateString("en-US", {
 			year: "numeric",
-			month: "short",
+			month: "long",
 			day: "numeric",
 		});
 	};
@@ -75,103 +76,57 @@ const BlogPreviewPage = () => {
 				</h2>
 			</div>
 
-			<div className="mt-4">
-				{/* Main Content */}
-				<div className="max-w-4xl mx-auto px-6 py-8">
-					<Card className="!rounded-[12px] !border-gray-200 !shadow-ms">
-						{/* Article Header */}
-						{getBannerImage(blog.images) && (
-							<CardMedia
-								component="img"
-								height={300}
-								image={getBannerImage(blog.images)}
-								alt={blog.title}
-								sx={{
-									borderRadius: "12px 12px 0 0",
-								}}
-								onError={(e) => {
-									const target = e.target as HTMLImageElement;
-									target.src = "/images/placeholder-blog.jpg";
-								}}
-							/>
-						)}
+			<div className="flex flex-col items-center w-[768px] max-w-full mx-auto">
+				<span className="inner-page-smtxt">Published {formatDate(blog.createdAt)}</span>
+				<h2 className="inner-page-title !text-center">{blog.title}</h2>
+				<div className="flex flex-wrap justify-center mt-6 gap-2">
+					<span className="c-tag">{blog.category}</span>
+				</div>
+			</div>
+			<div className="pt-15 lg:pt-20 w-[720px] max-w-full mx-auto details-box">
+				{getBannerImage(blog.images) && (
+					<>
+						<CardMedia
+							component="img"
+							height={300}
+							image={getBannerImage(blog.images)}
+							alt={blog.title}
+							sx={{
+								borderRadius: "12px 12px 0 0",
+							}}
+							onError={(e) => {
+								const target = e.target as HTMLImageElement;
+								target.src = "/images/placeholder-blog.jpg";
+							}}
+						/>
+						<div className="link-text mb-8">
+							<img src="/images/icons/link-icon-gray.svg" alt="" className="absolute top-0 left-0" />
+							Featured image
+						</div>
+					</>
+				)}
 
-						{/* Article Content */}
-						<Box className="p-5 !bg-white dark:!bg-gray-700">
-							<div className="mb-4">
-								<Chip
-									label={blog.category}
-									sx={{
-										backgroundColor: "var(--brand-50)",
-										color: "var(--brand-700)",
-										border: "1px solid var(--brand-200)",
-										fontWeight: 500,
-									}}
-								/>
-							</div>
+				<div
+					className="prose prose-lg dark:prose-invert max-w-none"
+					dangerouslySetInnerHTML={{
+						__html: blog.description,
+					}}
+				/>
 
-							<h2 className="inner-page-title">{blog.title}</h2>
-
-							<div className="flex items-center gap-4 mb-6 text-gray-600 dark:text-gray-300 text-sm">
-								<span className="font-medium">By {blog.authorName}</span>
-								<span>•</span>
-								<span>{formatDate(blog.createdAt)}</span>
-								{blog.updatedAt !== blog.createdAt && (
-									<>
-										<span>•</span>
-										<span>Updated {formatDate(blog.updatedAt)}</span>
-									</>
-								)}
-							</div>
-
-							<Box
-								className="!text-gray-700 dark:!text-gray-100"
-								sx={{
-									"& *": { fontFamily: "inherit !important" },
-									lineHeight: 1.7,
-									fontSize: "16px",
-									// color: 'var(--gray-700)',
-									"& h1, & h2, & h3, & h4, & h5, & h6": {
-										color: "var(--foreground)",
-										fontWeight: 600,
-										marginTop: "1.5em",
-										marginBottom: "0.5em",
-									},
-									"& p": {
-										marginBottom: "1em",
-									},
-									"& ul, & ol": {
-										marginLeft: "1.5em",
-										marginBottom: "1em",
-									},
-									"& blockquote": {
-										borderLeft: "4px solid var(--brand-500)",
-										paddingLeft: "1em",
-										margin: "1em 0",
-										fontStyle: "italic",
-										color: "var(--gray-600)",
-									},
-									"& code": {
-										backgroundColor: "var(--gray-100)",
-										padding: "0.2em 0.4em",
-										borderRadius: "4px",
-										fontSize: "0.9em",
-										color: "var(--gray-800)",
-									},
-									"& pre": {
-										backgroundColor: "var(--gray-100)",
-										padding: "1em",
-										borderRadius: "8px",
-										overflow: "auto",
-										marginBottom: "1em",
-									},
-								}}
-								dangerouslySetInnerHTML={{
-									__html: blog.description,
-								}}
-							/>
-						</Box>
-					</Card>
+				<div className="mt-8 pt-8 border-t-1 border-gray-200 dark:border-gray-700 flex flex-col sm:flex-row gap-5 items-center">
+					<div className="inline-flex items-center gap-3">
+						<div className="w-12 h-12 bg-gradient-to-b from-[#7152E0] to-[#83B6D2] rounded-full flex items-center justify-center">
+							<span className="text-white font-semibold text-sm">
+								{blog.authorName.charAt(0).toUpperCase()}
+							</span>
+						</div>
+						<div className="inline-flex flex-col">
+							<span className="text-gray-900 dark:text-gray-100 text-[16px] leading-[24px] font-semibold">
+								{blog.authorName}
+							</span>
+							<span className="text-gray-600 dark:text-gray-300 text-[16px] leading-[24px]">Author</span>
+						</div>
+					</div>
 				</div>
 			</div>
 		</>

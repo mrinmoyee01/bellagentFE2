@@ -1,22 +1,29 @@
 import { useEffect, useState } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 
 import { subscriptionApi, useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";
-// COMMENTED: subscription/usage API temporarily disabled
-// import { subscriptionApi, useGetUsageQuery, useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";
 import { clearStoredIntentParams } from "@/utils/intentIdStorage";
+import type { RootState } from "@/store/store";
+import { USER_ROLES } from "@/helpers/constants";
 
 export default function CheckoutSuccessPage() {
 	const dispatch = useDispatch();
 	// COMMENTED: subscription/usage API temporarily disabled
 	// const { data: usage, refetch, isFetching } = useGetUsageQuery();
+	const user = useSelector((state: RootState) => state.auth.user);
+	const sliceToken = useSelector((state: RootState) => state.auth.token);
+	const isSubscriber = user?.roleWithPermission?.slug === USER_ROLES.SUBSCRIBER;
+
 	const {
 		data: subscription,
 		refetch: refetchSubscription,
 		isFetching: isSubscriptionFetching,
-	} = useGetCurrentSubscriptionQuery();
+	} = useGetCurrentSubscriptionQuery(undefined, {
+		skip: !isSubscriber || !sliceToken,
+	});
 	const [subscriptionChecked, setSubscriptionChecked] = useState(false);
+	const isQuestionnairesCompleted = user?.isQuestionnairesCompleted === true;
 
 	useEffect(() => {
 		const checkSubscriptionStatus = async () => {
@@ -90,10 +97,10 @@ export default function CheckoutSuccessPage() {
 
 			<div className="mt-8">
 				<Link
-					to="/dashboard"
+					to={isQuestionnairesCompleted ? "/dashboard" : "/complete-profile"}
 					className="inline-flex items-center px-4 py-2 rounded-md bg-[#5FC859] text-white font-medium"
 				>
-					Go to Dashboard
+					{isQuestionnairesCompleted ? "Go to Dashboard" : "Complete your profile"}
 				</Link>
 			</div>
 		</div>

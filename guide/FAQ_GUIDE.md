@@ -224,7 +224,7 @@ if (showPreview) {
 						<div className="flex items-center gap-4">
 							<button
 								onClick={() => setShowPreview(false)}
-								className="inline-flex items-center px-3 py-2 border border-gray-300 text-gray-600 hover:border-gray-400 hover:bg-gray-50 font-medium rounded-lg transition-colors"
+								className="inline-flex items-center gap-1.5 py-2 px-3 min-h-9 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 font-medium rounded-[6px] transition cursor-pointer outline-none text-sm"
 							>
 								<ArrowLeft className="w-4 h-4 mr-2" />
 								Back to Edit

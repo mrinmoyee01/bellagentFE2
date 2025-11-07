@@ -76,7 +76,7 @@ export const notificationsApi = apiSlice.injectEndpoints({
 			query: () => ({
 				url: API_NOTIFICATION_PATHS.UNREAD_COUNT.path,
 				method: API_NOTIFICATION_PATHS.UNREAD_COUNT.method,
-				skipToast: true,
+				skipSuccessToast: true,
 			}),
 			transformResponse: (res: ApiResponse<{ unreadCount: number }>) => {
 				if (!res.success) throw new Error(res.message);
@@ -89,7 +89,7 @@ export const notificationsApi = apiSlice.injectEndpoints({
 			query: ({ page = 1, limit = 20 } = {}) => ({
 				url: `${API_NOTIFICATION_PATHS.LIST_ALL.path}?page=${page}&limit=${limit}`,
 				method: API_NOTIFICATION_PATHS.LIST_ALL.method,
-				skipToast: true,
+				skipSuccessToast: true,
 			}),
 			transformResponse: (res: NotificationListResponse) => {
 				if (!res.success) throw new Error(res.message);
@@ -144,7 +144,7 @@ export const notificationsApi = apiSlice.injectEndpoints({
 				url: API_NOTIFICATION_PATHS.MARK_ALL.path,
 				method: API_NOTIFICATION_PATHS.MARK_ALL.method,
 				body: {},
-				skipToast: true,
+				skipSuccessToast: true,
 			}),
 			invalidatesTags: ["Notifications"],
 		}),
@@ -154,7 +154,7 @@ export const notificationsApi = apiSlice.injectEndpoints({
 				url: API_NOTIFICATION_PATHS.MARK_ONE.path,
 				method: API_NOTIFICATION_PATHS.MARK_ONE.method,
 				body: { notificationId, read: true },
-				skipToast: true,
+				skipSuccessToast: true,
 			}),
 			async onQueryStarted({ notificationId }, { dispatch, queryFulfilled }) {
 				const patch = dispatch(
@@ -187,7 +187,7 @@ export const notificationsApi = apiSlice.injectEndpoints({
 			query: () => ({
 				url: API_NOTIFICATION_PATHS.SUBSCRIBE_GET.path,
 				method: API_NOTIFICATION_PATHS.SUBSCRIBE_GET.method,
-				skipToast: true,
+				skipSuccessToast: true,
 			}),
 			transformResponse: (res: ApiResponse<NotificationPreferences>) => {
 				if (!res.success) throw new Error(res.message);

@@ -42,7 +42,7 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 			setFullName(initial.user?.fullName || "");
 			setEmail(initial.user?.email || "");
 			// phone not available on list – keep as blank
-			setPhone("");
+			setPhone(initial.user?.phone || "");
 			setPassword("");
 			setRoleId(initial.role?.id ?? "");
 		} else {
@@ -68,9 +68,11 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 				id: initial.profileId,
 				fullName: fullName || undefined,
 				email: email || undefined,
+				phone: phone || undefined,
 				roleId: roleId,
 			};
 			await onSave(payload);
+			onClose();
 			return;
 		}
 		const payload: CreateSubUserRequest = {
@@ -81,6 +83,7 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 			roleId: roleId,
 		};
 		await onSave(payload);
+		onClose();
 	};
 
 	return (
@@ -137,7 +140,7 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 				</div>
 			</DialogContent>
 			<DialogActions>
-				<Button variant="ghost" onClick={onClose}>
+				<Button variant="ghost" onClick={onClose} disabled={!canSubmit || !!loading}>
 					Cancel
 				</Button>
 				<Button onClick={handleSubmit} disabled={!canSubmit || !!loading}>

@@ -8,7 +8,7 @@ import type {
 	iUpdateProfileRequest,
 	iUpdateProfileResponse,
 	iUser,
-	iProfileUser,
+	// iProfileUser,
 } from "@/types/authTypes";
 import type { ApiResponse } from "@/types";
 import { API_AUTH_PATHS } from "@/configs/endpoints";
@@ -124,11 +124,60 @@ export const authApi = apiSlice.injectEndpoints({
 			providesTags: ["User"],
 			// Keep the result cached for 5 minutes
 			keepUnusedDataFor: 300, // 5 minutes in seconds
-			// No transform necessary — return raw response
-			transformResponse: (response: ApiResponse<iUser>) => response,
+			// transformResponse: (response: ApiResponse<iUser>) => response,
+			transformResponse: (res: ApiResponse<iUser>) => {
+				if (!res?.success || !res?.data) return res;
+				const user = res.data;
+				const p = user.profile;
+				// STRICT completeness: all 4 required fields must exist
+				const isProfileComplete =
+					Boolean(p?.aiTaskId) &&
+					Boolean(p?.industryId) &&
+					Boolean(p?.jobCategoryId) &&
+					Boolean(p?.jobRoleId);
+
+				const normalized: iUser = {
+					...user,
+					// Force hasProfile to follow STRICT completeness (ignore backend's hasProfile)
+					isQuestionnairesCompleted: isProfileComplete,
+					// also expose a dedicated flag if other parts want it
+					// @ts-expect-error runtime extension
+					isProfileComplete,
+				};
+
+				return {
+					...res,
+					data: normalized,
+				};
+			},
+			// After fetching /auth/me, update Redux auth.user (keep existing token/subscription)
+			onQueryStarted: async (_arg, { dispatch, queryFulfilled, getState }) => {
+				try {
+					const { data } = await queryFulfilled;
+					const state: any = getState();
+					// Prefer redux token; if missing (e.g., after hard refresh) fall back to localStorage.
+					const currentToken =
+						state?.auth?.token ??
+						(typeof window !== "undefined" ? localStorage.getItem("bellagent_token") : null);
+					const currentSubscription = state?.auth?.subscription ?? null;
+					if (data?.data) {
+						const { setUser } = await import("@/store/slices/authSlice");
+
+						const payload: any = { user: data.data, subscription: currentSubscription };
+						if (currentToken) payload.token = currentToken;
+						dispatch(setUser(payload));
+						// keep localStorage in sync with latest user
+						try {
+							localStorage.setItem("bellagent_user", JSON.stringify(data.data));
+						} catch {}
+					}
+				} catch {
+					// noop
+				}
+			},
 		}),
 
-		getProfileMe: builder.query<ApiResponse<iProfileUser>, void>({
+		/* getProfileMe: builder.query<ApiResponse<iProfileUser>, void>({
 			query: () => ({
 				url: API_AUTH_PATHS.GET_PROFILE_ME.path,
 				method: API_AUTH_PATHS.GET_PROFILE_ME.method,
@@ -138,7 +187,7 @@ export const authApi = apiSlice.injectEndpoints({
 			keepUnusedDataFor: 300, // 5 minutes in seconds
 			// No transform necessary — return raw response
 			transformResponse: (response: ApiResponse<iProfileUser>) => response,
-		}),
+		}), */
 
 		updateProfile: builder.mutation<iUpdateProfileResponse, iUpdateProfileRequest>({
 			query: (body) => ({
@@ -164,7 +213,9 @@ export const authApi = apiSlice.injectEndpoints({
 					const { data } = await queryFulfilled;
 					// Update the user in Redux state
 					const currentState = (dispatch as any).getState?.();
-					const currentToken = currentState?.auth?.token;
+					const currentToken =
+						currentState?.auth?.token ??
+						(typeof window !== "undefined" ? localStorage.getItem("bellagent_token") : null);
 					// const currentRefreshToken = currentState?.auth?.refreshToken;
 
 					if (currentToken) {
@@ -213,6 +264,7 @@ export const authApi = apiSlice.injectEndpoints({
 				url: "auth/delete-account", // ✅ URL
 				method: "POST",
 				body,
+				skipSuccessToast: body?.dryRun === true,
 			}),
 			transformResponse: (response: {
 				success: boolean;
@@ -244,6 +296,6 @@ export const {
 	useUpdateStepQuestionsMutation,
 	useUpdateProfileMutation,
 
-	useGetProfileMeQuery,
+	// useGetProfileMeQuery,
 	useDeleteAccountMutation,
 } = authApi;

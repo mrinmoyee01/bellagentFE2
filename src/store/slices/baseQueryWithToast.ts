@@ -2,12 +2,26 @@ import { fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import type { FetchArgs, BaseQueryApi, FetchBaseQueryError } from "@reduxjs/toolkit/query";
 import { toast } from "react-toastify";
 
+import { logout, setUser } from "./authSlice";
+
+import { ensureCorrelationHeaders, extractCorrelationFromMeta } from "@/utils/correlation";
+import { envConfig } from "@/configs/env";
+
 // import { type RootState } from "@/store/store";   // commented to avoid circular dependency
-import { clearPersistedAuth, setUser } from "./authSlice";
 
 import { cookieStorage } from "@/store/cookieStorage.ts";
+import { ensureIdempotencyHeader, generateIdempotencyKey } from "@/utils/idempotency";
 
-export type FetchArgsWithSkipToast = FetchArgs & { skipToast?: boolean };
+export type FetchArgsWithSkipToast = FetchArgs & {
+	skipSuccessToast?: boolean;
+	skipErrToast?: boolean;
+	/** Optional: provide your own Idempotency-Key for explicit retries */
+	idempotencyKey?: string;
+	/** override X-Correlation-Id for this call (otherwise auto-generated) */
+	correlationId?: string;
+	/** optional tag for grouping in observability dashboards (sent as X-Case-Tag) */
+	caseTag?: string;
+};
 
 interface FactoryOptions {
 	baseUrl: string;
@@ -30,22 +44,35 @@ async function refreshTokens(baseUrl: string, api: BaseQueryApi) {
 	isRefreshing = true;
 	refreshPromise = fetch(`${baseUrl}auth/refresh`, {
 		method: "POST",
-		headers: { "Content-Type": "application/json", "x-refresh-token": rt },
+		headers: {
+			"Content-Type": "application/json",
+			"x-refresh-token": rt,
+			"Idempotency-Key": generateIdempotencyKey(),
+		},
 		body: JSON.stringify({ refreshToken: rt }),
 	})
 		.then((r) => r.json())
 		.then((json) => {
 			if (!json?.success) throw new Error(json?.message || "Refresh failed");
+			// (inside the .then after refresh call)
 			const { accessToken, refreshToken, user } = json.data || {};
 			if (accessToken) {
 				localStorage.setItem("bellagent_token", accessToken);
-				// If backend rotates refresh tokens, persist the latest one
 				if (refreshToken) localStorage.setItem("bellagent_refresh_token", refreshToken);
 
-				const currentUser = user || JSON.parse(localStorage.getItem("bellagent_user") || "null");
+				// user may be explicitly null from backend — use null coalescing to avoid falsey-OR
+				const currentUser = user ?? JSON.parse(localStorage.getItem("bellagent_user") || "");
+
+				// If logout started while refresh was in-flight, abort any state updates
+				if ((window as any)._loggingOut) {
+					// return null to signal we couldn't refresh because logout is in progress
+					return null;
+				}
+
 				api.dispatch(setUser({ user: currentUser, token: accessToken }));
 				return accessToken as string;
 			}
+
 			return null;
 		})
 		.finally(() => {
@@ -82,13 +109,16 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 	});
 
 	return async (args: string | FetchArgsWithSkipToast, api: BaseQueryApi, extraOptions: object) => {
-		// Extract skipToast and normalize args
-		let skipToast = false;
+		// Extract skipSuccessToast and skipErrToast and normalize args
+		let skipSuccessToast = false;
+		let skipErrToast = false;
 		let realArgs: string | FetchArgs = args as any;
 
-		if (typeof args === "object" && "skipToast" in args) {
-			const { skipToast: _skipToast, ...rest } = args as FetchArgsWithSkipToast;
-			skipToast = _skipToast ?? false;
+		if (typeof args === "object") {
+			// Remove the toast flags before sending to rawBase
+			const { skipSuccessToast: _skipSuccess, skipErrToast: _skipErr, ...rest } = args as FetchArgsWithSkipToast;
+			skipSuccessToast = _skipSuccess ?? false;
+			skipErrToast = _skipErr ?? false;
 			realArgs = rest;
 		}
 
@@ -97,19 +127,21 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 		const derivedMethod =
 			typeof realArgs === "string" ? "GET" : ((realArgs as FetchArgs)?.method ?? "GET").toUpperCase();
 
-		// -----------------------------------------
-		// Preflight: avoid calling /auth/me without token
-		// -----------------------------------------
-		// HARD GUARD: never call /auth/me if no access token
-		if ((derivedUrl === "/auth/me" || derivedUrl?.includes("/auth/me")) && derivedMethod === "GET") {
-			const state = api.getState() as any;
-			const token = state?.auth?.token || localStorage.getItem("bellagent_token");
-			if (!token) {
-				// Short-circuit without network; also don't toast
-				return {
-					data: { success: false, message: "Not authenticated", data: null },
-				} as any;
+		// Attach headers before sending
+		if (typeof realArgs === "object") {
+			const method = derivedMethod;
+			// Idempotency for mutations (already in place)
+			if (method === "POST" || method === "PUT" || method === "PATCH" || method === "DELETE") {
+				const explicitKey = (args as any)?.idempotencyKey;
+				realArgs = ensureIdempotencyHeader(realArgs as FetchArgs, explicitKey);
 			}
+			// Correlation always (both queries & mutations)
+			const explicitCorrelationId = (args as any)?.correlationId;
+			const caseTag = (args as any)?.caseTag;
+			realArgs = ensureCorrelationHeaders(realArgs as FetchArgs, {
+				explicitCorrelationId,
+				caseTag,
+			});
 		}
 
 		// -------------------------------
@@ -125,31 +157,13 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 			if (
 				subscription?.subscription?.status === "trialing" &&
 				user?.role === "subscriber" &&
-				user?.hasProfile === false
+				user?.isQuestionnairesCompleted === false
 			) {
 				return {
 					error: {
 						status: 403,
 						data: {
 							message: "Please complete your profile before purchasing add-ons during the trial period.",
-							success: false,
-						},
-					},
-				};
-			}
-		}
-
-		// 2) Trial plan creation requires completed profile (when subscription is null, only for subscribers)
-		if (derivedUrl === "/subscription/checkout/resolve" && derivedMethod === "POST") {
-			const state = api.getState() as any;
-			const user = state?.auth?.user;
-
-			if (user?.role === "subscriber" && user?.hasProfile === false) {
-				return {
-					error: {
-						status: 403,
-						data: {
-							message: "Please complete your profile before starting a trial plan.",
 							success: false,
 						},
 					},
@@ -166,7 +180,7 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 			if (
 				subscription?.subscription?.status === "trialing" &&
 				user?.role === "subscriber" &&
-				user?.hasProfile === false
+				user?.isQuestionnairesCompleted === false
 			) {
 				return {
 					error: {
@@ -183,6 +197,16 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 		// Perform request
 		const res = await rawBase(realArgs as any, api, extraOptions);
 
+		// ✅ Success path: surface correlation info in dev
+		if (!("error" in res)) {
+			if (envConfig?.DEBUG) {
+				const { correlationId, caseTag } = extractCorrelationFromMeta((res as any)?.meta);
+				if (correlationId || caseTag) {
+					console.debug(`[Trace] Response → Correlation: ${correlationId} | Case: ${caseTag}`);
+				}
+			}
+		}
+
 		// -------------------------------
 		// Error handling + refresh retry
 		// -------------------------------
@@ -190,6 +214,15 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 			const err = res.error as FetchBaseQueryError & { data?: any };
 			const status = (err as any)?.status;
 			const code = (err as any)?.data?.status; // e.g. 'TOKEN_EXPIRED'
+			// Pull correlation info from meta if available
+			const { correlationId, caseTag } = extractCorrelationFromMeta((res as any)?.meta);
+			if (envConfig?.DEBUG && (correlationId || caseTag)) {
+				console.error(`[Trace] Error → Correlation: ${correlationId} | Case: ${caseTag}`);
+			}
+
+			// Best-effort: if meta missing, try to fish from error headers (some adapters attach it)
+			const fallbackCorrelation = (err as any)?.meta?.response?.headers?.get?.("x-correlation-id") || undefined;
+			const cid = correlationId || fallbackCorrelation;
 
 			// Only try refresh if we actually have a refresh token and we are NOT in the middle of logout
 			if (
@@ -220,7 +253,7 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 			if (url && (url.includes("/auth/me") || url.endsWith("/me"))) {
 				if ((window as any)._loggingOut) {
 					// Prevent multiple logout attempts
-					if (message) toast.error(message);
+					if (message && !skipErrToast) toast.error(message);
 					return res;
 				}
 				(window as any)._loggingOut = true;
@@ -238,7 +271,7 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 					sessionStorage.clear();
 
 					// Dispatch logout to redux
-					api.dispatch(clearPersistedAuth());
+					api.dispatch(logout());
 
 					// Small delay to ensure storage is cleared before redirect
 					setTimeout(() => {
@@ -254,12 +287,25 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 				api.dispatch({ type: "api/invalidateTags", payload: ["User"] });
 			}
 
-			if (message) toast.error(message);
+			// Show error toast unless caller asked to skip it
+			if (message && !skipErrToast) toast.error(message);
+
+			// Structured console log for incident reports / Sentry breadcrumb
+			try {
+				console.error("[API ERROR]", {
+					url: derivedUrl,
+					method: derivedMethod,
+					status,
+					code,
+					correlationId: cid,
+					caseTag,
+				});
+			} catch {}
 		}
 		// -------------------------------
 		// Success toast for mutations
 		// -------------------------------
-		else if (api.type === "mutation" && !skipToast) {
+		else if (api.type === "mutation" && !skipSuccessToast) {
 			const data = res.data as any;
 			const successMessage = data && typeof data === "object" && "message" in data ? data.message : "";
 			if (successMessage) toast.success(successMessage);

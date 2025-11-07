@@ -160,20 +160,29 @@ const AdminHelpCenterPage = () => {
 				PaperProps={{
 					sx: {
 						minHeight: "250px",
+						width: "100%",
+						maxWidth: 300,
 					},
 				}}
 			>
 				<DialogTitle>Update Ticket Status</DialogTitle>
 				<DialogContent>
-					<Select fullWidth value={currentStatus} onChange={handleStatusChange}>
-						{statusOptions.map((status) => (
-							<MenuItem key={status} value={status} disabled={status === currentStatus}>
-								{status === "inprogress"
-									? "In Progress"
-									: status.charAt(0).toUpperCase() + status.slice(1)}
-							</MenuItem>
-						))}
-					</Select>
+					<div className="select-option-img">
+						<Select
+							fullWidth
+							value={currentStatus}
+							onChange={handleStatusChange}
+							className="px-3 py-1 border border-gray-300 dark:border-gray-600 rounded text-sm bg-white dark:bg-gray-800"
+						>
+							{statusOptions.map((status) => (
+								<MenuItem key={status} value={status} disabled={status === currentStatus}>
+									{status === "inprogress"
+										? "In Progress"
+										: status.charAt(0).toUpperCase() + status.slice(1)}
+								</MenuItem>
+							))}
+						</Select>
+					</div>
 				</DialogContent>
 				<DialogActions>
 					<Button onClick={() => setStatusDialogOpen(false)}>Cancel</Button>

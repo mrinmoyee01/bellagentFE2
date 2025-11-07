@@ -106,38 +106,6 @@ export const inboundApi = apiSlice.injectEndpoints({
 				result ? [{ type: "InboundMessages" as const, id: `LIST-${args.agentId || "all"}-${args.page}` }] : [],
 		}),
 
-		// listInboundConversationHistory: builder.query<
-		//     PaginatedConversations,
-		//     {
-		//         inboundMessageId: string;
-		//         page?: number;
-		//         limit?: number;
-		//         search?: string;
-		//     }
-		// >({
-		//     query: ({ inboundMessageId, page = 1, limit = 10, search }) => {
-		//         const params = new URLSearchParams();
-		//         params.set("inboundMessageId", inboundMessageId);
-		//         params.set("sortBy", "createdAt");
-		//         params.set("page", String(page));
-		//         params.set("limit", String(limit));
-		//         if (search) params.set("search", search);
-
-		//         return {
-		//             url: `/template-engine/inbound-message-conversations?${params.toString()}`,
-		//             method: "GET",
-		//             skipToast: true,
-		//         };
-		//     },
-		//     transformResponse: (res: ApiResponse<PaginatedConversations>) => {
-		//         if (!res.success) throw new Error(res.message);
-		//         return res.data;
-		//     },
-		//     providesTags: (_result, _error, { inboundMessageId }) => [
-		//         { type: "Conversations" as const, id: inboundMessageId },
-		//     ],
-		// }),
-
 		listInboundConversationHistory: builder.query<
 			PaginatedConversations,
 			{ inboundMessageId: string; page?: number; limit?: number; search?: string }
@@ -153,7 +121,7 @@ export const inboundApi = apiSlice.injectEndpoints({
 				return {
 					url: `/template-engine/inbound-message-conversations?${params.toString()}`,
 					method: "GET",
-					skipToast: true,
+					skipSuccessToast: true,
 				};
 			},
 			transformResponse: (res: ApiResponse<PaginatedConversations>) => {

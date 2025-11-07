@@ -43,7 +43,7 @@ const RolePage = () => {
 	const [deleteRole, { isLoading: isDeleting }] = useDeleteRoleMutation();
 
 	// Hide specific permissions from the Role Management UI
-	const HIDDEN_PERMISSION_SLUGS = new Set<string>(["manage-subscription-plans", "view-subscription-plans"]);
+	const HIDDEN_PERMISSION_SLUGS = new Set<string>([]);
 	const filteredPermissions = permissions.filter((p) => !HIDDEN_PERMISSION_SLUGS.has(p.slug));
 
 	// Get role permissions
@@ -186,7 +186,7 @@ const RolePage = () => {
 						Loading roles...
 					</div>
 				) : roles.length === 0 ? (
-					<Typography color="text.secondary">No roles found.</Typography>
+					<Typography className="text-gray-600 dark:text-gray-300">No roles found.</Typography>
 				) : (
 					<TableContainer>
 						<Table>

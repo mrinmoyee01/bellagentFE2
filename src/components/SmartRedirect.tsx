@@ -1,75 +1,67 @@
 import React from "react";
-import { Navigate, useSearchParams } from "react-router-dom";
+import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 
 import { useGetMeQuery } from "@/store/api/authApi";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
-import { PERMISSION_SLUGS, usePermissions } from "@/hooks/usePermissions";
-import { pagePaths } from "@/configs/pagePaths";
+import { usePermissions } from "@/hooks/usePermissions";
+import unifiedMenuList from "@/configs/menuConfig";
+import { performLogout } from "@/store/authHelpers";
+import type { RootState } from "@/store/store";
 
 export const SmartRedirect: React.FC = () => {
+	const navigate = useNavigate();
+	const dispatch = useDispatch();
+	const reduxToken = useSelector((state: RootState) => state.auth.token);
+
 	const [searchParams] = useSearchParams();
-	const { hasPermission } = usePermissions();
+	const { hasPermission, hasAnyPermission } = usePermissions();
 
-	// Use API call to get fresh user data instead of potentially stale Redux state
-	const { data: response, isLoading, error } = useGetMeQuery();
+	const { data: response, isLoading, error } = useGetMeQuery(undefined, { skip: !reduxToken });
+	if (isLoading) return <SectionLazyLoader />;
 
-	// Show loading while API call is in progress
-	if (isLoading) {
-		return <SectionLazyLoader />;
+	// If no token -> always go to login
+	const token = typeof window !== "undefined" ? reduxToken || localStorage.getItem("bellagent_token") : null;
+	if (!token) return <Navigate to="/auth/login" replace />;
+
+	const forceLogout = async () => {
+		await performLogout(dispatch, navigate);
+	};
+
+	if (!reduxToken) {
+		const qs = searchParams.toString();
+		const to = qs ? `/dashboard?${qs}` : `/dashboard`;
+		return <Navigate to={to} replace />;
 	}
 
-	// Handle API error - redirect to login
-	if (error || !response || !response.success) {
+	// At this point we have a token. If the /me call failed (explicitly not auth), force logout/redirect.
+	if (error || !response?.success) {
+		// We have a token but /auth/me failed -> clear everything and send to login
+		try {
+			forceLogout();
+		} catch (e) {
+			console.log(e);
+		}
+		// Hard redirect (so all state resets)
 		return <Navigate to="/auth/login" replace />;
 	}
 
-	const user = response.data;
+	// Pick the first allowed menu item based on permissions
+	const pickFirstAllowedPath = (): string => {
+		for (const item of unifiedMenuList) {
+			// Support both `permission` (single) and `permissions` (array)
+			if (item.permission && hasPermission(item.permission)) return item.to;
+			if (item.permissions && hasAnyPermission(item.permissions)) return item.to;
+			if (!item.permission && !item.permissions) return item.to; // public item (if any)
+		}
 
-	// Wait for complete user data - if hasProfile is undefined, user data is still loading
-	// CRITICAL: For subscribers, we must wait for hasProfile data to avoid dashboard -> complete-profile flickering
-	if (user.role === "subscriber" && user.hasProfile === undefined) {
-		return <SectionLazyLoader />;
-	}
+		// Absolute fallback – but still avoid index:
+		return "/dashboard/ai-agents";
+	};
 
-	// For subscribers with incomplete profile: ALWAYS go to complete-profile (NEVER dashboard)
-	if (user.role === "subscriber" && user.hasProfile === false) {
-		const currentParams = searchParams.toString();
-		const completeProfileUrl = currentParams ? `/complete-profile?${currentParams}` : "/complete-profile";
-		return <Navigate to={completeProfileUrl} replace />;
-	}
-
-	// For everyone else (admins, subscribers with complete profile): go to dashboard
+	const target = pickFirstAllowedPath();
 	const currentParams = searchParams.toString();
-	// const dashboardUrl = currentParams ? `/dashboard?${currentParams}` : "/dashboard";
+	const to = currentParams ? `${target}?${currentParams}` : target;
 
-	const targets: string[] = [];
-	if (hasPermission(PERMISSION_SLUGS.DASHBOARD.VIEW_SUBSCRIBER)) {
-		targets.push(pagePaths.dashboard.root);
-	}
-	if (hasPermission(PERMISSION_SLUGS.DASHBOARD.VIEW_ADMIN)) {
-		targets.push(pagePaths.dashboard.root);
-	}
-	if (hasPermission(PERMISSION_SLUGS.AI_AGENTS.VIEW) || hasPermission(PERMISSION_SLUGS.AI_AGENTS.MANAGE)) {
-		targets.push(pagePaths.aiAgent.list);
-	}
-	if (
-		hasPermission(PERMISSION_SLUGS.HELP_CENTER_SUBSCRIBER.VIEW) ||
-		hasPermission(PERMISSION_SLUGS.HELP_CENTER_SUBSCRIBER.MANAGE)
-	) {
-		targets.push("/dashboard/help-center");
-	}
-	if (
-		hasPermission(PERMISSION_SLUGS.SETTINGS.VIEW) ||
-		hasPermission(PERMISSION_SLUGS.SETTINGS.MANAGE) ||
-		hasPermission(PERMISSION_SLUGS.SUBSCRIBER_SETTINGS.VIEW) ||
-		hasPermission(PERMISSION_SLUGS.SUBSCRIBER_SETTINGS.MANAGE)
-	) {
-		targets.push("/dashboard/settings");
-	}
-
-	const target = targets?.[0] || "/dashboard";
-	const finalRedirection = currentParams ? target + `?${currentParams}` : target;
-	return <Navigate to={finalRedirection} replace />;
-
-	// return <Navigate to={dashboardUrl} replace />;
+	return <Navigate to={to} replace />;
 };

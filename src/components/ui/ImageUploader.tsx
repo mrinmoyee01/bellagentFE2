@@ -1,13 +1,21 @@
 import React, { useState, useRef } from "react";
 import { Upload, X, Image as ImageIcon, AlertCircle } from "lucide-react";
-import { Box, Button, Typography, Paper, Alert, CircularProgress, IconButton } from "@mui/material";
+import {
+	Box,
+	//   Button,
+	Typography,
+	Paper,
+	Alert,
+	CircularProgress,
+	IconButton,
+} from "@mui/material";
 
 import { resizeImage, getImageDimensions } from "@/utils/imageUtils";
 
 interface ImageUploaderProps {
 	label: string;
 	value: string;
-	onChange: (url: string) => void;
+	onChange: (url: string, errorMsg?: string) => void;
 	helperText?: string;
 	error?: string;
 	maxSizeMB?: number;
@@ -37,25 +45,28 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
 	const [uploadError, setUploadError] = useState<string>("");
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
+	/** ✅ File validation (size + format check) */
 	const validateFile = (file: File): string | null => {
 		// Check file type
 		if (!acceptedFormats.includes(file.type)) {
-			return `Please select a valid image format: ${acceptedFormats.map((format) => format.split("/")[1]).join(", ")}`;
+			return `Only ${acceptedFormats.map((f) => f.split("/")[1].toUpperCase()).join(", ")} formats are allowed`;
 		}
 
 		// Check file size
 		const fileSizeMB = file.size / (1024 * 1024);
 		if (fileSizeMB > maxSizeMB) {
-			return `File size must be less than ${maxSizeMB}MB. Current size: ${fileSizeMB.toFixed(1)}MB`;
+			return `File size must be less than ${maxSizeMB} MB (current: ${fileSizeMB.toFixed(1)} MB)`;
 		}
 
 		return null;
 	};
 
+	/** ✅ Handle file selection */
 	const handleFileSelect = async (file: File) => {
 		const validationError = validateFile(file);
 		if (validationError) {
 			setUploadError(validationError);
+			onChange("", validationError);
 			return;
 		}
 
@@ -66,7 +77,6 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
 			let result: string;
 
 			if (autoResize) {
-				// Get original dimensions for reference
 				await getImageDimensions(file);
 
 				// Resize and compress the image
@@ -77,7 +87,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
 					format: file.type.includes("png") ? "png" : "jpeg",
 				});
 			} else {
-				// Convert file to base64 data URL without resizing
+				// Convert file to base64
 				const reader = new FileReader();
 				result = await new Promise((resolve, reject) => {
 					reader.onload = () => resolve(reader.result as string);
@@ -86,15 +96,17 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
 				});
 			}
 
-			onChange(result);
+			onChange(result); // ✅ send back valid image
 			setIsUploading(false);
 		} catch (err) {
 			console.error("Image processing error:", err);
 			setUploadError("Failed to process the selected image");
+			onChange("", "Failed to process the selected image");
 			setIsUploading(false);
 		}
 	};
 
+	/** ✅ Drag & Drop */
 	const handleDrop = (e: React.DragEvent) => {
 		e.preventDefault();
 		if (disabled || isUploading) return;
@@ -109,6 +121,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
 		e.preventDefault();
 	};
 
+	/** ✅ Input change */
 	const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const files = e.target.files;
 		if (files && files.length > 0) {
@@ -145,10 +158,6 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
 						textAlign: "center",
 						cursor: disabled || isUploading ? "not-allowed" : "pointer",
 						backgroundColor: disabled ? "var(--gray-50)" : "transparent",
-						// '&:hover': !disabled && !isUploading ? {
-						//     borderColor: 'var(--brand-500)',
-						//     backgroundColor: 'var(--brand-25)'
-						// } : {},
 						transition: "all 0.2s ease-in-out",
 					}}
 					className="hover:!bg-gray-100 dark:hover:!bg-gray-800/60"
@@ -177,11 +186,8 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
 								Drop an image here or click to browse
 							</Typography>
 							<Typography variant="caption" sx={{ color: "var(--gray-500)" }}>
-								{acceptedFormats
-									.map((format) => format.split("/")[1])
-									.join(", ")
-									.toUpperCase()}{" "}
-								up to {maxSizeMB}MB
+								{acceptedFormats.map((format) => format.split("/")[1].toUpperCase()).join(", ")} up to{" "}
+								{maxSizeMB}MB
 							</Typography>
 						</Box>
 					)}
@@ -234,18 +240,18 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
 						<Typography variant="body2" sx={{ color: "var(--gray-600)", flexGrow: 1 }}>
 							Image uploaded successfully
 						</Typography>
-						<Button
-							size="small"
-							onClick={() => fileInputRef.current?.click()}
-							sx={{
-								color: "var(--brand-600)",
-								textTransform: "none",
-								fontSize: "0.75rem",
-							}}
-							disabled={disabled || isUploading}
-						>
-							Change
-						</Button>
+						{/* <Button
+              size="small"
+              onClick={() => fileInputRef.current?.click()}
+              sx={{
+                color: "var(--brand-600)",
+                textTransform: "none",
+                fontSize: "0.75rem",
+              }}
+              disabled={disabled || isUploading}
+            >
+              Change
+            </Button> */}
 					</Box>
 				</Paper>
 			)}

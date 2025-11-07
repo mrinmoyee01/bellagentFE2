@@ -63,11 +63,10 @@ const LoginPage = () => {
 			}
 
 			// Check hasProfile and redirect accordingly (only subscribers need profile completion)
-			if (user?.hasProfile || user?.role !== "subscriber") {
-				// Build dashboard URL with stored parameters
-				const dashboardUrl = buildUrlWithStoredParams(pagePaths.dashboard.root);
-				navigate(dashboardUrl, { replace: true });
-				// Note: intentId will be cleared by dashboard resolve API after use
+			if (user?.isQuestionnairesCompleted || user?.roleWithPermission?.slug !== "subscriber") {
+				// RootRedirect -> SmartRedirect
+				const homeUrl = buildUrlWithStoredParams(pagePaths.home);
+				navigate(homeUrl, { replace: true });
 			} else {
 				// Navigate to complete-profile page (only for subscribers with incomplete profile)
 				navigate(pagePaths.dashboard.completeProfile, { replace: true });

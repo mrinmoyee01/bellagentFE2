@@ -3,11 +3,13 @@ import { FormProvider, useForm, useFormContext, type SubmitHandler } from "react
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState, useEffect } from "react";
+import { useSelector } from "react-redux";
+import { Loader2 } from "lucide-react";
 
 import TrialPopup from "./AiAgents/components/TrialPopup";
 import PaymentSuccessPopup from "./AiAgents/components/PaymentSuccessPopup";
 
-import { useGetProfileMeQuery, useUpdateStepQuestionsMutation, useGetMeQuery } from "@/store/api/authApi";
+import { useUpdateStepQuestionsMutation, useGetMeQuery } from "@/store/api/authApi";
 import {
 	useGetJobCategoriesQuery,
 	useGetAiTasksQuery,
@@ -20,6 +22,7 @@ import { pagePaths } from "@/configs/pagePaths";
 import { getDashboardUrl } from "@/configs/env";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
+import type { RootState } from "@/store/store";
 
 // import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 
@@ -68,6 +71,7 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
 	const [createJobRole] = useCreateJobRoleMutation();
 
 	const [activeCatId, setActiveCatId] = useState<string>("");
+	const [isBtnLoading, setIsBtnLoading] = useState(false);
 	const [submitted, setSubmitted] = useState(false);
 	const [isAddingRole, setIsAddingRole] = useState(false);
 	const [search, setSearch] = useState<string>("");
@@ -149,9 +153,14 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
 	};
 
 	const onLocalNext = async () => {
+		setIsBtnLoading(true); // start loader
 		const ok = await trigger(["category", "role"]);
 		setSubmitted(true);
-		if (ok) onNext();
+		if (ok) {
+			await onNext();
+		}
+
+		setIsBtnLoading(false); // stop loader
 	};
 
 	useEffect(() => {
@@ -314,9 +323,19 @@ const Step1 = ({ onNext }: { onNext(): void }) => {
 							<button
 								onClick={onLocalNext}
 								type="button"
-								className="w-90 max-w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
+								disabled={isBtnLoading} // disable while loading
+								className={`w-90 max-w-full py-2 min-h-11 ${
+									isBtnLoading ? "bg-brand-400" : "bg-brand-600 hover:bg-brand-400"
+								} text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none flex items-center justify-center gap-2`}
 							>
-								Next
+								{isBtnLoading ? (
+									<>
+										<Loader2 className="animate-spin w-5 h-5" />
+										<span>Processing...</span>
+									</>
+								) : (
+									"Next"
+								)}
 							</button>
 						</div>
 					)}
@@ -339,11 +358,15 @@ const Step2 = ({ onNext }: { onNext(): void }) => {
 	const [search, setSearch] = useState("");
 
 	const [submitted, setSubmitted] = useState(false);
+	const [isBtnLoading, setIsBtnLoading] = useState(false);
 
 	const onLocalNext = async () => {
+		setIsBtnLoading(true); // start loader
 		const ok = await trigger("task");
 		setSubmitted(true);
 		if (ok) onNext();
+
+		setIsBtnLoading(false);
 	};
 
 	if (isLoading) {
@@ -359,7 +382,12 @@ const Step2 = ({ onNext }: { onNext(): void }) => {
 				<div className="block max-w-[996px] mx-auto">
 					<div className="text-center">
 						<a className="inline-flex items-center space-x-2" href="/">
-							<img src="/images/bellagent-logo.png" alt="" className="max-w-[140px]" />
+							<img src="/images/bellagent-logo.svg" alt="" className="max-w-[140px] block dark:hidden" />
+							<img
+								src="/images/bellagent-white-logo.svg"
+								alt=""
+								className="max-w-[140px] hidden dark:block"
+							/>
 						</a>
 					</div>
 					<div className="flex justify-center mt-16">
@@ -466,9 +494,19 @@ const Step2 = ({ onNext }: { onNext(): void }) => {
 						<button
 							onClick={onLocalNext}
 							type="button"
-							className="w-90 max-w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
+							disabled={isBtnLoading} // disable while loading
+							className={`w-90 max-w-full py-2 min-h-11 ${
+								isBtnLoading ? "bg-brand-400" : "bg-brand-600 hover:bg-brand-400"
+							} text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none flex items-center justify-center gap-2`}
 						>
-							Next
+							{isBtnLoading ? (
+								<>
+									<Loader2 className="animate-spin w-5 h-5" />
+									<span>Processing...</span>
+								</>
+							) : (
+								"Next"
+							)}
 						</button>
 					</div>
 				</div>
@@ -488,13 +526,17 @@ const Step3 = ({ onNext }: { onNext(): void }) => {
 	const { data: industries = [], isLoading } = useGetIndustriesQuery();
 	const [activeIndustryId, setActiveIndustryId] = useState<string>("");
 	const [submitted, setSubmitted] = useState(false);
+	const [isBtnLoading, setIsBtnLoading] = useState(false);
 	const [search, setSearch] = useState("");
 
 	const onLocalNext = async () => {
+		setIsBtnLoading(true);
 		const ok = await trigger("industry");
 		setSubmitted(true);
 		<SectionLazyLoader />;
 		if (ok) onNext();
+
+		setIsBtnLoading(false);
 	};
 
 	if (isLoading) return <SectionLazyLoader />;
@@ -508,7 +550,12 @@ const Step3 = ({ onNext }: { onNext(): void }) => {
 				<div className="block max-w-[996px] mx-auto">
 					<div className="text-center">
 						<a className="inline-flex items-center space-x-2" href="/">
-							<img src="/images/bellagent-logo.png" alt="" className="max-w-[140px]" />
+							<img src="/images/bellagent-logo.svg" alt="" className="max-w-[140px] block dark:hidden" />
+							<img
+								src="/images/bellagent-white-logo.svg"
+								alt=""
+								className="max-w-[140px] hidden dark:block"
+							/>
 						</a>
 					</div>
 					<div className="flex justify-center mt-16">
@@ -617,9 +664,19 @@ const Step3 = ({ onNext }: { onNext(): void }) => {
 						<button
 							onClick={onLocalNext}
 							type="button"
-							className="w-90 max-w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
+							disabled={isBtnLoading} // disable while loading
+							className={`w-90 max-w-full py-2 min-h-11 ${
+								isBtnLoading ? "bg-brand-400" : "bg-brand-600 hover:bg-brand-400"
+							} text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none flex items-center justify-center gap-2`}
 						>
-							Next
+							{isBtnLoading ? (
+								<>
+									<Loader2 className="animate-spin w-5 h-5" />
+									<span>Processing...</span>
+								</>
+							) : (
+								"Next"
+							)}
 						</button>
 					</div>
 				</div>
@@ -634,59 +691,26 @@ export default function CompleteProfileWizard() {
 	const location = useLocation();
 	const [searchParams] = useSearchParams();
 	const [showPaymentSuccessPopup, setShowPaymentSuccessPopup] = useState(false);
+	const reduxToken = useSelector((state: RootState) => state.auth.token);
+	const { data: meData, isLoading, refetch } = useGetMeQuery(undefined, { skip: !reduxToken });
+	const apiUser = (meData as any)?.data ?? meData ?? null;
+
+	// 2) or fallback: redux state (if already populated by middleware)
+	const user = useSelector((state: RootState) => state.auth.user) || apiUser;
+
+	const profileResponse = user?.profile ?? null;
+	// use `profile` to pre-fill form, and on successful submit
+	// invalidate /auth/me or dispatch setUser so guards see updated profile
+	// e.g., dispatch(apiSlice.util.invalidateTags(["User"]))
 
 	// check plan active or not
 	// const { data: entitlementsResponse } = useGetEntitlementsQuery();
 	const [showTrialPopup, setShowTrialPopup] = useState(false);
 	const [startTrial] = useStartTrialMutation();
 	// const [checkoutResolve] = useCheckoutResolveMutation();
-
-	// page load entitlement check
-	// useEffect(() => {
-	//     if (entitlementsResponse?.planCode === 'none') {
-	//         setShowTrialPopup(true); // entitlement fail then show trial popup
-	//     }
-	// }, [entitlementsResponse]);
-
-	const handleStartTrial = async () => {
-		try {
-			const payload = {
-				// successUrl: `${window.location.origin}/complete-profile?type=success`,
-				// cancelUrl: `${window.location.origin}/complete-profile?type=cancel`,
-				successUrl: getDashboardUrl("trialSuccess"),
-				cancelUrl: getDashboardUrl("trialCancel"),
-			};
-			const response = await startTrial(payload).unwrap();
-			setShowTrialPopup(false);
-			if (response?.url) {
-				window.location.href = response.url; // response URL redirect
-			}
-		} catch (err) {
-			console.error("Trial start failed", err);
-		}
-	};
-
-	useEffect(() => {
-		const params = new URLSearchParams(location.search);
-		const type = params.get("type");
-
-		if (type === "success") {
-			setShowPaymentSuccessPopup(true);
-			setShowTrialPopup(false); // hide trial popup if success
-		} else if (type === "cancel") {
-			setShowTrialPopup(true);
-			setShowPaymentSuccessPopup(false);
-		}
-	}, [location.search]);
-
-	// Checkout resolve logic removed from complete-profile page
-	// The checkout/resolve API should not be called on the /complete-profile page
-
-	const { data: profileResponse, isLoading, refetch } = useGetProfileMeQuery();
 	const [updateStepQuestions] = useUpdateStepQuestionsMutation();
+	const [step, setStep] = useState(1);
 
-	// Call me API to get latest user info and check hasProfile
-	const { data: meData, isLoading: meLoading, isError: meError } = useGetMeQuery();
 	const methods = useForm<ProfileForm>({
 		resolver: zodResolver(profileSchema),
 		defaultValues: {
@@ -697,26 +721,13 @@ export default function CompleteProfileWizard() {
 		},
 	});
 
-	const [step, setStep] = useState(1);
-	const { handleSubmit, trigger } = methods;
+	// page load entitlement check
+	// useEffect(() => {
+	//     if (entitlementsResponse?.planCode === 'none') {
+	//         setShowTrialPopup(true); // entitlement fail then show trial popup
+	//     }
+	// }, [entitlementsResponse]);
 
-	// Check hasProfile from me API and redirect to dashboard if true
-	useEffect(() => {
-		if (!meLoading && !meError && meData?.success && meData.data) {
-			const userData = meData.data;
-			if (userData.hasProfile) {
-				// Preserve intentId and other parameters when redirecting
-				const currentParams = searchParams.toString();
-				const dashboardUrl = currentParams
-					? `${pagePaths.dashboard.root}?${currentParams}`
-					: pagePaths.dashboard.root;
-				navigate(dashboardUrl, { replace: true });
-				return;
-			}
-		}
-	}, [meData, meLoading, meError, navigate, searchParams]);
-
-	// Check if profile is already complete - if so, redirect to dashboard
 	useEffect(() => {
 		if (!isLoading && profileResponse) {
 			// If profile API returned success with complete data, redirect to dashboard
@@ -741,6 +752,62 @@ export default function CompleteProfileWizard() {
 		}
 	}, [profileResponse, isLoading, navigate]);
 
+	useEffect(() => {
+		const params = new URLSearchParams(location.search);
+		const type = params.get("type");
+
+		if (type === "success") {
+			setShowPaymentSuccessPopup(true);
+			setShowTrialPopup(false); // hide trial popup if success
+		} else if (type === "cancel") {
+			setShowTrialPopup(true);
+			setShowPaymentSuccessPopup(false);
+		}
+	}, [location.search]);
+
+	if (!isLoading && meData?.success && meData.data) {
+		const prof = meData.data.profile;
+		const isProfileComplete =
+			Boolean(prof?.aiTaskId) &&
+			Boolean(prof?.industryId) &&
+			Boolean(prof?.jobCategoryId) &&
+			Boolean(prof?.jobRoleId);
+
+		if (isProfileComplete) {
+			const currentParams = searchParams.toString();
+			const dashboardUrl = currentParams
+				? `${pagePaths.dashboard.root}?${currentParams}`
+				: pagePaths.dashboard.root;
+			navigate(dashboardUrl, { replace: true });
+			return;
+		}
+	}
+
+	const handleStartTrial = async () => {
+		try {
+			const payload = {
+				// successUrl: `${window.location.origin}/complete-profile?type=success`,
+				// cancelUrl: `${window.location.origin}/complete-profile?type=cancel`,
+				successUrl: getDashboardUrl("trialSuccess"),
+				cancelUrl: getDashboardUrl("trialCancel"),
+			};
+			const response = await startTrial(payload).unwrap();
+			setShowTrialPopup(false);
+			if (response?.url) {
+				window.location.href = response.url; // response URL redirect
+			}
+		} catch (err) {
+			console.error("Trial start failed", err);
+		}
+	};
+
+	// Checkout resolve logic removed from complete-profile page
+	// The checkout/resolve API should not be called on the /complete-profile page
+
+	const { handleSubmit, trigger } = methods;
+
+	// Check if profile is already complete - if so, redirect to dashboard
+
 	const next = async (fields: Array<keyof ProfileForm>) => {
 		const ok = await trigger(fields);
 		if (ok) setStep((s) => s + 1);
@@ -755,11 +822,7 @@ export default function CompleteProfileWizard() {
 				jobRole: data.role,
 			}).unwrap();
 			await refetch();
-			// Preserve intentId and other parameters when redirecting after profile completion
-			const currentParams = searchParams.toString();
-			const plansPath = "/dashboard/subscription-plans";
-			const targetUrl = currentParams ? `${plansPath}?${currentParams}` : plansPath;
-			navigate(targetUrl, { replace: true });
+			navigate("/dashboard", { replace: true });
 		} catch (error) {
 			console.error("Failed to update profile:", error);
 		}

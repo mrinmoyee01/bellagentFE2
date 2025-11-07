@@ -107,12 +107,12 @@ const FAQCreatePage = () => {
 		return (
 			<div className="min-h-screen bg-[var(--background)] dark:bg-[var(--background-dark)]">
 				<div className="sticky top-0 bg-[var(--background)] dark:bg-[var(--background-dark)] border-b border-[var(--gray-200)] dark:border-gray-700 z-10 shadow-sm">
-					<div className="max-w-4xl mx-auto px-6 py-4">
+					<div className="max-w-4xl mx-auto sm:px-6 py-4">
 						<div className="flex items-center justify-between">
 							<div className="flex items-center gap-4">
 								<button
 									onClick={() => setShowPreview(false)}
-									className="inline-flex items-center px-3 py-2 border border-gray-300 text-gray-600 hover:border-gray-400 hover:bg-gray-50 font-medium rounded-lg transition-colors"
+									className="inline-flex items-center gap-1.5 py-2 px-3 min-h-9 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 font-medium rounded-[6px] transition cursor-pointer outline-none text-sm"
 								>
 									<ArrowLeft className="w-4 h-4 mr-2" />
 									Back to Edit
@@ -125,9 +125,9 @@ const FAQCreatePage = () => {
 					</div>
 				</div>
 
-				<div className="max-w-4xl mx-auto px-6 py-8">
-					<div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
-						<div className="p-8">
+				<div className="max-w-4xl mx-auto sm:px-6 py-8">
+					<div className="rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+						<div className="md:4 p-6">
 							<div className="flex items-center gap-2 mb-4">
 								<span
 									className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
@@ -151,7 +151,7 @@ const FAQCreatePage = () => {
 								{formData.question || "FAQ Question"}
 							</h1>
 							<div
-								className="prose prose-gray dark:prose-invert max-w-none"
+								className="prose prose-gray dark:prose-invert max-w-none font-normal pt-2 pb-4 [&_ul]:list-disc [&_ul]:ml-5 [&_ol]:list-decimal [&_ol]:ml-5 [&_li]:my-1"
 								style={{ lineHeight: 1.7, fontSize: "16px" }}
 								dangerouslySetInnerHTML={{
 									__html: formData.answer || "<p>Your FAQ answer will appear here...</p>",

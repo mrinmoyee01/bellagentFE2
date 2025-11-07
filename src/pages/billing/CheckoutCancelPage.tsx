@@ -1,9 +1,13 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
+import { useSelector } from "react-redux";
 
 import { clearStoredIntentParams } from "@/utils/intentIdStorage";
+import type { RootState } from "@/store/store";
 
 export default function CheckoutCancelPage() {
+	const isQuestionnairesCompleted = useSelector((state: RootState) => state.auth.user?.isQuestionnairesCompleted);
+
 	useEffect(() => {
 		// Clear intentId from localStorage and URL when user reaches cancel page
 		clearStoredIntentParams();
@@ -17,10 +21,10 @@ export default function CheckoutCancelPage() {
 			</p>
 			<div className="mt-8 space-x-3">
 				<Link
-					to="/dashboard"
+					to={isQuestionnairesCompleted ? "/dashboard" : "/dashboard/subscription-plans"}
 					className="inline-flex items-center px-4 py-2 rounded-md bg-gray-900 text-white dark:bg-white dark:text-gray-900 font-medium"
 				>
-					Go to Dashboard
+					{isQuestionnairesCompleted ? "Go to Dashboard" : "Back to Plans"}
 				</Link>
 			</div>
 		</div>

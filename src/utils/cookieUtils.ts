@@ -35,7 +35,6 @@ export class CookieManager {
 		const GA_MEASUREMENT_ID = import.meta.env.VITE_GA_MEASUREMENT_ID;
 
 		if (!GA_MEASUREMENT_ID) {
-			console.warn("Google Analytics Measurement ID not found in environment variables");
 			return;
 		}
 
@@ -55,8 +54,6 @@ export class CookieManager {
 			anonymize_ip: true,
 			cookie_flags: "SameSite=Strict;Secure",
 		});
-
-		console.log("Google Analytics initialized");
 	}
 
 	/**
@@ -68,8 +65,6 @@ export class CookieManager {
 		if (FB_PIXEL_ID) {
 			this.loadFacebookPixel(FB_PIXEL_ID);
 		}
-
-		console.log("Marketing scripts initialized");
 	}
 
 	/**
@@ -109,7 +104,6 @@ export class CookieManager {
 		this.clearCookiesByPattern(/^_gat/);
 
 		this.analyticsInitialized = false;
-		console.log("Analytics disabled and cookies cleared");
 	}
 
 	/**
@@ -124,7 +118,6 @@ export class CookieManager {
 		this.clearCookiesByPattern(/^_utm/);
 
 		this.marketingInitialized = false;
-		console.log("Marketing tracking disabled and cookies cleared");
 	}
 
 	/**
@@ -210,8 +203,6 @@ export class CookieManager {
 
 		// Clear any remaining tracking cookies
 		this.clearCookiesByPattern(/^_/);
-
-		console.log("All tracking disabled and cookies cleared");
 	}
 }
 

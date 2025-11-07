@@ -31,19 +31,6 @@ const unifiedMenuList: MenuConfig[] = [
 		to: "/dashboard",
 		permissions: [PERMISSION_SLUGS.DASHBOARD.VIEW_ADMIN, PERMISSION_SLUGS.DASHBOARD.VIEW_SUBSCRIBER],
 	},
-	// Admin Menu Items
-	/* {
-        text: "Users",
-        icon: <User size={20} />,
-        to: "/dashboard/users",
-        permissions: [PERMISSION_SLUGS.USERS.VIEW, PERMISSION_SLUGS.USERS.MANAGE]
-    },
-    {
-        text: "Roles",
-        icon: <ShieldCheck size={20} />,
-        to: "/dashboard/roles",
-        permissions: [PERMISSION_SLUGS.ROLES.VIEW, PERMISSION_SLUGS.ROLES.MANAGE]
-    }, */
 
 	{
 		text: "User Subscription",
@@ -74,7 +61,7 @@ const unifiedMenuList: MenuConfig[] = [
 		text: "Agent Performance",
 		icon: <TrendingUp size={20} />,
 		to: "/dashboard/agent-performance",
-		permissions: [PERMISSION_SLUGS.AGENT_PERFORMANCE_SUBSCRIBER.VIEW],
+		permissions: [PERMISSION_SLUGS.AGENT_PERFORMANCE_SUBSCRIBER.VIEW, PERMISSION_SLUGS.AI_AGENTS.VIEW],
 	},
 	{
 		text: "Subscription Plans",
@@ -135,12 +122,12 @@ const unifiedMenuList: MenuConfig[] = [
 		text: "Settings",
 		icon: <Settings size={20} />,
 		to: "/dashboard/settings",
-		permissions: [
+		/* permissions: [
 			PERMISSION_SLUGS.SETTINGS.VIEW,
 			PERMISSION_SLUGS.SETTINGS.MANAGE,
 			PERMISSION_SLUGS.SUBSCRIBER_SETTINGS.VIEW,
 			PERMISSION_SLUGS.SUBSCRIBER_SETTINGS.MANAGE,
-		],
+		], */
 	},
 ];
 

@@ -1,72 +1,54 @@
+// SubscriptionCheck.tsx
 import { type ReactNode, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 
 import type { RootState } from "@/store/store";
 import { useCheckoutResolveMutation, useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";
-import { useGetMeQuery } from "@/store/api/authApi";
 import { USER_ROLES } from "@/helpers/constants";
 import PageLoader from "@/components/PageLoader";
 import { getStoredIntentId, clearStoredIntentParams } from "@/utils/intentIdStorage";
 import { getDashboardBillingSuccessUrl, getDashboardBillingCancelUrl } from "@/configs/env";
 
 export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
-	// Call useGetMeQuery first to ensure fresh user data
-	const { data: meData, isLoading: isMeLoading, isError: isMeError } = useGetMeQuery();
+	// -----------------------
+	// Hooks — MUST be top-level
+	// -----------------------
 	const user = useSelector((state: RootState) => state.auth.user);
+	const sliceToken = useSelector((state: RootState) => state.auth.token);
 	const location = useLocation();
-	const [checkoutResolve] = useCheckoutResolveMutation();
-
 	const [searchParams] = useSearchParams();
+	const [checkoutResolve] = useCheckoutResolveMutation();
 	const [hasCalledCheckout, setHasCalledCheckout] = useState(false);
-	// const [loadingTimeout, setLoadingTimeout] = useState(false);
 
-	// Check if we're on billing success/cancel pages to avoid loops
-	const isOnBillingPage =
-		window.location.pathname.includes("/billing/success") || window.location.pathname.includes("/billing/cancel");
+	const roleSlug = user?.roleWithPermission?.slug;
 
-	// Only call subscription API for subscribers AND only after useGetMeQuery succeeds
-	const shouldFetchSubscription = !isMeLoading && !isMeError && meData && user?.role === USER_ROLES.SUBSCRIBER;
+	const shouldFetchSubscription = roleSlug === USER_ROLES.SUBSCRIBER && sliceToken;
 
 	const {
 		data: subscriptionData,
-		isLoading,
-		isError,
-	} = useGetCurrentSubscriptionQuery(undefined, {
-		skip: !shouldFetchSubscription,
-	});
-	const hasActive = Boolean(subscriptionData?.subscription?.id);
+		isLoading: isSubscriptionLoading,
+		isError: isSubscriptionError,
+	} = useGetCurrentSubscriptionQuery(undefined, { skip: !shouldFetchSubscription });
 
-	// Allow these even without subscription
-	const allowList = new Set<string>([
-		"/dashboard/subscription-plans",
-		"/billing/checkout-success",
-		"/billing/checkout-cancel",
-		"/complete-profile",
-	]);
+	// Use location.pathname (react-router) instead of window.location
+	const pathname = location?.pathname ?? "/";
+	const isOnBillingPage = pathname.startsWith("/billing/success") || pathname.startsWith("/billing/cancel");
 
-	// Handle subscription check and call checkout API if subscription is null
+	// -----------------------
+	// Effect: subscription checks and checkout resolution
+	// -----------------------
 	useEffect(() => {
 		const handleSubscriptionCheck = async () => {
-			// Skip if we're on billing pages to avoid infinite loops after Stripe redirect
-			if (isOnBillingPage) {
-				return;
-			}
+			if (isOnBillingPage) return;
 
-			// New: If user has no subscription yet, force them to the subscription plans page
-			// const isOnSubscriptionPlansPage = window.location.pathname.includes("/dashboard/subscription-plans");
+			// If we already attempted checkout, skip
+			if (hasCalledCheckout) return;
 
-			// Only proceed if we have subscription data and haven't called checkout yet
-			if (!subscriptionData || hasCalledCheckout) return;
+			if (!subscriptionData) return;
 
-			// If subscription is null, redirect to subscription plans page (after profile completion)
 			if (subscriptionData.subscription === null) {
-				// Check if user has completed profile first
-				if (user?.hasProfile === false) {
-					return;
-				}
-
-				// Clear any leftover intent params to avoid stale redirects
+				// attempt to resolve saved intentId, fallback behaviour if none
 				const urlIntentId = searchParams.get("intentId");
 				const storedIntentId = getStoredIntentId();
 				const intentId = urlIntentId || storedIntentId;
@@ -78,86 +60,86 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 							successUrl: getDashboardBillingSuccessUrl(),
 							cancelUrl: getDashboardBillingCancelUrl(),
 						}).unwrap();
-						// Clear stored intentId after successful resolve
+
 						clearStoredIntentParams();
 
-						// Redirect to Stripe checkout URL if available
 						if (checkoutResponse?.stripeCheckoutSessionUrl) {
 							window.location.href = checkoutResponse.stripeCheckoutSessionUrl;
 						}
 					} else {
-						// No intentId found, fall back to trial logic
-						// const checkoutResponse = await checkoutBlank().unwrap();
-						// Redirect to Stripe checkout URL if available
-						/* if (checkoutResponse?.stripeCheckoutSessionUrl) {
-							console.log(
-								"SubscriptionCheck - Redirecting to Stripe trial checkout:",
-								checkoutResponse.stripeCheckoutSessionUrl
-							);
-							window.location.href = checkoutResponse.stripeCheckoutSessionUrl;
-						} */
+						// no intent: your trial / blank checkout logic would go here (if needed)
 					}
 
 					setHasCalledCheckout(true);
-				} catch (error) {
-					console.error("SubscriptionCheck - Failed to call checkout API:", error);
-					// Clear stored intentId on error to prevent retry loops
-					if (intentId) {
-						clearStoredIntentParams();
-					}
+				} catch (err) {
+					console.error("SubscriptionCheck - Failed to call checkout API:", err);
+					if (intentId) clearStoredIntentParams();
 				}
 			}
 		};
 
-		if (!isLoading && !isError && subscriptionData && shouldFetchSubscription && user && !isOnBillingPage) {
+		// Only call handler when we have needed data and the user should be fetched
+		if (!isSubscriptionLoading && !isSubscriptionError && shouldFetchSubscription && !isOnBillingPage) {
 			handleSubscriptionCheck();
 		}
+		// Intentionally include dependencies that affect when we should run
 	}, [
 		subscriptionData,
-		isLoading,
-		isError,
-		hasCalledCheckout,
+		isSubscriptionLoading,
+		isSubscriptionError,
 		shouldFetchSubscription,
-		user,
 		searchParams,
+		checkoutResolve,
+		hasCalledCheckout,
 		isOnBillingPage,
 	]);
 
-	// Debug logging for loading states
-	useEffect(() => {
-		console.log("SubscriptionCheck states:", {
-			isMeLoading,
-			shouldFetchSubscription,
-			isLoading,
-			isError,
-			hasSubscription: Boolean(subscriptionData?.subscription?.id),
-			userRole: user?.role,
-			pathname: location.pathname,
-		});
-	}, [isMeLoading, shouldFetchSubscription, isLoading, isError, subscriptionData, user, location.pathname]);
+	// -----------------------
+	// Conditional UI / early returns (AFTER all hooks)
+	// -----------------------
 
-	// Show loader while checking user data first, then subscription for subscribers
-	if (isMeLoading) {
-		console.log("SubscriptionCheck: Showing loader - isMeLoading");
+	// If NOT a subscriber, skip subscription logic and render children
+	if (roleSlug !== USER_ROLES.SUBSCRIBER) {
+		return <>{children}</>;
+	}
+
+	// For subscribers: show loader while subscription query is loading
+	if (shouldFetchSubscription && isSubscriptionLoading) {
 		return <PageLoader />;
 	}
 
-	if (shouldFetchSubscription && isLoading) {
-		console.log("SubscriptionCheck: Showing loader - shouldFetchSubscription && isLoading");
-		return <PageLoader />;
+	/* const sub = subscriptionData?.subscription;
+	const now = Date.now();
+	const windowEnd = sub?.window?.end ? new Date(sub.window.end).getTime() : 0;
+	// Treat as active only if still within window and not cancelled
+	const hasActive =
+		Boolean(sub?.id) &&
+		windowEnd > now &&
+		sub?.status !== "canceled"; */
+
+	const hasActive = Boolean(subscriptionData?.subscription?.id);
+
+	const allowList = new Set<string>(["/billing", "/onboarding-plans"]);
+	const currentPath = pathname;
+	const isAllowed = [...allowList].some((p) => currentPath.startsWith(p));
+
+	if (user?.roleWithPermission?.slug === USER_ROLES.SUBSCRIBER && !hasActive && !isAllowed) {
+		return <Navigate to="/onboarding-plans" replace state={{ reason: "no_plan" }} />;
 	}
 
-	// Only enforce subscription requirement for subscribers
-	if (user?.role === USER_ROLES.SUBSCRIBER && !hasActive) {
-		// if not already on the allowed page, lock them in
-		const path = location.pathname;
-		const isAllowed = [...allowList].some((p) => path.startsWith(p));
-		if (!isAllowed) {
-			return <Navigate to="/dashboard/subscription-plans" replace state={{ reason: "no_plan" }} />;
+	// If subscription loaded and user is unsubscribed, redirect to onboarding-plans
+	if (!isSubscriptionLoading && !isSubscriptionError) {
+		if (!hasActive && !isAllowed) {
+			return <Navigate to="/onboarding-plans" replace />;
+		}
+
+		// If user has active subscription but is on onboarding, send them to dashboard/complete-profile
+		if (hasActive && currentPath.startsWith("/onboarding-plans")) {
+			const isProfileComplete = Boolean(user?.isQuestionnairesCompleted);
+			return <Navigate to={isProfileComplete ? "/dashboard" : "/complete-profile"} replace />;
 		}
 	}
 
-	// Note: This middleware only applies to subscribers
-	// Admins go directly to dashboard without subscription checks
+	// Default: render children
 	return <>{children}</>;
 };

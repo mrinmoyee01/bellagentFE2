@@ -2,16 +2,18 @@ import { useEffect, useState } from "react";
 import { Avatar, CircularProgress } from "@mui/material";
 import { useParams } from "react-router-dom";
 import dayjs from "dayjs";
+import { useSelector } from "react-redux";
 
 import { useGetHelpByIdQuery, useSendMessageMutation, useUpdateHelpStatusMutation } from "@/store/api/helpCenterApi";
-import { useGetMeQuery } from "@/store/api/authApi";
 import { usePermissions } from "@/hooks/usePermissions";
+import BackButton from "@/components/ui/BackButton";
+import type { RootState } from "@/store/store";
 
 const AdminHelpCenterChatPage = () => {
 	const { id } = useParams();
+	const user = useSelector((state: RootState) => state.auth.user);
 	const { getResourcePermissions } = usePermissions();
 	const { data: helpData, isLoading, isError, error } = useGetHelpByIdQuery(id || "");
-	const { data: profileResponse } = useGetMeQuery();
 	const [sendMessage, { isLoading: isSending }] = useSendMessageMutation();
 	const [inputValue, setInputValue] = useState("");
 
@@ -20,6 +22,7 @@ const AdminHelpCenterChatPage = () => {
 
 	const statusOptions = ["resolved", "open", "inprogress"];
 	const [status, setStatus] = useState("");
+
 	useEffect(() => {
 		if (helpData?.status) {
 			setStatus(helpData.status);
@@ -28,7 +31,7 @@ const AdminHelpCenterChatPage = () => {
 
 	const [updateHelpStatus] = useUpdateHelpStatusMutation();
 
-	const loggedInUserId = profileResponse?.data?.sub;
+	const loggedInUserId = user?.sub;
 
 	// Check if user has view permissions
 	if (!adminHelpCenterPermissions.canView) {
@@ -107,7 +110,12 @@ const AdminHelpCenterChatPage = () => {
 	return (
 		<>
 			<div className="flex flex-wrap gap-3 items-center">
-				<h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">Help</h2>
+				<div className="relative pl-9.5">
+					<BackButton />
+					<h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold pr-4">
+						Help
+					</h2>
+				</div>
 			</div>
 			<div className="wh-box mt-4 h-[calc(100%-64px)] flex-1 flex flex-col">
 				<div className="flex flex-wrap gap-3 items-start justify-between pb-2.5">
@@ -118,19 +126,19 @@ const AdminHelpCenterChatPage = () => {
 						<select
 							name="status"
 							id="status"
-							className="w-[100px] px-2 py-1 border rounded-md text-sm bg-white dark:bg-neutral-800 h-9 outline-[var(--brand-500)] border-gray-300 dark:border-neutral-700"
+							className="w-[120px] px-2 py-1 border rounded-md text-sm bg-white dark:bg-neutral-800 h-9 outline-[var(--brand-500)] border-gray-300 dark:border-neutral-700 capitalize"
 							value={status}
 							onChange={handleChange}
 						>
 							{statusOptions.map((status) => (
-								<option key={status} value={status} selected={helpData.status === status}>
-									{status.charAt(0).toUpperCase() + status.slice(1)}
+								<option className="capitalize" key={status} value={status}>
+									{status === "inprogress" ? "In Progress" : status}
 								</option>
 							))}
 						</select>
 					) : (
 						<span
-							className={`px-3 py-1 rounded-full text-sm font-medium ${
+							className={`px-3 py-1 rounded-full text-sm font-medium capitalize ${
 								helpData.status === "resolved"
 									? "bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-400"
 									: helpData.status === "inprogress"
@@ -138,9 +146,7 @@ const AdminHelpCenterChatPage = () => {
 										: "bg-purple-100 dark:bg-purple-900/20 text-purple-700 dark:text-purple-400"
 							}`}
 						>
-							{helpData.status === "inprogress"
-								? "In Progress"
-								: helpData.status.charAt(0).toUpperCase() + helpData.status.slice(1)}
+							{helpData.status === "inprogress" ? "In Progress" : helpData.status}
 						</span>
 					)}
 				</div>

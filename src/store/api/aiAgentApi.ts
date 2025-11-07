@@ -81,7 +81,7 @@ export const aiAgentApi = apiSlice.injectEndpoints({
 				url: API_AI_AGENT_PATHS.CREATE_STEP_ONE.path,
 				method: API_AI_AGENT_PATHS.CREATE_STEP_ONE.method,
 				body,
-				skipToast: true,
+				skipSuccessToast: true,
 			}),
 			transformResponse: (res: ApiResponse<iAiAgent>) => {
 				if (!res.success) throw new Error(res.message);
@@ -114,7 +114,7 @@ export const aiAgentApi = apiSlice.injectEndpoints({
 				url: API_AI_AGENT_PATHS.SET_TEMPLATE.path,
 				method: API_AI_AGENT_PATHS.SET_TEMPLATE.method,
 				body: changes,
-				skipToast: true,
+				skipSuccessToast: true,
 			}),
 			transformResponse: (res: ApiResponse<{ id: string; templateId: string }>) => {
 				if (!res.success) throw new Error(res.message);
@@ -144,14 +144,14 @@ export const aiAgentApi = apiSlice.injectEndpoints({
 			transformResponse: (res: ApiResponse<null>) => {
 				if (!res.success) throw new Error(res.message);
 			},
-			invalidatesTags: (_res, _err, id) => [{ type: "AiAgent" as const, id }],
+			invalidatesTags: (_res, _err, id) => [{ type: "AiAgent" as const, id }, "AiAgent"],
 		}),
 
 		publishAiAgent: builder.mutation<{ id: string; isPublished: boolean }, string>({
 			query: (id) => ({
 				url: API_AI_AGENT_PATHS.PUBLISH(id).path,
 				method: API_AI_AGENT_PATHS.PUBLISH(id).method,
-				skipToast: true,
+				skipSuccessToast: true,
 			}),
 			transformResponse: (res: ApiResponse<{ id: string; isPublished: boolean }>) => {
 				if (!res.success) throw new Error(res.message);

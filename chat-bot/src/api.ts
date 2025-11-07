@@ -7,7 +7,7 @@ export type Role = "user" | "assistant";
 export interface Message {
 	role: Role;
 	text: string;
-	ts: number;
+	ts: number /* test */;
 }
 
 export interface BootstrapResponse {
@@ -31,6 +31,32 @@ export interface SaveTranscriptRequest {
 	transcript: Message[];
 }
 
+// Minimal idempotency helper (scoped to chatbot bundle)
+const _idemCache = new Map<string, string>();
+function generateCorrelationId(): string {
+	try {
+		if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+	} catch {}
+	const rnd = (len = 8) => Array.from({ length: len }, () => Math.floor(Math.random() * 16).toString(16)).join("");
+	return `${rnd(8)}-${rnd(4)}-${rnd(4)}-${rnd(4)}-${rnd(12)}`.toLowerCase();
+}
+
+function generateIdempotencyKey(): string {
+	try {
+		if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+	} catch {}
+	const rnd = (len = 8) => Array.from({ length: len }, () => Math.floor(Math.random() * 16).toString(16)).join("");
+	return `${rnd(8)}-${rnd(4)}-${rnd(4)}-${rnd(4)}-${rnd(12)}`.toLowerCase();
+}
+function getOrCreateKey(op: string, dedupeId?: string | null): string {
+	const k = `${op}:${dedupeId || "na"}`;
+	if (_idemCache.has(k)) return _idemCache.get(k)!;
+	const v = generateIdempotencyKey();
+	_idemCache.set(k, v);
+	// optional TTL eviction could be added here if needed
+	return v;
+}
+
 export async function bootstrap(botSlug: string, threadKey: string, pageUrlStr: string): Promise<BootstrapResponse> {
 	const r = await fetch(apiUrlWithQuery(`/bootstrap`, { bot: botSlug, thread: threadKey, page: pageUrlStr }));
 	if (!r.ok) throw new Error(`bootstrap failed (${r.status})`);
@@ -46,7 +72,13 @@ export async function nextQuestion(botSlug: string, answersCount: number): Promi
 export async function saveTranscript(botSlug: string, req: SaveTranscriptRequest) {
 	const r = await fetch(apiUrl(`/save-transcript/${encodeURIComponent(botSlug)}`), {
 		method: "POST",
-		headers: { "Content-Type": "application/json" },
+		headers: {
+			"Content-Type": "application/json",
+			// Use a deterministic key per (botSlug + threadKey) so quick retries don't duplicate
+			"Idempotency-Key": getOrCreateKey("save-transcript", `${botSlug}:${req.threadKey}`),
+			"X-Correlation-Id": generateCorrelationId(),
+			"X-Case-Tag": `chatbot:save-transcript:${botSlug}`,
+		},
 		body: JSON.stringify(req),
 	});
 	if (!r.ok) throw new Error(`save-transcript failed (${r.status})`);
@@ -80,7 +112,23 @@ export type DataFeedResponse = ApiEnvelope<{
 export async function postDataFeed(payload: DataFeedPayload): Promise<DataFeedResponse> {
 	const r = await fetch(apiUrl(`/integration-app/data-feed`), {
 		method: "POST",
-		headers: { "Content-Type": "application/json" },
+		headers: {
+			"Content-Type": "application/json",
+			// Try to stabilize per (customer.id + sender_app.key + email + message)
+			"Idempotency-Key": getOrCreateKey(
+				"data-feed",
+				[
+					payload?.customer?.id,
+					payload?.sender_app?.key,
+					payload?.sender_data?.email,
+					payload?.sender_data?.message?.slice(0, 64),
+				]
+					.filter(Boolean)
+					.join("|")
+			),
+			"X-Correlation-Id": generateCorrelationId(),
+			"X-Case-Tag": `chatbot:data-feed:${payload?.sender_app?.key || "unknown"}`,
+		},
 		body: JSON.stringify(payload),
 	});
 	if (!r.ok) throw new Error(`data-feed failed (${r.status})`);

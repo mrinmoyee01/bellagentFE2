@@ -4,12 +4,12 @@ export const API_AUTH_PATHS = {
 
 	FORGOT_PASSWORD: { path: "/auth/forgot-password", method: "POST" },
 	RESET_PASSWORD: { path: "/auth/reset-password", method: "POST" },
-	UPDATE_PASSWORD: { path: "/auth/reset-password", method: "POST" },
+	UPDATE_PASSWORD: { path: "/auth/change-password", method: "POST" },
 
 	ANS_STEP_QUESTIONS: { path: "/user/profile", method: "POST" },
 	GET_ME: { path: "/auth/me", method: "GET" },
 	UPDATE_ME: { path: "/auth/me", method: "PATCH" },
-	GET_PROFILE_ME: { path: "/user/profile/me", method: "GET" },
+	// GET_PROFILE_ME: { path: "/user/profile/me", method: "GET" },
 } as const;
 
 export const API_NOTIFICATION_PATHS = {

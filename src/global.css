@@ -777,7 +777,7 @@ html.light {
 }
 .MuiMenu-root {
 	.MuiPaper-root {
-		@apply min-w-32 bg-white rounded rounded-[10px] shadow-lg bg-white dark:bg-gray-800;
+		@apply min-w-32 bg-white rounded-[10px] shadow-lg dark:bg-gray-900;
 	}
 	.MuiList-root {
 		@apply p-0;
@@ -873,7 +873,7 @@ html.light {
 	@apply w-full;
 }
 .select-option-img .MuiInputBase-root {
-	@apply w-full;
+	@apply w-full p-0 border-0;
 }
 .select-option-img .MuiInputBase-root .MuiSelect-select {
 	@apply w-full h-[25px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 py-2 pl-4;
@@ -961,10 +961,10 @@ html.light {
 	@apply flex flex-wrap items-end ml-auto gap-3;
 }
 .table-head-filter {
-	@apply flex flex-wrap flex-1 items-start -m-1.5;
+	@apply flex flex-wrap flex-1 items-start -m-2.5;
 }
 .table-head-filter .box {
-	@apply inline-flex flex-col max-w-[200px] p-1.5;
+	@apply inline-flex flex-col max-w-[200px] p-2.5;
 }
 
 @keyframes spin {
@@ -995,6 +995,12 @@ html.light {
 	@apply bg-[var(--warning-200)] dark:text-black;
 	.MuiChip-label {
 		@apply text-black;
+	}
+}
+.MuiChip-root.MuiChip-filled.light-green {
+	@apply bg-[#E4FFE3] dark:bg-[#315030];
+	.MuiChip-label {
+		@apply text-[#067200] dark:text-[#35be2d];
 	}
 }
 .MuiChip-root.MuiChip-outlinedSuccess {
@@ -1031,7 +1037,7 @@ html.light {
 	@apply bg-white dark:bg-gray-950/50 shadow-[0_4px_26px_0_rgba(0,0,0,0.05)] rounded-[10px] px-5 py-4;
 }
 .card-box {
-	@apply bg-white dark:bg-gray-950/50 flex items-start rounded-[10px] border border-gray-200 shadow-xs p-4.5 gap-3 min-h-full shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)];
+	@apply bg-white dark:bg-gray-950/50 flex items-start rounded-[10px] border border-gray-200 p-4.5 gap-3 min-h-full shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)];
 }
 .card-box .icon {
 	@apply inline-flex justify-center items-center w-10 h-10 rounded-[8px] border-1 border-gray-300 text-gray-700 dark:text-gray-200;
@@ -1101,4 +1107,58 @@ button {
 }
 .MuiFormHelperText-contained {
 	@apply dark:!text-gray-300;
+}
+
+.plane-c {
+	@apply flex flex-col gap-6 w-full max-w-[800px] mx-auto py-6;
+}
+.plane-c-full .plane-c {
+	@apply max-w-full py-0;
+}
+
+/* Blog Changes*/
+.inner-page-smtxt {
+	@apply text-[var(--brand-700)] text-[16px] leading-[24px] font-semibold;
+}
+.inner-page-title {
+	@apply text-gray-900 dark:text-white text-[40px] md:text-[48px] lg:text-[60px] leading-[52px] md:leading-[60px] lg:leading-[72px] font-semibold text-center md:text-left m-0;
+}
+.inner-page-title span {
+	/* @apply text-[var(--brand-600)]; */
+	background: linear-gradient(90deg, #6c46f3 0%, #696ff2 100%);
+	color: transparent;
+	background-clip: text;
+}
+.inner-page-sm-text {
+	@apply text-gray-600 dark:text-gray-300 text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] mt-5 text-center md:text-left;
+}
+.c-tag {
+	@apply inline-flex items-center text-[var(--brand-700)] text-[14px] leading-[20px] font-medium rounded-full border-[1px] border-[var(--brand-200)] bg-[var(--brand-50)] px-2.5 py-0.5;
+}
+
+.details-box h3 {
+	@apply text-gray-900 dark:text-white text-[24px] sm:text-[26px] md:text-[30px] leading-[32px] sm:leading-[34px] md:leading-[38px] font-semibold mt-8 [&:first-child]:mt-0;
+}
+.details-box p,
+.details-box li {
+	@apply text-[var(--gray-600)] dark:text-[var(--gray-200)] text-[16px] md:text-[18px] leading-[26px] md:leading-[28px] mt-5;
+}
+.details-box ul,
+.details-box ol {
+	@apply mt-4 list-outside;
+}
+.details-box ol {
+	@apply list-decimal pl-6;
+}
+.details-box ul {
+	@apply list-disc pl-4;
+}
+.details-box li {
+	@apply mt-1;
+}
+.details-box .link-text {
+	@apply text-[var(--gray-600)] dark:text-[var(--gray-300)] text-[14px] leading-[20px] mt-6 mb-10 pl-6 min-h-5 relative;
+}
+.details-box .link-text a {
+	@apply underline hover:text-[var(--brand-700)] hover:dark:text-[var(--brand-600)] hover:no-underline;
 }

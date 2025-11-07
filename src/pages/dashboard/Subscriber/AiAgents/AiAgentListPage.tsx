@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
 	Pagination,
 	Box,
@@ -38,6 +38,12 @@ const AiAgentListPage = () => {
 	const menuRef = useRef<HTMLDivElement>(null);
 	const [confirmOpen, setConfirmOpen] = useState(false);
 	const [toDelete, setToDelete] = useState<{ id: string; name: string } | null>(null);
+
+	const [searchParams] = useSearchParams();
+	useEffect(() => {
+		const id = searchParams.get("id");
+		setTemplateId(id ?? "");
+	}, [searchParams]);
 
 	const limit = 12;
 	const { data: templates } = useGetTemplatesQuery();
@@ -397,10 +403,10 @@ const AiAgentListPage = () => {
 																<button
 																	onClick={() => openConfirm(aa.id, aa.name)}
 																	disabled={deletingIds.includes(aa.id)}
-																	className="flex w-full items-center text-xs text-[#FF1A1A] px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
+																	className="flex w-full items-center text-xs text-[#ff6060] px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
 																>
 																	<img
-																		src="/images/icons/delete-icon.svg"
+																		src="/images/icons/delete-icon-light.svg"
 																		alt=""
 																		className="w-3.5 mr-1.5"
 																	/>

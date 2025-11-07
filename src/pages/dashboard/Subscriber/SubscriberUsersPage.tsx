@@ -14,9 +14,7 @@ import {
 	TableCell,
 	TableBody,
 	CircularProgress,
-	IconButton,
 } from "@mui/material";
-import MoreVertIcon from "@mui/icons-material/MoreVert";
 
 import { Button } from "@/components/ui/ButtonVariants";
 import CreateOrUpdateSubUserModal from "@/components/Subscriber/user/modals/CreateOrUpdateSubUserModal";
@@ -29,11 +27,13 @@ import {
 import type { SubUserRow, QuerySubUsers, CreateSubUserRequest, UpdateSubUserRequest } from "@/types/userDataTypes";
 import { useGetRolesQuery } from "@/store/api/rolePermissionApi";
 import SearchInput from "@/components/ui/SearchInput";
+import { PERMISSION_SLUGS, usePermissions } from "@/hooks/usePermissions";
 
 const SubscriberUsersPage: React.FC = () => {
 	// query params (basic search/pagination – expand later if needed)
 	const [search, setSearch] = useState<string>("");
 	const query: QuerySubUsers = useMemo(() => ({ page: 1, limit: 25, search }), [search]);
+	const { hasAnyPermission } = usePermissions();
 
 	// data hooks
 	const { data: list, isLoading, isFetching, refetch } = useGetSubUsersQuery(query);
@@ -55,6 +55,8 @@ const SubscriberUsersPage: React.FC = () => {
 	const [menuUser, setMenuUser] = useState<SubUserRow | null>(null);
 	const menuOpen = Boolean(anchorEl);
 	const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+
+	const canManageUsers = hasAnyPermission([PERMISSION_SLUGS.USERS.MANAGE, PERMISSION_SLUGS.SUBSCRIBER_USERS.MANAGE]);
 
 	// Handlers
 	const handleNew = () => {
@@ -109,9 +111,9 @@ const SubscriberUsersPage: React.FC = () => {
 			} else {
 				await createSubUser(payload as CreateSubUserRequest).unwrap();
 			}
-			await refetch();
 			setShowModal(false);
 			setSelected(null);
+			await refetch();
 		} catch (err: any) {
 			console.error("Failed to save sub-user", err);
 			throw new Error(err?.data?.message || err?.message || "Save failed");
@@ -123,7 +125,7 @@ const SubscriberUsersPage: React.FC = () => {
 			<div className="flex items-center justify-between">
 				<div>
 					<Typography variant="h5" className="font-semibold">
-						Subscriber — Sub Users
+						Sub Users
 					</Typography>
 					<Typography className="text-muted-foreground">Manage your sub-users. Total: {total}</Typography>
 				</div>
@@ -136,7 +138,7 @@ const SubscriberUsersPage: React.FC = () => {
 						debounceMs={500}
 						className="w-64"
 					/>
-					<Button onClick={handleNew}>Add Sub User</Button>
+					{canManageUsers && <Button onClick={handleNew}>Add Sub User</Button>}
 				</div>
 			</div>
 
@@ -146,17 +148,18 @@ const SubscriberUsersPage: React.FC = () => {
 						<TableHead>
 							<TableRow>
 								<TableCell>Name</TableCell>
-								<TableCell>Email</TableCell>
 								<TableCell>Role</TableCell>
+								<TableCell>Email</TableCell>
+								<TableCell>Phone</TableCell>
 								<TableCell>Active</TableCell>
 								<TableCell>Created</TableCell>
-								<TableCell align="right">Actions</TableCell>
+								{canManageUsers && <TableCell align="right">Actions</TableCell>}
 							</TableRow>
 						</TableHead>
 						<TableBody>
 							{isLoading || isFetching ? (
 								<TableRow>
-									<TableCell colSpan={6}>
+									<TableCell colSpan={7}>
 										<div className="flex items-center justify-center py-8">
 											<CircularProgress size={24} />
 										</div>
@@ -164,7 +167,7 @@ const SubscriberUsersPage: React.FC = () => {
 								</TableRow>
 							) : rows.length === 0 ? (
 								<TableRow>
-									<TableCell colSpan={6}>
+									<TableCell colSpan={7}>
 										<div className="flex items-center justify-center py-10 text-muted-foreground">
 											No sub-users found.
 										</div>
@@ -174,24 +177,31 @@ const SubscriberUsersPage: React.FC = () => {
 								rows.map((u) => {
 									const name = u.user?.fullName ?? "—";
 									const email = u.user?.email ?? "—";
+									const phone = u.user?.phone ?? "—";
 									const isActive = (u.user?.isActive ?? true) ? "Yes" : "No";
 									const created = u.createdAt ? new Date(u.createdAt).toLocaleString() : "—";
 									return (
 										<TableRow key={u.profileId}>
 											<TableCell>{name}</TableCell>
-											<TableCell>{email}</TableCell>
 											<TableCell>{u.role?.name ?? "—"}</TableCell>
+											<TableCell>{email}</TableCell>
+											<TableCell>{phone}</TableCell>
 											<TableCell>{isActive}</TableCell>
 											<TableCell>{created}</TableCell>
-											<TableCell align="right">
-												<IconButton
-													aria-label="more"
-													onClick={(e) => handleMenuOpen(e, u)}
-													size="small"
-												>
-													<MoreVertIcon />
-												</IconButton>
-											</TableCell>
+											{canManageUsers && (
+												<TableCell align="right">
+													<button
+														className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+														onClick={(e) => handleMenuOpen(e, u)}
+													>
+														<img
+															src="/images/icons/edit-dots-dark-icon.svg"
+															alt=""
+															className="w-5 dark:brightness-1 dark:invert"
+														/>
+													</button>
+												</TableCell>
+											)}
 										</TableRow>
 									);
 								})

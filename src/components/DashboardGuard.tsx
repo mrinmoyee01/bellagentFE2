@@ -3,7 +3,6 @@ import { Navigate, useSearchParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 
 import type { RootState } from "@/store/store";
-import { useGetMeQuery } from "@/store/api/authApi";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
 
 interface DashboardGuardProps {
@@ -24,9 +23,6 @@ export const DashboardGuard: React.FC<DashboardGuardProps> = ({ children }) => {
 		setHasCheckedLocalStorage(true);
 	}, []); // Remove dependencies to prevent loop
 
-	// Make sure we're making the same API call as UnifiedDashboardOutlet to get user data
-	const { isLoading } = useGetMeQuery();
-
 	// Wait for localStorage check before making any redirect decisions
 	if (!hasCheckedLocalStorage) {
 		return <SectionLazyLoader />;
@@ -37,22 +33,25 @@ export const DashboardGuard: React.FC<DashboardGuardProps> = ({ children }) => {
 	const storedUser = localStorage.getItem("bellagent_user");
 
 	// If no stored auth and no current auth, redirect to login
-	if (!user && !token && !storedToken && !storedUser && !isLoading) {
+	if (!user && !token && !storedToken && !storedUser) {
 		return <Navigate to="/auth/login" replace />;
 	}
 
 	// If we have stored auth but no Redux auth yet, wait for UnifiedDashboardOutlet to load it
 	// But only wait if API is still loading - if API finished and still no Redux auth, proceed with stored auth
-	if ((storedToken || storedUser) && (!user || !token) && isLoading) {
+	if ((storedToken || storedUser) && (!user || !token)) {
 		return <SectionLazyLoader />;
 	}
 
 	// If stored auth exists but API finished and Redux is still empty, use stored data
-	if (storedToken && storedUser && (!user || !token) && !isLoading) {
+	if (storedToken && storedUser && (!user || !token)) {
 		try {
 			const parsedUser = JSON.parse(storedUser);
 			// Apply the same logic using stored user data
-			if (parsedUser?.role === "subscriber" && parsedUser?.hasProfile === false) {
+			const pathname = window.location.pathname || "";
+			const allowList = new Set<string>(["/billing", "/complete-profile"]);
+			const isAllowed = [...allowList].some((p) => pathname.startsWith(p));
+			if (parsedUser?.role === "subscriber" && parsedUser?.isQuestionnairesCompleted === false && !isAllowed) {
 				const currentParams = searchParams.toString();
 				const completeProfileUrl = currentParams ? `/complete-profile?${currentParams}` : "/complete-profile";
 				return <Navigate to={completeProfileUrl} replace />;
@@ -65,18 +64,22 @@ export const DashboardGuard: React.FC<DashboardGuardProps> = ({ children }) => {
 	}
 
 	// If no user data and still loading API, show loader
-	if (!user && isLoading) {
+	if (!user) {
 		return <SectionLazyLoader />;
 	}
 
 	// If API is loading AND user doesn't have complete data, show loader
-	if (isLoading && user && user.role === "subscriber" && user.hasProfile === undefined) {
+	if (user && user.roleWithPermission?.slug === "subscriber" && user.isQuestionnairesCompleted === undefined) {
 		return <SectionLazyLoader />;
 	}
 
 	if (user) {
 		// BLOCK dashboard access for subscribers with incomplete profiles
-		if (user.role === "subscriber" && user.hasProfile === false) {
+		const pathname = window.location.pathname || "";
+		const allowList = new Set<string>(["/billing/success", "/billing/cancel", "/complete-profile"]);
+		const isAllowed = [...allowList].some((p) => pathname.startsWith(p));
+
+		if (user.roleWithPermission?.slug === "subscriber" && user.isQuestionnairesCompleted === false && !isAllowed) {
 			const currentParams = searchParams.toString();
 			const completeProfileUrl = currentParams ? `/complete-profile?${currentParams}` : "/complete-profile";
 			return <Navigate to={completeProfileUrl} replace />;
