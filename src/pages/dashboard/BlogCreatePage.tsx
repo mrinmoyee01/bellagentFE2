@@ -1,3 +1,4 @@
+// src/pages/BlogCreatePage.tsx
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Upload, Eye } from "lucide-react";
@@ -12,6 +13,7 @@ import {
 import RichTextEditor from "@/components/ui/RichTextEditor";
 import ImageUploader from "@/components/ui/ImageUploader";
 import { usePermissions } from "@/hooks/usePermissions";
+import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 
 const BlogCreatePage = () => {
 	const navigate = useNavigate();
@@ -28,6 +30,9 @@ const BlogCreatePage = () => {
 	} = useGetBlogByIdQuery(editId!, {
 		skip: !editId,
 	});
+
+	// presigned url mutation
+	const [getUploadUrl] = useGetPresignedS3UrlMutation();
 
 	const error = createError || updateError || fetchError;
 	const isLoading = isCreating || isUpdating;
@@ -57,6 +62,9 @@ const BlogCreatePage = () => {
 
 	const [showPreview, setShowPreview] = useState(false);
 	const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
+	// states to manage upload-at-publish behaviour
+	const [isUploadingImage, setIsUploadingImage] = useState(false);
+	const [uploadProgress, setUploadProgress] = useState<number | null>(null);
 
 	// Load blog data for editing
 	useEffect(() => {
@@ -65,11 +73,11 @@ const BlogCreatePage = () => {
 			setFormData({
 				title: blog.title,
 				description: blog.description,
-				images: ["", blog.images[0] || ""],
+				images: ["", blog.images?.[0] || ""],
 				authorName: blog.authorName,
 				category: blog.category,
-				isActive: blog.isActive,
-				createdAt: blog.createdAt,
+				isActive: blog.isActive ?? true,
+				createdAt: blog.createdAt ?? "",
 			});
 		}
 	}, [blogData, isEditMode]);
@@ -99,20 +107,16 @@ const BlogCreatePage = () => {
 		if (field === "category" && !String(value).trim()) {
 			errorMsg = "Category is required";
 		}
-		// if (field === "images" && (!value[1] || !value[1].trim())) {
-		// 	setValidationErrors((prev) => ({ ...prev, thumbnailImage: "Thumbnail image is required" }));
-		// 	return false;
-		// }
 
 		if (field === "images") {
-			if (!value[1] || !value[1].trim()) {
+			if (!value[1] || !String(value[1]).trim()) {
 				setValidationErrors((prev) => ({ ...prev, thumbnailImage: "Thumbnail image is required" }));
 				return false;
 			} else {
-				// Clear thumbnailImage error if valid
+				// Clear thumbnailImage error
 				setValidationErrors((prev) => {
-					// eslint-disable-next-line @typescript-eslint/no-unused-vars
-					const { thumbnailImage, ...rest } = prev;
+					const rest = { ...prev };
+					delete (rest as Record<string, any>).thumbnailImage;
 					return rest;
 				});
 				return true;
@@ -129,33 +133,6 @@ const BlogCreatePage = () => {
 		validateField(field, value);
 	};
 
-	// const validateForm = () => {
-	// 	const errors: Record<string, string> = {};
-
-	// 	if (!formData.title.trim()) {
-	// 		errors.title = "Title is required";
-	// 	}
-
-	// 	if (!formData.description.trim() || formData.description === "<br>" || formData.description === "<p><br></p>") {
-	// 		errors.description = "Description is required";
-	// 	}
-
-	// 	if (!formData.authorName.trim()) {
-	// 		errors.authorName = "Author name is required";
-	// 	}
-
-	// 	if (!formData.category.trim()) {
-	// 		errors.category = "Category is required";
-	// 	}
-
-	// 	if (!formData.images[1] || !formData.images[1].trim()) {
-	// 		errors.thumbnailImage = "Thumbnail image is required";
-	// 	}
-
-	// 	setValidationErrors(errors);
-	// 	return Object.keys(errors).length === 0;
-	// };
-
 	// Full form validate
 	const validateForm = () => {
 		let valid = true;
@@ -166,35 +143,186 @@ const BlogCreatePage = () => {
 		return valid;
 	};
 
+	// ---------------- Upload helpers (used on Publish) ----------------
+	// convert dataURL (base64) to Blob
+	const dataURLToBlob = (dataurl: string): Blob => {
+		const parts = dataurl.split(",");
+		const meta = parts[0];
+		const bstr = atob(parts[1]);
+		let n = bstr.length;
+		const u8arr = new Uint8Array(n);
+		while (n--) u8arr[n] = bstr.charCodeAt(n);
+		const mimeMatch = meta.match(/:(.*?);/);
+		const mime = mimeMatch ? mimeMatch[1] : "image/jpeg";
+		return new Blob([u8arr], { type: mime });
+	};
+	// perform PUT to presigned URL using XHR to enable progress
+	const uploadBlobToS3 = async (fileNameFront: string, extension: string, blob: Blob, contentType: string) => {
+		// request presigned url
+		const resp = await getUploadUrl({
+			filename_frontend: fileNameFront,
+			extension,
+		}).unwrap();
+
+		// tolerate resp.data or resp direct
+		const { presignedUrl, publicUrl } = (resp && (resp.data ?? resp)) || {};
+		if (!presignedUrl || !publicUrl) throw new Error("Unable to obtain upload URL from server");
+
+		await new Promise<void>((resolve, reject) => {
+			const xhr = new XMLHttpRequest();
+			xhr.open("PUT", presignedUrl, true);
+			xhr.setRequestHeader("Content-Type", contentType);
+			xhr.upload.onprogress = (e) => {
+				if (e.lengthComputable) {
+					const p = Math.round((e.loaded / e.total) * 100);
+					setUploadProgress(p);
+				}
+			};
+			xhr.onload = () => {
+				if (xhr.status >= 200 && xhr.status < 300) resolve();
+				else reject(new Error(`Upload failed with status ${xhr.status}`));
+			};
+			xhr.onerror = () => reject(new Error("Network error during upload"));
+			xhr.send(blob);
+		});
+
+		return publicUrl;
+	};
+
+	// Accepts: public URL (return as-is), File (upload), dataURL (upload)
+	const uploadFileIfNeeded = async (maybe: any): Promise<string> => {
+		if (!maybe) throw new Error("No thumbnail provided");
+		// already public URL
+		if (typeof maybe === "string" && /^https?:\/\//i.test(maybe)) {
+			return maybe;
+		}
+
+		let blob: Blob;
+		let contentType = "image/jpeg";
+		let filenameFront = `thumb-${Date.now()}`;
+		let ext = "jpg";
+
+		if (maybe instanceof File) {
+			blob = maybe;
+			contentType = maybe.type || contentType;
+			const name = maybe.name || filenameFront;
+			filenameFront = name.replace(/\.[^.]+$/, "");
+			ext = (maybe.name.split(".").pop() || ext).replace(/[^a-zA-Z0-9]/g, "");
+		} else if (typeof maybe === "string" && maybe.startsWith("data:")) {
+			blob = dataURLToBlob(maybe);
+			contentType = blob.type || contentType;
+			ext = contentType.split("/")[1] || ext;
+		} else {
+			// unknown type
+			throw new Error("Unsupported thumbnail format for upload");
+		}
+
+		return await uploadBlobToS3(filenameFront, ext, blob, contentType);
+	};
+	// ---------------- end upload helpers ----------------
+
 	const handleSubmit = async () => {
-		if (!validateForm()) {
+		// validate fields
+		if (!validateForm()) return;
+
+		if (isUploadingImage) {
+			setValidationErrors((prev) => ({ ...prev, thumbnailImage: "Please wait until image upload completes." }));
 			return;
 		}
 
 		try {
+			let thumbnail: any = formData.images[1];
+
+			if (!thumbnail || !String(thumbnail).trim()) {
+				setValidationErrors((prev) => ({ ...prev, thumbnailImage: "Thumbnail image is required" }));
+				return;
+			}
+
+			if (!(typeof thumbnail === "string" && /^https?:\/\//i.test(thumbnail))) {
+				setIsUploadingImage(true);
+				setUploadProgress(0);
+				try {
+					const publicUrl = await uploadFileIfNeeded(thumbnail);
+					thumbnail = publicUrl;
+					setFormData((prev) => ({ ...prev, images: [prev.images[0], publicUrl] }));
+					setValidationErrors((prev) => {
+						const rest = { ...prev };
+						delete (rest as Record<string, any>).thumbnailImage;
+						return rest;
+					});
+				} catch (err: any) {
+					console.error("upload failed", err);
+					const msg = err?.message || "Image upload failed";
+					setValidationErrors((prev) => ({ ...prev, thumbnailImage: msg }));
+					setIsUploadingImage(false);
+					setUploadProgress(null);
+					return;
+				} finally {
+					setIsUploadingImage(false);
+					setUploadProgress(null);
+				}
+			}
+
+			// // Build payload and include createdAt only when editing
+			// const basePayload = {
+			// ...formData,
+			// images: [thumbnail, thumbnail],
+			// };
+
+			// let blogDataToSubmit: typeof basePayload;
+			// if (isEditMode) {
+			// // keep createdAt for edit
+			// blogDataToSubmit = basePayload;
+			// } else {
+			// // omit createdAt for create
+			// // eslint-disable-next-line @typescript-eslint/no-unused-vars
+			// const { createdAt, ...rest } = basePayload;
+			// blogDataToSubmit = rest;
+			// }
+
+			// Build payload and always exclude createdAt
+			// eslint-disable-next-line @typescript-eslint/no-unused-vars
+			const { createdAt, ...rest } = formData;
+
 			const blogDataToSubmit = {
-				...formData,
-				images: [formData.images[1], formData.images[1]], // Only thumbnail image, duplicate for compatibility
+				...rest,
+				images: [thumbnail, thumbnail],
 			};
+
+			// console.log("Submitting blog payload:", blogDataToSubmit);
 
 			if (isEditMode && editId) {
 				await updateBlog({ id: editId, data: blogDataToSubmit }).unwrap();
 			} else {
 				await createBlog(blogDataToSubmit).unwrap();
 			}
+
 			navigate("/dashboard/blog");
 		} catch (error) {
 			console.error(`Error ${isEditMode ? "updating" : "creating"} blog:`, error);
 		}
 	};
 
-	// const handleSaveDraft = () => {
-	//     // Implement draft saving logic here
-	//     console.log('Saving draft...');
-	// };
+	// helper used by ImageUploader callback
+	// ImageUploader may return: public url (string) OR dataURL (string: data:) OR File
+	// parent just stores whatever it returns; handleSubmit will upload if needed
+	const handleImageUploaderChange = (urlOrFile: any, err?: string | null) => {
+		if (err) {
+			setValidationErrors((prev) => ({ ...prev, thumbnailImage: err }));
+			return;
+		}
+		handleFieldChange("images", [formData.images[0], urlOrFile]);
+		// clear error
+		setValidationErrors((prev) => {
+			const rest = { ...prev };
+			delete (rest as Record<string, any>).thumbnailImage;
+			return rest;
+		});
+	};
 
 	const getBannerImage = () => formData.images[1] || "";
 
+	// --- JSX (kept same structure & UI as original, only submit logic changed) ---
 	if (showPreview) {
 		return (
 			<>
@@ -211,7 +339,11 @@ const BlogCreatePage = () => {
 				</div>
 
 				<div className="flex flex-col items-center w-[768px] max-w-full mx-auto">
-					<span className="inner-page-smtxt">Published {formatDate(formData.createdAt)}</span>
+					{formData.createdAt ? (
+						<span className="inner-page-smtxt">Published {formatDate(formData.createdAt)}</span>
+					) : (
+						<span className="inner-page-smtxt text-gray-500">Draft (Not published yet)</span>
+					)}
 					<h2 className="inner-page-title !text-center">{formData.title || "Blog Title"}</h2>
 					{formData.category && (
 						<div className="flex flex-wrap justify-center mt-6 gap-2">
@@ -294,15 +426,23 @@ const BlogCreatePage = () => {
 					</button>
 					<button
 						onClick={handleSubmit}
-						disabled={isLoading || isLoadingBlog}
-						className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
+						disabled={isLoading || isLoadingBlog || isUploadingImage}
+						className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none disabled:opacity-60"
 					>
-						{isLoading ? (
+						{isLoading || isUploadingImage ? (
 							<div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
 						) : (
 							<Upload className="w-4 h-4 mr-2" />
 						)}
-						{isLoading ? (isEditMode ? "Updating..." : "Publishing...") : isEditMode ? "Update" : "Publish"}
+						{isUploadingImage
+							? "Uploading image..."
+							: isLoading
+								? isEditMode
+									? "Updating..."
+									: "Publishing..."
+								: isEditMode
+									? "Update"
+									: "Publish"}
 					</button>
 				</div>
 			</div>
@@ -340,7 +480,6 @@ const BlogCreatePage = () => {
 										type="text"
 										placeholder="Enter an engaging title for your blog..."
 										value={formData.title}
-										// onChange={(e) => setFormData({ ...formData, title: e.target.value })}
 										onChange={(e) => handleFieldChange("title", e.target.value)}
 										className={`w-full h-11 px-4 py-2 border rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${validationErrors.title ? "border-red-500" : "border-gray-300 dark:border-[#BABABA]"}`}
 									/>
@@ -362,7 +501,6 @@ const BlogCreatePage = () => {
 								</div>
 								<RichTextEditor
 									value={formData.description}
-									// onChange={(value) => setFormData({ ...formData, description: value })}
 									onChange={(value) => handleFieldChange("description", value)}
 									placeholder="Write your blog content here... Use the toolbar above to format your text."
 									minHeight={400}
@@ -391,7 +529,6 @@ const BlogCreatePage = () => {
 											id="author"
 											type="text"
 											value={formData.authorName}
-											// onChange={(e) => setFormData({ ...formData, authorName: e.target.value })}
 											onChange={(e) => handleFieldChange("authorName", e.target.value)}
 											className={`w-full h-11 px-4 py-2 border rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${validationErrors.authorName ? "border-red-500" : "border-gray-300 dark:border-[#BABABA]"}`}
 										/>
@@ -411,7 +548,6 @@ const BlogCreatePage = () => {
 											type="text"
 											placeholder="Enter category (e.g., Frontend, Backend, DevOps...)"
 											value={formData.category}
-											// onChange={(e) => setFormData({ ...formData, category: e.target.value })}
 											onChange={(e) => handleFieldChange("category", e.target.value)}
 											className={`w-full h-11 px-4 py-2 border rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${validationErrors.category ? "border-red-500" : "border-gray-300 dark:border-[#BABABA]"}`}
 										/>
@@ -463,37 +599,14 @@ const BlogCreatePage = () => {
 									Images
 								</h3>
 								<div className="space-y-4">
-									{/* <ImageUploader
-                                        label="Banner Image *"
-                                        value={formData.images[0]}
-                                        onChange={(url) => setFormData({ 
-                                            ...formData, 
-                                            images: [url, formData.images[1]] 
-                                        })}
-                                        helperText="Main banner image displayed at the top of your blog post (required - recommended: 1200x600px)"
-                                        maxSizeMB={10}
-                                        acceptedFormats={['image/jpeg', 'image/jpg', 'image/png', 'image/webp']}
-                                        autoResize={true}
-                                        maxWidth={1200}
-                                        maxHeight={600}
-                                        quality={0.85}
-                                        error={validationErrors.bannerImage}
-                                    /> */}
-
 									<ImageUploader
 										label="Thumbnail Image *"
 										value={formData.images[1]}
-										// onChange={(url) =>
-										// 	setFormData({
-										// 		...formData,
-										// 		images: [formData.images[0], url],
-										// 	})
-										// }
 										onChange={(url: any, errorMsg: any) => {
 											if (errorMsg) {
 												setValidationErrors((prev) => ({ ...prev, thumbnailImage: errorMsg }));
 											} else {
-												handleFieldChange("images", [formData.images[0], url]);
+												handleImageUploaderChange(url, null);
 											}
 										}}
 										helperText="Image for the blog card thumbnail (required - recommended: 400x300px)"
@@ -505,23 +618,27 @@ const BlogCreatePage = () => {
 										quality={0.8}
 										error={validationErrors.thumbnailImage}
 									/>
+
+									{/* upload progress / local-info */}
+									{(isUploadingImage || uploadProgress !== null) && (
+										<div className="text-sm">Uploading: {uploadProgress ?? 0}%</div>
+									)}
+									{formData.images[1] &&
+										!(
+											typeof formData.images[1] === "string" &&
+											/^https?:\/\//i.test(formData.images[1])
+										) && (
+											<div className="text-sm text-yellow-600">
+												Thumbnail present locally — will upload on Publish
+											</div>
+										)}
+									{formData.images[1] &&
+										typeof formData.images[1] === "string" &&
+										/^https?:\/\//i.test(formData.images[1]) && (
+											<div className="text-sm text-green-600">Thumbnail set</div>
+										)}
 								</div>
 							</div>
-
-							{/* Tips */}
-							{/* <div className="wh-box">
-                                <h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold mb-3">
-                                    Writing Tips
-                                </h3>
-                                <ul className="text-sm text-dark-600 dark:text-dark-500 space-y-1 ml-4">
-                                    <li>• Both banner and thumbnail images are required</li>
-                                    <li>• Upload high-quality images (banner: 1200x600px, thumbnail: 400x300px)</li>
-                                    <li>• Use headings to structure your content</li>
-                                    <li>• Keep paragraphs short and scannable</li>
-                                    <li>• Preview before publishing to check image layout</li>
-                                    <li>• Images are automatically optimized for web</li>
-                                </ul>
-                            </div> */}
 						</div>
 					</div>
 				</div>
