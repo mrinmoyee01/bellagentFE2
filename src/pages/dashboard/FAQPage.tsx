@@ -359,7 +359,7 @@ const FAQPage = () => {
 											{selectedFAQ.question}
 										</h4>
 										<div
-											className="text-gray-600 dark:text-gray-300 leading-relaxed prose prose-sm max-w-none"
+											className="text-gray-600 dark:text-gray-300 leading-relaxed prose prose-sm max-w-none font-normal pt-2 pb-4 [&_ul]:list-disc [&_ul]:ml-5 [&_ol]:list-decimal [&_ol]:ml-5 [&_li]:my-1"
 											dangerouslySetInnerHTML={{ __html: selectedFAQ.answer }}
 										/>
 									</div>
