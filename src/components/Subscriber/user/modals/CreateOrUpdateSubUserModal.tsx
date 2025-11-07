@@ -136,13 +136,22 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 					</FormControl>
 				</div>
 			</DialogContent>
-			<DialogActions>
-				<Button variant="ghost" onClick={onClose}>
-					Cancel
-				</Button>
-				<Button onClick={handleSubmit} disabled={!canSubmit || !!loading}>
-					{loading ? "Saving…" : "Save"}
-				</Button>
+			<DialogActions className="!px-6 !py-3">
+				<div className="flex flex-wrap gap-4 justify-center items-center w-full">
+					<button
+						className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer"
+						onClick={onClose}
+					>
+						Cancel
+					</button>
+					<button
+						className="w-auto py-2 px-4 ml-auto min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition duration-300 cursor-pointer outline-none"
+						onClick={handleSubmit}
+						disabled={!canSubmit || !!loading}
+					>
+						{loading ? "Saving…" : "Save"}
+					</button>
+				</div>
 			</DialogActions>
 		</Dialog>
 	);
