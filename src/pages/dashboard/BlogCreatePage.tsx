@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Upload, Eye } from "lucide-react";
-import { Box } from "@mui/material";
+import { CardMedia } from "@mui/material";
 
 import {
 	useCreateBlogMutation,
@@ -36,6 +36,15 @@ const BlogCreatePage = () => {
 	const { getResourcePermissions } = usePermissions();
 	const blogPermissions = getResourcePermissions("admin-blog");
 
+	const formatDate = (dateString: string) => {
+		const date = new Date(dateString);
+		return date.toLocaleDateString("en-US", {
+			year: "numeric",
+			month: "long",
+			day: "numeric",
+		});
+	};
+
 	const [formData, setFormData] = useState<BlogFormData>({
 		title: "",
 		description: "",
@@ -43,6 +52,7 @@ const BlogCreatePage = () => {
 		authorName: "",
 		category: "",
 		isActive: true,
+		createdAt: "",
 	});
 
 	const [showPreview, setShowPreview] = useState(false);
@@ -59,6 +69,7 @@ const BlogCreatePage = () => {
 				authorName: blog.authorName,
 				category: blog.category,
 				isActive: blog.isActive,
+				createdAt: blog.createdAt,
 			});
 		}
 	}, [blogData, isEditMode]);
@@ -190,7 +201,7 @@ const BlogCreatePage = () => {
 				<div className="flex flex-wrap gap-3 items-center pb-4">
 					<button
 						onClick={() => setShowPreview(false)}
-						className="inline-flex items-center justify-center p-1.5 cursor-pointer outline-none"
+						className="inline-flex items-center justify-center p-1.5 cursor-pointer outline-none -mr-3"
 					>
 						<ArrowLeft className="w-auto h-6 mr-0.5" />
 					</button>
@@ -199,93 +210,60 @@ const BlogCreatePage = () => {
 					</h2>
 				</div>
 
-				<div className="mt-4">
-					{/* Main Content */}
-					<div className="max-w-4xl mx-auto px-6 py-8">
-						<div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
-							{getBannerImage() && (
-								<img
-									src={getBannerImage()}
-									alt={formData.title}
-									className="w-full h-[300px] object-cover rounded-t-xl"
-									onError={(e: React.SyntheticEvent<HTMLImageElement, Event>) => {
-										const target = e.target as HTMLImageElement;
-										target.style.display = "none";
-									}}
-								/>
-							)}
-							<div className="p-8">
-								<div className="flex items-center gap-2 mb-4">
-									{formData.category && (
-										<span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--brand-50)] text-[var(--brand-700)] border border-[var(--brand-200)]">
-											{formData.category}
-										</span>
-									)}
-								</div>
-								<h2 className="inner-page-title">{formData.title || "Blog Title"}</h2>
-								<p className="text-gray-600 dark:text-gray-300 mb-6">
-									By {formData.authorName || "Author Name"}
-								</p>
-								{/* <div
-									className="prose prose-gray dark:prose-invert max-w-none"
-									style={{ lineHeight: 1.7, fontSize: "16px" }}
-									// dangerouslySetInnerHTML={{
-									// 	__html: formData.description || "<p>Your blog content will appear here...</p>",
-									// }}
-									dangerouslySetInnerHTML={{ __html: formData.description }}
-								/> */}
-								<Box
-									className="!text-gray-700 dark:!text-gray-100"
-									sx={{
-										"& *": { fontFamily: "inherit !important" },
-										lineHeight: 1.7,
-										fontSize: "16px",
-										// color: 'var(--gray-700)',
-										"& h1, & h2, & h3, & h4, & h5, & h6": {
-											color: "var(--foreground)",
-											fontWeight: 600,
-											marginTop: "1.5em",
-											marginBottom: "0.5em",
-										},
-										"& p": {
-											marginBottom: "1em",
-										},
-										"& ul": {
-											marginLeft: "1.5em",
-											marginBottom: "1em",
-											listStyleType: "disc", // ✅ bullets
-										},
-										"& ol": {
-											marginLeft: "1.5em",
-											marginBottom: "1em",
-											listStyleType: "decimal", // ✅ numbers
-										},
-										"& blockquote": {
-											borderLeft: "4px solid var(--brand-500)",
-											paddingLeft: "1em",
-											margin: "1em 0",
-											fontStyle: "italic",
-											color: "var(--gray-600)",
-										},
-										"& code": {
-											backgroundColor: "var(--gray-100)",
-											padding: "0.2em 0.4em",
-											borderRadius: "4px",
-											fontSize: "0.9em",
-											color: "var(--gray-800)",
-										},
-										"& pre": {
-											backgroundColor: "var(--gray-100)",
-											padding: "1em",
-											borderRadius: "8px",
-											overflow: "auto",
-											marginBottom: "1em",
-										},
-									}}
-									dangerouslySetInnerHTML={{
-										__html: formData.description,
-									}}
-								></Box>
+				<div className="flex flex-col items-center w-[768px] max-w-full mx-auto">
+					<span className="inner-page-smtxt">Published {formatDate(formData.createdAt)}</span>
+					<h2 className="inner-page-title !text-center">{formData.title || "Blog Title"}</h2>
+					{formData.category && (
+						<div className="flex flex-wrap justify-center mt-6 gap-2">
+							<span className="c-tag">{formData.category}</span>
+						</div>
+					)}
+				</div>
+
+				<div className="pt-15 lg:pt-20 w-[720px] max-w-full mx-auto details-box">
+					{getBannerImage() && (
+						<>
+							<CardMedia
+								component="img"
+								height={300}
+								image={getBannerImage()}
+								alt={formData.title}
+								sx={{
+									borderRadius: "12px 12px 0 0",
+								}}
+								onError={(e) => {
+									const target = e.target as HTMLImageElement;
+									target.src = "/images/placeholder-blog.jpg";
+								}}
+							/>
+							<div className="link-text mb-8">
+								<img src="/images/icons/link-icon-gray.svg" alt="" className="absolute top-0 left-0" />
+								Featured image
+							</div>
+						</>
+					)}
+
+					<div
+						className="prose prose-lg dark:prose-invert max-w-none"
+						dangerouslySetInnerHTML={{
+							__html: formData.description,
+						}}
+					/>
+
+					<div className="mt-8 pt-8 border-t-1 border-gray-200 dark:border-gray-700 flex flex-col sm:flex-row gap-5 items-center">
+						<div className="inline-flex items-center gap-3">
+							<div className="w-12 h-12 bg-gradient-to-b from-[#7152E0] to-[#83B6D2] rounded-full flex items-center justify-center">
+								<span className="text-white font-semibold text-sm">
+									{formData.authorName.charAt(0).toUpperCase()}
+								</span>
+							</div>
+							<div className="inline-flex flex-col">
+								<span className="text-gray-900 dark:text-gray-100 text-[16px] leading-[24px] font-semibold">
+									{formData.authorName || "Author Name"}
+								</span>
+								<span className="text-gray-600 dark:text-gray-300 text-[16px] leading-[24px]">
+									Author
+								</span>
 							</div>
 						</div>
 					</div>
