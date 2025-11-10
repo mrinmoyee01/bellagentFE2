@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Upload, Eye } from "lucide-react";
+import { toast } from "react-toastify";
 
 import { useCreateFAQMutation, useUpdateFAQMutation, useGetFAQByIdQuery, type FAQFormData } from "@/store/api/faqApi";
 import RichTextEditor from "@/components/ui/RichTextEditor";
 import { usePermissions } from "@/hooks/usePermissions";
-import { toast } from "react-toastify";
 
 const FAQCreatePage = () => {
 	const navigate = useNavigate();

@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Upload, Eye } from "lucide-react";
 import { CardMedia } from "@mui/material";
+import { toast } from "react-toastify";
 
 import {
 	useCreateBlogMutation,
@@ -14,7 +15,6 @@ import RichTextEditor from "@/components/ui/RichTextEditor";
 import ImageUploader from "@/components/ui/ImageUploader";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
-import { toast } from "react-toastify";
 
 const BlogCreatePage = () => {
 	const navigate = useNavigate();
