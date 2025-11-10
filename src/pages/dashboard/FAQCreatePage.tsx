@@ -5,6 +5,7 @@ import { ArrowLeft, Upload, Eye } from "lucide-react";
 import { useCreateFAQMutation, useUpdateFAQMutation, useGetFAQByIdQuery, type FAQFormData } from "@/store/api/faqApi";
 import RichTextEditor from "@/components/ui/RichTextEditor";
 import { usePermissions } from "@/hooks/usePermissions";
+import { toast } from "react-toastify";
 
 const FAQCreatePage = () => {
 	const navigate = useNavigate();
@@ -37,6 +38,9 @@ const FAQCreatePage = () => {
 		displayOrder: 1,
 	});
 
+	// 🧩 store original data for edit comparison
+	const [originalData, setOriginalData] = useState<FAQFormData | null>(null);
+
 	const [showPreview, setShowPreview] = useState(false);
 	const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
 
@@ -44,13 +48,15 @@ const FAQCreatePage = () => {
 	useEffect(() => {
 		if (isEditMode && faqData?.data) {
 			const faq = faqData.data;
-			setFormData({
+			const loadedData: FAQFormData = {
 				question: faq.question,
 				answer: faq.answer,
 				category: faq.category,
 				status: faq.status,
 				displayOrder: faq.displayOrder,
-			});
+			};
+			setFormData(loadedData);
+			setOriginalData(loadedData); // 👈 snapshot for comparison
 		}
 	}, [faqData, isEditMode]);
 
@@ -62,6 +68,11 @@ const FAQCreatePage = () => {
 			navigate("/dashboard/faq");
 		}
 	}, [faqPermissions.canCreate, faqPermissions.canEdit, navigate, isEditMode]);
+
+	// 🧠 deep compare function
+	const isFormChanged = (a: FAQFormData, b: FAQFormData): boolean => {
+		return JSON.stringify(a) !== JSON.stringify(b);
+	};
 
 	const validateForm = () => {
 		const errors: Record<string, string> = {};
@@ -89,6 +100,12 @@ const FAQCreatePage = () => {
 	const handleSubmit = async () => {
 		if (!validateForm()) {
 			return;
+		}
+
+		// 🔒 If no changes detected in edit mode
+		if (isEditMode && originalData && !isFormChanged(originalData, formData)) {
+			toast.error("No changes detected. Nothing to update.");
+			return; // stay on same page
 		}
 
 		try {

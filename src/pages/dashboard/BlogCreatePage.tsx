@@ -14,6 +14,7 @@ import RichTextEditor from "@/components/ui/RichTextEditor";
 import ImageUploader from "@/components/ui/ImageUploader";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
+import { toast } from "react-toastify";
 
 const BlogCreatePage = () => {
 	const navigate = useNavigate();
@@ -30,6 +31,7 @@ const BlogCreatePage = () => {
 	} = useGetBlogByIdQuery(editId!, {
 		skip: !editId,
 	});
+	const [originalData, setOriginalData] = useState<BlogFormData | null>(null);
 
 	// presigned url mutation
 	const [getUploadUrl] = useGetPresignedS3UrlMutation();
@@ -67,10 +69,25 @@ const BlogCreatePage = () => {
 	const [uploadProgress, setUploadProgress] = useState<number | null>(null);
 
 	// Load blog data for editing
+	// useEffect(() => {
+	// 	if (isEditMode && blogData?.data) {
+	// 		const blog = blogData.data;
+	// 		setFormData({
+	// 			title: blog.title,
+	// 			description: blog.description,
+	// 			images: ["", blog.images?.[0] || ""],
+	// 			authorName: blog.authorName,
+	// 			category: blog.category,
+	// 			isActive: blog.isActive ?? true,
+	// 			createdAt: blog.createdAt ?? "",
+	// 		});
+	// 	}
+	// }, [blogData, isEditMode]);
+
 	useEffect(() => {
 		if (isEditMode && blogData?.data) {
 			const blog = blogData.data;
-			setFormData({
+			const loadedData: BlogFormData = {
 				title: blog.title,
 				description: blog.description,
 				images: ["", blog.images?.[0] || ""],
@@ -78,7 +95,9 @@ const BlogCreatePage = () => {
 				category: blog.category,
 				isActive: blog.isActive ?? true,
 				createdAt: blog.createdAt ?? "",
-			});
+			};
+			setFormData(loadedData);
+			setOriginalData(loadedData); // 👈 original snapshot
 		}
 	}, [blogData, isEditMode]);
 
@@ -221,9 +240,19 @@ const BlogCreatePage = () => {
 	};
 	// ---------------- end upload helpers ----------------
 
+	const isFormChanged = (a: BlogFormData, b: BlogFormData): boolean => {
+		return JSON.stringify(a) !== JSON.stringify(b);
+	};
+
 	const handleSubmit = async () => {
 		// validate fields
 		if (!validateForm()) return;
+
+		// 🔒 if edit mode then nothing to change
+		if (isEditMode && originalData && !isFormChanged(originalData, formData)) {
+			toast.error("No changes detected. Nothing to update.");
+			return;
+		}
 
 		if (isUploadingImage) {
 			setValidationErrors((prev) => ({ ...prev, thumbnailImage: "Please wait until image upload completes." }));
