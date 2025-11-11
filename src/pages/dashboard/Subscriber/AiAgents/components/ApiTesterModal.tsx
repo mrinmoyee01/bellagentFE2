@@ -12,6 +12,7 @@ import {
 	FormControl,
 	Typography,
 } from "@mui/material";
+import { generateIdempotencyKey } from "@/utils/idempotency";
 
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
@@ -92,8 +93,14 @@ export default function ApiTesterModal({ open, onClose, initialRequest, onSubmit
 		setRespBody(null);
 		const t0 = performance.now();
 		try {
+			const headers: Record<string, string> = {};
+			if (method !== "GET" && method !== "DELETE") {
+				headers["Content-Type"] = "application/json";
+				headers["Idempotency-Key"] = generateIdempotencyKey();
+			}
 			const init: RequestInit = {
 				method,
+				headers,
 				body: method === "GET" || method === "DELETE" ? undefined : JSON.stringify(parsedBody),
 			};
 			const r = await fetch(url, init);
@@ -178,19 +185,20 @@ export default function ApiTesterModal({ open, onClose, initialRequest, onSubmit
 								Response
 							</Typography>
 							<div className="rounded border p-2">
-								<div className="text-sm mb-2">
-									{respMeta.status !== undefined ? (
-										<strong>
-											{respMeta.status} {respMeta.ok ? "OK" : ""} •{" "}
-											{(respMeta.timeMs ?? 0).toFixed(2)} ms • {humanSize(respMeta.sizeBytes)}
-										</strong>
-									) : (
-										<span className="text-gray-500">No response yet</span>
-									)}
-								</div>
 								<pre className="text-xs whitespace-pre-wrap break-words max-h-[360px] overflow-auto">
 									{pretty(respBody)}
 								</pre>
+							</div>
+							<div className="text-sm mb-2">
+								{respMeta.status !== undefined ? (
+									<strong>
+										Status : {respMeta.status} {respMeta.ok ? "OK" : ""} <br />
+										Size : {humanSize(respMeta.sizeBytes)} <br />
+										Time : {(respMeta.timeMs ?? 0).toFixed(2)} ms <br />
+									</strong>
+								) : (
+									<span className="text-gray-500">No response yet</span>
+								)}
 							</div>
 						</div>
 					</div>
