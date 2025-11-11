@@ -73,7 +73,6 @@ export const validatePhoneNumber = (value: string): PhoneValidationResult => {
 		"86",
 		"90",
 		"91",
-		"92",
 	];
 
 	const matchedPrefix = validCountryPrefixes.find((p) => digits.startsWith(p));
