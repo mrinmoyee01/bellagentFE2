@@ -197,9 +197,6 @@ const AiAgentRunsCards3: React.FC = () => {
 										aria-orientation="horizontal"
 									/>
 									<div className="ml-auto">
-										<span className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none cursor-pointer rounded-full transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-700">
-											<img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
-										</span>
 										<div className="min-w-21 bg-white rounded-[10px] shadow-lg absolute top-0 right-0 hidden">
 											<div className="">
 												<button className="flex w-full items-center text-xs text-gray-600 px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 first:rounded-t-[10px] last:rounded-b-[10px] outline-none">
