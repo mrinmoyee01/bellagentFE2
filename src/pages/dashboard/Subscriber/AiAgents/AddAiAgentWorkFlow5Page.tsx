@@ -3,6 +3,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import { applyNodeChanges, ReactFlowProvider } from "@xyflow/react";
 import type { Node } from "@xyflow/react";
 
+import ApiTesterModal from "./components/ApiTesterModal";
+
 import "@xyflow/react/dist/style.css";
 import "intro.js/introjs.css";
 import introJs from "intro.js";
@@ -30,6 +32,7 @@ const ALL_MODAL_TYPES = {
 	CREATE_KNOWLWDGE_BASE: "CREATE_KNOWLWDGE_BASE",
 	WEBHOOK_LISTENER: "WEBHOOK_LISTENER",
 	INSTRUCT_AGENT: "INSTRUCT_AGENT",
+	API_TESTER: "API_TESTER",
 } as const;
 
 export type ModalTypes = (typeof ALL_MODAL_TYPES)[keyof typeof ALL_MODAL_TYPES];
@@ -75,12 +78,21 @@ const AddAiAgentWorkFlow5Page = () => {
 		INSTRUCT_AGENT: false,
 		WEBHOOK_LISTENER: false,
 		CREATE_KNOWLWDGE_BASE: false,
+		API_TESTER: false,
 	});
 
 	const [modal, setModal] = useState<{ type?: ModalTypes; data?: any }>({});
 	const hasRunIntro = useRef<boolean>(false);
 
 	const modalStatusRef = useRef(completedModals);
+
+	const apiTestDefaults = {
+		method: "POST",
+		url: `${envConfig.API_BASE_URL}incoming-message-reply`,
+		body: {
+			/* example payload or derive from previous step */
+		},
+	};
 
 	const [nodes, setNodes] = useState<Node[]>([
 		{
@@ -140,9 +152,26 @@ const AddAiAgentWorkFlow5Page = () => {
 			id: "4",
 			type: "textNode",
 			position: { x: 840, y: 200 },
+			className: "api-test",
 			data: {
+				label: "Test your agent",
 				text: "",
+				onThreeDots: () =>
+					setModal({
+						type: ALL_MODAL_TYPES.API_TESTER,
+						data: { request: apiTestDefaults },
+					}),
+				status: NODE_STATUS.PENDING,
+			},
+		},
+		{
+			id: "5",
+			type: "textNode",
+			position: { x: 1120, y: 200 },
+			className: "deploy",
+			data: {
 				label: "Deploy",
+				text: "",
 				onThreeDots: async () => {
 					const { INSTRUCT_AGENT } = modalStatusRef.current;
 					if (INSTRUCT_AGENT) {
@@ -151,9 +180,7 @@ const AddAiAgentWorkFlow5Page = () => {
 						toast.warning("Please complete the previous step before proceeding.");
 					}
 				},
-				// status: NODE_STATUS.PENDING,
 			},
-			className: "deploy",
 		},
 	]);
 
@@ -465,6 +492,42 @@ const AddAiAgentWorkFlow5Page = () => {
 
 						setCompletedModals((prev) => ({ ...prev, INSTRUCT_AGENT: true }));
 						setModal({});
+					}}
+				/>
+			)}
+
+			{modal.type === ALL_MODAL_TYPES.API_TESTER && (
+				<ApiTesterModal
+					open={modal.type === ALL_MODAL_TYPES.API_TESTER}
+					onClose={() => setModal({})}
+					initialRequest={{ method: "POST", url: `${envConfig.API_BASE_URL}hooks/inbound/${id}` }}
+					onSubmit={async () => {
+						const nodePayload = {
+							templateId,
+							agentId: id!,
+							nodeOrder: 4,
+							isActive: true,
+							nodeCatalogKey: "template_5_api_tester",
+							config: {
+								nodeData: {
+									completedModal: [ALL_MODAL_TYPES.API_TESTER],
+									completedNodeId: 4,
+								},
+							},
+						};
+						const existing = allAgentNodes?.find((n) => n.nodeCatalog?.key === "template_5_api_tester");
+						if (existing) {
+							await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+						} else {
+							await createAgentNode(nodePayload).unwrap();
+						}
+						await getAllNodes().unwrap();
+						setModal({});
+						setNodes((nds) =>
+							nds.map((n) =>
+								n.id === "4" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
+							)
+						);
 					}}
 				/>
 			)}

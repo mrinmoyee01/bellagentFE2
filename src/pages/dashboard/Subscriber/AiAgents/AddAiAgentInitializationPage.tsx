@@ -20,17 +20,19 @@ import BackButton from "@/components/ui/BackButton";
 import { useAgentCreationAllowance } from "@/hooks/useAgentCreationAllowance";
 
 const avatarList = [
-	"https://proactifi.s3.us-east-1.amazonaws.com/chinese_man/1753871493942-2534.jpg",
-	"https://proactifi.s3.us-east-1.amazonaws.com/user-photo-2/1750796676645-2301.jpg",
-	"https://proactifi.s3.us-east-1.amazonaws.com/user-photo-3/1750796627849-1504.jpg",
-	"https://proactifi.s3.us-east-1.amazonaws.com/user-photo-4/1750796575089-8232.jpg",
-	"https://proactifi.s3.us-east-1.amazonaws.com/user-photo-5/1750796524643-7483.jpg",
-	"https://proactifi.s3.us-east-1.amazonaws.com/user-photo-6/1750796470227-3649.jpg",
-	"https://proactifi.s3.us-east-1.amazonaws.com/user-photo-7/1750796415063-8181.jpg",
-	"https://proactifi.s3.us-east-1.amazonaws.com/user-photo-8/1750796358648-755.jpg",
-	"https://proactifi.s3.us-east-1.amazonaws.com/user-photo-9/1750796277525-6356.jpg",
-	"https://proactifi.s3.us-east-1.amazonaws.com/user-photo-10/1750796121133-3331.jpg",
-	"https://proactifi.s3.us-east-1.amazonaws.com/user-photo-11/1750795846535-9204.jpg",
+	// First row
+	"#FAB02A",
+	"#9747FF",
+	"#31BB7B",
+	"#AAC6E2",
+	"#00AEFF",
+	"#FE2802",
+	// Second row
+	"#2C55FB",
+	"#067200",
+	"#A6722B",
+	"#86BB31",
+	"#DCFAE6",
 ];
 
 // --- schema + helpers (add or replace existing initSchema and helpers) ---
@@ -102,6 +104,29 @@ const AddAiAgentInitializationPage = () => {
 	const [createStepOne, { isLoading }] = useCreateAiAgentStepOneMutation();
 	const [getUploadUrl] = useGetPresignedS3UrlMutation();
 
+	const [uploading, setUploading] = useState(false);
+
+	const [selectedFile, setSelectedFile] = useState<File | null>(null);
+	const [previewUrl, setPreviewUrl] = useState<string>(avatarList[1]);
+	const [selectedColor, setSelectedColor] = useState<string | null>(avatarList[1]);
+
+	const {
+		register,
+		handleSubmit,
+		reset,
+		watch,
+		setError,
+		setValue,
+		formState: { errors, isSubmitting, isValid },
+	} = useForm<InitFormValues>({
+		resolver: zodResolver(initSchema),
+		mode: "onChange",
+		reValidateMode: "onChange",
+		defaultValues: {
+			agentName: "",
+		},
+	});
+
 	// Helper function to navigate to appropriate workflow based on template
 	const navigateToWorkflow = (agentId: string, templateName: string, templateId: string, isEdit = false) => {
 		if (templateName === "LeadLens") {
@@ -128,27 +153,6 @@ const AddAiAgentInitializationPage = () => {
 			navigate(isEdit ? pagePaths.aiAgent.editPersona(agentId) : pagePaths.aiAgent.addPersona(agentId));
 		} */
 	};
-	const [uploading, setUploading] = useState(false);
-
-	const [selectedFile, setSelectedFile] = useState<File | null>(null);
-	const [previewUrl, setPreviewUrl] = useState<string>(avatarList[1]);
-
-	const {
-		register,
-		handleSubmit,
-		reset,
-		watch,
-		setError,
-		setValue,
-		formState: { errors, isSubmitting, isValid },
-	} = useForm<InitFormValues>({
-		resolver: zodResolver(initSchema),
-		mode: "onChange",
-		reValidateMode: "onChange",
-		defaultValues: {
-			agentName: "",
-		},
-	});
 
 	// --- watches for counters ---
 	const nameValue = watch("agentName") ?? "";
@@ -225,7 +229,8 @@ const AddAiAgentInitializationPage = () => {
 					id: id,
 					changes: {
 						description: "", // Empty description since field is commented out
-						profilePic: avatarUrl,
+						colorCode: selectedColor || "",
+						profilePic: selectedColor ? "" : avatarUrl,
 					},
 				}).unwrap();
 
@@ -237,7 +242,8 @@ const AddAiAgentInitializationPage = () => {
 					// <-- send sanitized name to server
 					name: sanitizedAgentName,
 					description: "", // Empty description since field is commented out
-					profilePic: avatarUrl,
+					colorCode: selectedColor || "",
+					profilePic: selectedColor ? "" : avatarUrl,
 				}).unwrap();
 				await updateAiAgentTemplate({
 					id: newAgent.id,
@@ -265,7 +271,8 @@ const AddAiAgentInitializationPage = () => {
 
 	useEffect(() => {
 		if (aiAgentDetail) {
-			setPreviewUrl(aiAgentDetail.profilePic || avatarList[1]);
+			setPreviewUrl(aiAgentDetail?.profilePic || "");
+			setSelectedColor(aiAgentDetail?.colorCode || null);
 			setSelectedFile(null);
 			reset({
 				agentName: aiAgentDetail.name,
@@ -363,11 +370,15 @@ const AddAiAgentInitializationPage = () => {
 				<div className="mt-6">
 					<div className="block d-block w-21 h-21 relative mb-8">
 						<div className="block w-full h-full rounded-full border border-1 border-gray-200 dark:border-gray-800 overflow-hidden">
-							<img
-								src={previewUrl ?? "/images/dummy/user-2.png"}
-								alt="Avatar preview"
-								className="w-full h-full object-cover object-top object-center"
-							/>
+							{selectedColor ? (
+								<div className="w-full h-full" style={{ backgroundColor: selectedColor }} />
+							) : (
+								<img
+									src={previewUrl || aiAgentDetail?.profilePic || avatarList[1]}
+									alt=""
+									className="w-full h-full object-cover object-top object-center"
+								/>
+							)}
 						</div>
 						<span
 							className="absolute -bottom-1 -right-1 bg-gray-200 dark:bg-gray-600 hover:bg-[var(--brand-500)] border border-2 border-white dark:border-gray-400 flex items-center justify-center w-8 h-8 rounded-full cursor-pointer transition duration-300 hover:[&>img]:brightness-0 hover:[&>img]:invert"
@@ -384,19 +395,27 @@ const AddAiAgentInitializationPage = () => {
 					<AiAgentAddImageModal
 						open={open}
 						onClose={() => setOpen(false)}
-						onFileSelect={(file: File) => {
-							setSelectedFile(file);
-							const url = URL.createObjectURL(file);
-							setPreviewUrl(url);
-							setOpen(false);
-						}}
 						avatarList={avatarList}
-						onAvatarSelect={(url: string) => {
-							setSelectedFile(null);
-							setPreviewUrl(url);
+						onAvatarSelect={(val) => {
+							if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(val)) {
+								// color selected
+								setSelectedColor(val);
+								setSelectedFile(null);
+								setPreviewUrl("");
+							} else {
+								setSelectedColor(null);
+								setSelectedFile(null);
+								setPreviewUrl(val);
+							}
 							setOpen(false);
 						}}
-						selectedAvatar={previewUrl}
+						onFileSelect={(file) => {
+							setSelectedColor(null);
+							setSelectedFile(file);
+							setPreviewUrl(URL.createObjectURL(file));
+							setOpen(false);
+						}}
+						selectedAvatar={selectedColor ?? previewUrl ?? ""}
 					/>
 
 					<div className="mb-4 sm:max-w-1/2 md:max-w-2/3 lg:max-w-1/3">

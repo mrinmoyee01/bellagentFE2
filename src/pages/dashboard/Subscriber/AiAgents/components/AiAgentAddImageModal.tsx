@@ -47,31 +47,39 @@ const AiAgentAddImageModal: FC<CustomProps> = (props) => {
 			</DialogTitle>
 			<DialogContent>
 				<div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-1 sm:gap-4">
-					{avatarList.map((url, idx) => (
-						<div className="block" key={idx}>
-							<div
-								className="rounded rounded-[10px] overflow-hidden cursor-pointer transition duration-300 border-3 border-transparent hover:border-[var(--brand-600)] relative"
-								onClick={() => {
-									setSelected(url);
-									onAvatarSelect(url);
-								}}
-							>
-								<img src={url} alt="" className="w-full aspect-square" />
-								{selected === url && (
-									<span className="absolute top-0 left-0 w-full h-full z-1 flex justify-center items-center">
-										<span className="absolute top-0 left-0 w-full h-full z-1 bg-brand-500 opacity-60"></span>
-										<span className="flex items-center justify-center w-8 h-8 bg-white rounded-full relative z-2">
-											<img
-												src="/images/icons/tick-color-icon.svg"
-												alt=""
-												className="w-7 h-auto "
-											/>
+					{avatarList.map((value, idx) => {
+						const isColor = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value);
+						return (
+							<div className="block" key={idx}>
+								<div
+									className="rounded rounded-[10px] overflow-hidden cursor-pointer transition duration-300 border-3 border-transparent hover:border-[var(--brand-600)] relative"
+									onClick={() => {
+										setSelected(value);
+										onAvatarSelect(value);
+									}}
+								>
+									{isColor ? (
+										<div className="w-full aspect-square" style={{ backgroundColor: value }} />
+									) : (
+										<img src={value} alt="" className="w-full aspect-square" />
+									)}
+									{/* <img src={url} alt="" className="w-full aspect-square" /> */}
+									{selected === value && (
+										<span className="absolute top-0 left-0 w-full h-full z-1 flex justify-center items-center">
+											<span className="absolute top-0 left-0 w-full h-full z-1 bg-brand-500 opacity-60"></span>
+											<span className="flex items-center justify-center w-8 h-8 bg-white rounded-full relative z-2">
+												<img
+													src="/images/icons/tick-color-icon.svg"
+													alt=""
+													className="w-7 h-auto "
+												/>
+											</span>
 										</span>
-									</span>
-								)}
+									)}
+								</div>
 							</div>
-						</div>
-					))}
+						);
+					})}
 
 					<div className="block">
 						<label
