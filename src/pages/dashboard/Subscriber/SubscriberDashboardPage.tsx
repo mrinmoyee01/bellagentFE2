@@ -751,12 +751,14 @@ const SubscriberDashboardPage = () => {
 											: `Upgrade`}
 									</button>
 								)}
-								<button
-									className="py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-600 text-xs text-gray-900 dark:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none w-full"
-									onClick={() => navigate("/dashboard/subscription-plans")}
-								>
-									Manage Subscription
-								</button>
+								{user?.roleWithPermission?.slug === "subscriber" && (
+									<button
+										className="py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-600 text-xs text-gray-900 dark:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none w-full"
+										onClick={() => navigate("/dashboard/subscription-plans")}
+									>
+										Manage Subscription
+									</button>
+								)}
 							</div>
 						</div>
 					</div>
