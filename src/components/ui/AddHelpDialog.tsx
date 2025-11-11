@@ -33,7 +33,7 @@ const AddHelpDialog = ({ open, onClose, onSubmit, submitting }: AddHelpDialogPro
 	const messageValue = watch("message");
 
 	useEffect(() => {
-		// শুধুমাত্র valid হবে যদি দুই ফিল্ডেই trimmed value থাকে
+		// only valid if those fields are trimmed value
 		const subjectTrimmed = subjectValue.trim();
 		const messageTrimmed = messageValue.trim();
 		const valid = subjectTrimmed.length > 0 && messageTrimmed.length > 0;
@@ -41,13 +41,12 @@ const AddHelpDialog = ({ open, onClose, onSubmit, submitting }: AddHelpDialogPro
 	}, [subjectValue, messageValue]);
 
 	const handleFormSubmit = (data: { subject: string; message: string }) => {
-		// Trim করে value clean করা
+		// after trim clean the value
 		const trimmedData = {
 			subject: data.subject.trim(),
 			message: data.message.trim(),
 		};
 
-		// input ফিল্ডেও trimmed value দেখাবে (leading/trailing spaces বাদ)
 		setValue("subject", trimmedData.subject);
 		setValue("message", trimmedData.message);
 
@@ -109,7 +108,7 @@ const AddHelpDialog = ({ open, onClose, onSubmit, submitting }: AddHelpDialogPro
 								validate: (v) => v.trim().length > 0 || "Subject cannot be empty or spaces only",
 							})}
 							placeholder="Enter subject"
-							onBlur={(e) => setValue("subject", e.target.value.trim())} // blur এ trim
+							onBlur={(e) => setValue("subject", e.target.value.trim())}
 							className="w-full h-11 px-4 py-2 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
 						/>
 						{errors.subject && <p className="text-red-500 text-sm mt-1">{errors.subject.message}</p>}
@@ -126,7 +125,7 @@ const AddHelpDialog = ({ open, onClose, onSubmit, submitting }: AddHelpDialogPro
 								validate: (v) => v.trim().length > 0 || "Message cannot be empty or spaces only",
 							})}
 							placeholder="Leave us a message..."
-							onBlur={(e) => setValue("message", e.target.value.trim())} // blur এ trim
+							onBlur={(e) => setValue("message", e.target.value.trim())}
 							className="w-full min-h-[120px] px-4 py-2 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
 						/>
 						{errors.message && <p className="text-red-500 text-sm mt-1">{errors.message.message}</p>}
