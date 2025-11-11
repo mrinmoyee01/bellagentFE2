@@ -96,6 +96,7 @@ export interface iAgent {
 	name: string;
 	description: string;
 	profilePic: string;
+	colorCode: string;
 	integrationCustomerId: string;
 	persona: string;
 	isPublished: boolean;

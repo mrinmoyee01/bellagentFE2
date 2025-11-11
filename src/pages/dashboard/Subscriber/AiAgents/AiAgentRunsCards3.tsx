@@ -15,6 +15,7 @@ import BackButton from "@/components/ui/BackButton";
 import { useGetAgentRunsQuery } from "@/store/api/aiAgentApi";
 import { pagePaths } from "@/configs/pagePaths";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
+import AgentAvatar from "@/components/ai/AgentAvatar";
 dayjs.extend(utc);
 dayjs.extend(timezone);
 
@@ -177,13 +178,20 @@ const AiAgentRunsCards3: React.FC = () => {
 						<div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded-[10px] p-3 lg:p-5.5">
 							<div className="flex gap-2 md:flex-col lg:flex-row items-start">
 								<div className="d-inline-block relative min-w-10.5 w-10.5 h-10.5">
-									<div className="d-block w-full h-full rounded-full border-1 border-gray-200 overflow-hidden">
+									{/* <div className="d-block w-full h-full rounded-full border-1 border-gray-200 overflow-hidden">
 										<img
 											src={node.agent.profilePic ?? "/images/dummy/user-2.png"}
 											alt=""
 											className="w-full h-full object-cover object-[top_center]"
 										/>
-									</div>
+									</div> */}
+									<AgentAvatar
+										profilePic={node.agent?.profilePic}
+										colorCode={node.agent?.colorCode}
+										size={40}
+										className="min-w-10"
+										aria-label={node.agent.name ? `${node.agent.name} avatar` : "Agent avatar"}
+									/>
 								</div>
 								<div className="flex w-full flex-nowrap items-start relative">
 									<div className="inline-flex flex-col pl-2 pr-2 gap-1">

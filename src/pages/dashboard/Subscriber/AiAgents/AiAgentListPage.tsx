@@ -20,6 +20,7 @@ import { pagePaths } from "@/configs/pagePaths";
 import { useGetAiAgentsQuery, useDeleteAiAgentMutation, useLazyGetAiAgentQuery } from "@/store/api/aiAgentApi";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import { useGetTemplatesQuery } from "@/store/api/templateApi";
+import AgentAvatar from "@/components/ai/AgentAvatar";
 // import BackButton from "@/components/ui/BackButton";
 
 const AiAgentListPage = () => {
@@ -299,13 +300,20 @@ const AiAgentListPage = () => {
 									<div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-3 lg:p-5.5 h-full">
 										<div className="flex gap-2 md:flex-col lg:flex-row items-start lg:items-center">
 											<div className="d-inline-block relative min-w-10.5 w-10.5 h-10.5">
-												<div className="d-block w-full h-full rounded-full border border-1 border-gray-200 overflow-hidden">
-													<img
-														src={aa.profilePic || "/images/dummy/user-2.png"}
-														alt=""
-														className="w-full h-full object-cover object-top object-center"
-													/>
-												</div>
+												{/* <div className="d-block w-full h-full rounded-full border border-1 border-gray-200 overflow-hidden">
+												<img
+													src={aa.profilePic || "/images/dummy/user-2.png"}
+													alt=""
+													className="w-full h-full object-cover object-top object-center"
+												/>
+											</div> */}
+												<AgentAvatar
+													profilePic={aa.profilePic}
+													colorCode={aa.colorCode}
+													size={40}
+													className="min-w-10"
+													aria-label={aa.name ? `${aa.name} avatar` : "Agent avatar"}
+												/>
 											</div>
 											<div className="flex w-full flex-nowrap items-start relative">
 												<div className="inline-flex flex-col pr-2 gap-1">
