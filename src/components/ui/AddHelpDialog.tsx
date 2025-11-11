@@ -18,6 +18,7 @@ const AddHelpDialog = ({ open, onClose, onSubmit, submitting }: AddHelpDialogPro
 		handleSubmit,
 		formState: { errors },
 		watch,
+		setValue,
 		reset,
 	} = useForm<{ subject: string; message: string }>({
 		defaultValues: {
@@ -32,16 +33,24 @@ const AddHelpDialog = ({ open, onClose, onSubmit, submitting }: AddHelpDialogPro
 	const messageValue = watch("message");
 
 	useEffect(() => {
-		// শুধু তখনই valid হবে যখন দুই ফিল্ডেই trimmed টেক্সট থাকবে
-		const valid = subjectValue.trim().length > 0 && messageValue.trim().length > 0;
+		// শুধুমাত্র valid হবে যদি দুই ফিল্ডেই trimmed value থাকে
+		const subjectTrimmed = subjectValue.trim();
+		const messageTrimmed = messageValue.trim();
+		const valid = subjectTrimmed.length > 0 && messageTrimmed.length > 0;
 		setIsFormValid(valid);
 	}, [subjectValue, messageValue]);
 
 	const handleFormSubmit = (data: { subject: string; message: string }) => {
+		// Trim করে value clean করা
 		const trimmedData = {
 			subject: data.subject.trim(),
 			message: data.message.trim(),
 		};
+
+		// input ফিল্ডেও trimmed value দেখাবে (leading/trailing spaces বাদ)
+		setValue("subject", trimmedData.subject);
+		setValue("message", trimmedData.message);
+
 		onSubmit(trimmedData);
 		reset();
 	};
@@ -97,9 +106,10 @@ const AddHelpDialog = ({ open, onClose, onSubmit, submitting }: AddHelpDialogPro
 							type="text"
 							{...register("subject", {
 								required: "Subject is required",
-								validate: (v) => v.trim() !== "" || "Subject cannot be empty",
+								validate: (v) => v.trim().length > 0 || "Subject cannot be empty or spaces only",
 							})}
 							placeholder="Enter subject"
+							onBlur={(e) => setValue("subject", e.target.value.trim())} // blur এ trim
 							className="w-full h-11 px-4 py-2 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
 						/>
 						{errors.subject && <p className="text-red-500 text-sm mt-1">{errors.subject.message}</p>}
@@ -113,9 +123,10 @@ const AddHelpDialog = ({ open, onClose, onSubmit, submitting }: AddHelpDialogPro
 						<textarea
 							{...register("message", {
 								required: "Message is required",
-								validate: (v) => v.trim() !== "" || "Message cannot be empty",
+								validate: (v) => v.trim().length > 0 || "Message cannot be empty or spaces only",
 							})}
 							placeholder="Leave us a message..."
+							onBlur={(e) => setValue("message", e.target.value.trim())} // blur এ trim
 							className="w-full min-h-[120px] px-4 py-2 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
 						/>
 						{errors.message && <p className="text-red-500 text-sm mt-1">{errors.message.message}</p>}
