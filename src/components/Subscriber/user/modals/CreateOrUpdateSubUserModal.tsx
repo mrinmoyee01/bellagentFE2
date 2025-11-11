@@ -10,6 +10,7 @@ import {
 	MenuItem,
 } from "@mui/material";
 import React, { useEffect, useMemo, useState } from "react";
+import { validatePhoneNumber } from "@/utils/phoneValidation"; // ✅ imported helper
 
 import type { CreateSubUserRequest, UpdateSubUserRequest, SubUserRow } from "@/types/userDataTypes";
 
@@ -55,43 +56,19 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 		}
 	}, [open, initial?.profileId]);
 
-	// 🔹 Strict phone validation
-	const validatePhone = (v: string) => {
-		const raw = v.trim();
-
-		// Optional field: empty = valid
-		if (!raw) {
-			setPhoneError("");
-			return true;
-		}
-
-		// 1️⃣ Check for any letters
-		if (/[A-Za-z]/.test(raw)) {
-			setPhoneError("Enter a valid phone number");
+	// ✅ Use common helper
+	const handlePhoneValidation = (value: string) => {
+		const result = validatePhoneNumber(value);
+		if (!result.isValid) {
+			setPhoneError(result.error || "Invalid phone number");
 			return false;
 		}
-
-		// 2️⃣ Allow only digits, +, spaces, dashes, parentheses
-		if (!/^[+\d\s\-()]+$/.test(raw)) {
-			setPhoneError("Enter a valid phone number");
-			return false;
-		}
-
-		// 3️⃣ Remove spaces, dashes, parentheses for length check
-		const cleaned = raw.replace(/[\s\-()]/g, "");
-
-		// 4️⃣ Final pattern: optional +, 7–15 digits
-		if (/^\+?\d{7,15}$/.test(cleaned)) {
-			setPhoneError("");
-			return true;
-		}
-
-		setPhoneError("Enter a valid phone number");
-		return false;
+		setPhoneError("");
+		return true;
 	};
 
 	const canSubmit = useMemo(() => {
-		const phoneValid = validatePhone(phone);
+		const phoneValid = handlePhoneValidation(phone);
 		if (isEdit) {
 			return !!fullName && !!email && !!roleId && phoneValid;
 		}
@@ -154,11 +131,12 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 					)}
 					<TextField
 						label="Phone (optional)"
+						placeholder="+91 8327285867 / +1 (202) 555-0173"
 						value={phone}
 						onChange={(e) => setPhone(e.target.value)}
-						onBlur={(e) => validatePhone(e.target.value)} // 🔹 Validate on blur
+						onBlur={(e) => handlePhoneValidation(e.target.value)} // Validate on blur
 						error={!!phoneError}
-						helperText={phoneError}
+						helperText={phoneError || "Accepted formats: +91 8327285867, +91-9876543210, +1 (202) 555-0173"}
 						fullWidth
 					/>
 
