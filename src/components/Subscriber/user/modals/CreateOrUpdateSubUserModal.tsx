@@ -32,6 +32,7 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 	const [fullName, setFullName] = useState("");
 	const [email, setEmail] = useState("");
 	const [phone, setPhone] = useState("");
+	const [phoneError, setPhoneError] = useState("");
 	const [password, setPassword] = useState("");
 	const [roleId, setRoleId] = useState("");
 
@@ -40,28 +41,66 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 		if (initial) {
 			setFullName(initial.user?.fullName || "");
 			setEmail(initial.user?.email || "");
-			// phone not available on list – keep as blank
 			setPhone(initial.user?.phone || "");
 			setPassword("");
 			setRoleId(initial.role?.id ?? "");
+			setPhoneError("");
 		} else {
 			setFullName("");
 			setEmail("");
 			setPhone("");
 			setPassword("");
 			setRoleId("");
+			setPhoneError("");
 		}
 	}, [open, initial?.profileId]);
 
-	const canSubmit = useMemo(() => {
-		if (isEdit) {
-			return !!fullName && !!email && !!roleId;
+	// 🔹 Strict phone validation
+	const validatePhone = (v: string) => {
+		const raw = v.trim();
+
+		// Optional field: empty = valid
+		if (!raw) {
+			setPhoneError("");
+			return true;
 		}
-		return !!fullName && !!email && !!password && !!roleId;
-	}, [isEdit, fullName, email, password, roleId]);
+
+		// 1️⃣ Check for any letters
+		if (/[A-Za-z]/.test(raw)) {
+			setPhoneError("Enter a valid phone number");
+			return false;
+		}
+
+		// 2️⃣ Allow only digits, +, spaces, dashes, parentheses
+		if (!/^[+\d\s\-()]+$/.test(raw)) {
+			setPhoneError("Enter a valid phone number");
+			return false;
+		}
+
+		// 3️⃣ Remove spaces, dashes, parentheses for length check
+		const cleaned = raw.replace(/[\s\-()]/g, "");
+
+		// 4️⃣ Final pattern: optional +, 7–15 digits
+		if (/^\+?\d{7,15}$/.test(cleaned)) {
+			setPhoneError("");
+			return true;
+		}
+
+		setPhoneError("Enter a valid phone number");
+		return false;
+	};
+
+	const canSubmit = useMemo(() => {
+		const phoneValid = validatePhone(phone);
+		if (isEdit) {
+			return !!fullName && !!email && !!roleId && phoneValid;
+		}
+		return !!fullName && !!email && !!password && !!roleId && phoneValid;
+	}, [isEdit, fullName, email, password, roleId, phone]);
 
 	const handleSubmit = async () => {
 		if (!canSubmit) return;
+
 		if (isEdit && initial) {
 			const payload: UpdateSubUserRequest & { id: string } = {
 				id: initial.profileId,
@@ -74,6 +113,7 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 			onClose();
 			return;
 		}
+
 		const payload: CreateSubUserRequest = {
 			fullName,
 			email,
@@ -116,6 +156,9 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 						label="Phone (optional)"
 						value={phone}
 						onChange={(e) => setPhone(e.target.value)}
+						onBlur={(e) => validatePhone(e.target.value)} // 🔹 Validate on blur
+						error={!!phoneError}
+						helperText={phoneError}
 						fullWidth
 					/>
 
@@ -143,7 +186,7 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 					<button
 						className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer"
 						onClick={onClose}
-						disabled={!canSubmit || !!loading}
+						disabled={!!loading}
 					>
 						Cancel
 					</button>
