@@ -64,6 +64,7 @@ export const WebhookListenerModal: React.FC<ModalProps> = ({ open, onClose, onSu
 								"_blank"
 							)
 						}
+						className="read-btn"
 					>
 						<DescriptionOutlinedIcon />
 					</IconButton>

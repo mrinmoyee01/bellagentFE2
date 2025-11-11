@@ -154,12 +154,12 @@ export default function ManageAddonsModal({ open, onClose }: Props) {
 							</Typography>
 						</Stack>
 						<Divider sx={{ mb: 1 }} className="dark:!border-gray-600" />
-						<List sx={{ maxHeight: 360, overflowY: "auto" }}>
+						<List sx={{ maxHeight: 360, overflowY: "auto" }} className="manage-addon-list">
 							{addons.map((a: ActiveAddon) => (
 								<ListItem
 									key={a.id}
 									secondaryAction={
-										<Stack alignItems="flex-end" spacing={0.5}>
+										<Stack alignItems="flex-end static" spacing={0.5}>
 											<Chip label={`Qty: ${a.quantity}`} size="small" />
 											<Typography variant="caption" sx={{ opacity: 0.7 }}>
 												Next renewal: {formatDate(a.nextRenewalDate)}

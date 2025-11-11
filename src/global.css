@@ -771,6 +771,11 @@ button:disabled {
 				@apply absolute top-2 right-2;
 			}
 		}
+		.read-btn {
+			svg {
+				@apply fill-gray-600 dark:fill-gray-200;
+			}
+		}
 	}
 	.MuiPaper-root {
 		@apply m-4 md:m-8;
