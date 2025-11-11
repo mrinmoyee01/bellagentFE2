@@ -55,6 +55,18 @@ const AddAiAgentDeploymentPage3 = () => {
 		}
 	};
 
+	const isValidHex = (hex?: string) => /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(hex || "");
+	const getTextColor = (hex?: string) => {
+		if (!isValidHex(hex)) return "#ffffff";
+		const c = (hex as string).replace("#", "");
+		const r = parseInt(c.length === 3 ? c[0] + c[0] : c.slice(0, 2), 16);
+		const g = parseInt(c.length === 3 ? c[1] + c[1] : c.slice(2, 4), 16);
+		const b = parseInt(c.length === 3 ? c[2] + c[2] : c.slice(4, 6), 16);
+		// YIQ contrast
+		const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+		return yiq >= 128 ? "#111827" /* gray-900 */ : "#ffffff";
+	};
+
 	if (isError) return <div className="p-8 text-red-600">Failed to load agents.</div>;
 
 	return (
@@ -124,12 +136,27 @@ const AddAiAgentDeploymentPage3 = () => {
 					</div>
 					<div className="mt-20">
 						<div className="flex justify-center">
-							<div className="d-block w-30 sm:w-41 h-30 sm:h-41 rounded-full border border-1 border-gray-200 overflow-hidden">
-								<img
-									src={agentInfo?.profilePic}
-									alt=""
-									className="w-full h-full object-cover object-top object-center"
-								/>
+							<div
+								className="d-block w-30 sm:w-41 h-30 sm:h-41 rounded-full border border-1 border-gray-200 overflow-hidden flex items-center justify-center"
+								style={
+									agentInfo?.profilePic || !isValidHex(agentInfo?.colorCode)
+										? undefined
+										: {
+												backgroundColor: agentInfo?.colorCode!,
+												color: getTextColor(agentInfo?.colorCode!),
+											}
+								}
+								aria-label={agentInfo?.name ? `${agentInfo.name} avatar` : "Agent avatar"}
+							>
+								{agentInfo?.profilePic ? (
+									<img
+										src={agentInfo.profilePic}
+										alt={agentInfo?.name || "Agent"}
+										className="w-full h-full object-cover object-top object-center"
+									/>
+								) : (
+									<span className="text-2xl sm:text-3xl font-semibold"></span>
+								)}
 							</div>
 						</div>
 						<div className="flex justify-between gap-4 mt-10">
