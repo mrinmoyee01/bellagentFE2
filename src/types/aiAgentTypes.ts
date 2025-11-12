@@ -5,6 +5,7 @@ export interface iAiAgent {
 	userId: string;
 	name: string;
 	description: string;
+	colorCode?: string;
 	personaDescription?: string;
 	persona?: string;
 	isPublished?: boolean;
@@ -27,6 +28,7 @@ export interface iCreateAiAgentStepOneRequest {
 	name: string;
 	description: string;
 	profilePic?: string;
+	colorCode?: string;
 }
 
 export interface iUpdatePersonaRequest {
@@ -58,6 +60,7 @@ export interface iUpdateAiAgentRequest {
 	crmPayload?: Record<string, any>;
 	calendyLink?: string;
 	calendyNote?: string;
+	colorCode?: string;
 }
 
 export const supportedFileTypes = [".pdf", ".xls", ".xlsx", ".csv", ".doc", ".docx", ".txt"] as const;
@@ -93,6 +96,7 @@ export interface iAgent {
 	name: string;
 	description: string;
 	profilePic: string;
+	colorCode: string;
 	integrationCustomerId: string;
 	persona: string;
 	isPublished: boolean;

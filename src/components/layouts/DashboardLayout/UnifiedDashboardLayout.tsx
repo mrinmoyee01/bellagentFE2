@@ -6,8 +6,6 @@ import { LinearProgress, Tooltip, Dialog, DialogTitle, DialogContent, CircularPr
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import { PanelLeft } from "lucide-react";
-import { PanelRight } from "lucide-react";
-import { Menu as LucideMenu } from "lucide-react";
 import { IconButton } from "@mui/material";
 import HistoryIcon from "@mui/icons-material/History";
 import CloseIcon from "@mui/icons-material/Close";

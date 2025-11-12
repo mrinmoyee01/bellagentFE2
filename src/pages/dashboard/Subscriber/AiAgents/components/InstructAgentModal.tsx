@@ -1,5 +1,4 @@
-import { Dialog, DialogTitle, DialogContent, Tooltip, Checkbox, FormControlLabel, Box, Slider } from "@mui/material";
-import { Info } from "lucide-react";
+import { Dialog, DialogTitle, DialogContent, Box, Slider } from "@mui/material";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -7,9 +6,6 @@ import { useEffect, useState } from "react";
 
 interface ModalResponse {
 	threshold: string;
-	level1?: string;
-	level2?: string;
-	level3?: string;
 }
 
 export type Threshold = "0.26" | "0.52" | "0.78";
@@ -57,8 +53,6 @@ Thanks for reaching out! Here’s what I found that may help:
 2. [Answer 2 from your knowledge base]  
 3. [Answer 3 from your knowledge base]`;
 
-const toolTip = `Define criteria for escalation Level, with a tracking tag for future reference.`;
-
 const marks = [
 	{ value: 0.26, label: "Low" },
 	{ value: 0.52, label: "Medium" },
@@ -70,12 +64,8 @@ const pickThreshold = (t?: string): FormValues["threshold"] =>
 
 export default function InstructAgentModal({ open, onClose, onSubmit, initialData }: ModalProps) {
 	const [submitting, setSubmitting] = useState(false);
-	const [showLevel1, setShowLevel1] = useState(false);
-	const [showLevel2, setShowLevel2] = useState(false);
-	const [showLevel3, setShowLevel3] = useState(false);
 
 	const {
-		register,
 		handleSubmit,
 		reset,
 		control,
@@ -99,9 +89,6 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
 				level2: initialData?.level2 ?? "",
 				level3: initialData?.level3 ?? "",
 			});
-			setShowLevel1(Boolean(initialData?.level1));
-			setShowLevel2(Boolean(initialData?.level2));
-			setShowLevel3(Boolean(initialData?.level3));
 		}
 	}, [open, initialData, reset]);
 
@@ -110,10 +97,6 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
 			setSubmitting(true);
 
 			const payload: ModalResponse = { threshold: data.threshold };
-			if (showLevel1 && data.level1?.trim()) payload.level1 = data.level1.trim();
-			if (showLevel2 && data.level2?.trim()) payload.level2 = data.level2.trim();
-			if (showLevel3 && data.level3?.trim()) payload.level3 = data.level3.trim();
-
 			const prompt = `${promptPart1} ${data.threshold} ${promptPart2}`;
 
 			// wait for parent onSubmit to finish (jodi async hoy)
@@ -184,7 +167,7 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
 						</div>
 
 						{/* Level 1 */}
-						<div className="mb-4 flex flex-col">
+						{/* <div className="mb-4 flex flex-col">
 							<FormControlLabel
 								control={
 									<Checkbox
@@ -212,10 +195,10 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
 									/>
 								</div>
 							)}
-						</div>
+						</div> */}
 
 						{/* Level 2 */}
-						<div className="mb-4 flex flex-col">
+						{/* <div className="mb-4 flex flex-col">
 							<FormControlLabel
 								control={
 									<Checkbox
@@ -243,10 +226,10 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
 									/>
 								</div>
 							)}
-						</div>
+						</div> */}
 
 						{/* Level 3 */}
-						<div className="mb-4 flex flex-col">
+						{/* <div className="mb-4 flex flex-col">
 							<FormControlLabel
 								control={
 									<Checkbox
@@ -274,7 +257,7 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
 									/>
 								</div>
 							)}
-						</div>
+						</div> */}
 					</div>
 					{/* <div className="flex justify-center">
                         <button

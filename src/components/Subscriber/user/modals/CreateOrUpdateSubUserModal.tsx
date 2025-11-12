@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import React, { useEffect, useMemo, useState } from "react";
 
+import { validatePhoneNumber } from "@/utils/phoneValidation"; // ✅ imported helper
 import type { CreateSubUserRequest, UpdateSubUserRequest, SubUserRow } from "@/types/userDataTypes";
 
 type RoleSlim = { id: string; name: string; slug?: string };
@@ -32,6 +33,7 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 	const [fullName, setFullName] = useState("");
 	const [email, setEmail] = useState("");
 	const [phone, setPhone] = useState("");
+	const [phoneError, setPhoneError] = useState("");
 	const [password, setPassword] = useState("");
 	const [roleId, setRoleId] = useState("");
 
@@ -40,28 +42,42 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 		if (initial) {
 			setFullName(initial.user?.fullName || "");
 			setEmail(initial.user?.email || "");
-			// phone not available on list – keep as blank
 			setPhone(initial.user?.phone || "");
 			setPassword("");
 			setRoleId(initial.role?.id ?? "");
+			setPhoneError("");
 		} else {
 			setFullName("");
 			setEmail("");
 			setPhone("");
 			setPassword("");
 			setRoleId("");
+			setPhoneError("");
 		}
 	}, [open, initial?.profileId]);
 
-	const canSubmit = useMemo(() => {
-		if (isEdit) {
-			return !!fullName && !!email && !!roleId;
+	// ✅ Use common helper
+	const handlePhoneValidation = (value: string) => {
+		const result = validatePhoneNumber(value);
+		if (!result.isValid) {
+			setPhoneError(result.error || "Invalid phone number");
+			return false;
 		}
-		return !!fullName && !!email && !!password && !!roleId;
-	}, [isEdit, fullName, email, password, roleId]);
+		setPhoneError("");
+		return true;
+	};
+
+	const canSubmit = useMemo(() => {
+		const phoneValid = handlePhoneValidation(phone);
+		if (isEdit) {
+			return !!fullName && !!email && !!roleId && phoneValid;
+		}
+		return !!fullName && !!email && !!password && !!roleId && phoneValid;
+	}, [isEdit, fullName, email, password, roleId, phone]);
 
 	const handleSubmit = async () => {
 		if (!canSubmit) return;
+
 		if (isEdit && initial) {
 			const payload: UpdateSubUserRequest & { id: string } = {
 				id: initial.profileId,
@@ -74,6 +90,7 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 			onClose();
 			return;
 		}
+
 		const payload: CreateSubUserRequest = {
 			fullName,
 			email,
@@ -114,8 +131,12 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 					)}
 					<TextField
 						label="Phone (optional)"
+						placeholder="+91 8327285867 / +1 (202) 555-0173"
 						value={phone}
 						onChange={(e) => setPhone(e.target.value)}
+						onBlur={(e) => handlePhoneValidation(e.target.value)} // Validate on blur
+						error={!!phoneError}
+						helperText={phoneError || "Accepted formats: +91 8327285867, +91-9876543210, +1 (202) 555-0173"}
 						fullWidth
 					/>
 
@@ -143,7 +164,7 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 					<button
 						className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer"
 						onClick={onClose}
-						disabled={!canSubmit || !!loading}
+						disabled={!!loading}
 					>
 						Cancel
 					</button>

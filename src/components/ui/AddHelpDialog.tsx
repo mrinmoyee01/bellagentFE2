@@ -1,9 +1,9 @@
 "use client";
 
 import Dialog from "@mui/material/Dialog";
-// import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from "@mui/material/DialogContent";
 import { useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
 
 interface AddHelpDialogProps {
 	open: boolean;
@@ -17,6 +17,8 @@ const AddHelpDialog = ({ open, onClose, onSubmit, submitting }: AddHelpDialogPro
 		register,
 		handleSubmit,
 		formState: { errors },
+		watch,
+		setValue,
 		reset,
 	} = useForm<{ subject: string; message: string }>({
 		defaultValues: {
@@ -25,9 +27,31 @@ const AddHelpDialog = ({ open, onClose, onSubmit, submitting }: AddHelpDialogPro
 		},
 	});
 
+	const [isFormValid, setIsFormValid] = useState(false);
+
+	const subjectValue = watch("subject");
+	const messageValue = watch("message");
+
+	useEffect(() => {
+		// only valid if those fields are trimmed value
+		const subjectTrimmed = subjectValue.trim();
+		const messageTrimmed = messageValue.trim();
+		const valid = subjectTrimmed.length > 0 && messageTrimmed.length > 0;
+		setIsFormValid(valid);
+	}, [subjectValue, messageValue]);
+
 	const handleFormSubmit = (data: { subject: string; message: string }) => {
-		onSubmit(data);
-		reset(); // clear form after submit
+		// after trim clean the value
+		const trimmedData = {
+			subject: data.subject.trim(),
+			message: data.message.trim(),
+		};
+
+		setValue("subject", trimmedData.subject);
+		setValue("message", trimmedData.message);
+
+		onSubmit(trimmedData);
+		reset();
 	};
 
 	return (
@@ -42,7 +66,6 @@ const AddHelpDialog = ({ open, onClose, onSubmit, submitting }: AddHelpDialogPro
 				},
 			}}
 		>
-			{/* <DialogTitle>Add New Help Request</DialogTitle> */}
 			<DialogContent>
 				<form onSubmit={handleSubmit(handleFormSubmit)} noValidate>
 					<div className="flex flex-col w-full px-4 pt-2 pb-3 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 mb-4">
@@ -72,6 +95,7 @@ const AddHelpDialog = ({ open, onClose, onSubmit, submitting }: AddHelpDialogPro
 							</div>
 						</div>
 					</div>
+
 					{/* Subject Field */}
 					<div className="mb-4">
 						<label className="block text-sm font-medium text-gray-700 dark:text-white mb-2">
@@ -79,8 +103,12 @@ const AddHelpDialog = ({ open, onClose, onSubmit, submitting }: AddHelpDialogPro
 						</label>
 						<input
 							type="text"
-							{...register("subject", { required: "Subject is required" })}
+							{...register("subject", {
+								required: "Subject is required",
+								validate: (v) => v.trim().length > 0 || "Subject cannot be empty or spaces only",
+							})}
 							placeholder="Enter subject"
+							onBlur={(e) => setValue("subject", e.target.value.trim())}
 							className="w-full h-11 px-4 py-2 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
 						/>
 						{errors.subject && <p className="text-red-500 text-sm mt-1">{errors.subject.message}</p>}
@@ -92,8 +120,12 @@ const AddHelpDialog = ({ open, onClose, onSubmit, submitting }: AddHelpDialogPro
 							Message <span className="text-red-500">*</span>
 						</label>
 						<textarea
-							{...register("message", { required: "Message is required" })}
+							{...register("message", {
+								required: "Message is required",
+								validate: (v) => v.trim().length > 0 || "Message cannot be empty or spaces only",
+							})}
 							placeholder="Leave us a message..."
+							onBlur={(e) => setValue("message", e.target.value.trim())}
 							className="w-full min-h-[120px] px-4 py-2 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
 						/>
 						{errors.message && <p className="text-red-500 text-sm mt-1">{errors.message.message}</p>}
@@ -102,8 +134,10 @@ const AddHelpDialog = ({ open, onClose, onSubmit, submitting }: AddHelpDialogPro
 					{/* Submit Button */}
 					<button
 						type="submit"
-						className="w-full py-3 px-4 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-md transition cursor-pointer outline-none"
-						disabled={submitting}
+						className={`w-full py-3 px-4 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-md transition cursor-pointer outline-none ${
+							(!isFormValid || submitting) && "opacity-50 cursor-not-allowed"
+						}`}
+						disabled={!isFormValid || submitting}
 					>
 						{submitting ? "Submitting..." : "Submit"}
 					</button>
