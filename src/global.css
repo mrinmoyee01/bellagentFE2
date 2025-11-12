@@ -1179,3 +1179,13 @@ button {
 .details-box .link-text a {
 	@apply underline hover:text-[var(--brand-700)] hover:dark:text-[var(--brand-600)] hover:no-underline;
 }
+
+.MuiSlider-root {
+	@apply !text-[var(--brand-600)];
+}
+.MuiSlider-root .MuiSlider-markLabel {
+	@apply text-gray-400;
+}
+.MuiSlider-root .MuiSlider-markLabel.MuiSlider-markLabelActive {
+	@apply text-gray-800 dark:text-white;
+}
