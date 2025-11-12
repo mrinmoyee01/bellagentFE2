@@ -62,24 +62,6 @@ const AddAiAgentTemplatePage = () => {
 	// ↓↓↓ where you rendered all templates earlier, render `visibleTemplates` instead of `templates`
 	return (
 		<>
-			<div className="agentCreate-steps !hidden">
-				<button type="button" className="step-btn active">
-					Select Your Agent
-				</button>
-				<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
-				<button type="button" className="step-btn">
-					Agent Initialization
-				</button>
-				<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
-				<button type="button" className="step-btn">
-					AI Workflow
-				</button>
-				<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
-				<button type="button" className="step-btn">
-					Deployment
-				</button>
-			</div>
-
 			<div className="agent-create-header">
 				<h2>Build from a Ready-to-Run template</h2>
 				<span className="sm-txt">
