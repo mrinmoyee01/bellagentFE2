@@ -223,188 +223,229 @@ const AddAiAgentInitializationPage = () => {
 	return (
 		<>
 			{/* --- Stepper Navigation --- */}
-			<div className="flex justify-center items-center gap-2 mt-6 mb-10">
+			<div className="agentCreate-steps">
 				{["1. Template", "2. Setup", "3. Configure", "4. Review", "5. Launch"].map((step, index) => (
-					<div key={index} className="flex items-center gap-2">
-						<span
-							className={`px-3 py-1 rounded-full text-sm font-medium ${
-								index === 1
-									? "bg-indigo-100 text-indigo-700 border border-indigo-400"
-									: "bg-gray-100 text-gray-600"
-							}`}
-						>
+					<div key={index} className="step-btnset">
+						<span className={`step-btn ${index === 1 ? "active" : ""}`}>
+							{index < 1 && <img src="/images/icons/check-circle.svg" alt="" className="step-check" />}
 							{step}
 						</span>
-						{index < 4 && <span className="text-gray-400">›</span>}
+						{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
 					</div>
 				))}
 			</div>
+			<div className="agent-create-header">
+				<h2>
+					<span>You have chosen:</span> {templateData?.name}
+				</h2>
+				<span className="sm-txt text-gray-600">
+					With Support Flow, you can have Al automatically reply to incoming support queries and escalating
+					requests you deem worthy of escalation.
+				</span>
+			</div>
+			{/* <p className="text-center text-gray-500 mb-10">{templateData?.description}</p> */}
 
-			<h2 className="text-center text-2xl font-semibold mb-3 text-gray-900 dark:text-white">
-				You have chosen: <span className="text-indigo-600">{templateData?.name}</span>
-			</h2>
-			<p className="text-center text-gray-500 mb-10">{templateData?.description}</p>
-
-			<form onSubmit={handleSubmit(handleOnSubmit)} className="max-w-lg mx-auto">
-				{/* Agent Name */}
-				<div className="mb-6">
-					<label className="text-sm font-medium text-gray-700 mb-2 block">Add a name for your agent</label>
-					<CustomInput
-						label={""}
-						{...register("agentName")}
-						errMsg={errors.agentName?.message}
-						maxLength={MAX_NAME_CHARS}
-						onBlur={(e) => {
-							const sanitized = sanitizeFreeText(e.target.value);
-							if (sanitized !== e.target.value)
-								setValue("agentName", sanitized, { shouldValidate: true, shouldDirty: true });
-						}}
-						placeholder="Enter agent name"
-					/>
-					<div className={`text-sm mt-1 text-right ${getCounterColor(nameValue.length, MAX_NAME_CHARS)}`}>
-						{nameValue.length}/50
-					</div>
-				</div>
-
-				{/* --- Custom Dropdown for Color or Image --- */}
-				<div className="mb-6 relative">
-					<label className="text-sm font-medium text-gray-700 mb-2 block">
-						Upload an image or pick a color
-					</label>
-
-					<div className="relative">
-						<button
-							type="button"
-							onClick={() => setOpen((prev) => !prev)}
-							className="w-full border rounded-md py-2 px-3 text-sm flex items-center justify-between focus:ring-indigo-500 focus:border-indigo-500"
-						>
-							<span>
-								{selectedFile
-									? selectedFile.name
-									: selectedColor
-										? colorOptions.find((c) => c.code === selectedColor)?.label
-										: "Select or upload"}
-							</span>
-							<svg
-								className={`w-4 h-4 ml-2 transform transition-transform ${open ? "rotate-180" : ""}`}
-								fill="none"
-								stroke="currentColor"
-								strokeWidth={2}
-								viewBox="0 0 24 24"
+			<form onSubmit={handleSubmit(handleOnSubmit)} className="agent-create-form">
+				<h4>Edit automation details</h4>
+				<div className="flex flex-wrap align-start">
+					<div className="flex flex-col w-full flex-1">
+						{/* Agent Name */}
+						<div className="mb-6">
+							<label className="text-sm font-medium text-gray-700 mb-2 block">
+								Add a name for your agent that fits your use case
+							</label>
+							<CustomInput
+								label={""}
+								{...register("agentName")}
+								errMsg={errors.agentName?.message}
+								maxLength={MAX_NAME_CHARS}
+								onBlur={(e) => {
+									const sanitized = sanitizeFreeText(e.target.value);
+									if (sanitized !== e.target.value)
+										setValue("agentName", sanitized, { shouldValidate: true, shouldDirty: true });
+								}}
+								placeholder="Enter agent name"
+							/>
+							<div
+								className={`text-sm -mt-2 text-right ${getCounterColor(nameValue.length, MAX_NAME_CHARS)}`}
 							>
-								<path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-							</svg>
-						</button>
+								{nameValue.length}/50
+							</div>
+						</div>
 
-						{open && (
-							<div className="absolute z-10 mt-2 w-full bg-white border border-gray-200 rounded-md shadow-lg py-2 text-sm">
-								{/* Upload Option */}
-								<div
-									className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 cursor-pointer"
-									onClick={() => {
-										const input = document.createElement("input");
-										input.type = "file";
-										input.accept = "image/png, image/jpeg";
-										input.onchange = (e: any) => {
-											const file = e.target.files?.[0];
-											if (file) {
-												setSelectedFile(file);
-												setSelectedColor(null);
-												setPreviewUrl(URL.createObjectURL(file));
-												setOpen(false);
-											}
-										};
-										input.click();
-									}}
+						{/* --- Custom Dropdown for Color or Image --- */}
+						<div className="relative">
+							<label className="text-sm font-medium text-gray-700 mb-2 block">
+								Upload an image or pick a color
+							</label>
+
+							<div className="relative">
+								<button
+									type="button"
+									onClick={() => setOpen((prev) => !prev)}
+									className="flex justify-start items-center w-full min-h-[62px] px-4 py-3 pr-10 gap-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 relative"
 								>
-									<svg
-										xmlns="http://www.w3.org/2000/svg"
-										fill="none"
-										viewBox="0 0 24 24"
-										strokeWidth={2}
-										stroke="currentColor"
-										className="w-4 h-4 text-gray-500"
-									>
-										<path
-											strokeLinecap="round"
-											strokeLinejoin="round"
-											d="M3 16.5V19a2 2 0 002 2h14a2 2 0 002-2v-2.5M16 10l-4-4m0 0L8 10m4-4v12"
-										/>
-									</svg>
-									<span className="text-gray-700">Upload a JPG or PNG file (max 5MB)</span>
-								</div>
-
-								<hr className="my-1 border-gray-200" />
-
-								{/* Color Options */}
-								{colorOptions.map((color) => (
-									<div
-										key={color.code}
-										className={`flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-gray-100 ${
-											selectedColor === color.code ? "bg-gray-100" : ""
-										}`}
-										onClick={() => {
-											setSelectedColor(color.code);
-											setSelectedFile(null);
-											setPreviewUrl("");
-											setOpen(false);
+									<span
+										className="inline-flex w-6 h-6 rounded-full"
+										style={{
+											backgroundColor: selectedColor
+												? selectedColor
+												: previewUrl
+													? "transparent"
+													: "#F4F4F5", // subtle neutral background for first time
+											// borderColor: selectedColor ? selectedColor : "#D1D5DB",
+											color: selectedColor ? "#FFFFFF" : "#6B7280", // white text for colored, gray for neutral
 										}}
+									></span>
+									<span>
+										{selectedFile
+											? selectedFile.name
+											: selectedColor
+												? colorOptions.find((c) => c.code === selectedColor)?.label
+												: "Select or upload"}
+									</span>
+									<svg
+										className={`w-4 h-4 ml-2 transform transition-transform absolute top-1/2 right-2 translate-y-[-50%] ${open ? "rotate-180" : ""}`}
+										fill="none"
+										stroke="currentColor"
+										strokeWidth={2}
+										viewBox="0 0 24 24"
 									>
-										<span
-											className="w-3.5 h-3.5 rounded-full border border-gray-300"
-											style={{ backgroundColor: color.code }}
-										></span>
-										<span className="text-gray-800">{color.label}</span>
-										{selectedColor === color.code && (
+										<path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+									</svg>
+								</button>
+
+								{open && (
+									<div className="absolute z-10 mt-2 w-full bg-white border border-gray-200 rounded-md shadow-lg py-2 text-sm">
+										{/* Upload Option */}
+										<div
+											className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 cursor-pointer"
+											onClick={() => {
+												const input = document.createElement("input");
+												input.type = "file";
+												input.accept = "image/png, image/jpeg";
+												input.onchange = (e: any) => {
+													const file = e.target.files?.[0];
+													if (file) {
+														setSelectedFile(file);
+														setSelectedColor(null);
+														setPreviewUrl(URL.createObjectURL(file));
+														setOpen(false);
+													}
+												};
+												input.click();
+											}}
+										>
 											<svg
 												xmlns="http://www.w3.org/2000/svg"
 												fill="none"
 												viewBox="0 0 24 24"
-												strokeWidth={2.5}
+												strokeWidth={2}
 												stroke="currentColor"
-												className="w-4 h-4 ml-auto text-indigo-500"
+												className="w-4 h-4 text-gray-500"
 											>
-												<path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+												<path
+													strokeLinecap="round"
+													strokeLinejoin="round"
+													d="M3 16.5V19a2 2 0 002 2h14a2 2 0 002-2v-2.5M16 10l-4-4m0 0L8 10m4-4v12"
+												/>
 											</svg>
-										)}
-									</div>
-								))}
-							</div>
-						)}
-					</div>
+											<span className="text-gray-700">Upload a JPG or PNG file (max 5MB)</span>
+										</div>
 
-					{/* Preview */}
-					<div className="mt-4 flex items-center gap-3">
-						<div
-							className="w-12 h-12 rounded-full border flex items-center justify-center text-sm font-bold transition-all duration-200"
-							style={{
-								backgroundColor: selectedColor ? selectedColor : previewUrl ? "transparent" : "#F4F4F5", // subtle neutral background for first time
-								borderColor: selectedColor ? selectedColor : "#D1D5DB",
-								color: selectedColor ? "#FFFFFF" : "#6B7280", // white text for colored, gray for neutral
-							}}
-						>
-							{selectedColor ? (
-								// If color chosen → initials
-								<span>{watch("agentName")?.substring(0, 2).toUpperCase() || "A1"}</span>
-							) : previewUrl ? (
-								// If image uploaded → show image
-								<img
-									src={previewUrl}
-									alt="Agent preview"
-									className="w-full h-full rounded-full object-cover"
-								/>
-							) : (
-								// Default state (first time)
-								<span>A1</span>
-							)}
+										<hr className="my-1 border-gray-200" />
+
+										{/* Color Options */}
+										{colorOptions.map((color) => (
+											<div
+												key={color.code}
+												className={`flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-gray-100 ${
+													selectedColor === color.code ? "bg-gray-100" : ""
+												}`}
+												onClick={() => {
+													setSelectedColor(color.code);
+													setSelectedFile(null);
+													setPreviewUrl("");
+													setOpen(false);
+												}}
+											>
+												<span
+													className="w-3.5 h-3.5 rounded-full border border-gray-300"
+													style={{ backgroundColor: color.code }}
+												></span>
+												<span className="text-gray-800">{color.label}</span>
+												{selectedColor === color.code && (
+													<svg
+														xmlns="http://www.w3.org/2000/svg"
+														fill="none"
+														viewBox="0 0 24 24"
+														strokeWidth={2.5}
+														stroke="currentColor"
+														className="w-4 h-4 ml-auto text-indigo-500"
+													>
+														<path
+															strokeLinecap="round"
+															strokeLinejoin="round"
+															d="M5 13l4 4L19 7"
+														/>
+													</svg>
+												)}
+											</div>
+										))}
+									</div>
+								)}
+							</div>
 						</div>
-						<span className="text-sm text-gray-500">Preview of agent</span>
+					</div>
+					<div className="flex flex-col w-[240px] pl-8">
+						{/* Preview */}
+						<div className="mt-4 flex flex-col items-center gap-2">
+							<span className="text-sm text-gray-700">Preview of agent</span>
+							<div
+								className="w-[122px] h-[122px] rounded-full border-[6px] border-white flex items-center justify-center text-[36px] leading-[44px] font-bold transition-all duration-200 shadow-[0px_14px_24px_0px_rgba(0,0,0,0.1)]"
+								style={{
+									backgroundColor: selectedColor
+										? selectedColor
+										: previewUrl
+											? "transparent"
+											: "#F4F4F5", // subtle neutral background for first time
+									// borderColor: selectedColor ? selectedColor : "#D1D5DB",
+									color: selectedColor ? "#FFFFFF" : "#6B7280", // white text for colored, gray for neutral
+								}}
+							>
+								{selectedColor ? (
+									// If color chosen → initials
+									<span>
+										{(() => {
+											const displayName = watch("agentName")?.trim() || "";
+											const initials =
+												displayName
+													.split(" ")
+													.map((w) => w.charAt(0).toUpperCase())
+													.join("")
+													.slice(0, 2) || "A1";
+											return initials;
+										})()}
+									</span>
+								) : previewUrl ? (
+									// If image uploaded → show image
+									<img
+										src={previewUrl}
+										alt="Agent preview"
+										className="w-full h-full rounded-full object-cover"
+									/>
+								) : (
+									// Default state (first time)
+									<span>A1</span>
+								)}
+							</div>
+						</div>
 					</div>
 				</div>
 
 				{/* Submit */}
 
-				<div className="flex justify-center">
+				<div className="flex justify-center mt-12">
 					<button
 						type="submit"
 						disabled={
@@ -416,7 +457,7 @@ const AddAiAgentInitializationPage = () => {
 							!isValid ||
 							(!id && !selectedColor && !selectedFile)
 						}
-						className={`w-full py-2 mt-3 rounded-md font-semibold transition-all ${
+						className={`site-btn lg w-full ${
 							isSubmitting ||
 							uploading ||
 							isLoading ||
@@ -425,7 +466,7 @@ const AddAiAgentInitializationPage = () => {
 							!isValid ||
 							(!id && !selectedColor && !selectedFile)
 								? "bg-gray-400 text-gray-200 cursor-not-allowed"
-								: "bg-indigo-600 hover:bg-indigo-500 text-white"
+								: ""
 						}`}
 					>
 						{uploading

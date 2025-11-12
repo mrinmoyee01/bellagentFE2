@@ -1214,7 +1214,10 @@ button {
 
 /* BUTTON STYLE START */
 .site-btn {
-	@apply inline-flex items-center px-4 py-2 bg-[var(--brand-600)] hover:bg-[var(--brand-500)] text-white text-sm   rounded-lg font-semibold min-h-10 cursor-pointer transition-all duration-400;
+	@apply inline-flex items-center justify-center px-4 py-2 bg-[var(--brand-600)] hover:bg-[var(--brand-500)] text-white text-sm   rounded-lg font-semibold min-h-10 cursor-pointer transition-all duration-400;
+}
+.site-btn.lg {
+	@apply min-h-[62px] text-[20px] leading-[24px];
 }
 .site-btn.danger {
 	@apply bg-red-600 hover:bg-red-700 text-white;
@@ -1239,21 +1242,41 @@ button {
 /* BUTTON STYLE END */
 
 .agentCreate-steps {
-	@apply flex flex-wrap items-center justify-center gap-5;
+	@apply flex flex-wrap items-center justify-center gap-3 lg:gap-4 mb-15;
+	.step-btnset {
+		@apply inline-flex items-center gap-3 lg:gap-4;
+		.step-arrow {
+			@apply h-4 w-auto dark:filter dark:brightness-0 dark:invert;
+		}
+	}
 	.step-btn {
-		@apply inline-flex items-center gap-2 text-gray-700 text-[16px] leading-[24px] font-semibold bg-gray-100 rounded-[8px] px-3 py-2 min-h-12;
+		@apply inline-flex items-center justify-center gap-2 text-gray-700 text-[15px] lg:text-[16px] leading-[22px] lg:leading-[24px] font-semibold bg-gray-100 rounded-[8px] px-3 lg:px-4 py-1 min-h-10 lg:min-h-12 min-w-[118px] border-2 border-gray-100 cursor-pointer;
+		&.active {
+			@apply border-[var(--brand-400)] bg-[var(--brand-200)] cursor-default;
+		}
 	}
 }
 
 .agent-create-header {
-	@apply flex flex-col mb-15;
+	@apply flex flex-col items-center mb-15;
 	h2 {
-		@apply block text-center text-gray-900 dark:text-white text-[36px] leading-[44px] font-medium;
+		@apply block text-center text-gray-900 dark:text-white text-[36px] leading-[44px] font-semibold;
+		span {
+			@apply font-normal;
+		}
 	}
 	.sm-txt {
-		@apply block text-center text-[16px] leading-[24px] mt-4;
+		@apply block text-center text-[16px] leading-[24px] mt-4 max-w-[600px];
 	}
 }
+
+.agent-create-form {
+	@apply w-[672px] max-w-full mx-auto;
+	h4 {
+		@apply text-gray-900 text-[18px] leading-[22px] font-semibold mb-4;
+	}
+}
+
 .agent-create-options {
 	@apply flex flex-wrap -m-[13px];
 	.agent-create-colm {
