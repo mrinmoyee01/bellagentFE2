@@ -153,6 +153,7 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 								"_blank"
 							)
 						}
+						className="read-btn"
 					>
 						<DescriptionOutlinedIcon />
 					</IconButton>
@@ -163,7 +164,7 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 					<div className="mb-4">
 						<label
 							htmlFor=""
-							className="flex justify-center items-center min-h-32 rounded rounded-[10px] overflow-hidden cursor-pointer border-2 border-brand-600 border-dashed relative w-full transition duration-300"
+							className="flex justify-center items-center min-h-32 rounded-[10px] overflow-hidden cursor-pointer border-2 border-brand-600 border-dashed relative w-full transition duration-300"
 						>
 							<input
 								type="file"
