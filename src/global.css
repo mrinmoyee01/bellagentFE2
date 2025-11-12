@@ -1189,3 +1189,34 @@ button {
 .MuiSlider-root .MuiSlider-markLabel.MuiSlider-markLabelActive {
 	@apply text-gray-800 dark:text-white;
 }
+
+.manage-addon-head {
+	@apply mb-4 !flex-col md:!flex-row !items-start md:!items-center pl-11 pr-4 relative;
+}
+.manage-addon-head .MuiCheckbox-root {
+	@apply absolute -top-2 left-0 min-w-4;
+}
+.manage-addon-list .MuiListItem-root {
+	@apply pl-11 pr-4 relative flex-col md:flex-row items-start;
+}
+.manage-addon-list .MuiListItem-root .MuiListItemIcon-root {
+	@apply absolute top-1.5 left-3 min-w-4;
+}
+.manage-addon-list .MuiListItemSecondaryAction-root {
+	@apply static md:absolute transform-none md:transform md:-translate-y-1/2;
+}
+.manage-addon-list .MuiListItemSecondaryAction-root .MuiStack-root {
+	@apply flex flex-col-reverse md:flex-col items-start md:items-end gap-1.5;
+}
+.manage-addon-list .MuiListItemSecondaryAction-root .MuiStack-root .MuiTypography-root {
+	@apply m-0;
+}
+
+/* BUTTON STYLE START */
+.site-btn {
+	@apply inline-flex items-center px-4 py-2     rounded-lg font-semibold min-h-10 cursor-pointer;
+}
+.site-btn.danger {
+	@apply bg-red-600 hover:bg-red-700 text-white;
+}
+/* BUTTON STYLE END */

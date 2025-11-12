@@ -138,7 +138,12 @@ export default function ManageAddonsModal({ open, onClose }: Props) {
 					<Alert severity="info">No active add-ons found.</Alert>
 				) : (
 					<>
-						<Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
+						<Stack
+							direction="row"
+							alignItems="center"
+							justifyContent="space-between"
+							className="manage-addon-head"
+						>
 							<Stack direction="row" spacing={1} alignItems="center">
 								<Checkbox
 									checked={allChecked}
@@ -178,7 +183,7 @@ export default function ManageAddonsModal({ open, onClose }: Props) {
 									</ListItemIcon>
 									<ListItemText
 										primary={a.name}
-										secondary={`Purchased at aa: ${formatDate(a.purchasedAt)}`}
+										secondary={`Purchased at: ${formatDate(a.purchasedAt)}`}
 										secondaryTypographyProps={{
 											className: "dark:!text-white dark:!opacity-70",
 										}}
@@ -191,11 +196,7 @@ export default function ManageAddonsModal({ open, onClose }: Props) {
 			</DialogContent>
 
 			<DialogActions sx={{ px: 3, py: 2 }}>
-				<button
-					onClick={onClose}
-					color="inherit"
-					className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold min-h-[40px] flex items-center"
-				>
+				<button onClick={onClose} color="inherit" className="site-btn danger">
 					Close
 				</button>
 				{selected.size > 0 && (
