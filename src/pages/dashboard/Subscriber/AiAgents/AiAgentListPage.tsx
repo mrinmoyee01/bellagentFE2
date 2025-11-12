@@ -308,6 +308,7 @@ const AiAgentListPage = () => {
 												/>
 											</div> */}
 												<AgentAvatar
+													name={aa.name}
 													profilePic={aa.profilePic}
 													colorCode={aa.colorCode}
 													size={40}

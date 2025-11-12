@@ -3,6 +3,7 @@ import React from "react";
 import { getTextColor, isValidHex, normalizeHex } from "@/utils/colorUtils";
 
 type Props = {
+	name?: string | null; // 🆕 added name prop
 	profilePic?: string | null;
 	colorCode?: string | null;
 	size?: number; // px
@@ -15,18 +16,29 @@ type Props = {
 const DEFAULT_FALLBACK_SRC = "/assets/icons/fallback.webp";
 
 export const AgentAvatar: React.FC<Props> = ({
+	name,
 	profilePic,
 	colorCode,
 	size = 48,
 	rounded = true,
 	className = "",
-	title,
+	// title,
 	alt,
 }) => {
 	const hasImage = Boolean(profilePic);
 	const hasColor = !hasImage && isValidHex(colorCode || "");
 	const side = `${size}px`;
-	const ariaLabel = title || name || "Agent";
+
+	// 🔤 derive initials from name
+	const displayName = name?.trim() || "Agent";
+	const initials =
+		displayName
+			.split(" ")
+			.map((w) => w.charAt(0).toUpperCase())
+			.join("")
+			.slice(0, 2) || "A1";
+
+	const ariaLabel = displayName;
 
 	if (hasImage) {
 		return (
@@ -37,7 +49,7 @@ export const AgentAvatar: React.FC<Props> = ({
 			>
 				<img
 					src={profilePic as string}
-					alt={alt || ariaLabel}
+					alt={alt || `${displayName} avatar`}
 					className="w-full h-full object-cover object-center"
 					loading="lazy"
 					decoding="async"
@@ -46,16 +58,25 @@ export const AgentAvatar: React.FC<Props> = ({
 		);
 	}
 
+	// 🎨 If colorCode exists, show initials
 	if (hasColor) {
 		const bg = normalizeHex(colorCode!);
 		const fg = getTextColor(bg);
 		return (
 			<div
-				className={`${rounded ? "rounded-full" : "rounded"} flex items-center justify-center ${className}`}
-				style={{ width: side, height: side, backgroundColor: bg, color: fg }}
+				className={`${rounded ? "rounded-full" : "rounded"} flex items-center justify-center font-semibold select-none ${className}`}
+				style={{
+					width: side,
+					height: side,
+					backgroundColor: bg,
+					color: fg,
+					fontSize: Math.max(12, size / 2.5), // dynamic font scaling
+				}}
 				title={ariaLabel}
-				aria-label={ariaLabel}
-			></div>
+				aria-label={`${displayName} avatar`}
+			>
+				{initials}
+			</div>
 		);
 	}
 
