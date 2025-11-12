@@ -147,11 +147,13 @@ const AddAiAgentInitializationPage = () => {
 					? pagePaths.aiAgent.editWorkflow5(agentId, templateId)
 					: pagePaths.aiAgent.addWorkflow5(agentId, templateId)
 			);
+		} else if (templateName === "Inbound Lead Qualifier") {
+			navigate(
+				isEdit
+					? pagePaths.aiAgent.editWorkflow1(agentId, templateId)
+					: pagePaths.aiAgent.addWorkflow1(agentId, templateId)
+			);
 		}
-		/* else {
-			// Fallback to persona page if template not recognized
-			navigate(isEdit ? pagePaths.aiAgent.editPersona(agentId) : pagePaths.aiAgent.addPersona(agentId));
-		} */
 	};
 
 	// --- watches for counters ---
