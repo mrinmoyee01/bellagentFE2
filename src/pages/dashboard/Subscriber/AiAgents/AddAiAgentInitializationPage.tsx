@@ -132,8 +132,8 @@ const AddAiAgentInitializationPage = () => {
 		if (templateName === "LeadLens") {
 			navigate(
 				isEdit
-					? pagePaths.aiAgent.editWorkflow1(agentId, templateId)
-					: pagePaths.aiAgent.addWorkflow1(agentId, templateId)
+					? pagePaths.aiAgent.editWorkflow0(agentId, templateId)
+					: pagePaths.aiAgent.addWorkflow0(agentId, templateId)
 			);
 		} else if (templateName === "ProfilePilot") {
 			navigate(
