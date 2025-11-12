@@ -132,7 +132,7 @@ export default function ApiTesterModal({ open, onClose, initialRequest, onSubmit
 	return (
 		<Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
 			<DialogTitle>API Tester</DialogTitle>
-			<DialogContent>
+			<DialogContent className="!pt-1.5">
 				{/* Request */}
 				<div className="space-y-3">
 					<div className="flex gap-3 items-center">
@@ -167,7 +167,7 @@ export default function ApiTesterModal({ open, onClose, initialRequest, onSubmit
 						<div>
 							{method !== "GET" && method !== "DELETE" && (
 								<>
-									<Typography variant="subtitle2" sx={{ mt: 2, mb: 1 }}>
+									<Typography variant="subtitle2" sx={{ mt: 0, mb: 1 }}>
 										Body
 									</Typography>
 									<TextField
