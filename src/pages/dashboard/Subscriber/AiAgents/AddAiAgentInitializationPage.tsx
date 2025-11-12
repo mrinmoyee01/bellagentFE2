@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { toast } from "react-toastify";
 
 import { CustomInput } from "@/components";
 import {
@@ -15,7 +16,6 @@ import { useGetTemplateQuery } from "@/store/api/templateApi";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 import { useAgentCreationAllowance } from "@/hooks/useAgentCreationAllowance";
-import { toast } from "react-toastify";
 
 const colorOptions = [
 	{ label: "Purple", code: "#9747FF" },
@@ -414,7 +414,7 @@ const AddAiAgentInitializationPage = () => {
 							updatingTemplate ||
 							updatingDetail ||
 							!isValid ||
-							(!id && !selectedColor && !selectedFile) // 👈 create mode এ color বা image না থাকলে disable
+							(!id && !selectedColor && !selectedFile)
 						}
 						className={`w-full py-2 mt-3 rounded-md font-semibold transition-all ${
 							isSubmitting ||
