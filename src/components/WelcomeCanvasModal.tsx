@@ -1,4 +1,3 @@
-import * as React from "react";
 import {
 	Box,
 	Button,
@@ -29,7 +28,7 @@ export default function WelcomeCanvasModal({ open, onClose, onPrimary }: Welcome
 			<DialogContent sx={{ p: { xs: 3, md: 5 } }}>
 				<Grid container spacing={4}>
 					{/* Left column */}
-					<Grid item xs={12} md={5}>
+					<Grid size={{ xs: 12, md: 5 }}>
 						<Typography id="welcome-canvas-title" variant="h4" fontWeight={700} gutterBottom>
 							Welcome to Your Automation Canvas
 						</Typography>
@@ -61,7 +60,7 @@ export default function WelcomeCanvasModal({ open, onClose, onPrimary }: Welcome
 					</Grid>
 
 					{/* Right column */}
-					<Grid item xs={12} md={7}>
+					<Grid size={{ xs: 12, md: 5 }}>
 						<Box
 							sx={{
 								position: "relative",
@@ -69,14 +68,12 @@ export default function WelcomeCanvasModal({ open, onClose, onPrimary }: Welcome
 								p: { xs: 2, md: 3 },
 								bgcolor: "background.paper",
 								border: (t) => `1px solid ${t.palette.divider}`,
-								// dotted canvas background
 								backgroundImage: "radial-gradient(#e0e0e0 1px, transparent 1px)",
 								backgroundSize: "16px 16px",
 								overflow: "hidden",
 								minHeight: 360,
 							}}
 						>
-							{/* Top-right Canvas Guide */}
 							<Stack
 								direction="row"
 								spacing={1}
@@ -107,9 +104,7 @@ export default function WelcomeCanvasModal({ open, onClose, onPrimary }: Welcome
 								</Button>
 							</Stack>
 
-							{/* Cards row */}
 							<Stack direction={{ xs: "column", md: "row" }} spacing={2.5} sx={{ mt: 6 }}>
-								{/* Card 1 */}
 								<Paper
 									variant="outlined"
 									sx={{
@@ -128,7 +123,6 @@ export default function WelcomeCanvasModal({ open, onClose, onPrimary }: Welcome
 									<Button variant="outlined">Configure</Button>
 								</Paper>
 
-								{/* Card 2 */}
 								<Paper
 									variant="outlined"
 									sx={{
@@ -148,7 +142,6 @@ export default function WelcomeCanvasModal({ open, onClose, onPrimary }: Welcome
 								</Paper>
 							</Stack>
 
-							{/* Bottom helper labels */}
 							<Stack
 								direction={{ xs: "column", md: "row" }}
 								spacing={3}
@@ -179,7 +172,6 @@ export default function WelcomeCanvasModal({ open, onClose, onPrimary }: Welcome
 				</Grid>
 			</DialogContent>
 
-			{/* Optional close button (corner) */}
 			<IconButton
 				aria-label="Close"
 				onClick={onClose}
@@ -189,7 +181,6 @@ export default function WelcomeCanvasModal({ open, onClose, onPrimary }: Welcome
 					right: 8,
 				}}
 			>
-				{/* You can replace with Close icon if desired */}
 				<HelpOutlineOutlined sx={{ opacity: 0 }} />
 			</IconButton>
 		</Dialog>

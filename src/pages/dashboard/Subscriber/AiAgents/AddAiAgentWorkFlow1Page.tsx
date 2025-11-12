@@ -34,6 +34,7 @@ import {
 import { NODE_STATUS, predefinedCustomChannels } from "@/helpers/constants";
 import { useEvaluateLeadMutation } from "@/store/api/aiApisViaBackend";
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
+import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
 
 const template1ChannelKeys = [
 	"whatsapp",
@@ -818,6 +819,7 @@ const AddAiAgentWorkFlow1Page = () => {
 					data={leadEvaluation.lead_data}
 				/>
 			)}
+			<WelcomeCanvasModal open={true} onClose={() => {}} />
 		</ReactFlowProvider>
 	);
 };
