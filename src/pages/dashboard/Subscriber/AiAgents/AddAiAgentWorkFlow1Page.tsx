@@ -7,7 +7,6 @@ import "@xyflow/react/dist/style.css";
 import "intro.js/introjs.css";
 import type { Integration } from "@integration-app/sdk";
 import { IntegrationAppClient } from "@integration-app/sdk";
-import introJs from "intro.js";
 import { toast } from "react-toastify";
 
 import MapCrmModal1 from "./components/MapCrmModal1";
@@ -114,8 +113,6 @@ const AddAiAgentWorkFlow1Page = () => {
 	const nodeStatusRef = useRef(nodeStatus);
 	const selectedChannelRef = useRef(selectedChannel);
 
-	const hasRunIntro = useRef<boolean>(false);
-
 	const fetchToken = useCallback(async (): Promise<string> => {
 		const { token } = await generateToken({ customerId: id! }).unwrap();
 		setCustomerToken(token);
@@ -124,7 +121,7 @@ const AddAiAgentWorkFlow1Page = () => {
 
 	const integrationApp = new IntegrationAppClient({ fetchToken });
 
-	const [loading, setLoading] = useState<boolean>(true);
+	const [, setLoading] = useState<boolean>(true);
 	const [channelOptions, setChannelOptions] = useState<any[]>([]);
 	const [nodes, setNodes] = useState<Node[]>([
 		{
@@ -348,88 +345,6 @@ const AddAiAgentWorkFlow1Page = () => {
 		setDialogStates((prev) => ({ ...prev, [key]: false }));
 	};
 
-	const startIntro = useCallback(() => {
-		const intro = introJs();
-
-		intro.setOptions({
-			showBullets: true,
-			showProgress: true,
-			nextLabel: "Next",
-			prevLabel: "Back",
-			doneLabel: "Finish",
-			steps: [
-				{
-					element: ".select-channel-node",
-					position: "top",
-					intro: `
-              <div>
-                <h2 style="margin: 0 0 8px 0; font-size: 20px; font-weight: 600;">Hi there!</h2>
-                <p style="margin: 0; font-size: 16px;">Select Channel</p>
-              </div>
-          `,
-				},
-				{
-					element: ".configure-your-ai-analyzer",
-					position: "right",
-					intro: `
-              <div>
-                <img src="https://picsum.photos/seed/ai/400/200" alt="AI" style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;" />
-                <p style="margin: 0; font-size: 16px;">Set your AI analyzer logic.</p>
-              </div>
-          `,
-				},
-				{
-					element: ".automate-crm-record",
-					position: "right",
-					intro: `
-              <div>
-                <video controls style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;">
-                  <source src="https://samplelib.com/lib/preview/mp4/sample-5s.mp4" type="video/mp4" />
-                  Your browser does not support the video tag.
-                </video>
-                <p style="margin: 0; font-size: 16px;">Setup CRM automation here.</p>
-              </div>
-          `,
-				},
-				{
-					element: ".qualified-lead-conversion",
-					position: "top",
-					intro: `
-              <div>
-                <h2 style="margin: 0 0 8px 0; font-size: 20px; font-weight: 600;">Hi there!</h2>
-                <p style="margin: 0; font-size: 16px;">Drop Your Meeting Link</p>
-              </div>
-          `,
-				},
-				{
-					element: ".deployment",
-					position: "top",
-					intro: `
-              <div>
-                <h2 style="margin: 0 0 8px 0; font-size: 20px; font-weight: 600;">Hi there!</h2>
-                <p style="margin: 0; font-size: 16px;">Your AI Agent is ready</p>
-              </div>
-          `,
-				},
-				{
-					element: document.querySelector(".start-now-btn") as HTMLElement,
-					intro: `
-              <p style="margin: 0; font-size: 16px;">Click here to launch the workflow after setting everything up.</p>
-          `,
-				},
-			],
-		});
-
-		intro.start();
-	}, []);
-
-	const handleStart = () => {
-		// if (nodeStatusRef.current.qualified) {
-		//     navigate(`${pagePaths.aiAgent.addDeployment3(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
-		// } else toast.warning("Please complete all the Nodes.");
-		startIntro();
-	};
-
 	const loadChannels = async () => {
 		try {
 			const { items } = await integrationApp.integrations.find({ limit: 50 });
@@ -489,97 +404,6 @@ const AddAiAgentWorkFlow1Page = () => {
 	useEffect(() => {
 		loadChannels();
 	}, []);
-
-	useEffect(() => {
-		if (loading || hasRunIntro.current || isEdit) return;
-		hasRunIntro.current = true;
-
-		// Inject MUI-style overrides
-		const style = document.createElement("style");
-		style.innerHTML = `
-            .introjs-tooltip {
-                border-radius: 12px !important;
-                padding: 14px !important;
-                background-color: #f5f5f5 !important;
-                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1) !important;
-                color: #333 !important;
-                font-family: 'Roboto', 'Helvetica', 'Arial', sans-serif !important;
-            }
-
-            .introjs-tooltiptext {
-                padding: 0 !important;
-                text-align: center !important;
-            }
-
-            .introjs-progressbar {
-                display: none !important;
-            }
-
-            .introjs-helperLayer {
-                border-radius: 12px !important;
-            }
-
-            .introjs-tooltipbuttons {
-                justify-content: space-between !important;
-                padding-top: 16px !important;
-            }
-
-            .introjs-button {
-                border-radius: 8px !important;
-                padding: 6px 16px !important;
-                font-weight: 600 !important;
-                font-size: 14px !important;
-                text-transform: none !important;
-                text-shadow: 0px 0px 0px !important;
-            }
-
-            .introjs-button.introjs-nextbutton,
-            .introjs-button.introjs-donebutton {
-                background-color: var(--brand-600); !important;
-                color: white !important;
-            }
-
-            .introjs-button.introjs-prevbutton {
-                background-color: #e0e0e0 !important;
-                color: #333 !important;
-            }
-
-            .introjs-skipbutton {
-                position: absolute;
-                top: 0;
-                right: 0;
-                display: inline-block;
-                width: 30px;
-                height: 0px !important;
-                line-height: 12px !important;
-                color: #616161;
-                font-size: 22px;
-                cursor: pointer;
-                font-weight: 600;
-                text-align: center;
-                text-decoration: none;
-            }
-            
-            .introjs-progress {
-                box-sizing: content-box;
-                overflow: hidden;
-                height: 0px;
-                margin: 0px;
-                border-radius: 4px;
-                background-color: #e0e0e0;
-            }
-        `;
-		document.head.appendChild(style);
-
-		const timeout = setTimeout(() => {
-			startIntro();
-		}, 300);
-
-		return () => {
-			clearTimeout(timeout);
-			document.head.removeChild(style);
-		};
-	}, [loading, isEdit, startIntro]);
 
 	useEffect(() => {
 		if (!allAgentNodes?.length) return;
@@ -700,7 +524,6 @@ const AddAiAgentWorkFlow1Page = () => {
 					{/* Absolute positioned top-right button + error */}
 					<div className="absolute top-3 right-3 sm:top-4 sm:right-4 md:top-8 md:right-8 z-10 flex flex-col items-end space-y-2">
 						<button
-							onClick={handleStart}
 							type="button"
 							className="start-now-btn py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
 						>
