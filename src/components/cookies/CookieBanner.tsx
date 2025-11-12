@@ -46,7 +46,7 @@ export const CookieBanner: React.FC = () => {
 							<div className="flex flex-wrap gap-3 lg:ml-6 md:flex-shrink-0 justify-end">
 								<button
 									onClick={openPreferences}
-									className="inline-flex items-center justify-center px-4 py-1 min-h-9 bg-white/10 hover:bg-[var(--brand-500)] text-white rounded-[8px] text-[13px] font-medium transition cursor-pointer outline-none whitespace-nowrap flex-1 sm:flex-0"
+									className="inline-flex items-center justify-center px-4 py-1 min-h-9 text-gray-700 bg-gray-200/80 dark:bg-white/10 hover:bg-[var(--brand-500)] dark:text-white hover:text-white rounded-[8px] text-[13px] font-medium transition cursor-pointer outline-none whitespace-nowrap flex-1 sm:flex-0"
 								>
 									Manage Preferences
 								</button>
