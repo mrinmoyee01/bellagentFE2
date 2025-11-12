@@ -1,7 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { applyNodeChanges, ReactFlowProvider } from "@xyflow/react";
-import type { Node } from "@xyflow/react";
 
 import "@xyflow/react/dist/style.css";
 import "intro.js/introjs.css";
@@ -19,7 +17,6 @@ import { AutomateCrmDialog } from "@/pages/dashboard/Subscriber/AiAgents/compone
 import { QualifiedDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/QualifiedDialog.tsx";
 import ConfigureAnalyzerDialog from "@/pages/dashboard/Subscriber/AiAgents/components/ConfigureAnalyzerDialog.tsx";
 import { AutomateRecordDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateRecordDialog.tsx";
-import { DagEngineCore } from "@/pages/dashboard/Subscriber/AiAgents/components/DagEngineCore.tsx";
 import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 // import { useGetConnectorChannelsQuery } from '@/store/api/connectorChannelApi';
@@ -36,6 +33,10 @@ import { useEvaluateLeadMutation } from "@/store/api/aiApisViaBackend";
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
 
+import { SimpleDagCanvas, type SimpleFlowNode, type SimpleEdge } from "./components/SimpleDagCanvas";
+import { SimpleDropdownNode } from "./components/SimpleDropdownNode";
+import { SimpleTextNode } from "./components/SimpleTextNode";
+
 const template1ChannelKeys = [
 	"whatsapp",
 	"facebook-messenger",
@@ -44,29 +45,6 @@ const template1ChannelKeys = [
 	"gmail",
 	"website_chatbot",
 ];
-
-// const ALL_MODAL_TYPES = {
-//     USE_CASE: "USE_CASE",
-//     PASTE_LINK: "PASTE_LINK",
-//     MANNUAL_ENTRY: "MANNUAL_ENTRY",
-//     UPLOAD_GOOGLE_SHEET: "UPLOAD_GOOGLE_SHEET",
-//     CONNECT_CRM: "CONNECT_CRM",
-
-//     PREVIEW_LEADS: "PREVIEW_LEADS",
-//     CANDIDATE_PROFILE_FIELDS: "CANDIDATE_PROFILE_FIELDS",
-//     COMPANY_PROFILE_FIELDS: "COMPANY_PROFILE_FIELDS",
-
-//     COMPANY_LIST_TABLE_WITH_DETAILS: "COMPANY_LIST_TABLE_WITH_DETAILS",
-//     GENERATE_PROMPT: "GENERATE_PROMPT",
-//     SCORING_WITH_AI: "SCORING_WITH_AI",
-
-//     SYNC_CRM: "SYNC_CRM",
-//     MAP_WITH_CRM: "MAP_WITH_CRM",
-
-//     PROGRESS_LOADER: "PROGRESS_LOADER",
-// } as const;
-
-// export type ModalTypes = (typeof ALL_MODAL_TYPES)[keyof typeof ALL_MODAL_TYPES];
 
 const selectionType = "Person Profile";
 // const selectionType = "Business Profile";
@@ -124,127 +102,6 @@ const AddAiAgentWorkFlow1Page = () => {
 
 	const [, setLoading] = useState<boolean>(true);
 	const [channelOptions, setChannelOptions] = useState<any[]>([]);
-	const [nodes, setNodes] = useState<Node[]>([
-		{
-			id: "1",
-			type: "dropdownNode",
-			position: { x: 0, y: 200 },
-			data: {
-				label: "Select Channel",
-				channelOptions: channelOptions,
-				status: NODE_STATUS.PENDING,
-				onChange: async (value: string) => {
-					setSelectedChannel(value);
-					const selected = channelOptions.find((item) => item.value === value);
-					if (value === "website_chatbot") {
-						// For custom channel, persist "select_channel" node immediately
-						try {
-							const nodePayload = {
-								templateId,
-								agentId: id!,
-								nodeOrder: 1,
-								isActive: true,
-								nodeCatalogKey: "select_channel",
-								config: {
-									nodeData: {
-										completedModal: ["inputChannel"],
-										completedNodeId: 1,
-										selectedChannel: "website_chatbot",
-									},
-								},
-							};
-
-							const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "select_channel");
-							if (existing) {
-								await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-							} else {
-								await createAgentNode(nodePayload).unwrap();
-							}
-
-							await getAllNodes().unwrap();
-							handleDialogSubmit("inputChannel");
-						} catch (err) {
-							console.error("❌ Failed to create/update select_channel node for website_chatbot:", err);
-						}
-					} else {
-						// For integration-app channels, keep previous behavior
-						if (selected?.onClick) selected.onClick();
-					}
-
-					setNodes((prev) =>
-						prev.map((node) => (node.id === "1" ? { ...node, data: { ...node.data, value } } : node))
-					);
-				},
-			},
-			className: "select-channel-node",
-		},
-		{
-			id: "2",
-			type: "textNode",
-			position: { x: 280, y: 200 },
-			data: {
-				label: "Analyzer Config",
-				text: "",
-				status: NODE_STATUS.PENDING,
-				onThreeDots: () => {
-					if (nodeStatusRef.current.inputChannel) setDialogStates((d) => ({ ...d, configure: true }));
-					else toast.warning("Please complete the previous step before proceeding.");
-				},
-			},
-			className: "configure-your-ai-analyzer",
-		},
-		{
-			id: "3",
-			type: "textNode",
-			position: { x: 560, y: 200 },
-			data: {
-				label: "CRM Automation",
-				status: NODE_STATUS.PENDING,
-				text: "",
-				onThreeDots: () => {
-					if (nodeStatusRef.current.configure) setDialogStates((d) => ({ ...d, crm: true }));
-					else toast.warning("Please complete the previous step before proceeding.");
-				},
-			},
-			className: "automate-crm-record",
-		},
-		{
-			id: "4",
-			type: "textNode",
-			position: { x: 840, y: 200 },
-			data: {
-				text: "",
-				status: NODE_STATUS.PENDING,
-				label: "Qualified Lead: Personalize Thank You Note",
-				onThreeDots: () => {
-					if (nodeStatusRef.current.mapCrmData) setDialogStates((d) => ({ ...d, qualified: true }));
-					else toast.warning("Please complete the previous step before proceeding.");
-				},
-			},
-			className: "qualified-lead-conversion",
-		},
-		{
-			id: "5",
-			type: "textNode",
-			position: { x: 1120, y: 200 },
-			data: {
-				text: "",
-				label: "Deployment",
-				onThreeDots: async () => {
-					if (nodeStatusRef.current.qualified) {
-						// Always go to Deployment-3 regardless of channel selection
-						const target = pagePaths.aiAgent.addDeployment3(id!);
-						navigate(target);
-					} else {
-						toast.warning("Please complete the previous step before proceeding.");
-					}
-				},
-			},
-			className: "deployment",
-		},
-	]);
-
-	const onNodesChange = useCallback((changes: any) => setNodes((nds) => applyNodeChanges(changes, nds)), []);
 
 	const waitForIntegrationIframeLoad = (): Promise<void> => {
 		return new Promise((resolve) => {
@@ -339,11 +196,6 @@ const AddAiAgentWorkFlow1Page = () => {
 		await waitForIntegrationIframeLoad();
 
 		setLoading(false);
-	};
-
-	const handleDialogSubmit = (key: keyof typeof nodeStatus) => {
-		setNodeStatus((prev) => ({ ...prev, [key]: true }));
-		setDialogStates((prev) => ({ ...prev, [key]: false }));
 	};
 
 	const loadChannels = async () => {
@@ -506,8 +358,161 @@ const AddAiAgentWorkFlow1Page = () => {
 		}
 	};
 
+	const [nodes, setNodes] = useState<SimpleFlowNode[]>([
+		{
+			id: "1",
+			type: "dropdown",
+			data: {
+				label: "Select Channel",
+				value: selectedChannel,
+				channelOptions,
+				status: NODE_STATUS.PENDING,
+				onChange: async (value: string) => {
+					setSelectedChannel(value);
+					const selected = channelOptions.find((item) => item.value === value);
+
+					if (value === "website_chatbot") {
+						// custom channel completed without external connect
+						setDialogStates((d) => ({ ...d, inputChannel: false }));
+						setNodeStatus((n) => ({ ...n, inputChannel: true }));
+						return;
+					}
+
+					if (selected?.onClick) {
+						await selected.onClick(); // launch Integration App connect
+					}
+				},
+			},
+		},
+		{
+			id: "2",
+			type: "text",
+			data: { label: "Configure AI Analyzer", status: NODE_STATUS.PENDING },
+		},
+		{
+			id: "3",
+			type: "text",
+			data: { label: "Sync CRM", status: NODE_STATUS.PENDING },
+		},
+		{
+			id: "4",
+			type: "text",
+			data: { label: "Qualified (Calendly)", status: NODE_STATUS.PENDING },
+		},
+		{
+			id: "5",
+			type: "text",
+			data: { label: "Deploy", status: NODE_STATUS.PENDING },
+		},
+	]);
+
+	const edges: SimpleEdge[] = useMemo(
+		() => [
+			{ id: "e1-2", source: "1", target: "2" },
+			{ id: "e2-3", source: "2", target: "3" },
+			{ id: "e3-4", source: "3", target: "4" },
+			{ id: "e4-5", source: "4", target: "5" },
+		],
+		[]
+	);
+
+	// ---------- Helpers ----------
+	const handleDialogSubmit = (key: keyof typeof nodeStatus) => {
+		setNodeStatus((prev) => ({ ...prev, [key]: true }));
+		setDialogStates((prev) => ({ ...prev, [key]: false }));
+	};
+
+	// ---------- Effects ----------
+	useEffect(() => {
+		if (!isEdit || !selectedChannel || channelOptions.length === 0) return;
+		if (channelOptions.length === 1 && channelOptions[0].value === selectedChannel) return;
+
+		const filtered = channelOptions.filter((o) => o.value === selectedChannel);
+		setChannelOptions(filtered);
+
+		// inject selected into our local node data
+		setNodes((ns) => ns.map((n) => (n.id === "1" ? { ...n, data: { ...n.data, value: selectedChannel } } : n)));
+	}, [isEdit, selectedChannel, channelOptions]);
+
+	useEffect(() => {
+		nodeStatusRef.current = nodeStatus;
+	}, [nodeStatus]);
+
+	useEffect(() => {
+		selectedChannelRef.current = selectedChannel;
+	}, [selectedChannel]);
+
+	useEffect(() => {
+		loadChannels();
+	}, []);
+
+	// reflect status into nodes' data badge
+	useEffect(() => {
+		setNodes((ns) =>
+			ns.map((n) => {
+				if (n.id === "1") {
+					return {
+						...n,
+						data: {
+							...n.data,
+							channelOptions,
+							value: selectedChannel,
+							status: nodeStatus.inputChannel ? NODE_STATUS.COMPLETED : NODE_STATUS.PENDING,
+						},
+					};
+				}
+				if (n.id === "2")
+					return {
+						...n,
+						data: { ...n.data, status: nodeStatus.configure ? NODE_STATUS.COMPLETED : NODE_STATUS.PENDING },
+					};
+				if (n.id === "3")
+					return {
+						...n,
+						data: { ...n.data, status: nodeStatus.crm ? NODE_STATUS.COMPLETED : NODE_STATUS.PENDING },
+					};
+				if (n.id === "4")
+					return {
+						...n,
+						data: { ...n.data, status: nodeStatus.qualified ? NODE_STATUS.COMPLETED : NODE_STATUS.PENDING },
+					};
+				if (n.id === "5")
+					return {
+						...n,
+						data: {
+							...n.data,
+							status: nodeStatus.deployment ? NODE_STATUS.COMPLETED : NODE_STATUS.PENDING,
+						},
+					};
+				return n;
+			})
+		);
+	}, [channelOptions, selectedChannel, nodeStatus]);
+
+	// ---------- Node Clicks -> open modals ----------
+	const openModalForNode = (node: SimpleFlowNode) => {
+		switch (node.id) {
+			case "2":
+				setDialogStates((d) => ({ ...d, configure: true }));
+				break;
+			case "3":
+				setDialogStates((d) => ({ ...d, crm: true }));
+				break;
+			case "4":
+				setDialogStates((d) => ({ ...d, qualified: true }));
+				break;
+			case "5":
+				// deploy click (navigate or open deployment modal if you have one)
+				setDialogStates((d) => ({ ...d, deployment: true }));
+				break;
+			default:
+				// id "1" handled via dropdown inside the card
+				break;
+		}
+	};
+
 	return (
-		<ReactFlowProvider>
+		<>
 			<div className="flex items-center pb-5">
 				<h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4"> LeadLens </h2>
 				{/* <div className="ml-auto">
@@ -539,16 +544,23 @@ const AddAiAgentWorkFlow1Page = () => {
 					</div>
 					<div className="flex flex-col h-full justify-center flex-1 items-center relative z-1">
 						<div className="w-full relative">
-							<DagEngineCore
+							<SimpleDagCanvas
 								nodes={nodes}
-								setNodes={setNodes}
-								onNodesChange={onNodesChange}
-								channelOptions={channelOptions}
-								onNodeClick={(node) => {
-									if (node.data.onThreeDots) {
-										node.data.onThreeDots();
-									}
-								}}
+								edges={edges}
+								onNodeClick={openModalForNode}
+								renderNode={(n) =>
+									n.type === "dropdown" ? (
+										<SimpleDropdownNode
+											label={n.data.label}
+											value={n.data.value}
+											channelOptions={n.data.channelOptions}
+											onChange={n.data.onChange}
+											status={n.data.status}
+										/>
+									) : (
+										<SimpleTextNode label={n.data.label} status={n.data.status} />
+									)
+								}
 							/>
 						</div>
 					</div>
@@ -819,8 +831,8 @@ const AddAiAgentWorkFlow1Page = () => {
 					data={leadEvaluation.lead_data}
 				/>
 			)}
-			<WelcomeCanvasModal open={true} onClose={() => {}} />
-		</ReactFlowProvider>
+			{/* <WelcomeCanvasModal open={true} onClose={() => { }} /> */}
+		</>
 	);
 };
 
