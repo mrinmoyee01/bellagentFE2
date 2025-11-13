@@ -221,7 +221,7 @@ const AddAiAgentWorkFlow5Page = () => {
                   <source src="https://samplelib.com/lib/preview/mp4/sample-5s.mp4" type="video/mp4" />
                   Your browser does not support the video tag.
                 </video>
-              </div>
+              </div> 
             `,
 					},
 					{
