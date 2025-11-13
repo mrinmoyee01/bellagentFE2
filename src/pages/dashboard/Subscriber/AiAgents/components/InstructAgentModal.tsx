@@ -140,7 +140,9 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
 				},
 			}}
 		>
-			<DialogTitle className="!text-left">Instruct your AI Agent</DialogTitle>
+			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
+				Instruct your AI Agent <span className="step-text">Steps 1/2</span>
+			</DialogTitle>
 			<DialogContent className="flex flex-col">
 				<form
 					onSubmit={onFormSubmit}

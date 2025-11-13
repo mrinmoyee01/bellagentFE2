@@ -765,6 +765,9 @@ button:disabled {
 	}
 	.MuiDialogTitle-root {
 		@apply text-gray-900 dark:text-white text-[20px] md:text-[24px] leading-[26px] md:leading-[30px] font-semibold text-left px-4 md:px-6 py-4 md:py-6;
+		.step-text {
+			@apply text-gray-400 text-[16px] leading-[18px] font-normal;
+		}
 		&.with-close {
 			@apply !pr-12 relative text-left;
 			.MuiButtonBase-root {
