@@ -2,7 +2,7 @@ import { Dialog, DialogTitle, DialogContent, Tooltip, IconButton } from "@mui/ma
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useMemo, useState, type FC } from "react";
+import { useEffect, useMemo, useRef, useState, type FC } from "react";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
@@ -70,6 +70,9 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 		},
 	});
 
+	const fileInputRef = useRef<HTMLInputElement | null>(null);
+	const { ref: registerFileRef, ...fileRegisterRest } = register("file");
+
 	// Show current/previous file name when the modal opens or on edit/refresh
 	const existingFileName = useMemo(() => getUserFriendlyName(initialData?.link), [initialData?.link]);
 
@@ -128,6 +131,17 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 		reset({ prompt: initialData?.prompt ?? "" });
 	}, [initialData, reset]);
 
+	const clearFile = () => {
+		if (fileInputRef.current) {
+			fileInputRef.current.value = ""; // clear for re-browse
+		}
+
+		reset({
+			prompt: initialData?.prompt ?? "",
+			file: [] as unknown as FileList, // empty → Save auto disabled
+		});
+	};
+
 	return (
 		<Dialog
 			open={open}
@@ -166,14 +180,26 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 							Add documents, FAQs, or guides your agent can reference to answer questions accurately.
 						</label>
 						<label htmlFor="" className="upload-box">
-							<input
+							{/* <input
 								type="file"
 								// accept=".xls,.xlsx"
 								accept={supportedFileTypes.join(",")}
 								{...register("file")}
 								disabled={isSubmitting || uploading || isEdit}
 								className="upload-input"
+							/> */}
+							<input
+								type="file"
+								accept={supportedFileTypes.join(",")}
+								ref={(el) => {
+									registerFileRef(el);
+									fileInputRef.current = el;
+								}}
+								{...fileRegisterRest}
+								disabled={isSubmitting || uploading || isEdit}
+								className="upload-input"
 							/>
+
 							<div className="inner-box">
 								<span className="ico">
 									<img src="/images/icons/upload-file-icon.svg" alt="" className="w-6 h-auto" />
@@ -191,9 +217,11 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 								<span className="file-tl">Selected file:</span>
 								<div className="file-name">
 									{displayedFileName}
-									<button className="del">
-										<img src="/images/icons/delete-icon-3.svg" alt="" />
-									</button>
+									{!isEdit && (
+										<button className="del" type="button" onClick={clearFile}>
+											<img src="/images/icons/delete-icon-3.svg" alt="" />
+										</button>
+									)}
 								</div>{" "}
 							</div>
 						)}
