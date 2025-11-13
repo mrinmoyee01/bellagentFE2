@@ -486,6 +486,12 @@ const AddAiAgentWorkFlow5Page = () => {
 							/>
 						</div>
 					</div>
+					<div className="canvas-success">
+						Update sucessfully saved
+						<button className="icon-btn">
+							<img src="/images/icons/cross-icon-2.svg" alt="" />
+						</button>
+					</div>
 				</div>
 			)}
 
