@@ -765,9 +765,6 @@ button:disabled {
 	}
 	.MuiDialogTitle-root {
 		@apply text-gray-900 dark:text-white text-[20px] md:text-[24px] leading-[26px] md:leading-[30px] font-semibold text-left px-4 md:px-6 py-4 md:py-6;
-		.step-text {
-			@apply text-gray-400 text-[16px] leading-[18px] font-normal;
-		}
 		&.with-close {
 			@apply !pr-12 relative text-left;
 			.MuiButtonBase-root {
@@ -786,6 +783,9 @@ button:disabled {
 	.MuiDialogActions-root {
 		@apply px-4 md:px-6;
 	}
+}
+.step-text {
+	@apply text-gray-400 text-[16px] leading-[18px] font-normal;
 }
 .MuiMenu-root {
 	.MuiPaper-root {
@@ -1346,7 +1346,7 @@ button {
 }
 
 .canvas-modal-tl {
-	@apply text-gray-900 text-[23px] leading-[31px] font-semibold mt-0 mb-4;
+	@apply flex flex-wrap items-center gap-2 text-gray-900 dark:text-white text-[23px] leading-[31px] font-semibold mt-0 mb-4;
 }
 .canvas-modal {
 	@apply flex flex-wrap w-full h-full overflow-auto bg-black/25 dark:bg-[var(--brand-900)]/15 absolute top-0 left-0 z-[11] p-6;
@@ -1390,6 +1390,12 @@ button {
 					@apply mt-1.5;
 				}
 			}
+		}
+		h3 {
+			@apply text-[24px] leading-[30px] font-semibold;
+		}
+		h4 {
+			@apply text-[20px] leading-[26px] font-semibold;
 		}
 	}
 }
@@ -1476,4 +1482,7 @@ label.upload-box {
 }
 .new-user-circle {
 	@apply rounded-full border-[6px] border-white dark:border-gray-600 flex items-center justify-center text-[36px] leading-[44px] font-bold transition-all duration-200 shadow-[0px_14px_24px_0px_rgba(0,0,0,0.1)];
+}
+.n-border-box {
+	@apply flex flex-col items-center w-full px-4 py-8 lg:px-6 xl:px-8 border border-gray-200 dark:border-gray-600 shadow-[0px_1px_2px_-1px_rgba(10,13,18,0.1)] rounded-[16px] mt-6 text-center;
 }

@@ -436,6 +436,60 @@ const AddAiAgentWorkFlow5Page = () => {
 							</div>
 						</div>
 					</div>
+
+					<div className="canvas-modal !hidden">
+						<div className="canvas-modal-box text-gray-900">
+							<h2 className="canvas-modal-tl">
+								Set Your Agent's Response Style <span className="step-text">Steps 1/6</span>
+							</h2>
+							<span>
+								Choose how your AI agent should interact with leads, either respond freely in a natural,
+								conversational way or stick to specific questions you define.
+							</span>
+							<div className="n-border-box">
+								<h3>Let's Set Up Your Agent</h3>
+								<span className="mt-4">
+									Start with a quick guided setup, or jump straight to a specific style if you already
+									know your approach.
+								</span>
+								<button className="site-btn mt-4">Get Started</button>
+							</div>
+							<h3 className="w-full my-8 text-center">Or choose your specific style</h3>
+							<div className="flex flex-wrap -mx-2.5">
+								<div className="flex flex-col p-2.5 w-full sm:w-1/2 md:w-full lg:w-1/2">
+									<div className="n-border-box min-h-full">
+										<h4>Agentic</h4>
+										<span className="text-gray-600 dark:text-gray-300 text-[16px] leading-[22px] mt-4">
+											An adaptive, context-aware approach that lets your agent adjust naturally to
+											each lead.
+										</span>
+										<span className="inline-flex flex-wrap items-center text-gray-700 dark:text-gray-200 text-[12px] leading-[16px] font-medium bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-[16px] px-4 py-2 min-h-[42px] mt-3">
+											Ideal for exploratory or open-ended conversations
+										</span>
+										<div className="mt-auto">
+											<button className="site-btn border-btn gray v2 mt-2">Set as Agentic</button>
+										</div>
+									</div>
+								</div>
+								<div className="flex flex-col p-2.5 w-full sm:w-1/2 md:w-full lg:w-1/2">
+									<div className="n-border-box min-h-full">
+										<h4>Deterministic</h4>
+										<span className="text-gray-600 dark:text-gray-300 text-[16px] leading-[22px] mt-4">
+											A structured, rule-based approach for predictable conversations.
+										</span>
+										<span className="inline-flex flex-wrap items-center text-gray-700 dark:text-gray-200 text-[12px] leading-[16px] font-medium bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-[16px] px-4 py-2 min-h-[42px] mt-3">
+											Ideal for regulated or compliance-sensitive workflows
+										</span>
+										<div className="mt-auto">
+											<button className="site-btn border-btn gray v2 mt-2">
+												Set as Deterministic
+											</button>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
 					{/* MODAL END */}
 
 					<div className="absolute top-3 left-3 sm:top-4 sm:left-4 md:top-8 md:left-8 z-10 hidden sm:flex flex-col space-y-2">
