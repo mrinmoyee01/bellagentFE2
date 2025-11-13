@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { applyNodeChanges, ReactFlowProvider } from "@xyflow/react";
 import type { Node } from "@xyflow/react";
+import { Avatar } from "@mui/material";
 
 import ApiTesterModal from "./components/ApiTesterModal";
 
@@ -27,7 +28,6 @@ import {
 import { pagePaths } from "@/configs/pagePaths";
 import { envConfig } from "@/configs/env";
 import { useCheckDocumentStatusQuery } from "@/store/api/aiApisViaBackend";
-import { Avatar } from "@mui/material";
 
 const ALL_MODAL_TYPES = {
 	CREATE_KNOWLWDGE_BASE: "CREATE_KNOWLWDGE_BASE",

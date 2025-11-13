@@ -1,4 +1,4 @@
-import { Dialog, DialogTitle, DialogContent, Box, Slider } from "@mui/material";
+import { Dialog, DialogTitle, DialogContent, Slider } from "@mui/material";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";

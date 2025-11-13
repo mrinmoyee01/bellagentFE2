@@ -10,7 +10,7 @@ interface CustomProps extends CustomModalProps {
 }
 
 const DataProcessingLoaderModal: FC<CustomProps> = (props) => {
-	const { open, onClose, title, subTitle, progress } = props;
+	const { open, onClose, progress } = props;
 	return (
 		<Dialog
 			open={open}
