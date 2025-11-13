@@ -400,7 +400,7 @@ const AddAiAgentInitializationPage = () => {
 						<div className="flex flex-col items-center gap-2">
 							<span className="text-sm text-gray-700 dark:text-gray-100 mb-3">Preview of agent</span>
 							<div
-								className="w-[122px] h-[122px] rounded-full border-[6px] border-white dark:border-gray-600 flex items-center justify-center text-[36px] leading-[44px] font-bold transition-all duration-200 shadow-[0px_14px_24px_0px_rgba(0,0,0,0.1)]"
+								className="new-user-circle w-[122px] h-[122px]"
 								style={{
 									backgroundColor: selectedColor
 										? selectedColor

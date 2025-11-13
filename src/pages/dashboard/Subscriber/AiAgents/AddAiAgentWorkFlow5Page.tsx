@@ -27,6 +27,7 @@ import {
 import { pagePaths } from "@/configs/pagePaths";
 import { envConfig } from "@/configs/env";
 import { useCheckDocumentStatusQuery } from "@/store/api/aiApisViaBackend";
+import { Avatar } from "@mui/material";
 
 const ALL_MODAL_TYPES = {
 	CREATE_KNOWLWDGE_BASE: "CREATE_KNOWLWDGE_BASE",
@@ -331,35 +332,17 @@ const AddAiAgentWorkFlow5Page = () => {
 
 	return (
 		<ReactFlowProvider>
-			{/* <div className="flex items-center pb-5">
-				<h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">SupportFlow</h2>
-			</div> */}
-			<div className="agentCreate-steps mt-10">
-				<div className="step-btnset">
-					<span className="step-btn">
-						<img alt="" className="step-check" src="/images/icons/check-circle.svg" />
-						1. Template
-					</span>
-					<img alt="" className="step-arrow" src="/images/icons/arrow-right.svg" />
-				</div>
-				<div className="step-btnset">
-					<span className="step-btn">
-						<img alt="" className="step-check" src="/images/icons/check-circle.svg" />
-						2. Setup
-					</span>
-					<img alt="" className="step-arrow" src="/images/icons/arrow-right.svg" />
-				</div>
-				<div className="step-btnset">
-					<span className="step-btn active">3. Configure</span>
-					<img alt="" className="step-arrow" src="/images/icons/arrow-right.svg" />
-				</div>
-				<div className="step-btnset">
-					<span className="step-btn ">4. Review</span>
-					<img alt="" className="step-arrow" src="/images/icons/arrow-right.svg" />
-				</div>
-				<div className="step-btnset">
-					<span className="step-btn ">5. Launch</span>
-				</div>
+			{/* --- Stepper Navigation --- */}
+			<div className="agentCreate-steps">
+				{["1. Template", "2. Setup", "3. Configure", "4. Review", "5. Launch"].map((step, index) => (
+					<div key={index} className="step-btnset">
+						<span className={`step-btn ${index === 2 ? "active" : ""}`}>
+							{index < 2 && <img src="/images/icons/check-circle.svg" alt="" className="step-check" />}
+							{step}
+						</span>
+						{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
+					</div>
+				))}
 			</div>
 
 			{creatingAgentNode ? (
@@ -369,8 +352,8 @@ const AddAiAgentWorkFlow5Page = () => {
 			) : (
 				<div className="min-h-full w-full bg-[#F5F5F5] dark:bg-[#1e1e1e] relative">
 					{/* MODAL START */}
-					<div className="welcome-canvas-modal">
-						<div className="welcome-modal-box">
+					<div className="canvas-modal !hidden">
+						<div className="canvas-modal-box">
 							<div className="flex flex-wrap">
 								<div className="w-full lg:w-[49%] lg:pr-8">
 									<div className="welcome-modal-left">
@@ -455,14 +438,32 @@ const AddAiAgentWorkFlow5Page = () => {
 					</div>
 					{/* MODAL END */}
 
+					<div className="absolute top-3 left-3 sm:top-4 sm:left-4 md:top-8 md:left-8 z-10 hidden sm:flex flex-col space-y-2">
+						<span className="text-[12px] leading-[16px] text-gray-900 font-medium">
+							Currently customizing the automation for:
+						</span>
+						<div className="bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-500 rounded-[8px] p-4 flex items-center">
+							<Avatar
+								alt="WS"
+								src="/"
+								sx={{ width: 46, height: 46 }}
+								className="!bg-[#FEDF89] !text-[16px] font-bold !text-gray-900 border border-gray-200"
+							/>
+							<div className="flex flex-col w-[calc(100%-46px)] pl-4">
+								<span className="text-gray-900 dark:text-white text-[16px] leading-[18px] font-medium">
+									Website Support
+								</span>
+								<span className="text-gray-600 dark:text-gray-200 text-[12px] leading-[14px] mt-1.5">
+									Support Flow
+								</span>
+							</div>
+						</div>
+					</div>
 					{/* Absolute positioned top-right button + error */}
 					<div className="absolute top-3 right-3 sm:top-4 sm:right-4 md:top-8 md:right-8 z-10 flex flex-col items-end space-y-2">
-						<button
-							onClick={handleStart}
-							type="button"
-							className="start-now-btn py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-						>
-							Guide Me
+						<button onClick={handleStart} type="button" className="site-btn border-btn gray v2">
+							<img src="/images/icons/help-circle.svg" alt="" />
+							Canvas Guide
 						</button>
 						<AutoCloseModal
 							open={!!channelError}

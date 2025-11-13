@@ -135,7 +135,7 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 			PaperProps={{
 				sx: {
 					width: "100%",
-					maxWidth: "598px",
+					maxWidth: "1000px",
 					borderRadius: "10px",
 				},
 			}}
@@ -162,38 +162,40 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 			<DialogContent>
 				<form onSubmit={onFormSubmit} noValidate>
 					<div className="mb-4">
-						<label
-							htmlFor=""
-							className="flex justify-center items-center min-h-32 rounded-[10px] overflow-hidden cursor-pointer border-2 border-brand-600 border-dashed relative w-full transition duration-300"
-						>
+						<label className="field-label">
+							Add documents, FAQs, or guides your agent can reference to answer questions accurately.
+						</label>
+						<label htmlFor="" className="upload-box">
 							<input
 								type="file"
 								// accept=".xls,.xlsx"
 								accept={supportedFileTypes.join(",")}
 								{...register("file")}
 								disabled={isSubmitting || uploading || isEdit}
-								className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+								className="upload-input"
 							/>
-							<div className="flex flex-col items-center">
-								<span className="inline-flex justify-center items-center w-11.5 h-11.5 flex items-center justify-center pointer-events-none bg-brand-600 rounded-full">
+							<div className="inner-box">
+								<span className="ico">
 									<img src="/images/icons/upload-file-icon.svg" alt="" className="w-6 h-auto" />
 								</span>
-								<span className="text-sm text-gray-600 dark:text-gray-200 font-semibold mt-3">
-									Upload Document
-								</span>
-								<span className="text-[9px] text-gray-500 dark:text-gray-200 font-normal mt-1">
-									(Maximum up to 5MB)
-								</span>
+								<span className="tl">Upload Document</span>
+								<span className="txt-msg">Drag or upload files (max 5 MB)</span>
 							</div>
 						</label>
 						{errors?.file && typeof errors.file.message === "string" && (
 							<p className="text-red-500 text-sm mt-1">{errors?.file?.message}</p>
 						)}
 						{displayedFileName && (
-							<p className="text-gray-700 dark:text-gray-200 text-xs mt-1.5">
+							<div className="selected-file-list">
 								{" "}
-								Selected file: <strong>{displayedFileName}</strong>{" "}
-							</p>
+								<span className="file-tl">Selected file:</span>
+								<div className="file-name">
+									{displayedFileName}
+									<button className="del">
+										<img src="/images/icons/delete-icon-3.svg" alt="" />
+									</button>
+								</div>{" "}
+							</div>
 						)}
 					</div>
 
@@ -209,26 +211,18 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
                         ></textarea>
                         {errors.prompt && <p className="text-red-500 text-sm mt-1">{errors.prompt.message}</p>}
                     </div> */}
-					<div className="flex gap-4 items-center">
-						<div className="w-1/2">
-							<button
-								type="button"
-								className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer"
-								onClick={onClose}
-								disabled={isSubmitting || uploading}
-							>
-								Cancel
-							</button>
-						</div>
-						<div className="w-1/2">
-							<button
-								type="submit"
-								className="w-full max-w-73 py-2 px-4 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] font-medium transition duration-300 cursor-pointer outline-none"
-								disabled={isSubmitting || uploading || isEdit}
-							>
-								{uploading ? "Processing…" : "Next"}
-							</button>
-						</div>
+					<div className="flex gap-4 items-center justify-end">
+						<button
+							type="button"
+							className="site-btn border-btn gray v2 md danger"
+							onClick={onClose}
+							disabled={isSubmitting || uploading}
+						>
+							Cancel
+						</button>
+						<button type="submit" className="site-btn md" disabled={isSubmitting || uploading || isEdit}>
+							{uploading ? "Processing…" : "Save"}
+						</button>
 					</div>
 				</form>
 			</DialogContent>
