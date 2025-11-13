@@ -28,12 +28,12 @@ const badge = (status?: string) => {
 export const SimpleTextNode: React.FC<SimpleTextNodeProps> = ({ label, subLabel, status }) => {
 	return (
 		<div className="px-4 py-3 bg-[var(--background)] text-gray-900 dark:text-white rounded-lg border border-gray-300 dark:border-gray-600 min-w-[220px] shadow-sm">
-			<div className="flex items-start justify-between gap-3">
+			<div>
 				<div>
 					<p className="text-sm font-semibold">{label}</p>
 					{!!subLabel && <p className="text-xs opacity-80">{subLabel}</p>}
 				</div>
-				{badge(status)}
+				<div className="mt-10">{badge(status)}</div>
 			</div>
 		</div>
 	);

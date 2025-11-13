@@ -106,48 +106,28 @@ const AddAiAgentWorkFlow1Page = () => {
 	const [nodes, setNodes] = useState<SimpleFlowNode[]>([
 		{
 			id: "1",
-			type: "dropdown",
-			data: {
-				label: "Select Channel",
-				value: selectedChannel,
-				channelOptions,
-				status: NODE_STATUS.PENDING,
-				onChange: async (value: string) => {
-					setSelectedChannel(value);
-					const selected = channelOptions.find((item) => item.value === value);
-
-					if (value === "website_chatbot") {
-						// custom channel completed without external connect
-						setDialogStates((d) => ({ ...d, inputChannel: false }));
-						setNodeStatus((n) => ({ ...n, inputChannel: true }));
-						return;
-					}
-
-					if (selected?.onClick) {
-						await selected.onClick(); // launch Integration App connect
-					}
-				},
-			},
+			type: "text",
+			data: { label: "Instruct Ai agent", status: NODE_STATUS.PENDING },
 		},
 		{
 			id: "2",
 			type: "text",
-			data: { label: "Configure AI Analyzer", status: NODE_STATUS.PENDING },
+			data: { label: "Connect Database", status: NODE_STATUS.PENDING },
 		},
 		{
 			id: "3",
 			type: "text",
-			data: { label: "Sync CRM", status: NODE_STATUS.PENDING },
+			data: { label: "Customize Chat", status: NODE_STATUS.PENDING },
 		},
 		{
 			id: "4",
 			type: "text",
-			data: { label: "Qualified (Calendly)", status: NODE_STATUS.PENDING },
+			data: { label: "Preview & Test", status: NODE_STATUS.PENDING },
 		},
 		{
 			id: "5",
 			type: "text",
-			data: { label: "Deploy", status: NODE_STATUS.PENDING },
+			data: { label: "Launch", status: NODE_STATUS.PENDING },
 		},
 	]);
 

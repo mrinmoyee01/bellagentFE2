@@ -131,7 +131,7 @@ export const SimpleDagCanvas: React.FC<SimpleDagCanvasProps> = ({
 
 			{/* nodes */}
 			<div
-				className="flex gap-6 md:gap-10 items-center justify-center"
+				className="flex gap-6 md:gap-10 items-center justify-center mt-30"
 				style={{ position: "relative", padding: "40px 20px" }}
 			>
 				{nodes.map((n) => (
