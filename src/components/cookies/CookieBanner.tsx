@@ -2,7 +2,6 @@ import React from "react";
 import { Slide, IconButton } from "@mui/material";
 import { Close as CloseIcon } from "@mui/icons-material";
 
-import { ReactButton } from "@/components/ui/ReactButton";
 import { useCookieConsent } from "@/contexts/CookieConsentContext";
 
 export const CookieBanner: React.FC = () => {

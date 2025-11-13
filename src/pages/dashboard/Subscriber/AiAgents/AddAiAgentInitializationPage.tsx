@@ -3,7 +3,6 @@ import { useNavigate, useParams } from "react-router-dom";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { toast } from "react-toastify";
 
 import { CustomInput } from "@/components";
 import {
@@ -142,7 +141,9 @@ const AddAiAgentInitializationPage = () => {
 				const isChanged = JSON.stringify(originalData) !== JSON.stringify(currentData);
 
 				if (!isChanged) {
-					toast.error("You haven’t made any changes. Please modify something before updating.");
+					// toast.error("You haven’t made any changes. Please modify something before updating.");
+					const templateName = templateData?.name || "";
+					navigateToWorkflow(id, templateName, templateId, true);
 					return;
 				}
 			}
