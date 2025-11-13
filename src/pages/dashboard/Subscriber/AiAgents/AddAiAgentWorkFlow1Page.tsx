@@ -38,6 +38,7 @@ import { SimpleDropdownNode } from "./components/SimpleDropdownNode";
 import { SimpleTextNode } from "./components/SimpleTextNode";
 import AgentStyleModal from "@/components/AgentStyleModal";
 import InstructAgentForAgenticConversation from "@/components/InstructAgentForAgenticConversation";
+import LeadSetupModal from "@/components/LeadSetupModal";
 
 const template1ChannelKeys = [
 	"whatsapp",
@@ -845,6 +846,8 @@ const AddAiAgentWorkFlow1Page = () => {
 				open={dialogStates?.instructAgentForAgenticConversation}
 				onClose={() => setDialogStates((d) => ({ ...d, instructAgentForAgenticConversation: false }))}
 			/>
+
+			{/* <LeadSetupModal open={true} onClose={() => { }} /> */}
 		</>
 	);
 };
