@@ -103,6 +103,64 @@ const AddAiAgentWorkFlow1Page = () => {
 	const [, setLoading] = useState<boolean>(true);
 	const [channelOptions, setChannelOptions] = useState<any[]>([]);
 
+	const [nodes, setNodes] = useState<SimpleFlowNode[]>([
+		{
+			id: "1",
+			type: "dropdown",
+			data: {
+				label: "Select Channel",
+				value: selectedChannel,
+				channelOptions,
+				status: NODE_STATUS.PENDING,
+				onChange: async (value: string) => {
+					setSelectedChannel(value);
+					const selected = channelOptions.find((item) => item.value === value);
+
+					if (value === "website_chatbot") {
+						// custom channel completed without external connect
+						setDialogStates((d) => ({ ...d, inputChannel: false }));
+						setNodeStatus((n) => ({ ...n, inputChannel: true }));
+						return;
+					}
+
+					if (selected?.onClick) {
+						await selected.onClick(); // launch Integration App connect
+					}
+				},
+			},
+		},
+		{
+			id: "2",
+			type: "text",
+			data: { label: "Configure AI Analyzer", status: NODE_STATUS.PENDING },
+		},
+		{
+			id: "3",
+			type: "text",
+			data: { label: "Sync CRM", status: NODE_STATUS.PENDING },
+		},
+		{
+			id: "4",
+			type: "text",
+			data: { label: "Qualified (Calendly)", status: NODE_STATUS.PENDING },
+		},
+		{
+			id: "5",
+			type: "text",
+			data: { label: "Deploy", status: NODE_STATUS.PENDING },
+		},
+	]);
+
+	const edges: SimpleEdge[] = useMemo(
+		() => [
+			{ id: "e1-2", source: "1", target: "2" },
+			{ id: "e2-3", source: "2", target: "3" },
+			{ id: "e3-4", source: "3", target: "4" },
+			{ id: "e4-5", source: "4", target: "5" },
+		],
+		[]
+	);
+
 	const waitForIntegrationIframeLoad = (): Promise<void> => {
 		return new Promise((resolve) => {
 			const checkIframe = () => {
@@ -357,64 +415,6 @@ const AddAiAgentWorkFlow1Page = () => {
 			console.error("❌ Failed to persist pending state for all nodes:", err);
 		}
 	};
-
-	const [nodes, setNodes] = useState<SimpleFlowNode[]>([
-		{
-			id: "1",
-			type: "dropdown",
-			data: {
-				label: "Select Channel",
-				value: selectedChannel,
-				channelOptions,
-				status: NODE_STATUS.PENDING,
-				onChange: async (value: string) => {
-					setSelectedChannel(value);
-					const selected = channelOptions.find((item) => item.value === value);
-
-					if (value === "website_chatbot") {
-						// custom channel completed without external connect
-						setDialogStates((d) => ({ ...d, inputChannel: false }));
-						setNodeStatus((n) => ({ ...n, inputChannel: true }));
-						return;
-					}
-
-					if (selected?.onClick) {
-						await selected.onClick(); // launch Integration App connect
-					}
-				},
-			},
-		},
-		{
-			id: "2",
-			type: "text",
-			data: { label: "Configure AI Analyzer", status: NODE_STATUS.PENDING },
-		},
-		{
-			id: "3",
-			type: "text",
-			data: { label: "Sync CRM", status: NODE_STATUS.PENDING },
-		},
-		{
-			id: "4",
-			type: "text",
-			data: { label: "Qualified (Calendly)", status: NODE_STATUS.PENDING },
-		},
-		{
-			id: "5",
-			type: "text",
-			data: { label: "Deploy", status: NODE_STATUS.PENDING },
-		},
-	]);
-
-	const edges: SimpleEdge[] = useMemo(
-		() => [
-			{ id: "e1-2", source: "1", target: "2" },
-			{ id: "e2-3", source: "2", target: "3" },
-			{ id: "e3-4", source: "3", target: "4" },
-			{ id: "e4-5", source: "4", target: "5" },
-		],
-		[]
-	);
 
 	// ---------- Helpers ----------
 	const handleDialogSubmit = (key: keyof typeof nodeStatus) => {
