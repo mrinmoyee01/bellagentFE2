@@ -92,7 +92,7 @@ const AddAiAgentDeploymentPage3 = () => {
 							</div>
 						))}
 					</div>
-					<div className="agent-create-form flex flex-col items-center text-gray-900 text-center">
+					<div className="agent-create-form flex flex-col items-center text-gray-900 dark:text-white text-center">
 						<h2 className="text-[24px] leading-[30px] text-center mb-6">
 							Your automation is ready to launch
 						</h2>
@@ -109,7 +109,7 @@ const AddAiAgentDeploymentPage3 = () => {
 							</button>
 						</h2>
 						<h3 className="text-[20px] leading-[26px] mt-4">Support Flow</h3>
-						<span className="text-gray-600 text-[16px] leading-[24px] mt-4">
+						<span className="text-gray-600 dark:text-gray-300 text-[16px] leading-[24px] mt-4">
 							With Support Flow, your new agent will automatically reply to incoming support queries and
 							escalating requests you deem worthy of escalation.
 						</span>
@@ -138,7 +138,7 @@ const AddAiAgentDeploymentPage3 = () => {
 								onClick={handleCreate}
 								disabled={isPublishing}
 							>
-								{isPublished ? "Continue" : "Publish Agent"}
+								{isPublished ? "Launch Website Support" : "Publish Agent"}
 							</button>
 						</div>
 						{/* <div className="flex justify-center">
