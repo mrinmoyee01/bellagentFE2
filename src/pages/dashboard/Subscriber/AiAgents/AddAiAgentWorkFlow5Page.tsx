@@ -331,15 +331,130 @@ const AddAiAgentWorkFlow5Page = () => {
 
 	return (
 		<ReactFlowProvider>
-			<div className="flex items-center pb-5">
+			{/* <div className="flex items-center pb-5">
 				<h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">SupportFlow</h2>
+			</div> */}
+			<div className="agentCreate-steps mt-10">
+				<div className="step-btnset">
+					<span className="step-btn">
+						<img alt="" className="step-check" src="/images/icons/check-circle.svg" />
+						1. Template
+					</span>
+					<img alt="" className="step-arrow" src="/images/icons/arrow-right.svg" />
+				</div>
+				<div className="step-btnset">
+					<span className="step-btn">
+						<img alt="" className="step-check" src="/images/icons/check-circle.svg" />
+						2. Setup
+					</span>
+					<img alt="" className="step-arrow" src="/images/icons/arrow-right.svg" />
+				</div>
+				<div className="step-btnset">
+					<span className="step-btn active">3. Configure</span>
+					<img alt="" className="step-arrow" src="/images/icons/arrow-right.svg" />
+				</div>
+				<div className="step-btnset">
+					<span className="step-btn ">4. Review</span>
+					<img alt="" className="step-arrow" src="/images/icons/arrow-right.svg" />
+				</div>
+				<div className="step-btnset">
+					<span className="step-btn ">5. Launch</span>
+				</div>
 			</div>
+
 			{creatingAgentNode ? (
 				<div className="min-h-[400px] flex items-center justify-center">
 					<SectionLazyLoader />
 				</div>
 			) : (
 				<div className="min-h-full w-full bg-[#F5F5F5] dark:bg-[#1e1e1e] relative">
+					{/* MODAL START */}
+					<div className="welcome-canvas-modal">
+						<div className="welcome-modal-box">
+							<div className="flex flex-wrap">
+								<div className="w-full lg:w-[49%] lg:pr-8">
+									<div className="welcome-modal-left">
+										<h2>Welcome to Your Automation Canvas</h2>
+										<p>This is where you’ll configure your AI agent’s workflow.</p>
+										<p>Here’s how to get started:</p>
+										<ul className="list-disc pl-5">
+											<li>Click on any node to configure it.</li>
+											<li>Adjust settings as needed.</li>
+											<li>Preview your agent before going live.</li>
+											<li>Click “Canvas Guide” for a quick refresher.</li>
+										</ul>
+									</div>
+								</div>
+								<div className="w-full lg:w-[51%] pt-8 lg:pt-0">
+									<div className="welcome-modal-right">
+										<div className="flex flex-col relative z-1">
+											<div className="flex flex-wrap justify-end gap-4">
+												<span className="tl-guide">
+													See this screen anytime
+													<span className="arrow">
+														<img src="/images/icons/arrow-block.svg" alt="" />
+													</span>
+												</span>
+												<button className="site-btn border-btn gray v2">
+													<img src="/images/icons/help-circle.svg" alt="" />
+													Canvas Guide
+												</button>
+											</div>
+											<div className="instruct-box-row">
+												<div className="instruct-box-colm">
+													<div className="instruct-box">
+														<h2>Instruct AI Agent</h2>
+														<span className="sm-txt">Define how your agent responds.</span>
+														<button className="site-btn border-btn gray v2 mt-auto">
+															Configure
+														</button>
+													</div>
+													<div className="flex flex-wrap justify-center gap-4">
+														<span className="tl-guide">
+															<span className="arrow">
+																<img
+																	src="/images/icons/arrow-block.svg"
+																	alt=""
+																	className="transform -rotate-90"
+																/>
+															</span>
+															Configure node
+														</span>
+													</div>
+												</div>
+												<div className="instruct-box-colm">
+													<div className="instruct-box">
+														<h2>Preview &amp; Test</h2>
+														<span className="sm-txt">Try your setup before launch.</span>
+														<button className="site-btn border-btn gray v2 mt-auto">
+															Preview
+														</button>
+													</div>
+													<div className="flex flex-wrap justify-center gap-4">
+														<span className="tl-guide">
+															<span className="arrow">
+																<img
+																	src="/images/icons/arrow-block.svg"
+																	alt=""
+																	className="transform -rotate-90"
+																/>
+															</span>
+															Preview before launch
+														</span>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div className="mt-4">
+									<button className="site-btn border-btn gray v2">I’m ready to build</button>
+								</div>
+							</div>
+						</div>
+					</div>
+					{/* MODAL END */}
+
 					{/* Absolute positioned top-right button + error */}
 					<div className="absolute top-3 right-3 sm:top-4 sm:right-4 md:top-8 md:right-8 z-10 flex flex-col items-end space-y-2">
 						<button
