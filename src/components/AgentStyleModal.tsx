@@ -1,4 +1,4 @@
-// AgentResponseStyleModal.tsx
+// SetUpAiAgent.tsx
 import React from "react";
 import {
 	Dialog,
@@ -22,7 +22,7 @@ type AgentResponseStyleModalProps = {
 	onSetDeterministic: () => void;
 };
 
-const AgentResponseStyleModal: React.FC<AgentResponseStyleModalProps> = ({
+const SetUpAiAgent: React.FC<AgentResponseStyleModalProps> = ({
 	open,
 	onClose,
 	onGetStarted,
@@ -210,4 +210,4 @@ const AgentResponseStyleModal: React.FC<AgentResponseStyleModalProps> = ({
 	);
 };
 
-export default AgentResponseStyleModal;
+export default SetUpAiAgent;

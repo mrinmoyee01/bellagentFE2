@@ -37,6 +37,7 @@ import { SimpleDagCanvas, type SimpleFlowNode, type SimpleEdge } from "./compone
 import { SimpleDropdownNode } from "./components/SimpleDropdownNode";
 import { SimpleTextNode } from "./components/SimpleTextNode";
 import AgentStyleModal from "../../../../components/AgentStyleModal";
+import AgentSetupModal from "@/components/AgentSetupModal";
 
 const template1ChannelKeys = [
 	"whatsapp",
@@ -73,6 +74,8 @@ const AddAiAgentWorkFlow1Page = () => {
 	const [selectedChannel, setSelectedChannel] = useState<string>("");
 	const [channelError, setChannelError] = useState<string | null>(null);
 	const [dialogStates, setDialogStates] = useState({
+		instructAiAgent: false,
+		agentStyle: false,
 		inputChannel: false,
 		configure: false,
 		crm: false,
@@ -82,6 +85,8 @@ const AddAiAgentWorkFlow1Page = () => {
 		mapCrmData: false,
 	});
 	const [nodeStatus, setNodeStatus] = useState({
+		instructAiAgent: false,
+		agentStyle: false,
 		inputChannel: false,
 		configure: false,
 		crm: false,
@@ -473,6 +478,9 @@ const AddAiAgentWorkFlow1Page = () => {
 	// ---------- Node Clicks -> open modals ----------
 	const openModalForNode = (node: SimpleFlowNode) => {
 		switch (node.id) {
+			case "1":
+				setDialogStates((d) => ({ ...d, agentStyle: true }));
+				break;
 			case "2":
 				setDialogStates((d) => ({ ...d, configure: true }));
 				break;
@@ -814,11 +822,16 @@ const AddAiAgentWorkFlow1Page = () => {
 			)}
 			{/* <WelcomeCanvasModal open={true} onClose={() => { }} /> */}
 			<AgentStyleModal
-				open={agentStyleModalOpen}
-				onClose={() => setAgentStyleModalOpen(false)}
+				open={dialogStates?.agentStyle}
+				onClose={() => setDialogStates((d) => ({ ...d, agentStyle: false }))}
 				onGetStarted={() => console.log("Get Started")}
 				onSetAgentic={() => console.log("Agentic selected")}
 				onSetDeterministic={() => console.log("Deterministic selected")}
+			/>
+
+			<AgentSetupModal
+				open={dialogStates?.instructAiAgent}
+				onClose={() => setDialogStates((d) => ({ ...d, instructAiAgent: false }))}
 			/>
 		</>
 	);
