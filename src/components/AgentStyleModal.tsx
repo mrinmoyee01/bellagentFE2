@@ -1,8 +1,6 @@
-// SetUpAiAgent.tsx
 import React from "react";
 import {
 	Dialog,
-	DialogTitle,
 	DialogContent,
 	DialogActions,
 	Box,
@@ -32,12 +30,16 @@ const SetUpAiAgent: React.FC<AgentResponseStyleModalProps> = ({
 	const theme = useTheme();
 	const isSmDown = useMediaQuery(theme.breakpoints.down("sm"));
 
+	// Accessibility: link Dialog with the heading via aria-labelledby
+	const titleId = "setup-agent-title";
+
 	return (
 		<Dialog
 			open={open}
 			onClose={onClose}
 			maxWidth="md"
 			fullWidth
+			aria-labelledby={titleId}
 			PaperProps={{
 				sx: {
 					borderRadius: 3,
@@ -45,8 +47,9 @@ const SetUpAiAgent: React.FC<AgentResponseStyleModalProps> = ({
 				},
 			}}
 		>
-			{/* Header */}
-			<DialogTitle
+			{/* Header - use Box instead of DialogTitle to avoid typing mismatch */}
+			<Box
+				component="div"
 				sx={{
 					pb: 1,
 					display: "flex",
@@ -55,13 +58,16 @@ const SetUpAiAgent: React.FC<AgentResponseStyleModalProps> = ({
 					gap: 2,
 				}}
 			>
-				<Typography variant="h6" fontWeight={600}>
+				{/* primary heading (h6) */}
+				<Typography id={titleId} variant="h6" fontWeight={600}>
 					Set Your Agent’s Response Style
 				</Typography>
+
+				{/* step indicator */}
 				<Typography variant="body2" color="text.secondary">
 					Steps 1/6
 				</Typography>
-			</DialogTitle>
+			</Box>
 
 			<DialogContent sx={{ pt: 1 }}>
 				<Typography variant="body2" color="text.secondary" mb={3}>
