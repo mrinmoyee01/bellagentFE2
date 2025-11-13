@@ -36,6 +36,7 @@ import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
 import { SimpleDagCanvas, type SimpleFlowNode, type SimpleEdge } from "./components/SimpleDagCanvas";
 import { SimpleDropdownNode } from "./components/SimpleDropdownNode";
 import { SimpleTextNode } from "./components/SimpleTextNode";
+import AgentStyleModal from "../../../../components/AgentStyleModal";
 
 const template1ChannelKeys = [
 	"whatsapp",
@@ -88,7 +89,7 @@ const AddAiAgentWorkFlow1Page = () => {
 		deployment: false,
 		mapCrmData: false,
 	});
-
+	const [agentStyleModalOpen, setAgentStyleModalOpen] = useState<boolean>(false);
 	const nodeStatusRef = useRef(nodeStatus);
 	const selectedChannelRef = useRef(selectedChannel);
 
@@ -812,6 +813,13 @@ const AddAiAgentWorkFlow1Page = () => {
 				/>
 			)}
 			{/* <WelcomeCanvasModal open={true} onClose={() => { }} /> */}
+			<AgentStyleModal
+				open={agentStyleModalOpen}
+				onClose={() => setAgentStyleModalOpen(false)}
+				onGetStarted={() => console.log("Get Started")}
+				onSetAgentic={() => console.log("Agentic selected")}
+				onSetDeterministic={() => console.log("Deterministic selected")}
+			/>
 		</>
 	);
 };
