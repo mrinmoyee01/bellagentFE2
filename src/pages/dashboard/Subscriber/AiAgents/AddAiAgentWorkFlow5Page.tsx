@@ -27,6 +27,7 @@ import {
 import { pagePaths } from "@/configs/pagePaths";
 import { envConfig } from "@/configs/env";
 import { useCheckDocumentStatusQuery } from "@/store/api/aiApisViaBackend";
+import { Avatar } from "@mui/material";
 
 const ALL_MODAL_TYPES = {
 	CREATE_KNOWLWDGE_BASE: "CREATE_KNOWLWDGE_BASE",
@@ -331,23 +332,138 @@ const AddAiAgentWorkFlow5Page = () => {
 
 	return (
 		<ReactFlowProvider>
-			<div className="flex items-center pb-5">
-				<h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">SupportFlow</h2>
+			{/* --- Stepper Navigation --- */}
+			<div className="agentCreate-steps">
+				{["1. Template", "2. Setup", "3. Configure", "4. Review", "5. Launch"].map((step, index) => (
+					<div key={index} className="step-btnset">
+						<span className={`step-btn ${index === 2 ? "active" : ""}`}>
+							{index < 2 && <img src="/images/icons/check-circle.svg" alt="" className="step-check" />}
+							{step}
+						</span>
+						{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
+					</div>
+				))}
 			</div>
+
 			{creatingAgentNode ? (
 				<div className="min-h-[400px] flex items-center justify-center">
 					<SectionLazyLoader />
 				</div>
 			) : (
 				<div className="min-h-full w-full bg-[#F5F5F5] dark:bg-[#1e1e1e] relative">
+					{/* MODAL START */}
+					<div className="canvas-modal !hidden">
+						<div className="canvas-modal-box">
+							<div className="flex flex-wrap">
+								<div className="w-full lg:w-[49%] lg:pr-8">
+									<div className="welcome-modal-left">
+										<h2>Welcome to Your Automation Canvas</h2>
+										<p>This is where you’ll configure your AI agent’s workflow.</p>
+										<p>Here’s how to get started:</p>
+										<ul className="list-disc pl-5">
+											<li>Click on any node to configure it.</li>
+											<li>Adjust settings as needed.</li>
+											<li>Preview your agent before going live.</li>
+											<li>Click “Canvas Guide” for a quick refresher.</li>
+										</ul>
+									</div>
+								</div>
+								<div className="w-full lg:w-[51%] pt-8 lg:pt-0">
+									<div className="welcome-modal-right">
+										<div className="flex flex-col relative z-1">
+											<div className="flex flex-wrap justify-end gap-4">
+												<span className="tl-guide">
+													See this screen anytime
+													<span className="arrow">
+														<img src="/images/icons/arrow-block.svg" alt="" />
+													</span>
+												</span>
+												<button className="site-btn border-btn gray v2">
+													<img src="/images/icons/help-circle.svg" alt="" />
+													Canvas Guide
+												</button>
+											</div>
+											<div className="instruct-box-row">
+												<div className="instruct-box-colm">
+													<div className="instruct-box">
+														<h2>Instruct AI Agent</h2>
+														<span className="sm-txt">Define how your agent responds.</span>
+														<button className="site-btn border-btn gray v2 mt-auto">
+															Configure
+														</button>
+													</div>
+													<div className="flex flex-wrap justify-center gap-4">
+														<span className="tl-guide">
+															<span className="arrow">
+																<img
+																	src="/images/icons/arrow-block.svg"
+																	alt=""
+																	className="transform -rotate-90"
+																/>
+															</span>
+															Configure node
+														</span>
+													</div>
+												</div>
+												<div className="instruct-box-colm">
+													<div className="instruct-box">
+														<h2>Preview &amp; Test</h2>
+														<span className="sm-txt">Try your setup before launch.</span>
+														<button className="site-btn border-btn gray v2 mt-auto">
+															Preview
+														</button>
+													</div>
+													<div className="flex flex-wrap justify-center gap-4">
+														<span className="tl-guide">
+															<span className="arrow">
+																<img
+																	src="/images/icons/arrow-block.svg"
+																	alt=""
+																	className="transform -rotate-90"
+																/>
+															</span>
+															Preview before launch
+														</span>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div className="mt-4">
+									<button className="site-btn border-btn gray v2">I’m ready to build</button>
+								</div>
+							</div>
+						</div>
+					</div>
+					{/* MODAL END */}
+
+					<div className="absolute top-3 left-3 sm:top-4 sm:left-4 md:top-8 md:left-8 z-10 hidden sm:flex flex-col space-y-2">
+						<span className="text-[12px] leading-[16px] text-gray-900 font-medium">
+							Currently customizing the automation for:
+						</span>
+						<div className="bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-500 rounded-[8px] p-4 flex items-center">
+							<Avatar
+								alt="WS"
+								src="/"
+								sx={{ width: 46, height: 46 }}
+								className="!bg-[#FEDF89] !text-[16px] font-bold !text-gray-900 border border-gray-200"
+							/>
+							<div className="flex flex-col w-[calc(100%-46px)] pl-4">
+								<span className="text-gray-900 dark:text-white text-[16px] leading-[18px] font-medium">
+									Website Support
+								</span>
+								<span className="text-gray-600 dark:text-gray-200 text-[12px] leading-[14px] mt-1.5">
+									Support Flow
+								</span>
+							</div>
+						</div>
+					</div>
 					{/* Absolute positioned top-right button + error */}
 					<div className="absolute top-3 right-3 sm:top-4 sm:right-4 md:top-8 md:right-8 z-10 flex flex-col items-end space-y-2">
-						<button
-							onClick={handleStart}
-							type="button"
-							className="start-now-btn py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-						>
-							Guide Me
+						<button onClick={handleStart} type="button" className="site-btn border-btn gray v2">
+							<img src="/images/icons/help-circle.svg" alt="" />
+							Canvas Guide
 						</button>
 						<AutoCloseModal
 							open={!!channelError}

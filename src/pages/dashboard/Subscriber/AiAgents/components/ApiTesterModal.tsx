@@ -130,7 +130,17 @@ export default function ApiTesterModal({ open, onClose, initialRequest, onSubmit
 	}
 
 	return (
-		<Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
+		<Dialog
+			open={open}
+			onClose={onClose}
+			PaperProps={{
+				sx: {
+					width: "100%",
+					maxWidth: "1000px",
+					borderRadius: "10px",
+				},
+			}}
+		>
 			<DialogTitle>API Tester</DialogTitle>
 			<DialogContent className="!pt-1.5">
 				{/* Request */}
@@ -203,14 +213,16 @@ export default function ApiTesterModal({ open, onClose, initialRequest, onSubmit
 							</div>
 						</div>
 					</div>
+					<div className="flex gap-4 items-center justify-end">
+						<button type="button" className="site-btn border-btn gray v2 md danger" onClick={onClose}>
+							Cancel
+						</button>
+						<button type="button" className="site-btn md" onClick={handleSubmit} disabled={sending}>
+							Save &amp; Next
+						</button>
+					</div>
 				</div>
 			</DialogContent>
-			<DialogActions>
-				<Button onClick={onClose}>Close</Button>
-				<Button variant="contained" onClick={handleSubmit} disabled={sending}>
-					Save & Next
-				</Button>
-			</DialogActions>
 		</Dialog>
 	);
 }
