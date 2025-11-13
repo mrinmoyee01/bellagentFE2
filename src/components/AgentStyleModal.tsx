@@ -20,7 +20,7 @@ type AgentResponseStyleModalProps = {
 	onSetDeterministic: () => void;
 };
 
-const SetUpAiAgent: React.FC<AgentResponseStyleModalProps> = ({
+const AgentStyleModal: React.FC<AgentResponseStyleModalProps> = ({
 	open,
 	onClose,
 	onGetStarted,
@@ -216,4 +216,4 @@ const SetUpAiAgent: React.FC<AgentResponseStyleModalProps> = ({
 	);
 };
 
-export default SetUpAiAgent;
+export default AgentStyleModal;

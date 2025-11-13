@@ -36,8 +36,8 @@ import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
 import { SimpleDagCanvas, type SimpleFlowNode, type SimpleEdge } from "./components/SimpleDagCanvas";
 import { SimpleDropdownNode } from "./components/SimpleDropdownNode";
 import { SimpleTextNode } from "./components/SimpleTextNode";
-import AgentStyleModal from "../../../../components/AgentStyleModal";
-import AgentSetupModal from "@/components/AgentSetupModal";
+import AgentStyleModal from "@/components/AgentStyleModal";
+import InstructAgentForAgenticConversation from "@/components/InstructAgentForAgenticConversation";
 
 const template1ChannelKeys = [
 	"whatsapp",
@@ -74,7 +74,7 @@ const AddAiAgentWorkFlow1Page = () => {
 	const [selectedChannel, setSelectedChannel] = useState<string>("");
 	const [channelError, setChannelError] = useState<string | null>(null);
 	const [dialogStates, setDialogStates] = useState({
-		instructAiAgent: false,
+		instructAgentForAgenticConversation: false,
 		agentStyle: false,
 		inputChannel: false,
 		configure: false,
@@ -85,7 +85,7 @@ const AddAiAgentWorkFlow1Page = () => {
 		mapCrmData: false,
 	});
 	const [nodeStatus, setNodeStatus] = useState({
-		instructAiAgent: false,
+		instructAgentForAgenticConversation: false,
 		agentStyle: false,
 		inputChannel: false,
 		configure: false,
@@ -146,6 +146,18 @@ const AddAiAgentWorkFlow1Page = () => {
 		],
 		[]
 	);
+
+	function openOnly<T extends Record<string, boolean>>(
+		setter: React.Dispatch<React.SetStateAction<T>>,
+		key: keyof T
+	) {
+		setter((prev) =>
+			Object.keys(prev).reduce((acc, k) => {
+				(acc as any)[k] = k === (key as string);
+				return acc;
+			}, {} as T)
+		);
+	}
 
 	const waitForIntegrationIframeLoad = (): Promise<void> => {
 		return new Promise((resolve) => {
@@ -824,14 +836,14 @@ const AddAiAgentWorkFlow1Page = () => {
 			<AgentStyleModal
 				open={dialogStates?.agentStyle}
 				onClose={() => setDialogStates((d) => ({ ...d, agentStyle: false }))}
-				onGetStarted={() => console.log("Get Started")}
+				onGetStarted={() => openOnly(setDialogStates, "instructAgentForAgenticConversation")}
 				onSetAgentic={() => console.log("Agentic selected")}
 				onSetDeterministic={() => console.log("Deterministic selected")}
 			/>
 
-			<AgentSetupModal
-				open={dialogStates?.instructAiAgent}
-				onClose={() => setDialogStates((d) => ({ ...d, instructAiAgent: false }))}
+			<InstructAgentForAgenticConversation
+				open={dialogStates?.instructAgentForAgenticConversation}
+				onClose={() => setDialogStates((d) => ({ ...d, instructAgentForAgenticConversation: false }))}
 			/>
 		</>
 	);

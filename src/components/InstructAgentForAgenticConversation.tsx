@@ -20,7 +20,7 @@ import SendIcon from "@mui/icons-material/Send";
 import SaveIcon from "@mui/icons-material/Save";
 
 /**
- * AgentSetupModal
+ * InstructAgentForAgenticConversation
  *
  * A modal that mimics the "Instruct Agent for Agentic Conversations" UI.
  * - Uses MUI components and sx styling.
@@ -83,7 +83,7 @@ const sampleMessages: Message[] = [
 	},
 ];
 
-const AgentSetupModal: FC<AgentSetupModalProps> = ({ open, onClose }) => {
+const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, onClose }) => {
 	const [messages, setMessages] = useState<Message[]>(sampleMessages);
 	const [input, setInput] = useState("");
 
@@ -249,4 +249,4 @@ const AgentSetupModal: FC<AgentSetupModalProps> = ({ open, onClose }) => {
 	);
 };
 
-export default AgentSetupModal;
+export default InstructAgentForAgenticConversation;
