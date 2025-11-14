@@ -406,38 +406,6 @@ const DeterministicStep3: React.FC<QuestionsModalProps> = ({ open, onClose }) =>
 						</Button>
 					</Stack>
 				</Box>
-
-				{/* Floating "Start editing" button */}
-				<Box
-					sx={{
-						position: "fixed",
-						left: 24,
-						bottom: 24,
-						zIndex: (theme) => theme.zIndex.modal + 1,
-					}}
-				>
-					<Card
-						sx={{
-							bgcolor: "#111827",
-							color: "#f9fafb",
-							borderRadius: 999,
-							boxShadow: 4,
-						}}
-					>
-						<Stack direction="row" alignItems="center" spacing={1} px={2.5} py={1}>
-							<IconButton size="small" sx={{ color: "inherit" }}>
-								<PanToolAltOutlinedIcon fontSize="small" />
-							</IconButton>
-							<Divider orientation="vertical" flexItem sx={{ borderColor: "#374151" }} />
-							<Typography variant="body2" fontWeight={500}>
-								Start editing
-							</Typography>
-							<IconButton size="small" sx={{ color: "inherit" }}>
-								<CodeIcon fontSize="small" />
-							</IconButton>
-						</Stack>
-					</Card>
-				</Box>
 			</Box>
 		</Dialog>
 	);
