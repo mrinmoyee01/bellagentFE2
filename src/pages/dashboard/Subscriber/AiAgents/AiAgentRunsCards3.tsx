@@ -186,6 +186,7 @@ const AiAgentRunsCards3: React.FC = () => {
 										/>
 									</div> */}
 									<AgentAvatar
+										name={node.agent?.name}
 										profilePic={node.agent?.profilePic}
 										colorCode={node.agent?.colorCode}
 										size={40}
