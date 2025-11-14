@@ -1,45 +1,62 @@
 import React from "react";
-
 import { getTextColor, isValidHex, normalizeHex } from "@/utils/colorUtils";
 
 type Props = {
-	name?: string | null; // 🆕 added name prop
+	name?: string | null;
 	profilePic?: string | null;
 	colorCode?: string | null;
 	size?: number; // px
-	rounded?: boolean; // default true
+	rounded?: boolean;
 	className?: string;
-	title?: string;
 	alt?: string;
 };
 
 const DEFAULT_FALLBACK_SRC = "/assets/icons/fallback.webp";
 
-export const AgentAvatar: React.FC<Props> = ({
+/* ---------------------------------------------
+   Perfect Initials Generator 
+--------------------------------------------- */
+function getInitials(name?: string | null) {
+	if (!name) return "A";
+
+	const parts = name.trim().split(" ").filter(Boolean);
+
+	// Only one word → return first 2 letters
+	if (parts.length === 1) {
+		return parts[0].slice(0, 2).toUpperCase();
+	}
+
+	// Multiple words → first + last initials
+	const first = parts[0][0];
+	const last = parts[parts.length - 1][0];
+
+	return (first + last).toUpperCase();
+}
+
+/* ---------------------------------------------
+   Avatar Component
+--------------------------------------------- */
+const AgentAvatar: React.FC<Props> = ({
 	name,
 	profilePic,
 	colorCode,
 	size = 48,
 	rounded = true,
 	className = "",
-	// title,
 	alt,
 }) => {
+	const displayName = name?.trim() || "Agent";
+	const initials = getInitials(displayName);
+
 	const hasImage = Boolean(profilePic);
 	const hasColor = !hasImage && isValidHex(colorCode || "");
+
 	const side = `${size}px`;
-
-	// 🔤 derive initials from name
-	const displayName = name?.trim() || "Agent";
-	const initials =
-		displayName
-			.split(" ")
-			.map((w) => w.charAt(0).toUpperCase())
-			.join("")
-			.slice(0, 2) || "A1";
-
 	const ariaLabel = displayName;
 
+	/* ---------------------
+       1. If image exists
+	---------------------- */
 	if (hasImage) {
 		return (
 			<div
@@ -48,7 +65,7 @@ export const AgentAvatar: React.FC<Props> = ({
 				title={ariaLabel}
 			>
 				<img
-					src={profilePic as string}
+					src={profilePic!}
 					alt={alt || `${displayName} avatar`}
 					className="w-full h-full object-cover object-center"
 					loading="lazy"
@@ -58,10 +75,13 @@ export const AgentAvatar: React.FC<Props> = ({
 		);
 	}
 
-	// 🎨 If colorCode exists, show initials
+	/* ---------------------
+       2. Show Color Initials
+	---------------------- */
 	if (hasColor) {
 		const bg = normalizeHex(colorCode!);
 		const fg = getTextColor(bg);
+
 		return (
 			<div
 				className={`${rounded ? "rounded-full" : "rounded"} flex items-center justify-center font-semibold select-none ${className}`}
@@ -70,7 +90,7 @@ export const AgentAvatar: React.FC<Props> = ({
 					height: side,
 					backgroundColor: bg,
 					color: fg,
-					fontSize: Math.max(12, size / 2.5), // dynamic font scaling
+					fontSize: Math.max(12, size / 2.5),
 				}}
 				title={ariaLabel}
 				aria-label={`${displayName} avatar`}
@@ -80,6 +100,9 @@ export const AgentAvatar: React.FC<Props> = ({
 		);
 	}
 
+	/* ---------------------
+       3. Fallback avatar
+	---------------------- */
 	return (
 		<div
 			className={`${rounded ? "rounded-full" : "rounded"} overflow-hidden ${className}`}

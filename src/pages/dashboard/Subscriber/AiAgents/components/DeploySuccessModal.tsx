@@ -1,5 +1,6 @@
 import { Dialog, DialogContent } from "@mui/material";
 import type { FC } from "react";
+import { useNavigate } from "react-router-dom";
 
 interface DeploySuccessModalProps {
 	open: boolean;
@@ -8,6 +9,7 @@ interface DeploySuccessModalProps {
 }
 
 const DeploySuccessModal: FC<DeploySuccessModalProps> = ({ open, onClose, onSubmit }) => {
+	const navigate = useNavigate();
 	return (
 		<Dialog
 			open={open}
@@ -39,7 +41,10 @@ const DeploySuccessModal: FC<DeploySuccessModalProps> = ({ open, onClose, onSubm
 							<button className="site-btn md w-full sm:w-auto" onClick={onSubmit}>
 								View My Agents
 							</button>
-							<button className="site-btn border-btn md gray w-full sm:w-auto">
+							<button
+								className="site-btn border-btn md gray w-full sm:w-auto"
+								onClick={() => navigate("/dashboard/ai-agents/add")}
+							>
 								Create Another Agent
 							</button>
 						</div>
