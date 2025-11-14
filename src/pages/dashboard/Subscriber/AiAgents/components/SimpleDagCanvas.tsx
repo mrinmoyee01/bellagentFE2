@@ -91,8 +91,9 @@ export const SimpleDagCanvas: React.FC<SimpleDagCanvasProps> = ({
 	return (
 		<div
 			ref={containerRef}
-			className={className ?? ""}
-			style={{ position: "relative", width: "100%", minHeight: 340 }}
+			// className={className ?? ""}
+			className="flex flex-col relative w-full overflow-auto py-8 min-h-full flex-1"
+			// style={{ position: "relative", width: "100%", minHeight: 340 }}
 		>
 			{/* connectors */}
 			<svg
@@ -102,7 +103,7 @@ export const SimpleDagCanvas: React.FC<SimpleDagCanvasProps> = ({
 				viewBox={`0 0 ${containerRef.current?.clientWidth ?? 0} ${containerRef.current?.clientHeight ?? 0}`}
 				preserveAspectRatio="none"
 			>
-				<defs>
+				{/* <defs>
 					<marker
 						id="arrow"
 						markerWidth="10"
@@ -114,7 +115,7 @@ export const SimpleDagCanvas: React.FC<SimpleDagCanvasProps> = ({
 					>
 						<path d="M0,0 L0,6 L9,3 z" fill={themeColor} />
 					</marker>
-				</defs>
+				</defs> */}
 				{links.map((l) => (
 					<line
 						key={l.id}
@@ -122,24 +123,26 @@ export const SimpleDagCanvas: React.FC<SimpleDagCanvasProps> = ({
 						y1={l.y1}
 						x2={l.x2}
 						y2={l.y2}
-						stroke={themeColor}
+						// stroke={themeColor}
 						strokeWidth={2}
 						markerEnd="url(#arrow)"
+						className="stroke-[var(--brand-200)]"
 					/>
 				))}
 			</svg>
 
 			{/* nodes */}
 			<div
-				className="flex gap-6 md:gap-10 items-center justify-center mt-30"
-				style={{ position: "relative", padding: "40px 20px" }}
+				className="flex gap-6 md:gap-[38px] items-center justify-start mt-30"
+				// style={{ position: "relative", padding: "40px 20px" }}
 			>
 				{nodes.map((n) => (
 					<div
 						key={n.id}
 						ref={setNodeRef(n.id)}
 						onClick={() => onNodeClick?.(n)}
-						style={{ position: "relative" }}
+						// style={{ position: "relative" }}
+						className="relative flex-1"
 					>
 						{renderNode(n)}
 					</div>

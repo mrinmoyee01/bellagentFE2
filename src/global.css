@@ -1231,6 +1231,9 @@ button {
 .site-btn.md {
 	@apply min-h-11 text-[16px] leading-[20px];
 }
+.site-btn.sm {
+	@apply min-h-[34px] text-[12px] leading-[16px];
+}
 .site-btn.danger {
 	@apply bg-[var(--error-600)] hover:bg-[var(--error-700)] text-white;
 }
@@ -1398,6 +1401,10 @@ button {
 	h4 {
 		@apply text-[19px] md:text-[20px] leading-[24px] md:leading-[26px] font-semibold;
 	}
+}
+.canvas-area {
+	@apply flex flex-col min-h-full w-full relative flex-1 px-8  bg-[#F7F7F7] dark:bg-[#1e1e1e] 
+	before:w-full before:h-full before:absolute before:top-0 before:left-0 before:bg-[url('/images/canvas-bg.png')] before:bg-repeat before:bg-left-top before:opacity-40 dark:before:opacity-30;
 }
 .canvas-success {
 	@apply sticky bottom-0 z-11 flex flex-wrap items-center text-gray-700 text-[16px] leading-[22px] font-semibold bg-[var(--success-200)] border-b-1 border-b-[var(--success-300)] min-h-16 w-full pl-4 sm:pl-8 pr-11 sm:pr-15 py-2 relative;

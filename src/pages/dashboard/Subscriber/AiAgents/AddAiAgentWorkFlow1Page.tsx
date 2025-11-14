@@ -6,6 +6,7 @@ import "intro.js/introjs.css";
 import type { Integration } from "@integration-app/sdk";
 import { IntegrationAppClient } from "@integration-app/sdk";
 import { toast } from "react-toastify";
+import { Avatar } from "@mui/material";
 
 import MapCrmModal1 from "./components/MapCrmModal1";
 
@@ -554,14 +555,33 @@ const AddAiAgentWorkFlow1Page = () => {
 					<SectionLazyLoader />
 				</div>
 			) : (
-				<div className="min-h-full w-full bg-[#F5F5F5] dark:bg-[#1e1e1e] relative">
+				<div className="canvas-area">
+					<div className="absolute top-3 left-3 sm:top-4 sm:left-4 md:top-8 md:left-8 z-10 hidden sm:flex flex-col space-y-2">
+						<span className="text-[12px] leading-[16px] text-gray-900 font-medium">
+							Currently customizing the automation for:
+						</span>
+						<div className="bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-500 rounded-[8px] p-4 flex items-center">
+							<Avatar
+								alt="Linkedin Qualifier"
+								src="/"
+								sx={{ width: 46, height: 46 }}
+								className="!bg-[#7CD4FD] !text-[16px] font-bold !text-gray-900 border border-gray-200"
+							/>
+							<div className="flex flex-col w-[calc(100%-46px)] pl-4">
+								<span className="text-gray-900 dark:text-white text-[16px] leading-[18px] font-medium">
+									Linkedin Qualifier
+								</span>
+								<span className="text-gray-600 dark:text-gray-200 text-[12px] leading-[14px] mt-1.5">
+									Inbound Lead Qualifier
+								</span>
+							</div>
+						</div>
+					</div>
 					{/* Absolute positioned top-right button + error */}
 					<div className="absolute top-3 right-3 sm:top-4 sm:right-4 md:top-8 md:right-8 z-10 flex flex-col items-end space-y-2">
-						<button
-							type="button"
-							className="start-now-btn py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-						>
-							Guide Me
+						<button type="button" className="site-btn border-btn gray v2">
+							<img src="/images/icons/help-circle.svg" alt="" />
+							Canvas Guide
 						</button>
 						<AutoCloseModal
 							open={!!channelError}
@@ -570,28 +590,29 @@ const AddAiAgentWorkFlow1Page = () => {
 							onClose={() => setChannelError(null)}
 						/>
 					</div>
-					<div className="flex flex-col h-full justify-center flex-1 items-center relative z-1">
-						<div className="w-full relative">
-							<SimpleDagCanvas
-								nodes={nodes}
-								edges={edges}
-								onNodeClick={openModalForNode}
-								renderNode={(n) =>
-									n.type === "dropdown" ? (
-										<SimpleDropdownNode
-											label={n.data.label}
-											value={n.data.value}
-											channelOptions={n.data.channelOptions}
-											onChange={n.data.onChange}
-											status={n.data.status}
-										/>
-									) : (
-										<SimpleTextNode label={n.data.label} status={n.data.status} />
-									)
-								}
-							/>
-						</div>
-					</div>
+
+					{/* <div className="flex flex-col h-full justify-center flex-1 items-center relative z-1">
+						<div className="w-full relative"> */}
+					<SimpleDagCanvas
+						nodes={nodes}
+						edges={edges}
+						onNodeClick={openModalForNode}
+						renderNode={(n) =>
+							n.type === "dropdown" ? (
+								<SimpleDropdownNode
+									label={n.data.label}
+									value={n.data.value}
+									channelOptions={n.data.channelOptions}
+									onChange={n.data.onChange}
+									status={n.data.status}
+								/>
+							) : (
+								<SimpleTextNode label={n.data.label} status={n.data.status} />
+							)
+						}
+					/>
+					{/* </div>
+					</div> */}
 				</div>
 			)}
 
