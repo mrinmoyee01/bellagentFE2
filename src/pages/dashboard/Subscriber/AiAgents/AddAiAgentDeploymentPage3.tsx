@@ -3,7 +3,9 @@ import { useNavigate, useParams } from "react-router-dom";
 
 // import DeploySuccessModal from "./components/DeploySuccessModal";
 
-import { useGetAiAgentQuery, usePublishAiAgentMutation } from "@/store/api/aiAgentApi";
+import { useState } from "react";
+
+import { useGetAiAgentQuery, usePublishAiAgentMutation, useUpdateAiAgentMutation } from "@/store/api/aiAgentApi";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetAllNodesForAgentQuery } from "@/store/api/agentNodeApi";
 import AgentAvatar from "@/components/ai/AgentAvatar";
@@ -27,6 +29,10 @@ const AddAiAgentDeploymentPage3 = () => {
 	const navigate = useNavigate();
 	const [publishAiAgent, { isLoading: isPublishing }] = usePublishAiAgentMutation();
 	// const [isSuccessOpen, setIsSuccessOpen] = useState(false);
+
+	const [isEditingName, setIsEditingName] = useState(false);
+	const [tempName, setTempName] = useState("");
+	const [updateAgentName] = useUpdateAiAgentMutation();
 
 	// Fetch nodes to detect selected channel (saved earlier in 'select_channel' node)
 	const { data: agentNodes } = useGetAllNodesForAgentQuery(id!, { skip: !id });
@@ -131,12 +137,67 @@ const AddAiAgentDeploymentPage3 = () => {
 							size={122}
 							className="new-user-circle !text-[36px] !font-semibold"
 						/>
-						<h2 className="text-[24px] leading-[30px] font-semibold mt-5">
+						{/* <h2 className="text-[24px] leading-[30px] font-semibold mt-5">
 							{agentInfo?.name}
-							<button className="icon-btn">
+							<button 
+								className="icon-btn"
+								onClick={() => {
+									setTempName(agentInfo?.name || "");
+									setIsEditingName(true);
+								}}
+							>
 								<img src="/images/icons/edit-icon-2.svg" alt="" />
 							</button>
+						</h2> */}
+						<h2 className="text-[24px] leading-[30px] font-semibold mt-5">
+							{isEditingName ? (
+								<div className="flex items-center gap-2">
+									<input
+										value={tempName}
+										onChange={(e) => setTempName(e.target.value)}
+										className="border px-3 py-1 rounded-md text-black"
+										maxLength={50}
+									/>
+
+									<button
+										className="site-btn border-btn gray px-3 py-1"
+										onClick={async () => {
+											if (!tempName.trim() || tempName.trim().length < 3) return;
+
+											await updateAgentName({
+												id: id!,
+												changes: { name: tempName.trim() },
+											});
+
+											setIsEditingName(false);
+										}}
+									>
+										Save
+									</button>
+
+									<button
+										className="site-btn border-btn red px-3 py-1"
+										onClick={() => setIsEditingName(false)}
+									>
+										Cancel
+									</button>
+								</div>
+							) : (
+								<>
+									{agentInfo?.name}
+									<button
+										className="icon-btn"
+										onClick={() => {
+											setTempName(agentInfo?.name || "");
+											setIsEditingName(true);
+										}}
+									>
+										<img src="/images/icons/edit-icon-2.svg" alt="" />
+									</button>
+								</>
+							)}
 						</h2>
+
 						<h3 className="text-[20px] leading-[26px] mt-4">{agentInfo?.template?.name}</h3>
 						<span className="text-gray-600 dark:text-gray-300 text-[16px] leading-[24px] mt-4">
 							With Support Flow, your new agent will automatically reply to incoming support queries and

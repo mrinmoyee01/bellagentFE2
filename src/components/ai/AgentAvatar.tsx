@@ -1,4 +1,5 @@
 import React from "react";
+
 import { getTextColor, isValidHex, normalizeHex } from "@/utils/colorUtils";
 
 type Props = {

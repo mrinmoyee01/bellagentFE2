@@ -1,4 +1,5 @@
 import React from "react";
+
 import { NODE_STATUS } from "@/helpers/constants";
 
 interface SimpleTextNodeProps {

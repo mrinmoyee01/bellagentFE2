@@ -1,26 +1,28 @@
-import { useConversationFlowMutation } from "@/store/api/aiApisViaBackend";
 import { type FC, useState } from "react";
 import {
 	Avatar,
-	Box,
-	Button,
+	// Box,
+	// Button,
 	Dialog,
 	DialogContent,
 	DialogTitle,
-	Divider,
-	IconButton,
-	Paper,
-	Stack,
-	Step,
-	StepLabel,
-	Stepper,
 	TextField,
-	Typography,
+	// Divider,
+	// IconButton,
+	// Paper,
+	// Stack,
+	// Step,
+	// StepLabel,
+	// Stepper,
+	// TextField,
+	// Typography,
 } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
-import SendIcon from "@mui/icons-material/Send";
-import SaveIcon from "@mui/icons-material/Save";
+// import CloseIcon from "@mui/icons-material/Close";
+// import SendIcon from "@mui/icons-material/Send";
+// import SaveIcon from "@mui/icons-material/Save";
 import { useParams } from "react-router-dom";
+
+import { useConversationFlowMutation } from "@/store/api/aiApisViaBackend";
 
 /**
  * InstructAgentForAgenticConversation
@@ -46,7 +48,7 @@ interface AgentSetupModalProps {
 }
 
 /* Sample steps */
-const steps = ["Understand", "Qualifiers", "Questions", "Output", "Finalize"];
+// const steps = ["Understand", "Qualifiers", "Questions", "Output", "Finalize"];
 
 const sampleMessages: Message[] = [
 	{
@@ -132,6 +134,7 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 			setMessages((prev) => [...prev, botMsg]);
 
 			if (res?.data?.chat_end) setChatEnd(true);
+			// eslint-disable-next-line @typescript-eslint/no-unused-vars
 		} catch (e) {
 			const errMsg: Message = {
 				id: `${Date.now() + 2}`,

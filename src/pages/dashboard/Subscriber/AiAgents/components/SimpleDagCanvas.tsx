@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { themeColor } from "@/helpers/constants";
+
+// import { themeColor } from "@/helpers/constants";
 
 export type SimpleNodeType = "dropdown" | "text";
 
@@ -33,7 +34,7 @@ export const SimpleDagCanvas: React.FC<SimpleDagCanvasProps> = ({
 	edges,
 	renderNode,
 	onNodeClick,
-	className,
+	// className,
 }) => {
 	const containerRef = useRef<HTMLDivElement | null>(null);
 	const nodeRefs = useRef<Record<string, HTMLDivElement | null>>({});

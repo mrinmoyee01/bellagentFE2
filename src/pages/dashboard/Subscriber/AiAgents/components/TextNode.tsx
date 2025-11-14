@@ -118,6 +118,7 @@ import { NODE_STATUS } from "@/helpers/constants";
 const TextNode = ({ id, data, className }: any) => {
 	//   const TriggerThreeDots = useThreeDotTrigger(() => data.onThreeDots?.(id));
 	const [open, setOpen] = useState(false);
+	const [showNote, setShowNote] = useState(true);
 
 	//   const handleThreeDots = () => setOpen((prev) => !prev);
 	//   const OpenOptions = useThreeDotTrigger(handleThreeDots);
@@ -186,15 +187,25 @@ const TextNode = ({ id, data, className }: any) => {
 					style={{ background: "#9747FF", width: 10, height: 10, borderRadius: 7 }}
 				/>
 			</div>
-			<div className="node-note">
-				<span className="arrow">&nbsp;</span>
-				<h3>We recommend starting here</h3>
-				<p>
-					Use <strong>Configure</strong> to customize this node. Update each one as you go, then review and
-					launch when ready.
-				</p>
-				<button className="site-btn border-btn gray v2">Got it</button>
-			</div>
+			{showNote && (
+				<div className="node-note" onClick={(e) => e.stopPropagation()}>
+					<span className="arrow">&nbsp;</span>
+					<h3>We recommend starting here</h3>
+					<p>
+						Use <strong>Configure</strong> to customize this node. Update each one as you go, then review
+						and launch when ready.
+					</p>
+					<button
+						className="site-btn border-btn gray v2"
+						onClick={(e) => {
+							e.stopPropagation();
+							setShowNote(false);
+						}}
+					>
+						Got it
+					</button>
+				</div>
+			)}
 		</>
 	);
 };

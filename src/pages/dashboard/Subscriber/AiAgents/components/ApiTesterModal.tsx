@@ -3,11 +3,11 @@ import {
 	Dialog,
 	DialogContent,
 	DialogTitle,
-	Button,
+	// Button,
 	TextField,
-	MenuItem,
-	Select,
-	InputLabel,
+	// MenuItem,
+	// Select,
+	// InputLabel,
 	FormControl,
 	Typography,
 } from "@mui/material";
@@ -230,7 +230,7 @@ export default function ApiTesterModal({ open, onClose, initialRequest, onSubmit
 								onClick={handleSubmit}
 								disabled={sending}
 							>
-								{sending && <div className="btn-spin absolute left-3 top-1/2 -translate-y-1/2"></div>}
+								{sending && <div className="btn-spin"></div>}
 								{sending ? "Saving…" : "Save & Next"}
 							</button>
 						</div>
