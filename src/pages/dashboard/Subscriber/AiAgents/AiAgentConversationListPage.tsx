@@ -10,7 +10,7 @@ import {
 	TableRow,
 	Typography,
 	Pagination,
-	// IconButton,
+	IconButton,
 	Menu,
 	MenuItem,
 } from "@mui/material";
