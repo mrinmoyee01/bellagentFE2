@@ -101,7 +101,14 @@ export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({ open, onCl
 						className={`site-btn md ${loading ? "loading" : "border-btn gray v2 danger"}`}
 						disabled={loading}
 					>
-						{loading ? <CircularProgress size={20} color="inherit" /> + "Waait..." : "Skip for Now"}
+						{loading ? (
+							<>
+								{" "}
+								<CircularProgress size={20} color="inherit" /> Wait...{" "}
+							</>
+						) : (
+							"Skip for Now"
+						)}
 					</button>
 					{!loading && (
 						<button

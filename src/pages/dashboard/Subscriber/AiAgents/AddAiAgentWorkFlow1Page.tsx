@@ -509,7 +509,7 @@ const AddAiAgentWorkFlow1Page = () => {
 				setDialogStates((d) => ({ ...d, agentStyle: true }));
 				break;
 			case "2":
-				setDialogStates((d) => ({ ...d, configure: true }));
+				setDialogStates((d) => ({ ...d, crm: true }));
 				break;
 			case "3":
 				setDialogStates((d) => ({ ...d, crm: true }));
@@ -562,14 +562,14 @@ const AddAiAgentWorkFlow1Page = () => {
 						</span>
 						<div className="bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-500 rounded-[8px] p-4 flex items-center">
 							<Avatar
-								alt="Linkedin Qualifier"
+								alt="Inbound Lead Qualifier"
 								src="/"
 								sx={{ width: 46, height: 46 }}
 								className="!bg-[#7CD4FD] !text-[16px] font-bold !text-gray-900 border border-gray-200"
 							/>
 							<div className="flex flex-col w-[calc(100%-46px)] pl-4">
 								<span className="text-gray-900 dark:text-white text-[16px] leading-[18px] font-medium">
-									Linkedin Qualifier
+									Inbound Lead Qualifier
 								</span>
 								<span className="text-gray-600 dark:text-gray-200 text-[12px] leading-[14px] mt-1.5">
 									Inbound Lead Qualifier
@@ -777,6 +777,12 @@ const AddAiAgentWorkFlow1Page = () => {
 										const { token } = await generateToken({ customerId: id! }).unwrap();
 										setCustomerToken(token);
 										setDialogStates((d) => ({ ...d, mapCrmData: true }));
+										setNodes((nods) => [
+											...nods.map((n) => {
+												if (n.id === "2") n.data.status = NODE_STATUS.COMPLETED;
+												return n;
+											}),
+										]);
 									} catch (err) {
 										console.error("❌ Failed to create agent node:", err);
 									}
