@@ -148,8 +148,8 @@ const AiAgentTemplate1ConversationDetailsPage: React.FC = () => {
 				</div>
 				{/* <div className="ml-auto"></div> */}
 			</div>
-			<div className="flex max-h-[calc(100%-48px)]">
-				<div className="w-full flex-1 pr-6">
+			<div className="flex flex-col-reverse lg:flex-row flex-wrap max-h-[calc(100%-48px)]">
+				<div className="w-full flex-1 lg:pr-6 pt-4 lg:pt-0">
 					<div className="w-full flex flex-col border-1 border-[#B9B9B9] dark:border-gray-500 rounded-[10px] p-4 mt-4 [&:first-child]:mt-0 h-full">
 						<div className="flex flex-col relative pr-13 pb-4 min-h-12">
 							<h3 className="text-gray-900 dark:text-white text-[18px] leading-[22px] font-semibold">
@@ -164,7 +164,7 @@ const AiAgentTemplate1ConversationDetailsPage: React.FC = () => {
                             </button> */}
 						</div>
 
-						<div className="flex flex-col h-full overflow-auto h-full flex-1" ref={containerRef}>
+						<div className="flex flex-col h-full overflow-auto flex-1" ref={containerRef}>
 							{allMessages.length === 0 && <span>No messages yet.</span>}
 
 							{allMessages.map((msg) => {
@@ -177,8 +177,14 @@ const AiAgentTemplate1ConversationDetailsPage: React.FC = () => {
 										// justifyContent={isUser ? "flex-start" : "flex-end"}
 									>
 										<div className="flex items-start max-w-[700px]">
-											{isUser && <Avatar alt="User" src=" " sx={{ width: 54, height: 54 }} />}
-											<div className="inline-flex flex-col max-w-[calc(100%-70px)] pl-4">
+											{isUser && (
+												<Avatar
+													alt="User"
+													src=" "
+													className="w-[44px] sm:!w-[54px] h-[44px] sm:!h-[54px]"
+												/>
+											)}
+											<div className="inline-flex flex-col max-w-[calc(100%-52px)] sm:max-w-[calc(100%-70px)] pl-4">
 												<div
 													className={`flex flex-col max-w-full border shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05)] rounded-[8px] p-4 text-[16px] leading-[24px] whitespace-pre-wrap break-words ${isUser ? "bg-[#FBFBFD] border-gray-300 text-black dark:bg-gray-800 dark:text-white dark:border-gray-500" : "bg-brand-600 border-brand-400 text-white"}`}
 												>
@@ -216,7 +222,7 @@ const AiAgentTemplate1ConversationDetailsPage: React.FC = () => {
 				</div>
 
 				{/* RIGHT PANEL */}
-				<div className="flex flex-col flex-flow w-[300px]">
+				<div className="flex flex-col flex-flow w-full lg:w-[300px]">
 					<div className="w-full flex flex-col border-1 border-[#B9B9B9] dark:border-gray-500 rounded-[10px] p-4 mt-4 [&:first-child]:mt-0">
 						<h3 className="text-gray-900 dark:text-white text-[18px] leading-[22px] font-semibold mb-5">
 							Conversation Details
