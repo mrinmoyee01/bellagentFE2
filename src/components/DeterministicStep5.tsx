@@ -14,9 +14,6 @@ import {
 	useTheme,
 } from "@mui/material";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
-import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
-import PanToolAltOutlinedIcon from "@mui/icons-material/PanToolAltOutlined";
-import CodeOutlinedIcon from "@mui/icons-material/CodeOutlined";
 
 type DeterministConversationModalProps = {
 	open: boolean;
@@ -331,80 +328,6 @@ Do you have a budget set aside for this project?`}
 						</Button>
 					</Box>
 				</Paper>
-
-				{/* Floating preview toolbar */}
-				<Box
-					sx={{
-						position: "sticky",
-						bottom: 24,
-						display: "flex",
-						justifyContent: "center",
-						mt: 4,
-					}}
-				>
-					<Paper
-						elevation={6}
-						sx={{
-							display: "flex",
-							alignItems: "center",
-							px: 1.5,
-							py: 1,
-							borderRadius: 999,
-							bgcolor: "#15151a",
-							gap: 1,
-						}}
-					>
-						<Button
-							size="small"
-							variant="text"
-							sx={{
-								minWidth: 0,
-								color: "#ffffff",
-								px: 1,
-							}}
-						>
-							<ArrowBackIosNewIcon sx={{ fontSize: 18 }} />
-						</Button>
-
-						<Button
-							size="small"
-							variant="text"
-							sx={{
-								minWidth: 0,
-								color: "#ffffff",
-								px: 1,
-							}}
-						>
-							<PanToolAltOutlinedIcon sx={{ fontSize: 18 }} />
-						</Button>
-
-						<Button
-							variant="contained"
-							sx={{
-								mx: 0.5,
-								borderRadius: 999,
-								textTransform: "none",
-								fontWeight: 600,
-								bgcolor: "#1e8fff",
-								"&:hover": { bgcolor: "#1676d3" },
-							}}
-						>
-							Start editing
-						</Button>
-
-						<Button
-							size="small"
-							variant="text"
-							sx={{
-								minWidth: 0,
-								color: "#ffffff",
-								px: 1,
-							}}
-						>
-							<CodeOutlinedIcon sx={{ fontSize: 18 }} />
-						</Button>
-					</Paper>
-				</Box>
 			</DialogContent>
 
 			{/* FOOTER */}
