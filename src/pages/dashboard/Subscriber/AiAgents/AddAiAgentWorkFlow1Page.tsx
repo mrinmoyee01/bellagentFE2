@@ -41,6 +41,8 @@ import InstructAgentForAgenticConversation from "@/components/InstructAgentForAg
 import LeadSetupModal from "@/components/LeadSetupModal";
 import { DeterministicStep2 } from "@/components/DeterministicStep2";
 import DeterministicStep3 from "@/components/DeterministicStep3";
+import { DeterministicStep4 } from "@/components/DeterministicStep4";
+import { DeterministicStep5 } from "@/components/DeterministicStep5";
 
 const template1ChannelKeys = [
 	"whatsapp",
@@ -89,6 +91,8 @@ const AddAiAgentWorkFlow1Page = () => {
 		deterministicStep1: false,
 		deterministicStep2: false,
 		deterministicStep3: false,
+		deterministicStep4: false,
+		deterministicStep5: false,
 	});
 	const [nodeStatus, setNodeStatus] = useState({
 		instructAgentForAgenticConversation: false,
@@ -102,6 +106,8 @@ const AddAiAgentWorkFlow1Page = () => {
 		deterministicStep1: false,
 		deterministicStep2: false,
 		deterministicStep3: false,
+		deterministicStep4: false,
+		deterministicStep5: false,
 	});
 	const nodeStatusRef = useRef(nodeStatus);
 	const selectedChannelRef = useRef(selectedChannel);
@@ -877,14 +883,23 @@ const AddAiAgentWorkFlow1Page = () => {
 			<DeterministicStep2
 				open={dialogStates?.deterministicStep2}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep2: false }))}
-				onNextStep={() => openOnly(setDialogStates, "deterministicStep3")}
+				onNext={() => openOnly(setDialogStates, "deterministicStep3")}
 			/>
 
 			<DeterministicStep3
-				// open={dialogStates?.deterministicStep2}
-				open={true}
-				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep2: false }))}
-				onNextStep={() => openOnly(setDialogStates, "deterministicStep3")}
+				open={dialogStates?.deterministicStep3}
+				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep3: false }))}
+				onNext={() => openOnly(setDialogStates, "deterministicStep3")}
+			/>
+			<DeterministicStep4
+				open={dialogStates?.deterministicStep4}
+				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep4: false }))}
+				onNext={() => openOnly(setDialogStates, "deterministicStep4")}
+			/>
+			<DeterministicStep5
+				open={dialogStates?.deterministicStep5}
+				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep5: false }))}
+				onNext={() => {}}
 			/>
 		</>
 	);
