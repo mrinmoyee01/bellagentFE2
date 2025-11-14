@@ -60,7 +60,8 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ sender, name, timeLabel = "Fr
 					}}
 					elevation={0}
 				>
-					<Typography variant="body2" sx={{ whiteSpace: "pre-line" }}>
+					{/* FIX: use component="div" so <ul> is not inside a <p> */}
+					<Typography variant="body2" component="div" sx={{ whiteSpace: "pre-line" }}>
 						{children}
 					</Typography>
 				</Paper>
@@ -74,7 +75,10 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ sender, name, timeLabel = "Fr
 					}}
 					elevation={0}
 				>
-					<Typography variant="body2">{children}</Typography>
+					{/* Same fix here for consistency */}
+					<Typography variant="body2" component="div">
+						{children}
+					</Typography>
 				</Paper>
 			)}
 		</Box>

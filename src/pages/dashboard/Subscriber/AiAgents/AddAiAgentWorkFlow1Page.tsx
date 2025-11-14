@@ -871,7 +871,7 @@ const AddAiAgentWorkFlow1Page = () => {
 				onNext={() => openOnly(setDialogStates, "deterministicStep2")}
 			/>
 
-			{/* <DeterministicStep2 open={true} onClose={() => {}} onNextStep={() => {}} onSaveForLater={() => {}} /> */}
+			<DeterministicStep2 open={true} onClose={() => {}} onNextStep={() => {}} onSaveForLater={() => {}} />
 		</>
 	);
 };
