@@ -838,7 +838,7 @@ const AddAiAgentWorkFlow1Page = () => {
 				open={dialogStates?.agentStyle}
 				onClose={() => setDialogStates((d) => ({ ...d, agentStyle: false }))}
 				onGetStarted={() => openOnly(setDialogStates, "instructAgentForAgenticConversation")}
-				onSetAgentic={() => console.log("Agentic selected")}
+				onSetAgentic={() => toast.warning("Under development")}
 				onSetDeterministic={() => console.log("Deterministic selected")}
 			/>
 

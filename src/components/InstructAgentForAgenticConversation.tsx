@@ -1,4 +1,5 @@
-import React, { type FC, useState } from "react";
+import { useConversationFlowMutation } from "@/store/api/aiApisViaBackend";
+import { type FC, useState } from "react";
 import {
 	Avatar,
 	Box,
@@ -18,6 +19,7 @@ import {
 import CloseIcon from "@mui/icons-material/Close";
 import SendIcon from "@mui/icons-material/Send";
 import SaveIcon from "@mui/icons-material/Save";
+import { useParams } from "react-router-dom";
 
 /**
  * InstructAgentForAgenticConversation
@@ -51,53 +53,65 @@ const sampleMessages: Message[] = [
 		text: "Hey — Sounds like you're not sure which setup fits best — that's totally fine. I can help figure that out with a few quick questions.\n\nTo start, what kind of conversations do you want your agent to handle?\n\n• Strict, rule-based ones (where every step follows a set process)\n• Open, natural ones (where the AI adapts to context)\n• Not sure yet — I'd like your recommendation",
 		time: "Friday X:XXpm",
 	},
-	{
-		id: "m2",
-		sender: "user",
-		text: "Not sure yet — please recommend.",
-		time: "Friday X:XXpm",
-	},
-	{
-		id: "m3",
-		sender: "assistant",
-		text: "Got it! Let's explore a bit.\n\nDo you need your agent to follow specific compliance or regulatory rules (like in healthcare or finance)?\n\nOr is it more about having fluid, natural conversations that adapt to each lead’s needs?",
-		time: "Friday X:XXpm",
-	},
-	{
-		id: "m4",
-		sender: "user",
-		text: "Fluid conversations.",
-		time: "Friday X:XXpm",
-	},
-	{
-		id: "m5",
-		sender: "assistant",
-		text: "Perfect — sounds like the Agentic approach is a great fit for you.\n\nIt gives your agent freedom to personalize conversations while staying aligned with your goals.\n\nYou'll still have control over tone, scoring, and outcomes — I'll guide you step-by-step.\n\nReady to start setting it up?",
-		time: "Friday X:XXpm",
-	},
-	{
-		id: "m6",
-		sender: "user",
-		text: "Yes, let's proceed!",
-		time: "Friday X:XXpm",
-	},
 ];
 
 const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, onClose }) => {
+	const { id } = useParams<{ id: string }>();
 	const [messages, setMessages] = useState<Message[]>(sampleMessages);
 	const [input, setInput] = useState("");
+	const [typing, setTyping] = useState(false);
 
-	const handleSend = () => {
-		if (!input.trim()) return;
-		const newMsg: Message = {
+	const [conversationFlow, { isLoading }] = useConversationFlowMutation();
+
+	// UI messages -> API payload turns
+	const buildPayload = (allMsgs: Message[]) => {
+		// AI-server expects a list of turns where each object can carry system_msg (assistant) or user_msg (user).
+		return {
+			converstation: allMsgs.map((m) =>
+				m.sender === "assistant" ? { system_msg: m.text } : { user_msg: m.text }
+			),
+			agent_id: id!,
+			flow_nodes_catalog: "inbound_lead_qualifier_ai_instruction",
+		};
+	};
+
+	const handleSend = async () => {
+		const userText = input.trim();
+		if (!userText) return;
+
+		const userMsg: Message = {
 			id: `${Date.now()}`,
 			sender: "user",
-			text: input.trim(),
+			text: userText,
 			time: "Now",
 		};
-		setMessages((m) => [...m, newMsg]);
+		const nextMsgs = [...messages, userMsg];
+		setMessages(nextMsgs);
 		setInput("");
-		// In real app: call backend or bot service and append assistant response when available.
+		setTyping(true);
+
+		try {
+			const payload = buildPayload(nextMsgs);
+			const res = await conversationFlow(payload).unwrap();
+
+			const botMsg: Message = {
+				id: `${Date.now() + 1}`,
+				sender: "assistant",
+				text: res.msg || "Sorry — I couldn't complete that right now. Please try again.",
+				time: "Now",
+			};
+			setMessages((prev) => [...prev, botMsg]);
+		} catch (e) {
+			const errMsg: Message = {
+				id: `${Date.now() + 2}`,
+				sender: "assistant",
+				text: "Something went wrong. Please try again.",
+				time: "Now",
+			};
+			setMessages((prev) => [...prev, errMsg]);
+		} finally {
+			setTyping(false);
+		}
 	};
 
 	return (
