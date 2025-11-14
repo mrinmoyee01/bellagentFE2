@@ -55,7 +55,8 @@ type FormValues = z.infer<typeof instructSchema>;
 
 const promptPart1 = `<p>Your agent is trained to answer customer questions using your knowledge base. It will give helpful, friendly replies that match the tone you want your customers to experience.</p>
 <h5>Decide when your agent should answer</h5>
-<p>When a customer asks a question, the agent will search your knowledge base. Using the Confidence Slider below, please choose how strict the match must be before it answers.</p>`;
+<p>When a customer asks a question, the agent will search your knowledge base. 
+Using the <span class="font-bold">Confidence Slider</span> below, please choose how strict the match must be before it answers.</p>`;
 const promptPart2 = `
 <div><span class="font-semibold text-[var(--success-500)]">Low</span> : Agent will answer even if the match is loose (useful if your knowledge base is small).</div>
 <div><span class="font-semibold text-[var(--warning-400)]">Medium</span> : Agent will answer when it finds a reasonably close match.</div>
@@ -153,7 +154,7 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
 						{/* Threshold Block */}
 						<div className="mb-4">
 							{/* <div className="w-full px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"> */}
-							<pre className="whitespace-pre-wrap break-words text-[16px] leading-[24px] text-gray-900 dark:text-gray-100 content-area-box">
+							<pre className="whitespace-pre-wrap break-words text-[16px] leading-[24px] text-gray-900 dark:text-gray-100 content-area-box pre-content">
 								<div dangerouslySetInnerHTML={{ __html: promptPart1 }} />
 								<div className="flex flex-col border border-gray-200 rounded-[10px] p-12 mt-4">
 									<span className="text-gray-900 dark:text-white text-[20px] leading-[26px] font-semibold mb-3">
