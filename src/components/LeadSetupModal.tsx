@@ -26,7 +26,7 @@ type Message = {
 	time?: string;
 };
 
-const steps = ["Understand", "Qualifiers", "Questions", "Output", "Finalize"];
+// const steps = ["Understand", "Qualifiers", "Questions", "Output", "Finalize"];
 
 const mockMessages: Message[] = [
 	{
@@ -55,7 +55,7 @@ export default function LeadSetupModal({
 
 	const [understandFlow] = useUnderstandFlowMutation();
 
-	const [activeStep, setActiveStep] = useState<number>(initialStep);
+	const [, setActiveStep] = useState<number>(initialStep);
 	const [chatEnd, setChatEnd] = useState(false);
 
 	useEffect(() => {
