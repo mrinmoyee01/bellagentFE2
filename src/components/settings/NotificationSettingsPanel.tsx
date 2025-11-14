@@ -167,7 +167,7 @@ const NotificationSettingsPanel = ({
 			});
 
 			setSlackOpen(false);
-			toast.success("Slack configured successfully.");
+			// toast.success("Slack configured successfully.");
 		} catch (error) {
 			console.error(error);
 		}

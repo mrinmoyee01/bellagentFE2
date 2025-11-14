@@ -8,7 +8,7 @@ import ApiTesterModal from "./components/ApiTesterModal";
 
 import "@xyflow/react/dist/style.css";
 import "intro.js/introjs.css";
-import introJs from "intro.js";
+// import introJs from "intro.js";
 import { toast } from "react-toastify";
 
 import DataProcessingLoaderModal from "./components/DataProcessingLoaderModal";
@@ -28,6 +28,8 @@ import {
 import { pagePaths } from "@/configs/pagePaths";
 import { envConfig } from "@/configs/env";
 import { useCheckDocumentStatusQuery } from "@/store/api/aiApisViaBackend";
+import { useGetTemplateQuery } from "@/store/api/templateApi";
+import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
 
 const ALL_MODAL_TYPES = {
 	CREATE_KNOWLWDGE_BASE: "CREATE_KNOWLWDGE_BASE",
@@ -54,11 +56,14 @@ const AddAiAgentWorkFlow5Page = () => {
 	const { id } = useParams<{ id: string }>();
 	const navigate = useNavigate();
 	const templateId = new URLSearchParams(location.search).get("templateId")!;
+	const { data: aiAgentDetail } = useGetAiAgentQuery(id!, { skip: !id });
+	const { data: templateData } = useGetTemplateQuery(templateId, { skip: !templateId });
 	const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
 	const [response1, setResponse1] = useState<any>();
 	const [response2, setResponse2] = useState<any>();
 	const [formDataNode1, setFormDataNode1] = useState<any>(null);
 	const [loaderOpen, setLoaderOpen] = useState(false);
+	const [showSuccess, setShowSuccess] = useState(true);
 	const [formDataNode3, setFormDataNode3] = useState<{
 		threshold: Threshold;
 		level1?: string;
@@ -83,7 +88,7 @@ const AddAiAgentWorkFlow5Page = () => {
 	});
 
 	const [modal, setModal] = useState<{ type?: ModalTypes; data?: any }>({});
-	const hasRunIntro = useRef<boolean>(false);
+	// const hasRunIntro = useRef<boolean>(false);
 
 	const modalStatusRef = useRef(completedModals);
 	const [showCanvasModal, setShowCanvasModal] = useState(true);
@@ -103,6 +108,7 @@ const AddAiAgentWorkFlow5Page = () => {
 			position: { x: 0, y: 200 },
 			data: {
 				label: "Create knowledge base",
+				subtitle: "Teach your agent key info and FAQs.",
 				text: "",
 				dropdownOptions: [],
 				onThreeDots: () => {
@@ -118,6 +124,7 @@ const AddAiAgentWorkFlow5Page = () => {
 			position: { x: 280, y: 200 },
 			data: {
 				label: "Webhook listener",
+				subtitle: "Connect or test external data..",
 				text: "",
 				onThreeDots: () => {
 					const { CREATE_KNOWLWDGE_BASE } = modalStatusRef.current;
@@ -137,6 +144,7 @@ const AddAiAgentWorkFlow5Page = () => {
 			position: { x: 560, y: 200 },
 			data: {
 				label: "Instruct your AI Agent",
+				subtitle: "Define how your agent responds.",
 				text: "",
 				onThreeDots: () => {
 					const { WEBHOOK_LISTENER } = modalStatusRef.current;
@@ -156,7 +164,8 @@ const AddAiAgentWorkFlow5Page = () => {
 			position: { x: 840, y: 200 },
 			className: "api-test",
 			data: {
-				label: "Test your agent",
+				label: "Preview and test",
+				subtitle: "Try your setup before launch",
 				text: "",
 				onThreeDots: () =>
 					setModal({
@@ -172,7 +181,8 @@ const AddAiAgentWorkFlow5Page = () => {
 			position: { x: 1120, y: 200 },
 			className: "deploy",
 			data: {
-				label: "Deploy",
+				label: "Launch",
+				subtitle: "Deploy your agent and go live",
 				text: "",
 				onThreeDots: async () => {
 					const { INSTRUCT_AGENT } = modalStatusRef.current;
@@ -188,60 +198,60 @@ const AddAiAgentWorkFlow5Page = () => {
 
 	const onNodesChange = useCallback((changes: any) => setNodes((nds) => applyNodeChanges(changes, nds)), []);
 
-	const startIntro = useCallback(() => {
-		introJs()
-			.setOptions({
-				showBullets: true,
-				showProgress: true,
-				nextLabel: "Next",
-				prevLabel: "Back",
-				doneLabel: "Finish",
-				steps: [
-					{
-						element: ".select-channel-node",
-						intro: `
-              <div style="text-align: center;">
-                <h2><strong>Hi there!</strong></h2>
-                <p style="margin: 0;">Select Channel</p>
-              </div>
-            `,
-					},
-					{
-						element: ".webhook-listener",
-						intro: `
-              <div style="text-align: center;">
-                <img src="/images/temp5-node2.png" alt="AI Example" style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;" />
-              </div>
-            `,
-					},
-					{
-						element: ".instruct-your-ai-agent",
-						intro: `
-              <div style="text-align: center;">
-                <video controls style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;">
-                  <source src="https://samplelib.com/lib/preview/mp4/sample-5s.mp4" type="video/mp4" />
-                  Your browser does not support the video tag.
-                </video>
-              </div> 
-            `,
-					},
-					{
-						element: ".deploy",
-						intro: `
-              <div style="text-align: center;">
-                <h2><strong>Hi there!</strong></h2>
-                <p style="margin: 0;">Drop Your Meeting Link</p>
-              </div>
-            `,
-					},
-					{
-						element: document.querySelector(".start-now-btn") as HTMLElement,
-						intro: "Click here to launch the workflow after setting everything up.",
-					},
-				],
-			})
-			.start();
-	}, []);
+	// const startIntro = useCallback(() => {
+	// 	introJs()
+	// 		.setOptions({
+	// 			showBullets: true,
+	// 			showProgress: true,
+	// 			nextLabel: "Next",
+	// 			prevLabel: "Back",
+	// 			doneLabel: "Finish",
+	// 			steps: [
+	// 				{
+	// 					element: ".select-channel-node",
+	// 					intro: `
+	//           <div style="text-align: center;">
+	//             <h2><strong>Hi there!</strong></h2>
+	//             <p style="margin: 0;">Select Channel</p>
+	//           </div>
+	//         `,
+	// 				},
+	// 				{
+	// 					element: ".webhook-listener",
+	// 					intro: `
+	//           <div style="text-align: center;">
+	//             <img src="/images/temp5-node2.png" alt="AI Example" style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;" />
+	//           </div>
+	//         `,
+	// 				},
+	// 				{
+	// 					element: ".instruct-your-ai-agent",
+	// 					intro: `
+	//           <div style="text-align: center;">
+	//             <video controls style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;">
+	//               <source src="https://samplelib.com/lib/preview/mp4/sample-5s.mp4" type="video/mp4" />
+	//               Your browser does not support the video tag.
+	//             </video>
+	//           </div>
+	//         `,
+	// 				},
+	// 				{
+	// 					element: ".deploy",
+	// 					intro: `
+	//           <div style="text-align: center;">
+	//             <h2><strong>Hi there!</strong></h2>
+	//             <p style="margin: 0;">Drop Your Meeting Link</p>
+	//           </div>
+	//         `,
+	// 				},
+	// 				{
+	// 					element: document.querySelector(".start-now-btn") as HTMLElement,
+	// 					intro: "Click here to launch the workflow after setting everything up.",
+	// 				},
+	// 			],
+	// 		})
+	// 		.start();
+	// }, []);
 
 	// const handleStart = () => {
 	// 	startIntro();
@@ -251,27 +261,27 @@ const AddAiAgentWorkFlow5Page = () => {
 		modalStatusRef.current = completedModals;
 	}, [completedModals]);
 
-	useEffect(() => {
-		if (hasRunIntro.current) return;
+	// useEffect(() => {
+	// 	if (hasRunIntro.current) return;
 
-		hasRunIntro.current = true;
+	// 	hasRunIntro.current = true;
 
-		// Inject custom styles
-		const style = document.createElement("style");
-		style.innerHTML = `/* Intro.js custom styles */`;
-		document.head.appendChild(style);
+	// 	// Inject custom styles
+	// 	const style = document.createElement("style");
+	// 	style.innerHTML = `/* Intro.js custom styles */`;
+	// 	document.head.appendChild(style);
 
-		// Start intro tour after a short delay
-		const timeout = setTimeout(() => {
-			startIntro();
-		}, 800);
+	// 	// Start intro tour after a short delay
+	// 	const timeout = setTimeout(() => {
+	// 		startIntro();
+	// 	}, 800);
 
-		// Cleanup both timeout and injected style
-		return () => {
-			clearTimeout(timeout);
-			document.head.removeChild(style);
-		};
-	}, [startIntro]);
+	// 	// Cleanup both timeout and injected style
+	// 	return () => {
+	// 		clearTimeout(timeout);
+	// 		document.head.removeChild(style);
+	// 	};
+	// }, [startIntro]);
 
 	useEffect(() => {
 		if (!allAgentNodes?.length) return;
@@ -331,6 +341,12 @@ const AddAiAgentWorkFlow5Page = () => {
 		}
 	}, [docStatus]);
 
+	const getInitials = (name?: string): string => {
+		if (!name || typeof name !== "string") return "M";
+		const parts = name.trim().split(" ").filter(Boolean);
+		return parts.map((p) => p[0].toUpperCase()).join("");
+	};
+
 	return (
 		<ReactFlowProvider>
 			{/* --- Stepper Navigation --- */}
@@ -380,7 +396,11 @@ const AddAiAgentWorkFlow5Page = () => {
 															<img src="/images/icons/arrow-block.svg" alt="" />
 														</span>
 													</span>
-													<button className="site-btn border-btn gray v2">
+													<button
+														type="button"
+														className="site-btn border-btn gray v2"
+														style={{ cursor: "default" }}
+													>
 														<img src="/images/icons/help-circle.svg" alt="" />
 														Canvas Guide
 													</button>
@@ -392,7 +412,10 @@ const AddAiAgentWorkFlow5Page = () => {
 															<span className="sm-txt">
 																Define how your agent responds.
 															</span>
-															<button className="site-btn border-btn gray v2 mt-auto">
+															<button
+																className="site-btn border-btn gray v2 mt-auto"
+																style={{ cursor: "default" }}
+															>
 																Configure
 															</button>
 														</div>
@@ -415,7 +438,10 @@ const AddAiAgentWorkFlow5Page = () => {
 															<span className="sm-txt">
 																Try your setup before launch.
 															</span>
-															<button className="site-btn border-btn gray v2 mt-auto">
+															<button
+																className="site-btn border-btn gray v2 mt-auto"
+																style={{ cursor: "default" }}
+															>
 																Preview
 															</button>
 														</div>
@@ -509,15 +535,29 @@ const AddAiAgentWorkFlow5Page = () => {
 							Currently customizing the automation for:
 						</span>
 						<div className="bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-500 rounded-[8px] p-4 flex items-center">
-							<Avatar
-								alt="WS"
+							{/* <Avatar
+								alt="M"
 								src="/"
 								sx={{ width: 46, height: 46 }}
 								className="!bg-[#FEDF89] !text-[16px] font-bold !text-gray-900 border border-gray-200"
-							/>
+							/> */}
+							<Avatar
+								alt={aiAgentDetail?.name || "AI"}
+								src={aiAgentDetail?.profilePic || undefined}
+								sx={{
+									width: 46,
+									height: 46,
+									bgcolor: aiAgentDetail?.colorCode || "#FEDF89",
+									color: "#1e1e1e",
+									fontSize: "16px",
+									fontWeight: "bold",
+								}}
+							>
+								{!aiAgentDetail?.profilePic && getInitials(aiAgentDetail?.name)}
+							</Avatar>
 							<div className="flex flex-col w-[calc(100%-46px)] pl-4">
 								<span className="text-gray-900 dark:text-white text-[16px] leading-[18px] font-medium">
-									Website Support
+									{templateData?.name}
 								</span>
 								<span className="text-gray-600 dark:text-gray-200 text-[12px] leading-[14px] mt-1.5">
 									Support Flow
@@ -557,12 +597,14 @@ const AddAiAgentWorkFlow5Page = () => {
 							/>
 						</div>
 					</div>
-					<div className="canvas-success">
-						Update sucessfully saved
-						<button className="icon-btn">
-							<img src="/images/icons/cross-icon-2.svg" alt="" />
-						</button>
-					</div>
+					{showSuccess && (
+						<div className="canvas-success">
+							Update sucessfully saved
+							<button className="icon-btn" onClick={() => setShowSuccess(false)}>
+								<img src="/images/icons/cross-icon-2.svg" alt="" />
+							</button>
+						</div>
+					)}
 				</div>
 			)}
 

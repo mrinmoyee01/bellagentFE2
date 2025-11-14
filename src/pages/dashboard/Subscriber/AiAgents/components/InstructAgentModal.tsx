@@ -288,6 +288,13 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
                             {isSubmitting || submitting ? "Saving…" : "Save"}
                         </button>
                     </div> */}
+					{/* Note Text */}
+					<div className="text-sm bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 text-blue-800 dark:text-blue-200 px-4 py-3 rounded-md mt-2 mb-4">
+						<strong className="font-semibold">Note:</strong> Any queries the AI cannot process will be
+						automatically forwarded to your configured Slack channel. You can set this up in the
+						Notifications tab.
+					</div>
+
 					<div className="flex gap-4 items-center justify-end">
 						<button
 							type="button"
