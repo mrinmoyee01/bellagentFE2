@@ -17,11 +17,11 @@ import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 import { useAgentCreationAllowance } from "@/hooks/useAgentCreationAllowance";
 
 const colorOptions = [
-	{ label: "Purple", code: "#9747FF" },
-	{ label: "Yellow", code: "#FAB02A" },
-	{ label: "Green", code: "#31BB7B" },
-	{ label: "Blue", code: "#00AEFF" },
-	{ label: "Pink", code: "#FE2802" },
+	{ label: "Purple", code: "#D6D3FF" },
+	{ label: "Yellow", code: "#FEDF89" },
+	{ label: "Green", code: "#AAF0C4" },
+	{ label: "Blue", code: "#B9E6FE" },
+	{ label: "Pink", code: "#FCCEEE" },
 ];
 
 const MAX_NAME_CHARS = 50;
