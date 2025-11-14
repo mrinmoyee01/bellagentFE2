@@ -13,6 +13,8 @@ import {
 } from "@mui/material";
 import { Search as SearchIcon } from "lucide-react";
 
+import DeploySuccessModal from "./components/DeploySuccessModal";
+
 import { ConfirmationModal } from "@/components";
 import { AgentLimitModal } from "@/components/modals/AgentLimitModal";
 import { useAgentLimitModal } from "@/hooks/useAgentLimitModal";
@@ -21,7 +23,6 @@ import { useGetAiAgentsQuery, useDeleteAiAgentMutation, useLazyGetAiAgentQuery }
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import { useGetTemplatesQuery } from "@/store/api/templateApi";
 import AgentAvatar from "@/components/ai/AgentAvatar";
-import DeploySuccessModal from "./components/DeploySuccessModal";
 // import BackButton from "@/components/ui/BackButton";
 
 const AiAgentListPage = () => {

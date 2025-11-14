@@ -2,14 +2,14 @@ import React from "react";
 import {
 	Dialog,
 	DialogContent,
-	DialogActions,
-	Box,
-	Typography,
-	Button,
-	Paper,
-	Stack,
-	useMediaQuery,
-	useTheme,
+	// DialogActions,
+	// Box,
+	// Typography,
+	// Button,
+	// Paper,
+	// Stack,
+	// useMediaQuery,
+	// useTheme,
 	DialogTitle,
 } from "@mui/material";
 
@@ -28,8 +28,8 @@ const AgentStyleModal: React.FC<AgentResponseStyleModalProps> = ({
 	onSetAgentic,
 	onSetDeterministic,
 }) => {
-	const theme = useTheme();
-	const isSmDown = useMediaQuery(theme.breakpoints.down("sm"));
+	// const theme = useTheme();
+	// const isSmDown = useMediaQuery(theme.breakpoints.down("sm"));
 
 	// Accessibility: link Dialog with the heading via aria-labelledby
 	const titleId = "setup-agent-title";

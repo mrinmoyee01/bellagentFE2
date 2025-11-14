@@ -13,6 +13,10 @@ import MapCrmModal1 from "./components/MapCrmModal1";
 // import { pagePaths } from "@/configs/pagePaths";
 // import { useIntegrationApp } from '@integration-app/react';
 
+import { SimpleDagCanvas, type SimpleFlowNode, type SimpleEdge } from "./components/SimpleDagCanvas";
+import { SimpleDropdownNode } from "./components/SimpleDropdownNode";
+import { SimpleTextNode } from "./components/SimpleTextNode";
+
 import { WhatsAppLoginDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/WhatsAppLoginDialog.tsx";
 import { AutomateCrmDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateCrmDialog";
 import { QualifiedDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/QualifiedDialog.tsx";
@@ -34,9 +38,6 @@ import { useEvaluateLeadMutation } from "@/store/api/aiApisViaBackend";
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 // import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
 
-import { SimpleDagCanvas, type SimpleFlowNode, type SimpleEdge } from "./components/SimpleDagCanvas";
-import { SimpleDropdownNode } from "./components/SimpleDropdownNode";
-import { SimpleTextNode } from "./components/SimpleTextNode";
 import AgentStyleModal from "@/components/AgentStyleModal";
 import InstructAgentForAgenticConversation from "@/components/InstructAgentForAgenticConversation";
 import LeadSetupModal from "@/components/LeadSetupModal";
@@ -917,10 +918,14 @@ const AddAiAgentWorkFlow1Page = () => {
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep4: false }))}
 				onNext={() => openOnly(setDialogStates, "deterministicStep5")}
 			/>
-			<DeterministicStep5
+			{/* <DeterministicStep5
 				open={dialogStates?.deterministicStep5}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep5: false }))}
 				onNext={() => {}}
+			/> */}
+			<DeterministicStep5
+				open={dialogStates?.deterministicStep5}
+				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep5: false }))}
 			/>
 		</>
 	);

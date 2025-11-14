@@ -1,7 +1,9 @@
 import React, { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { NODE_STATUS } from "@/helpers/constants";
+
 import { useClickAway } from "../../AiAgents/hooks/useClickAway";
+
+import { NODE_STATUS } from "@/helpers/constants";
 
 type Option = {
 	label: string;
