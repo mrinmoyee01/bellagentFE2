@@ -48,7 +48,7 @@ const steps = ["Understand", "Qualifiers", "Questions", "Output", "Finalize"];
 
 const sampleMessages: Message[] = [
 	{
-		id: "m1",
+		id: Date.now().toString(),
 		sender: "assistant",
 		text: "Hey — Sounds like you're not sure which setup fits best — that's totally fine. I can help figure that out with a few quick questions.\n\nTo start, what kind of conversations do you want your agent to handle?\n\n• Strict, rule-based ones (where every step follows a set process)\n• Open, natural ones (where the AI adapts to context)\n• Not sure yet — I'd like your recommendation",
 		time: "Friday X:XXpm",
@@ -59,19 +59,47 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 	const { id } = useParams<{ id: string }>();
 	const [messages, setMessages] = useState<Message[]>(sampleMessages);
 	const [input, setInput] = useState("");
+	const [chatEnd, setChatEnd] = useState(false);
 	const [typing, setTyping] = useState(false);
+	const [sendConversation, { isLoading: sending }] = useConversationFlowMutation();
 
 	const [conversationFlow, { isLoading }] = useConversationFlowMutation();
 
 	// UI messages -> API payload turns
 	const buildPayload = (allMsgs: Message[]) => {
-		// AI-server expects a list of turns where each object can carry system_msg (assistant) or user_msg (user).
+		type Turn = { system_msg?: string; user_msg?: string };
+
+		const turns: Turn[] = [];
+		let currentTurn: Turn | null = null;
+
+		allMsgs.forEach((msg) => {
+			if (msg.sender === "assistant") {
+				if (currentTurn && (currentTurn.system_msg || currentTurn.user_msg)) {
+					turns.push(currentTurn);
+				}
+				currentTurn = { system_msg: msg.text };
+			} else {
+				if (!currentTurn) {
+					currentTurn = {};
+				}
+
+				if (currentTurn.user_msg) {
+					turns.push(currentTurn);
+					currentTurn = { user_msg: msg.text };
+				} else {
+					currentTurn.user_msg = msg.text;
+				}
+			}
+		});
+
+		if (currentTurn && (currentTurn.system_msg || currentTurn.user_msg)) {
+			turns.push(currentTurn);
+		}
+
 		return {
-			converstation: allMsgs.map((m) =>
-				m.sender === "assistant" ? { system_msg: m.text } : { user_msg: m.text }
-			),
 			agent_id: id!,
 			flow_nodes_catalog: "inbound_lead_qualifier_ai_instruction",
+			converstation: turns,
 		};
 	};
 
@@ -97,10 +125,12 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 			const botMsg: Message = {
 				id: `${Date.now() + 1}`,
 				sender: "assistant",
-				text: res.msg || "Sorry — I couldn't complete that right now. Please try again.",
+				text: res.data.msg || "Sorry — I couldn't complete that right now. Please try again.",
 				time: "Now",
 			};
 			setMessages((prev) => [...prev, botMsg]);
+
+			if (res.data.chat_end) setChatEnd(true);
 		} catch (e) {
 			const errMsg: Message = {
 				id: `${Date.now() + 2}`,
@@ -243,6 +273,7 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 								endIcon={<SendIcon />}
 								onClick={handleSend}
 								type="submit"
+								disabled={chatEnd}
 								sx={{ whiteSpace: "nowrap" }}
 							>
 								Send
@@ -256,7 +287,9 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 					<Button startIcon={<SaveIcon />} variant="outlined">
 						Save for later
 					</Button>
-					<Button variant="contained">Next step</Button>
+					<Button type="button" disabled={!chatEnd} variant="contained">
+						Next step
+					</Button>
 				</Box>
 			</DialogContent>
 		</Dialog>

@@ -71,11 +71,12 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 			],
 		}),
 
-		conversationFlow: builder.mutation<ConversationFlowResponse, ConversationFlowRequest>({
+		conversationFlow: builder.mutation<ApiResponse<ConversationFlowResponse>, ConversationFlowRequest>({
 			query: (body) => ({
 				url: API_AI_API_PATHS.CONVERSATION_FLOW.path,
 				method: "POST",
 				body,
+				skipSuccessToast: true,
 			}),
 		}),
 	}),
