@@ -115,7 +115,7 @@ const AiAgentConversationListPage: React.FC = () => {
 											{new Date(msg.createdAt).toLocaleString()}
 										</TableCell>
 										<TableCell align="right" className="!align-middle">
-											<button
+											<IconButton
 												type="button"
 												className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
 												onClick={(e) => handleMenuOpen(e, msg.id)}
@@ -125,7 +125,7 @@ const AiAgentConversationListPage: React.FC = () => {
 													alt=""
 													className="w-5 dark:brightness-1 dark:invert"
 												/>
-											</button>
+											</IconButton>
 											<Menu
 												anchorEl={anchorEls[msg.id]}
 												open={Boolean(anchorEls[msg.id])}
