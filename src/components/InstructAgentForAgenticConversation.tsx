@@ -130,7 +130,9 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 			};
 			setMessages((prev) => [...prev, botMsg]);
 
-			if (res.data.chat_end) setChatEnd(true);
+			if (typeof res.data.continue_chat !== "undefined") {
+				setChatEnd(res.data.continue_chat === 0);
+			}
 		} catch (e) {
 			const errMsg: Message = {
 				id: `${Date.now() + 2}`,
