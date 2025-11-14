@@ -899,7 +899,15 @@ const AddAiAgentWorkFlow1Page = () => {
 			<DeterministicStep5
 				open={dialogStates?.deterministicStep5}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep5: false }))}
-				onNextStep={() => setDialogStates((d) => ({ ...d, deterministicStep5: false }))}
+				onNextStep={() => {
+					setDialogStates((d) => ({ ...d, deterministicStep5: false }));
+					setNodes((nods) => [
+						...nods.map((n) => {
+							if (n.id === "1") n.data.status = NODE_STATUS.COMPLETED;
+							return n;
+						}),
+					]);
+				}}
 			/>
 		</>
 	);
