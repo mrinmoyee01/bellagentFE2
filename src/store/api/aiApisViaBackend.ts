@@ -18,6 +18,7 @@ export interface ConversationFlowRequest {
 export interface ConversationFlowResponse {
 	msg: string;
 	continue_chat?: 0 | 1;
+	chat_end?: 0 | 1;
 }
 
 export interface DocumentStatusData {
@@ -88,6 +89,15 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 				skipSuccessToast: true,
 			}),
 		}),
+
+		qualifiersFlow: builder.mutation<ApiResponse<ConversationFlowResponse>, ConversationFlowRequest>({
+			query: (body) => ({
+				url: `/ai-api/qualifiers-flow`,
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+		}),
 	}),
 });
 
@@ -98,4 +108,5 @@ export const {
 	useLazyCheckDocumentStatusQuery,
 	useConversationFlowMutation,
 	useUnderstandFlowMutation,
+	useQualifiersFlowMutation,
 } = aiApisViaBackend;

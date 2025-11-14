@@ -1,265 +1,205 @@
-import React from "react";
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
 import {
+	Avatar,
 	Box,
 	Button,
 	Dialog,
+	DialogTitle,
 	DialogContent,
-	IconButton,
-	Step,
-	StepLabel,
-	Stepper,
-	Typography,
+	Divider,
 	Paper,
+	Stack,
+	TextField,
+	Typography,
 } from "@mui/material";
+import SendIcon from "@mui/icons-material/Send";
 import CloseIcon from "@mui/icons-material/Close";
+import SaveIcon from "@mui/icons-material/Save";
+import { toast } from "react-toastify";
+import { useQualifiersFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
 
-type DeterministConversationModalProps = {
-	open: boolean;
-	onClose: () => void;
-	onNextStep?: () => void;
-	onSaveForLater?: () => void;
+type Message = {
+	id: string;
+	from: "assistant" | "user";
+	text: string;
+	time?: string;
 };
 
-const steps = ["Understand", "Qualifiers", "Questions", "Output", "Finalize"];
+const initialBot: Message[] = [
+	{
+		id: "q0",
+		from: "assistant",
+		text:
+			"Great — now let’s define your **lead qualifiers**.\n" +
+			"Which criteria should the agent verify before marking a lead as qualified?\n\n" +
+			"Examples:\n• Budget range\n• Decision-maker role\n• Company size / region\n• Timeline / urgency\n\n" +
+			"Tell me one to start.",
+		time: "Now",
+	},
+];
 
-type Sender = "agent" | "user";
-
-interface ChatMessageProps {
-	sender: Sender;
-	name: string;
-	timeLabel?: string;
-	children: React.ReactNode;
-}
-
-const ChatMessage: React.FC<ChatMessageProps> = ({ sender, name, timeLabel = "Friday X:XXpm", children }) => {
-	const isAgent = sender === "agent";
-
-	return (
-		<Box sx={{ mb: 3 }}>
-			<Box
-				sx={{
-					display: "flex",
-					justifyContent: "space-between",
-					mb: 0.5,
-				}}
-			>
-				<Typography variant="subtitle2" sx={{ fontWeight: 500 }}>
-					{name}
-				</Typography>
-				<Typography variant="caption" color="text.secondary">
-					{timeLabel}
-				</Typography>
-			</Box>
-
-			{isAgent ? (
-				<Paper
-					sx={{
-						p: 2,
-						bgcolor: "primary.50",
-						borderRadius: 2,
-					}}
-					elevation={0}
-				>
-					{/* FIX: use component="div" so <ul> is not inside a <p> */}
-					<Typography variant="body2" component="div" sx={{ whiteSpace: "pre-line" }}>
-						{children}
-					</Typography>
-				</Paper>
-			) : (
-				<Paper
-					sx={{
-						p: 1.5,
-						borderRadius: 2,
-						border: 1,
-						borderColor: "divider",
-					}}
-					elevation={0}
-				>
-					{/* Same fix here for consistency */}
-					<Typography variant="body2" component="div">
-						{children}
-					</Typography>
-				</Paper>
-			)}
-		</Box>
-	);
-};
-
-export const DeterministicStep2: React.FC<DeterministConversationModalProps> = ({
+export function DeterministicStep2({
 	open,
 	onClose,
 	onNextStep,
-	onSaveForLater,
-}) => {
-	const handleNext = () => {
-		if (onNextStep) onNextStep();
+}: {
+	open: boolean;
+	onClose: () => void;
+	onNextStep: () => void;
+}) {
+	const { id } = useParams<{ id: string }>();
+	const [messages, setMessages] = useState<Message[]>(initialBot);
+	const [input, setInput] = useState("");
+	const [sending, setSending] = useState(false);
+	const [chatEnd, setChatEnd] = useState(false);
+
+	const [qualifiersFlow] = useQualifiersFlowMutation();
+
+	useEffect(() => {
+		if (!open) {
+			// reset state whenever dialog is closed
+			setMessages(initialBot);
+			setInput("");
+			setSending(false);
+			setChatEnd(false);
+		}
+	}, [open]);
+
+	// Map UI messages -> API payload `converstation` turns
+	const buildPayload = (allMsgs: Message[]) => {
+		const turns: ConversationFlowTurn[] = [];
+		let current: ConversationFlowTurn | undefined;
+
+		allMsgs.forEach((m) => {
+			if (m.from === "assistant") {
+				if (current && (current.system_msg || current.user_msg)) turns.push(current);
+				current = { system_msg: m.text };
+			} else {
+				if (!current) current = {};
+				if (current.user_msg) {
+					turns.push(current);
+					current = { user_msg: m.text };
+				} else {
+					current.user_msg = m.text;
+				}
+			}
+		});
+
+		if (current && (current.system_msg || current.user_msg)) turns.push(current);
+
+		return {
+			agent_id: id!,
+			flow_nodes_catalog: "inbound_lead_qualifier_ai_instruction",
+			converstation: turns,
+		};
 	};
 
-	const handleSaveForLater = () => {
-		if (onSaveForLater) onSaveForLater();
+	const handleSend = async () => {
+		const userText = input.trim();
+		if (!userText || sending) return;
+		const userMsg: Message = { id: `${Date.now()}`, from: "user", text: userText, time: "Now" };
+
+		const next = [...messages, userMsg];
+		setMessages(next);
+		setInput("");
+		setSending(true);
+
+		try {
+			const payload = buildPayload(next);
+			const res = await qualifiersFlow(payload).unwrap(); // ApiResponse<ConversationFlowResponse>
+
+			const botText = res?.data?.msg || "Sorry — I couldn't complete that right now. Please try again.";
+			const botMsg: Message = { id: `${Date.now() + 1}`, from: "assistant", text: botText, time: "Now" };
+			setMessages((prev) => [...prev, botMsg]);
+
+			// continue_chat: 1 means the model decided to stop and proceed
+			if (res?.data?.continue_chat === 1) setChatEnd(true);
+		} catch (e: any) {
+			toast.error(e?.message || "Failed to talk to AI.");
+		} finally {
+			setSending(false);
+		}
 	};
 
 	return (
-		<Dialog open={open} onClose={onClose} fullWidth maxWidth="md" scroll="paper">
-			{/* Header */}
-			<Box
-				sx={{
-					px: 3,
-					pt: 2,
-					pb: 1,
-					borderBottom: 1,
-					borderColor: "divider",
-					display: "flex",
-					alignItems: "flex-start",
-					justifyContent: "space-between",
-					gap: 2,
-				}}
-			>
-				<Box>
-					<Typography variant="h6">Set the lead for Determinist Conversations</Typography>
-					<Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-						Follow the steps below to configure your agent
-					</Typography>
-				</Box>
+		<Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
+			<DialogTitle sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", pr: 1 }}>
+				<Typography variant="h6">Qualifiers — Deterministic Step 2</Typography>
+				<Button onClick={onClose} size="small" startIcon={<CloseIcon />}>
+					Close
+				</Button>
+			</DialogTitle>
+			<DialogContent dividers>
+				<Stack spacing={2}>
+					<Paper variant="outlined" sx={{ p: 2, maxHeight: 420, overflowY: "auto" }}>
+						<Stack spacing={2}>
+							{messages.map((m) => (
+								<Stack
+									key={m.id}
+									direction="row"
+									spacing={2}
+									alignItems="flex-start"
+									sx={{ justifyContent: m.from === "user" ? "flex-end" : "flex-start" }}
+								>
+									{m.from === "assistant" && <Avatar sx={{ width: 28, height: 28 }}>A</Avatar>}
+									<Box
+										sx={{
+											whiteSpace: "pre-wrap",
+											bgcolor: m.from === "assistant" ? "grey.100" : "primary.main",
+											color: m.from === "assistant" ? "text.primary" : "primary.contrastText",
+											px: 2,
+											py: 1,
+											borderRadius: 2,
+											maxWidth: "80%",
+										}}
+									>
+										{m.text}
+									</Box>
+								</Stack>
+							))}
+						</Stack>
+					</Paper>
 
-				<Box sx={{ textAlign: "right", minWidth: 80 }}>
-					<Typography variant="caption" color="text.secondary">
-						Steps 2/6
-					</Typography>
-					<IconButton size="small" onClick={onClose} sx={{ ml: 1, mt: 0.5 }}>
-						<CloseIcon fontSize="small" />
-					</IconButton>
-				</Box>
-			</Box>
-
-			{/* Stepper */}
-			<Box sx={{ px: 3, pt: 2 }}>
-				<Stepper activeStep={0} alternativeLabel>
-					{steps.map((label) => (
-						<Step key={label}>
-							<StepLabel>{label}</StepLabel>
-						</Step>
-					))}
-				</Stepper>
-			</Box>
-
-			{/* Content */}
-			<DialogContent sx={{ pt: 2, pb: 1 }}>
-				<Box
-					sx={{
-						border: 1,
-						borderColor: "divider",
-						borderRadius: 2,
-						mt: 2,
-						p: 2,
-						maxHeight: 480,
-						overflow: "auto",
-					}}
-				>
-					{/* Agent message 1 */}
-					<ChatMessage sender="agent" name="Bellagent">
+					{!chatEnd ? (
+						<Stack direction="row" spacing={1} alignItems="center">
+							<TextField
+								fullWidth
+								placeholder="Type your qualifier or reply…"
+								value={input}
+								onChange={(e) => setInput(e.target.value)}
+								onKeyDown={(e) => {
+									if (e.key === "Enter" && !e.shiftKey) {
+										e.preventDefault();
+										handleSend();
+									}
+								}}
+								disabled={sending}
+							/>
+							<Button
+								variant="contained"
+								startIcon={<SendIcon />}
+								onClick={handleSend}
+								disabled={sending}
+							>
+								Send
+							</Button>
+						</Stack>
+					) : (
 						<>
-							Welcome — let&apos;s start by defining your agent&apos;s focus.
-							<br />
-							To build clear and compliant workflows, I&apos;ll need to understand your industry and the
-							type of customers your agent will engage with.
-							<br />
-							<br />
-							<strong>What industry do you primarily operate in?</strong>
+							<Divider />
+							<Stack direction="row" justifyContent="space-between" alignItems="center">
+								<Typography color="success.main">Looks good. You can save & continue.</Typography>
+								<Button variant="contained" startIcon={<SaveIcon />} onClick={onNextStep}>
+									Save & Next
+								</Button>
+							</Stack>
 						</>
-					</ChatMessage>
-
-					{/* User message 1 */}
-					<ChatMessage sender="user" name="You">
-						We&apos;re in healthcare technology.
-					</ChatMessage>
-
-					{/* Agent message 2 */}
-					<ChatMessage sender="agent" name="Bellagent">
-						<>
-							Thanks. Healthcare technology — understood.
-							<br />
-							<br />
-							<strong>Next, which audience does your agent usually interact with?</strong>
-							<br />
-							<br />
-							For example:
-							<br />
-							<ul style={{ marginTop: 4, paddingLeft: 24 }}>
-								<li>Hospitals or clinics</li>
-								<li>Insurance providers</li>
-								<li>Patients or end users</li>
-							</ul>
-						</>
-					</ChatMessage>
-
-					{/* User message 2 */}
-					<ChatMessage sender="user" name="You">
-						Hospitals and clinic administrators.
-					</ChatMessage>
-
-					{/* Agent message 3 (summary + confirmation) */}
-					<ChatMessage sender="agent" name="Bellagent">
-						<>
-							Got it. Your agent will be configured to communicate with{" "}
-							<strong>hospital and clinic</strong> administrators in the healthcare technology sector.
-							<br />
-							<br />
-							<strong>To confirm:</strong>
-							<br />
-							<br />
-							<strong>Industry:</strong> Healthcare Technology
-							<br />
-							<strong>Primary Audience:</strong> Hospital &amp; Clinic Administrators
-							<br />
-							<br />
-							Is that correct?
-						</>
-					</ChatMessage>
-
-					{/* User message 3 */}
-					<ChatMessage sender="user" name="You">
-						Yes, that&apos;s correct.
-					</ChatMessage>
-
-					{/* Agent final message */}
-					<ChatMessage sender="agent" name="Bellagent">
-						Perfect. I&apos;ll use that information to align your agent&apos;s tone, vocabulary, and data
-						fields for this workflow.
-					</ChatMessage>
-
-					{/* Info text + internal button */}
-					<Box sx={{ mt: 3, textAlign: "center" }}>
-						<Typography variant="body2" sx={{ fontStyle: "italic", mb: 2 }} color="text.secondary">
-							Your agent&apos;s ICP is defined and ready. Continue to the next setup step.
-						</Typography>
-
-						<Button variant="outlined" fullWidth sx={{ borderRadius: 999 }} onClick={handleNext}>
-							Continue to Step 2 - Qualifiers
-						</Button>
-					</Box>
-				</Box>
+					)}
+				</Stack>
 			</DialogContent>
-
-			{/* Footer actions (wizard-level) */}
-			<Box
-				sx={{
-					px: 3,
-					py: 2,
-					display: "flex",
-					justifyContent: "flex-end",
-					gap: 1.5,
-					borderTop: 1,
-					borderColor: "divider",
-				}}
-			>
-				<Button variant="outlined" onClick={handleSaveForLater}>
-					Save for later
-				</Button>
-				<Button variant="contained" onClick={handleNext}>
-					Next step
-				</Button>
-			</Box>
 		</Dialog>
 	);
-};
+}
+
+export default DeterministicStep2;
