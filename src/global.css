@@ -1103,7 +1103,7 @@ button:disabled {
 	@apply dark:!text-white;
 }
 .MuiSelect-root svg {
-	@apply dark:fill-white;
+	@apply w-[1.4em] h-[1.4em] fill-black dark:fill-white top-[calc(50%-.65em)] right-0;
 }
 .MuiTablePagination-toolbar {
 	@apply dark:text-gray-200;
