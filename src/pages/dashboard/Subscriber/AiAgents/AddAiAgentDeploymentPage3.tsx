@@ -72,72 +72,77 @@ const AddAiAgentDeploymentPage3 = () => {
 
 	return (
 		<>
-			<div className="flex items-center gap-3 border-b-1 border-b-gray-200 dark:border-b-gray-700 pb-5">
+			{/* <div className="flex items-center gap-3 border-b-1 border-b-gray-200 dark:border-b-gray-700 pb-5">
 				<h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Start creating AI Agents</h2>
-				{/* <div className="ml-auto">
-                    <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200 hover:dark:bg-gray-700">
-                        <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
-                    </button>
-                </div> */}
-			</div>
+				
+			</div> */}
 			{!isLoading && (
 				<>
-					<div className="flex flex-wrap items-start justify-center border-b-1 border-b-gray-200 dark:border-b-gray-700 py-5 gap-2 md:gap-3 lg:gap-4">
-						<button
-							type="button"
-							className="py-1 md:py-2 px-3 min-h-7 md:min-h-9 lg:min-h-11 text-[12px] md:text-[13px] lg:text-sm bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-						>
-							Select Your Agent
-						</button>
-						<img
-							src="/images/icons/arrow-right.svg"
-							alt=""
-							className="w-3.5 md:w-4 lg:w-5 self-center dark:filter dark:brightness-0 dark:invert"
-						/>
-						<button
-							type="button"
-							className="py-1 md:py-2 px-3 min-h-7 md:min-h-9 lg:min-h-11 text-[12px] md:text-[13px] lg:text-sm bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-						>
-							Agent Initialization
-						</button>
-						{/* <img
-							src="/images/icons/arrow-right.svg"
-							alt=""
-							className="w-3.5 md:w-4 lg:w-5 self-center dark:filter dark:brightness-0 dark:invert"
-						/>
-						{/* PERSONA NODE - HIDDEN */}
-						{/* <button
-							type="button"
-							className="py-1 md:py-2 px-3 min-h-7 md:min-h-9 lg:min-h-11 text-[12px] md:text-[13px] lg:text-sm bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-						>
-							AI Agent Persona
-						</button> */}
-						<img
-							src="/images/icons/arrow-right.svg"
-							alt=""
-							className="w-3.5 md:w-4 lg:w-5 self-center dark:filter dark:brightness-0 dark:invert"
-						/>
-						<button
-							type="button"
-							className="py-1 md:py-2 px-3 min-h-7 md:min-h-9 lg:min-h-11 text-[12px] md:text-[13px] lg:text-sm bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-						>
-							AI Workflow
-						</button>
-						<img
-							src="/images/icons/arrow-right.svg"
-							alt=""
-							className="w-3.5 md:w-4 lg:w-5 self-center dark:filter dark:brightness-0 dark:invert"
-						/>
-						<button
-							type="button"
-							className="py-1 md:py-2 px-3 min-h-7 md:min-h-9 lg:min-h-11 text-[12px] md:text-[13px] lg:text-sm bg-brand-500 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-						>
-							Deployment
-						</button>
+					{/* --- Stepper Navigation --- */}
+					<div className="agentCreate-steps">
+						{["1. Template", "2. Setup", "3. Configure", "4. Review", "5. Launch"].map((step, index) => (
+							<div key={index} className="step-btnset">
+								<span className={`step-btn ${index === 4 ? "active" : ""}`}>
+									{index < 4 && (
+										<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
+									)}
+									{step}
+								</span>
+								{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
+							</div>
+						))}
 					</div>
-					<div className="mt-20">
-						<div className="flex justify-center">
-							{/* <div
+					<div className="agent-create-form flex flex-col items-center text-gray-900 dark:text-white text-center">
+						<h2 className="text-[24px] leading-[30px] text-center mb-6">
+							Your automation is ready to launch
+						</h2>
+						<AgentAvatar
+							profilePic={agentInfo?.profilePic}
+							colorCode={agentInfo?.colorCode}
+							size={122}
+							className="new-user-circle !text-[36px] !font-semibold"
+						/>
+						<h2 className="text-[24px] leading-[30px] font-semibold mt-5">
+							Website Support{" "}
+							<button className="icon-btn">
+								<img src="/images/icons/edit-icon-2.svg" alt="" />
+							</button>
+						</h2>
+						<h3 className="text-[20px] leading-[26px] mt-4">Support Flow</h3>
+						<span className="text-gray-600 dark:text-gray-300 text-[16px] leading-[24px] mt-4">
+							With Support Flow, your new agent will automatically reply to incoming support queries and
+							escalating requests you deem worthy of escalation.
+						</span>
+						<button
+							type="button"
+							className="site-btn border-btn gray mt-5"
+							onClick={() => {
+								if (agentInfo?.template?.name === "ProfilePilot") {
+									const templateId = agentInfo?.template?.id || "";
+									// Reset button → navigate with state
+									navigate(pagePaths.aiAgent.addWorkflow3(id!, templateId), {
+										state: { resetType: "linkedin-reset" },
+									});
+								} else {
+									// Back button case → just go back
+									navigate(-1);
+								}
+							}}
+						>
+							{agentInfo?.template?.name === "ProfilePilot" ? "Reset" : "Continue Customizing"}
+						</button>
+						<div className="flex justify-center mt-12 w-full">
+							<button
+								type="button"
+								className="site-btn lg w-full"
+								onClick={handleCreate}
+								disabled={isPublishing}
+							>
+								{isPublished ? "Launch Website Support" : "Publish Agent"}
+							</button>
+						</div>
+						{/* <div className="flex justify-center">
+							<div
 								className="d-block w-30 sm:w-41 h-30 sm:h-41 rounded-full border border-1 border-gray-200 overflow-hidden flex items-center justify-center"
 								style={
 									agentInfo?.profilePic || !isValidHex(agentInfo?.colorCode)
@@ -158,51 +163,9 @@ const AddAiAgentDeploymentPage3 = () => {
 								) : (
 									<span className="text-2xl sm:text-3xl font-semibold"></span>
 								)}
-							</div> */}
-
-							<AgentAvatar
-								profilePic={agentInfo?.profilePic}
-								colorCode={agentInfo?.colorCode}
-								size={200}
-							/>
-						</div>
-						<div className="flex justify-between gap-4 mt-10">
-							{/* <button
-                                type="button"
-                                onClick={() => navigate(-1)}
-                                className="py-2 px-3 min-h-11 min-w-30 border border-gray-400 text-gray-600 font-semibold hover:bg-gray-300 hover:border-gray-300 hover:text-gray-800 dark:text-gray-400 rounded-[8px] transition cursor-pointer outline-none"
-                                >
-                                {agentInfo?.template?.name === "ProfilePilot"
-                                    ? "Reset"
-                                    : "Back"}
-                                </button> */}
-							<button
-								type="button"
-								onClick={() => {
-									if (agentInfo?.template?.name === "ProfilePilot") {
-										const templateId = agentInfo?.template?.id || "";
-										// Reset button → navigate with state
-										navigate(pagePaths.aiAgent.addWorkflow3(id!, templateId), {
-											state: { resetType: "linkedin-reset" },
-										});
-									} else {
-										// Back button case → just go back
-										navigate(-1);
-									}
-								}}
-								className="py-2 px-3 min-h-11 min-w-30 border border-gray-400 text-gray-600 font-semibold hover:bg-gray-300 hover:border-gray-300 hover:text-gray-800 dark:text-gray-400 rounded-[8px] transition cursor-pointer outline-none"
-							>
-								{agentInfo?.template?.name === "ProfilePilot" ? "Reset" : "Back"}
-							</button>
-							<button
-								type="button"
-								onClick={handleCreate}
-								disabled={isPublishing}
-								className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none disabled:opacity-60 disabled:cursor-not-allowed"
-							>
-								{isPublished ? "Continue" : "Publish Agent"}
-							</button>
-						</div>
+							</div>
+							
+						</div> */}
 					</div>
 				</>
 			)}

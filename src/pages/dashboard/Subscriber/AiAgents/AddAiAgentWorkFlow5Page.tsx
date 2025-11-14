@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { applyNodeChanges, ReactFlowProvider } from "@xyflow/react";
 import type { Node } from "@xyflow/react";
+import { Avatar } from "@mui/material";
 
 import ApiTesterModal from "./components/ApiTesterModal";
 
@@ -85,6 +86,7 @@ const AddAiAgentWorkFlow5Page = () => {
 	const hasRunIntro = useRef<boolean>(false);
 
 	const modalStatusRef = useRef(completedModals);
+	const [showCanvasModal, setShowCanvasModal] = useState(true);
 
 	const apiTestDefaults = {
 		method: "POST",
@@ -220,7 +222,7 @@ const AddAiAgentWorkFlow5Page = () => {
                   <source src="https://samplelib.com/lib/preview/mp4/sample-5s.mp4" type="video/mp4" />
                   Your browser does not support the video tag.
                 </video>
-              </div>
+              </div> 
             `,
 					},
 					{
@@ -241,9 +243,9 @@ const AddAiAgentWorkFlow5Page = () => {
 			.start();
 	}, []);
 
-	const handleStart = () => {
-		startIntro();
-	};
+	// const handleStart = () => {
+	// 	startIntro();
+	// };
 
 	useEffect(() => {
 		modalStatusRef.current = completedModals;
@@ -331,23 +333,208 @@ const AddAiAgentWorkFlow5Page = () => {
 
 	return (
 		<ReactFlowProvider>
-			<div className="flex items-center pb-5">
-				<h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">SupportFlow</h2>
+			{/* --- Stepper Navigation --- */}
+			<div className="agentCreate-steps">
+				{["1. Template", "2. Setup", "3. Configure", "4. Review", "5. Launch"].map((step, index) => (
+					<div key={index} className="step-btnset">
+						<span className={`step-btn ${index === 2 ? "active" : ""}`}>
+							{index < 2 && <img src="/images/icons/check-circle.svg" alt="" className="step-check" />}
+							{step}
+						</span>
+						{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
+					</div>
+				))}
 			</div>
+
 			{creatingAgentNode ? (
 				<div className="min-h-[400px] flex items-center justify-center">
 					<SectionLazyLoader />
 				</div>
 			) : (
 				<div className="min-h-full w-full bg-[#F5F5F5] dark:bg-[#1e1e1e] relative">
+					{/* MODAL START */}
+					{showCanvasModal && (
+						<div className="canvas-modal">
+							<div className="canvas-modal-box">
+								<div className="flex flex-wrap">
+									<div className="w-full lg:w-[49%] lg:pr-8">
+										<div className="welcome-modal-left">
+											<h2>Welcome to Your Automation Canvas</h2>
+											<p>This is where you’ll configure your AI agent’s workflow.</p>
+											<p>Here’s how to get started:</p>
+											<ul className="list-disc pl-5">
+												<li>Click on any node to configure it.</li>
+												<li>Adjust settings as needed.</li>
+												<li>Preview your agent before going live.</li>
+												<li>Click “Canvas Guide” for a quick refresher.</li>
+											</ul>
+										</div>
+									</div>
+									<div className="w-full lg:w-[51%] pt-8 lg:pt-0">
+										<div className="welcome-modal-right">
+											<div className="flex flex-col relative z-1">
+												<div className="flex flex-wrap justify-end gap-4">
+													<span className="tl-guide">
+														See this screen anytime
+														<span className="arrow">
+															<img src="/images/icons/arrow-block.svg" alt="" />
+														</span>
+													</span>
+													<button className="site-btn border-btn gray v2">
+														<img src="/images/icons/help-circle.svg" alt="" />
+														Canvas Guide
+													</button>
+												</div>
+												<div className="instruct-box-row">
+													<div className="instruct-box-colm">
+														<div className="instruct-box">
+															<h2>Instruct AI Agent</h2>
+															<span className="sm-txt">
+																Define how your agent responds.
+															</span>
+															<button className="site-btn border-btn gray v2 mt-auto">
+																Configure
+															</button>
+														</div>
+														<div className="flex flex-wrap justify-center gap-4">
+															<span className="tl-guide">
+																<span className="arrow">
+																	<img
+																		src="/images/icons/arrow-block.svg"
+																		alt=""
+																		className="transform -rotate-90"
+																	/>
+																</span>
+																Configure node
+															</span>
+														</div>
+													</div>
+													<div className="instruct-box-colm">
+														<div className="instruct-box">
+															<h2>Preview &amp; Test</h2>
+															<span className="sm-txt">
+																Try your setup before launch.
+															</span>
+															<button className="site-btn border-btn gray v2 mt-auto">
+																Preview
+															</button>
+														</div>
+														<div className="flex flex-wrap justify-center gap-4">
+															<span className="tl-guide">
+																<span className="arrow">
+																	<img
+																		src="/images/icons/arrow-block.svg"
+																		alt=""
+																		className="transform -rotate-90"
+																	/>
+																</span>
+																Preview before launch
+															</span>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+									<div className="mt-4">
+										<button
+											className="site-btn border-btn gray v2"
+											onClick={() => setShowCanvasModal(false)}
+										>
+											I’m ready to build
+										</button>
+									</div>
+								</div>
+							</div>
+						</div>
+					)}
+
+					<div className="canvas-modal !hidden">
+						<div className="canvas-modal-box text-gray-900">
+							<h2 className="canvas-modal-tl">
+								Set Your Agent's Response Style <span className="step-text">Steps 1/6</span>
+							</h2>
+							<span>
+								Choose how your AI agent should interact with leads, either respond freely in a natural,
+								conversational way or stick to specific questions you define.
+							</span>
+							<div className="n-border-box">
+								<h3>Let's Set Up Your Agent</h3>
+								<span className="mt-4">
+									Start with a quick guided setup, or jump straight to a specific style if you already
+									know your approach.
+								</span>
+								<button className="site-btn mt-4">Get Started</button>
+							</div>
+							<h3 className="w-full my-8 text-center">Or choose your specific style</h3>
+							<div className="flex flex-wrap -mx-2.5">
+								<div className="flex flex-col p-2.5 w-full sm:w-1/2 md:w-full lg:w-1/2">
+									<div className="n-border-box min-h-full">
+										<h4>Agentic</h4>
+										<span className="text-gray-600 dark:text-gray-300 text-[16px] leading-[22px] mt-4">
+											An adaptive, context-aware approach that lets your agent adjust naturally to
+											each lead.
+										</span>
+										<span className="inline-flex flex-wrap items-center text-gray-700 dark:text-gray-200 text-[12px] leading-[16px] font-medium bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-[16px] px-4 py-2 min-h-[42px] mt-3">
+											Ideal for exploratory or open-ended conversations
+										</span>
+										<div className="mt-auto">
+											<button className="site-btn border-btn gray v2 mt-2">Set as Agentic</button>
+										</div>
+									</div>
+								</div>
+								<div className="flex flex-col p-2.5 w-full sm:w-1/2 md:w-full lg:w-1/2">
+									<div className="n-border-box min-h-full">
+										<h4>Deterministic</h4>
+										<span className="text-gray-600 dark:text-gray-300 text-[16px] leading-[22px] mt-4">
+											A structured, rule-based approach for predictable conversations.
+										</span>
+										<span className="inline-flex flex-wrap items-center text-gray-700 dark:text-gray-200 text-[12px] leading-[16px] font-medium bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-[16px] px-4 py-2 min-h-[42px] mt-3">
+											Ideal for regulated or compliance-sensitive workflows
+										</span>
+										<div className="mt-auto">
+											<button className="site-btn border-btn gray v2 mt-2">
+												Set as Deterministic
+											</button>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					{/* MODAL END */}
+
+					<div className="absolute top-3 left-3 sm:top-4 sm:left-4 md:top-8 md:left-8 z-10 hidden sm:flex flex-col space-y-2">
+						<span className="text-[12px] leading-[16px] text-gray-900 font-medium">
+							Currently customizing the automation for:
+						</span>
+						<div className="bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-500 rounded-[8px] p-4 flex items-center">
+							<Avatar
+								alt="WS"
+								src="/"
+								sx={{ width: 46, height: 46 }}
+								className="!bg-[#FEDF89] !text-[16px] font-bold !text-gray-900 border border-gray-200"
+							/>
+							<div className="flex flex-col w-[calc(100%-46px)] pl-4">
+								<span className="text-gray-900 dark:text-white text-[16px] leading-[18px] font-medium">
+									Website Support
+								</span>
+								<span className="text-gray-600 dark:text-gray-200 text-[12px] leading-[14px] mt-1.5">
+									Support Flow
+								</span>
+							</div>
+						</div>
+					</div>
 					{/* Absolute positioned top-right button + error */}
 					<div className="absolute top-3 right-3 sm:top-4 sm:right-4 md:top-8 md:right-8 z-10 flex flex-col items-end space-y-2">
+						{/* <button onClick={handleStart} type="button" className="site-btn border-btn gray v2">  */}
 						<button
-							onClick={handleStart}
+							onClick={() => setShowCanvasModal(true)}
 							type="button"
-							className="start-now-btn py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
+							className="site-btn border-btn gray v2"
 						>
-							Guide Me
+							<img src="/images/icons/help-circle.svg" alt="" />
+							Canvas Guide
 						</button>
 						<AutoCloseModal
 							open={!!channelError}
@@ -369,6 +556,12 @@ const AddAiAgentWorkFlow5Page = () => {
 								}}
 							/>
 						</div>
+					</div>
+					<div className="canvas-success">
+						Update sucessfully saved
+						<button className="icon-btn">
+							<img src="/images/icons/cross-icon-2.svg" alt="" />
+						</button>
 					</div>
 				</div>
 			)}

@@ -4,8 +4,6 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
-import AiAgentAddImageModal from "./components/AiAgentAddImageModal";
-
 import { CustomInput } from "@/components";
 import {
 	useCreateAiAgentStepOneMutation,
@@ -16,36 +14,24 @@ import {
 import { useGetTemplateQuery } from "@/store/api/templateApi";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
-import BackButton from "@/components/ui/BackButton";
 import { useAgentCreationAllowance } from "@/hooks/useAgentCreationAllowance";
 
-const avatarList = [
-	// First row
-	"#FAB02A",
-	"#9747FF",
-	"#31BB7B",
-	"#AAC6E2",
-	"#00AEFF",
-	"#FE2802",
-	// Second row
-	"#2C55FB",
-	"#067200",
-	"#A6722B",
-	"#86BB31",
-	"#DCFAE6",
+const colorOptions = [
+	{ label: "Purple", code: "#9747FF" },
+	{ label: "Yellow", code: "#FAB02A" },
+	{ label: "Green", code: "#31BB7B" },
+	{ label: "Blue", code: "#00AEFF" },
+	{ label: "Pink", code: "#FE2802" },
 ];
 
-// --- schema + helpers (add or replace existing initSchema and helpers) ---
 const MAX_NAME_CHARS = 50;
 
 const sanitizeFreeText = (value: string) => {
 	if (!value) return "";
 	let s = value.normalize("NFC");
-	s = s.replace(/[\u200B-\u200D\uFEFF]/g, ""); // zero-width/BOM
-	s = s.replace(/[\u0000-\u001F\u007F-\u009F]/g, ""); // control chars
-	// Strip tags (simple)
+	s = s.replace(/[\u200B-\u200D\uFEFF]/g, "");
+	s = s.replace(/[\u0000-\u001F\u007F-\u009F]/g, "");
 	s = s.replace(/<[^>]*>/g, "");
-	// Collapse whitespace & trim
 	s = s.trim().replace(/\s+/g, " ");
 	return s;
 };
@@ -60,74 +46,52 @@ const initSchema = z
 			.regex(/^[A-Za-z0-9\- ]+$/, "Only letters, numbers, spaces and dashes allowed"),
 	})
 	.strict();
-type InitFormValues = z.infer<typeof initSchema>;
 
-/**
- * Client-side sanitization helpers
- *
- * Important: this is *client-side* sanitization to improve UX and reduce accidental bad inputs.
- * The server MUST still perform authoritative validation/sanitization.
- */
-const sanitizeAgentName = (value: string) => {
-	if (!value) return value;
-	// 1. Unicode normalize
-	let s = value.normalize("NFC");
-	// 2. Remove common zero-width + BOM characters
-	s = s.replace(/[\u200B-\u200D\uFEFF]/g, "");
-	// 3. Remove C0/C1 control characters (including newline/tab)
-	s = s.replace(/[\u0000-\u001F\u007F-\u009F]/g, "");
-	// 4. Trim and collapse whitespace
-	s = s.trim().replace(/\s+/g, " ");
-	// 5. Remove leading/trailing dashes
-	s = s.replace(/^-+|-+$/g, "");
-	// 6. Remove any characters not allowed by our schema (letters, numbers, spaces, hyphen)
-	// NOTE: schema uses ASCII letters; keep consistent here
-	s = s.replace(/[^A-Za-z0-9\- ]+/g, "");
-	// 7. Final trim (in case previous replacements left edges)
-	s = s.trim();
-	return s;
-};
+type InitFormValues = z.infer<typeof initSchema>;
 
 const AddAiAgentInitializationPage = () => {
 	const templateId = new URLSearchParams(location.search).get("templateId") ?? "";
 	const { id } = useParams<{ id: string }>();
+	const navigate = useNavigate();
 
 	const { canCreate } = useAgentCreationAllowance();
 
 	const [updateAiAgentTemplate, { isLoading: updatingTemplate }] = useUpdateAiAgentTemplateMutation();
 	const [updateAiAgentDetail, { isLoading: updatingDetail }] = useUpdateAiAgentMutation();
-
 	const { data: aiAgentDetail } = useGetAiAgentQuery(id!, { skip: !id });
 	const { data: templateData } = useGetTemplateQuery(templateId, { skip: !templateId });
-
-	const navigate = useNavigate();
 	const [createStepOne, { isLoading }] = useCreateAiAgentStepOneMutation();
 	const [getUploadUrl] = useGetPresignedS3UrlMutation();
 
 	const [uploading, setUploading] = useState(false);
-
 	const [selectedFile, setSelectedFile] = useState<File | null>(null);
-	const [previewUrl, setPreviewUrl] = useState<string>(avatarList[1]);
-	const [selectedColor, setSelectedColor] = useState<string | null>(avatarList[1]);
+	const [previewUrl, setPreviewUrl] = useState<string>("");
+	const [selectedColor, setSelectedColor] = useState<string | null>(null);
+	const [open, setOpen] = useState(false);
 
 	const {
 		register,
 		handleSubmit,
 		reset,
-		watch,
 		setError,
 		setValue,
+		watch,
 		formState: { errors, isSubmitting, isValid },
 	} = useForm<InitFormValues>({
 		resolver: zodResolver(initSchema),
 		mode: "onChange",
 		reValidateMode: "onChange",
-		defaultValues: {
-			agentName: "",
-		},
+		defaultValues: { agentName: "" },
 	});
 
-	// Helper function to navigate to appropriate workflow based on template
+	const nameValue = watch("agentName") ?? "";
+
+	const getCounterColor = (length: number, max: number) => {
+		if (length >= max) return "text-red-600";
+		if (length >= max * 0.9) return "text-yellow-600";
+		return "text-gray-500";
+	};
+
 	const navigateToWorkflow = (agentId: string, templateName: string, templateId: string, isEdit = false) => {
 		if (templateName === "LeadLens") {
 			navigate(
@@ -156,46 +120,39 @@ const AddAiAgentInitializationPage = () => {
 		}
 	};
 
-	// --- watches for counters ---
-	const nameValue = watch("agentName") ?? "";
-
 	const handleOnSubmit = async (data: InitFormValues) => {
 		try {
-			// --- CLIENT-SIDE SANITIZATION BEFORE SENDING TO SERVER ---
-			const sanitizedAgentName = sanitizeAgentName(data.agentName || "");
-			// If sanitization removed/changed content such that constraints break, surface error to user
-			if (!sanitizedAgentName) {
-				setError("agentName", {
-					type: "manual",
-					message: "Agent name is empty after sanitization. Please provide a valid name.",
-				});
+			const sanitizedAgentName = sanitizeFreeText(data.agentName || "");
+			if (!sanitizedAgentName || sanitizedAgentName.length < 3) {
+				setError("agentName", { type: "manual", message: "Please enter a valid agent name." });
 				return;
 			}
-			if (sanitizedAgentName.length < 3) {
-				setError("agentName", {
-					type: "manual",
-					message: "Agent name is too short after sanitization. Use at least 3 characters.",
-				});
-				return;
-			}
-			if (sanitizedAgentName.length > MAX_NAME_CHARS) {
-				setError("agentName", {
-					type: "manual",
-					message: "Agent name is too long after sanitization. Maximum 50 characters.",
-				});
-				return;
-			}
-			// Final allow-list regex check (match zod schema)
-			if (!/^[A-Za-z0-9\- ]+$/.test(sanitizedAgentName)) {
-				setError("agentName", {
-					type: "manual",
-					message: "Agent name contains invalid characters after sanitization.",
-				});
-				return;
-			}
-			// ----------------------------------------------------------------
 
 			let avatarUrl = previewUrl;
+
+			// 🟡 only edit mode  changes detect
+			if (id && aiAgentDetail) {
+				const originalData = {
+					name: aiAgentDetail.name || "",
+					colorCode: aiAgentDetail.colorCode || "",
+					profilePic: aiAgentDetail.profilePic || "",
+				};
+
+				const currentData = {
+					name: sanitizedAgentName || "",
+					colorCode: selectedColor || "",
+					profilePic: selectedFile ? "new_upload" : previewUrl || "",
+				};
+
+				const isChanged = JSON.stringify(originalData) !== JSON.stringify(currentData);
+
+				if (!isChanged) {
+					// toast.error("You haven’t made any changes. Please modify something before updating.");
+					const templateName = templateData?.name || "";
+					navigateToWorkflow(id, templateName, templateId, true);
+					return;
+				}
+			}
 
 			if (selectedFile) {
 				setUploading(true);
@@ -203,56 +160,50 @@ const AddAiAgentInitializationPage = () => {
 					const fileRegex = /\.[^.]+$/;
 					const filename = selectedFile.name.replace(fileRegex, "");
 					const ext = selectedFile.name.split(".").pop()!;
-
 					const {
 						data: { presignedUrl, publicUrl },
 					} = await getUploadUrl({
 						filename_frontend: filename,
 						extension: ext,
 					}).unwrap();
-
-					// PUT to S3
 					const uploadRes = await fetch(presignedUrl, {
 						method: "PUT",
 						headers: { "Content-Type": selectedFile.type },
 						body: selectedFile,
 					});
 					if (!uploadRes.ok) throw new Error("Upload failed");
-
 					avatarUrl = publicUrl;
 				} finally {
 					setUploading(false);
 				}
 			}
 
-			// Check if we're updating an existing agent
 			if (id) {
 				await updateAiAgentDetail({
 					id: id,
 					changes: {
-						description: "", // Empty description since field is commented out
+						name: sanitizedAgentName,
+						description: "",
 						colorCode: selectedColor || "",
 						profilePic: selectedColor ? "" : avatarUrl,
 					},
 				}).unwrap();
 
-				// Navigate directly to workflow, skipping persona page
 				const templateName = templateData?.name || "";
 				navigateToWorkflow(id, templateName, templateId, true);
 			} else {
 				const newAgent = await createStepOne({
-					// <-- send sanitized name to server
 					name: sanitizedAgentName,
-					description: "", // Empty description since field is commented out
+					description: "",
 					colorCode: selectedColor || "",
 					profilePic: selectedColor ? "" : avatarUrl,
 				}).unwrap();
+
 				await updateAiAgentTemplate({
 					id: newAgent.id,
 					changes: { agentId: newAgent.id, templateId },
 				}).unwrap();
 
-				// Navigate directly to workflow, skipping persona page
 				const templateName = templateData?.name || "";
 				navigateToWorkflow(newAgent.id, templateId ? templateName : "", templateId, false);
 			}
@@ -261,221 +212,276 @@ const AddAiAgentInitializationPage = () => {
 		}
 	};
 
-	const [open, setOpen] = useState(false);
-
-	useEffect(() => {
-		return () => {
-			if (previewUrl) {
-				URL.revokeObjectURL(previewUrl);
-			}
-		};
-	}, [previewUrl]);
-
 	useEffect(() => {
 		if (aiAgentDetail) {
 			setPreviewUrl(aiAgentDetail?.profilePic || "");
 			setSelectedColor(aiAgentDetail?.colorCode || null);
-			setSelectedFile(null);
-			reset({
-				agentName: aiAgentDetail.name,
-				// agentDescription: aiAgentDetail.description,
-			});
+			reset({ agentName: aiAgentDetail.name });
 		} else {
-			reset({
-				agentName: "",
-				// agentDescription: "",
-			});
+			reset({ agentName: "" });
 			setSelectedFile(null);
 		}
 	}, [id, aiAgentDetail, reset]);
 
 	useEffect(() => {
-		if (!canCreate) {
-			navigate(pagePaths.aiAgent.list, { replace: true });
-		}
+		if (!canCreate) navigate(pagePaths.aiAgent.list, { replace: true });
 	}, [canCreate, navigate]);
-
-	const getCounterColor = (length: number, max: number) => {
-		if (length >= max) return "text-red-600"; // exceeded
-		if (length >= max * 0.9) return "text-yellow-600"; // warning
-		return "text-gray-500"; // normal
-	};
 
 	return (
 		<>
-			<div className="flex items-center gap-3 border-b-1 border-b-gray-200 dark:border-b-gray-700 pb-5">
-				<div className="relative pl-9.5">
-					<BackButton />
-					<h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">
-						{id ? "Edit AI Agent" : "Start creating AI Agents"}
-					</h2>
-				</div>
-			</div>
-			<div className="flex flex-wrap items-start justify-center border-b-1 border-b-gray-200 dark:border-b-gray-700 py-5 gap-2 md:gap-3 lg:gap-4">
-				{!id && (
-					<>
-						<button
-							type="button"
-							className="py-1 md:py-2 px-3 min-h-7 md:min-h-9 lg:min-h-11 text-[12px] md:text-[13px] lg:text-sm bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-						>
-							Select Your Agent
-						</button>
-						<img
-							src="/images/icons/arrow-right.svg"
-							alt=""
-							className="w-3.5 md:w-4 lg:w-5 self-center dark:filter dark:brightness-0 dark:invert"
-						/>
-					</>
-				)}
-				<button
-					type="button"
-					className="py-1 md:py-2 px-3 min-h-7 md:min-h-9 lg:min-h-11 text-[12px] md:text-[13px] lg:text-sm bg-brand-500 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-				>
-					Agent Initialization
-				</button>
-				{/* <img
-					src="/images/icons/arrow-right.svg"
-					alt=""
-					className="w-3.5 md:w-4 lg:w-5 self-center dark:filter dark:brightness-0 dark:invert"
-				/>
-				{/* PERSONA NODE - HIDDEN */}
-				{/* <button
-					type="button"
-					className="py-1 md:py-2 px-3 min-h-7 md:min-h-9 lg:min-h-11 text-[12px] md:text-[13px] lg:text-sm bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-				>
-					AI Agent Persona
-				</button> */}
-				<img
-					src="/images/icons/arrow-right.svg"
-					alt=""
-					className="w-3.5 md:w-4 lg:w-5 self-center dark:filter dark:brightness-0 dark:invert"
-				/>
-				<button
-					type="button"
-					className="py-1 md:py-2 px-3 min-h-7 md:min-h-9 lg:min-h-11 text-[12px] md:text-[13px] lg:text-sm bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-				>
-					AI Workflow
-				</button>
-				<img
-					src="/images/icons/arrow-right.svg"
-					alt=""
-					className="w-3.5 md:w-4 lg:w-5 self-center dark:filter dark:brightness-0 dark:invert"
-				/>
-				<button
-					type="button"
-					className="py-1 md:py-2 px-3 min-h-7 md:min-h-9 lg:min-h-11 text-[12px] md:text-[13px] lg:text-sm bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-				>
-					Deployment
-				</button>
-			</div>
-			<form onSubmit={handleSubmit(handleOnSubmit)}>
-				<div className="mt-6">
-					<div className="block d-block w-21 h-21 relative mb-8">
-						<div className="block w-full h-full rounded-full border border-1 border-gray-200 dark:border-gray-800 overflow-hidden">
-							{selectedColor ? (
-								<div className="w-full h-full" style={{ backgroundColor: selectedColor }} />
-							) : (
-								<img
-									src={previewUrl || aiAgentDetail?.profilePic || avatarList[1]}
-									alt=""
-									className="w-full h-full object-cover object-top object-center"
-								/>
-							)}
-						</div>
-						<span
-							className="absolute -bottom-1 -right-1 bg-gray-200 dark:bg-gray-600 hover:bg-[var(--brand-500)] border border-2 border-white dark:border-gray-400 flex items-center justify-center w-8 h-8 rounded-full cursor-pointer transition duration-300 hover:[&>img]:brightness-0 hover:[&>img]:invert"
-							onClick={() => setOpen(true)}
-						>
-							<img
-								src="/images/icons/camera-icon.svg"
-								alt=""
-								className="w-4 h-auto filter dark:brightness-0 dark:invert transition duration-300"
-							/>
+			{/* --- Stepper Navigation --- */}
+			<div className="agentCreate-steps">
+				{["1. Template", "2. Setup", "3. Configure", "4. Review", "5. Launch"].map((step, index) => (
+					<div key={index} className="step-btnset">
+						<span className={`step-btn ${index === 1 ? "active" : ""}`}>
+							{index < 1 && <img src="/images/icons/check-circle.svg" alt="" className="step-check" />}
+							{step}
 						</span>
+						{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
 					</div>
+				))}
+			</div>
+			<div className="agent-create-header">
+				<h2>
+					<span>You have chosen:</span> {templateData?.name}
+				</h2>
+				<span className="sm-txt text-gray-600 dark:text-gray-200">
+					With Support Flow, you can have Al automatically reply to incoming support queries and escalating
+					requests you deem worthy of escalation.
+				</span>
+			</div>
+			{/* <p className="text-center text-gray-500 mb-10">{templateData?.description}</p> */}
 
-					<AiAgentAddImageModal
-						open={open}
-						onClose={() => setOpen(false)}
-						avatarList={avatarList}
-						onAvatarSelect={(val) => {
-							if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(val)) {
-								// color selected
-								setSelectedColor(val);
-								setSelectedFile(null);
-								setPreviewUrl("");
-							} else {
-								setSelectedColor(null);
-								setSelectedFile(null);
-								setPreviewUrl(val);
-							}
-							setOpen(false);
-						}}
-						onFileSelect={(file) => {
-							setSelectedColor(null);
-							setSelectedFile(file);
-							setPreviewUrl(URL.createObjectURL(file));
-							setOpen(false);
-						}}
-						selectedAvatar={selectedColor ?? previewUrl ?? ""}
-					/>
+			<form onSubmit={handleSubmit(handleOnSubmit)} className="agent-create-form">
+				<h4>Edit automation details</h4>
+				<div className="flex flex-wrap align-start">
+					<div className="flex flex-col w-full flex-1">
+						{/* Agent Name */}
+						<div className="mb-6">
+							<label className="field-label">Add a name for your agent that fits your use case</label>
+							<CustomInput
+								label={""}
+								{...register("agentName")}
+								errMsg={errors.agentName?.message}
+								maxLength={MAX_NAME_CHARS}
+								onBlur={(e) => {
+									const sanitized = sanitizeFreeText(e.target.value);
+									if (sanitized !== e.target.value)
+										setValue("agentName", sanitized, { shouldValidate: true, shouldDirty: true });
+								}}
+								placeholder="Enter agent name"
+							/>
+							<div className={`field-character ${getCounterColor(nameValue.length, MAX_NAME_CHARS)}`}>
+								{nameValue.length}/50
+							</div>
+						</div>
 
-					<div className="mb-4 sm:max-w-1/2 md:max-w-2/3 lg:max-w-1/3">
-						<CustomInput
-							label="Agent Name"
-							{...register("agentName")}
-							errMsg={errors.agentName?.message}
-							disabled={!!id}
-							maxLength={MAX_NAME_CHARS}
-							onBlur={(e) => {
-								// sanitize on blur for better UX (keeps cursor behaviour nicer than onChange sanitizing)
-								const sanitized = sanitizeFreeText(e.target.value);
-								if (sanitized !== e.target.value) {
-									setValue("agentName", sanitized, { shouldValidate: true, shouldDirty: true });
-								}
-							}}
-						/>
-						<div className={`text-sm mt-1 text-right ${getCounterColor(nameValue.length, MAX_NAME_CHARS)}`}>
-							{nameValue.length}/50
+						{/* --- Custom Dropdown for Color or Image --- */}
+						<div className="relative">
+							<label className="field-label">Upload an image or pick a color</label>
+
+							<div className="relative">
+								<button
+									type="button"
+									onClick={() => setOpen((prev) => !prev)}
+									className="flex justify-start items-center w-full min-h-[62px] px-4 py-3 pr-10 gap-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer relative"
+								>
+									<span
+										className="inline-flex w-6 h-6 rounded-full"
+										style={{
+											backgroundColor: selectedColor
+												? selectedColor
+												: previewUrl
+													? "transparent"
+													: "#F4F4F5", // subtle neutral background for first time
+											// borderColor: selectedColor ? selectedColor : "#D1D5DB",
+											color: selectedColor ? "#FFFFFF" : "#6B7280", // white text for colored, gray for neutral
+										}}
+									></span>
+									<span>
+										{selectedFile
+											? selectedFile.name
+											: selectedColor
+												? colorOptions.find((c) => c.code === selectedColor)?.label
+												: "Select or upload"}
+									</span>
+									<svg
+										className={`w-4 h-4 ml-2 transform transition-transform absolute top-1/2 right-2 translate-y-[-50%] ${open ? "rotate-180" : ""}`}
+										fill="none"
+										stroke="currentColor"
+										strokeWidth={2}
+										viewBox="0 0 24 24"
+									>
+										<path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+									</svg>
+								</button>
+
+								{open && (
+									<div className="absolute z-10 mt-2 w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-md shadow-lg py-2 text-sm">
+										{/* Upload Option */}
+										<div
+											className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 cursor-pointer"
+											onClick={() => {
+												const input = document.createElement("input");
+												input.type = "file";
+												input.accept = "image/png, image/jpeg";
+												input.onchange = (e: any) => {
+													const file = e.target.files?.[0];
+													if (file) {
+														setSelectedFile(file);
+														setSelectedColor(null);
+														setPreviewUrl(URL.createObjectURL(file));
+														setOpen(false);
+													}
+												};
+												input.click();
+											}}
+										>
+											<svg
+												xmlns="http://www.w3.org/2000/svg"
+												fill="none"
+												viewBox="0 0 24 24"
+												strokeWidth={2}
+												stroke="currentColor"
+												className="w-4 h-4 text-gray-500 dark:text-gray-200"
+											>
+												<path
+													strokeLinecap="round"
+													strokeLinejoin="round"
+													d="M3 16.5V19a2 2 0 002 2h14a2 2 0 002-2v-2.5M16 10l-4-4m0 0L8 10m4-4v12"
+												/>
+											</svg>
+											<span className="text-gray-700 dark:text-gray-200">
+												Upload a JPG or PNG file (max 5MB)
+											</span>
+										</div>
+
+										<hr className="my-1 border-gray-200 dark:border-gray-700" />
+
+										{/* Color Options */}
+										{colorOptions.map((color) => (
+											<div
+												key={color.code}
+												className={`flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600 ${
+													selectedColor === color.code ? "bg-gray-100 " : ""
+												}`}
+												onClick={() => {
+													setSelectedColor(color.code);
+													setSelectedFile(null);
+													setPreviewUrl("");
+													setOpen(false);
+												}}
+											>
+												<span
+													className="w-6 h-6 rounded-full border border-gray-300"
+													style={{ backgroundColor: color.code }}
+												></span>
+												<span className="text-[16px] leading-[20px] text-gray-900 dark:text-gray-100">
+													{color.label}
+												</span>
+												{selectedColor === color.code && (
+													<svg
+														xmlns="http://www.w3.org/2000/svg"
+														fill="none"
+														viewBox="0 0 24 24"
+														strokeWidth={2.5}
+														stroke="currentColor"
+														className="w-4 h-4 ml-auto text-indigo-500"
+													>
+														<path
+															strokeLinecap="round"
+															strokeLinejoin="round"
+															d="M5 13l4 4L19 7"
+														/>
+													</svg>
+												)}
+											</div>
+										))}
+									</div>
+								)}
+							</div>
 						</div>
 					</div>
-					{/* <div className="mb-4">
-						<CustomTextArea
-							label="Agent Description"
-							{...register("agentDescription")}
-							placeholder="Briefly describe what this agent will do..."
-							className="w-full h-32 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-							errMsg={errors.agentDescription?.message}
-						/>
-						<div className={`text-sm mt-1 text-right ${getCounterColor(descValue.length, 250)}`}>
-							{descValue.length}/250
+					<div className="flex flex-col w-full sm:w-[240px] sm:pl-8 mt-8 sm:mt-0">
+						{/* Preview */}
+						<div className="flex flex-col items-center gap-2">
+							<span className="text-sm text-gray-700 dark:text-gray-100 mb-3">Preview of agent</span>
+							<div
+								className="new-user-circle w-[122px] h-[122px]"
+								style={{
+									backgroundColor: selectedColor
+										? selectedColor
+										: previewUrl
+											? "transparent"
+											: "#F4F4F5", // subtle neutral background for first time
+									// borderColor: selectedColor ? selectedColor : "#D1D5DB",
+									color: selectedColor ? "#FFFFFF" : "#6B7280", // white text for colored, gray for neutral
+								}}
+							>
+								{selectedColor ? (
+									// If color chosen → initials
+									<span>
+										{(() => {
+											const displayName = watch("agentName")?.trim() || "";
+											const initials =
+												displayName
+													.split(" ")
+													.map((w) => w.charAt(0).toUpperCase())
+													.join("")
+													.slice(0, 2) || "A1";
+											return initials;
+										})()}
+									</span>
+								) : previewUrl ? (
+									// If image uploaded → show image
+									<img
+										src={previewUrl}
+										alt="Agent preview"
+										className="w-full h-full rounded-full object-cover"
+									/>
+								) : (
+									// Default state (first time)
+									<span>A1</span>
+								)}
+							</div>
 						</div>
-					</div> */}
-					<div className="flex items-center justify-center">
-						<button
-							disabled={
-								isSubmitting || uploading || isLoading || updatingTemplate || updatingDetail || !isValid
-							}
-							type="submit"
-							className={`inline-flex items-center justify-center py-2 px-3 min-h-11 font-semibold rounded-[8px] transition min-w-90
-                        ${
-							isSubmitting || uploading || isLoading || updatingTemplate || updatingDetail || !isValid
+					</div>
+				</div>
+
+				{/* Submit */}
+
+				<div className="flex justify-center mt-12">
+					<button
+						type="submit"
+						disabled={
+							isSubmitting ||
+							uploading ||
+							isLoading ||
+							updatingTemplate ||
+							updatingDetail ||
+							!isValid ||
+							(!id && !selectedColor && !selectedFile)
+						}
+						className={`site-btn lg w-full ${
+							isSubmitting ||
+							uploading ||
+							isLoading ||
+							updatingTemplate ||
+							updatingDetail ||
+							!isValid ||
+							(!id && !selectedColor && !selectedFile)
 								? "bg-gray-400 text-gray-200 cursor-not-allowed"
-								: "bg-brand-600 hover:bg-[var(--brand-500)] text-white cursor-pointer"
+								: ""
 						}`}
-						>
-							{(isSubmitting || uploading || isLoading || updatingTemplate || updatingDetail) && (
-								<div className="inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-							)}
-							{uploading
-								? "Uploading…"
-								: isLoading || updatingTemplate || updatingDetail
-									? "Saving…"
-									: id
-										? "Update"
-										: "Next"}
-						</button>
-					</div>
+					>
+						{uploading
+							? "Uploading…"
+							: isLoading || updatingTemplate || updatingDetail
+								? "Saving…"
+								: id
+									? "Update"
+									: "Continue to configuration"}
+					</button>
 				</div>
 			</form>
 		</>

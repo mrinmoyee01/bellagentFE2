@@ -39,18 +39,18 @@ export const aiAgentApi = apiSlice.injectEndpoints({
 				sortBy?: string;
 				sortOrder?: "ASC" | "DESC";
 				templateId?: string;
-				startDate?: string; // NEW
-				endDate?: string; // NEW
+				startDate?: string;
+				endDate?: string;
 			}
 		>({
 			query: ({ page = 1, limit = 10, search, sortBy, sortOrder, templateId, startDate, endDate }) => {
 				let url = `${API_AI_AGENT_PATHS.GET_ALL.path}?page=${page}&limit=${limit}`;
 				if (search) url += `&search=${encodeURIComponent(search)}`;
-				if (sortBy) url += `&sortBy=${encodeURIComponent(sortBy)}`; // Added
-				if (sortOrder) url += `&sortOrder=${encodeURIComponent(sortOrder)}`; // Added
-				if (templateId) url += `&templateId=${encodeURIComponent(templateId)}`; // Added
-				if (startDate) url += `&startDate=${encodeURIComponent(startDate)}`; // NEW
-				if (endDate) url += `&endDate=${encodeURIComponent(endDate)}`; // NEW
+				if (sortBy) url += `&sortBy=${encodeURIComponent(sortBy)}`;
+				if (sortOrder) url += `&sortOrder=${encodeURIComponent(sortOrder)}`;
+				if (templateId) url += `&templateId=${encodeURIComponent(templateId)}`;
+				if (startDate) url += `&startDate=${encodeURIComponent(startDate)}`;
+				if (endDate) url += `&endDate=${encodeURIComponent(endDate)}`;
 				return { url, method: API_AI_AGENT_PATHS.GET_ALL.method };
 			},
 			transformResponse: (res: ApiResponse<{ data: iAiAgent[]; pagination: any }>) => {
@@ -60,7 +60,13 @@ export const aiAgentApi = apiSlice.injectEndpoints({
 					pagination: res.data.pagination,
 				};
 			},
-			providesTags: ["AiAgent"],
+			providesTags: (result) =>
+				result?.data
+					? [
+							...result.data.map((agent) => ({ type: "AiAgent" as const, id: agent.id })),
+							{ type: "AiAgent" as const, id: "LIST" }, // 👈 list-level tag
+						]
+					: [{ type: "AiAgent" as const, id: "LIST" }],
 		}),
 
 		// 2️⃣ fetch one
@@ -133,7 +139,11 @@ export const aiAgentApi = apiSlice.injectEndpoints({
 				if (!res.success) throw new Error(res.message);
 				return res.data;
 			},
-			invalidatesTags: (_res, _err, { id }) => [{ type: "AiAgent" as const, id }],
+			// invalidatesTags: (_res, _err, { id }) => [{ type: "AiAgent" as const, id }],
+			invalidatesTags: (_res, _err, { id }) => [
+				{ type: "AiAgent" as const, id },
+				"AiAgent", // 👈 This line ensures list invalidation too
+			],
 		}),
 
 		deleteAiAgent: builder.mutation<void, string>({

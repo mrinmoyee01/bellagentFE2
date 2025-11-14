@@ -3,7 +3,6 @@ import {
 	Dialog,
 	DialogContent,
 	DialogTitle,
-	DialogActions,
 	Button,
 	TextField,
 	MenuItem,
@@ -130,9 +129,19 @@ export default function ApiTesterModal({ open, onClose, initialRequest, onSubmit
 	}
 
 	return (
-		<Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
+		<Dialog
+			open={open}
+			onClose={onClose}
+			PaperProps={{
+				sx: {
+					width: "100%",
+					maxWidth: "1000px",
+					borderRadius: "10px",
+				},
+			}}
+		>
 			<DialogTitle>API Tester</DialogTitle>
-			<DialogContent>
+			<DialogContent className="!pt-1.5">
 				{/* Request */}
 				<div className="space-y-3">
 					<div className="flex gap-3 items-center">
@@ -167,7 +176,7 @@ export default function ApiTesterModal({ open, onClose, initialRequest, onSubmit
 						<div>
 							{method !== "GET" && method !== "DELETE" && (
 								<>
-									<Typography variant="subtitle2" sx={{ mt: 2, mb: 1 }}>
+									<Typography variant="subtitle2" sx={{ mt: 0, mb: 1 }}>
 										Body
 									</Typography>
 									<TextField
@@ -203,14 +212,16 @@ export default function ApiTesterModal({ open, onClose, initialRequest, onSubmit
 							</div>
 						</div>
 					</div>
+					<div className="flex gap-4 items-center justify-end">
+						<button type="button" className="site-btn border-btn gray v2 md danger" onClick={onClose}>
+							Cancel
+						</button>
+						<button type="button" className="site-btn md" onClick={handleSubmit} disabled={sending}>
+							Save &amp; Next
+						</button>
+					</div>
 				</div>
 			</DialogContent>
-			<DialogActions>
-				<Button onClick={onClose}>Close</Button>
-				<Button variant="contained" onClick={handleSubmit} disabled={sending}>
-					Save & Next
-				</Button>
-			</DialogActions>
 		</Dialog>
 	);
 }

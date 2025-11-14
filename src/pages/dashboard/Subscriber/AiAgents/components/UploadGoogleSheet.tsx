@@ -164,10 +164,16 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit, isEdit, in
 							<p className="text-red-500 text-sm mt-1">{errors?.file?.message}</p>
 						)}
 						{selectedFileName && (
-							<p className="text-gray-700 dark:text-gray-200 text-xs mt-1.5">
+							<div className="selected-file-list">
 								{" "}
-								Selected file: <strong>{selectedFileName}</strong>{" "}
-							</p>
+								<span className="file-tl">Selected file:</span>
+								<div className="file-name">
+									{selectedFileName}
+									<button className="del">
+										<img src="/images/icons/delete-icon-3.svg" alt="" />
+									</button>
+								</div>{" "}
+							</div>
 						)}
 					</div>
 					{/* <div className="flex gap-4 items-center mb-6">
