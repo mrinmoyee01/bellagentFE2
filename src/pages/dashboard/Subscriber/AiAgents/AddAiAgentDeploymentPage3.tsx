@@ -1,18 +1,19 @@
-import { useNavigate, useParams, useLocation } from "react-router-dom";
-import { useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+// import { useState } from "react";
 
-import DeploySuccessModal from "./components/DeploySuccessModal";
+// import DeploySuccessModal from "./components/DeploySuccessModal";
 
 import { useGetAiAgentQuery, usePublishAiAgentMutation } from "@/store/api/aiAgentApi";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetAllNodesForAgentQuery } from "@/store/api/agentNodeApi";
 import AgentAvatar from "@/components/ai/AgentAvatar";
+// import { template } from "lodash";
 // import { pagePaths } from "@/configs/pagePaths";
 
 const AddAiAgentDeploymentPage3 = () => {
 	const { id } = useParams<{ id: string }>();
-	const location = useLocation();
-	const flowRunId = (location.state as { flowRunId?: string } | null)?.flowRunId;
+	// const location = useLocation();
+	// const flowRunId = (location.state as { flowRunId?: string } | null)?.flowRunId;
 
 	const {
 		data: agentInfo,
@@ -25,12 +26,36 @@ const AddAiAgentDeploymentPage3 = () => {
 
 	const navigate = useNavigate();
 	const [publishAiAgent, { isLoading: isPublishing }] = usePublishAiAgentMutation();
-	const [isSuccessOpen, setIsSuccessOpen] = useState(false);
+	// const [isSuccessOpen, setIsSuccessOpen] = useState(false);
 
 	// Fetch nodes to detect selected channel (saved earlier in 'select_channel' node)
 	const { data: agentNodes } = useGetAllNodesForAgentQuery(id!, { skip: !id });
 	const selectedChannel = agentNodes?.find((n: any) => n?.nodeCatalog?.key === "select_channel")?.config?.nodeData
 		?.selectedChannel;
+
+	// const handleCreate = async () => {
+	// 	if (!id) return;
+
+	// 	const handlePostPublishNavigation = () => {
+	// 		if (selectedChannel === "website_chatbot") {
+	// 			navigate(pagePaths.aiAgent.addDeployment1(id));
+	// 		} else {
+	// 			setIsSuccessOpen(true);
+	// 		}
+	// 	};
+
+	// 	if (isPublished) {
+	// 		handlePostPublishNavigation();
+	// 		return;
+	// 	}
+
+	// 	try {
+	// 		await publishAiAgent(id).unwrap();
+	// 		handlePostPublishNavigation();
+	// 	} catch (err) {
+	// 		console.error("Failed to finalize agent", err);
+	// 	}
+	// };
 
 	const handleCreate = async () => {
 		if (!id) return;
@@ -39,7 +64,10 @@ const AddAiAgentDeploymentPage3 = () => {
 			if (selectedChannel === "website_chatbot") {
 				navigate(pagePaths.aiAgent.addDeployment1(id));
 			} else {
-				setIsSuccessOpen(true);
+				// ⬇️ redirect to My Agents WITH modal flag
+				navigate(pagePaths.aiAgent.list, {
+					state: { showSuccessModal: true, agentId: id },
+				});
 			}
 		};
 
@@ -97,18 +125,19 @@ const AddAiAgentDeploymentPage3 = () => {
 							Your automation is ready to launch
 						</h2>
 						<AgentAvatar
+							name={agentInfo?.name}
 							profilePic={agentInfo?.profilePic}
 							colorCode={agentInfo?.colorCode}
 							size={122}
 							className="new-user-circle !text-[36px] !font-semibold"
 						/>
 						<h2 className="text-[24px] leading-[30px] font-semibold mt-5">
-							Website Support{" "}
+							{agentInfo?.name}
 							<button className="icon-btn">
 								<img src="/images/icons/edit-icon-2.svg" alt="" />
 							</button>
 						</h2>
-						<h3 className="text-[20px] leading-[26px] mt-4">Support Flow</h3>
+						<h3 className="text-[20px] leading-[26px] mt-4">{agentInfo?.template?.name}</h3>
 						<span className="text-gray-600 dark:text-gray-300 text-[16px] leading-[24px] mt-4">
 							With Support Flow, your new agent will automatically reply to incoming support queries and
 							escalating requests you deem worthy of escalation.
@@ -138,7 +167,7 @@ const AddAiAgentDeploymentPage3 = () => {
 								onClick={handleCreate}
 								disabled={isPublishing}
 							>
-								{isPublished ? "Launch Website Support" : "Publish Agent"}
+								{isPublished ? "Launch Website Support" : "Launch Website Support"}
 							</button>
 						</div>
 						{/* <div className="flex justify-center">
@@ -170,7 +199,7 @@ const AddAiAgentDeploymentPage3 = () => {
 				</>
 			)}
 
-			<DeploySuccessModal
+			{/* <DeploySuccessModal
 				open={isSuccessOpen}
 				onClose={() => {}}
 				onSubmit={() => {
@@ -182,7 +211,7 @@ const AddAiAgentDeploymentPage3 = () => {
 
 					navigate(pagePaths.aiAgent.list);
 				}}
-			/>
+			/> */}
 		</>
 	);
 };

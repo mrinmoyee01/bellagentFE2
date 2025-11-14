@@ -70,7 +70,12 @@ export default function ApiTesterModal({ open, onClose, initialRequest, onSubmit
 
 	const handleSubmit = async () => {
 		//api call
-		onSubmit();
+		try {
+			setSending(true); // ← loader ON
+			await onSubmit();
+		} finally {
+			setSending(false); // ← loader OFF
+		}
 	};
 
 	const parsedBody = useMemo(() => {
@@ -216,8 +221,14 @@ export default function ApiTesterModal({ open, onClose, initialRequest, onSubmit
 						<button type="button" className="site-btn border-btn gray v2 md danger" onClick={onClose}>
 							Cancel
 						</button>
-						<button type="button" className="site-btn md" onClick={handleSubmit} disabled={sending}>
-							Save &amp; Next
+						<button
+							type="button"
+							className="site-btn md flex items-center gap-2 relative min-h-[44px]"
+							onClick={handleSubmit}
+							disabled={sending}
+						>
+							{sending && <div className="btn-spin absolute left-3 top-1/2 -translate-y-1/2"></div>}
+							{sending ? "Saving…" : "Save & Next"}
 						</button>
 					</div>
 				</div>

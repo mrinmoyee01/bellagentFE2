@@ -1,8 +1,8 @@
 import React, { useState } from "react";
-import { Dialog, DialogTitle, DialogContent, Tooltip, IconButton } from "@mui/material";
+import { Dialog, DialogTitle, DialogContent } from "@mui/material";
 import { Copy } from "lucide-react";
 import { toast } from "react-toastify";
-import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
+// import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 
 interface ModalProps {
 	open: boolean;
@@ -54,7 +54,7 @@ export const WebhookListenerModal: React.FC<ModalProps> = ({ open, onClose, onSu
 			{/* <DialogTitle>Webhook listener</DialogTitle> */}
 			<DialogTitle className="flex items-center justify-between">
 				<span>Webhook listener</span>
-				<Tooltip title="Read Documentation">
+				{/* <Tooltip title="Read Documentation">
 					<IconButton
 						edge="end"
 						aria-label="open documentation"
@@ -68,7 +68,7 @@ export const WebhookListenerModal: React.FC<ModalProps> = ({ open, onClose, onSu
 					>
 						<DescriptionOutlinedIcon />
 					</IconButton>
-				</Tooltip>
+				</Tooltip> */}
 			</DialogTitle>
 			<DialogContent>
 				{/* Static URL Display */}

@@ -557,10 +557,10 @@ const AddAiAgentWorkFlow5Page = () => {
 							</Avatar>
 							<div className="flex flex-col w-[calc(100%-46px)] pl-4">
 								<span className="text-gray-900 dark:text-white text-[16px] leading-[18px] font-medium">
-									{templateData?.name}
+									{aiAgentDetail?.name}
 								</span>
 								<span className="text-gray-600 dark:text-gray-200 text-[12px] leading-[14px] mt-1.5">
-									Support Flow
+									{templateData?.name}
 								</span>
 							</div>
 						</div>

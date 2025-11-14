@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
 	Pagination,
 	Box,
@@ -21,6 +21,7 @@ import { useGetAiAgentsQuery, useDeleteAiAgentMutation, useLazyGetAiAgentQuery }
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import { useGetTemplatesQuery } from "@/store/api/templateApi";
 import AgentAvatar from "@/components/ai/AgentAvatar";
+import DeploySuccessModal from "./components/DeploySuccessModal";
 // import BackButton from "@/components/ui/BackButton";
 
 const AiAgentListPage = () => {
@@ -39,6 +40,21 @@ const AiAgentListPage = () => {
 	const menuRef = useRef<HTMLDivElement>(null);
 	const [confirmOpen, setConfirmOpen] = useState(false);
 	const [toDelete, setToDelete] = useState<{ id: string; name: string } | null>(null);
+
+	const location = useLocation();
+	const showModal = location.state?.showSuccessModal || false;
+
+	const [open, setOpen] = useState(showModal);
+
+	// 🔥 Show once & remove state
+	useEffect(() => {
+		if (showModal) {
+			setOpen(true);
+
+			// remove state from URL to prevent modal repeating
+			navigate(location.pathname, { replace: true });
+		}
+	}, [showModal, navigate, location.pathname]);
 
 	const [searchParams] = useSearchParams();
 	useEffect(() => {
@@ -492,6 +508,8 @@ const AiAgentListPage = () => {
 				onConfirm={handleConfirmDelete}
 				onCancel={closeConfirm}
 			/>
+
+			<DeploySuccessModal open={open} onClose={() => setOpen(false)} onSubmit={() => setOpen(false)} />
 		</>
 	);
 };
