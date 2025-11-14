@@ -17,7 +17,7 @@ import SendIcon from "@mui/icons-material/Send";
 import CloseIcon from "@mui/icons-material/Close";
 import SaveIcon from "@mui/icons-material/Save";
 import { toast } from "react-toastify";
-import { useUnderstandFlowMutation } from "@/store/api/aiApisViaBackend";
+import { useUnderstandFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
 
 type Message = {
 	id: string;
@@ -64,12 +64,14 @@ export default function LeadSetupModal({
 
 	// UI messages -> API payload "converstation" turns
 	const buildPayload = (allMsgs: Message[]) => {
-		type Turn = { system_msg?: string; user_msg?: string };
-		const turns: Turn[] = [];
-		let current: Turn | null = null;
+		const turns: ConversationFlowTurn[] = [];
+		let current: ConversationFlowTurn | undefined;
+
 		allMsgs.forEach((m) => {
 			if (m.from === "assistant") {
-				if (current && (current.system_msg || current.user_msg)) turns.push(current);
+				if (current && (current.system_msg || current.user_msg)) {
+					turns.push(current);
+				}
 				current = { system_msg: m.text };
 			} else {
 				if (!current) current = {};
@@ -81,7 +83,11 @@ export default function LeadSetupModal({
 				}
 			}
 		});
-		if (current && (current.system_msg || current.user_msg)) turns.push(current);
+
+		if (current && (current.system_msg || current.user_msg)) {
+			turns.push(current);
+		}
+
 		return {
 			agent_id: id!,
 			flow_nodes_catalog: "inbound_lead_qualifier_ai_instruction",

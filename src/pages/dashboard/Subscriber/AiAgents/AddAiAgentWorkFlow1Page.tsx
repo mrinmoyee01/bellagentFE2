@@ -39,6 +39,7 @@ import { SimpleTextNode } from "./components/SimpleTextNode";
 import AgentStyleModal from "@/components/AgentStyleModal";
 import InstructAgentForAgenticConversation from "@/components/InstructAgentForAgenticConversation";
 import LeadSetupModal from "@/components/LeadSetupModal";
+import { DeterministicStep2 } from "@/components/DeterministicStep2";
 
 const template1ChannelKeys = [
 	"whatsapp",
@@ -856,6 +857,8 @@ const AddAiAgentWorkFlow1Page = () => {
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep1: false }))}
 				onNext={() => openOnly(setDialogStates, "deterministicStep2")}
 			/>
+
+			<DeterministicStep2 open={true} onClose={() => {}} onNextStep={() => {}} onSaveForLater={() => {}} />
 		</>
 	);
 };
