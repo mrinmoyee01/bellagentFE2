@@ -28,6 +28,8 @@ export const pagePaths = {
 
 		addWorkflow1: (id: string, templateId: string) =>
 			`/dashboard/ai-agents/add/workflow-1/${id}?templateId=${templateId}`,
+		addWorkflow0: (id: string, templateId: string) =>
+			`/dashboard/ai-agents/add/workflow-0/${id}?templateId=${templateId}`,
 		addWorkflow3: (id: string, templateId: string) =>
 			`/dashboard/ai-agents/add/workflow-3/${id}?templateId=${templateId}`,
 		addWorkflow5: (id: string, templateId: string) =>
@@ -35,12 +37,15 @@ export const pagePaths = {
 
 		editWorkflow1: (id: string, templateId: string) =>
 			`/dashboard/ai-agents/edit/workflow-1/${id}?templateId=${templateId}`,
+		editWorkflow0: (id: string, templateId: string) =>
+			`/dashboard/ai-agents/edit/workflow-0/${id}?templateId=${templateId}`,
 		editWorkflow3: (id: string, templateId: string) =>
 			`/dashboard/ai-agents/edit/workflow-3/${id}?templateId=${templateId}`,
 		editWorkflow5: (id: string, templateId: string) =>
 			`/dashboard/ai-agents/edit/workflow-5/${id}?templateId=${templateId}`,
 
 		addDeployment1: (id: string | number) => `/dashboard/ai-agents/add/deploy/${id}`,
+		addDeployment0: (id: string | number) => `/dashboard/ai-agents/add/deploy-0/${id}`,
 		addDeployment3: (id: string | number) => `/dashboard/ai-agents/add/deploy-3/${id}`,
 
 		showRunsCard3: (agentId: string) => `/dashboard/ai-agents/runs-3/${agentId}`,

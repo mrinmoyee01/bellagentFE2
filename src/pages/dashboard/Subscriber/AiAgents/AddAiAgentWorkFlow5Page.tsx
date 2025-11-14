@@ -531,7 +531,7 @@ const AddAiAgentWorkFlow5Page = () => {
 					{/* MODAL END */}
 
 					<div className="absolute top-3 left-3 sm:top-4 sm:left-4 md:top-8 md:left-8 z-10 hidden sm:flex flex-col space-y-2">
-						<span className="text-[12px] leading-[16px] text-gray-900 font-medium">
+						<span className="text-[12px] leading-[16px] text-gray-900 dark:text-white font-medium">
 							Currently customizing the automation for:
 						</span>
 						<div className="bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-500 rounded-[8px] p-4 flex items-center">

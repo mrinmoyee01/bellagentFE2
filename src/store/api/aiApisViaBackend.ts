@@ -1,8 +1,24 @@
+import { API_AI_API_PATHS } from "@/configs/endpoints";
 import { apiSlice } from "@/store/slices/apiSlice";
 import type { ApiResponse } from "@/types";
 
 interface evaluateLeadInput {
 	prompt: string;
+}
+
+export interface ConversationFlowTurn {
+	system_msg?: string; // assistant message of that turn
+	user_msg?: string; // user message of that turn
+}
+export interface ConversationFlowRequest {
+	converstation: ConversationFlowTurn[];
+	agent_id: string;
+	flow_nodes_catalog: string;
+}
+export interface ConversationFlowResponse {
+	msg: string;
+	continue_chat?: 0 | 1;
+	chat_end?: 0 | 1;
 }
 
 export interface DocumentStatusData {
@@ -55,9 +71,61 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 				{ type: "AiApisViaBackend" as const, id: `docStatus-${agentId}` },
 			],
 		}),
+
+		conversationFlow: builder.mutation<ApiResponse<ConversationFlowResponse>, ConversationFlowRequest>({
+			query: (body) => ({
+				url: API_AI_API_PATHS.CONVERSATION_FLOW.path,
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+		}),
+
+		understandFlow: builder.mutation<ApiResponse<ConversationFlowResponse>, ConversationFlowRequest>({
+			query: (body) => ({
+				url: `/ai-api/understand-flow`,
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+		}),
+
+		qualifiersFlow: builder.mutation<ApiResponse<ConversationFlowResponse>, ConversationFlowRequest>({
+			query: (body) => ({
+				url: `/ai-api/qualifiers-flow`,
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+		}),
+
+		questionsFlow: builder.mutation<ApiResponse<ConversationFlowResponse>, ConversationFlowRequest>({
+			query: (body) => ({
+				url: API_AI_API_PATHS.QUESTIONS_FLOW.path,
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+		}),
+
+		outputFlow: builder.mutation<any, ConversationFlowRequest>({
+			query: (body) => ({
+				url: "/ai-api/output-flow",
+				method: "POST",
+				body,
+			}),
+		}),
 	}),
 });
 
 // Auto-generated hook for the evaluateLead mutation
-export const { useEvaluateLeadMutation, useCheckDocumentStatusQuery, useLazyCheckDocumentStatusQuery } =
-	aiApisViaBackend;
+export const {
+	useEvaluateLeadMutation,
+	useCheckDocumentStatusQuery,
+	useLazyCheckDocumentStatusQuery,
+	useConversationFlowMutation,
+	useUnderstandFlowMutation,
+	useQualifiersFlowMutation,
+	useQuestionsFlowMutation,
+	useOutputFlowMutation,
+} = aiApisViaBackend;

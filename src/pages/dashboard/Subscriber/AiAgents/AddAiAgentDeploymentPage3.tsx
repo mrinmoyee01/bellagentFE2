@@ -62,7 +62,7 @@ const AddAiAgentDeploymentPage3 = () => {
 
 		const handlePostPublishNavigation = () => {
 			if (selectedChannel === "website_chatbot") {
-				navigate(pagePaths.aiAgent.addDeployment1(id));
+				navigate(pagePaths.aiAgent.addDeployment0(id));
 			} else {
 				// ⬇️ redirect to My Agents WITH modal flag
 				navigate(pagePaths.aiAgent.list, {
