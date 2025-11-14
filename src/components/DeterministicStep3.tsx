@@ -1,6 +1,6 @@
-import React from "react";
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
 import {
-	Avatar,
 	Box,
 	Button,
 	Card,
@@ -15,400 +15,305 @@ import {
 	Stepper,
 	Typography,
 	IconButton,
+	Paper,
+	TextField,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
-import CodeIcon from "@mui/icons-material/Code";
+import SendIcon from "@mui/icons-material/Send";
+import SaveIcon from "@mui/icons-material/Save";
 import PanToolAltOutlinedIcon from "@mui/icons-material/PanToolAltOutlined";
+import { toast } from "react-toastify";
+
+import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
+import { useQuestionsFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
+import { supportedFileTypes } from "@/types/aiAgentTypes";
 
 type QuestionsModalProps = {
 	open: boolean;
 	onClose: () => void;
+	onNextStep: () => void;
 };
 
-type ChatMessageProps = {
-	from: "agent" | "user";
-	children: React.ReactNode;
-	timestamp?: string;
-};
+type Message = { id: string; from: "assistant" | "user"; text: string; time?: string };
 
-const ChatMessage: React.FC<ChatMessageProps> = ({ from, children, timestamp = "Friday XX:0Xpm" }) => {
-	const isAgent = from === "agent";
+const initialBot: Message[] = [
+	{
+		id: "q0",
+		from: "assistant",
+		text: `Next, let’s define the exact questions your agent will ask when qualifying a lead. These will follow a fixed order and only branch based on your defined rules — ensuring every conversation stays consistent, accurate, and compliant.
+Before we begin, do you have any reference materials or documents that could help your agent give informed, approved responses?You can upload files like FAQs, product sheets, or compliance guidelines.
+Supported formats: PDF or DOCX Max size: 5 MB per file
+This information helps your agent stay factual and aligned with your messaging.`,
+		time: "Now",
+	},
+];
+
+// 5MB
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
+const getExtension = (name: string) => name.slice(((name.lastIndexOf(".") - 1) >>> 0) + 1).toLowerCase();
+
+export default function DeterministicStep3({ open, onClose, onNextStep }: QuestionsModalProps) {
+	const { id } = useParams<{ id: string }>();
+
+	// chat
+	const [messages, setMessages] = useState<Message[]>(initialBot);
+	const [input, setInput] = useState("");
+	const [sending, setSending] = useState(false);
+	const [chatEnd, setChatEnd] = useState(false);
+	const [questionsFlow] = useQuestionsFlowMutation();
+
+	// upload state
+	const [showUpload, setShowUpload] = useState(true);
+	const [uploading, setUploading] = useState(false);
+	const [fileName, setFileName] = useState<string | null>(null);
+	const [fileUrl, setFileUrl] = useState<string | null>(null);
+	const [getPresignedUrl] = useGetPresignedS3UrlMutation();
+
+	useEffect(() => {
+		if (!open) {
+			setMessages(initialBot);
+			setInput("");
+			setSending(false);
+			setChatEnd(false);
+			setShowUpload(true);
+			setUploading(false);
+			setFileName(null);
+			setFileUrl(null);
+		}
+	}, [open]);
+
+	// UI messages -> API payload "converstation" turns (same as LeadSetupModal)
+	const buildPayload = (all: Message[]) => {
+		const turns: ConversationFlowTurn[] = [];
+		let cur: ConversationFlowTurn | undefined;
+
+		all.forEach((m) => {
+			if (m.from === "assistant") {
+				if (cur && (cur.system_msg || cur.user_msg)) turns.push(cur);
+				cur = { system_msg: m.text };
+			} else {
+				if (!cur) cur = {};
+				if (cur.user_msg) {
+					turns.push(cur);
+					cur = { user_msg: m.text };
+				} else {
+					cur.user_msg = m.text;
+				}
+			}
+		});
+
+		if (cur && (cur.system_msg || cur.user_msg)) turns.push(cur);
+
+		return {
+			agent_id: id!,
+			flow_nodes_catalog: "inbound_lead_qualifier_ai_instruction",
+			converstation: turns,
+		};
+	};
+
+	const handleSend = async () => {
+		const userText = input.trim();
+		if (!userText || sending) return;
+
+		const userMsg: Message = { id: `${Date.now()}`, from: "user", text: userText, time: "Now" };
+		const next = [...messages, userMsg];
+		setMessages(next);
+		setInput("");
+		setSending(true);
+
+		try {
+			const payload = buildPayload(next);
+			const res = await questionsFlow(payload).unwrap(); // POST /ai-api/questions-flow
+			const botText = res?.data?.msg || "…";
+			const botMsg: Message = { id: `${Date.now()}-bot`, from: "assistant", text: botText, time: "Now" };
+			setMessages((prev) => [...prev, botMsg]);
+
+			const shouldStop = (res?.data?.chat_end ?? res?.data?.continue_chat) === 1;
+			if (shouldStop) setChatEnd(true);
+		} catch (e: any) {
+			toast.error(e?.message || "Something went wrong");
+		} finally {
+			setSending(false);
+		}
+	};
+
+	// Upload handler (≤5MB, allowed types)
+	const onPickFile = async (file: File | null) => {
+		if (!file) return;
+		if (file.size > MAX_FILE_SIZE) {
+			toast.error("Max file size is 5MB");
+			return;
+		}
+		const ext = `.${getExtension(file.name)}`;
+		if (!supportedFileTypes.includes(ext as any)) {
+			toast.error(`Supported file types: ${supportedFileTypes.join(", ")}`);
+			return;
+		}
+
+		try {
+			setUploading(true);
+			const base = file.name.replace(/\.[^.]+$/, "");
+			const pres = await getPresignedUrl({
+				filename_frontend: base,
+				extension: ext.replace(".", ""),
+			}).unwrap();
+			const { presignedUrl, publicUrl } = pres.data;
+
+			await fetch(presignedUrl, {
+				method: "PUT",
+				headers: { "Content-Type": file.type },
+				body: file,
+			});
+
+			setFileName(file.name);
+			setFileUrl(publicUrl);
+			toast.success("File uploaded");
+			// Upload done — আপনি চাইলে এখানে প্রথম system_msg এ "Context file: <url>" অ্যাপেন্ড করতে পারেন।
+			setShowUpload(false); // অটো-হাইড করে চ্যাটে নিয়ে যাই
+		} catch (e: any) {
+			toast.error(e?.message || "Upload failed");
+		} finally {
+			setUploading(false);
+		}
+	};
 
 	return (
-		<Box display="flex" justifyContent={isAgent ? "flex-start" : "flex-end"} mb={2.5}>
-			<Box maxWidth="720px" width="100%">
-				<Stack
-					direction="row"
-					spacing={1.5}
-					justifyContent={isAgent ? "flex-start" : "flex-end"}
-					alignItems="flex-start"
-				>
-					{isAgent && (
-						<Avatar
-							sx={{
-								width: 32,
-								height: 32,
-								bgcolor: "#f4ecff",
-								color: "#5b3fd4",
-								fontSize: 14,
-								fontWeight: 600,
-							}}
-						>
-							B
-						</Avatar>
-					)}
-
-					<Card
-						elevation={0}
-						sx={{
-							flex: 1,
-							bgcolor: isAgent ? "#f4f0ff" : "#ffffff",
-							borderRadius: 2,
-							border: isAgent ? "1px solid #e4ddff" : "1px solid #e0e3eb",
-						}}
-					>
-						<CardContent sx={{ p: 2.5, "&:last-child": { pb: 2.5 } }}>
-							<Stack direction="row" justifyContent="space-between" alignItems="center" mb={1.25}>
-								<Typography variant="subtitle2" fontWeight={600} color="text.primary">
-									{isAgent ? "Bellagent" : "You"}
-								</Typography>
-								<Typography variant="caption" color="text.secondary" sx={{ whiteSpace: "nowrap" }}>
-									{timestamp}
-								</Typography>
-							</Stack>
-							<Box>{children}</Box>
-						</CardContent>
-					</Card>
-
-					{!isAgent && (
-						<Avatar
-							sx={{
-								width: 32,
-								height: 32,
-								bgcolor: "#ebf0ff",
-								color: "#1b3aa9",
-								fontSize: 14,
-								fontWeight: 600,
-							}}
-						>
-							Y
-						</Avatar>
-					)}
-				</Stack>
-			</Box>
-		</Box>
-	);
-};
-
-const FileUploadCard: React.FC = () => {
-	return (
-		<Box display="flex" justifyContent="center" mb={3}>
-			<Card
-				elevation={0}
-				sx={{
-					maxWidth: 720,
-					width: "100%",
-					borderRadius: 2,
-					border: "1px solid #e0e3eb",
-				}}
-			>
-				<CardContent sx={{ p: 2.5, "&:last-child": { pb: 2.5 } }}>
-					<Stack spacing={1}>
-						<Stack direction="row" justifyContent="space-between" alignItems="center">
-							<Typography variant="body2" fontWeight={500}>
-								Tech design requirements.pdf
-							</Typography>
-							<Typography variant="caption" color="text.secondary">
-								200 KB of 200 KB
-							</Typography>
-						</Stack>
-						<Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
-							<Box flex={1}>
-								<LinearProgress
-									variant="determinate"
-									value={100}
-									sx={{
-										height: 6,
-										borderRadius: 999,
-										backgroundColor: "#ebe7ff",
-										"& .MuiLinearProgress-bar": {
-											borderRadius: 999,
-											background: "linear-gradient(90deg, #5b3fd4 0%, #9b5fd6 100%)",
-										},
-									}}
-								/>
-							</Box>
-							<Typography
-								variant="caption"
-								color="success.main"
-								fontWeight={600}
-								sx={{ whiteSpace: "nowrap" }}
-							>
-								Complete
-							</Typography>
-						</Stack>
-					</Stack>
-				</CardContent>
-			</Card>
-		</Box>
-	);
-};
-
-const DeterministicStep3: React.FC<QuestionsModalProps> = ({ open, onClose }) => {
-	const steps = ["Understand", "Qualifiers", "Questions", "Output", "Finalize"];
-	const activeStep = 2; // 0-based index -> "Questions"
-
-	return (
-		<Dialog
-			open={open}
-			onClose={onClose}
-			fullScreen
-			PaperProps={{
-				sx: {
-					bgcolor: "#f5f6fb",
-				},
-			}}
-		>
-			<Box display="flex" flexDirection="column" height="100%">
+		<Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
+			<DialogContent sx={{ p: 0 }}>
 				{/* Header */}
-				<Box
-					sx={{
-						px: 4,
-						pt: 3,
-						pb: 2,
-						borderBottom: "1px solid",
-						borderColor: "divider",
-						bgcolor: "background.paper",
-					}}
-				>
-					<Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={2}>
-						<Box>
-							<Typography variant="h6" fontWeight={600} gutterBottom>
-								Set the lead for Determinist Conversations
-							</Typography>
-							<Typography variant="body2" color="text.secondary">
-								Steps 2/6
-							</Typography>
-							<Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
-								Follow the steps below to configure your agent
-							</Typography>
-						</Box>
-						<IconButton edge="end" onClick={onClose}>
-							<CloseIcon />
-						</IconButton>
+				<Box sx={{ px: 3, py: 2, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+					<Stack direction="row" spacing={1} alignItems="center">
+						<PanToolAltOutlinedIcon fontSize="small" />
+						<Typography variant="subtitle1" fontWeight={600}>
+							Questions
+						</Typography>
 					</Stack>
+					<IconButton onClick={onClose}>
+						<CloseIcon />
+					</IconButton>
+				</Box>
+				<Divider />
 
-					{/* Stepper */}
-					<Box mt={3}>
-						<Stepper activeStep={activeStep} alternativeLabel>
-							{steps.map((label, index) => (
-								<Step key={label}>
-									<StepLabel
-										StepIconProps={{
-											sx: {
-												"&.Mui-active": {
-													color: "#5b3fd4",
-												},
-												"&.Mui-completed": {
-													color: "#22c55e",
-												},
-											},
+				{/* Stepper */}
+				<Box sx={{ px: 3, py: 2 }}>
+					<Stepper activeStep={2} alternativeLabel>
+						{["Understand", "Qualifiers", "Questions", "Output", "Finalize"].map((label) => (
+							<Step key={label}>
+								<StepLabel>{label}</StepLabel>
+							</Step>
+						))}
+					</Stepper>
+				</Box>
+				<Divider />
+
+				<Box sx={{ p: 3 }}>
+					{/* Upload first (like initialization page). Skip allowed */}
+					{showUpload && (
+						<Card elevation={0} sx={{ mb: 3, border: "1px solid", borderColor: "divider" }}>
+							<CardContent>
+								<Stack direction="row" justifyContent="space-between" alignItems="center" mb={1}>
+									<Typography fontWeight={600}>Upload a file (optional)</Typography>
+									<Button size="small" variant="text" onClick={() => setShowUpload(false)}>
+										Skip
+									</Button>
+								</Stack>
+								<Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+									Supported: {supportedFileTypes.join(", ")} • Max 5MB
+								</Typography>
+
+								<Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems="center">
+									<Button
+										variant="outlined"
+										component="label"
+										disabled={uploading}
+										sx={{ textTransform: "none" }}
+									>
+										{uploading ? "Uploading…" : "Choose file"}
+										<input
+											type="file"
+											hidden
+											onChange={(e) => onPickFile(e.target.files?.[0] ?? null)}
+											accept={supportedFileTypes.join(",")}
+										/>
+									</Button>
+
+									{fileName && (
+										<Typography variant="body2" sx={{ opacity: 0.8 }}>
+											{fileName} {fileUrl ? "— uploaded" : ""}
+										</Typography>
+									)}
+								</Stack>
+
+								{uploading && <LinearProgress sx={{ mt: 2 }} />}
+							</CardContent>
+						</Card>
+					)}
+
+					{/* Chat area */}
+					<Paper variant="outlined" sx={{ p: 2, mb: 2, maxHeight: 400, overflow: "auto" }}>
+						<Stack spacing={1.5}>
+							{messages.map((m) => (
+								<Stack
+									key={m.id}
+									direction="row"
+									justifyContent={m.from === "assistant" ? "flex-start" : "flex-end"}
+								>
+									<Box
+										sx={{
+											whiteSpace: "pre-wrap",
+											bgcolor: m.from === "assistant" ? "grey.100" : "primary.main",
+											color: m.from === "assistant" ? "text.primary" : "primary.contrastText",
+											px: 2,
+											py: 1,
+											borderRadius: 2,
+											maxWidth: "80%",
 										}}
 									>
-										<Typography variant="caption">
-											{index + 1}. {label}
-										</Typography>
-									</StepLabel>
-								</Step>
+										{m.text}
+									</Box>
+								</Stack>
 							))}
-						</Stepper>
-					</Box>
-				</Box>
+						</Stack>
+					</Paper>
 
-				{/* Content */}
-				<DialogContent
-					sx={{
-						flex: 1,
-						py: 3,
-						px: 0,
-						overflowY: "auto",
-					}}
-				>
-					<Box maxWidth={840} mx="auto" px={3} pb={8}>
-						{/* Agent intro */}
-						<ChatMessage from="agent">
-							<Typography variant="body2" mb={1.5}>
-								Next, let’s define the exact questions your agent will ask when qualifying a lead. These
-								will follow a fixed order and only branch based on your defined rules — ensuring every
-								conversation stays consistent, accurate, and compliant.
-							</Typography>
-							<Typography variant="body2" mb={1.5}>
-								Before we begin, do you have any <strong>reference materials or documents</strong> that
-								could help your agent give informed, approved responses?
-							</Typography>
-							<Typography variant="body2" mb={0.75}>
-								You can upload files like FAQs, product sheets, or compliance guidelines.
-							</Typography>
-							<Typography variant="body2" color="text.secondary">
-								Supported formats: <strong>PDF</strong> or <strong>DOCX</strong>
-								<br />
-								Max size: <strong>5 MB per file</strong>
-							</Typography>
-							<Typography variant="body2" mt={1.5}>
-								This information helps your agent stay factual and aligned with your messaging.
-							</Typography>
-						</ChatMessage>
-
-						{/* File upload */}
-						<FileUploadCard />
-
-						{/* Second agent message */}
-						<ChatMessage from="agent">
-							<Typography variant="body2" mb={1.5}>
-								Excellent — your documents are uploaded and will be used to guide your agent’s responses
-								within approved boundaries.
-							</Typography>
-							<Typography variant="body2" mb={1.5}>
-								Now, let’s define your question flow.
-							</Typography>
-							<Typography variant="body2">
-								<strong>What’s the first question your agent should ask a new lead?</strong>
-							</Typography>
-						</ChatMessage>
-
-						{/* User answer 1 */}
-						<ChatMessage from="user">
-							<Typography variant="body2">“What’s your role at your organization?”</Typography>
-						</ChatMessage>
-
-						{/* Agent message 3 */}
-						<ChatMessage from="agent">
-							<Typography variant="body2" mb={1.5}>
-								Got it — that will be the first step in your qualification flow.
-							</Typography>
-							<Typography variant="body2" mb={1.5}>
-								If the user’s answer matches one of your qualified titles (Administrator or Operations
-								Manager), I’ll continue to the next question.
-							</Typography>
-							<Typography variant="body2" mb={1.5}>
-								If not, I’ll trigger your unqualified path.
-							</Typography>
-							<Typography variant="body2">
-								<strong>What’s the next question you’d like to include?</strong>
-							</Typography>
-						</ChatMessage>
-
-						{/* User answer 2 */}
-						<ChatMessage from="user">
-							<Typography variant="body2">“How many people are on your team?”</Typography>
-						</ChatMessage>
-
-						{/* Agent message 4 */}
-						<ChatMessage from="agent">
-							<Typography variant="body2" mb={1.5}>
-								Perfect. That will be question two.
-							</Typography>
-							<Typography variant="body2" mb={1.5}>
-								If the response indicates fewer than 10 staff, the agent will flag the lead as
-								unqualified and end politely.
-							</Typography>
-							<Typography variant="body2">
-								<strong>
-									Would you like to include a budget or timing question before we finalize this
-									sequence?
-								</strong>
-							</Typography>
-						</ChatMessage>
-
-						{/* User answer 3 */}
-						<ChatMessage from="user">
-							<Typography variant="body2">
-								Yes — “Do you have a budget set aside for this project?”
-							</Typography>
-						</ChatMessage>
-
-						{/* Agent message 5 */}
-						<ChatMessage from="agent">
-							<Typography variant="body2" mb={1.5}>
-								Excellent. That’ll be the third and final step in your sequence.
-							</Typography>
-							<Typography variant="body2" mb={1.5}>
-								If the answer indicates readiness or available budget, your agent will tag the lead as
-								Qualified and move to the next stage.
-							</Typography>
-							<Typography variant="body2" mb={1.5}>
-								Here’s your defined flow:
-							</Typography>
-							<Typography variant="body2" component="div">
-								<strong>What’s your role at your organization?</strong>
-								<br />
-								<strong>How many people are on your team?</strong>
-								<br />
-								<strong>Do you have a budget set aside for this project?</strong>
-							</Typography>
-						</ChatMessage>
-
-						{/* Agent message 6 */}
-						<ChatMessage from="agent">
-							<Typography variant="body2" mb={1.5}>
-								These questions are fixed and follow the same order every time.
-							</Typography>
-							<Typography variant="body2" mb={1.5}>
-								We can later adjust tone or reword phrasing for clarity, but the sequence itself will
-								remain consistent for data accuracy.
-							</Typography>
-						</ChatMessage>
-
-						{/* Info text */}
-						<Box textAlign="center" mt={3} mb={2}>
-							<Typography variant="body2" color="text.secondary">
-								Qualifiers configured successfully. Continue to the next setup step.
-							</Typography>
-						</Box>
-
-						{/* Continue pill */}
-						<Box display="flex" justifyContent="center" mb={4}>
-							<Card
-								elevation={0}
-								sx={{
-									px: 3,
-									py: 1.25,
-									borderRadius: 999,
-									border: "1px solid #e0e3eb",
-									bgcolor: "#ffffff",
+					{!chatEnd ? (
+						<Stack direction="row" spacing={1} alignItems="center">
+							<TextField
+								fullWidth
+								placeholder="Type your question or reply…"
+								value={input}
+								onChange={(e) => setInput(e.target.value)}
+								onKeyDown={(e) => {
+									if (e.key === "Enter" && !e.shiftKey) {
+										e.preventDefault();
+										handleSend();
+									}
 								}}
+								disabled={sending}
+							/>
+							<Button
+								variant="contained"
+								startIcon={<SendIcon />}
+								onClick={handleSend}
+								disabled={sending}
 							>
-								<Typography variant="body2" color="text.secondary" fontWeight={500}>
-									Continue to Step 2 · Qualifiers
-								</Typography>
-							</Card>
-						</Box>
-					</Box>
-				</DialogContent>
-
-				{/* Footer */}
-				<Box
-					sx={{
-						borderTop: "1px solid",
-						borderColor: "divider",
-						bgcolor: "background.paper",
-						py: 1.5,
-						px: 4,
-						position: "relative",
-					}}
-				>
-					<Stack direction="row" justifyContent="flex-end" spacing={1.5}>
-						<Button variant="text" color="inherit">
-							Save for later
-						</Button>
-						<Button variant="contained" sx={{ borderRadius: 999 }}>
-							Next step
-						</Button>
-					</Stack>
+								Send
+							</Button>
+						</Stack>
+					) : (
+						<>
+							<Divider sx={{ my: 2 }} />
+							<Stack direction="row" justifyContent="space-between" alignItems="center">
+								<Typography color="success.main">Looks good. You can save & continue.</Typography>
+								<Button variant="contained" startIcon={<SaveIcon />} onClick={onNextStep}>
+									Save & Next
+								</Button>
+							</Stack>
+						</>
+					)}
 				</Box>
-			</Box>
+			</DialogContent>
 		</Dialog>
 	);
-};
-
-export default DeterministicStep3;
+}
