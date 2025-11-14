@@ -928,31 +928,33 @@ const AddAiAgentWorkFlow1Page = () => {
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep5: false }))}
 				onNextStep={async () => {
 					setDialogStates((d) => ({ ...d, deterministicStep5: false }));
-					await getAllNodes().unwrap();
-					const node1 = allAgentNodes?.find((n) => n.nodeOrder == 1);
-					const nodePayload = {
-						templateId,
-						agentId: id!,
-						nodeOrder: 1,
-						isActive: true,
-						nodeCatalogKey: "inbound_lead_qualifier_ai_instruction",
-						config: {
-							...node1?.config,
-							nodeData: {
-								completedModal: ["mapCrmData"],
-								completedNodeId: 1,
+					const refetched = await getAllNodes().unwrap();
+					const node1 = refetched?.find((n) => n.nodeOrder == 1);
+					if (node1?.config?.final_data?.endOfStep) {
+						const nodePayload = {
+							templateId,
+							agentId: id!,
+							nodeOrder: 1,
+							isActive: true,
+							nodeCatalogKey: "inbound_lead_qualifier_ai_instruction",
+							config: {
+								...node1?.config,
+								nodeData: {
+									completedModal: ["instructAgentForAgenticConversation"],
+									completedNodeId: 1,
+								},
 							},
-						},
-					};
-					const existing = allAgentNodes?.find(
-						(n) => n.nodeCatalog.key === "inbound_lead_qualifier_ai_instruction"
-					);
-					if (existing) {
-						await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-					} else {
-						await createAgentNode(nodePayload).unwrap();
+						};
+						const existing = refetched?.find(
+							(n) => n.nodeCatalog.key === "inbound_lead_qualifier_ai_instruction"
+						);
+						if (existing) {
+							await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+						} else {
+							await createAgentNode(nodePayload).unwrap();
+						}
+						await getAllNodes().unwrap();
 					}
-					await getAllNodes().unwrap();
 				}}
 			/>
 		</>
