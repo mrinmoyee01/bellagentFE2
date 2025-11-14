@@ -70,7 +70,7 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 		type Turn = { system_msg?: string; user_msg?: string };
 
 		const turns: Turn[] = [];
-		let currentTurn: Turn | null = null;
+		let currentTurn: Turn | undefined;
 
 		allMsgs.forEach((msg) => {
 			if (msg.sender === "assistant") {
