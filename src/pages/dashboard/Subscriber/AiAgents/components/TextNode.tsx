@@ -181,7 +181,7 @@ const TextNode = ({ id, data, className }: any) => {
 			{/* Completed Checkmark */}
 			{data.status === NODE_STATUS.COMPLETED && (
 				<div className="absolute bottom-3 right-3">
-					<img src="/images/icons/circle-check-icon-green.svg" alt="completed" className="w-5 h-5" />
+					<img src="/images/icons/check-circle.svg" alt="completed" className="w-5 h-5" />
 				</div>
 			)}
 
