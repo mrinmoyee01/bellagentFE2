@@ -151,7 +151,7 @@ export default function ApiTesterModal({ open, onClose, initialRequest, onSubmit
 				<div className="space-y-3">
 					<div className="flex gap-3 items-center">
 						<FormControl size="small" sx={{ minWidth: 140 }}>
-							<InputLabel>Method</InputLabel>
+							{/* <InputLabel>Method</InputLabel> */}
 							<TextField label="Method" value={method} disabled={true} fullWidth size="small" />
 							{/* onChange={(e) => setMethod(e.target.value as HttpMethod)} */}
 							{/* > */}
