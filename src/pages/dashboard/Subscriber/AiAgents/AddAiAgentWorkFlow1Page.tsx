@@ -85,10 +85,12 @@ const AddAiAgentWorkFlow1Page = () => {
 		deployment: false,
 		mapCrmData: false,
 		deterministicStep1: false,
+		deterministicStep2: false,
 	});
 	const [nodeStatus, setNodeStatus] = useState({
 		instructAgentForAgenticConversation: false,
 		deterministicStep1: false,
+		deterministicStep2: false,
 		agentStyle: false,
 		inputChannel: false,
 		configure: false,

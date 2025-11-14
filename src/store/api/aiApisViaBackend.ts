@@ -79,6 +79,15 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 				skipSuccessToast: true,
 			}),
 		}),
+
+		understandFlow: builder.mutation<ApiResponse<ConversationFlowResponse>, ConversationFlowRequest>({
+			query: (body) => ({
+				url: `/ai-api/understand-flow`,
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+		}),
 	}),
 });
 
@@ -88,4 +97,5 @@ export const {
 	useCheckDocumentStatusQuery,
 	useLazyCheckDocumentStatusQuery,
 	useConversationFlowMutation,
+	useUnderstandFlowMutation,
 } = aiApisViaBackend;
