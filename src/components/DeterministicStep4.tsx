@@ -1,4 +1,5 @@
-import React from "react";
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
 import {
 	Avatar,
 	Box,
@@ -7,360 +8,199 @@ import {
 	DialogActions,
 	DialogContent,
 	DialogTitle,
+	Divider,
 	Paper,
 	Stack,
-	Step,
-	StepLabel,
-	Stepper,
+	TextField,
 	Typography,
+	IconButton,
 } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
+import SendIcon from "@mui/icons-material/Send";
+import SaveIcon from "@mui/icons-material/Save";
+import { toast } from "react-toastify";
+import { useOutputFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
 
-type Role = "agent" | "user";
-
-interface ChatMessage {
-	id: string;
-	role: Role;
-	author: string;
-	timeLabel?: string;
-	content: React.ReactNode;
-}
-
-const steps = ["1. Understand", "2. Qualifiers", "3. Questions", "4. Output", "5. Finalize"];
-
-const messages: ChatMessage[] = [
-	{
-		id: "m1",
-		role: "agent",
-		author: "Bellagent",
-		timeLabel: "Friday XX:XXpm",
-		content: (
-			<Box>
-				<Typography variant="body2" mb={1}>
-					Now that your qualification flow is defined, let&apos;s decide what should happen when a lead is
-					marked as qualified.
-				</Typography>
-				<Typography variant="body2" mb={1}>
-					Once your agent confirms a qualified lead, it can automatically:
-				</Typography>
-				<ul style={{ margin: 0, paddingLeft: "1.1rem" }}>
-					<li>
-						<Typography variant="body2">Provide a meeting link for scheduling</Typography>
-					</li>
-					<li>
-						<Typography variant="body2">Redirect to a contact form or storefront</Typography>
-					</li>
-					<li>
-						<Typography variant="body2">Log the conversation with a note for internal follow-up</Typography>
-					</li>
-				</ul>
-				<Typography variant="body2" mt={1}>
-					Which option would you like to configure first?
-				</Typography>
-			</Box>
-		),
-	},
-	{
-		id: "m2",
-		role: "user",
-		author: "You",
-		timeLabel: "Friday XX:XXpm",
-		content: <Typography variant="body2">Let&apos;s start with a meeting link.</Typography>,
-	},
-	{
-		id: "m3",
-		role: "agent",
-		author: "Bellagent",
-		timeLabel: "Friday XX:XXpm",
-		content: (
-			<Typography variant="body2">
-				Perfect. Please share your meeting or scheduling link — this can be a Calendly URL or any other booking
-				URL your team uses.
-			</Typography>
-		),
-	},
-	{
-		id: "m4",
-		role: "user",
-		author: "You",
-		timeLabel: "Friday XX:XXpm",
-		content: <Typography variant="body2">Let&apos;s start with a meeting link.</Typography>,
-	},
-	{
-		id: "m5",
-		role: "agent",
-		author: "Bellagent",
-		timeLabel: "Friday XX:XXpm",
-		content: (
-			<Box>
-				<Typography variant="body2" mb={1}>
-					Perfect. Please share your meeting link below — it can be a Calendly link or any other URL you use
-					for scheduling.
-				</Typography>
-				<Typography variant="caption" sx={{ display: "block", opacity: 0.7, mt: 0.5 }}>
-					(Example: https://calendly.com/yourname/intro-call)
-				</Typography>
-			</Box>
-		),
-	},
-	{
-		id: "m6",
-		role: "user",
-		author: "You",
-		timeLabel: "Friday XX:XXpm",
-		content: <Typography variant="body2">https://calendly.com/test-name/call</Typography>,
-	},
-	{
-		id: "m7",
-		role: "agent",
-		author: "Bellagent",
-		timeLabel: "Friday XX:XXpm",
-		content: (
-			<Box>
-				<Typography variant="body2" mb={1}>
-					Got it. That link will automatically appear whenever a lead is marked as qualified.
-				</Typography>
-				<Typography variant="body2" mb={1}>
-					Would you like the agent to also generate a brief summary note for your records after each qualified
-					chat?
-				</Typography>
-				<Typography variant="body2" mb={1}>
-					The note can include:
-				</Typography>
-				<ul style={{ margin: 0, paddingLeft: "1.1rem" }}>
-					<li>
-						<Typography variant="body2">Lead name and contact details</Typography>
-					</li>
-					<li>
-						<Typography variant="body2">Qualification score and rule match</Typography>
-					</li>
-					<li>
-						<Typography variant="body2">Short summary of their responses</Typography>
-					</li>
-				</ul>
-			</Box>
-		),
-	},
-	{
-		id: "m8",
-		role: "user",
-		author: "You",
-		timeLabel: "Friday XX:XXpm",
-		content: <Typography variant="body2">Yes, please include that.</Typography>,
-	},
-	{
-		id: "m9",
-		role: "agent",
-		author: "Bellagent",
-		timeLabel: "Friday XX:XXpm",
-		content: (
-			<Box>
-				<Typography variant="body2" mb={1}>
-					Understood — I&apos;ll activate auto-generated notes for every qualified lead.
-				</Typography>
-				<Typography variant="body2" mb={1}>
-					Each note will include relevant data and attach to the lead log for your team&apos;s review.
-				</Typography>
-				<Typography variant="body2" mb={1}>
-					For compliance visibility, I can also attach the knowledge source reference used during the
-					conversation.
-				</Typography>
-				<Typography variant="body2">Would you like to enable that?</Typography>
-			</Box>
-		),
-	},
-	{
-		id: "m10",
-		role: "user",
-		author: "You",
-		timeLabel: "Friday XX:XXpm",
-		content: <Typography variant="body2">Yes, that would be helpful.</Typography>,
-	},
-	{
-		id: "m11",
-		role: "agent",
-		author: "Bellagent",
-		timeLabel: "Friday XX:XXpm",
-		content: (
-			<Typography variant="body2">
-				Done. Your agent will now record the knowledge source used whenever it generates a note.
-			</Typography>
-		),
-	},
-];
-
-interface LeadOutputModalProps {
+type OutputStepProps = {
 	open: boolean;
 	onClose: () => void;
 	onNext: () => void;
 	onSaveForLater?: () => void;
-}
-
-const ChatBubble: React.FC<{ message: ChatMessage }> = ({ message }) => {
-	const isAgent = message.role === "agent";
-
-	return (
-		<Box mb={3}>
-			<Stack
-				direction="row"
-				spacing={2}
-				justifyContent={isAgent ? "flex-start" : "flex-end"}
-				alignItems="flex-start"
-			>
-				{isAgent && (
-					<Avatar
-						sx={{
-							bgcolor: "#ece7ff",
-							color: "#5f2eea",
-							fontSize: 14,
-							width: 32,
-							height: 32,
-						}}
-					>
-						B
-					</Avatar>
-				)}
-
-				<Box flex={1} maxWidth="80%">
-					<Box display="flex" justifyContent={isAgent ? "space-between" : "flex-end"} mb={0.5}>
-						{isAgent && (
-							<Typography variant="caption" sx={{ fontWeight: 500 }}>
-								{message.author}
-							</Typography>
-						)}
-						<Typography variant="caption" sx={{ opacity: 0.6, ml: isAgent ? 1 : 0 }}>
-							{message.timeLabel}
-						</Typography>
-						{!isAgent && (
-							<Typography
-								variant="caption"
-								sx={{ fontWeight: 500, ml: 1, display: { xs: "none", sm: "inline" } }}
-							>
-								{message.author}
-							</Typography>
-						)}
-					</Box>
-
-					<Paper
-						elevation={0}
-						sx={{
-							p: 2,
-							borderRadius: 2,
-							bgcolor: isAgent ? "#f5f2ff" : "#ffffff",
-							border: isAgent ? "1px solid #e4ddff" : "1px solid #e5e7eb",
-						}}
-					>
-						{message.content}
-					</Paper>
-				</Box>
-
-				{!isAgent && (
-					<Avatar
-						sx={{
-							bgcolor: "#e5e7eb",
-							color: "#111827",
-							fontSize: 14,
-							width: 32,
-							height: 32,
-						}}
-					>
-						Y
-					</Avatar>
-				)}
-			</Stack>
-		</Box>
-	);
 };
 
-export const DeterministicStep4: React.FC<LeadOutputModalProps> = ({ open, onClose, onNext, onSaveForLater }) => {
+type Message = { id: string; from: "assistant" | "user"; text: string; time?: string };
+
+const initialBot: Message[] = [
+	{
+		id: "o0",
+		from: "assistant",
+		text:
+			"Finally, let’s define your **Output**.\n" +
+			"After a lead is qualified, what should the agent produce?\n\n" +
+			"Examples:\n• A structured summary note (who, what, qualification scores)\n" +
+			"• Next steps / follow-ups\n• CRM field updates\n• Escalation message draft\n\n" +
+			"Tell me one expected output to start.",
+		time: "Now",
+	},
+];
+
+export const DeterministicStep4: React.FC<OutputStepProps> = ({ open, onClose, onNext, onSaveForLater }) => {
+	const { id } = useParams<{ id: string }>();
+	const [messages, setMessages] = useState<Message[]>(initialBot);
+	const [input, setInput] = useState("");
+	const [sending, setSending] = useState(false);
+	const [chatEnd, setChatEnd] = useState(false);
+
+	const [outputFlow] = useOutputFlowMutation();
+
+	useEffect(() => {
+		if (!open) {
+			setMessages(initialBot);
+			setInput("");
+			setSending(false);
+			setChatEnd(false);
+		}
+	}, [open]);
+
+	// Convert UI messages -> API `converstation` turns (same as Step-2/LeadSetup)
+	const buildPayload = (all: Message[]) => {
+		const turns: ConversationFlowTurn[] = [];
+		let cur: ConversationFlowTurn | undefined;
+
+		all.forEach((m) => {
+			if (m.from === "assistant") {
+				if (cur && (cur.system_msg || cur.user_msg)) turns.push(cur);
+				cur = { system_msg: m.text };
+			} else {
+				if (!cur) cur = {};
+				if (cur.user_msg) {
+					turns.push(cur);
+					cur = { user_msg: m.text };
+				} else {
+					cur.user_msg = m.text;
+				}
+			}
+		});
+
+		if (cur && (cur.system_msg || cur.user_msg)) turns.push(cur);
+
+		return {
+			agent_id: id!,
+			flow_nodes_catalog: "inbound_lead_qualifier_ai_instruction",
+			converstation: turns,
+		};
+	};
+
+	const handleSend = async () => {
+		const userText = input.trim();
+		if (!userText || sending) return;
+		if (!id) {
+			toast.error("Agent id missing in URL");
+			return;
+		}
+
+		const userMsg: Message = { id: `${Date.now()}`, from: "user", text: userText, time: "Now" };
+		const nextMsgs = [...messages, userMsg];
+		setMessages(nextMsgs);
+		setInput("");
+		setSending(true);
+		try {
+			const payload = buildPayload(nextMsgs);
+			// POST /api/ai-api/output-flow
+			const res = await outputFlow(payload).unwrap();
+			const botText: string =
+				res?.data?.msg ?? "Thanks — noted. Share any other output formatting/rules, or confirm to proceed.";
+			setMessages((prev) => [
+				...prev,
+				{ id: `${Date.now()}-bot`, from: "assistant", text: botText, time: "Now" },
+			]);
+			const shouldStop = (res?.data?.chat_end ?? res?.data?.continue_chat) === 1;
+			if (shouldStop) setChatEnd(true);
+		} catch (err: any) {
+			toast.error(err?.message ?? "Failed to send message");
+		} finally {
+			setSending(false);
+		}
+	};
+
 	return (
-		<Dialog
-			open={open}
-			onClose={onClose}
-			fullWidth
-			maxWidth="lg"
-			PaperProps={{
-				sx: {
-					borderRadius: 3,
-					overflow: "hidden",
-				},
-			}}
-		>
-			{/* Header */}
+		<Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
 			<DialogTitle
-				sx={{
-					pb: 1,
-					borderBottom: "1px solid",
-					borderColor: "divider",
-				}}
+				sx={{ fontWeight: 600, display: "flex", alignItems: "center", justifyContent: "space-between" }}
 			>
-				<Box display="flex" justifyContent="space-between" alignItems="center">
-					<Box>
-						<Typography variant="h6" fontWeight={600}>
-							Set the lead for Determinist Conversations
-						</Typography>
-						<Typography variant="caption" sx={{ opacity: 0.7 }}>
-							Follow the steps below to configure your agent
-						</Typography>
-					</Box>
-					<Typography variant="caption" sx={{ opacity: 0.8 }}>
-						Steps 2/6
-					</Typography>
-				</Box>
-
-				<Box mt={2}>
-					<Stepper activeStep={3} alternativeLabel>
-						{steps.map((label) => (
-							<Step key={label}>
-								<StepLabel>
-									<Typography variant="caption">{label}</Typography>
-								</StepLabel>
-							</Step>
-						))}
-					</Stepper>
-				</Box>
+				Output
+				<IconButton onClick={onClose} size="small">
+					<CloseIcon />
+				</IconButton>
 			</DialogTitle>
+			<DialogContent>
+				<Stack spacing={2}>
+					{/* Chat area */}
+					<Paper variant="outlined" sx={{ p: 2 }}>
+						<Stack spacing={1.5}>
+							{messages.map((m) => (
+								<Stack key={m.id} direction="row" spacing={1.5} alignItems="flex-start">
+									{m.from === "assistant" && (
+										<Avatar sx={{ width: 32, height: 32, bgcolor: "#eef0ff", fontSize: 14 }}>
+											B
+										</Avatar>
+									)}
+									<Box
+										sx={{
+											whiteSpace: "pre-wrap",
+											bgcolor: m.from === "assistant" ? "grey.100" : "primary.main",
+											color: m.from === "assistant" ? "text.primary" : "primary.contrastText",
+											px: 2,
+											py: 1,
+											borderRadius: 2,
+											maxWidth: "80%",
+										}}
+									>
+										{m.text}
+									</Box>
+								</Stack>
+							))}
+						</Stack>
+					</Paper>
 
-			{/* Body */}
-			<DialogContent
-				sx={{
-					pt: 3,
-					pb: 1,
-					backgroundColor: "#f9fafb",
-					maxHeight: "70vh",
-					overflowY: "auto",
-				}}
-			>
-				<Box
-					sx={{
-						bgcolor: "#ffffff",
-						borderRadius: 2,
-						p: 3,
-						mb: 3,
-						boxShadow: "0 1px 3px rgba(15,23,42,0.08)",
-					}}
-				>
-					{messages.map((m) => (
-						<ChatBubble key={m.id} message={m} />
-					))}
-				</Box>
-
-				<Box textAlign="center" mb={2}>
-					<Typography variant="body2" sx={{ opacity: 0.8 }}>
-						Output configured successfully. Continue to the next setup step.
-					</Typography>
-				</Box>
+					{!chatEnd ? (
+						<Stack direction="row" spacing={1} alignItems="center">
+							<TextField
+								fullWidth
+								placeholder="Describe the output you want…"
+								value={input}
+								onChange={(e) => setInput(e.target.value)}
+								onKeyDown={(e) => {
+									if (e.key === "Enter" && !e.shiftKey) {
+										e.preventDefault();
+										handleSend();
+									}
+								}}
+								disabled={sending}
+							/>
+							<Button
+								variant="contained"
+								startIcon={<SendIcon />}
+								onClick={handleSend}
+								disabled={sending}
+							>
+								Send
+							</Button>
+						</Stack>
+					) : (
+						<>
+							<Divider />
+							<Stack direction="row" justifyContent="space-between" alignItems="center">
+								<Typography color="success.main">Looks good. You can save & continue.</Typography>
+								<Button variant="contained" startIcon={<SaveIcon />} onClick={onNext}>
+									Save & Next
+								</Button>
+							</Stack>
+						</>
+					)}
+				</Stack>
 			</DialogContent>
-
-			{/* Footer actions */}
-			<DialogActions
-				sx={{
-					px: 3,
-					py: 2,
-					borderTop: "1px solid",
-					borderColor: "divider",
-					justifyContent: "space-between",
-				}}
-			>
+			<DialogActions sx={{ px: 3, py: 2 }}>
 				<Button variant="outlined" onClick={onSaveForLater} sx={{ borderRadius: 999, textTransform: "none" }}>
 					Save for later
 				</Button>

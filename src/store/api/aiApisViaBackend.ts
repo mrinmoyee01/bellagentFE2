@@ -107,6 +107,14 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 				skipSuccessToast: true,
 			}),
 		}),
+
+		outputFlow: builder.mutation<any, ConversationFlowRequest>({
+			query: (body) => ({
+				url: "/ai-api/output-flow",
+				method: "POST",
+				body,
+			}),
+		}),
 	}),
 });
 
@@ -119,4 +127,5 @@ export const {
 	useUnderstandFlowMutation,
 	useQualifiersFlowMutation,
 	useQuestionsFlowMutation,
+	useOutputFlowMutation,
 } = aiApisViaBackend;
