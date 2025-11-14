@@ -87,11 +87,10 @@ const AddAiAgentWorkFlow1Page = () => {
 		mapCrmData: false,
 		deterministicStep1: false,
 		deterministicStep2: false,
+		deterministicStep3: false,
 	});
 	const [nodeStatus, setNodeStatus] = useState({
 		instructAgentForAgenticConversation: false,
-		deterministicStep1: false,
-		deterministicStep2: false,
 		agentStyle: false,
 		inputChannel: false,
 		configure: false,
@@ -99,6 +98,9 @@ const AddAiAgentWorkFlow1Page = () => {
 		qualified: false,
 		deployment: false,
 		mapCrmData: false,
+		deterministicStep1: false,
+		deterministicStep2: false,
+		deterministicStep3: false,
 	});
 	const nodeStatusRef = useRef(nodeStatus);
 	const selectedChannelRef = useRef(selectedChannel);
@@ -871,7 +873,11 @@ const AddAiAgentWorkFlow1Page = () => {
 				onNext={() => openOnly(setDialogStates, "deterministicStep2")}
 			/>
 
-			{/* <DeterministicStep2 open={true} onClose={() => {}} onNextStep={() => {}} onSaveForLater={() => {}} /> */}
+			<DeterministicStep2
+				open={dialogStates?.deterministicStep2}
+				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep2: false }))}
+				onNextStep={() => openOnly(setDialogStates, "deterministicStep3")}
+			/>
 		</>
 	);
 };
