@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 
 import "@xyflow/react/dist/style.css";
 import "intro.js/introjs.css";
@@ -9,7 +9,7 @@ import { toast } from "react-toastify";
 
 import MapCrmModal1 from "./components/MapCrmModal1";
 
-import { pagePaths } from "@/configs/pagePaths";
+// import { pagePaths } from "@/configs/pagePaths";
 // import { useIntegrationApp } from '@integration-app/react';
 
 import { WhatsAppLoginDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/WhatsAppLoginDialog.tsx";
@@ -31,7 +31,7 @@ import {
 import { NODE_STATUS, predefinedCustomChannels } from "@/helpers/constants";
 import { useEvaluateLeadMutation } from "@/store/api/aiApisViaBackend";
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
-import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
+// import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
 
 import { SimpleDagCanvas, type SimpleFlowNode, type SimpleEdge } from "./components/SimpleDagCanvas";
 import { SimpleDropdownNode } from "./components/SimpleDropdownNode";
@@ -54,7 +54,7 @@ const selectionType = "Person Profile";
 
 const AddAiAgentWorkFlow1Page = () => {
 	const { id } = useParams<{ id: string }>();
-	const navigate = useNavigate();
+	// const navigate = useNavigate();
 	const templateId = new URLSearchParams(location.search).get("templateId")!;
 	const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
 	const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
@@ -99,7 +99,6 @@ const AddAiAgentWorkFlow1Page = () => {
 		deployment: false,
 		mapCrmData: false,
 	});
-	const [agentStyleModalOpen, setAgentStyleModalOpen] = useState<boolean>(false);
 	const nodeStatusRef = useRef(nodeStatus);
 	const selectedChannelRef = useRef(selectedChannel);
 
