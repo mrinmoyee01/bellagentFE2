@@ -1231,6 +1231,9 @@ button {
 .site-btn.md {
 	@apply min-h-11 text-[16px] leading-[20px];
 }
+.site-btn.sm {
+	@apply min-h-[34px] text-[12px] leading-[16px];
+}
 .site-btn.danger {
 	@apply bg-[var(--error-600)] hover:bg-[var(--error-700)] text-white;
 }
@@ -1304,7 +1307,7 @@ button {
 .agent-create-form {
 	@apply w-[672px] max-w-full mx-auto;
 	h4 {
-		@apply text-gray-900 text-[18px] leading-[22px] font-semibold mb-4;
+		@apply text-gray-900 dark:text-white text-[18px] leading-[22px] font-semibold mb-4;
 	}
 }
 
@@ -1350,54 +1353,58 @@ button {
 }
 .canvas-modal {
 	@apply flex flex-wrap w-full h-full overflow-auto bg-black/25 dark:bg-[var(--brand-900)]/15 absolute top-0 left-0 z-[11] p-6;
-	.canvas-modal-box {
-		@apply flex flex-wrap w-250 max-w-full rounded-[10px] bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-700 m-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-9 lg:py-12 text-gray-900 dark:text-white;
+}
+.canvas-modal-box {
+	@apply flex flex-wrap w-250 max-w-full rounded-[10px] bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-700 m-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-9 lg:py-12 text-gray-900 dark:text-white;
 
-		.welcome-modal-right {
-			@apply flex flex-col bg-[#F5F5F5] dark:bg-gray-900/50 rounded-[16px] relative p-5 
-			before:absolute before:top-0 before:left-0 before:w-full before:h-full before:bg-[url('/images/dash-bg.png')] before:bg-repeat before:rounded-[16px] dark:before:opacity-5;
+	.welcome-modal-right {
+		@apply flex flex-col bg-[#F5F5F5] dark:bg-gray-900/50 rounded-[16px] relative p-5 
+		before:absolute before:top-0 before:left-0 before:w-full before:h-full before:bg-[url('/images/dash-bg.png')] before:bg-repeat before:rounded-[16px] dark:before:opacity-5;
+	}
+	.tl-guide {
+		@apply inline-flex items-center gap-2.5 text-[var(--brand-600)] text-sm leading-[16px] font-semibold;
+	}
+	.instruct-box-row {
+		@apply flex flex-wrap mt-13 gap-4 sm:gap-6 xl:gap-9 relative before:absolute before:-left-5 before:top-20 before:w-[calc(100%+40px)] before:h-0.75 before:bg-[var(--brand-200)] before:z-0 dark:before:opacity-30;
+	}
+	.instruct-box-colm {
+		@apply flex flex-col flex-1 gap-4;
+	}
+	.instruct-box {
+		@apply flex flex-col items-start bg-white border-2 border-gray-200 dark:bg-gray-900 dark:border-gray-600 rounded-[16px] p-3.75 min-h-40 relative z-1;
+		h2 {
+			@apply text-sm leading-[16px] font-semibold;
 		}
-		.tl-guide {
-			@apply inline-flex items-center gap-2.5 text-[var(--brand-600)] text-sm leading-[16px] font-semibold;
-		}
-		.instruct-box-row {
-			@apply flex flex-wrap mt-13 gap-4 sm:gap-6 xl:gap-9 relative before:absolute before:-left-5 before:top-20 before:w-[calc(100%+40px)] before:h-0.75 before:bg-[var(--brand-200)] before:z-0 dark:before:opacity-30;
-		}
-		.instruct-box-colm {
-			@apply flex flex-col flex-1 gap-4;
-		}
-		.instruct-box {
-			@apply flex flex-col items-start bg-white border-2 border-gray-200 dark:bg-gray-900 dark:border-gray-600 rounded-[16px] p-3.75 min-h-40 relative z-1;
-			h2 {
-				@apply text-sm leading-[16px] font-semibold;
-			}
-			.sm-txt {
-				@apply text-[12px] leading-[18px] mt-4 mb-3;
-			}
-		}
-		.welcome-modal-left {
-			@apply flex flex-col;
-			h2 {
-				@apply text-[23px] leading-[30px] font-semibold;
-			}
-			p,
-			li {
-				@apply text-[17px] leading-[24px] mt-4;
-			}
-			ul {
-				@apply mt-4;
-				li {
-					@apply mt-1.5;
-				}
-			}
-		}
-		h3 {
-			@apply text-[24px] leading-[30px] font-semibold;
-		}
-		h4 {
-			@apply text-[20px] leading-[26px] font-semibold;
+		.sm-txt {
+			@apply text-[12px] leading-[18px] mt-4 mb-3;
 		}
 	}
+	.welcome-modal-left {
+		@apply flex flex-col;
+		h2 {
+			@apply text-[23px] leading-[30px] font-semibold;
+		}
+		p,
+		li {
+			@apply text-[17px] leading-[24px] mt-4;
+		}
+		ul {
+			@apply mt-4;
+			li {
+				@apply mt-1.5;
+			}
+		}
+	}
+	h3 {
+		@apply text-[20px] md:text-[24px] leading-[26px] md:leading-[30px] font-semibold;
+	}
+	h4 {
+		@apply text-[19px] md:text-[20px] leading-[24px] md:leading-[26px] font-semibold;
+	}
+}
+.canvas-area {
+	@apply flex flex-col min-h-full w-full relative flex-1 px-8  bg-[#F7F7F7] dark:bg-[#1e1e1e] 
+	before:w-full before:h-full before:absolute before:top-0 before:left-0 before:bg-[url('/images/canvas-bg.png')] before:bg-repeat before:bg-left-top before:opacity-40 dark:before:opacity-30;
 }
 .canvas-success {
 	@apply sticky bottom-0 z-11 flex flex-wrap items-center text-gray-700 text-[16px] leading-[22px] font-semibold bg-[var(--success-200)] border-b-1 border-b-[var(--success-300)] min-h-16 w-full pl-4 sm:pl-8 pr-11 sm:pr-15 py-2 relative;

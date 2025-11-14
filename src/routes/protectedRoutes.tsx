@@ -30,6 +30,7 @@ import AiAgentTemplate1ConversationDetailsPage from "@/pages/dashboard/Subscribe
 import { AgentCreationLimitGuard } from "@/middleware/AgentCreationLimitGuard";
 import UnifiedDashboardLayout from "@/components/layouts/DashboardLayout/UnifiedDashboardLayout";
 import { FirstMenuRedirect } from "@/components/FirstMenuRedirect";
+import AddAiAgentWorkFlow0Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow0Page";
 
 export const protectedRoutes: RouteObject[] = [
 	{
@@ -337,6 +338,14 @@ export const protectedRoutes: RouteObject[] = [
 										),
 									},
 									{
+										path: "workflow-0/:id",
+										element: (
+											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+												<AddAiAgentWorkFlow0Page />
+											</PermissionMiddleware>
+										),
+									},
+									{
 										path: "workflow-3/:id",
 										element: (
 											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
@@ -365,6 +374,14 @@ export const protectedRoutes: RouteObject[] = [
 										element: (
 											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
 												<AddAiAgentDeploymentPage3 />
+											</PermissionMiddleware>
+										),
+									},
+									{
+										path: "deploy-0/:id",
+										element: (
+											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+												<AddAiAgentDeploymentPage1 />
 											</PermissionMiddleware>
 										),
 									},

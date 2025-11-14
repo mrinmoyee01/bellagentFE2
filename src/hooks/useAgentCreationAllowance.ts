@@ -5,16 +5,15 @@ import type { RootState } from "@/store/store";
 export const useAgentCreationAllowance = () => {
 	const subscription = useSelector((state: RootState) => state.auth.subscription);
 
-	const limit = subscription?.limits?.agentLimit ?? 0;
+	const rawLimit = subscription?.limits?.agentLimit; // number | null | undefined
 	const used = subscription?.usage?.agentsUsed ?? 0;
 
-	// if limit is null treat as unlimited; otherwise compare
-	const canCreate = used < limit;
+	const canCreate = rawLimit == null ? true : used < rawLimit;
 
 	return {
 		canCreate,
 		used,
-		limit,
+		limit: rawLimit ?? 0,
 		subscription: subscription ?? null,
 	};
 };
