@@ -78,6 +78,7 @@ export const API_MASTER_DATA_PATHS = {
 export const API_AI_API_PATHS = {
 	CONVERSATION_FLOW: { path: "/ai-api/conversation-flow", method: "POST" as const },
 	QUESTIONS_FLOW: { path: "/ai-api/questions-flow", method: "POST" as const },
+	FINALIZE_FLOW: { method: "POST", path: "/ai-api/finalize-flow" },
 };
 
 export const API_ROLE_DATA_PATHS = {

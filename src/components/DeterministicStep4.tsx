@@ -38,7 +38,7 @@ const initialBot: Message[] = [
 			"Finally, let’s define your **Output**.\n" +
 			"After a lead is qualified, what should the agent produce?\n\n" +
 			"Examples:\n• A structured summary note (who, what, qualification scores)\n" +
-			"• Next steps / follow-ups\n• CRM field updates\n• Escalation message draft\n\n" +
+			"• Next steps / sharing meeting link\n• CRM field updates\n• Escalation message draft\n\n" +
 			"Tell me one expected output to start.",
 		time: "Now",
 	},

@@ -12,8 +12,29 @@ import {
 	Stack,
 	Typography,
 	useTheme,
+	TextField,
+	IconButton,
 } from "@mui/material";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+
+import SendIcon from "@mui/icons-material/Send";
+import SaveIcon from "@mui/icons-material/Save";
+import { useParams } from "react-router-dom";
+import { toast } from "react-toastify";
+import { useFinalizeFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
+
+type Message = { id: string; from: "assistant" | "user"; text: string; time?: string };
+
+const initialBot: Message[] = [
+	{
+		id: "f0",
+		from: "assistant",
+		text:
+			"Final step — let’s **Finalize** the flow.\n" +
+			"Confirm any last rules, exceptions, or handoff criteria. When you’re done, say “done”.",
+		time: "Now",
+	},
+];
 
 type DeterministConversationModalProps = {
 	open: boolean;
@@ -101,20 +122,95 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 	onClose,
 	onNextStep,
 	onSaveForLater,
-	onSaveAndComplete,
 }) => {
 	const theme = useTheme();
 
-	const handleNextStep = () => {
+	const { id } = useParams<{ id: string }>();
+	const [finalizeFlow] = useFinalizeFlowMutation();
+
+	const [messages, setMessages] = React.useState<Message[]>(initialBot);
+	const [input, setInput] = React.useState("");
+	const [sending, setSending] = React.useState(false);
+	const [chatEnd, setChatEnd] = React.useState(false);
+
+	React.useEffect(() => {
+		if (!open) {
+			setMessages(initialBot);
+			setInput("");
+			setSending(false);
+			setChatEnd(false);
+		}
+	}, [open]);
+
+	// Convert UI messages -> API `converstation` array (same builder as Step-2/4)
+	const buildPayload = (all: Message[]) => {
+		const turns: ConversationFlowTurn[] = [];
+		let cur: ConversationFlowTurn | undefined;
+		all.forEach((m) => {
+			if (m.from === "assistant") {
+				if (cur && (cur.system_msg || cur.user_msg)) turns.push(cur);
+				cur = { system_msg: m.text };
+			} else {
+				if (!cur) cur = {};
+				if (cur.user_msg) {
+					turns.push(cur);
+					cur = { user_msg: m.text };
+				} else {
+					cur.user_msg = m.text;
+				}
+			}
+		});
+		if (cur && (cur.system_msg || cur.user_msg)) turns.push(cur);
+		return {
+			agent_id: id!,
+			flow_nodes_catalog: "inbound_lead_qualifier_ai_instruction",
+			converstation: turns, // NOTE: server expects this exact (misspelled) key
+		};
+	};
+
+	const handleSend = async () => {
+		const text = input.trim();
+		if (!text || sending) return;
+		try {
+			setSending(true);
+			const userMsg: Message = { id: crypto.randomUUID(), from: "user", text };
+			const next = [...messages, userMsg];
+			setMessages(next);
+			setInput("");
+
+			const payload = buildPayload(next);
+			const res = await finalizeFlow(payload).unwrap();
+
+			// server may return: data.message / data.response / data.reply
+			const replyText =
+				res?.data?.message ?? res?.data?.response ?? res?.data?.reply ?? res?.message ?? "Okay, noted.";
+
+			const botMsg: Message = { id: crypto.randomUUID(), from: "assistant", text: String(replyText) };
+			setMessages((cur) => [...cur, botMsg]);
+
+			const shouldStop = !!(res?.data?.chat_end || res?.data?.endOfStep);
+			if (shouldStop) setChatEnd(true);
+		} catch (e: any) {
+			console.error(e);
+			toast.error(e?.data?.message || "Failed to send. Please try again.");
+		} finally {
+			setSending(false);
+		}
+	};
+
+	const handleKeyDown: React.KeyboardEventHandler<HTMLInputElement> = (e) => {
+		if (e.key === "Enter" && !e.shiftKey) {
+			e.preventDefault();
+			handleSend();
+		}
+	};
+
+	const handleNext = () => {
 		onNextStep?.();
 	};
 
-	const handleSaveForLater = () => {
+	const handleSaveLater = () => {
 		onSaveForLater?.();
-	};
-
-	const handleSaveAndComplete = () => {
-		onSaveAndComplete?.();
 	};
 
 	return (
@@ -219,115 +315,59 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 					}}
 				>
 					{/* Conversation list */}
-					<ChatBubble author="Bellagent" variant="bot">
-						<Typography variant="body2" gutterBottom>
-							We&apos;re almost done — let&apos;s review your setup before we go live.
-						</Typography>
-
-						<Typography variant="body2" gutterBottom sx={{ mt: 1 }}>
-							Here&apos;s a quick summary of your qualification flow:
-						</Typography>
-
-						<Typography
-							variant="body2"
-							component="div"
-							sx={{
-								fontWeight: 600,
-								mt: 1,
-								mb: 1.5,
-								whiteSpace: "pre-line",
-							}}
+					{messages.map((m) => (
+						<ChatBubble
+							key={m.id}
+							author={m.from === "assistant" ? "Bellagent" : "You"}
+							variant={m.from === "assistant" ? "bot" : "user"}
 						>
-							{`What’s your role at your organization?
-How many people are on your team?
-Do you have a budget set aside for this project?`}
-						</Typography>
+							<Typography variant="body2" whiteSpace="pre-wrap">
+								{m.text}
+							</Typography>
+						</ChatBubble>
+					))}
 
-						<Typography variant="body2">
-							These questions will always be asked in this exact order to ensure accuracy and consistency.
-						</Typography>
-					</ChatBubble>
-
-					<ChatBubble author="Bellagent" variant="bot">
-						<Typography variant="body2" gutterBottom>
-							Every lead your agent interacts with will be scored automatically based on their responses.
-						</Typography>
-
-						<Typography variant="body2" sx={{ fontWeight: 600, mt: 1, mb: 1 }}>
-							Leads scoring above your threshold (for example, 70%) will be tagged as Qualified.
-						</Typography>
-
-						<Typography variant="body2">
-							That score, along with each lead&apos;s responses, note summary, and conversation log, will
-							be securely stored in Bellagent — and can also be sent directly to your connected database
-							or customer platform.
-						</Typography>
-					</ChatBubble>
-
-					<ChatBubble author="Bellagent" variant="bot">
-						<Typography variant="body2" gutterBottom>
-							To keep your system clean, you can choose how you want to handle data storage:
-						</Typography>
-
-						<Box component="ul" sx={{ pl: 3, mt: 1, mb: 1.5 }}>
-							<li>
-								<Typography variant="body2">
-									<strong>Store All Leads</strong> — Keep a record of every interaction for full
-									traceability.
-								</Typography>
-							</li>
-							<li>
-								<Typography variant="body2">
-									<strong>Store Qualified Leads Only</strong> — Log just high-quality leads to reduce
-									noise and clutter.
-								</Typography>
-							</li>
-						</Box>
-
-						<Typography variant="body2" sx={{ fontWeight: 600, mt: 0.5 }}>
-							Which would you like to select?
-						</Typography>
-					</ChatBubble>
-
-					<ChatBubble author="You" variant="user">
-						<Typography variant="body2">Let&apos;s store only qualified leads.</Typography>
-					</ChatBubble>
-
-					<ChatBubble author="Bellagent" variant="bot">
-						<Typography variant="body2" gutterBottom>
-							Excellent choice — that&apos;ll help your data stay clean and focused.
-						</Typography>
-						<Typography variant="body2">
-							Only qualified leads and their summaries will be logged and synced automatically.
-						</Typography>
-					</ChatBubble>
-
-					<Divider sx={{ my: 3 }} />
-
-					<Box sx={{ textAlign: "center", mb: 1 }}>
-						<Typography variant="body2" sx={{ mb: 2 }}>
-							Setup complete!
-						</Typography>
-
-						<Button
-							fullWidth
-							variant="contained"
-							onClick={handleSaveAndComplete}
-							sx={{
-								textTransform: "none",
-								fontWeight: 600,
-								borderRadius: 999,
-								py: 1.25,
-								bgcolor: "#6b4bff",
-								"&:hover": {
-									bgcolor: "#5b3dd9",
-								},
-							}}
-						>
-							Save and complete step
-						</Button>
-					</Box>
+					{chatEnd && (
+						<>
+							<Divider sx={{ my: 3 }} />
+							<Stack alignItems="center" spacing={1}>
+								<CheckCircleOutlineIcon color="success" />
+								<Typography variant="body2">Setup complete! You can save & continue.</Typography>
+								<Button
+									variant="contained"
+									startIcon={<SaveIcon />}
+									onClick={handleNext}
+									sx={{ textTransform: "none" }}
+								>
+									Save & Next
+								</Button>
+							</Stack>
+						</>
+					)}
 				</Paper>
+
+				{/* INPUT */}
+				{!chatEnd && (
+					<Stack direction="row" spacing={1} sx={{ mt: 2 }}>
+						<TextField
+							fullWidth
+							placeholder="Type your finalization instruction..."
+							value={input}
+							onChange={(e) => setInput(e.target.value)}
+							onKeyDown={handleKeyDown}
+							disabled={sending}
+							size="small"
+						/>
+						<IconButton
+							color="primary"
+							onClick={handleSend}
+							disabled={sending || !input.trim()}
+							aria-label="Send"
+						>
+							<SendIcon />
+						</IconButton>
+					</Stack>
+				)}
 			</DialogContent>
 
 			{/* FOOTER */}
@@ -339,13 +379,14 @@ Do you have a budget set aside for this project?`}
 					bgcolor: theme.palette.background.paper,
 				}}
 			>
-				<Button onClick={handleSaveForLater} sx={{ textTransform: "none", mr: "auto" }}>
+				<Button onClick={handleSaveLater} sx={{ textTransform: "none", mr: "auto" }}>
 					Save for later
 				</Button>
 
 				<Button
 					variant="contained"
-					onClick={handleNextStep}
+					onClick={handleNext}
+					disabled={!chatEnd}
 					sx={{
 						textTransform: "none",
 						borderRadius: 999,

@@ -899,7 +899,7 @@ const AddAiAgentWorkFlow1Page = () => {
 			<DeterministicStep5
 				open={dialogStates?.deterministicStep5}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep5: false }))}
-				onNext={() => {}}
+				onNextStep={() => setDialogStates((d) => ({ ...d, deterministicStep5: false }))}
 			/>
 		</>
 	);
