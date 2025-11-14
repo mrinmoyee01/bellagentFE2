@@ -10,16 +10,17 @@ interface SimpleTextNodeProps {
 const badge = (status?: string) => {
 	if (status === NODE_STATUS.COMPLETED) {
 		return (
-			<span className="inline-flex items-center bg-success-700 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
-				<img src="/images/icons/circle-check-icon.svg" alt="" className="w-4 mr-1" /> Completed
-			</span>
+			<>
+				<span className="site-btn border-btn gray sm">Configure</span>
+				<img src="/images/icons/check-circle.svg" alt="" className="h-6 w-auto" />
+			</>
 		);
 	}
 	if (status === NODE_STATUS.PENDING) {
 		return (
-			<span className="inline-flex items-center bg-warning-400 text-white text-xs px-2.5 py-1.5 rounded-[10px]">
-				<img src="/images/icons/info-white-icon.svg" alt="" className="w-4 mr-1" /> Pending
-			</span>
+			<>
+				<span className="site-btn border-btn gray sm">Configure</span>
+			</>
 		);
 	}
 	return null;
@@ -27,14 +28,13 @@ const badge = (status?: string) => {
 
 export const SimpleTextNode: React.FC<SimpleTextNodeProps> = ({ label, subLabel, status }) => {
 	return (
-		<div className="px-4 py-3 bg-[var(--background)] text-gray-900 dark:text-white rounded-lg border border-gray-300 dark:border-gray-600 min-w-[220px] shadow-sm">
+		<div className="flex flex-col px-4 py-3 bg-[var(--background)] text-gray-900 dark:text-white rounded-lg border-2 border-gray-300 dark:border-gray-600 min-w-[200px] min-h-[140px]">
+			{/* border-[var(--success-300)] */}
 			<div>
-				<div>
-					<p className="text-sm font-semibold">{label}</p>
-					{!!subLabel && <p className="text-xs opacity-80">{subLabel}</p>}
-				</div>
-				<div className="mt-10">{badge(status)}</div>
+				<span className="text-sm font-semibold">{label}</span>
+				{!!subLabel && <p className="text-xs leading-[16px] mt-1.5">{subLabel}</p>}
 			</div>
+			<div className="flex items-center justify-between mt-auto pt-4">{badge(status)}</div>
 		</div>
 	);
 };
