@@ -1276,17 +1276,20 @@ button {
 }
 
 .agentCreate-steps {
-	@apply flex flex-wrap items-center justify-center gap-3 lg:gap-4 mb-15;
+	@apply flex flex-wrap items-center justify-center gap-1.5 md:gap-3 lg:gap-4 mb-15;
 	.step-btnset {
-		@apply inline-flex items-center gap-3 lg:gap-4;
+		@apply inline-flex items-center gap-1.5 md:gap-3 lg:gap-4;
 		.step-arrow {
-			@apply h-4 w-auto dark:filter dark:brightness-0 dark:invert;
+			@apply h-3 md:h-4 w-auto dark:filter dark:brightness-0 dark:invert;
 		}
 	}
 	.step-btn {
-		@apply inline-flex items-center justify-center gap-2 text-[15px] lg:text-[16px] leading-[22px] lg:leading-[24px] font-semibold rounded-[8px] px-3 lg:px-4 py-1 min-h-10 lg:min-h-12 min-w-[118px] border-2 border-gray-100 bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-gray-100 dark:border-gray-600 cursor-pointer;
+		@apply inline-flex items-center justify-center gap-1 md:gap-2 text-[12px] md:text-[15px] lg:text-[16px] leading-[16px] md:leading-[22px] lg:leading-[24px] font-semibold rounded-[8px] px-1.5 md:px-3 lg:px-4 py-1 min-h-8 md:min-h-10 lg:min-h-12 md:min-w-[118px] border-2 border-gray-100 bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-gray-100 dark:border-gray-600 cursor-pointer;
 		&.active {
 			@apply border-[var(--brand-400)] bg-[var(--brand-200)] dark:bg-[var(--brand-600)]/20 dark:border-[var(--brand-400)]/60 cursor-default;
+		}
+		.step-check {
+			@apply h-5 md:h-5 lg:h-6 w-auto;
 		}
 	}
 }
@@ -1294,7 +1297,7 @@ button {
 .agent-create-header {
 	@apply flex flex-col items-center mb-15;
 	h2 {
-		@apply block text-center text-gray-900 dark:text-white text-[36px] leading-[44px] font-semibold;
+		@apply block text-center text-gray-900 dark:text-white text-[30px] md:text-[32px] lg:text-[36px] leading-[40px] md:leading-[42px] lg:leading-[44px] font-semibold;
 		span {
 			@apply font-normal;
 		}
@@ -1365,7 +1368,8 @@ button {
 		@apply inline-flex items-center gap-2.5 text-[var(--brand-600)] text-sm leading-[16px] font-semibold;
 	}
 	.instruct-box-row {
-		@apply flex flex-wrap mt-13 gap-4 sm:gap-6 xl:gap-9 relative before:absolute before:-left-5 before:top-20 before:w-[calc(100%+40px)] before:h-0.75 before:bg-[var(--brand-200)] before:z-0 dark:before:opacity-30;
+		@apply flex flex-wrap mt-13 gap-4 sm:gap-6 xl:gap-9 relative 
+		before:hidden sm:before:block before:absolute before:-left-5 before:top-20 before:w-[calc(100%+40px)] before:h-0.75 before:bg-[var(--brand-200)] before:z-0 dark:before:opacity-30;
 	}
 	.instruct-box-colm {
 		@apply flex flex-col flex-1 gap-4;
