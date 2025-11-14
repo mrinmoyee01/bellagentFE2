@@ -152,29 +152,28 @@ export default function ApiTesterModal({ open, onClose, initialRequest, onSubmit
 					<div className="flex gap-3 items-center">
 						<FormControl size="small" sx={{ minWidth: 140 }}>
 							<InputLabel>Method</InputLabel>
-							<Select
-								label="Method"
-								value={method}
-								onChange={(e) => setMethod(e.target.value as HttpMethod)}
-							>
-								{["GET", "POST", "PUT", "PATCH", "DELETE"].map((m) => (
+							<TextField label="Method" value={method} disabled={true} fullWidth size="small" />
+							{/* onChange={(e) => setMethod(e.target.value as HttpMethod)} */}
+							{/* > */}
+							{/* {["GET", "POST", "PUT", "PATCH", "DELETE"].map((m) => (
 									<MenuItem key={m} value={m}>
 										{m}
 									</MenuItem>
-								))}
-							</Select>
+								))} */}
+							{/* </Select> */}
 						</FormControl>
 						<TextField
 							fullWidth
 							size="small"
 							label="URL"
 							value={url}
+							disabled={true}
 							onChange={(e) => setUrl(e.target.value)}
 							placeholder="https://api.example.com/endpoint"
 						/>
-						<Button variant="contained" onClick={handleSend} disabled={!url || sending}>
+						{/* <Button variant="contained" onClick={handleSend} disabled={!url || sending}>
 							Send
-						</Button>
+						</Button> */}
 					</div>
 
 					<div className="grid grid-cols-1 md:grid-cols-2 gap-12">
@@ -212,24 +211,29 @@ export default function ApiTesterModal({ open, onClose, initialRequest, onSubmit
 										Time : {(respMeta.timeMs ?? 0).toFixed(2)} ms <br />
 									</strong>
 								) : (
-									<span className="text-gray-500">No response yet</span>
+									<span className="text-xs text-gray-500 dark:text-gray-300">No response yet</span>
 								)}
 							</div>
 						</div>
 					</div>
-					<div className="flex gap-4 items-center justify-end">
-						<button type="button" className="site-btn border-btn gray v2 md danger" onClick={onClose}>
-							Cancel
+					<div className="flex gap-4 items-center justify-between mt-4">
+						<button onClick={handleSend} disabled={!url || sending} className="site-btn">
+							Send
 						</button>
-						<button
-							type="button"
-							className="site-btn md flex items-center gap-2 relative min-h-[44px]"
-							onClick={handleSubmit}
-							disabled={sending}
-						>
-							{sending && <div className="btn-spin absolute left-3 top-1/2 -translate-y-1/2"></div>}
-							{sending ? "Saving…" : "Save & Next"}
-						</button>
+						<div className="flex gap-4 items-center">
+							<button type="button" className="site-btn border-btn gray v2 md danger" onClick={onClose}>
+								Cancel
+							</button>
+							<button
+								type="button"
+								className="site-btn md flex items-center gap-2 relative min-h-[44px]"
+								onClick={handleSubmit}
+								disabled={sending}
+							>
+								{sending && <div className="btn-spin absolute left-3 top-1/2 -translate-y-1/2"></div>}
+								{sending ? "Saving…" : "Save & Next"}
+							</button>
+						</div>
 					</div>
 				</div>
 			</DialogContent>
