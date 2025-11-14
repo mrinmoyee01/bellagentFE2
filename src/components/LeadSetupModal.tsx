@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
 	Avatar,
 	Box,
@@ -6,7 +6,6 @@ import {
 	Dialog,
 	DialogContent,
 	DialogTitle,
-	Divider,
 	Paper,
 	Stack,
 	Step,
@@ -75,13 +74,16 @@ const mockMessages: Message[] = [
 export default function LeadSetupModal({
 	open,
 	onClose,
+	onNext,
 	initialStep = 0,
 }: {
 	open: boolean;
 	onClose: () => void;
+	onNext: () => void;
 	initialStep?: number;
 }) {
 	const [activeStep, setActiveStep] = React.useState<number>(initialStep);
+	const [chatEnd, setChatEnd] = useState(false);
 
 	React.useEffect(() => {
 		setActiveStep(initialStep);
@@ -209,39 +211,6 @@ export default function LeadSetupModal({
 						<Button variant="outlined" fullWidth sx={{ mt: 2, borderRadius: 1, textTransform: "none" }}>
 							Continue to Step 2 - Qualifiers
 						</Button>
-					</Box>
-
-					{/* Right: Summary / small panel */}
-					<Box sx={{ width: { xs: "100%", md: 320 } }}>
-						<Paper variant="outlined" sx={{ p: 2, minHeight: 300 }}>
-							<Typography variant="subtitle2" sx={{ mb: 1 }}>
-								Summary
-							</Typography>
-							<Divider sx={{ mb: 1 }} />
-							<Typography variant="body2" sx={{ fontWeight: 600 }}>
-								Industry:
-							</Typography>
-							<Typography variant="body2" color="text.secondary">
-								Healthcare Technology
-							</Typography>
-
-							<Box sx={{ mt: 2 }}>
-								<Typography variant="body2" sx={{ fontWeight: 600 }}>
-									Primary Audience:
-								</Typography>
-								<Typography variant="body2" color="text.secondary">
-									Hospital & Clinic Administrators
-								</Typography>
-							</Box>
-
-							<Box sx={{ mt: 3 }}>
-								<Typography variant="caption" color="text.secondary">
-									Your agent's ICP is defined and ready. Continue to the next setup step.
-								</Typography>
-							</Box>
-						</Paper>
-
-						{/* action buttons */}
 						<Stack direction="row" spacing={1} sx={{ mt: 2 }}>
 							<Button fullWidth variant="text" onClick={onClose}>
 								Save for later
@@ -249,8 +218,10 @@ export default function LeadSetupModal({
 							<Button
 								fullWidth
 								variant="contained"
-								onClick={() => setActiveStep((s) => Math.min(s + 1, steps.length - 1))}
 								sx={{ textTransform: "none" }}
+								onClick={() => onNext()}
+								type="button"
+								disabled={!chatEnd}
 							>
 								Next step
 							</Button>

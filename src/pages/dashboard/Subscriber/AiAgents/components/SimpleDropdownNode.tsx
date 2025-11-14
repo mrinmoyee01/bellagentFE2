@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { NODE_STATUS } from "@/helpers/constants";
 import { useClickAway } from "../../AiAgents/hooks/useClickAway";

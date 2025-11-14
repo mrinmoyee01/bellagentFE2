@@ -41,6 +41,7 @@ type Message = {
 interface AgentSetupModalProps {
 	open: boolean;
 	onClose: () => void;
+	onNext: () => void;
 }
 
 /* Sample steps */
@@ -55,15 +56,14 @@ const sampleMessages: Message[] = [
 	},
 ];
 
-const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, onClose }) => {
+const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, onClose, onNext }) => {
 	const { id } = useParams<{ id: string }>();
 	const [messages, setMessages] = useState<Message[]>(sampleMessages);
 	const [input, setInput] = useState("");
 	const [chatEnd, setChatEnd] = useState(false);
-	const [typing, setTyping] = useState(false);
-	const [sendConversation, { isLoading: sending }] = useConversationFlowMutation();
+	const [, setTyping] = useState(false);
 
-	const [conversationFlow, { isLoading }] = useConversationFlowMutation();
+	const [conversationFlow] = useConversationFlowMutation();
 
 	// UI messages -> API payload turns
 	const buildPayload = (allMsgs: Message[]) => {
@@ -287,7 +287,7 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 					<Button startIcon={<SaveIcon />} variant="outlined">
 						Save for later
 					</Button>
-					<Button type="button" disabled={!chatEnd} variant="contained">
+					<Button onClick={() => onNext()} type="button" disabled={!chatEnd} variant="contained">
 						Next step
 					</Button>
 				</Box>
