@@ -708,7 +708,7 @@ const AddAiAgentWorkFlow1Page = () => {
 							const nodePayload = {
 								templateId,
 								agentId: id!,
-								nodeOrder: 3,
+								nodeOrder: 2,
 								isActive: true,
 								nodeCatalogKey: "crm_sync",
 								config: {
@@ -717,7 +717,7 @@ const AddAiAgentWorkFlow1Page = () => {
 									nodeData: {
 										selectedCRM: "no-crm",
 										completedModal: ["mapCrmData"],
-										completedNodeId: 3,
+										completedNodeId: 2,
 										active: undefined as any,
 									},
 								},
@@ -750,7 +750,7 @@ const AddAiAgentWorkFlow1Page = () => {
 										const nodePayload = {
 											templateId,
 											agentId: id!,
-											nodeOrder: 3,
+											nodeOrder: 2,
 											isActive: true,
 											nodeCatalogKey: "crm_sync", //"key": "crm_sync",
 											config: {
@@ -759,7 +759,7 @@ const AddAiAgentWorkFlow1Page = () => {
 												nodeData: {
 													selectedCRM: active.integration?.key || "",
 													completedModal: ["mapCrmData"],
-													completedNodeId: 3,
+													completedNodeId: 2,
 													active,
 												},
 											},
@@ -926,14 +926,33 @@ const AddAiAgentWorkFlow1Page = () => {
 			<DeterministicStep5
 				open={dialogStates?.deterministicStep5}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep5: false }))}
-				onNextStep={() => {
+				onNextStep={async () => {
 					setDialogStates((d) => ({ ...d, deterministicStep5: false }));
-					setNodes((nods) => [
-						...nods.map((n) => {
-							if (n.id === "1") n.data.status = NODE_STATUS.COMPLETED;
-							return n;
-						}),
-					]);
+					await getAllNodes().unwrap();
+					const node1 = allAgentNodes?.find((n) => n.nodeOrder == 1);
+					const nodePayload = {
+						templateId,
+						agentId: id!,
+						nodeOrder: 1,
+						isActive: true,
+						nodeCatalogKey: "inbound_lead_qualifier_ai_instruction",
+						config: {
+							...node1?.config,
+							nodeData: {
+								completedModal: ["mapCrmData"],
+								completedNodeId: 1,
+							},
+						},
+					};
+					const existing = allAgentNodes?.find(
+						(n) => n.nodeCatalog.key === "inbound_lead_qualifier_ai_instruction"
+					);
+					if (existing) {
+						await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+					} else {
+						await createAgentNode(nodePayload).unwrap();
+					}
+					await getAllNodes().unwrap();
 				}}
 			/>
 		</>
