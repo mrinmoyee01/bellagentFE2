@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -66,8 +66,13 @@ const AddAiAgentInitializationPage = () => {
 	const [uploading, setUploading] = useState(false);
 	const [selectedFile, setSelectedFile] = useState<File | null>(null);
 	const [previewUrl, setPreviewUrl] = useState<string>("");
-	const [selectedColor, setSelectedColor] = useState<string | null>(null);
+	const [selectedColor, setSelectedColor] = useState<string | null>("#D6D3FF");
 	const [open, setOpen] = useState(false);
+	const dropdownRef = useRef<HTMLDivElement>(null);
+	const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+	const ALLOWED_TYPES = ["image/png", "image/jpeg"];
+	const [fileError, setFileError] = useState<string>("");
+	const [isLocked, setIsLocked] = useState(false);
 
 	const {
 		register,
@@ -115,6 +120,7 @@ const AddAiAgentInitializationPage = () => {
 	};
 
 	const handleOnSubmit = async (data: InitFormValues) => {
+		setIsLocked(true);
 		try {
 			const sanitizedAgentName = sanitizeFreeText(data.agentName || "");
 			if (!sanitizedAgentName || sanitizedAgentName.length < 3) {
@@ -149,6 +155,18 @@ const AddAiAgentInitializationPage = () => {
 			}
 
 			if (selectedFile) {
+				setFileError("");
+				// TYPE Validation Safety
+				if (!ALLOWED_TYPES.includes(selectedFile.type)) {
+					setFileError("Only JPG and PNG files are allowed.");
+					return;
+				}
+
+				// SIZE Validation Safety
+				if (selectedFile.size > MAX_FILE_SIZE) {
+					setFileError("File size cannot exceed 5MB.");
+					return;
+				}
 				setUploading(true);
 				try {
 					const fileRegex = /\.[^.]+$/;
@@ -173,6 +191,7 @@ const AddAiAgentInitializationPage = () => {
 			}
 
 			if (id) {
+				setIsLocked(true);
 				await updateAiAgentDetail({
 					id: id,
 					changes: {
@@ -192,6 +211,8 @@ const AddAiAgentInitializationPage = () => {
 					colorCode: selectedColor || "",
 					profilePic: selectedColor ? "" : avatarUrl,
 				}).unwrap();
+
+				setIsLocked(true);
 
 				await updateAiAgentTemplate({
 					id: newAgent.id,
@@ -221,6 +242,19 @@ const AddAiAgentInitializationPage = () => {
 		if (!canCreate) navigate(pagePaths.aiAgent.list, { replace: true });
 	}, [canCreate, navigate]);
 
+	useEffect(() => {
+		const handleClickOutside = (event: MouseEvent) => {
+			if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+				setOpen(false);
+			}
+		};
+
+		document.addEventListener("mousedown", handleClickOutside);
+		return () => {
+			document.removeEventListener("mousedown", handleClickOutside);
+		};
+	}, []);
+
 	return (
 		<>
 			{/* --- Stepper Navigation --- */}
@@ -237,7 +271,7 @@ const AddAiAgentInitializationPage = () => {
 			</div>
 			<div className="agent-create-header">
 				<h2>
-					<span>You have chosen:</span> {templateData?.name}
+					<span>You have chosen:</span> {templateData?.name} Tempalte
 				</h2>
 				<span className="sm-txt text-gray-600 dark:text-gray-200">
 					With Support Flow, you can have Al automatically reply to incoming support queries and escalating
@@ -264,34 +298,46 @@ const AddAiAgentInitializationPage = () => {
 										setValue("agentName", sanitized, { shouldValidate: true, shouldDirty: true });
 								}}
 								placeholder="Enter agent name"
+								disabled={isLocked}
 							/>
 							<div className={`field-character ${getCounterColor(nameValue.length, MAX_NAME_CHARS)}`}>
 								{nameValue.length}/50
 							</div>
 						</div>
-
+						{fileError && <p className="text-red-600 text-sm mt-2">{fileError}</p>}
 						{/* --- Custom Dropdown for Color or Image --- */}
-						<div className="relative">
-							<label className="field-label">Upload an image or pick a color</label>
+						<div
+							ref={dropdownRef}
+							className="relative"
+							style={{ pointerEvents: isLocked ? "none" : "auto" }}
+						>
+							<label className="field-label">Upload an image or pick a color for your agent</label>
 
 							<div className="relative">
 								<button
 									type="button"
-									onClick={() => setOpen((prev) => !prev)}
-									className="flex justify-start items-center w-full min-h-[62px] px-4 py-3 pr-10 gap-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer relative"
+									disabled={isLocked}
+									onClick={() => !isLocked && setOpen((prev) => !prev)}
+									className={`flex justify-start items-center w-full min-h-[62px] px-4 py-3 pr-10 gap-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer relative
+                                    ${isLocked ? "opacity-50 cursor-not-allowed" : ""}`}
 								>
-									<span
-										className="inline-flex w-6 h-6 rounded-full"
-										style={{
-											backgroundColor: selectedColor
-												? selectedColor
-												: previewUrl
-													? "transparent"
-													: "#F4F4F5", // subtle neutral background for first time
-											// borderColor: selectedColor ? selectedColor : "#D1D5DB",
-											color: selectedColor ? "#FFFFFF" : "#6B7280", // white text for colored, gray for neutral
-										}}
-									></span>
+									{previewUrl ? (
+										// If image selected → show small thumbnail
+										<img
+											src={previewUrl}
+											className="w-6 h-6 rounded-full object-cover"
+											alt="preview"
+										/>
+									) : (
+										// Otherwise color circle
+										<span
+											className="inline-flex w-6 h-6 rounded-full"
+											style={{
+												backgroundColor: selectedColor ? selectedColor : "#F4F4F5",
+											}}
+										></span>
+									)}
+
 									<span>
 										{selectedFile
 											? selectedFile.name
@@ -316,17 +362,34 @@ const AddAiAgentInitializationPage = () => {
 										<div
 											className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 cursor-pointer"
 											onClick={() => {
+												if (isLocked) return;
 												const input = document.createElement("input");
 												input.type = "file";
 												input.accept = "image/png, image/jpeg";
 												input.onchange = (e: any) => {
-													const file = e.target.files?.[0];
-													if (file) {
-														setSelectedFile(file);
-														setSelectedColor(null);
-														setPreviewUrl(URL.createObjectURL(file));
-														setOpen(false);
+													const file: File | undefined = e.target.files?.[0];
+													if (!file) return;
+
+													// Reset previous error
+													setFileError("");
+
+													// Validate type
+													if (!ALLOWED_TYPES.includes(file.type)) {
+														setFileError("Only JPG and PNG files are allowed.");
+														return;
 													}
+
+													// Validate size
+													if (file.size > MAX_FILE_SIZE) {
+														setFileError("File size cannot exceed 5MB.");
+														return;
+													}
+
+													// Valid file → update state
+													setSelectedFile(file);
+													setSelectedColor(null);
+													setPreviewUrl(URL.createObjectURL(file));
+													setOpen(false);
 												};
 												input.click();
 											}}
@@ -360,6 +423,7 @@ const AddAiAgentInitializationPage = () => {
 													selectedColor === color.code ? "bg-gray-100 " : ""
 												}`}
 												onClick={() => {
+													if (isLocked) return;
 													setSelectedColor(color.code);
 													setSelectedFile(null);
 													setPreviewUrl("");
