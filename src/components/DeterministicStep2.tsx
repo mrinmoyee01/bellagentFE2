@@ -58,7 +58,6 @@ export function DeterministicStep2({
 
 	useEffect(() => {
 		if (!open) {
-			// reset state whenever dialog is closed
 			setMessages(initialBot);
 			setInput("");
 			setSending(false);
@@ -66,7 +65,6 @@ export function DeterministicStep2({
 		}
 	}, [open]);
 
-	// Map UI messages -> API payload `converstation` turns
 	const buildPayload = (allMsgs: Message[]) => {
 		const turns: ConversationFlowTurn[] = [];
 		let current: ConversationFlowTurn | undefined;
@@ -107,13 +105,12 @@ export function DeterministicStep2({
 
 		try {
 			const payload = buildPayload(next);
-			const res = await qualifiersFlow(payload).unwrap(); // ApiResponse<ConversationFlowResponse>
+			const res = await qualifiersFlow(payload).unwrap();
 
 			const botText = res?.data?.msg || "Sorry — I couldn't complete that right now. Please try again.";
 			const botMsg: Message = { id: `${Date.now() + 1}`, from: "assistant", text: botText, time: "Now" };
 			setMessages((prev) => [...prev, botMsg]);
 
-			// continue_chat: 1 means the model decided to stop and proceed
 			if (res?.data?.continue_chat === 1) setChatEnd(true);
 		} catch (e: any) {
 			toast.error(e?.message || "Failed to talk to AI.");
@@ -124,12 +121,20 @@ export function DeterministicStep2({
 
 	return (
 		<Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
-			<DialogTitle sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", pr: 1 }}>
-				<Typography variant="h6">Qualifiers — Deterministic Step 2</Typography>
+			{/* FIXED: component="div" prevents nested <h2>/<h6> issues */}
+			<DialogTitle
+				component="div"
+				sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", pr: 1 }}
+			>
+				<Typography variant="h6" component="h2">
+					Qualifiers — Deterministic Step 2
+				</Typography>
+
 				<Button onClick={onClose} size="small" startIcon={<CloseIcon />}>
 					Close
 				</Button>
 			</DialogTitle>
+
 			<DialogContent dividers>
 				<Stack spacing={2}>
 					<Paper variant="outlined" sx={{ p: 2, maxHeight: 420, overflowY: "auto" }}>
@@ -143,6 +148,7 @@ export function DeterministicStep2({
 									sx={{ justifyContent: m.from === "user" ? "flex-end" : "flex-start" }}
 								>
 									{m.from === "assistant" && <Avatar sx={{ width: 28, height: 28 }}>A</Avatar>}
+
 									<Box
 										sx={{
 											whiteSpace: "pre-wrap",
