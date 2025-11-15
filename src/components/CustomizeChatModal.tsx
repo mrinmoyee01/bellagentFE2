@@ -98,12 +98,19 @@ const ExampleChatBubble: React.FC<{
 export default function CustomizeChatModal({ open, onClose }: Props) {
 	const [themeId, setThemeId] = React.useState<string>("default");
 	const theme = useTheme();
+	const titleId = "customize-chat-title";
 
 	return (
-		<Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-			<DialogTitle sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-				<Typography variant="h6">Customize Chat Appearance</Typography>
-				<IconButton size="small" onClick={onClose}>
+		<Dialog open={open} onClose={onClose} maxWidth="md" fullWidth aria-labelledby={titleId}>
+			<DialogTitle sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }} id={titleId}>
+				{/* Important: keep DialogTitle as the semantic heading element (h2),
+            but avoid placing another heading element inside it.
+            Use Typography with component="div" so visual style is preserved without nested <h*> tags. */}
+				<Typography variant="h6" component="div">
+					Customize Chat Appearance
+				</Typography>
+
+				<IconButton size="small" onClick={onClose} aria-label="Close customize dialog">
 					<CloseIcon />
 				</IconButton>
 			</DialogTitle>
@@ -141,6 +148,7 @@ export default function CustomizeChatModal({ open, onClose }: Props) {
 						bgcolor: theme.palette.mode === "dark" ? "grey.900" : "common.white",
 					}}
 				>
+					{/* subtitle1 is fine here (not a heading element that would conflict) */}
 					<Typography variant="subtitle1" sx={{ mb: 2 }}>
 						Example Response
 					</Typography>
