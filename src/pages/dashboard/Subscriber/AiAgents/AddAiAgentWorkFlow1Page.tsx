@@ -95,6 +95,7 @@ const AddAiAgentWorkFlow1Page = () => {
 		deterministicStep3: false,
 		deterministicStep4: false,
 		deterministicStep5: false,
+		customizeChatModal: false,
 	});
 	const [nodeStatus, setNodeStatus] = useState({
 		instructAgentForAgenticConversation: false,
@@ -110,6 +111,7 @@ const AddAiAgentWorkFlow1Page = () => {
 		deterministicStep3: false,
 		deterministicStep4: false,
 		deterministicStep5: false,
+		customizeChatModal: false,
 	});
 	const nodeStatusRef = useRef(nodeStatus);
 	const selectedChannelRef = useRef(selectedChannel);
@@ -959,7 +961,10 @@ const AddAiAgentWorkFlow1Page = () => {
 				}}
 			/>
 
-			<CustomizeChatModal open={true} onClose={() => {}} />
+			<CustomizeChatModal
+				open={dialogStates?.customizeChatModal}
+				onClose={() => setDialogStates((d) => ({ ...d, customizeChatModal: false }))}
+			/>
 		</>
 	);
 };
