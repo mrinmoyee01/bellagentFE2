@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 import "@xyflow/react/dist/style.css";
 import "intro.js/introjs.css";
@@ -10,7 +10,7 @@ import { Avatar } from "@mui/material";
 
 import MapCrmModal1 from "./components/MapCrmModal1";
 
-// import { pagePaths } from "@/configs/pagePaths";
+import { pagePaths } from "@/configs/pagePaths";
 // import { useIntegrationApp } from '@integration-app/react';
 
 import { WhatsAppLoginDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/WhatsAppLoginDialog.tsx";
@@ -60,7 +60,7 @@ const selectionType = "Person Profile";
 
 const AddAiAgentWorkFlow1Page = () => {
 	const { id } = useParams<{ id: string }>();
-	// const navigate = useNavigate();
+	const navigate = useNavigate();
 	const templateId = new URLSearchParams(location.search).get("templateId")!;
 	const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
 	const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
@@ -518,7 +518,7 @@ const AddAiAgentWorkFlow1Page = () => {
 				setDialogStates((d) => ({ ...d, customizeChatModal: true }));
 				break;
 			case "4":
-				setDialogStates((d) => ({ ...d, qualified: true }));
+				navigate(pagePaths.aiAgent.addDeployment1(id!));
 				break;
 			case "5":
 				// deploy click (navigate or open deployment modal if you have one)
