@@ -44,6 +44,7 @@ import { DeterministicStep2 } from "@/components/DeterministicStep2";
 import DeterministicStep3 from "@/components/DeterministicStep3";
 import { DeterministicStep4 } from "@/components/DeterministicStep4";
 import { DeterministicStep5 } from "@/components/DeterministicStep5";
+import CustomizeChatModal from "@/components/CustomizeChatModal";
 
 const template1ChannelKeys = [
 	"whatsapp",
@@ -957,6 +958,8 @@ const AddAiAgentWorkFlow1Page = () => {
 					}
 				}}
 			/>
+
+			<CustomizeChatModal open={true} onClose={() => {}} />
 		</>
 	);
 };
