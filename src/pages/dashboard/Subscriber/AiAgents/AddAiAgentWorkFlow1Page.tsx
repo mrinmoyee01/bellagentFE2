@@ -148,11 +148,11 @@ const AddAiAgentWorkFlow1Page = () => {
 			type: "text",
 			data: { label: "Preview & Test", status: NODE_STATUS.PENDING },
 		},
-		{
+		/* {
 			id: "5",
 			type: "text",
 			data: { label: "Launch", status: NODE_STATUS.PENDING },
-		},
+		}, */
 	]);
 
 	const edges: SimpleEdge[] = useMemo(
@@ -515,7 +515,7 @@ const AddAiAgentWorkFlow1Page = () => {
 				setDialogStates((d) => ({ ...d, crm: true }));
 				break;
 			case "3":
-				setDialogStates((d) => ({ ...d, crm: true }));
+				setDialogStates((d) => ({ ...d, customizeChatModal: true }));
 				break;
 			case "4":
 				setDialogStates((d) => ({ ...d, qualified: true }));
