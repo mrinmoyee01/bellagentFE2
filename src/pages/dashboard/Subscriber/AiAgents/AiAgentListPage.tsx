@@ -21,6 +21,7 @@ import { useGetAiAgentsQuery, useDeleteAiAgentMutation, useLazyGetAiAgentQuery }
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import { useGetTemplatesQuery } from "@/store/api/templateApi";
 import AgentAvatar from "@/components/ai/AgentAvatar";
+import { ShareAgentModal } from "./components/ShareAgentModal";
 // import BackButton from "@/components/ui/BackButton";
 
 const AiAgentListPage = () => {
@@ -492,6 +493,8 @@ const AiAgentListPage = () => {
 				onConfirm={handleConfirmDelete}
 				onCancel={closeConfirm}
 			/>
+
+			<ShareAgentModal open={true} onClose={() => {}} chatEmbedCode={""} shareLinkCode={""} />
 		</>
 	);
 };
