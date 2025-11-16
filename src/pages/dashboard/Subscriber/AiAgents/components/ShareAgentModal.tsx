@@ -2,33 +2,57 @@ import React from "react";
 import { Dialog, DialogTitle, DialogContent, Grid, Box, Typography, Button, Paper, Stack } from "@mui/material";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import LinkIcon from "@mui/icons-material/Link";
+import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
+import { toast } from "react-toastify";
 
 type ShareAgentModalProps = {
 	open: boolean;
 	onClose: () => void;
-	chatEmbedCode: string;
-	shareLinkCode: string;
+	// Accept agentId and let the modal fetch agent details and generate codes
+	agentId?: string | null;
 };
 
-export const ShareAgentModal: React.FC<ShareAgentModalProps> = ({ open, onClose, chatEmbedCode, shareLinkCode }) => {
+export const ShareAgentModal: React.FC<ShareAgentModalProps> = ({ open, onClose, agentId = null }) => {
 	const [copiedLeft, setCopiedLeft] = React.useState(false);
 	const [copiedRight, setCopiedRight] = React.useState(false);
 
+	const { data: agentInfo, isLoading: isAgentLoading } = useGetAiAgentQuery(agentId ?? "", {
+		skip: !agentId,
+	});
+
+	const EMBED_BASE = typeof window !== "undefined" ? window.location.origin : "";
+	const isPublished = !!agentInfo?.isPublished;
+
+	const chatEmbedCode = agentInfo
+		? `<script src="${EMBED_BASE}/embed.js" data-bot-slug="${agentInfo.id}" data-agent-id="${agentInfo.id}" data-agent-name="${agentInfo.name || ""}" data-widget-path="/chat-bot/index.html"></script>`
+		: "";
+
+	const shareLinkCode = agentInfo
+		? `${EMBED_BASE}/chat-bot/index.html?bot=${encodeURIComponent(agentInfo.id)}&page=${encodeURIComponent(
+				EMBED_BASE
+			)}&agentId=${encodeURIComponent(agentInfo.id)}&agentName=${encodeURIComponent(agentInfo.name || "")}`
+		: "";
+
 	const copy = async (text: string, which: "left" | "right") => {
+		if (!isPublished) {
+			toast.warning("Please create/publish the agent to continue");
+			return;
+		}
+		if (!text) return;
 		try {
-			await navigator.clipboard.writeText(text);
+			await navigator.clipboard.writeText(text.trim());
 			if (which === "left") {
 				setCopiedLeft(true);
+				toast.success("Embed code copied!");
 				setTimeout(() => setCopiedLeft(false), 2500);
 			} else {
 				setCopiedRight(true);
+				toast.success("Share link copied!");
 				setTimeout(() => setCopiedRight(false), 2500);
 			}
 		} catch (err) {
 			console.error("Clipboard write failed", err);
-			// graceful fallback: prompt user to copy manually
-			// (avoid using document.execCommand unless necessary)
-			alert("Copy failed — please select and copy manually.");
+			toast.error("Copy failed — please select and copy manually.");
 		}
 	};
 
@@ -48,13 +72,12 @@ export const ShareAgentModal: React.FC<ShareAgentModalProps> = ({ open, onClose,
 			role="region"
 			aria-label={ariaLabel}
 		>
-			{code}
+			{code || (isAgentLoading ? "Loading..." : "Agent not available")}
 		</Paper>
 	);
 
 	return (
 		<Dialog open={open} onClose={onClose} fullWidth maxWidth="lg" aria-labelledby="share-agent-title">
-			{/* Prevent nested heading tags by making DialogTitle a div and placing the actual <h2> on Typography */}
 			<DialogTitle id="share-agent-title-wrapper" component="div" sx={{ pb: 0 }}>
 				<Box>
 					<Typography id="share-agent-title" variant="h6" component="h2" sx={{ lineHeight: 1.1 }}>

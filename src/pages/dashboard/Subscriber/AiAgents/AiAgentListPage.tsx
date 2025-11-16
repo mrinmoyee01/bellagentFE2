@@ -28,6 +28,8 @@ const AiAgentListPage = () => {
 	const navigate = useNavigate();
 
 	const { hasPermission, getResourcePermissions } = usePermissions();
+	const [shareModalOpen, setShareModalOpen] = useState(false);
+	const [shareAgentId, setShareAgentId] = useState<string | null>(null);
 
 	// All hooks must be called before any early returns
 	const [page, setPage] = useState(1);
@@ -87,6 +89,12 @@ const AiAgentListPage = () => {
 		document.addEventListener("click", onClickOutside);
 		return () => document.removeEventListener("click", onClickOutside);
 	}, []);
+
+	const handleOpenShare = (id: string) => {
+		setShareAgentId(id);
+		setShareModalOpen(true);
+		setOpenMenuId(null);
+	};
 
 	// Get AI agents permissions
 	const aiAgentsPermissions = getResourcePermissions("ai-agents");
@@ -373,6 +381,27 @@ const AiAgentListPage = () => {
 																	<span>Preview</span>
 																</button>
 															</Tooltip>
+															{aa?.template?.name === "Inbound Lead Qualifier" &&
+																aa.isPublished && (
+																	<Tooltip
+																		title="View sharable link"
+																		arrow
+																		placement="left"
+																	>
+																		<button
+																			type="button"
+																			onClick={() => handleOpenShare(aa.id)}
+																			className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
+																		>
+																			<img
+																				src="/images/icons/preview-icon.svg"
+																				alt=""
+																				className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
+																			/>
+																			<span>Share</span>
+																		</button>
+																	</Tooltip>
+																)}
 															{aa?.template?.name === "SupportFlow" && (
 																<button
 																	type="button"
@@ -494,7 +523,7 @@ const AiAgentListPage = () => {
 				onCancel={closeConfirm}
 			/>
 
-			<ShareAgentModal open={true} onClose={() => {}} chatEmbedCode={""} shareLinkCode={""} />
+			<ShareAgentModal open={shareModalOpen} onClose={() => setShareModalOpen(false)} agentId={shareAgentId} />
 		</>
 	);
 };
