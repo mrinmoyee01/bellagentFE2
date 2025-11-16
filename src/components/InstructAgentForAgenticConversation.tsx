@@ -43,7 +43,7 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 	const [chatEnd, setChatEnd] = useState(false);
 	const [, setTyping] = useState(false);
 
-	const [conversationFlow] = useConversationFlowMutation();
+	const [conversationFlow, { isLoading }] = useConversationFlowMutation();
 
 	// UI messages -> API payload turns
 	const buildPayload = (allMsgs: Message[]) => {
@@ -258,7 +258,7 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 							// endIcon={<SendIcon />}
 							onClick={handleSend}
 							type="submit"
-							disabled={chatEnd}
+							disabled={chatEnd || isLoading}
 							// sx={{ whiteSpace: "nowrap" }}
 							className="site-btn absolute bottom-2 right-2"
 						>
@@ -270,16 +270,10 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 
 				{/* Footer actions */}
 				<div className="flex flex-wrap justify-end gap-4 mt-4">
-					{/* <Button startIcon={<SaveIcon />} variant="outlined">
-						Save for later
-					</Button>
-					<Button onClick={() => onNext()} type="button" disabled={!chatEnd} variant="contained">
-						Next step
-					</Button> */}
 					<button type="button" className="site-btn border-btn gray v2">
 						Save for later
 					</button>
-					<button type="button" className="site-btn" onClick={() => onNext()}>
+					<button disabled={!chatEnd} type="button" className="site-btn" onClick={() => onNext()}>
 						Next step
 					</button>
 				</div>

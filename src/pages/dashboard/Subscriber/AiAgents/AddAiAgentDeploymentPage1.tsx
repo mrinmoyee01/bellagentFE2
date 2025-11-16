@@ -89,7 +89,7 @@ const MessageBubble: React.FC<{ from: "agent" | "customer"; children: React.Reac
 	);
 };
 
-export default function App() {
+export default function AddAiAgentDeploymentPage1() {
 	const { id } = useParams<{ id: string }>();
 	const { data: agentInfo, isLoading } = useGetAiAgentQuery(id!, { skip: !id });
 	const [publishAiAgent, { isLoading: isPublishing }] = usePublishAiAgentMutation();
