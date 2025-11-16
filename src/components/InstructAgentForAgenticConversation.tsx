@@ -1,25 +1,5 @@
 import { type FC, useState } from "react";
-import {
-	Avatar,
-	// Box,
-	// Button,
-	Dialog,
-	DialogContent,
-	DialogTitle,
-	TextField,
-	// Divider,
-	// IconButton,
-	// Paper,
-	// Stack,
-	// Step,
-	// StepLabel,
-	// Stepper,
-	// TextField,
-	// Typography,
-} from "@mui/material";
-// import CloseIcon from "@mui/icons-material/Close";
-// import SendIcon from "@mui/icons-material/Send";
-// import SaveIcon from "@mui/icons-material/Save";
+import { Avatar, Dialog, DialogContent, DialogTitle, TextField } from "@mui/material";
 import { useParams } from "react-router-dom";
 
 import { useConversationFlowMutation } from "@/store/api/aiApisViaBackend";
@@ -47,9 +27,6 @@ interface AgentSetupModalProps {
 	onNext: () => void;
 }
 
-/* Sample steps */
-// const steps = ["Understand", "Qualifiers", "Questions", "Output", "Finalize"];
-
 const sampleMessages: Message[] = [
 	{
 		id: Date.now().toString(),
@@ -66,7 +43,7 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 	const [chatEnd, setChatEnd] = useState(false);
 	const [, setTyping] = useState(false);
 
-	const [conversationFlow] = useConversationFlowMutation();
+	const [conversationFlow, { isLoading }] = useConversationFlowMutation();
 
 	// UI messages -> API payload turns
 	const buildPayload = (allMsgs: Message[]) => {
@@ -136,6 +113,7 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 			if (res?.data?.chat_end) setChatEnd(true);
 			// eslint-disable-next-line @typescript-eslint/no-unused-vars
 		} catch (e) {
+			console.log(e);
 			const errMsg: Message = {
 				id: `${Date.now() + 2}`,
 				sender: "assistant",
@@ -281,7 +259,7 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 							// endIcon={<SendIcon />}
 							onClick={handleSend}
 							type="submit"
-							disabled={chatEnd}
+							disabled={chatEnd || isLoading}
 							// sx={{ whiteSpace: "nowrap" }}
 							className="site-btn absolute bottom-2 right-2"
 						>
@@ -293,16 +271,10 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 
 				{/* Footer actions */}
 				<div className="flex flex-wrap justify-end gap-4 mt-4">
-					{/* <Button startIcon={<SaveIcon />} variant="outlined">
-						Save for later
-					</Button>
-					<Button onClick={() => onNext()} type="button" disabled={!chatEnd} variant="contained">
-						Next step
-					</Button> */}
 					<button type="button" className="site-btn border-btn gray v2">
 						Save for later
 					</button>
-					<button type="button" className="site-btn" onClick={() => onNext()}>
+					<button disabled={!chatEnd} type="button" className="site-btn" onClick={() => onNext()}>
 						Next step
 					</button>
 				</div>

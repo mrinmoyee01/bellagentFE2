@@ -7,6 +7,7 @@
 	const botSlug = scriptEl.getAttribute("data-bot-slug");
 	const agentId = scriptEl.getAttribute("data-agent-id");
 	const agentName = scriptEl.getAttribute("data-agent-name");
+	const apiBase = scriptEl.getAttribute("data-api-base") || "https://api-dev.bellagent.ai/api"; // override-able
 
 	// NEW: resolve widget URL safely
 	const widgetPathAttr = scriptEl.getAttribute("data-widget-path") || "/chat-bot/index.html";

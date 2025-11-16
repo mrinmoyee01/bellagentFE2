@@ -1,21 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import {
-	Avatar,
-	Box,
-	Button,
-	Dialog,
-	DialogTitle,
-	DialogContent,
-	Divider,
-	Paper,
-	Stack,
-	TextField,
-	Typography,
-} from "@mui/material";
-import SendIcon from "@mui/icons-material/Send";
-import CloseIcon from "@mui/icons-material/Close";
-import SaveIcon from "@mui/icons-material/Save";
+import { Avatar, Dialog, DialogTitle, DialogContent, TextField } from "@mui/material";
 import { toast } from "react-toastify";
 
 import { useUnderstandFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
@@ -126,101 +111,123 @@ export default function LeadSetupModal({
 	};
 
 	return (
-		<Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
-			<DialogTitle sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-				Lead setup — Understand flow
-				<Button onClick={onClose} size="small" startIcon={<CloseIcon />}>
-					Close
-				</Button>
+		<Dialog
+			open={open}
+			onClose={onClose}
+			// fullWidth
+			// maxWidth="md"
+			PaperProps={{
+				sx: {
+					width: "100%",
+					maxWidth: "1000px",
+					borderRadius: "10px",
+				},
+			}}
+		>
+			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
+				Set the lead for Determinist Conversations <span className="step-text">Steps 2/6</span>
 			</DialogTitle>
-			<DialogContent dividers sx={{ bgcolor: "background.default" }}>
-				<Paper variant="outlined" sx={{ p: 2 }}>
-					{/* messages */}
-					<Box sx={{ maxHeight: 440, overflow: "auto", pr: 1, mb: 2 }}>
-						<Stack spacing={2}>
-							{messages.map((msg) => {
-								const isAssistant = msg.from === "assistant";
-								return (
-									<Box
-										key={msg.id}
-										sx={{
-											display: "flex",
-											gap: 1.5,
-											flexDirection: isAssistant ? "row" : "row-reverse",
-										}}
-									>
-										<Avatar sx={{ width: 36, height: 36 }}>{isAssistant ? "B" : "Y"}</Avatar>
-										<Box
-											sx={{
-												maxWidth: "78%",
-												display: "flex",
-												flexDirection: "column",
-												alignItems: isAssistant ? "flex-start" : "flex-end",
-											}}
-										>
-											<Paper
-												elevation={0}
-												sx={{
-													px: 2,
-													py: 1.5,
-													whiteSpace: "pre-wrap",
-													borderRadius: 2,
-													backgroundColor: isAssistant
-														? "rgba(99, 102, 241, 0.08)"
-														: "background.paper",
-													border: isAssistant ? "none" : "1px solid",
-													borderColor: "divider",
-												}}
-											>
-												<Typography variant="body2">{msg.text}</Typography>
-											</Paper>
-										</Box>
-									</Box>
-								);
-							})}
-						</Stack>
-					</Box>
+			<DialogContent>
+				<span>Follow the steps below to configure your agent</span>
+				<div className="agentCreate-steps mt-4 !mb-0">
+					{["1. Understand", "2. Qualifiers", "3. Questions", "4. Review", "5. Finalize"].map(
+						(step, index) => (
+							<div key={index} className="step-btnset">
+								<span className={`step-btn ${index === 0 ? "active" : ""}`}>
+									{index < 0 && (
+										<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
+									)}
+									{step}
+								</span>
+								{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
+							</div>
+						)
+					)}
+				</div>
 
-					<Divider sx={{ mb: 2 }} />
+				<div className="n-border-box">
+					{/* messages */}
+					<div className="flex flex-col w-full gap-6">
+						{messages.map((msg) => {
+							const isAssistant = msg.from === "assistant";
+							return (
+								<div
+									key={msg.id}
+									// sx={{
+									// 	display: "flex",
+									// 	gap: 1.5,
+									// 	flexDirection: isAssistant ? "row" : "row-reverse",
+									// }}
+									className={`flex w-full relative min-h-10 ${isAssistant ? "justify-start pl-14" : "justify-end"}`}
+								>
+									{isAssistant && (
+										<Avatar
+											src="/images/bellagent-logo-icon2.svg"
+											sx={{ width: 40, height: 40 }}
+											className={`!absolute top-0 !object-contain !object-center border border-gray-300 ${isAssistant ? "left-0" : ""}`}
+										>
+											{isAssistant ? "B" : "Y"}
+										</Avatar>
+									)}
+									<div className="inline-flex flex-col gap-2 w-[622px] max-w-full">
+										<div className="flex flex-wrap items-center justify-between gap-3">
+											<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
+												{isAssistant ? "Bellagent" : "You"}
+											</span>
+											<span className="text-gray-600 dark:text-gray-300 text-[12px] leading-[16px]">
+												{msg.time}
+											</span>
+										</div>
+										<div
+											className={`text-gray-900 dark:text-white text-[16px] leading-[24px]  border border-gray-200 px-4 py-3 rounded-[8px] text-left ${isAssistant ? "bg-[var(--brand-100)] whitespace-pre-wrap wrap-break-word" : ""}`}
+										>
+											{msg.text}
+										</div>
+									</div>
+								</div>
+							);
+						})}
+					</div>
 
 					{/* input */}
-					<Box
-						component="form"
+					<form
+						// component="form"
 						onSubmit={(e) => {
 							e.preventDefault();
 							if (!sending) handleSend();
 						}}
+						className="w-full relative mt-8"
 					>
-						<Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems="center">
-							<TextField
-								placeholder="Send a message"
-								value={input}
-								onChange={(e) => setInput(e.target.value)}
-								fullWidth
-								size="small"
-							/>
-							<Button
-								variant="contained"
-								endIcon={<SendIcon />}
-								type="submit"
-								disabled={sending || chatEnd}
-								sx={{ whiteSpace: "nowrap" }}
-							>
-								{sending ? "Sending…" : "Send"}
-							</Button>
-						</Stack>
-					</Box>
-				</Paper>
+						<TextField
+							placeholder="Send a message"
+							value={input}
+							onChange={(e) => setInput(e.target.value)}
+							fullWidth
+							size="small"
+							className="[&>.MuiInputBase-root]:!pb-13.5"
+						/>
+						<button
+							// variant="contained"
+							// endIcon={<SendIcon />}
+							type="submit"
+							disabled={sending || chatEnd}
+							// sx={{ whiteSpace: "nowrap" }}
+							className="site-btn absolute bottom-2 right-2"
+						>
+							{sending ? "Sending…" : "Send"}
+						</button>
+					</form>
+				</div>
 
 				{/* footer */}
-				<Box sx={{ mt: 2, display: "flex", justifyContent: "flex-end", gap: 2 }}>
-					<Button startIcon={<SaveIcon />} variant="outlined">
+				<div className="flex flex-wrap justify-end gap-4 mt-4">
+					<button type="button" className="site-btn border-btn gray v2">
 						Save for later
-					</Button>
-					<Button onClick={onNext} type="button" disabled={!chatEnd} variant="contained">
+					</button>
+					<button onClick={onNext} type="button" disabled={!chatEnd} className="site-btn">
 						Next step
-					</Button>
-				</Box>
+					</button>
+				</div>
 			</DialogContent>
 		</Dialog>
 	);

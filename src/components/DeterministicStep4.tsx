@@ -39,7 +39,7 @@ const initialBot: Message[] = [
 			"Finally, let’s define your **Output**.\n" +
 			"After a lead is qualified, what should the agent produce?\n\n" +
 			"Examples:\n• A structured summary note (who, what, qualification scores)\n" +
-			"• Next steps / follow-ups\n• CRM field updates\n• Escalation message draft\n\n" +
+			"• Next steps / sharing meeting link\n• CRM field updates\n• Escalation message draft\n\n" +
 			"Tell me one expected output to start.",
 		time: "Now",
 	},
@@ -115,7 +115,7 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({ open, onClose, o
 				...prev,
 				{ id: `${Date.now()}-bot`, from: "assistant", text: botText, time: "Now" },
 			]);
-			const shouldStop = (res?.data?.chat_end ?? res?.data?.continue_chat) === 1;
+			const shouldStop = !!(res?.data?.chat_end || res?.data?.continue_chat);
 			if (shouldStop) setChatEnd(true);
 		} catch (err: any) {
 			toast.error(err?.message ?? "Failed to send message");
@@ -208,9 +208,6 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({ open, onClose, o
 				<Box>
 					<Button variant="text" onClick={onClose} sx={{ mr: 1, textTransform: "none" }}>
 						Cancel
-					</Button>
-					<Button variant="contained" onClick={onNext} sx={{ borderRadius: 999, textTransform: "none" }}>
-						Next step
 					</Button>
 				</Box>
 			</DialogActions>

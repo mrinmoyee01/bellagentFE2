@@ -44,8 +44,8 @@ export const pagePaths = {
 		editWorkflow5: (id: string, templateId: string) =>
 			`/dashboard/ai-agents/edit/workflow-5/${id}?templateId=${templateId}`,
 
-		addDeployment1: (id: string | number) => `/dashboard/ai-agents/add/deploy/${id}`,
 		addDeployment0: (id: string | number) => `/dashboard/ai-agents/add/deploy-0/${id}`,
+		addDeployment1: (id: string | number) => `/dashboard/ai-agents/add/deploy-1/${id}`,
 		addDeployment3: (id: string | number) => `/dashboard/ai-agents/add/deploy-3/${id}`,
 
 		showRunsCard3: (agentId: string) => `/dashboard/ai-agents/runs-3/${agentId}`,

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 import "@xyflow/react/dist/style.css";
 import "intro.js/introjs.css";
@@ -10,7 +10,7 @@ import { Avatar } from "@mui/material";
 
 import MapCrmModal1 from "./components/MapCrmModal1";
 
-// import { pagePaths } from "@/configs/pagePaths";
+import { pagePaths } from "@/configs/pagePaths";
 // import { useIntegrationApp } from '@integration-app/react';
 
 import { SimpleDagCanvas, type SimpleFlowNode, type SimpleEdge } from "./components/SimpleDagCanvas";
@@ -45,6 +45,8 @@ import { DeterministicStep2 } from "@/components/DeterministicStep2";
 import DeterministicStep3 from "@/components/DeterministicStep3";
 import { DeterministicStep4 } from "@/components/DeterministicStep4";
 import { DeterministicStep5 } from "@/components/DeterministicStep5";
+import CustomizeChatModal from "@/components/CustomizeChatModal";
+import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
 
 const template1ChannelKeys = [
 	"whatsapp",
@@ -60,7 +62,7 @@ const selectionType = "Person Profile";
 
 const AddAiAgentWorkFlow1Page = () => {
 	const { id } = useParams<{ id: string }>();
-	// const navigate = useNavigate();
+	const navigate = useNavigate();
 	const templateId = new URLSearchParams(location.search).get("templateId")!;
 	const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
 	const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
@@ -76,6 +78,7 @@ const AddAiAgentWorkFlow1Page = () => {
 	const [selectedCRM, setSelectedCRM] = useState("");
 	const [crmActiveConnection, setCrmActiveConnection] = useState<any>(null);
 	const [formDataNode2, setFormDataNode2] = useState<any>(null);
+	const [showWelcomeModal, setShowWelcomeModal] = useState<boolean>(true);
 	const [qualifiedData, setQualifiedData] = useState<{ link: string; note: string } | null>(null);
 
 	const [selectedChannel, setSelectedChannel] = useState<string>("");
@@ -95,6 +98,7 @@ const AddAiAgentWorkFlow1Page = () => {
 		deterministicStep3: false,
 		deterministicStep4: false,
 		deterministicStep5: false,
+		customizeChatModal: false,
 	});
 	const [nodeStatus, setNodeStatus] = useState({
 		instructAgentForAgenticConversation: false,
@@ -110,6 +114,7 @@ const AddAiAgentWorkFlow1Page = () => {
 		deterministicStep3: false,
 		deterministicStep4: false,
 		deterministicStep5: false,
+		customizeChatModal: false,
 	});
 	const nodeStatusRef = useRef(nodeStatus);
 	const selectedChannelRef = useRef(selectedChannel);
@@ -146,11 +151,11 @@ const AddAiAgentWorkFlow1Page = () => {
 			type: "text",
 			data: { label: "Preview & Test", status: NODE_STATUS.PENDING },
 		},
-		{
+		/* {
 			id: "5",
 			type: "text",
 			data: { label: "Launch", status: NODE_STATUS.PENDING },
-		},
+		}, */
 	]);
 
 	const edges: SimpleEdge[] = useMemo(
@@ -510,13 +515,13 @@ const AddAiAgentWorkFlow1Page = () => {
 				setDialogStates((d) => ({ ...d, agentStyle: true }));
 				break;
 			case "2":
-				setDialogStates((d) => ({ ...d, configure: true }));
-				break;
-			case "3":
 				setDialogStates((d) => ({ ...d, crm: true }));
 				break;
+			case "3":
+				setDialogStates((d) => ({ ...d, customizeChatModal: true }));
+				break;
 			case "4":
-				setDialogStates((d) => ({ ...d, qualified: true }));
+				navigate(pagePaths.aiAgent.addDeployment1(id!));
 				break;
 			case "5":
 				// deploy click (navigate or open deployment modal if you have one)
@@ -563,14 +568,14 @@ const AddAiAgentWorkFlow1Page = () => {
 						</span>
 						<div className="bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-500 rounded-[8px] p-4 flex items-center">
 							<Avatar
-								alt="Linkedin Qualifier"
+								alt="Inbound Lead Qualifier"
 								src="/"
 								sx={{ width: 46, height: 46 }}
 								className="!bg-[#7CD4FD] !text-[16px] font-bold !text-gray-900 border border-gray-200"
 							/>
 							<div className="flex flex-col w-[calc(100%-46px)] pl-4">
 								<span className="text-gray-900 dark:text-white text-[16px] leading-[18px] font-medium">
-									Linkedin Qualifier
+									Inbound Lead Qualifier
 								</span>
 								<span className="text-gray-600 dark:text-gray-200 text-[12px] leading-[14px] mt-1.5">
 									Inbound Lead Qualifier
@@ -580,7 +585,11 @@ const AddAiAgentWorkFlow1Page = () => {
 					</div>
 					{/* Absolute positioned top-right button + error */}
 					<div className="absolute top-3 right-3 sm:top-4 sm:right-4 md:top-8 md:right-8 z-10 flex flex-col items-end space-y-2">
-						<button type="button" className="site-btn border-btn gray v2">
+						<button
+							onClick={() => setShowWelcomeModal(true)}
+							type="button"
+							className="site-btn border-btn gray v2"
+						>
 							<img src="/images/icons/help-circle.svg" alt="" />
 							Canvas Guide
 						</button>
@@ -709,7 +718,7 @@ const AddAiAgentWorkFlow1Page = () => {
 							const nodePayload = {
 								templateId,
 								agentId: id!,
-								nodeOrder: 3,
+								nodeOrder: 2,
 								isActive: true,
 								nodeCatalogKey: "crm_sync",
 								config: {
@@ -718,7 +727,7 @@ const AddAiAgentWorkFlow1Page = () => {
 									nodeData: {
 										selectedCRM: "no-crm",
 										completedModal: ["mapCrmData"],
-										completedNodeId: 3,
+										completedNodeId: 2,
 										active: undefined as any,
 									},
 								},
@@ -751,7 +760,7 @@ const AddAiAgentWorkFlow1Page = () => {
 										const nodePayload = {
 											templateId,
 											agentId: id!,
-											nodeOrder: 3,
+											nodeOrder: 2,
 											isActive: true,
 											nodeCatalogKey: "crm_sync", //"key": "crm_sync",
 											config: {
@@ -760,7 +769,7 @@ const AddAiAgentWorkFlow1Page = () => {
 												nodeData: {
 													selectedCRM: active.integration?.key || "",
 													completedModal: ["mapCrmData"],
-													completedNodeId: 3,
+													completedNodeId: 2,
 													active,
 												},
 											},
@@ -778,6 +787,12 @@ const AddAiAgentWorkFlow1Page = () => {
 										const { token } = await generateToken({ customerId: id! }).unwrap();
 										setCustomerToken(token);
 										setDialogStates((d) => ({ ...d, mapCrmData: true }));
+										setNodes((nods) => [
+											...nods.map((n) => {
+												if (n.id === "2") n.data.status = NODE_STATUS.COMPLETED;
+												return n;
+											}),
+										]);
 									} catch (err) {
 										console.error("❌ Failed to create agent node:", err);
 									}
@@ -881,19 +896,27 @@ const AddAiAgentWorkFlow1Page = () => {
 					data={leadEvaluation.lead_data}
 				/>
 			)}
-			{/* <WelcomeCanvasModal open={true} onClose={() => { }} /> */}
+			<WelcomeCanvasModal
+				open={showWelcomeModal}
+				onClose={() => setShowWelcomeModal(false)}
+				onPrimary={() => setShowWelcomeModal(false)}
+			/>
 			<AgentStyleModal
 				open={dialogStates?.agentStyle}
 				onClose={() => setDialogStates((d) => ({ ...d, agentStyle: false }))}
 				onGetStarted={() => openOnly(setDialogStates, "instructAgentForAgenticConversation")}
 				onSetAgentic={() => toast.warning("Under development")}
-				onSetDeterministic={() => console.log("Deterministic selected")}
+				onSetDeterministic={() => toast.warning("Under development")}
 			/>
 
 			<InstructAgentForAgenticConversation
 				open={dialogStates?.instructAgentForAgenticConversation}
 				onClose={() => setDialogStates((d) => ({ ...d, instructAgentForAgenticConversation: false }))}
 				onNext={() => openOnly(setDialogStates, "deterministicStep1")}
+				/* initialConversation={
+				allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
+					?.conversation_flow?.converstation ?? []
+			} */
 			/>
 
 			<LeadSetupModal
@@ -918,14 +941,84 @@ const AddAiAgentWorkFlow1Page = () => {
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep4: false }))}
 				onNext={() => openOnly(setDialogStates, "deterministicStep5")}
 			/>
-			{/* <DeterministicStep5
-				open={dialogStates?.deterministicStep5}
-				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep5: false }))}
-				onNext={() => {}}
-			/> */}
+
 			<DeterministicStep5
 				open={dialogStates?.deterministicStep5}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep5: false }))}
+				onNextStep={async () => {
+					setDialogStates((d) => ({ ...d, deterministicStep5: false }));
+					const refetched = await getAllNodes().unwrap();
+					const node1 = refetched?.find((n) => n.nodeOrder == 1);
+					if (node1?.config?.final_data?.endOfStep) {
+						const nodePayload = {
+							templateId,
+							agentId: id!,
+							nodeOrder: 1,
+							isActive: true,
+							nodeCatalogKey: "inbound_lead_qualifier_ai_instruction",
+							config: {
+								...node1?.config,
+								nodeData: {
+									completedModal: ["instructAgentForAgenticConversation"],
+									completedNodeId: 1,
+								},
+							},
+						};
+						const existing = refetched?.find(
+							(n) => n.nodeCatalog.key === "inbound_lead_qualifier_ai_instruction"
+						);
+						if (existing) {
+							await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+						} else {
+							await createAgentNode(nodePayload).unwrap();
+						}
+						await getAllNodes().unwrap();
+					}
+				}}
+			/>
+
+			<CustomizeChatModal
+				open={dialogStates?.customizeChatModal}
+				onClose={() => setDialogStates((d) => ({ ...d, customizeChatModal: false }))}
+				onSubmit={async (chatBotConfig) => {
+					const CUSTOMIZE_CHAT_NODE_KEY = "inbound_lead_qualifier_customize_chat";
+					const CUSTOMIZE_CHAT_NODE_ORDER = 3;
+					// is there an existing node?
+					const existing = (allAgentNodes ?? []).find(
+						(n) =>
+							n?.nodeCatalog?.key === CUSTOMIZE_CHAT_NODE_KEY &&
+							n?.nodeOrder === CUSTOMIZE_CHAT_NODE_ORDER
+					);
+
+					const base = {
+						templateId,
+						agentId: id!,
+						nodeOrder: CUSTOMIZE_CHAT_NODE_ORDER,
+						isActive: true,
+						nodeCatalogKey: CUSTOMIZE_CHAT_NODE_KEY,
+						config: {
+							chatBotConfig,
+							nodeData: {
+								chatBotConfig,
+								completedModal: ["customizeChatModal"],
+								completedNodeId: CUSTOMIZE_CHAT_NODE_ORDER,
+							},
+						},
+					};
+
+					if (existing) {
+						await updateAgentNode({ id: existing.id, changes: base }).unwrap(); // iUpdateAgentNodeRequest
+					} else {
+						await createAgentNode(base).unwrap(); // iCreateAgentNodeRequest
+					}
+
+					await getAllNodes(); // refresh UI state
+
+					// close modal & mark status in your local UI
+					setDialogStates((s) => ({ ...s, customizeChatModal: false }));
+					// optionally mark some step as completed in your local UI
+					setNodeStatus((s) => ({ ...s, deterministicStep5: true }));
+				}}
 			/>
 		</>
 	);
