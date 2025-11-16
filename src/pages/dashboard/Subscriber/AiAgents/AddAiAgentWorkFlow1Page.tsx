@@ -913,9 +913,9 @@ const AddAiAgentWorkFlow1Page = () => {
 				onClose={() => setDialogStates((d) => ({ ...d, instructAgentForAgenticConversation: false }))}
 				onNext={() => openOnly(setDialogStates, "deterministicStep1")}
 				/* initialConversation={
-					allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
-						?.conversation_flow?.converstation ?? []
-				} */
+				allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
+					?.conversation_flow?.converstation ?? []
+			} */
 			/>
 
 			<LeadSetupModal
@@ -978,6 +978,45 @@ const AddAiAgentWorkFlow1Page = () => {
 			<CustomizeChatModal
 				open={dialogStates?.customizeChatModal}
 				onClose={() => setDialogStates((d) => ({ ...d, customizeChatModal: false }))}
+				onSubmit={async (chatBotConfig) => {
+					const CUSTOMIZE_CHAT_NODE_KEY = "inbound_lead_qualifier_customize_chat";
+					const CUSTOMIZE_CHAT_NODE_ORDER = 3;
+					// is there an existing node?
+					const existing = (allAgentNodes ?? []).find(
+						(n) =>
+							n?.nodeCatalog?.key === CUSTOMIZE_CHAT_NODE_KEY &&
+							n?.nodeOrder === CUSTOMIZE_CHAT_NODE_ORDER
+					);
+
+					const base = {
+						templateId,
+						agentId: id!,
+						nodeOrder: CUSTOMIZE_CHAT_NODE_ORDER,
+						isActive: true,
+						nodeCatalogKey: CUSTOMIZE_CHAT_NODE_KEY,
+						config: {
+							chatBotConfig,
+							nodeData: {
+								chatBotConfig,
+								completedModal: ["customizeChatModal"],
+								completedNodeId: CUSTOMIZE_CHAT_NODE_ORDER,
+							},
+						},
+					};
+
+					if (existing) {
+						await updateAgentNode({ id: existing.id, changes: base }).unwrap(); // iUpdateAgentNodeRequest
+					} else {
+						await createAgentNode(base).unwrap(); // iCreateAgentNodeRequest
+					}
+
+					await getAllNodes(); // refresh UI state
+
+					// close modal & mark status in your local UI
+					setDialogStates((s) => ({ ...s, customizeChatModal: false }));
+					// optionally mark some step as completed in your local UI
+					setNodeStatus((s) => ({ ...s, deterministicStep5: true }));
+				}}
 			/>
 		</>
 	);

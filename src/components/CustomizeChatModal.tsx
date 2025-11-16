@@ -26,8 +26,7 @@ import CheckIcon from "@mui/icons-material/Check";
 type Props = {
 	open: boolean;
 	onClose: () => void;
-	// Optional: expose saved theme via callback if needed
-	// onSave?: (themeId: string) => void;
+	onSubmit: (config: string) => Promise<void> | void;
 };
 
 /**
@@ -173,7 +172,7 @@ const ExampleChatBubble: React.FC<{
 	);
 };
 
-export default function CustomizeChatModal({ open, onClose }: Props) {
+export default function CustomizeChatModal({ open, onClose, onSubmit }: Props) {
 	const [selectedTheme, setSelectedTheme] = React.useState<string>("purple");
 	const theme = useTheme();
 
@@ -188,10 +187,8 @@ export default function CustomizeChatModal({ open, onClose }: Props) {
 		setSelectedTheme("purple");
 	};
 
-	const saveTheme = () => {
-		// In a real app, persist the choice (API / localStorage / parent callback).
-		console.log("Saved theme:", selectedTheme);
-		// If consumer expects a callback, call it here e.g. props.onSave?.(selectedTheme)
+	const saveTheme = async () => {
+		await onSubmit(selectedTheme);
 		onClose();
 	};
 
