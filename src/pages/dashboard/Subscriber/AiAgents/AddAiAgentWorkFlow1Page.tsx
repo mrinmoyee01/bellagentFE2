@@ -45,6 +45,7 @@ import DeterministicStep3 from "@/components/DeterministicStep3";
 import { DeterministicStep4 } from "@/components/DeterministicStep4";
 import { DeterministicStep5 } from "@/components/DeterministicStep5";
 import CustomizeChatModal from "@/components/CustomizeChatModal";
+import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
 
 const template1ChannelKeys = [
 	"whatsapp",
@@ -76,6 +77,7 @@ const AddAiAgentWorkFlow1Page = () => {
 	const [selectedCRM, setSelectedCRM] = useState("");
 	const [crmActiveConnection, setCrmActiveConnection] = useState<any>(null);
 	const [formDataNode2, setFormDataNode2] = useState<any>(null);
+	const [showWelcomeModal, setShowWelcomeModal] = useState<boolean>(true);
 	const [qualifiedData, setQualifiedData] = useState<{ link: string; note: string } | null>(null);
 
 	const [selectedChannel, setSelectedChannel] = useState<string>("");
@@ -582,7 +584,11 @@ const AddAiAgentWorkFlow1Page = () => {
 					</div>
 					{/* Absolute positioned top-right button + error */}
 					<div className="absolute top-3 right-3 sm:top-4 sm:right-4 md:top-8 md:right-8 z-10 flex flex-col items-end space-y-2">
-						<button type="button" className="site-btn border-btn gray v2">
+						<button
+							onClick={() => setShowWelcomeModal(true)}
+							type="button"
+							className="site-btn border-btn gray v2"
+						>
 							<img src="/images/icons/help-circle.svg" alt="" />
 							Canvas Guide
 						</button>
@@ -889,7 +895,11 @@ const AddAiAgentWorkFlow1Page = () => {
 					data={leadEvaluation.lead_data}
 				/>
 			)}
-			{/* <WelcomeCanvasModal open={true} onClose={() => { }} /> */}
+			<WelcomeCanvasModal
+				open={showWelcomeModal}
+				onClose={() => setShowWelcomeModal(false)}
+				onPrimary={() => setShowWelcomeModal(false)}
+			/>
 			<AgentStyleModal
 				open={dialogStates?.agentStyle}
 				onClose={() => setDialogStates((d) => ({ ...d, agentStyle: false }))}
