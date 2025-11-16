@@ -2,8 +2,9 @@ import React from "react";
 import { Dialog, DialogTitle, DialogContent, Grid, Box, Typography, Button, Paper, Stack } from "@mui/material";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import LinkIcon from "@mui/icons-material/Link";
-import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
 import { toast } from "react-toastify";
+
+import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
 
 type ShareAgentModalProps = {
 	open: boolean;

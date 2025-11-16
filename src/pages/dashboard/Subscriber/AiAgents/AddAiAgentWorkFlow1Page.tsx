@@ -10,13 +10,13 @@ import { Avatar } from "@mui/material";
 
 import MapCrmModal1 from "./components/MapCrmModal1";
 
-import { pagePaths } from "@/configs/pagePaths";
 // import { useIntegrationApp } from '@integration-app/react';
 
 import { SimpleDagCanvas, type SimpleFlowNode, type SimpleEdge } from "./components/SimpleDagCanvas";
 import { SimpleDropdownNode } from "./components/SimpleDropdownNode";
 import { SimpleTextNode } from "./components/SimpleTextNode";
 
+import { pagePaths } from "@/configs/pagePaths";
 import { WhatsAppLoginDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/WhatsAppLoginDialog.tsx";
 import { AutomateCrmDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateCrmDialog";
 import { QualifiedDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/QualifiedDialog.tsx";

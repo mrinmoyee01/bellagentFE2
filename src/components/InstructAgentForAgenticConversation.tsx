@@ -111,7 +111,6 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 			setMessages((prev) => [...prev, botMsg]);
 
 			if (res?.data?.chat_end) setChatEnd(true);
-			// eslint-disable-next-line @typescript-eslint/no-unused-vars
 		} catch (e) {
 			console.log(e);
 			const errMsg: Message = {
