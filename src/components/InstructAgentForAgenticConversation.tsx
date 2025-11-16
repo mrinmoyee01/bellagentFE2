@@ -1,8 +1,8 @@
-import { type FC, useState } from "react";
+import { type FC, useEffect, useState } from "react";
 import { Avatar, Dialog, DialogContent, DialogTitle, TextField } from "@mui/material";
 import { useParams } from "react-router-dom";
 
-import { useConversationFlowMutation } from "@/store/api/aiApisViaBackend";
+import { useConversationFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
 
 /**
  * InstructAgentForAgenticConversation
@@ -25,6 +25,7 @@ interface AgentSetupModalProps {
 	open: boolean;
 	onClose: () => void;
 	onNext: () => void;
+	initialConversation: ConversationFlowTurn[];
 }
 
 const sampleMessages: Message[] = [
@@ -36,7 +37,12 @@ const sampleMessages: Message[] = [
 	},
 ];
 
-const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, onClose, onNext }) => {
+const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({
+	open,
+	onClose,
+	onNext,
+	initialConversation = [],
+}) => {
 	const { id } = useParams<{ id: string }>();
 	const [messages, setMessages] = useState<Message[]>(sampleMessages);
 	const [input, setInput] = useState("");
@@ -44,6 +50,36 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 	const [, setTyping] = useState(false);
 
 	const [conversationFlow, { isLoading }] = useConversationFlowMutation();
+
+	const turnsToMessages = (turns: ConversationFlowTurn[]): Message[] => {
+		const acc: Message[] = [];
+		turns.forEach((t, i) => {
+			if (t.system_msg) {
+				acc.push({
+					id: `t${i}-a`,
+					sender: "assistant",
+					text: t.system_msg,
+					time: "Now",
+				});
+			}
+			if (t.user_msg) {
+				acc.push({
+					id: `t${i}-u`,
+					sender: "user",
+					text: t.user_msg,
+					time: "Now",
+				});
+			}
+		});
+		return acc.length ? acc : sampleMessages.slice();
+	};
+
+	useEffect(() => {
+		if (!open) return;
+		setMessages(turnsToMessages(initialConversation));
+		setChatEnd(false);
+		setInput("");
+	}, [open, initialConversation]);
 
 	// UI messages -> API payload turns
 	const buildPayload = (allMsgs: Message[]) => {

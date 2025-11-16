@@ -912,6 +912,10 @@ const AddAiAgentWorkFlow1Page = () => {
 				open={dialogStates?.instructAgentForAgenticConversation}
 				onClose={() => setDialogStates((d) => ({ ...d, instructAgentForAgenticConversation: false }))}
 				onNext={() => openOnly(setDialogStates, "deterministicStep1")}
+				initialConversation={
+					allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
+						?.conversation_flow?.converstation ?? []
+				}
 			/>
 
 			<LeadSetupModal
