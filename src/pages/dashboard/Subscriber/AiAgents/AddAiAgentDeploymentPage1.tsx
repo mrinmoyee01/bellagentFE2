@@ -16,6 +16,7 @@ import {
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import LaunchIcon from "@mui/icons-material/Launch";
 import SendIcon from "@mui/icons-material/Send";
+import AgentCreatedModal1 from "@/components/AgentCreatedModal1";
 
 const theme = createTheme({
 	palette: {
@@ -246,6 +247,7 @@ export default function App() {
 					</Paper>
 				</Box>
 			</Container>
+			<AgentCreatedModal1 open={true} embedCode="" onClose={() => {}} shareLinkCode="" key={""} />
 		</ThemeProvider>
 	);
 }
