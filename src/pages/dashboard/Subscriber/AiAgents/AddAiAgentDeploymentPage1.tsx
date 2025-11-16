@@ -20,6 +20,7 @@ import { useParams } from "react-router-dom";
 
 import AgentCreatedModal1 from "@/components/AgentCreatedModal1";
 import { useGetAiAgentQuery, usePublishAiAgentMutation } from "@/store/api/aiAgentApi";
+import SectionLazyLoader from "@/components/SectionLazyLoader";
 
 const theme = createTheme({
 	palette: {
@@ -94,6 +95,19 @@ export default function AddAiAgentDeploymentPage1() {
 	const { data: agentInfo, isLoading } = useGetAiAgentQuery(id!, { skip: !id });
 	const [publishAiAgent, { isLoading: isPublishing }] = usePublishAiAgentMutation();
 	const [isModalOpen, setModalOpen] = useState(false);
+
+	if (isLoading || isPublishing) {
+		return (
+			<ThemeProvider theme={theme}>
+				<CssBaseline />
+				<Container maxWidth="lg" sx={{ pt: 6, pb: 6 }}>
+					<Box sx={{ minHeight: 400, display: "flex", alignItems: "center", justifyContent: "center" }}>
+						<SectionLazyLoader />
+					</Box>
+				</Container>
+			</ThemeProvider>
+		);
+	}
 
 	const handleLaunch = async () => {
 		if (!id) return;
