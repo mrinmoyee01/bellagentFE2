@@ -25,8 +25,9 @@ export const ShareAgentModal: React.FC<ShareAgentModalProps> = ({ open, onClose,
 				setTimeout(() => setCopiedRight(false), 2500);
 			}
 		} catch (err) {
-			// Fallback: select and prompt user to copy manually
 			console.error("Clipboard write failed", err);
+			// graceful fallback: prompt user to copy manually
+			// (avoid using document.execCommand unless necessary)
 			alert("Copy failed — please select and copy manually.");
 		}
 	};
@@ -53,11 +54,16 @@ export const ShareAgentModal: React.FC<ShareAgentModalProps> = ({ open, onClose,
 
 	return (
 		<Dialog open={open} onClose={onClose} fullWidth maxWidth="lg" aria-labelledby="share-agent-title">
-			<DialogTitle id="share-agent-title">
-				<Typography variant="h6">Share Your Agent</Typography>
-				<Typography variant="body2" color="text.secondary">
-					Add your agent to your website or share it directly.
-				</Typography>
+			{/* Prevent nested heading tags by making DialogTitle a div and placing the actual <h2> on Typography */}
+			<DialogTitle id="share-agent-title-wrapper" component="div" sx={{ pb: 0 }}>
+				<Box>
+					<Typography id="share-agent-title" variant="h6" component="h2" sx={{ lineHeight: 1.1 }}>
+						Share Your Agent
+					</Typography>
+					<Typography variant="body2" component="p" color="text.secondary">
+						Add your agent to your website or share it directly.
+					</Typography>
+				</Box>
 			</DialogTitle>
 
 			<DialogContent dividers>
@@ -89,13 +95,15 @@ export const ShareAgentModal: React.FC<ShareAgentModalProps> = ({ open, onClose,
 											borderRadius: "50%",
 										}}
 									>
-										<Typography variant="subtitle2">💬</Typography>
+										<Typography variant="subtitle2" component="span">
+											💬
+										</Typography>
 									</Box>
 									<Typography variant="subtitle1" fontWeight={600}>
 										Chat Widget
 									</Typography>
 								</Stack>
-								<Typography variant="body2" color="text.secondary" mb={2}>
+								<Typography variant="body2" color="text.secondary" mb={2} component="p">
 									Embed your agent as a chat widget on any landing page
 								</Typography>
 
@@ -149,7 +157,7 @@ export const ShareAgentModal: React.FC<ShareAgentModalProps> = ({ open, onClose,
 										Share Link
 									</Typography>
 								</Stack>
-								<Typography variant="body2" color="text.secondary" mb={2}>
+								<Typography variant="body2" color="text.secondary" mb={2} component="p">
 									Send a direct link to your agent’s chat
 								</Typography>
 
@@ -174,3 +182,5 @@ export const ShareAgentModal: React.FC<ShareAgentModalProps> = ({ open, onClose,
 		</Dialog>
 	);
 };
+
+export default ShareAgentModal;
