@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
 	ThemeProvider,
 	createTheme,
@@ -17,6 +17,10 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import LaunchIcon from "@mui/icons-material/Launch";
 import SendIcon from "@mui/icons-material/Send";
 import AgentCreatedModal1 from "@/components/AgentCreatedModal1";
+
+import { useParams, useNavigate } from "react-router-dom";
+import { useGetAiAgentQuery, usePublishAiAgentMutation } from "@/store/api/aiAgentApi";
+import { useGetAllNodesForAgentQuery } from "@/store/api/agentNodeApi"; // if you need selectedChannel logic
 
 const theme = createTheme({
 	palette: {
@@ -87,10 +91,42 @@ const MessageBubble: React.FC<{ from: "agent" | "customer"; children: React.Reac
 };
 
 export default function App() {
+	const { id } = useParams<{ id: string }>();
+	const navigate = useNavigate();
+	const { data: agentInfo, isLoading } = useGetAiAgentQuery(id!, { skip: !id });
+	const [publishAiAgent, { isLoading: isPublishing }] = usePublishAiAgentMutation();
+	const [isModalOpen, setModalOpen] = useState(false);
+
+	// optionally get selectedChannel if you want to route differently
+	const { data: agentNodes } = useGetAllNodesForAgentQuery(id!, { skip: !id });
+	const selectedChannel = agentNodes?.find((n: any) => n?.nodeCatalog?.key === "select_channel")?.config?.nodeData
+		?.selectedChannel;
+
+	const handleLaunch = async () => {
+		if (!id) return;
+		// if already published -> just open modal
+		if (agentInfo?.isPublished) {
+			setModalOpen(true);
+			return;
+		}
+		try {
+			await publishAiAgent(id).unwrap();
+			// after publish:
+			// you can route based on selectedChannel or simply open modal
+			// for Linkedin Qualifier we open AgentCreatedModal1
+			setModalOpen(true);
+		} catch (e) {
+			console.error("publish failed", e);
+			// you can show toast here (project uses react-toastify elsewhere)
+		}
+	};
+
 	return (
 		<ThemeProvider theme={theme}>
 			<CssBaseline />
 			<Container maxWidth="lg" sx={{ pt: 6, pb: 6 }}>
+				{/* ... step pills and layout unchanged ... */}
+
 				{/* Step row */}
 				<Box sx={{ mb: 4, display: "flex", alignItems: "center", flexWrap: "wrap" }}>
 					<StepPill label="1. Template" done />
@@ -156,6 +192,7 @@ export default function App() {
 							</Button>
 
 							<Button
+								onClick={handleLaunch}
 								variant="contained"
 								startIcon={<LaunchIcon />}
 								size="medium"
@@ -247,7 +284,8 @@ export default function App() {
 					</Paper>
 				</Box>
 			</Container>
-			<AgentCreatedModal1 open={true} embedCode="" onClose={() => {}} shareLinkCode="" key={""} />
+
+			<AgentCreatedModal1 open={isModalOpen} onClose={() => setModalOpen(false)} />
 		</ThemeProvider>
 	);
 }

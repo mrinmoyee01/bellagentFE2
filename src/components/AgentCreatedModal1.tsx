@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo } from "react";
 import {
 	Box,
 	Button,
@@ -9,33 +9,53 @@ import {
 	Paper,
 	Typography,
 	IconButton,
-	Snackbar,
 	Tooltip,
 } from "@mui/material";
 import RocketLaunchIcon from "@mui/icons-material/RocketLaunch";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import { useNavigate, useParams } from "react-router-dom";
+import { useGetAiAgentQuery } from "@/store/api/aiAgentApi"; // adjust path if needed
+import { pagePaths } from "@/configs/pagePaths";
+import { toast } from "react-toastify";
 
 type Props = {
 	open: boolean;
 	onClose: () => void;
-	embedCode: string;
-	shareLinkCode: string;
 };
 
-const AgentCreatedModal1: React.FC<Props> = ({ open, onClose, embedCode, shareLinkCode }) => {
-	const [snackbarMsg, setSnackbarMsg] = useState<string | null>(null);
+const AgentCreatedModal1: React.FC<Props> = ({ open, onClose }) => {
+	const { id } = useParams<{ id: string }>();
+	const { data: agentInfo, isLoading } = useGetAiAgentQuery(id!, { skip: !id });
+	const navigate = useNavigate();
+
+	const EMBED_BASE = typeof window !== "undefined" ? window.location.origin : "";
+
+	const snippet = useMemo(() => {
+		if (!agentInfo) return "";
+		// escape any user provided fields if needed — simple replace here
+		const safeName = (agentInfo.name || "").replace(/"/g, "&quot;");
+		return `<script src="${EMBED_BASE}/embed.js" data-bot-slug="${agentInfo.id}" data-agent-id="${agentInfo.id}" data-agent-name="${safeName}" data-widget-path="/chat-bot/index.html"></script>`;
+	}, [agentInfo, EMBED_BASE]);
+
+	const shareLink = useMemo(() => {
+		if (!agentInfo) return "";
+		return `${EMBED_BASE}/chat-bot/index.html?bot=${encodeURIComponent(agentInfo.id)}&page=${encodeURIComponent(EMBED_BASE)}&agentId=${encodeURIComponent(agentInfo.id)}&agentName=${encodeURIComponent(agentInfo.name || "")}`;
+	}, [agentInfo, EMBED_BASE]);
+
+	const isPublished = !!agentInfo?.isPublished;
 
 	const handleCopy = async (text: string, label = "Copied") => {
+		if (!isPublished) {
+			toast.warning("Please publish the agent first");
+			return;
+		}
 		try {
 			await navigator.clipboard.writeText(text);
-			setSnackbarMsg(`${label} to clipboard`);
+			toast.success(`${label} to clipboard`);
 		} catch (e) {
-			// fallback: select and copy via execCommand (rare)
-			setSnackbarMsg("Copy failed — please copy manually");
+			toast.error("Copy failed — please copy manually");
 		}
 	};
-
-	const handleCloseSnackbar = () => setSnackbarMsg(null);
 
 	return (
 		<Dialog
@@ -67,8 +87,7 @@ const AgentCreatedModal1: React.FC<Props> = ({ open, onClose, embedCode, shareLi
 					</Typography>
 
 					<Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-						Many teams save hours and costs with automation.
-						<br />
+						Many teams save hours and costs with automation. <br />
 						We can’t wait to see how yours performs!
 					</Typography>
 
@@ -76,8 +95,8 @@ const AgentCreatedModal1: React.FC<Props> = ({ open, onClose, embedCode, shareLi
 						<Button
 							variant="contained"
 							onClick={() => {
-								/* Replace with real navigation */
-								setTimeout(() => {}, 0);
+								// navigate to list maybe — but do nothing by default
+								navigate(pagePaths.aiAgent.list);
 							}}
 							sx={{
 								background: "linear-gradient(90deg, rgba(107,60,255,1) 0%, rgba(102,51,255,1) 100%)",
@@ -90,7 +109,7 @@ const AgentCreatedModal1: React.FC<Props> = ({ open, onClose, embedCode, shareLi
 							View My Agents
 						</Button>
 
-						<Button variant="outlined" onClick={() => {}} sx={{ textTransform: "none" }}>
+						<Button variant="outlined" onClick={onClose} sx={{ textTransform: "none" }}>
 							Create Another Agent
 						</Button>
 					</Box>
@@ -101,8 +120,7 @@ const AgentCreatedModal1: React.FC<Props> = ({ open, onClose, embedCode, shareLi
 						Share Your Agent
 					</Typography>
 					<Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-						Add your agent to your website or share it directly.
-						<br />
+						Add your agent to your website or share it directly. <br />
 						Find these options later by clicking the <strong>share/embed</strong> menu on your agent card.
 					</Typography>
 				</Box>
@@ -132,16 +150,17 @@ const AgentCreatedModal1: React.FC<Props> = ({ open, onClose, embedCode, shareLi
 									whiteSpace: "pre-wrap",
 								}}
 							>
-								{embedCode}
+								{isLoading ? "Loading..." : snippet || "Embed code will appear here after publishing"}
 							</Box>
 
 							<Box display="flex" justifyContent="center" mt={2}>
 								<Tooltip title="Copy embed code">
 									<Button
 										startIcon={<ContentCopyIcon />}
-										onClick={() => handleCopy(embedCode, "Embed code copied")}
+										onClick={() => handleCopy(snippet, "Embed code copied")}
 										variant="contained"
 										sx={{ textTransform: "none" }}
+										disabled={!isPublished || !snippet}
 									>
 										Copy Code
 									</Button>
@@ -184,12 +203,15 @@ const AgentCreatedModal1: React.FC<Props> = ({ open, onClose, embedCode, shareLi
 										flex: 1,
 									}}
 								>
-									{shareLinkCode}
+									{isLoading
+										? "Loading..."
+										: shareLink || "Share link will appear here after publishing"}
 								</Box>
 								<Tooltip title="Copy share link">
 									<IconButton
 										aria-label="copy link"
-										onClick={() => handleCopy(shareLinkCode, "Share link copied")}
+										onClick={() => handleCopy(shareLink, "Share link copied")}
+										disabled={!isPublished || !shareLink}
 									>
 										<ContentCopyIcon />
 									</IconButton>
@@ -198,9 +220,10 @@ const AgentCreatedModal1: React.FC<Props> = ({ open, onClose, embedCode, shareLi
 
 							<Box display="flex" justifyContent="center" mt={2}>
 								<Button
-									onClick={() => handleCopy(shareLinkCode, "Share link copied")}
+									onClick={() => handleCopy(shareLink, "Share link copied")}
 									sx={{ textTransform: "none" }}
 									variant="outlined"
+									disabled={!isPublished || !shareLink}
 								>
 									Copy Code
 								</Button>
@@ -215,14 +238,6 @@ const AgentCreatedModal1: React.FC<Props> = ({ open, onClose, embedCode, shareLi
 					Close
 				</Button>
 			</DialogActions>
-
-			<Snackbar
-				open={!!snackbarMsg}
-				autoHideDuration={2500}
-				onClose={handleCloseSnackbar}
-				message={snackbarMsg}
-				anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-			/>
 		</Dialog>
 	);
 };
