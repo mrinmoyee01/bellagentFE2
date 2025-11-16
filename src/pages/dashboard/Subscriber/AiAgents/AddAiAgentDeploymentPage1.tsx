@@ -16,11 +16,10 @@ import {
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import LaunchIcon from "@mui/icons-material/Launch";
 import SendIcon from "@mui/icons-material/Send";
-import AgentCreatedModal1 from "@/components/AgentCreatedModal1";
+import { useParams } from "react-router-dom";
 
-import { useParams, useNavigate } from "react-router-dom";
+import AgentCreatedModal1 from "@/components/AgentCreatedModal1";
 import { useGetAiAgentQuery, usePublishAiAgentMutation } from "@/store/api/aiAgentApi";
-import { useGetAllNodesForAgentQuery } from "@/store/api/agentNodeApi"; // if you need selectedChannel logic
 
 const theme = createTheme({
 	palette: {
@@ -92,15 +91,9 @@ const MessageBubble: React.FC<{ from: "agent" | "customer"; children: React.Reac
 
 export default function App() {
 	const { id } = useParams<{ id: string }>();
-	const navigate = useNavigate();
 	const { data: agentInfo, isLoading } = useGetAiAgentQuery(id!, { skip: !id });
 	const [publishAiAgent, { isLoading: isPublishing }] = usePublishAiAgentMutation();
 	const [isModalOpen, setModalOpen] = useState(false);
-
-	// optionally get selectedChannel if you want to route differently
-	const { data: agentNodes } = useGetAllNodesForAgentQuery(id!, { skip: !id });
-	const selectedChannel = agentNodes?.find((n: any) => n?.nodeCatalog?.key === "select_channel")?.config?.nodeData
-		?.selectedChannel;
 
 	const handleLaunch = async () => {
 		if (!id) return;

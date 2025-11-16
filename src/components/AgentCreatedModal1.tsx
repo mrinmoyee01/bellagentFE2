@@ -14,9 +14,10 @@ import {
 import RocketLaunchIcon from "@mui/icons-material/RocketLaunch";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import { useNavigate, useParams } from "react-router-dom";
+import { toast } from "react-toastify";
+
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi"; // adjust path if needed
 import { pagePaths } from "@/configs/pagePaths";
-import { toast } from "react-toastify";
 
 type Props = {
 	open: boolean;
@@ -53,6 +54,7 @@ const AgentCreatedModal1: React.FC<Props> = ({ open, onClose }) => {
 			await navigator.clipboard.writeText(text);
 			toast.success(`${label} to clipboard`);
 		} catch (e) {
+			console.log(e);
 			toast.error("Copy failed — please copy manually");
 		}
 	};

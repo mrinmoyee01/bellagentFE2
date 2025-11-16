@@ -9,6 +9,9 @@ import { toast } from "react-toastify";
 import { Avatar } from "@mui/material";
 
 import MapCrmModal1 from "./components/MapCrmModal1";
+import { SimpleDagCanvas, type SimpleFlowNode, type SimpleEdge } from "./components/SimpleDagCanvas";
+import { SimpleDropdownNode } from "./components/SimpleDropdownNode";
+import { SimpleTextNode } from "./components/SimpleTextNode";
 
 import { pagePaths } from "@/configs/pagePaths";
 // import { useIntegrationApp } from '@integration-app/react';
@@ -34,9 +37,6 @@ import { useEvaluateLeadMutation } from "@/store/api/aiApisViaBackend";
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 // import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
 
-import { SimpleDagCanvas, type SimpleFlowNode, type SimpleEdge } from "./components/SimpleDagCanvas";
-import { SimpleDropdownNode } from "./components/SimpleDropdownNode";
-import { SimpleTextNode } from "./components/SimpleTextNode";
 import AgentStyleModal from "@/components/AgentStyleModal";
 import InstructAgentForAgenticConversation from "@/components/InstructAgentForAgenticConversation";
 import LeadSetupModal from "@/components/LeadSetupModal";

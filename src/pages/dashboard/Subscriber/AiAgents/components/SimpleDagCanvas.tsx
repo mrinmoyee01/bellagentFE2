@@ -1,5 +1,4 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { themeColor } from "@/helpers/constants";
 
 export type SimpleNodeType = "dropdown" | "text";
 
@@ -28,13 +27,7 @@ interface SimpleDagCanvasProps {
  * Renders nodes in a single row with equal spacing and draws connectors
  * using an absolutely-positioned SVG. No pan/zoom/drag.
  */
-export const SimpleDagCanvas: React.FC<SimpleDagCanvasProps> = ({
-	nodes,
-	edges,
-	renderNode,
-	onNodeClick,
-	className,
-}) => {
+export const SimpleDagCanvas: React.FC<SimpleDagCanvasProps> = ({ nodes, edges, renderNode, onNodeClick }) => {
 	const containerRef = useRef<HTMLDivElement | null>(null);
 	const nodeRefs = useRef<Record<string, HTMLDivElement | null>>({});
 	const [links, setLinks] = useState<Array<{ id: string; x1: number; y1: number; x2: number; y2: number }>>([]);

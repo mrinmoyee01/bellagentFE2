@@ -1,26 +1,8 @@
-import { useConversationFlowMutation } from "@/store/api/aiApisViaBackend";
 import { type FC, useState } from "react";
-import {
-	Avatar,
-	Box,
-	Button,
-	Dialog,
-	DialogContent,
-	DialogTitle,
-	Divider,
-	IconButton,
-	Paper,
-	Stack,
-	Step,
-	StepLabel,
-	Stepper,
-	TextField,
-	Typography,
-} from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
-import SendIcon from "@mui/icons-material/Send";
-import SaveIcon from "@mui/icons-material/Save";
+import { Avatar, Dialog, DialogContent, DialogTitle, TextField } from "@mui/material";
 import { useParams } from "react-router-dom";
+
+import { useConversationFlowMutation } from "@/store/api/aiApisViaBackend";
 
 /**
  * InstructAgentForAgenticConversation
@@ -44,9 +26,6 @@ interface AgentSetupModalProps {
 	onClose: () => void;
 	onNext: () => void;
 }
-
-/* Sample steps */
-const steps = ["Understand", "Qualifiers", "Questions", "Output", "Finalize"];
 
 const sampleMessages: Message[] = [
 	{
@@ -133,6 +112,7 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 
 			if (res?.data?.chat_end) setChatEnd(true);
 		} catch (e) {
+			console.log(e);
 			const errMsg: Message = {
 				id: `${Date.now() + 2}`,
 				sender: "assistant",
