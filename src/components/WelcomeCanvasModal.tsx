@@ -12,14 +12,14 @@ export default function WelcomeCanvasModal({ onClose }: WelcomeCanvasModalProps)
 					<div className="flex flex-wrap">
 						<div className="w-full lg:w-[49%] lg:pr-8">
 							<div className="welcome-modal-left">
-								<h2>Welcome to Your Automation Canvas</h2>
+								<h2>Welcome to Your Automation workspace</h2>
 								<p>This is where you’ll configure your AI agent’s workflow.</p>
 								<p>Here’s how to get started:</p>
 								<ul className="list-disc pl-5">
 									<li>Click on any node to configure it.</li>
 									<li>Adjust settings as needed.</li>
 									<li>Preview your agent before going live.</li>
-									<li>Click “Canvas Guide” for a quick refresher.</li>
+									<li>Click Tour Guide” for a quick refresher.</li>
 								</ul>
 							</div>
 						</div>
