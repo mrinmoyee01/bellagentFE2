@@ -35,7 +35,7 @@ export default function WelcomeCanvasModal({ onClose }: WelcomeCanvasModalProps)
 										</span>
 										<button className="site-btn border-btn gray v2">
 											<img src="/images/icons/help-circle.svg" alt="" />
-											Canvas Guide
+											Tour Guide
 										</button>
 									</div>
 									<div className="instruct-box-row">

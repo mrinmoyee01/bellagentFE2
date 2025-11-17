@@ -591,7 +591,7 @@ const AddAiAgentWorkFlow1Page = () => {
 							className="site-btn border-btn gray v2"
 						>
 							<img src="/images/icons/help-circle.svg" alt="" />
-							Canvas Guide
+							Tour Guide
 						</button>
 						<AutoCloseModal
 							open={!!channelError}
