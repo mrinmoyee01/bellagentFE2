@@ -5,7 +5,7 @@ import { toast } from "react-toastify";
 
 import { useFinalizeFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
 
-type Message = { id: string; from: "assistant" | "user"; text: string; time?: string };
+type Message = { id: string; from: "assistant" | "user"; text: string };
 
 const initialBot: Message[] = [
 	{
@@ -14,7 +14,6 @@ const initialBot: Message[] = [
 		text:
 			"Final step — let’s Finalize the flow.\n" +
 			"Confirm any last rules, exceptions, or handoff criteria. When you’re done, say “done”.",
-		time: "Now",
 	},
 ];
 
@@ -243,7 +242,6 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 										<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
 											{m.from === "assistant" ? "Bellagent" : "You"}
 										</span>
-										<span className="time">{m.time}</span>
 									</div>
 									<div className={`message-box ${m.from === "assistant" ? "ai" : ""}`}>{m.text}</div>
 								</div>

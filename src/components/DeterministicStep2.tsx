@@ -9,7 +9,6 @@ type Message = {
 	id: string;
 	from: "assistant" | "user";
 	text: string;
-	time?: string;
 };
 
 const initialBot: Message[] = [
@@ -17,11 +16,10 @@ const initialBot: Message[] = [
 		id: "q0",
 		from: "assistant",
 		text:
-			"Great — now let’s define your lead qualifiers.\n" +
+			"Great! Now let’s define your lead qualifiers.\n" +
 			"Which criteria should the agent verify before marking a lead as qualified?\n\n" +
 			"Examples:\n• Budget range\n• Decision-maker role\n• Company size / region\n• Timeline / urgency\n\n" +
 			"Tell me one to start.",
-		time: "Now",
 	},
 ];
 
@@ -82,7 +80,7 @@ export function DeterministicStep2({
 	const handleSend = async () => {
 		const userText = input.trim();
 		if (!userText || sending) return;
-		const userMsg: Message = { id: `${Date.now()}`, from: "user", text: userText, time: "Now" };
+		const userMsg: Message = { id: `${Date.now()}`, from: "user", text: userText };
 
 		const next = [...messages, userMsg];
 		setMessages(next);
@@ -94,7 +92,7 @@ export function DeterministicStep2({
 			const res = await qualifiersFlow(payload).unwrap();
 
 			const botText = res?.data?.msg || "Sorry — I couldn't complete that right now. Please try again.";
-			const botMsg: Message = { id: `${Date.now() + 1}`, from: "assistant", text: botText, time: "Now" };
+			const botMsg: Message = { id: `${Date.now() + 1}`, from: "assistant", text: botText };
 			setMessages((prev) => [...prev, botMsg]);
 
 			if (res?.data?.continue_chat === 1) setChatEnd(true);
@@ -163,7 +161,6 @@ export function DeterministicStep2({
 										<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
 											{m.from === "assistant" ? "Bellagent" : "You"}
 										</span>
-										<span className="time">{m.time}</span>
 									</div>
 									<div className={`message-box ${m.from === "assistant" ? "ai" : ""}`}>{m.text}</div>
 								</div>

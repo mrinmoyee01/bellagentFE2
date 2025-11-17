@@ -9,7 +9,6 @@ type Message = {
 	id: string;
 	from: "assistant" | "user";
 	text: string;
-	time?: string;
 };
 
 // const steps = ["Understand", "Qualifiers", "Questions", "Output", "Finalize"];
@@ -18,8 +17,7 @@ const mockMessages: Message[] = [
 	{
 		id: "m1",
 		from: "assistant",
-		text: "Welcome — let's start by defining your agent's focus.\nTo build clear and compliant workflows, I'll need to understand your industry and the type of customers your agent will engage with.\n\nWhat industry do you primarily operate in?",
-		time: "Friday X:XXpm",
+		text: "Welcome! Let's start by defining your agent's focus.\nTo build clear and compliant workflows, I'll need to understand your industry and the type of customers your agent will engage with.\n\nWhat industry do you primarily operate in?",
 	},
 ];
 
@@ -172,7 +170,6 @@ export default function LeadSetupModal({
 									<div className="message-area">
 										<div className="message-top">
 											<span className="nm">{isAssistant ? "Bellagent" : "You"}</span>
-											<span className="time">{msg.time}</span>
 										</div>
 										<div className={`message-box ${isAssistant ? "ai" : ""}`}>{msg.text}</div>
 									</div>

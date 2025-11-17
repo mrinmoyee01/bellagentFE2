@@ -18,7 +18,6 @@ type Message = {
 	id: string;
 	sender: Sender;
 	text: string;
-	time?: string;
 };
 
 interface AgentSetupModalProps {
@@ -38,7 +37,6 @@ To start, what kind of conversations do you want your agent to handle?
 • Compliant, same text follows
 • Adaptive: same text follows
 • Still unsure? Let me know and I can assist further.`,
-		time: "Friday X:XXpm",
 	},
 ];
 
@@ -97,7 +95,6 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 			id: `${Date.now()}`,
 			sender: "user",
 			text: userText,
-			time: "Now",
 		};
 		const nextMsgs = [...messages, userMsg];
 		setMessages(nextMsgs);
@@ -112,7 +109,6 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 				id: `${Date.now() + 1}`,
 				sender: "assistant",
 				text: res.data.msg || "Sorry — I couldn't complete that right now. Please try again.",
-				time: "Now",
 			};
 			setMessages((prev) => [...prev, botMsg]);
 
@@ -123,7 +119,6 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 				id: `${Date.now() + 2}`,
 				sender: "assistant",
 				text: "Something went wrong. Please try again.",
-				time: "Now",
 			};
 			setMessages((prev) => [...prev, errMsg]);
 		} finally {
@@ -221,7 +216,6 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 											<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
 												{isAssistant ? "Bellagent" : "You"}
 											</span>
-											<span className="time">{msg.time}</span>
 										</div>
 										<div className={`message-box ${isAssistant ? "ai" : ""}`}>{msg.text}</div>
 									</div>

@@ -13,7 +13,7 @@ type QuestionsModalProps = {
 	onNextStep: () => void;
 };
 
-type Message = { id: string; from: "assistant" | "user"; text: string; time?: string };
+type Message = { id: string; from: "assistant" | "user"; text: string };
 
 const initialBot: Message[] = [
 	{
@@ -23,7 +23,6 @@ const initialBot: Message[] = [
 Before we begin, do you have any reference materials or documents that could help your agent give informed, approved responses?You can upload files like FAQs, product sheets, or compliance guidelines.
 Supported formats: PDF or DOCX Max size: 5 MB per file
 This information helps your agent stay factual and aligned with your messaging.`,
-		time: "Now",
 	},
 ];
 
@@ -95,7 +94,7 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 		const userText = input.trim();
 		if (!userText || sending) return;
 
-		const userMsg: Message = { id: `${Date.now()}`, from: "user", text: userText, time: "Now" };
+		const userMsg: Message = { id: `${Date.now()}`, from: "user", text: userText };
 		const next = [...messages, userMsg];
 		setMessages(next);
 		setInput("");
@@ -105,7 +104,7 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 			const payload = buildPayload(next);
 			const res = await questionsFlow(payload).unwrap(); // POST /ai-api/questions-flow
 			const botText = res?.data?.msg || "…";
-			const botMsg: Message = { id: `${Date.now()}-bot`, from: "assistant", text: botText, time: "Now" };
+			const botMsg: Message = { id: `${Date.now()}-bot`, from: "assistant", text: botText };
 			setMessages((prev) => [...prev, botMsg]);
 
 			const shouldStop = (res?.data?.chat_end ?? res?.data?.continue_chat) === 1;
@@ -286,7 +285,6 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 										<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
 											{m.from === "assistant" ? "Bellagent" : "You"}
 										</span>
-										<span className="time">{m.time}</span>
 									</div>
 									<div className={`message-box ${m.from === "assistant" ? "ai" : ""}`}>{m.text}</div>
 								</div>

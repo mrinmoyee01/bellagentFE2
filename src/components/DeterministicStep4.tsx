@@ -12,7 +12,7 @@ type OutputStepProps = {
 	onSaveForLater?: () => void;
 };
 
-type Message = { id: string; from: "assistant" | "user"; text: string; time?: string };
+type Message = { id: string; from: "assistant" | "user"; text: string };
 
 const initialBot: Message[] = [
 	{
@@ -23,7 +23,6 @@ const initialBot: Message[] = [
 		• Capture a clear summary (who they are, what they need, and how qualified they are)
 		• Share the next step or meeting link automatically
 		• Update your CRM based on your configured rules`,
-		time: "Now",
 	},
 ];
 
@@ -82,7 +81,7 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({ open, onClose, o
 			return;
 		}
 
-		const userMsg: Message = { id: `${Date.now()}`, from: "user", text: userText, time: "Now" };
+		const userMsg: Message = { id: `${Date.now()}`, from: "user", text: userText };
 		const nextMsgs = [...messages, userMsg];
 		setMessages(nextMsgs);
 		setInput("");
@@ -93,10 +92,7 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({ open, onClose, o
 			const res = await outputFlow(payload).unwrap();
 			const botText: string =
 				res?.data?.msg ?? "Thanks — noted. Share any other output formatting/rules, or confirm to proceed.";
-			setMessages((prev) => [
-				...prev,
-				{ id: `${Date.now()}-bot`, from: "assistant", text: botText, time: "Now" },
-			]);
+			setMessages((prev) => [...prev, { id: `${Date.now()}-bot`, from: "assistant", text: botText }]);
 			const shouldStop = !!(res?.data?.chat_end || res?.data?.continue_chat);
 			if (shouldStop) setChatEnd(true);
 		} catch (err: any) {
@@ -162,7 +158,6 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({ open, onClose, o
 										<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
 											{m.from === "assistant" ? "Bellagent" : "You"}
 										</span>
-										<span className="time">{m.time}</span>
 									</div>
 									<div className={`message-box ${m.from === "assistant" ? "ai" : ""}`}>{m.text}</div>
 								</div>
