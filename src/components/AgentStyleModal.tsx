@@ -52,7 +52,7 @@ const AgentStyleModal: React.FC<AgentResponseStyleModalProps> = ({
 							your approach.
 						</span>
 						<button className="site-btn mt-4" onClick={onGetStarted}>
-							Get Started
+							Guided Setup
 						</button>
 					</div>
 					{/* <h3 className="w-full my-8 text-center">Or choose your specific style</h3>
