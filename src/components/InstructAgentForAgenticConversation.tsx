@@ -31,7 +31,13 @@ const sampleMessages: Message[] = [
 	{
 		id: Date.now().toString(),
 		sender: "assistant",
-		text: "Hey — Sounds like you're not sure which setup fits best — that's totally fine. I can help figure that out with a few quick questions.\n\nTo start, what kind of conversations do you want your agent to handle?\n\n• Strict, rule-based ones (where every step follows a set process)\n• Open, natural ones (where the AI adapts to context)\n• Not sure yet — I'd like your recommendation",
+		text: `Hey 👋 I am here to help you figure out  how much control or autonomy you would like to power your inbound qualifier with.
+		
+To start, what kind of conversations do you want your agent to handle?
+
+• Compliant, same text follows
+• Adaptive: same text follows
+• Still unsure? Let me know and I can assist further.`,
 		time: "Friday X:XXpm",
 	},
 ];
