@@ -132,7 +132,8 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 			}}
 		>
 			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
-				Set the lead for Determinist Conversations <span className="step-text">Steps 2/6</span>
+				Set the lead for Determinist Conversations
+				{/* <span className="step-text">Steps 2/6</span> */}
 			</DialogTitle>
 			{/* HEADER */}
 			{/* <DialogTitle

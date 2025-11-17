@@ -487,7 +487,8 @@ const AddAiAgentWorkFlow5Page = () => {
 					<div className="canvas-modal !hidden">
 						<div className="canvas-modal-box text-gray-900">
 							<h2 className="canvas-modal-tl">
-								Set Your Agent's Response Style <span className="step-text">Steps 1/6</span>
+								Set Your Agent's Response Style
+								{/* <span className="step-text">Steps 1/6</span> */}
 							</h2>
 							<span>
 								Choose how your AI agent should interact with leads, either respond freely in a natural,

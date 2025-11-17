@@ -142,7 +142,8 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 			}}
 		>
 			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
-				Instruct Agent for Agentic Conversations <span className="step-text">Steps 2/6</span>
+				Instruct Agent for Agentic Conversations
+				{/* <span className="step-text">Steps 2/6</span> */}
 			</DialogTitle>
 			<DialogContent>
 				{/* Step pills / stepper */}
