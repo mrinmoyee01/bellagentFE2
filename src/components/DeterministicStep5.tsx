@@ -1,23 +1,5 @@
 import * as React from "react";
-import {
-	Avatar,
-	Box,
-	Button,
-	Dialog,
-	DialogActions,
-	DialogContent,
-	DialogTitle,
-	Divider,
-	Paper,
-	Stack,
-	Typography,
-	useTheme,
-	TextField,
-	IconButton,
-} from "@mui/material";
-import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
-import SendIcon from "@mui/icons-material/Send";
-import SaveIcon from "@mui/icons-material/Save";
+import { Avatar, Dialog, DialogContent, DialogTitle, TextField } from "@mui/material";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 
@@ -44,87 +26,12 @@ type DeterministConversationModalProps = {
 	onSaveAndComplete?: () => void;
 };
 
-type StepItem = {
-	label: string;
-	number: number;
-	state: "done" | "current" | "upcoming";
-};
-
-const steps: StepItem[] = [
-	{ number: 1, label: "Understand", state: "done" },
-	{ number: 2, label: "Qualifiers", state: "done" },
-	{ number: 3, label: "Questions", state: "done" },
-	{ number: 4, label: "Output", state: "done" },
-	{ number: 5, label: "Finalize", state: "current" },
-];
-
-type ChatBubbleProps = {
-	author: "Bellagent" | "You";
-	timestamp?: string;
-	variant?: "bot" | "user";
-	children: React.ReactNode;
-};
-
-const ChatBubble: React.FC<ChatBubbleProps> = ({ author, timestamp = "Friday XX:XXpm", variant = "bot", children }) => {
-	const isUser = variant === "user";
-
-	return (
-		<Box sx={{ display: "flex", mb: 2.5 }}>
-			{!isUser && (
-				<Avatar
-					sx={{
-						mr: 1.5,
-						mt: 0.5,
-						width: 32,
-						height: 32,
-						fontSize: 14,
-						bgcolor: "#eef0ff",
-					}}
-				>
-					B
-				</Avatar>
-			)}
-
-			<Box sx={{ flex: 1 }}>
-				<Box
-					sx={{
-						display: "flex",
-						justifyContent: "space-between",
-						mb: 0.5,
-					}}
-				>
-					<Typography variant="caption" color="text.secondary">
-						{author}
-					</Typography>
-					<Typography variant="caption" color="text.secondary">
-						{timestamp}
-					</Typography>
-				</Box>
-
-				<Paper
-					variant={isUser ? "outlined" : "elevation"}
-					sx={{
-						p: 2,
-						borderRadius: 2,
-						bgcolor: isUser ? "background.paper" : "#f5f1ff",
-						boxShadow: isUser ? "none" : 1,
-					}}
-				>
-					{children}
-				</Paper>
-			</Box>
-		</Box>
-	);
-};
-
 export const DeterministicStep5: React.FC<DeterministConversationModalProps> = ({
 	open,
 	onClose,
 	onNextStep,
 	onSaveForLater,
 }) => {
-	const theme = useTheme();
-
 	const { id } = useParams<{ id: string }>();
 	const [finalizeFlow] = useFinalizeFlowMutation();
 

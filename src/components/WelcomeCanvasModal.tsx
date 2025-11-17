@@ -4,7 +4,7 @@ export type WelcomeCanvasModalProps = {
 	onPrimary?: () => void;
 };
 
-export default function WelcomeCanvasModal({ open, onClose, onPrimary }: WelcomeCanvasModalProps) {
+export default function WelcomeCanvasModal({ onClose }: WelcomeCanvasModalProps) {
 	return (
 		<>
 			<div className="canvas-modal">
