@@ -88,32 +88,25 @@ const AgentCreatedModal1: React.FC<Props> = ({ open, onClose }) => {
 						Your AI agent is up and running!
 					</Typography>
 
-					<Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+					<Typography variant="body2" sx={{ mt: 1 }}>
 						Many teams save hours and costs with automation. <br />
 						We can’t wait to see how yours performs!
 					</Typography>
 
 					<Box mt={3} display="flex" justifyContent="center" gap={2} flexWrap="wrap">
-						<Button
-							variant="contained"
+						<button
 							onClick={() => {
 								// navigate to list maybe — but do nothing by default
 								navigate(pagePaths.aiAgent.list);
 							}}
-							sx={{
-								background: "linear-gradient(90deg, rgba(107,60,255,1) 0%, rgba(102,51,255,1) 100%)",
-								px: 3,
-								textTransform: "none",
-								boxShadow: "0 6px 18px rgba(99,57,255,0.18)",
-								"&:hover": { opacity: 0.95 },
-							}}
+							className="site-btn"
 						>
 							View My Agents
-						</Button>
+						</button>
 
-						<Button variant="outlined" onClick={onClose} sx={{ textTransform: "none" }}>
+						<button onClick={onClose} className="site-btn border-btn gray">
 							Create Another Agent
-						</Button>
+						</button>
 					</Box>
 				</Box>
 
@@ -121,7 +114,7 @@ const AgentCreatedModal1: React.FC<Props> = ({ open, onClose }) => {
 					<Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
 						Share Your Agent
 					</Typography>
-					<Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+					<Typography variant="body2" sx={{ mt: 1 }}>
 						Add your agent to your website or share it directly. <br />
 						Find these options later by clicking the <strong>share/embed</strong> menu on your agent card.
 					</Typography>
@@ -129,13 +122,17 @@ const AgentCreatedModal1: React.FC<Props> = ({ open, onClose }) => {
 
 				<Grid container spacing={2} sx={{ mt: 3 }}>
 					<Grid size={{ xs: 12, md: 6 }}>
-						<Paper variant="outlined" sx={{ p: 2, borderRadius: 2, height: "100%" }}>
+						<Paper
+							variant="outlined"
+							sx={{ p: 2, borderRadius: 2, height: "100%" }}
+							className="!bg-gray-100 dark:!bg-gray-950/90 !text-gray-800 dark:!text-gray-100"
+						>
 							<Box display="flex" alignItems="center" mb={1}>
 								<Typography variant="subtitle1" sx={{ fontWeight: 600, mr: 1 }}>
 									Chat Widget
 								</Typography>
 							</Box>
-							<Typography variant="body2" color="text.secondary" mb={2}>
+							<Typography variant="body2" mb={2}>
 								Embed your agent as a chat widget on any landing page
 							</Typography>
 
@@ -172,14 +169,18 @@ const AgentCreatedModal1: React.FC<Props> = ({ open, onClose }) => {
 					</Grid>
 
 					<Grid size={{ xs: 12, md: 6 }}>
-						<Paper variant="outlined" sx={{ p: 2, borderRadius: 2, height: "100%" }}>
+						<Paper
+							variant="outlined"
+							sx={{ p: 2, borderRadius: 2, height: "100%" }}
+							className="!bg-gray-100 dark:!bg-gray-950/90 !text-gray-800 dark:!text-gray-100"
+						>
 							<Box display="flex" alignItems="center" mb={1}>
 								<Typography variant="subtitle1" sx={{ fontWeight: 600, mr: 1 }}>
 									Share Link
 								</Typography>
 							</Box>
 
-							<Typography variant="body2" color="text.secondary" mb={2}>
+							<Typography variant="body2" mb={2}>
 								Send a direct link to your agent’s chat
 							</Typography>
 
@@ -188,7 +189,7 @@ const AgentCreatedModal1: React.FC<Props> = ({ open, onClose }) => {
 									display: "flex",
 									alignItems: "center",
 									gap: 1,
-									bgcolor: "rgba(0,0,0,0.03)",
+									bgcolor: "rgba(0,0,0,0.06)",
 									p: 1,
 									borderRadius: 1,
 									overflow: "hidden",
@@ -214,6 +215,7 @@ const AgentCreatedModal1: React.FC<Props> = ({ open, onClose }) => {
 										aria-label="copy link"
 										onClick={() => handleCopy(shareLink, "Share link copied")}
 										disabled={!isPublished || !shareLink}
+										className="[&>svg]:!fill-gray-700 dark:[&>svg]:!fill-gray-200"
 									>
 										<ContentCopyIcon />
 									</IconButton>
@@ -235,10 +237,10 @@ const AgentCreatedModal1: React.FC<Props> = ({ open, onClose }) => {
 				</Grid>
 			</DialogContent>
 
-			<DialogActions sx={{ px: { xs: 3, sm: 6 }, pb: 3 }}>
-				<Button onClick={onClose} sx={{ textTransform: "none" }}>
+			<DialogActions sx={{ px: { xs: 3, sm: 6 }, pb: 3, pt: 3, justifyContent: "center" }}>
+				<button onClick={onClose} className="site-btn danger min-w-[140px]">
 					Close
-				</Button>
+				</button>
 			</DialogActions>
 		</Dialog>
 	);

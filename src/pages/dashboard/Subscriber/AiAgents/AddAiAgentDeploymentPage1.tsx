@@ -129,13 +129,14 @@ export default function AddAiAgentDeploymentPage1() {
 	};
 
 	return (
-		<ThemeProvider theme={theme}>
-			<CssBaseline />
-			<Container maxWidth="lg" sx={{ pt: 6, pb: 6 }}>
-				{/* ... step pills and layout unchanged ... */}
+		<div className="text-gray-900 dark:text-white">
+			{/* <ThemeProvider theme={theme}> */}
+			{/* <CssBaseline /> */}
+			{/* <Container> */}
+			{/* ... step pills and layout unchanged ... */}
 
-				{/* Step row */}
-				<Box sx={{ mb: 4, display: "flex", alignItems: "center", flexWrap: "wrap" }}>
+			{/* Step row */}
+			{/* <Box sx={{ mb: 4, display: "flex", alignItems: "center", flexWrap: "wrap" }}>
 					<StepPill label="1. Template" done />
 					<Box sx={{ mx: 0.5, color: "text.secondary" }}>›</Box>
 					<StepPill label="2. Details" done />
@@ -145,154 +146,117 @@ export default function AddAiAgentDeploymentPage1() {
 					<StepPill label="4. Review" active />
 					<Box sx={{ mx: 0.5, color: "text.secondary" }}>›</Box>
 					<StepPill label="5. Launch" />
-				</Box>
+				</Box> */}
+			<div className="agentCreate-steps mt-0 !mb-7">
+				{["1. Template", "2. Details", "3. Configure", "4. Review", "5. Launch"].map((step, index) => (
+					<div key={index} className="step-btnset">
+						<span className={`step-btn ${index === 3 ? "active" : ""}`}>
+							{index < 3 && <img src="/images/icons/check-circle.svg" alt="" className="step-check" />}
+							{step}
+						</span>
+						{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
+					</div>
+				))}
+			</div>
 
-				<Box
-					sx={{
-						display: "grid",
-						gridTemplateColumns: { xs: "1fr", md: "420px 1fr" },
-						gap: 4,
-						alignItems: "start",
-					}}
-				>
-					{/* Left card */}
-					<Paper elevation={0} sx={{ p: 4, borderRadius: 3, bgcolor: "transparent" }}>
-						<Box sx={{ display: "flex", gap: 2, alignItems: "center" }}>
-							<Avatar
-								sx={{
-									width: 84,
-									height: 84,
-									bgcolor: "primary.main",
-									color: "common.white",
-									fontWeight: 800,
-									boxShadow: "0 8px 30px rgba(124,77,255,0.18)",
-								}}
-								alt="LQ"
-							>
-								IL
-							</Avatar>
-							<Box>
-								<Typography variant="h6" sx={{ fontWeight: 700 }}>
-									Inbound Lead Qualifier
-								</Typography>
-								<Typography variant="body2" color="text.secondary">
-									Inbound Lead Qualifier
-								</Typography>
-							</Box>
-						</Box>
+			<h2 className="text-[24px] leading-[30px] text-center mb-6">Your automation is ready to review</h2>
 
-						<Typography sx={{ mt: 3, color: "text.secondary" }} variant="body2">
-							With Inbound Lead Qualifier, your agent will automatically qualify inbound leads with
-							scoring rules and update your customer database in real time.
-						</Typography>
-
-						<Stack direction="row" spacing={2} sx={{ mt: 3 }}>
-							<Button
-								variant="outlined"
-								size="medium"
-								sx={{
-									color: "text.primary",
-									borderColor: "rgba(255,255,255,0.06)",
-								}}
-							>
-								Continue configuring
-							</Button>
-
-							<Button
-								onClick={handleLaunch}
-								variant="contained"
-								startIcon={<LaunchIcon />}
-								size="medium"
-								sx={{
-									background: "linear-gradient(90deg,#7c4dff,#5c2ef0)",
-									px: 3,
-									textTransform: "none",
-								}}
-							>
-								Launch Inbound Lead Qualifier
-							</Button>
-						</Stack>
-					</Paper>
-
-					{/* Right preview */}
-					<Paper
-						elevation={0}
-						sx={{
-							borderRadius: 2.5,
-							p: 3,
-							bgcolor: "background.paper",
-							minHeight: 460,
-							display: "flex",
-							flexDirection: "column",
-						}}
+			<div className="flex flex-wrap">
+				{/* Left card */}
+				<div className="flex flex-col items-center w-1/2 px-6">
+					<Avatar
+						className="new-user-circle !text-[36px] !font-semibold !w-[122px] !h-[122px] !bg-[var(--warning-300)]"
+						alt="LQ"
 					>
-						<Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-							Preview your qualifier
-						</Typography>
+						IL
+					</Avatar>
+					<h2 className="text-[24px] leading-[30px] font-semibold mt-5">
+						Linkedin Qualifier
+						<button className="icon-btn">
+							<img src="/images/icons/edit-icon-2.svg" alt="" />
+						</button>
+					</h2>
+					<h3 className="text-[20px] leading-[26px] mt-4">Linkedin Qualifier</h3>
+					<span className="text-gray-600 dark:text-gray-300 text-[16px] leading-[24px] mt-4">
+						With Inbound Lead Qualifier, your agent will automatically qualify inbound leads with scoring
+						rules and update your customer database in real time.
+					</span>
+					<button className="site-btn border-btn gray md mt-5">Continue configuring</button>
+					<button className="site-btn md mt-4" onClick={handleLaunch}>
+						Launch Linkedin Qualifier
+					</button>
+				</div>
 
-						<Typography variant="caption" color="text.secondary" sx={{ mt: 1 }}>
-							Customer
-						</Typography>
+				{/* Right preview */}
+				<div className="flex flex-col w-1/2 border border-gray-200 dark:border-gray-600 p-6 rounded-[12px]">
+					<Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+						Preview your qualifier
+					</Typography>
 
-						<Box sx={{ mt: 1, mb: 1 }}>
-							<Box
-								sx={{
-									p: 2,
-									borderRadius: 1.5,
-									bgcolor: "rgba(255,255,255,0.03)",
-									color: "text.primary",
-									maxWidth: 520,
-								}}
-							>
-								<Typography variant="body2">
-									Hi there! I found your company on LinkedIn and wanted to learn more about your
-									services.
-								</Typography>
-							</Box>
-						</Box>
+					<Typography variant="caption" sx={{ mt: 1 }}>
+						Customer
+					</Typography>
 
-						<MessageBubble from="agent">
+					<Box sx={{ mt: 1, mb: 1 }}>
+						<div className="text-gray-900 dark:text-white text-[16px] leading-[24px] border border-gray-200 dark:border-gray-500 px-4 py-3 rounded-[8px] text-left whitespace-pre-wrap wrap-break-word">
+							<Typography variant="body2">
+								Hi there! I found your company on LinkedIn and wanted to learn more about your services.
+							</Typography>
+						</div>
+					</Box>
+
+					<MessageBubble from="agent">
+						<span className="dark:text-white">
 							Hi! 👋 Great to meet you — I can help with that.{"\n"}Can I ask a few quick questions to
 							better understand your needs?
-						</MessageBubble>
+						</span>
+					</MessageBubble>
 
-						<Box sx={{ flex: 1 }} />
+					<Box sx={{ flex: 1 }} />
 
-						<Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>
-							<TextField
-								placeholder="Send a message"
-								variant="filled"
-								size="small"
-								fullWidth
-								InputProps={{
-									disableUnderline: true,
-									sx: {
-										bgcolor: "rgba(255,255,255,0.02)",
-										borderRadius: 1.5,
-										"& .MuiFilledInput-input": { py: "10px" },
-									},
-								}}
-								inputProps={{ "aria-label": "Send a message" }}
-							/>
-							<IconButton
-								color="primary"
-								sx={{
-									bgcolor: "primary.main",
-									"&:hover": { bgcolor: "primary.dark" },
-									color: "white",
-									width: 44,
-									height: 44,
-								}}
-								aria-label="send"
-							>
-								<SendIcon />
-							</IconButton>
-						</Box>
-					</Paper>
-				</Box>
-			</Container>
+					<div className="w-full relative">
+						<TextField
+							placeholder="Send a message"
+							// variant="filled"
+							// size="small"
+							// fullWidth
+							// InputProps={{
+							// 	disableUnderline: true,
+							// 	sx: {
+							// 		bgcolor: "rgba(255,255,255,0.02)",
+							// 		borderRadius: 1.5,
+							// 		"& .MuiFilledInput-input": { py: "10px" },
+							// 	},
+							// }}
+							inputProps={{ "aria-label": "Send a message" }}
+							fullWidth
+							multiline
+							minRows={2}
+							size="small"
+							variant="outlined"
+							className="[&>.MuiInputBase-root]:!pb-13.5"
+						/>
+						<button
+							// color="primary"
+							// sx={{
+							// 	bgcolor: "primary.main",
+							// 	"&:hover": { bgcolor: "primary.dark" },
+							// 	color: "white",
+							// 	width: 44,
+							// 	height: 44,
+							// }}
+							// aria-label="send"
+							className="site-btn sm absolute bottom-2 right-2"
+						>
+							Send
+						</button>
+					</div>
+				</div>
+			</div>
+			{/* </Container> */}
 
 			<AgentCreatedModal1 open={isModalOpen} onClose={() => setModalOpen(false)} />
-		</ThemeProvider>
+			{/* </ThemeProvider> */}
+		</div>
 	);
 }
