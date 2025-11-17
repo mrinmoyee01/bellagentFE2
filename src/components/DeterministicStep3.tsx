@@ -325,12 +325,12 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 						) : (
 							<>
 								<div className="flex flex-col gap-6 w-full">
-									<span className="step-success">
+									{/* <span className="step-success">
 										Qualifiers configured successfully. Continue to the next setup step.
-									</span>
+									</span> */}
 
 									<button className="site-btn border-btn gray v2" onClick={onNextStep}>
-										Continue to Step 2 - Qualifiers
+										Continue to Step 4 - Review
 									</button>
 								</div>
 							</>
