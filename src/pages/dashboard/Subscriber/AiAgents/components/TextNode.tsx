@@ -190,7 +190,7 @@ const TextNode = ({ id, data, className }: any) => {
 			{showNote && (
 				<div className="node-note" onClick={(e) => e.stopPropagation()}>
 					<span className="arrow">&nbsp;</span>
-					<h3>We recommend starting here</h3>
+					{/* <h3>We recommend starting here</h3> */}
 					<p>
 						Use <strong>Configure</strong> to customize this node. Update each one as you go, then review
 						and launch when ready.

@@ -341,6 +341,15 @@ const AddAiAgentWorkFlow5Page = () => {
 		}
 	}, [docStatus]);
 
+	useEffect(() => {
+		const flag = sessionStorage.getItem("resetSuccessMessage");
+
+		if (flag === "true") {
+			setShowSuccess(false); // success message hide
+			sessionStorage.removeItem("resetSuccessMessage"); // clear flag
+		}
+	}, []);
+
 	const getInitials = (name?: string): string => {
 		if (!name || typeof name !== "string") return "M";
 		const parts = name.trim().split(" ").filter(Boolean);
@@ -375,14 +384,14 @@ const AddAiAgentWorkFlow5Page = () => {
 								<div className="flex flex-wrap">
 									<div className="w-full lg:w-[49%] lg:pr-8">
 										<div className="welcome-modal-left">
-											<h2>Welcome to Your Automation Canvas</h2>
+											<h2>Welcome to your automation workspace</h2>
 											<p>This is where you’ll configure your AI agent’s workflow.</p>
 											<p>Here’s how to get started:</p>
 											<ul className="list-disc pl-5">
 												<li>Click on any node to configure it.</li>
 												<li>Adjust settings as needed.</li>
 												<li>Preview your agent before going live.</li>
-												<li>Click “Canvas Guide” for a quick refresher.</li>
+												<li>Click Tour Guide” for a quick refresher.</li>
 											</ul>
 										</div>
 									</div>
@@ -402,7 +411,7 @@ const AddAiAgentWorkFlow5Page = () => {
 														style={{ cursor: "default" }}
 													>
 														<img src="/images/icons/help-circle.svg" alt="" />
-														Canvas Guide
+														Tour Guide
 													</button>
 												</div>
 												<div className="instruct-box-row">
@@ -574,7 +583,7 @@ const AddAiAgentWorkFlow5Page = () => {
 							className="site-btn border-btn gray v2"
 						>
 							<img src="/images/icons/help-circle.svg" alt="" />
-							Canvas Guide
+							Tour Guide
 						</button>
 						<AutoCloseModal
 							open={!!channelError}
