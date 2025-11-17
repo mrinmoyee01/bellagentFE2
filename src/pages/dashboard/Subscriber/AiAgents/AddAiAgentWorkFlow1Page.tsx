@@ -135,7 +135,7 @@ const AddAiAgentWorkFlow1Page = () => {
 			id: "1",
 			type: "text",
 			data: {
-				label: "Instruct Ai agent",
+				label: "Instruct AI agent",
 				subLabel: "Define how your agent responds.",
 				status: NODE_STATUS.PENDING,
 			},
