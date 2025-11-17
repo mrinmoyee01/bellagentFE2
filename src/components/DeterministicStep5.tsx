@@ -12,7 +12,7 @@ const initialBot: Message[] = [
 		id: "f0",
 		from: "assistant",
 		text:
-			"Final step — let’s **Finalize** the flow.\n" +
+			"Final step — let’s Finalize the flow.\n" +
 			"Confirm any last rules, exceptions, or handoff criteria. When you’re done, say “done”.",
 		time: "Now",
 	},
