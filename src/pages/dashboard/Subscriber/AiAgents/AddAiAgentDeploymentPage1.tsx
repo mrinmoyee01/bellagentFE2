@@ -81,7 +81,7 @@ export default function AddAiAgentDeploymentPage1() {
 			await publishAiAgent(id).unwrap();
 			// after publish:
 			// you can route based on selectedChannel or simply open modal
-			// for Linkedin Qualifier we open AgentCreatedModal1
+			// for Inbound Lead Qualifier we open AgentCreatedModal1
 			setModalOpen(true);
 		} catch (e) {
 			console.error("publish failed", e);
@@ -132,19 +132,19 @@ export default function AddAiAgentDeploymentPage1() {
 						IL
 					</Avatar>
 					<h2 className="text-[24px] leading-[30px] font-semibold mt-5">
-						Linkedin Qualifier
+						Inbound Lead Qualifier
 						<button className="icon-btn">
 							<img src="/images/icons/edit-icon-2.svg" alt="" />
 						</button>
 					</h2>
-					<h3 className="text-[20px] leading-[26px] mt-4">Linkedin Qualifier</h3>
+					<h3 className="text-[20px] leading-[26px] mt-4">Inbound Lead Qualifier</h3>
 					<span className="text-gray-600 dark:text-gray-300 text-[16px] leading-[24px] mt-4">
 						With Inbound Lead Qualifier, your agent will automatically qualify inbound leads with scoring
 						rules and update your customer database in real time.
 					</span>
 					<button className="site-btn border-btn gray md mt-5">Continue configuring</button>
 					<button className="site-btn md mt-4" onClick={handleLaunch}>
-						Launch Linkedin Qualifier
+						Launch Inbound Lead Qualifier
 					</button>
 				</div>
 
