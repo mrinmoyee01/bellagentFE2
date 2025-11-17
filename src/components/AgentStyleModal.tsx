@@ -55,7 +55,7 @@ const AgentStyleModal: React.FC<AgentResponseStyleModalProps> = ({
 							Get Started
 						</button>
 					</div>
-					<h3 className="w-full my-8 text-center">Or choose your specific style</h3>
+					{/* <h3 className="w-full my-8 text-center">Or choose your specific style</h3>
 					<div className="flex flex-wrap -mx-2.5">
 						<div className="flex flex-col p-2.5 w-full sm:w-1/2 md:w-full lg:w-1/2">
 							<div className="n-border-box min-h-full">
@@ -90,7 +90,7 @@ const AgentStyleModal: React.FC<AgentResponseStyleModalProps> = ({
 								</div>
 							</div>
 						</div>
-					</div>
+					</div> */}
 					<div className="flex flex-wrap w-full justify-end mt-8">
 						<button type="button" className="site-btn border-btn gray v2" onClick={onClose}>
 							Cancel
