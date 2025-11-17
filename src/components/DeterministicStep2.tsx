@@ -17,7 +17,7 @@ const initialBot: Message[] = [
 		id: "q0",
 		from: "assistant",
 		text:
-			"Great — now let’s define your **lead qualifiers**.\n" +
+			"Great — now let’s define your lead qualifiers.\n" +
 			"Which criteria should the agent verify before marking a lead as qualified?\n\n" +
 			"Examples:\n• Budget range\n• Decision-maker role\n• Company size / region\n• Timeline / urgency\n\n" +
 			"Tell me one to start.",
