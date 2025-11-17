@@ -169,11 +169,11 @@ export default function AddAiAgentDeploymentPage1() {
 								}}
 								alt="LQ"
 							>
-								LQ
+								IL
 							</Avatar>
 							<Box>
 								<Typography variant="h6" sx={{ fontWeight: 700 }}>
-									Linkedin Qualifier
+									Inbound Lead Qualifier
 								</Typography>
 								<Typography variant="body2" color="text.secondary">
 									Inbound Lead Qualifier
@@ -209,7 +209,7 @@ export default function AddAiAgentDeploymentPage1() {
 									textTransform: "none",
 								}}
 							>
-								Launch Linkedin Qualifier
+								Launch Inbound Lead Qualifier
 							</Button>
 						</Stack>
 					</Paper>
