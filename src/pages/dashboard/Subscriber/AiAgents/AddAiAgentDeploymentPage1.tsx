@@ -1,21 +1,5 @@
 import React, { useState } from "react";
-import {
-	ThemeProvider,
-	createTheme,
-	CssBaseline,
-	Container,
-	Box,
-	Avatar,
-	Typography,
-	Button,
-	Paper,
-	Stack,
-	IconButton,
-	TextField,
-} from "@mui/material";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import LaunchIcon from "@mui/icons-material/Launch";
-import SendIcon from "@mui/icons-material/Send";
+import { ThemeProvider, createTheme, CssBaseline, Container, Box, Avatar, Typography, TextField } from "@mui/material";
 import { useParams } from "react-router-dom";
 
 import AgentCreatedModal1 from "@/components/AgentCreatedModal1";
@@ -34,29 +18,6 @@ const theme = createTheme({
 		fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
 	},
 });
-
-const StepPill: React.FC<{ label: string; done?: boolean; active?: boolean }> = ({ label, done, active }) => (
-	<Box
-		sx={{
-			display: "inline-flex",
-			alignItems: "center",
-			gap: 1,
-			px: 1.25,
-			py: 0.5,
-			bgcolor: done ? "rgba(124,77,255,0.06)" : "transparent",
-			borderRadius: 2,
-			color: done ? "primary.main" : "text.secondary",
-			mr: 1.25,
-			fontSize: 13,
-			border: active ? "1px solid rgba(124,77,255,0.24)" : "none",
-		}}
-	>
-		{done && <CheckCircleIcon fontSize="small" sx={{ color: "success.light" }} />}
-		<Typography component="span" sx={{ fontWeight: done ? 700 : 600 }}>
-			{label}
-		</Typography>
-	</Box>
-);
 
 const MessageBubble: React.FC<{ from: "agent" | "customer"; children: React.ReactNode }> = ({ from, children }) => {
 	const isAgent = from === "agent";
