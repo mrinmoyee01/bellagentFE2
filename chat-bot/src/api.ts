@@ -134,7 +134,7 @@ export type DataFeedResponse = ApiEnvelope<{
 }>;
 
 export async function postDataFeed(payload: DataFeedPayload): Promise<DataFeedResponse> {
-	const r = await fetch(apiUrl(`/api/integration-app/data-feed-chatbot`), {
+	const r = await fetch(apiUrl(`/integration-app/data-feed-chatbot`), {
 		method: "POST",
 		headers: {
 			"Content-Type": "application/json",
