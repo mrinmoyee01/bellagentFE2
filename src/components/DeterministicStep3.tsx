@@ -17,6 +17,8 @@ import {
 	IconButton,
 	Paper,
 	TextField,
+	DialogTitle,
+	Avatar,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import SendIcon from "@mui/icons-material/Send";
@@ -179,24 +181,27 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 	};
 
 	return (
-		<Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-			<DialogContent sx={{ p: 0 }}>
-				{/* Header */}
-				<Box sx={{ px: 3, py: 2, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-					<Stack direction="row" spacing={1} alignItems="center">
-						<PanToolAltOutlinedIcon fontSize="small" />
-						<Typography variant="subtitle1" fontWeight={600}>
-							Questions
-						</Typography>
-					</Stack>
-					<IconButton onClick={onClose}>
-						<CloseIcon />
-					</IconButton>
-				</Box>
-				<Divider />
+		<Dialog
+			open={open}
+			onClose={onClose}
+			// fullWidth
+			// maxWidth="md"
+			PaperProps={{
+				sx: {
+					width: "100%",
+					maxWidth: "1000px",
+					borderRadius: "10px",
+				},
+			}}
+		>
+			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
+				Set the lead for Determinist Conversations <span className="step-text">Steps 2/6</span>
+			</DialogTitle>
 
+			<DialogContent>
+				<span>Follow the steps below to configure your agent</span>
 				{/* Stepper */}
-				<Box sx={{ px: 3, py: 2 }}>
+				{/* <Box sx={{ px: 3, py: 2 }}>
 					<Stepper activeStep={2} alternativeLabel>
 						{["Understand", "Qualifiers", "Questions", "Output", "Finalize"].map((label) => (
 							<Step key={label}>
@@ -204,115 +209,168 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 							</Step>
 						))}
 					</Stepper>
-				</Box>
-				<Divider />
-
-				<Box sx={{ p: 3 }}>
-					{/* Upload first (like initialization page). Skip allowed */}
-					{showUpload && (
-						<Card elevation={0} sx={{ mb: 3, border: "1px solid", borderColor: "divider" }}>
-							<CardContent>
-								<Stack direction="row" justifyContent="space-between" alignItems="center" mb={1}>
-									<Typography fontWeight={600}>Upload a file (optional)</Typography>
-									<Button size="small" variant="text" onClick={() => setShowUpload(false)}>
-										Skip
-									</Button>
-								</Stack>
-								<Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-									Supported: {supportedFileTypes.join(", ")} • Max 5MB
-								</Typography>
-
-								<Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems="center">
-									<Button
-										variant="outlined"
-										component="label"
-										disabled={uploading}
-										sx={{ textTransform: "none" }}
-									>
-										{uploading ? "Uploading…" : "Choose file"}
-										<input
-											type="file"
-											hidden
-											onChange={(e) => onPickFile(e.target.files?.[0] ?? null)}
-											accept={supportedFileTypes.join(",")}
-										/>
-									</Button>
-
-									{fileName && (
-										<Typography variant="body2" sx={{ opacity: 0.8 }}>
-											{fileName} {fileUrl ? "— uploaded" : ""}
-										</Typography>
+				</Box> */}
+				<div className="agentCreate-steps mt-4 !mb-0">
+					{["1. Understand", "2. Qualifiers", "3. Questions", "4. Review", "5. Finalize"].map(
+						(step, index) => (
+							<div key={index} className="step-btnset">
+								<span className={`step-btn ${index === 2 ? "active" : ""}`}>
+									{index < 2 && (
+										<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
 									)}
-								</Stack>
-
-								{uploading && <LinearProgress sx={{ mt: 2 }} />}
-							</CardContent>
-						</Card>
+									{step}
+								</span>
+								{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
+							</div>
+						)
 					)}
+				</div>
 
-					{/* Chat area */}
-					<Paper variant="outlined" sx={{ p: 2, mb: 2, maxHeight: 400, overflow: "auto" }}>
-						<Stack spacing={1.5}>
-							{messages.map((m) => (
-								<Stack
-									key={m.id}
-									direction="row"
-									justifyContent={m.from === "assistant" ? "flex-start" : "flex-end"}
-								>
-									<Box
-										sx={{
-											whiteSpace: "pre-wrap",
-											bgcolor: m.from === "assistant" ? "grey.100" : "primary.main",
-											color: m.from === "assistant" ? "text.primary" : "primary.contrastText",
-											px: 2,
-											py: 1,
-											borderRadius: 2,
-											maxWidth: "80%",
-										}}
-									>
-										{m.text}
-									</Box>
-								</Stack>
-							))}
-						</Stack>
-					</Paper>
+				<div className="n-border-box">
+					<div className="ai-chat-container">
+						{/* Upload first (like initialization page). Skip allowed */}
+						{showUpload && (
+							<div className="chat-list justify-end">
+								<div className="message-area">
+									<div className="message-box">
+										<div className="flex flex-col">
+											<h3 className="text-gray-900 dark:text-white text-sm leading-[20px] font-semibold">
+												Upload a file (optional)
+											</h3>
+											<span className="text-gray-600 dark:text-gray-200 text-sm leading-[20px] mt-1.5">
+												Supported:{" "}
+												<span className="text-gray-700 dark:text-gray-100 font-medium">
+													{supportedFileTypes.join(", ")} • Max 5MB
+												</span>
+											</span>
+											<div className="flex flex-wrap justify-between items-center mt-3">
+												<Button
+													variant="outlined"
+													component="label"
+													disabled={uploading}
+													size="small"
+													sx={{ textTransform: "none" }}
+												>
+													{uploading ? "Uploading…" : "Choose file"}
+													<input
+														type="file"
+														hidden
+														onChange={(e) => onPickFile(e.target.files?.[0] ?? null)}
+														accept={supportedFileTypes.join(",")}
+													/>
+												</Button>
+												<span
+													className="inline-flex text-xs text-[var(--brand-600)] font-semibold cursor-pointer px-3 py-1.5 rounded-[4px] transition-all duration-400 hover:bg-[var(--brand-500)]/10"
+													onClick={() => setShowUpload(false)}
+												>
+													SKIP
+												</span>
+											</div>
 
-					{!chatEnd ? (
-						<Stack direction="row" spacing={1} alignItems="center">
-							<TextField
-								fullWidth
-								placeholder="Type your question or reply…"
-								value={input}
-								onChange={(e) => setInput(e.target.value)}
-								onKeyDown={(e) => {
-									if (e.key === "Enter" && !e.shiftKey) {
-										e.preventDefault();
-										handleSend();
-									}
-								}}
-								disabled={sending}
-							/>
-							<Button
-								variant="contained"
-								startIcon={<SendIcon />}
-								onClick={handleSend}
-								disabled={sending}
+											{fileName && (
+												<span className="sm-txt">
+													{fileName} {fileUrl ? "— uploaded" : ""}
+												</span>
+											)}
+
+											{/* <span className="w-full text-gray-700 dark:text-gray-100 text-sm leading-[20px] font-medium">Tech design requirements.pdf</span>
+											<span className="w-full text-gray-600 dark:text-gray-200 text-sm leading-[20px] mt-1.5 flex flex-wrap items-center gap-2">
+												200 KB of 200 KB
+												<span className="inline-flex items-center gap-1 text-[var(--success-600)]">
+													<img src="/images/icons/check-circle.svg" alt="" className="h-4 w-auto"/>
+													Complete
+												</span>
+											</span> */}
+
+											{uploading && <LinearProgress className="!h-2 rounded-full mt-3" />}
+										</div>
+									</div>
+								</div>
+							</div>
+						)}
+
+						{/* Chat area */}
+						{messages.map((m) => (
+							<div
+								key={m.id}
+								className={`chat-list ${m.from === "user" ? "justify-end" : "justify-start pl-14"}`}
 							>
-								Send
-							</Button>
-						</Stack>
-					) : (
-						<>
-							<Divider sx={{ my: 2 }} />
-							<Stack direction="row" justifyContent="space-between" alignItems="center">
-								<Typography color="success.main">Looks good. You can save & continue.</Typography>
-								<Button variant="contained" startIcon={<SaveIcon />} onClick={onNextStep}>
-									Save & Next
-								</Button>
-							</Stack>
-						</>
-					)}
-				</Box>
+								{m.from === "assistant" && (
+									<Avatar
+										src="/images/bellagent-logo-icon2.svg"
+										sx={{ width: 40, height: 40 }}
+										className={`chat-avatar ${m.from === "assistant" ? "left-0" : ""}`}
+									>
+										{m.from === "assistant" ? "B" : "Y"}
+									</Avatar>
+								)}
+								<div className="message-area">
+									<div className="message-top">
+										<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
+											{m.from === "assistant" ? "Bellagent" : "You"}
+										</span>
+										<span className="time">{m.time}</span>
+									</div>
+									<div className={`message-box ${m.from === "assistant" ? "ai" : ""}`}>{m.text}</div>
+								</div>
+							</div>
+						))}
+
+						{!chatEnd ? (
+							<form className="w-full relative mt-8">
+								<TextField
+									placeholder="Type your question or reply…"
+									value={input}
+									onChange={(e) => setInput(e.target.value)}
+									onKeyDown={(e) => {
+										if (e.key === "Enter" && !e.shiftKey) {
+											e.preventDefault();
+											handleSend();
+										}
+									}}
+									disabled={sending}
+									fullWidth
+									multiline
+									minRows={3}
+									size="small"
+									variant="outlined"
+									className="[&>.MuiInputBase-root]:!pb-13.5"
+								/>
+								<button
+									// variant="contained"
+									// startIcon={<SendIcon />}
+									onClick={handleSend}
+									disabled={sending}
+									className="site-btn absolute bottom-2 right-2"
+								>
+									Send
+								</button>
+							</form>
+						) : (
+							<>
+								<div className="flex flex-col gap-6 w-full">
+									<span className="step-success">
+										Qualifiers configured successfully. Continue to the next setup step.
+									</span>
+
+									<button className="site-btn border-btn gray v2" onClick={onNextStep}>
+										Continue to Step 2 - Qualifiers
+									</button>
+								</div>
+							</>
+						)}
+					</div>
+				</div>
+
+				{/* Footer actions */}
+				<div className="flex flex-wrap justify-end gap-4 mt-4">
+					<button type="button" className="site-btn border-btn gray v2">
+						Save for later
+					</button>
+					<button disabled={!chatEnd} type="button" className="site-btn" onClick={onNextStep}>
+						Next step
+					</button>
+				</div>
 			</DialogContent>
 		</Dialog>
 	);

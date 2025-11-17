@@ -125,92 +125,119 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({ open, onClose, o
 	};
 
 	return (
-		<Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
-			<DialogTitle
-				sx={{ fontWeight: 600, display: "flex", alignItems: "center", justifyContent: "space-between" }}
-			>
-				Output
-				<IconButton onClick={onClose} size="small">
-					<CloseIcon />
-				</IconButton>
+		<Dialog
+			open={open}
+			onClose={onClose}
+			// fullWidth
+			// maxWidth="md"
+			PaperProps={{
+				sx: {
+					width: "100%",
+					maxWidth: "1000px",
+					borderRadius: "10px",
+				},
+			}}
+		>
+			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
+				Set the lead for Determinist Conversations <span className="step-text">Steps 2/6</span>
 			</DialogTitle>
 			<DialogContent>
-				<Stack spacing={2}>
-					{/* Chat area */}
-					<Paper variant="outlined" sx={{ p: 2 }}>
-						<Stack spacing={1.5}>
-							{messages.map((m) => (
-								<Stack key={m.id} direction="row" spacing={1.5} alignItems="flex-start">
-									{m.from === "assistant" && (
-										<Avatar sx={{ width: 32, height: 32, bgcolor: "#eef0ff", fontSize: 14 }}>
-											B
-										</Avatar>
+				<span>Follow the steps below to configure your agent</span>
+				<div className="agentCreate-steps mt-4 !mb-0">
+					{["1. Understand", "2. Qualifiers", "3. Questions", "4. Review", "5. Finalize"].map(
+						(step, index) => (
+							<div key={index} className="step-btnset">
+								<span className={`step-btn ${index === 3 ? "active" : ""}`}>
+									{index < 3 && (
+										<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
 									)}
-									<Box
-										sx={{
-											whiteSpace: "pre-wrap",
-											bgcolor: m.from === "assistant" ? "grey.100" : "primary.main",
-											color: m.from === "assistant" ? "text.primary" : "primary.contrastText",
-											px: 2,
-											py: 1,
-											borderRadius: 2,
-											maxWidth: "80%",
-										}}
-									>
-										{m.text}
-									</Box>
-								</Stack>
-							))}
-						</Stack>
-					</Paper>
+									{step}
+								</span>
+								{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
+							</div>
+						)
+					)}
+				</div>
 
-					{!chatEnd ? (
-						<Stack direction="row" spacing={1} alignItems="center">
-							<TextField
-								fullWidth
-								placeholder="Describe the output you want…"
-								value={input}
-								onChange={(e) => setInput(e.target.value)}
-								onKeyDown={(e) => {
-									if (e.key === "Enter" && !e.shiftKey) {
-										e.preventDefault();
-										handleSend();
-									}
-								}}
-								disabled={sending}
-							/>
-							<Button
-								variant="contained"
-								startIcon={<SendIcon />}
-								onClick={handleSend}
-								disabled={sending}
+				<div className="n-border-box">
+					<div className="ai-chat-container">
+						{messages.map((m) => (
+							<div
+								key={m.id}
+								className={`chat-list ${m.from === "user" ? "justify-end" : "justify-start pl-14"}`}
 							>
-								Send
-							</Button>
-						</Stack>
-					) : (
+								{m.from === "assistant" && (
+									<Avatar
+										src="/images/bellagent-logo-icon2.svg"
+										sx={{ width: 40, height: 40 }}
+										className={`chat-avatar ${m.from === "assistant" ? "left-0" : ""}`}
+									>
+										{m.from === "assistant" ? "B" : "Y"}
+									</Avatar>
+								)}
+								<div className="message-area">
+									<div className="message-top">
+										<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
+											{m.from === "assistant" ? "Bellagent" : "You"}
+										</span>
+										<span className="time">{m.time}</span>
+									</div>
+									<div className={`message-box ${m.from === "assistant" ? "ai" : ""}`}>{m.text}</div>
+								</div>
+							</div>
+						))}
+					</div>
+					{chatEnd && (
 						<>
-							<Divider />
-							<Stack direction="row" justifyContent="space-between" alignItems="center">
-								<Typography color="success.main">Looks good. You can save & continue.</Typography>
-								<Button variant="contained" startIcon={<SaveIcon />} onClick={onNext}>
-									Save & Next
-								</Button>
-							</Stack>
+							<div className="flex flex-col gap-6 w-full">
+								<span className="step-success">
+									Output configured successfully. Continue to the next setup step.
+								</span>
+								<button className="site-btn border-btn gray v2" onClick={onNext}>
+									Save and complete step
+								</button>
+							</div>
 						</>
 					)}
-				</Stack>
+				</div>
+
+				{!chatEnd ? (
+					<form className="w-full relative mt-8">
+						<TextField
+							placeholder="Describe the output you want…"
+							value={input}
+							onChange={(e) => setInput(e.target.value)}
+							onKeyDown={(e) => {
+								if (e.key === "Enter" && !e.shiftKey) {
+									e.preventDefault();
+									handleSend();
+								}
+							}}
+							disabled={sending}
+							fullWidth
+							multiline
+							minRows={3}
+							size="small"
+							variant="outlined"
+							className="[&>.MuiInputBase-root]:!pb-13.5"
+						/>
+						<button onClick={handleSend} disabled={sending} className="site-btn absolute bottom-2 right-2">
+							Send
+						</button>
+					</form>
+				) : (
+					<></>
+				)}
+				{/* Footer actions */}
+				<div className="flex flex-wrap justify-end gap-4 mt-4">
+					<button type="button" className="site-btn border-btn gray v2">
+						Save for later
+					</button>
+					<button disabled={!chatEnd} type="button" className="site-btn" onClick={onNext}>
+						Next step
+					</button>
+				</div>
 			</DialogContent>
-			<DialogActions sx={{ px: 3, py: 2 }}>
-				<Button variant="outlined" onClick={onSaveForLater} sx={{ borderRadius: 999, textTransform: "none" }}>
-					Save for later
-				</Button>
-				<Box>
-					<Button variant="text" onClick={onClose} sx={{ mr: 1, textTransform: "none" }}>
-						Cancel
-					</Button>
-				</Box>
-			</DialogActions>
 		</Dialog>
 	);
 };

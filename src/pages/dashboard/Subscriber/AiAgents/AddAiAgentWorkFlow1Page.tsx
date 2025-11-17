@@ -621,8 +621,14 @@ const AddAiAgentWorkFlow1Page = () => {
 							)
 						}
 					/>
-					{/* </div>
-					</div> */}
+
+					{showWelcomeModal && (
+						<WelcomeCanvasModal
+							open={showWelcomeModal}
+							onClose={() => setShowWelcomeModal(false)}
+							onPrimary={() => setShowWelcomeModal(false)}
+						/>
+					)}
 				</div>
 			)}
 
@@ -896,11 +902,11 @@ const AddAiAgentWorkFlow1Page = () => {
 					data={leadEvaluation.lead_data}
 				/>
 			)}
-			<WelcomeCanvasModal
+			{/* <WelcomeCanvasModal
 				open={showWelcomeModal}
 				onClose={() => setShowWelcomeModal(false)}
 				onPrimary={() => setShowWelcomeModal(false)}
-			/>
+			/> */}
 			<AgentStyleModal
 				open={dialogStates?.agentStyle}
 				onClose={() => setDialogStates((d) => ({ ...d, agentStyle: false }))}

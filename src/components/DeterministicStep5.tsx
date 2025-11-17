@@ -217,19 +217,19 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 		<Dialog
 			open={open}
 			onClose={onClose}
-			maxWidth="lg"
-			fullWidth
-			scroll="paper"
 			PaperProps={{
 				sx: {
-					borderRadius: 3,
-					overflow: "hidden",
-					bgcolor: "#f6f7fb",
+					width: "100%",
+					maxWidth: "1000px",
+					borderRadius: "10px",
 				},
 			}}
 		>
+			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
+				Set the lead for Determinist Conversations <span className="step-text">Steps 2/6</span>
+			</DialogTitle>
 			{/* HEADER */}
-			<DialogTitle
+			{/* <DialogTitle
 				sx={{
 					px: 3,
 					pt: 3,
@@ -246,8 +246,8 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 				>
 					<Box>
 						<Typography variant="h6" sx={{ fontWeight: 600 }}>
-							Set the lead for Determinist Conversations
-						</Typography>
+							Set the lead for Determinist Conversations 
+						</Typography> 
 						<Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
 							Follow the steps below to configure your agent
 						</Typography>
@@ -256,10 +256,10 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 					<Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
 						Steps 2/6
 					</Typography>
-				</Box>
+				</Box> */}
 
-				{/* STEPS ROW */}
-				<Stack direction="row" spacing={1.5} sx={{ mt: 2.5, overflowX: "auto", pb: 0.5 }}>
+			{/* STEPS ROW */}
+			{/* <Stack direction="row" spacing={1.5} sx={{ mt: 2.5, overflowX: "auto", pb: 0.5 }}>
 					{steps.map((step) => {
 						const isCurrent = step.state === "current";
 						const isDone = step.state === "done";
@@ -293,110 +293,99 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 						);
 					})}
 				</Stack>
-			</DialogTitle>
+			</DialogTitle> */}
 
 			{/* BODY */}
-			<DialogContent
-				dividers
-				sx={{
-					px: 3,
-					pt: 3,
-					pb: 6,
-					position: "relative",
-					bgcolor: "#f6f7fb",
-				}}
-			>
-				<Paper
-					elevation={0}
-					sx={{
-						p: 3,
-						bgcolor: theme.palette.background.paper,
-						borderRadius: 2.5,
-					}}
-				>
-					{/* Conversation list */}
-					{messages.map((m) => (
-						<ChatBubble
-							key={m.id}
-							author={m.from === "assistant" ? "Bellagent" : "You"}
-							variant={m.from === "assistant" ? "bot" : "user"}
-						>
-							<Typography variant="body2" whiteSpace="pre-wrap">
-								{m.text}
-							</Typography>
-						</ChatBubble>
-					))}
+			<DialogContent>
+				<span>Follow the steps below to configure your agent</span>
+				<div className="agentCreate-steps mt-4 !mb-0">
+					{["1. Understand", "2. Qualifiers", "3. Questions", "4. Review", "5. Finalize"].map(
+						(step, index) => (
+							<div key={index} className="step-btnset">
+								<span className={`step-btn ${index === 4 ? "active" : ""}`}>
+									{index < 4 && (
+										<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
+									)}
+									{step}
+								</span>
+								{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
+							</div>
+						)
+					)}
+				</div>
 
+				<div className="n-border-box">
+					<div className="ai-chat-container">
+						{/* Conversation list */}
+						{messages.map((m) => (
+							<div
+								key={m.id}
+								className={`chat-list ${m.from === "user" ? "justify-end" : "justify-start pl-14"}`}
+							>
+								{m.from === "assistant" && (
+									<Avatar
+										src="/images/bellagent-logo-icon2.svg"
+										sx={{ width: 40, height: 40 }}
+										className={`chat-avatar ${m.from === "assistant" ? "left-0" : ""}`}
+									>
+										{m.from === "assistant" ? "B" : "Y"}
+									</Avatar>
+								)}
+								<div className="message-area">
+									<div className="message-top">
+										<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
+											{m.from === "assistant" ? "Bellagent" : "You"}
+										</span>
+										<span className="time">{m.time}</span>
+									</div>
+									<div className={`message-box ${m.from === "assistant" ? "ai" : ""}`}>{m.text}</div>
+								</div>
+							</div>
+						))}
+					</div>
 					{chatEnd && (
 						<>
-							<Divider sx={{ my: 3 }} />
-							<Stack alignItems="center" spacing={1}>
-								<CheckCircleOutlineIcon color="success" />
-								<Typography variant="body2">Setup complete! You can save & continue.</Typography>
-								<Button
-									variant="contained"
-									startIcon={<SaveIcon />}
-									onClick={handleNext}
-									sx={{ textTransform: "none" }}
-								>
-									Save & Next
-								</Button>
-							</Stack>
+							<div className="flex flex-col gap-6 w-full">
+								<span className="step-success">Setup complete!</span>
+								<button className="site-btn border-btn gray v2" onClick={handleNext}>
+									Save and complete step
+								</button>
+							</div>
 						</>
 					)}
-				</Paper>
-
+				</div>
 				{/* INPUT */}
 				{!chatEnd && (
-					<Stack direction="row" spacing={1} sx={{ mt: 2 }}>
+					<form className="w-full relative mt-8">
 						<TextField
-							fullWidth
 							placeholder="Type your finalization instruction..."
 							value={input}
 							onChange={(e) => setInput(e.target.value)}
 							onKeyDown={handleKeyDown}
 							disabled={sending}
+							fullWidth
+							multiline
+							minRows={3}
 							size="small"
+							variant="outlined"
+							className="[&>.MuiInputBase-root]:!pb-13.5"
 						/>
-						<IconButton
-							color="primary"
-							onClick={handleSend}
-							disabled={sending || !input.trim()}
-							aria-label="Send"
-						>
-							<SendIcon />
-						</IconButton>
-					</Stack>
+						<button onClick={handleSend} disabled={sending} className="site-btn absolute bottom-2 right-2">
+							Send
+						</button>
+					</form>
 				)}
+
+				{/* Footer actions */}
+				<div className="flex flex-wrap justify-end gap-4 mt-4">
+					<button type="button" className="site-btn border-btn gray v2" onClick={handleSaveLater}>
+						Save for later
+					</button>
+					<button disabled={!chatEnd} type="button" className="site-btn" onClick={handleNext}>
+						Next step
+					</button>
+				</div>
 			</DialogContent>
-
-			{/* FOOTER */}
-			<DialogActions
-				sx={{
-					px: 3,
-					py: 2,
-					borderTop: `1px solid ${theme.palette.divider}`,
-					bgcolor: theme.palette.background.paper,
-				}}
-			>
-				<Button onClick={handleSaveLater} sx={{ textTransform: "none", mr: "auto" }}>
-					Save for later
-				</Button>
-
-				<Button
-					variant="contained"
-					onClick={handleNext}
-					disabled={!chatEnd}
-					sx={{
-						textTransform: "none",
-						borderRadius: 999,
-						bgcolor: "#6b4bff",
-						"&:hover": { bgcolor: "#5b3dd9" },
-					}}
-				>
-					Next step
-				</Button>
-			</DialogActions>
 		</Dialog>
 	);
 };

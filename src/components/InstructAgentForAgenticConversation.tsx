@@ -182,7 +182,7 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 						// 	pr: 1,
 						// 	mb: 2,
 						// }}
-						className="flex flex-col w-full gap-6"
+						className="ai-chat-container"
 						id="chat-scroll"
 					>
 						{/* <Stack spacing={2}> */}
@@ -197,38 +197,35 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 									// 	alignItems: "flex-start",
 									// 	flexDirection: isAssistant ? "row" : "row-reverse",
 									// }}
-									className={`flex w-full relative min-h-10 ${isAssistant ? "justify-start pl-14" : "justify-end"}`}
+									className={`chat-list ${isAssistant ? "justify-start pl-14" : "justify-end"}`}
 								>
 									{/* Avatar */}
 									{isAssistant && (
 										<Avatar
 											src="/images/bellagent-logo-icon2.svg"
 											sx={{ width: 40, height: 40 }}
-											className={`!absolute top-0 !object-contain !object-center border border-gray-300 ${isAssistant ? "left-0" : ""}`}
+											className={`chat-avatar ${isAssistant ? "left-0" : ""}`}
 										>
 											{isAssistant ? "B" : "Y"}
 										</Avatar>
 									)}
 
-									<div className="inline-flex flex-col gap-2 w-[622px] max-w-full">
-										<div className="flex flex-wrap items-center justify-between gap-3">
+									<div className="message-area">
+										<div className="message-top">
 											<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
 												{isAssistant ? "Bellagent" : "You"}
 											</span>
-											<span className="text-gray-600 dark:text-gray-300 text-[12px] leading-[16px]">
-												{msg.time}
-											</span>
+											<span className="time">{msg.time}</span>
 										</div>
-										<div
-											className={`text-gray-900 dark:text-white text-[16px] leading-[24px]  border border-gray-200 px-4 py-3 rounded-[8px] text-left ${isAssistant ? "bg-[var(--brand-100)] whitespace-pre-wrap wrap-break-word" : ""}`}
-										>
-											{msg.text}
-										</div>
+										<div className={`message-box ${isAssistant ? "ai" : ""}`}>{msg.text}</div>
 									</div>
 								</div>
 							);
 						})}
-						{/* </Stack> */}
+
+						{/* <span className="step-success">Qualifiers configured successfully. Continue to the next setup step.</span>
+
+						<button className="site-btn border-btn gray v2">Continue to Step 3 - Questions</button> */}
 					</div>
 
 					{/* Input area */}
@@ -240,7 +237,6 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 						}}
 						className="w-full relative mt-8"
 					>
-						{/* <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems="center"> */}
 						<TextField
 							placeholder="Send a message"
 							value={input}
@@ -264,7 +260,6 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 						>
 							Send
 						</button>
-						{/* </Stack> */}
 					</form>
 				</div>
 

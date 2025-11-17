@@ -147,7 +147,7 @@ export default function LeadSetupModal({
 
 				<div className="n-border-box">
 					{/* messages */}
-					<div className="flex flex-col w-full gap-6">
+					<div className="ai-chat-container">
 						{messages.map((msg) => {
 							const isAssistant = msg.from === "assistant";
 							return (
@@ -158,35 +158,31 @@ export default function LeadSetupModal({
 									// 	gap: 1.5,
 									// 	flexDirection: isAssistant ? "row" : "row-reverse",
 									// }}
-									className={`flex w-full relative min-h-10 ${isAssistant ? "justify-start pl-14" : "justify-end"}`}
+									className={`chat-list ${isAssistant ? "justify-start pl-14" : "justify-end"}`}
 								>
 									{isAssistant && (
 										<Avatar
 											src="/images/bellagent-logo-icon2.svg"
 											sx={{ width: 40, height: 40 }}
-											className={`!absolute top-0 !object-contain !object-center border border-gray-300 ${isAssistant ? "left-0" : ""}`}
+											className={`chat-avatar ${isAssistant ? "left-0" : ""}`}
 										>
 											{isAssistant ? "B" : "Y"}
 										</Avatar>
 									)}
-									<div className="inline-flex flex-col gap-2 w-[622px] max-w-full">
-										<div className="flex flex-wrap items-center justify-between gap-3">
-											<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
-												{isAssistant ? "Bellagent" : "You"}
-											</span>
-											<span className="text-gray-600 dark:text-gray-300 text-[12px] leading-[16px]">
-												{msg.time}
-											</span>
+									<div className="message-area">
+										<div className="message-top">
+											<span className="nm">{isAssistant ? "Bellagent" : "You"}</span>
+											<span className="time">{msg.time}</span>
 										</div>
-										<div
-											className={`text-gray-900 dark:text-white text-[16px] leading-[24px]  border border-gray-200 px-4 py-3 rounded-[8px] text-left ${isAssistant ? "bg-[var(--brand-100)] whitespace-pre-wrap wrap-break-word" : ""}`}
-										>
-											{msg.text}
-										</div>
+										<div className={`message-box ${isAssistant ? "ai" : ""}`}>{msg.text}</div>
 									</div>
 								</div>
 							);
 						})}
+
+						{/* <span className="step-success">Qualifiers configured successfully. Continue to the next setup step.</span>
+
+						<button className="site-btn border-btn gray v2">Continue to Step 3 - Questions</button> */}
 					</div>
 
 					{/* input */}
@@ -203,6 +199,8 @@ export default function LeadSetupModal({
 							value={input}
 							onChange={(e) => setInput(e.target.value)}
 							fullWidth
+							multiline
+							minRows={3}
 							size="small"
 							className="[&>.MuiInputBase-root]:!pb-13.5"
 						/>

@@ -1225,6 +1225,12 @@ button {
 		@apply inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin;
 	}
 }
+.site-btn.upload {
+	@apply relative overflow-hidden;
+	input {
+		@apply opacity-0 absolute bottom-0 right-0 w-[400%] h-[400%] cursor-pointer;
+	}
+}
 .site-btn.lg {
 	@apply min-h-[62px] text-[20px] leading-[24px];
 }
@@ -1292,6 +1298,10 @@ button {
 			@apply h-5 md:h-5 lg:h-6 w-auto;
 		}
 	}
+}
+
+.MuiDialogContent-root .agentCreate-steps {
+	@apply md:sticky top-0 z-1 bg-white dark:bg-gray-800;
 }
 
 .agent-create-header {
@@ -1538,4 +1548,34 @@ label.upload-box {
 .pre-content h5,
 .pre-content h6 {
 	@apply font-bold;
+}
+.ai-chat-container {
+	@apply flex flex-col w-full gap-6;
+	.chat-list {
+		@apply flex w-full relative min-h-10;
+		.chat-avatar {
+			@apply !absolute top-0 !object-contain !object-center border border-gray-300;
+		}
+		.message-area {
+			@apply inline-flex flex-col gap-2 w-[622px] max-w-full;
+			.message-top {
+				@apply flex flex-wrap items-center justify-between gap-3;
+				.nm {
+					@apply text-gray-700 dark:text-gray-200 text-sm leading-[16px];
+				}
+				.time {
+					@apply text-gray-600 dark:text-gray-300 text-[12px] leading-[16px];
+				}
+			}
+			.message-box {
+				@apply text-gray-900 dark:text-white text-[16px] leading-[24px] border border-gray-200 dark:border-gray-500 px-4 py-3 rounded-[8px] text-left whitespace-pre-wrap wrap-break-word;
+				&.ai {
+					@apply bg-[var(--brand-100)] dark:bg-[var(--brand-700)]/14;
+				}
+			}
+		}
+	}
+}
+.step-success {
+	@apply w-full text-center text-gray-900 dark:text-gray-100 text-[16px] leading-[22px] italic mt-10 mb-4;
 }
