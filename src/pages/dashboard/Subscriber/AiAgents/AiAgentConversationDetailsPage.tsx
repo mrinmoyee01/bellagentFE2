@@ -139,7 +139,12 @@ const AiAgentConversationDetailsPage: React.FC = () => {
 							</span>
 						</div>
 
-						<div className="flex flex-col h-full overflow-auto flex-1" ref={containerRef}>
+						{/* <div className="flex flex-col h-full overflow-auto flex-1" ref={containerRef}> */}
+						<div
+							ref={containerRef}
+							className="overflow-auto"
+							style={{ height: "calc(100vh - 250px)" }} // <-- works always
+						>
 							{allMessages.length === 0 && <span>No messages yet.</span>}
 
 							{allMessages.map((msg) => {
