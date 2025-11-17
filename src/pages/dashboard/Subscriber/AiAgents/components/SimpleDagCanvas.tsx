@@ -135,7 +135,7 @@ export const SimpleDagCanvas: React.FC<SimpleDagCanvasProps> = ({ nodes, edges, 
 						ref={setNodeRef(n.id)}
 						onClick={() => onNodeClick?.(n)}
 						// style={{ position: "relative" }}
-						className="relative flex-1"
+						className="relative flex-1 node-c"
 					>
 						{renderNode(n)}
 					</div>
