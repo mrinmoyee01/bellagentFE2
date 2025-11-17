@@ -20,9 +20,9 @@ const initialBot: Message[] = [
 		from: "assistant",
 		text: `For every lead, your AI agent will:
 		
-		• Capture a clear summary (who they are, what they need, and how qualified they are)
-		• Share the next step or meeting link automatically
-		• Update your CRM based on your configured rules`,
+• Capture a clear summary (who they are, what they need, and how qualified they are)
+• Share the next step or meeting link automatically
+• Update your CRM based on your configured rules`,
 	},
 ];
 

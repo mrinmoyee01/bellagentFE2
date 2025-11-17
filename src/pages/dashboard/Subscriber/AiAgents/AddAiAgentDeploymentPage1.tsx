@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { ThemeProvider, createTheme, CssBaseline, Container, Box, Avatar, Typography, TextField } from "@mui/material";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 import AgentCreatedModal1 from "@/components/AgentCreatedModal1";
 import { useGetAiAgentQuery, usePublishAiAgentMutation } from "@/store/api/aiAgentApi";
@@ -56,6 +56,7 @@ export default function AddAiAgentDeploymentPage1() {
 	const { data: agentInfo, isLoading } = useGetAiAgentQuery(id!, { skip: !id });
 	const [publishAiAgent, { isLoading: isPublishing }] = usePublishAiAgentMutation();
 	const [isModalOpen, setModalOpen] = useState(false);
+	const navigate = useNavigate();
 
 	if (isLoading || isPublishing) {
 		return (
@@ -142,7 +143,9 @@ export default function AddAiAgentDeploymentPage1() {
 						With Inbound Lead Qualifier, your agent will automatically qualify inbound leads with scoring
 						rules and update your customer database in real time.
 					</span>
-					<button className="site-btn border-btn gray md mt-5">Continue configuring</button>
+					<button onClick={() => navigate(-1)} className="site-btn border-btn gray md mt-5">
+						Continue configuring
+					</button>
 					<button className="site-btn md mt-4" onClick={handleLaunch}>
 						Launch Inbound Lead Qualifier
 					</button>
