@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Avatar, Dialog, DialogTitle, DialogContent, TextField } from "@mui/material";
 import { toast } from "react-toastify";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 import { useUnderstandFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
 
@@ -17,7 +19,11 @@ const mockMessages: Message[] = [
 	{
 		id: "m1",
 		from: "assistant",
-		text: "Welcome! Let's start by defining your agent's focus.\nTo build clear and compliant workflows, I'll need to understand your industry and the type of customers your agent will engage with.\n\nWhat industry do you primarily operate in?",
+		text: `Welcome! Let's start by defining your agent's focus.
+
+To build clear and compliant workflows, I'll need to understand your industry and the type of customers your agent will engage with.
+
+**What industry do you primarily operate in?**`,
 	},
 ];
 
@@ -172,7 +178,9 @@ export default function LeadSetupModal({
 										<div className="message-top">
 											<span className="nm">{isAssistant ? "Bellagent" : "You"}</span>
 										</div>
-										<div className={`message-box ${isAssistant ? "ai" : ""}`}>{msg.text}</div>
+										<div className={`message-box ${isAssistant ? "ai" : ""}`}>
+											<ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.text}</ReactMarkdown>
+										</div>
 									</div>
 								</div>
 							);
