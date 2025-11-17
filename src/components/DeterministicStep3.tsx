@@ -188,19 +188,17 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 					</Stepper>
 				</Box> */}
 				<div className="agentCreate-steps mt-4 !mb-0">
-					{["1. Understand", "2. Qualifiers", "3. Questions", "4. Review", "5. Finalize"].map(
-						(step, index) => (
-							<div key={index} className="step-btnset">
-								<span className={`step-btn ${index === 2 ? "active" : ""}`}>
-									{index < 2 && (
-										<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
-									)}
-									{step}
-								</span>
-								{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
-							</div>
-						)
-					)}
+					{["1. Instruct", "2. Qualifiers", "3. Identity", "4. Output", "5. Finalize"].map((step, index) => (
+						<div key={index} className="step-btnset">
+							<span className={`step-btn ${index === 2 ? "active" : ""}`}>
+								{index < 2 && (
+									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
+								)}
+								{step}
+							</span>
+							{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
+						</div>
+					))}
 				</div>
 
 				<div className="n-border-box">

@@ -160,19 +160,17 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 				</Box> */}
 				<span>Follow the steps below to configure your agent</span>
 				<div className="agentCreate-steps mt-4 !mb-0">
-					{["1. Understand", "2. Qualifiers", "3. Questions", "4. Review", "5. Finalize"].map(
-						(step, index) => (
-							<div key={index} className="step-btnset">
-								<span className={`step-btn ${index === 0 ? "active" : ""}`}>
-									{index < 0 && (
-										<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
-									)}
-									{step}
-								</span>
-								{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
-							</div>
-						)
-					)}
+					{["1. Instruct", "2. Qualifiers", "3. Identity", "4. Output", "5. Finalize"].map((step, index) => (
+						<div key={index} className="step-btnset">
+							<span className={`step-btn ${index === 0 ? "active" : ""}`}>
+								{index < 0 && (
+									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
+								)}
+								{step}
+							</span>
+							{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
+						</div>
+					))}
 				</div>
 
 				<div className="n-border-box">
