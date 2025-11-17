@@ -134,13 +134,13 @@ export type DataFeedResponse = ApiEnvelope<{
 }>;
 
 export async function postDataFeed(payload: DataFeedPayload): Promise<DataFeedResponse> {
-	const r = await fetch(apiUrl(`/integration-app/data-feed`), {
+	const r = await fetch(apiUrl(`/api/integration-app/data-feed-chatbot`), {
 		method: "POST",
 		headers: {
 			"Content-Type": "application/json",
-			// Try to stabilize per (customer.id + sender_app.key + email + message)
+			// Deterministic idempotency key per (customer.id + sender_app.key + email + message)
 			"Idempotency-Key": getOrCreateKey(
-				"data-feed",
+				"data-feed-chatbot",
 				[
 					payload?.customer?.id,
 					payload?.sender_app?.key,
@@ -151,11 +151,11 @@ export async function postDataFeed(payload: DataFeedPayload): Promise<DataFeedRe
 					.join("|")
 			),
 			"X-Correlation-Id": generateCorrelationId(),
-			"X-Case-Tag": `chatbot:data-feed:${payload?.sender_app?.key || "unknown"}`,
+			"X-Case-Tag": `chatbot:data-feed-chatbot:${payload?.sender_app?.key || "unknown"}`,
 		},
 		body: JSON.stringify(payload),
 	});
-	if (!r.ok) throw new Error(`data-feed failed (${r.status})`);
+	if (!r.ok) throw new Error(`data-feed-chatbot failed (${r.status})`);
 	return r.json();
 }
 
