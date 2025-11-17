@@ -277,12 +277,9 @@ const AddAiAgentInitializationPage = () => {
 			</div>
 			<div className="agent-create-header">
 				<h2>
-					<span>You have chosen:</span> {templateData?.name} Template
+					<span>You have chosen:</span> {templateData?.name}
 				</h2>
-				<span className="sm-txt text-gray-600 dark:text-gray-200">
-					With Support Flow, you can have Al automatically reply to incoming support queries and escalating
-					requests you deem worthy of escalation.
-				</span>
+				<span className="sm-txt text-gray-600 dark:text-gray-200">{templateData?.description}</span>
 			</div>
 			{/* <p className="text-center text-gray-500 mb-10">{templateData?.description}</p> */}
 
