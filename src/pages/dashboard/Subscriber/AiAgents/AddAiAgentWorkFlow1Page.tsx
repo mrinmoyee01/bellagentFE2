@@ -134,22 +134,38 @@ const AddAiAgentWorkFlow1Page = () => {
 		{
 			id: "1",
 			type: "text",
-			data: { label: "Instruct Ai agent", status: NODE_STATUS.PENDING },
+			data: {
+				label: "Instruct Ai agent",
+				subLabel: "Define how your agent responds.",
+				status: NODE_STATUS.PENDING,
+			},
 		},
 		{
 			id: "2",
 			type: "text",
-			data: { label: "Connect Database", status: NODE_STATUS.PENDING },
+			data: {
+				label: "Connect Database",
+				subLabel: "Link your customer database or use ours.",
+				status: NODE_STATUS.PENDING,
+			},
 		},
 		{
 			id: "3",
 			type: "text",
-			data: { label: "Customize Chat", status: NODE_STATUS.PENDING },
+			data: {
+				label: "Customize Chat",
+				subLabel: "Personalize to visual look of your agent.",
+				status: NODE_STATUS.PENDING,
+			},
 		},
 		{
 			id: "4",
 			type: "text",
-			data: { label: "Preview & Test", status: NODE_STATUS.PENDING },
+			data: {
+				label: "Preview & Test",
+				subLabel: "Try your setup before launch.",
+				status: NODE_STATUS.PENDING,
+			},
 		},
 		/* {
 			id: "5",
@@ -617,7 +633,11 @@ const AddAiAgentWorkFlow1Page = () => {
 									status={n.data.status}
 								/>
 							) : (
-								<SimpleTextNode label={n.data.label} status={n.data.status} />
+								<SimpleTextNode
+									label={n.data.label}
+									subLabel={n.data.subLabel}
+									status={n.data.status}
+								/>
 							)
 						}
 					/>
@@ -920,9 +940,9 @@ const AddAiAgentWorkFlow1Page = () => {
 				onClose={() => setDialogStates((d) => ({ ...d, instructAgentForAgenticConversation: false }))}
 				onNext={() => openOnly(setDialogStates, "deterministicStep1")}
 				/* initialConversation={
-				allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
-					?.conversation_flow?.converstation ?? []
-			} */
+			allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
+				?.conversation_flow?.converstation ?? []
+		} */
 			/>
 
 			<LeadSetupModal
