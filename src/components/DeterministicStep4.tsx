@@ -36,16 +36,14 @@ const initialBot: Message[] = [
 		id: "o0",
 		from: "assistant",
 		text:
-			"Finally, let’s define your **Output**.\n" +
-			"After a lead is qualified, what should the agent produce?\n\n" +
-			"Examples:\n• A structured summary note (who, what, qualification scores)\n" +
-			"• Next steps / sharing meeting link\n• CRM field updates\n• Escalation message draft\n\n" +
-			"Tell me one expected output to start.",
+			"Ai agent will do the following\n\n" +
+			"• A structured summary note (who, what, qualification scores)\n" +
+			"• Next steps / sharing meeting link\n• CRM field updates",
 		time: "Now",
 	},
 ];
 
-export const DeterministicStep4: React.FC<OutputStepProps> = ({ open, onClose, onNext, onSaveForLater }) => {
+export const DeterministicStep4: React.FC<OutputStepProps> = ({ open, onClose, onNext }) => {
 	const { id } = useParams<{ id: string }>();
 	const [messages, setMessages] = useState<Message[]>(initialBot);
 	const [input, setInput] = useState("");

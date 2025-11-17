@@ -13,8 +13,8 @@ const AgentStyleModal: React.FC<AgentResponseStyleModalProps> = ({
 	open,
 	onClose,
 	onGetStarted,
-	onSetAgentic,
-	onSetDeterministic,
+	// onSetAgentic,
+	// onSetDeterministic,
 }) => {
 	// Accessibility: link Dialog with the heading via aria-labelledby
 	const titleId = "setup-agent-title";

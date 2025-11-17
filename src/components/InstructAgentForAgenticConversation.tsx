@@ -229,38 +229,39 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 					</div>
 
 					{/* Input area */}
-					<form
-						// component="form"
-						onSubmit={(e) => {
-							e.preventDefault();
-							handleSend();
-						}}
-						className="w-full relative mt-8"
-					>
-						<TextField
-							placeholder="Send a message"
-							value={input}
-							onChange={(e) => setInput(e.target.value)}
-							fullWidth
-							multiline
-							minRows={3}
-							size="small"
-							variant="outlined"
-							inputProps={{ "aria-label": "Message input" }}
-							className="[&>.MuiInputBase-root]:!pb-13.5"
-						/>
-						<button
-							// variant="contained"
-							// endIcon={<SendIcon />}
-							onClick={handleSend}
-							type="submit"
-							disabled={chatEnd || isLoading}
-							// sx={{ whiteSpace: "nowrap" }}
-							className="site-btn absolute bottom-2 right-2"
+					{!chatEnd && (
+						<form
+							onSubmit={(e) => {
+								e.preventDefault();
+								handleSend();
+							}}
+							className="w-full relative mt-8"
 						>
-							Send
-						</button>
-					</form>
+							<TextField
+								placeholder="Send a message"
+								value={input}
+								onChange={(e) => setInput(e.target.value)}
+								fullWidth
+								multiline
+								minRows={3}
+								size="small"
+								variant="outlined"
+								inputProps={{ "aria-label": "Message input" }}
+								className="[&>.MuiInputBase-root]:!pb-13.5"
+							/>
+							<button
+								// variant="contained"
+								// endIcon={<SendIcon />}
+								onClick={handleSend}
+								type="submit"
+								disabled={chatEnd || isLoading}
+								// sx={{ whiteSpace: "nowrap" }}
+								className="site-btn absolute bottom-2 right-2"
+							>
+								Send
+							</button>
+						</form>
+					)}
 				</div>
 
 				{/* Footer actions */}

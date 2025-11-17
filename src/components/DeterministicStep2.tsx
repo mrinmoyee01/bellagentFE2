@@ -207,8 +207,6 @@ export function DeterministicStep2({
 								className="[&>.MuiInputBase-root]:!pb-13.5"
 							/>
 							<button
-								// variant="contained"
-								// startIcon={<SendIcon />}
 								onClick={handleSend}
 								disabled={sending}
 								className="site-btn absolute bottom-2 right-2"

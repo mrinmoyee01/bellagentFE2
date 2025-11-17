@@ -186,35 +186,36 @@ export default function LeadSetupModal({
 					</div>
 
 					{/* input */}
-					<form
-						// component="form"
-						onSubmit={(e) => {
-							e.preventDefault();
-							if (!sending) handleSend();
-						}}
-						className="w-full relative mt-8"
-					>
-						<TextField
-							placeholder="Send a message"
-							value={input}
-							onChange={(e) => setInput(e.target.value)}
-							fullWidth
-							multiline
-							minRows={3}
-							size="small"
-							className="[&>.MuiInputBase-root]:!pb-13.5"
-						/>
-						<button
-							// variant="contained"
-							// endIcon={<SendIcon />}
-							type="submit"
-							disabled={sending || chatEnd}
-							// sx={{ whiteSpace: "nowrap" }}
-							className="site-btn absolute bottom-2 right-2"
+					{!chatEnd && (
+						<form
+							onSubmit={(e) => {
+								e.preventDefault();
+								if (!sending) handleSend();
+							}}
+							className="w-full relative mt-8"
 						>
-							{sending ? "Sending…" : "Send"}
-						</button>
-					</form>
+							<TextField
+								placeholder="Send a message"
+								value={input}
+								onChange={(e) => setInput(e.target.value)}
+								fullWidth
+								multiline
+								minRows={3}
+								size="small"
+								className="[&>.MuiInputBase-root]:!pb-13.5"
+							/>
+							<button
+								// variant="contained"
+								// endIcon={<SendIcon />}
+								type="submit"
+								disabled={sending || chatEnd}
+								// sx={{ whiteSpace: "nowrap" }}
+								className="site-btn absolute bottom-2 right-2"
+							>
+								{sending ? "Sending…" : "Send"}
+							</button>
+						</form>
+					)}
 				</div>
 
 				{/* footer */}
