@@ -18,10 +18,11 @@ const initialBot: Message[] = [
 	{
 		id: "o0",
 		from: "assistant",
-		text:
-			"Ai agent will do the following\n\n" +
-			"• A structured summary note (who, what, qualification scores)\n" +
-			"• Next steps / sharing meeting link\n• CRM field updates",
+		text: `For every lead, your AI agent will:
+		
+		• Capture a clear summary (who they are, what they need, and how qualified they are)
+		• Share the next step or meeting link automatically
+		• Update your CRM based on your configured rules`,
 		time: "Now",
 	},
 ];
