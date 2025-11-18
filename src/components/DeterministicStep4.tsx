@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Avatar, Dialog, DialogContent, DialogTitle, TextField } from "@mui/material";
 import { toast } from "react-toastify";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 import { useOutputFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
 
@@ -22,7 +24,9 @@ const initialBot: Message[] = [
 		
 • Capture a clear summary (who they are, what they need, and how qualified they are)
 • Share the next step or meeting link automatically
-• Update your CRM based on your configured rules`,
+• Update your CRM based on your configured rules
+
+**Which option would you like to configure first?**`,
 	},
 ];
 
@@ -158,7 +162,9 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({ open, onClose, o
 											{m.from === "assistant" ? "Bellagent" : "You"}
 										</span>
 									</div>
-									<div className={`message-box ${m.from === "assistant" ? "ai" : ""}`}>{m.text}</div>
+									<div className={`message-box ${m.from === "assistant" ? "ai" : ""}`}>
+										<ReactMarkdown remarkPlugins={[remarkGfm]}>{m.text}</ReactMarkdown>
+									</div>
 								</div>
 							</div>
 						))}

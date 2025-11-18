@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Avatar, Dialog, DialogTitle, DialogContent, TextField } from "@mui/material";
 import { toast } from "react-toastify";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 import { useQualifiersFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
 
@@ -15,11 +17,10 @@ const initialBot: Message[] = [
 	{
 		id: "q0",
 		from: "assistant",
-		text:
-			"Great! Now let’s define your lead qualifiers.\n" +
-			"Which criteria should the agent verify before marking a lead as qualified?\n\n" +
-			"Examples:\n• Budget range\n• Decision-maker role\n• Company size / region\n• Timeline / urgency\n\n" +
-			"Tell me one to start.",
+		text: `Now that we’ve defined your industry and audience, let’s set up how your agent determines whether a lead is **qualified** or **unqualified**.
+
+**To start, what key factors make a lead a strong match for your business?** 
+(Think: company size, budget, job title, or purchase intent.)`,
 	},
 ];
 
@@ -161,7 +162,9 @@ export function DeterministicStep2({
 											{m.from === "assistant" ? "Bellagent" : "You"}
 										</span>
 									</div>
-									<div className={`message-box ${m.from === "assistant" ? "ai" : ""}`}>{m.text}</div>
+									<div className={`message-box ${m.from === "assistant" ? "ai" : ""}`}>
+										<ReactMarkdown remarkPlugins={[remarkGfm]}>{m.text}</ReactMarkdown>
+									</div>
 								</div>
 							</div>
 						))}
@@ -203,7 +206,7 @@ export function DeterministicStep2({
 								</span>
 
 								<button className="site-btn border-btn gray v2" onClick={onNextStep}>
-									Continue to Step 3 - Questions
+									Continue to Step 3
 								</button>
 							</div>
 						</>

@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Button, Dialog, DialogContent, LinearProgress, TextField, DialogTitle, Avatar } from "@mui/material";
 import { toast } from "react-toastify";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 import { useQuestionsFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
@@ -19,10 +21,15 @@ const initialBot: Message[] = [
 	{
 		id: "q0",
 		from: "assistant",
-		text: `Next, let’s define the exact questions your agent will ask when qualifying a lead. These will follow a fixed order and only branch based on your defined rules — ensuring every conversation stays consistent, accurate, and compliant.
-Before we begin, do you have any reference materials or documents that could help your agent give informed, approved responses?You can upload files like FAQs, product sheets, or compliance guidelines.
-Supported formats: PDF or DOCX Max size: 5 MB per file
-This information helps your agent stay factual and aligned with your messaging.`,
+		text: `Next, we’ll define the exact questions your agent will ask when qualifying a new lead.
+These will follow a fixed order and only branch based on your defined rules to ensure every conversation stays consistent, accurate, and compliant.
+
+If you have any **reference materials or document such as FAQs, product sheets, or compliance guidelines** you may optionally upload them (PDF or DOCX, up to 5 MB).
+These documents help your agent provide accurate, approved responses, but they are completely optional.
+
+**If you prefer not to upload anything right now, we can proceed directly.**
+
+What’s the first question your agent should ask a new lead?`,
 	},
 ];
 
@@ -285,7 +292,9 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 											{m.from === "assistant" ? "Bellagent" : "You"}
 										</span>
 									</div>
-									<div className={`message-box ${m.from === "assistant" ? "ai" : ""}`}>{m.text}</div>
+									<div className={`message-box ${m.from === "assistant" ? "ai" : ""}`}>
+										<ReactMarkdown remarkPlugins={[remarkGfm]}>{m.text}</ReactMarkdown>
+									</div>
 								</div>
 							</div>
 						))}
@@ -328,7 +337,7 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 									</span> */}
 
 									<button className="site-btn border-btn gray v2" onClick={onNextStep}>
-										Continue to Step 4 - Review
+										Continue to Step 4
 									</button>
 								</div>
 							</>
