@@ -90,7 +90,7 @@ export default function AddAiAgentDeploymentPage1() {
 
 			<div className="flex flex-wrap">
 				{/* Left card */}
-				<div className="flex flex-col items-center w-1/2 px-6">
+				<div className="flex flex-col items-center w-full lg:w-1/2 lg:px-6 pb-10 lg:pb-0">
 					{/* <Avatar
 						className="new-user-circle !text-[36px] !font-semibold !w-[122px] !h-[122px] !bg-[var(--warning-300)]"
 						alt="LQ"
