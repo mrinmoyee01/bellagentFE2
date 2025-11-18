@@ -1,6 +1,8 @@
 import { type FC, useState } from "react";
 import { Avatar, Dialog, DialogContent, DialogTitle, TextField } from "@mui/material";
 import { useParams } from "react-router-dom";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 import { useConversationFlowMutation } from "@/store/api/aiApisViaBackend";
 
@@ -216,7 +218,9 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 												{isAssistant ? "Bellagent" : "You"}
 											</span>
 										</div>
-										<div className={`message-box ${isAssistant ? "ai" : ""}`}>{msg.text}</div>
+										<div className={`message-box ${isAssistant ? "ai" : ""}`}>
+											<ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.text}</ReactMarkdown>
+										</div>
 									</div>
 								</div>
 							);

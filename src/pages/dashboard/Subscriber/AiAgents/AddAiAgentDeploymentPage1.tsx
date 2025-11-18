@@ -66,14 +66,16 @@ export default function AddAiAgentDeploymentPage1() {
 
 	if (isLoading || isPublishing) {
 		return (
-			<ThemeProvider theme={theme}>
-				<CssBaseline />
-				<Container maxWidth="lg" sx={{ pt: 6, pb: 6 }}>
-					<Box sx={{ minHeight: 400, display: "flex", alignItems: "center", justifyContent: "center" }}>
-						<SectionLazyLoader />
-					</Box>
-				</Container>
-			</ThemeProvider>
+			// <ThemeProvider theme={theme}>
+			// 	{/* <CssBaseline /> */}
+			// 	<Container maxWidth="lg" sx={{ pt: 6, pb: 6 }}>
+			// 		<Box sx={{ minHeight: 400, display: "flex", alignItems: "center", justifyContent: "center" }}>
+			// 		</Box>
+			// 	</Container>
+			// </ThemeProvider>
+			<div className="min-h-[400px] flex items-center justify-center">
+				<SectionLazyLoader />
+			</div>
 		);
 	}
 
@@ -127,7 +129,9 @@ export default function AddAiAgentDeploymentPage1() {
 				))}
 			</div>
 
-			<h2 className="text-[24px] leading-[30px] text-center mb-6">Your automation is ready to review</h2>
+			<h2 className="text-[20px] sm:text-[24px] leading-[28px] sm:leading-[30px] text-center mb-6">
+				Your automation is ready to review
+			</h2>
 
 			<div className="flex flex-wrap">
 				{/* Left card */}
@@ -224,68 +228,83 @@ export default function AddAiAgentDeploymentPage1() {
 				</div>
 
 				{/* Right preview */}
-				<div className="flex flex-col w-1/2 border border-gray-200 dark:border-gray-600 p-6 rounded-[12px]">
-					<Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-						Preview your qualifier
-					</Typography>
-
-					<Typography variant="caption" sx={{ mt: 1 }}>
-						Customer
-					</Typography>
-
-					<Box sx={{ mt: 1, mb: 1 }}>
-						<div className="text-gray-900 dark:text-white text-[16px] leading-[24px] border border-gray-200 dark:border-gray-500 px-4 py-3 rounded-[8px] text-left whitespace-pre-wrap wrap-break-word">
-							<Typography variant="body2">
-								Hi there! I found your company on LinkedIn and wanted to learn more about your services.
-							</Typography>
-						</div>
-					</Box>
-
-					<MessageBubble from="agent">
-						<span className="dark:text-white">
-							Hi! 👋 Great to meet you — I can help with that.{"\n"}Can I ask a few quick questions to
-							better understand your needs?
+				<div className="flex flex-col w-full lg:w-1/2">
+					<div className="n-border-box !mt-0">
+						<span className="text-[18px] lg:text-[20px] leading-[22px] lg:leading-[24px] font-semibold w-full text-left mb-6">
+							Preview your qualifier
 						</span>
-					</MessageBubble>
+						<div className="ai-chat-container">
+							<div className="chat-list justify-end">
+								<div className="message-area">
+									<div className="message-top">
+										<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
+											Customer
+										</span>
+										<span className="time">Friday 2:20pm</span>
+									</div>
+									<div className="message-box">
+										Hi there! I found your company on LinkedIn and wanted to learn more about your
+										services.
+									</div>
+								</div>
+							</div>
 
-					<Box sx={{ flex: 1 }} />
+							<div className="chat-list justify-start pl-14">
+								<Avatar sx={{ width: 40, height: 40 }} className="chat-avatar bg left-0">
+									LQ
+								</Avatar>
+								<div className="message-area">
+									<div className="message-top">
+										<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
+											Customer
+										</span>
+										<span className="time">Friday 2:20pm</span>
+									</div>
+									<div className="message-box ai">
+										Hi! 👋 Great to meet you — I can help with that. Can I ask a few quick questions
+										to better understand your needs?
+									</div>
+								</div>
+							</div>
+						</div>
 
-					<div className="w-full relative">
-						<TextField
-							placeholder="Send a message"
-							// variant="filled"
-							// size="small"
-							// fullWidth
-							// InputProps={{
-							// 	disableUnderline: true,
-							// 	sx: {
-							// 		bgcolor: "rgba(255,255,255,0.02)",
-							// 		borderRadius: 1.5,
-							// 		"& .MuiFilledInput-input": { py: "10px" },
-							// 	},
-							// }}
-							inputProps={{ "aria-label": "Send a message" }}
-							fullWidth
-							multiline
-							minRows={2}
-							size="small"
-							variant="outlined"
-							className="[&>.MuiInputBase-root]:!pb-13.5"
-						/>
-						<button
-							// color="primary"
-							// sx={{
-							// 	bgcolor: "primary.main",
-							// 	"&:hover": { bgcolor: "primary.dark" },
-							// 	color: "white",
-							// 	width: 44,
-							// 	height: 44,
-							// }}
-							// aria-label="send"
-							className="site-btn sm absolute bottom-2 right-2"
-						>
-							Send
-						</button>
+						<div className="w-full relative mt-6">
+							<TextField
+								placeholder="Send a message"
+								// variant="filled"
+								// size="small"
+								// fullWidth
+								// InputProps={{
+								// 	disableUnderline: true,
+								// 	sx: {
+								// 		bgcolor: "rgba(255,255,255,0.02)",
+								// 		borderRadius: 1.5,
+								// 		"& .MuiFilledInput-input": { py: "10px" },
+								// 	},
+								// }}
+								inputProps={{ "aria-label": "Send a message" }}
+								fullWidth
+								multiline
+								minRows={2}
+								size="small"
+								variant="outlined"
+								className="[&>.MuiInputBase-root]:!pb-13.5"
+							/>
+							<button
+								// color="primary"
+								// sx={{
+								// 	bgcolor: "primary.main",
+								// 	"&:hover": { bgcolor: "primary.dark" },
+								// 	color: "white",
+								// 	width: 44,
+								// 	height: 44,
+								// }}
+								// aria-label="send"
+								className="site-btn sm absolute bottom-2 right-2"
+							>
+								Send
+							</button>
+						</div>
 					</div>
 				</div>
 			</div>

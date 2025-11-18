@@ -2,6 +2,8 @@ import * as React from "react";
 import { Avatar, Dialog, DialogContent, DialogTitle, TextField } from "@mui/material";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 import { useFinalizeFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
 
@@ -11,9 +13,9 @@ const initialBot: Message[] = [
 	{
 		id: "f0",
 		from: "assistant",
-		text:
-			"Final step: Let’s Finalize the flow.\n" +
-			"Confirm any last rules, exceptions, or handoff criteria. When you’re done, say “done”.",
+		text: `Final step: **Let’s Finalize the flow**.
+Confirm any last rules, exceptions, or handoff criteria.
+When you’re done, say : **done**.`,
 	},
 ];
 
@@ -243,7 +245,9 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 											{m.from === "assistant" ? "Bellagent" : "You"}
 										</span>
 									</div>
-									<div className={`message-box ${m.from === "assistant" ? "ai" : ""}`}>{m.text}</div>
+									<div className={`message-box ${m.from === "assistant" ? "ai" : ""}`}>
+										<ReactMarkdown remarkPlugins={[remarkGfm]}>{m.text}</ReactMarkdown>
+									</div>
 								</div>
 							</div>
 						))}

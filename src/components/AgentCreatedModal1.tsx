@@ -63,185 +63,141 @@ const AgentCreatedModal1: React.FC<Props> = ({ open, onClose }) => {
 		<Dialog
 			open={open}
 			onClose={onClose}
-			maxWidth="md"
-			fullWidth
+			// maxWidth="md"
+			// fullWidth
 			aria-labelledby="agent-created-title"
 			aria-describedby="agent-created-description"
+			PaperProps={{
+				sx: {
+					width: "100%",
+					maxWidth: "1140px",
+					borderRadius: "10px",
+				},
+			}}
 		>
-			<DialogContent sx={{ py: 4, px: { xs: 3, sm: 6 } }}>
-				<Box textAlign="center" mb={3}>
-					<Box
-						sx={{
-							width: 48,
-							height: 48,
-							borderRadius: "10px",
-							display: "inline-flex",
-							alignItems: "center",
-							justifyContent: "center",
-							bgcolor: "transparent",
-						}}
-					>
-						<RocketLaunchIcon sx={{ fontSize: 36, color: "primary.main" }} />
-					</Box>
-
-					<Typography id="agent-created-title" variant="h6" sx={{ mt: 1, fontWeight: 600 }}>
-						Your AI agent is up and running!
-					</Typography>
-
-					<Typography variant="body2" sx={{ mt: 1 }}>
-						Many teams save hours and costs with automation. <br />
-						We can’t wait to see how yours performs!
-					</Typography>
-
-					<Box mt={3} display="flex" justifyContent="center" gap={2} flexWrap="wrap">
+			<DialogContent className="!pt-10 text-gray-900 dark:text-white">
+				<div className="flex flex-col items-center w-[390px] max-w-full mx-auto text-center">
+					<RocketLaunchIcon className="!fill-[var(--brand-600)] !w-9 !h-9" />
+					<span className="text-[18px] ledaing-[26px] font-semibold mt-8">
+						Your AI agent is up and running!{" "}
+					</span>
+					<span className="text-[16px] leading-[24px] mt-4">
+						Many teams save hours and costs with automation. We can’t wait to see how yours performs!
+					</span>
+					<div className="flex flex-wrap gap-3 mt-4 align-center justify-center">
 						<button
+							className="site-btn"
 							onClick={() => {
 								// navigate to list maybe — but do nothing by default
 								navigate(pagePaths.aiAgent.list);
 							}}
-							className="site-btn"
 						>
 							View My Agents
 						</button>
-
-						<button onClick={onClose} className="site-btn border-btn gray">
+						<button className="site-btn border-btn gray v2" onClick={onClose}>
 							Create Another Agent
 						</button>
-					</Box>
-				</Box>
+					</div>
 
-				<Box textAlign="center" mt={2} mb={2}>
-					<Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-						Share Your Agent
-					</Typography>
-					<Typography variant="body2" sx={{ mt: 1 }}>
-						Add your agent to your website or share it directly. <br />
-						Find these options later by clicking the <strong>share/embed</strong> menu on your agent card.
-					</Typography>
-				</Box>
+					<span className="text-[18px] ledaing-[26px] font-semibold mt-10">Share Your Agent</span>
+					<span className="text-[16px] leading-[24px] mt-4">
+						Add your agent to your website or share it directly. Find these options later by clicking the{" "}
+						<strong>share/embed</strong> menu on your agent card.
+					</span>
+				</div>
 
-				<Grid container spacing={2} sx={{ mt: 3 }}>
-					<Grid size={{ xs: 12, md: 6 }}>
-						<Paper
-							variant="outlined"
-							sx={{ p: 2, borderRadius: 2, height: "100%" }}
-							className="!bg-gray-100 dark:!bg-gray-950/90 !text-gray-800 dark:!text-gray-100"
-						>
-							<Box display="flex" alignItems="center" mb={1}>
-								<Typography variant="subtitle1" sx={{ fontWeight: 600, mr: 1 }}>
-									Chat Widget
-								</Typography>
-							</Box>
-							<Typography variant="body2" mb={2}>
+				<div className="flex flex-wrap -m-4">
+					<div className="flex flex-col w-full sm:w-1/2 p-4">
+						<div className="n-border-box !p-5.5 !items-start h-full">
+							<h3 className="text-[18px] ledaing-[26px] font-semibold relative pl-7 min-h-5">
+								<img
+									src="/images/icons/chat-circle-icon.svg"
+									alt=""
+									className="h-5 w-auto absolute top-0.5 left-0"
+								/>{" "}
+								Chat Widget
+							</h3>
+							<span className="text-sm leading-[18px] font-medium text-[#3C4658] dark:text-gray-200 mt-1.5 text-left">
 								Embed your agent as a chat widget on any landing page
-							</Typography>
-
+							</span>
 							<Box
 								component="pre"
 								sx={{
-									fontFamily: "monospace",
-									fontSize: 13,
+									fontSize: 14,
+									lineHeight: "24px",
 									p: 2,
-									bgcolor: "rgba(99,57,255,0.06)",
-									borderRadius: 1,
+									// bgcolor: "rgba(99,57,255,0.06)",
 									overflow: "auto",
 									maxHeight: 160,
 									whiteSpace: "pre-wrap",
+									marginTop: "16px",
+									textAlign: "left",
 								}}
+								className="!text-[#717680] dark:!text-gray-300 bg-[#EDECF8] dark:bg-gray-700 border border-[#D5D7DA4D]/30 rounded-[8px] shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05)] w-full overflow-auto"
 							>
 								{isLoading ? "Loading..." : snippet || "Embed code will appear here after publishing"}
 							</Box>
-
-							<Box display="flex" justifyContent="center" mt={2}>
-								<Tooltip title="Copy embed code">
-									<Button
-										startIcon={<ContentCopyIcon />}
-										onClick={() => handleCopy(snippet, "Embed code copied")}
-										variant="contained"
-										sx={{ textTransform: "none" }}
-										disabled={!isPublished || !snippet}
-									>
-										Copy Code
-									</Button>
-								</Tooltip>
-							</Box>
-						</Paper>
-					</Grid>
-
-					<Grid size={{ xs: 12, md: 6 }}>
-						<Paper
-							variant="outlined"
-							sx={{ p: 2, borderRadius: 2, height: "100%" }}
-							className="!bg-gray-100 dark:!bg-gray-950/90 !text-gray-800 dark:!text-gray-100"
-						>
-							<Box display="flex" alignItems="center" mb={1}>
-								<Typography variant="subtitle1" sx={{ fontWeight: 600, mr: 1 }}>
-									Share Link
-								</Typography>
-							</Box>
-
-							<Typography variant="body2" mb={2}>
-								Send a direct link to your agent’s chat
-							</Typography>
-
-							<Box
-								sx={{
-									display: "flex",
-									alignItems: "center",
-									gap: 1,
-									bgcolor: "rgba(0,0,0,0.06)",
-									p: 1,
-									borderRadius: 1,
-									overflow: "hidden",
-								}}
-							>
-								<Box
-									component="code"
-									sx={{
-										fontFamily: "monospace",
-										fontSize: 13,
-										overflow: "hidden",
-										textOverflow: "ellipsis",
-										whiteSpace: "nowrap",
-										flex: 1,
-									}}
-								>
-									{isLoading
-										? "Loading..."
-										: shareLink || "Share link will appear here after publishing"}
-								</Box>
-								<Tooltip title="Copy share link">
-									<IconButton
-										aria-label="copy link"
-										onClick={() => handleCopy(shareLink, "Share link copied")}
-										disabled={!isPublished || !shareLink}
-										className="[&>svg]:!fill-gray-700 dark:[&>svg]:!fill-gray-200"
-									>
-										<ContentCopyIcon />
-									</IconButton>
-								</Tooltip>
-							</Box>
-
-							<Box display="flex" justifyContent="center" mt={2}>
-								<Button
-									onClick={() => handleCopy(shareLink, "Share link copied")}
-									sx={{ textTransform: "none" }}
-									variant="outlined"
-									disabled={!isPublished || !shareLink}
+							<div className="mt-auto w-full">
+								<button
+									onClick={() => handleCopy(snippet, "Embed code copied")}
+									disabled={!isPublished || !snippet}
+									className="site-btn gray-fill md w-full mt-4 !rounded-full"
 								>
 									Copy Code
-								</Button>
+								</button>
+							</div>
+						</div>
+					</div>
+
+					<div className="flex flex-col w-full sm:w-1/2 p-4">
+						<div className="n-border-box !p-5.5 !items-start h-full">
+							<h3 className="text-[18px] ledaing-[26px] font-semibold relative pl-7 min-h-5">
+								<img
+									src="/images/icons/link-icon-blue.svg"
+									alt=""
+									className="h-5 w-auto absolute top-0.5 left-0"
+								/>{" "}
+								Share Link
+							</h3>
+							<span className="text-sm leading-[18px] font-medium text-[#3C4658] dark:text-gray-200 mt-1.5 text-left">
+								Send a direct link to your agent’s chat
+							</span>
+							<Box
+								component="pre"
+								sx={{
+									fontSize: 14,
+									lineHeight: "24px",
+									p: 2,
+									// bgcolor: "rgba(99,57,255,0.06)",
+									overflow: "auto",
+									maxHeight: 160,
+									whiteSpace: "pre-wrap",
+									marginTop: "16px",
+									textAlign: "left",
+								}}
+								className="!text-[#717680] dark:!text-gray-300 bg-[#EDECF8] dark:bg-gray-700 border border-[#D5D7DA4D]/30 rounded-[8px] shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05)] w-full overflow-auto"
+							>
+								{isLoading ? "Loading..." : shareLink || "Share link will appear here after publishing"}
 							</Box>
-						</Paper>
-					</Grid>
-				</Grid>
+							<div className="mt-auto w-full">
+								<button
+									onClick={() => handleCopy(shareLink, "Share link copied")}
+									disabled={!isPublished || !shareLink}
+									className="site-btn gray-fill md w-full mt-4 !rounded-full"
+								>
+									Copy Code
+								</button>
+							</div>
+						</div>
+					</div>
+				</div>
 			</DialogContent>
 
-			<DialogActions sx={{ px: { xs: 3, sm: 6 }, pb: 3, pt: 3, justifyContent: "center" }}>
+			{/* <DialogActions sx={{ px: { xs: 3, sm: 6 }, pb: 3, pt: 3, justifyContent: "center" }}>
 				<button onClick={onClose} className="site-btn danger min-w-[140px]">
 					Close
 				</button>
-			</DialogActions>
+			</DialogActions> */}
 		</Dialog>
 	);
 };

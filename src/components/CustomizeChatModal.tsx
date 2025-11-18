@@ -97,84 +97,48 @@ const ExampleChatBubble: React.FC<{
 }> = ({ from, text, time, themeColor, isDarkPreview, avatarBg }) => {
 	const isAgent = from === "agent";
 
-	const customerBubbleBg = isDarkPreview ? "#111827" : "#ffffff";
-	const customerBorder = isDarkPreview ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.08)";
-	const agentBg = isDarkPreview ? "rgba(141,196,255,0.12)" : (themeColor ?? "rgba(199,184,255,0.6)");
+	// const customerBubbleBg = isDarkPreview ? "#111827" : "#ffffff";
+	// const customerBorder = isDarkPreview ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.08)";
+	// const agentBg = isDarkPreview ? "rgba(141,196,255,0.12)" : (themeColor ?? "rgba(199,184,255,0.6)");
 
-	const textColor = isDarkPreview ? "#E6EEF8" : "text.primary";
-	const captionColor = isDarkPreview ? "rgba(255,255,255,0.6)" : undefined;
+	// const textColor = isDarkPreview ? "#E6EEF8" : "text.primary";
+	// const captionColor = isDarkPreview ? "rgba(255,255,255,0.6)" : undefined;
 
 	return (
-		<Box
-			sx={{
-				display: "flex",
-				alignItems: "flex-start",
-				mb: 1.25,
-				flexDirection: isAgent ? "row" : "row-reverse",
-			}}
-		>
-			<Box
-				sx={{
-					display: "flex",
-					alignItems: "center",
-					minWidth: 40,
-					mr: isAgent ? 1.25 : 0,
-					ml: isAgent ? 0 : 1.25,
-				}}
-			>
-				{isAgent ? (
-					<Avatar sx={{ bgcolor: avatarBg ?? "#C7B8FF", width: 40, height: 40, color: "black" }}>LQ</Avatar>
-				) : (
-					<Avatar
-						sx={{
-							bgcolor: isDarkPreview ? "#0f1720" : "#EDEFF1",
-							color: isDarkPreview ? "#E6EEF8" : "text.primary",
-							width: 40,
-							height: 40,
-						}}
-					/>
-				)}
-			</Box>
-
-			<Box sx={{ maxWidth: "70%" }}>
-				{isAgent && (
-					<Typography variant="caption" sx={{ color: captionColor ?? "text.secondary", mb: 0.5 }}>
-						Linkedin Qualifier
-					</Typography>
-				)}
-
-				<Paper
-					elevation={0}
+		<div className={`chat-list ${isAgent ? "justify-start pl-14" : "justify-end"}`}>
+			{isAgent ? (
+				<Avatar sx={{ width: 40, height: 40 }} className={`chat-avatar bg ${isAgent ? "left-0" : ""}`}>
+					LQ
+				</Avatar>
+			) : (
+				<Avatar
 					sx={{
-						p: 1.75,
-						borderRadius: 2,
-						bgcolor: isAgent ? agentBg : customerBubbleBg,
-						border: "1px solid",
-						borderColor: isAgent ? "transparent" : customerBorder,
-						color: textColor,
+						bgcolor: isDarkPreview ? "#0f1720" : "#EDEFF1",
+						color: isDarkPreview ? "#E6EEF8" : "text.primary",
+						width: 40,
+						height: 40,
 					}}
-				>
-					<Typography variant="body2" sx={{ whiteSpace: "pre-wrap", color: textColor }}>
-						{text}
-					</Typography>
-				</Paper>
-
-				{!!time && (
-					<Typography
-						variant="caption"
-						sx={{ color: captionColor ?? "text.secondary", mt: 0.5, display: "block" }}
-					>
-						{time}
-					</Typography>
-				)}
-			</Box>
-		</Box>
+					className={`chat-avatar bg ${isAgent ? "left-0" : ""}`}
+				/>
+			)}
+			<div className="message-area">
+				<div className="message-top">
+					{isAgent && (
+						<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
+							Linkedin Qualifier
+						</span>
+					)}
+					{!!time && <span className="time">{time}</span>}
+				</div>
+				<div className="message-box ai">{text}</div>
+			</div>
+		</div>
 	);
 };
 
 export default function CustomizeChatModal({ open, onClose, onSubmit }: Props) {
 	const [selectedTheme, setSelectedTheme] = React.useState<string>("purple");
-	const theme = useTheme();
+	// const theme = useTheme();
 
 	const current = THEME_OPTIONS.find((t) => t.id === selectedTheme) ?? THEME_OPTIONS[0];
 	const isDarkPreview = current.darkMode;
@@ -193,8 +157,22 @@ export default function CustomizeChatModal({ open, onClose, onSubmit }: Props) {
 	};
 
 	return (
-		<Dialog open={open} onClose={onClose} maxWidth="md" fullWidth aria-labelledby="customize-chat-title">
-			<DialogTitle
+		<Dialog
+			open={open}
+			onClose={onClose}
+			// maxWidth="md"
+			// fullWidth
+			aria-labelledby="customize-chat-title"
+			PaperProps={{
+				sx: {
+					width: "100%",
+					maxWidth: "1000px",
+					borderRadius: "10px",
+				},
+			}}
+		>
+			<DialogTitle>Customize Chat Appearance</DialogTitle>
+			{/* <DialogTitle
 				sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}
 				id="customize-chat-title"
 			>
@@ -205,37 +183,35 @@ export default function CustomizeChatModal({ open, onClose, onSubmit }: Props) {
 				<IconButton size="small" onClick={onClose} aria-label="Close customize dialog">
 					<CloseIcon />
 				</IconButton>
-			</DialogTitle>
+			</DialogTitle> */}
 
 			<DialogContent>
-				<Typography variant="body2" sx={{ mb: 2 }}>
+				<span className="block mb-3">
 					Choose a theme to match your brand. Pick from preset colors or switch to dark mode and preview how
 					your chat will look in real time.
-				</Typography>
-
+				</span>
 				<FormControl fullWidth sx={{ mb: 3 }}>
-					<InputLabel id="theme-select-label">Choose a theme</InputLabel>
+					{/* <InputLabel id="theme-select-label">Choose a theme</InputLabel> */}
 					<Select
 						labelId="theme-select-label"
 						value={selectedTheme}
-						label="Choose a theme"
 						onChange={handleChange}
 						size="small"
 						renderValue={(value) => {
 							const t = THEME_OPTIONS.find((x) => x.id === value) || THEME_OPTIONS[0];
 							return (
-								<Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+								<div className="flex gap-2.5 items-center text-[15px] leading-[20px] font-semibold">
 									<Box
 										sx={{
-											width: 14,
-											height: 14,
+											width: 22,
+											height: 22,
 											borderRadius: "50%",
 											bgcolor: t.avatarBg,
 											border: t.id === "dark" ? "1px solid rgba(255,255,255,0.12)" : undefined,
 										}}
 									/>
-									<Typography variant="body2">{t.label}</Typography>
-								</Box>
+									<span>{t.label}</span>
+								</div>
 							);
 						}}
 						MenuProps={{
@@ -243,12 +219,12 @@ export default function CustomizeChatModal({ open, onClose, onSubmit }: Props) {
 						}}
 					>
 						{THEME_OPTIONS.map((t) => (
-							<MenuItem key={t.id} value={t.id}>
+							<MenuItem key={t.id} value={t.id} className="flex gap-0 items-center">
 								<ListItemIcon sx={{ minWidth: 36 }}>
 									<Box
 										sx={{
-											width: 18,
-											height: 18,
+											width: 22,
+											height: 22,
 											borderRadius: "50%",
 											bgcolor: t.avatarBg,
 											border: t.id === "dark" ? "1px solid rgba(255,255,255,0.12)" : undefined,
@@ -256,7 +232,10 @@ export default function CustomizeChatModal({ open, onClose, onSubmit }: Props) {
 									/>
 								</ListItemIcon>
 
-								<ListItemText primary={t.label} />
+								<ListItemText
+									primary={t.label}
+									className="text-[15px] leading-[20px] !font-semibold !text-gray-900 dark:!text-white"
+								/>
 
 								{selectedTheme === t.id && (
 									<ListItemIcon sx={{ minWidth: 28 }}>
@@ -269,50 +248,25 @@ export default function CustomizeChatModal({ open, onClose, onSubmit }: Props) {
 				</FormControl>
 
 				{/* Preview panel */}
-				<Paper
-					variant="outlined"
-					sx={{
-						p: 3,
-						borderRadius: 2,
-						minHeight: 360,
-						// keep outer paper neutral for both modes
-						bgcolor: theme.palette.mode === "dark" ? "grey.900" : "common.white",
-					}}
-				>
-					<Typography variant="subtitle1" sx={{ mb: 2 }}>
+				<div className="n-border-box !mt-0 text-gray-900 dark:text-white">
+					<span className="text-[18px] lg:text-[20px] leading-[22px] lg:leading-[24px] font-semibold w-full text-left mb-6">
 						Example Response
-					</Typography>
-
-					<Box
-						sx={{
-							border: "1px solid",
-							borderColor: isDarkPreview ? "rgba(255,255,255,0.06)" : "grey.200",
-							borderRadius: 2,
-							p: 3,
-							bgcolor: isDarkPreview ? "#0b1220" : "background.paper",
-							minHeight: 260,
-							color: isDarkPreview ? "#E6EEF8" : "text.primary",
-						}}
-					>
-						{/* top-right customer bubble */}
-						<Box sx={{ display: "flex", justifyContent: "flex-end", mb: 2 }}>
-							<Paper
-								elevation={0}
-								sx={{
-									p: 1,
-									borderRadius: 1,
-									border: "1px solid",
-									borderColor: isDarkPreview ? "rgba(255,255,255,0.06)" : "grey.300",
-									maxWidth: 360,
-									bgcolor: isDarkPreview ? "#071124" : undefined,
-								}}
-							>
-								<Typography variant="body2" sx={{ color: isDarkPreview ? "#E6EEF8" : "text.primary" }}>
+					</span>
+					<div className="ai-chat-container">
+						<div className="chat-list justify-end">
+							<div className="message-area">
+								<div className="message-top">
+									<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
+										Customer
+									</span>
+									<span className="time">Friday 2:20pm</span>
+								</div>
+								<div className="message-box">
 									Hi there! I found your company on LinkedIn and wanted to learn more about your
 									services.
-								</Typography>
-							</Paper>
-						</Box>
+								</div>
+							</div>
+						</div>
 
 						{/* agent message with avatar */}
 						<ExampleChatBubble
@@ -326,46 +280,29 @@ export default function CustomizeChatModal({ open, onClose, onSubmit }: Props) {
 							avatarBg={current.avatarBg}
 						/>
 
-						{/* short customer reply */}
-						<Box sx={{ display: "flex", justifyContent: "flex-end", mt: 1 }}>
-							<Paper
-								elevation={0}
-								sx={{
-									p: 1,
-									borderRadius: 1,
-									border: "1px solid",
-									borderColor: isDarkPreview ? "rgba(255,255,255,0.06)" : "grey.300",
-									maxWidth: 200,
-									bgcolor: isDarkPreview ? "#071124" : undefined,
-								}}
-							>
-								<Typography variant="body2" sx={{ color: isDarkPreview ? "#E6EEF8" : "text.primary" }}>
-									Sure!
-								</Typography>
-							</Paper>
-						</Box>
-					</Box>
-				</Paper>
+						<div className="chat-list justify-end">
+							<div className="message-area">
+								<div className="message-top">
+									<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
+										Customer
+									</span>
+									<span className="time">Friday 2:20pm</span>
+								</div>
+								<div className="message-box">Sure!</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div className="flex flex-wrap justify-end gap-4 mt-4">
+					<button type="button" className="site-btn border-btn gray v2" onClick={resetToDefault}>
+						Use default
+					</button>
+					<button type="button" className="site-btn" onClick={saveTheme}>
+						Save theme
+					</button>
+				</div>
 			</DialogContent>
-
-			<Divider />
-
-			<DialogActions sx={{ px: 3, py: 2 }}>
-				<Button variant="outlined" onClick={resetToDefault}>
-					Use default
-				</Button>
-				<Button
-					variant="contained"
-					onClick={saveTheme}
-					sx={{
-						bgcolor: "#6B46FF",
-						"&:hover": { bgcolor: "#5a33db" },
-						color: "#fff",
-					}}
-				>
-					Save theme
-				</Button>
-			</DialogActions>
 		</Dialog>
 	);
 }
