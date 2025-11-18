@@ -3,8 +3,9 @@ import { ThemeProvider, createTheme, CssBaseline, Container, Box, Avatar, Typogr
 import { useNavigate, useParams } from "react-router-dom";
 
 import AgentCreatedModal1 from "@/components/AgentCreatedModal1";
-import { useGetAiAgentQuery, usePublishAiAgentMutation } from "@/store/api/aiAgentApi";
+import { useGetAiAgentQuery, usePublishAiAgentMutation, useUpdateAiAgentMutation } from "@/store/api/aiAgentApi";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
+import AgentAvatar from "@/components/ai/AgentAvatar";
 
 const theme = createTheme({
 	palette: {
@@ -57,6 +58,11 @@ export default function AddAiAgentDeploymentPage1() {
 	const [publishAiAgent, { isLoading: isPublishing }] = usePublishAiAgentMutation();
 	const [isModalOpen, setModalOpen] = useState(false);
 	const navigate = useNavigate();
+
+	const [isEditingName, setIsEditingName] = useState(false);
+	const [tempName, setTempName] = useState("");
+	const [loading, setLoading] = useState(false);
+	const [updateAgentName] = useUpdateAiAgentMutation();
 
 	if (isLoading || isPublishing) {
 		return (
@@ -126,19 +132,85 @@ export default function AddAiAgentDeploymentPage1() {
 			<div className="flex flex-wrap">
 				{/* Left card */}
 				<div className="flex flex-col items-center w-1/2 px-6">
-					<Avatar
+					{/* <Avatar
 						className="new-user-circle !text-[36px] !font-semibold !w-[122px] !h-[122px] !bg-[var(--warning-300)]"
 						alt="LQ"
 					>
 						IL
-					</Avatar>
-					<h2 className="text-[24px] leading-[30px] font-semibold mt-5">
+					</Avatar> */}
+					<AgentAvatar
+						name={agentInfo?.name}
+						profilePic={agentInfo?.profilePic}
+						colorCode={agentInfo?.colorCode}
+						size={122}
+						className="new-user-circle !text-[36px] !font-semibold"
+					/>
+					{/* <h2 className="text-[24px] leading-[30px] font-semibold mt-5">
 						Inbound Lead Qualifier
 						<button className="icon-btn">
 							<img src="/images/icons/edit-icon-2.svg" alt="" />
 						</button>
+					</h2> */}
+					<h2 className="text-[24px] leading-[30px] font-semibold mt-5">
+						{isEditingName ? (
+							<div className="flex items-center gap-2">
+								<input
+									value={tempName}
+									onChange={(e) => setTempName(e.target.value)}
+									className="border px-3 py-1 rounded-md text-black"
+									maxLength={50}
+								/>
+
+								<button
+									className="site-btn border-btn gray px-3 py-1"
+									disabled={loading}
+									onClick={async () => {
+										if (!tempName.trim() || tempName.trim().length < 3) return;
+
+										setLoading(true);
+
+										await updateAgentName({
+											id: id!,
+											changes: { name: tempName.trim() },
+										});
+
+										setLoading(false);
+										setIsEditingName(false);
+									}}
+								>
+									{loading ? (
+										<>
+											<div className="loader-spinner border-2 border-t-transparent w-4 h-4 rounded-full animate-spin"></div>
+											Saving...
+										</>
+									) : (
+										"Save"
+									)}
+								</button>
+
+								<button
+									className="site-btn border-btn red px-3 py-1"
+									onClick={() => setIsEditingName(false)}
+								>
+									Cancel
+								</button>
+							</div>
+						) : (
+							<>
+								{agentInfo?.name}
+								<button
+									className="icon-btn"
+									onClick={() => {
+										setTempName(agentInfo?.name || "");
+										setIsEditingName(true);
+									}}
+								>
+									<img src="/images/icons/edit-icon-2.svg" alt="" />
+								</button>
+							</>
+						)}
 					</h2>
-					<h3 className="text-[20px] leading-[26px] mt-4">Inbound Lead Qualifier</h3>
+					<h3 className="text-[20px] leading-[26px] mt-4">{agentInfo?.template?.name}</h3>
 					<span className="text-gray-600 dark:text-gray-300 text-[16px] leading-[24px] mt-4">
 						With Inbound Lead Qualifier, your agent will automatically qualify inbound leads with scoring
 						rules and update your customer database in real time.

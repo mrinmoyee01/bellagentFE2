@@ -47,6 +47,8 @@ import { DeterministicStep4 } from "@/components/DeterministicStep4";
 import { DeterministicStep5 } from "@/components/DeterministicStep5";
 import CustomizeChatModal from "@/components/CustomizeChatModal";
 import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
+import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
+import { useGetTemplateQuery } from "@/store/api/templateApi";
 
 const template1ChannelKeys = [
 	"whatsapp",
@@ -64,6 +66,8 @@ const AddAiAgentWorkFlow1Page = () => {
 	const { id } = useParams<{ id: string }>();
 	const navigate = useNavigate();
 	const templateId = new URLSearchParams(location.search).get("templateId")!;
+	const { data: aiAgentDetail } = useGetAiAgentQuery(id!, { skip: !id });
+	const { data: templateData } = useGetTemplateQuery(templateId, { skip: !templateId });
 	const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
 	const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
 	const [updateAgentNode] = useUpdateAgentNodeMutation();
@@ -549,6 +553,12 @@ const AddAiAgentWorkFlow1Page = () => {
 		}
 	};
 
+	const getInitials = (name?: string): string => {
+		if (!name || typeof name !== "string") return "M";
+		const parts = name.trim().split(" ").filter(Boolean);
+		return parts.map((p) => p[0].toUpperCase()).join("");
+	};
+
 	return (
 		<>
 			{/* <div className="flex items-center pb-5">
@@ -583,18 +593,32 @@ const AddAiAgentWorkFlow1Page = () => {
 							Currently customizing the automation for:
 						</span>
 						<div className="bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-500 rounded-[8px] p-4 flex items-center">
-							<Avatar
+							{/* <Avatar
 								alt="Inbound Lead Qualifier"
 								src="/"
 								sx={{ width: 46, height: 46 }}
 								className="!bg-[#7CD4FD] !text-[16px] font-bold !text-gray-900 border border-gray-200"
-							/>
+							/> */}
+							<Avatar
+								alt={aiAgentDetail?.name || "AI"}
+								src={aiAgentDetail?.profilePic || undefined}
+								sx={{
+									width: 46,
+									height: 46,
+									bgcolor: aiAgentDetail?.colorCode || "#FEDF89",
+									color: "#1e1e1e",
+									fontSize: "16px",
+									fontWeight: "bold",
+								}}
+							>
+								{!aiAgentDetail?.profilePic && getInitials(aiAgentDetail?.name)}
+							</Avatar>
 							<div className="flex flex-col w-[calc(100%-46px)] pl-4">
 								<span className="text-gray-900 dark:text-white text-[16px] leading-[18px] font-medium">
-									Inbound Lead Qualifier
+									{aiAgentDetail?.name}
 								</span>
 								<span className="text-gray-600 dark:text-gray-200 text-[12px] leading-[14px] mt-1.5">
-									Inbound Lead Qualifier
+									{templateData?.name}
 								</span>
 							</div>
 						</div>

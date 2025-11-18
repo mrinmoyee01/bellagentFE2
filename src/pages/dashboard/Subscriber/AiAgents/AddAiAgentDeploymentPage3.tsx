@@ -32,6 +32,7 @@ const AddAiAgentDeploymentPage3 = () => {
 
 	const [isEditingName, setIsEditingName] = useState(false);
 	const [tempName, setTempName] = useState("");
+	const [loading, setLoading] = useState(false);
 	const [updateAgentName] = useUpdateAiAgentMutation();
 
 	// Fetch nodes to detect selected channel (saved earlier in 'select_channel' node)
@@ -125,18 +126,29 @@ const AddAiAgentDeploymentPage3 = () => {
 
 									<button
 										className="site-btn border-btn gray px-3 py-1"
+										disabled={loading}
 										onClick={async () => {
 											if (!tempName.trim() || tempName.trim().length < 3) return;
+
+											setLoading(true);
 
 											await updateAgentName({
 												id: id!,
 												changes: { name: tempName.trim() },
 											});
 
+											setLoading(false);
 											setIsEditingName(false);
 										}}
 									>
-										Save
+										{loading ? (
+											<>
+												<div className="loader-spinner border-2 border-t-transparent w-4 h-4 rounded-full animate-spin"></div>
+												Saving...
+											</>
+										) : (
+											"Save"
+										)}
 									</button>
 
 									<button
