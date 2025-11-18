@@ -113,6 +113,7 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 				url: "/ai-api/output-flow",
 				method: "POST",
 				body,
+				skipSuccessToast: true,
 			}),
 		}),
 
@@ -121,6 +122,7 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 				url: "/ai-api/finalize-flow",
 				method: "POST",
 				body,
+				skipSuccessToast: true,
 			}),
 		}),
 	}),
