@@ -60,14 +60,16 @@ export default function AddAiAgentDeploymentPage1() {
 
 	if (isLoading || isPublishing) {
 		return (
-			<ThemeProvider theme={theme}>
-				<CssBaseline />
-				<Container maxWidth="lg" sx={{ pt: 6, pb: 6 }}>
-					<Box sx={{ minHeight: 400, display: "flex", alignItems: "center", justifyContent: "center" }}>
-						<SectionLazyLoader />
-					</Box>
-				</Container>
-			</ThemeProvider>
+			// <ThemeProvider theme={theme}>
+			// 	{/* <CssBaseline /> */}
+			// 	<Container maxWidth="lg" sx={{ pt: 6, pb: 6 }}>
+			// 		<Box sx={{ minHeight: 400, display: "flex", alignItems: "center", justifyContent: "center" }}>
+			// 		</Box>
+			// 	</Container>
+			// </ThemeProvider>
+			<div className="min-h-[400px] flex items-center justify-center">
+				<SectionLazyLoader />
+			</div>
 		);
 	}
 

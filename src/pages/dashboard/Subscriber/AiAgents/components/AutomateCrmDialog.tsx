@@ -98,7 +98,7 @@ export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({ open, onCl
 								setLoading(false);
 							}
 						}}
-						className={`site-btn md ${loading ? "loading" : "border-btn gray v2 danger"}`}
+						className={`site-btn md ${loading ? "loading" : "border-btn gray v2"}`}
 						disabled={loading}
 					>
 						{loading ? (
@@ -118,7 +118,7 @@ export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({ open, onCl
 							disabled={!value || loading}
 						>
 							{loading && <CircularProgress size={20} color="inherit" />}
-							Submit
+							Connect Database
 						</button>
 					)}
 				</div>
