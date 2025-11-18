@@ -746,7 +746,7 @@ const AddAiAgentWorkFlow1Page = () => {
 								agentId: id!,
 								nodeOrder: 2,
 								isActive: true,
-								nodeCatalogKey: "crm_sync",
+								nodeCatalogKey: "inbound_lead_qualifier_connect_database",
 								config: {
 									active: undefined as any,
 									selectedCRM: "no-crm",
@@ -758,7 +758,9 @@ const AddAiAgentWorkFlow1Page = () => {
 									},
 								},
 							};
-							const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "crm_sync");
+							const existing = allAgentNodes?.find(
+								(n) => n.nodeCatalog.key === "inbound_lead_qualifier_connect_database"
+							);
 							if (existing) {
 								await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
 							} else {
@@ -788,7 +790,7 @@ const AddAiAgentWorkFlow1Page = () => {
 											agentId: id!,
 											nodeOrder: 2,
 											isActive: true,
-											nodeCatalogKey: "crm_sync", //"key": "crm_sync",
+											nodeCatalogKey: "inbound_lead_qualifier_connect_database", //"key": "inbound_lead_qualifier_connect_database",
 											config: {
 												active,
 												selectedCRM: active.integration?.key || "",
@@ -800,7 +802,9 @@ const AddAiAgentWorkFlow1Page = () => {
 												},
 											},
 										};
-										const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "crm_sync");
+										const existing = allAgentNodes?.find(
+											(n) => n.nodeCatalog.key === "inbound_lead_qualifier_connect_database"
+										);
 										if (existing) {
 											await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
 										} else {
@@ -896,7 +900,7 @@ const AddAiAgentWorkFlow1Page = () => {
 							agentId: id!,
 							nodeOrder: 3,
 							isActive: true,
-							nodeCatalogKey: "crm_sync", //"key": "crm_sync",
+							nodeCatalogKey: "inbound_lead_qualifier_connect_database", //"key": "inbound_lead_qualifier_connect_database",
 							config: {
 								active: crmActiveConnection,
 								mapping,
@@ -911,7 +915,9 @@ const AddAiAgentWorkFlow1Page = () => {
 								},
 							},
 						};
-						const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "crm_sync");
+						const existing = allAgentNodes?.find(
+							(n) => n.nodeCatalog.key === "inbound_lead_qualifier_connect_database"
+						);
 						if (existing) {
 							await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
 							await getAllNodes().unwrap();
