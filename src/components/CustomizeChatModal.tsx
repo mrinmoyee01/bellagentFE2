@@ -200,18 +200,18 @@ export default function CustomizeChatModal({ open, onClose, onSubmit }: Props) {
 						renderValue={(value) => {
 							const t = THEME_OPTIONS.find((x) => x.id === value) || THEME_OPTIONS[0];
 							return (
-								<Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+								<div className="flex gap-2.5 items-center text-[15px] leading-[20px] font-semibold">
 									<Box
 										sx={{
-											width: 14,
-											height: 14,
+											width: 22,
+											height: 22,
 											borderRadius: "50%",
 											bgcolor: t.avatarBg,
 											border: t.id === "dark" ? "1px solid rgba(255,255,255,0.12)" : undefined,
 										}}
 									/>
-									<Typography variant="body2">{t.label}</Typography>
-								</Box>
+									<span>{t.label}</span>
+								</div>
 							);
 						}}
 						MenuProps={{
@@ -219,12 +219,12 @@ export default function CustomizeChatModal({ open, onClose, onSubmit }: Props) {
 						}}
 					>
 						{THEME_OPTIONS.map((t) => (
-							<MenuItem key={t.id} value={t.id}>
+							<MenuItem key={t.id} value={t.id} className="flex gap-0 items-center">
 								<ListItemIcon sx={{ minWidth: 36 }}>
 									<Box
 										sx={{
-											width: 18,
-											height: 18,
+											width: 22,
+											height: 22,
 											borderRadius: "50%",
 											bgcolor: t.avatarBg,
 											border: t.id === "dark" ? "1px solid rgba(255,255,255,0.12)" : undefined,
@@ -232,7 +232,10 @@ export default function CustomizeChatModal({ open, onClose, onSubmit }: Props) {
 									/>
 								</ListItemIcon>
 
-								<ListItemText primary={t.label} />
+								<ListItemText
+									primary={t.label}
+									className="text-[15px] leading-[20px] !font-semibold !text-gray-900 dark:!text-white"
+								/>
 
 								{selectedTheme === t.id && (
 									<ListItemIcon sx={{ minWidth: 28 }}>
