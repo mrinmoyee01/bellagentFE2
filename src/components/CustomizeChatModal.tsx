@@ -3,24 +3,15 @@ import {
 	Dialog,
 	DialogTitle,
 	DialogContent,
-	DialogActions,
 	Box,
 	Select,
 	MenuItem,
 	FormControl,
-	InputLabel,
-	Paper,
-	Typography,
 	Avatar,
-	Button,
-	IconButton,
 	ListItemIcon,
 	ListItemText,
-	Divider,
-	useTheme,
 	type SelectChangeEvent,
 } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
 import CheckIcon from "@mui/icons-material/Check";
 
 type Props = {
@@ -94,7 +85,7 @@ const ExampleChatBubble: React.FC<{
 	themeColor?: string;
 	isDarkPreview?: boolean;
 	avatarBg?: string;
-}> = ({ from, text, time, themeColor, isDarkPreview, avatarBg }) => {
+}> = ({ from, text, time, isDarkPreview }) => {
 	const isAgent = from === "agent";
 
 	// const customerBubbleBg = isDarkPreview ? "#111827" : "#ffffff";

@@ -1,56 +1,11 @@
-import React, { useState } from "react";
-import { ThemeProvider, createTheme, CssBaseline, Container, Box, Avatar, Typography, TextField } from "@mui/material";
+import { useState } from "react";
+import { Avatar, TextField } from "@mui/material";
 import { useNavigate, useParams } from "react-router-dom";
 
 import AgentCreatedModal1 from "@/components/AgentCreatedModal1";
 import { useGetAiAgentQuery, usePublishAiAgentMutation, useUpdateAiAgentMutation } from "@/store/api/aiAgentApi";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
 import AgentAvatar from "@/components/ai/AgentAvatar";
-
-const theme = createTheme({
-	palette: {
-		mode: "dark",
-		primary: { main: "#7c4dff" },
-		background: { default: "#06070a", paper: "#0f1720" },
-		text: { primary: "#e6eef8", secondary: "#97a0b5" },
-	},
-	shape: { borderRadius: 12 },
-	typography: {
-		fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
-	},
-});
-
-const MessageBubble: React.FC<{ from: "agent" | "customer"; children: React.ReactNode }> = ({ from, children }) => {
-	const isAgent = from === "agent";
-	return (
-		<Box
-			sx={{
-				display: "flex",
-				gap: 1,
-				alignItems: "flex-start",
-				justifyContent: isAgent ? "flex-start" : "flex-end",
-				my: 1.25,
-			}}
-		>
-			{isAgent && <Avatar sx={{ width: 28, height: 28, bgcolor: "primary.main", fontSize: 13 }}>LQ</Avatar>}
-			<Box
-				sx={{
-					maxWidth: 420,
-					px: 2,
-					py: 1.25,
-					borderRadius: 2,
-					bgcolor: isAgent ? "rgba(124,77,255,0.12)" : "rgba(255,255,255,0.04)",
-					color: "text.primary",
-				}}
-			>
-				<Typography variant="body2" sx={{ whiteSpace: "pre-wrap" }}>
-					{children}
-				</Typography>
-			</Box>
-			{!isAgent && <Box sx={{ width: 28 }} />}
-		</Box>
-	);
-};
 
 export default function AddAiAgentDeploymentPage1() {
 	const { id } = useParams<{ id: string }>();
