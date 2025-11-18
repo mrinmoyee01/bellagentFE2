@@ -278,7 +278,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 					name: formData.name,
 					label: formData.label,
 					type: formData.type, // "string" for text
-					fieldType: formData.fieldType, // "text"
+					field_type: formData.fieldType, // "text"
 					groupName,
 					hidden: false,
 				};

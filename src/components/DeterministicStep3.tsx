@@ -4,6 +4,7 @@ import { Button, Dialog, DialogContent, LinearProgress, TextField, DialogTitle, 
 import { toast } from "react-toastify";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import rehypeRaw from "rehype-raw";
 
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 import { useQuestionsFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
@@ -293,7 +294,14 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 										</span>
 									</div>
 									<div className={`message-box ${m.from === "assistant" ? "ai" : ""}`}>
-										<ReactMarkdown remarkPlugins={[remarkGfm]}>{m.text}</ReactMarkdown>
+										<ReactMarkdown
+											remarkPlugins={[remarkGfm]}
+											// allow backend-provided inline HTML (ONLY if you trust/sanitize the source)
+											rehypePlugins={[rehypeRaw]}
+										>
+											{typeof m.text === "string" ? m.text.replace(/\\n/g, "\n") : m.text}
+										</ReactMarkdown>
+										{/* <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.text}</ReactMarkdown> */}
 									</div>
 								</div>
 							</div>
