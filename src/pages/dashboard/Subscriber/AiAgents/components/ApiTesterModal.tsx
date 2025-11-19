@@ -14,8 +14,9 @@ import {
 	Typography,
 } from "@mui/material";
 
+import { envConfig } from "@/configs/env";
+import { DEFAULT_CHAT_INPUT, useAgentChatSession } from "@/features/chat/useAgentChatSession";
 import { generateIdempotencyKey } from "@/utils/idempotency";
-import { useSupportAgentConversationMutation } from "@/store/api/hooksApi";
 
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
@@ -41,12 +42,7 @@ function pretty(obj: any) {
 	}
 }
 
-const DEFAULT_CHAT_MESSAGE = "hi";
-const DEFAULT_USER_NAME = "";
-
-const generateSessionUserId = () => `user_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
-
-const formatPayload = (userId: string, message = DEFAULT_CHAT_MESSAGE, userName = DEFAULT_USER_NAME) =>
+const formatPayload = (userId: string, message = DEFAULT_CHAT_INPUT, userName = "") =>
 	JSON.stringify(
 		{
 			message,
@@ -57,37 +53,26 @@ const formatPayload = (userId: string, message = DEFAULT_CHAT_MESSAGE, userName 
 		4
 	);
 
-type ChatMessage = {
-	id: string;
-	role: "user" | "agent";
-	content: string;
-	meta?: {
-		status?: string;
-		escalation_level?: string;
-		transfer_to_human?: boolean;
-	};
-};
-
-const createDefaultMessages = (): ChatMessage[] => [
-	{
-		id: "intro",
-		role: "agent",
-		content: "Hi! Send a quick message to preview your AI agent's real response before sharing it.",
-	},
-];
-
-const embedSnippet = `<script src="https://app-dev.bellagent.al/embed.js" data-bot-slug="73831150-4886-475-0162-aed875c4b32b" data-agent-id="73a31150-4806-475c-8f62-aed875c4032b" data-agent-name="shdfodata-widget-rathichat-hotfinder"></script>`;
+const DEFAULT_ASSISTANT_TEXT = "Hi! Send a quick message to preview your AI agent's real response before sharing it.";
 
 export default function ApiTesterModal({ open, onClose, agentId, initialRequest, onSubmit }: ApiTesterModalProps) {
 	const [method, setMethod] = useState<HttpMethod>("POST");
 	const [url, setUrl] = useState("");
-	const [sessionUserId, setSessionUserId] = useState(generateSessionUserId());
-	const [bodyText, setBodyText] = useState(() => formatPayload(sessionUserId));
+	const [bodyText, setBodyText] = useState("");
 	const [activeTab, setActiveTab] = useState<"basic" | "advanced">("basic");
-	const [messages, setMessages] = useState<ChatMessage[]>(createDefaultMessages());
-	const [chatInput, setChatInput] = useState(DEFAULT_CHAT_MESSAGE);
+	const [chatInput, setChatInput] = useState(DEFAULT_CHAT_INPUT);
 	const [copyLabel, setCopyLabel] = useState("Copy Code");
-	const [sendConversation, { isLoading: isSendingConversation }] = useSupportAgentConversationMutation();
+
+	const {
+		messages,
+		isSending: isChatSending,
+		sessionUserId,
+		sendMessage: sendChatMessage,
+		resetSession,
+	} = useAgentChatSession({
+		agentId,
+		initialAssistantText: DEFAULT_ASSISTANT_TEXT,
+	});
 
 	const [sending, setSending] = useState(false);
 	const [respMeta, setRespMeta] = useState<{ status?: number; ok?: boolean; timeMs?: number; sizeBytes?: number }>(
@@ -97,7 +82,6 @@ export default function ApiTesterModal({ open, onClose, agentId, initialRequest,
 
 	useEffect(() => {
 		if (!open) return;
-		const newUserId = generateSessionUserId();
 		const req = initialRequest || {
 			method: "POST" as const,
 			url: "",
@@ -108,12 +92,16 @@ export default function ApiTesterModal({ open, onClose, agentId, initialRequest,
 		setUrl(req.url || "");
 		setRespMeta({});
 		setRespBody(null);
-		setSessionUserId(newUserId);
-		setBodyText(formatPayload(newUserId));
-		setMessages(createDefaultMessages());
-		setChatInput(DEFAULT_CHAT_MESSAGE);
+		resetSession();
+		setChatInput(DEFAULT_CHAT_INPUT);
 		setCopyLabel("Copy Code");
-	}, [open, initialRequest]);
+	}, [open, initialRequest, resetSession]);
+
+	useEffect(() => {
+		if (sessionUserId) {
+			setBodyText(formatPayload(sessionUserId));
+		}
+	}, [sessionUserId]);
 
 	const handleSubmit = async () => {
 		//api call
@@ -132,6 +120,11 @@ export default function ApiTesterModal({ open, onClose, agentId, initialRequest,
 			return bodyText;
 		}
 	}, [bodyText]);
+
+	const scriptSnippet = useMemo(() => {
+		const baseUrl = envConfig.PUBLIC_URL.replace(/\/$/, "");
+		return `<script src="${baseUrl}/support-flow-chat.js" data-bot-slug="${agentId}" data-agent-id="${agentId}" data-agent-name="${agentId}" data-widget-path="/support-flow-chat/index.html"></script>`;
+	}, [agentId]);
 
 	const humanSize = (n?: number) => {
 		if (!n && n !== 0) return "";
@@ -182,7 +175,7 @@ export default function ApiTesterModal({ open, onClose, agentId, initialRequest,
 
 	const handleCopy = async () => {
 		try {
-			await navigator.clipboard?.writeText(embedSnippet);
+			await navigator.clipboard?.writeText(scriptSnippet);
 			setCopyLabel("Copied!");
 			setTimeout(() => setCopyLabel("Copy Code"), 2000);
 		} catch {
@@ -194,41 +187,11 @@ export default function ApiTesterModal({ open, onClose, agentId, initialRequest,
 	const handleChatSend = async () => {
 		const trimmed = chatInput.trim();
 		if (!trimmed) return;
-		const outgoing: ChatMessage = { id: `user-${Date.now()}`, role: "user", content: trimmed };
-		setMessages((prev) => [...prev, outgoing]);
 		setChatInput("");
 		try {
-			const response = await sendConversation({
-				agentId,
-				payload: {
-					message: trimmed,
-					user_id: sessionUserId,
-					user_name: DEFAULT_USER_NAME,
-				},
-			}).unwrap();
-			setMessages((prev) => [
-				...prev,
-				{
-					id: `agent-${Date.now()}`,
-					role: "agent",
-					content: response.response,
-					meta: {
-						status: response.status,
-						escalation_level: response.escalation_level,
-						transfer_to_human: response.transfer_to_human,
-					},
-				},
-			]);
-		} catch (error: any) {
-			const message = error?.data?.message || error?.message || "Unable to fetch response.";
-			setMessages((prev) => [
-				...prev,
-				{
-					id: `agent-error-${Date.now()}`,
-					role: "agent",
-					content: message,
-				},
-			]);
+			await sendChatMessage(trimmed);
+		} catch {
+			// errors are surfaced in the conversation stream
 		}
 	};
 
@@ -268,7 +231,7 @@ export default function ApiTesterModal({ open, onClose, agentId, initialRequest,
 								fontFamily: "monospace",
 							}}
 						>
-							{embedSnippet}
+							{scriptSnippet}
 						</Box>
 						<Button variant="contained" size="large" onClick={handleCopy}>
 							{copyLabel}
@@ -348,14 +311,14 @@ export default function ApiTesterModal({ open, onClose, agentId, initialRequest,
 											void handleChatSend();
 										}
 									}}
-									disabled={isSendingConversation}
+									disabled={isChatSending}
 								/>
 								<Button
 									variant="contained"
 									onClick={() => void handleChatSend()}
-									disabled={!chatInput.trim() || isSendingConversation}
+									disabled={!chatInput.trim() || isChatSending}
 								>
-									{isSendingConversation ? "Sending..." : "Send"}
+									{isChatSending ? "Sending..." : "Send"}
 								</Button>
 							</Box>
 						</Box>
