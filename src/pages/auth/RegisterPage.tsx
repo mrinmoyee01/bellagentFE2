@@ -101,6 +101,8 @@ type FormValues = z.infer<typeof registerSchema>;
 
 const RegisterWizard: React.FC = () => {
 	const navigate = useNavigate();
+	const [queryValue, setQueryValue] = React.useState("");
+	const [typeValue, setTypeValue] = React.useState("");
 	const [searchParams] = useSearchParams();
 	const [registerUser, { isLoading: apiLoading }] = useRegisterMutation();
 
@@ -135,8 +137,18 @@ const RegisterWizard: React.FC = () => {
 	}, [reset]);
 
 	// Store intentId and plan parameters in localStorage when page loads
+
 	React.useEffect(() => {
-		storeIntentParamsFromUrl(searchParams);
+		const q = searchParams.get("q");
+		const type = searchParams.get("type");
+
+		if (type) {
+			setTypeValue(type);
+		} else if (q) {
+			setQueryValue(q);
+		}
+
+		storeIntentParamsFromUrl(searchParams); // always run for intent-id
 	}, [searchParams]);
 
 	// Combined loading state that considers both RTK query loading and local submitting mutex
@@ -185,7 +197,8 @@ const RegisterWizard: React.FC = () => {
 
 			// Attempt react-router navigation with fallback
 			try {
-				navigate(loginPath);
+				navigate(pagePaths.auth.confirmEmail);
+				// navigate(loginPath);
 			} catch (navError) {
 				console.error("React Router navigation failed:", navError);
 				window.location.href = loginPath;
@@ -255,6 +268,8 @@ const RegisterWizard: React.FC = () => {
 									</a>
 									<h2 className="mt-6 text-gray-900 dark:text-white text-[30px] leading-[38px] font-semibold text-center md:text-left">
 										Sign up
+										{queryValue}
+										{typeValue}
 									</h2>
 									<p className="mt-2.5 text-md leading-[24px] text-gray-600 dark:text-white font-normal">
 										Start your 30-day free trial.
