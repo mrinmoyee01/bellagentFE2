@@ -421,27 +421,24 @@ export default function ApiTesterModal({
 							<button onClick={handleSend} disabled={!url || sending} className="site-btn">
 								Send
 							</button>
-							<div className="flex gap-4 items-center">
-								<button
-									type="button"
-									className="site-btn border-btn gray v2 md danger"
-									onClick={onClose}
-								>
-									Cancel
-								</button>
-								<button
-									type="button"
-									className="site-btn md flex items-center gap-2 relative min-h-[44px]"
-									onClick={handleSubmit}
-									disabled={sending}
-								>
-									{sending && <div className="btn-spin"></div>}
-									{sending ? "Saving…" : "Save & Next"}
-								</button>
-							</div>
 						</div>
 					</div>
 				)}
+
+				<div className="flex gap-4 items-center">
+					<button type="button" className="site-btn border-btn gray v2 md danger" onClick={onClose}>
+						Cancel
+					</button>
+					<button
+						type="button"
+						className="site-btn md flex items-center gap-2 relative min-h-[44px]"
+						onClick={handleSubmit}
+						disabled={sending}
+					>
+						{sending && <div className="btn-spin"></div>}
+						{sending ? "Saving…" : "Save & Next"}
+					</button>
+				</div>
 			</DialogContent>
 		</Dialog>
 	);
