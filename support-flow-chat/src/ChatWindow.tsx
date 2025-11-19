@@ -2,6 +2,7 @@ import { Alert, Box, Button, CircularProgress, Divider, Paper, TextField, Typogr
 import { useMemo, useState } from "react";
 
 import { DEFAULT_CHAT_INPUT, type ChatMessage, useAgentChatSession } from "@/features/chat/useAgentChatSession";
+import { envConfig } from "@/configs/env";
 
 export interface ChatWindowProps {
 	agentId: string;
@@ -167,7 +168,7 @@ export default function ChatWindow({ agentId, agentName }: ChatWindowProps) {
 
 			<Box sx={{ textAlign: "center", py: 1.5 }}>
 				<Typography variant="caption" color="text.secondary">
-					Powered by Bellagent
+					Powered by {envConfig.APP_NAME}
 				</Typography>
 			</Box>
 		</Paper>

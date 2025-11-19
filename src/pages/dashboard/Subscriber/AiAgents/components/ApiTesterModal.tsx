@@ -29,6 +29,7 @@ interface ApiTesterModalProps {
 	open: boolean;
 	onClose: () => void;
 	agentId: string;
+	agentName: string;
 	initialRequest?: ApiRequestShape;
 	// persisted save for node
 	onSubmit: () => Promise<void> | void;
@@ -55,7 +56,14 @@ const formatPayload = (userId: string, message = DEFAULT_CHAT_INPUT, userName = 
 
 const DEFAULT_ASSISTANT_TEXT = "Hi! Send a quick message to preview your AI agent's real response before sharing it.";
 
-export default function ApiTesterModal({ open, onClose, agentId, initialRequest, onSubmit }: ApiTesterModalProps) {
+export default function ApiTesterModal({
+	open,
+	onClose,
+	agentId,
+	agentName,
+	initialRequest,
+	onSubmit,
+}: ApiTesterModalProps) {
 	const [method, setMethod] = useState<HttpMethod>("POST");
 	const [url, setUrl] = useState("");
 	const [bodyText, setBodyText] = useState("");
@@ -123,7 +131,7 @@ export default function ApiTesterModal({ open, onClose, agentId, initialRequest,
 
 	const scriptSnippet = useMemo(() => {
 		const baseUrl = envConfig.PUBLIC_URL.replace(/\/$/, "");
-		return `<script src="${baseUrl}/support-flow-chat.js" data-bot-slug="${agentId}" data-agent-id="${agentId}" data-agent-name="${agentId}" data-widget-path="/support-flow-chat/index.html"></script>`;
+		return `<script src="${baseUrl}/support-flow-chat.js" data-bot-slug="${agentId}" data-agent-id="${agentId}" data-agent-name="${agentName}" data-widget-path="/support-flow-chat/index.html"></script>`;
 	}, [agentId]);
 
 	const humanSize = (n?: number) => {
