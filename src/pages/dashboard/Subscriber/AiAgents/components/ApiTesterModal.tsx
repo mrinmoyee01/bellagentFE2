@@ -15,6 +15,7 @@ import {
 } from "@mui/material";
 
 import { generateIdempotencyKey } from "@/utils/idempotency";
+import { useSupportAgentConversationMutation } from "@/store/api/hooksApi";
 
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
@@ -26,6 +27,7 @@ export interface ApiRequestShape {
 interface ApiTesterModalProps {
 	open: boolean;
 	onClose: () => void;
+	agentId: string;
 	initialRequest?: ApiRequestShape;
 	// persisted save for node
 	onSubmit: () => Promise<void> | void;
@@ -39,38 +41,53 @@ function pretty(obj: any) {
 	}
 }
 
-const payloadString = `{
-    "message": "hi",
-    "user_id": 1234,
-    "user_name": "John Doe"
-}`;
+const DEFAULT_CHAT_MESSAGE = "hi";
+const DEFAULT_USER_NAME = "";
+
+const generateSessionUserId = () => `user_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+
+const formatPayload = (userId: string, message = DEFAULT_CHAT_MESSAGE, userName = DEFAULT_USER_NAME) =>
+	JSON.stringify(
+		{
+			message,
+			user_id: userId,
+			user_name: userName,
+		},
+		null,
+		4
+	);
 
 type ChatMessage = {
 	id: string;
 	role: "user" | "agent";
 	content: string;
+	meta?: {
+		status?: string;
+		escalation_level?: string;
+		transfer_to_human?: boolean;
+	};
 };
 
 const createDefaultMessages = (): ChatMessage[] => [
-	{ id: "1", role: "user", content: "Can you share the embed code for this agent?" },
 	{
-		id: "2",
+		id: "intro",
 		role: "agent",
-		content: "Absolutely! Use the snippet on the left to add the chat widget to your website.",
+		content: "Hi! Send a quick message to preview your AI agent's real response before sharing it.",
 	},
-	{ id: "3", role: "user", content: "Perfect, thanks! I'll drop it on the landing page." },
 ];
 
 const embedSnippet = `<script src="https://app-dev.bellagent.al/embed.js" data-bot-slug="73831150-4886-475-0162-aed875c4b32b" data-agent-id="73a31150-4806-475c-8f62-aed875c4032b" data-agent-name="shdfodata-widget-rathichat-hotfinder"></script>`;
 
-export default function ApiTesterModal({ open, onClose, initialRequest, onSubmit }: ApiTesterModalProps) {
+export default function ApiTesterModal({ open, onClose, agentId, initialRequest, onSubmit }: ApiTesterModalProps) {
 	const [method, setMethod] = useState<HttpMethod>("POST");
 	const [url, setUrl] = useState("");
-	const [bodyText, setBodyText] = useState(payloadString);
+	const [sessionUserId, setSessionUserId] = useState(generateSessionUserId());
+	const [bodyText, setBodyText] = useState(() => formatPayload(sessionUserId));
 	const [activeTab, setActiveTab] = useState<"basic" | "advanced">("basic");
 	const [messages, setMessages] = useState<ChatMessage[]>(createDefaultMessages());
-	const [chatInput, setChatInput] = useState("");
+	const [chatInput, setChatInput] = useState(DEFAULT_CHAT_MESSAGE);
 	const [copyLabel, setCopyLabel] = useState("Copy Code");
+	const [sendConversation, { isLoading: isSendingConversation }] = useSupportAgentConversationMutation();
 
 	const [sending, setSending] = useState(false);
 	const [respMeta, setRespMeta] = useState<{ status?: number; ok?: boolean; timeMs?: number; sizeBytes?: number }>(
@@ -80,6 +97,7 @@ export default function ApiTesterModal({ open, onClose, initialRequest, onSubmit
 
 	useEffect(() => {
 		if (!open) return;
+		const newUserId = generateSessionUserId();
 		const req = initialRequest || {
 			method: "POST" as const,
 			url: "",
@@ -90,8 +108,10 @@ export default function ApiTesterModal({ open, onClose, initialRequest, onSubmit
 		setUrl(req.url || "");
 		setRespMeta({});
 		setRespBody(null);
+		setSessionUserId(newUserId);
+		setBodyText(formatPayload(newUserId));
 		setMessages(createDefaultMessages());
-		setChatInput("");
+		setChatInput(DEFAULT_CHAT_MESSAGE);
 		setCopyLabel("Copy Code");
 	}, [open, initialRequest]);
 
@@ -171,19 +191,45 @@ export default function ApiTesterModal({ open, onClose, initialRequest, onSubmit
 		}
 	};
 
-	const handleChatSend = () => {
-		if (!chatInput.trim()) return;
-		const updated: ChatMessage[] = [
-			...messages,
-			{ id: String(Date.now()), role: "user", content: chatInput.trim() },
-			{
-				id: `${Date.now()}-agent`,
-				role: "agent",
-				content: "Got it! Your agent will respond in real time once it's deployed.",
-			},
-		];
-		setMessages(updated);
+	const handleChatSend = async () => {
+		const trimmed = chatInput.trim();
+		if (!trimmed) return;
+		const outgoing: ChatMessage = { id: `user-${Date.now()}`, role: "user", content: trimmed };
+		setMessages((prev) => [...prev, outgoing]);
 		setChatInput("");
+		try {
+			const response = await sendConversation({
+				agentId,
+				payload: {
+					message: trimmed,
+					user_id: sessionUserId,
+					user_name: DEFAULT_USER_NAME,
+				},
+			}).unwrap();
+			setMessages((prev) => [
+				...prev,
+				{
+					id: `agent-${Date.now()}`,
+					role: "agent",
+					content: response.response,
+					meta: {
+						status: response.status,
+						escalation_level: response.escalation_level,
+						transfer_to_human: response.transfer_to_human,
+					},
+				},
+			]);
+		} catch (error: any) {
+			const message = error?.data?.message || error?.message || "Unable to fetch response.";
+			setMessages((prev) => [
+				...prev,
+				{
+					id: `agent-error-${Date.now()}`,
+					role: "agent",
+					content: message,
+				},
+			]);
+		}
 	};
 
 	const renderBasicTab = () => (
@@ -276,6 +322,15 @@ export default function ApiTesterModal({ open, onClose, initialRequest, onSubmit
 											}}
 										>
 											<Typography variant="body2">{msg.content}</Typography>
+											{msg.role === "agent" && msg.meta && (
+												<Typography
+													variant="caption"
+													color="text.secondary"
+													sx={{ display: "block", mt: 0.5 }}
+												>
+													Transfer to human: {msg.meta.transfer_to_human ? "Yes" : "No"}
+												</Typography>
+											)}
 										</Box>
 									</Box>
 								))}
@@ -287,9 +342,20 @@ export default function ApiTesterModal({ open, onClose, initialRequest, onSubmit
 									size="small"
 									value={chatInput}
 									onChange={(e) => setChatInput(e.target.value)}
+									onKeyDown={(e) => {
+										if (e.key === "Enter" && !e.shiftKey) {
+											e.preventDefault();
+											void handleChatSend();
+										}
+									}}
+									disabled={isSendingConversation}
 								/>
-								<Button variant="contained" onClick={handleChatSend}>
-									Send
+								<Button
+									variant="contained"
+									onClick={() => void handleChatSend()}
+									disabled={!chatInput.trim() || isSendingConversation}
+								>
+									{isSendingConversation ? "Sending..." : "Send"}
 								</Button>
 							</Box>
 						</Box>
