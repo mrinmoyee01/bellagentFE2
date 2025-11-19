@@ -25,7 +25,6 @@ dist-ssr
 *.env
 
 # Claude Code settings
-.claude
-.claude/settings.local.json
-1.html
-AGENTS.md
+.claude*
+AGENT*.md
+test.*

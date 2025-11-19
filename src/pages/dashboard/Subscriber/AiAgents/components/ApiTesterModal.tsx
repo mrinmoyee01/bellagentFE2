@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
 import {
+	Box,
+	Button,
+	Card,
+	CardContent,
 	Dialog,
 	DialogContent,
 	DialogTitle,
-	// Button,
 	TextField,
-	// MenuItem,
-	// Select,
-	// InputLabel,
 	FormControl,
+	Tab,
+	Tabs,
 	Typography,
 } from "@mui/material";
 
@@ -43,10 +45,32 @@ const payloadString = `{
     "user_name": "John Doe"
 }`;
 
+type ChatMessage = {
+	id: string;
+	role: "user" | "agent";
+	content: string;
+};
+
+const createDefaultMessages = (): ChatMessage[] => [
+	{ id: "1", role: "user", content: "Can you share the embed code for this agent?" },
+	{
+		id: "2",
+		role: "agent",
+		content: "Absolutely! Use the snippet on the left to add the chat widget to your website.",
+	},
+	{ id: "3", role: "user", content: "Perfect, thanks! I'll drop it on the landing page." },
+];
+
+const embedSnippet = `<script src="https://app-dev.bellagent.al/embed.js" data-bot-slug="73831150-4886-475-0162-aed875c4b32b" data-agent-id="73a31150-4806-475c-8f62-aed875c4032b" data-agent-name="shdfodata-widget-rathichat-hotfinder"></script>`;
+
 export default function ApiTesterModal({ open, onClose, initialRequest, onSubmit }: ApiTesterModalProps) {
 	const [method, setMethod] = useState<HttpMethod>("POST");
 	const [url, setUrl] = useState("");
 	const [bodyText, setBodyText] = useState(payloadString);
+	const [activeTab, setActiveTab] = useState<"basic" | "advanced">("basic");
+	const [messages, setMessages] = useState<ChatMessage[]>(createDefaultMessages());
+	const [chatInput, setChatInput] = useState("");
+	const [copyLabel, setCopyLabel] = useState("Copy Code");
 
 	const [sending, setSending] = useState(false);
 	const [respMeta, setRespMeta] = useState<{ status?: number; ok?: boolean; timeMs?: number; sizeBytes?: number }>(
@@ -66,6 +90,9 @@ export default function ApiTesterModal({ open, onClose, initialRequest, onSubmit
 		setUrl(req.url || "");
 		setRespMeta({});
 		setRespBody(null);
+		setMessages(createDefaultMessages());
+		setChatInput("");
+		setCopyLabel("Copy Code");
 	}, [open, initialRequest]);
 
 	const handleSubmit = async () => {
@@ -133,6 +160,145 @@ export default function ApiTesterModal({ open, onClose, initialRequest, onSubmit
 		}
 	}
 
+	const handleCopy = async () => {
+		try {
+			await navigator.clipboard?.writeText(embedSnippet);
+			setCopyLabel("Copied!");
+			setTimeout(() => setCopyLabel("Copy Code"), 2000);
+		} catch {
+			setCopyLabel("Copy failed");
+			setTimeout(() => setCopyLabel("Copy Code"), 2000);
+		}
+	};
+
+	const handleChatSend = () => {
+		if (!chatInput.trim()) return;
+		const updated: ChatMessage[] = [
+			...messages,
+			{ id: String(Date.now()), role: "user", content: chatInput.trim() },
+			{
+				id: `${Date.now()}-agent`,
+				role: "agent",
+				content: "Got it! Your agent will respond in real time once it's deployed.",
+			},
+		];
+		setMessages(updated);
+		setChatInput("");
+	};
+
+	const renderBasicTab = () => (
+		<Box display="flex" flexDirection="column" gap={3}>
+			<Box textAlign="center">
+				<Typography variant="h5" fontWeight={600}>
+					Share Your Agent
+				</Typography>
+				<Typography variant="body2" color="text.secondary">
+					Add your agent to your website and/or experience the same chat.
+				</Typography>
+			</Box>
+			<Box
+				sx={{
+					display: "grid",
+					gap: 3,
+					gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
+				}}
+			>
+				<Card variant="outlined" sx={{ borderRadius: 3, boxShadow: "none" }}>
+					<CardContent sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+						<Typography variant="h6">Chat Widget</Typography>
+						<Typography variant="body2" color="text.secondary">
+							Embed your agent as a chat widget on any landing page.
+						</Typography>
+						<Box
+							component="pre"
+							sx={{
+								bgcolor: "grey.100",
+								color: "text.primary",
+								fontSize: 12,
+								borderRadius: 2,
+								p: 2,
+								maxHeight: 180,
+								overflow: "auto",
+								fontFamily: "monospace",
+							}}
+						>
+							{embedSnippet}
+						</Box>
+						<Button variant="contained" size="large" onClick={handleCopy}>
+							{copyLabel}
+						</Button>
+					</CardContent>
+				</Card>
+
+				<Card
+					variant="outlined"
+					sx={{ borderRadius: 3, boxShadow: "none", display: "flex", flexDirection: "column" }}
+				>
+					<CardContent sx={{ flexGrow: 1, display: "flex", flexDirection: "column", gap: 2 }}>
+						<Typography variant="h6">Live Conversation</Typography>
+						<Typography variant="body2" color="text.secondary">
+							Preview what the experience looks like for visitors chatting with your agent.
+						</Typography>
+						<Box
+							sx={{
+								flexGrow: 1,
+								bgcolor: "grey.50",
+								borderRadius: 2,
+								p: 2,
+								display: "flex",
+								flexDirection: "column",
+								gap: 1.5,
+								overflow: "hidden",
+							}}
+						>
+							<Box sx={{ flexGrow: 1, overflowY: "auto", pr: 1 }}>
+								{messages.map((msg) => (
+									<Box
+										key={msg.id}
+										sx={{
+											display: "flex",
+											justifyContent: msg.role === "user" ? "flex-end" : "flex-start",
+											mb: 1,
+										}}
+									>
+										<Box
+											sx={{
+												bgcolor: msg.role === "user" ? "primary.main" : "common.white",
+												color: msg.role === "user" ? "primary.contrastText" : "text.primary",
+												border: msg.role === "agent" ? "1px solid" : "none",
+												borderColor: "grey.200",
+												px: 1.5,
+												py: 1,
+												borderRadius: 2,
+												maxWidth: "85%",
+												boxShadow:
+													msg.role === "agent" ? "0px 1px 2px rgba(0,0,0,0.08)" : "none",
+											}}
+										>
+											<Typography variant="body2">{msg.content}</Typography>
+										</Box>
+									</Box>
+								))}
+							</Box>
+							<Box display="flex" gap={1}>
+								<TextField
+									fullWidth
+									placeholder="Type a message..."
+									size="small"
+									value={chatInput}
+									onChange={(e) => setChatInput(e.target.value)}
+								/>
+								<Button variant="contained" onClick={handleChatSend}>
+									Send
+								</Button>
+							</Box>
+						</Box>
+					</CardContent>
+				</Card>
+			</Box>
+		</Box>
+	);
+
 	return (
 		<Dialog
 			open={open}
@@ -147,95 +313,98 @@ export default function ApiTesterModal({ open, onClose, initialRequest, onSubmit
 		>
 			<DialogTitle>API Tester</DialogTitle>
 			<DialogContent className="!pt-1.5">
-				{/* Request */}
-				<div className="space-y-3">
-					<div className="flex gap-3 items-center">
-						<FormControl size="small" sx={{ minWidth: 140 }}>
-							{/* <InputLabel>Method</InputLabel> */}
-							<TextField label="Method" value={method} disabled={true} fullWidth size="small" />
-							{/* onChange={(e) => setMethod(e.target.value as HttpMethod)} */}
-							{/* > */}
-							{/* {["GET", "POST", "PUT", "PATCH", "DELETE"].map((m) => (
-									<MenuItem key={m} value={m}>
-										{m}
-									</MenuItem>
-								))} */}
-							{/* </Select> */}
-						</FormControl>
-						<TextField
-							fullWidth
-							size="small"
-							label="URL"
-							value={url}
-							disabled={true}
-							onChange={(e) => setUrl(e.target.value)}
-							placeholder="https://api.example.com/endpoint"
-						/>
-						{/* <Button variant="contained" onClick={handleSend} disabled={!url || sending}>
-							Send
-						</Button> */}
-					</div>
-
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-						<div>
-							{method !== "GET" && method !== "DELETE" && (
-								<>
-									<Typography variant="subtitle2" sx={{ mt: 0, mb: 1 }}>
-										Body
-									</Typography>
-									<TextField
-										multiline
-										minRows={8}
-										fullWidth
-										value={bodyText}
-										onChange={(e) => setBodyText(e.target.value)}
-									/>
-								</>
-							)}
+				<Box sx={{ borderBottom: 1, borderColor: "divider", mb: 3 }}>
+					<Tabs value={activeTab} onChange={(_, val) => setActiveTab(val)}>
+						<Tab label="Basic" value="basic" />
+						<Tab label="Advanced" value="advanced" />
+					</Tabs>
+				</Box>
+				{activeTab === "basic" ? (
+					renderBasicTab()
+				) : (
+					<div className="space-y-3">
+						<div className="flex gap-3 items-center">
+							<FormControl size="small" sx={{ minWidth: 140 }}>
+								<TextField label="Method" value={method} disabled={true} fullWidth size="small" />
+							</FormControl>
+							<TextField
+								fullWidth
+								size="small"
+								label="URL"
+								value={url}
+								disabled={true}
+								onChange={(e) => setUrl(e.target.value)}
+								placeholder="https://api.example.com/endpoint"
+							/>
 						</div>
 
-						<div>
-							<Typography variant="subtitle2" sx={{ mb: 1 }}>
-								Response
-							</Typography>
-							<div className="rounded border p-2">
-								<pre className="text-xs whitespace-pre-wrap break-words max-h-[360px] overflow-auto">
-									{pretty(respBody)}
-								</pre>
-							</div>
-							<div className="text-sm mb-2">
-								{respMeta.status !== undefined ? (
-									<strong>
-										Status : {respMeta.status} {respMeta.ok ? "OK" : ""} <br />
-										Size : {humanSize(respMeta.sizeBytes)} <br />
-										Time : {(respMeta.timeMs ?? 0).toFixed(2)} ms <br />
-									</strong>
-								) : (
-									<span className="text-xs text-gray-500 dark:text-gray-300">No response yet</span>
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+							<div>
+								{method !== "GET" && method !== "DELETE" && (
+									<>
+										<Typography variant="subtitle2" sx={{ mt: 0, mb: 1 }}>
+											Body
+										</Typography>
+										<TextField
+											multiline
+											minRows={8}
+											fullWidth
+											value={bodyText}
+											onChange={(e) => setBodyText(e.target.value)}
+										/>
+									</>
 								)}
 							</div>
+
+							<div>
+								<Typography variant="subtitle2" sx={{ mb: 1 }}>
+									Response
+								</Typography>
+								<div className="rounded border p-2">
+									<pre className="text-xs whitespace-pre-wrap break-words max-h-[360px] overflow-auto">
+										{pretty(respBody)}
+									</pre>
+								</div>
+								<div className="text-sm mb-2">
+									{respMeta.status !== undefined ? (
+										<strong>
+											Status : {respMeta.status} {respMeta.ok ? "OK" : ""} <br />
+											Size : {humanSize(respMeta.sizeBytes)} <br />
+											Time : {(respMeta.timeMs ?? 0).toFixed(2)} ms <br />
+										</strong>
+									) : (
+										<span className="text-xs text-gray-500 dark:text-gray-300">
+											No response yet
+										</span>
+									)}
+								</div>
+							</div>
+						</div>
+						<div className="flex gap-4 items-center justify-between mt-4">
+							<button onClick={handleSend} disabled={!url || sending} className="site-btn">
+								Send
+							</button>
+							<div className="flex gap-4 items-center">
+								<button
+									type="button"
+									className="site-btn border-btn gray v2 md danger"
+									onClick={onClose}
+								>
+									Cancel
+								</button>
+								<button
+									type="button"
+									className="site-btn md flex items-center gap-2 relative min-h-[44px]"
+									onClick={handleSubmit}
+									disabled={sending}
+								>
+									{sending && <div className="btn-spin"></div>}
+									{sending ? "Saving…" : "Save & Next"}
+								</button>
+							</div>
 						</div>
 					</div>
-					<div className="flex gap-4 items-center justify-between mt-4">
-						<button onClick={handleSend} disabled={!url || sending} className="site-btn">
-							Send
-						</button>
-						<div className="flex gap-4 items-center">
-							<button type="button" className="site-btn border-btn gray v2 md danger" onClick={onClose}>
-								Cancel
-							</button>
-							<button
-								type="button"
-								className="site-btn md flex items-center gap-2 relative min-h-[44px]"
-								onClick={handleSubmit}
-								disabled={sending}
-							>
-								{sending && <div className="btn-spin"></div>}
-								{sending ? "Saving…" : "Save & Next"}
-							</button>
-						</div>
-					</div>
-				</div>
+				)}
 			</DialogContent>
 		</Dialog>
 	);
