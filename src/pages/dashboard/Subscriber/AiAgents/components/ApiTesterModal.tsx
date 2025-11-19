@@ -12,6 +12,7 @@ import {
 	Tab,
 	Tabs,
 	Typography,
+	DialogActions,
 } from "@mui/material";
 
 import { envConfig } from "@/configs/env";
@@ -424,22 +425,21 @@ export default function ApiTesterModal({
 						</div>
 					</div>
 				)}
-
-				<div className="flex gap-4 items-center">
-					<button type="button" className="site-btn border-btn gray v2 md danger" onClick={onClose}>
-						Cancel
-					</button>
-					<button
-						type="button"
-						className="site-btn md flex items-center gap-2 relative min-h-[44px]"
-						onClick={handleSubmit}
-						disabled={sending}
-					>
-						{sending && <div className="btn-spin"></div>}
-						{sending ? "Saving…" : "Save & Next"}
-					</button>
-				</div>
 			</DialogContent>
+			<DialogActions sx={{ justifyContent: "flex-end", px: 3, pb: 2 }}>
+				<button type="button" className="site-btn border-btn gray v2 md danger" onClick={onClose}>
+					Cancel
+				</button>
+				<button
+					type="button"
+					className="site-btn md flex items-center gap-2 relative min-h-[44px]"
+					onClick={handleSubmit}
+					disabled={sending}
+				>
+					{sending && <div className="btn-spin"></div>}
+					{sending ? "Saving…" : "Next"}
+				</button>
+			</DialogActions>
 		</Dialog>
 	);
 }
