@@ -34,7 +34,7 @@ interface DecodedToken {
 }
 
 // Threshold: if token expires within this many milliseconds, proactively refresh.
-const REFRESH_THRESHOLD_MS = 5 * 60 * 1000; // 5 minutes
+const REFRESH_THRESHOLD_MS = 10 * 60 * 1000; // 10 minutes
 
 /** Concurrency guard for refresh */
 let isRefreshing = false;
