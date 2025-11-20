@@ -10,7 +10,7 @@ import { CustomInput } from "@/components";
 import { pagePaths } from "@/configs/pagePaths";
 import { setUser } from "@/store/slices/authSlice";
 // import { USER_ROLES } from "@/helpers/constants";
-import { useLoginMutation } from "@/store/api/authApi";
+import { useLoginMutation, useResendConfirmationMutation } from "@/store/api/authApi";
 import { signInWithGoogle } from "@/libs/supabase/auth";
 import { storeIntentParamsFromUrl, buildUrlWithStoredParams } from "@/utils/intentIdStorage";
 
@@ -28,12 +28,14 @@ const LoginPage = () => {
 
 	const [login, { isLoading }] = useLoginMutation();
 	const [showEmailVerifyAlert, setShowEmailVerifyAlert] = React.useState(false);
+	const [resendEmail] = useResendConfirmationMutation();
 
 	const {
 		register,
 		handleSubmit,
 		reset,
 		formState: { errors },
+		getValues,
 	} = useForm<typeLoginFormInputs>({
 		resolver: zodResolver(loginSchema),
 		defaultValues: { email: "", password: "" },
@@ -93,6 +95,18 @@ const LoginPage = () => {
 		console.log(data);
 	};
 
+	const handleResend = async () => {
+		const email = getValues("email"); // ✨ user typed email
+		if (!email) return;
+
+		try {
+			await resendEmail({ email }).unwrap();
+			setShowEmailVerifyAlert(false);
+		} catch (err) {
+			console.error("Resend failed:", err);
+		}
+	};
+
 	return (
 		<>
 			<div className="min-h-screen flex flex-col items-center justify-center p-4 pt-15 bg-[url('/images/log-bg.svg')] dark:bg-[url('/images/dark-log-bg.svg')] bg-no-repeat bg-top bg-cente">
@@ -124,7 +138,9 @@ const LoginPage = () => {
 									<span className="txt-btn cancel" onClick={() => setShowEmailVerifyAlert(false)}>
 										Dismiss
 									</span>
-									{/* <span className="txt-btn">Resend Confirmation Email</span> */}
+									<span onClick={handleResend} className="txt-btn">
+										Resend Confirmation Email
+									</span>
 								</div>
 							</div>
 						)}
