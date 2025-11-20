@@ -1,85 +1,92 @@
+import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import React from "react";
 
 const EmailResendPage: React.FC = () => {
 	return (
-		<div className="min-h-screen bg-gray-100 flex items-center justify-center p-6">
-			<div className="w-full max-w-6xl bg-white rounded-xl shadow overflow-hidden grid grid-cols-1 md:grid-cols-2">
-				{/* Left Section */}
-				<div className="p-14 flex flex-col justify-center">
-					<img src="/images/bellagent-logo.svg" alt="" className="max-w-[140px] block dark:hidden" />
-					<img src="/images/bellagent-white-logo.svg" alt="" className="max-w-[140px] hidden dark:block" />
-
-					<h1 className="text-3xl font-bold mb-4">Please Confirm Your Email to Continue</h1>
-
-					<p className="text-gray-600 mb-4">
-						We've just sent a <span className="font-medium">confirmation link</span> to your email address.
-					</p>
-
-					<p className="text-gray-600 mb-4">
-						Please click the link to verify your address and activate your Bellagent account.
-					</p>
-
-					<p className="text-gray-600 mb-6">
-						Once confirmed, you'll be ready to create your first automated workflow.
-					</p>
-
-					<p className="text-gray-600">
-						Email confirmation has been resent. If you are still experiencing issues, please try{" "}
-						<a href="#" className="text-indigo-600 underline font-medium">
-							creating an account with a different email
-						</a>{" "}
-						or{" "}
-						<a href="#" className="text-indigo-600 underline font-medium">
-							contact our sales team
-						</a>
-						.
-					</p>
-				</div>
-
-				{/* Right Section */}
-				<div className="relative p-6">
-					<div className="absolute inset-0 rounded-xl overflow-hidden">
-						<img
-							src="/mnt/data/4e98e8c5-5c68-473f-b85e-bcbce101d165.png"
-							alt="Right panel"
-							className="w-full h-full object-cover"
-						/>
-					</div>
-
-					<div className="relative h-full flex items-center p-12 text-white">
-						<div className="max-w-sm">
-							<h2 className="text-xl font-semibold mb-2">
-								Your AI Workflow Partner — Built to Save You Time, Not Add Tasks
+		<div className="min-h-screen flex flex-nowrap items-center justify-center md:[align-items:normal] md:justify-normal gap-8 p-4 pt-15 md:pt-4">
+			<ThemeSwitcher2 className="fixed top-2 md:top-7 right-2 md:right-7" />
+			<div className="max-w-90 md:max-w-1/2 w-full md:w-1/2 flex items-center justify-center md:py-15">
+				<div className="w-full max-w-90 space-y-8">
+					<div className="w-full max-w-90 space-y-8">
+						<div className="text-center md:text-left">
+							<a className="inline-flex items-start space-x-2" href="/">
+								<img
+									src="/images/bellagent-logo.svg"
+									alt=""
+									className="max-w-[140px] block dark:hidden"
+								/>
+								<img
+									src="/images/bellagent-white-logo.svg"
+									alt=""
+									className="max-w-[140px] hidden dark:block"
+								/>
+							</a>
+							<h2 className="mt-6 text-gray-900 dark:text-white text-[30px] leading-[38px] font-semibold text-center md:text-left">
+								Please Confirm Your Email to Continue
 							</h2>
-
-							<p className="text-sm mb-8">
-								Bellagent helps you streamline, automate, and scale repetitive workflows — no coding or
-								complexity required.
+							<div className="flex flex-col gap-3 mt-4 text-md leading-[24px] text-gray-600 dark:text-white font-normal">
+								<p>
+									We’ve just sent a{" "}
+									<span className="font-bold">confirmation link to your email address.</span>
+								</p>
+								<p>Please click the link to verify your address and activate your Bellagent account.</p>
+								<p>Once confirmed, you’ll be ready to create your first automated workflow.</p>
+							</div>
+							<p className="block text-md leading-[24px] text-gray-600 dark:text-white font-normal mt-8">
+								<span className="font-semibold">Email confirmation has been resent.</span> If you are
+								still experiencing issues, please try{" "}
+								<span className="text-brand-700 font-bold cursor-pointer hover:underline">
+									creating an account with a different email
+								</span>{" "}
+								or{" "}
+								<span className="text-brand-700 font-bold cursor-pointer hover:underline">
+									contact our sales team.
+								</span>
 							</p>
+						</div>
+					</div>
+				</div>
+			</div>
 
-							<ul className="space-y-4 text-sm">
-								<li className="flex gap-3">
-									<span>✔</span>
-									<span>
-										<strong>Automate instantly:</strong> Build and launch your first workflow in
-										minutes — no tech setup needed.
-									</span>
-								</li>
-								<li className="flex gap-3">
-									<span>✔</span>
-									<span>
-										<strong>Smart by design:</strong> Let AI handle triggers, tasks, and responses
-										with precision.
-									</span>
-								</li>
-								<li className="flex gap-3">
-									<span>✔</span>
-									<span>
-										<strong>Grow efficiently:</strong> From solo creators to teams, scale your
-										processes effortlessly.
-									</span>
-								</li>
-							</ul>
+			<div className="w-1/2 min-h-full hidden md:flex items-center justify-center rounded-[20px] px-8 py-16 bg-[linear-gradient(146.06deg,#6C46F3_7.29%,#63BDEF_92.53%)]">
+				<div className="flex flex-col w-full max-w-[456px]">
+					<h2 className="text-white text-2xl leading-[38px]">
+						Your AI Workflow Partner
+						<span className="block w-full font-semibold">Built to Save You Time, Not Add Tasks</span>
+					</h2>
+					<span className="text-white text-md leading-[22px] font-medium mt-4">
+						Bellagent helps you streamline, automate, and scale repetitive workflows — no coding or
+						complexity required.
+					</span>
+					<div className="flex flex-col gap-5 mt-8">
+						<div className="block relative pl-9.5 text-gray-100 text-md leading-[24px]">
+							<img
+								src="/images/icons/check-icon-purple.svg"
+								alt=""
+								className="h-6 w-auto absolute top-0 left-0"
+							/>
+							<span className="font-bold">Automate instantly:</span> Build and launch your first workflow
+							in minutes - no tech setup needed.
+						</div>
+
+						<div className="block relative pl-9.5 text-gray-100 text-md leading-[24px]">
+							<img
+								src="/images/icons/check-icon-purple.svg"
+								alt=""
+								className="h-6 w-auto absolute top-0 left-0"
+							/>
+							<span className="font-bold">Smart by design:</span> Let AI handle triggers, tasks, and
+							responses with precision.
+						</div>
+
+						<div className="block relative pl-9.5 text-gray-100 text-md leading-[24px]">
+							<img
+								src="/images/icons/check-icon-purple.svg"
+								alt=""
+								className="h-6 w-auto absolute top-0 left-0"
+							/>
+							<span className="font-bold">Grow efficiently:</span> From solo creators to teams, scale your
+							processes effortlessly.
 						</div>
 					</div>
 				</div>

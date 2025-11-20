@@ -2,74 +2,96 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 
 import { pagePaths } from "@/configs/pagePaths";
+import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 
 const EmailVerificationPage: React.FC = () => {
 	const navigate = useNavigate();
 
 	return (
-		<div className="min-h-screen grid grid-cols-1 md:grid-cols-2">
-			{/* Left Section */}
-			<div className="flex flex-col justify-center px-10 py-16">
-				<a className="inline-flex items-start space-x-2" href="/">
-					<img src="/images/bellagent-logo.svg" alt="" className="max-w-[140px] block dark:hidden" />
-					<img src="/images/bellagent-white-logo.svg" alt="" className="max-w-[140px] hidden dark:block" />
-				</a>
-
-				<h1 className="text-3xl font-bold mb-4">Please Confirm Your Email to Continue</h1>
-
-				<p className="text-gray-600 mb-6">
-					We've just sent a <span className="font-medium">confirmation link</span> to your email address.
-					<br />
-					<br />
-					Please click the link to verify your address and activate your Bellagent account.
-					<br />
-					<br />
-					Once confirmed, you'll be ready to create your first automated workflow.
-				</p>
-
-				<p className="text-gray-600">
-					Didn't get it? Check the spam folder or{" "}
-					<button
-						onClick={() => navigate(pagePaths.auth.resenndEmail)}
-						className="text-blue-600 hover:underline"
-					>
-						try resending
-					</button>
-					.
-				</p>
+		<div className="min-h-screen flex flex-nowrap items-center justify-center md:[align-items:normal] md:justify-normal gap-8 p-4 pt-15 md:pt-4">
+			<ThemeSwitcher2 className="fixed top-2 md:top-7 right-2 md:right-7" />
+			<div className="max-w-90 md:max-w-1/2 w-full md:w-1/2 flex items-center justify-center md:py-15">
+				<div className="w-full max-w-90 space-y-8">
+					<div className="w-full max-w-90 space-y-8">
+						<div className="text-center md:text-left">
+							<a className="inline-flex items-start space-x-2" href="/">
+								<img
+									src="/images/bellagent-logo.svg"
+									alt=""
+									className="max-w-[140px] block dark:hidden"
+								/>
+								<img
+									src="/images/bellagent-white-logo.svg"
+									alt=""
+									className="max-w-[140px] hidden dark:block"
+								/>
+							</a>
+							<h2 className="mt-6 text-gray-900 dark:text-white text-[30px] leading-[38px] font-semibold text-center md:text-left">
+								Please Confirm Your Email to Continue
+							</h2>
+							<div className="flex flex-col gap-3 mt-4 text-md leading-[24px] text-gray-600 dark:text-white font-normal">
+								<p>
+									We’ve just sent a{" "}
+									<span className="font-bold">confirmation link to your email address.</span>
+								</p>
+								<p>Please click the link to verify your address and activate your Bellagent account.</p>
+								<p>Once confirmed, you’ll be ready to create your first automated workflow.</p>
+							</div>
+							<p className="block text-gray-600 dark:text-white text-sm font-normal mt-8">
+								Didn’t get it? Check the spam folder or{" "}
+								<span
+									onClick={() => navigate(pagePaths.auth.resenndEmail)}
+									className="text-brand-700 font-bold cursor-pointer hover:underline"
+								>
+									try resending.
+								</span>
+							</p>
+						</div>
+					</div>
+				</div>
 			</div>
 
-			{/* Right Section */}
-			<div className="bg-gradient-to-br from-purple-500 to-blue-500 text-white flex items-center p-10 rounded-l-3xl">
-				<div className="max-w-md mx-auto">
-					<h2 className="text-2xl font-semibold mb-4">Your AI Workflow Partner</h2>
-					<h3 className="text-xl font-bold mb-8">Built to Save You Time, Not Add Tasks</h3>
+			<div className="w-1/2 min-h-full hidden md:flex items-center justify-center rounded-[20px] px-8 py-16 bg-[linear-gradient(146.06deg,#6C46F3_7.29%,#63BDEF_92.53%)]">
+				<div className="flex flex-col w-full max-w-[456px]">
+					<h2 className="text-white text-2xl leading-[38px]">
+						Your AI Workflow Partner
+						<span className="block w-full font-semibold">Built to Save You Time, Not Add Tasks</span>
+					</h2>
+					<span className="text-white text-md leading-[22px] font-medium mt-4">
+						Bellagent helps you streamline, automate, and scale repetitive workflows — no coding or
+						complexity required.
+					</span>
+					<div className="flex flex-col gap-5 mt-8">
+						<div className="block relative pl-9.5 text-gray-100 text-md leading-[24px]">
+							<img
+								src="/images/icons/check-icon-purple.svg"
+								alt=""
+								className="h-6 w-auto absolute top-0 left-0"
+							/>
+							<span className="font-bold">Automate instantly:</span> Build and launch your first workflow
+							in minutes - no tech setup needed.
+						</div>
 
-					<ul className="space-y-6 text-lg">
-						<li className="flex items-start gap-3">
-							<span className="text-white text-2xl">✔</span>
-							<div>
-								<span className="font-semibold">Automate instantly:</span> Build and launch your first
-								workflow in minutes – no tech setup needed.
-							</div>
-						</li>
+						<div className="block relative pl-9.5 text-gray-100 text-md leading-[24px]">
+							<img
+								src="/images/icons/check-icon-purple.svg"
+								alt=""
+								className="h-6 w-auto absolute top-0 left-0"
+							/>
+							<span className="font-bold">Smart by design:</span> Let AI handle triggers, tasks, and
+							responses with precision.
+						</div>
 
-						<li className="flex items-start gap-3">
-							<span className="text-white text-2xl">✔</span>
-							<div>
-								<span className="font-semibold">Smart by design:</span> Let AI handle triggers, tasks,
-								and responses with precision.
-							</div>
-						</li>
-
-						<li className="flex items-start gap-3">
-							<span className="text-white text-2xl">✔</span>
-							<div>
-								<span className="font-semibold">Grow efficiently:</span> From solo creators to teams,
-								scale your processes effortlessly.
-							</div>
-						</li>
-					</ul>
+						<div className="block relative pl-9.5 text-gray-100 text-md leading-[24px]">
+							<img
+								src="/images/icons/check-icon-purple.svg"
+								alt=""
+								className="h-6 w-auto absolute top-0 left-0"
+							/>
+							<span className="font-bold">Grow efficiently:</span> From solo creators to teams, scale your
+							processes effortlessly.
+						</div>
+					</div>
 				</div>
 			</div>
 		</div>
