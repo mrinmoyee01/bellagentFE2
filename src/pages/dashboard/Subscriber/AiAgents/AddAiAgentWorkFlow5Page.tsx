@@ -187,7 +187,7 @@ const AddAiAgentWorkFlow5Page = () => {
 				onThreeDots: async () => {
 					const { INSTRUCT_AGENT } = modalStatusRef.current;
 					if (INSTRUCT_AGENT) {
-						navigate(pagePaths.aiAgent.addDeployment3(id!));
+						navigate(pagePaths.aiAgent.deploy("add", 3, id!));
 					} else {
 						toast.warning("Please complete the previous step before proceeding.");
 					}

@@ -25,6 +25,13 @@ const colorOptions = [
 ];
 
 const MAX_NAME_CHARS = 50;
+type WorkflowStep = Parameters<(typeof pagePaths)["aiAgent"]["workflow"]>[1];
+const TEMPLATE_WORKFLOW_STEPS: Record<string, WorkflowStep> = {
+	LeadLens: 0,
+	ProfilePilot: 3,
+	SupportFlow: 5,
+	"Inbound Lead Qualifier": 1,
+};
 
 const sanitizeFreeText = (value: string) => {
 	if (!value) return "";
@@ -98,31 +105,16 @@ const AddAiAgentInitializationPage = () => {
 	};
 
 	const navigateToWorkflow = (agentId: string, templateName: string, templateId: string, isEdit = false) => {
-		if (templateName === "LeadLens") {
-			navigate(
-				isEdit
-					? pagePaths.aiAgent.editWorkflow0(agentId, templateId)
-					: pagePaths.aiAgent.addWorkflow0(agentId, templateId)
-			);
-		} else if (templateName === "ProfilePilot") {
-			navigate(
-				isEdit
-					? pagePaths.aiAgent.editWorkflow3(agentId, templateId)
-					: pagePaths.aiAgent.addWorkflow3(agentId, templateId)
-			);
-		} else if (templateName === "SupportFlow") {
-			navigate(
-				isEdit
-					? pagePaths.aiAgent.editWorkflow5(agentId, templateId)
-					: pagePaths.aiAgent.addWorkflow5(agentId, templateId)
-			);
-		} else if (templateName === "Inbound Lead Qualifier") {
-			navigate(
-				isEdit
-					? pagePaths.aiAgent.editWorkflow1(agentId, templateId)
-					: pagePaths.aiAgent.addWorkflow1(agentId, templateId)
-			);
+		const step = TEMPLATE_WORKFLOW_STEPS[templateName];
+		if (step === undefined) {
+			console.warn(`Unsupported template for workflow navigation: ${templateName}`);
+			return;
 		}
+
+		const mode: Parameters<(typeof pagePaths)["aiAgent"]["workflow"]>[0] = isEdit ? "edit" : "add";
+		const templateQuery = templateId?.trim() ? templateId : undefined;
+
+		navigate(pagePaths.aiAgent.workflow(mode, step, agentId, templateQuery));
 	};
 
 	const handleOnSubmit = async (data: InitFormValues) => {

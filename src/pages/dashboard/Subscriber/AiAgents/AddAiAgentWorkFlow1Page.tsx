@@ -541,7 +541,7 @@ const AddAiAgentWorkFlow1Page = () => {
 				setDialogStates((d) => ({ ...d, customizeChatModal: true }));
 				break;
 			case "4":
-				navigate(pagePaths.aiAgent.addDeployment1(id!));
+				navigate(pagePaths.aiAgent.deploy("add", 1, id!));
 				break;
 			case "5":
 				// deploy click (navigate or open deployment modal if you have one)

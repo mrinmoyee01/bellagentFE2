@@ -45,7 +45,7 @@ const AddAiAgentDeploymentPage3 = () => {
 
 		const handlePostPublishNavigation = () => {
 			if (selectedChannel === "website_chatbot") {
-				navigate(pagePaths.aiAgent.addDeployment0(id));
+				navigate(pagePaths.aiAgent.deploy("add", 0, id));
 			} else {
 				// ⬇️ redirect to My Agents WITH modal flag
 				navigate(pagePaths.aiAgent.list, {
@@ -186,7 +186,7 @@ const AddAiAgentDeploymentPage3 = () => {
 								if (agentInfo?.template?.name === "ProfilePilot") {
 									const templateId = agentInfo?.template?.id || "";
 									// Reset button → navigate with state
-									navigate(pagePaths.aiAgent.addWorkflow3(id!, templateId), {
+									navigate(pagePaths.aiAgent.workflow("add", 3, id!, templateId), {
 										state: { resetType: "linkedin-reset" },
 									});
 								} else {

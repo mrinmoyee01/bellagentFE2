@@ -235,7 +235,7 @@ const AddAiAgentWorkFlow0Page = () => {
 				onThreeDots: async () => {
 					if (nodeStatusRef.current.qualified) {
 						// Always go to Deployment-3 regardless of channel selection
-						const target = pagePaths.aiAgent.addDeployment3(id!);
+						const target = pagePaths.aiAgent.deploy("add", 3, id!);
 						navigate(target);
 					} else {
 						toast.warning("Please complete the previous step before proceeding.");
@@ -425,7 +425,7 @@ const AddAiAgentWorkFlow0Page = () => {
 
 	const handleStart = () => {
 		// if (nodeStatusRef.current.qualified) {
-		//     navigate(`${pagePaths.aiAgent.addDeployment3(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
+		//     navigate(`${pagePaths.aiAgent.deploy("add", 3, id!)}?channel=${encodeURIComponent(selectedChannel)}`);
 		// } else toast.warning("Please complete all the Nodes.");
 		startIntro();
 	};
