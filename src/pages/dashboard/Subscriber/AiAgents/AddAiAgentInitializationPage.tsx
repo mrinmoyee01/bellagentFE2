@@ -114,7 +114,6 @@ const AddAiAgentInitializationPage = () => {
 
 		const mode: Parameters<(typeof pagePaths)["aiAgent"]["workflow"]>[0] = isEdit ? "edit" : "add";
 		const templateQuery = templateId?.trim() ? templateId : undefined;
-
 		navigate(pagePaths.aiAgent.workflow(mode, step, agentId, templateQuery));
 	};
 
@@ -156,25 +155,25 @@ const AddAiAgentInitializationPage = () => {
 			if (selectedFile) {
 				setFileError("");
 				// TYPE Validation Safety
-				if (!ALLOWED_TYPES.includes(selectedFile.type)) {
+				if (!ALLOWED_TYPES.includes(selectedFile?.type)) {
 					setFileError("Only JPG and PNG files are allowed.");
 					return;
 				}
 
 				// SIZE Validation Safety
-				if (selectedFile.size > MAX_FILE_SIZE) {
+				if (selectedFile?.size > MAX_FILE_SIZE) {
 					setFileError("File size cannot exceed 5MB.");
 					return;
 				}
 				setUploading(true);
 				try {
 					const fileRegex = /\.[^.]+$/;
-					const filename = selectedFile.name.replace(fileRegex, "");
-					const ext = selectedFile.name.split(".").pop()!;
+					const filename = selectedFile?.name.replace(fileRegex, "");
+					const ext = selectedFile?.name.split(".").pop()!;
 					const {
 						data: { presignedUrl, publicUrl },
 					} = await getUploadUrl({
-						filename_frontend: filename,
+						filename_frontend: filename || "",
 						extension: ext,
 					}).unwrap();
 					const uploadRes = await fetch(presignedUrl, {
