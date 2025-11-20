@@ -312,7 +312,7 @@ const RegisterWizard: React.FC = () => {
 										disabled={effectiveLoading}
 										aria-disabled={effectiveLoading}
 										aria-busy={effectiveLoading}
-										className={`inline-flex items-center justify-center w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none mt-2 ${
+										className={`inline-flex items-center justify-center w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none mt-2 ${
 											effectiveLoading ? "opacity-70 pointer-events-none" : ""
 										}`}
 									>
@@ -332,7 +332,7 @@ const RegisterWizard: React.FC = () => {
 										onClick={handleGoogleLogin}
 										disabled={effectiveLoading}
 										aria-disabled={effectiveLoading}
-										className={`flex items-center justify-center gap-2 w-full py-2 min-h-11 bg-white text-gray-700 font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none border border-gray-300 mt-4 ${
+										className={`flex items-center justify-center gap-2 w-full py-2 min-h-11 bg-white text-gray-700 rounded-[8px] font-medium transition cursor-pointer outline-none border border-gray-300 mt-4 ${
 											effectiveLoading ? "opacity-70 pointer-events-none" : ""
 										}`}
 									>
