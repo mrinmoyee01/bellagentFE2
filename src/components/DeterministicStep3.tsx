@@ -50,7 +50,7 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 	const [questionsFlow] = useQuestionsFlowMutation();
 
 	// upload state
-	const [showUpload, setShowUpload] = useState(true);
+	const [showUpload, setShowUpload] = useState(false);
 	const [uploading, setUploading] = useState(false);
 	const [fileName, setFileName] = useState<string | null>(null);
 	const [fileUrl, setFileUrl] = useState<string | null>(null);
