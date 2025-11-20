@@ -1,10 +1,9 @@
-import React from "react";
+import React, { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Resolver } from "react-hook-form";
 import { FormProvider, useForm } from "react-hook-form";
-import Slider from "react-slick";
 
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2.tsx";
 import { CustomInput } from "@/components";
@@ -101,8 +100,11 @@ type FormValues = z.infer<typeof registerSchema>;
 
 const RegisterWizard: React.FC = () => {
 	const navigate = useNavigate();
+	const [queryValue, setQueryValue] = React.useState("");
+	const [typeValue, setTypeValue] = React.useState("");
 	const [searchParams] = useSearchParams();
 	const [registerUser, { isLoading: apiLoading }] = useRegisterMutation();
+	const [isExpanded, setIsExpanded] = useState(false);
 
 	// IMPORTANT TYPE FIX:
 	// Cast zodResolver(...) to Resolver<FormValues> so TypeScript knows the resolver
@@ -135,8 +137,18 @@ const RegisterWizard: React.FC = () => {
 	}, [reset]);
 
 	// Store intentId and plan parameters in localStorage when page loads
+
 	React.useEffect(() => {
-		storeIntentParamsFromUrl(searchParams);
+		const q = searchParams.get("q");
+		const type = searchParams.get("type");
+
+		if (type) {
+			setTypeValue(type);
+		} else if (q) {
+			setQueryValue(q);
+		}
+
+		storeIntentParamsFromUrl(searchParams); // always run for intent-id
 	}, [searchParams]);
 
 	// Combined loading state that considers both RTK query loading and local submitting mutex
@@ -185,7 +197,10 @@ const RegisterWizard: React.FC = () => {
 
 			// Attempt react-router navigation with fallback
 			try {
-				navigate(loginPath);
+				navigate(pagePaths.auth.confirmEmail, {
+					state: { email: sanitizedEmail },
+				});
+				// navigate(loginPath);
 			} catch (navError) {
 				console.error("React Router navigation failed:", navError);
 				window.location.href = loginPath;
@@ -220,16 +235,16 @@ const RegisterWizard: React.FC = () => {
 		}
 	};
 
-	// SLIDER
-	const settings = {
-		dots: true,
-		infinite: true,
-		speed: 2400,
-		autoplaySpeed: 6000,
-		slidesToShow: 1,
-		slidesToScroll: 1,
-		autoplay: true,
-	};
+	// Format current date/time like: Friday 2:20pm
+	const formattedTime = useMemo(() => {
+		const now = new Date();
+		const day = now.toLocaleDateString("en-US", { weekday: "long" });
+		let hours = now.getHours();
+		const minutes = now.getMinutes().toString().padStart(2, "0");
+		const ampm = hours >= 12 ? "pm" : "am";
+		hours = hours % 12 || 12;
+		return `${day} ${hours}:${minutes}${ampm}`;
+	}, []);
 
 	return (
 		<>
@@ -297,7 +312,7 @@ const RegisterWizard: React.FC = () => {
 										disabled={effectiveLoading}
 										aria-disabled={effectiveLoading}
 										aria-busy={effectiveLoading}
-										className={`inline-flex items-center justify-center w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none mt-2 ${
+										className={`inline-flex items-center justify-center w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none mt-2 ${
 											effectiveLoading ? "opacity-70 pointer-events-none" : ""
 										}`}
 									>
@@ -317,7 +332,7 @@ const RegisterWizard: React.FC = () => {
 										onClick={handleGoogleLogin}
 										disabled={effectiveLoading}
 										aria-disabled={effectiveLoading}
-										className={`flex items-center justify-center gap-2 w-full py-2 min-h-11 bg-white text-gray-700 font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none border border-gray-300 mt-4 ${
+										className={`flex items-center justify-center gap-2 w-full py-2 min-h-11 bg-white text-gray-700 rounded-[8px] font-medium transition cursor-pointer outline-none border border-gray-300 mt-4 ${
 											effectiveLoading ? "opacity-70 pointer-events-none" : ""
 										}`}
 									>
@@ -338,46 +353,99 @@ const RegisterWizard: React.FC = () => {
 							</div>
 						</div>
 
-						<div className="w-1/2 min-h-full hidden md:flex items-center justify-center rounded-[20px] px-8 py-16 [background-image:linear-gradient(45deg,_var(--brand-800)_0%,_var(--brand-400)_100%)]">
-							<div className="w-full max-w-[516px]">
-								<Slider {...settings} className="register-slider">
-									<div>
-										<div className="block w-full rounded-[20px] overflow-hidden">
-											<img src="/images/register-image.png" alt="" className="w-full h-auto" />
+						<div className="w-1/2 min-h-full hidden md:flex items-center justify-center rounded-[20px] px-8 py-16 bg-[linear-gradient(146.06deg,#6C46F3_7.29%,#63BDEF_92.53%)]">
+							<div className="flex flex-col w-full max-w-[456px]">
+								{queryValue && (
+									<div className="flex flex-col gap-4 bg-gray-50 p-5 rounded-[16px] mb-8">
+										{/* USER BLOCK */}
+										<div className="flex flex-col max-w-[340px]">
+											<div className="flex justify-between items-center text-gray-700 text-[12px] leading-[20px] mb-1.5">
+												<span className="text-sm font-medium">You</span>
+												<span>{formattedTime}</span>
+											</div>
+
+											<div className="bg-white border border-gray-200 rounded-[0px_8px_8px_8px] px-3 py-2 text-gray-900 text-md leading-[24px]">
+												{/* Truncated → show only 2 lines */}
+												<p className={!isExpanded ? "line-clamp-2" : ""}>{queryValue}</p>
+
+												{/* Expand button */}
+												{!isExpanded && (
+													<span
+														className="block w-full text-[12px] leading-[16px] italic text-brand-400 mt-2.5 cursor-pointer"
+														onClick={() => setIsExpanded(true)}
+													>
+														Excerpt of full message
+													</span>
+												)}
+											</div>
 										</div>
-										<h2 className="text-[24px] font-semibold text-white text-center mt-10">
-											Introducing Bellagent
-										</h2>
-										<p className="text-sm font-normal text-brand-200 text-center mt-3">
-											Powerful, self-serve product and growth analytics to help you convert,
-											engage, and retain more users.
-										</p>
-									</div>
-									<div>
-										<div className="block w-full rounded-[20px] overflow-hidden">
-											<img src="/images/register-image-2.png" alt="" className="w-full h-auto" />
+
+										{/* AGENT BLOCK */}
+										<div className="flex flex-col max-w-[340px] self-end">
+											<div className="flex justify-between items-center text-brand-600 text-[12px] leading-[20px] mb-1.5">
+												<span className="text-sm font-medium">Bellagent</span>
+												<span>{formattedTime}</span>
+											</div>
+
+											<div className="bg-white border border-gray-200 rounded-[8px_0px_8px_8px] px-3 py-2 text-gray-900 text-md leading-[24px]">
+												Thank you for your request! Please complete your account setup so we can
+												get started.
+											</div>
 										</div>
-										<h2 className="text-[24px] font-semibold text-white text-center mt-10">
-											Introducing Bellagent
-										</h2>
-										<p className="text-sm font-normal text-brand-200 text-center mt-3">
-											Powerful, self-serve product and growth analytics to help you convert,
-											engage, and retain more users.
-										</p>
 									</div>
-									<div>
-										<div className="block w-full rounded-[20px] overflow-hidden">
-											<img src="/images/register-image-3.png" alt="" className="w-full h-auto" />
-										</div>
-										<h2 className="text-[24px] font-semibold text-white text-center mt-10">
-											Introducing Bellagent
-										</h2>
-										<p className="text-sm font-normal text-brand-200 text-center mt-3">
-											Powerful, self-serve product and growth analytics to help you convert,
-											engage, and retain more users.
-										</p>
+								)}
+
+								<h2 className="text-white text-2xl leading-[38px]">
+									Your AI Workflow Partner
+									<span className="block w-full font-semibold">
+										{queryValue && "Built to Save You Time, Not Add Tasks"}
+										{typeValue === "Adaptive Cient Success" &&
+											"Built to Nurture Leads While You Focus on Closing Deal"}
+										{typeValue === "Hands-Free Lead Qualification" &&
+											"Built to Resolve Issues Faster, Not Add to the Queue"}
+										{typeValue === "Deploy Operational Agents" &&
+											"Built to Keep Your Schedule Running, Not Running Late"}
+										{typeValue === "Improve System Security" &&
+											"Built to Capture Data and Act on It, Not Let It Pile Up"}
+										{typeValue === "Evaluate AI Outcomes" &&
+											"Built to Create Agents That Work for You, Not the Other Way Around"}
+									</span>
+								</h2>
+								<span className="text-white text-md leading-[22px] font-medium mt-4">
+									Bellagent helps you streamline, automate, and scale repetitive workflows - no coding
+									or complexity required.
+								</span>
+								<div className="flex flex-col gap-5 mt-8">
+									<div className="block relative pl-9.5 text-gray-100 text-md leading-[24px]">
+										<img
+											src="/images/icons/check-icon-purple.svg"
+											alt=""
+											className="h-6 w-auto absolute top-0 left-0"
+										/>
+										<span className="font-bold">Automate instantly:</span> Build and launch your
+										first workflow in minutes - no tech setup needed.
 									</div>
-								</Slider>
+
+									<div className="block relative pl-9.5 text-gray-100 text-md leading-[24px]">
+										<img
+											src="/images/icons/check-icon-purple.svg"
+											alt=""
+											className="h-6 w-auto absolute top-0 left-0"
+										/>
+										<span className="font-bold">Smart by design:</span> Let AI handle triggers,
+										tasks, and responses with precision.
+									</div>
+
+									<div className="block relative pl-9.5 text-gray-100 text-md leading-[24px]">
+										<img
+											src="/images/icons/check-icon-purple.svg"
+											alt=""
+											className="h-6 w-auto absolute top-0 left-0"
+										/>
+										<span className="font-bold">Grow efficiently:</span> From solo creators to
+										teams, scale your processes effortlessly.
+									</div>
+								</div>
 							</div>
 						</div>
 					</div>

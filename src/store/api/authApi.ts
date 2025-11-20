@@ -282,6 +282,21 @@ export const authApi = apiSlice.injectEndpoints({
 				return response; // 🔥 now it includes success, message, and data
 			},
 		}),
+
+		resendConfirmation: builder.mutation<{ success: boolean; message: string }, { email: string }>({
+			query: (body) => ({
+				url: API_AUTH_PATHS.RESEND_EMAIL.path,
+				method: API_AUTH_PATHS.RESEND_EMAIL.method,
+				body,
+			}),
+			transformResponse: (response: ApiResponse<null>) => {
+				if (!response.success) throw new Error(response.message);
+				return {
+					success: response.success,
+					message: response.message,
+				};
+			},
+		}),
 	}),
 });
 
@@ -298,4 +313,5 @@ export const {
 
 	// useGetProfileMeQuery,
 	useDeleteAccountMutation,
+	useResendConfirmationMutation,
 } = authApi;

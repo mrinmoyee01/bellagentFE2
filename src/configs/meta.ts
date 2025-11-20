@@ -7,6 +7,14 @@ const AUTH_PAGE_META = {
 		title: "Register",
 		description: "Create a new account to get started with YourAppName.",
 	},
+	CONFIRM_EMAIL: {
+		title: "Confirm Email",
+		description: "Please Confirm Your Email to Continue",
+	},
+	RESEND_EMAIL: {
+		title: "Resend Email",
+		description: "We’ve resent your confirmation email. Please check your inbox to continue.",
+	},
 	FORGOT_PASSWORD: {
 		title: "Forgot Password",
 		description: "Recover access to your account by resetting your password.",

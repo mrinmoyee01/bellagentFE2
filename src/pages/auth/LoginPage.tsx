@@ -27,6 +27,7 @@ const LoginPage = () => {
 	const [searchParams] = useSearchParams();
 
 	const [login, { isLoading }] = useLoginMutation();
+	const [showEmailVerifyAlert, setShowEmailVerifyAlert] = React.useState(false);
 
 	const {
 		register,
@@ -74,6 +75,13 @@ const LoginPage = () => {
 			}
 		} catch (err) {
 			console.error("Login failed:", err);
+			const errorStatus = (err as any)?.status;
+			// If unauthorized (email not verified)
+			if (errorStatus === 401) {
+				setShowEmailVerifyAlert(true);
+			} else {
+				setShowEmailVerifyAlert(false);
+			}
 		}
 	};
 
@@ -99,12 +107,34 @@ const LoginPage = () => {
 								className="max-w-[140px] hidden dark:block"
 							/>
 						</a>
+						{showEmailVerifyAlert && (
+							<div className="c-alert warning mt-6">
+								<span className="icon">
+									<img src="/images/icons/warning-icon.svg" alt="" />
+								</span>
+								<button className="icon-btn" onClick={() => setShowEmailVerifyAlert(false)}>
+									<img src="/images/icons/cross-icon-2.svg" alt="" />
+								</button>
+								<h2>Please Confirm Your Email to Continue</h2>
+								<p>
+									This email was used to create an account, but it hasn’t been verified yet. Please
+									check your inbox and click the verification link to continue.
+								</p>
+								<div className="c-alert-btns">
+									<span className="txt-btn cancel" onClick={() => setShowEmailVerifyAlert(false)}>
+										Dismiss
+									</span>
+									{/* <span className="txt-btn">Resend Confirmation Email</span> */}
+								</div>
+							</div>
+						)}
 						<h2 className="mt-6 text-gray-900 dark:text-white text-[30px] leading-[38px] font-semibold text-center">
 							Log in to your account
 						</h2>
 						<p className="mt-2.5 text-md leading-[24px] text-gray-600 dark:text-white font-normal">
 							Welcome back! Please enter your details.
 						</p>
+						<div></div>
 					</div>
 
 					<div className="w-full">
