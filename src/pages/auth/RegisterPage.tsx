@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -104,6 +104,7 @@ const RegisterWizard: React.FC = () => {
 	const [typeValue, setTypeValue] = React.useState("");
 	const [searchParams] = useSearchParams();
 	const [registerUser, { isLoading: apiLoading }] = useRegisterMutation();
+	const [isExpanded, setIsExpanded] = useState(false);
 
 	// IMPORTANT TYPE FIX:
 	// Cast zodResolver(...) to Resolver<FormValues> so TypeScript knows the resolver
@@ -196,7 +197,9 @@ const RegisterWizard: React.FC = () => {
 
 			// Attempt react-router navigation with fallback
 			try {
-				navigate(pagePaths.auth.confirmEmail);
+				navigate(pagePaths.auth.confirmEmail, {
+					state: { email: sanitizedEmail },
+				});
 				// navigate(loginPath);
 			} catch (navError) {
 				console.error("React Router navigation failed:", navError);
@@ -232,16 +235,16 @@ const RegisterWizard: React.FC = () => {
 		}
 	};
 
-	// SLIDER
-	const settings = {
-		dots: true,
-		infinite: true,
-		speed: 2400,
-		autoplaySpeed: 6000,
-		slidesToShow: 1,
-		slidesToScroll: 1,
-		autoplay: true,
-	};
+	// Format current date/time like: Friday 2:20pm
+	const formattedTime = useMemo(() => {
+		const now = new Date();
+		const day = now.toLocaleDateString("en-US", { weekday: "long" });
+		let hours = now.getHours();
+		const minutes = now.getMinutes().toString().padStart(2, "0");
+		const ampm = hours >= 12 ? "pm" : "am";
+		hours = hours % 12 || 12;
+		return `${day} ${hours}:${minutes}${ampm}`;
+	}, []);
 
 	return (
 		<>
@@ -267,8 +270,6 @@ const RegisterWizard: React.FC = () => {
 									</a>
 									<h2 className="mt-6 text-gray-900 dark:text-white text-[30px] leading-[38px] font-semibold text-center md:text-left">
 										Sign up
-										{queryValue}
-										{typeValue}
 									</h2>
 									<p className="mt-2.5 text-md leading-[24px] text-gray-600 dark:text-white font-normal">
 										Start your 30-day free trial.
@@ -354,36 +355,61 @@ const RegisterWizard: React.FC = () => {
 
 						<div className="w-1/2 min-h-full hidden md:flex items-center justify-center rounded-[20px] px-8 py-16 bg-[linear-gradient(146.06deg,#6C46F3_7.29%,#63BDEF_92.53%)]">
 							<div className="flex flex-col w-full max-w-[456px]">
-								<div className="flex flex-col gap-4 bg-gray-50 p-5 rounded-[16px] mb-8">
-									<div className="flex flex-col max-w-[340px]">
-										<div className="flex justify-between items-center text-gray-700 text-[12px] leading-[20px] mb-1.5">
-											<span className="text-sm font-medium">You</span>
-											<span>Friday 2:20pm</span>
-										</div>
-										<div className="bg-white border border-gray-200 rounded-[0px_8px_8px_8px] px-3 py-2 text-gray-900 text-md leading-[24px]">
-											Enter direct copy of the request sent so they feel heard. If it’s really
-											long we can...
-											<span className="block w-full text-[12px] leading-[16px] italic text-brand-400 mt-2.5">
-												Excerpt of full message
-											</span>
-										</div>
-									</div>
+								{queryValue && (
+									<div className="flex flex-col gap-4 bg-gray-50 p-5 rounded-[16px] mb-8">
+										{/* USER BLOCK */}
+										<div className="flex flex-col max-w-[340px]">
+											<div className="flex justify-between items-center text-gray-700 text-[12px] leading-[20px] mb-1.5">
+												<span className="text-sm font-medium">You</span>
+												<span>{formattedTime}</span>
+											</div>
 
-									<div className="flex flex-col max-w-[340px] self-end">
-										<div className="flex justify-between items-center text-brand-600 text-[12px] leading-[20px] mb-1.5">
-											<span className="text-sm font-medium">Bellagent</span>
-											<span>Friday 2:20pm</span>
+											<div className="bg-white border border-gray-200 rounded-[0px_8px_8px_8px] px-3 py-2 text-gray-900 text-md leading-[24px]">
+												{/* Truncated → show only 2 lines */}
+												<p className={!isExpanded ? "line-clamp-2" : ""}>{queryValue}</p>
+
+												{/* Expand button */}
+												{!isExpanded && (
+													<span
+														className="block w-full text-[12px] leading-[16px] italic text-brand-400 mt-2.5 cursor-pointer"
+														onClick={() => setIsExpanded(true)}
+													>
+														Excerpt of full message
+													</span>
+												)}
+											</div>
 										</div>
-										<div className="bg-white border border-gray-200 rounded-[8px_0px_8px_8px] px-3 py-2 text-gray-900 text-md leading-[24px]">
-											Thank you for your request! Please complete your account setup so we can get
-											started.
+
+										{/* AGENT BLOCK */}
+										<div className="flex flex-col max-w-[340px] self-end">
+											<div className="flex justify-between items-center text-brand-600 text-[12px] leading-[20px] mb-1.5">
+												<span className="text-sm font-medium">Bellagent</span>
+												<span>{formattedTime}</span>
+											</div>
+
+											<div className="bg-white border border-gray-200 rounded-[8px_0px_8px_8px] px-3 py-2 text-gray-900 text-md leading-[24px]">
+												Thank you for your request! Please complete your account setup so we can
+												get started.
+											</div>
 										</div>
 									</div>
-								</div>
+								)}
 
 								<h2 className="text-white text-2xl leading-[38px]">
-									Your AI Workflow Partner Built to{" "}
-									<span className="block w-full font-semibold">Save You Time, Not Add Tasks</span>
+									Your AI Workflow Partner
+									<span className="block w-full font-semibold">
+										{queryValue && "Built to Save You Time, Not Add Tasks"}
+										{typeValue === "Adaptive Cient Success" &&
+											"Built to Nurture Leads While You Focus on Closing Deal"}
+										{typeValue === "Hands-Free Lead Qualification" &&
+											"Built to Resolve Issues Faster, Not Add to the Queue"}
+										{typeValue === "Deploy Operational Agents" &&
+											"Built to Keep Your Schedule Running, Not Running Late"}
+										{typeValue === "Improve System Security" &&
+											"Built to Capture Data and Act on It, Not Let It Pile Up"}
+										{typeValue === "Evaluate AI Outcomes" &&
+											"Built to Create Agents That Work for You, Not the Other Way Around"}
+									</span>
 								</h2>
 								<span className="text-white text-md leading-[22px] font-medium mt-4">
 									Bellagent helps you streamline, automate, and scale repetitive workflows - no coding
