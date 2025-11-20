@@ -1,11 +1,28 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { pagePaths } from "@/configs/pagePaths";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
+import { useResendConfirmationMutation } from "@/store/api/authApi";
 
 const EmailVerificationPage: React.FC = () => {
 	const navigate = useNavigate();
+	const location = useLocation();
+	const email = location.state?.email;
+
+	const [resendEmail, { isLoading }] = useResendConfirmationMutation();
+
+	const handleResend = async () => {
+		if (!email) return;
+
+		try {
+			await resendEmail({ email }).unwrap();
+			// if success
+			navigate(pagePaths.auth.resenndEmail);
+		} catch (err) {
+			console.error("Resend failed:", err);
+		}
+	};
 
 	return (
 		<div className="min-h-screen flex flex-nowrap items-center justify-center md:[align-items:normal] md:justify-normal gap-8 p-4 pt-15 md:pt-4">
@@ -40,10 +57,10 @@ const EmailVerificationPage: React.FC = () => {
 							<p className="block text-gray-600 dark:text-white text-sm font-normal mt-8">
 								Didn’t get it? Check the spam folder or{" "}
 								<span
-									onClick={() => navigate(pagePaths.auth.resenndEmail)}
+									onClick={handleResend}
 									className="text-brand-700 font-bold cursor-pointer hover:underline"
 								>
-									try resending.
+									{isLoading ? "Sending..." : "try resending."}
 								</span>
 							</p>
 						</div>

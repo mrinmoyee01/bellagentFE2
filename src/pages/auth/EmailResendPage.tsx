@@ -1,7 +1,11 @@
-import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import React from "react";
+import { useNavigate } from "react-router-dom";
+
+import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
+import { pagePaths } from "@/configs/pagePaths";
 
 const EmailResendPage: React.FC = () => {
+	const navigate = useNavigate();
 	return (
 		<div className="min-h-screen flex flex-nowrap items-center justify-center md:[align-items:normal] md:justify-normal gap-8 p-4 pt-15 md:pt-4">
 			<ThemeSwitcher2 className="fixed top-2 md:top-7 right-2 md:right-7" />
@@ -35,7 +39,10 @@ const EmailResendPage: React.FC = () => {
 							<p className="block text-md leading-[24px] text-gray-600 dark:text-white font-normal mt-8">
 								<span className="font-semibold">Email confirmation has been resent.</span> If you are
 								still experiencing issues, please try{" "}
-								<span className="text-brand-700 font-bold cursor-pointer hover:underline">
+								<span
+									onClick={() => navigate(pagePaths.auth.register)}
+									className="text-brand-700 font-bold cursor-pointer hover:underline"
+								>
 									creating an account with a different email
 								</span>{" "}
 								or{" "}
