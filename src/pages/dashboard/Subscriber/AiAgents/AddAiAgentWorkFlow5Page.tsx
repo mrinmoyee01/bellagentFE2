@@ -745,6 +745,8 @@ const AddAiAgentWorkFlow5Page = () => {
 				<ApiTesterModal
 					open={modal.type === ALL_MODAL_TYPES.API_TESTER}
 					onClose={() => setModal({})}
+					agentId={id!}
+					agentName={aiAgentDetail?.name || ""}
 					initialRequest={{ method: "POST", url: `${envConfig.API_BASE_URL}hooks/inbound/${id}` }}
 					onSubmit={async () => {
 						const nodePayload = {
