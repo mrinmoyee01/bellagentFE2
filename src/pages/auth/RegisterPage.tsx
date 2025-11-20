@@ -399,7 +399,7 @@ const RegisterWizard: React.FC = () => {
 									Your AI Workflow Partner
 									<span className="block w-full font-semibold">
 										{queryValue && "Built to Save You Time, Not Add Tasks"}
-										{typeValue === "Adaptive Cient Success" &&
+										{typeValue === "Adaptive Client Success" &&
 											"Built to Nurture Leads While You Focus on Closing Deal"}
 										{typeValue === "Hands-Free Lead Qualification" &&
 											"Built to Resolve Issues Faster, Not Add to the Queue"}
