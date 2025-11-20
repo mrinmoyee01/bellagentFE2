@@ -9,7 +9,7 @@ import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 import { getUserFriendlyName } from "@/helpers/utils";
 
 interface ModalResponse {
-	links: string[];
+	link: string[];
 	prompt: string;
 }
 
@@ -17,7 +17,7 @@ interface ModalProps {
 	open: boolean;
 	onClose: () => void;
 	onSubmit: (resp: ModalResponse) => void;
-	initialData?: { links?: string[]; link?: string; prompt: string };
+	initialData?: { link?: string[]; prompt: string };
 }
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -31,8 +31,7 @@ type FormValues = z.infer<typeof uploadSchema>;
 
 const toInitialLinks = (data?: ModalProps["initialData"]): string[] => {
 	if (!data) return [];
-	if (Array.isArray(data.links) && data.links.length) return data.links.filter(Boolean);
-	if (typeof data.link === "string" && data.link.trim()) return [data.link];
+	if (Array.isArray(data.link) && data.link.length) return data.link.filter(Boolean);
 	return [];
 };
 
@@ -147,7 +146,7 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 			const finalLinks = [...existingLinks, ...newlyUploadedLinks];
 
 			onSubmit({
-				links: finalLinks,
+				link: finalLinks,
 				prompt: data.prompt,
 			});
 		} catch (err) {
