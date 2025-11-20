@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { matchPath, useLocation, useNavigate, useParams } from "react-router-dom";
 import { applyNodeChanges, ReactFlowProvider } from "@xyflow/react";
 import type { Node } from "@xyflow/react";
 import { Avatar } from "@mui/material";
@@ -54,6 +54,7 @@ const toInitialData = (d: any): { threshold: Threshold; level1?: string; level2?
 
 const AddAiAgentWorkFlow5Page = () => {
 	const { id } = useParams<{ id: string }>();
+	const location = useLocation();
 	const navigate = useNavigate();
 	const templateId = new URLSearchParams(location.search).get("templateId")!;
 	const { data: aiAgentDetail } = useGetAiAgentQuery(id!, { skip: !id });
@@ -100,6 +101,12 @@ const AddAiAgentWorkFlow5Page = () => {
 			/* example payload or derive from previous step */
 		},
 	};
+
+	const addWorkflow5Path = pagePaths.aiAgent.workflow("add", 5, ":id");
+	const editWorkflow5Path = pagePaths.aiAgent.workflow("edit", 5, ":id");
+	const isAddWorkflow = Boolean(matchPath({ path: addWorkflow5Path, end: true }, location.pathname));
+	const canModifyKnowledgeBaseFiles =
+		isAddWorkflow && !Boolean(matchPath({ path: editWorkflow5Path, end: true }, location.pathname));
 
 	const [nodes, setNodes] = useState<Node[]>([
 		{
@@ -629,6 +636,7 @@ const AddAiAgentWorkFlow5Page = () => {
 					open={modal.type === ALL_MODAL_TYPES.CREATE_KNOWLWDGE_BASE}
 					onClose={() => setModal({})}
 					initialData={formDataNode1}
+					canModifyFiles={canModifyKnowledgeBaseFiles}
 					onSubmit={async (data) => {
 						const nodePayload = {
 							templateId,

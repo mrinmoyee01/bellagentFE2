@@ -18,6 +18,7 @@ interface ModalProps {
 	onClose: () => void;
 	onSubmit: (resp: ModalResponse) => void;
 	initialData?: { link?: string[]; prompt: string };
+	canModifyFiles?: boolean;
 }
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -35,7 +36,7 @@ const toInitialLinks = (data?: ModalProps["initialData"]): string[] => {
 	return [];
 };
 
-const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialData }) => {
+const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialData, canModifyFiles = true }) => {
 	const [getPresignedUrl] = useGetPresignedS3UrlMutation();
 	const [uploading, setUploading] = useState(false);
 
@@ -84,6 +85,8 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 	};
 
 	const handleFileSelection = (event: ChangeEvent<HTMLInputElement>) => {
+		if (!canModifyFiles) return;
+
 		const list = event.target.files ? Array.from(event.target.files) : [];
 		if (fileInputRef.current) fileInputRef.current.value = "";
 		if (!list.length) return;
@@ -105,15 +108,17 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 	};
 
 	const removeExistingFile = (index: number) => {
+		if (!canModifyFiles) return;
 		setExistingLinks((prev) => prev.filter((_, idx) => idx !== index));
 	};
 
 	const removeQueuedFile = (index: number) => {
+		if (!canModifyFiles) return;
 		setQueuedFiles((prev) => prev.filter((_, idx) => idx !== index));
 	};
 
-	const hasFiles = existingLinks.length + queuedFiles.length > 0;
-	const totalFiles = existingLinks.length + queuedFiles.length;
+	const hasFiles = canModifyFiles ? existingLinks.length + queuedFiles.length > 0 : existingLinks.length > 0;
+	const totalFiles = canModifyFiles ? existingLinks.length + queuedFiles.length : existingLinks.length;
 
 	// SUBMIT
 	const onFormSubmit = handleSubmit(async (data) => {
@@ -193,7 +198,7 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 									fileInputRef.current = el;
 								}}
 								onChange={handleFileSelection}
-								disabled={isSubmitting || uploading}
+								disabled={isSubmitting || uploading || !canModifyFiles}
 								className="upload-input"
 							/>
 
@@ -205,6 +210,11 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 								<span className="txt-msg">Drag or upload up to {MAX_FILES} PDFs (max 5MB each)</span>
 							</div>
 						</label>
+						{!canModifyFiles && (
+							<p className="text-xs text-gray-500 mt-2">
+								Knowledge base files can only be managed while creating a new agent.
+							</p>
+						)}
 
 						{/* ERRORS */}
 						{(fileError || errors.prompt?.message) && (
@@ -224,31 +234,38 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 											className="file-name flex items-center justify-between"
 										>
 											<span>{getUserFriendlyName(link) || `Existing document ${idx + 1}`}</span>
-											<button
-												type="button"
-												className="del"
-												onClick={() => removeExistingFile(idx)}
+											{canModifyFiles && (
+												<button
+													type="button"
+													className="del"
+													onClick={() => removeExistingFile(idx)}
+												>
+													<img src="/images/icons/delete-icon-3.svg" alt="Remove file" />
+												</button>
+											)}
+										</div>
+									))}
+									{canModifyFiles &&
+										queuedFiles.map((file, idx) => (
+											<div
+												key={`pending-${file.name}-${idx}`}
+												className="file-name flex items-center justify-between"
 											>
-												<img src="/images/icons/delete-icon-3.svg" alt="Remove file" />
-											</button>
-										</div>
-									))}
-									{queuedFiles.map((file, idx) => (
-										<div
-											key={`pending-${file.name}-${idx}`}
-											className="file-name flex items-center justify-between"
-										>
-											<span>
-												{file.name}{" "}
-												<span className="text-xs text-gray-500">
-													({(file.size / (1024 * 1024)).toFixed(2)} MB)
+												<span>
+													{file.name}{" "}
+													<span className="text-xs text-gray-500">
+														({(file.size / (1024 * 1024)).toFixed(2)} MB)
+													</span>
 												</span>
-											</span>
-											<button type="button" className="del" onClick={() => removeQueuedFile(idx)}>
-												<img src="/images/icons/delete-icon-3.svg" alt="Remove file" />
-											</button>
-										</div>
-									))}
+												<button
+													type="button"
+													className="del"
+													onClick={() => removeQueuedFile(idx)}
+												>
+													<img src="/images/icons/delete-icon-3.svg" alt="Remove file" />
+												</button>
+											</div>
+										))}
 								</div>
 							</div>
 						)}
