@@ -169,7 +169,7 @@ const AddAiAgentInitializationPage = () => {
 				try {
 					const fileRegex = /\.[^.]+$/;
 					const filename = selectedFile?.name.replace(fileRegex, "");
-					const ext = selectedFile?.name.split(".").pop()!;
+					const ext = selectedFile.name.split(".").pop()!;
 					const {
 						data: { presignedUrl, publicUrl },
 					} = await getUploadUrl({
