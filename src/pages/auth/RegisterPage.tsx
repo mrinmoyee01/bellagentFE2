@@ -4,7 +4,6 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Resolver } from "react-hook-form";
 import { FormProvider, useForm } from "react-hook-form";
-import Slider from "react-slick";
 
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2.tsx";
 import { CustomInput } from "@/components";
@@ -423,49 +422,6 @@ const RegisterWizard: React.FC = () => {
 								</div>
 							</div>
 						</div>
-
-						{/* <div className="w-1/2 min-h-full hidden md:flex items-center justify-center rounded-[20px] px-8 py-16 [background-image:linear-gradient(45deg,_var(--brand-800)_0%,_var(--brand-400)_100%)]">
-							<div className="w-full max-w-[516px]">
-								<Slider {...settings} className="register-slider">
-									<div>
-										<div className="block w-full rounded-[20px] overflow-hidden">
-											<img src="/images/register-image.png" alt="" className="w-full h-auto" />
-										</div>
-										<h2 className="text-[24px] font-semibold text-white text-center mt-10">
-											Introducing Bellagent
-										</h2>
-										<p className="text-sm font-normal text-brand-200 text-center mt-3">
-											Powerful, self-serve product and growth analytics to help you convert,
-											engage, and retain more users.
-										</p>
-									</div>
-									<div>
-										<div className="block w-full rounded-[20px] overflow-hidden">
-											<img src="/images/register-image-2.png" alt="" className="w-full h-auto" />
-										</div>
-										<h2 className="text-[24px] font-semibold text-white text-center mt-10">
-											Introducing Bellagent
-										</h2>
-										<p className="text-sm font-normal text-brand-200 text-center mt-3">
-											Powerful, self-serve product and growth analytics to help you convert,
-											engage, and retain more users.
-										</p>
-									</div>
-									<div>
-										<div className="block w-full rounded-[20px] overflow-hidden">
-											<img src="/images/register-image-3.png" alt="" className="w-full h-auto" />
-										</div>
-										<h2 className="text-[24px] font-semibold text-white text-center mt-10">
-											Introducing Bellagent
-										</h2>
-										<p className="text-sm font-normal text-brand-200 text-center mt-3">
-											Powerful, self-serve product and growth analytics to help you convert,
-											engage, and retain more users.
-										</p>
-									</div>
-								</Slider>
-							</div>
-						</div> */}
 					</div>
 				</form>
 			</FormProvider>
