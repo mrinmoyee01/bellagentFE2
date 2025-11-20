@@ -353,7 +353,78 @@ const RegisterWizard: React.FC = () => {
 							</div>
 						</div>
 
-						<div className="w-1/2 min-h-full hidden md:flex items-center justify-center rounded-[20px] px-8 py-16 [background-image:linear-gradient(45deg,_var(--brand-800)_0%,_var(--brand-400)_100%)]">
+						<div className="w-1/2 min-h-full hidden md:flex items-center justify-center rounded-[20px] px-8 py-16 bg-[linear-gradient(146.06deg,#6C46F3_7.29%,#63BDEF_92.53%)]">
+							<div className="flex flex-col w-full max-w-[456px]">
+								<div className="flex flex-col gap-4 bg-gray-50 p-5 rounded-[16px] mb-8">
+									<div className="flex flex-col max-w-[340px]">
+										<div className="flex justify-between items-center text-gray-700 text-[12px] leading-[20px] mb-1.5">
+											<span className="text-sm font-medium">You</span>
+											<span>Friday 2:20pm</span>
+										</div>
+										<div className="bg-white border border-gray-200 rounded-[0px_8px_8px_8px] px-3 py-2 text-gray-900 text-md leading-[24px]">
+											Enter direct copy of the request sent so they feel heard. If it’s really
+											long we can...
+											<span className="block w-full text-[12px] leading-[16px] italic text-brand-400 mt-2.5">
+												Excerpt of full message
+											</span>
+										</div>
+									</div>
+
+									<div className="flex flex-col max-w-[340px] self-end">
+										<div className="flex justify-between items-center text-brand-600 text-[12px] leading-[20px] mb-1.5">
+											<span className="text-sm font-medium">Bellagent</span>
+											<span>Friday 2:20pm</span>
+										</div>
+										<div className="bg-white border border-gray-200 rounded-[8px_0px_8px_8px] px-3 py-2 text-gray-900 text-md leading-[24px]">
+											Thank you for your request! Please complete your account setup so we can get
+											started.
+										</div>
+									</div>
+								</div>
+
+								<h2 className="text-white text-2xl leading-[38px]">
+									Your AI Workflow Partner Built to{" "}
+									<span className="block w-full font-semibold">Save You Time, Not Add Tasks</span>
+								</h2>
+								<span className="text-white text-md leading-[22px] font-medium mt-4">
+									Bellagent helps you streamline, automate, and scale repetitive workflows - no coding
+									or complexity required.
+								</span>
+								<div className="flex flex-col gap-5 mt-8">
+									<div className="block relative pl-9.5 text-gray-100 text-md leading-[24px]">
+										<img
+											src="/images/icons/check-icon-purple.svg"
+											alt=""
+											className="h-6 w-auto absolute top-0 left-0"
+										/>
+										<span className="font-bold">Automate instantly:</span> Build and launch your
+										first workflow in minutes - no tech setup needed.
+									</div>
+
+									<div className="block relative pl-9.5 text-gray-100 text-md leading-[24px]">
+										<img
+											src="/images/icons/check-icon-purple.svg"
+											alt=""
+											className="h-6 w-auto absolute top-0 left-0"
+										/>
+										<span className="font-bold">Smart by design:</span> Let AI handle triggers,
+										tasks, and responses with precision.
+									</div>
+
+									<div className="block relative pl-9.5 text-gray-100 text-md leading-[24px]">
+										<img
+											src="/images/icons/check-icon-purple.svg"
+											alt=""
+											className="h-6 w-auto absolute top-0 left-0"
+										/>
+										<span className="font-bold">Grow efficiently:</span> From solo creators to
+										teams, scale your processes effortlessly.
+									</div>
+								</div>
+							</div>
+						</div>
+
+						{/* <div className="w-1/2 min-h-full hidden md:flex items-center justify-center rounded-[20px] px-8 py-16 [background-image:linear-gradient(45deg,_var(--brand-800)_0%,_var(--brand-400)_100%)]">
 							<div className="w-full max-w-[516px]">
 								<Slider {...settings} className="register-slider">
 									<div>
@@ -394,7 +465,7 @@ const RegisterWizard: React.FC = () => {
 									</div>
 								</Slider>
 							</div>
-						</div>
+						</div> */}
 					</div>
 				</form>
 			</FormProvider>
