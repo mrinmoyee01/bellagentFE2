@@ -8,11 +8,14 @@ interface SimpleTextNodeProps {
 	status?: (typeof NODE_STATUS)[keyof typeof NODE_STATUS];
 }
 
-const badge = (status?: string) => {
+const badge = (status?: string, label?: string) => {
+	const isPreviewNode = label === "Preview & Test";
+	const btnText = isPreviewNode ? "Preview" : "Configure";
+
 	if (status === NODE_STATUS.COMPLETED) {
 		return (
 			<>
-				<span className="site-btn border-btn gray sm">Configure</span>
+				<span className="site-btn border-btn gray sm">{btnText}</span>
 				<img src="/images/icons/check-circle.svg" alt="" className="h-6 w-auto" />
 			</>
 		);
@@ -20,7 +23,7 @@ const badge = (status?: string) => {
 	if (status === NODE_STATUS.PENDING) {
 		return (
 			<>
-				<span className="site-btn border-btn gray sm">Configure</span>
+				<span className="site-btn border-btn gray sm">{btnText}</span>
 			</>
 		);
 	}
@@ -37,7 +40,7 @@ export const SimpleTextNode: React.FC<SimpleTextNodeProps> = ({ label, subLabel,
 					<span className="node-tl">{label}</span>
 					{!!subLabel && <p className="node-sm-txt">{subLabel}</p>}
 				</div>
-				<div className="node-foot">{badge(status)}</div>
+				<div className="node-foot">{badge(status, label)}</div>
 			</div>
 
 			{showNote && (

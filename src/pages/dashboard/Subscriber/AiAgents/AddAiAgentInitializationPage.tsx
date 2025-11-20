@@ -257,7 +257,7 @@ const AddAiAgentInitializationPage = () => {
 		<>
 			{/* --- Stepper Navigation --- */}
 			<div className="agentCreate-steps">
-				{["1. Template", "2. Setup", "3. Configure", "4. Review", "5. Launch"].map((step, index) => (
+				{["1. Template", "2. Details", "3. Configure", "4. Review", "5. Launch"].map((step, index) => (
 					<div key={index} className="step-btnset">
 						<span className={`step-btn ${index === 1 ? "active" : ""}`}>
 							{index < 1 && <img src="/images/icons/check-circle.svg" alt="" className="step-check" />}

@@ -36,7 +36,7 @@ const AgentStyleModal: React.FC<AgentResponseStyleModalProps> = ({
 		>
 			<DialogTitle className="!text-left flex flex-wrap items-center gap-2" id={titleId}>
 				Set Your Agent's Response Style
-				{/* <span className="step-text">Steps 1/6</span> */}
+				<span className="step-text">Steps 1/6</span>
 			</DialogTitle>
 			{/* Header - use Box instead of DialogTitle to avoid typing mismatch */}
 
