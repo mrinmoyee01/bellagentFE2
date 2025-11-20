@@ -167,11 +167,17 @@ const AddAiAgentWorkFlow5Page = () => {
 				label: "Preview and test",
 				subtitle: "Try your setup before launch",
 				text: "",
-				onThreeDots: () =>
-					setModal({
-						type: ALL_MODAL_TYPES.API_TESTER,
-						data: { request: apiTestDefaults },
-					}),
+				onThreeDots: () => {
+					const { INSTRUCT_AGENT } = modalStatusRef.current;
+					if (INSTRUCT_AGENT) {
+						setModal({
+							type: ALL_MODAL_TYPES.API_TESTER,
+							data: { request: apiTestDefaults },
+						});
+					} else {
+						toast.warning("Please complete the previous step before proceeding.");
+					}
+				},
 				status: NODE_STATUS.PENDING,
 			},
 		},
@@ -185,8 +191,8 @@ const AddAiAgentWorkFlow5Page = () => {
 				subtitle: "Deploy your agent and go live",
 				text: "",
 				onThreeDots: async () => {
-					const { INSTRUCT_AGENT } = modalStatusRef.current;
-					if (INSTRUCT_AGENT) {
+					const { API_TESTER } = modalStatusRef.current;
+					if (API_TESTER) {
 						navigate(pagePaths.aiAgent.deploy("add", 3, id!));
 					} else {
 						toast.warning("Please complete the previous step before proceeding.");
