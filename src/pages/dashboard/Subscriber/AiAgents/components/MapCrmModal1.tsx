@@ -500,10 +500,20 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 		<Dialog
 			open={open}
 			onClose={onClose}
-			PaperProps={{ sx: { width: "100%", maxWidth: "784px", borderRadius: "10px" } }}
+			PaperProps={{
+				sx: {
+					width: "100%",
+					maxWidth: "1000px",
+					borderRadius: "10px",
+				},
+			}}
 		>
-			<DialogTitle>Automate CRM</DialogTitle>
+			<DialogTitle>Sync to Your Database</DialogTitle>
 			<DialogContent>
+				<span>
+					Decide where each lead detail should go. Match the qualifier’s data such as name, score, email,
+					phone, and summary to your database fields.
+				</span>
 				{isLoading ? (
 					<div className="min-h-[400px] flex items-center justify-center">
 						<SectionLazyLoader />
@@ -515,7 +525,7 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 								<div className="flex justify-end mb-4">
 									<button
 										type="button"
-										className="bg-brand-600 text-white py-2 px-4 rounded hover:bg-brand-500"
+										className="site-btn sm"
 										onClick={() => setShowAddFieldForm((prev) => !prev)}
 									>
 										{showAddFieldForm ? "Back" : "Add field option(s)"}
@@ -824,6 +834,18 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 
 						{!showAddFieldForm && (
 							<div className="block mb-6">
+								<div className="flex flex-col sm:flex-row gap-3 items-start pb-3">
+									<div className="inline-flex flex-wrap w-full sm:w-[50%]">
+										<span className="text-[16px] md:text-[18px] lg:text-[20px] leading-[22px] md:leading-[24px] lg:leading-[26px] text-gray-900 dark:text-white font-semibold">
+											Incoming data
+										</span>
+									</div>
+									<div className="inline-flex w-full sm:w-[50%]">
+										<span className="text-[16px] md:text-[18px] lg:text-[20px] leading-[22px] md:leading-[24px] lg:leading-[26px] text-gray-900 dark:text-white font-semibold">
+											Select where to store
+										</span>
+									</div>
+								</div>
 								{fields.length > 0 ? (
 									fields.map(({ key, label, value, ansType }) => {
 										const selectedValues = Object.values(mapping).filter((v) => v);
@@ -833,25 +855,22 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 											(opt) => opt.value === mapping[key] || !selectedValues.includes(opt.value)
 										);
 										return (
-											<div
-												key={key}
-												className="flex flex-col sm:flex-row gap-3 items-start py-3.5 border-b border-gray-200 dark:border-gray-700"
-											>
-												<div className="inline-flex flex-wrap w-full sm:w-[60%]">
-													<span className="inline-flex flex-col text-gray-700 dark:text-white text-sm font-semibold pt-3">
+											<div key={key} className="flex flex-col sm:flex-row gap-3 items-start py-2">
+												<div className="inline-flex flex-wrap w-full sm:w-[50%]">
+													<span className="inline-flex flex-col text-gray-700 dark:text-white text-sm font-medium pt-3">
 														{label}
-														{value && (
+														{/* {value && (
 															<span className="text-gray-500 dark:text-gray-300 font-normal break-all">
 																{` (Eg: ${value})`}
 															</span>
-														)}
+														)} */}
 													</span>
 												</div>
-												<div className="inline-flex w-full sm:w-[40%]">
+												<div className="inline-flex w-full sm:w-[50%]">
 													<select
 														onChange={(e) => handleSelect(key, e.target.value)}
 														value={mapping[key] || ""}
-														className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+														className="w-full h-11 pl-2.5 pr-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
 													>
 														<option value="">Select Field</option>
 														{fieldOptions.map((opt) => (
@@ -877,14 +896,22 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 				{!showAddFieldForm && (
 					<>
 						{errorMsg && <div className="text-red-500 text-sm text-center mb-2">{errorMsg}</div>}
-						<div className="flex justify-center">
+						<div className="flex flex-wrap justify-end gap-4 mt-4">
 							<button
 								type="button"
-								className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] transition"
+								className="site-btn border-btn gray v2"
+								onClick={onClose}
+								disabled={isLoading || fields.length === 0}
+							>
+								Finish Later
+							</button>
+							<button
+								type="button"
+								className="site-btn"
 								onClick={handleSubmitClick}
 								disabled={isLoading || fields.length === 0}
 							>
-								Submit
+								Save
 							</button>
 						</div>
 					</>

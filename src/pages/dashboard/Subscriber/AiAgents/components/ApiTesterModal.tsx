@@ -14,11 +14,11 @@ import {
 	Typography,
 	DialogActions,
 } from "@mui/material";
+import { Loader2 } from "lucide-react";
 
 import { envConfig } from "@/configs/env";
 import { DEFAULT_CHAT_INPUT, useAgentChatSession } from "@/features/chat/useAgentChatSession";
 import { generateIdempotencyKey } from "@/utils/idempotency";
-import { Loader2 } from "lucide-react";
 
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
