@@ -14,6 +14,7 @@ export interface ConversationFlowRequest {
 	converstation: ConversationFlowTurn[];
 	agent_id: string;
 	flow_nodes_catalog: string;
+	documents?: string[];
 }
 export interface ConversationFlowResponse {
 	msg: string;

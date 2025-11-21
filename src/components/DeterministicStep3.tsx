@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Dialog, DialogContent, TextField, DialogTitle, Avatar } from "@mui/material";
+import { Avatar, Dialog, DialogContent, DialogTitle, TextField } from "@mui/material";
 import { toast } from "react-toastify";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 
+import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 import { useQuestionsFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
 
 type QuestionsModalProps = {
@@ -14,45 +15,112 @@ type QuestionsModalProps = {
 	onNextStep: () => void;
 };
 
-type Message = { id: string; from: "assistant" | "user"; text: string };
+type Message = {
+	id: string;
+	from: "assistant" | "user";
+	text: string;
+	createdAt: string;
+	hidden?: boolean;
+};
 
-const initialBot: Message[] = [
+type UploadItem = {
+	id: string;
+	file: File;
+	name: string;
+	size: number;
+	status: "pending" | "uploading" | "uploaded" | "error";
+	progress: number;
+	url?: string;
+	error?: string;
+};
+
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
+const MAX_FILES = 5;
+const ACCEPTED_EXTENSIONS = ["pdf", "doc", "docx"];
+
+const initialBotText = `Next, let’s define the exact questions your agent will ask when qualifying a lead. These will follow a fixed order and only branch based on your defined rules — ensuring every conversation stays consistent, accurate, and compliant.
+
+Before we begin, do you have any reference materials or documents that could help your agent give informed, approved responses?
+
+You can upload files like FAQs, product sheets, or compliance guidelines.
+
+Supported formats: PDF or DOCX
+Max size: 5 MB per file
+
+This information helps keep your agent stay factual and aligned with your messaging.`;
+
+const buildInitialMessages = (): Message[] => [
 	{
 		id: "q0",
 		from: "assistant",
-		text: `Next, we’ll define the exact questions your agent will ask when qualifying a new lead.
-These will follow a fixed order and only branch based on your defined rules to ensure every conversation stays consistent, accurate, and compliant.
-
-If you have any **reference materials or document such as FAQs, product sheets, or compliance guidelines** you may optionally upload them (PDF or DOCX, up to 5 MB).
-These documents help your agent provide accurate, approved responses, but they are completely optional.
-
-**If you prefer not to upload anything right now, we can proceed directly.**
-
-What’s the first question your agent should ask a new lead?`,
+		createdAt: new Date().toISOString(),
+		text: initialBotText,
 	},
 ];
+
+const formatTimestamp = (value?: string) => {
+	if (!value) return "";
+	const date = new Date(value);
+	if (Number.isNaN(date.getTime())) return "";
+	const weekday = date.toLocaleDateString(undefined, { weekday: "long" });
+	const time = date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", hour12: true }).toLowerCase();
+	return `${weekday} ${time}`;
+};
+
+const formatFileSize = (bytes: number) => {
+	if (!bytes) return "0 KB";
+	if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+	return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+};
 
 export default function DeterministicStep3({ open, onClose, onNextStep }: QuestionsModalProps) {
 	const { id } = useParams<{ id: string }>();
 
 	// chat
-	const [messages, setMessages] = useState<Message[]>(initialBot);
+	const [messages, setMessages] = useState<Message[]>(buildInitialMessages());
 	const [input, setInput] = useState("");
 	const [sending, setSending] = useState(false);
 	const [chatEnd, setChatEnd] = useState(false);
+	const [firstMessageSent, setFirstMessageSent] = useState(false);
+
+	// uploads
+	const [uploads, setUploads] = useState<UploadItem[]>([]);
+	const [uploading, setUploading] = useState(false);
+	const [uploadError, setUploadError] = useState<string | null>(null);
+	const [uploadedLinks, setUploadedLinks] = useState<string[]>([]);
+	const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+	const [getPresignedUrl] = useGetPresignedS3UrlMutation();
 	const [questionsFlow] = useQuestionsFlowMutation();
 
 	useEffect(() => {
 		if (!open) {
-			setMessages(initialBot);
+			setMessages(buildInitialMessages());
 			setInput("");
 			setSending(false);
 			setChatEnd(false);
+			setFirstMessageSent(false);
+			setUploads([]);
+			setUploadError(null);
+			setUploading(false);
+			setUploadedLinks([]);
+			if (fileInputRef.current) fileInputRef.current.value = "";
 		}
 	}, [open]);
 
+	const validateFile = (file: File) => {
+		const ext = file.name.split(".").pop()?.toLowerCase();
+		if (!ext || !ACCEPTED_EXTENSIONS.includes(ext)) {
+			return `Only PDF or DOCX files are supported.`;
+		}
+		if (file.size > MAX_FILE_SIZE) {
+			return `${file.name} exceeds the 5MB size limit.`;
+		}
+		return null;
+	};
+
 	// UI messages -> API payload "converstation" turns (same as LeadSetupModal)
-	const buildPayload = (all: Message[]) => {
+	const buildPayload = (all: Message[], documents: string[]) => {
 		const turns: ConversationFlowTurn[] = [];
 		let cur: ConversationFlowTurn | undefined;
 
@@ -77,24 +145,156 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 			agent_id: id!,
 			flow_nodes_catalog: "inbound_lead_qualifier_ai_instruction",
 			converstation: turns,
+			documents: documents.length ? documents : undefined,
 		};
+	};
+
+	const handleFileSelection = (event: React.ChangeEvent<HTMLInputElement>) => {
+		if (firstMessageSent) {
+			setUploadError("Files can only be added in your first message.");
+			return;
+		}
+
+		const list = event.target.files ? Array.from(event.target.files) : [];
+		if (fileInputRef.current) fileInputRef.current.value = "";
+		if (!list.length) return;
+
+		const total = uploads.length + list.length;
+		if (total > MAX_FILES) {
+			setUploadError(`You can upload up to ${MAX_FILES} files. Remove some to continue.`);
+			return;
+		}
+
+		for (const file of list) {
+			const validation = validateFile(file);
+			if (validation) {
+				setUploadError(validation);
+				return;
+			}
+		}
+
+		setUploadError(null);
+		const newItems: UploadItem[] = list.map((file) => ({
+			id: `${file.name}-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+			file,
+			name: file.name,
+			size: file.size,
+			status: "pending",
+			progress: 0,
+		}));
+		setUploads((prev) => [...prev, ...newItems]);
+	};
+
+	const removeUpload = (id: string) => {
+		if (firstMessageSent || sending || uploading) return;
+		setUploads((prev) => prev.filter((u) => u.id !== id));
+	};
+
+	const uploadPendingFiles = async (): Promise<string[]> => {
+		if (!uploads.length) return uploadedLinks;
+		setUploading(true);
+		const completed: string[] = [];
+
+		try {
+			for (const item of uploads) {
+				if (item.status === "uploaded" && item.url) {
+					completed.push(item.url);
+					continue;
+				}
+
+				setUploads((prev) =>
+					prev.map((u) =>
+						u.id === item.id ? { ...u, status: "uploading", progress: 20, error: undefined } : u
+					)
+				);
+
+				const ext = item.file.name.split(".").pop() || "";
+				const filename = item.file.name.replace(/\.[^.]+$/, "");
+				const {
+					data: { presignedUrl, publicUrl },
+				} = await getPresignedUrl({
+					filename_frontend: filename,
+					extension: ext,
+				}).unwrap();
+
+				const uploadRes = await fetch(presignedUrl, {
+					method: "PUT",
+					headers: { "Content-Type": item.file.type },
+					body: item.file,
+				});
+
+				if (!uploadRes.ok) throw new Error(`Upload failed for ${item.name}`);
+
+				setUploads((prev) =>
+					prev.map((u) =>
+						u.id === item.id ? { ...u, status: "uploaded", progress: 100, url: publicUrl } : u
+					)
+				);
+
+				completed.push(publicUrl);
+			}
+
+			const uniqueLinks = Array.from(new Set([...uploadedLinks, ...completed]));
+			setUploadedLinks(uniqueLinks);
+			return uniqueLinks;
+		} catch (err: any) {
+			const message = err?.message || "Unable to upload files. Please try again.";
+			setUploadError(message);
+			setUploads((prev) =>
+				prev.map((u) => (u.status !== "uploaded" ? { ...u, status: "error", progress: 0, error: message } : u))
+			);
+			throw err;
+		} finally {
+			setUploading(false);
+		}
 	};
 
 	const handleSend = async () => {
 		const userText = input.trim();
-		if (!userText || sending) return;
+		if (sending || uploading) return;
+		if (!userText && !uploads.length && !uploadedLinks.length) {
+			setUploadError("Type a question or upload a file to continue.");
+			return;
+		}
+		if (!id) {
+			toast.error("Agent id missing in URL");
+			return;
+		}
 
-		const userMsg: Message = { id: `${Date.now()}`, from: "user", text: userText };
-		const next = [...messages, userMsg];
-		setMessages(next);
-		setInput("");
 		setSending(true);
+		setUploadError(null);
 
 		try {
-			const payload = buildPayload(next);
+			const documents = await uploadPendingFiles();
+			const nowIso = new Date().toISOString();
+			const outboundText = userText || (documents.length ? "Uploaded reference documents for my agent." : "");
+			const includeUserMessage = Boolean(outboundText);
+
+			let nextMessages = messages;
+			if (includeUserMessage) {
+				const userMsg: Message = {
+					id: `${Date.now()}`,
+					from: "user",
+					text: outboundText,
+					createdAt: nowIso,
+					hidden: !userText,
+				};
+				nextMessages = [...messages, userMsg];
+				setMessages(nextMessages);
+				setFirstMessageSent(true);
+				setInput("");
+			}
+
+			const payload = buildPayload(nextMessages, documents);
 			const res = await questionsFlow(payload).unwrap(); // POST /ai-api/questions-flow
+
 			const botText = res?.data?.msg || "…";
-			const botMsg: Message = { id: `${Date.now()}-bot`, from: "assistant", text: botText };
+			const botMsg: Message = {
+				id: `${Date.now()}-bot`,
+				from: "assistant",
+				text: botText,
+				createdAt: new Date().toISOString(),
+			};
 			setMessages((prev) => [...prev, botMsg]);
 
 			const shouldStop = (res?.data?.chat_end ?? res?.data?.continue_chat) === 1;
@@ -106,12 +306,94 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 		}
 	};
 
+	const canUploadMore = !firstMessageSent && !sending && !uploading;
+	const showUploadBlock = uploads.length > 0;
+	const canSend = !sending && !uploading;
+
+	const renderUploads = () => {
+		if (!showUploadBlock) return null;
+
+		return (
+			<div className="flex flex-col w-full gap-3 sm:pl-14">
+				{uploads.map((file) => {
+					const progress = file.status === "uploaded" ? 100 : file.progress || 0;
+					const statusText =
+						file.status === "uploaded"
+							? "Complete"
+							: file.status === "uploading"
+								? "Uploading…"
+								: file.status === "pending"
+									? "Pending upload"
+									: "Upload failed";
+
+					const progressColor =
+						file.status === "error"
+							? "bg-[var(--error-500)]"
+							: file.status === "uploaded"
+								? "bg-[var(--success-500)]"
+								: "bg-[var(--brand-500)]";
+
+					return (
+						<div
+							key={file.id}
+							className="w-full border border-gray-200 dark:border-gray-600 rounded-[12px] p-3 sm:p-4 shadow-[0px_1px_2px_-1px_rgba(10,13,18,0.1)] bg-white dark:bg-[var(--background)]"
+						>
+							<div className="flex flex-wrap items-center justify-between gap-3">
+								<div className="flex items-center gap-2 sm:gap-3 text-left">
+									<span className="inline-flex w-9 h-9 rounded-full bg-[var(--brand-100)] dark:bg-[var(--brand-800)]/20 border border-[var(--brand-200)] dark:border-[var(--brand-800)] justify-center items-center text-[14px] font-semibold text-[var(--brand-700)]">
+										{file.name.split(".").pop()?.toUpperCase() || "DOC"}
+									</span>
+									<div className="flex flex-col">
+										<span className="text-[15px] leading-[20px] font-semibold text-gray-900 dark:text-white">
+											{file.name}
+										</span>
+										<span className="text-xs text-gray-600 dark:text-gray-300">
+											{formatFileSize(file.size)} of {formatFileSize(file.size)} | {statusText}
+										</span>
+									</div>
+								</div>
+								<div className="flex items-center gap-2">
+									<span
+										className={`text-xs font-semibold ${
+											file.status === "error"
+												? "text-[var(--error-600)]"
+												: "text-[var(--success-600)]"
+										}`}
+									>
+										{statusText}
+									</span>
+									{canUploadMore && file.status !== "uploading" && (
+										<button
+											type="button"
+											onClick={() => removeUpload(file.id)}
+											className="text-gray-500 hover:text-gray-800 text-sm"
+											aria-label="Remove file"
+										>
+											✕
+										</button>
+									)}
+								</div>
+							</div>
+							<div className="w-full h-1.5 bg-gray-100 dark:bg-gray-700 rounded-full mt-3 overflow-hidden">
+								<div
+									className={`${progressColor} h-full rounded-full transition-all duration-300`}
+									style={{ width: `${progress}%` }}
+								/>
+							</div>
+							{file.error && <p className="text-xs text-[var(--error-600)] mt-2">{file.error}</p>}
+						</div>
+					);
+				})}
+			</div>
+		);
+	};
+
+	const visibleMessages = messages.filter((m) => !m.hidden);
+
 	return (
 		<Dialog
 			open={open}
 			onClose={onClose}
-			// fullWidth
-			// maxWidth="md"
 			PaperProps={{
 				sx: {
 					width: "100%",
@@ -122,21 +404,11 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 		>
 			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
 				Set the lead for Determinist Conversations
-				{/* <span className="step-text">Steps 2/6</span> */}
+				<span className="step-text text-gray-500 text-xs font-medium">Steps 2/6</span>
 			</DialogTitle>
 
 			<DialogContent>
 				<span>Follow the steps below to configure your agent</span>
-				{/* Stepper */}
-				{/* <Box sx={{ px: 3, py: 2 }}>
-					<Stepper activeStep={2} alternativeLabel>
-						{["Understand", "Qualifiers", "Questions", "Output", "Finalize"].map((label) => (
-							<Step key={label}>
-								<StepLabel>{label}</StepLabel>
-							</Step>
-						))}
-					</Stepper>
-				</Box> */}
 				<div className="agentCreate-steps mt-4 !mb-0">
 					{["1. Instruct", "2. Qualifiers", "3. Identity", "4. Output", "5. Finalize"].map((step, index) => (
 						<div key={index} className="step-btnset">
@@ -154,84 +426,112 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 				<div className="n-border-box">
 					<div className="ai-chat-container">
 						{/* Chat area */}
-						{messages.map((m) => (
-							<div
-								key={m.id}
-								className={`chat-list ${m.from === "user" ? "justify-end" : "justify-start pl-14"}`}
-							>
-								{m.from === "assistant" && (
-									<Avatar
-										src="/images/bellagent-logo-icon2.svg"
-										sx={{ width: 40, height: 40 }}
-										className={`chat-avatar ${m.from === "assistant" ? "left-0" : ""}`}
-									>
-										{m.from === "assistant" ? "B" : "Y"}
-									</Avatar>
-								)}
-								<div className="message-area">
-									<div className="message-top">
-										<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
-											{m.from === "assistant" ? "Bellagent" : "You"}
-										</span>
-									</div>
-									<div className={`message-box ${m.from === "assistant" ? "ai" : ""}`}>
-										<ReactMarkdown
-											remarkPlugins={[remarkGfm]}
-											// allow backend-provided inline HTML (ONLY if you trust/sanitize the source)
-											rehypePlugins={[rehypeRaw]}
+						{visibleMessages.map((m, idx) => (
+							<div key={m.id} className="flex flex-col w-full gap-3">
+								<div
+									className={`chat-list ${m.from === "user" ? "justify-end" : "justify-start pl-14"}`}
+								>
+									{m.from === "assistant" && (
+										<Avatar
+											src="/images/bellagent-logo-icon2.svg"
+											sx={{ width: 40, height: 40 }}
+											className={`chat-avatar ${m.from === "assistant" ? "left-0" : ""}`}
 										>
-											{typeof m.text === "string" ? m.text.replace(/\\n/g, "\n") : m.text}
-										</ReactMarkdown>
-										{/* <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.text}</ReactMarkdown> */}
+											{m.from === "assistant" ? "B" : "Y"}
+										</Avatar>
+									)}
+									<div className="message-area">
+										<div className="message-top">
+											<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
+												{m.from === "assistant" ? "Bellagent" : "You"}
+											</span>
+											{m.createdAt && (
+												<span className="time">{formatTimestamp(m.createdAt)}</span>
+											)}
+										</div>
+										<div className={`message-box ${m.from === "assistant" ? "ai" : ""}`}>
+											<ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
+												{typeof m.text === "string" ? m.text.replace(/\\n/g, "\n") : m.text}
+											</ReactMarkdown>
+										</div>
 									</div>
 								</div>
+								{idx === 0 && renderUploads()}
 							</div>
 						))}
 
-						{!chatEnd ? (
-							<form className="w-full relative mt-8">
-								<TextField
-									placeholder="Type your question or reply…"
-									value={input}
-									onChange={(e) => setInput(e.target.value)}
-									onKeyDown={(e) => {
-										if (e.key === "Enter" && !e.shiftKey) {
-											e.preventDefault();
-											handleSend();
-										}
-									}}
-									disabled={sending}
-									fullWidth
-									multiline
-									minRows={3}
-									size="small"
-									variant="outlined"
-									className="[&>.MuiInputBase-root]:!pb-13.5"
-								/>
-								<button
-									// variant="contained"
-									// startIcon={<SendIcon />}
-									onClick={handleSend}
-									disabled={sending}
-									className="site-btn absolute bottom-2 right-2"
-								>
-									Send
+						{chatEnd && (
+							<div className="flex flex-col gap-6 w-full mt-4">
+								<span className="step-success">
+									Qualifiers configured successfully. Continue to the next setup step.
+								</span>
+								<button className="site-btn border-btn gray v2" onClick={onNextStep}>
+									Continue to Step 2 - Qualifiers
 								</button>
-							</form>
-						) : (
-							<>
-								<div className="flex flex-col gap-6 w-full">
-									{/* <span className="step-success">
-										Qualifiers configured successfully. Continue to the next setup step.
-									</span> */}
-
-									<button className="site-btn border-btn gray v2" onClick={onNextStep}>
-										Continue to Step 4
-									</button>
-								</div>
-							</>
+							</div>
 						)}
 					</div>
+
+					{!chatEnd && (
+						<form
+							className="w-full relative mt-8"
+							onSubmit={(e) => {
+								e.preventDefault();
+								if (canSend) handleSend();
+							}}
+						>
+							{canUploadMore ? (
+								<div className="flex flex-wrap items-center gap-3 mb-3 text-left">
+									<label className="flex items-center gap-2 cursor-pointer text-[15px] font-semibold text-[var(--brand-700)]">
+										<input
+											type="file"
+											multiple
+											accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+											onChange={handleFileSelection}
+											className="hidden"
+											ref={fileInputRef}
+										/>
+										<img src="/images/icons/upload-file-icon.svg" alt="" className="w-5 h-5" />
+										Upload files
+									</label>
+									<span className="text-xs text-gray-600 dark:text-gray-300">
+										PDF or DOCX, up to {MAX_FILES} files (max 5MB each). First message only.
+									</span>
+								</div>
+							) : (
+								<div className="flex items-center justify-start text-xs text-gray-500 mb-3">
+									File uploads are only available in your first message.
+								</div>
+							)}
+							<TextField
+								placeholder="Type your question or reply…"
+								value={input}
+								onChange={(e) => setInput(e.target.value)}
+								onKeyDown={(e) => {
+									if (e.key === "Enter" && !e.shiftKey) {
+										e.preventDefault();
+										if (canSend) handleSend();
+									}
+								}}
+								disabled={!canSend}
+								fullWidth
+								multiline
+								minRows={3}
+								size="small"
+								variant="outlined"
+								className="[&>.MuiInputBase-root]:!pb-13.5"
+							/>
+							{uploadError && <p className="text-red-500 text-sm mt-2 text-left">{uploadError}</p>}
+							<button
+								onClick={handleSend}
+								disabled={!canSend}
+								className="site-btn absolute bottom-2 right-2"
+								type="button"
+							>
+								{sending || uploading ? "Processing…" : "Send"}
+							</button>
+						</form>
+					)}
 				</div>
 
 				{/* Footer actions */}
