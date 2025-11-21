@@ -167,7 +167,13 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 	return (
 		<Dialog
 			open={open}
-			onClose={onClose}
+			onClose={(_, reason) => {
+				if (reason === "backdropClick" || reason === "escapeKeyDown") {
+					return;
+				}
+				onClose();
+			}}
+			disableEscapeKeyDown
 			// fullWidth
 			// maxWidth="md"
 			PaperProps={{
@@ -306,6 +312,12 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 								</div>
 							</div>
 						))}
+
+						{sending && (
+							<div className="flex justify-center py-3">
+								<div className="w-6 h-6 border-4 border-gray-600 dark:border-gray-300 border-t-transparent rounded-full animate-spin"></div>
+							</div>
+						)}
 
 						{!chatEnd ? (
 							<form className="w-full relative mt-8">

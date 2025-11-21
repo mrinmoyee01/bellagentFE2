@@ -46,7 +46,12 @@ const EmailResendPage: React.FC = () => {
 									creating an account with a different email
 								</span>{" "}
 								or{" "}
-								<span className="text-brand-700 font-bold cursor-pointer hover:underline">
+								<span
+									className="text-brand-700 font-bold cursor-pointer hover:underline"
+									onClick={() => {
+										window.location.href = "https://dev.bellagent.ai/contact-us";
+									}}
+								>
 									contact our sales team.
 								</span>
 							</p>

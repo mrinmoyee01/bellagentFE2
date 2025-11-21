@@ -529,26 +529,71 @@ const AddAiAgentWorkFlow1Page = () => {
 	}, [channelOptions, selectedChannel, nodeStatus]);
 
 	// ---------- Node Clicks -> open modals ----------
+	// const openModalForNode = (node: SimpleFlowNode) => {
+	// 	switch (node.id) {
+	// 		case "1":
+	// 			setDialogStates((d) => ({ ...d, agentStyle: true }));
+	// 			break;
+	// 		case "2":
+	// 			setDialogStates((d) => ({ ...d, crm: true }));
+	// 			break;
+	// 		case "3":
+	// 			setDialogStates((d) => ({ ...d, customizeChatModal: true }));
+	// 			break;
+	// 		case "4":
+	// 			navigate(pagePaths.aiAgent.deploy("add", 1, id!));
+	// 			break;
+	// 		case "5":
+	// 			// deploy click (navigate or open deployment modal if you have one)
+	// 			setDialogStates((d) => ({ ...d, deployment: true }));
+	// 			break;
+	// 		default:
+	// 			// id "1" handled via dropdown inside the card
+	// 			break;
+	// 	}
+	// };
+
 	const openModalForNode = (node: SimpleFlowNode) => {
+		const status = nodeStatusRef.current; // latest status
+
 		switch (node.id) {
 			case "1":
 				setDialogStates((d) => ({ ...d, agentStyle: true }));
 				break;
+
 			case "2":
+				if (!status.instructAgentForAgenticConversation) {
+					toast.warning("Please complete the previous step before proceeding.");
+					return;
+				}
 				setDialogStates((d) => ({ ...d, crm: true }));
 				break;
+
 			case "3":
+				if (!status.crm) {
+					toast.warning("Please complete the previous step before proceeding.");
+					return;
+				}
 				setDialogStates((d) => ({ ...d, customizeChatModal: true }));
 				break;
+
 			case "4":
+				if (!status.customizeChatModal) {
+					toast.warning("Please complete the previous step before proceeding.");
+					return;
+				}
 				navigate(pagePaths.aiAgent.deploy("add", 1, id!));
 				break;
+
 			case "5":
-				// deploy click (navigate or open deployment modal if you have one)
+				if (!status.qualified) {
+					toast.warning("Please complete the previous step before proceeding.");
+					return;
+				}
 				setDialogStates((d) => ({ ...d, deployment: true }));
 				break;
+
 			default:
-				// id "1" handled via dropdown inside the card
 				break;
 		}
 	};

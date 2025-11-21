@@ -162,8 +162,13 @@ const TemplateSelectionModal = (props: any) => {
 									plansCatalog?.find((p: any) => p.key === "starter")?.trialFirstForFirstTime &&
 									currentPlanChange?.changeType === "upgrade"
 								) {
+									// Remove ProfilePilot & LeadLens
+									const filtered = templatesData.filter(
+										(t: any) => t.name !== "ProfilePilot" && t.name !== "LeadLens"
+									);
 									// Show first 3 templates from all available templates
-									return templatesData.slice(0, 3);
+									// return templatesData.slice(0, 3);
+									return filtered.slice(0, 3);
 								}
 
 								// For all other cases, filter out already selected templates
