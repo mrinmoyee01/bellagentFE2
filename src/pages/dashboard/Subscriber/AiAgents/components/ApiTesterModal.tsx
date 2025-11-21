@@ -18,6 +18,7 @@ import {
 import { envConfig } from "@/configs/env";
 import { DEFAULT_CHAT_INPUT, useAgentChatSession } from "@/features/chat/useAgentChatSession";
 import { generateIdempotencyKey } from "@/utils/idempotency";
+import { Loader2 } from "lucide-react";
 
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
@@ -205,113 +206,99 @@ export default function ApiTesterModal({
 	};
 
 	const renderBasicTab = () => (
-		<Box display="flex" flexDirection="column" gap={3}>
-			<Box textAlign="center">
-				<Typography variant="h5" fontWeight={600}>
-					Share Your Agent
-				</Typography>
-				<Typography variant="body2" color="text.secondary">
+		<div className="flex flex-col">
+			<div className="flex flex-col items-center w-[390px] max-w-full mx-auto text-center">
+				<span className="text-[18px] ledaing-[26px] font-semibold mt-10">Share Your Agent</span>
+				<span className="text-[16px] leading-[24px] mt-4">
 					Add your agent to your website and/or experience the same chat.
-				</Typography>
-			</Box>
-			<Box
-				sx={{
-					display: "grid",
-					gap: 3,
-					gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
-				}}
-			>
-				<Card variant="outlined" sx={{ borderRadius: 3, boxShadow: "none" }}>
-					<CardContent sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-						<Typography variant="h6">Chat Widget</Typography>
-						<Typography variant="body2" color="text.secondary">
+				</span>
+			</div>
+			<div className="flex flex-wrap -m-4">
+				<div className="flex flex-col w-full sm:w-1/2 p-4">
+					<div className="n-border-box !p-5.5 !items-start h-full">
+						<h3 className="text-[18px] ledaing-[26px] font-semibold relative pl-7 min-h-5">
+							<img
+								src="/images/icons/chat-circle-icon.svg"
+								alt=""
+								className="h-5 w-auto absolute top-0.5 left-0"
+							/>
+							Chat Widget
+						</h3>
+						<span className="text-sm leading-[18px] font-medium text-[#3C4658] dark:text-gray-200 mt-1.5 text-left">
 							Embed your agent as a chat widget on any landing page.
-						</Typography>
+						</span>
 						<Box
 							component="pre"
 							sx={{
-								bgcolor: "grey.100",
-								color: "text.primary",
-								fontSize: 12,
-								borderRadius: 2,
+								fontSize: 14,
+								lineHeight: "24px",
 								p: 2,
-								maxHeight: 180,
+								// bgcolor: "rgba(99,57,255,0.06)",
 								overflow: "auto",
-								fontFamily: "monospace",
+								maxHeight: 160,
+								whiteSpace: "pre-wrap",
+								marginTop: "16px",
+								textAlign: "left",
 							}}
+							className="!text-[#717680] dark:!text-gray-300 bg-[#EDECF8] dark:bg-gray-700 border border-[#D5D7DA4D]/30 rounded-[8px] shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05)] w-full overflow-auto"
 						>
 							{scriptSnippet}
 						</Box>
-						<Button variant="contained" size="large" onClick={handleCopy}>
-							{copyLabel}
-						</Button>
-					</CardContent>
-				</Card>
+						<div className="mt-auto w-full">
+							<button onClick={handleCopy} className="site-btn gray-fill md w-full mt-4 !rounded-full">
+								{copyLabel}
+							</button>
+						</div>
+					</div>
+				</div>
 
-				<Card
-					variant="outlined"
-					sx={{ borderRadius: 3, boxShadow: "none", display: "flex", flexDirection: "column" }}
-				>
-					<CardContent sx={{ flexGrow: 1, display: "flex", flexDirection: "column", gap: 2 }}>
-						<Typography variant="h6">Live Conversation</Typography>
-						<Typography variant="body2" color="text.secondary">
+				<div className="flex flex-col w-full sm:w-1/2 p-4">
+					<div className="n-border-box !p-5.5 !items-start h-full">
+						<h3 className="text-[18px] ledaing-[26px] font-semibold relative pl-7 min-h-5">
+							<img
+								src="/images/icons/conversation-icon-blue.svg"
+								alt=""
+								className="h-5 w-auto absolute top-0.5 left-0"
+							/>
+							Live Conversation
+						</h3>
+						<span className="text-sm leading-[18px] font-medium text-[#3C4658] dark:text-gray-200 mt-1.5 text-left">
 							Preview what the experience looks like for visitors chatting with your agent.
-						</Typography>
-						<Box
-							sx={{
-								flexGrow: 1,
-								bgcolor: "grey.50",
-								borderRadius: 2,
-								p: 2,
-								display: "flex",
-								flexDirection: "column",
-								gap: 1.5,
-								overflow: "hidden",
-							}}
-						>
-							<Box sx={{ flexGrow: 1, overflowY: "auto", pr: 1 }}>
+						</span>
+
+						<div className="w-full mt-4 max-h-[260px] overflow-auto">
+							<div className="ai-chat-container sm-view">
 								{messages.map((msg) => (
-									<Box
+									<div
+										className={`chat-list justify-end ${msg.role === "user" ? "justify-end" : "justify-start"}`}
 										key={msg.id}
-										sx={{
-											display: "flex",
-											justifyContent: msg.role === "user" ? "flex-end" : "flex-start",
-											mb: 1,
-										}}
 									>
-										<Box
-											sx={{
-												bgcolor: msg.role === "user" ? "primary.main" : "common.white",
-												color: msg.role === "user" ? "primary.contrastText" : "text.primary",
-												border: msg.role === "agent" ? "1px solid" : "none",
-												borderColor: "grey.200",
-												px: 1.5,
-												py: 1,
-												borderRadius: 2,
-												maxWidth: "85%",
-												boxShadow:
-													msg.role === "agent" ? "0px 1px 2px rgba(0,0,0,0.08)" : "none",
-											}}
-										>
-											<Typography variant="body2">{msg.content}</Typography>
-											{msg.role === "agent" && msg.meta && (
-												<Typography
-													variant="caption"
-													color="text.secondary"
-													sx={{ display: "block", mt: 0.5 }}
-												>
-													Transfer to human: {msg.meta.transfer_to_human ? "Yes" : "No"}
-												</Typography>
-											)}
-										</Box>
-									</Box>
+										{/* justifyContent: msg.role === "user" ? "flex-end" : "flex-start", */}
+										<div className="message-area">
+											{/* <div className="message-top">
+												<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
+													Customer
+												</span>
+												<span className="time">Friday 2:20pm</span>
+											</div> */}
+											<div className={`message-box ${msg.role === "user" ? "" : "ai"}`}>
+												{msg.content}
+												{msg.role === "agent" && msg.meta && (
+													<span className="block w-full text-[13px] opacity-80 mt-1.5">
+														Transfer to human: {msg.meta.transfer_to_human ? "Yes" : "No"}
+													</span>
+												)}
+											</div>
+										</div>
+									</div>
 								))}
-							</Box>
-							<Box display="flex" gap={1}>
+							</div>
+						</div>
+
+						<div className="mt-auto w-full">
+							<div className="mt-3 w-full relative">
 								<TextField
-									fullWidth
 									placeholder="Type a message..."
-									size="small"
 									value={chatInput}
 									onChange={(e) => setChatInput(e.target.value)}
 									onKeyDown={(e) => {
@@ -321,20 +308,30 @@ export default function ApiTesterModal({
 										}
 									}}
 									disabled={isChatSending}
+									fullWidth
+									multiline
+									minRows={2}
+									size="small"
+									variant="outlined"
+									className="[&>.MuiInputBase-root]:!pr-13.5 [&>.MuiInputBase-root>.MuiInputBase-input]:!h-10 [&>.MuiInputBase-root>.MuiInputBase-input]:!overflow-auto"
 								/>
-								<Button
-									variant="contained"
+								<button
+									className="icon-btn md absolute top-2.5 right-1"
 									onClick={() => void handleChatSend()}
 									disabled={!chatInput.trim() || isChatSending}
 								>
-									{isChatSending ? "Sending..." : "Send"}
-								</Button>
-							</Box>
-						</Box>
-					</CardContent>
-				</Card>
-			</Box>
-		</Box>
+									{isChatSending ? (
+										<Loader2 className="w-6 h-6 mx-auto animate-spin text-brand-600" />
+									) : (
+										<img src="/images/icons/send-icon.svg" className="default" />
+									)}
+								</button>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
 	);
 
 	return (
@@ -350,13 +347,11 @@ export default function ApiTesterModal({
 			}}
 		>
 			<DialogTitle>API Tester</DialogTitle>
-			<DialogContent className="!pt-1.5">
-				<Box sx={{ borderBottom: 1, borderColor: "divider", mb: 3 }}>
-					<Tabs value={activeTab} onChange={(_, val) => setActiveTab(val)}>
-						<Tab label="Basic" value="basic" />
-						<Tab label="Advanced" value="advanced" />
-					</Tabs>
-				</Box>
+			<DialogContent>
+				<Tabs value={activeTab} onChange={(_, val) => setActiveTab(val)} className="mb-6">
+					<Tab label="Basic" value="basic" />
+					<Tab label="Advanced" value="advanced" />
+				</Tabs>
 				{activeTab === "basic" ? (
 					renderBasicTab()
 				) : (
