@@ -1270,9 +1270,18 @@ button {
 	@apply text-gray-500 hover:text-gray-700 dark:text-gray-300 hover:dark:text-gray-200;
 }
 .icon-btn {
-	@apply inline-flex justify-center items-center w-8 h-8 rounded-full transition-all duration-400 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:[&>img]:brightness-0;
+	@apply inline-flex justify-center items-center w-8 h-8 min-w-8 rounded-full transition-all duration-400 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:[&>img:not(.default)]:brightness-0;
 	img {
-		@apply h-4.5 w-auto  dark:brightness-[50%] dark:invert transition-all duration-400;
+		@apply h-4.5 w-auto transition-all duration-400;
+		&:not(.default) {
+			@apply dark:brightness-[50%] dark:invert;
+		}
+	}
+	&.md {
+		@apply w-9.5 h-9.5 min-w-9.5;
+		img {
+			@apply h-6;
+		}
 	}
 }
 /* BUTTON STYLE END */
