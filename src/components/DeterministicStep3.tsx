@@ -28,10 +28,12 @@ type UploadItem = {
 	file: File;
 	name: string;
 	size: number;
-	status: "pending" | "uploading" | "uploaded" | "error";
+	uploadStatus: "pending" | "uploading" | "uploaded" | "error";
+	processingStatus: "idle" | "processing" | "processed" | "failed";
 	progress: number;
 	url?: string;
 	error?: string;
+	processingError?: string;
 };
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -82,6 +84,7 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 	const [sending, setSending] = useState(false);
 	const [chatEnd, setChatEnd] = useState(false);
 	const [firstMessageSent, setFirstMessageSent] = useState(false);
+	const [chatMode, setChatMode] = useState<"upload" | "chat">("upload");
 
 	// uploads
 	const [uploads, setUploads] = useState<UploadItem[]>([]);
@@ -100,6 +103,7 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 			setSending(false);
 			setChatEnd(false);
 			setFirstMessageSent(false);
+			setChatMode("upload");
 			setUploads([]);
 			setUploadError(null);
 			setUploading(false);
@@ -179,7 +183,8 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 			file,
 			name: file.name,
 			size: file.size,
-			status: "pending",
+			uploadStatus: "pending",
+			processingStatus: "idle",
 			progress: 0,
 		}));
 		setUploads((prev) => [...prev, ...newItems]);
@@ -197,14 +202,22 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 
 		try {
 			for (const item of uploads) {
-				if (item.status === "uploaded" && item.url) {
+				if (item.uploadStatus === "uploaded" && item.url) {
 					completed.push(item.url);
 					continue;
 				}
 
 				setUploads((prev) =>
 					prev.map((u) =>
-						u.id === item.id ? { ...u, status: "uploading", progress: 20, error: undefined } : u
+						u.id === item.id
+							? {
+									...u,
+									uploadStatus: "uploading",
+									progress: 15,
+									error: undefined,
+									processingError: undefined,
+								}
+							: u
 					)
 				);
 
@@ -227,7 +240,7 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 
 				setUploads((prev) =>
 					prev.map((u) =>
-						u.id === item.id ? { ...u, status: "uploaded", progress: 100, url: publicUrl } : u
+						u.id === item.id ? { ...u, uploadStatus: "uploaded", progress: 100, url: publicUrl } : u
 					)
 				);
 
@@ -241,7 +254,11 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 			const message = err?.message || "Unable to upload files. Please try again.";
 			setUploadError(message);
 			setUploads((prev) =>
-				prev.map((u) => (u.status !== "uploaded" ? { ...u, status: "error", progress: 0, error: message } : u))
+				prev.map((u) =>
+					u.uploadStatus !== "uploaded"
+						? { ...u, uploadStatus: "error", progress: 0, error: message, processingError: message }
+						: u
+				)
 			);
 			throw err;
 		} finally {
@@ -249,11 +266,10 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 		}
 	};
 
-	const handleSend = async () => {
-		const userText = input.trim();
-		if (sending || uploading) return;
-		if (!userText && !uploads.length && !uploadedLinks.length) {
-			setUploadError("Type a question or upload a file to continue.");
+	const handleProceedUpload = async () => {
+		if (firstMessageSent || chatMode !== "upload") return;
+		if (!uploads.length) {
+			setUploadError("Please add at least one file (PDF, DOC, DOCX).");
 			return;
 		}
 		if (!id) {
@@ -263,29 +279,89 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 
 		setSending(true);
 		setUploadError(null);
+		setUploads((prev) => prev.map((u) => ({ ...u, processingStatus: "idle" })));
 
 		try {
 			const documents = await uploadPendingFiles();
+
 			const nowIso = new Date().toISOString();
-			const outboundText = userText || (documents.length ? "Uploaded reference documents for my agent." : "");
-			const includeUserMessage = Boolean(outboundText);
+			const knowledgeText = `use the file(s) as knowledgebase : ${documents.join(", ")}`;
 
-			let nextMessages = messages;
-			if (includeUserMessage) {
-				const userMsg: Message = {
-					id: `${Date.now()}`,
-					from: "user",
-					text: outboundText,
-					createdAt: nowIso,
-					hidden: !userText,
-				};
-				nextMessages = [...messages, userMsg];
-				setMessages(nextMessages);
-				setFirstMessageSent(true);
-				setInput("");
-			}
+			const userMsg: Message = {
+				id: `${Date.now()}`,
+				from: "user",
+				text: knowledgeText,
+				createdAt: nowIso,
+			};
 
-			const payload = buildPayload(nextMessages, documents);
+			setMessages((prev) => [...prev, userMsg]);
+			setUploads((prev) =>
+				prev.map((u) => ({ ...u, processingStatus: "processing", processingError: undefined }))
+			);
+			setFirstMessageSent(true);
+			setChatMode("chat");
+			setUploadedLinks(documents);
+
+			const payload = buildPayload([...messages, userMsg], documents);
+			const res = await questionsFlow(payload).unwrap();
+
+			const botText = res?.data?.msg || "Files received. Ready to proceed.";
+			const botMsg: Message = {
+				id: `${Date.now()}-bot`,
+				from: "assistant",
+				text: botText,
+				createdAt: new Date().toISOString(),
+			};
+			setMessages((prev) => [...prev, botMsg]);
+			setUploads((prev) => prev.map((u) => ({ ...u, processingStatus: "processed" })));
+
+			const shouldStop = (res?.data?.chat_end ?? res?.data?.continue_chat) === 1;
+			if (shouldStop) setChatEnd(true);
+		} catch (e: any) {
+			const msg = e?.message || "We were unable to ingest your files. Please try again.";
+			setUploadError(msg);
+			setUploads((prev) => prev.map((u) => ({ ...u, processingStatus: "failed", processingError: msg })));
+		} finally {
+			setSending(false);
+		}
+	};
+
+	const handleSkipUploads = () => {
+		setFirstMessageSent(true);
+		setChatMode("chat");
+		setUploads([]);
+		setUploadError(null);
+	};
+
+	const handleSend = async () => {
+		const userText = input.trim();
+		if (chatMode !== "chat") {
+			setUploadError("Please upload files or skip to start chatting.");
+			return;
+		}
+		if (sending || uploading) return;
+		if (!userText) return;
+		if (!id) {
+			toast.error("Agent id missing in URL");
+			return;
+		}
+
+		setSending(true);
+		setUploadError(null);
+
+		try {
+			const nowIso = new Date().toISOString();
+			const userMsg: Message = {
+				id: `${Date.now()}`,
+				from: "user",
+				text: userText,
+				createdAt: nowIso,
+			};
+			const nextMessages = [...messages, userMsg];
+			setMessages(nextMessages);
+			setInput("");
+
+			const payload = buildPayload(nextMessages, uploadedLinks);
 			const res = await questionsFlow(payload).unwrap(); // POST /ai-api/questions-flow
 
 			const botText = res?.data?.msg || "…";
@@ -306,9 +382,9 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 		}
 	};
 
-	const canUploadMore = !firstMessageSent && !sending && !uploading;
+	const canUploadMore = chatMode === "upload" && !firstMessageSent && !sending && !uploading;
 	const showUploadBlock = uploads.length > 0;
-	const canSend = !sending && !uploading;
+	const canSend = chatMode === "chat" && !sending && !uploading;
 
 	const renderUploads = () => {
 		if (!showUploadBlock) return null;
@@ -316,20 +392,20 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 		return (
 			<div className="flex flex-col w-full gap-3 sm:pl-14">
 				{uploads.map((file) => {
-					const progress = file.status === "uploaded" ? 100 : file.progress || 0;
+					const progress = file.uploadStatus === "uploaded" ? 100 : file.progress || 0;
 					const statusText =
-						file.status === "uploaded"
-							? "Complete"
-							: file.status === "uploading"
+						file.uploadStatus === "uploaded"
+							? "Upload complete"
+							: file.uploadStatus === "uploading"
 								? "Uploading…"
-								: file.status === "pending"
+								: file.uploadStatus === "pending"
 									? "Pending upload"
 									: "Upload failed";
 
 					const progressColor =
-						file.status === "error"
+						file.uploadStatus === "error"
 							? "bg-[var(--error-500)]"
-							: file.status === "uploaded"
+							: file.uploadStatus === "uploaded"
 								? "bg-[var(--success-500)]"
 								: "bg-[var(--brand-500)]";
 
@@ -355,14 +431,14 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 								<div className="flex items-center gap-2">
 									<span
 										className={`text-xs font-semibold ${
-											file.status === "error"
+											file.uploadStatus === "error"
 												? "text-[var(--error-600)]"
 												: "text-[var(--success-600)]"
 										}`}
 									>
 										{statusText}
 									</span>
-									{canUploadMore && file.status !== "uploading" && (
+									{canUploadMore && file.uploadStatus !== "uploading" && (
 										<button
 											type="button"
 											onClick={() => removeUpload(file.id)}
@@ -379,6 +455,23 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 									className={`${progressColor} h-full rounded-full transition-all duration-300`}
 									style={{ width: `${progress}%` }}
 								/>
+							</div>
+							<div className="flex flex-wrap items-center gap-2 mt-3 text-xs">
+								<span className="text-gray-700 dark:text-gray-300 font-semibold">Processing:</span>
+								{file.processingStatus === "processing" && (
+									<span className="text-[var(--brand-700)]">Processing…</span>
+								)}
+								{file.processingStatus === "processed" && (
+									<span className="text-[var(--success-600)]">Processed successfully</span>
+								)}
+								{file.processingStatus === "failed" && (
+									<span className="text-[var(--error-600)]">
+										Processing failed{file.processingError ? `: ${file.processingError}` : ""}
+									</span>
+								)}
+								{file.processingStatus === "idle" && (
+									<span className="text-gray-500">Waiting to process…</span>
+								)}
 							</div>
 							{file.error && <p className="text-xs text-[var(--error-600)] mt-2">{file.error}</p>}
 						</div>
@@ -463,74 +556,98 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 						{chatEnd && (
 							<div className="flex flex-col gap-6 w-full mt-4">
 								<span className="step-success">
-									Qualifiers configured successfully. Continue to the next setup step.
+									Questions configured successfully. Continue to the next setup step.
 								</span>
 								<button className="site-btn border-btn gray v2" onClick={onNextStep}>
-									Continue to Step 2 - Qualifiers
+									Continue to Step 4 - Output
 								</button>
 							</div>
 						)}
 					</div>
 
 					{!chatEnd && (
-						<form
-							className="w-full relative mt-8"
-							onSubmit={(e) => {
-								e.preventDefault();
-								if (canSend) handleSend();
-							}}
-						>
-							{canUploadMore ? (
-								<div className="flex flex-wrap items-center gap-3 mb-3 text-left">
-									<label className="flex items-center gap-2 cursor-pointer text-[15px] font-semibold text-[var(--brand-700)]">
-										<input
-											type="file"
-											multiple
-											accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-											onChange={handleFileSelection}
-											className="hidden"
-											ref={fileInputRef}
-										/>
-										<img src="/images/icons/upload-file-icon.svg" alt="" className="w-5 h-5" />
-										Upload files
-									</label>
-									<span className="text-xs text-gray-600 dark:text-gray-300">
-										PDF or DOCX, up to {MAX_FILES} files (max 5MB each). First message only.
-									</span>
+						<div className="w-full relative mt-8">
+							{chatMode === "upload" ? (
+								<div className="flex flex-col gap-3 text-left">
+									<div className="flex flex-wrap items-center gap-3">
+										<label className="flex items-center gap-2 cursor-pointer text-[15px] font-semibold text-[var(--brand-700)]">
+											<input
+												type="file"
+												multiple
+												accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+												onChange={handleFileSelection}
+												className="hidden"
+												ref={fileInputRef}
+												disabled={!canUploadMore}
+											/>
+											<img src="/images/icons/upload-file-icon.svg" alt="" className="w-5 h-5" />
+											Upload files
+										</label>
+										<span className="text-xs text-gray-600 dark:text-gray-300">
+											PDF/DOC/DOCX, up to {MAX_FILES} files (max 5MB each). Files and text can’t
+											be sent together in the first message.
+										</span>
+									</div>
+									{uploadError && <p className="text-red-500 text-sm mt-1">{uploadError}</p>}
+									<div className="flex flex-wrap gap-3 mt-2">
+										<button
+											type="button"
+											className="site-btn border-btn gray v2"
+											onClick={handleSkipUploads}
+											disabled={sending || uploading}
+										>
+											Skip
+										</button>
+										<button
+											type="button"
+											className="site-btn"
+											onClick={handleProceedUpload}
+											disabled={!uploads.length || sending || uploading}
+										>
+											{sending || uploading ? "Uploading…" : "Proceed / Upload"}
+										</button>
+									</div>
 								</div>
 							) : (
-								<div className="flex items-center justify-start text-xs text-gray-500 mb-3">
-									File uploads are only available in your first message.
-								</div>
-							)}
-							<TextField
-								placeholder="Type your question or reply…"
-								value={input}
-								onChange={(e) => setInput(e.target.value)}
-								onKeyDown={(e) => {
-									if (e.key === "Enter" && !e.shiftKey) {
+								<form
+									className="w-full relative"
+									onSubmit={(e) => {
 										e.preventDefault();
 										if (canSend) handleSend();
-									}
-								}}
-								disabled={!canSend}
-								fullWidth
-								multiline
-								minRows={3}
-								size="small"
-								variant="outlined"
-								className="[&>.MuiInputBase-root]:!pb-13.5"
-							/>
-							{uploadError && <p className="text-red-500 text-sm mt-2 text-left">{uploadError}</p>}
-							<button
-								onClick={handleSend}
-								disabled={!canSend}
-								className="site-btn absolute bottom-2 right-2"
-								type="button"
-							>
-								{sending || uploading ? "Processing…" : "Send"}
-							</button>
-						</form>
+									}}
+								>
+									<TextField
+										placeholder="Type your question or reply…"
+										value={input}
+										onChange={(e) => setInput(e.target.value)}
+										onKeyDown={(e) => {
+											if (e.key === "Enter" && !e.shiftKey) {
+												e.preventDefault();
+												if (canSend) handleSend();
+											}
+										}}
+										disabled={!canSend}
+										fullWidth
+										multiline
+										minRows={3}
+										size="small"
+										variant="outlined"
+										className="[&>.MuiInputBase-root]:!pb-13.5"
+									/>
+									{uploadError && (
+										<p className="text-red-500 text-sm mt-2 text-left">{uploadError}</p>
+									)}
+									<button
+										onClick={handleSend}
+										disabled={!canSend}
+										className="site-btn absolute bottom-2 right-2"
+										type="button"
+									>
+										{sending || uploading ? "Processing…" : "Send"}
+									</button>
+								</form>
+							)}
+						</div>
 					)}
 				</div>
 
