@@ -112,47 +112,45 @@ export default function AddAiAgentDeploymentPage1() {
 					</h2> */}
 					<h2 className="text-[24px] leading-[30px] font-semibold mt-5">
 						{isEditingName ? (
-							<div className="flex items-center gap-2">
+							<div className="flex items-center gap-1">
 								<input
 									value={tempName}
 									onChange={(e) => setTempName(e.target.value)}
-									className="border px-3 py-1 rounded-md text-black"
+									className="w-full py-2 px-3 border border-gray-300 dark:border-gray-600 rounded text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-500)] focus:border-[var(--brand-500)] disabled:opacity-50 disabled:cursor-not-allowed"
 									maxLength={50}
 								/>
 
-								<button
-									className="site-btn border-btn gray px-3 py-1"
-									disabled={loading}
-									onClick={async () => {
-										if (!tempName.trim() || tempName.trim().length < 3) return;
+								<div className="inline-flex ml-auto">
+									<button
+										className="icon-btn md"
+										disabled={loading}
+										onClick={async () => {
+											if (!tempName.trim() || tempName.trim().length < 3) return;
 
-										setLoading(true);
+											setLoading(true);
 
-										await updateAgentName({
-											id: id!,
-											changes: { name: tempName.trim() },
-										});
+											await updateAgentName({
+												id: id!,
+												changes: { name: tempName.trim() },
+											});
 
-										setLoading(false);
-										setIsEditingName(false);
-									}}
-								>
-									{loading ? (
-										<>
-											<div className="loader-spinner border-2 border-t-transparent w-4 h-4 rounded-full animate-spin"></div>
-											Saving...
-										</>
-									) : (
-										"Save"
-									)}
-								</button>
+											setLoading(false);
+											setIsEditingName(false);
+										}}
+									>
+										{loading ? (
+											<>
+												<div className="loader-spinner border-3 border-t-transparent w-5 h-5 rounded-full animate-spin border-[var(--success-500)]"></div>
+											</>
+										) : (
+											<img src="/images/icons/check-circle.svg" alt="" className="default" />
+										)}
+									</button>
 
-								<button
-									className="site-btn border-btn red px-3 py-1"
-									onClick={() => setIsEditingName(false)}
-								>
-									Cancel
-								</button>
+									<button className="icon-btn md" onClick={() => setIsEditingName(false)}>
+										<img src="/images/icons/cross-circle.svg" alt="" className="default" />
+									</button>
+								</div>
 							</div>
 						) : (
 							<>
