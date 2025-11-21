@@ -1,14 +1,12 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Button, Dialog, DialogContent, LinearProgress, TextField, DialogTitle, Avatar } from "@mui/material";
+import { Dialog, DialogContent, TextField, DialogTitle, Avatar } from "@mui/material";
 import { toast } from "react-toastify";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 
-import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 import { useQuestionsFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
-import { supportedFileTypes } from "@/types/aiAgentTypes";
 
 type QuestionsModalProps = {
 	open: boolean;
@@ -34,11 +32,6 @@ What’s the first question your agent should ask a new lead?`,
 	},
 ];
 
-// 5MB
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
-
-const getExtension = (name: string) => name.slice(((name.lastIndexOf(".") - 1) >>> 0) + 1).toLowerCase();
-
 export default function DeterministicStep3({ open, onClose, onNextStep }: QuestionsModalProps) {
 	const { id } = useParams<{ id: string }>();
 
@@ -49,23 +42,12 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 	const [chatEnd, setChatEnd] = useState(false);
 	const [questionsFlow] = useQuestionsFlowMutation();
 
-	// upload state
-	const [showUpload, setShowUpload] = useState(false);
-	const [uploading, setUploading] = useState(false);
-	const [fileName, setFileName] = useState<string | null>(null);
-	const [fileUrl, setFileUrl] = useState<string | null>(null);
-	const [getPresignedUrl] = useGetPresignedS3UrlMutation();
-
 	useEffect(() => {
 		if (!open) {
 			setMessages(initialBot);
 			setInput("");
 			setSending(false);
 			setChatEnd(false);
-			setShowUpload(true);
-			setUploading(false);
-			setFileName(null);
-			setFileUrl(null);
 		}
 	}, [open]);
 
@@ -124,46 +106,6 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 		}
 	};
 
-	// Upload handler (≤5MB, allowed types)
-	const onPickFile = async (file: File | null) => {
-		if (!file) return;
-		if (file.size > MAX_FILE_SIZE) {
-			toast.error("Max file size is 5MB");
-			return;
-		}
-		const ext = `.${getExtension(file.name)}`;
-		if (!supportedFileTypes.includes(ext as any)) {
-			toast.error(`Supported file types: ${supportedFileTypes.join(", ")}`);
-			return;
-		}
-
-		try {
-			setUploading(true);
-			const base = file.name.replace(/\.[^.]+$/, "");
-			const pres = await getPresignedUrl({
-				filename_frontend: base,
-				extension: ext.replace(".", ""),
-			}).unwrap();
-			const { presignedUrl, publicUrl } = pres.data;
-
-			await fetch(presignedUrl, {
-				method: "PUT",
-				headers: { "Content-Type": file.type },
-				body: file,
-			});
-
-			setFileName(file.name);
-			setFileUrl(publicUrl);
-			toast.success("File uploaded");
-			// Upload done — আপনি চাইলে এখানে প্রথম system_msg এ "Context file: <url>" অ্যাপেন্ড করতে পারেন।
-			setShowUpload(false); // অটো-হাইড করে চ্যাটে নিয়ে যাই
-		} catch (e: any) {
-			toast.error(e?.message || "Upload failed");
-		} finally {
-			setUploading(false);
-		}
-	};
-
 	return (
 		<Dialog
 			open={open}
@@ -211,67 +153,6 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 
 				<div className="n-border-box">
 					<div className="ai-chat-container">
-						{/* Upload first (like initialization page). Skip allowed */}
-						{showUpload && (
-							<div className="chat-list justify-end">
-								<div className="message-area">
-									<div className="message-box">
-										<div className="flex flex-col">
-											<h3 className="text-gray-900 dark:text-white text-sm leading-[20px] font-semibold">
-												Upload a file (optional)
-											</h3>
-											<span className="text-gray-600 dark:text-gray-200 text-sm leading-[20px] mt-1.5">
-												Supported:{" "}
-												<span className="text-gray-700 dark:text-gray-100 font-medium">
-													{supportedFileTypes.join(", ")} • Max 5MB
-												</span>
-											</span>
-											<div className="flex flex-wrap justify-between items-center mt-3">
-												<Button
-													variant="outlined"
-													component="label"
-													disabled={uploading}
-													size="small"
-													sx={{ textTransform: "none" }}
-												>
-													{uploading ? "Uploading…" : "Choose file"}
-													<input
-														type="file"
-														hidden
-														onChange={(e) => onPickFile(e.target.files?.[0] ?? null)}
-														accept={supportedFileTypes.join(",")}
-													/>
-												</Button>
-												<span
-													className="inline-flex text-xs text-[var(--brand-600)] font-semibold cursor-pointer px-3 py-1.5 rounded-[4px] transition-all duration-400 hover:bg-[var(--brand-500)]/10"
-													onClick={() => setShowUpload(false)}
-												>
-													SKIP
-												</span>
-											</div>
-
-											{fileName && (
-												<span className="sm-txt">
-													{fileName} {fileUrl ? "— uploaded" : ""}
-												</span>
-											)}
-
-											{/* <span className="w-full text-gray-700 dark:text-gray-100 text-sm leading-[20px] font-medium">Tech design requirements.pdf</span>
-											<span className="w-full text-gray-600 dark:text-gray-200 text-sm leading-[20px] mt-1.5 flex flex-wrap items-center gap-2">
-												200 KB of 200 KB
-												<span className="inline-flex items-center gap-1 text-[var(--success-600)]">
-													<img src="/images/icons/check-circle.svg" alt="" className="h-4 w-auto"/>
-													Complete
-												</span>
-											</span> */}
-
-											{uploading && <LinearProgress className="!h-2 rounded-full mt-3" />}
-										</div>
-									</div>
-								</div>
-							</div>
-						)}
-
 						{/* Chat area */}
 						{messages.map((m) => (
 							<div
