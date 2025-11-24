@@ -17,6 +17,7 @@ export default function PublicSuccess() {
 				// redirect to home/login after forced logout
 				navigate("/", { replace: true });
 			} catch (err) {
+				console.log(err);
 				// If logout fails, still redirect for safety
 				navigate("/", { replace: true });
 			}
