@@ -40,7 +40,6 @@ import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 
 import AgentStyleModal from "@/components/AgentStyleModal";
 import InstructAgentForAgenticConversation from "@/components/InstructAgentForAgenticConversation";
-import LeadSetupModal from "@/components/LeadSetupModal";
 import { DeterministicStep2 } from "@/components/DeterministicStep2";
 import DeterministicStep3 from "@/components/DeterministicStep3";
 import { DeterministicStep4 } from "@/components/DeterministicStep4";
@@ -49,6 +48,7 @@ import CustomizeChatModal from "@/components/CustomizeChatModal";
 import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
 import { useGetTemplateQuery } from "@/store/api/templateApi";
+import DeterministicStep1 from "@/components/DeterministicStep1";
 
 const template1ChannelKeys = [
 	"whatsapp",
@@ -1020,7 +1020,7 @@ const AddAiAgentWorkFlow1Page = () => {
 		} */
 			/>
 
-			<LeadSetupModal
+			<DeterministicStep1
 				open={dialogStates?.deterministicStep1}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep1: false }))}
 				onNext={() => openOnly(setDialogStates, "deterministicStep2")}

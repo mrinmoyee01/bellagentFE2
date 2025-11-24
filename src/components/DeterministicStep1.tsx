@@ -27,7 +27,7 @@ To build clear and compliant workflows, I'll need to understand your industry an
 	},
 ];
 
-export default function LeadSetupModal({
+export default function DeterministicStep1({
 	open,
 	onClose,
 	onNext,
