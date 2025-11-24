@@ -136,6 +136,15 @@ const AddAiAgentWorkFlow1Page = () => {
 
 	const [nodes, setNodes] = useState<SimpleFlowNode[]>([
 		{
+			id: "0",
+			type: "text",
+			data: {
+				label: "Connect Email",
+				subLabel: "Connect your email",
+				status: NODE_STATUS.PENDING,
+			},
+		},
+		{
 			id: "1",
 			type: "text",
 			data: {
@@ -171,11 +180,6 @@ const AddAiAgentWorkFlow1Page = () => {
 				status: NODE_STATUS.PENDING,
 			},
 		},
-		/* {
-			id: "5",
-			type: "text",
-			data: { label: "Launch", status: NODE_STATUS.PENDING },
-		}, */
 	]);
 
 	const edges: SimpleEdge[] = useMemo(
@@ -557,6 +561,11 @@ const AddAiAgentWorkFlow1Page = () => {
 		const status = nodeStatusRef.current; // latest status
 
 		switch (node.id) {
+			case "0":
+				const selected = channelOptions.find((item) => item.value === "gmail");
+				if (selected?.onClick) selected.onClick();
+				break;
+
 			case "1":
 				setDialogStates((d) => ({ ...d, agentStyle: true }));
 				break;
@@ -1015,9 +1024,9 @@ const AddAiAgentWorkFlow1Page = () => {
 				onClose={() => setDialogStates((d) => ({ ...d, instructAgentForAgenticConversation: false }))}
 				onNext={() => openOnly(setDialogStates, "deterministicStep1")}
 				/* initialConversation={
-			allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
-				?.conversation_flow?.converstation ?? []
-		} */
+		allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
+			?.conversation_flow?.converstation ?? []
+	} */
 			/>
 
 			<DeterministicStep1
