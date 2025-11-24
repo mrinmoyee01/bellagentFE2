@@ -28,9 +28,9 @@ export const IS_DEVELOPMENT = envConfig.ENVIRONMENT === "development";
 export const IS_LOCAL = !IS_PRODUCTION && !IS_DEVELOPMENT;
 
 // Billing URL helpers
-export const getBillingSuccessUrl = () => `${envConfig.PUBLIC_URL}billing/success`;
+export const getBillingSuccessUrl = () => `/public/success`;
 export const getBillingCancelUrl = () => `${envConfig.PUBLIC_URL}billing/cancel`;
-export const getDashboardBillingSuccessUrl = () => `${envConfig.PUBLIC_URL}billing/success`;
+export const getDashboardBillingSuccessUrl = () => `/public/success`;
 export const getDashboardBillingCancelUrl = () => `${envConfig.PUBLIC_URL}billing/cancel`;
 export const getDashboardUrl = (type?: string) =>
 	type ? `${envConfig.PUBLIC_URL}dashboard?type=${type}` : `${envConfig.PUBLIC_URL}dashboard`;
