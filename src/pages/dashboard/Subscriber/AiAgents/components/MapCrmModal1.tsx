@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Dialog, DialogTitle, DialogContent } from "@mui/material";
+import { Dialog, DialogTitle, DialogContent, MenuItem, Select } from "@mui/material";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -500,10 +500,20 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 		<Dialog
 			open={open}
 			onClose={onClose}
-			PaperProps={{ sx: { width: "100%", maxWidth: "784px", borderRadius: "10px" } }}
+			PaperProps={{
+				sx: {
+					width: "100%",
+					maxWidth: "1000px",
+					borderRadius: "10px",
+				},
+			}}
 		>
-			<DialogTitle>Automate CRM</DialogTitle>
+			<DialogTitle>Sync to Your Database</DialogTitle>
 			<DialogContent>
+				<span>
+					Decide where each lead detail should go. Match the qualifier’s data such as name, score, email,
+					phone, and summary to your database fields.
+				</span>
 				{isLoading ? (
 					<div className="min-h-[400px] flex items-center justify-center">
 						<SectionLazyLoader />
@@ -512,15 +522,15 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 					<>
 						{(isHubspot || isZoho || isSalesforce || isPipedrive) && (
 							<>
-								<div className="flex justify-end mb-4">
+								{/* <div className="flex justify-end mb-4">
 									<button
 										type="button"
-										className="bg-brand-600 text-white py-2 px-4 rounded hover:bg-brand-500"
+										className="site-btn sm"
 										onClick={() => setShowAddFieldForm((prev) => !prev)}
 									>
 										{showAddFieldForm ? "Back" : "Add field option(s)"}
 									</button>
-								</div>
+								</div> */}
 
 								{showAddFieldForm && (
 									<div className="mb-6 p-4 border border-gray-300 dark:border-[#BABABA] rounded-md">
@@ -823,7 +833,24 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 						)}
 
 						{!showAddFieldForm && (
-							<div className="block mb-6">
+							<div className="block mb-6 mt-1 sm:mt-6">
+								<div className="hidden sm:flex flex-col sm:flex-row gap-1.5 sm:gap-4 items-start pb-3">
+									<div className="inline-flex flex-wrap w-full sm:w-1/3]">
+										<span className="text-[16px] md:text-[18px] lg:text-[20px] leading-[22px] md:leading-[24px] lg:leading-[26px] text-gray-900 dark:text-white font-semibold">
+											Incoming data
+										</span>
+									</div>
+									<div className="inline-flex flex-wrap w-full sm:w-1/3]">
+										<span className="text-[16px] md:text-[18px] lg:text-[20px] leading-[22px] md:leading-[24px] lg:leading-[26px] text-gray-900 dark:text-white font-semibold">
+											Sample data
+										</span>
+									</div>
+									<div className="inline-flex flex-wrap w-full sm:w-1/3]">
+										<span className="text-[16px] md:text-[18px] lg:text-[20px] leading-[22px] md:leading-[24px] lg:leading-[26px] text-gray-900 dark:text-white font-semibold">
+											Select where to store
+										</span>
+									</div>
+								</div>
 								{fields.length > 0 ? (
 									fields.map(({ key, label, value, ansType }) => {
 										const selectedValues = Object.values(mapping).filter((v) => v);
@@ -835,31 +862,69 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 										return (
 											<div
 												key={key}
-												className="flex flex-col sm:flex-row gap-3 items-start py-3.5 border-b border-gray-200 dark:border-gray-700"
+												className="flex flex-col sm:flex-row gap-1.5 sm:gap-4 items-start py-2"
 											>
-												<div className="inline-flex flex-wrap w-full sm:w-[60%]">
-													<span className="inline-flex flex-col text-gray-700 dark:text-white text-sm font-semibold pt-3">
+												<div className="inline-flex flex-wrap w-full sm:w-1/3">
+													<span className="inline-flex flex-col text-gray-700 dark:text-white text-sm font-medium pt-3">
 														{label}
-														{value && (
-															<span className="text-gray-500 dark:text-gray-300 font-normal break-all">
-																{` (Eg: ${value})`}
-															</span>
-														)}
 													</span>
 												</div>
-												<div className="inline-flex w-full sm:w-[40%]">
-													<select
+												<div className="inline-flex w-full sm:w-1/3">
+													{value && (
+														<span className="text-gray-500 dark:text-gray-300 text-sm leading-2xl font-normal break-all">
+															{` (Eg: ${value})`}
+														</span>
+													)}
+												</div>
+												<div className="inline-flex w-full sm:w-1/3">
+													<Select
 														onChange={(e) => handleSelect(key, e.target.value)}
-														value={mapping[key] || ""}
-														className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+														value={mapping[key] || "default"}
+														className="c-select"
+														MenuProps={{
+															PaperProps: {
+																style: {
+																	maxHeight: 200,
+																},
+															},
+														}}
 													>
-														<option value="">Select Field</option>
+														<MenuItem value="default" className="c-select-option">
+															Select Field
+														</MenuItem>
 														{fieldOptions.map((opt) => (
-															<option key={opt.value} value={opt.value}>
+															<MenuItem
+																key={opt.value}
+																value={opt.value}
+																className="c-select-option"
+															>
 																{opt.label}
-															</option>
+																<span
+																	className="text-[var(--brand-600)] text-[15px] font-normal add-new hover:underline"
+																	onClick={(e) => {
+																		e.stopPropagation();
+																		setShowAddFieldForm((prev) => !prev);
+																	}}
+																>
+																	Add New
+																</span>
+																<svg
+																	xmlns="http://www.w3.org/2000/svg"
+																	fill="none"
+																	viewBox="0 0 24 24"
+																	strokeWidth={2.5}
+																	stroke="currentColor"
+																	className="tick"
+																>
+																	<path
+																		strokeLinecap="round"
+																		strokeLinejoin="round"
+																		d="M5 13l4 4L19 7"
+																	/>
+																</svg>
+															</MenuItem>
 														))}
-													</select>
+													</Select>
 												</div>
 											</div>
 										);
@@ -877,14 +942,22 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 				{!showAddFieldForm && (
 					<>
 						{errorMsg && <div className="text-red-500 text-sm text-center mb-2">{errorMsg}</div>}
-						<div className="flex justify-center">
+						<div className="flex flex-wrap justify-end gap-4 mt-4">
 							<button
 								type="button"
-								className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] transition"
+								className="site-btn border-btn gray v2"
+								onClick={onClose}
+								disabled={isLoading || fields.length === 0}
+							>
+								Finish Later
+							</button>
+							<button
+								type="button"
+								className="site-btn"
 								onClick={handleSubmitClick}
 								disabled={isLoading || fields.length === 0}
 							>
-								Submit
+								Save
 							</button>
 						</div>
 					</>
