@@ -1,26 +1,27 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { applyNodeChanges, ReactFlowProvider } from "@xyflow/react";
-import type { Node } from "@xyflow/react";
 
 import "@xyflow/react/dist/style.css";
 import "intro.js/introjs.css";
 import type { Integration } from "@integration-app/sdk";
 import { IntegrationAppClient } from "@integration-app/sdk";
-import introJs from "intro.js";
 import { toast } from "react-toastify";
+import { Avatar } from "@mui/material";
 
 import MapCrmModal1 from "./components/MapCrmModal1";
 
-import { pagePaths } from "@/configs/pagePaths";
 // import { useIntegrationApp } from '@integration-app/react';
 
+import { SimpleDagCanvas, type SimpleFlowNode, type SimpleEdge } from "./components/SimpleDagCanvas";
+import { SimpleDropdownNode } from "./components/SimpleDropdownNode";
+import { SimpleTextNode } from "./components/SimpleTextNode";
+
+import { pagePaths } from "@/configs/pagePaths";
 import { WhatsAppLoginDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/WhatsAppLoginDialog.tsx";
 import { AutomateCrmDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateCrmDialog";
 import { QualifiedDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/QualifiedDialog.tsx";
 import ConfigureAnalyzerDialog from "@/pages/dashboard/Subscriber/AiAgents/components/ConfigureAnalyzerDialog.tsx";
 import { AutomateRecordDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateRecordDialog.tsx";
-import { DagEngineCore } from "@/pages/dashboard/Subscriber/AiAgents/components/DagEngineCore.tsx";
 import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 // import { useGetConnectorChannelsQuery } from '@/store/api/connectorChannelApi';
@@ -35,6 +36,19 @@ import {
 import { NODE_STATUS, predefinedCustomChannels } from "@/helpers/constants";
 import { useEvaluateLeadMutation } from "@/store/api/aiApisViaBackend";
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
+// import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
+
+import AgentStyleModal from "@/components/AgentStyleModal";
+import InstructAgentForAgenticConversation from "@/components/InstructAgentForAgenticConversation";
+import LeadSetupModal from "@/components/LeadSetupModal";
+import { DeterministicStep2 } from "@/components/DeterministicStep2";
+import DeterministicStep3 from "@/components/DeterministicStep3";
+import { DeterministicStep4 } from "@/components/DeterministicStep4";
+import { DeterministicStep5 } from "@/components/DeterministicStep5";
+import CustomizeChatModal from "@/components/CustomizeChatModal";
+import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
+import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
+import { useGetTemplateQuery } from "@/store/api/templateApi";
 
 const template1ChannelKeys = [
 	"whatsapp",
@@ -45,29 +59,6 @@ const template1ChannelKeys = [
 	"website_chatbot",
 ];
 
-// const ALL_MODAL_TYPES = {
-//     USE_CASE: "USE_CASE",
-//     PASTE_LINK: "PASTE_LINK",
-//     MANNUAL_ENTRY: "MANNUAL_ENTRY",
-//     UPLOAD_GOOGLE_SHEET: "UPLOAD_GOOGLE_SHEET",
-//     CONNECT_CRM: "CONNECT_CRM",
-
-//     PREVIEW_LEADS: "PREVIEW_LEADS",
-//     CANDIDATE_PROFILE_FIELDS: "CANDIDATE_PROFILE_FIELDS",
-//     COMPANY_PROFILE_FIELDS: "COMPANY_PROFILE_FIELDS",
-
-//     COMPANY_LIST_TABLE_WITH_DETAILS: "COMPANY_LIST_TABLE_WITH_DETAILS",
-//     GENERATE_PROMPT: "GENERATE_PROMPT",
-//     SCORING_WITH_AI: "SCORING_WITH_AI",
-
-//     SYNC_CRM: "SYNC_CRM",
-//     MAP_WITH_CRM: "MAP_WITH_CRM",
-
-//     PROGRESS_LOADER: "PROGRESS_LOADER",
-// } as const;
-
-// export type ModalTypes = (typeof ALL_MODAL_TYPES)[keyof typeof ALL_MODAL_TYPES];
-
 const selectionType = "Person Profile";
 // const selectionType = "Business Profile";
 
@@ -75,6 +66,8 @@ const AddAiAgentWorkFlow1Page = () => {
 	const { id } = useParams<{ id: string }>();
 	const navigate = useNavigate();
 	const templateId = new URLSearchParams(location.search).get("templateId")!;
+	const { data: aiAgentDetail } = useGetAiAgentQuery(id!, { skip: !id });
+	const { data: templateData } = useGetTemplateQuery(templateId, { skip: !templateId });
 	const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
 	const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
 	const [updateAgentNode] = useUpdateAgentNodeMutation();
@@ -89,11 +82,14 @@ const AddAiAgentWorkFlow1Page = () => {
 	const [selectedCRM, setSelectedCRM] = useState("");
 	const [crmActiveConnection, setCrmActiveConnection] = useState<any>(null);
 	const [formDataNode2, setFormDataNode2] = useState<any>(null);
+	const [showWelcomeModal, setShowWelcomeModal] = useState<boolean>(true);
 	const [qualifiedData, setQualifiedData] = useState<{ link: string; note: string } | null>(null);
 
 	const [selectedChannel, setSelectedChannel] = useState<string>("");
 	const [channelError, setChannelError] = useState<string | null>(null);
 	const [dialogStates, setDialogStates] = useState({
+		instructAgentForAgenticConversation: false,
+		agentStyle: false,
 		inputChannel: false,
 		configure: false,
 		crm: false,
@@ -101,20 +97,31 @@ const AddAiAgentWorkFlow1Page = () => {
 		qualified: false,
 		deployment: false,
 		mapCrmData: false,
+		deterministicStep1: false,
+		deterministicStep2: false,
+		deterministicStep3: false,
+		deterministicStep4: false,
+		deterministicStep5: false,
+		customizeChatModal: false,
 	});
 	const [nodeStatus, setNodeStatus] = useState({
+		instructAgentForAgenticConversation: false,
+		agentStyle: false,
 		inputChannel: false,
 		configure: false,
 		crm: false,
 		qualified: false,
 		deployment: false,
 		mapCrmData: false,
+		deterministicStep1: false,
+		deterministicStep2: false,
+		deterministicStep3: false,
+		deterministicStep4: false,
+		deterministicStep5: false,
+		customizeChatModal: false,
 	});
-
 	const nodeStatusRef = useRef(nodeStatus);
 	const selectedChannelRef = useRef(selectedChannel);
-
-	const hasRunIntro = useRef<boolean>(false);
 
 	const fetchToken = useCallback(async (): Promise<string> => {
 		const { token } = await generateToken({ customerId: id! }).unwrap();
@@ -124,129 +131,74 @@ const AddAiAgentWorkFlow1Page = () => {
 
 	const integrationApp = new IntegrationAppClient({ fetchToken });
 
-	const [loading, setLoading] = useState<boolean>(true);
+	const [, setLoading] = useState<boolean>(true);
 	const [channelOptions, setChannelOptions] = useState<any[]>([]);
-	const [nodes, setNodes] = useState<Node[]>([
+
+	const [nodes, setNodes] = useState<SimpleFlowNode[]>([
 		{
 			id: "1",
-			type: "dropdownNode",
-			position: { x: 0, y: 200 },
+			type: "text",
 			data: {
-				label: "Select Channel",
-				channelOptions: channelOptions,
+				label: "Instruct AI agent",
+				subLabel: "Define how your agent responds.",
 				status: NODE_STATUS.PENDING,
-				onChange: async (value: string) => {
-					setSelectedChannel(value);
-					const selected = channelOptions.find((item) => item.value === value);
-					if (value === "website_chatbot") {
-						// For custom channel, persist "select_channel" node immediately
-						try {
-							const nodePayload = {
-								templateId,
-								agentId: id!,
-								nodeOrder: 1,
-								isActive: true,
-								nodeCatalogKey: "select_channel",
-								config: {
-									nodeData: {
-										completedModal: ["inputChannel"],
-										completedNodeId: 1,
-										selectedChannel: "website_chatbot",
-									},
-								},
-							};
-
-							const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "select_channel");
-							if (existing) {
-								await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-							} else {
-								await createAgentNode(nodePayload).unwrap();
-							}
-
-							await getAllNodes().unwrap();
-							handleDialogSubmit("inputChannel");
-						} catch (err) {
-							console.error("❌ Failed to create/update select_channel node for website_chatbot:", err);
-						}
-					} else {
-						// For integration-app channels, keep previous behavior
-						if (selected?.onClick) selected.onClick();
-					}
-
-					setNodes((prev) =>
-						prev.map((node) => (node.id === "1" ? { ...node, data: { ...node.data, value } } : node))
-					);
-				},
 			},
-			className: "select-channel-node",
 		},
 		{
 			id: "2",
-			type: "textNode",
-			position: { x: 280, y: 200 },
+			type: "text",
 			data: {
-				label: "Analyzer Config",
-				text: "",
+				label: "Connect Database",
+				subLabel: "Link your customer database or use ours.",
 				status: NODE_STATUS.PENDING,
-				onThreeDots: () => {
-					if (nodeStatusRef.current.inputChannel) setDialogStates((d) => ({ ...d, configure: true }));
-					else toast.warning("Please complete the previous step before proceeding.");
-				},
 			},
-			className: "configure-your-ai-analyzer",
 		},
 		{
 			id: "3",
-			type: "textNode",
-			position: { x: 560, y: 200 },
+			type: "text",
 			data: {
-				label: "CRM Automation",
+				label: "Customize Chat",
+				subLabel: "Personalize to visual look of your agent.",
 				status: NODE_STATUS.PENDING,
-				text: "",
-				onThreeDots: () => {
-					if (nodeStatusRef.current.configure) setDialogStates((d) => ({ ...d, crm: true }));
-					else toast.warning("Please complete the previous step before proceeding.");
-				},
 			},
-			className: "automate-crm-record",
 		},
 		{
 			id: "4",
-			type: "textNode",
-			position: { x: 840, y: 200 },
+			type: "text",
 			data: {
-				text: "",
+				label: "Preview & Test",
+				subLabel: "Try your setup before launch.",
 				status: NODE_STATUS.PENDING,
-				label: "Qualified Lead: Personalize Thank You Note",
-				onThreeDots: () => {
-					if (nodeStatusRef.current.mapCrmData) setDialogStates((d) => ({ ...d, qualified: true }));
-					else toast.warning("Please complete the previous step before proceeding.");
-				},
 			},
-			className: "qualified-lead-conversion",
 		},
-		{
+		/* {
 			id: "5",
-			type: "textNode",
-			position: { x: 1120, y: 200 },
-			data: {
-				text: "",
-				label: "Deployment",
-				onThreeDots: async () => {
-					if (nodeStatusRef.current.qualified) {
-						// Always go to Deployment-3 regardless of channel selection
-						const target = pagePaths.aiAgent.addDeployment3(id!);
-						navigate(target);
-					} else {
-						toast.warning("Please complete the previous step before proceeding.");
-					}
-				},
-			},
-			className: "deployment",
-		},
+			type: "text",
+			data: { label: "Launch", status: NODE_STATUS.PENDING },
+		}, */
 	]);
 
-	const onNodesChange = useCallback((changes: any) => setNodes((nds) => applyNodeChanges(changes, nds)), []);
+	const edges: SimpleEdge[] = useMemo(
+		() => [
+			{ id: "e1-2", source: "1", target: "2" },
+			{ id: "e2-3", source: "2", target: "3" },
+			{ id: "e3-4", source: "3", target: "4" },
+			{ id: "e4-5", source: "4", target: "5" },
+		],
+		[]
+	);
+
+	function openOnly<T extends Record<string, boolean>>(
+		setter: React.Dispatch<React.SetStateAction<T>>,
+		key: keyof T
+	) {
+		setter((prev) =>
+			Object.keys(prev).reduce((acc, k) => {
+				(acc as any)[k] = k === (key as string);
+				return acc;
+			}, {} as T)
+		);
+	}
 
 	const waitForIntegrationIframeLoad = (): Promise<void> => {
 		return new Promise((resolve) => {
@@ -343,93 +295,6 @@ const AddAiAgentWorkFlow1Page = () => {
 		setLoading(false);
 	};
 
-	const handleDialogSubmit = (key: keyof typeof nodeStatus) => {
-		setNodeStatus((prev) => ({ ...prev, [key]: true }));
-		setDialogStates((prev) => ({ ...prev, [key]: false }));
-	};
-
-	const startIntro = useCallback(() => {
-		const intro = introJs();
-
-		intro.setOptions({
-			showBullets: true,
-			showProgress: true,
-			nextLabel: "Next",
-			prevLabel: "Back",
-			doneLabel: "Finish",
-			steps: [
-				{
-					element: ".select-channel-node",
-					position: "top",
-					intro: `
-              <div>
-                <h2 style="margin: 0 0 8px 0; font-size: 20px; font-weight: 600;">Hi there!</h2>
-                <p style="margin: 0; font-size: 16px;">Select Channel</p>
-              </div>
-          `,
-				},
-				{
-					element: ".configure-your-ai-analyzer",
-					position: "right",
-					intro: `
-              <div>
-                <img src="https://picsum.photos/seed/ai/400/200" alt="AI" style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;" />
-                <p style="margin: 0; font-size: 16px;">Set your AI analyzer logic.</p>
-              </div>
-          `,
-				},
-				{
-					element: ".automate-crm-record",
-					position: "right",
-					intro: `
-              <div>
-                <video controls style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;">
-                  <source src="https://samplelib.com/lib/preview/mp4/sample-5s.mp4" type="video/mp4" />
-                  Your browser does not support the video tag.
-                </video>
-                <p style="margin: 0; font-size: 16px;">Setup CRM automation here.</p>
-              </div>
-          `,
-				},
-				{
-					element: ".qualified-lead-conversion",
-					position: "top",
-					intro: `
-              <div>
-                <h2 style="margin: 0 0 8px 0; font-size: 20px; font-weight: 600;">Hi there!</h2>
-                <p style="margin: 0; font-size: 16px;">Drop Your Meeting Link</p>
-              </div>
-          `,
-				},
-				{
-					element: ".deployment",
-					position: "top",
-					intro: `
-              <div>
-                <h2 style="margin: 0 0 8px 0; font-size: 20px; font-weight: 600;">Hi there!</h2>
-                <p style="margin: 0; font-size: 16px;">Your AI Agent is ready</p>
-              </div>
-          `,
-				},
-				{
-					element: document.querySelector(".start-now-btn") as HTMLElement,
-					intro: `
-              <p style="margin: 0; font-size: 16px;">Click here to launch the workflow after setting everything up.</p>
-          `,
-				},
-			],
-		});
-
-		intro.start();
-	}, []);
-
-	const handleStart = () => {
-		// if (nodeStatusRef.current.qualified) {
-		//     navigate(`${pagePaths.aiAgent.addDeployment3(id!)}?channel=${encodeURIComponent(selectedChannel)}`);
-		// } else toast.warning("Please complete all the Nodes.");
-		startIntro();
-	};
-
 	const loadChannels = async () => {
 		try {
 			const { items } = await integrationApp.integrations.find({ limit: 50 });
@@ -489,97 +354,6 @@ const AddAiAgentWorkFlow1Page = () => {
 	useEffect(() => {
 		loadChannels();
 	}, []);
-
-	useEffect(() => {
-		if (loading || hasRunIntro.current || isEdit) return;
-		hasRunIntro.current = true;
-
-		// Inject MUI-style overrides
-		const style = document.createElement("style");
-		style.innerHTML = `
-            .introjs-tooltip {
-                border-radius: 12px !important;
-                padding: 14px !important;
-                background-color: #f5f5f5 !important;
-                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1) !important;
-                color: #333 !important;
-                font-family: 'Roboto', 'Helvetica', 'Arial', sans-serif !important;
-            }
-
-            .introjs-tooltiptext {
-                padding: 0 !important;
-                text-align: center !important;
-            }
-
-            .introjs-progressbar {
-                display: none !important;
-            }
-
-            .introjs-helperLayer {
-                border-radius: 12px !important;
-            }
-
-            .introjs-tooltipbuttons {
-                justify-content: space-between !important;
-                padding-top: 16px !important;
-            }
-
-            .introjs-button {
-                border-radius: 8px !important;
-                padding: 6px 16px !important;
-                font-weight: 600 !important;
-                font-size: 14px !important;
-                text-transform: none !important;
-                text-shadow: 0px 0px 0px !important;
-            }
-
-            .introjs-button.introjs-nextbutton,
-            .introjs-button.introjs-donebutton {
-                background-color: var(--brand-600); !important;
-                color: white !important;
-            }
-
-            .introjs-button.introjs-prevbutton {
-                background-color: #e0e0e0 !important;
-                color: #333 !important;
-            }
-
-            .introjs-skipbutton {
-                position: absolute;
-                top: 0;
-                right: 0;
-                display: inline-block;
-                width: 30px;
-                height: 0px !important;
-                line-height: 12px !important;
-                color: #616161;
-                font-size: 22px;
-                cursor: pointer;
-                font-weight: 600;
-                text-align: center;
-                text-decoration: none;
-            }
-            
-            .introjs-progress {
-                box-sizing: content-box;
-                overflow: hidden;
-                height: 0px;
-                margin: 0px;
-                border-radius: 4px;
-                background-color: #e0e0e0;
-            }
-        `;
-		document.head.appendChild(style);
-
-		const timeout = setTimeout(() => {
-			startIntro();
-		}, 300);
-
-		return () => {
-			clearTimeout(timeout);
-			document.head.removeChild(style);
-		};
-	}, [loading, isEdit, startIntro]);
 
 	useEffect(() => {
 		if (!allAgentNodes?.length) return;
@@ -681,30 +455,228 @@ const AddAiAgentWorkFlow1Page = () => {
 		}
 	};
 
+	// ---------- Helpers ----------
+	const handleDialogSubmit = (key: keyof typeof nodeStatus) => {
+		setNodeStatus((prev) => ({ ...prev, [key]: true }));
+		setDialogStates((prev) => ({ ...prev, [key]: false }));
+	};
+
+	// ---------- Effects ----------
+	useEffect(() => {
+		if (!isEdit || !selectedChannel || channelOptions.length === 0) return;
+		if (channelOptions.length === 1 && channelOptions[0].value === selectedChannel) return;
+
+		const filtered = channelOptions.filter((o) => o.value === selectedChannel);
+		setChannelOptions(filtered);
+
+		// inject selected into our local node data
+		setNodes((ns) => ns.map((n) => (n.id === "1" ? { ...n, data: { ...n.data, value: selectedChannel } } : n)));
+	}, [isEdit, selectedChannel, channelOptions]);
+
+	useEffect(() => {
+		nodeStatusRef.current = nodeStatus;
+	}, [nodeStatus]);
+
+	useEffect(() => {
+		selectedChannelRef.current = selectedChannel;
+	}, [selectedChannel]);
+
+	useEffect(() => {
+		loadChannels();
+	}, []);
+
+	// reflect status into nodes' data badge
+	useEffect(() => {
+		setNodes((ns) =>
+			ns.map((n) => {
+				if (n.id === "1") {
+					return {
+						...n,
+						data: {
+							...n.data,
+							channelOptions,
+							value: selectedChannel,
+							status: nodeStatus.inputChannel ? NODE_STATUS.COMPLETED : NODE_STATUS.PENDING,
+						},
+					};
+				}
+				if (n.id === "2")
+					return {
+						...n,
+						data: { ...n.data, status: nodeStatus.configure ? NODE_STATUS.COMPLETED : NODE_STATUS.PENDING },
+					};
+				if (n.id === "3")
+					return {
+						...n,
+						data: { ...n.data, status: nodeStatus.crm ? NODE_STATUS.COMPLETED : NODE_STATUS.PENDING },
+					};
+				if (n.id === "4")
+					return {
+						...n,
+						data: { ...n.data, status: nodeStatus.qualified ? NODE_STATUS.COMPLETED : NODE_STATUS.PENDING },
+					};
+				if (n.id === "5")
+					return {
+						...n,
+						data: {
+							...n.data,
+							status: nodeStatus.deployment ? NODE_STATUS.COMPLETED : NODE_STATUS.PENDING,
+						},
+					};
+				return n;
+			})
+		);
+	}, [channelOptions, selectedChannel, nodeStatus]);
+
+	// ---------- Node Clicks -> open modals ----------
+	// const openModalForNode = (node: SimpleFlowNode) => {
+	// 	switch (node.id) {
+	// 		case "1":
+	// 			setDialogStates((d) => ({ ...d, agentStyle: true }));
+	// 			break;
+	// 		case "2":
+	// 			setDialogStates((d) => ({ ...d, crm: true }));
+	// 			break;
+	// 		case "3":
+	// 			setDialogStates((d) => ({ ...d, customizeChatModal: true }));
+	// 			break;
+	// 		case "4":
+	// 			navigate(pagePaths.aiAgent.deploy("add", 1, id!));
+	// 			break;
+	// 		case "5":
+	// 			// deploy click (navigate or open deployment modal if you have one)
+	// 			setDialogStates((d) => ({ ...d, deployment: true }));
+	// 			break;
+	// 		default:
+	// 			// id "1" handled via dropdown inside the card
+	// 			break;
+	// 	}
+	// };
+
+	const openModalForNode = (node: SimpleFlowNode) => {
+		const status = nodeStatusRef.current; // latest status
+
+		switch (node.id) {
+			case "1":
+				setDialogStates((d) => ({ ...d, agentStyle: true }));
+				break;
+
+			case "2":
+				if (!status.instructAgentForAgenticConversation) {
+					toast.warning("Please complete the previous step before proceeding.");
+					return;
+				}
+				setDialogStates((d) => ({ ...d, crm: true }));
+				break;
+
+			case "3":
+				if (!status.crm) {
+					toast.warning("Please complete the previous step before proceeding.");
+					return;
+				}
+				setDialogStates((d) => ({ ...d, customizeChatModal: true }));
+				break;
+
+			case "4":
+				if (!status.customizeChatModal) {
+					toast.warning("Please complete the previous step before proceeding.");
+					return;
+				}
+				navigate(pagePaths.aiAgent.deploy("add", 1, id!));
+				break;
+
+			case "5":
+				if (!status.qualified) {
+					toast.warning("Please complete the previous step before proceeding.");
+					return;
+				}
+				setDialogStates((d) => ({ ...d, deployment: true }));
+				break;
+
+			default:
+				break;
+		}
+	};
+
+	const getInitials = (name?: string): string => {
+		if (!name || typeof name !== "string") return "M";
+		const parts = name.trim().split(" ").filter(Boolean);
+		return parts.map((p) => p[0].toUpperCase()).join("");
+	};
+
 	return (
-		<ReactFlowProvider>
-			<div className="flex items-center pb-5">
-				<h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4"> LeadLens </h2>
-				{/* <div className="ml-auto">
+		<>
+			{/* <div className="flex items-center pb-5">
+				<h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4"> LeadLens </h2> */}
+			{/* <div className="ml-auto">
                     <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200">
                         <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
                     </button>
                 </div> */}
+			{/* </div> */}
+			{/* --- Stepper Navigation --- */}
+			<div className="agentCreate-steps">
+				{["1. Template", "2. Setup", "3. Configure", "4. Review", "5. Launch"].map((step, index) => (
+					<div key={index} className="step-btnset">
+						<span className={`step-btn ${index === 2 ? "active" : ""}`}>
+							{index < 2 && <img src="/images/icons/check-circle.svg" alt="" className="step-check" />}
+							{step}
+						</span>
+						{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
+					</div>
+				))}
 			</div>
+
 			{loadingToken || creatingAgentNode || evaluatingLead ? (
 				<div className="min-h-[400px] flex items-center justify-center">
 					<SectionLazyLoader />
 				</div>
 			) : (
-				<div className="min-h-full w-full bg-[#F5F5F5] dark:bg-[#1e1e1e] relative">
+				<div className="canvas-area">
+					<div className="absolute top-3 left-3 sm:top-4 sm:left-4 md:top-8 md:left-8 z-10 hidden sm:flex flex-col space-y-2">
+						<span className="text-[12px] leading-[16px] text-gray-900 dark:text-white font-medium">
+							Currently customizing the automation for:
+						</span>
+						<div className="bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-500 rounded-[8px] p-4 flex items-center">
+							{/* <Avatar
+								alt="Inbound Lead Qualifier"
+								src="/"
+								sx={{ width: 46, height: 46 }}
+								className="!bg-[#7CD4FD] !text-[16px] font-bold !text-gray-900 border border-gray-200"
+							/> */}
+							<Avatar
+								alt={aiAgentDetail?.name || "AI"}
+								src={aiAgentDetail?.profilePic || undefined}
+								sx={{
+									width: 46,
+									height: 46,
+									bgcolor: aiAgentDetail?.colorCode || "#FEDF89",
+									color: "#1e1e1e",
+									fontSize: "16px",
+									fontWeight: "bold",
+								}}
+							>
+								{!aiAgentDetail?.profilePic && getInitials(aiAgentDetail?.name)}
+							</Avatar>
+							<div className="flex flex-col w-[calc(100%-46px)] pl-4">
+								<span className="text-gray-900 dark:text-white text-[16px] leading-[18px] font-medium">
+									{aiAgentDetail?.name}
+								</span>
+								<span className="text-gray-600 dark:text-gray-200 text-[12px] leading-[14px] mt-1.5">
+									{templateData?.name}
+								</span>
+							</div>
+						</div>
+					</div>
 					{/* Absolute positioned top-right button + error */}
 					<div className="absolute top-3 right-3 sm:top-4 sm:right-4 md:top-8 md:right-8 z-10 flex flex-col items-end space-y-2">
 						<button
-							onClick={handleStart}
+							onClick={() => setShowWelcomeModal(true)}
 							type="button"
-							className="start-now-btn py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
+							className="site-btn border-btn gray v2"
 						>
-							Guide Me
+							<img src="/images/icons/help-circle.svg" alt="" />
+							Tour Guide
 						</button>
 						<AutoCloseModal
 							open={!!channelError}
@@ -713,21 +685,39 @@ const AddAiAgentWorkFlow1Page = () => {
 							onClose={() => setChannelError(null)}
 						/>
 					</div>
-					<div className="flex flex-col h-full justify-center flex-1 items-center relative z-1">
-						<div className="w-full relative">
-							<DagEngineCore
-								nodes={nodes}
-								setNodes={setNodes}
-								onNodesChange={onNodesChange}
-								channelOptions={channelOptions}
-								onNodeClick={(node) => {
-									if (node.data.onThreeDots) {
-										node.data.onThreeDots();
-									}
-								}}
-							/>
-						</div>
-					</div>
+
+					{/* <div className="flex flex-col h-full justify-center flex-1 items-center relative z-1">
+						<div className="w-full relative"> */}
+					<SimpleDagCanvas
+						nodes={nodes}
+						edges={edges}
+						onNodeClick={openModalForNode}
+						renderNode={(n) =>
+							n.type === "dropdown" ? (
+								<SimpleDropdownNode
+									label={n.data.label}
+									value={n.data.value}
+									channelOptions={n.data.channelOptions}
+									onChange={n.data.onChange}
+									status={n.data.status}
+								/>
+							) : (
+								<SimpleTextNode
+									label={n.data.label}
+									subLabel={n.data.subLabel}
+									status={n.data.status}
+								/>
+							)
+						}
+					/>
+
+					{showWelcomeModal && (
+						<WelcomeCanvasModal
+							open={showWelcomeModal}
+							onClose={() => setShowWelcomeModal(false)}
+							onPrimary={() => setShowWelcomeModal(false)}
+						/>
+					)}
 				</div>
 			)}
 
@@ -823,21 +813,23 @@ const AddAiAgentWorkFlow1Page = () => {
 							const nodePayload = {
 								templateId,
 								agentId: id!,
-								nodeOrder: 3,
+								nodeOrder: 2,
 								isActive: true,
-								nodeCatalogKey: "crm_sync",
+								nodeCatalogKey: "inbound_lead_qualifier_connect_database",
 								config: {
 									active: undefined as any,
 									selectedCRM: "no-crm",
 									nodeData: {
 										selectedCRM: "no-crm",
 										completedModal: ["mapCrmData"],
-										completedNodeId: 3,
+										completedNodeId: 2,
 										active: undefined as any,
 									},
 								},
 							};
-							const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "crm_sync");
+							const existing = allAgentNodes?.find(
+								(n) => n.nodeCatalog.key === "inbound_lead_qualifier_connect_database"
+							);
 							if (existing) {
 								await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
 							} else {
@@ -865,21 +857,23 @@ const AddAiAgentWorkFlow1Page = () => {
 										const nodePayload = {
 											templateId,
 											agentId: id!,
-											nodeOrder: 3,
+											nodeOrder: 2,
 											isActive: true,
-											nodeCatalogKey: "crm_sync", //"key": "crm_sync",
+											nodeCatalogKey: "inbound_lead_qualifier_connect_database", //"key": "inbound_lead_qualifier_connect_database",
 											config: {
 												active,
 												selectedCRM: active.integration?.key || "",
 												nodeData: {
 													selectedCRM: active.integration?.key || "",
 													completedModal: ["mapCrmData"],
-													completedNodeId: 3,
+													completedNodeId: 2,
 													active,
 												},
 											},
 										};
-										const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "crm_sync");
+										const existing = allAgentNodes?.find(
+											(n) => n.nodeCatalog.key === "inbound_lead_qualifier_connect_database"
+										);
 										if (existing) {
 											await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
 										} else {
@@ -892,6 +886,12 @@ const AddAiAgentWorkFlow1Page = () => {
 										const { token } = await generateToken({ customerId: id! }).unwrap();
 										setCustomerToken(token);
 										setDialogStates((d) => ({ ...d, mapCrmData: true }));
+										setNodes((nods) => [
+											...nods.map((n) => {
+												if (n.id === "2") n.data.status = NODE_STATUS.COMPLETED;
+												return n;
+											}),
+										]);
 									} catch (err) {
 										console.error("❌ Failed to create agent node:", err);
 									}
@@ -969,7 +969,7 @@ const AddAiAgentWorkFlow1Page = () => {
 							agentId: id!,
 							nodeOrder: 3,
 							isActive: true,
-							nodeCatalogKey: "crm_sync", //"key": "crm_sync",
+							nodeCatalogKey: "inbound_lead_qualifier_connect_database", //"key": "inbound_lead_qualifier_connect_database",
 							config: {
 								active: crmActiveConnection,
 								mapping,
@@ -984,7 +984,9 @@ const AddAiAgentWorkFlow1Page = () => {
 								},
 							},
 						};
-						const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "crm_sync");
+						const existing = allAgentNodes?.find(
+							(n) => n.nodeCatalog.key === "inbound_lead_qualifier_connect_database"
+						);
 						if (existing) {
 							await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
 							await getAllNodes().unwrap();
@@ -995,7 +997,131 @@ const AddAiAgentWorkFlow1Page = () => {
 					data={leadEvaluation.lead_data}
 				/>
 			)}
-		</ReactFlowProvider>
+			{/* <WelcomeCanvasModal
+				open={showWelcomeModal}
+				onClose={() => setShowWelcomeModal(false)}
+				onPrimary={() => setShowWelcomeModal(false)}
+			/> */}
+			<AgentStyleModal
+				open={dialogStates?.agentStyle}
+				onClose={() => setDialogStates((d) => ({ ...d, agentStyle: false }))}
+				onGetStarted={() => openOnly(setDialogStates, "instructAgentForAgenticConversation")}
+				onSetAgentic={() => toast.warning("Under development")}
+				onSetDeterministic={() => toast.warning("Under development")}
+			/>
+
+			<InstructAgentForAgenticConversation
+				open={dialogStates?.instructAgentForAgenticConversation}
+				onClose={() => setDialogStates((d) => ({ ...d, instructAgentForAgenticConversation: false }))}
+				onNext={() => openOnly(setDialogStates, "deterministicStep1")}
+				/* initialConversation={
+			allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
+				?.conversation_flow?.converstation ?? []
+		} */
+			/>
+
+			<LeadSetupModal
+				open={dialogStates?.deterministicStep1}
+				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep1: false }))}
+				onNext={() => openOnly(setDialogStates, "deterministicStep2")}
+			/>
+
+			<DeterministicStep2
+				open={dialogStates?.deterministicStep2}
+				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep2: false }))}
+				onNextStep={() => openOnly(setDialogStates, "deterministicStep3")}
+			/>
+
+			<DeterministicStep3
+				open={dialogStates?.deterministicStep3}
+				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep3: false }))}
+				onNextStep={() => openOnly(setDialogStates, "deterministicStep4")}
+			/>
+			<DeterministicStep4
+				open={dialogStates?.deterministicStep4}
+				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep4: false }))}
+				onNext={() => openOnly(setDialogStates, "deterministicStep5")}
+			/>
+
+			<DeterministicStep5
+				open={dialogStates?.deterministicStep5}
+				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep5: false }))}
+				onNextStep={async () => {
+					setDialogStates((d) => ({ ...d, deterministicStep5: false }));
+					const refetched = await getAllNodes().unwrap();
+					const node1 = refetched?.find((n) => n.nodeOrder == 1);
+					if (node1?.config?.final_data?.endOfStep) {
+						const nodePayload = {
+							templateId,
+							agentId: id!,
+							nodeOrder: 1,
+							isActive: true,
+							nodeCatalogKey: "inbound_lead_qualifier_ai_instruction",
+							config: {
+								...node1?.config,
+								nodeData: {
+									completedModal: ["instructAgentForAgenticConversation"],
+									completedNodeId: 1,
+								},
+							},
+						};
+						const existing = refetched?.find(
+							(n) => n.nodeCatalog.key === "inbound_lead_qualifier_ai_instruction"
+						);
+						if (existing) {
+							await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+						} else {
+							await createAgentNode(nodePayload).unwrap();
+						}
+						await getAllNodes().unwrap();
+					}
+				}}
+			/>
+
+			<CustomizeChatModal
+				open={dialogStates?.customizeChatModal}
+				onClose={() => setDialogStates((d) => ({ ...d, customizeChatModal: false }))}
+				onSubmit={async (chatBotConfig) => {
+					const CUSTOMIZE_CHAT_NODE_KEY = "inbound_lead_qualifier_customize_chat";
+					const CUSTOMIZE_CHAT_NODE_ORDER = 3;
+					// is there an existing node?
+					const existing = (allAgentNodes ?? []).find(
+						(n) =>
+							n?.nodeCatalog?.key === CUSTOMIZE_CHAT_NODE_KEY &&
+							n?.nodeOrder === CUSTOMIZE_CHAT_NODE_ORDER
+					);
+
+					const base = {
+						templateId,
+						agentId: id!,
+						nodeOrder: CUSTOMIZE_CHAT_NODE_ORDER,
+						isActive: true,
+						nodeCatalogKey: CUSTOMIZE_CHAT_NODE_KEY,
+						config: {
+							chatBotConfig,
+							nodeData: {
+								chatBotConfig,
+								completedModal: ["customizeChatModal"],
+								completedNodeId: CUSTOMIZE_CHAT_NODE_ORDER,
+							},
+						},
+					};
+
+					if (existing) {
+						await updateAgentNode({ id: existing.id, changes: base }).unwrap(); // iUpdateAgentNodeRequest
+					} else {
+						await createAgentNode(base).unwrap(); // iCreateAgentNodeRequest
+					}
+
+					await getAllNodes(); // refresh UI state
+
+					// close modal & mark status in your local UI
+					setDialogStates((s) => ({ ...s, customizeChatModal: false }));
+					// optionally mark some step as completed in your local UI
+					setNodeStatus((s) => ({ ...s, deterministicStep5: true }));
+				}}
+			/>
+		</>
 	);
 };
 

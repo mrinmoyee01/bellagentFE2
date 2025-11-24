@@ -1,214 +1,272 @@
+import { useState } from "react";
+import { Avatar, TextField } from "@mui/material";
 import { useNavigate, useParams } from "react-router-dom";
-// import { useState } from "react";
-import { toast } from "react-toastify";
 
-import { pagePaths } from "@/configs/pagePaths";
-import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
+import AgentCreatedModal1 from "@/components/AgentCreatedModal1";
+import { useGetAiAgentQuery, usePublishAiAgentMutation, useUpdateAiAgentMutation } from "@/store/api/aiAgentApi";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
+import AgentAvatar from "@/components/ai/AgentAvatar";
 
-const AddAiAgentDeploymentPage1 = () => {
+export default function AddAiAgentDeploymentPage1() {
 	const { id } = useParams<{ id: string }>();
-	const { data: agentInfo, isLoading: isAgentLoading } = useGetAiAgentQuery(id!, { skip: !id });
+	const { data: agentInfo, isLoading } = useGetAiAgentQuery(id!, { skip: !id });
+	const [publishAiAgent, { isLoading: isPublishing }] = usePublishAiAgentMutation();
+	const [isModalOpen, setModalOpen] = useState(false);
 	const navigate = useNavigate();
 
-	const EMBED_BASE = window.location.origin;
-	const isPublished = !!agentInfo?.isPublished;
-	const snippet = agentInfo
-		? `<script src="${EMBED_BASE}/embed.js" data-bot-slug="${agentInfo.id}" data-agent-id="${agentInfo.id}" data-agent-name="${agentInfo.name || ""}" data-widget-path="/chat-bot/index.html"></script>`
-		: "";
+	const [isEditingName, setIsEditingName] = useState(false);
+	const [tempName, setTempName] = useState("");
+	const [loading, setLoading] = useState(false);
+	const [updateAgentName] = useUpdateAiAgentMutation();
 
-	const shareLink = agentInfo
-		? `${EMBED_BASE}/chat-bot/index.html?bot=${encodeURIComponent(agentInfo.id)}&page=${encodeURIComponent(window.location.origin)}&agentId=${encodeURIComponent(agentInfo.id)}&agentName=${encodeURIComponent(agentInfo.name || "")}`
-		: "";
-
-	const handleCopySnippet = async () => {
-		if (!isPublished) {
-			toast.warning("Please create/publish the agent to continue");
-			return;
-		}
-		if (!snippet) return;
-		await navigator.clipboard.writeText(snippet.trim());
-		toast.success("Embed code copied!");
-	};
-	const handleCopyLink = async () => {
-		if (!isPublished) {
-			toast.warning("Please create/publish the agent to continue");
-			return;
-		}
-		if (!shareLink) return;
-		await navigator.clipboard.writeText(shareLink);
-		toast.success("Share link copied!");
-	};
-
-	// const snippet = agentInfo
-	//     ? `<script src="${EMBED_BASE}/embed.js" data-bot-slug="${agentInfo.id}"
-	//     data-agent-id="${agentInfo.id}" data-agent-name="${agentInfo.name}"
-	//     data-widget-path="/chat-bot/index.html"></script>`
-	//     : '';
-
-	if (isAgentLoading) {
+	if (isLoading || isPublishing) {
 		return (
+			// <ThemeProvider theme={theme}>
+			// 	{/* <CssBaseline /> */}
+			// 	<Container maxWidth="lg" sx={{ pt: 6, pb: 6 }}>
+			// 		<Box sx={{ minHeight: 400, display: "flex", alignItems: "center", justifyContent: "center" }}>
+			// 		</Box>
+			// 	</Container>
+			// </ThemeProvider>
 			<div className="min-h-[400px] flex items-center justify-center">
 				<SectionLazyLoader />
 			</div>
 		);
 	}
 
-	return (
-		<>
-			<div className="flex items-center gap-3 border-b-1 border-b-gray-200 dark:border-b-gray-700 pb-5">
-				<h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Start creating AI Agents</h2>
-				{/* <div className="ml-auto">
-                    <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200 hover:dark:bg-gray-700">
-                        <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
-                    </button>
-                </div> */}
-			</div>
-			<div className="flex flex-wrap items-start justify-center border-b-1 border-b-gray-200 dark:border-b-gray-700 py-5 gap-2 md:gap-3 lg:gap-4">
-				<button
-					type="button"
-					className="py-1 md:py-2 px-3 min-h-7 md:min-h-9 lg:min-h-11 text-[12px] md:text-[13px] lg:text-sm bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-				>
-					Select Your Agent
-				</button>
-				<img
-					src="/images/icons/arrow-right.svg"
-					alt=""
-					className="w-3.5 md:w-4 lg:w-5 self-center dark:filter dark:brightness-0 dark:invert"
-				/>
-				<button
-					type="button"
-					className="py-1 md:py-2 px-3 min-h-7 md:min-h-9 lg:min-h-11 text-[12px] md:text-[13px] lg:text-sm bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-				>
-					Agent Initialization
-				</button>
-				{/* <img
-					src="/images/icons/arrow-right.svg"
-					alt=""
-					className="w-3.5 md:w-4 lg:w-5 self-center dark:filter dark:brightness-0 dark:invert"
-				/>
-				{/* PERSONA NODE - HIDDEN */}
-				{/* <button
-					type="button"
-					className="py-1 md:py-2 px-3 min-h-7 md:min-h-9 lg:min-h-11 text-[12px] md:text-[13px] lg:text-sm bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-				>
-					AI Agent Persona
-				</button> */}
-				<img
-					src="/images/icons/arrow-right.svg"
-					alt=""
-					className="w-3.5 md:w-4 lg:w-5 self-center dark:filter dark:brightness-0 dark:invert"
-				/>
-				<button
-					type="button"
-					className="py-1 md:py-2 px-3 min-h-7 md:min-h-9 lg:min-h-11 text-[12px] md:text-[13px] lg:text-sm bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-				>
-					AI Workflow
-				</button>
-				<img
-					src="/images/icons/arrow-right.svg"
-					alt=""
-					className="w-3.5 md:w-4 lg:w-5 self-center dark:filter dark:brightness-0 dark:invert"
-				/>
-				<button
-					type="button"
-					className="py-1 md:py-2 px-3 min-h-7 md:min-h-9 lg:min-h-11 text-[12px] md:text-[13px] lg:text-sm bg-brand-500 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-				>
-					Deployment
-				</button>
-			</div>
-			<div className="flex gap-8 mt-8">
-				<div className="flex flex-col basis-1/2 border border-gray-400 rounded rounded-2.5 p-6">
-					<h2 className="flex items-start text-gray-900 dark:text-white text-md font-semibold mb-2.5">
-						<img src="/images/icons/chat-widget-icon.svg" alt="" className="w-5 h-auto mr-2 mt-0.5" />
-						<span>Chat Widget</span>
-					</h2>
-					<div className="mb-4">
-						<label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">
-							Add a chat widget to your website that opens in the corner
-						</label>
-						{/* <div>
-                            <input
-                                readOnly
-                                name=""
-                                type="text"
-                                value={snippet}
-                                className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                        </div> */}
+	const handleLaunch = async () => {
+		if (!id) return;
+		// if already published -> just open modal
+		if (agentInfo?.isPublished) {
+			setModalOpen(true);
+			return;
+		}
+		try {
+			await publishAiAgent(id).unwrap();
+			// after publish:
+			// you can route based on selectedChannel or simply open modal
+			// for Inbound Lead Qualifier we open AgentCreatedModal1
+			setModalOpen(true);
+		} catch (e) {
+			console.error("publish failed", e);
+			// you can show toast here (project uses react-toastify elsewhere)
+		}
+	};
 
-						<div>
-							<div className="w-full h-24 overflow-auto px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-								<pre className="text-gray-500 dark:text-gray-200 text-sm font-normal !leading-[24px] whitespace-pre-wrap">
-									{snippet}
-								</pre>
+	return (
+		<div className="text-gray-900 dark:text-white">
+			{/* <ThemeProvider theme={theme}> */}
+			{/* <CssBaseline /> */}
+			{/* <Container> */}
+			{/* ... step pills and layout unchanged ... */}
+
+			{/* Step row */}
+			{/* <Box sx={{ mb: 4, display: "flex", alignItems: "center", flexWrap: "wrap" }}>
+					<StepPill label="1. Template" done />
+					<Box sx={{ mx: 0.5, color: "text.secondary" }}>›</Box>
+					<StepPill label="2. Details" done />
+					<Box sx={{ mx: 0.5, color: "text.secondary" }}>›</Box>
+					<StepPill label="3. Configure" done />
+					<Box sx={{ mx: 0.5, color: "text.secondary" }}>›</Box>
+					<StepPill label="4. Review" active />
+					<Box sx={{ mx: 0.5, color: "text.secondary" }}>›</Box>
+					<StepPill label="5. Launch" />
+				</Box> */}
+			<div className="agentCreate-steps mt-0 !mb-7">
+				{["1. Template", "2. Details", "3. Configure", "4. Review", "5. Launch"].map((step, index) => (
+					<div key={index} className="step-btnset">
+						<span className={`step-btn ${index === 3 ? "active" : ""}`}>
+							{index < 3 && <img src="/images/icons/check-circle.svg" alt="" className="step-check" />}
+							{step}
+						</span>
+						{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
+					</div>
+				))}
+			</div>
+
+			<h2 className="text-[20px] sm:text-[24px] leading-[28px] sm:leading-[30px] text-center mb-6">
+				Your automation is ready to review
+			</h2>
+
+			<div className="flex flex-wrap">
+				{/* Left card */}
+				<div className="flex flex-col items-center w-full lg:w-1/2 lg:px-6 pb-10 lg:pb-0">
+					{/* <Avatar
+						className="new-user-circle !text-[36px] !font-semibold !w-[122px] !h-[122px] !bg-[var(--warning-300)]"
+						alt="LQ"
+					>
+						IL
+					</Avatar> */}
+					<AgentAvatar
+						name={agentInfo?.name}
+						profilePic={agentInfo?.profilePic}
+						colorCode={agentInfo?.colorCode}
+						size={122}
+						className="new-user-circle !text-[36px] !font-semibold"
+					/>
+					{/* <h2 className="text-[24px] leading-[30px] font-semibold mt-5">
+						Inbound Lead Qualifier
+						<button className="icon-btn">
+							<img src="/images/icons/edit-icon-2.svg" alt="" />
+						</button>
+					</h2> */}
+					<h2 className="text-[24px] leading-[30px] font-semibold mt-5">
+						{isEditingName ? (
+							<div className="flex items-center gap-2">
+								<input
+									value={tempName}
+									onChange={(e) => setTempName(e.target.value)}
+									className="border px-3 py-1 rounded-md text-black"
+									maxLength={50}
+								/>
+
+								<button
+									className="site-btn border-btn gray px-3 py-1"
+									disabled={loading}
+									onClick={async () => {
+										if (!tempName.trim() || tempName.trim().length < 3) return;
+
+										setLoading(true);
+
+										await updateAgentName({
+											id: id!,
+											changes: { name: tempName.trim() },
+										});
+
+										setLoading(false);
+										setIsEditingName(false);
+									}}
+								>
+									{loading ? (
+										<>
+											<div className="loader-spinner border-2 border-t-transparent w-4 h-4 rounded-full animate-spin"></div>
+											Saving...
+										</>
+									) : (
+										"Save"
+									)}
+								</button>
+
+								<button
+									className="site-btn border-btn red px-3 py-1"
+									onClick={() => setIsEditingName(false)}
+								>
+									Cancel
+								</button>
+							</div>
+						) : (
+							<>
+								{agentInfo?.name}
+								<button
+									className="icon-btn"
+									onClick={() => {
+										setTempName(agentInfo?.name || "");
+										setIsEditingName(true);
+									}}
+								>
+									<img src="/images/icons/edit-icon-2.svg" alt="" />
+								</button>
+							</>
+						)}
+					</h2>
+					<h3 className="text-[20px] leading-[26px] mt-4">{agentInfo?.template?.name}</h3>
+					<span className="text-gray-600 dark:text-gray-300 text-[16px] leading-[24px] mt-4">
+						With Inbound Lead Qualifier, your agent will automatically qualify inbound leads with scoring
+						rules and update your customer database in real time.
+					</span>
+					<button onClick={() => navigate(-1)} className="site-btn border-btn gray md mt-5">
+						Continue configuring
+					</button>
+					<button className="site-btn md mt-4" onClick={handleLaunch}>
+						Launch Inbound Lead Qualifier
+					</button>
+				</div>
+
+				{/* Right preview */}
+				<div className="flex flex-col w-full lg:w-1/2">
+					<div className="n-border-box !mt-0">
+						<span className="text-[18px] lg:text-[20px] leading-[22px] lg:leading-[24px] font-semibold w-full text-left mb-6">
+							Preview your qualifier
+						</span>
+						<div className="ai-chat-container">
+							<div className="chat-list justify-end">
+								<div className="message-area">
+									<div className="message-top">
+										<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
+											Customer
+										</span>
+										<span className="time">Friday 2:20pm</span>
+									</div>
+									<div className="message-box">
+										Hi there! I found your company on LinkedIn and wanted to learn more about your
+										services.
+									</div>
+								</div>
+							</div>
+
+							<div className="chat-list justify-start pl-14">
+								<Avatar sx={{ width: 40, height: 40 }} className="chat-avatar bg left-0">
+									LQ
+								</Avatar>
+								<div className="message-area">
+									<div className="message-top">
+										<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
+											Customer
+										</span>
+										<span className="time">Friday 2:20pm</span>
+									</div>
+									<div className="message-box ai">
+										Hi! 👋 Great to meet you — I can help with that. Can I ask a few quick questions
+										to better understand your needs?
+									</div>
+								</div>
 							</div>
 						</div>
-					</div>
-					<button
-						onClick={handleCopySnippet}
-						// disabled={!isPublished}
-						type="button"
-						className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none mt-auto"
-					>
-						{snippet ? "Copy Code" : "Copy Code (Available After Creation)"}
-					</button>
-				</div>
 
-				<div className="flex flex-col basis-1/2 border border-gray-400 rounded rounded-2.5 p-6">
-					<h2 className="flex items-start text-gray-900 dark:text-white text-md font-semibold mb-2.5">
-						<img src="/images/icons/chat-icon.svg" alt="" className="w-5 h-auto mr-2 mt-0.5" />
-						<span>Share Link</span>
-					</h2>
-					<div className="mb-4">
-						<label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">
-							Share this link for users to chat with your agent
-						</label>
-						<div>
-							<input
-								readOnly
-								name=""
-								type="text"
-								value={shareLink}
-								className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+						<div className="w-full relative mt-6">
+							<TextField
+								placeholder="Send a message"
+								// variant="filled"
+								// size="small"
+								// fullWidth
+								// InputProps={{
+								// 	disableUnderline: true,
+								// 	sx: {
+								// 		bgcolor: "rgba(255,255,255,0.02)",
+								// 		borderRadius: 1.5,
+								// 		"& .MuiFilledInput-input": { py: "10px" },
+								// 	},
+								// }}
+								inputProps={{ "aria-label": "Send a message" }}
+								fullWidth
+								multiline
+								minRows={2}
+								size="small"
+								variant="outlined"
+								className="[&>.MuiInputBase-root]:!pb-13.5"
 							/>
+							<button
+								// color="primary"
+								// sx={{
+								// 	bgcolor: "primary.main",
+								// 	"&:hover": { bgcolor: "primary.dark" },
+								// 	color: "white",
+								// 	width: 44,
+								// 	height: 44,
+								// }}
+								// aria-label="send"
+								className="site-btn sm absolute bottom-2 right-2"
+							>
+								Send
+							</button>
 						</div>
 					</div>
-					<button
-						onClick={handleCopyLink}
-						// disabled={!isPublished}
-						type="button"
-						className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none mt-auto"
-					>
-						{snippet ? "Copy Link" : "Copy Link (Available After Creation)"}
-					</button>
 				</div>
 			</div>
+			{/* </Container> */}
 
-			<div className="flex justify-between gap-4 mt-8">
-				<button
-					type="button"
-					onClick={() => navigate(-1)}
-					className="py-2 px-3 min-h-11 min-w-30 border border-gray-400 text-gray-600 font-semibold hover:bg-gray-300 hover:border-gray-300 hover:text-gray-800 dark:text-gray-400 rounded-[8px] transition cursor-pointer outline-none"
-				>
-					Back
-				</button>
-				{/* <button
-					onClick={handleCreate}
-					type="button"
-					className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-				>
-					Create Agent
-				</button> */}
-				<button
-					onClick={() => navigate(pagePaths.aiAgent.list)}
-					type="button"
-					className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-				>
-					Go to list
-				</button>
-			</div>
-		</>
+			<AgentCreatedModal1 open={isModalOpen} onClose={() => setModalOpen(false)} />
+			{/* </ThemeProvider> */}
+		</div>
 	);
-};
-
-export default AddAiAgentDeploymentPage1;
+}

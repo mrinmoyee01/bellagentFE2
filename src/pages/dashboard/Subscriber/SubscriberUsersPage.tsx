@@ -124,10 +124,8 @@ const SubscriberUsersPage: React.FC = () => {
 		<div className="space-y-6">
 			<div className="flex items-center justify-between">
 				<div>
-					<Typography variant="h5" className="font-semibold">
-						Sub Users
-					</Typography>
-					<Typography className="text-muted-foreground">Manage your sub-users. Total: {total}</Typography>
+					<h1 className="text-2xl font-semibold text-foreground tracking-tight">Sub Users</h1>
+					<p className="text-sm text-muted-foreground">Manage your sub-users. Total: {total}</p>
 				</div>
 				<div className="flex gap-2">
 					{/* Debounced search input (calls onChange after debounceMs) */}
@@ -142,7 +140,7 @@ const SubscriberUsersPage: React.FC = () => {
 				</div>
 			</div>
 
-			<div className="rounded-xl border border-[var(--gray-200)] dark:border-[var(--gray-700)] p-0 bg-white dark:bg-[var(--gray-800)] shadow-sm overflow-hidden">
+			<div className="wh-box mt-4">
 				<TableContainer>
 					<Table>
 						<TableHead>
@@ -214,29 +212,37 @@ const SubscriberUsersPage: React.FC = () => {
 			<Menu anchorEl={anchorEl} open={menuOpen} onClose={handleMenuClose}>
 				{/* <MenuItem onClick={handleView}>View</MenuItem> */}
 				<MenuItem onClick={handleEdit}>Edit</MenuItem>
-				<MenuItem onClick={handleDeleteClick} className="text-red-600">
+				<MenuItem onClick={handleDeleteClick} className="danger">
 					Delete
 				</MenuItem>
 			</Menu>
 
 			{/* Delete confirm */}
-			<Dialog open={confirmDeleteOpen} onClose={() => setConfirmDeleteOpen(false)}>
+			<Dialog
+				open={confirmDeleteOpen}
+				onClose={() => setConfirmDeleteOpen(false)}
+				PaperProps={{ sx: { width: "100%", maxWidth: 328, borderRadius: 2 } }}
+			>
 				<DialogTitle>Delete this sub-user?</DialogTitle>
-				<DialogContent>
-					<Typography variant="body2">This action cannot be undone.</Typography>
+				<DialogContent className="!pb-10">
+					<Typography>This action cannot be undone.</Typography>
 				</DialogContent>
-				<DialogActions>
-					<Button variant="ghost" onClick={() => setConfirmDeleteOpen(false)}>
-						Cancel
-					</Button>
-					<Button
-						variant="default"
-						className="!bg-red-600 !text-white hover:!bg-red-700"
-						onClick={handleConfirmDelete}
-						disabled={isDeleting}
-					>
-						{isDeleting ? "Deleting…" : "Delete"}
-					</Button>
+				<DialogActions className="!px-6 !py-4">
+					<div className="flex flex-wrap gap-4 justify-center items-center w-full">
+						<button
+							className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer"
+							onClick={() => setConfirmDeleteOpen(false)}
+						>
+							Cancel
+						</button>
+						<button
+							className="w-auto py-2 px-4 ml-auto min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition duration-300 cursor-pointer outline-none"
+							onClick={handleConfirmDelete}
+							disabled={isDeleting}
+						>
+							{isDeleting ? "Deleting…" : "Delete"}
+						</button>
+					</div>
 				</DialogActions>
 			</Dialog>
 

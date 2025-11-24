@@ -1,6 +1,7 @@
 import { fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import type { FetchArgs, BaseQueryApi, FetchBaseQueryError } from "@reduxjs/toolkit/query";
 import { toast } from "react-toastify";
+import { jwtDecode } from "jwt-decode";
 
 import { logout, setUser } from "./authSlice";
 
@@ -28,9 +29,34 @@ interface FactoryOptions {
 	logUserOutOn401?: boolean;
 }
 
+interface DecodedToken {
+	exp?: number;
+}
+
+// Threshold: if token expires within this many milliseconds, proactively refresh.
+const REFRESH_THRESHOLD_MS = 10 * 60 * 1000; // 10 minutes
+
 /** Concurrency guard for refresh */
 let isRefreshing = false;
 let refreshPromise: Promise<string | null> | null = null;
+
+/**
+ * Helper: decode JWT safely and return { token, expMs } or null
+ */
+function getTokenExpiryMs(token?: string | null): { token: string; expMs?: number } | null {
+	if (!token) return null;
+	const raw = token.startsWith("Bearer ") ? token.slice(7) : token;
+	const isLikelyJwt = raw.split(".").length === 3;
+	if (!isLikelyJwt) return { token: raw, expMs: undefined };
+	try {
+		const decoded = jwtDecode<DecodedToken>(raw);
+		const expMs = decoded?.exp ? decoded.exp * 1000 : undefined;
+		return { token: raw, expMs };
+	} catch {
+		// fail-open: treat as opaque if decode fails
+		return { token: raw, expMs: undefined };
+	}
+}
 
 /**
  * Refresh access/refresh tokens and update redux user/token atomically.
@@ -195,6 +221,32 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 		}
 
 		// Perform request
+		// const res = await rawBase(realArgs as any, api, extraOptions);
+		// --- Proactive refresh preflight ---
+		try {
+			// Prefer redux state token, fallback to localStorage
+			const state: any = api.getState();
+			const stateToken = state?.auth?.token || localStorage.getItem("bellagent_token");
+			const info = getTokenExpiryMs(stateToken);
+
+			// If token expiry known and within threshold, refresh first (avoids race on many concurrent requests)
+			if (info?.expMs && info.expMs - Date.now() <= REFRESH_THRESHOLD_MS) {
+				const newToken = await refreshTokens(baseUrl, api);
+				if (newToken) {
+					// Ensure the outgoing request uses the fresh token
+					if (typeof realArgs === "object") {
+						(realArgs as FetchArgs).headers = {
+							...((realArgs as FetchArgs).headers as Record<string, string> | undefined),
+							Authorization: `Bearer ${newToken}`,
+						};
+					}
+				}
+			}
+		} catch (e) {
+			// If something goes wrong during preflight, we swallow it and continue — existing error flow will handle 401s.
+			if (envConfig?.DEBUG) console.warn("[Token preflight] error", e);
+		}
+
 		const res = await rawBase(realArgs as any, api, extraOptions);
 
 		// ✅ Success path: surface correlation info in dev

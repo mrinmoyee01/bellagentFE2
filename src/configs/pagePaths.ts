@@ -4,6 +4,8 @@ export const pagePaths = {
 		root: "/auth",
 		login: "/auth/login",
 		register: "/auth/register",
+		confirmEmail: "/auth/confirm-email",
+		resenndEmail: "/auth/resend-email",
 		forgotPassword: "/auth/forgot-password",
 	},
 	dashboard: {
@@ -26,22 +28,12 @@ export const pagePaths = {
 			`/dashboard/ai-agents/edit/initialization/${id}?templateId=${templateId}`,
 		// editPersona: (id: string | number) => `/dashboard/ai-agents/edit/persona/${id}?agentId=${id}`,
 
-		addWorkflow1: (id: string, templateId: string) =>
-			`/dashboard/ai-agents/add/workflow-1/${id}?templateId=${templateId}`,
-		addWorkflow3: (id: string, templateId: string) =>
-			`/dashboard/ai-agents/add/workflow-3/${id}?templateId=${templateId}`,
-		addWorkflow5: (id: string, templateId: string) =>
-			`/dashboard/ai-agents/add/workflow-5/${id}?templateId=${templateId}`,
+		workflow: (mode: "add" | "edit", step: 0 | 1 | 2 | 3 | 5, id: string | number, templateId?: string) =>
+			`/dashboard/ai-agents/${mode}/workflow-${step}/${id}${templateId ? `?templateId=${templateId}` : ""}`,
 
-		editWorkflow1: (id: string, templateId: string) =>
-			`/dashboard/ai-agents/edit/workflow-1/${id}?templateId=${templateId}`,
-		editWorkflow3: (id: string, templateId: string) =>
-			`/dashboard/ai-agents/edit/workflow-3/${id}?templateId=${templateId}`,
-		editWorkflow5: (id: string, templateId: string) =>
-			`/dashboard/ai-agents/edit/workflow-5/${id}?templateId=${templateId}`,
-
-		addDeployment1: (id: string | number) => `/dashboard/ai-agents/add/deploy/${id}`,
-		addDeployment3: (id: string | number) => `/dashboard/ai-agents/add/deploy-3/${id}`,
+		// Generic deploy helper (covers addDeployment0/1/3)
+		deploy: (mode: "add" | "edit", step: 0 | 1 | 2 | 3 | 5, id: string | number) =>
+			`/dashboard/ai-agents/${mode}/deploy-${step}/${id}`,
 
 		showRunsCard3: (agentId: string) => `/dashboard/ai-agents/runs-3/${agentId}`,
 		showRunNodesCard3: (rundId: string, agentId: string) =>

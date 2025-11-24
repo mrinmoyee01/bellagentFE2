@@ -31,5 +31,5 @@
 			"@/*": ["src/*"]
 		}
 	},
-	"include": ["src", "chat-bot/src"]
+	"include": ["src", "chat-bot/src", "support-flow-chat/src"]
 }

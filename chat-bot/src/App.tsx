@@ -5,6 +5,8 @@ import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import { fetchCustomizeChat, type CustomizeChatConfig } from "./api";
+
 import "./index.css";
 
 import { postDataFeed, getConversationByFlowRun, type Message } from "./api";
@@ -15,6 +17,7 @@ function useParams() {
 
 export default function App() {
 	const { bot: botSlug, page: pageUrl, agentId, agentName } = useParams() as Record<string, string>;
+	const [customize, setCustomize] = useState<CustomizeChatConfig | null>(null);
 
 	const [messages, setMessages] = useState<Message[]>([]);
 	const [input, setInput] = useState("");
@@ -118,6 +121,23 @@ export default function App() {
 		return clear;
 	}, [email, flowRunId]);
 
+	useEffect(() => {
+		let cancelled = false;
+		(async () => {
+			if (!agentId) return;
+			try {
+				const cfg = await fetchCustomizeChat(agentId);
+				if (cancelled) return;
+				setCustomize(cfg);
+			} catch (e) {
+				console.warn("customize-chat load error", e);
+			}
+		})();
+		return () => {
+			cancelled = true;
+		};
+	}, [agentId]);
+
 	// ===== Email form (react-hook-form + zod) =====
 	const EmailSchema = z.object({
 		email: z.string().email("Please enter a valid email"),
@@ -202,7 +222,10 @@ export default function App() {
 		<Box
 			sx={{ height: "100vh", display: "flex", flexDirection: "column", bgcolor: "#f4f1ff", borderRadius: "10px" }}
 		>
-			<AppBar position="relative" sx={{ bgcolor: "#602cfb", borderRadius: "10px 10px 0 0", zIndex: "2" }}>
+			<AppBar
+				position="relative"
+				sx={{ bgcolor: customize?.chatBotConfig || "#602cfb", borderRadius: "10px 10px 0 0", zIndex: "2" }}
+			>
 				<Toolbar
 					sx={{
 						minHeight: "54px",

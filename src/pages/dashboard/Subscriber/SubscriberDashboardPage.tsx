@@ -1,6 +1,5 @@
 import * as React from "react";
 import {
-	Chip,
 	Menu,
 	MenuItem,
 	Table,
@@ -702,10 +701,11 @@ const SubscriberDashboardPage = () => {
 							{/* Current Plan */}
 							<div className="text-center space-y-3">
 								<div className="flex items-center justify-center gap-2">
-									<Chip
-										label={getCurrentPlan ? `${getCurrentPlan.name} Plan` : "No Active Plan"}
-										className={`${getCurrentPlan ? "light-yellow" : "bg-gray-100 text-gray-600"}`}
-									/>
+									<span
+										className={`px-2 py-1 text-xs font-medium rounded-full ${getCurrentPlan ? "bg-warning-200" : "bg-gray-100 text-gray-600"}`}
+									>
+										{getCurrentPlan ? `${getCurrentPlan.name} Plan` : "No Active Plan"}
+									</span>
 									{currentSubscription?.status && (
 										<span
 											className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(currentSubscription.status)}`}
@@ -751,12 +751,14 @@ const SubscriberDashboardPage = () => {
 											: `Upgrade`}
 									</button>
 								)}
-								<button
-									className="py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-600 text-xs text-gray-900 dark:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none w-full"
-									onClick={() => navigate("/dashboard/subscription-plans")}
-								>
-									Manage Subscription
-								</button>
+								{user?.roleWithPermission?.slug === "subscriber" && (
+									<button
+										className="py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-600 text-xs text-gray-900 dark:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none w-full"
+										onClick={() => navigate("/dashboard/subscription-plans")}
+									>
+										Manage Subscription
+									</button>
+								)}
 							</div>
 						</div>
 					</div>

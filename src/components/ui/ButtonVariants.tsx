@@ -52,7 +52,7 @@ export const buttonVariants = cva(
 	{
 		variants: {
 			variant: {
-				default: "bg-[#0077E5] text-white hover:bg-[#005bb5]",
+				default: "text-white bg-brand-600 hover:bg-[var(--brand-500)]",
 				ghost: "bg-transparent text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800",
 				outline:
 					"border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800",

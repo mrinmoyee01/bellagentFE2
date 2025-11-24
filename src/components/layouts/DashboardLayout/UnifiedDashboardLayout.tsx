@@ -6,7 +6,6 @@ import { LinearProgress, Tooltip, Dialog, DialogTitle, DialogContent, CircularPr
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import { PanelLeft } from "lucide-react";
-import { Menu as LucideMenu } from "lucide-react";
 import { IconButton } from "@mui/material";
 import HistoryIcon from "@mui/icons-material/History";
 import CloseIcon from "@mui/icons-material/Close";
@@ -269,7 +268,8 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 					className="inline-flex md:hidden justify-center items-center absolute top-1 left-full bg-brand-500 rounded-tr-[4px] rounded-br-[4px] w-8 h-10 text-white cursor-pointer outline-none"
 					onClick={() => setsmIsActive(!smisActive)}
 				>
-					<LucideMenu size={26} />
+					{/* <LucideMenu size={26} /> */}
+					<PanelLeft size={18} className="relative z-1 -left-0.25 text-white" />
 				</button>
 
 				{/* Scrollable content */}
@@ -298,7 +298,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 							</Link>
 
 							<button
-								className={`inline-flex justify-center items-center rounded-[6px] p-0 w-9 h-9 cursor-pointer transition-all duration-400 absolute right-0 ${isActive ? " bg-gray-100 dark:bg-gray-700 w-13.25 opacity-0 hover:opacity-100 top-0 right-0" : "-top-0.75 hover:bg-gray-100 dark:hover:bg-gray-700"}`}
+								className={`hidden md:inline-flex justify-center items-center rounded-[6px] p-0 w-9 h-9 cursor-pointer transition-all duration-400 absolute right-0 ${isActive ? " bg-gray-100 dark:bg-gray-700 w-13.25 opacity-0 hover:opacity-100 top-0 right-0" : "-top-0.75 hover:bg-gray-100 dark:hover:bg-gray-700"}`}
 								onClick={() => setIsActive(!isActive)}
 							>
 								{isActive ? (
@@ -570,7 +570,9 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 			<div className="w-full h-screen overflow-auto">
 				<AppHeader />
 				{/* Main Content Area */}
-				<div className="w-full px-3 md:px-9 pt-14 pb-3 md:pb-6 md:pt-6 flex flex-col">{children}</div>
+				<div className="w-full px-3 md:px-9 pt-14 pb-3 md:pb-6 md:pt-6 flex flex-col min-h-full">
+					{children}
+				</div>
 			</div>
 
 			{/* Modals */}

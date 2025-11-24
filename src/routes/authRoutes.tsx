@@ -32,6 +32,22 @@ export const authRoutes: RouteObject[] = [
 				),
 			},
 			{
+				path: "confirm-email",
+				element: lazyLoader(
+					() => import("@/pages/auth/EmailVerificationPage"),
+					(Comp) =>
+						withPageMeta(Comp, AUTH_PAGE_META.CONFIRM_EMAIL) as unknown as (props: unknown) => JSX.Element
+				),
+			},
+			{
+				path: "resend-email",
+				element: lazyLoader(
+					() => import("@/pages/auth/EmailResendPage"),
+					(Comp) =>
+						withPageMeta(Comp, AUTH_PAGE_META.CONFIRM_EMAIL) as unknown as (props: unknown) => JSX.Element
+				),
+			},
+			{
 				path: "forgot-password",
 				element: lazyLoader(
 					() => import("@/pages/auth/ForgotPasswordPage"),

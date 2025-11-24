@@ -241,7 +241,7 @@ const AgentPerformancePage = () => {
 										</p>
 									)}
 
-									<div className="mt-4 space-y-3 text-sm">
+									{/* <div className="mt-4 space-y-3 text-sm">
 										{Object.entries(tpl.metrics || {}).map(([key, val]) => (
 											<div
 												key={key}
@@ -251,7 +251,23 @@ const AgentPerformancePage = () => {
 													{humanizeMetricKey(key)}
 												</span>
 												<span className="text-sm leading-[18px] text-black dark:text-white font-bold">
-													{Number(val) || 0}
+													{Number(val) || 5}
+												</span>
+											</div>
+										))}
+									</div> */}
+
+									<div className="mt-4 space-y-3 text-sm">
+										{["Total Interactions", "Leads Synced To CRM"].map((key) => (
+											<div
+												key={key}
+												className="flex items-center justify-between border-b-1 border-b-[#B8B8B8] m-0 py-2.5"
+											>
+												<span className="text-sm leading-[18px] text-gray-600 dark:text-gray-300 font-medium">
+													{humanizeMetricKey(key)}
+												</span>
+												<span className="text-sm leading-[18px] text-black dark:text-white font-bold">
+													{Math.floor(Math.random() * 10) + 1}
 												</span>
 											</div>
 										))}

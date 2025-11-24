@@ -16,7 +16,6 @@ import {
 	CircularProgress,
 } from "@mui/material";
 
-import { Button } from "@/components/ui/ButtonVariants";
 import CreateOrUpdateRoleModal from "@/components/Admin/role/modals/CreateOrUpdateRoleModal";
 import {
 	useGetRolesQuery,
@@ -240,24 +239,34 @@ const SubscriberRolesPage = () => {
 			</Menu>
 
 			{/* Delete Confirmation Dialog */}
-			<Dialog open={confirmDeleteOpen} onClose={() => setConfirmDeleteOpen(false)}>
+			<Dialog
+				open={confirmDeleteOpen}
+				onClose={() => setConfirmDeleteOpen(false)}
+				PaperProps={{ sx: { width: "100%", maxWidth: 328, borderRadius: 2 } }}
+			>
 				<DialogTitle>Confirm Delete</DialogTitle>
-				<DialogContent>
+				<DialogContent className="!pb-10">
 					<Typography>
 						Are you sure you want to delete {menuRole?.name ? `the role "${menuRole.name}"` : "this role"}?
 					</Typography>
 				</DialogContent>
-				<DialogActions>
-					<Button onClick={() => setConfirmDeleteOpen(false)} variant="outline">
-						Cancel
-					</Button>
-					<Button
-						onClick={handleConfirmDelete}
-						disabled={isDeleting}
-						className="bg-red-600 hover:bg-red-700 text-white inline-flex items-center"
-					>
-						Delete
-					</Button>
+				<DialogActions className="!px-6 !py-4">
+					<div className="flex flex-wrap gap-4 justify-center items-center w-full">
+						<span
+							className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer"
+							onClick={() => setConfirmDeleteOpen(false)}
+						>
+							Cancel
+						</span>
+						<button
+							type="submit"
+							className="w-auto py-2 px-4 ml-auto min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition duration-300 cursor-pointer outline-none"
+							onClick={handleConfirmDelete}
+							disabled={isDeleting}
+						>
+							Delete
+						</button>
+					</div>
 				</DialogActions>
 			</Dialog>
 

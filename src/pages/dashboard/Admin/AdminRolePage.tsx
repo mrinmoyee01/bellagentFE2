@@ -16,7 +16,6 @@ import {
 	CircularProgress,
 } from "@mui/material";
 
-import { Button } from "@/components/ui/ButtonVariants";
 import CreateOrUpdateRoleModal from "@/components/Admin/role/modals/CreateOrUpdateRoleModal";
 import {
 	useGetRolesQuery,
@@ -246,13 +245,22 @@ const RolePage = () => {
 						Are you sure you want to delete {menuRole?.name ? `the role "${menuRole.name}"` : "this role"}?
 					</Typography>
 				</DialogContent>
-				<DialogActions>
-					<Button onClick={() => setConfirmDeleteOpen(false)} variant="outline">
-						Cancel
-					</Button>
-					<Button color="error" onClick={handleConfirmDelete}>
-						Delete
-					</Button>
+				<DialogActions className="!px-6 !py-4">
+					<div className="flex flex-wrap gap-4 justify-center items-center w-full">
+						<span
+							className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer"
+							onClick={() => setConfirmDeleteOpen(false)}
+						>
+							Cancel
+						</span>
+						<button
+							type="submit"
+							className="w-auto py-2 px-4 ml-auto min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition duration-300 cursor-pointer outline-none"
+							onClick={handleConfirmDelete}
+						>
+							Delete
+						</button>
+					</div>
 				</DialogActions>
 			</Dialog>
 

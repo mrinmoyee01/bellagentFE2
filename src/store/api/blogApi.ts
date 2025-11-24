@@ -20,7 +20,7 @@ export interface BlogFormData {
 	authorName: string;
 	category: string;
 	isActive: boolean;
-	createdAt: string;
+	createdAt?: string;
 }
 
 export interface BlogListParams {

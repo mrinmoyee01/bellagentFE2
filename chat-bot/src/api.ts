@@ -31,6 +31,30 @@ export interface SaveTranscriptRequest {
 	transcript: Message[];
 }
 
+export interface CustomizeChatApiResponse {
+	success: boolean;
+	message: string;
+	data: {
+		id: string;
+		agent: {
+			id: string;
+			name: string;
+			colorCode?: string | null;
+			profilePic?: string | null;
+			isPublished?: boolean;
+		};
+		nodeOrder: number;
+		isActive: boolean;
+		config: {
+			nodeData?: Record<string, unknown>;
+			chatBotConfig?: any; // keep flexible; UI may evolve
+			[k: string]: unknown;
+		};
+	};
+}
+
+export type CustomizeChatConfig = CustomizeChatApiResponse["data"]["config"];
+
 // Minimal idempotency helper (scoped to chatbot bundle)
 const _idemCache = new Map<string, string>();
 function generateCorrelationId(): string {
@@ -110,13 +134,13 @@ export type DataFeedResponse = ApiEnvelope<{
 }>;
 
 export async function postDataFeed(payload: DataFeedPayload): Promise<DataFeedResponse> {
-	const r = await fetch(apiUrl(`/integration-app/data-feed`), {
+	const r = await fetch(apiUrl(`/integration-app/data-feed-chatbot`), {
 		method: "POST",
 		headers: {
 			"Content-Type": "application/json",
-			// Try to stabilize per (customer.id + sender_app.key + email + message)
+			// Deterministic idempotency key per (customer.id + sender_app.key + email + message)
 			"Idempotency-Key": getOrCreateKey(
-				"data-feed",
+				"data-feed-chatbot",
 				[
 					payload?.customer?.id,
 					payload?.sender_app?.key,
@@ -127,11 +151,11 @@ export async function postDataFeed(payload: DataFeedPayload): Promise<DataFeedRe
 					.join("|")
 			),
 			"X-Correlation-Id": generateCorrelationId(),
-			"X-Case-Tag": `chatbot:data-feed:${payload?.sender_app?.key || "unknown"}`,
+			"X-Case-Tag": `chatbot:data-feed-chatbot:${payload?.sender_app?.key || "unknown"}`,
 		},
 		body: JSON.stringify(payload),
 	});
-	if (!r.ok) throw new Error(`data-feed failed (${r.status})`);
+	if (!r.ok) throw new Error(`data-feed-chatbot failed (${r.status})`);
 	return r.json();
 }
 
@@ -151,4 +175,16 @@ export async function getConversationByFlowRun(flowRunId: string): Promise<Conve
 	const r = await fetch(url);
 	if (!r.ok) throw new Error(`by-flow-run failed (${r.status})`);
 	return r.json();
+}
+
+export async function fetchCustomizeChat(agentId: string): Promise<CustomizeChatConfig | null> {
+	const url = apiUrlWithQuery(`/template-engine/agent-nodes/public/${encodeURIComponent(agentId)}/customize-chat`);
+	const r = await fetch(url, { method: "GET", credentials: "omit" });
+	if (!r.ok) {
+		console.warn("fetchCustomizeChat failed:", r.status, url);
+		return null;
+	}
+	const json = (await r.json()) as CustomizeChatApiResponse;
+	if (!json?.success || !json?.data?.config) return null;
+	return json.data.config;
 }

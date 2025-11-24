@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
 	Pagination,
 	Box,
@@ -13,6 +13,9 @@ import {
 } from "@mui/material";
 import { Search as SearchIcon } from "lucide-react";
 
+import DeploySuccessModal from "./components/DeploySuccessModal";
+import { ShareAgentModal } from "./components/ShareAgentModal";
+
 import { ConfirmationModal } from "@/components";
 import { AgentLimitModal } from "@/components/modals/AgentLimitModal";
 import { useAgentLimitModal } from "@/hooks/useAgentLimitModal";
@@ -20,12 +23,15 @@ import { pagePaths } from "@/configs/pagePaths";
 import { useGetAiAgentsQuery, useDeleteAiAgentMutation, useLazyGetAiAgentQuery } from "@/store/api/aiAgentApi";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import { useGetTemplatesQuery } from "@/store/api/templateApi";
+import AgentAvatar from "@/components/ai/AgentAvatar";
 // import BackButton from "@/components/ui/BackButton";
 
 const AiAgentListPage = () => {
 	const navigate = useNavigate();
 
 	const { hasPermission, getResourcePermissions } = usePermissions();
+	const [shareModalOpen, setShareModalOpen] = useState(false);
+	const [shareAgentId, setShareAgentId] = useState<string | null>(null);
 
 	// All hooks must be called before any early returns
 	const [page, setPage] = useState(1);
@@ -38,6 +44,21 @@ const AiAgentListPage = () => {
 	const menuRef = useRef<HTMLDivElement>(null);
 	const [confirmOpen, setConfirmOpen] = useState(false);
 	const [toDelete, setToDelete] = useState<{ id: string; name: string } | null>(null);
+
+	const location = useLocation();
+	const showModal = location.state?.showSuccessModal || false;
+
+	const [open, setOpen] = useState(showModal);
+
+	// 🔥 Show once & remove state
+	useEffect(() => {
+		if (showModal) {
+			setOpen(true);
+
+			// remove state from URL to prevent modal repeating
+			navigate(location.pathname, { replace: true });
+		}
+	}, [showModal, navigate, location.pathname]);
 
 	const [searchParams] = useSearchParams();
 	useEffect(() => {
@@ -85,6 +106,12 @@ const AiAgentListPage = () => {
 		document.addEventListener("click", onClickOutside);
 		return () => document.removeEventListener("click", onClickOutside);
 	}, []);
+
+	const handleOpenShare = (id: string) => {
+		setShareAgentId(id);
+		setShareModalOpen(true);
+		setOpenMenuId(null);
+	};
 
 	// Get AI agents permissions
 	const aiAgentsPermissions = getResourcePermissions("ai-agents");
@@ -299,13 +326,21 @@ const AiAgentListPage = () => {
 									<div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-3 lg:p-5.5 h-full">
 										<div className="flex gap-2 md:flex-col lg:flex-row items-start lg:items-center">
 											<div className="d-inline-block relative min-w-10.5 w-10.5 h-10.5">
-												<div className="d-block w-full h-full rounded-full border border-1 border-gray-200 overflow-hidden">
-													<img
-														src={aa.profilePic || "/images/dummy/user-2.png"}
-														alt=""
-														className="w-full h-full object-cover object-top object-center"
-													/>
-												</div>
+												{/* <div className="d-block w-full h-full rounded-full border border-1 border-gray-200 overflow-hidden">
+												<img
+													src={aa.profilePic || "/images/dummy/user-2.png"}
+													alt=""
+													className="w-full h-full object-cover object-top object-center"
+												/>
+											</div> */}
+												<AgentAvatar
+													name={aa.name}
+													profilePic={aa.profilePic}
+													colorCode={aa.colorCode}
+													size={40}
+													className="min-w-10"
+													aria-label={aa.name ? `${aa.name} avatar` : "Agent avatar"}
+												/>
 											</div>
 											<div className="flex w-full flex-nowrap items-start relative">
 												<div className="inline-flex flex-col pr-2 gap-1">
@@ -363,6 +398,27 @@ const AiAgentListPage = () => {
 																	<span>Preview</span>
 																</button>
 															</Tooltip>
+															{aa?.template?.name === "Inbound Lead Qualifier" &&
+																aa.isPublished && (
+																	<Tooltip
+																		title="View sharable link"
+																		arrow
+																		placement="left"
+																	>
+																		<button
+																			type="button"
+																			onClick={() => handleOpenShare(aa.id)}
+																			className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
+																		>
+																			<img
+																				src="/images/icons/preview-icon.svg"
+																				alt=""
+																				className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
+																			/>
+																			<span>Share</span>
+																		</button>
+																	</Tooltip>
+																)}
 															{aa?.template?.name === "SupportFlow" && (
 																<button
 																	type="button"
@@ -483,6 +539,9 @@ const AiAgentListPage = () => {
 				onConfirm={handleConfirmDelete}
 				onCancel={closeConfirm}
 			/>
+
+			<DeploySuccessModal open={open} onClose={() => setOpen(false)} onSubmit={() => setOpen(false)} />
+			<ShareAgentModal open={shareModalOpen} onClose={() => setShareModalOpen(false)} agentId={shareAgentId} />
 		</>
 	);
 };

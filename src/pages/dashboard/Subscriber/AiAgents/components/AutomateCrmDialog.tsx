@@ -44,15 +44,19 @@ export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({ open, onCl
 			PaperProps={{
 				sx: {
 					width: "100%",
-					maxWidth: "338px",
+					maxWidth: "1000px",
 					borderRadius: "10px",
 				},
 			}}
 		>
-			<DialogTitle>Choose CRM</DialogTitle>
+			<DialogTitle>Connect Your Database</DialogTitle>
 			<DialogContent>
+				<span className="block mb-3">
+					Link your existing customer or lead database for direct syncing or skip to use Bellagent’s built-in
+					storage.
+				</span>
 				<div className="mb-4">
-					<label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">CRM</label>
+					{/* <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">CRM</label> */}
 					<div className="select-option-img">
 						<Select
 							fullWidth
@@ -60,7 +64,7 @@ export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({ open, onCl
 							onChange={handleChange}
 							displayEmpty
 							renderValue={(val) => {
-								if (!val) return "Select a CRM";
+								if (!val) return "Select a database";
 								const selected = options.find((o) => o.id === val)!;
 								return (
 									<div className="flex items-center gap-2 text-sm text-gray-700 dark:text-white font-medium h-full">
@@ -74,7 +78,7 @@ export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({ open, onCl
 								<MenuItem
 									key={opt.id}
 									value={opt.id}
-									className="flex items-center gap-2 !text-sm text-gray-700 dark:text-white font-medium !px-4 !py-2.5"
+									className="flex items-center gap-2 !text-[15px] !text-gray-900 dark:!text-white !font-semibold !px-4 !py-2.5"
 								>
 									<img src={opt.img} alt={opt.label} className="w-5 h-auto" />
 									{opt.label}
@@ -83,10 +87,9 @@ export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({ open, onCl
 						</Select>
 					</div>
 				</div>
-				<div className="flex items-start mb-4">
+				<div className="flex gap-4 items-center justify-end">
 					<button
 						type="button"
-						className="text-sm text-brand-700 font-semibold hover:underline ml-auto"
 						onClick={async () => {
 							setLoading(true);
 							try {
@@ -95,22 +98,31 @@ export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({ open, onCl
 								setLoading(false);
 							}
 						}}
+						className={`site-btn md ${loading ? "loading" : "border-btn gray v2"}`}
 						disabled={loading}
 					>
-						{loading ? <CircularProgress size={20} color="inherit" /> : "Skip CRM Sync"}
+						{loading ? (
+							<>
+								{" "}
+								<CircularProgress size={20} color="inherit" /> Wait...{" "}
+							</>
+						) : (
+							"Skip for Now"
+						)}
 					</button>
+					{!loading && (
+						<button
+							type="button"
+							className="site-btn md"
+							onClick={handleSubmit}
+							disabled={!value || loading}
+						>
+							{loading && <CircularProgress size={20} color="inherit" />}
+							Connect Database
+						</button>
+					)}
 				</div>
-				{!loading && (
-					<button
-						type="button"
-						className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none flex items-center justify-center gap-2"
-						onClick={handleSubmit}
-						disabled={!value || loading}
-					>
-						{loading && <CircularProgress size={20} color="inherit" />}
-						Submit
-					</button>
-				)}
+				<div className="flex items-start mb-4"></div>
 			</DialogContent>
 		</Dialog>
 	);

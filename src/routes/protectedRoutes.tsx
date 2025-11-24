@@ -14,9 +14,11 @@ import { withPageMeta } from "@/hocs/withPageMeta";
 import { PROTECTED_PAGE_META } from "@/configs/meta.ts";
 // import CompleteProfileWizard from "@/pages/dashboard/Subscriber/CompleteProfilePage";
 import { SubscriberOnlyGuard } from "@/components/SubscriberOnlyGuard";
+import AddAiAgentDeploymentPage0 from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentDeploymentPage0";
 import AddAiAgentDeploymentPage1 from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentDeploymentPage1";
 import AddAiAgentDeploymentPage3 from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentDeploymentPage3";
 import AddAiAgentWorkFlow1Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow1Page";
+import AddAiAgentWorkFlow2Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow2Page";
 import AddAiAgentWorkFlow3Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow3Page";
 import AiAgentRunsCards3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentRunsCards3";
 import AiAgentConversationListPage from "@/pages/dashboard/Subscriber/AiAgents/AiAgentConversationListPage";
@@ -30,6 +32,7 @@ import AiAgentTemplate1ConversationDetailsPage from "@/pages/dashboard/Subscribe
 import { AgentCreationLimitGuard } from "@/middleware/AgentCreationLimitGuard";
 import UnifiedDashboardLayout from "@/components/layouts/DashboardLayout/UnifiedDashboardLayout";
 import { FirstMenuRedirect } from "@/components/FirstMenuRedirect";
+import AddAiAgentWorkFlow0Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow0Page";
 
 export const protectedRoutes: RouteObject[] = [
 	{
@@ -337,6 +340,22 @@ export const protectedRoutes: RouteObject[] = [
 										),
 									},
 									{
+										path: "workflow-2/:id",
+										element: (
+											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+												<AddAiAgentWorkFlow1Page />
+											</PermissionMiddleware>
+										),
+									},
+									{
+										path: "workflow-0/:id",
+										element: (
+											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+												<AddAiAgentWorkFlow0Page />
+											</PermissionMiddleware>
+										),
+									},
+									{
 										path: "workflow-3/:id",
 										element: (
 											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
@@ -353,7 +372,7 @@ export const protectedRoutes: RouteObject[] = [
 										),
 									},
 									{
-										path: "deploy/:id",
+										path: "deploy-1/:id",
 										element: (
 											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
 												<AddAiAgentDeploymentPage1 />
@@ -365,6 +384,14 @@ export const protectedRoutes: RouteObject[] = [
 										element: (
 											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
 												<AddAiAgentDeploymentPage3 />
+											</PermissionMiddleware>
+										),
+									},
+									{
+										path: "deploy-0/:id",
+										element: (
+											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+												<AddAiAgentDeploymentPage0 />
 											</PermissionMiddleware>
 										),
 									},
@@ -407,6 +434,14 @@ export const protectedRoutes: RouteObject[] = [
 										),
 									},
 									{
+										path: "workflow-2/:id",
+										element: (
+											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+												<AddAiAgentWorkFlow2Page />
+											</PermissionMiddleware>
+										),
+									},
+									{
 										path: "workflow-3/:id",
 										element: (
 											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
@@ -423,10 +458,18 @@ export const protectedRoutes: RouteObject[] = [
 										),
 									},
 									{
-										path: "deploy/:id",
+										path: "deploy-1/:id",
 										element: (
 											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
 												<AddAiAgentDeploymentPage1 />
+											</PermissionMiddleware>
+										),
+									},
+									{
+										path: "deploy-0/:id",
+										element: (
+											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+												<AddAiAgentDeploymentPage0 />
 											</PermissionMiddleware>
 										),
 									},

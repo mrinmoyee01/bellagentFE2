@@ -298,7 +298,7 @@ const AddAiAgentWorkFlow3Page = () => {
 				onThreeDots: async () => {
 					const { SYNC_CRM } = modalStatusRef.current;
 					if (SYNC_CRM) {
-						const target = pagePaths.aiAgent.addDeployment3(id!);
+						const target = pagePaths.aiAgent.deploy("add", 3, id!);
 						// Pass flowRunId via location.state so deployment page can deep-link after publish
 						navigate(`${target}`, { state: { flowRunId: flowRunIdRef.current } });
 					} else {

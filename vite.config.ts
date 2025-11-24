@@ -36,6 +36,7 @@ export default defineConfig({
 			input: {
 				admin: resolve(__dirname, "index.html"),
 				widget: resolve(__dirname, "chat-bot/index.html"),
+				supportFlowWidget: resolve(__dirname, "support-flow-chat/index.html"),
 			},
 		},
 	},

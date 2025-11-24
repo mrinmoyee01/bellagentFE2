@@ -44,6 +44,19 @@ export interface PaginatedConversations {
 	items: ConversationItem[];
 }
 
+export interface SupportAgentConvoPayload {
+	message: string;
+	user_id: string;
+	user_name?: string;
+}
+
+export interface SupportAgentConvoResponse {
+	status: string;
+	response: string;
+	escalation_level: string;
+	transfer_to_human: boolean;
+}
+
 // ── Endpoint ────────────────────────────────────────────────────────────────────
 export const hooksApi = apiSlice.injectEndpoints({
 	endpoints: (builder) => ({
@@ -87,7 +100,24 @@ export const hooksApi = apiSlice.injectEndpoints({
 			},
 			providesTags: (_result, _error, { messageId }) => [{ type: "Conversations" as const, id: messageId }],
 		}),
+
+		supportAgentConversation: builder.mutation<
+			SupportAgentConvoResponse,
+			{ agentId: string; payload: SupportAgentConvoPayload }
+		>({
+			query: ({ agentId, payload }) => ({
+				url: `/hooks/inbound/${agentId}`,
+				method: "POST",
+				body: payload,
+				skipSuccessToast: true,
+			}),
+			transformResponse: (res: ApiResponse<SupportAgentConvoResponse>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+		}),
 	}),
 });
 
-export const { useListInboundMessagesQuery, useListConversationHistoryQuery } = hooksApi;
+export const { useListInboundMessagesQuery, useListConversationHistoryQuery, useSupportAgentConversationMutation } =
+	hooksApi;

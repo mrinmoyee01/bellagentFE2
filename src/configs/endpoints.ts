@@ -9,6 +9,7 @@ export const API_AUTH_PATHS = {
 	ANS_STEP_QUESTIONS: { path: "/user/profile", method: "POST" },
 	GET_ME: { path: "/auth/me", method: "GET" },
 	UPDATE_ME: { path: "/auth/me", method: "PATCH" },
+	RESEND_EMAIL: { path: "/auth/resend-confirmation", method: "POST" },
 	// GET_PROFILE_ME: { path: "/user/profile/me", method: "GET" },
 } as const;
 
@@ -74,6 +75,12 @@ export const API_MASTER_DATA_PATHS = {
 		}),
 	},
 } as const;
+
+export const API_AI_API_PATHS = {
+	CONVERSATION_FLOW: { path: "/ai-api/conversation-flow", method: "POST" as const },
+	QUESTIONS_FLOW: { path: "/ai-api/questions-flow", method: "POST" as const },
+	FINALIZE_FLOW: { method: "POST", path: "/ai-api/finalize-flow" },
+};
 
 export const API_ROLE_DATA_PATHS = {
 	ROLES: {

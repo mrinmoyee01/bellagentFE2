@@ -14,7 +14,7 @@ import {
 	Menu,
 	MenuItem,
 } from "@mui/material";
-import { MoreVertical } from "lucide-react";
+// import { MoreVertical } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import SectionLazyLoader from "@/components/SectionLazyLoader";
@@ -104,15 +104,27 @@ const AiAgentConversationListPage: React.FC = () => {
 							) : (
 								items.map((msg) => (
 									<TableRow key={msg.id}>
-										<TableCell>{msg.id}</TableCell>
-										<TableCell>{msg.senderAddress}</TableCell>
-										<TableCell>{msg.userName || "—"}</TableCell>
-										<TableCell>{msg.status}</TableCell>
-										<TableCell>{msg.transferToHuman ? "Yes" : "No"}</TableCell>
-										<TableCell>{new Date(msg.createdAt).toLocaleString()}</TableCell>
-										<TableCell align="right">
-											<IconButton size="small" onClick={(e) => handleMenuOpen(e, msg.id)}>
-												<MoreVertical />
+										<TableCell className="!align-middle">{msg.id}</TableCell>
+										<TableCell className="!align-middle">{msg.senderAddress}</TableCell>
+										<TableCell className="!align-middle">{msg.userName || "—"}</TableCell>
+										<TableCell className="!align-middle">{msg.status}</TableCell>
+										<TableCell className="!align-middle">
+											{msg.transferToHuman ? "Yes" : "No"}
+										</TableCell>
+										<TableCell className="!align-middle">
+											{new Date(msg.createdAt).toLocaleString()}
+										</TableCell>
+										<TableCell align="right" className="!align-middle">
+											<IconButton
+												type="button"
+												className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+												onClick={(e) => handleMenuOpen(e, msg.id)}
+											>
+												<img
+													src="/images/icons/edit-dots-dark-icon.svg"
+													alt=""
+													className="w-5 dark:brightness-1 dark:invert"
+												/>
 											</IconButton>
 											<Menu
 												anchorEl={anchorEls[msg.id]}

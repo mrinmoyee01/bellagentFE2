@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { matchPath, useLocation, useNavigate, useParams } from "react-router-dom";
 import { applyNodeChanges, ReactFlowProvider } from "@xyflow/react";
 import type { Node } from "@xyflow/react";
+import { Avatar } from "@mui/material";
+
+import ApiTesterModal from "./components/ApiTesterModal";
 
 import "@xyflow/react/dist/style.css";
 import "intro.js/introjs.css";
-import introJs from "intro.js";
+// import introJs from "intro.js";
 import { toast } from "react-toastify";
 
 import DataProcessingLoaderModal from "./components/DataProcessingLoaderModal";
@@ -25,11 +28,14 @@ import {
 import { pagePaths } from "@/configs/pagePaths";
 import { envConfig } from "@/configs/env";
 import { useCheckDocumentStatusQuery } from "@/store/api/aiApisViaBackend";
+import { useGetTemplateQuery } from "@/store/api/templateApi";
+import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
 
 const ALL_MODAL_TYPES = {
 	CREATE_KNOWLWDGE_BASE: "CREATE_KNOWLWDGE_BASE",
 	WEBHOOK_LISTENER: "WEBHOOK_LISTENER",
 	INSTRUCT_AGENT: "INSTRUCT_AGENT",
+	API_TESTER: "API_TESTER",
 } as const;
 
 export type ModalTypes = (typeof ALL_MODAL_TYPES)[keyof typeof ALL_MODAL_TYPES];
@@ -48,13 +54,17 @@ const toInitialData = (d: any): { threshold: Threshold; level1?: string; level2?
 
 const AddAiAgentWorkFlow5Page = () => {
 	const { id } = useParams<{ id: string }>();
+	const location = useLocation();
 	const navigate = useNavigate();
 	const templateId = new URLSearchParams(location.search).get("templateId")!;
+	const { data: aiAgentDetail } = useGetAiAgentQuery(id!, { skip: !id });
+	const { data: templateData } = useGetTemplateQuery(templateId, { skip: !templateId });
 	const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
 	const [response1, setResponse1] = useState<any>();
 	const [response2, setResponse2] = useState<any>();
 	const [formDataNode1, setFormDataNode1] = useState<any>(null);
 	const [loaderOpen, setLoaderOpen] = useState(false);
+	const [showSuccess, setShowSuccess] = useState(false);
 	const [formDataNode3, setFormDataNode3] = useState<{
 		threshold: Threshold;
 		level1?: string;
@@ -75,12 +85,28 @@ const AddAiAgentWorkFlow5Page = () => {
 		INSTRUCT_AGENT: false,
 		WEBHOOK_LISTENER: false,
 		CREATE_KNOWLWDGE_BASE: false,
+		API_TESTER: false,
 	});
 
 	const [modal, setModal] = useState<{ type?: ModalTypes; data?: any }>({});
-	const hasRunIntro = useRef<boolean>(false);
+	// const hasRunIntro = useRef<boolean>(false);
 
 	const modalStatusRef = useRef(completedModals);
+	const [showCanvasModal, setShowCanvasModal] = useState(true);
+
+	const apiTestDefaults = {
+		method: "POST",
+		url: `${envConfig.API_BASE_URL}incoming-message-reply`,
+		body: {
+			/* example payload or derive from previous step */
+		},
+	};
+
+	const addWorkflow5Path = pagePaths.aiAgent.workflow("add", 5, ":id");
+	const editWorkflow5Path = pagePaths.aiAgent.workflow("edit", 5, ":id");
+	const isAddWorkflow = Boolean(matchPath({ path: addWorkflow5Path, end: true }, location.pathname));
+	const canModifyKnowledgeBaseFiles =
+		isAddWorkflow && !Boolean(matchPath({ path: editWorkflow5Path, end: true }, location.pathname));
 
 	const [nodes, setNodes] = useState<Node[]>([
 		{
@@ -89,6 +115,7 @@ const AddAiAgentWorkFlow5Page = () => {
 			position: { x: 0, y: 200 },
 			data: {
 				label: "Create knowledge base",
+				subtitle: "Teach your agent key info and FAQs.",
 				text: "",
 				dropdownOptions: [],
 				onThreeDots: () => {
@@ -104,6 +131,7 @@ const AddAiAgentWorkFlow5Page = () => {
 			position: { x: 280, y: 200 },
 			data: {
 				label: "Webhook listener",
+				subtitle: "Connect or test external data..",
 				text: "",
 				onThreeDots: () => {
 					const { CREATE_KNOWLWDGE_BASE } = modalStatusRef.current;
@@ -123,6 +151,7 @@ const AddAiAgentWorkFlow5Page = () => {
 			position: { x: 560, y: 200 },
 			data: {
 				label: "Instruct your AI Agent",
+				subtitle: "Define how your agent responds.",
 				text: "",
 				onThreeDots: () => {
 					const { WEBHOOK_LISTENER } = modalStatusRef.current;
@@ -140,109 +169,51 @@ const AddAiAgentWorkFlow5Page = () => {
 			id: "4",
 			type: "textNode",
 			position: { x: 840, y: 200 },
+			className: "api-test",
 			data: {
+				label: "Preview and test",
+				subtitle: "Try your setup before launch",
 				text: "",
-				label: "Deploy",
-				onThreeDots: async () => {
+				onThreeDots: () => {
 					const { INSTRUCT_AGENT } = modalStatusRef.current;
 					if (INSTRUCT_AGENT) {
-						navigate(pagePaths.aiAgent.addDeployment3(id!));
+						setModal({
+							type: ALL_MODAL_TYPES.API_TESTER,
+							data: { request: apiTestDefaults },
+						});
 					} else {
 						toast.warning("Please complete the previous step before proceeding.");
 					}
 				},
-				// status: NODE_STATUS.PENDING,
+				status: NODE_STATUS.PENDING,
 			},
+		},
+		{
+			id: "5",
+			type: "textNode",
+			position: { x: 1120, y: 200 },
 			className: "deploy",
+			data: {
+				label: "Launch",
+				subtitle: "Deploy your agent and go live",
+				text: "",
+				onThreeDots: async () => {
+					const { API_TESTER } = modalStatusRef.current;
+					if (API_TESTER) {
+						navigate(pagePaths.aiAgent.deploy("add", 3, id!));
+					} else {
+						toast.warning("Please complete the previous step before proceeding.");
+					}
+				},
+			},
 		},
 	]);
 
 	const onNodesChange = useCallback((changes: any) => setNodes((nds) => applyNodeChanges(changes, nds)), []);
 
-	const startIntro = useCallback(() => {
-		introJs()
-			.setOptions({
-				showBullets: true,
-				showProgress: true,
-				nextLabel: "Next",
-				prevLabel: "Back",
-				doneLabel: "Finish",
-				steps: [
-					{
-						element: ".select-channel-node",
-						intro: `
-              <div style="text-align: center;">
-                <h2><strong>Hi there!</strong></h2>
-                <p style="margin: 0;">Select Channel</p>
-              </div>
-            `,
-					},
-					{
-						element: ".webhook-listener",
-						intro: `
-              <div style="text-align: center;">
-                <img src="/images/temp5-node2.png" alt="AI Example" style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;" />
-              </div>
-            `,
-					},
-					{
-						element: ".instruct-your-ai-agent",
-						intro: `
-              <div style="text-align: center;">
-                <video controls style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;">
-                  <source src="https://samplelib.com/lib/preview/mp4/sample-5s.mp4" type="video/mp4" />
-                  Your browser does not support the video tag.
-                </video>
-              </div>
-            `,
-					},
-					{
-						element: ".deploy",
-						intro: `
-              <div style="text-align: center;">
-                <h2><strong>Hi there!</strong></h2>
-                <p style="margin: 0;">Drop Your Meeting Link</p>
-              </div>
-            `,
-					},
-					{
-						element: document.querySelector(".start-now-btn") as HTMLElement,
-						intro: "Click here to launch the workflow after setting everything up.",
-					},
-				],
-			})
-			.start();
-	}, []);
-
-	const handleStart = () => {
-		startIntro();
-	};
-
 	useEffect(() => {
 		modalStatusRef.current = completedModals;
 	}, [completedModals]);
-
-	useEffect(() => {
-		if (hasRunIntro.current) return;
-
-		hasRunIntro.current = true;
-
-		// Inject custom styles
-		const style = document.createElement("style");
-		style.innerHTML = `/* Intro.js custom styles */`;
-		document.head.appendChild(style);
-
-		// Start intro tour after a short delay
-		const timeout = setTimeout(() => {
-			startIntro();
-		}, 800);
-
-		// Cleanup both timeout and injected style
-		return () => {
-			clearTimeout(timeout);
-			document.head.removeChild(style);
-		};
-	}, [startIntro]);
 
 	useEffect(() => {
 		if (!allAgentNodes?.length) return;
@@ -302,25 +273,250 @@ const AddAiAgentWorkFlow5Page = () => {
 		}
 	}, [docStatus]);
 
+	useEffect(() => {
+		const flag = sessionStorage.getItem("resetSuccessMessage");
+
+		if (flag === "true") {
+			setShowSuccess(false); // success message hide
+			sessionStorage.removeItem("resetSuccessMessage"); // clear flag
+		}
+	}, []);
+
+	const getInitials = (name?: string): string => {
+		if (!name || typeof name !== "string") return "M";
+		const parts = name.trim().split(" ").filter(Boolean);
+		return parts.map((p) => p[0].toUpperCase()).join("");
+	};
+
 	return (
 		<ReactFlowProvider>
-			<div className="flex items-center pb-5">
-				<h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">SupportFlow</h2>
+			{/* --- Stepper Navigation --- */}
+			<div className="agentCreate-steps">
+				{["1. Template", "2. Setup", "3. Configure", "4. Review", "5. Launch"].map((step, index) => (
+					<div key={index} className="step-btnset">
+						<span className={`step-btn ${index === 2 ? "active" : ""}`}>
+							{index < 2 && <img src="/images/icons/check-circle.svg" alt="" className="step-check" />}
+							{step}
+						</span>
+						{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
+					</div>
+				))}
 			</div>
+
 			{creatingAgentNode ? (
 				<div className="min-h-[400px] flex items-center justify-center">
 					<SectionLazyLoader />
 				</div>
 			) : (
 				<div className="min-h-full w-full bg-[#F5F5F5] dark:bg-[#1e1e1e] relative">
+					{/* MODAL START */}
+					{showCanvasModal && (
+						<div className="canvas-modal">
+							<div className="canvas-modal-box">
+								<div className="flex flex-wrap">
+									<div className="w-full lg:w-[49%] lg:pr-8">
+										<div className="welcome-modal-left">
+											<h2>Welcome to your automation workspace</h2>
+											<p>This is where you’ll configure your AI agent’s workflow.</p>
+											<p>Here’s how to get started:</p>
+											<ul className="list-disc pl-5">
+												<li>Click on any node to configure it.</li>
+												<li>Adjust settings as needed.</li>
+												<li>Preview your agent before going live.</li>
+												<li>Click Tour Guide” for a quick refresher.</li>
+											</ul>
+										</div>
+									</div>
+									<div className="w-full lg:w-[51%] pt-8 lg:pt-0">
+										<div className="welcome-modal-right">
+											<div className="flex flex-col relative z-1">
+												<div className="flex flex-wrap justify-end gap-4">
+													<span className="tl-guide">
+														See this screen anytime
+														<span className="arrow">
+															<img src="/images/icons/arrow-block.svg" alt="" />
+														</span>
+													</span>
+													<button
+														type="button"
+														className="site-btn border-btn gray v2"
+														style={{ cursor: "default" }}
+													>
+														<img src="/images/icons/help-circle.svg" alt="" />
+														Tour Guide
+													</button>
+												</div>
+												<div className="instruct-box-row">
+													<div className="instruct-box-colm">
+														<div className="instruct-box">
+															<h2>Instruct AI Agent</h2>
+															<span className="sm-txt">
+																Define how your agent responds.
+															</span>
+															<button
+																className="site-btn border-btn gray v2 mt-auto"
+																style={{ cursor: "default" }}
+															>
+																Configure
+															</button>
+														</div>
+														<div className="flex flex-wrap justify-center gap-4">
+															<span className="tl-guide">
+																<span className="arrow">
+																	<img
+																		src="/images/icons/arrow-block.svg"
+																		alt=""
+																		className="transform -rotate-90"
+																	/>
+																</span>
+																Configure node
+															</span>
+														</div>
+													</div>
+													<div className="instruct-box-colm">
+														<div className="instruct-box">
+															<h2>Preview &amp; Test</h2>
+															<span className="sm-txt">
+																Try your setup before launch.
+															</span>
+															<button
+																className="site-btn border-btn gray v2 mt-auto"
+																style={{ cursor: "default" }}
+															>
+																Preview
+															</button>
+														</div>
+														<div className="flex flex-wrap justify-center gap-4">
+															<span className="tl-guide">
+																<span className="arrow">
+																	<img
+																		src="/images/icons/arrow-block.svg"
+																		alt=""
+																		className="transform -rotate-90"
+																	/>
+																</span>
+																Preview before launch
+															</span>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+									<div className="mt-4">
+										<button
+											className="site-btn border-btn gray v2"
+											onClick={() => setShowCanvasModal(false)}
+										>
+											I’m ready to build
+										</button>
+									</div>
+								</div>
+							</div>
+						</div>
+					)}
+
+					<div className="canvas-modal !hidden">
+						<div className="canvas-modal-box text-gray-900">
+							<h2 className="canvas-modal-tl">
+								Set Your Agent's Response Style
+								{/* <span className="step-text">Steps 1/6</span> */}
+							</h2>
+							<span>
+								Choose how your AI agent should interact with leads, either respond freely in a natural,
+								conversational way or stick to specific questions you define.
+							</span>
+							<div className="n-border-box">
+								<h3>Let's Set Up Your Agent</h3>
+								<span className="mt-4">
+									Start with a quick guided setup, or jump straight to a specific style if you already
+									know your approach.
+								</span>
+								<button className="site-btn mt-4">Get Started</button>
+							</div>
+							<h3 className="w-full my-8 text-center">Or choose your specific style</h3>
+							<div className="flex flex-wrap -mx-2.5">
+								<div className="flex flex-col p-2.5 w-full sm:w-1/2 md:w-full lg:w-1/2">
+									<div className="n-border-box min-h-full">
+										<h4>Agentic</h4>
+										<span className="text-gray-600 dark:text-gray-300 text-[16px] leading-[22px] mt-4">
+											An adaptive, context-aware approach that lets your agent adjust naturally to
+											each lead.
+										</span>
+										<span className="inline-flex flex-wrap items-center text-gray-700 dark:text-gray-200 text-[12px] leading-[16px] font-medium bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-[16px] px-4 py-2 min-h-[42px] mt-3">
+											Ideal for exploratory or open-ended conversations
+										</span>
+										<div className="mt-auto">
+											<button className="site-btn border-btn gray v2 mt-2">Set as Agentic</button>
+										</div>
+									</div>
+								</div>
+								<div className="flex flex-col p-2.5 w-full sm:w-1/2 md:w-full lg:w-1/2">
+									<div className="n-border-box min-h-full">
+										<h4>Deterministic</h4>
+										<span className="text-gray-600 dark:text-gray-300 text-[16px] leading-[22px] mt-4">
+											A structured, rule-based approach for predictable conversations.
+										</span>
+										<span className="inline-flex flex-wrap items-center text-gray-700 dark:text-gray-200 text-[12px] leading-[16px] font-medium bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-[16px] px-4 py-2 min-h-[42px] mt-3">
+											Ideal for regulated or compliance-sensitive workflows
+										</span>
+										<div className="mt-auto">
+											<button className="site-btn border-btn gray v2 mt-2">
+												Set as Deterministic
+											</button>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					{/* MODAL END */}
+
+					<div className="absolute top-3 left-3 sm:top-4 sm:left-4 md:top-8 md:left-8 z-10 hidden sm:flex flex-col space-y-2">
+						<span className="text-[12px] leading-[16px] text-gray-900 dark:text-white font-medium">
+							Currently customizing the automation for:
+						</span>
+						<div className="bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-500 rounded-[8px] p-4 flex items-center">
+							{/* <Avatar
+								alt="M"
+								src="/"
+								sx={{ width: 46, height: 46 }}
+								className="!bg-[#FEDF89] !text-[16px] font-bold !text-gray-900 border border-gray-200"
+							/> */}
+							<Avatar
+								alt={aiAgentDetail?.name || "AI"}
+								src={aiAgentDetail?.profilePic || undefined}
+								sx={{
+									width: 46,
+									height: 46,
+									bgcolor: aiAgentDetail?.colorCode || "#FEDF89",
+									color: "#1e1e1e",
+									fontSize: "16px",
+									fontWeight: "bold",
+								}}
+							>
+								{!aiAgentDetail?.profilePic && getInitials(aiAgentDetail?.name)}
+							</Avatar>
+							<div className="flex flex-col w-[calc(100%-46px)] pl-4">
+								<span className="text-gray-900 dark:text-white text-[16px] leading-[18px] font-medium">
+									{aiAgentDetail?.name}
+								</span>
+								<span className="text-gray-600 dark:text-gray-200 text-[12px] leading-[14px] mt-1.5">
+									{templateData?.name}
+								</span>
+							</div>
+						</div>
+					</div>
 					{/* Absolute positioned top-right button + error */}
 					<div className="absolute top-3 right-3 sm:top-4 sm:right-4 md:top-8 md:right-8 z-10 flex flex-col items-end space-y-2">
+						{/* <button onClick={handleStart} type="button" className="site-btn border-btn gray v2">  */}
 						<button
-							onClick={handleStart}
+							onClick={() => setShowCanvasModal(true)}
 							type="button"
-							className="start-now-btn py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
+							className="site-btn border-btn gray v2"
 						>
-							Guide Me
+							<img src="/images/icons/help-circle.svg" alt="" />
+							Tour Guide
 						</button>
 						<AutoCloseModal
 							open={!!channelError}
@@ -343,6 +539,14 @@ const AddAiAgentWorkFlow5Page = () => {
 							/>
 						</div>
 					</div>
+					{showSuccess && (
+						<div className="canvas-success">
+							Update sucessfully saved
+							<button className="icon-btn" onClick={() => setShowSuccess(false)}>
+								<img src="/images/icons/cross-icon-2.svg" alt="" />
+							</button>
+						</div>
+					)}
 				</div>
 			)}
 
@@ -351,6 +555,7 @@ const AddAiAgentWorkFlow5Page = () => {
 					open={modal.type === ALL_MODAL_TYPES.CREATE_KNOWLWDGE_BASE}
 					onClose={() => setModal({})}
 					initialData={formDataNode1}
+					canModifyFiles={canModifyKnowledgeBaseFiles}
 					onSubmit={async (data) => {
 						const nodePayload = {
 							templateId,
@@ -465,6 +670,44 @@ const AddAiAgentWorkFlow5Page = () => {
 
 						setCompletedModals((prev) => ({ ...prev, INSTRUCT_AGENT: true }));
 						setModal({});
+					}}
+				/>
+			)}
+
+			{modal.type === ALL_MODAL_TYPES.API_TESTER && (
+				<ApiTesterModal
+					open={modal.type === ALL_MODAL_TYPES.API_TESTER}
+					onClose={() => setModal({})}
+					agentId={id!}
+					agentName={aiAgentDetail?.name || ""}
+					initialRequest={{ method: "POST", url: `${envConfig.API_BASE_URL}hooks/inbound/${id}` }}
+					onSubmit={async () => {
+						const nodePayload = {
+							templateId,
+							agentId: id!,
+							nodeOrder: 4,
+							isActive: true,
+							nodeCatalogKey: "template_5_api_tester",
+							config: {
+								nodeData: {
+									completedModal: [ALL_MODAL_TYPES.API_TESTER],
+									completedNodeId: 4,
+								},
+							},
+						};
+						const existing = allAgentNodes?.find((n) => n.nodeCatalog?.key === "template_5_api_tester");
+						if (existing) {
+							await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+						} else {
+							await createAgentNode(nodePayload).unwrap();
+						}
+						await getAllNodes().unwrap();
+						setModal({});
+						setNodes((nds) =>
+							nds.map((n) =>
+								n.id === "4" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
+							)
+						);
 					}}
 				/>
 			)}
