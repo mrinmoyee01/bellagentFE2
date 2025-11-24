@@ -22,7 +22,14 @@ const AgentStyleModal: React.FC<AgentResponseStyleModalProps> = ({
 	return (
 		<Dialog
 			open={open}
-			onClose={onClose}
+			// Prevent close from backdrop + ESC
+			onClose={(_, reason) => {
+				if (reason === "backdropClick" || reason === "escapeKeyDown") {
+					return;
+				}
+				onClose();
+			}}
+			disableEscapeKeyDown
 			// maxWidth="md"
 			// fullWidth
 			aria-labelledby={titleId}

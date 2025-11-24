@@ -131,7 +131,13 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 	return (
 		<Dialog
 			open={open}
-			onClose={onClose}
+			onClose={(_, reason) => {
+				if (reason === "backdropClick" || reason === "escapeKeyDown") {
+					return;
+				}
+				onClose();
+			}}
+			disableEscapeKeyDown
 			// fullWidth
 			// maxWidth="md"
 			aria-labelledby="agent-setup-title"
@@ -230,6 +236,13 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 
 						<button className="site-btn border-btn gray v2">Continue to Step 3 - Questions</button> */}
 					</div>
+
+					{/* Loader when Send is disabled */}
+					{isLoading && (
+						<div className="flex justify-center py-3">
+							<div className="w-6 h-6 border-4 border-gray-500 dark:border-gray-400 border-t-transparent rounded-full animate-spin"></div>
+						</div>
+					)}
 
 					{/* Input area */}
 					{!chatEnd && (

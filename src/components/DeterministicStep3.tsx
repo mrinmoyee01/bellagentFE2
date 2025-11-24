@@ -486,7 +486,13 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 	return (
 		<Dialog
 			open={open}
-			onClose={onClose}
+			onClose={(_, reason) => {
+				if (reason === "backdropClick" || reason === "escapeKeyDown") {
+					return;
+				}
+				onClose();
+			}}
+			disableEscapeKeyDown
 			PaperProps={{
 				sx: {
 					width: "100%",
@@ -553,112 +559,121 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 							</div>
 						))}
 
-						{chatEnd && (
+						{sending && (
+							<div className="flex justify-center py-3">
+								<div className="w-6 h-6 border-4 border-gray-600 dark:border-gray-300 border-t-transparent rounded-full animate-spin"></div>
+							</div>
+						)}
+
+						{/* If chat finished show success + continue, otherwise show upload/chat input area */}
+						{chatEnd ? (
 							<div className="flex flex-col gap-6 w-full mt-4">
 								<span className="step-success">
 									Questions configured successfully. Continue to the next setup step.
 								</span>
-								<button className="site-btn border-btn gray v2" onClick={onNextStep}>
+								<button className="site-btn border-btn gray v2" onClick={onNextStep} type="button">
 									Continue to Step 4 - Output
 								</button>
+							</div>
+						) : (
+							<div className="w-full relative mt-8">
+								{chatMode === "upload" ? (
+									<div className="flex flex-col gap-3 text-left">
+										<div className="flex flex-wrap items-center gap-3">
+											<label className="flex items-center gap-2 cursor-pointer text-[15px] font-semibold text-[var(--brand-700)]">
+												<input
+													type="file"
+													multiple
+													accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+													onChange={handleFileSelection}
+													className="hidden"
+													ref={fileInputRef}
+													disabled={!canUploadMore}
+												/>
+												<img
+													src="/images/icons/upload-file-icon.svg"
+													alt=""
+													className="w-5 h-5"
+												/>
+												Upload files
+											</label>
+											<span className="text-xs text-gray-600 dark:text-gray-300">
+												PDF/DOC/DOCX, up to {MAX_FILES} files (max 5MB each). Files and text
+												can’t be sent together in the first message.
+											</span>
+										</div>
+										{uploadError && <p className="text-red-500 text-sm mt-1">{uploadError}</p>}
+										<div className="flex flex-wrap gap-3 mt-2">
+											<button
+												type="button"
+												className="site-btn border-btn gray v2"
+												onClick={handleSkipUploads}
+												disabled={sending || uploading}
+											>
+												Skip
+											</button>
+											<button
+												type="button"
+												className="site-btn"
+												onClick={handleProceedUpload}
+												disabled={!uploads.length || sending || uploading}
+											>
+												{sending || uploading ? "Uploading…" : "Proceed / Upload"}
+											</button>
+										</div>
+									</div>
+								) : (
+									<form
+										className="w-full relative"
+										onSubmit={(e) => {
+											e.preventDefault();
+											if (canSend) handleSend();
+										}}
+									>
+										<TextField
+											placeholder="Type your question or reply…"
+											value={input}
+											onChange={(e) => setInput(e.target.value)}
+											onKeyDown={(e) => {
+												if (e.key === "Enter" && !e.shiftKey) {
+													e.preventDefault();
+													if (canSend) handleSend();
+												}
+											}}
+											disabled={!canSend}
+											fullWidth
+											multiline
+											minRows={3}
+											size="small"
+											variant="outlined"
+											className="[&>.MuiInputBase-root]:!pb-13.5"
+										/>
+										{uploadError && (
+											<p className="text-red-500 text-sm mt-2 text-left">{uploadError}</p>
+										)}
+										<button
+											onClick={handleSend}
+											disabled={!canSend}
+											className="site-btn absolute bottom-2 right-2"
+											type="button"
+										>
+											{sending || uploading ? "Processing…" : "Send"}
+										</button>
+									</form>
+								)}
 							</div>
 						)}
 					</div>
 
-					{!chatEnd && (
-						<div className="w-full relative mt-8">
-							{chatMode === "upload" ? (
-								<div className="flex flex-col gap-3 text-left">
-									<div className="flex flex-wrap items-center gap-3">
-										<label className="flex items-center gap-2 cursor-pointer text-[15px] font-semibold text-[var(--brand-700)]">
-											<input
-												type="file"
-												multiple
-												accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-												onChange={handleFileSelection}
-												className="hidden"
-												ref={fileInputRef}
-												disabled={!canUploadMore}
-											/>
-											<img src="/images/icons/upload-file-icon.svg" alt="" className="w-5 h-5" />
-											Upload files
-										</label>
-										<span className="text-xs text-gray-600 dark:text-gray-300">
-											PDF/DOC/DOCX, up to {MAX_FILES} files (max 5MB each). Files and text can’t
-											be sent together in the first message.
-										</span>
-									</div>
-									{uploadError && <p className="text-red-500 text-sm mt-1">{uploadError}</p>}
-									<div className="flex flex-wrap gap-3 mt-2">
-										<button
-											type="button"
-											className="site-btn border-btn gray v2"
-											onClick={handleSkipUploads}
-											disabled={sending || uploading}
-										>
-											Skip
-										</button>
-										<button
-											type="button"
-											className="site-btn"
-											onClick={handleProceedUpload}
-											disabled={!uploads.length || sending || uploading}
-										>
-											{sending || uploading ? "Uploading…" : "Proceed / Upload"}
-										</button>
-									</div>
-								</div>
-							) : (
-								<form
-									className="w-full relative"
-									onSubmit={(e) => {
-										e.preventDefault();
-										if (canSend) handleSend();
-									}}
-								>
-									<TextField
-										placeholder="Type your question or reply…"
-										value={input}
-										onChange={(e) => setInput(e.target.value)}
-										onKeyDown={(e) => {
-											if (e.key === "Enter" && !e.shiftKey) {
-												e.preventDefault();
-												if (canSend) handleSend();
-											}
-										}}
-										disabled={!canSend}
-										fullWidth
-										multiline
-										minRows={3}
-										size="small"
-										variant="outlined"
-										className="[&>.MuiInputBase-root]:!pb-13.5"
-									/>
-									{uploadError && (
-										<p className="text-red-500 text-sm mt-2 text-left">{uploadError}</p>
-									)}
-									<button
-										onClick={handleSend}
-										disabled={!canSend}
-										className="site-btn absolute bottom-2 right-2"
-										type="button"
-									>
-										{sending || uploading ? "Processing…" : "Send"}
-									</button>
-								</form>
-							)}
-						</div>
-					)}
-				</div>
-
-				{/* Footer actions */}
-				<div className="flex flex-wrap justify-end gap-4 mt-4">
-					<button type="button" className="site-btn border-btn gray v2">
-						Save for later
-					</button>
-					<button disabled={!chatEnd} type="button" className="site-btn" onClick={onNextStep}>
-						Next step
-					</button>
+					{/* Footer actions */}
+					<div className="flex flex-wrap justify-end gap-4 mt-4">
+						<button type="button" className="site-btn border-btn gray v2">
+							Save for later
+						</button>
+						<button disabled={!chatEnd} type="button" className="site-btn" onClick={onNextStep}>
+							Next step
+						</button>
+					</div>
 				</div>
 			</DialogContent>
 		</Dialog>

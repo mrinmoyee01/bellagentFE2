@@ -12,10 +12,12 @@ import { NODE_STATUS } from "@/helpers/constants";
 //   onClick: () => void;
 // }
 
+let hasDismissedNote = false;
+
 const TextNode = ({ id, data, className }: any) => {
 	//   const TriggerThreeDots = useThreeDotTrigger(() => data.onThreeDots?.(id));
 	const [open, setOpen] = useState(false);
-	const [showNote, setShowNote] = useState(true);
+	const [showNote, setShowNote] = useState(!hasDismissedNote);
 
 	//   const handleThreeDots = () => setOpen((prev) => !prev);
 	//   const OpenOptions = useThreeDotTrigger(handleThreeDots);
@@ -103,6 +105,7 @@ const TextNode = ({ id, data, className }: any) => {
 						className="site-btn border-btn gray v2"
 						onClick={(e) => {
 							e.stopPropagation();
+							hasDismissedNote = true;
 							setShowNote(false);
 						}}
 					>

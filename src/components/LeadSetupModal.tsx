@@ -117,7 +117,13 @@ export default function LeadSetupModal({
 	return (
 		<Dialog
 			open={open}
-			onClose={onClose}
+			onClose={(_, reason) => {
+				if (reason === "backdropClick" || reason === "escapeKeyDown") {
+					return;
+				}
+				onClose();
+			}}
+			disableEscapeKeyDown
 			// fullWidth
 			// maxWidth="md"
 			PaperProps={{
@@ -189,6 +195,12 @@ export default function LeadSetupModal({
 						<button className="site-btn border-btn gray v2">Continue to Step 3 - Questions</button> */}
 					</div>
 
+					{sending && (
+						<div className="flex justify-center py-3">
+							<div className="w-6 h-6 border-4 border-gray-600 dark:border-gray-300 border-t-transparent rounded-full animate-spin"></div>
+						</div>
+					)}
+
 					{/* input */}
 					{!chatEnd && (
 						<form
@@ -219,6 +231,28 @@ export default function LeadSetupModal({
 								{sending ? "Sending…" : "Send"}
 							</button>
 						</form>
+					)}
+
+					{chatEnd && (
+						<div className="mt-6 text-center">
+							<span className="text-gray-700 dark:text-gray-300 block mb-3">
+								Your agent’s ICP is defined and ready. Continue to the next setup step.
+							</span>
+
+							<button
+								onClick={onNext}
+								type="button"
+								className="site-btn w-full py-3"
+								style={{
+									background: "linear-gradient(90deg, #6B4DFF 0%, #7A2FF6 100%)",
+									color: "white",
+									borderRadius: "8px",
+									fontWeight: "500",
+								}}
+							>
+								Continue to Step 2 of 6 - Qualifiers
+							</button>
+						</div>
 					)}
 				</div>
 
