@@ -120,6 +120,18 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 	const hasFiles = canModifyFiles ? existingLinks.length + queuedFiles.length > 0 : existingLinks.length > 0;
 	const totalFiles = canModifyFiles ? existingLinks.length + queuedFiles.length : existingLinks.length;
 
+	const formatFileName = (name: string, maxLength = 60) => {
+		if (!name) return "";
+		if (name.length <= maxLength) return name;
+
+		const lastDot = name.lastIndexOf(".");
+		const ext = lastDot > -1 ? name.slice(lastDot) : "";
+		const base = lastDot > -1 ? name.slice(0, lastDot) : name;
+		const allowance = Math.max(10, maxLength - ext.length - 3); // keep room for ellipsis + extension
+
+		return `${base.slice(0, allowance)}...${ext}`;
+	};
+
 	// SUBMIT
 	const onFormSubmit = handleSubmit(async (data) => {
 		if (!hasFiles) {
@@ -231,9 +243,18 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 									{existingLinks.map((link, idx) => (
 										<div
 											key={`existing-${idx}`}
-											className="file-name flex items-center justify-between"
+											className="file-name flex items-center justify-between gap-3"
 										>
-											<span>{getUserFriendlyName(link) || `Existing document ${idx + 1}`}</span>
+											<span className="file-name-text">
+												<span
+													className="file-name-truncate"
+													title={getUserFriendlyName(link) || `Existing document ${idx + 1}`}
+												>
+													{formatFileName(
+														getUserFriendlyName(link) || `Existing document ${idx + 1}`
+													)}
+												</span>
+											</span>
 											{canModifyFiles && (
 												<button
 													type="button"
@@ -249,12 +270,14 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 										queuedFiles.map((file, idx) => (
 											<div
 												key={`pending-${file.name}-${idx}`}
-												className="file-name flex items-center justify-between"
+												className="file-name flex items-center justify-between gap-3"
 											>
-												<span>
-													{file.name}{" "}
-													<span className="text-xs text-gray-500">
-														({(file.size / (1024 * 1024)).toFixed(2)} MB)
+												<span className="file-name-text">
+													<span className="file-name-truncate" title={file.name}>
+														{formatFileName(file.name)}
+													</span>
+													<span className="file-size">
+														{(file.size / (1024 * 1024)).toFixed(2)} MB
 													</span>
 												</span>
 												<button
