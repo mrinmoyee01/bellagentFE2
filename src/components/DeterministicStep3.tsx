@@ -473,7 +473,8 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 		const processingLabel = `Processing…${progressText ? ` ${progressText}` : ""}${countText}`;
 
 		return (
-			<div className="flex flex-col w-full gap-3 sm:pl-14">
+			<>
+				{/* <div className="chat-list justify-end"> */}
 				{uploads.map((file) => {
 					const progress = file.uploadStatus === "uploaded" ? 100 : file.progress || 0;
 					const statusText =
@@ -493,74 +494,78 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 								: "bg-[var(--brand-500)]";
 
 					return (
-						<div
-							key={file.id}
-							className="w-full border border-gray-200 dark:border-gray-600 rounded-[12px] p-3 sm:p-4 shadow-[0px_1px_2px_-1px_rgba(10,13,18,0.1)] bg-white dark:bg-[var(--background)]"
-						>
-							<div className="flex flex-wrap items-center justify-between gap-3">
-								<div className="flex items-center gap-2 sm:gap-3 text-left">
-									<span className="inline-flex w-9 h-9 rounded-full bg-[var(--brand-100)] dark:bg-[var(--brand-800)]/20 border border-[var(--brand-200)] dark:border-[var(--brand-800)] justify-center items-center text-[14px] font-semibold text-[var(--brand-700)]">
-										{file.name.split(".").pop()?.toUpperCase() || "DOC"}
-									</span>
-									<div className="flex flex-col">
-										<span className="text-[15px] leading-[20px] font-semibold text-gray-900 dark:text-white">
-											{file.name}
-										</span>
-										<span className="text-xs text-gray-600 dark:text-gray-300">
-											{formatFileSize(file.size)} of {formatFileSize(file.size)} | {statusText}
-										</span>
-									</div>
-								</div>
-								<div className="flex items-center gap-2">
-									<span
-										className={`text-xs font-semibold ${
-											file.uploadStatus === "error"
-												? "text-[var(--error-600)]"
-												: "text-[var(--success-600)]"
-										}`}
-									>
-										{statusText}
-									</span>
-									{canUploadMore && file.uploadStatus !== "uploading" && (
-										<button
-											type="button"
-											onClick={() => removeUpload(file.id)}
-											className="text-gray-500 hover:text-gray-800 text-sm"
-											aria-label="Remove file"
+						<div key={file.id} className="chat-list justify-end">
+							<div className="message-area">
+								<div className="message-box">
+									<div className="flex flex-wrap items-center relative pl-13 pr-8 min-h-10">
+										<Avatar
+											sx={{ width: 40, height: 40 }}
+											className="chat-avatar !text-[13px] !font-bold !text-[var(--brand-600)] !bg-transparent left-0"
 										>
-											✕
-										</button>
-									)}
+											{file.name.split(".").pop()?.toUpperCase() || "DOC"}
+										</Avatar>
+										<div className="flex flex-col gap-0.75 w-full">
+											<span className="text-gray-900 dark:text-white text-sm leading-[16px] font-semibold truncate">
+												{file.name}
+											</span>
+											<span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] leading-[14px] font-medium text-gray-500 dark:text-gray-300">
+												{formatFileSize(file.size)} of {formatFileSize(file.size)}
+												<span
+													className={`text-xs font-semibold ${
+														file.uploadStatus === "error"
+															? "text-[var(--error-600)]"
+															: "text-[var(--success-600)]"
+													}`}
+												>
+													{statusText}
+												</span>
+											</span>
+										</div>
+										{canUploadMore && file.uploadStatus !== "uploading" && (
+											<button
+												type="button"
+												onClick={() => removeUpload(file.id)}
+												className="icon-btn absolute -top-1 -right-1"
+												aria-label="Remove file"
+											>
+												<img src="/images/icons/delete-icon-3.svg" alt="" />
+											</button>
+										)}
+									</div>
+									<div className="w-full h-1.5 bg-gray-100 dark:bg-gray-700 rounded-full mt-3 overflow-hidden">
+										<div
+											className={`${progressColor} h-full rounded-full transition-all duration-300`}
+											style={{ width: `${progress}%` }}
+										/>
+									</div>
+									<div className="flex flex-wrap items-center gap-2 mt-3 text-xs">
+										<span className="text-gray-700 dark:text-gray-300 font-semibold">
+											Processing:
+										</span>
+										{file.processingStatus === "processing" && (
+											<span className="text-[var(--brand-700)]">{processingLabel}</span>
+										)}
+										{file.processingStatus === "processed" && (
+											<span className="text-[var(--success-600)]">Processed successfully</span>
+										)}
+										{file.processingStatus === "failed" && (
+											<span className="text-[var(--error-600)]">
+												Processing failed
+												{file.processingError ? `: ${file.processingError}` : ""}
+											</span>
+										)}
+										{file.processingStatus === "idle" && (
+											<span className="text-gray-500">Waiting to process…</span>
+										)}
+									</div>
+									{file.error && <p className="text-xs text-[var(--error-600)] mt-2">{file.error}</p>}
 								</div>
 							</div>
-							<div className="w-full h-1.5 bg-gray-100 dark:bg-gray-700 rounded-full mt-3 overflow-hidden">
-								<div
-									className={`${progressColor} h-full rounded-full transition-all duration-300`}
-									style={{ width: `${progress}%` }}
-								/>
-							</div>
-							<div className="flex flex-wrap items-center gap-2 mt-3 text-xs">
-								<span className="text-gray-700 dark:text-gray-300 font-semibold">Processing:</span>
-								{file.processingStatus === "processing" && (
-									<span className="text-[var(--brand-700)]">{processingLabel}</span>
-								)}
-								{file.processingStatus === "processed" && (
-									<span className="text-[var(--success-600)]">Processed successfully</span>
-								)}
-								{file.processingStatus === "failed" && (
-									<span className="text-[var(--error-600)]">
-										Processing failed{file.processingError ? `: ${file.processingError}` : ""}
-									</span>
-								)}
-								{file.processingStatus === "idle" && (
-									<span className="text-gray-500">Waiting to process…</span>
-								)}
-							</div>
-							{file.error && <p className="text-xs text-[var(--error-600)] mt-2">{file.error}</p>}
 						</div>
 					);
 				})}
-			</div>
+				{/* </div> */}
+			</>
 		);
 	};
 
@@ -659,91 +664,118 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 								</button>
 							</div>
 						) : (
-							<div className="w-full relative mt-8">
-								{chatMode === "upload" ? (
-									<div className="flex flex-col gap-3 text-left">
-										<div className="flex flex-wrap items-center gap-3">
-											<label className="flex items-center gap-2 cursor-pointer text-[15px] font-semibold text-[var(--brand-700)]">
-												<input
-													type="file"
-													multiple
-													accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-													onChange={handleFileSelection}
-													className="hidden"
-													ref={fileInputRef}
-													disabled={!canUploadMore}
-												/>
-												<img
-													src="/images/icons/upload-file-icon.svg"
-													alt=""
-													className="w-5 h-5"
-												/>
-												Upload files
-											</label>
-											<span className="text-xs text-gray-600 dark:text-gray-300">
-												PDF/DOC/DOCX, up to {MAX_FILES} files (max 5MB each). Files and text
-												can’t be sent together in the first message.
+							<div className="flex flex-col w-full gap-3">
+								<div className="chat-list justify-end">
+									<div className="message-area">
+										{/* <div className="message-top">
+											<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
+												You
 											</span>
-										</div>
-										{uploadError && <p className="text-red-500 text-sm mt-1">{uploadError}</p>}
-										<div className="flex flex-wrap gap-3 mt-2">
-											<button
-												type="button"
-												className="site-btn border-btn gray v2"
-												onClick={handleSkipUploads}
-												disabled={sending || uploading}
-											>
-												Skip
-											</button>
-											<button
-												type="button"
-												className="site-btn"
-												onClick={handleProceedUpload}
-												disabled={!uploads.length || sending || uploading}
-											>
-												{sending || uploading ? "Uploading…" : "Proceed / Upload"}
-											</button>
+											<span className="time">Now</span>
+										</div> */}
+										<div className="message-box">
+											<div className="flex flex-col">
+												{chatMode === "upload" ? (
+													<>
+														<h3 className="text-gray-900 dark:text-white text-sm leading-[20px] font-semibold">
+															Upload a file
+														</h3>
+														<span className="text-gray-600 dark:text-gray-200 text-sm leading-[20px] mt-1.5">
+															Supported:{" "}
+															<span className="text-gray-700 dark:text-gray-100 font-medium">
+																PDF/DOC/DOCX, up to {MAX_FILES} files (max 5MB each).
+																Files and text can’t be sent together in the first
+																message.
+															</span>
+														</span>
+														{uploadError && (
+															<p className="text-red-500 text-sm mt-1">{uploadError}</p>
+														)}
+														<div className="flex flex-wrap gap-3 justify-between items-center mt-3">
+															<label className="site-btn upload sm">
+																<input
+																	type="file"
+																	multiple
+																	accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+																	onChange={handleFileSelection}
+																	className="hidden"
+																	ref={fileInputRef}
+																	disabled={!canUploadMore}
+																/>
+																<img
+																	src="/images/icons/upload-file-icon.svg"
+																	alt=""
+																	className="w-5 h-5"
+																/>
+																Upload files
+															</label>
+															<div className="flex flex-wrap gap-2 mt-2">
+																<button
+																	type="button"
+																	className="site-btn border-btn sm gray danger"
+																	onClick={handleSkipUploads}
+																	disabled={sending || uploading}
+																>
+																	Skip
+																</button>
+																<button
+																	type="button"
+																	className="site-btn border-btn sm gray"
+																	onClick={handleProceedUpload}
+																	disabled={!uploads.length || sending || uploading}
+																>
+																	{sending || uploading
+																		? "Uploading…"
+																		: "Proceed / Upload"}
+																</button>
+															</div>
+														</div>
+													</>
+												) : (
+													<form
+														className="w-full relative"
+														onSubmit={(e) => {
+															e.preventDefault();
+															if (canSend) handleSend();
+														}}
+													>
+														<TextField
+															placeholder="Type your question or reply…"
+															value={input}
+															onChange={(e) => setInput(e.target.value)}
+															onKeyDown={(e) => {
+																if (e.key === "Enter" && !e.shiftKey) {
+																	e.preventDefault();
+																	if (canSend) handleSend();
+																}
+															}}
+															disabled={!canSend}
+															fullWidth
+															multiline
+															minRows={3}
+															size="small"
+															variant="outlined"
+															className="[&>.MuiInputBase-root]:!pb-13.5"
+														/>
+														{uploadError && (
+															<p className="text-red-500 text-sm mt-2 text-left">
+																{uploadError}
+															</p>
+														)}
+														<button
+															onClick={handleSend}
+															disabled={!canSend}
+															className="site-btn absolute bottom-2 right-2"
+															type="button"
+														>
+															{sending || uploading ? "Processing…" : "Send"}
+														</button>
+													</form>
+												)}
+											</div>
 										</div>
 									</div>
-								) : (
-									<form
-										className="w-full relative"
-										onSubmit={(e) => {
-											e.preventDefault();
-											if (canSend) handleSend();
-										}}
-									>
-										<TextField
-											placeholder="Type your question or reply…"
-											value={input}
-											onChange={(e) => setInput(e.target.value)}
-											onKeyDown={(e) => {
-												if (e.key === "Enter" && !e.shiftKey) {
-													e.preventDefault();
-													if (canSend) handleSend();
-												}
-											}}
-											disabled={!canSend}
-											fullWidth
-											multiline
-											minRows={3}
-											size="small"
-											variant="outlined"
-											className="[&>.MuiInputBase-root]:!pb-13.5"
-										/>
-										{uploadError && (
-											<p className="text-red-500 text-sm mt-2 text-left">{uploadError}</p>
-										)}
-										<button
-											onClick={handleSend}
-											disabled={!canSend}
-											className="site-btn absolute bottom-2 right-2"
-											type="button"
-										>
-											{sending || uploading ? "Processing…" : "Send"}
-										</button>
-									</form>
-								)}
+								</div>
 							</div>
 						)}
 					</div>
