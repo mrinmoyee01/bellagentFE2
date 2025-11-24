@@ -340,6 +340,7 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 
 		try {
 			const documents = await uploadPendingFiles();
+			console.log(documents, "documents");
 
 			if (!documents.length) {
 				throw new Error("Please add at least one file (PDF, DOC, DOCX).");
@@ -351,8 +352,8 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 			}).unwrap();
 
 			const nowIso = new Date().toISOString();
-			const knowledgeText = `Here ${documents.length > 1 ? "are" : "is"} my uploaded file(s): \n\n${documents.join(",\n")}`;
-			console.log(knowledgeText, "knowledgeText");
+			// const knowledgeText = `Here ${documents.length > 1 ? "are" : "is"} my uploaded file(s): \n\n${documents.join(",\n")}`;
+			const knowledgeText = `Here ${documents.length > 1 ? "are" : "is"} my uploaded file(s):\n\n${documents.map((d, i) => `${i + 1}. ${d},`).join("\n")}`;
 
 			const userMsg: Message = {
 				id: `${Date.now()}`,
