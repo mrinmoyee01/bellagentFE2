@@ -351,7 +351,8 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 			}).unwrap();
 
 			const nowIso = new Date().toISOString();
-			const knowledgeText = `Here are my uploaded file(s): ${documents.join(", ")}`;
+			const knowledgeText = `Here ${documents.length > 1 ? "are" : "is"} my uploaded file(s): \n\n${documents.join(",\n")}`;
+			console.log(knowledgeText, "knowledgeText");
 
 			const userMsg: Message = {
 				id: `${Date.now()}`,
@@ -677,59 +678,67 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 											<div className="flex flex-col">
 												{chatMode === "upload" ? (
 													<>
-														<h3 className="text-gray-900 dark:text-white text-sm leading-[20px] font-semibold">
-															Upload a file
-														</h3>
-														<span className="text-gray-600 dark:text-gray-200 text-sm leading-[20px] mt-1.5">
-															Supported:{" "}
-															<span className="text-gray-700 dark:text-gray-100 font-medium">
-																PDF/DOC/DOCX, up to {MAX_FILES} files (max 5MB each).
-																Files and text can’t be sent together in the first
-																message.
-															</span>
-														</span>
-														{uploadError && (
-															<p className="text-red-500 text-sm mt-1">{uploadError}</p>
+														{!(sending || uploading) && (
+															<>
+																<h3 className="text-gray-900 dark:text-white text-sm leading-[20px] font-semibold">
+																	Upload a file
+																</h3>
+																<span className="text-gray-600 dark:text-gray-200 text-sm leading-[20px] mt-1.5">
+																	Supported:{" "}
+																	<span className="text-gray-700 dark:text-gray-100 font-medium">
+																		PDF/DOC/DOCX, up to {MAX_FILES} files (max 5MB
+																		each). Files and text can’t be sent together in
+																		the first message.
+																	</span>
+																</span>
+																{uploadError && (
+																	<p className="text-red-500 text-sm mt-1">
+																		{uploadError}
+																	</p>
+																)}
+																<div className="flex flex-wrap gap-3 justify-between items-center mt-3">
+																	<label className="site-btn upload sm">
+																		<input
+																			type="file"
+																			multiple
+																			accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+																			onChange={handleFileSelection}
+																			className="hidden"
+																			ref={fileInputRef}
+																			disabled={!canUploadMore}
+																		/>
+																		<img
+																			src="/images/icons/upload-file-icon.svg"
+																			alt=""
+																			className="w-5 h-5"
+																		/>
+																		Upload files
+																	</label>
+																	<div className="flex flex-wrap gap-2 mt-2">
+																		<button
+																			type="button"
+																			className="site-btn border-btn sm gray danger"
+																			onClick={handleSkipUploads}
+																			disabled={sending || uploading}
+																		>
+																			Skip
+																		</button>
+																		<button
+																			type="button"
+																			className="site-btn border-btn sm gray"
+																			onClick={handleProceedUpload}
+																			disabled={
+																				!uploads.length || sending || uploading
+																			}
+																		>
+																			{sending || uploading
+																				? "Uploading…"
+																				: "Upload"}
+																		</button>
+																	</div>
+																</div>
+															</>
 														)}
-														<div className="flex flex-wrap gap-3 justify-between items-center mt-3">
-															<label className="site-btn upload sm">
-																<input
-																	type="file"
-																	multiple
-																	accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-																	onChange={handleFileSelection}
-																	className="hidden"
-																	ref={fileInputRef}
-																	disabled={!canUploadMore}
-																/>
-																<img
-																	src="/images/icons/upload-file-icon.svg"
-																	alt=""
-																	className="w-5 h-5"
-																/>
-																Upload files
-															</label>
-															<div className="flex flex-wrap gap-2 mt-2">
-																<button
-																	type="button"
-																	className="site-btn border-btn sm gray danger"
-																	onClick={handleSkipUploads}
-																	disabled={sending || uploading}
-																>
-																	Skip
-																</button>
-																<button
-																	type="button"
-																	className="site-btn border-btn sm gray"
-																	onClick={handleProceedUpload}
-																	disabled={!uploads.length || sending || uploading}
-																>
-																	{sending || uploading
-																		? "Uploading…"
-																		: "Proceed / Upload"}
-																</button>
-															</div>
-														</div>
 													</>
 												) : (
 													<form
