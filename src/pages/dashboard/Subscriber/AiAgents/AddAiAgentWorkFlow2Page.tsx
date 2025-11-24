@@ -40,7 +40,6 @@ import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 
 import AgentStyleModal from "@/components/AgentStyleModal";
 import InstructAgentForAgenticConversation from "@/components/InstructAgentForAgenticConversation";
-import LeadSetupModal from "@/components/LeadSetupModal";
 import { DeterministicStep2 } from "@/components/DeterministicStep2";
 import DeterministicStep3 from "@/components/DeterministicStep3";
 import { DeterministicStep4 } from "@/components/DeterministicStep4";
@@ -49,6 +48,7 @@ import CustomizeChatModal from "@/components/CustomizeChatModal";
 import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
 import { useGetTemplateQuery } from "@/store/api/templateApi";
+import DeterministicStep1 from "@/components/DeterministicStep1";
 
 const template1ChannelKeys = [
 	"whatsapp",
@@ -62,7 +62,7 @@ const template1ChannelKeys = [
 const selectionType = "Person Profile";
 // const selectionType = "Business Profile";
 
-const AddAiAgentWorkFlow2Page = () => {
+const AddAiAgentWorkFlow1Page = () => {
 	const { id } = useParams<{ id: string }>();
 	const navigate = useNavigate();
 	const templateId = new URLSearchParams(location.search).get("templateId")!;
@@ -529,26 +529,71 @@ const AddAiAgentWorkFlow2Page = () => {
 	}, [channelOptions, selectedChannel, nodeStatus]);
 
 	// ---------- Node Clicks -> open modals ----------
+	// const openModalForNode = (node: SimpleFlowNode) => {
+	// 	switch (node.id) {
+	// 		case "1":
+	// 			setDialogStates((d) => ({ ...d, agentStyle: true }));
+	// 			break;
+	// 		case "2":
+	// 			setDialogStates((d) => ({ ...d, crm: true }));
+	// 			break;
+	// 		case "3":
+	// 			setDialogStates((d) => ({ ...d, customizeChatModal: true }));
+	// 			break;
+	// 		case "4":
+	// 			navigate(pagePaths.aiAgent.deploy("add", 1, id!));
+	// 			break;
+	// 		case "5":
+	// 			// deploy click (navigate or open deployment modal if you have one)
+	// 			setDialogStates((d) => ({ ...d, deployment: true }));
+	// 			break;
+	// 		default:
+	// 			// id "1" handled via dropdown inside the card
+	// 			break;
+	// 	}
+	// };
+
 	const openModalForNode = (node: SimpleFlowNode) => {
+		const status = nodeStatusRef.current; // latest status
+
 		switch (node.id) {
 			case "1":
 				setDialogStates((d) => ({ ...d, agentStyle: true }));
 				break;
+
 			case "2":
+				if (!status.instructAgentForAgenticConversation) {
+					toast.warning("Please complete the previous step before proceeding.");
+					return;
+				}
 				setDialogStates((d) => ({ ...d, crm: true }));
 				break;
+
 			case "3":
+				if (!status.crm) {
+					toast.warning("Please complete the previous step before proceeding.");
+					return;
+				}
 				setDialogStates((d) => ({ ...d, customizeChatModal: true }));
 				break;
+
 			case "4":
+				if (!status.customizeChatModal) {
+					toast.warning("Please complete the previous step before proceeding.");
+					return;
+				}
 				navigate(pagePaths.aiAgent.deploy("add", 1, id!));
 				break;
+
 			case "5":
-				// deploy click (navigate or open deployment modal if you have one)
+				if (!status.qualified) {
+					toast.warning("Please complete the previous step before proceeding.");
+					return;
+				}
 				setDialogStates((d) => ({ ...d, deployment: true }));
 				break;
+
 			default:
-				// id "1" handled via dropdown inside the card
 				break;
 		}
 	};
@@ -975,7 +1020,7 @@ const AddAiAgentWorkFlow2Page = () => {
 		} */
 			/>
 
-			<LeadSetupModal
+			<DeterministicStep1
 				open={dialogStates?.deterministicStep1}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep1: false }))}
 				onNext={() => openOnly(setDialogStates, "deterministicStep2")}
@@ -989,6 +1034,7 @@ const AddAiAgentWorkFlow2Page = () => {
 
 			<DeterministicStep3
 				open={dialogStates?.deterministicStep3}
+				// open={true}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep3: false }))}
 				onNextStep={() => openOnly(setDialogStates, "deterministicStep4")}
 			/>
@@ -1080,4 +1126,4 @@ const AddAiAgentWorkFlow2Page = () => {
 	);
 };
 
-export default AddAiAgentWorkFlow2Page;
+export default AddAiAgentWorkFlow1Page;
