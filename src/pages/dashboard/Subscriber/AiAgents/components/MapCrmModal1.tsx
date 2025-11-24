@@ -55,8 +55,9 @@ const salesforceSchema = z.object({
 	length: z
 		.number({ invalid_type_error: "Length must be a number" })
 		.int("Length must be an integer")
-		.min(10, "Min length is 10")
-		.max(255, "Max length is 255"),
+		.min(5, "Min length is 5")
+		.max(255, "Max length is 255")
+		.optional(),
 });
 
 // Zod schema for Pipedrive custom field creation (same shape as HubSpot UI)
@@ -210,13 +211,15 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 	const availableFieldTypes = useMemo<FieldTypeChoice[]>(() => {
 		if (isZoho) return ["text", "integer", "decimal"];
 		if (isPipedrive) return ["text", "decimal"];
+		if (isSalesforce) return ["text", "integer"];
 		return ["text"];
-	}, [isZoho, isPipedrive]);
+	}, [isZoho, isPipedrive, isSalesforce]);
 	const canSelectFieldType = availableFieldTypes.length > 1;
 	const isNumberFieldSelected = fieldSelection !== "text";
 	const isIntegerFieldSelected = fieldSelection === "integer";
 	const isDecimalFieldSelected = fieldSelection === "decimal";
 	const isZohoNumberField = isZoho && isNumberFieldSelected;
+	const isSalesforceNumberField = isSalesforce && isNumberFieldSelected;
 
 	// choose the appropriate schema based on CRM
 	const schema = isHubspot
@@ -275,11 +278,15 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 
 	useEffect(() => {
 		if (isSalesforce) {
-			// force-set with any to bypass intersection literal type errors
-			(setValue as any)("type", "text", { shouldValidate: false, shouldDirty: false });
-			(setValue as any)("fieldType", "string", { shouldValidate: false, shouldDirty: false });
+			const sfType = isNumberFieldSelected ? "number" : "string";
+			const sfFieldType = isNumberFieldSelected ? "number" : "string";
+			(setValue as any)("type", sfType, { shouldValidate: false, shouldDirty: false });
+			(setValue as any)("fieldType", sfFieldType, { shouldValidate: false, shouldDirty: false });
+			if (isNumberFieldSelected) {
+				(setValue as any)("length", undefined, { shouldValidate: false, shouldDirty: false });
+			}
 		}
-	}, [isSalesforce, setValue]);
+	}, [isSalesforce, isNumberFieldSelected, setValue]);
 
 	useEffect(() => {
 		if (isPipedrive) {
@@ -429,13 +436,17 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 			} else if (isSalesforce) {
 				const objectType = selectionType === "Business Profile" ? "Account" : "Contact";
 				url = `https://api.integration.app/connections/${selectedCRM}/actions/create-custom-fields-fieldpermissions/run`;
+				const isNumberField = isNumberFieldSelected;
 				body = {
 					name: formData.name,
 					label: formData.label,
+					groupName: "Custom Fields",
 					type: objectType,
-					fieldType: "Text", // Salesforce always expects capitalized string
 					description: formData.description || "",
-					length: String(formData.length), // Salesforce expects length as string
+					fieldType: isNumberField ? "Number" : "Text",
+					length: isNumberField ? undefined : String(formData.length || 50),
+					precision: isNumberField ? 18 : undefined,
+					scale: isNumberField ? 0 : undefined,
 				};
 			} else {
 				throw new Error("Unsupported CRM");
@@ -554,6 +565,24 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 													/>
 												</>
 											)}
+											{isSalesforce && (
+												<>
+													<input
+														type="hidden"
+														readOnly
+														aria-hidden="true"
+														{...register("type")}
+														value={typeValue || ""}
+													/>
+													<input
+														type="hidden"
+														readOnly
+														aria-hidden="true"
+														{...register("fieldType")}
+														value={fieldTypeValue || ""}
+													/>
+												</>
+											)}
 											{isZoho && (
 												<input
 													type="hidden"
@@ -592,6 +621,12 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 																? "company"
 																: "contact"}{" "}
 															records.
+														</p>
+													)}
+													{isSalesforce && (
+														<p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+															Salesforce numeric fields use precision 18 and scale 0 for
+															compatibility with mappings.
 														</p>
 													)}
 												</div>
@@ -684,7 +719,10 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 													</div>
 													<div>
 														<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
-															Length <span className="text-red-500">*</span>
+															Length (text fields){" "}
+															{!isSalesforceNumberField && (
+																<span className="text-red-500">*</span>
+															)}
 														</label>
 														<input
 															type="number"
@@ -752,7 +790,12 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 														<input
 															type="number"
 															{...register("length", { valueAsNumber: true })}
-															className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+															disabled={isSalesforceNumberField}
+															className={`w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+																isSalesforceNumberField
+																	? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed"
+																	: ""
+															}`}
 															placeholder="e.g. 100"
 														/>
 														{errors.length && (
@@ -760,40 +803,9 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 																{errors.length.message}
 															</p>
 														)}
-													</div>
-													<div>
-														<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
-															Type <span className="text-red-500">*</span>
-														</label>
-														<select
-															{...register("type")}
-															className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-														>
-															<option value="text">Text</option>
-															{/* <option value="number">Number</option>
-                                                            <option value="boolean">Boolean</option> */}
-														</select>
-														{errors.type && (
-															<p className="text-red-500 text-sm">
-																{errors.type.message}
-															</p>
-														)}
-													</div>
-													<div>
-														<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
-															Field Type <span className="text-red-500">*</span>
-														</label>
-														<select
-															{...register("fieldType")}
-															className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-														>
-															<option value="string">String</option>
-															{/* <option value="number">Number</option>
-                                                            <option value="boolean">Boolean</option> */}
-														</select>
-														{errors.fieldType && (
-															<p className="text-red-500 text-sm">
-																{errors.fieldType.message}
+														{isSalesforceNumberField && (
+															<p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+																Numeric Salesforce fields use precision 18 and scale 0.
 															</p>
 														)}
 													</div>
