@@ -23,9 +23,13 @@ export interface ConversationFlowResponse {
 
 export interface DocumentStatusData {
 	status: string;
-	processedPages: number;
-	totalPages: number;
-	lastUpdated: string;
+	progress?: number;
+	total_documents?: number;
+	completed?: number;
+	failed?: number;
+	lastUpdated?: string;
+	error?: string;
+	message?: string;
 }
 
 export interface LeadData {
@@ -38,6 +42,18 @@ export interface LeadData {
 export interface evaluateLeadOutPut {
 	status: string;
 	lead_data: LeadData[];
+}
+
+export interface ProcessAgentDocumentsRequest {
+	agentId: string;
+	documents: string[];
+}
+
+export interface ProcessAgentDocumentsResponse {
+	status: string;
+	message?: string;
+	documents_count?: number;
+	agent_id?: string;
 }
 
 export const aiApisViaBackend = apiSlice.injectEndpoints({
@@ -70,6 +86,22 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 			providesTags: (_result, _error, agentId) => [
 				{ type: "AiApisViaBackend" as const, id: `docStatus-${agentId}` },
 			],
+		}),
+
+		processAgentDocuments: builder.mutation<
+			ApiResponse<ProcessAgentDocumentsResponse>,
+			ProcessAgentDocumentsRequest
+		>({
+			query: (body) => ({
+				url: "/ai-api/process-agent-documents",
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+			transformResponse: (res: ApiResponse<ProcessAgentDocumentsResponse>) => {
+				if (!res.success) throw new Error(res.message);
+				return res;
+			},
 		}),
 
 		conversationFlow: builder.mutation<ApiResponse<ConversationFlowResponse>, ConversationFlowRequest>({
@@ -133,6 +165,7 @@ export const {
 	useEvaluateLeadMutation,
 	useCheckDocumentStatusQuery,
 	useLazyCheckDocumentStatusQuery,
+	useProcessAgentDocumentsMutation,
 	useConversationFlowMutation,
 	useUnderstandFlowMutation,
 	useQualifiersFlowMutation,

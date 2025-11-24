@@ -7,7 +7,12 @@ import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
-import { useQuestionsFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
+import {
+	useCheckDocumentStatusQuery,
+	useProcessAgentDocumentsMutation,
+	useQuestionsFlowMutation,
+	type ConversationFlowTurn,
+} from "@/store/api/aiApisViaBackend";
 
 type QuestionsModalProps = {
 	open: boolean;
@@ -91,10 +96,17 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 	const [uploading, setUploading] = useState(false);
 	const [uploadError, setUploadError] = useState<string | null>(null);
 	const [uploadedLinks, setUploadedLinks] = useState<string[]>([]);
+	const [shouldPollDocStatus, setShouldPollDocStatus] = useState(false);
+	const [processingProgress, setProcessingProgress] = useState(0);
 	const fileInputRef = useRef<HTMLInputElement | null>(null);
 
 	const [getPresignedUrl] = useGetPresignedS3UrlMutation();
+	const [processAgentDocuments] = useProcessAgentDocumentsMutation();
 	const [questionsFlow] = useQuestionsFlowMutation();
+	const { data: documentStatus, error: documentStatusError } = useCheckDocumentStatusQuery(id!, {
+		skip: !shouldPollDocStatus || !id,
+		pollingInterval: 4000,
+	});
 
 	useEffect(() => {
 		if (!open) {
@@ -108,6 +120,8 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 			setUploadError(null);
 			setUploading(false);
 			setUploadedLinks([]);
+			setShouldPollDocStatus(false);
+			setProcessingProgress(0);
 			if (fileInputRef.current) fileInputRef.current.value = "";
 		}
 	}, [open]);
@@ -124,7 +138,7 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 	};
 
 	// UI messages -> API payload "converstation" turns (same as LeadSetupModal)
-	const buildPayload = (all: Message[], documents: string[]) => {
+	const buildPayload = (all: Message[]) => {
 		const turns: ConversationFlowTurn[] = [];
 		let cur: ConversationFlowTurn | undefined;
 
@@ -149,7 +163,6 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 			agent_id: id!,
 			flow_nodes_catalog: "inbound_lead_qualifier_ai_instruction",
 			converstation: turns,
-			documents: documents.length ? documents : undefined,
 		};
 	};
 
@@ -194,6 +207,46 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 		if (firstMessageSent || sending || uploading) return;
 		setUploads((prev) => prev.filter((u) => u.id !== id));
 	};
+
+	useEffect(() => {
+		if (!documentStatus) return;
+
+		const normalizedStatus = (documentStatus.status || "").toLowerCase();
+		const progressValue =
+			typeof documentStatus.progress === "number"
+				? Math.min(100, Math.max(0, Math.round(documentStatus.progress)))
+				: undefined;
+
+		if (normalizedStatus === "completed") {
+			setProcessingProgress(100);
+			setUploads((prev) =>
+				prev.map((u) => ({ ...u, processingStatus: "processed", processingError: undefined }))
+			);
+			setShouldPollDocStatus(false);
+		} else if (normalizedStatus === "failed" || normalizedStatus === "error") {
+			const message =
+				documentStatus.error ||
+				documentStatus.message ||
+				"Document processing failed. Please contact support with this incident.";
+			setUploadError(message);
+			setUploads((prev) => prev.map((u) => ({ ...u, processingStatus: "failed", processingError: message })));
+			setShouldPollDocStatus(false);
+		} else {
+			setProcessingProgress(progressValue ?? 10);
+			setUploads((prev) => prev.map((u) => ({ ...u, processingStatus: "processing" })));
+		}
+	}, [documentStatus]);
+
+	useEffect(() => {
+		if (!documentStatusError) return;
+		const message =
+			(documentStatusError as any)?.message ||
+			(documentStatusError as any)?.data?.message ||
+			"Unable to check document status.";
+		setUploadError(message);
+		setUploads((prev) => prev.map((u) => ({ ...u, processingStatus: "failed", processingError: message })));
+		setShouldPollDocStatus(false);
+	}, [documentStatusError]);
 
 	const uploadPendingFiles = async (): Promise<string[]> => {
 		if (!uploads.length) return uploadedLinks;
@@ -279,13 +332,26 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 
 		setSending(true);
 		setUploadError(null);
-		setUploads((prev) => prev.map((u) => ({ ...u, processingStatus: "idle" })));
+		setUploads((prev) =>
+			prev.map((u) => ({ ...u, processingStatus: "idle", processingError: undefined, error: undefined }))
+		);
+		setProcessingProgress(0);
+		setShouldPollDocStatus(false);
 
 		try {
 			const documents = await uploadPendingFiles();
 
+			if (!documents.length) {
+				throw new Error("Please add at least one file (PDF, DOC, DOCX).");
+			}
+
+			await processAgentDocuments({
+				agentId: id!,
+				documents,
+			}).unwrap();
+
 			const nowIso = new Date().toISOString();
-			const knowledgeText = `use the file(s) as knowledgebase : ${documents.join(", ")}`;
+			const knowledgeText = `Here are my uploaded file(s): ${documents.join(", ")}`;
 
 			const userMsg: Message = {
 				id: `${Date.now()}`,
@@ -298,11 +364,12 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 			setUploads((prev) =>
 				prev.map((u) => ({ ...u, processingStatus: "processing", processingError: undefined }))
 			);
+			setShouldPollDocStatus(true);
 			setFirstMessageSent(true);
 			setChatMode("chat");
 			setUploadedLinks(documents);
 
-			const payload = buildPayload([...messages, userMsg], documents);
+			const payload = buildPayload([...messages, userMsg]);
 			const res = await questionsFlow(payload).unwrap();
 
 			const botText = res?.data?.msg || "Files received. Ready to proceed.";
@@ -313,14 +380,18 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 				createdAt: new Date().toISOString(),
 			};
 			setMessages((prev) => [...prev, botMsg]);
-			setUploads((prev) => prev.map((u) => ({ ...u, processingStatus: "processed" })));
 
 			const shouldStop = (res?.data?.chat_end ?? res?.data?.continue_chat) === 1;
 			if (shouldStop) setChatEnd(true);
 		} catch (e: any) {
 			const msg = e?.message || "We were unable to ingest your files. Please try again.";
 			setUploadError(msg);
-			setUploads((prev) => prev.map((u) => ({ ...u, processingStatus: "failed", processingError: msg })));
+			setUploads((prev) =>
+				prev.map((u) => ({ ...u, processingStatus: "failed", processingError: msg, error: msg }))
+			);
+			setShouldPollDocStatus(false);
+			setFirstMessageSent(true); // Prevent re-uploads after a failed processing attempt
+			setChatMode("chat");
 		} finally {
 			setSending(false);
 		}
@@ -361,7 +432,7 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 			setMessages(nextMessages);
 			setInput("");
 
-			const payload = buildPayload(nextMessages, uploadedLinks);
+			const payload = buildPayload(nextMessages);
 			const res = await questionsFlow(payload).unwrap(); // POST /ai-api/questions-flow
 
 			const botText = res?.data?.msg || "…";
@@ -388,6 +459,18 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 
 	const renderUploads = () => {
 		if (!showUploadBlock) return null;
+
+		const totalDocs =
+			typeof documentStatus?.total_documents === "number"
+				? documentStatus.total_documents
+				: documentStatus?.completed;
+		const completedDocs = typeof documentStatus?.completed === "number" ? documentStatus.completed : undefined;
+		const progressText = processingProgress ? `${processingProgress}%` : "";
+		const countText =
+			typeof totalDocs === "number" && typeof completedDocs === "number"
+				? ` (${completedDocs}/${totalDocs} files)`
+				: "";
+		const processingLabel = `Processing…${progressText ? ` ${progressText}` : ""}${countText}`;
 
 		return (
 			<div className="flex flex-col w-full gap-3 sm:pl-14">
@@ -459,7 +542,7 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 							<div className="flex flex-wrap items-center gap-2 mt-3 text-xs">
 								<span className="text-gray-700 dark:text-gray-300 font-semibold">Processing:</span>
 								{file.processingStatus === "processing" && (
-									<span className="text-[var(--brand-700)]">Processing…</span>
+									<span className="text-[var(--brand-700)]">{processingLabel}</span>
 								)}
 								{file.processingStatus === "processed" && (
 									<span className="text-[var(--success-600)]">Processed successfully</span>
