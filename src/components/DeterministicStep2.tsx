@@ -107,7 +107,13 @@ export function DeterministicStep2({
 	return (
 		<Dialog
 			open={open}
-			onClose={onClose}
+			onClose={(_, reason) => {
+				if (reason === "backdropClick" || reason === "escapeKeyDown") {
+					return;
+				}
+				onClose();
+			}}
+			disableEscapeKeyDown
 			// fullWidth
 			// maxWidth="md"
 			PaperProps={{
@@ -170,12 +176,24 @@ export function DeterministicStep2({
 						))}
 					</div>
 
+					{sending && (
+						<div className="flex justify-center py-3">
+							<div className="w-6 h-6 border-4 border-gray-600 dark:border-gray-300 border-t-transparent rounded-full animate-spin"></div>
+						</div>
+					)}
+
 					{!chatEnd ? (
 						<form className="w-full relative mt-8">
 							<TextField
 								placeholder="Type your qualifier or reply…"
 								value={input}
-								onChange={(e) => setInput(e.target.value)}
+								onChange={(e) => {
+									const val = e.target.value;
+
+									// Trim leading spaces only
+									const trimmed = val.replace(/^\s+/, "");
+									setInput(trimmed);
+								}}
 								onKeyDown={(e) => {
 									if (e.key === "Enter" && !e.shiftKey) {
 										e.preventDefault();
@@ -192,8 +210,10 @@ export function DeterministicStep2({
 							/>
 							<button
 								onClick={handleSend}
-								disabled={sending}
-								className="site-btn absolute bottom-2 right-2"
+								disabled={sending || input.trim() === ""} // ⬅ Send disabled when empty
+								className={`site-btn absolute bottom-2 right-2 ${
+									input.trim() === "" ? "opacity-50 cursor-not-allowed" : ""
+								}`}
 							>
 								Send
 							</button>
@@ -206,7 +226,7 @@ export function DeterministicStep2({
 								</span>
 
 								<button className="site-btn border-btn gray v2" onClick={onNextStep}>
-									Continue to Step 3
+									Continue to Step 3 - Identity
 								</button>
 							</div>
 						</>

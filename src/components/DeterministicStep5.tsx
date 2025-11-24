@@ -125,7 +125,13 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 	return (
 		<Dialog
 			open={open}
-			onClose={onClose}
+			onClose={(_, reason) => {
+				if (reason === "backdropClick" || reason === "escapeKeyDown") {
+					return;
+				}
+				onClose();
+			}}
+			disableEscapeKeyDown
 			PaperProps={{
 				sx: {
 					width: "100%",
@@ -263,6 +269,11 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 						</>
 					)}
 				</div>
+				{sending && (
+					<div className="flex justify-center py-3">
+						<div className="w-6 h-6 border-4 border-gray-600 dark:border-gray-300 border-t-transparent rounded-full animate-spin"></div>
+					</div>
+				)}
 				{/* INPUT */}
 				{!chatEnd && (
 					<form className="w-full relative mt-8">

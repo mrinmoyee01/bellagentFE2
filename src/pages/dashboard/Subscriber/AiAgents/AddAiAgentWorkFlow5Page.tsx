@@ -211,90 +211,9 @@ const AddAiAgentWorkFlow5Page = () => {
 
 	const onNodesChange = useCallback((changes: any) => setNodes((nds) => applyNodeChanges(changes, nds)), []);
 
-	// const startIntro = useCallback(() => {
-	// 	introJs()
-	// 		.setOptions({
-	// 			showBullets: true,
-	// 			showProgress: true,
-	// 			nextLabel: "Next",
-	// 			prevLabel: "Back",
-	// 			doneLabel: "Finish",
-	// 			steps: [
-	// 				{
-	// 					element: ".select-channel-node",
-	// 					intro: `
-	//           <div style="text-align: center;">
-	//             <h2><strong>Hi there!</strong></h2>
-	//             <p style="margin: 0;">Select Channel</p>
-	//           </div>
-	//         `,
-	// 				},
-	// 				{
-	// 					element: ".webhook-listener",
-	// 					intro: `
-	//           <div style="text-align: center;">
-	//             <img src="/images/temp5-node2.png" alt="AI Example" style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;" />
-	//           </div>
-	//         `,
-	// 				},
-	// 				{
-	// 					element: ".instruct-your-ai-agent",
-	// 					intro: `
-	//           <div style="text-align: center;">
-	//             <video controls style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;">
-	//               <source src="https://samplelib.com/lib/preview/mp4/sample-5s.mp4" type="video/mp4" />
-	//               Your browser does not support the video tag.
-	//             </video>
-	//           </div>
-	//         `,
-	// 				},
-	// 				{
-	// 					element: ".deploy",
-	// 					intro: `
-	//           <div style="text-align: center;">
-	//             <h2><strong>Hi there!</strong></h2>
-	//             <p style="margin: 0;">Drop Your Meeting Link</p>
-	//           </div>
-	//         `,
-	// 				},
-	// 				{
-	// 					element: document.querySelector(".start-now-btn") as HTMLElement,
-	// 					intro: "Click here to launch the workflow after setting everything up.",
-	// 				},
-	// 			],
-	// 		})
-	// 		.start();
-	// }, []);
-
-	// const handleStart = () => {
-	// 	startIntro();
-	// };
-
 	useEffect(() => {
 		modalStatusRef.current = completedModals;
 	}, [completedModals]);
-
-	// useEffect(() => {
-	// 	if (hasRunIntro.current) return;
-
-	// 	hasRunIntro.current = true;
-
-	// 	// Inject custom styles
-	// 	const style = document.createElement("style");
-	// 	style.innerHTML = `/* Intro.js custom styles */`;
-	// 	document.head.appendChild(style);
-
-	// 	// Start intro tour after a short delay
-	// 	const timeout = setTimeout(() => {
-	// 		startIntro();
-	// 	}, 800);
-
-	// 	// Cleanup both timeout and injected style
-	// 	return () => {
-	// 		clearTimeout(timeout);
-	// 		document.head.removeChild(style);
-	// 	};
-	// }, [startIntro]);
 
 	useEffect(() => {
 		if (!allAgentNodes?.length) return;
