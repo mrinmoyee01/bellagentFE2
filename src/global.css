@@ -1584,7 +1584,7 @@ label.upload-box {
 				}
 			}
 			.message-box {
-				@apply text-gray-900 dark:text-white text-[16px] leading-[24px] border border-gray-200 dark:border-gray-500 px-4 py-3 rounded-[8px] text-left whitespace-pre-wrap wrap-break-word;
+				@apply text-gray-900 dark:text-white text-[16px] leading-[24px] border border-gray-200 dark:border-gray-500 px-4 py-3 rounded-[8px] text-left whitespace-pre-wrap wrap-break-word [&_*]:whitespace-normal;
 				&.ai {
 					@apply bg-[var(--brand-100)] dark:bg-[var(--brand-700)]/14;
 				}
@@ -1636,6 +1636,32 @@ label.upload-box {
 			&.cancel {
 				@apply text-gray-600 dark:text-gray-300 hover:text-[var(--error-600)];
 			}
+		}
+	}
+}
+
+.c-select {
+	@apply w-full h-11 pl-2.5 pr-6 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-blue-500;
+	.MuiSelect-select {
+		@apply font-medium p-0;
+		.tick,
+		.add-new {
+			@apply hidden;
+		}
+	}
+}
+.c-select-option {
+	@apply flex flex-wrap gap-2.5 relative !text-gray-900 dark:!text-white !text-[15px] !leading-[24px] font-medium !pl-4 !pr-7 !py-2 hover:!bg-gray-50 hover:[&>.add-new]:block !mt-0.25 first:!mt-0;
+	.add-new {
+		@apply hidden;
+	}
+	.tick {
+		@apply w-4 h-4 ml-auto text-indigo-500 absolute top-3 right-2 hidden;
+	}
+	&.Mui-selected {
+		@apply !bg-gray-50;
+		.tick {
+			@apply !block;
 		}
 	}
 }
