@@ -492,37 +492,49 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 						file.uploadStatus === "error"
 							? "bg-[var(--error-500)]"
 							: file.uploadStatus === "uploaded"
-								? "bg-[var(--success-500)]"
-								: "bg-[var(--brand-500)]";
+								? "bg-[var(--brand-600)]"
+								: "bg-[var(--brand-600)]";
 
 					return (
 						<div key={file.id} className="chat-list justify-end">
-							<div className="message-area">
+							<div className="message-area !max-w-[512px]">
 								{/* <div className="message-top">
 									<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">You</span>
 									<span className="time">Tuesday 10:43 am</span>
 								</div> */}
 								<div className="message-box">
-									<div className="flex flex-wrap items-center relative pl-13 pr-8 min-h-10">
-										<Avatar
+									<div className="flex flex-wrap items-center relative pr-8 min-h-10">
+										{/* <Avatar
 											sx={{ width: 40, height: 40 }}
 											className="chat-avatar !text-[13px] !font-bold !text-[var(--brand-600)] !bg-transparent left-0"
 										>
 											{file.name.split(".").pop()?.toUpperCase() || "DOC"}
-										</Avatar>
-										<div className="flex flex-col gap-0.75 w-full">
-											<span className="text-gray-900 dark:text-white text-sm leading-[16px] font-semibold truncate">
+										</Avatar> */}
+										<div className="flex flex-col gap-1 w-full">
+											<span className="text-gray-700 dark:text-white text-sm leading-[20px] font-medium !truncate">
 												{file.name}
 											</span>
-											<span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] leading-[14px] font-medium text-gray-500 dark:text-gray-300">
-												{formatFileSize(file.size)} of {formatFileSize(file.size)}
+											<span className="flex flex-wrap items-center gap-x-1.75 gap-y-0.5 text-sm leading-[16px] text-gray-600 dark:text-gray-300">
+												<span className="pr-2.5 mr-1.5 relative before:absolute before:top-1/2 before:right-0 before:-translate-y-1/2 before:h-3 before:w-0.5 before:border-r-1 before:border-r-gray-300">
+													{formatFileSize(file.size)} of {formatFileSize(file.size)}
+												</span>
 												<span
-													className={`text-xs font-semibold ${
-														file.uploadStatus === "error"
-															? "text-[var(--error-600)] dark:text-[var(--error-500)]"
-															: "text-[var(--success-600)] dark:text-[var(--success-400)]"
+													className={`inline-flex items-center font-medium ${
+														file.uploadStatus === "pending"
+															? "text-[var(--brand-600)] dark:text-[var(--brand-500)]"
+															: file.uploadStatus === "error"
+																? "text-[var(--error-600)] dark:text-[var(--error-500)]"
+																: "text-[var(--success-600)] dark:text-[var(--success-400)]"
+													}
 													}`}
 												>
+													{file.uploadStatus === "uploaded" && (
+														<img
+															src="/images/icons/check-circle.svg"
+															alt="loading"
+															className="inline-block w-4 h-4 mr-1"
+														/>
+													)}
 													{statusText}
 												</span>
 											</span>
@@ -538,13 +550,18 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 											</button>
 										)}
 									</div>
-									<div className="w-full h-1 bg-gray-300 dark:bg-gray-700 rounded-full mt-3 overflow-hidden">
-										<div
-											className={`${progressColor} h-full rounded-full transition-all duration-300`}
-											style={{ width: `${progress}%` }}
-										/>
+									<div className="w-full mt-1.5 relative pr-14 pt-1.5">
+										<div className="w-full h-2 bg-gray-300 dark:bg-gray-700 rounded-full overflow-hidden">
+											<div
+												className={`${progressColor} h-full rounded-full transition-all duration-300`}
+												style={{ width: `${progress}%` }}
+											/>
+										</div>
+										<span className="absolute top-0 right-0 w-14 text-gray-700 dark:text-gray-100 font-sm leading-[20px] font-medium text-right">
+											{`${progress}%`}
+										</span>
 									</div>
-									<div className="flex flex-wrap items-center gap-2 mt-3 text-xs">
+									{/* <div className="flex flex-wrap items-center gap-2 mt-3 text-xs">
 										<span className="text-gray-700 dark:text-gray-300 font-semibold">
 											Processing:
 										</span>
@@ -567,7 +584,7 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 										{file.processingStatus === "idle" && (
 											<span className="text-gray-500 font-semibold">Waiting to process…</span>
 										)}
-									</div>
+									</div> */}
 									{file.error && <p className="text-xs text-[var(--error-600)] mt-2">{file.error}</p>}
 								</div>
 							</div>
