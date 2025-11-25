@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { useDispatch } from "react-redux";
@@ -30,7 +30,7 @@ const LoginPage = () => {
 	const [login, { isLoading }] = useLoginMutation();
 	const [showEmailVerifyAlert, setShowEmailVerifyAlert] = React.useState(false);
 	const [resendEmail] = useResendConfirmationMutation();
-	const [successMsg, setSuccessMsg] = useState<string | null>(null);
+	const [successMsg, setSuccessMsg] = React.useState(false);
 
 	React.useEffect(() => {
 		if (location.state?.fromPaymentSuccess) {
@@ -158,7 +158,7 @@ const LoginPage = () => {
 								<span className="icon">
 									<img src="/images/icons/check-circle.svg" alt="" />
 								</span>
-								<button className="icon-btn" onClick={() => setShowEmailVerifyAlert(false)}>
+								<button className="icon-btn" onClick={() => setSuccessMsg(false)}>
 									<img src="/images/icons/cross-icon-2.svg" alt="" />
 								</button>
 								<h2>Email Verified! Welcome to Bellagent</h2>
