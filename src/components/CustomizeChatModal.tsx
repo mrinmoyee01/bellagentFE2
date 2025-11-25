@@ -85,7 +85,7 @@ const ExampleChatBubble: React.FC<{
 	themeColor?: string;
 	isDarkPreview?: boolean;
 	avatarBg?: string;
-}> = ({ from, text, time, isDarkPreview }) => {
+}> = ({ from, text, time, isDarkPreview, avatarBg }) => {
 	const isAgent = from === "agent";
 
 	// const customerBubbleBg = isDarkPreview ? "#111827" : "#ffffff";
@@ -95,10 +95,15 @@ const ExampleChatBubble: React.FC<{
 	// const textColor = isDarkPreview ? "#E6EEF8" : "text.primary";
 	// const captionColor = isDarkPreview ? "rgba(255,255,255,0.6)" : undefined;
 
+	const defaultAvatarColor = "#C7B8FF";
+
 	return (
 		<div className={`chat-list ${isAgent ? "justify-start pl-14" : "justify-end"}`}>
 			{isAgent ? (
-				<Avatar sx={{ width: 40, height: 40 }} className={`chat-avatar bg ${isAgent ? "left-0" : ""}`}>
+				<Avatar
+					sx={{ width: 40, height: 40, bgcolor: avatarBg ?? defaultAvatarColor }}
+					className={`chat-avatar bg ${isAgent ? "left-0" : ""}`}
+				>
 					LQ
 				</Avatar>
 			) : (

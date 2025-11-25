@@ -6,7 +6,8 @@ import { apiSlice, aiApiSlice } from "@/store/slices/apiSlice";
 
 export const performLogout = async (
 	dispatch: AppDispatch,
-	navigate?: (path: string, options?: { replace?: boolean }) => void
+	navigate?: (path: string, options?: { replace?: boolean; state?: { [key: string]: any } }) => void,
+	logoutState?: { [key: string]: any }
 ) => {
 	try {
 		// Sign out from Supabase (handles Google auth sessions)
@@ -37,7 +38,7 @@ export const performLogout = async (
 
 		// Redirect to login page if navigate function is provided
 		if (navigate) {
-			navigate("/auth/login", { replace: true });
+			navigate("/auth/login", { replace: true, state: logoutState || {} });
 		}
 	} catch (error) {
 		console.error("Error during logout:", error);
