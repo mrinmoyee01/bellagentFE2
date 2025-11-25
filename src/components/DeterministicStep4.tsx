@@ -187,41 +187,46 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({ open, onClose, o
 							</div>
 						</>
 					)}
+
+					{sending && (
+						<div className="flex justify-center py-3">
+							<div className="w-6 h-6 border-[3.5px] border-[var(--brand-600)] border-t-transparent rounded-full animate-spin"></div>
+						</div>
+					)}
+
+					{!chatEnd ? (
+						<form className="w-full relative mt-8">
+							<TextField
+								placeholder="Describe the output you want…"
+								value={input}
+								onChange={(e) => setInput(e.target.value)}
+								onKeyDown={(e) => {
+									if (e.key === "Enter" && !e.shiftKey) {
+										e.preventDefault();
+										handleSend();
+									}
+								}}
+								disabled={sending}
+								fullWidth
+								multiline
+								minRows={3}
+								size="small"
+								variant="outlined"
+								className="[&>.MuiInputBase-root]:!pb-13.5"
+							/>
+							<button
+								onClick={handleSend}
+								disabled={sending}
+								className="site-btn absolute bottom-2 right-2"
+							>
+								Send
+							</button>
+						</form>
+					) : (
+						<></>
+					)}
 				</div>
 
-				{sending && (
-					<div className="flex justify-center py-3">
-						<div className="w-6 h-6 border-4 border-gray-600 dark:border-gray-300 border-t-transparent rounded-full animate-spin"></div>
-					</div>
-				)}
-
-				{!chatEnd ? (
-					<form className="w-full relative mt-8">
-						<TextField
-							placeholder="Describe the output you want…"
-							value={input}
-							onChange={(e) => setInput(e.target.value)}
-							onKeyDown={(e) => {
-								if (e.key === "Enter" && !e.shiftKey) {
-									e.preventDefault();
-									handleSend();
-								}
-							}}
-							disabled={sending}
-							fullWidth
-							multiline
-							minRows={3}
-							size="small"
-							variant="outlined"
-							className="[&>.MuiInputBase-root]:!pb-13.5"
-						/>
-						<button onClick={handleSend} disabled={sending} className="site-btn absolute bottom-2 right-2">
-							Send
-						</button>
-					</form>
-				) : (
-					<></>
-				)}
 				{/* Footer actions */}
 				<div className="flex flex-wrap justify-end gap-4 mt-4">
 					<button type="button" className="site-btn border-btn gray v2">

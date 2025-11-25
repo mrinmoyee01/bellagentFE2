@@ -822,6 +822,12 @@ button:disabled {
 .MuiSwitch-root.sm-circle .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track {
 	@apply bg-[var(--brand-600)] opacity-100;
 }
+.MuiSwitch-root.sm-circle .MuiSwitch-switchBase.Mui-disabled {
+	@apply opacity-60 dark:opacity-20 cursor-not-allowed;
+}
+.MuiSwitch-root.sm-circle .MuiSwitch-switchBase.Mui-disabled + .MuiSwitch-track {
+	@apply opacity-40 dark:opacity-30 cursor-not-allowed;
+}
 
 /* CIRCLE CHECKBOX */
 .MuiFormControlLabel-root.checkbox-formlabel {
