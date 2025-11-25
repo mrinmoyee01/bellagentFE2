@@ -242,6 +242,7 @@ export default function AddAiAgentDeploymentPage1() {
 								size="small"
 								variant="outlined"
 								className="[&>.MuiInputBase-root]:!pb-13.5"
+								disabled
 							/>
 							<button
 								// color="primary"
@@ -253,6 +254,7 @@ export default function AddAiAgentDeploymentPage1() {
 								// 	height: 44,
 								// }}
 								// aria-label="send"
+								disabled
 								className="site-btn sm absolute bottom-2 right-2"
 							>
 								Send

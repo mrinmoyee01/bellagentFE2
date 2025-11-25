@@ -1581,9 +1581,9 @@ label.upload-box {
 		@apply flex w-full relative min-h-10;
 		.chat-avatar {
 			@apply !absolute top-0 !object-contain !object-center border border-gray-300 !text-[18px] font-semibold;
-			&.bg {
+			/* &.bg {
 				@apply !bg-[#7CD4FD] !text-gray-900;
-			}
+			} */
 		}
 		.message-area {
 			@apply inline-flex flex-col gap-2 w-[622px] max-w-full;
