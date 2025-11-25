@@ -1,5 +1,5 @@
-import React from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import React, { useState } from "react";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { useDispatch } from "react-redux";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -24,11 +24,19 @@ type typeLoginFormInputs = z.infer<typeof loginSchema>;
 const LoginPage = () => {
 	const dispatch = useDispatch();
 	const navigate = useNavigate();
+	const location = useLocation();
 	const [searchParams] = useSearchParams();
 
 	const [login, { isLoading }] = useLoginMutation();
 	const [showEmailVerifyAlert, setShowEmailVerifyAlert] = React.useState(false);
 	const [resendEmail] = useResendConfirmationMutation();
+	const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+	React.useEffect(() => {
+		if (location.state?.fromPaymentSuccess) {
+			setSuccessMsg(location.state.message);
+		}
+	}, [location.state]);
 
 	const {
 		register,
@@ -142,6 +150,22 @@ const LoginPage = () => {
 										Resend Confirmation Email
 									</span>
 								</div>
+							</div>
+						)}
+
+						{successMsg && (
+							<div className="c-alert warning mt-6">
+								<span className="icon">
+									<img src="/images/icons/check-circle.svg" alt="" />
+								</span>
+								<button className="icon-btn" onClick={() => setShowEmailVerifyAlert(false)}>
+									<img src="/images/icons/cross-icon-2.svg" alt="" />
+								</button>
+								<h2>Email Verified! Welcome to Bellagent</h2>
+								<p>
+									Your account is now confirmed. Login to start exploring Bellagent and build your
+									first automation in just a few clicks.
+								</p>
 							</div>
 						)}
 						<h2 className="mt-6 text-gray-900 dark:text-white text-[30px] leading-[38px] font-semibold text-center">

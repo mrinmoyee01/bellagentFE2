@@ -15,7 +15,7 @@ export default function PublicSuccess() {
 				await performLogout(dispatch);
 
 				// redirect to home/login after forced logout
-				navigate("/", { replace: true });
+				navigate("/", { replace: true, state: { fromPaymentSuccess: true } });
 			} catch (err) {
 				console.log(err);
 				// If logout fails, still redirect for safety
