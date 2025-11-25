@@ -45,7 +45,7 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const MAX_FILES = 5;
 const ACCEPTED_EXTENSIONS = ["pdf", "doc", "docx"];
 
-const initialBotText = `Next, let’s define the exact questions your agent will ask when qualifying a lead. These will follow a fixed order and only branch based on your defined rules — ensuring every conversation stays consistent, accurate, and compliant.
+const initialBotText = `Next, let’s define the exact questions your agent will ask when qualifying a lead. These will follow a fixed order and only branch based on your defined rules, ensuring every conversation stays consistent, accurate, and compliant.
 
 Before we begin, do you have any reference materials or documents that could help your agent give informed, approved responses?
 

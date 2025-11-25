@@ -24,7 +24,6 @@ type DeterministConversationModalProps = {
 	onClose: () => void;
 	onNextStep?: () => void;
 	onSaveForLater?: () => void;
-	onSaveAndComplete?: () => void;
 };
 /*  */
 
@@ -77,27 +76,38 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 		};
 	};
 
-	const handleSend = async () => {
+	const handleSend = async (event?: React.FormEvent<HTMLFormElement> | React.MouseEvent<HTMLButtonElement>) => {
+		event?.preventDefault();
+
 		const text = input.trim();
 		if (!text || sending) return;
+		if (!id) {
+			toast.error("Agent id missing in URL");
+			return;
+		}
+
 		try {
+			setInput("");
 			setSending(true);
-			const userMsg: Message = { id: crypto.randomUUID(), from: "user", text };
+			const userMsg: Message = { id: `${Date.now()}`, from: "user", text };
 			const next = [...messages, userMsg];
 			setMessages(next);
-			setInput("");
 
 			const payload = buildPayload(next);
 			const res = await finalizeFlow(payload).unwrap();
 
-			// server may return: data.message / data.response / data.reply
 			const replyText =
-				res?.data?.message ?? res?.data?.response ?? res?.data?.reply ?? res?.message ?? "Okay, noted.";
+				res?.data?.msg ??
+				res?.data?.message ??
+				res?.data?.response ??
+				res?.data?.reply ??
+				res?.message ??
+				"Okay, noted.";
 
-			const botMsg: Message = { id: crypto.randomUUID(), from: "assistant", text: String(replyText) };
+			const botMsg: Message = { id: `${Date.now()}-bot`, from: "assistant", text: String(replyText) };
 			setMessages((cur) => [...cur, botMsg]);
 
-			const shouldStop = !!(res?.data?.chat_end || res?.data?.endOfStep);
+			const shouldStop = !!(res?.data?.chat_end || res?.data?.continue_chat || res?.data?.endOfStep);
 			if (shouldStop) setChatEnd(true);
 		} catch (e: any) {
 			console.error(e);
@@ -258,6 +268,13 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 							</div>
 						))}
 					</div>
+
+					{sending && (
+						<div className="flex justify-center py-3">
+							<div className="w-6 h-6 border-[3.5px] border-[var(--brand-600)] border-t-transparent rounded-full animate-spin"></div>
+						</div>
+					)}
+
 					{chatEnd && (
 						<>
 							<div className="flex flex-col gap-6 w-full">
@@ -268,34 +285,36 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 							</div>
 						</>
 					)}
-				</div>
 
-				{sending && (
-					<div className="flex justify-center py-3">
-						<div className="w-6 h-6 border-[3.5px] border-[var(--brand-600)] border-t-transparent rounded-full animate-spin"></div>
-					</div>
-				)}
-				{/* INPUT */}
-				{!chatEnd && (
-					<form className="w-full relative mt-8">
-						<TextField
-							placeholder="Type your finalization instruction..."
-							value={input}
-							onChange={(e) => setInput(e.target.value)}
-							onKeyDown={handleKeyDown}
-							disabled={sending}
-							fullWidth
-							multiline
-							minRows={3}
-							size="small"
-							variant="outlined"
-							className="[&>.MuiInputBase-root]:!pb-13.5"
-						/>
-						<button onClick={handleSend} disabled={sending} className="site-btn absolute bottom-2 right-2">
-							Send
-						</button>
-					</form>
-				)}
+					{/* INPUT */}
+					{!chatEnd && (
+						<form className="w-full relative mt-8" onSubmit={handleSend}>
+							<TextField
+								placeholder="Type your finalization instruction..."
+								value={input}
+								onChange={(e) => setInput(e.target.value.replace(/^\s+/, ""))}
+								onKeyDown={handleKeyDown}
+								disabled={sending}
+								fullWidth
+								multiline
+								minRows={3}
+								size="small"
+								variant="outlined"
+								className="[&>.MuiInputBase-root]:!pb-13.5"
+							/>
+							<button
+								onClick={handleSend}
+								disabled={sending || input.trim() === ""}
+								className={`site-btn absolute bottom-2 right-2 ${
+									input.trim() === "" ? "opacity-50 cursor-not-allowed" : ""
+								}`}
+								type="submit"
+							>
+								Send
+							</button>
+						</form>
+					)}
+				</div>
 
 				{/* Footer actions */}
 				<div className="flex flex-wrap justify-end gap-4 mt-4">
