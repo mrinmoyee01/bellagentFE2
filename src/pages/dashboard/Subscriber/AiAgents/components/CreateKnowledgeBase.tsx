@@ -86,6 +86,7 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 
 	const handleFileSelection = (event: ChangeEvent<HTMLInputElement>) => {
 		if (!canModifyFiles) return;
+		setFileError(null);
 
 		const list = event.target.files ? Array.from(event.target.files) : [];
 		if (fileInputRef.current) fileInputRef.current.value = "";
@@ -110,11 +111,13 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 	const removeExistingFile = (index: number) => {
 		if (!canModifyFiles) return;
 		setExistingLinks((prev) => prev.filter((_, idx) => idx !== index));
+		setFileError(null);
 	};
 
 	const removeQueuedFile = (index: number) => {
 		if (!canModifyFiles) return;
 		setQueuedFiles((prev) => prev.filter((_, idx) => idx !== index));
+		setFileError(null);
 	};
 
 	const hasFiles = canModifyFiles ? existingLinks.length + queuedFiles.length > 0 : existingLinks.length > 0;
@@ -140,6 +143,7 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 		}
 
 		setUploading(true);
+		setFileError(null);
 		try {
 			const newlyUploadedLinks = [];
 
