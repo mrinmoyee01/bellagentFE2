@@ -123,16 +123,8 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 	const hasFiles = canModifyFiles ? existingLinks.length + queuedFiles.length > 0 : existingLinks.length > 0;
 	const totalFiles = canModifyFiles ? existingLinks.length + queuedFiles.length : existingLinks.length;
 
-	const formatFileName = (name: string, maxLength = 60) => {
-		if (!name) return "";
-		if (name.length <= maxLength) return name;
-
-		const lastDot = name.lastIndexOf(".");
-		const ext = lastDot > -1 ? name.slice(lastDot) : "";
-		const base = lastDot > -1 ? name.slice(0, lastDot) : name;
-		const allowance = Math.max(10, maxLength - ext.length - 3); // keep room for ellipsis + extension
-
-		return `${base.slice(0, allowance)}...${ext}`;
+	const formatFileName = (name: string) => {
+		return name;
 	};
 
 	// SUBMIT
