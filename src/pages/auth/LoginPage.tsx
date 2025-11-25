@@ -34,9 +34,12 @@ const LoginPage = () => {
 
 	React.useEffect(() => {
 		if (location.state?.fromPaymentSuccess) {
-			setSuccessMsg(location.state.message);
+			setSuccessMsg(true);
+
+			// Clear state so refresh korle abar na ashe
+			navigate(window.location.pathname, { replace: true, state: null });
 		}
-	}, [location.state]);
+	}, [location.state, navigate]);
 
 	const {
 		register,
