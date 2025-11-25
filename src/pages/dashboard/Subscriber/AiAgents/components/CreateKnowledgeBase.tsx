@@ -243,12 +243,9 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 								<span className="file-tl">
 									Selected files ({totalFiles}/{MAX_FILES}):
 								</span>
-								<div className="flex flex-col gap-2 mt-1">
+								<div className="flex flex-col gap-2 mt-1 w-full items-start">
 									{existingLinks.map((link, idx) => (
-										<div
-											key={`existing-${idx}`}
-											className="file-name flex items-center justify-between gap-3"
-										>
+										<div key={`existing-${idx}`} className="file-name !w-auto !max-w-full">
 											<span className="file-name-text">
 												<span
 													className="file-name-truncate"
@@ -274,7 +271,7 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 										queuedFiles.map((file, idx) => (
 											<div
 												key={`pending-${file.name}-${idx}`}
-												className="file-name flex items-center justify-between gap-3"
+												className="file-name !w-auto !max-w-full"
 											>
 												<span className="file-name-text">
 													<span className="file-name-truncate" title={file.name}>
