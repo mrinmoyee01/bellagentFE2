@@ -498,6 +498,10 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 					return (
 						<div key={file.id} className="chat-list justify-end">
 							<div className="message-area">
+								{/* <div className="message-top">
+									<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">You</span>
+									<span className="time">Tuesday 10:43 am</span>
+								</div> */}
 								<div className="message-box">
 									<div className="flex flex-wrap items-center relative pl-13 pr-8 min-h-10">
 										<Avatar
@@ -515,8 +519,8 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 												<span
 													className={`text-xs font-semibold ${
 														file.uploadStatus === "error"
-															? "text-[var(--error-600)]"
-															: "text-[var(--success-600)]"
+															? "text-[var(--error-600)] dark:text-[var(--error-500)]"
+															: "text-[var(--success-600)] dark:text-[var(--success-400)]"
 													}`}
 												>
 													{statusText}
@@ -530,11 +534,11 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 												className="icon-btn absolute -top-1 -right-1"
 												aria-label="Remove file"
 											>
-												<img src="/images/icons/delete-icon-3.svg" alt="" />
+												<img src="/images/icons/delete-icon-3.svg" alt="" className="default" />
 											</button>
 										)}
 									</div>
-									<div className="w-full h-1.5 bg-gray-100 dark:bg-gray-700 rounded-full mt-3 overflow-hidden">
+									<div className="w-full h-1 bg-gray-300 dark:bg-gray-700 rounded-full mt-3 overflow-hidden">
 										<div
 											className={`${progressColor} h-full rounded-full transition-all duration-300`}
 											style={{ width: `${progress}%` }}
@@ -545,19 +549,23 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 											Processing:
 										</span>
 										{file.processingStatus === "processing" && (
-											<span className="text-[var(--brand-700)]">{processingLabel}</span>
+											<span className="text-[var(--brand-700)] font-semibold">
+												{processingLabel}
+											</span>
 										)}
 										{file.processingStatus === "processed" && (
-											<span className="text-[var(--success-600)]">Processed successfully</span>
+											<span className="text-[var(--success-600)] dark:text-[var(--success-400)] font-semibold">
+												Processed successfully
+											</span>
 										)}
 										{file.processingStatus === "failed" && (
-											<span className="text-[var(--error-600)]">
+											<span className="text-[var(--error-600)] dark:text-[var(--error-500)] font-semibold">
 												Processing failed
 												{file.processingError ? `: ${file.processingError}` : ""}
 											</span>
 										)}
 										{file.processingStatus === "idle" && (
-											<span className="text-gray-500">Waiting to process…</span>
+											<span className="text-gray-500 font-semibold">Waiting to process…</span>
 										)}
 									</div>
 									{file.error && <p className="text-xs text-[var(--error-600)] mt-2">{file.error}</p>}
@@ -614,71 +622,67 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 
 				<div className="n-border-box">
 					<div className="ai-chat-container">
-						{/* Chat area */}
-						{visibleMessages.map((m, idx) => (
-							<div key={m.id} className="flex flex-col w-full gap-3">
-								<div
-									className={`chat-list ${m.from === "user" ? "justify-end" : "justify-start pl-14"}`}
-								>
-									{m.from === "assistant" && (
-										<Avatar
-											src="/images/bellagent-logo-icon2.svg"
-											sx={{ width: 40, height: 40 }}
-											className={`chat-avatar ${m.from === "assistant" ? "left-0" : ""}`}
-										>
-											{m.from === "assistant" ? "B" : "Y"}
-										</Avatar>
-									)}
-									<div className="message-area">
-										<div className="message-top">
-											<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
-												{m.from === "assistant" ? "Bellagent" : "You"}
-											</span>
-											{m.createdAt && (
-												<span className="time">{formatTimestamp(m.createdAt)}</span>
-											)}
-										</div>
-										<div className={`message-box ${m.from === "assistant" ? "ai" : ""}`}>
-											<ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
-												{typeof m.text === "string" ? m.text.replace(/\\n/g, "\n") : m.text}
-											</ReactMarkdown>
+						<div className="flex flex-col w-full gap-3">
+							{/* Chat area */}
+							{visibleMessages.map((m, idx) => (
+								<>
+									<div
+										key={m.id}
+										className={`chat-list ${m.from === "user" ? "justify-end" : "justify-start pl-14"}`}
+									>
+										{m.from === "assistant" && (
+											<Avatar
+												src="/images/bellagent-logo-icon2.svg"
+												sx={{ width: 40, height: 40 }}
+												className={`chat-avatar ${m.from === "assistant" ? "left-0" : ""}`}
+											>
+												{m.from === "assistant" ? "B" : "Y"}
+											</Avatar>
+										)}
+										<div className="message-area">
+											<div className="message-top">
+												<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
+													{m.from === "assistant" ? "Bellagent" : "You"}
+												</span>
+												{m.createdAt && (
+													<span className="time">{formatTimestamp(m.createdAt)}</span>
+												)}
+											</div>
+											<div className={`message-box ${m.from === "assistant" ? "ai" : ""}`}>
+												<ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
+													{typeof m.text === "string" ? m.text.replace(/\\n/g, "\n") : m.text}
+												</ReactMarkdown>
+											</div>
 										</div>
 									</div>
+									{idx === 0 && renderUploads()}
+								</>
+							))}
+
+							{sending && (
+								<div className="flex justify-center py-3">
+									<div className="w-6 h-6 border-[3.5px] border-[var(--brand-600)] border-t-transparent rounded-full animate-spin"></div>
 								</div>
-								{idx === 0 && renderUploads()}
-							</div>
-						))}
+							)}
 
-						{sending && (
-							<div className="flex justify-center py-3">
-								<div className="w-6 h-6 border-4 border-gray-600 dark:border-gray-300 border-t-transparent rounded-full animate-spin"></div>
-							</div>
-						)}
-
-						{/* If chat finished show success + continue, otherwise show upload/chat input area */}
-						{chatEnd ? (
-							<div className="flex flex-col gap-6 w-full mt-4">
-								<span className="step-success">
-									Questions configured successfully. Continue to the next setup step.
-								</span>
-								<button className="site-btn border-btn gray v2" onClick={onNextStep} type="button">
-									Continue to Step 4 - Output
-								</button>
-							</div>
-						) : (
-							<div className="flex flex-col w-full gap-3">
-								<div className="chat-list justify-end">
-									<div className="message-area">
-										{/* <div className="message-top">
-											<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
-												You
-											</span>
-											<span className="time">Now</span>
-										</div> */}
-										<div className="message-box">
-											<div className="flex flex-col">
-												{chatMode === "upload" ? (
-													<>
+							{/* If chat finished show success + continue, otherwise show upload/chat input area */}
+							{chatEnd ? (
+								<div className="flex flex-col gap-6 w-full mt-4">
+									<span className="step-success">
+										Questions configured successfully. Continue to the next setup step.
+									</span>
+									<button className="site-btn border-btn gray v2" onClick={onNextStep} type="button">
+										Continue to Step 4 - Output
+									</button>
+								</div>
+							) : (
+								<>
+									{chatMode === "upload" ? (
+										// <div className="flex flex-col w-full gap-3">
+										<div className="chat-list justify-end">
+											<div className="message-area">
+												<div className="message-box">
+													<div className="flex flex-col">
 														{!(sending || uploading) && (
 															<>
 																<h3 className="text-gray-900 dark:text-white text-sm leading-[20px] font-semibold">
@@ -715,7 +719,7 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 																		/>
 																		Upload files
 																	</label>
-																	<div className="flex flex-wrap gap-2 mt-2">
+																	<div className="flex flex-wrap gap-2">
 																		<button
 																			type="button"
 																			className="site-btn border-btn sm gray danger"
@@ -740,54 +744,53 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 																</div>
 															</>
 														)}
-													</>
-												) : (
-													<form
-														className="w-full relative"
-														onSubmit={(e) => {
-															e.preventDefault();
-															if (canSend) handleSend();
-														}}
-													>
-														<TextField
-															placeholder="Type your question or reply…"
-															value={input}
-															onChange={(e) => setInput(e.target.value)}
-															onKeyDown={(e) => {
-																if (e.key === "Enter" && !e.shiftKey) {
-																	e.preventDefault();
-																	if (canSend) handleSend();
-																}
-															}}
-															disabled={!canSend}
-															fullWidth
-															multiline
-															minRows={3}
-															size="small"
-															variant="outlined"
-															className="[&>.MuiInputBase-root]:!pb-13.5"
-														/>
-														{uploadError && (
-															<p className="text-red-500 text-sm mt-2 text-left">
-																{uploadError}
-															</p>
-														)}
-														<button
-															onClick={handleSend}
-															disabled={!canSend}
-															className="site-btn absolute bottom-2 right-2"
-															type="button"
-														>
-															{sending || uploading ? "Processing…" : "Send"}
-														</button>
-													</form>
-												)}
+													</div>
+												</div>
 											</div>
 										</div>
-									</div>
-								</div>
-							</div>
-						)}
+									) : (
+										// </div>
+										<form
+											className="w-full relative mt-8"
+											onSubmit={(e) => {
+												e.preventDefault();
+												if (canSend) handleSend();
+											}}
+										>
+											<TextField
+												placeholder="Type your question or reply…"
+												value={input}
+												onChange={(e) => setInput(e.target.value)}
+												onKeyDown={(e) => {
+													if (e.key === "Enter" && !e.shiftKey) {
+														e.preventDefault();
+														if (canSend) handleSend();
+													}
+												}}
+												disabled={!canSend}
+												fullWidth
+												multiline
+												minRows={3}
+												size="small"
+												variant="outlined"
+												className="[&>.MuiInputBase-root]:!pb-13.5"
+											/>
+											{uploadError && (
+												<p className="text-red-500 text-sm mt-2 text-left">{uploadError}</p>
+											)}
+											<button
+												onClick={handleSend}
+												disabled={!canSend}
+												className="site-btn absolute bottom-2 right-2"
+												type="button"
+											>
+												{sending || uploading ? "Processing…" : "Send"}
+											</button>
+										</form>
+									)}
+								</>
+							)}
+						</div>
 					</div>
 
 					{/* Footer actions */}
