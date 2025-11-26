@@ -84,6 +84,7 @@ const AddAiAgentWorkFlow1Page = () => {
 	const [formDataNode2, setFormDataNode2] = useState<any>(null);
 	const [showWelcomeModal, setShowWelcomeModal] = useState<boolean>(true);
 	const [qualifiedData, setQualifiedData] = useState<{ link: string; note: string } | null>(null);
+	const [showSuccess, setShowSuccess] = useState(false);
 
 	const [selectedChannel, setSelectedChannel] = useState<string>("");
 	const [channelError, setChannelError] = useState<string | null>(null);
@@ -717,6 +718,15 @@ const AddAiAgentWorkFlow1Page = () => {
 							onClose={() => setShowWelcomeModal(false)}
 							onPrimary={() => setShowWelcomeModal(false)}
 						/>
+					)}
+
+					{showSuccess && (
+						<div className="canvas-success">
+							Update sucessfully saved
+							<button className="icon-btn" onClick={() => setShowSuccess(false)}>
+								<img src="/images/icons/cross-icon-2.svg" alt="" />
+							</button>
+						</div>
 					)}
 				</div>
 			)}
