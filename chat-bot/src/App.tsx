@@ -156,9 +156,26 @@ export default function App() {
 	}, []);
 
 	// Auto-scroll to bottom on new message
+	// useEffect(() => {
+	// 	if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight;
+	// }, [messages]);
+
+	function scrollToBottom() {
+		if (!chatRef.current) return;
+		chatRef.current.scrollTo({
+			top: chatRef.current.scrollHeight,
+			behavior: "smooth",
+		});
+	}
+
 	useEffect(() => {
-		if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight;
-	}, [messages]);
+		// small delay to ensure DOM paint completes
+		const t = setTimeout(() => {
+			scrollToBottom();
+		}, 50);
+
+		return () => clearTimeout(t);
+	}, [messages, isBotTyping]);
 
 	// ===== Helper: build sender_app.id from the page's origin =====
 	function getSenderAppId(): string {

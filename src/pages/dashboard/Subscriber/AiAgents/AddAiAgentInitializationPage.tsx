@@ -48,10 +48,16 @@ const initSchema = z
 	.object({
 		agentName: z
 			.string()
-			.trim()
-			.min(3, "Agent name must be at least 3 characters")
-			.max(MAX_NAME_CHARS, `Agent name can not be more than ${MAX_NAME_CHARS} characters`)
-			.regex(/^[A-Za-z0-9\- ]+$/, "Only letters, numbers, spaces and dashes allowed"),
+			.transform((v) => sanitizeFreeText(v)) // trim + clean
+			.refine((v) => v.length >= 3, {
+				message: "Agent name must be at least 3 characters",
+			})
+			.refine((v) => v.length <= MAX_NAME_CHARS, {
+				message: `Agent name can not be more than ${MAX_NAME_CHARS} characters`,
+			})
+			.refine((v) => /^[A-Za-z0-9\- ]+$/.test(v), {
+				message: "Only letters, numbers, spaces and dashes allowed",
+			}),
 	})
 	.strict();
 
