@@ -69,7 +69,13 @@ const TextNode = ({ id, data, className }: any) => {
 						const btnText = isPreviewNode ? "Preview" : data.buttonLabel || "Configure";
 
 						return (
-							<button onClick={() => data.onThreeDots?.(id)} className="site-btn border-btn gray sm">
+							<button
+								onClick={(e) => {
+									e.stopPropagation(); // ← this stops node-click propagation
+									data.onThreeDots?.(id);
+								}}
+								className="site-btn border-btn gray sm"
+							>
 								{btnText}
 							</button>
 						);
