@@ -279,7 +279,7 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 
 	useEffect(() => {
 		if (isSalesforce) {
-			const sfType = isNumberFieldSelected ? "number" : "string";
+			const sfType = isNumberFieldSelected ? "number" : "text";
 			const sfFieldType = isNumberFieldSelected ? "number" : "string";
 			(setValue as any)("type", sfType, { shouldValidate: false, shouldDirty: false });
 			(setValue as any)("fieldType", sfFieldType, { shouldValidate: false, shouldDirty: false });
