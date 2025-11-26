@@ -282,12 +282,15 @@ const AddAiAgentInitializationPage = () => {
 			{/* <p className="text-center text-gray-500 mb-10">{templateData?.description}</p> */}
 
 			<form onSubmit={handleSubmit(handleOnSubmit)} className="agent-create-form">
-				<h4>Edit automation details</h4>
+				{id && <h4>Edit automation details</h4>}
 				<div className="flex flex-wrap align-start">
 					<div className="flex flex-col w-full flex-1 sm:max-w-[calc(100%-240px)]">
 						{/* Agent Name */}
 						<div className="mb-6">
-							<label className="field-label">Add a name for your agent that fits your use case</label>
+							<label className="field-label">
+								Add a name for your agent that fits your use case
+								<span className="text-red-600 ml-1">*</span>
+							</label>
 							<CustomInput
 								label={""}
 								{...register("agentName")}
