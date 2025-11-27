@@ -15,6 +15,7 @@ import DataProcessingLoaderModal from "./components/DataProcessingLoaderModal";
 import CreateKnowledgeBase from "./components/CreateKnowledgeBase";
 import InstructAgentModal, { type Threshold } from "./components/InstructAgentModal";
 import { WebhookListenerModal } from "./components/WebhookListenerModal";
+import SlackOrEmailSetup, { type SlackOrEmailPayload } from "./components/SlackOrEmailSetup";
 
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
@@ -30,7 +31,6 @@ import { envConfig } from "@/configs/env";
 import { useCheckDocumentStatusQuery } from "@/store/api/aiApisViaBackend";
 import { useGetTemplateQuery } from "@/store/api/templateApi";
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
-import SlackOrEmailSetup, { type SlackOrEmailPayload } from "./components/SlackOrEmailSetup";
 
 const ALL_MODAL_TYPES = {
 	CREATE_KNOWLWDGE_BASE: "CREATE_KNOWLWDGE_BASE",
