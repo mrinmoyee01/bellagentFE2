@@ -30,11 +30,13 @@ import { envConfig } from "@/configs/env";
 import { useCheckDocumentStatusQuery } from "@/store/api/aiApisViaBackend";
 import { useGetTemplateQuery } from "@/store/api/templateApi";
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
+import SlackOrEmailSetup from "./components/SlackOrEmailSetup";
 
 const ALL_MODAL_TYPES = {
 	CREATE_KNOWLWDGE_BASE: "CREATE_KNOWLWDGE_BASE",
 	WEBHOOK_LISTENER: "WEBHOOK_LISTENER",
 	INSTRUCT_AGENT: "INSTRUCT_AGENT",
+	SET_UP_EMAIL_SLACK: "SET_UP_EMAIL_SLACK",
 	API_TESTER: "API_TESTER",
 } as const;
 
@@ -86,6 +88,7 @@ const AddAiAgentWorkFlow5Page = () => {
 		WEBHOOK_LISTENER: false,
 		CREATE_KNOWLWDGE_BASE: false,
 		API_TESTER: false,
+		SET_UP_EMAIL_SLACK: false,
 	});
 
 	const [modal, setModal] = useState<{ type?: ModalTypes; data?: any }>({});
@@ -170,6 +173,21 @@ const AddAiAgentWorkFlow5Page = () => {
 			id: "4",
 			type: "textNode",
 			position: { x: 840, y: 200 },
+			data: {
+				label: "Set up Email/Slack",
+				subtitle: "Set up email or slack.",
+				text: "",
+				onThreeDots: () => {
+					setModal({ type: ALL_MODAL_TYPES.SET_UP_EMAIL_SLACK });
+				},
+				status: NODE_STATUS.PENDING,
+			},
+			className: "instruct-your-ai-agent",
+		},
+		{
+			id: "5",
+			type: "textNode",
+			position: { x: 1120, y: 200 },
 			className: "api-test",
 			data: {
 				label: "Preview and test",
@@ -190,9 +208,9 @@ const AddAiAgentWorkFlow5Page = () => {
 			},
 		},
 		{
-			id: "5",
+			id: "6",
 			type: "textNode",
-			position: { x: 1120, y: 200 },
+			position: { x: 1400, y: 200 },
 			className: "deploy",
 			data: {
 				label: "Launch",
@@ -680,6 +698,17 @@ const AddAiAgentWorkFlow5Page = () => {
 						setCompletedModals((prev) => ({ ...prev, INSTRUCT_AGENT: true }));
 						setModal({});
 					}}
+				/>
+			)}
+
+			{modal.type === ALL_MODAL_TYPES.SET_UP_EMAIL_SLACK && (
+				<SlackOrEmailSetup
+					open={modal.type === ALL_MODAL_TYPES.SET_UP_EMAIL_SLACK}
+					onClose={() => setModal({})}
+					agentId={id!}
+					agentName={aiAgentDetail?.name || ""}
+					initialRequest={{ method: "POST", url: `${envConfig.API_BASE_URL}hooks/inbound/${id}` }}
+					onSubmit={() => {}}
 				/>
 			)}
 
