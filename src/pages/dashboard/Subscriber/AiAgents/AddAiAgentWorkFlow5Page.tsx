@@ -15,6 +15,7 @@ import DataProcessingLoaderModal from "./components/DataProcessingLoaderModal";
 import CreateKnowledgeBase from "./components/CreateKnowledgeBase";
 import InstructAgentModal, { type Threshold } from "./components/InstructAgentModal";
 import { WebhookListenerModal } from "./components/WebhookListenerModal";
+import SlackOrEmailSetup, { type SlackOrEmailPayload } from "./components/SlackOrEmailSetup";
 
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
@@ -35,6 +36,7 @@ const ALL_MODAL_TYPES = {
 	CREATE_KNOWLWDGE_BASE: "CREATE_KNOWLWDGE_BASE",
 	WEBHOOK_LISTENER: "WEBHOOK_LISTENER",
 	INSTRUCT_AGENT: "INSTRUCT_AGENT",
+	SET_UP_EMAIL_SLACK: "SET_UP_EMAIL_SLACK",
 	API_TESTER: "API_TESTER",
 } as const;
 
@@ -62,6 +64,7 @@ const AddAiAgentWorkFlow5Page = () => {
 	const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
 	const [response1, setResponse1] = useState<any>();
 	const [response2, setResponse2] = useState<any>();
+	const [emailOrSlackConfig, setEmailOrSlackConfig] = useState<SlackOrEmailPayload | null>(null);
 	const [formDataNode1, setFormDataNode1] = useState<any>(null);
 	const [loaderOpen, setLoaderOpen] = useState(false);
 	const [showSuccess, setShowSuccess] = useState(false);
@@ -86,6 +89,7 @@ const AddAiAgentWorkFlow5Page = () => {
 		WEBHOOK_LISTENER: false,
 		CREATE_KNOWLWDGE_BASE: false,
 		API_TESTER: false,
+		SET_UP_EMAIL_SLACK: false,
 	});
 
 	const [modal, setModal] = useState<{ type?: ModalTypes; data?: any }>({});
@@ -170,14 +174,34 @@ const AddAiAgentWorkFlow5Page = () => {
 			id: "4",
 			type: "textNode",
 			position: { x: 840, y: 200 },
+			data: {
+				label: "Set up Email/Slack",
+				subtitle: "Set up email or slack.",
+				text: "",
+				onThreeDots: () => {
+					const { INSTRUCT_AGENT } = modalStatusRef.current;
+					if (INSTRUCT_AGENT) {
+						setModal({ type: ALL_MODAL_TYPES.SET_UP_EMAIL_SLACK });
+					} else {
+						toast.warning("Please complete the previous step before proceeding.");
+					}
+				},
+				status: NODE_STATUS.PENDING,
+			},
+			className: "instruct-your-ai-agent",
+		},
+		{
+			id: "5",
+			type: "textNode",
+			position: { x: 1120, y: 200 },
 			className: "api-test",
 			data: {
 				label: "Preview and test",
 				subtitle: "Try your setup before launch",
 				text: "",
 				onThreeDots: () => {
-					const { INSTRUCT_AGENT } = modalStatusRef.current;
-					if (INSTRUCT_AGENT) {
+					const { INSTRUCT_AGENT, SET_UP_EMAIL_SLACK } = modalStatusRef.current;
+					if (INSTRUCT_AGENT && SET_UP_EMAIL_SLACK) {
 						setModal({
 							type: ALL_MODAL_TYPES.API_TESTER,
 							data: { request: apiTestDefaults },
@@ -190,9 +214,9 @@ const AddAiAgentWorkFlow5Page = () => {
 			},
 		},
 		{
-			id: "5",
+			id: "6",
 			type: "textNode",
-			position: { x: 1120, y: 200 },
+			position: { x: 1400, y: 200 },
 			className: "deploy",
 			data: {
 				label: "Launch",
@@ -240,7 +264,7 @@ const AddAiAgentWorkFlow5Page = () => {
 						...node.data,
 						status: completedSteps.has(step)
 							? NODE_STATUS.COMPLETED
-							: step < 4
+							: step < 6
 								? NODE_STATUS.PENDING
 								: undefined,
 					},
@@ -255,6 +279,10 @@ const AddAiAgentWorkFlow5Page = () => {
 			switch (apiNode.nodeCatalog.key) {
 				case "template_5_create_knowledge_base":
 					if (nd.formData) setFormDataNode1(nd.formData);
+					break;
+
+				case "template_5_set_up_email_slack":
+					if (nd.formData) setEmailOrSlackConfig(nd.formData as SlackOrEmailPayload);
 					break;
 
 				case "template_5_instruct_your_ai_agent":
@@ -683,6 +711,53 @@ const AddAiAgentWorkFlow5Page = () => {
 				/>
 			)}
 
+			{modal.type === ALL_MODAL_TYPES.SET_UP_EMAIL_SLACK && (
+				<SlackOrEmailSetup
+					open={modal.type === ALL_MODAL_TYPES.SET_UP_EMAIL_SLACK}
+					onClose={() => setModal({})}
+					initialEmail={emailOrSlackConfig?.type === "email" ? emailOrSlackConfig.email : undefined}
+					initialSlack={
+						emailOrSlackConfig?.type === "slack"
+							? {
+									mode: emailOrSlackConfig.mode,
+									webhookUrl: emailOrSlackConfig.webhookUrl,
+									botToken: emailOrSlackConfig.botToken,
+									channelId: emailOrSlackConfig.channelId,
+								}
+							: undefined
+					}
+					onSubmit={async (formData) => {
+						const nodePayload = {
+							templateId,
+							agentId: id!,
+							nodeOrder: 4,
+							isActive: true,
+							nodeCatalogKey: "template_5_set_up_email_slack",
+							config: {
+								formData,
+								nodeData: {
+									completedModal: [ALL_MODAL_TYPES.SET_UP_EMAIL_SLACK],
+									completedNodeId: 4,
+									formData,
+								},
+							},
+						};
+						const existing = allAgentNodes?.find(
+							(n) => n.nodeCatalog?.key === "template_5_set_up_email_slack"
+						);
+						if (existing) {
+							await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+						} else {
+							await createAgentNode(nodePayload).unwrap();
+						}
+						setEmailOrSlackConfig(formData);
+						await getAllNodes().unwrap();
+						setCompletedModals((prev) => ({ ...prev, SET_UP_EMAIL_SLACK: true }));
+						setModal({});
+					}}
+				/>
+			)}
+
 			{modal.type === ALL_MODAL_TYPES.API_TESTER && (
 				<ApiTesterModal
 					open={modal.type === ALL_MODAL_TYPES.API_TESTER}
@@ -694,13 +769,13 @@ const AddAiAgentWorkFlow5Page = () => {
 						const nodePayload = {
 							templateId,
 							agentId: id!,
-							nodeOrder: 4,
+							nodeOrder: 5,
 							isActive: true,
 							nodeCatalogKey: "template_5_api_tester",
 							config: {
 								nodeData: {
 									completedModal: [ALL_MODAL_TYPES.API_TESTER],
-									completedNodeId: 4,
+									completedNodeId: 5,
 								},
 							},
 						};
@@ -717,7 +792,7 @@ const AddAiAgentWorkFlow5Page = () => {
 						setModal({});
 						setNodes((nds) =>
 							nds.map((n) =>
-								n.id === "4" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
+								n.id === "5" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
 							)
 						);
 					}}
