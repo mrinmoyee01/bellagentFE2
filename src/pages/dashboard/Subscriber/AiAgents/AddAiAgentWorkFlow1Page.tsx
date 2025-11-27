@@ -309,10 +309,10 @@ const AddAiAgentWorkFlow1Page = () => {
 				break;
 
 			case "2":
-				/* if (!status.instructAgentForAgenticConversation) {
+				if (!status.instructAgentForAgenticConversation) {
 					toast.warning("Please complete the previous step before proceeding.");
 					return;
-				} */
+				}
 				setDialogStates((d) => ({ ...d, crm: true }));
 				break;
 
@@ -578,7 +578,7 @@ const AddAiAgentWorkFlow1Page = () => {
 									selectedCRM: "no-crm",
 									nodeData: {
 										selectedCRM: "no-crm",
-										completedModal: ["mapCrmData"],
+										completedModal: ["crm"],
 										completedNodeId: 2,
 										active: undefined as any,
 									},
