@@ -200,6 +200,7 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 	const [errorMsg, setErrorMsg] = useState<string>("");
 	const [fieldsInCrm, setFieldsInCrm] = useState<{ key: string; title: string; type: string }[]>([]);
 	const [isLoading, setIsLoading] = useState<boolean>(true);
+	const [saveLoading, setSaveLoading] = useState(false);
 
 	// State for new-option form
 	const [addLoading, setAddLoading] = useState<boolean>(false);
@@ -499,12 +500,17 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 		setMapping((prev) => ({ ...prev, [fieldKey]: value }));
 	};
 
-	const handleSubmitClick = () => {
+	const handleSubmitClick = async () => {
 		if (!Object.values(mapping).some((v) => v)) {
 			return setErrorMsg("Minimum 1 field mapping is required");
 		}
-		const filtered = Object.fromEntries(Object.entries(mapping).filter(([, v]) => v));
-		onSubmit(filtered);
+		try {
+			setSaveLoading(true); // start loader
+			const filtered = Object.fromEntries(Object.entries(mapping).filter(([, v]) => v));
+			await onSubmit(filtered); // wait if onSubmit is async
+		} finally {
+			setSaveLoading(false); // stop loader
+		}
 	};
 
 	return (
@@ -959,7 +965,7 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 								type="button"
 								className="site-btn border-btn gray v2"
 								onClick={onClose}
-								disabled={isLoading || fields.length === 0}
+								disabled={isLoading || fields.length === 0 || saveLoading}
 							>
 								Finish Later
 							</button>
@@ -967,9 +973,9 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 								type="button"
 								className="site-btn"
 								onClick={handleSubmitClick}
-								disabled={isLoading || fields.length === 0}
+								disabled={isLoading || fields.length === 0 || saveLoading}
 							>
-								Save
+								{saveLoading ? "Saving..." : "Save"}
 							</button>
 						</div>
 					</>

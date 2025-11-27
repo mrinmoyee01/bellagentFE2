@@ -139,6 +139,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 	const [errorMsg, setErrorMsg] = useState<string>("");
 	const [fieldsInCrm, setFieldsInCrm] = useState<{ key: string; title: string; type: string }[]>([]);
 	const [isLoading, setIsLoading] = useState<boolean>(true);
+	const [saveLoading, setSaveLoading] = useState(false);
 
 	// State for new-option form
 	const [addLoading, setAddLoading] = useState<boolean>(false);
@@ -356,12 +357,18 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 		setMapping((prev) => ({ ...prev, [fieldKey]: value }));
 	};
 
-	const handleSubmitClick = () => {
+	const handleSubmitClick = async () => {
 		if (!Object.values(mapping).some((v) => v)) {
 			return setErrorMsg("Minimum 1 field mapping is required");
 		}
-		const filtered = Object.fromEntries(Object.entries(mapping).filter(([, v]) => v));
-		onSubmit(filtered);
+
+		try {
+			setSaveLoading(true); // start loader
+			const filtered = Object.fromEntries(Object.entries(mapping).filter(([, v]) => v));
+			await onSubmit(filtered);
+		} finally {
+			setSaveLoading(false); // stop loader
+		}
 	};
 
 	return (
@@ -724,9 +731,9 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 								type="button"
 								className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none w-full max-w-73"
 								onClick={handleSubmitClick}
-								disabled={isLoading || fields.length === 0}
+								disabled={isLoading || fields.length === 0 || saveLoading}
 							>
-								Submit
+								{saveLoading ? "Saving..." : "Submit"}
 							</button>
 						</div>
 					</>

@@ -473,6 +473,7 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 				? ` (${completedDocs}/${totalDocs} files)`
 				: "";
 		const processingLabel = `Processing…${progressText ? ` ${progressText}` : ""}${countText}`;
+		console.log(processingLabel);
 
 		return (
 			<>

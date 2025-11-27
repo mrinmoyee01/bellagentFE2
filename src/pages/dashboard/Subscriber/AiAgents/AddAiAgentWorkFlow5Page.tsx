@@ -107,6 +107,7 @@ const AddAiAgentWorkFlow5Page = () => {
 	const isAddWorkflow = Boolean(matchPath({ path: addWorkflow5Path, end: true }, location.pathname));
 	const isEditWorkflow = Boolean(matchPath({ path: editWorkflow5Path, end: true }, location.pathname));
 	const canModifyKnowledgeBaseFiles = isAddWorkflow || isEditWorkflow;
+	const [wasUploading, setWasUploading] = useState(false);
 
 	const [nodes, setNodes] = useState<Node[]>([
 		{
@@ -272,15 +273,14 @@ const AddAiAgentWorkFlow5Page = () => {
 			setLoaderOpen(false);
 		}
 	}, [docStatus]);
-
 	useEffect(() => {
-		const flag = sessionStorage.getItem("resetSuccessMessage");
-
-		if (flag === "true") {
-			setShowSuccess(false); // success message hide
-			sessionStorage.removeItem("resetSuccessMessage"); // clear flag
+		if (wasUploading && !loaderOpen) {
+			if (!showSuccess) {
+				setShowSuccess(true);
+				setWasUploading(false);
+			}
 		}
-	}, []);
+	}, [loaderOpen]);
 
 	const getInitials = (name?: string): string => {
 		if (!name || typeof name !== "string") return "M";
@@ -586,8 +586,12 @@ const AddAiAgentWorkFlow5Page = () => {
 							setResponse1(resp);
 						}
 						await getAllNodes().unwrap();
+						// if (!showSuccess) {
+						// 	setShowSuccess(true);
+						// }
 						setModal({});
 						setLoaderOpen(true);
+						setWasUploading(true);
 						setCompletedModals((prev) => ({ ...prev, CREATE_KNOWLWDGE_BASE: true }));
 					}}
 				/>
@@ -627,6 +631,9 @@ const AddAiAgentWorkFlow5Page = () => {
 						setResponse2(resp);
 					}
 					await getAllNodes().unwrap();
+					if (!showSuccess) {
+						setShowSuccess(true);
+					}
 				}}
 			/>
 
@@ -667,7 +674,9 @@ const AddAiAgentWorkFlow5Page = () => {
 							await createAgentNode(nodePayload).unwrap();
 						}
 						await getAllNodes().unwrap();
-
+						if (!showSuccess) {
+							setShowSuccess(true);
+						}
 						setCompletedModals((prev) => ({ ...prev, INSTRUCT_AGENT: true }));
 						setModal({});
 					}}
@@ -702,6 +711,9 @@ const AddAiAgentWorkFlow5Page = () => {
 							await createAgentNode(nodePayload).unwrap();
 						}
 						await getAllNodes().unwrap();
+						if (!showSuccess) {
+							setShowSuccess(true);
+						}
 						setModal({});
 						setNodes((nds) =>
 							nds.map((n) =>

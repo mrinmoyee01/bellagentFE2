@@ -190,7 +190,6 @@ const AddAiAgentDeploymentPage3 = () => {
 								} else {
 									// Back button case → just go back
 									// navigate(-1);
-									sessionStorage.setItem("resetSuccessMessage", "true");
 									navigate(-1);
 								}
 							}}
