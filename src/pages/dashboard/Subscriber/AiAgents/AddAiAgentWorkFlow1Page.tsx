@@ -231,12 +231,10 @@ const AddAiAgentWorkFlow1Page = () => {
 		});
 
 		const completedSteps = new Set<number>(allAgentNodes.map((n) => n.config?.nodeData?.completedNodeId));
-		console.log(completedSteps, "completedSteps");
 
 		setNodes((nodes) =>
 			nodes.map((node) => {
 				const step = Number(node.id);
-				console.log(completedSteps.has(step), "completedSteps.has(step)", step, node.id);
 				return {
 					...node,
 					data: {
@@ -283,8 +281,6 @@ const AddAiAgentWorkFlow1Page = () => {
 			}
 		});
 	}, [allAgentNodes]);
-
-	console.log(nodes, "nodesssssssssssss");
 
 	// ---------- Helpers ----------
 	const handleDialogSubmit = (key: keyof typeof nodeStatus) => {
