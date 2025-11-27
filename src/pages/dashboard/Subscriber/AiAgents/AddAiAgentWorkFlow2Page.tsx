@@ -166,8 +166,8 @@ const AddAiAgentWorkFlow1Page = () => {
 			id: "3",
 			type: "text",
 			data: {
-				label: "Customize Chat",
-				subLabel: "Personalize to visual look of your agent.",
+				label: "Customize Email",
+				subLabel: "Personalize to visual look.",
 				status: NODE_STATUS.PENDING,
 			},
 		},
