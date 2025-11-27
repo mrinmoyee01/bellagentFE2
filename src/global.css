@@ -822,6 +822,12 @@ button:disabled {
 .MuiSwitch-root.sm-circle .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track {
 	@apply bg-[var(--brand-600)] opacity-100;
 }
+.MuiSwitch-root.sm-circle .MuiSwitch-switchBase.Mui-disabled {
+	@apply opacity-60 dark:opacity-20 cursor-not-allowed;
+}
+.MuiSwitch-root.sm-circle .MuiSwitch-switchBase.Mui-disabled + .MuiSwitch-track {
+	@apply opacity-40 dark:opacity-30 cursor-not-allowed;
+}
 
 /* CIRCLE CHECKBOX */
 .MuiFormControlLabel-root.checkbox-formlabel {
@@ -910,7 +916,7 @@ button:disabled {
 	@apply !min-h-8 lg:!min-h-11;
 }
 .MuiTabs-root .MuiTabs-list {
-	@apply gap-4;
+	@apply gap-3 md:gap-4;
 }
 .MuiTabs-root .MuiTabs-list .MuiButtonBase-root {
 	@apply text-[var(--brand-600)] bg-[var(--brand-200)] rounded-[8px] px-3 lg:px-4 py-2 lg:py-3 min-h-8 lg:min-h-11 capitalize;
@@ -1240,6 +1246,9 @@ button {
 .site-btn.sm {
 	@apply min-h-[34px] text-[12px] leading-[16px];
 }
+.site-btn.xs {
+	@apply min-h-[30px] text-[12px] leading-[16px] px-3 py-1.5;
+}
 .site-btn.danger {
 	@apply bg-[var(--error-600)] hover:bg-[var(--error-700)] text-white;
 }
@@ -1253,6 +1262,7 @@ button {
 		@apply bg-white hover:bg-[var(--brand-500)] dark:bg-[var(--gray-800)] shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05),inset_0px_-2px_0px_0px_rgba(10,13,18,0.05),inset_0px_0px_0px_1px_rgba(10,13,18,0.18)];
 	}
 }
+.site-btn.border-btn.danger,
 .site-btn.border-btn.gray.danger {
 	@apply hover:bg-[var(--error-600)] hover:border-[var(--error-600)];
 }
@@ -1270,9 +1280,18 @@ button {
 	@apply text-gray-500 hover:text-gray-700 dark:text-gray-300 hover:dark:text-gray-200;
 }
 .icon-btn {
-	@apply inline-flex justify-center items-center w-8 h-8 rounded-full transition-all duration-400 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:[&>img]:brightness-0;
+	@apply inline-flex justify-center items-center w-8 h-8 min-w-8 rounded-full transition-all duration-400 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:[&>img:not(.default)]:brightness-0;
 	img {
-		@apply h-4.5 w-auto  dark:brightness-[50%] dark:invert transition-all duration-400;
+		@apply h-4.5 w-auto transition-all duration-400;
+		&:not(.default) {
+			@apply dark:brightness-[50%] dark:invert;
+		}
+	}
+	&.md {
+		@apply w-9.5 h-9.5 min-w-9.5;
+		img {
+			@apply h-6;
+		}
 	}
 }
 /* BUTTON STYLE END */
@@ -1368,14 +1387,14 @@ button {
 	@apply flex flex-wrap items-center gap-2 text-gray-900 dark:text-white text-[23px] leading-[31px] font-semibold mt-0 mb-4;
 }
 .canvas-modal {
-	@apply flex flex-wrap w-full h-full overflow-auto bg-black/25 dark:bg-[var(--brand-900)]/15 absolute top-0 left-0 z-[11] p-6;
+	@apply flex flex-wrap w-full h-full overflow-auto bg-black/25 dark:bg-[var(--brand-900)]/15 absolute top-0 left-0 z-[11] p-4 sm:p-5 md:p-6;
 }
 .canvas-modal-box {
 	@apply flex flex-wrap w-250 max-w-full rounded-[10px] bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-700 m-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-9 lg:py-12 text-gray-900 dark:text-white;
 
 	.welcome-modal-right {
 		@apply flex flex-col bg-[#F5F5F5] dark:bg-gray-900/50 rounded-[16px] relative p-5 
-		before:absolute before:top-0 before:left-0 before:w-full before:h-full before:bg-[url('/images/dash-bg.png')] before:bg-repeat before:rounded-[16px] dark:before:opacity-5;
+		before:absolute before:top-0 before:left-0 before:z-0 before:w-full before:h-full before:bg-[url('/images/dash-bg.png')] before:bg-repeat before:rounded-[16px] dark:before:opacity-5;
 	}
 	.tl-guide {
 		@apply inline-flex items-center gap-2.5 text-[var(--brand-600)] text-sm leading-[16px] font-semibold;
@@ -1494,12 +1513,21 @@ label.upload-box {
 		@apply text-gray-900 dark:text-gray-100 text-[16px] leading-[20px];
 	}
 	.file-name {
-		@apply inline-block relative truncate max-w-[calc(100%-24px)] text-gray-900 dark:text-gray-100 text-[16px] leading-[24px] font-semibold mt-1.5 pr-8;
+		@apply inline-flex relative items-center w-full max-w-[calc(100%-24px)] text-gray-900 dark:text-gray-100 text-[16px] leading-[24px] font-semibold mt-1.5 pr-8;
 		.del {
 			@apply inline-flex items-center justify-center p-0 w-6 h-6 absolute top-0 right-0 cursor-pointer;
 			img {
 				@apply w-6 h-auto brightness-0 dark:invert transition-all duration-300 hover:brightness-100 dark:hover:invert-0;
 			}
+		}
+		.file-name-text {
+			@apply flex items-center gap-2 min-w-0;
+		}
+		.file-name-truncate {
+			@apply truncate max-w-full;
+		}
+		.file-size {
+			@apply text-xs text-gray-500 whitespace-nowrap;
 		}
 	}
 }
@@ -1559,9 +1587,9 @@ label.upload-box {
 		@apply flex w-full relative min-h-10;
 		.chat-avatar {
 			@apply !absolute top-0 !object-contain !object-center border border-gray-300 !text-[18px] font-semibold;
-			&.bg {
+			/* &.bg {
 				@apply !bg-[#7CD4FD] !text-gray-900;
-			}
+			} */
 		}
 		.message-area {
 			@apply inline-flex flex-col gap-2 w-[622px] max-w-full;
@@ -1575,9 +1603,19 @@ label.upload-box {
 				}
 			}
 			.message-box {
-				@apply text-gray-900 dark:text-white text-[16px] leading-[24px] border border-gray-200 dark:border-gray-500 px-4 py-3 rounded-[8px] text-left whitespace-pre-wrap wrap-break-word;
+				@apply text-gray-900 dark:text-white text-[16px] leading-[24px] border border-gray-200 dark:border-gray-500 px-4 py-3 rounded-[8px] text-left whitespace-pre-wrap wrap-break-word [&_*]:whitespace-normal;
 				&.ai {
 					@apply bg-[var(--brand-100)] dark:bg-[var(--brand-700)]/14;
+				}
+			}
+		}
+	}
+	&.sm-view {
+		.chat-list {
+			.message-area {
+				@apply sm:w-[300px];
+				.message-box {
+					@apply text-[15px] leading-[22px];
 				}
 			}
 		}
@@ -1617,6 +1655,32 @@ label.upload-box {
 			&.cancel {
 				@apply text-gray-600 dark:text-gray-300 hover:text-[var(--error-600)];
 			}
+		}
+	}
+}
+
+.c-select {
+	@apply w-full h-11 pl-2.5 pr-6 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-blue-500;
+	.MuiSelect-select {
+		@apply font-medium p-0;
+		.tick,
+		.add-new {
+			@apply hidden;
+		}
+	}
+}
+.c-select-option {
+	@apply flex flex-wrap gap-2.5 relative !text-gray-900 dark:!text-white !text-[15px] !leading-[24px] font-medium !pl-4 !pr-7 !py-2 hover:!bg-gray-50 hover:[&>.add-new]:block !mt-0.25 first:!mt-0;
+	.add-new {
+		@apply hidden;
+	}
+	.tick {
+		@apply w-4 h-4 ml-auto text-indigo-500 absolute top-3 right-2 hidden;
+	}
+	&.Mui-selected {
+		@apply !bg-gray-50;
+		.tick {
+			@apply !block;
 		}
 	}
 }

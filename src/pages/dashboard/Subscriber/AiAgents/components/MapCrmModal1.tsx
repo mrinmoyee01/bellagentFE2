@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Dialog, DialogTitle, DialogContent } from "@mui/material";
+import { Dialog, DialogTitle, DialogContent, MenuItem, Select } from "@mui/material";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -55,8 +55,9 @@ const salesforceSchema = z.object({
 	length: z
 		.number({ invalid_type_error: "Length must be a number" })
 		.int("Length must be an integer")
-		.min(10, "Min length is 10")
-		.max(255, "Max length is 255"),
+		.min(5, "Min length is 5")
+		.max(255, "Max length is 255")
+		.optional(),
 });
 
 // Zod schema for Pipedrive custom field creation (same shape as HubSpot UI)
@@ -199,6 +200,7 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 	const [errorMsg, setErrorMsg] = useState<string>("");
 	const [fieldsInCrm, setFieldsInCrm] = useState<{ key: string; title: string; type: string }[]>([]);
 	const [isLoading, setIsLoading] = useState<boolean>(true);
+	const [saveLoading, setSaveLoading] = useState(false);
 
 	// State for new-option form
 	const [addLoading, setAddLoading] = useState<boolean>(false);
@@ -210,13 +212,15 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 	const availableFieldTypes = useMemo<FieldTypeChoice[]>(() => {
 		if (isZoho) return ["text", "integer", "decimal"];
 		if (isPipedrive) return ["text", "decimal"];
+		if (isSalesforce) return ["text", "integer"];
 		return ["text"];
-	}, [isZoho, isPipedrive]);
+	}, [isZoho, isPipedrive, isSalesforce]);
 	const canSelectFieldType = availableFieldTypes.length > 1;
 	const isNumberFieldSelected = fieldSelection !== "text";
 	const isIntegerFieldSelected = fieldSelection === "integer";
 	const isDecimalFieldSelected = fieldSelection === "decimal";
 	const isZohoNumberField = isZoho && isNumberFieldSelected;
+	const isSalesforceNumberField = isSalesforce && isNumberFieldSelected;
 
 	// choose the appropriate schema based on CRM
 	const schema = isHubspot
@@ -275,11 +279,15 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 
 	useEffect(() => {
 		if (isSalesforce) {
-			// force-set with any to bypass intersection literal type errors
-			(setValue as any)("type", "text", { shouldValidate: false, shouldDirty: false });
-			(setValue as any)("fieldType", "string", { shouldValidate: false, shouldDirty: false });
+			const sfType = isNumberFieldSelected ? "number" : "text";
+			const sfFieldType = isNumberFieldSelected ? "number" : "string";
+			(setValue as any)("type", sfType, { shouldValidate: false, shouldDirty: false });
+			(setValue as any)("fieldType", sfFieldType, { shouldValidate: false, shouldDirty: false });
+			if (isNumberFieldSelected) {
+				(setValue as any)("length", undefined, { shouldValidate: false, shouldDirty: false });
+			}
 		}
-	}, [isSalesforce, setValue]);
+	}, [isSalesforce, isNumberFieldSelected, setValue]);
 
 	useEffect(() => {
 		if (isPipedrive) {
@@ -429,13 +437,17 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 			} else if (isSalesforce) {
 				const objectType = selectionType === "Business Profile" ? "Account" : "Contact";
 				url = `https://api.integration.app/connections/${selectedCRM}/actions/create-custom-fields-fieldpermissions/run`;
+				const isNumberField = isNumberFieldSelected;
 				body = {
 					name: formData.name,
 					label: formData.label,
+					groupName: "Custom Fields",
 					type: objectType,
-					fieldType: "Text", // Salesforce always expects capitalized string
 					description: formData.description || "",
-					length: String(formData.length), // Salesforce expects length as string
+					fieldType: isNumberField ? "Number" : "Text",
+					length: isNumberField ? undefined : String(formData.length || 50),
+					precision: isNumberField ? 18 : undefined,
+					scale: isNumberField ? 0 : undefined,
 				};
 			} else {
 				throw new Error("Unsupported CRM");
@@ -488,22 +500,37 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 		setMapping((prev) => ({ ...prev, [fieldKey]: value }));
 	};
 
-	const handleSubmitClick = () => {
+	const handleSubmitClick = async () => {
 		if (!Object.values(mapping).some((v) => v)) {
 			return setErrorMsg("Minimum 1 field mapping is required");
 		}
-		const filtered = Object.fromEntries(Object.entries(mapping).filter(([, v]) => v));
-		onSubmit(filtered);
+		try {
+			setSaveLoading(true); // start loader
+			const filtered = Object.fromEntries(Object.entries(mapping).filter(([, v]) => v));
+			await onSubmit(filtered); // wait if onSubmit is async
+		} finally {
+			setSaveLoading(false); // stop loader
+		}
 	};
 
 	return (
 		<Dialog
 			open={open}
 			onClose={onClose}
-			PaperProps={{ sx: { width: "100%", maxWidth: "784px", borderRadius: "10px" } }}
+			PaperProps={{
+				sx: {
+					width: "100%",
+					maxWidth: "1000px",
+					borderRadius: "10px",
+				},
+			}}
 		>
-			<DialogTitle>Automate CRM</DialogTitle>
+			<DialogTitle>Sync to Your Database</DialogTitle>
 			<DialogContent>
+				<span>
+					Decide where each lead detail should go. Match the qualifier’s data such as name, score, email,
+					phone, and summary to your database fields.
+				</span>
 				{isLoading ? (
 					<div className="min-h-[400px] flex items-center justify-center">
 						<SectionLazyLoader />
@@ -512,21 +539,39 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 					<>
 						{(isHubspot || isZoho || isSalesforce || isPipedrive) && (
 							<>
-								<div className="flex justify-end mb-4">
+								{/* <div className="flex justify-end mb-4">
 									<button
 										type="button"
-										className="bg-brand-600 text-white py-2 px-4 rounded hover:bg-brand-500"
+										className="site-btn sm"
 										onClick={() => setShowAddFieldForm((prev) => !prev)}
 									>
 										{showAddFieldForm ? "Back" : "Add field option(s)"}
 									</button>
-								</div>
+								</div> */}
 
 								{showAddFieldForm && (
 									<div className="mb-6 p-4 border border-gray-300 dark:border-[#BABABA] rounded-md">
 										<h3 className="text-lg font-semibold mb-4">Add Option</h3>
 										<form onSubmit={handleSubmit(handleAddOption)} className="space-y-4">
 											{(isHubspot || isPipedrive) && (
+												<>
+													<input
+														type="hidden"
+														readOnly
+														aria-hidden="true"
+														{...register("type")}
+														value={typeValue || ""}
+													/>
+													<input
+														type="hidden"
+														readOnly
+														aria-hidden="true"
+														{...register("fieldType")}
+														value={fieldTypeValue || ""}
+													/>
+												</>
+											)}
+											{isSalesforce && (
 												<>
 													<input
 														type="hidden"
@@ -582,6 +627,12 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 																? "company"
 																: "contact"}{" "}
 															records.
+														</p>
+													)}
+													{isSalesforce && (
+														<p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+															Salesforce numeric fields use precision 18 and scale 0 for
+															compatibility with mappings.
 														</p>
 													)}
 												</div>
@@ -674,7 +725,10 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 													</div>
 													<div>
 														<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
-															Length <span className="text-red-500">*</span>
+															Length (text fields){" "}
+															{!isSalesforceNumberField && (
+																<span className="text-red-500">*</span>
+															)}
 														</label>
 														<input
 															type="number"
@@ -742,7 +796,12 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 														<input
 															type="number"
 															{...register("length", { valueAsNumber: true })}
-															className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+															disabled={isSalesforceNumberField}
+															className={`w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+																isSalesforceNumberField
+																	? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed"
+																	: ""
+															}`}
 															placeholder="e.g. 100"
 														/>
 														{errors.length && (
@@ -750,40 +809,9 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 																{errors.length.message}
 															</p>
 														)}
-													</div>
-													<div>
-														<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
-															Type <span className="text-red-500">*</span>
-														</label>
-														<select
-															{...register("type")}
-															className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-														>
-															<option value="text">Text</option>
-															{/* <option value="number">Number</option>
-                                                            <option value="boolean">Boolean</option> */}
-														</select>
-														{errors.type && (
-															<p className="text-red-500 text-sm">
-																{errors.type.message}
-															</p>
-														)}
-													</div>
-													<div>
-														<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
-															Field Type <span className="text-red-500">*</span>
-														</label>
-														<select
-															{...register("fieldType")}
-															className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-														>
-															<option value="string">String</option>
-															{/* <option value="number">Number</option>
-                                                            <option value="boolean">Boolean</option> */}
-														</select>
-														{errors.fieldType && (
-															<p className="text-red-500 text-sm">
-																{errors.fieldType.message}
+														{isSalesforceNumberField && (
+															<p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+																Numeric Salesforce fields use precision 18 and scale 0.
 															</p>
 														)}
 													</div>
@@ -823,7 +851,24 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 						)}
 
 						{!showAddFieldForm && (
-							<div className="block mb-6">
+							<div className="block mb-6 mt-1 sm:mt-6">
+								<div className="hidden sm:flex flex-col sm:flex-row gap-1.5 sm:gap-4 items-start pb-3">
+									<div className="inline-flex flex-wrap w-full sm:w-1/3]">
+										<span className="text-[16px] md:text-[18px] lg:text-[20px] leading-[22px] md:leading-[24px] lg:leading-[26px] text-gray-900 dark:text-white font-semibold">
+											Incoming data
+										</span>
+									</div>
+									<div className="inline-flex flex-wrap w-full sm:w-1/3]">
+										<span className="text-[16px] md:text-[18px] lg:text-[20px] leading-[22px] md:leading-[24px] lg:leading-[26px] text-gray-900 dark:text-white font-semibold">
+											Sample data
+										</span>
+									</div>
+									<div className="inline-flex flex-wrap w-full sm:w-1/3]">
+										<span className="text-[16px] md:text-[18px] lg:text-[20px] leading-[22px] md:leading-[24px] lg:leading-[26px] text-gray-900 dark:text-white font-semibold">
+											Select where to store
+										</span>
+									</div>
+								</div>
 								{fields.length > 0 ? (
 									fields.map(({ key, label, value, ansType }) => {
 										const selectedValues = Object.values(mapping).filter((v) => v);
@@ -835,31 +880,69 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 										return (
 											<div
 												key={key}
-												className="flex flex-col sm:flex-row gap-3 items-start py-3.5 border-b border-gray-200 dark:border-gray-700"
+												className="flex flex-col sm:flex-row gap-1.5 sm:gap-4 items-start py-2"
 											>
-												<div className="inline-flex flex-wrap w-full sm:w-[60%]">
-													<span className="inline-flex flex-col text-gray-700 dark:text-white text-sm font-semibold pt-3">
+												<div className="inline-flex flex-wrap w-full sm:w-1/3">
+													<span className="inline-flex flex-col text-gray-700 dark:text-white text-sm font-medium pt-3">
 														{label}
-														{value && (
-															<span className="text-gray-500 dark:text-gray-300 font-normal break-all">
-																{` (Eg: ${value})`}
-															</span>
-														)}
 													</span>
 												</div>
-												<div className="inline-flex w-full sm:w-[40%]">
-													<select
+												<div className="inline-flex w-full sm:w-1/3">
+													{value && (
+														<span className="text-gray-500 dark:text-gray-300 text-sm leading-2xl font-normal break-all">
+															{` (Eg: ${value})`}
+														</span>
+													)}
+												</div>
+												<div className="inline-flex w-full sm:w-1/3">
+													<Select
 														onChange={(e) => handleSelect(key, e.target.value)}
-														value={mapping[key] || ""}
-														className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+														value={mapping[key] || "default"}
+														className="c-select"
+														MenuProps={{
+															PaperProps: {
+																style: {
+																	maxHeight: 200,
+																},
+															},
+														}}
 													>
-														<option value="">Select Field</option>
+														<MenuItem value="default" className="c-select-option">
+															Select Field
+														</MenuItem>
 														{fieldOptions.map((opt) => (
-															<option key={opt.value} value={opt.value}>
+															<MenuItem
+																key={opt.value}
+																value={opt.value}
+																className="c-select-option"
+															>
 																{opt.label}
-															</option>
+																<span
+																	className="text-[var(--brand-600)] text-[15px] font-normal add-new hover:underline"
+																	onClick={(e) => {
+																		e.stopPropagation();
+																		setShowAddFieldForm((prev) => !prev);
+																	}}
+																>
+																	Add New
+																</span>
+																<svg
+																	xmlns="http://www.w3.org/2000/svg"
+																	fill="none"
+																	viewBox="0 0 24 24"
+																	strokeWidth={2.5}
+																	stroke="currentColor"
+																	className="tick"
+																>
+																	<path
+																		strokeLinecap="round"
+																		strokeLinejoin="round"
+																		d="M5 13l4 4L19 7"
+																	/>
+																</svg>
+															</MenuItem>
 														))}
-													</select>
+													</Select>
 												</div>
 											</div>
 										);
@@ -877,14 +960,22 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 				{!showAddFieldForm && (
 					<>
 						{errorMsg && <div className="text-red-500 text-sm text-center mb-2">{errorMsg}</div>}
-						<div className="flex justify-center">
+						<div className="flex flex-wrap justify-end gap-4 mt-4">
 							<button
 								type="button"
-								className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] transition"
-								onClick={handleSubmitClick}
-								disabled={isLoading || fields.length === 0}
+								className="site-btn border-btn gray v2"
+								onClick={onClose}
+								disabled={isLoading || fields.length === 0 || saveLoading}
 							>
-								Submit
+								Finish Later
+							</button>
+							<button
+								type="button"
+								className="site-btn"
+								onClick={handleSubmitClick}
+								disabled={isLoading || fields.length === 0 || saveLoading}
+							>
+								{saveLoading ? "Saving..." : "Save"}
 							</button>
 						</div>
 					</>

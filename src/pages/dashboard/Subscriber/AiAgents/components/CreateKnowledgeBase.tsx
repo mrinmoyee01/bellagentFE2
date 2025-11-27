@@ -86,6 +86,7 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 
 	const handleFileSelection = (event: ChangeEvent<HTMLInputElement>) => {
 		if (!canModifyFiles) return;
+		setFileError(null);
 
 		const list = event.target.files ? Array.from(event.target.files) : [];
 		if (fileInputRef.current) fileInputRef.current.value = "";
@@ -110,15 +111,21 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 	const removeExistingFile = (index: number) => {
 		if (!canModifyFiles) return;
 		setExistingLinks((prev) => prev.filter((_, idx) => idx !== index));
+		setFileError(null);
 	};
 
 	const removeQueuedFile = (index: number) => {
 		if (!canModifyFiles) return;
 		setQueuedFiles((prev) => prev.filter((_, idx) => idx !== index));
+		setFileError(null);
 	};
 
 	const hasFiles = canModifyFiles ? existingLinks.length + queuedFiles.length > 0 : existingLinks.length > 0;
 	const totalFiles = canModifyFiles ? existingLinks.length + queuedFiles.length : existingLinks.length;
+
+	const formatFileName = (name: string) => {
+		return name;
+	};
 
 	// SUBMIT
 	const onFormSubmit = handleSubmit(async (data) => {
@@ -128,6 +135,7 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 		}
 
 		setUploading(true);
+		setFileError(null);
 		try {
 			const newlyUploadedLinks = [];
 
@@ -227,13 +235,19 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 								<span className="file-tl">
 									Selected files ({totalFiles}/{MAX_FILES}):
 								</span>
-								<div className="flex flex-col gap-2 mt-1">
+								<div className="flex flex-col gap-2 mt-1 w-full items-start">
 									{existingLinks.map((link, idx) => (
-										<div
-											key={`existing-${idx}`}
-											className="file-name flex items-center justify-between"
-										>
-											<span>{getUserFriendlyName(link) || `Existing document ${idx + 1}`}</span>
+										<div key={`existing-${idx}`} className="file-name !w-auto !max-w-full">
+											<span className="file-name-text">
+												<span
+													className="file-name-truncate"
+													title={getUserFriendlyName(link) || `Existing document ${idx + 1}`}
+												>
+													{formatFileName(
+														getUserFriendlyName(link) || `Existing document ${idx + 1}`
+													)}
+												</span>
+											</span>
 											{canModifyFiles && (
 												<button
 													type="button"
@@ -249,12 +263,14 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 										queuedFiles.map((file, idx) => (
 											<div
 												key={`pending-${file.name}-${idx}`}
-												className="file-name flex items-center justify-between"
+												className="file-name !w-auto !max-w-full"
 											>
-												<span>
-													{file.name}{" "}
-													<span className="text-xs text-gray-500">
-														({(file.size / (1024 * 1024)).toFixed(2)} MB)
+												<span className="file-name-text">
+													<span className="file-name-truncate" title={file.name}>
+														{formatFileName(file.name)}
+													</span>
+													<span className="file-size">
+														{(file.size / (1024 * 1024)).toFixed(2)} MB
 													</span>
 												</span>
 												<button

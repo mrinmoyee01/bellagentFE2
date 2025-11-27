@@ -40,7 +40,6 @@ import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 
 import AgentStyleModal from "@/components/AgentStyleModal";
 import InstructAgentForAgenticConversation from "@/components/InstructAgentForAgenticConversation";
-import LeadSetupModal from "@/components/LeadSetupModal";
 import { DeterministicStep2 } from "@/components/DeterministicStep2";
 import DeterministicStep3 from "@/components/DeterministicStep3";
 import { DeterministicStep4 } from "@/components/DeterministicStep4";
@@ -49,6 +48,7 @@ import CustomizeChatModal from "@/components/CustomizeChatModal";
 import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
 import { useGetTemplateQuery } from "@/store/api/templateApi";
+import DeterministicStep1 from "@/components/DeterministicStep1";
 
 const template1ChannelKeys = [
 	"whatsapp",
@@ -84,6 +84,7 @@ const AddAiAgentWorkFlow1Page = () => {
 	const [formDataNode2, setFormDataNode2] = useState<any>(null);
 	const [showWelcomeModal, setShowWelcomeModal] = useState<boolean>(true);
 	const [qualifiedData, setQualifiedData] = useState<{ link: string; note: string } | null>(null);
+	const [showSuccess, setShowSuccess] = useState(false);
 
 	const [selectedChannel, setSelectedChannel] = useState<string>("");
 	const [channelError, setChannelError] = useState<string | null>(null);
@@ -252,6 +253,7 @@ const AddAiAgentWorkFlow1Page = () => {
 								await createAgentNode(nodePayload).unwrap();
 							}
 							await getAllNodes().unwrap();
+							showSuccessMessage();
 							handleDialogSubmit("inputChannel");
 							setSelectedChannel(selectedChannel || channelKey || "");
 						} catch (err) {
@@ -323,6 +325,12 @@ const AddAiAgentWorkFlow1Page = () => {
 			console.error("Couldn’t load integrations", err);
 		} finally {
 			setLoading(false);
+		}
+	};
+
+	const showSuccessMessage = () => {
+		if (!showSuccess) {
+			setShowSuccess(true);
 		}
 	};
 
@@ -426,6 +434,7 @@ const AddAiAgentWorkFlow1Page = () => {
 	const updateAllNodes = async () => {
 		try {
 			const refetched = await getAllNodes().unwrap();
+			showSuccessMessage();
 			const latestNodes = refetched ?? allAgentNodes ?? [];
 
 			const updates = latestNodes.map(async (n) => {
@@ -718,6 +727,15 @@ const AddAiAgentWorkFlow1Page = () => {
 							onPrimary={() => setShowWelcomeModal(false)}
 						/>
 					)}
+
+					{showSuccess && (
+						<div className="canvas-success">
+							Update sucessfully saved
+							<button className="icon-btn" onClick={() => setShowSuccess(false)}>
+								<img src="/images/icons/cross-icon-2.svg" alt="" />
+							</button>
+						</div>
+					)}
 				</div>
 			)}
 
@@ -788,6 +806,7 @@ const AddAiAgentWorkFlow1Page = () => {
 						}
 						await getAllNodes().unwrap();
 						handleDialogSubmit("configure");
+						showSuccessMessage();
 					} catch (error) {
 						console.error("❌ Error on submit:", error);
 					}
@@ -838,6 +857,7 @@ const AddAiAgentWorkFlow1Page = () => {
 							await getAllNodes().unwrap();
 							setSelectedCRM("no-crm");
 							handleDialogSubmit("crm");
+							showSuccessMessage();
 							handleDialogSubmit("mapCrmData");
 						} catch (err) {
 							console.error("Failed to proceed with No CRM:", err);
@@ -880,6 +900,7 @@ const AddAiAgentWorkFlow1Page = () => {
 											await createAgentNode(nodePayload).unwrap();
 										}
 										await getAllNodes().unwrap();
+										showSuccessMessage();
 										setCrmActiveConnection(active);
 										await evaluateLead({ prompt: updatedPrompt }).unwrap();
 										setSelectedCRM(active.integration?.key || "");
@@ -938,6 +959,7 @@ const AddAiAgentWorkFlow1Page = () => {
 						setQualifiedData(formData);
 						await getAllNodes().unwrap();
 						handleDialogSubmit("qualified");
+						showSuccessMessage();
 					} catch (err) {
 						console.error("❌ Failed to create qualified‐node:", err);
 					}
@@ -990,6 +1012,7 @@ const AddAiAgentWorkFlow1Page = () => {
 						if (existing) {
 							await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
 							await getAllNodes().unwrap();
+							showSuccessMessage();
 						}
 						handleDialogSubmit("mapCrmData");
 					}}
@@ -1020,7 +1043,7 @@ const AddAiAgentWorkFlow1Page = () => {
 		} */
 			/>
 
-			<LeadSetupModal
+			<DeterministicStep1
 				open={dialogStates?.deterministicStep1}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep1: false }))}
 				onNext={() => openOnly(setDialogStates, "deterministicStep2")}
@@ -1034,6 +1057,7 @@ const AddAiAgentWorkFlow1Page = () => {
 
 			<DeterministicStep3
 				open={dialogStates?.deterministicStep3}
+				// open={true}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep3: false }))}
 				onNextStep={() => openOnly(setDialogStates, "deterministicStep4")}
 			/>
@@ -1049,6 +1073,7 @@ const AddAiAgentWorkFlow1Page = () => {
 				onNextStep={async () => {
 					setDialogStates((d) => ({ ...d, deterministicStep5: false }));
 					const refetched = await getAllNodes().unwrap();
+					showSuccessMessage();
 					const node1 = refetched?.find((n) => n.nodeOrder == 1);
 					if (node1?.config?.final_data?.endOfStep) {
 						const nodePayload = {
@@ -1074,6 +1099,7 @@ const AddAiAgentWorkFlow1Page = () => {
 							await createAgentNode(nodePayload).unwrap();
 						}
 						await getAllNodes().unwrap();
+						showSuccessMessage();
 					}
 				}}
 			/>
@@ -1114,7 +1140,7 @@ const AddAiAgentWorkFlow1Page = () => {
 					}
 
 					await getAllNodes(); // refresh UI state
-
+					showSuccessMessage();
 					// close modal & mark status in your local UI
 					setDialogStates((s) => ({ ...s, customizeChatModal: false }));
 					// optionally mark some step as completed in your local UI

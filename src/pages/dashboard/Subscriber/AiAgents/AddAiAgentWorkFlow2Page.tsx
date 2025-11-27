@@ -40,15 +40,15 @@ import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 
 import AgentStyleModal from "@/components/AgentStyleModal";
 import InstructAgentForAgenticConversation from "@/components/InstructAgentForAgenticConversation";
-import LeadSetupModal from "@/components/LeadSetupModal";
 import { DeterministicStep2 } from "@/components/DeterministicStep2";
 import DeterministicStep3 from "@/components/DeterministicStep3";
 import { DeterministicStep4 } from "@/components/DeterministicStep4";
 import { DeterministicStep5 } from "@/components/DeterministicStep5";
-import CustomizeChatModal from "@/components/CustomizeChatModal";
+import CustomizeEmailModal from "@/components/CustomizeEmailModal";
 import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
 import { useGetTemplateQuery } from "@/store/api/templateApi";
+import DeterministicStep1 from "@/components/DeterministicStep1";
 
 const template1ChannelKeys = [
 	"whatsapp",
@@ -62,7 +62,7 @@ const template1ChannelKeys = [
 const selectionType = "Person Profile";
 // const selectionType = "Business Profile";
 
-const AddAiAgentWorkFlow2Page = () => {
+const AddAiAgentWorkFlow1Page = () => {
 	const { id } = useParams<{ id: string }>();
 	const navigate = useNavigate();
 	const templateId = new URLSearchParams(location.search).get("templateId")!;
@@ -136,6 +136,15 @@ const AddAiAgentWorkFlow2Page = () => {
 
 	const [nodes, setNodes] = useState<SimpleFlowNode[]>([
 		{
+			id: "0",
+			type: "text",
+			data: {
+				label: "Connect Email",
+				subLabel: "Connect your email",
+				status: NODE_STATUS.PENDING,
+			},
+		},
+		{
 			id: "1",
 			type: "text",
 			data: {
@@ -157,8 +166,8 @@ const AddAiAgentWorkFlow2Page = () => {
 			id: "3",
 			type: "text",
 			data: {
-				label: "Customize Chat",
-				subLabel: "Personalize to visual look of your agent.",
+				label: "Customize Email",
+				subLabel: "Personalize to visual look.",
 				status: NODE_STATUS.PENDING,
 			},
 		},
@@ -171,11 +180,6 @@ const AddAiAgentWorkFlow2Page = () => {
 				status: NODE_STATUS.PENDING,
 			},
 		},
-		/* {
-			id: "5",
-			type: "text",
-			data: { label: "Launch", status: NODE_STATUS.PENDING },
-		}, */
 	]);
 
 	const edges: SimpleEdge[] = useMemo(
@@ -529,26 +533,76 @@ const AddAiAgentWorkFlow2Page = () => {
 	}, [channelOptions, selectedChannel, nodeStatus]);
 
 	// ---------- Node Clicks -> open modals ----------
+	// const openModalForNode = (node: SimpleFlowNode) => {
+	// 	switch (node.id) {
+	// 		case "1":
+	// 			setDialogStates((d) => ({ ...d, agentStyle: true }));
+	// 			break;
+	// 		case "2":
+	// 			setDialogStates((d) => ({ ...d, crm: true }));
+	// 			break;
+	// 		case "3":
+	// 			setDialogStates((d) => ({ ...d, customizeChatModal: true }));
+	// 			break;
+	// 		case "4":
+	// 			navigate(pagePaths.aiAgent.deploy("add", 1, id!));
+	// 			break;
+	// 		case "5":
+	// 			// deploy click (navigate or open deployment modal if you have one)
+	// 			setDialogStates((d) => ({ ...d, deployment: true }));
+	// 			break;
+	// 		default:
+	// 			// id "1" handled via dropdown inside the card
+	// 			break;
+	// 	}
+	// };
+
 	const openModalForNode = (node: SimpleFlowNode) => {
+		const status = nodeStatusRef.current; // latest status
+
 		switch (node.id) {
+			case "0":
+				const selected = channelOptions.find((item) => item.value === "gmail");
+				if (selected?.onClick) selected.onClick();
+				break;
+
 			case "1":
 				setDialogStates((d) => ({ ...d, agentStyle: true }));
 				break;
+
 			case "2":
+				if (!status.instructAgentForAgenticConversation) {
+					toast.warning("Please complete the previous step before proceeding.");
+					return;
+				}
 				setDialogStates((d) => ({ ...d, crm: true }));
 				break;
+
 			case "3":
+				/* if (!status.crm) {
+					toast.warning("Please complete the previous step before proceeding.");
+					return;
+				} */
 				setDialogStates((d) => ({ ...d, customizeChatModal: true }));
 				break;
+
 			case "4":
+				if (!status.customizeChatModal) {
+					toast.warning("Please complete the previous step before proceeding.");
+					return;
+				}
 				navigate(pagePaths.aiAgent.deploy("add", 1, id!));
 				break;
+
 			case "5":
-				// deploy click (navigate or open deployment modal if you have one)
+				if (!status.qualified) {
+					toast.warning("Please complete the previous step before proceeding.");
+					return;
+				}
 				setDialogStates((d) => ({ ...d, deployment: true }));
 				break;
+
 			default:
-				// id "1" handled via dropdown inside the card
 				break;
 		}
 	};
@@ -970,12 +1024,12 @@ const AddAiAgentWorkFlow2Page = () => {
 				onClose={() => setDialogStates((d) => ({ ...d, instructAgentForAgenticConversation: false }))}
 				onNext={() => openOnly(setDialogStates, "deterministicStep1")}
 				/* initialConversation={
-			allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
-				?.conversation_flow?.converstation ?? []
-		} */
+		allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
+			?.conversation_flow?.converstation ?? []
+	} */
 			/>
 
-			<LeadSetupModal
+			<DeterministicStep1
 				open={dialogStates?.deterministicStep1}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep1: false }))}
 				onNext={() => openOnly(setDialogStates, "deterministicStep2")}
@@ -989,6 +1043,7 @@ const AddAiAgentWorkFlow2Page = () => {
 
 			<DeterministicStep3
 				open={dialogStates?.deterministicStep3}
+				// open={true}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep3: false }))}
 				onNextStep={() => openOnly(setDialogStates, "deterministicStep4")}
 			/>
@@ -1033,12 +1088,13 @@ const AddAiAgentWorkFlow2Page = () => {
 				}}
 			/>
 
-			<CustomizeChatModal
+			<CustomizeEmailModal
 				open={dialogStates?.customizeChatModal}
 				onClose={() => setDialogStates((d) => ({ ...d, customizeChatModal: false }))}
-				onSubmit={async (chatBotConfig) => {
+				onSubmit={async (emailAppearanceConfig) => {
 					const CUSTOMIZE_CHAT_NODE_KEY = "inbound_lead_qualifier_customize_chat";
 					const CUSTOMIZE_CHAT_NODE_ORDER = 3;
+					console.log(emailAppearanceConfig);
 					// is there an existing node?
 					const existing = (allAgentNodes ?? []).find(
 						(n) =>
@@ -1053,9 +1109,9 @@ const AddAiAgentWorkFlow2Page = () => {
 						isActive: true,
 						nodeCatalogKey: CUSTOMIZE_CHAT_NODE_KEY,
 						config: {
-							chatBotConfig,
+							emailAppearanceConfig,
 							nodeData: {
-								chatBotConfig,
+								emailAppearanceConfig,
 								completedModal: ["customizeChatModal"],
 								completedNodeId: CUSTOMIZE_CHAT_NODE_ORDER,
 							},
@@ -1080,4 +1136,4 @@ const AddAiAgentWorkFlow2Page = () => {
 	);
 };
 
-export default AddAiAgentWorkFlow2Page;
+export default AddAiAgentWorkFlow1Page;

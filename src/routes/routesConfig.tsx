@@ -5,6 +5,7 @@ import { authRoutes } from "@/routes/authRoutes";
 import NotFoundPage from "@/pages/NotFoundPage.tsx";
 import { protectedRoutes } from "@/routes/protectedRoutes.tsx";
 import RootRedirect from "@/components/RootRedirect";
+import PublicSuccess from "@/pages/PublicSuccess";
 
 const basename = envConfig.HOMEPAGE;
 
@@ -20,6 +21,8 @@ const routes: RouteObject[] = [
 
 	// Protected Routes (For Authenticated Users) - Now unified, no role-based routing
 	...protectedRoutes,
+
+	{ path: "/public/success", element: <PublicSuccess /> },
 
 	// Not Found Page
 	{ path: "/404", element: <NotFoundPage /> },

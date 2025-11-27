@@ -9,8 +9,8 @@
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
 		"typecheck": "tsc -p tsconfig.app.json --noEmit",
-		"lint": "eslint . --ext .js,.jsx,.ts,.tsx && npm run -s typecheck",
-		"lint:fix": "eslint . --fix --ext .js,.jsx,.ts,.tsx && npm run -s typecheck",
+		"lint": "eslint . --quiet --ext .js,.jsx,.ts,.tsx && npm run -s typecheck",
+		"lint:fix": "eslint . --quiet --fix --ext .js,.jsx,.ts,.tsx && npm run -s typecheck",
 		"type:check": "npm run -s typecheck",
 		"preview": "vite preview",
 		"prepare": "husky"

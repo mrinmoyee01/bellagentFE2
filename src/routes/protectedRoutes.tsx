@@ -343,7 +343,7 @@ export const protectedRoutes: RouteObject[] = [
 										path: "workflow-2/:id",
 										element: (
 											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
-												<AddAiAgentWorkFlow1Page />
+												<AddAiAgentWorkFlow2Page />
 											</PermissionMiddleware>
 										),
 									},
