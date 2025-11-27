@@ -44,7 +44,7 @@ import { DeterministicStep2 } from "@/components/DeterministicStep2";
 import DeterministicStep3 from "@/components/DeterministicStep3";
 import { DeterministicStep4 } from "@/components/DeterministicStep4";
 import { DeterministicStep5 } from "@/components/DeterministicStep5";
-import CustomizeChatModal from "@/components/CustomizeChatModal";
+import CustomizeEmailModal from "@/components/CustomizeEmailModal";
 import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
 import { useGetTemplateQuery } from "@/store/api/templateApi";
@@ -579,10 +579,10 @@ const AddAiAgentWorkFlow1Page = () => {
 				break;
 
 			case "3":
-				if (!status.crm) {
+				/* if (!status.crm) {
 					toast.warning("Please complete the previous step before proceeding.");
 					return;
-				}
+				} */
 				setDialogStates((d) => ({ ...d, customizeChatModal: true }));
 				break;
 
@@ -1088,12 +1088,13 @@ const AddAiAgentWorkFlow1Page = () => {
 				}}
 			/>
 
-			<CustomizeChatModal
+			<CustomizeEmailModal
 				open={dialogStates?.customizeChatModal}
 				onClose={() => setDialogStates((d) => ({ ...d, customizeChatModal: false }))}
-				onSubmit={async (chatBotConfig) => {
+				onSubmit={async (emailAppearanceConfig) => {
 					const CUSTOMIZE_CHAT_NODE_KEY = "inbound_lead_qualifier_customize_chat";
 					const CUSTOMIZE_CHAT_NODE_ORDER = 3;
+					console.log(emailAppearanceConfig);
 					// is there an existing node?
 					const existing = (allAgentNodes ?? []).find(
 						(n) =>
@@ -1108,9 +1109,9 @@ const AddAiAgentWorkFlow1Page = () => {
 						isActive: true,
 						nodeCatalogKey: CUSTOMIZE_CHAT_NODE_KEY,
 						config: {
-							chatBotConfig,
+							emailAppearanceConfig,
 							nodeData: {
-								chatBotConfig,
+								emailAppearanceConfig,
 								completedModal: ["customizeChatModal"],
 								completedNodeId: CUSTOMIZE_CHAT_NODE_ORDER,
 							},
