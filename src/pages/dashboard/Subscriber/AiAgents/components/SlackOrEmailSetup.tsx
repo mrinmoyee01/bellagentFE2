@@ -212,7 +212,7 @@ const SlackOrEmailSetup = ({ open, onClose, onSubmit, initialEmail, initialSlack
 
 	return (
 		<Dialog open={open} onClose={handleDialogClose} fullWidth maxWidth="md">
-			<DialogTitle>Set up Email or Slack</DialogTitle>
+			<DialogTitle>Configure Email or Slack</DialogTitle>
 			<DialogContent dividers>
 				<Tabs
 					value={activeTab}

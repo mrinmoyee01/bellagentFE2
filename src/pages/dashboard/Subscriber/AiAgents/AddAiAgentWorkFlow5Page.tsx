@@ -175,8 +175,8 @@ const AddAiAgentWorkFlow5Page = () => {
 			type: "textNode",
 			position: { x: 840, y: 200 },
 			data: {
-				label: "Set up Email/Slack",
-				subtitle: "Set up email or slack.",
+				label: "Connect Email/Slack",
+				subtitle: "Configure your email or slack.",
 				text: "",
 				onThreeDots: () => {
 					const { INSTRUCT_AGENT } = modalStatusRef.current;
