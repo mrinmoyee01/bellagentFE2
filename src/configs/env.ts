@@ -1,6 +1,7 @@
 export const envConfig = {
 	APP_NAME: import.meta.env.VITE_PUBLIC_APP_NAME || "Bellagent",
 	API_BASE_URL: (import.meta.env.VITE_API_BASE_URL || "https://api.example.com") + "/api/",
+	BACKEND_ROOT_URL: import.meta.env.VITE_API_BASE_URL || "https://api.example.com",
 	AI_BASE_URL: import.meta.env.VITE_AI_BASE_URL || "https://api.example.com",
 	HOMEPAGE: import.meta.env.VITE_HOMEPAGE || "/",
 	PUBLIC_URL: import.meta.env.VITE_PUBLIC_URL || "http://localhost:3000",
@@ -25,5 +26,3 @@ export const getDashboardBillingSuccessUrl = () => `${envConfig.CURRENT_URL}/pub
 export const getDashboardBillingCancelUrl = () => `${envConfig.CURRENT_URL}/billing/cancel`;
 export const getDashboardUrl = (type?: string) =>
 	type ? `${envConfig.CURRENT_URL}/dashboard?type=${type}` : `${envConfig.CURRENT_URL}/dashboard`;
-
-export const socketOrigin = () => `${import.meta.env.VITE_API_BASE_URL || "https://api.example.com"}`;
