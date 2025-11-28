@@ -40,19 +40,54 @@ const AddHelpDialog = ({ open, onClose, onSubmit, submitting }: AddHelpDialogPro
 		setIsFormValid(valid);
 	}, [subjectValue, messageValue]);
 
-	const handleFormSubmit = (data: { subject: string; message: string }) => {
-		// after trim clean the value
-		const trimmedData = {
-			subject: data.subject.trim(),
-			message: data.message.trim(),
-		};
+	// const handleFormSubmit = (data: { subject: string; message: string }) => {
+	// 	// after trim clean the value
+	// 	const trimmedData = {
+	// 		subject: data.subject.trim(),
+	// 		message: data.message.trim(),
+	// 	};
 
-		setValue("subject", trimmedData.subject);
-		setValue("message", trimmedData.message);
+	// 	setValue("subject", trimmedData.subject);
+	// 	setValue("message", trimmedData.message);
 
-		onSubmit(trimmedData);
-		reset();
+	// 	onSubmit(trimmedData);
+	// 	reset();
+	// };
+
+	const cleanSubject = (sub: string) => {
+		return sub.trim().replace(/\s+/g, " ");
 	};
+
+	const cleanMessage = (msg: string) => {
+		return msg
+			.split("\n")
+			.map((line) => line.trim())
+			.filter((line) => line !== "")
+			.map((line) => line.replace(/\s+/g, " "))
+			.join("\n");
+	};
+
+	const handleFormSubmit = (data: { subject: string; message: string }) => {
+		const cleanedSubject = cleanSubject(data.subject);
+		const cleanedMessage = cleanMessage(data.message);
+
+		setValue("subject", cleanedSubject);
+		setValue("message", cleanedMessage);
+
+		onSubmit({
+			subject: cleanedSubject,
+			message: cleanedMessage,
+		});
+
+		// reset();
+	};
+
+	// Reset ONLY when modal is closed
+	useEffect(() => {
+		if (!open) {
+			reset({ subject: "", message: "" });
+		}
+	}, [open, reset]);
 
 	return (
 		<Dialog
