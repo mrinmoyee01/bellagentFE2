@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Avatar, Dialog, DialogContent, DialogTitle, TextField } from "@mui/material";
 import { toast } from "react-toastify";
@@ -643,7 +643,7 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 						<div className="flex flex-col w-full gap-3">
 							{/* Chat area */}
 							{visibleMessages.map((m, idx) => (
-								<>
+								<Fragment key={idx}>
 									<div
 										key={m.id}
 										className={`chat-list ${m.from === "user" ? "justify-end" : "justify-start pl-14"}`}
@@ -674,7 +674,7 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 										</div>
 									</div>
 									{idx === 0 && renderUploads()}
-								</>
+								</Fragment>
 							))}
 
 							{sending && (
