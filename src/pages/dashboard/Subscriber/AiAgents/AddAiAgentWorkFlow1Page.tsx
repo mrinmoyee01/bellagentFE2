@@ -33,7 +33,7 @@ import {
 	useUpdateAgentNodeMutation,
 } from "@/store/api/agentNodeApi";
 // import MapCrmModal from './components/MapCrmModal';
-import { NODE_STATUS, predefinedCustomChannels } from "@/helpers/constants";
+import { NODE_STATUS } from "@/helpers/constants";
 import { useEvaluateLeadMutation } from "@/store/api/aiApisViaBackend";
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 // import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
@@ -50,15 +50,6 @@ import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
 import { useGetTemplateQuery } from "@/store/api/templateApi";
 import DeterministicStep1 from "@/components/DeterministicStep1";
 
-const template1ChannelKeys = [
-	"whatsapp",
-	"facebook-messenger",
-	// 'messenger',
-	"instagram-messenger",
-	"gmail",
-	"website_chatbot",
-];
-
 const selectionType = "Person Profile";
 // const selectionType = "Business Profile";
 
@@ -73,7 +64,6 @@ const AddAiAgentWorkFlow1Page = () => {
 	const [updateAgentNode] = useUpdateAgentNodeMutation();
 	const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([]);
 	const { refetch: getAllNodes, data: allAgentNodes } = useGetAllNodesForAgentQuery(id!, { skip: !id });
-	const isEdit = location.pathname.includes("/edit");
 	// const [modal, setModal] = useState<{ type?: ModalTypes; data?: any }>({});
 	const [updatedPrompt, setUpdatedPrompt] = useState("");
 	const [evaluateLead, { data: leadEvaluation, isLoading: evaluatingLead }] = useEvaluateLeadMutation();
@@ -133,7 +123,6 @@ const AddAiAgentWorkFlow1Page = () => {
 	const integrationApp = new IntegrationAppClient({ fetchToken });
 
 	const [, setLoading] = useState<boolean>(true);
-	const [channelOptions, setChannelOptions] = useState<any[]>([]);
 
 	const [nodes, setNodes] = useState<SimpleFlowNode[]>([
 		{
@@ -201,126 +190,10 @@ const AddAiAgentWorkFlow1Page = () => {
 		);
 	}
 
-	const waitForIntegrationIframeLoad = (): Promise<void> => {
-		return new Promise((resolve) => {
-			const checkIframe = () => {
-				const iframe = document.getElementById("__integration-app-popup") as HTMLIFrameElement;
-				if (iframe) {
-					if (iframe.contentWindow?.document.readyState === "complete") {
-						resolve();
-					} else {
-						iframe.onload = () => resolve();
-					}
-				} else {
-					requestAnimationFrame(checkIframe);
-				}
-			};
-			checkIframe();
-		});
-	};
-	const handleConnect = async (integrationId: string, channelKey?: string) => {
-		setLoading(true);
-		await integrationApp.integration(integrationId).open({
-			onClose: async () => {
-				console.log("Integration UI closed");
-				console.log(channelKey);
-				try {
-					const conns = await integrationApp.connections.find({ integrationId });
-					const active = conns.items.find((c) => !c.disconnected);
-					if (active) {
-						try {
-							const nodePayload = {
-								templateId,
-								agentId: id!,
-								nodeOrder: 1,
-								isActive: true,
-								nodeCatalogKey: "select_channel", //"key": "select_channel",
-								config: {
-									active,
-									nodeData: {
-										completedModal: ["inputChannel"],
-										completedNodeId: 1,
-										selectedChannel: selectedChannel || channelKey,
-										active,
-									},
-								},
-							};
-
-							const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "select_channel");
-							if (existing) {
-								await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-							} else {
-								await createAgentNode(nodePayload).unwrap();
-							}
-							await getAllNodes().unwrap();
-							showSuccessMessage();
-							handleDialogSubmit("inputChannel");
-							setSelectedChannel(selectedChannel || channelKey || "");
-						} catch (err) {
-							console.error("❌ Failed to create agent node:", err);
-						}
-					} else {
-						try {
-							await updateAllNodes();
-						} catch (err) {
-							console.error("❌ Failed to reset agent node after disconnect:", err);
-						}
-						// UI state reset
-						setSelectedChannel("");
-						setNodeStatus((prev) => ({
-							...prev,
-							inputChannel: false,
-							configure: false,
-							crm: false,
-							qualified: false,
-							deployment: false,
-							mapCrmData: false,
-						}));
-						setDialogStates((prev) => ({
-							...prev,
-							inputChannel: false,
-							configure: false,
-							crm: false,
-							record: false,
-							qualified: false,
-							deployment: false,
-							mapCrmData: false,
-						}));
-					}
-				} catch (err) {
-					console.error("Failed to fetch Gmail config:", err);
-				}
-			},
-		});
-		await waitForIntegrationIframeLoad();
-
-		setLoading(false);
-	};
-
 	const loadChannels = async () => {
 		try {
 			const { items } = await integrationApp.integrations.find({ limit: 50 });
 			setAllIntegrationChannels(items);
-
-			const integrationAppChannels = items.map((item) => {
-				return {
-					label: item.name,
-					value: item.key,
-					type: "integration_app",
-					icon: item.logoUri,
-					onClick: () => {
-						return handleConnect(item.id, item.key.toLowerCase());
-					},
-				};
-			});
-
-			const allChannels = [...integrationAppChannels, ...predefinedCustomChannels];
-
-			const filteredAndSorted = template1ChannelKeys
-				.map((key) => allChannels.find((channel) => channel.value === key))
-				.filter(Boolean); // remove any undefined values
-
-			setChannelOptions(filteredAndSorted);
 		} catch (err) {
 			console.error("Couldn’t load integrations", err);
 		} finally {
@@ -333,23 +206,6 @@ const AddAiAgentWorkFlow1Page = () => {
 			setShowSuccess(true);
 		}
 	};
-
-	useEffect(() => {
-		if (!isEdit || !selectedChannel || channelOptions.length === 0) return;
-
-		// if we already only have the one we want, bail out
-		if (channelOptions.length === 1 && channelOptions[0].value === selectedChannel) {
-			return;
-		}
-
-		// otherwise filter down to just the saved channel
-		const filtered = channelOptions.filter((o) => o.value === selectedChannel);
-
-		setChannelOptions(filtered);
-
-		// and inject it into your React-Flow node so the UI shows the selected value
-		setNodes((ns) => ns.map((n) => (n.id === "1" ? { ...n, data: { ...n.data, value: selectedChannel } } : n)));
-	}, [isEdit, selectedChannel, channelOptions]);
 
 	useEffect(() => {
 		nodeStatusRef.current = nodeStatus;
@@ -367,8 +223,8 @@ const AddAiAgentWorkFlow1Page = () => {
 		if (!allAgentNodes?.length) return;
 
 		// marking completed modals as completed
-		const completedFromApi = allAgentNodes.flatMap((n) => n.config?.nodeData?.completedModal || []);
-		completedFromApi.forEach((modalType) => {
+		const completedModalFromApi = allAgentNodes.flatMap((n) => n.config?.nodeData?.completedModal || []);
+		completedModalFromApi.forEach((modalType) => {
 			if (modalType in nodeStatus) {
 				handleDialogSubmit(modalType as keyof typeof nodeStatus);
 			}
@@ -416,11 +272,6 @@ const AddAiAgentWorkFlow1Page = () => {
 				case "select_channel":
 					if (nd.selectedChannel) {
 						setSelectedChannel(nd.selectedChannel);
-						setNodes((prev) =>
-							prev.map((node) =>
-								node.id === "1" ? { ...node, data: { ...node.data, value: nd.selectedChannel } } : node
-							)
-						);
 					}
 
 					break;
@@ -431,56 +282,11 @@ const AddAiAgentWorkFlow1Page = () => {
 		});
 	}, [allAgentNodes]);
 
-	const updateAllNodes = async () => {
-		try {
-			const refetched = await getAllNodes().unwrap();
-			showSuccessMessage();
-			const latestNodes = refetched ?? allAgentNodes ?? [];
-
-			const updates = latestNodes.map(async (n) => {
-				const key = n.nodeCatalog.key as string;
-				const order = (n.nodeOrder ?? undefined) as number | undefined;
-
-				const changes = {
-					templateId,
-					agentId: id!,
-					nodeCatalogKey: key,
-					nodeOrder: order,
-					isActive: false,
-					config: {
-						nodeData: {
-							completedModal: [],
-							completedNodeId: undefined,
-						},
-					},
-				};
-				return updateAgentNode({ id: n.id, changes }).unwrap();
-			});
-
-			await Promise.all(updates);
-			await (getAllNodes as any)().unwrap?.();
-		} catch (err) {
-			console.error("❌ Failed to persist pending state for all nodes:", err);
-		}
-	};
-
 	// ---------- Helpers ----------
 	const handleDialogSubmit = (key: keyof typeof nodeStatus) => {
 		setNodeStatus((prev) => ({ ...prev, [key]: true }));
 		setDialogStates((prev) => ({ ...prev, [key]: false }));
 	};
-
-	// ---------- Effects ----------
-	useEffect(() => {
-		if (!isEdit || !selectedChannel || channelOptions.length === 0) return;
-		if (channelOptions.length === 1 && channelOptions[0].value === selectedChannel) return;
-
-		const filtered = channelOptions.filter((o) => o.value === selectedChannel);
-		setChannelOptions(filtered);
-
-		// inject selected into our local node data
-		setNodes((ns) => ns.map((n) => (n.id === "1" ? { ...n, data: { ...n.data, value: selectedChannel } } : n)));
-	}, [isEdit, selectedChannel, channelOptions]);
 
 	useEffect(() => {
 		nodeStatusRef.current = nodeStatus;
@@ -493,74 +299,6 @@ const AddAiAgentWorkFlow1Page = () => {
 	useEffect(() => {
 		loadChannels();
 	}, []);
-
-	// reflect status into nodes' data badge
-	useEffect(() => {
-		setNodes((ns) =>
-			ns.map((n) => {
-				if (n.id === "1") {
-					return {
-						...n,
-						data: {
-							...n.data,
-							channelOptions,
-							value: selectedChannel,
-							status: nodeStatus.inputChannel ? NODE_STATUS.COMPLETED : NODE_STATUS.PENDING,
-						},
-					};
-				}
-				if (n.id === "2")
-					return {
-						...n,
-						data: { ...n.data, status: nodeStatus.configure ? NODE_STATUS.COMPLETED : NODE_STATUS.PENDING },
-					};
-				if (n.id === "3")
-					return {
-						...n,
-						data: { ...n.data, status: nodeStatus.crm ? NODE_STATUS.COMPLETED : NODE_STATUS.PENDING },
-					};
-				if (n.id === "4")
-					return {
-						...n,
-						data: { ...n.data, status: nodeStatus.qualified ? NODE_STATUS.COMPLETED : NODE_STATUS.PENDING },
-					};
-				if (n.id === "5")
-					return {
-						...n,
-						data: {
-							...n.data,
-							status: nodeStatus.deployment ? NODE_STATUS.COMPLETED : NODE_STATUS.PENDING,
-						},
-					};
-				return n;
-			})
-		);
-	}, [channelOptions, selectedChannel, nodeStatus]);
-
-	// ---------- Node Clicks -> open modals ----------
-	// const openModalForNode = (node: SimpleFlowNode) => {
-	// 	switch (node.id) {
-	// 		case "1":
-	// 			setDialogStates((d) => ({ ...d, agentStyle: true }));
-	// 			break;
-	// 		case "2":
-	// 			setDialogStates((d) => ({ ...d, crm: true }));
-	// 			break;
-	// 		case "3":
-	// 			setDialogStates((d) => ({ ...d, customizeChatModal: true }));
-	// 			break;
-	// 		case "4":
-	// 			navigate(pagePaths.aiAgent.deploy("add", 1, id!));
-	// 			break;
-	// 		case "5":
-	// 			// deploy click (navigate or open deployment modal if you have one)
-	// 			setDialogStates((d) => ({ ...d, deployment: true }));
-	// 			break;
-	// 		default:
-	// 			// id "1" handled via dropdown inside the card
-	// 			break;
-	// 	}
-	// };
 
 	const openModalForNode = (node: SimpleFlowNode) => {
 		const status = nodeStatusRef.current; // latest status
@@ -840,7 +578,7 @@ const AddAiAgentWorkFlow1Page = () => {
 									selectedCRM: "no-crm",
 									nodeData: {
 										selectedCRM: "no-crm",
-										completedModal: ["mapCrmData"],
+										completedModal: ["crm"],
 										completedNodeId: 2,
 										active: undefined as any,
 									},
@@ -907,12 +645,6 @@ const AddAiAgentWorkFlow1Page = () => {
 										const { token } = await generateToken({ customerId: id! }).unwrap();
 										setCustomerToken(token);
 										setDialogStates((d) => ({ ...d, mapCrmData: true }));
-										setNodes((nods) => [
-											...nods.map((n) => {
-												if (n.id === "2") n.data.status = NODE_STATUS.COMPLETED;
-												return n;
-											}),
-										]);
 									} catch (err) {
 										console.error("❌ Failed to create agent node:", err);
 									}
