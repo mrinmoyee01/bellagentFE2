@@ -234,22 +234,12 @@ export default function DeterministicStep1({
 					)}
 
 					{chatEnd && (
-						<div className="mt-6 text-center">
-							<span className="text-gray-700 dark:text-gray-300 block mb-3">
+						<div className="flex flex-col gap-6 w-full">
+							<span className="step-success">
 								Your agent’s ICP is defined and ready. Continue to the next setup step.
 							</span>
 
-							<button
-								onClick={onNext}
-								type="button"
-								className="site-btn w-full py-3"
-								style={{
-									background: "linear-gradient(90deg, #6B4DFF 0%, #7A2FF6 100%)",
-									color: "white",
-									borderRadius: "8px",
-									fontWeight: "500",
-								}}
-							>
+							<button onClick={onNext} type="button" className="site-btn border-btn gray v2">
 								Continue to Step 2 of 6 - Qualifiers
 							</button>
 						</div>
