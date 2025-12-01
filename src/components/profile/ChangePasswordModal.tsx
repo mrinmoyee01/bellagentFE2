@@ -239,8 +239,8 @@ export default function ChangePasswordModal({ open, onClose }: ChangePasswordMod
 						error={errors.newPassword?.message}
 						helperText={
 							<Typography variant="caption" component="span">
-								Must be 8+ characters and include uppercase, lowercase, a number, and a special
-								character (@$!%*?&).
+								Password must contain at least 8 characters, including uppercase, lowercase, number, and
+								special character (@$!%*?&).
 							</Typography>
 						}
 						autoComplete="new-password"
