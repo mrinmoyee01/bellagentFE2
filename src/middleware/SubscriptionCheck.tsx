@@ -3,7 +3,6 @@ import { type ReactNode, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 
-import type { RootState } from "@/store/store";
 import { useCheckoutResolveMutation, useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";
 import { USER_ROLES } from "@/helpers/constants";
 import PageLoader from "@/components/PageLoader";
