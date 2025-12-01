@@ -8,6 +8,8 @@ import { usePermissions } from "@/hooks/usePermissions";
 import unifiedMenuList from "@/configs/menuConfig";
 import { performLogout } from "@/store/authHelpers";
 import type { RootState } from "@/store/store";
+import { getLastRoute } from "@/utils/lastRouteStorage";
+import { getFirstAllowedMenuPath, isPathAllowedByMenu } from "@/utils/menuAccess";
 
 export const SmartRedirect: React.FC = () => {
 	const navigate = useNavigate();
@@ -46,22 +48,28 @@ export const SmartRedirect: React.FC = () => {
 		return <Navigate to="/auth/login" replace />;
 	}
 
-	// Pick the first allowed menu item based on permissions
-	const pickFirstAllowedPath = (): string => {
-		for (const item of unifiedMenuList) {
-			// Support both `permission` (single) and `permissions` (array)
-			if (item.permission && hasPermission(item.permission)) return item.to;
-			if (item.permissions && hasAnyPermission(item.permissions)) return item.to;
-			if (!item.permission && !item.permissions) return item.to; // public item (if any)
+	const authUser = response?.data;
+	const isMenuItemVisible = (item: (typeof unifiedMenuList)[number]) => {
+		if (authUser?.roleWithPermission?.slug === "subscriber" && authUser?.isQuestionnairesCompleted === false) {
+			return item.text === "Subscription Plans";
 		}
-
-		// Absolute fallback – but still avoid index:
-		return "/dashboard/ai-agents";
+		const excludedItems = ["Need Help", "Help Center", "Settings"];
+		return !excludedItems.includes(item.text);
 	};
 
-	const target = pickFirstAllowedPath();
+	const lastRoute = getLastRoute();
+	const guards = {
+		hasPermission,
+		hasAnyPermission,
+		hasAllPermission: (slugs: string[]) => slugs.every((slug) => hasPermission(slug)),
+	};
+
+	const allowedLast = lastRoute && isPathAllowedByMenu(lastRoute, guards, isMenuItemVisible);
+	const firstAllowed = getFirstAllowedMenuPath(guards, isMenuItemVisible);
+	const target = allowedLast ? lastRoute! : firstAllowed;
+
 	const currentParams = searchParams.toString();
-	const to = currentParams ? `${target}?${currentParams}` : target;
+	const to = currentParams && allowedLast ? `${target}` : currentParams ? `${target}?${currentParams}` : target;
 
 	return <Navigate to={to} replace />;
 };
