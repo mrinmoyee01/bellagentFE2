@@ -91,6 +91,13 @@ export const DagEngineCore = ({ nodes, setNodes, onNodesChange, channelOptions, 
 			style: { stroke: themeColor },
 			markerEnd: { type: MarkerType.ArrowClosed, color: themeColor },
 		},
+		{
+			id: "e5-6",
+			source: "5",
+			target: "6",
+			style: { stroke: themeColor },
+			markerEnd: { type: MarkerType.ArrowClosed, color: themeColor },
+		},
 	]);
 
 	const onConnect = useCallback(
