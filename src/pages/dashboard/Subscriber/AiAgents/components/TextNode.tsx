@@ -37,6 +37,12 @@ const TextNode = ({ id, data, className }: any) => {
 					data.status === NODE_STATUS.COMPLETED ? "!border-green-300" : ""
 				} ${className ?? ""}`}
 				style={{ position: "relative" }}
+				onClick={() => {
+					// ONLY for Load Prospects node → full box click opens dropdown
+					if (id === "1" && data.dropdownOptions?.length > 0) {
+						setOpen(true);
+					}
+				}}
 			>
 				{/* TITLE */}
 				<div>
