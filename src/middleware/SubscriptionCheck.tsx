@@ -9,6 +9,16 @@ import { USER_ROLES } from "@/helpers/constants";
 import PageLoader from "@/components/PageLoader";
 import { getStoredIntentId, clearStoredIntentParams } from "@/utils/intentIdStorage";
 import { getDashboardBillingSuccessUrl, getDashboardBillingCancelUrl } from "@/configs/env";
+import { rememberReturnTo, consumeReturnTo } from "@/utils/returnToStorage";
+import type { RootState } from "@/store/store";
+
+const deriveProfileComplete = (user?: RootState["auth"]["user"]) => {
+	if (!user) return false;
+	if (typeof user.profileCompleted === "boolean") return user.profileCompleted;
+	if (typeof user.isQuestionnairesCompleted === "boolean") return user.isQuestionnairesCompleted;
+	const p = user.profile;
+	return Boolean(p?.aiTaskId && p?.industryId && p?.jobCategoryId && p?.jobRoleId);
+};
 
 export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 	// -----------------------
@@ -22,6 +32,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 	const [hasCalledCheckout, setHasCalledCheckout] = useState(false);
 
 	const roleSlug = user?.roleWithPermission?.slug;
+	const isProfileComplete = deriveProfileComplete(user);
 
 	const shouldFetchSubscription = roleSlug === USER_ROLES.SUBSCRIBER && sliceToken;
 
@@ -33,6 +44,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 
 	// Use location.pathname (react-router) instead of window.location
 	const pathname = location?.pathname ?? "/";
+	const fullPath = `${pathname}${location.search}${location.hash}`;
 	const isOnBillingPage = pathname.startsWith("/billing/success") || pathname.startsWith("/billing/cancel");
 
 	// -----------------------
@@ -108,36 +120,42 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 		return <PageLoader />;
 	}
 
-	/* const sub = subscriptionData?.subscription;
+	const sub = subscriptionData?.subscription;
 	const now = Date.now();
 	const windowEnd = sub?.window?.end ? new Date(sub.window.end).getTime() : 0;
-	// Treat as active only if still within window and not cancelled
-	const hasActive =
-		Boolean(sub?.id) &&
-		windowEnd > now &&
-		sub?.status !== "canceled"; */
+	const windowValid = !windowEnd || windowEnd > now;
 
-	const hasActive = Boolean(subscriptionData?.subscription?.id);
+	const subscriptionActive = Boolean(sub?.id) && sub?.status === "active" && windowValid;
+	const subscriptionValidForProfile =
+		Boolean(sub?.id) && (sub?.status === "active" || sub?.status === "trialing") && windowValid;
 
 	const allowList = new Set<string>(["/billing", "/onboarding-plans"]);
+	const allowListWhileInactive = new Set<string>(["/billing", "/onboarding-plans", "/complete-profile"]);
 	const currentPath = pathname;
 	const isAllowed = [...allowList].some((p) => currentPath.startsWith(p));
+	const isAllowedWhileInactive = [...allowListWhileInactive].some((p) => currentPath.startsWith(p));
 
-	if (user?.roleWithPermission?.slug === USER_ROLES.SUBSCRIBER && !hasActive && !isAllowed) {
+	// No valid subscription (null, expired window, or non-active/non-trialing status) -> force onboarding plans
+	if (user?.roleWithPermission?.slug === USER_ROLES.SUBSCRIBER && !subscriptionValidForProfile && !isAllowed) {
+		rememberReturnTo(fullPath);
 		return <Navigate to="/onboarding-plans" replace state={{ reason: "no_plan" }} />;
 	}
 
-	// If subscription loaded and user is unsubscribed, redirect to onboarding-plans
-	if (!isSubscriptionLoading && !isSubscriptionError) {
-		if (!hasActive && !isAllowed) {
-			return <Navigate to="/onboarding-plans" replace />;
-		}
+	// If subscription is valid for profile but NOT active (e.g., trialing), block dashboard/features but allow onboarding/profile
+	if (subscriptionValidForProfile && !subscriptionActive && !isAllowedWhileInactive) {
+		rememberReturnTo(fullPath);
+		return <Navigate to="/onboarding-plans" replace state={{ reason: "activation_required" }} />;
+	}
 
-		// If user has active subscription but is on onboarding, send them to dashboard/complete-profile
-		if (hasActive && currentPath.startsWith("/onboarding-plans")) {
-			const isProfileComplete = Boolean(user?.isQuestionnairesCompleted);
-			return <Navigate to={isProfileComplete ? "/dashboard" : "/complete-profile"} replace />;
-		}
+	// If subscription just became active and user is on onboarding, route them to the right place
+	if (
+		!isSubscriptionLoading &&
+		!isSubscriptionError &&
+		subscriptionActive &&
+		currentPath.startsWith("/onboarding-plans")
+	) {
+		const target = consumeReturnTo() || (isProfileComplete ? "/dashboard" : "/complete-profile");
+		return <Navigate to={target} replace />;
 	}
 
 	// Default: render children

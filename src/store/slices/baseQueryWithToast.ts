@@ -86,8 +86,18 @@ async function refreshTokens(baseUrl: string, api: BaseQueryApi) {
 				localStorage.setItem("bellagent_token", accessToken);
 				if (refreshToken) localStorage.setItem("bellagent_refresh_token", refreshToken);
 
-				// user may be explicitly null from backend — use null coalescing to avoid falsey-OR
-				const currentUser = user ?? JSON.parse(localStorage.getItem("bellagent_user") || "");
+				// user may be explicitly null from backend — try stored user safely
+				let currentUser = user ?? null;
+				if (!currentUser) {
+					const raw = localStorage.getItem("bellagent_user");
+					if (raw) {
+						try {
+							currentUser = JSON.parse(raw);
+						} catch {
+							currentUser = null;
+						}
+					}
+				}
 
 				// If logout started while refresh was in-flight, abort any state updates
 				if ((window as any)._loggingOut) {
