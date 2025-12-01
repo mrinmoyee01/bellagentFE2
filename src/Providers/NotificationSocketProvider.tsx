@@ -2,7 +2,7 @@ import { type ReactNode, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 
-import { NotificationSocket, deriveSocketOriginFromApiBase } from "@/libs/socket/notificationSocket";
+import { NotificationSocket } from "@/libs/socket/notificationSocket";
 import { notificationsApi } from "@/store/api/notificationsApi";
 import { addOne } from "@/store/slices/notificationsSlice";
 import { type RootState, type AppDispatch } from "@/store/store";
@@ -18,8 +18,7 @@ export function NotificationSocketProvider({ children }: { children: ReactNode }
 	const userId = useSelector((s: RootState) => s.auth?.user?.sub as string | undefined);
 
 	useEffect(() => {
-		const origin = deriveSocketOriginFromApiBase(envConfig.API_BASE_URL);
-		const socket = NotificationSocket.getInstance(origin);
+		const socket = NotificationSocket.getInstance(envConfig.BACKEND_ROOT_URL);
 
 		if (userId) {
 			socket.connect(userId, (payload) => {

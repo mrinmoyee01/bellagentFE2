@@ -99,9 +99,3 @@ export class NotificationSocket {
 		this.currentUserId = null;
 	}
 }
-
-// Helper to derive socket origin from API base (strip trailing "/api" if present)
-export function deriveSocketOriginFromApiBase(apiBaseUrl: string) {
-	const u = apiBaseUrl.replace(/\/+$/, "");
-	return u.endsWith("/api") ? u.slice(0, -4) : u;
-}
