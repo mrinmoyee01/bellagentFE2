@@ -1,182 +1,231 @@
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import { Avatar, Dialog, DialogTitle, DialogContent, TextField } from "@mui/material";
-import { toast } from "react-toastify";
+import CloseIcon from "@mui/icons-material/Close";
+import { Avatar, Dialog, DialogContent, DialogTitle, IconButton, TextField } from "@mui/material";
+import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-import { useUnderstandFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
+import { useIndustryFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
 
-type Message = {
-	id: string;
-	from: "assistant" | "user";
-	text: string;
+type ChatMessage = { id: string; from: "assistant" | "user"; text: string };
+
+const STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
+const INITIAL_AGENT_ID = "90f873e6-35b9-43b1-bbf8-ff377feee46d";
+const INITIAL_CONVERSATION: ConversationFlowTurn[] = [{ system_msg: "Start the setup flow", user_msg: "" }];
+
+const getErrorMessage = (err: any) => err?.data?.message || err?.message || "Something went wrong. Please try again.";
+
+const extractSystemMessage = (res: any) => res?.data?.msg || res?.msg || "";
+
+const hasChatCompleted = (res: any) =>
+	res?.data?.chat_end === 1 || res?.data?.continue_chat === 1 || res?.chat_end === 1;
+
+const buildMessages = (turns: ConversationFlowTurn[]) => {
+	const chat: ChatMessage[] = [];
+
+	turns.forEach((turn, index) => {
+		const isInitial = index === 0 && turn.system_msg === INITIAL_CONVERSATION[0].system_msg && !turn.user_msg;
+
+		if (turn.system_msg && !isInitial) {
+			chat.push({ id: `s-${index}`, from: "assistant", text: turn.system_msg });
+		}
+		if (turn.user_msg) {
+			chat.push({ id: `u-${index}`, from: "user", text: turn.user_msg });
+		}
+	});
+
+	return chat;
 };
 
-// const steps = ["Understand", "Qualifiers", "Questions", "Output", "Finalize"];
+const mergeUserResponse = (history: ConversationFlowTurn[], response: string) => {
+	const updated = history.map((turn) => ({ ...turn }));
 
-const mockMessages: Message[] = [
-	{
-		id: "m1",
-		from: "assistant",
-		text: `Welcome! Let's start by defining your agent's focus.
+	for (let i = updated.length - 1; i >= 0; i -= 1) {
+		const turn = updated[i];
+		if (turn.system_msg && (!turn.user_msg || turn.user_msg.trim() === "")) {
+			updated[i] = { ...turn, user_msg: response };
+			return updated;
+		}
+	}
 
-To build clear and compliant workflows, I'll need to understand your industry and the type of customers your agent will engage with.
-
-**What industry do you primarily operate in?**`,
-	},
-];
+	updated.push({ user_msg: response });
+	return updated;
+};
 
 export default function DeterministicStep1({
 	open,
 	onClose,
 	onNext,
-	initialStep = 0,
 }: {
 	open: boolean;
 	onClose: () => void;
 	onNext: () => void;
-	initialStep?: number;
 }) {
-	const { id } = useParams<{ id: string }>();
-	const [messages, setMessages] = useState<Message[]>(mockMessages);
-	const [input, setInput] = useState("");
-	const [sending, setSending] = useState(false);
+	const [conversation, setConversation] = useState<ConversationFlowTurn[]>([...INITIAL_CONVERSATION]);
+	const [userInput, setUserInput] = useState("");
+	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [chatComplete, setChatComplete] = useState(false);
+	const [errorText, setErrorText] = useState("");
 
-	const [understandFlow] = useUnderstandFlowMutation();
+	const chatEndRef = useRef<HTMLDivElement | null>(null);
 
-	const [, setActiveStep] = useState<number>(initialStep);
-	const [chatEnd, setChatEnd] = useState(false);
+	const [industryFlow] = useIndustryFlowMutation();
+
+	const chatMessages = useMemo(() => buildMessages(conversation), [conversation]);
+	const hasPendingPrompt = useMemo(
+		() =>
+			conversation.some(
+				(turn, index) =>
+					!!turn.system_msg &&
+					(!turn.user_msg || turn.user_msg.trim() === "") &&
+					!(index === 0 && turn.system_msg === INITIAL_CONVERSATION[0].system_msg)
+			),
+		[conversation]
+	);
 
 	useEffect(() => {
-		setActiveStep(initialStep);
-	}, [initialStep, open]);
-
-	// UI messages -> API payload "converstation" turns
-	const buildPayload = (allMsgs: Message[]) => {
-		const turns: ConversationFlowTurn[] = [];
-		let current: ConversationFlowTurn | undefined;
-
-		allMsgs.forEach((m) => {
-			if (m.from === "assistant") {
-				if (current && (current.system_msg || current.user_msg)) {
-					turns.push(current);
-				}
-				current = { system_msg: m.text };
-			} else {
-				if (!current) current = {};
-				if (current.user_msg) {
-					turns.push(current);
-					current = { user_msg: m.text };
-				} else {
-					current.user_msg = m.text;
-				}
-			}
-		});
-
-		if (current && (current.system_msg || current.user_msg)) {
-			turns.push(current);
+		if (open) {
+			setConversation([...INITIAL_CONVERSATION]);
+			setUserInput("");
+			setErrorText("");
+			setChatComplete(false);
+			void fetchInitialMessage();
 		}
+	}, [open]);
 
-		return {
-			agent_id: id!,
-			flow_nodes_catalog: "inbound_lead_qualifier_ai_instruction",
-			converstation: turns,
-		};
+	useEffect(() => {
+		chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+	}, [chatMessages]);
+
+	const fetchInitialMessage = async () => {
+		setIsSubmitting(true);
+		setErrorText("");
+		try {
+			const payload = {
+				agent_id: INITIAL_AGENT_ID,
+				flow_nodes_catalog: "inbound_lead_qualifier_ai_instruction",
+				converstation: INITIAL_CONVERSATION,
+			};
+			const res = await industryFlow(payload).unwrap();
+			const systemMsg = extractSystemMessage(res);
+
+			if (systemMsg) {
+				setConversation([...INITIAL_CONVERSATION, { system_msg: systemMsg }]);
+				setChatComplete(hasChatCompleted(res));
+			} else {
+				setErrorText("Something went wrong. Please try again.");
+			}
+		} catch (err) {
+			setErrorText(getErrorMessage(err));
+		} finally {
+			setIsSubmitting(false);
+		}
 	};
 
-	const handleSend = async () => {
-		const text = input.trim();
-		if (!text) return;
-		if (!id) {
-			toast.error("Agent id missing in URL");
+	const submitConversation = async () => {
+		const trimmed = userInput.trim();
+		if (!trimmed || isSubmitting) return;
+		if (!hasPendingPrompt) {
+			setErrorText("Waiting for the next prompt. Please try again shortly.");
 			return;
 		}
 
-		const userMsg: Message = { id: `${Date.now()}`, from: "user", text };
-		const nextMsgs = [...messages, userMsg];
-		setMessages(nextMsgs);
-		setInput("");
-		setSending(true);
+		const previousConversation = conversation.map((turn) => ({ ...turn }));
+		setIsSubmitting(true);
+		setErrorText("");
+
+		const updatedConversation = mergeUserResponse(conversation, trimmed);
+		setConversation(updatedConversation);
+		setUserInput("");
+
 		try {
-			const payload = buildPayload(nextMsgs); // same shape used by conversationFlow
-			const res = await understandFlow(payload).unwrap();
-			const reply = res?.data?.msg ?? "";
-			const shouldStop = (res?.data?.continue_chat ?? 0) === 1;
-			if (reply) {
-				setMessages((prev) => [...prev, { id: `${Date.now() + 1}`, from: "assistant", text: reply }]);
+			const payload = {
+				agent_id: INITIAL_AGENT_ID,
+				flow_nodes_catalog: "inbound_lead_qualifier_ai_instruction",
+				converstation: updatedConversation,
+			};
+
+			const res = await industryFlow(payload).unwrap();
+			const systemMsg = extractSystemMessage(res);
+
+			if (systemMsg) {
+				setConversation((prev) => [...prev, { system_msg: systemMsg }]);
+			} else {
+				setErrorText("Something went wrong. Please try again.");
+				setConversation(previousConversation);
+				setUserInput(trimmed);
 			}
-			setChatEnd(shouldStop);
-		} catch (err: any) {
-			toast.error(err?.message ?? "Failed to send message");
+
+			setChatComplete(hasChatCompleted(res));
+		} catch (err) {
+			setErrorText(getErrorMessage(err));
+			setConversation(previousConversation);
+			setUserInput(trimmed);
 		} finally {
-			setSending(false);
+			setIsSubmitting(false);
 		}
+	};
+
+	const handleSubmit = (e: FormEvent) => {
+		e.preventDefault();
+		void submitConversation();
 	};
 
 	return (
 		<Dialog
 			open={open}
 			onClose={(_, reason) => {
-				if (reason === "backdropClick" || reason === "escapeKeyDown") {
-					return;
-				}
+				if (reason === "backdropClick" || reason === "escapeKeyDown") return;
 				onClose();
 			}}
 			disableEscapeKeyDown
-			// fullWidth
-			// maxWidth="md"
 			PaperProps={{
 				sx: {
 					width: "100%",
-					maxWidth: "1000px",
-					borderRadius: "10px",
+					maxWidth: "1040px",
+					borderRadius: "12px",
 				},
 			}}
 		>
-			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
-				Set the lead for Determinist Conversations
-				{/* <span className="step-text">Steps 2/6</span> */}
+			<DialogTitle className="!text-left flex items-start justify-between gap-4 !pb-2">
+				<div className="flex flex-col gap-1">
+					<span className="text-xl font-semibold text-[#1f2937]">Instruct Agent</span>
+					<span className="text-sm text-gray-600">Follow the steps below to configure your agent</span>
+				</div>
+				<IconButton aria-label="Close" onClick={onClose} size="small">
+					<CloseIcon />
+				</IconButton>
 			</DialogTitle>
-			<DialogContent>
-				<span>Follow the steps below to configure your agent</span>
-				<div className="agentCreate-steps mt-4 !mb-0">
-					{["1. Instruct", "2. Qualifiers", "3. Identity", "4. Output", "5. Finalize"].map((step, index) => (
-						<div key={index} className="step-btnset">
+			<DialogContent className="!pt-2">
+				<div className="agentCreate-steps mt-2 !mb-0">
+					{STEP_LABELS.map((step, index) => (
+						<div key={step} className="step-btnset">
 							<span className={`step-btn ${index === 0 ? "active" : ""}`}>
-								{index < 0 && (
-									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
-								)}
 								{step}
+								{index === 0 && <span className="sr-only">Current step</span>}
 							</span>
-							{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
+							{index < STEP_LABELS.length - 1 && (
+								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
+							)}
 						</div>
 					))}
 				</div>
 
-				<div className="n-border-box">
-					{/* messages */}
-					<div className="ai-chat-container">
-						{messages.map((msg) => {
+				<div className="n-border-box mt-4">
+					<div className="ai-chat-container max-h-[620px] overflow-y-auto pr-1">
+						{chatMessages.map((msg) => {
 							const isAssistant = msg.from === "assistant";
+
 							return (
 								<div
 									key={msg.id}
-									// sx={{
-									// 	display: "flex",
-									// 	gap: 1.5,
-									// 	flexDirection: isAssistant ? "row" : "row-reverse",
-									// }}
 									className={`chat-list ${isAssistant ? "justify-start pl-14" : "justify-end"}`}
 								>
 									{isAssistant && (
 										<Avatar
 											src="/images/bellagent-logo-icon2.svg"
 											sx={{ width: 40, height: 40 }}
-											className={`chat-avatar ${isAssistant ? "left-0" : ""}`}
-										>
-											{isAssistant ? "B" : "Y"}
-										</Avatar>
+											className="chat-avatar left-0"
+										/>
 									)}
 									<div className="message-area">
 										<div className="message-top">
@@ -189,70 +238,72 @@ export default function DeterministicStep1({
 								</div>
 							);
 						})}
-
-						{/* <span className="step-success">Qualifiers configured successfully. Continue to the next setup step.</span>
-
-						<button className="site-btn border-btn gray v2">Continue to Step 3 - Questions</button> */}
+						<div ref={chatEndRef} />
 					</div>
 
-					{sending && (
+					{isSubmitting && (
 						<div className="flex justify-center py-3">
-							<div className="w-6 h-6 border-[3.5px] border-[var(--brand-600)] border-t-transparent rounded-full animate-spin"></div>
+							<div className="w-6 h-6 border-[3.5px] border-[var(--brand-600)] border-t-transparent rounded-full animate-spin" />
 						</div>
 					)}
 
-					{/* input */}
-					{!chatEnd && (
-						<form
-							onSubmit={(e) => {
-								e.preventDefault();
-								if (!sending) handleSend();
-							}}
-							className="w-full relative mt-8"
-						>
+					{chatComplete ? (
+						<div className="flex flex-col gap-4 w-full mt-6">
+							<span className="step-success">
+								Your industry and audience are set. Continue to the next setup step.
+							</span>
+							<button type="button" className="site-btn border-btn gray v2" onClick={onNext}>
+								Continue to Step 2
+							</button>
+						</div>
+					) : (
+						<form className="w-full relative mt-6" onSubmit={handleSubmit}>
 							<TextField
-								placeholder="Send a message"
-								value={input}
-								onChange={(e) => setInput(e.target.value)}
+								placeholder="Type your answer..."
+								value={userInput}
+								onChange={(e) => setUserInput(e.target.value.replace(/^\s+/, ""))}
+								onKeyDown={(e) => {
+									if (e.key === "Enter" && !e.shiftKey) {
+										e.preventDefault();
+										void submitConversation();
+									}
+								}}
+								disabled={isSubmitting || !hasPendingPrompt}
 								fullWidth
 								multiline
 								minRows={3}
 								size="small"
 								className="[&>.MuiInputBase-root]:!pb-13.5"
 							/>
+							{errorText && (
+								<p className="text-red-600 text-sm mt-2" role="alert">
+									{errorText}
+								</p>
+							)}
 							<button
-								// variant="contained"
-								// endIcon={<SendIcon />}
 								type="submit"
-								disabled={sending || chatEnd}
-								// sx={{ whiteSpace: "nowrap" }}
-								className="site-btn absolute bottom-2 right-2"
+								disabled={isSubmitting || !userInput.trim() || !hasPendingPrompt}
+								className={`site-btn absolute bottom-2 right-2 flex items-center gap-2 ${
+									isSubmitting || !userInput.trim() || !hasPendingPrompt
+										? "opacity-60 cursor-not-allowed"
+										: ""
+								}`}
 							>
-								{sending ? "Sending…" : "Send"}
+								{isSubmitting && (
+									<span className="w-4 h-4 border-[3px] border-white border-t-transparent rounded-full animate-spin" />
+								)}
+								<span>{isSubmitting ? "Loading..." : "Continue"}</span>
 							</button>
 						</form>
 					)}
-
-					{chatEnd && (
-						<div className="flex flex-col gap-6 w-full">
-							<span className="step-success">
-								Your agent’s ICP is defined and ready. Continue to the next setup step.
-							</span>
-
-							<button onClick={onNext} type="button" className="site-btn border-btn gray v2">
-								Continue to Step 2 of 6 - Qualifiers
-							</button>
-						</div>
-					)}
 				</div>
 
-				{/* footer */}
 				<div className="flex flex-wrap justify-end gap-4 mt-4">
-					<button type="button" className="site-btn border-btn gray v2">
-						Save for later
+					<button type="button" className="site-btn border-btn gray v2" onClick={onClose}>
+						Cancel
 					</button>
-					<button onClick={onNext} type="button" disabled={!chatEnd} className="site-btn">
-						Next step
+					<button type="button" className="site-btn" onClick={onNext} disabled={!chatComplete}>
+						Save and continue
 					</button>
 				</div>
 			</DialogContent>

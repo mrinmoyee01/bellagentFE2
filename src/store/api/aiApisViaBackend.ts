@@ -131,6 +131,15 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 			}),
 		}),
 
+		industryFlow: builder.mutation<ApiResponse<ConversationFlowResponse>, ConversationFlowRequest>({
+			query: (body) => ({
+				url: `/ai-api/industry-flow`,
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+		}),
+
 		questionsFlow: builder.mutation<ApiResponse<ConversationFlowResponse>, ConversationFlowRequest>({
 			query: (body) => ({
 				url: API_AI_API_PATHS.QUESTIONS_FLOW.path,
@@ -169,6 +178,7 @@ export const {
 	useConversationFlowMutation,
 	useUnderstandFlowMutation,
 	useQualifiersFlowMutation,
+	useIndustryFlowMutation,
 	useQuestionsFlowMutation,
 	useOutputFlowMutation,
 	useFinalizeFlowMutation,
