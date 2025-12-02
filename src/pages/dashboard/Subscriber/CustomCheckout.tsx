@@ -1,5 +1,6 @@
 import * as React from "react";
 import { toast } from "react-toastify";
+import { Link } from "react-router-dom";
 
 import {
 	useGetPlansCatalogQuery,
@@ -7,7 +8,6 @@ import {
 	useCheckoutResolveMutation,
 } from "@/store/api/subscriptionApi";
 import { getDashboardBillingSuccessUrl, getDashboardBillingCancelUrl } from "@/configs/env";
-import { Link } from "react-router-dom";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 
 const CustomCheckout = () => {
@@ -61,6 +61,22 @@ const CustomCheckout = () => {
 			}
 		} catch {
 			toast.error("Checkout failed. Try again.");
+		}
+	};
+
+	{
+		/* Dynamic plan icon */
+	}
+	const getPlanIcon = (key: string) => {
+		switch (key) {
+			case "starter":
+				return "/images/icons/layer-single.svg";
+			case "pro":
+				return "/images/icons/layers-two.svg";
+			case "business":
+				return "/images/icons/layers-three.svg";
+			default:
+				return "/images/icons/layer-single.svg";
 		}
 	};
 
@@ -131,7 +147,7 @@ const CustomCheckout = () => {
 								>
 									<span className="inline-flex justify-center items-center w-10 h-10 border border-gray-300 dark:border-gray-500 rounded-[8px]">
 										<img
-											src="/images/icons/layer-single.svg"
+											src={getPlanIcon(plan.key)}
 											alt=""
 											className="h-5 w-auto max-w-5 dark:filter dark:brightness-0 dark:invert"
 										/>
