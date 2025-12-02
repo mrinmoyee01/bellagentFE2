@@ -1,3 +1,4 @@
+// src/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow3Page.tsx
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { applyNodeChanges, ReactFlowProvider } from "@xyflow/react";
@@ -9,6 +10,7 @@ import type { Connection, Integration } from "@integration-app/sdk";
 import { IntegrationAppClient } from "@integration-app/sdk";
 import { toast } from "react-toastify";
 import { useLocation } from "react-router-dom";
+import { Avatar } from "@mui/material";
 
 import { EnrichWithLinkedInInsightTableModal } from "./components/EnrichWithLinkedInInsightTableModal";
 import { LeadPreviewModal } from "./components/LeadPreviewModal";
@@ -20,8 +22,6 @@ import CandidateLinkedInProfileFieldSelection, {
 } from "./components/CandidateLinkedInProfileFieldSelection";
 import CompanyLinkedInProfileFieldSelection from "./components/CompanyLinkedInProfileFieldSelection";
 import DataProcessingLoaderModal from "./components/DataProcessingLoaderModal";
-import UseCaseModal from "./components/UseCaseModal";
-import GeneratePromptModal from "./components/GeneratePromptModal";
 import MapCrmModal3 from "./components/MapCrmModal3";
 
 import { pagePaths } from "@/configs/pagePaths";
@@ -29,11 +29,7 @@ import { AutomateCrmDialog } from "@/pages/dashboard/Subscriber/AiAgents/compone
 import { DagEngineCore } from "@/pages/dashboard/Subscriber/AiAgents/components/DagEngineCore.tsx";
 import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
-import {
-	useGenerateCustomerTokenMutation,
-	useInitiateCrmSyncMutation,
-	useGetCrmSyncResultQuery,
-} from "@/store/api/integrationAppApi";
+import { useGenerateCustomerTokenMutation, useGetCrmSyncResultQuery } from "@/store/api/integrationAppApi";
 import {
 	useCreateAgentNodeMutation,
 	useCheckFlowNodeRunStatusQuery,
@@ -43,11 +39,10 @@ import {
 import { NODE_STATUS } from "@/helpers/constants";
 import { useCheckAnalyzeCompaniesLeadStatusQuery, type LeadData } from "@/store/api/aiApis";
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
-import { envConfig } from "@/configs/env";
-import { Avatar } from "@mui/material";
+import LoadsProspectsSelectionModal from "./components/LoadsProspectsSelectionModal";
 
 const ALL_MODAL_TYPES = {
-	USE_CASE: "USE_CASE",
+	LOAD_PROSPECTS_SELECTION: "LOAD_PROSPECTS_SELECTION",
 
 	PASTE_LINK: "PASTE_LINK",
 	MANNUAL_ENTRY: "MANNUAL_ENTRY",
@@ -76,7 +71,6 @@ const AddAiAgentWorkFlow3Page = () => {
 	const navigate = useNavigate();
 	const templateId = new URLSearchParams(location.search).get("templateId")!;
 	const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
-	const [initiateCrmSync] = useInitiateCrmSyncMutation();
 	const [connectCRMJobId, setConnectCRMJobId] = useState<string | null>(null);
 	const [flowRunId, setFlowRunId] = useState("");
 	const [nodeRunId, setNodeRunId] = useState("");
@@ -109,28 +103,8 @@ const AddAiAgentWorkFlow3Page = () => {
 	const [selectedProfileFields, setSelectedProfileFields] = useState<
 		Record<string, { enabled: boolean; selected: FieldOption[] }>
 	>({});
-	const [selectedUseCase, setSelectedUseCase] = useState<{ businessFunction?: string; useCaseType?: string }>({});
 
-	const [channelError, setChannelError] = useState<string | null>(null);
-	const [completedModals, setCompletedModals] = useState<{ [K in ModalTypes]: boolean }>({
-		PASTE_LINK: false,
-		MANNUAL_ENTRY: false,
-		UPLOAD_GOOGLE_SHEET: false,
-		CONNECT_CRM: false,
-		USE_CASE: false,
-
-		PREVIEW_LEADS: false,
-		COMPANY_PROFILE_FIELDS: false,
-		CANDIDATE_PROFILE_FIELDS: false,
-
-		COMPANY_LIST_TABLE_WITH_DETAILS: false,
-		GENERATE_PROMPT: false,
-		SCORING_WITH_AI: false,
-
-		SYNC_CRM: false,
-		MAP_WITH_CRM: false,
-		PROGRESS_LOADER: false,
-	});
+	const [completedModals, setCompletedModals] = useState<{ [K in ModalTypes]?: boolean }>({});
 
 	const [previewLeadData, setPreviewLeadData] = useState<LeadData[][]>([]);
 	const [enrichedDataList, setEnrichedDataList] = useState<any>([]);
@@ -140,7 +114,6 @@ const AddAiAgentWorkFlow3Page = () => {
 		examples: {},
 	});
 	const [taskId, setTaskId] = useState<string | null>(null);
-	const [syncLoading, setSyncLoading] = useState<boolean>(false);
 
 	const { refetch: checkStatus } = useCheckAnalyzeCompaniesLeadStatusQuery(taskId!, { skip: !taskId });
 
@@ -165,101 +138,33 @@ const AddAiAgentWorkFlow3Page = () => {
 
 	const integrationApp = new IntegrationAppClient({ fetchToken });
 
-	const ALL_DROPDOWN_OPTIONS = [
-		{
-			key: ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET,
-			label: "Upload a file",
-			onClick: () => setModal({ type: ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET }),
-		},
-		{
-			key: ALL_MODAL_TYPES.PASTE_LINK,
-			label: "Paste a link",
-			onClick: () => setModal({ type: ALL_MODAL_TYPES.PASTE_LINK }),
-		},
-		// {
-		// 	key: ALL_MODAL_TYPES.CONNECT_CRM,
-		// 	label: "Connect a CRM",
-		// 	onClick: () => setModal({ type: ALL_MODAL_TYPES.CONNECT_CRM }),
-		// },
-		// {
-		// 	key: ALL_MODAL_TYPES.MANNUAL_ENTRY,
-		// 	label: "Manual Entry",
-		// 	onClick: () => setModal({ type: ALL_MODAL_TYPES.MANNUAL_ENTRY }),
-		// },
-	];
-
 	const [nodes, setNodes] = useState<Node[]>([
-		{
-			id: "0",
-			type: "textNode",
-			position: { x: -280, y: 200 },
-			data: {
-				label: "Use Case",
-				subtitle: "Configure your email or slack.",
-				text: "",
-				dropdownOptions: [],
-				onThreeDots: () => {
-					if (isEdit && agentDataRef.current?.isPublished) {
-						toast.warning("Published agents cannot update the use case.");
-						return;
-					}
-
-					setModal({ type: ALL_MODAL_TYPES.USE_CASE });
-				},
-				status: NODE_STATUS.PENDING,
-			},
-		},
 		{
 			id: "1",
 			type: "textNode",
-			position: { x: 0, y: 200 },
+			position: { x: -280, y: 200 },
 			data: {
 				label: "Loads Prospects",
+				subtitle: "Lorem Ipsum has been ",
 				text: "",
-				dropdownOptions: [],
 				onThreeDots: () => {
-					if (!modalStatusRef.current.USE_CASE) {
-						toast.warning("Please complete the previous step before proceeding.");
-					}
+					setModal({ type: ALL_MODAL_TYPES.LOAD_PROSPECTS_SELECTION });
 				},
 				status: NODE_STATUS.PENDING,
 			},
 		},
-		// {
-		// 	id: "2",
-		// 	type: "textNode",
-		// 	position: { x: 280, y: 200 },
-		// 	data: {
-		// 		label: "Enrich With LinkedIn Insights",
-		// 		text: "",
-		// 		onThreeDots: () => {
-		// 			const { UPLOAD_GOOGLE_SHEET, MANNUAL_ENTRY, PASTE_LINK, PREVIEW_LEADS } = modalStatusRef.current;
-		// 			if ((UPLOAD_GOOGLE_SHEET || MANNUAL_ENTRY || PASTE_LINK) && PREVIEW_LEADS) {
-		// 				if (dataTypeRef.current === "Person Profile")
-		// 					setModal({ type: ALL_MODAL_TYPES.CANDIDATE_PROFILE_FIELDS });
-		// 				else if (dataTypeRef.current === "Business Profile")
-		// 					setModal({ type: ALL_MODAL_TYPES.COMPANY_PROFILE_FIELDS });
-		// 			} else {
-		// 				toast.warning("Please complete the previous step before proceeding.");
-		// 			}
-		// 		},
-		// 		status: NODE_STATUS.PENDING,
-		// 	},
-		// },
 		{
 			id: "2",
 			type: "textNode",
-			position: { x: 280, y: 200 },
+			position: { x: 0, y: 200 },
 			data: {
-				label: "Fill ICP form",
+				label: "Column Mapping",
+				subtitle: "Lorem Ipsum has ",
 				text: "",
 				onThreeDots: () => {
-					const { UPLOAD_GOOGLE_SHEET, MANNUAL_ENTRY, PASTE_LINK, PREVIEW_LEADS } = modalStatusRef.current;
-					if ((UPLOAD_GOOGLE_SHEET || MANNUAL_ENTRY || PASTE_LINK) && PREVIEW_LEADS) {
-						if (dataTypeRef.current === "Person Profile")
-							setModal({ type: ALL_MODAL_TYPES.CANDIDATE_PROFILE_FIELDS });
-						else if (dataTypeRef.current === "Business Profile")
-							setModal({ type: ALL_MODAL_TYPES.COMPANY_PROFILE_FIELDS });
+					const { PREVIEW_LEADS } = modalStatusRef.current;
+					if (PREVIEW_LEADS) {
+						setModal({ type: ALL_MODAL_TYPES.CANDIDATE_PROFILE_FIELDS });
 					} else {
 						toast.warning("Please complete the previous step before proceeding.");
 					}
@@ -270,13 +175,14 @@ const AddAiAgentWorkFlow3Page = () => {
 		{
 			id: "3",
 			type: "textNode",
-			position: { x: 560, y: 200 },
+			position: { x: 280, y: 200 },
 			data: {
-				label: "Review Results",
+				label: "Chat With AI",
+				subtitle: "Lorem Ipsum ",
 				text: "",
 				onThreeDots: () => {
 					const { CANDIDATE_PROFILE_FIELDS, COMPANY_PROFILE_FIELDS } = modalStatusRef.current;
-					if (COMPANY_PROFILE_FIELDS || CANDIDATE_PROFILE_FIELDS) {
+					if (CANDIDATE_PROFILE_FIELDS || COMPANY_PROFILE_FIELDS) {
 						setModal({ type: ALL_MODAL_TYPES.GENERATE_PROMPT });
 					} else {
 						toast.warning("Please complete the previous step before proceeding.");
@@ -288,14 +194,15 @@ const AddAiAgentWorkFlow3Page = () => {
 		{
 			id: "4",
 			type: "textNode",
-			position: { x: 840, y: 200 },
+			position: { x: 560, y: 200 },
 			data: {
+				label: "View Results",
+				subtitle: "Lorem Ipsum has been",
 				text: "",
-				label: "Sync to CRM",
 				onThreeDots: () => {
 					const { GENERATE_PROMPT } = modalStatusRef.current;
 					if (GENERATE_PROMPT) {
-						setModal({ type: ALL_MODAL_TYPES.SYNC_CRM });
+						setModal({ type: ALL_MODAL_TYPES.COMPANY_LIST_TABLE_WITH_DETAILS });
 					} else {
 						toast.warning("Please complete the previous step before proceeding.");
 					}
@@ -306,10 +213,29 @@ const AddAiAgentWorkFlow3Page = () => {
 		{
 			id: "5",
 			type: "textNode",
+			position: { x: 840, y: 200 },
+			data: {
+				label: "Sync to CRM",
+				subtitle: "Lorem Ipsum ",
+				text: "",
+				onThreeDots: () => {
+					const { COMPANY_LIST_TABLE_WITH_DETAILS, GENERATE_PROMPT } = modalStatusRef.current;
+					if (GENERATE_PROMPT || COMPANY_LIST_TABLE_WITH_DETAILS) {
+						setModal({ type: ALL_MODAL_TYPES.SYNC_CRM });
+					} else {
+						toast.warning("Please complete the previous step before proceeding.");
+					}
+				},
+				status: NODE_STATUS.PENDING,
+			},
+		},
+		{
+			id: "6",
+			type: "textNode",
 			position: { x: 1120, y: 200 },
 			data: {
-				text: "",
 				label: "Deploy",
+				text: "",
 				onThreeDots: async () => {
 					const { SYNC_CRM } = modalStatusRef.current;
 					if (SYNC_CRM) {
@@ -346,7 +272,7 @@ const AddAiAgentWorkFlow3Page = () => {
 					const matrix: LeadData[][] = syncResult?.data?.records?.map((record: any) =>
 						Object.entries(record).map(([key, raw]) => ({
 							key,
-							label: key, // or any nicer label you compute
+							label: key,
 							value: raw == null ? "" : JSON.stringify(raw),
 						}))
 					);
@@ -365,12 +291,7 @@ const AddAiAgentWorkFlow3Page = () => {
 						config: {
 							isRunTimeProcess: true,
 							nodeData: {
-								selectedUseCase,
-								completedModal: [
-									ALL_MODAL_TYPES.CONNECT_CRM,
-									ALL_MODAL_TYPES.USE_CASE,
-									ALL_MODAL_TYPES.PREVIEW_LEADS,
-								],
+								completedModal: [ALL_MODAL_TYPES.CONNECT_CRM, ALL_MODAL_TYPES.PREVIEW_LEADS],
 								sourceModal: ALL_MODAL_TYPES.CONNECT_CRM,
 								previewLeadData: matrix,
 								completedNodeId: 1,
@@ -509,17 +430,6 @@ const AddAiAgentWorkFlow3Page = () => {
 	useEffect(() => {
 		if (!allAgentNodes?.length) return;
 
-		const loadsProspectsNode = allAgentNodes.find((n) => n.nodeCatalog.key === "template_3_loads_prospects");
-		const persistedUseCase = loadsProspectsNode?.config?.nodeData?.selectedUseCase;
-		const useCaseSummary = [persistedUseCase?.businessFunction, persistedUseCase?.useCaseType]
-			.filter(Boolean)
-			.join(" - ");
-		const hasPersistedUseCase = Boolean(useCaseSummary);
-
-		if (persistedUseCase && !modalStatusRef.current.USE_CASE) {
-			setCompletedModals((prev) => ({ ...prev, USE_CASE: true }));
-		}
-
 		const completedSteps = new Set<number>(allAgentNodes.map((n) => n.config?.nodeData?.completedNodeId));
 
 		setNodes((nodes) =>
@@ -530,18 +440,7 @@ const AddAiAgentWorkFlow3Page = () => {
 						data: {
 							...node.data,
 							status: NODE_STATUS.PENDING,
-							...(node.id === "0" ? { text: "" } : {}),
-						},
-					};
-				}
-
-				if (node.id === "0") {
-					return {
-						...node,
-						data: {
-							...node.data,
-							text: useCaseSummary,
-							status: hasPersistedUseCase ? NODE_STATUS.COMPLETED : NODE_STATUS.PENDING,
+							...(node.id === "1" ? { text: "" } : {}),
 						},
 					};
 				}
@@ -554,7 +453,7 @@ const AddAiAgentWorkFlow3Page = () => {
 						...node.data,
 						status: completedSteps.has(step)
 							? NODE_STATUS.COMPLETED
-							: step < 5
+							: step < 6
 								? NODE_STATUS.PENDING
 								: undefined,
 					},
@@ -570,7 +469,6 @@ const AddAiAgentWorkFlow3Page = () => {
 				case "template_3_loads_prospects":
 					if (nd.dataType) setDataType(nd.dataType);
 					if (nd.previewLeadData) setPreviewLeadData(nd.previewLeadData);
-					if (nd.selectedUseCase) setSelectedUseCase(nd.selectedUseCase);
 					break;
 
 				case "template_3_enrich_with_linkedIn_insights":
@@ -607,22 +505,6 @@ const AddAiAgentWorkFlow3Page = () => {
 			!completedModals.CONNECT_CRM
 		)
 			setModal({ type: sourceModal });
-
-		setNodes((current) =>
-			current.map((node) =>
-				node.id === "1"
-					? {
-							...node,
-							data: {
-								...node.data,
-								dropdownOptions: isEdit
-									? ALL_DROPDOWN_OPTIONS.filter((o) => o.key === sourceModal)
-									: ALL_DROPDOWN_OPTIONS,
-							},
-						}
-					: node
-			)
-		);
 	}, [allAgentNodes]);
 
 	useEffect(() => {
@@ -646,15 +528,6 @@ const AddAiAgentWorkFlow3Page = () => {
 
 	return (
 		<ReactFlowProvider>
-			{/* <div className="flex items-center pb-5">
-				<h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">ProfilePilot</h2> */}
-			{/* <div className="ml-auto">
-                    <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200">
-                        <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
-                    </button>
-                </div> */}
-			{/* </div> */}
-			{/* --- Stepper Navigation --- */}
 			<div className="agentCreate-steps">
 				{["1. Select Your Agentmplate", "2. Select Template", "3. Configure", "4. Review", "5. Launch"].map(
 					(step, index) => (
@@ -670,7 +543,8 @@ const AddAiAgentWorkFlow3Page = () => {
 					)
 				)}
 			</div>
-			{loadingToken || creatingAgentNode || syncLoading ? (
+
+			{loadingToken || creatingAgentNode ? (
 				<div className="min-h-[400px] flex items-center justify-center">
 					<SectionLazyLoader />
 				</div>
@@ -716,7 +590,7 @@ const AddAiAgentWorkFlow3Page = () => {
 												<div className="instruct-box-row">
 													<div className="instruct-box-colm">
 														<div className="instruct-box">
-															<h2>Use Case</h2>
+															<h2>Loads Prospects</h2>
 															<span className="sm-txt">
 																Lorem Ipsum has been the industry's standard
 															</span>
@@ -739,7 +613,7 @@ const AddAiAgentWorkFlow3Page = () => {
 													</div>
 													<div className="instruct-box-colm">
 														<div className="instruct-box">
-															<h2>Loads Prospects</h2>
+															<h2>Preview</h2>
 															<span className="sm-txt">
 																Lorem Ipsum has been the industry's standard
 															</span>
@@ -792,20 +666,6 @@ const AddAiAgentWorkFlow3Page = () => {
 								sx={{ width: 46, height: 46 }}
 								className="!bg-[var(--warning-300)] !text-[16px] font-bold !text-gray-900 border border-gray-200"
 							/>
-							{/* <Avatar
-								alt={aiAgentDetail?.name || "AI"}
-								src={aiAgentDetail?.profilePic || undefined}
-								sx={{
-									width: 46,
-									height: 46,
-									bgcolor: aiAgentDetail?.colorCode || "#FEDF89",
-									color: "#1e1e1e",
-									fontSize: "16px",
-									fontWeight: "bold",
-								}}
-							>
-								Profile Pilot
-							</Avatar> */}
 							<div className="flex flex-col w-[calc(100%-46px)] pl-4">
 								<span className="text-gray-900 dark:text-white text-[16px] leading-[18px] font-medium">
 									ProfilePilot
@@ -816,7 +676,7 @@ const AddAiAgentWorkFlow3Page = () => {
 							</div>
 						</div>
 					</div>
-					{/* Absolute positioned top-right button + error */}
+
 					<div className="absolute top-3 right-3 sm:top-4 sm:right-4 md:top-8 md:right-8 z-10 flex flex-col items-end space-y-2">
 						<button
 							type="button"
@@ -827,10 +687,10 @@ const AddAiAgentWorkFlow3Page = () => {
 							Canvas Guide
 						</button>
 						<AutoCloseModal
-							open={!!channelError}
-							message={channelError}
+							open={!!errorMessage}
+							message={errorMessage || ""}
 							type={"error"}
-							onClose={() => setChannelError(null)}
+							onClose={() => setErrorMessage(null)}
 						/>
 					</div>
 					<div className="flex flex-col h-full justify-center flex-1 items-center relative z-1">
@@ -850,49 +710,27 @@ const AddAiAgentWorkFlow3Page = () => {
 				</div>
 			)}
 
-			<UseCaseModal
-				open={modal.type === ALL_MODAL_TYPES.USE_CASE}
-				onClose={() => setModal({})}
-				onSubmit={(businessFunction, useCaseType) => {
-					setSelectedUseCase({ businessFunction, useCaseType });
-					setCompletedModals((prev) => ({ ...prev, USE_CASE: true }));
-					setModal({});
-					setNodes((nodes) =>
-						nodes.map((n) => {
-							if (n.id === "0") {
-								return {
-									...n,
-									data: {
-										...n.data,
-										status: NODE_STATUS.COMPLETED,
-									},
-								};
-							}
+			{modal.type === ALL_MODAL_TYPES.LOAD_PROSPECTS_SELECTION && (
+				<LoadsProspectsSelectionModal
+					open={true}
+					onClose={() => setModal({})}
+					onSelect={(key) => {
+						if (key === "UPLOAD") setModal({ type: ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET });
+						if (key === "PASTE") setModal({ type: ALL_MODAL_TYPES.PASTE_LINK });
+						if (key === "MANUAL") setModal({ type: ALL_MODAL_TYPES.MANNUAL_ENTRY });
+					}}
+				/>
+			)}
 
-							if (n.id === "1") {
-								return {
-									...n,
-									data: { ...n.data, dropdownOptions: ALL_DROPDOWN_OPTIONS },
-								};
-							}
-
-							return n;
-						})
-					);
-				}}
-			/>
-
+			{/* Upload / Paste / Manual modals (Loads Prospects) */}
 			{modal.type === ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET && (
 				<UploadGoogleSheet
 					open={modal.type === ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET}
 					onClose={() => setModal({})}
-					isEdit={isEdit}
-					initialType={dataType as "Person Profile" | "Business Profile"}
-					onSubmit={async (response, type) => {
-						setDataType(type);
+					// isEdit={isEdit}
+					onSubmit={async (response) => {
 						setTaskProgress(0);
 						setTaskId(response.task_id);
-						setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
 						setCompletedModals((prev) => ({ ...prev, UPLOAD_GOOGLE_SHEET: true }));
 
 						const nodePayload = {
@@ -904,12 +742,9 @@ const AddAiAgentWorkFlow3Page = () => {
 							config: {
 								isRunTimeProcess: true,
 								nodeData: {
-									dataType: type,
-									selectedUseCase,
 									taskId: response.task_id,
 									completedModal: [
 										ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET,
-										ALL_MODAL_TYPES.USE_CASE,
 										ALL_MODAL_TYPES.PREVIEW_LEADS,
 									],
 									completedNodeId: 1,
@@ -926,9 +761,6 @@ const AddAiAgentWorkFlow3Page = () => {
 							const resp: any = await createAgentNode(nodePayload).unwrap();
 							setFlowRunId(resp.flowRunId);
 						}
-
-						// const resp: any = await createAgentNode(nodePayload).unwrap();
-						// setFlowRunId(resp.flowRunId);
 						await getAllNodes().unwrap();
 					}}
 				/>
@@ -937,11 +769,9 @@ const AddAiAgentWorkFlow3Page = () => {
 			{modal.type === ALL_MODAL_TYPES.PASTE_LINK && (
 				<PasteLinkModal
 					open={modal.type === ALL_MODAL_TYPES.PASTE_LINK}
-					initialType={dataType as "Person Profile" | "Business Profile"}
 					onClose={() => setModal({})}
-					isEdit={isEdit}
-					onSubmit={async (response, type) => {
-						setDataType(type);
+					// isEdit={isEdit}
+					onSubmit={async (response) => {
 						setTaskProgress(0);
 						setTaskId(response.task_id);
 						setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
@@ -956,14 +786,8 @@ const AddAiAgentWorkFlow3Page = () => {
 							config: {
 								isRunTimeProcess: true,
 								nodeData: {
-									dataType: type,
-									selectedUseCase,
 									taskId: response.task_id,
-									completedModal: [
-										ALL_MODAL_TYPES.PASTE_LINK,
-										ALL_MODAL_TYPES.USE_CASE,
-										ALL_MODAL_TYPES.PREVIEW_LEADS,
-									],
+									completedModal: [ALL_MODAL_TYPES.PASTE_LINK, ALL_MODAL_TYPES.PREVIEW_LEADS],
 									completedNodeId: 1,
 									sourceModal: ALL_MODAL_TYPES.PASTE_LINK,
 								},
@@ -978,65 +802,18 @@ const AddAiAgentWorkFlow3Page = () => {
 							const resp: any = await createAgentNode(nodePayload).unwrap();
 							setFlowRunId(resp.flowRunId);
 						}
-
-						// const resp: any = await createAgentNode(nodePayload).unwrap();
-						// setFlowRunId(resp.flowRunId);
 						await getAllNodes().unwrap();
 					}}
 				/>
 			)}
 
-			<AutomateCrmDialog
-				options={allIntegrationChannels
-					.filter((ac) => !!["hubspot", "salesforce", "zoho-crm", "pipedrive"].includes(ac.key))
-					.map((ch) => ({
-						id: ch.id,
-						value: ch.key,
-						label: ch.name,
-						img: typeof ch.logoUri === "string" ? ch.logoUri : "",
-					}))}
-				open={modal.type === ALL_MODAL_TYPES.CONNECT_CRM}
-				onClose={() => setModal({})}
-				onSubmit={async (crmId) => {
-					setModal({});
-					await integrationApp.integration(crmId).open({
-						onClose: async () => {
-							console.log("Integration UI closed");
-							try {
-								setSyncLoading(true);
-								const conns = await integrationApp.connections.find({ integrationId: crmId });
-								const active = conns.items.find((c) => !c.disconnected);
-								console.log(active);
-								console.log("selected CRM keyName => ", active?.integration?.key);
-								if (!active?.integration?.key) return console.log("key is missing");
-								setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
-
-								crmSyncTimer.current = window.setTimeout(async () => {
-									const { jobId } = await initiateCrmSync({
-										customer_internal_id: id!,
-										crm_selection: active?.integration?.key || "",
-									}).unwrap();
-									setConnectCRMJobId(jobId);
-								}, 15000);
-							} catch (err) {
-								console.error("Failed:", err);
-							} finally {
-								setSyncLoading(false);
-							}
-						},
-					});
-				}}
-			/>
-
 			{modal.type === ALL_MODAL_TYPES.MANNUAL_ENTRY && (
 				<MannualEntryModal
 					open={modal.type === ALL_MODAL_TYPES.MANNUAL_ENTRY}
-					isEdit={isEdit}
+					// isEdit={isEdit}
 					onClose={() => setModal({})}
-					initialType={dataType as "Person Profile" | "Business Profile"}
-					onSubmit={async (previewLeadDataList, type) => {
+					onSubmit={async (previewLeadDataList) => {
 						setPreviewLeadData(previewLeadDataList);
-						setDataType(type);
 						setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS });
 						setCompletedModals((prev) => ({ ...prev, MANNUAL_ENTRY: true }));
 
@@ -1049,13 +826,7 @@ const AddAiAgentWorkFlow3Page = () => {
 							config: {
 								isRunTimeProcess: true,
 								nodeData: {
-									dataType: type,
-									selectedUseCase,
-									completedModal: [
-										ALL_MODAL_TYPES.MANNUAL_ENTRY,
-										ALL_MODAL_TYPES.USE_CASE,
-										ALL_MODAL_TYPES.PREVIEW_LEADS,
-									],
+									completedModal: [ALL_MODAL_TYPES.MANNUAL_ENTRY, ALL_MODAL_TYPES.PREVIEW_LEADS],
 									previewLeadData: previewLeadDataList,
 									completedNodeId: 1,
 									sourceModal: ALL_MODAL_TYPES.MANNUAL_ENTRY,
@@ -1070,9 +841,6 @@ const AddAiAgentWorkFlow3Page = () => {
 							const resp: any = await createAgentNode(nodePayload).unwrap();
 							setFlowRunId(resp.flowRunId);
 						}
-
-						// const resp: any = await createAgentNode(nodePayload).unwrap();
-						// setFlowRunId(resp.flowRunId);
 						await getAllNodes().unwrap();
 					}}
 				/>
@@ -1132,12 +900,7 @@ const AddAiAgentWorkFlow3Page = () => {
 					} else {
 						const resp: any = await createAgentNode(nodePayload).unwrap();
 						setNodeRunId(resp.nodeRunId);
-						// setFlowRunId(resp.flowRunId);
 					}
-
-					// const resp: any = await createAgentNode(nodePayload).unwrap();
-					// setNodeRunId(resp.nodeRunId);
-					// setFlowRunId(resp.flowRunId);
 					await getAllNodes().unwrap();
 
 					setTaskProgress(0);
@@ -1182,11 +945,7 @@ const AddAiAgentWorkFlow3Page = () => {
 					} else {
 						const resp: any = await createAgentNode(nodePayload).unwrap();
 						setNodeRunId(resp.nodeRunId);
-						// setFlowRunId(resp.flowRunId);
 					}
-					// const resp: any = await createAgentNode(nodePayload).unwrap();
-					// setNodeRunId(resp.nodeRunId);
-					// setFlowRunId(resp.flowRunId);
 					await getAllNodes().unwrap();
 
 					setTaskProgress(0);
@@ -1210,70 +969,6 @@ const AddAiAgentWorkFlow3Page = () => {
 					setCompletedModals((prev) => ({ ...prev, COMPANY_LIST_TABLE_WITH_DETAILS: true }));
 				}}
 			/>
-
-			{modal.type === ALL_MODAL_TYPES.GENERATE_PROMPT && (
-				<GeneratePromptModal
-					open={modal.type === ALL_MODAL_TYPES.GENERATE_PROMPT}
-					onClose={() => setModal({})}
-					isEdit={isEdit}
-					selectedUseCase={selectedUseCase}
-					AiAgentName={AgentData?.name || ""}
-					onSubmit={async (prompt) => {
-						setGeneratedPrompt(prompt);
-						try {
-							const nodePayload = {
-								templateId,
-								agentId: id!,
-								nodeOrder: 3,
-								isActive: true,
-								nodeCatalogKey: "template_3_let_ai_summarize_and_score_company",
-								config: {
-									isRunTimeProcess: true,
-									api_url: `${envConfig.AI_BASE_URL}/api/v1/multiple-companies-lead`,
-									flowRunId,
-									data: {
-										message_data: enrichedDataList.filter((s: any) => !!s.enrichedData),
-										selected_field: Object.entries(selectedProfileFields)
-											.filter(([, section]) => section.enabled)
-											.flatMap(([, section]) => section.selected.map((s) => s.key)),
-										prompt,
-									},
-									nodeData: {
-										completedModal: [ALL_MODAL_TYPES.GENERATE_PROMPT],
-										completedNodeId: 3,
-										selectedUseCase,
-										prompt,
-									},
-								},
-							};
-
-							const existing = allAgentNodes?.find(
-								(n) => n.nodeCatalog.key === "template_3_let_ai_summarize_and_score_company"
-							);
-							if (existing) {
-								const resp: any = await updateAgentNode({
-									id: existing.id,
-									changes: nodePayload,
-								}).unwrap();
-								setAiDataSyncRunId(resp.nodeRunId);
-							} else {
-								const resp: any = await createAgentNode(nodePayload).unwrap();
-								setAiDataSyncRunId(resp.nodeRunId);
-								// setFlowRunId(resp.flowRunId);
-							}
-							// const resp: any = await createAgentNode(nodePayload).unwrap();
-							// setAiDataSyncRunId(resp.nodeRunId);
-							// setFlowRunId(resp.flowRunId);
-							await getAllNodes().unwrap();
-
-							setTaskProgress(0);
-							setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
-						} catch (err) {
-							console.error("⚠️ scoring failed", err);
-						}
-					}}
-				/>
-			)}
 
 			<AutomateCrmDialog
 				options={[
@@ -1330,7 +1025,6 @@ const AddAiAgentWorkFlow3Page = () => {
 					setModal({});
 					await integrationApp.integration(crmId).open({
 						onClose: async () => {
-							console.log("Integration UI closed");
 							try {
 								const conns = await integrationApp.connections.find({ integrationId: crmId });
 								const active = conns.items.find((c) => !c.disconnected);
@@ -1341,9 +1035,8 @@ const AddAiAgentWorkFlow3Page = () => {
 									const { token } = await generateToken({ customerId: id! }).unwrap();
 									setCustomerToken(token);
 								}
-								console.log("{ active, conns }:", { active, conns });
 							} catch (err) {
-								console.error("Failed to fetch Gmail config:", err);
+								console.error("Failed to fetch connections:", err);
 							}
 						},
 					});
@@ -1391,8 +1084,6 @@ const AddAiAgentWorkFlow3Page = () => {
 							} else {
 								await createAgentNode(nodePayload).unwrap();
 							}
-
-							// await createAgentNode(nodePayload).unwrap();
 							await getAllNodes().unwrap();
 							setCompletedModals((prev) => ({ ...prev, SYNC_CRM: true }));
 						} catch (err) {

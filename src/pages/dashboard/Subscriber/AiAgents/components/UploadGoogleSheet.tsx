@@ -12,9 +12,8 @@ import { supportedFileTypes } from "@/types/aiAgentTypes";
 interface ModalProps {
 	open: boolean;
 	onClose: () => void;
-	onSubmit: (resp: { task_id: string }, type: string) => void;
-	isEdit: boolean;
-	initialType?: "Person Profile" | "Business Profile";
+	onSubmit: (resp: { task_id: string }) => void;
+	// isEdit: boolean;
 }
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
@@ -42,13 +41,12 @@ const uploadSchema = z.object({
 		}, "Max file size is 5MB"),
 	prompt: z.string(),
 	autoClean: z.boolean(),
-	type: z.enum(["Person Profile", "Business Profile"]),
 });
 type FormValues = z.infer<typeof uploadSchema>;
 
 const DEFAULT_PROMPT = ``;
 
-const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit, isEdit, initialType }) => {
+const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 	const [getPresignedUrl] = useGetPresignedS3UrlMutation();
 	const [uploading, setUploading] = useState(false);
 	const [extractData, { isLoading: extracting }] = useGetGoogleSheetDataMutation();
@@ -66,7 +64,6 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit, isEdit, in
 		defaultValues: {
 			prompt: DEFAULT_PROMPT,
 			autoClean: false,
-			type: isEdit && initialType ? initialType : "Person Profile",
 		},
 	});
 
@@ -104,10 +101,9 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit, isEdit, in
 				const response = await extractData({
 					link: publicUrl,
 					prompt: data.prompt,
-					type: data.type,
 				}).unwrap();
 
-				onSubmit(response, data.type);
+				onSubmit(response);
 			}
 		} catch (err) {
 			console.error("Upload error", err);
@@ -169,55 +165,12 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit, isEdit, in
 								<span className="file-tl">Selected file:</span>
 								<div className="file-name">
 									{selectedFileName}
-									<button className="del">
+									{/* <button className="del">
 										<img src="/images/icons/delete-icon-3.svg" alt="" />
-									</button>
+									</button> */}
 								</div>{" "}
 							</div>
 						)}
-					</div>
-					{/* <div className="flex gap-4 items-center mb-6">
-                    <div className="w-1/2">
-                        <button
-                            type="button"
-                            className={`w-full max-w-73 py-2 px-4 min-h-8 bg-[#E5DDFF] hover:bg-[#d7caff] [&.active]:bg-[var(--brand-600)] text-brand-600 [&.active]:text-white rounded-[8px] text-[11px] font-medium transition duration-300 cursor-pointer outline-none ${activeButton === 'addAll' ? 'active' : ''}`}
-                            onClick={() => setActiveButton('addAll')}>Add all to prompt</button>
-                    </div>
-                    <div className="w-1/2">
-                        <button
-                            type="button"
-                            className={`w-full max-w-73 py-2 px-4 min-h-8 bg-[#E5DDFF] hover:bg-[#d7caff] [&.active]:bg-[var(--brand-600)] text-brand-600 [&.active]:text-white rounded-[8px] text-[11px] font-medium transition duration-300 cursor-pointer outline-none ${activeButton === 'allowAgent' ? 'active' : ''}`}
-                            onClick={() => setActiveButton('allowAgent')}>Allow agent to search</button>
-                    </div>
-                </div> */}
-
-					{/* Profile Type Radio Buttons */}
-					<div className="mb-4">
-						<label className="block text-sm font-medium text-gray-700 dark:text-white mb-2">
-							Select Profile Type
-						</label>
-						<div className="flex space-x-6">
-							<label className="flex items-center space-x-2">
-								<input
-									type="radio"
-									value="Person Profile"
-									{...register("type")}
-									className="text-blue-600"
-									disabled={isEdit}
-								/>
-								<span className="text-sm text-gray-700 dark:text-white">Person Profile</span>
-							</label>
-							<label className="flex items-center space-x-2">
-								<input
-									type="radio"
-									value="Business Profile"
-									{...register("type")}
-									className="text-blue-600"
-									disabled={isEdit}
-								/>
-								<span className="text-sm text-gray-700 dark:text-white">Business Profile</span>
-							</label>
-						</div>
 					</div>
 
 					<div className="flex justify-between items-center mb-2">
@@ -252,7 +205,7 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit, isEdit, in
 					</div>
 					<div className="mb-4">
 						<textarea
-							placeholder="Want to tidy things up? Ask AI to filter, remove columns, or sort by experience — LinkedIn URL stays no matter what"
+							placeholder="Enter a description..."
 							className="w-full h-54 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-500 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
 							{...register("prompt")}
 							disabled={isSubmitting || uploading || extracting}

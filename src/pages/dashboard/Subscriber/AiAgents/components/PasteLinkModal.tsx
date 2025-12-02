@@ -10,9 +10,8 @@ import { useGetGoogleSheetDataMutation } from "@/store/api/aiApis";
 interface ModalProps {
 	open: boolean;
 	onClose: () => void;
-	onSubmit: (resp: { task_id: string }, type: string) => void;
-	isEdit: boolean;
-	initialType?: "Person Profile" | "Business Profile";
+	onSubmit: (resp: { task_id: string }) => void;
+	// isEdit: boolean;
 }
 
 // Strict URL validation regex
@@ -51,14 +50,13 @@ const pasteSchema = z.object({
 	link: z.string().min(1, "Link is required").refine(isValidUrlStrict, "Enter a valid URL"),
 	prompt: z.string(),
 	autoClean: z.boolean(),
-	type: z.enum(["Person Profile", "Business Profile"]),
 });
 
 type FormValues = z.infer<typeof pasteSchema>;
 
 const DEFAULT_PROMPT = ``;
 
-export const PasteLinkModal: FC<ModalProps> = ({ onClose, onSubmit, open, isEdit, initialType }) => {
+export const PasteLinkModal: FC<ModalProps> = ({ onClose, onSubmit, open }) => {
 	const [extractData, { isLoading }] = useGetGoogleSheetDataMutation();
 	const [submitting, setSubmitting] = useState(false);
 
@@ -74,7 +72,6 @@ export const PasteLinkModal: FC<ModalProps> = ({ onClose, onSubmit, open, isEdit
 			link: "",
 			prompt: DEFAULT_PROMPT,
 			autoClean: false,
-			type: isEdit && initialType ? initialType : "Person Profile",
 		},
 	});
 
@@ -96,11 +93,10 @@ export const PasteLinkModal: FC<ModalProps> = ({ onClose, onSubmit, open, isEdit
 			const response = await extractData({
 				link: data.link,
 				prompt: data.prompt,
-				type: data.type,
 			}).unwrap();
 
 			// Pass back the company list
-			onSubmit(response, data.type);
+			onSubmit(response);
 			// onClose();
 		} catch (err) {
 			console.error("Extraction error", err);
@@ -140,34 +136,7 @@ export const PasteLinkModal: FC<ModalProps> = ({ onClose, onSubmit, open, isEdit
 							{errors.link && <p className="text-red-500 text-sm mt-1"> {errors.link.message} </p>}
 						</div>
 					</div>
-					{/* Profile Type Radio Buttons */}
-					<div className="mb-4">
-						<label className="block text-sm font-medium text-gray-700 dark:text-white mb-2">
-							Select Profile Type
-						</label>
-						<div className="flex space-x-6">
-							<label className="flex items-center space-x-2">
-								<input
-									type="radio"
-									value="Person Profile"
-									{...register("type")}
-									className="text-blue-600"
-									disabled={isEdit}
-								/>
-								<span className="text-sm text-gray-700 dark:text-white">Person Profile</span>
-							</label>
-							<label className="flex items-center space-x-2">
-								<input
-									type="radio"
-									value="Business Profile"
-									{...register("type")}
-									className="text-blue-600"
-									disabled={isEdit}
-								/>
-								<span className="text-sm text-gray-700 dark:text-white">Business Profile</span>
-							</label>
-						</div>
-					</div>
+
 					<div className="flex justify-between items-center mb-2">
 						{/* <div className="mb-4"> */}
 						<label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Prompt</label>
@@ -203,7 +172,7 @@ export const PasteLinkModal: FC<ModalProps> = ({ onClose, onSubmit, open, isEdit
 					<div className="mb-4">
 						<textarea
 							{...register("prompt")}
-							placeholder="Want to tidy things up? Ask AI to filter, remove columns, or sort by experience — LinkedIn URL stays no matter what"
+							placeholder="Enter a description..."
 							className="w-full h-54 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-500 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
 						></textarea>
 						{errors.prompt && <p className="text-red-500 text-sm mt-1"> {errors.prompt.message} </p>}

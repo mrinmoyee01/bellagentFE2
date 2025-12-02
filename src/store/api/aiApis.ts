@@ -5,7 +5,6 @@ import type { ApiResponse } from "@/types";
 export interface ExtractCompaniesRequest {
 	link?: string;
 	prompt?: string;
-	type: string;
 }
 
 export interface Company {
@@ -46,10 +45,10 @@ export interface UpdatePromptResponse {
 export const masterDataApi = apiSlice.injectEndpoints({
 	endpoints: (builder) => ({
 		getGoogleSheetData: builder.mutation<ExtractCompaniesResponse, ExtractCompaniesRequest>({
-			query: ({ link, type, prompt }) => ({
+			query: ({ link, prompt }) => ({
 				url: "/ai-api/extract-companies",
 				method: "POST",
-				body: { link, type, prompt },
+				body: { link, prompt },
 				skipSuccessToast: true,
 			}),
 			transformResponse: (res: ApiResponse<ExtractCompaniesResponse>) => {

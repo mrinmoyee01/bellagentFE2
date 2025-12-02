@@ -9,19 +9,17 @@ import type { LeadData } from "@/store/api/aiApis";
 interface ModalProps {
 	open: boolean;
 	onClose: () => void;
-	onSubmit: (dataList: LeadData[][], type: string) => void;
-	isEdit: boolean;
-	initialType?: "Person Profile" | "Business Profile";
+	onSubmit: (dataList: LeadData[][]) => void;
+	// isEdit: boolean;
 }
 
 const mannualSchema = z.object({
 	company_name: z.string().trim().min(1, "Name is required"), // This will fail on empty or space-only inputmpany Name is required'),
 	link: z.string().nonempty("Link is required").url("Enter a valid URL"),
-	type: z.enum(["Person Profile", "Business Profile"]),
 });
 type FormValues = z.infer<typeof mannualSchema>;
 
-export const MannualEntryModal: FC<ModalProps> = ({ onClose, onSubmit, open, isEdit, initialType }) => {
+export const MannualEntryModal: FC<ModalProps> = ({ onClose, onSubmit, open }) => {
 	const [loading, setLoading] = useState(false);
 
 	const {
@@ -31,9 +29,7 @@ export const MannualEntryModal: FC<ModalProps> = ({ onClose, onSubmit, open, isE
 		formState: { errors },
 	} = useForm<FormValues>({
 		resolver: zodResolver(mannualSchema),
-		defaultValues: {
-			type: isEdit && initialType ? initialType : "Person Profile",
-		},
+		defaultValues: {},
 	});
 
 	const [companyList, setCompanyList] = useState<FormValues[]>([]);
@@ -82,10 +78,9 @@ export const MannualEntryModal: FC<ModalProps> = ({ onClose, onSubmit, open, isE
 			{ key: "link", value: link, label: "Link" },
 		]);
 
-		const profileType = companyList[0].type;
 		setLoading(true);
 		try {
-			await onSubmit(leadDataList, profileType); // make sure onSubmit returns a Promise
+			await onSubmit(leadDataList); // make sure onSubmit returns a Promise
 			setCompanyList([]);
 		} finally {
 			setLoading(false);
@@ -107,35 +102,6 @@ export const MannualEntryModal: FC<ModalProps> = ({ onClose, onSubmit, open, isE
 			<DialogTitle>Manual Entry</DialogTitle>
 			<DialogContent>
 				<form onSubmit={handleSubmit(handleAdd)}>
-					{/* Profile Type Radio Buttons */}
-					<div className="mb-4">
-						<label className="block text-sm font-medium text-gray-700 dark:text-white mb-2">
-							Select Profile Type
-						</label>
-						<div className="flex space-x-6">
-							<label className="flex items-center space-x-2">
-								<input
-									type="radio"
-									value="Person Profile"
-									{...register("type")}
-									className="text-blue-600"
-									disabled={isEdit}
-								/>
-								<span className="text-sm text-gray-700 dark:text-white">Person Profile</span>
-							</label>
-							<label className="flex items-center space-x-2">
-								<input
-									type="radio"
-									value="Business Profile"
-									{...register("type")}
-									className="text-blue-600"
-									disabled={isEdit}
-								/>
-								<span className="text-sm text-gray-700 dark:text-white">Business Profile</span>
-							</label>
-						</div>
-					</div>
-
 					<div className="flex flex-col items-end sm:items-start sm:flex-row flex-wrap gap-4 mb-4">
 						<div className="w-full flex-1">
 							<label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Name</label>
