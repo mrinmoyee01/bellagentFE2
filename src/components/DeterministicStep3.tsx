@@ -9,6 +9,8 @@ import { toast } from "react-toastify";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import { useQualificationsFlowMutation } from "@/store/api/aiApisViaBackend";
+
 type DeterministicStep3Props = {
 	open: boolean;
 	onClose: () => void;
@@ -53,15 +55,6 @@ type QualificationsPayload = {
 	user_response: number;
 };
 
-type ApiEnvelope = {
-	success?: boolean;
-	message?: string;
-	data?: {
-		aiResponse?: AiQualificationResponse;
-	};
-};
-
-const API_URL = "https://api-dev.bellagent.ai/api/ai-api/qualifications-flow";
 const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
 const DEFAULT_AGENT_ID = "48b39b81-b20c-4f92-a447-d16b6af3a955";
 const DEFAULT_INDUSTRY = "Information Technology";
@@ -134,6 +127,7 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Determ
 
 	const chatContainerRef = useRef<HTMLDivElement | null>(null);
 	const comparisonRef = useRef<HTMLDivElement | null>(null);
+	const [qualificationsFlow] = useQualificationsFlowMutation();
 
 	const {
 		control,
@@ -197,29 +191,10 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Determ
 	}, [timeline, isInitialLoading, isProcessingChoice, isSavingFactors, editingExamples]);
 
 	const callQualificationsFlow = async (payload: QualificationsPayload) => {
-		const response = await fetch(API_URL, {
-			method: "POST",
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify(payload),
-		});
-
-		let json: ApiEnvelope | undefined;
-		try {
-			json = (await response.json()) as ApiEnvelope;
-		} catch {
-			throw new Error("Unable to read server response.");
-		}
-
-		if (!response.ok || !json?.success) {
-			throw new Error(json?.message || "Unable to complete the request.");
-		}
-
-		const aiResponse = json?.data?.aiResponse;
-		if (!aiResponse) {
-			throw new Error("No data returned from server.");
-		}
-
-		return aiResponse;
+		const res = (await qualificationsFlow(payload).unwrap()) as any;
+		const aiResponse = res?.aiResponse;
+		if (!aiResponse) throw new Error("No data returned from server.");
+		return aiResponse as AiQualificationResponse;
 	};
 
 	const fetchInitialCase = async () => {

@@ -90,6 +90,18 @@ export type GenerateCustomerIcpResponse = {
 	};
 };
 
+export type QualificationsFlowRequest = {
+	agent_id: string;
+	flow_nodes_catalog: string;
+	industry: string;
+	sub_industry: string;
+	factors: any[];
+	strong_qualified_lead: any[];
+	poor_fit_lead: any[];
+	index: number;
+	user_response: number;
+};
+
 export const aiApisViaBackend = apiSlice.injectEndpoints({
 	endpoints: (builder) => ({
 		// Evaluate lead via AI backend
@@ -213,6 +225,19 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 				skipSuccessToast: true,
 			}),
 		}),
+
+		qualificationsFlow: builder.mutation<any, QualificationsFlowRequest>({
+			query: (body) => ({
+				url: "/ai-api/qualifications-flow",
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+			transformResponse: (res: ApiResponse<any>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+		}),
 	}),
 });
 
@@ -230,4 +255,5 @@ export const {
 	useOutputFlowMutation,
 	useFinalizeFlowMutation,
 	useGenerateCustomerIcpMutation,
+	useQualificationsFlowMutation,
 } = aiApisViaBackend;
