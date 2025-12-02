@@ -1,824 +1,730 @@
-import { Fragment, useEffect, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
-import { Avatar, Dialog, DialogContent, DialogTitle, TextField } from "@mui/material";
-import { toast } from "react-toastify";
+import CloseIcon from "@mui/icons-material/Close";
+import { CircularProgress, Dialog, DialogContent, DialogTitle, IconButton, MenuItem, TextField } from "@mui/material";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import rehypeRaw from "rehype-raw";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useFieldArray, useForm } from "react-hook-form";
+import { useParams } from "react-router-dom";
+import { toast } from "react-toastify";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 
-import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
-import {
-	useCheckDocumentStatusQuery,
-	useProcessAgentDocumentsMutation,
-	useQuestionsFlowMutation,
-	type ConversationFlowTurn,
-} from "@/store/api/aiApisViaBackend";
-
-type QuestionsModalProps = {
+type DeterministicStep3Props = {
 	open: boolean;
 	onClose: () => void;
 	onNextStep: () => void;
 };
 
-type Message = {
-	id: string;
-	from: "assistant" | "user";
-	text: string;
-	createdAt: string;
-	hidden?: boolean;
-};
-
-type UploadItem = {
-	id: string;
-	file: File;
+type Factor = {
 	name: string;
-	size: number;
-	uploadStatus: "pending" | "uploading" | "uploaded" | "error";
-	processingStatus: "idle" | "processing" | "processed" | "failed";
-	progress: number;
-	url?: string;
-	error?: string;
-	processingError?: string;
+	description: string;
+	influence: string;
 };
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
-const MAX_FILES = 5;
-const ACCEPTED_EXTENSIONS = ["pdf", "doc", "docx"];
-
-const initialBotText = `Next, let’s define the exact questions your agent will ask when qualifying a lead. These will follow a fixed order and only branch based on your defined rules, ensuring every conversation stays consistent, accurate, and compliant.
-
-Before we begin, do you have any reference materials or documents that could help your agent give informed, approved responses?
-
-You can upload files like FAQs, product sheets, or compliance guidelines.
-
-Supported formats: PDF or DOCX
-Max size: 5 MB per file
-
-This information helps keep your agent stay factual and aligned with your messaging.`;
-
-const buildInitialMessages = (): Message[] => [
-	{
-		id: "q0",
-		from: "assistant",
-		createdAt: new Date().toISOString(),
-		text: initialBotText,
-	},
-];
-
-const formatTimestamp = (value?: string) => {
-	if (!value) return "";
-	const date = new Date(value);
-	if (Number.isNaN(date.getTime())) return "";
-	const weekday = date.toLocaleDateString(undefined, { weekday: "long" });
-	const time = date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", hour12: true }).toLowerCase();
-	return `${weekday} ${time}`;
+type LeadExample = {
+	factor_name: string;
+	example: string;
 };
 
-const formatFileSize = (bytes: number) => {
-	if (!bytes) return "0 KB";
-	if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-	return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+type AiQualificationResponse = {
+	msg?: string;
+	msg_2?: string | null;
+	factors?: Factor[];
+	strong_qualified_lead?: LeadExample[];
+	poor_fit_lead?: LeadExample[];
+	continue_chat?: 0 | 1;
 };
 
-export default function DeterministicStep3({ open, onClose, onNextStep }: QuestionsModalProps) {
+type TimelineEntry =
+	| { id: string; type: "message"; text: string }
+	| { id: string; type: "factors" }
+	| { id: string; type: "comparison" }
+	| { id: string; type: "choices" };
+
+type QualificationsPayload = {
+	agent_id: string;
+	flow_nodes_catalog: string;
+	industry: string;
+	sub_industry: string;
+	factors: Factor[];
+	strong_qualified_lead: LeadExample[];
+	poor_fit_lead: LeadExample[];
+	index: number;
+	user_response: number;
+};
+
+type ApiEnvelope = {
+	success?: boolean;
+	message?: string;
+	data?: {
+		aiResponse?: AiQualificationResponse;
+	};
+};
+
+const API_URL = "https://api-dev.bellagent.ai/api/ai-api/qualifications-flow";
+const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
+const DEFAULT_AGENT_ID = "48b39b81-b20c-4f92-a447-d16b6af3a955";
+const DEFAULT_INDUSTRY = "Information Technology";
+const DEFAULT_SUB_INDUSTRY = "Software Development";
+const STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
+const CURRENT_STEP_INDEX = 2;
+
+const factorSchema = z.object({
+	name: z.string(),
+	description: z.string(),
+	influence: z.string().trim().min(1, "Select influence"),
+});
+
+const factorsSchema = z.object({
+	factors: z.array(factorSchema),
+});
+
+const exampleSchema = z.object({
+	factor_name: z.string(),
+	example: z.string().trim().min(1, "Example is required"),
+});
+
+const examplesSchema = z.object({
+	strong: z.array(exampleSchema),
+	poor: z.array(exampleSchema),
+});
+
+type FactorsFormValues = z.infer<typeof factorsSchema>;
+type ExamplesFormValues = z.infer<typeof examplesSchema>;
+
+const formatMessage = (msg?: string | null) => (msg ? msg.replace(/\\n/g, "\n") : "");
+
+const buildTimelineMessage = (text?: string | null): TimelineEntry | null =>
+	text ? { id: `msg-${Date.now()}-${Math.random().toString(16).slice(2)}`, type: "message", text } : null;
+
+const createBasePayload = ({
+	agentId,
+	index,
+	user_response,
+	factors,
+	strong_qualified_lead,
+	poor_fit_lead,
+}: Omit<QualificationsPayload, "agent_id" | "flow_nodes_catalog" | "industry" | "sub_industry"> & {
+	agentId: string;
+}): QualificationsPayload => ({
+	agent_id: agentId,
+	flow_nodes_catalog: FLOW_CATALOG_KEY,
+	industry: DEFAULT_INDUSTRY,
+	sub_industry: DEFAULT_SUB_INDUSTRY,
+	factors,
+	strong_qualified_lead,
+	poor_fit_lead,
+	index,
+	user_response,
+});
+
+export default function DeterministicStep3({ open, onClose, onNextStep }: DeterministicStep3Props) {
 	const { id } = useParams<{ id: string }>();
+	const agentId = useMemo(() => id || DEFAULT_AGENT_ID, [id]);
 
-	// chat
-	const [messages, setMessages] = useState<Message[]>(buildInitialMessages());
-	const [input, setInput] = useState("");
-	const [sending, setSending] = useState(false);
-	const [chatEnd, setChatEnd] = useState(false);
-	const [firstMessageSent, setFirstMessageSent] = useState(false);
-	const [chatMode, setChatMode] = useState<"upload" | "chat">("upload");
+	const [timeline, setTimeline] = useState<TimelineEntry[]>([]);
+	const [optionsPrompt, setOptionsPrompt] = useState("");
+	const [isInitialLoading, setIsInitialLoading] = useState(false);
+	const [isSavingFactors, setIsSavingFactors] = useState(false);
+	const [isProcessingChoice, setIsProcessingChoice] = useState(false);
+	const [factorsLocked, setFactorsLocked] = useState(false);
+	const [editingExamples, setEditingExamples] = useState(false);
+	const [selectedOption, setSelectedOption] = useState<1 | 2 | 3 | null>(null);
+	const [latestExamples, setLatestExamples] = useState<ExamplesFormValues>({ strong: [], poor: [] });
 
-	// uploads
-	const [uploads, setUploads] = useState<UploadItem[]>([]);
-	const [uploading, setUploading] = useState(false);
-	const [uploadError, setUploadError] = useState<string | null>(null);
-	const [uploadedLinks, setUploadedLinks] = useState<string[]>([]);
-	const [shouldPollDocStatus, setShouldPollDocStatus] = useState(false);
-	const [processingProgress, setProcessingProgress] = useState(0);
-	const fileInputRef = useRef<HTMLInputElement | null>(null);
+	const chatContainerRef = useRef<HTMLDivElement | null>(null);
+	const comparisonRef = useRef<HTMLDivElement | null>(null);
 
-	const [getPresignedUrl] = useGetPresignedS3UrlMutation();
-	const [processAgentDocuments] = useProcessAgentDocumentsMutation();
-	const [questionsFlow] = useQuestionsFlowMutation();
-	const { data: documentStatus, error: documentStatusError } = useCheckDocumentStatusQuery(id!, {
-		skip: !shouldPollDocStatus || !id,
-		pollingInterval: 4000,
+	const {
+		control,
+		handleSubmit: handleSubmitFactors,
+		reset: resetFactorsForm,
+		getValues: getFactorValues,
+		register: registerFactors,
+		formState: { errors: factorErrors },
+	} = useForm<FactorsFormValues>({
+		resolver: zodResolver(factorsSchema),
+		defaultValues: { factors: [] },
+		mode: "onBlur",
+	});
+
+	const { fields: factorFields } = useFieldArray({
+		control,
+		name: "factors",
+	});
+
+	const {
+		control: examplesControl,
+		reset: resetExamplesForm,
+		getValues: getExampleValues,
+		trigger: triggerExamples,
+		register: registerExamples,
+		formState: { errors: exampleErrors },
+	} = useForm<ExamplesFormValues>({
+		resolver: zodResolver(examplesSchema),
+		defaultValues: { strong: [], poor: [] },
+		mode: "onBlur",
+	});
+
+	const { fields: strongFields } = useFieldArray({
+		control: examplesControl,
+		name: "strong",
+	});
+
+	const { fields: poorFields } = useFieldArray({
+		control: examplesControl,
+		name: "poor",
 	});
 
 	useEffect(() => {
 		if (!open) {
-			setMessages(buildInitialMessages());
-			setInput("");
-			setSending(false);
-			setChatEnd(false);
-			setFirstMessageSent(false);
-			setChatMode("upload");
-			setUploads([]);
-			setUploadError(null);
-			setUploading(false);
-			setUploadedLinks([]);
-			setShouldPollDocStatus(false);
-			setProcessingProgress(0);
-			if (fileInputRef.current) fileInputRef.current.value = "";
+			setTimeline([]);
+			setOptionsPrompt("");
+			setFactorsLocked(false);
+			setEditingExamples(false);
+			setSelectedOption(null);
+			resetFactorsForm({ factors: [] });
+			resetExamplesForm({ strong: [], poor: [] });
+			return;
 		}
-	}, [open]);
 
-	const validateFile = (file: File) => {
-		const ext = file.name.split(".").pop()?.toLowerCase();
-		if (!ext || !ACCEPTED_EXTENSIONS.includes(ext)) {
-			return `Only PDF or DOCX files are supported.`;
-		}
-		if (file.size > MAX_FILE_SIZE) {
-			return `${file.name} exceeds the 5MB size limit.`;
-		}
-		return null;
-	};
+		void fetchInitialCase();
+	}, [open, agentId]);
 
-	// UI messages -> API payload "converstation" turns (same as LeadSetupModal)
-	const buildPayload = (all: Message[]) => {
-		const turns: ConversationFlowTurn[] = [];
-		let cur: ConversationFlowTurn | undefined;
+	useEffect(() => {
+		const node = comparisonRef.current || chatContainerRef.current;
+		node?.scrollIntoView({ behavior: "smooth", block: "end" });
+	}, [timeline, isInitialLoading, isProcessingChoice, isSavingFactors, editingExamples]);
 
-		all.forEach((m) => {
-			if (m.from === "assistant") {
-				if (cur && (cur.system_msg || cur.user_msg)) turns.push(cur);
-				cur = { system_msg: m.text };
-			} else {
-				if (!cur) cur = {};
-				if (cur.user_msg) {
-					turns.push(cur);
-					cur = { user_msg: m.text };
-				} else {
-					cur.user_msg = m.text;
-				}
-			}
+	const callQualificationsFlow = async (payload: QualificationsPayload) => {
+		const response = await fetch(API_URL, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(payload),
 		});
 
-		if (cur && (cur.system_msg || cur.user_msg)) turns.push(cur);
+		let json: ApiEnvelope | undefined;
+		try {
+			json = (await response.json()) as ApiEnvelope;
+		} catch {
+			throw new Error("Unable to read server response.");
+		}
 
-		return {
-			agent_id: id!,
-			flow_nodes_catalog: "inbound_lead_qualifier_ai_instruction",
-			converstation: turns,
-		};
+		if (!response.ok || !json?.success) {
+			throw new Error(json?.message || "Unable to complete the request.");
+		}
+
+		const aiResponse = json?.data?.aiResponse;
+		if (!aiResponse) {
+			throw new Error("No data returned from server.");
+		}
+
+		return aiResponse;
 	};
 
-	const handleFileSelection = (event: React.ChangeEvent<HTMLInputElement>) => {
-		if (firstMessageSent) {
-			setUploadError("Files can only be added in your first message.");
-			return;
-		}
-
-		const list = event.target.files ? Array.from(event.target.files) : [];
-		if (fileInputRef.current) fileInputRef.current.value = "";
-		if (!list.length) return;
-
-		const total = uploads.length + list.length;
-		if (total > MAX_FILES) {
-			setUploadError(`You can upload up to ${MAX_FILES} files. Remove some to continue.`);
-			return;
-		}
-
-		for (const file of list) {
-			const validation = validateFile(file);
-			if (validation) {
-				setUploadError(validation);
-				return;
-			}
-		}
-
-		setUploadError(null);
-		const newItems: UploadItem[] = list.map((file) => ({
-			id: `${file.name}-${Date.now()}-${Math.random().toString(16).slice(2)}`,
-			file,
-			name: file.name,
-			size: file.size,
-			uploadStatus: "pending",
-			processingStatus: "idle",
-			progress: 0,
-		}));
-		setUploads((prev) => [...prev, ...newItems]);
-	};
-
-	const removeUpload = (id: string) => {
-		if (firstMessageSent || sending || uploading) return;
-		setUploads((prev) => prev.filter((u) => u.id !== id));
-	};
-
-	useEffect(() => {
-		if (!documentStatus) return;
-
-		const normalizedStatus = (documentStatus.status || "").toLowerCase();
-		const progressValue =
-			typeof documentStatus.progress === "number"
-				? Math.min(100, Math.max(0, Math.round(documentStatus.progress)))
-				: undefined;
-
-		if (normalizedStatus === "completed") {
-			setProcessingProgress(100);
-			setUploads((prev) =>
-				prev.map((u) => ({ ...u, processingStatus: "processed", processingError: undefined }))
-			);
-			setShouldPollDocStatus(false);
-		} else if (normalizedStatus === "failed" || normalizedStatus === "error") {
-			const message =
-				documentStatus.error ||
-				documentStatus.message ||
-				"Document processing failed. Please contact support with this incident.";
-			setUploadError(message);
-			setUploads((prev) => prev.map((u) => ({ ...u, processingStatus: "failed", processingError: message })));
-			setShouldPollDocStatus(false);
-		} else {
-			setProcessingProgress(progressValue ?? 10);
-			setUploads((prev) => prev.map((u) => ({ ...u, processingStatus: "processing" })));
-		}
-	}, [documentStatus]);
-
-	useEffect(() => {
-		if (!documentStatusError) return;
-		const message =
-			(documentStatusError as any)?.message ||
-			(documentStatusError as any)?.data?.message ||
-			"Unable to check document status.";
-		setUploadError(message);
-		setUploads((prev) => prev.map((u) => ({ ...u, processingStatus: "failed", processingError: message })));
-		setShouldPollDocStatus(false);
-	}, [documentStatusError]);
-
-	const uploadPendingFiles = async (): Promise<string[]> => {
-		if (!uploads.length) return uploadedLinks;
-		setUploading(true);
-		const completed: string[] = [];
+	const fetchInitialCase = async () => {
+		setIsInitialLoading(true);
+		setOptionsPrompt("");
+		setFactorsLocked(false);
+		setEditingExamples(false);
+		setSelectedOption(null);
+		resetFactorsForm({ factors: [] });
+		resetExamplesForm({ strong: [], poor: [] });
+		setLatestExamples({ strong: [], poor: [] });
+		setTimeline([]);
 
 		try {
-			for (const item of uploads) {
-				if (item.uploadStatus === "uploaded" && item.url) {
-					completed.push(item.url);
-					continue;
+			const payload = createBasePayload({
+				agentId,
+				index: 0,
+				user_response: 0,
+				factors: [],
+				strong_qualified_lead: [],
+				poor_fit_lead: [],
+			});
+
+			const aiResponse = await callQualificationsFlow(payload);
+			const introMessage = buildTimelineMessage(formatMessage(aiResponse.msg));
+			const factors = aiResponse.factors || [];
+
+			resetFactorsForm({
+				factors: factors.map((factor) => ({
+					...factor,
+					influence: factor.influence || "",
+				})),
+			});
+
+			const entries: TimelineEntry[] = [];
+			if (introMessage) entries.push(introMessage);
+			entries.push({ id: "factors-block", type: "factors" });
+			setTimeline(entries);
+		} catch (err: any) {
+			toast.error(err?.message || "Unable to start qualification flow.");
+		} finally {
+			setIsInitialLoading(false);
+		}
+	};
+
+	const handleSaveFactors = async (values: FactorsFormValues) => {
+		setIsSavingFactors(true);
+		setSelectedOption(null);
+		setEditingExamples(false);
+		setOptionsPrompt("");
+
+		try {
+			const sanitizedFactors = values.factors.map((factor) => ({
+				name: factor.name,
+				description: factor.description,
+				influence: factor.influence,
+			}));
+
+			const payload = createBasePayload({
+				agentId,
+				index: 1,
+				user_response: 0,
+				factors: sanitizedFactors,
+				strong_qualified_lead: [],
+				poor_fit_lead: [],
+			});
+
+			const aiResponse = await callQualificationsFlow(payload);
+			const prompt = aiResponse.msg_2 ? formatMessage(aiResponse.msg_2) : "";
+			setTimeline((prev) => {
+				const comparisonMessage = buildTimelineMessage(formatMessage(aiResponse.msg));
+
+				const updatedTimeline: TimelineEntry[] = prev.filter(
+					(entry) => entry.type !== "comparison" && entry.type !== "choices" && entry.id !== "options-message"
+				);
+				if (comparisonMessage) updatedTimeline.push(comparisonMessage);
+				updatedTimeline.push({ id: "comparison-block", type: "comparison" });
+
+				if (prompt) {
+					updatedTimeline.push({
+						id: "options-message",
+						type: "message",
+						text: prompt,
+					});
+					updatedTimeline.push({ id: "choices-block", type: "choices" });
 				}
 
-				setUploads((prev) =>
-					prev.map((u) =>
-						u.id === item.id
-							? {
-									...u,
-									uploadStatus: "uploading",
-									progress: 15,
-									error: undefined,
-									processingError: undefined,
-								}
-							: u
-					)
-				);
+				return updatedTimeline;
+			});
 
-				const ext = item.file.name.split(".").pop() || "";
-				const filename = item.file.name.replace(/\.[^.]+$/, "");
-				const {
-					data: { presignedUrl, publicUrl },
-				} = await getPresignedUrl({
-					filename_frontend: filename,
-					extension: ext,
-				}).unwrap();
+			resetExamplesForm({
+				strong: aiResponse.strong_qualified_lead || [],
+				poor: aiResponse.poor_fit_lead || [],
+			});
+			setLatestExamples({
+				strong: aiResponse.strong_qualified_lead || [],
+				poor: aiResponse.poor_fit_lead || [],
+			});
 
-				const uploadRes = await fetch(presignedUrl, {
-					method: "PUT",
-					headers: { "Content-Type": item.file.type },
-					body: item.file,
-				});
-
-				if (!uploadRes.ok) throw new Error(`Upload failed for ${item.name}`);
-
-				setUploads((prev) =>
-					prev.map((u) =>
-						u.id === item.id ? { ...u, uploadStatus: "uploaded", progress: 100, url: publicUrl } : u
-					)
-				);
-
-				completed.push(publicUrl);
-			}
-
-			const uniqueLinks = Array.from(new Set([...uploadedLinks, ...completed]));
-			setUploadedLinks(uniqueLinks);
-			return uniqueLinks;
+			setOptionsPrompt(prompt);
+			setFactorsLocked(true);
 		} catch (err: any) {
-			const message = err?.message || "Unable to upload files. Please try again.";
-			setUploadError(message);
-			setUploads((prev) =>
-				prev.map((u) =>
-					u.uploadStatus !== "uploaded"
-						? { ...u, uploadStatus: "error", progress: 0, error: message, processingError: message }
-						: u
-				)
-			);
-			throw err;
+			toast.error(err?.message || "Unable to save qualification factors.");
 		} finally {
-			setUploading(false);
+			setIsSavingFactors(false);
 		}
 	};
 
-	const handleProceedUpload = async () => {
-		if (firstMessageSent || chatMode !== "upload") return;
-		if (!uploads.length) {
-			setUploadError("Please add at least one file (PDF, DOC, DOCX).");
-			return;
-		}
-		if (!id) {
-			toast.error("Agent id missing in URL");
-			return;
-		}
+	const submitFinal = async () => {
+		const isValid = await triggerExamples();
+		if (!isValid) return;
 
-		setSending(true);
-		setUploadError(null);
-		setUploads((prev) =>
-			prev.map((u) => ({ ...u, processingStatus: "idle", processingError: undefined, error: undefined }))
-		);
-		setProcessingProgress(0);
-		setShouldPollDocStatus(false);
+		const factors = getFactorValues().factors;
+		const examples = getExampleValues();
 
+		setIsProcessingChoice(true);
 		try {
-			const documents = await uploadPendingFiles();
-			console.log(documents, "documents");
+			const payload = createBasePayload({
+				agentId,
+				index: 1,
+				user_response: 3,
+				factors,
+				strong_qualified_lead: examples.strong,
+				poor_fit_lead: examples.poor,
+			});
 
-			if (!documents.length) {
-				throw new Error("Please add at least one file (PDF, DOC, DOCX).");
-			}
-
-			await processAgentDocuments({
-				agentId: id!,
-				documents,
-			}).unwrap();
-
-			const nowIso = new Date().toISOString();
-			// const knowledgeText = `Here ${documents.length > 1 ? "are" : "is"} my uploaded file(s): \n\n${documents.join(",\n")}`;
-			const knowledgeText = `Here ${documents.length > 1 ? "are" : "is"} my uploaded file(s):\n\n${documents.map((d, i) => `${i + 1}. ${d},`).join("\n")}`;
-
-			const userMsg: Message = {
-				id: `${Date.now()}`,
-				from: "user",
-				text: knowledgeText,
-				createdAt: nowIso,
-			};
-
-			setMessages((prev) => [...prev, userMsg]);
-			setUploads((prev) =>
-				prev.map((u) => ({ ...u, processingStatus: "processing", processingError: undefined }))
-			);
-			setShouldPollDocStatus(true);
-			setFirstMessageSent(true);
-			setChatMode("chat");
-			setUploadedLinks(documents);
-
-			const payload = buildPayload([...messages, userMsg]);
-			const res = await questionsFlow(payload).unwrap();
-
-			const botText = res?.data?.msg || "Files received. Ready to proceed.";
-			const botMsg: Message = {
-				id: `${Date.now()}-bot`,
-				from: "assistant",
-				text: botText,
-				createdAt: new Date().toISOString(),
-			};
-			setMessages((prev) => [...prev, botMsg]);
-
-			const shouldStop = (res?.data?.chat_end ?? res?.data?.continue_chat) === 1;
-			if (shouldStop) setChatEnd(true);
-		} catch (e: any) {
-			const msg = e?.message || "We were unable to ingest your files. Please try again.";
-			setUploadError(msg);
-			setUploads((prev) =>
-				prev.map((u) => ({ ...u, processingStatus: "failed", processingError: msg, error: msg }))
-			);
-			setShouldPollDocStatus(false);
-			setFirstMessageSent(true); // Prevent re-uploads after a failed processing attempt
-			setChatMode("chat");
+			await callQualificationsFlow(payload);
+			setEditingExamples(false);
+			onNextStep();
+		} catch (err: any) {
+			toast.error(err?.message || "Unable to proceed to the next step.");
 		} finally {
-			setSending(false);
+			setIsProcessingChoice(false);
 		}
 	};
 
-	const handleSkipUploads = () => {
-		setFirstMessageSent(true);
-		setChatMode("chat");
-		setUploads([]);
-		setUploadError(null);
-	};
-
-	const handleSend = async () => {
-		const userText = input.trim();
-		if (chatMode !== "chat") {
-			setUploadError("Please upload files or skip to start chatting.");
-			return;
-		}
-		if (sending || uploading) return;
-		if (!userText) return;
-		if (!id) {
-			toast.error("Agent id missing in URL");
+	const handleSeeAnotherComparison = async () => {
+		setSelectedOption(2);
+		const isValid = await triggerExamples();
+		if (!isValid) {
+			setSelectedOption(null);
 			return;
 		}
 
-		setSending(true);
-		setUploadError(null);
+		const factors = getFactorValues().factors;
+		const examples = getExampleValues();
 
+		setIsProcessingChoice(true);
 		try {
-			const nowIso = new Date().toISOString();
-			const userMsg: Message = {
-				id: `${Date.now()}`,
-				from: "user",
-				text: userText,
-				createdAt: nowIso,
-			};
-			const nextMessages = [...messages, userMsg];
-			setMessages(nextMessages);
-			setInput("");
+			const payload = createBasePayload({
+				agentId,
+				index: 1,
+				user_response: 2,
+				factors,
+				strong_qualified_lead: examples.strong,
+				poor_fit_lead: examples.poor,
+			});
 
-			const payload = buildPayload(nextMessages);
-			const res = await questionsFlow(payload).unwrap(); // POST /ai-api/questions-flow
+			const aiResponse = await callQualificationsFlow(payload);
+			const prompt = aiResponse.msg_2 ? formatMessage(aiResponse.msg_2) : "";
 
-			const botText = res?.data?.msg || "…";
-			const botMsg: Message = {
-				id: `${Date.now()}-bot`,
-				from: "assistant",
-				text: botText,
-				createdAt: new Date().toISOString(),
-			};
-			setMessages((prev) => [...prev, botMsg]);
+			setTimeline((prev) => {
+				const comparisonMessage = buildTimelineMessage(formatMessage(aiResponse.msg));
 
-			const shouldStop = (res?.data?.chat_end ?? res?.data?.continue_chat) === 1;
-			if (shouldStop) setChatEnd(true);
-		} catch (e: any) {
-			toast.error(e?.message || "Something went wrong");
+				const updatedTimeline: TimelineEntry[] = prev.filter(
+					(entry) => entry.type !== "comparison" && entry.type !== "choices" && entry.id !== "options-message"
+				);
+				if (comparisonMessage) updatedTimeline.push(comparisonMessage);
+				updatedTimeline.push({ id: "comparison-block", type: "comparison" });
+
+				if (prompt) {
+					updatedTimeline.push({
+						id: "options-message",
+						type: "message",
+						text: prompt,
+					});
+					updatedTimeline.push({ id: "choices-block", type: "choices" });
+				}
+
+				return updatedTimeline;
+			});
+
+			resetExamplesForm({
+				strong: aiResponse.strong_qualified_lead || [],
+				poor: aiResponse.poor_fit_lead || [],
+			});
+			setLatestExamples({
+				strong: aiResponse.strong_qualified_lead || [],
+				poor: aiResponse.poor_fit_lead || [],
+			});
+			setOptionsPrompt(prompt);
+			setEditingExamples(false);
+		} catch (err: any) {
+			toast.error(err?.message || "Unable to fetch another comparison.");
 		} finally {
-			setSending(false);
+			setIsProcessingChoice(false);
+			setSelectedOption(null);
 		}
 	};
 
-	const canUploadMore = chatMode === "upload" && !firstMessageSent && !sending && !uploading;
-	const showUploadBlock = uploads.length > 0;
-	const canSend = chatMode === "chat" && !sending && !uploading;
+	const renderMessage = (entry: Extract<TimelineEntry, { type: "message" }>) => (
+		<div className="chat-list justify-start pl-12" key={entry.id}>
+			<div className="message-area w-full">
+				<div className="message-top">
+					<span className="nm">Bellagent</span>
+				</div>
+				<div className="message-box ai w-full">
+					<ReactMarkdown remarkPlugins={[remarkGfm]}>{entry.text}</ReactMarkdown>
+				</div>
+			</div>
+		</div>
+	);
 
-	const renderUploads = () => {
-		if (!showUploadBlock) return null;
-
-		const totalDocs =
-			typeof documentStatus?.total_documents === "number"
-				? documentStatus.total_documents
-				: documentStatus?.completed;
-		const completedDocs = typeof documentStatus?.completed === "number" ? documentStatus.completed : undefined;
-		const progressText = processingProgress ? `${processingProgress}%` : "";
-		const countText =
-			typeof totalDocs === "number" && typeof completedDocs === "number"
-				? ` (${completedDocs}/${totalDocs} files)`
-				: "";
-		const processingLabel = `Processing…${progressText ? ` ${progressText}` : ""}${countText}`;
-		console.log(processingLabel);
-
-		return (
-			<>
-				{/* <div className="chat-list justify-end"> */}
-				{uploads.map((file) => {
-					const progress = file.uploadStatus === "uploaded" ? 100 : file.progress || 0;
-					const statusText =
-						file.uploadStatus === "uploaded"
-							? "Upload complete"
-							: file.uploadStatus === "uploading"
-								? "Uploading…"
-								: file.uploadStatus === "pending"
-									? "Pending upload"
-									: "Upload failed";
-
-					const progressColor =
-						file.uploadStatus === "error"
-							? "bg-[var(--error-500)]"
-							: file.uploadStatus === "uploaded"
-								? "bg-[var(--brand-600)]"
-								: "bg-[var(--brand-600)]";
-
-					return (
-						<div key={file.id} className="chat-list justify-end">
-							<div className="message-area !max-w-[512px]">
-								{/* <div className="message-top">
-									<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">You</span>
-									<span className="time">Tuesday 10:43 am</span>
-								</div> */}
-								<div className="message-box">
-									<div className="flex flex-wrap items-center relative pr-8 min-h-10">
-										{/* <Avatar
-											sx={{ width: 40, height: 40 }}
-											className="chat-avatar !text-[13px] !font-bold !text-[var(--brand-600)] !bg-transparent left-0"
-										>
-											{file.name.split(".").pop()?.toUpperCase() || "DOC"}
-										</Avatar> */}
-										<div className="flex flex-col gap-1 w-full">
-											<span className="text-gray-700 dark:text-white text-sm leading-[20px] font-medium !truncate">
-												{file.name}
-											</span>
-											<span className="flex flex-wrap items-center gap-x-1.75 gap-y-0.5 text-sm leading-[16px] text-gray-600 dark:text-gray-300">
-												<span className="pr-2.5 mr-1.5 relative before:absolute before:top-1/2 before:right-0 before:-translate-y-1/2 before:h-3 before:w-0.5 before:border-r-1 before:border-r-gray-300">
-													{formatFileSize(file.size)} of {formatFileSize(file.size)}
-												</span>
-												<span
-													className={`inline-flex items-center font-medium ${
-														file.uploadStatus === "pending"
-															? "text-[var(--brand-600)] dark:text-[var(--brand-500)]"
-															: file.uploadStatus === "error"
-																? "text-[var(--error-600)] dark:text-[var(--error-500)]"
-																: "text-[var(--success-600)] dark:text-[var(--success-400)]"
-													}
-													}`}
-												>
-													{file.uploadStatus === "uploaded" && (
-														<img
-															src="/images/icons/check-circle.svg"
-															alt="loading"
-															className="inline-block w-4 h-4 mr-1"
-														/>
-													)}
-													{statusText}
-												</span>
-											</span>
-										</div>
-										{canUploadMore && file.uploadStatus !== "uploading" && (
-											<button
-												type="button"
-												onClick={() => removeUpload(file.id)}
-												className="icon-btn absolute -top-1 -right-1"
-												aria-label="Remove file"
-											>
-												<img src="/images/icons/delete-icon-3.svg" alt="" className="default" />
-											</button>
-										)}
-									</div>
-									<div className="w-full mt-1.5 relative pr-14 pt-1.5">
-										<div className="w-full h-2 bg-gray-300 dark:bg-gray-700 rounded-full overflow-hidden">
-											<div
-												className={`${progressColor} h-full rounded-full transition-all duration-300`}
-												style={{ width: `${progress}%` }}
+	const renderFactorsTable = () => (
+		<div className="chat-list justify-start pl-12" key="factors-table">
+			<div className="message-area w-full">
+				<div className="message-box ai w-full">
+					<div className="flex items-center justify-between mb-3">
+						<div>
+							<p className="text-base font-semibold text-gray-900">Qualification factors</p>
+							<p className="text-sm text-gray-600">
+								Set the influence for each factor. These stay read-only after you save.
+							</p>
+						</div>
+						{factorsLocked && <span className="text-sm font-medium text-green-700">Saved</span>}
+					</div>
+					<div className="overflow-x-auto">
+						<table className="w-full text-sm">
+							<thead>
+								<tr className="text-left text-gray-500">
+									<th className="py-2 pr-3 font-medium">Factor</th>
+									<th className="py-2 pr-3 font-medium">Description</th>
+									<th className="py-2 font-medium">Influence</th>
+								</tr>
+							</thead>
+							<tbody>
+								{factorFields.map((field, index) => (
+									<tr key={field.id} className="align-top">
+										<td className="py-3 pr-3 w-[24%]">
+											<input
+												type="hidden"
+												defaultValue={field.name}
+												{...registerFactors(`factors.${index}.name` as const)}
 											/>
-										</div>
-										<span className="absolute top-0 right-0 w-14 text-gray-700 dark:text-gray-100 font-sm leading-[20px] font-medium text-right">
-											{`${progress}%`}
-										</span>
+											<p className="text-gray-900 font-semibold">{field.name}</p>
+										</td>
+										<td className="py-3 pr-3 w-[50%]">
+											<input
+												type="hidden"
+												defaultValue={field.description}
+												{...registerFactors(`factors.${index}.description` as const)}
+											/>
+											<p className="text-gray-700 leading-relaxed">{field.description}</p>
+										</td>
+										<td className="py-3 w-[26%]">
+											<TextField
+												select
+												size="small"
+												fullWidth
+												disabled={factorsLocked || isInitialLoading || isSavingFactors}
+												{...registerFactors(`factors.${index}.influence` as const)}
+												error={Boolean(factorErrors.factors?.[index]?.influence)}
+												helperText={factorErrors.factors?.[index]?.influence?.message || ""}
+											>
+												<MenuItem value="">Select</MenuItem>
+												<MenuItem value="Low">Low</MenuItem>
+												<MenuItem value="Moderate">Moderate</MenuItem>
+												<MenuItem value="High">High</MenuItem>
+											</TextField>
+										</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+					<div className="flex justify-end gap-2 mt-4">
+						{!factorsLocked && (
+							<button
+								type="button"
+								className="site-btn border-btn gray"
+								onClick={() => void handleSubmitFactors(handleSaveFactors)()}
+								disabled={isInitialLoading || isSavingFactors}
+							>
+								{isSavingFactors ? "Saving..." : "Save factors"}
+							</button>
+						)}
+					</div>
+				</div>
+			</div>
+		</div>
+	);
+
+	const renderComparisonTables = () => (
+		<div className="chat-list justify-start pl-12" key="comparison-table" ref={comparisonRef}>
+			<div className="message-area w-full">
+				<div className="message-box ai w-full">
+					<div className="flex items-center justify-between mb-4">
+						<div>
+							<p className="text-base font-semibold text-gray-900">Lead comparison</p>
+							<p className="text-sm text-gray-600">
+								Examples of a strong qualified lead vs. a poor-fit lead.
+							</p>
+						</div>
+						{editingExamples ? (
+							<span className="text-sm text-brand-700 font-medium">Editing examples</span>
+						) : null}
+					</div>
+					<div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+						<div className="rounded-xl border border-gray-200 bg-gray-50 p-4 shadow-sm">
+							<p className="text-sm font-semibold text-green-700 mb-2">Strong qualified lead</p>
+							<div className="space-y-3">
+								{strongFields.map((field, index) => (
+									<div key={field.id} className="flex flex-col gap-1">
+										<p className="text-sm font-semibold text-gray-900">{field.factor_name}</p>
+										<input
+											type="hidden"
+											defaultValue={field.factor_name}
+											{...registerExamples(`strong.${index}.factor_name` as const)}
+										/>
+										<textarea
+											className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 shadow-[0_1px_2px_rgba(15,23,42,0.08)] focus:border-brand-500 focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-100"
+											rows={3}
+											disabled={!editingExamples || isProcessingChoice}
+											{...registerExamples(`strong.${index}.example` as const)}
+										/>
+										{exampleErrors.strong?.[index]?.example?.message && (
+											<span className="text-sm text-red-600">
+												{exampleErrors.strong?.[index]?.example?.message}
+											</span>
+										)}
 									</div>
-									{/* <div className="flex flex-wrap items-center gap-2 mt-3 text-xs">
-										<span className="text-gray-700 dark:text-gray-300 font-semibold">
-											Processing:
-										</span>
-										{file.processingStatus === "processing" && (
-											<span className="text-[var(--brand-700)] font-semibold">
-												{processingLabel}
-											</span>
-										)}
-										{file.processingStatus === "processed" && (
-											<span className="text-[var(--success-600)] dark:text-[var(--success-400)] font-semibold">
-												Processed successfully
-											</span>
-										)}
-										{file.processingStatus === "failed" && (
-											<span className="text-[var(--error-600)] dark:text-[var(--error-500)] font-semibold">
-												Processing failed
-												{file.processingError ? `: ${file.processingError}` : ""}
-											</span>
-										)}
-										{file.processingStatus === "idle" && (
-											<span className="text-gray-500 font-semibold">Waiting to process…</span>
-										)}
-									</div> */}
-									{file.error && <p className="text-xs text-[var(--error-600)] mt-2">{file.error}</p>}
-								</div>
+								))}
 							</div>
 						</div>
-					);
-				})}
-				{/* </div> */}
-			</>
-		);
-	};
+						<div className="rounded-xl border border-gray-200 bg-gray-50 p-4 shadow-sm">
+							<p className="text-sm font-semibold text-red-700 mb-2">Poor-fit lead</p>
+							<div className="space-y-3">
+								{poorFields.map((field, index) => (
+									<div key={field.id} className="flex flex-col gap-1">
+										<p className="text-sm font-semibold text-gray-900">{field.factor_name}</p>
+										<input
+											type="hidden"
+											defaultValue={field.factor_name}
+											{...registerExamples(`poor.${index}.factor_name` as const)}
+										/>
+										<textarea
+											className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 shadow-[0_1px_2px_rgba(15,23,42,0.08)] focus:border-brand-500 focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-100"
+											rows={3}
+											disabled={!editingExamples || isProcessingChoice}
+											{...registerExamples(`poor.${index}.example` as const)}
+										/>
+										{exampleErrors.poor?.[index]?.example?.message && (
+											<span className="text-sm text-red-600">
+												{exampleErrors.poor?.[index]?.example?.message}
+											</span>
+										)}
+									</div>
+								))}
+							</div>
+						</div>
+					</div>
+					{editingExamples && (
+						<div className="flex flex-wrap justify-end gap-2 mt-4">
+							<button
+								type="button"
+								className="site-btn border-btn gray"
+								disabled={isProcessingChoice}
+								onClick={() => {
+									resetExamplesForm(latestExamples);
+									setEditingExamples(false);
+									setSelectedOption(null);
+								}}
+							>
+								Cancel
+							</button>
+							<button
+								type="button"
+								className="site-btn"
+								disabled={isProcessingChoice}
+								onClick={() => void submitFinal()}
+							>
+								{isProcessingChoice ? "Submitting..." : "Save changes and continue"}
+							</button>
+						</div>
+					)}
+				</div>
+			</div>
+		</div>
+	);
 
-	const visibleMessages = messages.filter((m) => !m.hidden);
+	const renderChoices = () => (
+		<div className="chat-list justify-start pl-12" key="choices">
+			<div className="message-area w-full">
+				<div className="message-box ai w-full">
+					{optionsPrompt && (
+						<div className="mb-3 text-sm text-gray-800 whitespace-pre-wrap">{optionsPrompt}</div>
+					)}
+					<div className="grid gap-3 sm:grid-cols-3">
+						<button
+							type="button"
+							className={`site-btn border-btn gray ${selectedOption === 1 ? "!border-brand-600" : ""}`}
+							disabled={isProcessingChoice}
+							onClick={() => {
+								setSelectedOption(1);
+								setEditingExamples(true);
+								setTimeout(() => comparisonRef.current?.scrollIntoView({ behavior: "smooth" }), 100);
+							}}
+						>
+							Adjust qualification examples
+						</button>
+						<button
+							type="button"
+							className={`site-btn border-btn gray ${selectedOption === 2 ? "!border-brand-600" : ""}`}
+							disabled={isProcessingChoice}
+							onClick={() => void handleSeeAnotherComparison()}
+						>
+							See another comparison
+						</button>
+						<button
+							type="button"
+							className="site-btn"
+							disabled={isProcessingChoice}
+							onClick={() => {
+								setSelectedOption(3);
+								void submitFinal();
+							}}
+						>
+							{isProcessingChoice ? "Processing..." : "Proceed to next step"}
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	);
 
 	return (
 		<Dialog
 			open={open}
 			onClose={(_, reason) => {
-				if (reason === "backdropClick" || reason === "escapeKeyDown") {
-					return;
-				}
+				if (reason === "backdropClick" || reason === "escapeKeyDown") return;
 				onClose();
 			}}
 			disableEscapeKeyDown
 			PaperProps={{
 				sx: {
 					width: "100%",
-					maxWidth: "1000px",
-					borderRadius: "10px",
+					maxWidth: "1100px",
+					borderRadius: "14px",
 				},
 			}}
 		>
-			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
-				Set the lead for Determinist Conversations
-				<span className="step-text text-gray-500 text-xs font-medium">Steps 2/6</span>
+			<DialogTitle className="!text-left flex items-center justify-between">
+				<div className="flex items-center gap-3">
+					<span className="text-lg font-semibold text-gray-900">Qualification Framework</span>
+					<span className="step-text text-gray-500 text-xs font-medium">
+						Step {CURRENT_STEP_INDEX + 1}/{STEP_LABELS.length}
+					</span>
+				</div>
+				<IconButton onClick={onClose} size="small" aria-label="Close modal">
+					<CloseIcon fontSize="small" />
+				</IconButton>
 			</DialogTitle>
 
 			<DialogContent>
-				<span>Follow the steps below to configure your agent</span>
+				<p className="text-sm text-gray-600">
+					Follow the steps below to configure your agent&apos;s qualification logic.
+				</p>
+
 				<div className="agentCreate-steps mt-4 !mb-0">
-					{["1. Instruct", "2. Qualifiers", "3. Identity", "4. Output", "5. Finalize"].map((step, index) => (
-						<div key={index} className="step-btnset">
-							<span className={`step-btn ${index === 2 ? "active" : ""}`}>
-								{index < 2 && (
+					{STEP_LABELS.map((step, index) => (
+						<div key={step} className="step-btnset">
+							<span className={`step-btn ${index === CURRENT_STEP_INDEX ? "active" : ""}`}>
+								{index < CURRENT_STEP_INDEX && (
 									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
 								)}
 								{step}
 							</span>
-							{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
+							{index < STEP_LABELS.length - 1 && (
+								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
+							)}
 						</div>
 					))}
 				</div>
 
-				<div className="n-border-box">
+				<div className="n-border-box mt-4">
 					<div className="ai-chat-container">
-						<div className="flex flex-col w-full gap-3">
-							{/* Chat area */}
-							{visibleMessages.map((m, idx) => (
-								<Fragment key={idx}>
-									<div
-										key={m.id}
-										className={`chat-list ${m.from === "user" ? "justify-end" : "justify-start pl-14"}`}
-									>
-										{m.from === "assistant" && (
-											<Avatar
-												src="/images/bellagent-logo-icon2.svg"
-												sx={{ width: 40, height: 40 }}
-												className={`chat-avatar ${m.from === "assistant" ? "left-0" : ""}`}
-											>
-												{m.from === "assistant" ? "B" : "Y"}
-											</Avatar>
-										)}
-										<div className="message-area">
-											<div className="message-top">
-												<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
-													{m.from === "assistant" ? "Bellagent" : "You"}
-												</span>
-												{m.createdAt && (
-													<span className="time">{formatTimestamp(m.createdAt)}</span>
-												)}
-											</div>
-											<div className={`message-box ${m.from === "assistant" ? "ai" : ""}`}>
-												<ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
-													{typeof m.text === "string" ? m.text.replace(/\\n/g, "\n") : m.text}
-												</ReactMarkdown>
-											</div>
-										</div>
-									</div>
-									{idx === 0 && renderUploads()}
-								</Fragment>
-							))}
-
-							{sending && (
-								<div className="flex justify-center py-3">
-									<div className="w-6 h-6 border-[3.5px] border-[var(--brand-600)] border-t-transparent rounded-full animate-spin"></div>
+						<div
+							className="flex flex-col w-full gap-4 max-h-[70vh] overflow-y-auto pr-2"
+							ref={chatContainerRef}
+						>
+							{isInitialLoading && (
+								<div className="flex justify-center py-8">
+									<CircularProgress size={32} />
 								</div>
 							)}
 
-							{/* If chat finished show success + continue, otherwise show upload/chat input area */}
-							{chatEnd ? (
-								<div className="flex flex-col gap-6 w-full mt-4">
-									<span className="step-success">
-										Questions configured successfully. Continue to the next setup step.
-									</span>
-									<button className="site-btn border-btn gray v2" onClick={onNextStep} type="button">
-										Continue to Step 4 - Output
-									</button>
-								</div>
-							) : (
-								<>
-									{chatMode === "upload" ? (
-										// <div className="flex flex-col w-full gap-3">
-										<div className="chat-list justify-end">
-											<div className="message-area">
-												<div className="message-box">
-													<div className="flex flex-col">
-														{!(sending || uploading) && (
-															<>
-																<h3 className="text-gray-900 dark:text-white text-sm leading-[20px] font-semibold">
-																	Upload a file
-																</h3>
-																<span className="text-gray-600 dark:text-gray-200 text-sm leading-[20px] mt-1.5">
-																	Supported:{" "}
-																	<span className="text-gray-700 dark:text-gray-100 font-medium">
-																		PDF/DOC/DOCX, up to {MAX_FILES} files (max 5MB
-																		each). Files and text can’t be sent together in
-																		the first message.
-																	</span>
-																</span>
-																{uploadError && (
-																	<p className="text-red-500 text-sm mt-1">
-																		{uploadError}
-																	</p>
-																)}
-																<div className="flex flex-wrap gap-3 justify-between items-center mt-3">
-																	<label className="site-btn upload sm">
-																		<input
-																			type="file"
-																			multiple
-																			accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-																			onChange={handleFileSelection}
-																			className="hidden"
-																			ref={fileInputRef}
-																			disabled={!canUploadMore}
-																		/>
-																		<img
-																			src="/images/icons/upload-file-icon.svg"
-																			alt=""
-																			className="w-5 h-5"
-																		/>
-																		Upload files
-																	</label>
-																	<div className="flex flex-wrap gap-2">
-																		<button
-																			type="button"
-																			className="site-btn border-btn sm gray danger"
-																			onClick={handleSkipUploads}
-																			disabled={sending || uploading}
-																		>
-																			Skip
-																		</button>
-																		<button
-																			type="button"
-																			className="site-btn border-btn sm gray"
-																			onClick={handleProceedUpload}
-																			disabled={
-																				!uploads.length || sending || uploading
-																			}
-																		>
-																			{sending || uploading
-																				? "Uploading…"
-																				: "Upload"}
-																		</button>
-																	</div>
-																</div>
-															</>
-														)}
-													</div>
-												</div>
-											</div>
-										</div>
-									) : (
-										// </div>
-										<form
-											className="w-full relative mt-8"
-											onSubmit={(e) => {
-												e.preventDefault();
-												if (canSend) handleSend();
-											}}
-										>
-											<TextField
-												placeholder="Type your question or reply…"
-												value={input}
-												onChange={(e) => setInput(e.target.value)}
-												onKeyDown={(e) => {
-													if (e.key === "Enter" && !e.shiftKey) {
-														e.preventDefault();
-														if (canSend) handleSend();
-													}
-												}}
-												disabled={!canSend}
-												fullWidth
-												multiline
-												minRows={3}
-												size="small"
-												variant="outlined"
-												className="[&>.MuiInputBase-root]:!pb-13.5"
-											/>
-											{uploadError && (
-												<p className="text-red-500 text-sm mt-2 text-left">{uploadError}</p>
-											)}
-											<button
-												onClick={handleSend}
-												disabled={!canSend}
-												className="site-btn absolute bottom-2 right-2"
-												type="button"
-											>
-												{sending || uploading ? "Processing…" : "Send"}
-											</button>
-										</form>
-									)}
-								</>
-							)}
+							{!isInitialLoading &&
+								timeline.map((entry) => {
+									if (entry.type === "message") return renderMessage(entry);
+									if (entry.type === "factors") return renderFactorsTable();
+									if (entry.type === "comparison") return renderComparisonTables();
+									if (entry.type === "choices") return renderChoices();
+									return null;
+								})}
 						</div>
-					</div>
-
-					{/* Footer actions */}
-					<div className="flex flex-wrap justify-end gap-4 mt-4">
-						<button type="button" className="site-btn border-btn gray v2">
-							Save for later
-						</button>
-						<button disabled={!chatEnd} type="button" className="site-btn" onClick={onNextStep}>
-							Next step
-						</button>
 					</div>
 				</div>
 			</DialogContent>
