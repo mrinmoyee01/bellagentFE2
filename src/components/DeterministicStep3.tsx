@@ -660,18 +660,20 @@ export default function DeterministicStep3({
 						>
 							See another comparison
 						</button>
-						<button
-							type="button"
-							className="site-btn"
-							disabled={isProcessingChoice}
-							aria-disabled={!canProceed}
-							onClick={() => {
-								setSelectedOption(3);
-								void submitFinal();
-							}}
-						>
-							{isProcessingChoice ? "Processing..." : "Proceed to next step"}
-						</button>
+						{canProceed && (
+							<button
+								type="button"
+								className="site-btn"
+								disabled={isProcessingChoice}
+								aria-disabled={!canProceed}
+								onClick={() => {
+									setSelectedOption(3);
+									void submitFinal();
+								}}
+							>
+								{isProcessingChoice ? "Processing..." : "Proceed to next step"}
+							</button>
+						)}
 					</div>
 					{!canProceed && (
 						<p className="text-xs text-gray-500 mt-2">
