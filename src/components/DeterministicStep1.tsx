@@ -144,7 +144,7 @@ export default function DeterministicStep1({
 		} = data;
 
 		const nextConversation = (updatedConversation as ConversationFlowTurn[] | undefined)?.length
-			? updatedConversation.map((turn) => ({ ...turn }))
+			? updatedConversation.map((turn: ConversationFlowTurn) => ({ ...turn }))
 			: [...fallbackConversation];
 
 		if (Array.isArray(subIndustries) && subIndustries.length > 0 && msg) {
