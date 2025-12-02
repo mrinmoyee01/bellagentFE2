@@ -1,28 +1,183 @@
-import { useEffect, useState } from "react";
+import CloseIcon from "@mui/icons-material/Close";
+import { CircularProgress, Dialog, DialogContent, DialogTitle, IconButton } from "@mui/material";
+import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Avatar, Dialog, DialogTitle, DialogContent, TextField } from "@mui/material";
 import { toast } from "react-toastify";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 
-import { useQualifiersFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
+import {
+	type GenerateCustomerIcpRequest,
+	type IcpData,
+	useGenerateCustomerIcpMutation,
+} from "@/store/api/aiApisViaBackend";
 
-type Message = {
-	id: string;
-	from: "assistant" | "user";
-	text: string;
+const STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
+const FALLBACK_AGENT_ID = "90f873e6-35b9-43b1-bbf8-ff377feee46d";
+const FLOW_NODES_CATALOG = "inbound_lead_qualifier_ai_instruction";
+const DEFAULT_INDUSTRY = "Information Technology";
+const DEFAULT_SUB_INDUSTRY = "Software Development";
+
+type FieldKey = keyof IcpData;
+type ChipFieldKey =
+	| "buyer_intent_signals"
+	| "core_problems"
+	| "must_have_criteria"
+	| "nice_to_have_criteria"
+	| "red_flags";
+
+const TEXT_FIELDS: Array<{ key: FieldKey; label: string; placeholder?: string }> = [
+	{ key: "customer_profiles", label: "Customer profiles" },
+	{ key: "key_buyer_roles", label: "Key buyer roles" },
+	{ key: "key_influencers", label: "Key influencers / stakeholders" },
+];
+
+const CHIP_FIELDS: Array<{ key: ChipFieldKey; label: string; placeholder?: string }> = [
+	{ key: "buyer_intent_signals", label: "Top 3 buyer intent signals", placeholder: "Add more if needed..." },
+	{ key: "core_problems", label: "Core problems you solve", placeholder: "Add more if needed..." },
+	{ key: "must_have_criteria", label: "Must-have criteria (non-negotiables)", placeholder: "Add more if needed..." },
+	{ key: "nice_to_have_criteria", label: "Nice-to-have criteria", placeholder: "Add more if needed..." },
+	{ key: "red_flags", label: "Red flags / poor-fit indicators", placeholder: "Add more if needed..." },
+];
+
+const EMPTY_ICP_DATA: IcpData = {
+	customer_profiles: [],
+	buyer_intent_signals: [],
+	key_buyer_roles: [],
+	key_influencers: [],
+	core_problems: [],
+	must_have_criteria: [],
+	nice_to_have_criteria: [],
+	red_flags: [],
 };
 
-const initialBot: Message[] = [
-	{
-		id: "q0",
-		from: "assistant",
-		text: `Now that we’ve defined your industry and audience, let’s set up how your agent determines whether a lead is **qualified** or **unqualified**.
+const ensureArray = (value?: string[] | null) => (Array.isArray(value) ? value.filter(Boolean) : []);
 
-**To start, what key factors make a lead a strong match for your business?** 
-(Think: company size, budget, job title, or purchase intent.)`,
-	},
-];
+const normalizeIcpData = (icp?: Partial<IcpData>): IcpData => ({
+	customer_profiles: ensureArray(icp?.customer_profiles),
+	buyer_intent_signals: ensureArray(icp?.buyer_intent_signals),
+	key_buyer_roles: ensureArray(icp?.key_buyer_roles),
+	key_influencers: ensureArray(icp?.key_influencers),
+	core_problems: ensureArray(icp?.core_problems),
+	must_have_criteria: ensureArray(icp?.must_have_criteria),
+	nice_to_have_criteria: ensureArray(icp?.nice_to_have_criteria),
+	red_flags: ensureArray(icp?.red_flags),
+});
+
+const getErrorMessage = (err: any) => err?.data?.message || err?.message || "Something went wrong. Please try again.";
+
+type TextAreaFieldProps = {
+	label: string;
+	value: string[];
+	placeholder?: string;
+	disabled?: boolean;
+	error?: string;
+	onChange: (value: string[]) => void;
+};
+
+const TextAreaField = ({ label, value, onChange, placeholder, disabled, error }: TextAreaFieldProps) => {
+	const handleChange = (val: string) => {
+		const items = val
+			.split(/\n/)
+			.map((item) => item.trim())
+			.filter(Boolean);
+		onChange(items);
+	};
+
+	return (
+		<div className="flex flex-col gap-1.5">
+			<label className="text-sm font-medium text-gray-800">{label}</label>
+			<textarea
+				className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 shadow-[0_1px_2px_rgba(15,23,42,0.08)] focus:border-brand-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-70"
+				placeholder={placeholder || "Add more if needed..."}
+				value={value.join("\n")}
+				onChange={(e) => handleChange(e.target.value)}
+				disabled={disabled}
+				rows={2}
+			/>
+			{error && <span className="text-sm text-red-600">{error}</span>}
+		</div>
+	);
+};
+
+type ChipInputProps = {
+	label: string;
+	value: string[];
+	draft: string;
+	placeholder?: string;
+	error?: string;
+	disabled?: boolean;
+	onChange: (value: string[]) => void;
+	onDraftChange: (val: string) => void;
+};
+
+const ChipInput = ({
+	label,
+	value,
+	draft,
+	placeholder = "Add more if needed...",
+	error,
+	disabled,
+	onChange,
+	onDraftChange,
+}: ChipInputProps) => {
+	const addChip = () => {
+		if (disabled) return;
+		const trimmed = draft.trim();
+		if (!trimmed) return;
+		if (value.includes(trimmed)) {
+			onDraftChange("");
+			return;
+		}
+		onChange([...value, trimmed]);
+		onDraftChange("");
+	};
+
+	const removeChip = (chip: string) => {
+		onChange(value.filter((item) => item !== chip));
+	};
+
+	return (
+		<div className="flex flex-col gap-1.5">
+			<label className="text-sm font-medium text-gray-800">{label}</label>
+			<div className="rounded-lg border border-gray-200 bg-white px-3 py-2 shadow-[0_1px_2px_rgba(15,23,42,0.08)]">
+				<div className="flex flex-wrap items-center gap-2">
+					{value.map((chip) => (
+						<span
+							key={chip}
+							className="flex items-center gap-2 rounded-md bg-[#eae9f5] px-2 py-1 text-sm text-gray-800"
+						>
+							{chip}
+							<button
+								type="button"
+								className="text-gray-500 hover:text-gray-700"
+								onClick={() => removeChip(chip)}
+								disabled={disabled}
+								aria-label={`Remove ${chip}`}
+							>
+								&times;
+							</button>
+						</span>
+					))}
+					<input
+						type="text"
+						className="min-w-[160px] flex-1 border-none bg-transparent text-sm text-gray-800 focus:outline-none disabled:cursor-not-allowed"
+						placeholder={placeholder}
+						value={draft}
+						onChange={(e) => onDraftChange(e.target.value)}
+						onKeyDown={(e) => {
+							if (e.key === "Enter" || e.key === ",") {
+								e.preventDefault();
+								addChip();
+							}
+						}}
+						onBlur={addChip}
+						disabled={disabled}
+					/>
+				</div>
+			</div>
+			{error && <span className="text-sm text-red-600">{error}</span>}
+		</div>
+	);
+};
 
 export function DeterministicStep2({
 	open,
@@ -34,212 +189,242 @@ export function DeterministicStep2({
 	onNextStep: () => void;
 }) {
 	const { id } = useParams<{ id: string }>();
-	const [messages, setMessages] = useState<Message[]>(initialBot);
-	const [input, setInput] = useState("");
-	const [sending, setSending] = useState(false);
-	const [chatEnd, setChatEnd] = useState(false);
+	const [introMessage, setIntroMessage] = useState("");
+	const [icpData, setIcpData] = useState<IcpData>(EMPTY_ICP_DATA);
+	const [errors, setErrors] = useState<Partial<Record<FieldKey, string>>>({});
+	const [chipDrafts, setChipDrafts] = useState<Record<ChipFieldKey, string>>({
+		buyer_intent_signals: "",
+		core_problems: "",
+		must_have_criteria: "",
+		nice_to_have_criteria: "",
+		red_flags: "",
+	});
+	const [industry, setIndustry] = useState(DEFAULT_INDUSTRY);
+	const [subIndustry, setSubIndustry] = useState(DEFAULT_SUB_INDUSTRY);
+	const [isLoading, setIsLoading] = useState(false);
+	const [isSaving, setIsSaving] = useState(false);
 
-	const [qualifiersFlow] = useQualifiersFlowMutation();
+	const [generateCustomerIcp] = useGenerateCustomerIcpMutation();
+
+	const agentId = useMemo(() => id || FALLBACK_AGENT_ID, [id]);
 
 	useEffect(() => {
-		if (!open) {
-			setMessages(initialBot);
-			setInput("");
-			setSending(false);
-			setChatEnd(false);
-		}
-	}, [open]);
+		if (!open) return;
+		setErrors({});
+		setIntroMessage("");
+		setIcpData(EMPTY_ICP_DATA);
+		setChipDrafts({
+			buyer_intent_signals: "",
+			core_problems: "",
+			must_have_criteria: "",
+			nice_to_have_criteria: "",
+			red_flags: "",
+		});
+		void fetchInitialIcp();
+	}, [open, agentId]);
 
-	const buildPayload = (allMsgs: Message[]) => {
-		const turns: ConversationFlowTurn[] = [];
-		let current: ConversationFlowTurn | undefined;
+	const fetchInitialIcp = async () => {
+		setIsLoading(true);
+		try {
+			const payload: GenerateCustomerIcpRequest = {
+				agent_id: agentId,
+				flow_nodes_catalog: FLOW_NODES_CATALOG,
+				industry,
+				sub_industry: subIndustry,
+				action_type: "generate",
+			};
 
-		allMsgs.forEach((m) => {
-			if (m.from === "assistant") {
-				if (current && (current.system_msg || current.user_msg)) turns.push(current);
-				current = { system_msg: m.text };
-			} else {
-				if (!current) current = {};
-				if (current.user_msg) {
-					turns.push(current);
-					current = { user_msg: m.text };
-				} else {
-					current.user_msg = m.text;
-				}
+			const res = await generateCustomerIcp(payload).unwrap();
+			setIntroMessage(res?.ai_output?.msg || "");
+			if (res?.ai_output?.icp_data) {
+				setIcpData(normalizeIcpData(res.ai_output.icp_data));
 			}
+			if (res?.saved?.industry) setIndustry(res.saved.industry);
+			if (res?.saved?.sub_industry) setSubIndustry(res.saved.sub_industry);
+		} catch (err) {
+			toast.error(getErrorMessage(err));
+		} finally {
+			setIsLoading(false);
+		}
+	};
+
+	const updateField = (key: FieldKey, value: string[]) => {
+		setIcpData((prev) => ({
+			...prev,
+			[key]: value.map((item) => item.trim()).filter(Boolean),
+		}));
+		setErrors((prev) => ({ ...prev, [key]: "" }));
+	};
+
+	const validateForm = () => {
+		const newErrors: Partial<Record<FieldKey, string>> = {};
+		const requiredFields: FieldKey[] = [
+			"customer_profiles",
+			"key_buyer_roles",
+			"key_influencers",
+			"buyer_intent_signals",
+			"core_problems",
+			"must_have_criteria",
+			"nice_to_have_criteria",
+			"red_flags",
+		];
+
+		requiredFields.forEach((key) => {
+			const hasValue = icpData[key]?.some((item) => item && item.trim().length > 0);
+			if (!hasValue) newErrors[key] = "This field is required.";
 		});
 
-		if (current && (current.system_msg || current.user_msg)) turns.push(current);
-
-		return {
-			agent_id: id!,
-			flow_nodes_catalog: "inbound_lead_qualifier_ai_instruction",
-			converstation: turns,
-		};
+		return newErrors;
 	};
 
-	const handleSend = async () => {
-		const userText = input.trim();
-		if (!userText || sending) return;
-		const userMsg: Message = { id: `${Date.now()}`, from: "user", text: userText };
+	const handleSave = async () => {
+		const validationErrors = validateForm();
+		setErrors(validationErrors);
+		if (Object.keys(validationErrors).length > 0) return;
 
-		const next = [...messages, userMsg];
-		setMessages(next);
-		setInput("");
-		setSending(true);
-
+		setIsSaving(true);
 		try {
-			const payload = buildPayload(next);
-			const res = await qualifiersFlow(payload).unwrap();
+			const payload: GenerateCustomerIcpRequest = {
+				agent_id: agentId,
+				flow_nodes_catalog: FLOW_NODES_CATALOG,
+				industry,
+				sub_industry: subIndustry,
+				action_type: "save",
+				final_icp_data: icpData,
+			};
 
-			const botText = res?.data?.msg || "Sorry — I couldn't complete that right now. Please try again.";
-			const botMsg: Message = { id: `${Date.now() + 1}`, from: "assistant", text: botText };
-			setMessages((prev) => [...prev, botMsg]);
-
-			if (res?.data?.continue_chat === 1) setChatEnd(true);
-		} catch (e: any) {
-			toast.error(e?.message || "Failed to talk to AI.");
+			await generateCustomerIcp(payload).unwrap();
+			onNextStep();
+		} catch (err) {
+			toast.error(getErrorMessage(err));
 		} finally {
-			setSending(false);
+			setIsSaving(false);
 		}
 	};
+
+	const introParagraphs = introMessage
+		.split(/\n{2,}/)
+		.map((segment) => segment.trim())
+		.filter(Boolean);
 
 	return (
 		<Dialog
 			open={open}
 			onClose={(_, reason) => {
-				if (reason === "backdropClick" || reason === "escapeKeyDown") {
-					return;
-				}
+				if (reason === "backdropClick" || reason === "escapeKeyDown") return;
 				onClose();
 			}}
 			disableEscapeKeyDown
-			// fullWidth
-			// maxWidth="md"
 			PaperProps={{
 				sx: {
 					width: "100%",
-					maxWidth: "1000px",
-					borderRadius: "10px",
+					maxWidth: "1040px",
+					borderRadius: "12px",
 				},
 			}}
 		>
-			{/* FIXED: component="div" prevents nested <h2>/<h6> issues */}
-			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
-				Set the lead for Determinist Conversations
-				{/* <span className="step-text">Steps 2/6</span> */}
+			<DialogTitle className="!text-left flex items-start justify-between gap-4 !pb-2">
+				<div className="flex flex-col gap-1">
+					<span className="text-xl font-semibold text-[#1f2937]">Instruct Agent</span>
+					<span className="text-sm text-gray-600">Follow the steps below to configure your agent</span>
+				</div>
+				<IconButton aria-label="Close" onClick={onClose} size="small">
+					<CloseIcon />
+				</IconButton>
 			</DialogTitle>
-			<DialogContent>
-				<span>Follow the steps below to configure your agent</span>
-				<div className="agentCreate-steps mt-4 !mb-0">
-					{["1. Instruct", "2. Qualifiers", "3. Identity", "4. Output", "5. Finalize"].map((step, index) => (
-						<div key={index} className="step-btnset">
+			<DialogContent className="!pt-2">
+				<div className="agentCreate-steps mt-2 !mb-0">
+					{STEP_LABELS.map((step, index) => (
+						<div key={step} className="step-btnset">
 							<span className={`step-btn ${index === 1 ? "active" : ""}`}>
-								{index < 1 && (
-									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
-								)}
 								{step}
+								{index === 1 && <span className="sr-only">Current step</span>}
 							</span>
-							{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
+							{index < STEP_LABELS.length - 1 && (
+								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
+							)}
 						</div>
 					))}
 				</div>
 
-				<div className="n-border-box">
-					<div className="ai-chat-container">
-						{messages.map((m) => (
-							<div
-								key={m.id}
-								className={`chat-list ${m.from === "user" ? "justify-end" : "justify-start pl-14"}`}
-							>
-								{m.from === "assistant" && (
-									<Avatar
-										src="/images/bellagent-logo-icon2.svg"
-										sx={{ width: 40, height: 40 }}
-										className={`chat-avatar ${m.from === "assistant" ? "left-0" : ""}`}
-									>
-										{m.from === "assistant" ? "B" : "Y"}
-									</Avatar>
+				<div className="n-border-box mt-4">
+					<div className="rounded-xl border border-[#ded9ff] bg-[#f0edff] px-4 py-5 shadow-sm sm:px-6 sm:py-6">
+						<div className="flex items-center gap-3">
+							<img src="/images/bellagent-logo-icon2.svg" alt="Bellagent" className="h-10 w-10" />
+							<div className="text-sm font-semibold text-gray-700">Bellagent</div>
+						</div>
+
+						{isLoading ? (
+							<div className="flex items-center justify-center py-8">
+								<CircularProgress size={28} />
+							</div>
+						) : (
+							<div className="mt-4 flex flex-col gap-4">
+								{introParagraphs.length > 0 && (
+									<div className="rounded-lg bg-white/70 px-4 py-3 text-sm leading-6 text-gray-800 shadow-sm">
+										{introParagraphs.map((paragraph, idx) => (
+											<p key={idx} className={idx > 0 ? "mt-3" : ""}>
+												{paragraph}
+											</p>
+										))}
+									</div>
 								)}
 
-								<div className="message-area">
-									<div className="message-top">
-										<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
-											{m.from === "assistant" ? "Bellagent" : "You"}
-										</span>
-									</div>
-									<div className={`message-box ${m.from === "assistant" ? "ai" : ""}`}>
-										<ReactMarkdown remarkPlugins={[remarkGfm]}>{m.text}</ReactMarkdown>
-									</div>
+								<div className="grid grid-cols-1 gap-4">
+									{TEXT_FIELDS.map(({ key, label, placeholder }) => (
+										<TextAreaField
+											key={key}
+											label={label}
+											value={icpData[key]}
+											onChange={(val) => updateField(key, val)}
+											placeholder={placeholder}
+											error={errors[key]}
+											disabled={isSaving}
+										/>
+									))}
+
+									{CHIP_FIELDS.map(({ key, label, placeholder }) => (
+										<ChipInput
+											key={key}
+											label={label}
+											value={icpData[key]}
+											draft={chipDrafts[key]}
+											onChange={(val) => updateField(key, val)}
+											onDraftChange={(val) =>
+												setChipDrafts((prev) => ({
+													...prev,
+													[key]: val,
+												}))
+											}
+											placeholder={placeholder}
+											error={errors[key]}
+											disabled={isSaving}
+										/>
+									))}
 								</div>
-							</div>
-						))}
-					</div>
 
-					{sending && (
-						<div className="flex justify-center py-3">
-							<div className="w-6 h-6 border-[3.5px] border-[var(--brand-600)] border-t-transparent rounded-full animate-spin"></div>
-						</div>
-					)}
+								<div className="rounded-lg bg-white/70 px-4 py-3 text-sm text-gray-800 shadow-sm">
+									Please review the details above and make any edits needed to better match your ideal
+									customer. Once everything looks accurate, select the option below to save and
+									continue to the next step.
+								</div>
 
-					{!chatEnd ? (
-						<form className="w-full relative mt-8">
-							<TextField
-								placeholder="Type your qualifier or reply…"
-								value={input}
-								onChange={(e) => {
-									const val = e.target.value;
-
-									// Trim leading spaces only
-									const trimmed = val.replace(/^\s+/, "");
-									setInput(trimmed);
-								}}
-								onKeyDown={(e) => {
-									if (e.key === "Enter" && !e.shiftKey) {
-										e.preventDefault();
-										handleSend();
-									}
-								}}
-								disabled={sending}
-								fullWidth
-								multiline
-								minRows={3}
-								size="small"
-								variant="outlined"
-								className="[&>.MuiInputBase-root]:!pb-13.5"
-							/>
-							<button
-								onClick={handleSend}
-								disabled={sending || input.trim() === ""} // ⬅ Send disabled when empty
-								className={`site-btn absolute bottom-2 right-2 ${
-									input.trim() === "" ? "opacity-50 cursor-not-allowed" : ""
-								}`}
-							>
-								Send
-							</button>
-						</form>
-					) : (
-						<>
-							<div className="flex flex-col gap-6 w-full">
-								<span className="step-success">
-									Qualifiers configured successfully. Continue to the next setup step.
-								</span>
-
-								<button className="site-btn border-btn gray v2" onClick={onNextStep}>
-									Continue to Step 3 - Identity
+								<button
+									type="button"
+									className="site-btn w-full sm:w-auto sm:self-start"
+									onClick={handleSave}
+									disabled={isSaving}
+								>
+									{isSaving ? "Saving..." : "Save Profile and Continue to Step 3: Qualification"}
 								</button>
 							</div>
-						</>
-					)}
+						)}
+					</div>
 				</div>
 
-				{/* Footer actions */}
 				<div className="flex flex-wrap justify-end gap-4 mt-4">
-					<button type="button" className="site-btn border-btn gray v2">
+					<button type="button" className="site-btn border-btn gray v2" onClick={onClose} disabled={isSaving}>
 						Save for later
-					</button>
-					<button disabled={!chatEnd} type="button" className="site-btn" onClick={onNextStep}>
-						Next step
 					</button>
 				</div>
 			</DialogContent>
