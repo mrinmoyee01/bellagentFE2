@@ -84,7 +84,7 @@ const CustomCheckout = () => {
 					<div className="inline-flex items-center bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-[8px] text-gray-500 dark:text-gray-300 text-sm leading-[20px] font-semibold mt-3">
 						<button
 							onClick={() => handleCadenceChange("monthly")}
-							className={`border rounded-[8px] min-h-9 px-4 py-1.5 -my-0.25 -ml-0.25 min-w-[154px] transition-all duration-300 ${
+							className={`border rounded-[8px] min-h-9 px-4 py-1.5 -my-0.25 -ml-0.25 sm:min-w-[154px] transition-all duration-300 ${
 								billingCadence === "monthly"
 									? "text-gray-700 dark:text-white border-gray-300 dark:border-gray-500 bg-white dark:bg-gray-700 cursor-default"
 									: "cursor-pointer border-transparent"
@@ -95,7 +95,7 @@ const CustomCheckout = () => {
 
 						<button
 							onClick={() => handleCadenceChange("annual")}
-							className={`border rounded-[8px] min-h-9 px-4 py-1.5 -my-0.25 -ml-0.25 min-w-[154px] transition-all duration-300 ${
+							className={`border rounded-[8px] min-h-9 px-4 py-1.5 -my-0.25 -ml-0.25 sm:min-w-[154px] transition-all duration-300 ${
 								billingCadence === "annual"
 									? "text-gray-700 dark:text-white border-gray-300 dark:border-gray-500 bg-white dark:bg-gray-700 cursor-default"
 									: "cursor-pointer border-transparent"
