@@ -1,5 +1,16 @@
 import CloseIcon from "@mui/icons-material/Close";
-import { Avatar, Dialog, DialogContent, DialogTitle, IconButton, TextField } from "@mui/material";
+import {
+	Avatar,
+	Dialog,
+	DialogContent,
+	DialogTitle,
+	FormControl,
+	FormControlLabel,
+	IconButton,
+	Radio,
+	RadioGroup,
+	TextField,
+} from "@mui/material";
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -14,10 +25,13 @@ const INITIAL_CONVERSATION: ConversationFlowTurn[] = [{ system_msg: "Start the s
 
 const getErrorMessage = (err: any) => err?.data?.message || err?.message || "Something went wrong. Please try again.";
 
-const extractSystemMessage = (res: any) => res?.data?.msg || res?.msg || "";
-
 const hasChatCompleted = (res: any) =>
 	res?.data?.chat_end === 1 || res?.data?.continue_chat === 1 || res?.chat_end === 1;
+
+const buildSubIndustryMessage = (msg: string, subIndustries: string[], msg2?: string | null) => {
+	const list = subIndustries.map((opt) => `- ${opt}`).join("\n");
+	return [msg, list, msg2 || ""].filter(Boolean).join("\n\n");
+};
 
 const buildMessages = (turns: ConversationFlowTurn[]) => {
 	const chat: ChatMessage[] = [];
@@ -65,6 +79,8 @@ export default function DeterministicStep1({
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [chatComplete, setChatComplete] = useState(false);
 	const [errorText, setErrorText] = useState("");
+	const [subIndustryMeta, setSubIndustryMeta] = useState<{ options: string[]; messageId: string } | null>(null);
+	const [selectedSubIndustry, setSelectedSubIndustry] = useState("");
 
 	const chatEndRef = useRef<HTMLDivElement | null>(null);
 
@@ -88,6 +104,8 @@ export default function DeterministicStep1({
 			setUserInput("");
 			setErrorText("");
 			setChatComplete(false);
+			setSubIndustryMeta(null);
+			setSelectedSubIndustry("");
 			void fetchInitialMessage();
 		}
 	}, [open]);
@@ -106,19 +124,60 @@ export default function DeterministicStep1({
 				converstation: INITIAL_CONVERSATION,
 			};
 			const res = await industryFlow(payload).unwrap();
-			const systemMsg = extractSystemMessage(res);
-
-			if (systemMsg) {
-				setConversation([...INITIAL_CONVERSATION, { system_msg: systemMsg }]);
-				setChatComplete(hasChatCompleted(res));
-			} else {
-				setErrorText("Something went wrong. Please try again.");
-			}
+			applyResponse(res, [...INITIAL_CONVERSATION]);
 		} catch (err) {
 			setErrorText(getErrorMessage(err));
 		} finally {
 			setIsSubmitting(false);
 		}
+	};
+
+	const applyResponse = (res: any, fallbackConversation: ConversationFlowTurn[]) => {
+		const data = res?.data ?? {};
+		const {
+			msg,
+			msg_2: msg2,
+			sub_industries: subIndustries,
+			continue_chat: continueChat,
+			chat_end: chatEnd,
+			updated_converstation: updatedConversation,
+		} = data;
+
+		const nextConversation = (updatedConversation as ConversationFlowTurn[] | undefined)?.length
+			? updatedConversation.map((turn) => ({ ...turn }))
+			: [...fallbackConversation];
+
+		if (Array.isArray(subIndustries) && subIndustries.length > 0 && msg) {
+			setSelectedSubIndustry("");
+			const combinedMsg = buildSubIndustryMessage(msg, subIndustries, msg2);
+			if (nextConversation.length) {
+				const lastIdx = nextConversation.length - 1;
+				const lastTurn = nextConversation[lastIdx];
+				nextConversation[lastIdx] = { ...lastTurn, system_msg: combinedMsg };
+			} else {
+				nextConversation.push({ system_msg: combinedMsg });
+			}
+			setSubIndustryMeta({
+				options: subIndustries,
+				messageId: `s-${nextConversation.length - 1}`,
+			});
+		} else if (msg) {
+			setSelectedSubIndustry("");
+			setSubIndustryMeta(null);
+			if (!nextConversation.length || nextConversation[nextConversation.length - 1]?.system_msg !== msg) {
+				nextConversation.push({ system_msg: msg });
+			}
+		} else {
+			setSubIndustryMeta(null);
+			setSelectedSubIndustry("");
+		}
+
+		if (!msg && !(Array.isArray(subIndustries) && subIndustries.length) && !updatedConversation) {
+			setErrorText("Something went wrong. Please try again.");
+		}
+
+		setConversation(nextConversation);
+		setChatComplete(hasChatCompleted({ data: { continue_chat: continueChat, chat_end: chatEnd } }));
 	};
 
 	const submitConversation = async () => {
@@ -136,6 +195,8 @@ export default function DeterministicStep1({
 		const updatedConversation = mergeUserResponse(conversation, trimmed);
 		setConversation(updatedConversation);
 		setUserInput("");
+		setSelectedSubIndustry("");
+		setSubIndustryMeta(null);
 
 		try {
 			const payload = {
@@ -145,21 +206,12 @@ export default function DeterministicStep1({
 			};
 
 			const res = await industryFlow(payload).unwrap();
-			const systemMsg = extractSystemMessage(res);
-
-			if (systemMsg) {
-				setConversation((prev) => [...prev, { system_msg: systemMsg }]);
-			} else {
-				setErrorText("Something went wrong. Please try again.");
-				setConversation(previousConversation);
-				setUserInput(trimmed);
-			}
-
-			setChatComplete(hasChatCompleted(res));
+			applyResponse(res, updatedConversation);
 		} catch (err) {
 			setErrorText(getErrorMessage(err));
 			setConversation(previousConversation);
 			setUserInput(trimmed);
+			setSelectedSubIndustry(trimmed);
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -233,6 +285,30 @@ export default function DeterministicStep1({
 										</div>
 										<div className={`message-box ${isAssistant ? "ai" : ""}`}>
 											<ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.text}</ReactMarkdown>
+											{isAssistant && subIndustryMeta && subIndustryMeta.messageId === msg.id && (
+												<div className="mt-4 flex flex-col gap-3">
+													<FormControl component="fieldset">
+														<RadioGroup
+															value={selectedSubIndustry}
+															onChange={(e) => {
+																setSelectedSubIndustry(e.target.value);
+																setUserInput(e.target.value);
+																setErrorText("");
+															}}
+														>
+															{subIndustryMeta.options.map((option) => (
+																<FormControlLabel
+																	key={option}
+																	value={option}
+																	control={<Radio color="primary" />}
+																	label={option}
+																	className="!items-start"
+																/>
+															))}
+														</RadioGroup>
+													</FormControl>
+												</div>
+											)}
 										</div>
 									</div>
 								</div>
@@ -250,7 +326,8 @@ export default function DeterministicStep1({
 					{chatComplete ? (
 						<div className="flex flex-col gap-4 w-full mt-6">
 							<span className="step-success">
-								Your industry and audience are set. Continue to the next setup step.
+								Your industry and audience are now set. Let’s move on to defining your Ideal Customer
+								Profile.
 							</span>
 							<button type="button" className="site-btn border-btn gray v2" onClick={onNext}>
 								Continue to Step 2
@@ -300,7 +377,7 @@ export default function DeterministicStep1({
 
 				<div className="flex flex-wrap justify-end gap-4 mt-4">
 					<button type="button" className="site-btn border-btn gray v2" onClick={onClose}>
-						Cancel
+						Save for later
 					</button>
 					<button type="button" className="site-btn" onClick={onNext} disabled={!chatComplete}>
 						Save and continue
