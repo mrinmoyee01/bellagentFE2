@@ -15,6 +15,8 @@ type DeterministicStep3Props = {
 	open: boolean;
 	onClose: () => void;
 	onNextStep: () => void;
+	industry?: string;
+	subIndustry?: string;
 };
 
 type Factor = {
@@ -56,9 +58,6 @@ type QualificationsPayload = {
 };
 
 const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
-const DEFAULT_AGENT_ID = "48b39b81-b20c-4f92-a447-d16b6af3a955";
-const DEFAULT_INDUSTRY = "Information Technology";
-const DEFAULT_SUB_INDUSTRY = "Software Development";
 const STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
 const CURRENT_STEP_INDEX = 2;
 
@@ -92,6 +91,8 @@ const buildTimelineMessage = (text?: string | null): TimelineEntry | null =>
 
 const createBasePayload = ({
 	agentId,
+	industry,
+	subIndustry,
 	index,
 	user_response,
 	factors,
@@ -99,11 +100,13 @@ const createBasePayload = ({
 	poor_fit_lead,
 }: Omit<QualificationsPayload, "agent_id" | "flow_nodes_catalog" | "industry" | "sub_industry"> & {
 	agentId: string;
+	industry: string;
+	subIndustry: string;
 }): QualificationsPayload => ({
 	agent_id: agentId,
 	flow_nodes_catalog: FLOW_CATALOG_KEY,
-	industry: DEFAULT_INDUSTRY,
-	sub_industry: DEFAULT_SUB_INDUSTRY,
+	industry,
+	sub_industry: subIndustry,
 	factors,
 	strong_qualified_lead,
 	poor_fit_lead,
@@ -111,9 +114,17 @@ const createBasePayload = ({
 	user_response,
 });
 
-export default function DeterministicStep3({ open, onClose, onNextStep }: DeterministicStep3Props) {
+export default function DeterministicStep3({
+	open,
+	onClose,
+	onNextStep,
+	industry,
+	subIndustry,
+}: DeterministicStep3Props) {
 	const { id } = useParams<{ id: string }>();
-	const agentId = useMemo(() => id || DEFAULT_AGENT_ID, [id]);
+	const agentId = useMemo(() => id || "", [id]);
+	const resolvedIndustry = industry || "";
+	const resolvedSubIndustry = subIndustry || "";
 
 	const [timeline, setTimeline] = useState<TimelineEntry[]>([]);
 	const [optionsPrompt, setOptionsPrompt] = useState("");
@@ -124,10 +135,19 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Determ
 	const [editingExamples, setEditingExamples] = useState(false);
 	const [selectedOption, setSelectedOption] = useState<1 | 2 | 3 | null>(null);
 	const [latestExamples, setLatestExamples] = useState<ExamplesFormValues>({ strong: [], poor: [] });
+	const [canProceed, setCanProceed] = useState(false);
 
 	const chatContainerRef = useRef<HTMLDivElement | null>(null);
 	const comparisonRef = useRef<HTMLDivElement | null>(null);
 	const [qualificationsFlow] = useQualificationsFlowMutation();
+
+	const ensureContextReady = () => {
+		if (!agentId || !resolvedIndustry || !resolvedSubIndustry) {
+			toast.error("Missing required setup details. Please complete previous steps.");
+			return false;
+		}
+		return true;
+	};
 
 	const {
 		control,
@@ -179,11 +199,13 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Determ
 			setSelectedOption(null);
 			resetFactorsForm({ factors: [] });
 			resetExamplesForm({ strong: [], poor: [] });
+			setLatestExamples({ strong: [], poor: [] });
+			setCanProceed(false);
 			return;
 		}
 
 		void fetchInitialCase();
-	}, [open, agentId]);
+	}, [open, agentId, resolvedIndustry, resolvedSubIndustry]);
 
 	useEffect(() => {
 		const node = comparisonRef.current || chatContainerRef.current;
@@ -208,9 +230,17 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Determ
 		setLatestExamples({ strong: [], poor: [] });
 		setTimeline([]);
 
+		if (!resolvedIndustry || !resolvedSubIndustry) {
+			toast.error("Industry details missing. Please complete the previous step.");
+			setIsInitialLoading(false);
+			return;
+		}
+
 		try {
 			const payload = createBasePayload({
 				agentId,
+				industry: resolvedIndustry,
+				subIndustry: resolvedSubIndustry,
 				index: 0,
 				user_response: 0,
 				factors: [],
@@ -219,6 +249,7 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Determ
 			});
 
 			const aiResponse = await callQualificationsFlow(payload);
+			setCanProceed(Boolean(aiResponse.continue_chat));
 			const introMessage = buildTimelineMessage(formatMessage(aiResponse.msg));
 			const factors = aiResponse.factors || [];
 
@@ -241,6 +272,7 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Determ
 	};
 
 	const handleSaveFactors = async (values: FactorsFormValues) => {
+		if (!ensureContextReady()) return;
 		setIsSavingFactors(true);
 		setSelectedOption(null);
 		setEditingExamples(false);
@@ -255,6 +287,8 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Determ
 
 			const payload = createBasePayload({
 				agentId,
+				industry: resolvedIndustry,
+				subIndustry: resolvedSubIndustry,
 				index: 1,
 				user_response: 0,
 				factors: sanitizedFactors,
@@ -263,6 +297,7 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Determ
 			});
 
 			const aiResponse = await callQualificationsFlow(payload);
+			setCanProceed(Boolean(aiResponse.continue_chat));
 			const prompt = aiResponse.msg_2 ? formatMessage(aiResponse.msg_2) : "";
 			setTimeline((prev) => {
 				const comparisonMessage = buildTimelineMessage(formatMessage(aiResponse.msg));
@@ -304,6 +339,7 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Determ
 	};
 
 	const submitFinal = async () => {
+		if (!ensureContextReady()) return;
 		const isValid = await triggerExamples();
 		if (!isValid) return;
 
@@ -314,6 +350,8 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Determ
 		try {
 			const payload = createBasePayload({
 				agentId,
+				industry: resolvedIndustry,
+				subIndustry: resolvedSubIndustry,
 				index: 1,
 				user_response: 3,
 				factors,
@@ -321,8 +359,13 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Determ
 				poor_fit_lead: examples.poor,
 			});
 
-			await callQualificationsFlow(payload);
+			const aiResponse = await callQualificationsFlow(payload);
+			setCanProceed(Boolean(aiResponse.continue_chat));
 			setEditingExamples(false);
+			if (!aiResponse.continue_chat) {
+				toast.error("Please complete the conversation before proceeding.");
+				return;
+			}
 			onNextStep();
 		} catch (err: any) {
 			toast.error(err?.message || "Unable to proceed to the next step.");
@@ -332,6 +375,7 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Determ
 	};
 
 	const handleSeeAnotherComparison = async () => {
+		if (!ensureContextReady()) return;
 		setSelectedOption(2);
 		const isValid = await triggerExamples();
 		if (!isValid) {
@@ -346,6 +390,8 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Determ
 		try {
 			const payload = createBasePayload({
 				agentId,
+				industry: resolvedIndustry,
+				subIndustry: resolvedSubIndustry,
 				index: 1,
 				user_response: 2,
 				factors,
@@ -355,6 +401,7 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Determ
 
 			const aiResponse = await callQualificationsFlow(payload);
 			const prompt = aiResponse.msg_2 ? formatMessage(aiResponse.msg_2) : "";
+			setCanProceed(Boolean(aiResponse.continue_chat));
 
 			setTimeline((prev) => {
 				const comparisonMessage = buildTimelineMessage(formatMessage(aiResponse.msg));
@@ -617,6 +664,7 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Determ
 							type="button"
 							className="site-btn"
 							disabled={isProcessingChoice}
+							aria-disabled={!canProceed}
 							onClick={() => {
 								setSelectedOption(3);
 								void submitFinal();
@@ -625,6 +673,11 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Determ
 							{isProcessingChoice ? "Processing..." : "Proceed to next step"}
 						</button>
 					</div>
+					{!canProceed && (
+						<p className="text-xs text-gray-500 mt-2">
+							Next step unlocks once the assistant marks this conversation complete.
+						</p>
+					)}
 				</div>
 			</div>
 		</div>

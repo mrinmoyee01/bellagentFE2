@@ -11,10 +11,9 @@ import {
 } from "@/store/api/aiApisViaBackend";
 
 const STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
-const FALLBACK_AGENT_ID = "90f873e6-35b9-43b1-bbf8-ff377feee46d";
 const FLOW_NODES_CATALOG = "inbound_lead_qualifier_ai_instruction";
-const DEFAULT_INDUSTRY = "Information Technology";
-const DEFAULT_SUB_INDUSTRY = "Software Development";
+const DEFAULT_INDUSTRY = "";
+const DEFAULT_SUB_INDUSTRY = "";
 
 type FieldKey = keyof IcpData;
 type ChipFieldKey =
@@ -183,10 +182,14 @@ export function DeterministicStep2({
 	open,
 	onClose,
 	onNextStep,
+	industry: industryFromStep1,
+	subIndustry: subIndustryFromStep1,
 }: {
 	open: boolean;
 	onClose: () => void;
 	onNextStep: () => void;
+	industry?: string;
+	subIndustry?: string;
 }) {
 	const { id } = useParams<{ id: string }>();
 	const [introMessage, setIntroMessage] = useState("");
@@ -199,14 +202,14 @@ export function DeterministicStep2({
 		nice_to_have_criteria: "",
 		red_flags: "",
 	});
-	const [industry, setIndustry] = useState(DEFAULT_INDUSTRY);
-	const [subIndustry, setSubIndustry] = useState(DEFAULT_SUB_INDUSTRY);
+	const [industry, setIndustry] = useState(industryFromStep1 || DEFAULT_INDUSTRY);
+	const [subIndustry, setSubIndustry] = useState(subIndustryFromStep1 || DEFAULT_SUB_INDUSTRY);
 	const [isLoading, setIsLoading] = useState(false);
 	const [isSaving, setIsSaving] = useState(false);
 
 	const [generateCustomerIcp] = useGenerateCustomerIcpMutation();
 
-	const agentId = useMemo(() => id || FALLBACK_AGENT_ID, [id]);
+	const agentId = useMemo(() => id || "", [id]);
 
 	useEffect(() => {
 		if (!open) return;
@@ -220,17 +223,21 @@ export function DeterministicStep2({
 			nice_to_have_criteria: "",
 			red_flags: "",
 		});
-		void fetchInitialIcp();
-	}, [open, agentId]);
+		const nextIndustry = industryFromStep1 || DEFAULT_INDUSTRY;
+		const nextSubIndustry = subIndustryFromStep1 || DEFAULT_SUB_INDUSTRY;
+		setIndustry(nextIndustry);
+		setSubIndustry(nextSubIndustry);
+		void fetchInitialIcp(nextIndustry, nextSubIndustry);
+	}, [open, agentId, industryFromStep1, subIndustryFromStep1]);
 
-	const fetchInitialIcp = async () => {
+	const fetchInitialIcp = async (industryValue = industry, subIndustryValue = subIndustry) => {
 		setIsLoading(true);
 		try {
 			const payload: GenerateCustomerIcpRequest = {
 				agent_id: agentId,
 				flow_nodes_catalog: FLOW_NODES_CATALOG,
-				industry,
-				sub_industry: subIndustry,
+				industry: industryValue,
+				sub_industry: subIndustryValue,
 				action_type: "generate",
 			};
 

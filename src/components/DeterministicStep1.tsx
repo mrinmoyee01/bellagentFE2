@@ -14,11 +14,11 @@ import {
 import { type FormEvent, Fragment, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { useParams } from "react-router-dom";
 
 import { useIndustryFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
 
 const STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
-const INITIAL_AGENT_ID = "90f873e6-35b9-43b1-bbf8-ff377feee46d";
 const INITIAL_CONVERSATION: ConversationFlowTurn[] = [{ system_msg: "Start the setup flow", user_msg: "" }];
 
 const getErrorMessage = (err: any) => err?.data?.message || err?.message || "Something went wrong. Please try again.";
@@ -50,11 +50,15 @@ export default function DeterministicStep1({
 	open,
 	onClose,
 	onNext,
+	onIndustryResolved,
 }: {
 	open: boolean;
 	onClose: () => void;
 	onNext: () => void;
+	onIndustryResolved?: (industry: string, subIndustry: string) => void;
 }) {
+	const { id } = useParams<{ id: string }>();
+	const agentId = id || "";
 	const [conversation, setConversation] = useState<ConversationFlowTurn[]>([...INITIAL_CONVERSATION]);
 	const [userInput, setUserInput] = useState("");
 	const [isSubmitting, setIsSubmitting] = useState(false);
@@ -103,7 +107,7 @@ export default function DeterministicStep1({
 		setErrorText("");
 		try {
 			const payload = {
-				agent_id: INITIAL_AGENT_ID,
+				agent_id: agentId,
 				flow_nodes_catalog: "inbound_lead_qualifier_ai_instruction",
 				converstation: INITIAL_CONVERSATION,
 			};
@@ -124,6 +128,7 @@ export default function DeterministicStep1({
 			sub_industries: subIndustries,
 			continue_chat: continueChat,
 			chat_end: chatEnd,
+			final_result: finalResult,
 			updated_converstation: updatedConversation,
 		} = data;
 
@@ -163,6 +168,10 @@ export default function DeterministicStep1({
 
 		setConversation(nextConversation);
 		setChatComplete(hasChatCompleted({ data: { continue_chat: continueChat, chat_end: chatEnd } }));
+
+		if (continueChat === 1 && finalResult?.industry && finalResult?.sub_industry) {
+			onIndustryResolved?.(finalResult.industry, finalResult.sub_industry);
+		}
 	};
 
 	const submitConversation = async () => {
@@ -185,7 +194,7 @@ export default function DeterministicStep1({
 
 		try {
 			const payload = {
-				agent_id: INITIAL_AGENT_ID,
+				agent_id: agentId,
 				flow_nodes_catalog: "inbound_lead_qualifier_ai_instruction",
 				converstation: updatedConversation,
 			};

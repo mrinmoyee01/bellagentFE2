@@ -75,6 +75,7 @@ const AddAiAgentWorkFlow1Page = () => {
 	const [showWelcomeModal, setShowWelcomeModal] = useState<boolean>(true);
 	const [qualifiedData, setQualifiedData] = useState<{ link: string; note: string } | null>(null);
 	const [showSuccess, setShowSuccess] = useState(false);
+	const [qualificationContext, setQualificationContext] = useState<{ industry?: string; subIndustry?: string }>({});
 
 	const [selectedChannel, setSelectedChannel] = useState<string>("");
 	const [channelError, setChannelError] = useState<string | null>(null);
@@ -780,12 +781,15 @@ const AddAiAgentWorkFlow1Page = () => {
 				// open={true}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep1: false }))}
 				onNext={() => openOnly(setDialogStates, "deterministicStep2")}
+				onIndustryResolved={(ind, subInd) => setQualificationContext({ industry: ind, subIndustry: subInd })}
 			/>
 
 			<DeterministicStep2
 				open={dialogStates?.deterministicStep2}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep2: false }))}
 				onNextStep={() => openOnly(setDialogStates, "deterministicStep3")}
+				industry={qualificationContext.industry}
+				subIndustry={qualificationContext.subIndustry}
 			/>
 
 			<DeterministicStep3
@@ -793,6 +797,8 @@ const AddAiAgentWorkFlow1Page = () => {
 				// open={true}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep3: false }))}
 				onNextStep={() => openOnly(setDialogStates, "deterministicStep4")}
+				industry={qualificationContext.industry}
+				subIndustry={qualificationContext.subIndustry}
 			/>
 			<DeterministicStep4
 				open={dialogStates?.deterministicStep4}
