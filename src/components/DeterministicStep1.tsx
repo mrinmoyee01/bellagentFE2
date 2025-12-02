@@ -11,13 +11,11 @@ import {
 	RadioGroup,
 	TextField,
 } from "@mui/material";
-import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { type FormEvent, Fragment, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import { useIndustryFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
-
-type ChatMessage = { id: string; from: "assistant" | "user"; text: string };
 
 const STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
 const INITIAL_AGENT_ID = "90f873e6-35b9-43b1-bbf8-ff377feee46d";
@@ -28,26 +26,9 @@ const getErrorMessage = (err: any) => err?.data?.message || err?.message || "Som
 const hasChatCompleted = (res: any) =>
 	res?.data?.chat_end === 1 || res?.data?.continue_chat === 1 || res?.chat_end === 1;
 
-const buildSubIndustryMessage = (msg: string, subIndustries: string[], msg2?: string | null) => {
+const buildSubIndustryMessage = (msg: string, subIndustries: string[]) => {
 	const list = subIndustries.map((opt) => `- ${opt}`).join("\n");
-	return [msg, list, msg2 || ""].filter(Boolean).join("\n\n");
-};
-
-const buildMessages = (turns: ConversationFlowTurn[]) => {
-	const chat: ChatMessage[] = [];
-
-	turns.forEach((turn, index) => {
-		const isInitial = index === 0 && turn.system_msg === INITIAL_CONVERSATION[0].system_msg && !turn.user_msg;
-
-		if (turn.system_msg && !isInitial) {
-			chat.push({ id: `s-${index}`, from: "assistant", text: turn.system_msg });
-		}
-		if (turn.user_msg) {
-			chat.push({ id: `u-${index}`, from: "user", text: turn.user_msg });
-		}
-	});
-
-	return chat;
+	return [msg, list].filter(Boolean).join("\n\n");
 };
 
 const mergeUserResponse = (history: ConversationFlowTurn[], response: string) => {
@@ -79,14 +60,17 @@ export default function DeterministicStep1({
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [chatComplete, setChatComplete] = useState(false);
 	const [errorText, setErrorText] = useState("");
-	const [subIndustryMeta, setSubIndustryMeta] = useState<{ options: string[]; messageId: string } | null>(null);
+	const [subIndustryMeta, setSubIndustryMeta] = useState<{
+		options: string[];
+		turnIndex: number;
+		msg2?: string;
+	} | null>(null);
 	const [selectedSubIndustry, setSelectedSubIndustry] = useState("");
 
 	const chatEndRef = useRef<HTMLDivElement | null>(null);
 
 	const [industryFlow] = useIndustryFlowMutation();
 
-	const chatMessages = useMemo(() => buildMessages(conversation), [conversation]);
 	const hasPendingPrompt = useMemo(
 		() =>
 			conversation.some(
@@ -112,7 +96,7 @@ export default function DeterministicStep1({
 
 	useEffect(() => {
 		chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
-	}, [chatMessages]);
+	}, [conversation]);
 
 	const fetchInitialMessage = async () => {
 		setIsSubmitting(true);
@@ -149,7 +133,7 @@ export default function DeterministicStep1({
 
 		if (Array.isArray(subIndustries) && subIndustries.length > 0 && msg) {
 			setSelectedSubIndustry("");
-			const combinedMsg = buildSubIndustryMessage(msg, subIndustries, msg2);
+			const combinedMsg = buildSubIndustryMessage(msg, subIndustries);
 			if (nextConversation.length) {
 				const lastIdx = nextConversation.length - 1;
 				const lastTurn = nextConversation[lastIdx];
@@ -159,7 +143,8 @@ export default function DeterministicStep1({
 			}
 			setSubIndustryMeta({
 				options: subIndustries,
-				messageId: `s-${nextConversation.length - 1}`,
+				turnIndex: nextConversation.length - 1,
+				msg2: msg2 || "",
 			});
 		} else if (msg) {
 			setSelectedSubIndustry("");
@@ -264,54 +249,85 @@ export default function DeterministicStep1({
 
 				<div className="n-border-box mt-4">
 					<div className="ai-chat-container max-h-[620px] overflow-y-auto pr-1">
-						{chatMessages.map((msg) => {
-							const isAssistant = msg.from === "assistant";
+						{conversation.map((turn, index) => {
+							const isInitial =
+								index === 0 && turn.system_msg === INITIAL_CONVERSATION[0].system_msg && !turn.user_msg;
+							if (isInitial) return null;
 
 							return (
-								<div
-									key={msg.id}
-									className={`chat-list ${isAssistant ? "justify-start pl-14" : "justify-end"}`}
-								>
-									{isAssistant && (
-										<Avatar
-											src="/images/bellagent-logo-icon2.svg"
-											sx={{ width: 40, height: 40 }}
-											className="chat-avatar left-0"
-										/>
-									)}
-									<div className="message-area">
-										<div className="message-top">
-											<span className="nm">{isAssistant ? "Bellagent" : "You"}</span>
-										</div>
-										<div className={`message-box ${isAssistant ? "ai" : ""}`}>
-											<ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.text}</ReactMarkdown>
-											{isAssistant && subIndustryMeta && subIndustryMeta.messageId === msg.id && (
-												<div className="mt-4 flex flex-col gap-3">
-													<FormControl component="fieldset">
-														<RadioGroup
-															value={selectedSubIndustry}
-															onChange={(e) => {
-																setSelectedSubIndustry(e.target.value);
-																setUserInput(e.target.value);
-																setErrorText("");
-															}}
-														>
-															{subIndustryMeta.options.map((option) => (
-																<FormControlLabel
-																	key={option}
-																	value={option}
-																	control={<Radio color="primary" />}
-																	label={option}
-																	className="!items-start"
-																/>
-															))}
-														</RadioGroup>
-													</FormControl>
+								<Fragment key={index}>
+									{turn.system_msg && (
+										<div
+											key={`system-${index}`}
+											className="chat-list justify-start pl-14"
+											aria-label="Assistant message"
+										>
+											<Avatar
+												src="/images/bellagent-logo-icon2.svg"
+												sx={{ width: 40, height: 40 }}
+												className="chat-avatar left-0"
+											/>
+											<div className="message-area max-w-[760px] w-full">
+												<div className="message-top">
+													<span className="nm">Bellagent</span>
 												</div>
-											)}
+												<div className="message-box ai">
+													<ReactMarkdown remarkPlugins={[remarkGfm]}>
+														{turn.system_msg}
+													</ReactMarkdown>
+													{subIndustryMeta && subIndustryMeta.turnIndex === index && (
+														<div className="mt-4 flex flex-col gap-3">
+															<FormControl component="fieldset">
+																<RadioGroup
+																	value={selectedSubIndustry}
+																	onChange={(e) => {
+																		setSelectedSubIndustry(e.target.value);
+																		setUserInput(e.target.value);
+																		setErrorText("");
+																	}}
+																>
+																	{subIndustryMeta.options.map((option) => (
+																		<FormControlLabel
+																			key={option}
+																			value={option}
+																			control={<Radio color="primary" />}
+																			label={option}
+																			className="!items-start"
+																		/>
+																	))}
+																</RadioGroup>
+															</FormControl>
+															{subIndustryMeta.msg2 && (
+																<p className="text-sm text-gray-700">
+																	{subIndustryMeta.msg2}
+																</p>
+															)}
+														</div>
+													)}
+												</div>
+											</div>
 										</div>
-									</div>
-								</div>
+									)}
+
+									{turn.user_msg && (
+										<div
+											key={`user-${index}`}
+											className="chat-list justify-end mt-4"
+											aria-label="User message"
+										>
+											<div className="message-area max-w-[620px] w-full ml-auto">
+												<div className="message-top">
+													<span className="nm">You</span>
+												</div>
+												<div className="message-box">
+													<ReactMarkdown remarkPlugins={[remarkGfm]}>
+														{turn.user_msg}
+													</ReactMarkdown>
+												</div>
+											</div>
+										</div>
+									)}
+								</Fragment>
 							);
 						})}
 						<div ref={chatEndRef} />
