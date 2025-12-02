@@ -7,6 +7,8 @@ import {
 	useCheckoutResolveMutation,
 } from "@/store/api/subscriptionApi";
 import { getDashboardBillingSuccessUrl, getDashboardBillingCancelUrl } from "@/configs/env";
+import { Link } from "react-router-dom";
+import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 
 const CustomCheckout = () => {
 	const { data: plansCatalog } = useGetPlansCatalogQuery();
@@ -63,19 +65,29 @@ const CustomCheckout = () => {
 	};
 
 	return (
-		<div className="plane-c space-y-8 max-w-3xl">
-			<h2 className="text-xl font-semibold text-gray-900">Plan Summary</h2>
-
-			{/* Billing Toggle */}
-			<div className="wh-box">
-				<div className="flex flex-col items-center space-y-3">
-					<h3 className="text-gray-900 font-semibold text-lg">Choose your plan</h3>
-
-					<div className="flex items-center bg-gray-100 rounded-lg p-1">
+		<>
+			<header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between bg-[var(--background)] px-4 border-b-1 border-b-gray-200 dark:border-b-gray-700">
+				<Link className="inline-flex items-center space-x-2" to="/">
+					<img src="/images/bellagent-logo.svg" alt="" className="h-7.5 dark:hidden" />
+					<img src="/images/bellagent-white-logo.svg" alt="" className="h-7.5 hidden dark:block" />
+				</Link>
+				<div className="inline-flex ml-auto pl-4">
+					<ThemeSwitcher2 />
+				</div>
+			</header>
+			<div className="w-full max-w-[612px] px-4 py-12 mx-auto">
+				<h2 className="text-[24px] leading-[32px] font-semibold text-gray-900 dark:text-white">Plan Summary</h2>
+				<div className="mt-7">
+					<h3 className="text-[18px] leading-[28px] font-semibold text-gray-900 dark:text-white">
+						Choose your plan
+					</h3>
+					<div className="inline-flex items-center bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-[8px] text-gray-500 dark:text-gray-300 text-sm leading-[20px] font-semibold mt-3">
 						<button
 							onClick={() => handleCadenceChange("monthly")}
-							className={`px-6 py-2 text-sm font-medium rounded-md ${
-								billingCadence === "monthly" ? "bg-white shadow text-gray-900" : "text-gray-500"
+							className={`border rounded-[8px] min-h-9 px-4 py-1.5 -my-0.25 -ml-0.25 min-w-[154px] transition-all duration-300 ${
+								billingCadence === "monthly"
+									? "text-gray-700 dark:text-white border-gray-300 dark:border-gray-500 bg-white dark:bg-gray-700 cursor-default"
+									: "cursor-pointer border-transparent"
 							}`}
 						>
 							Monthly
@@ -83,84 +95,115 @@ const CustomCheckout = () => {
 
 						<button
 							onClick={() => handleCadenceChange("annual")}
-							className={`px-6 py-2 text-sm font-medium rounded-md ${
-								billingCadence === "annual" ? "bg-white shadow text-gray-900" : "text-gray-500"
+							className={`border rounded-[8px] min-h-9 px-4 py-1.5 -my-0.25 -ml-0.25 min-w-[154px] transition-all duration-300 ${
+								billingCadence === "annual"
+									? "text-gray-700 dark:text-white border-gray-300 dark:border-gray-500 bg-white dark:bg-gray-700 cursor-default"
+									: "cursor-pointer border-transparent"
 							}`}
 						>
-							Yearly (Save XX%)
+							Yearly <span className="text-brand-500">(Save XX%)</span>
 						</button>
 					</div>
 				</div>
-			</div>
 
-			{/* Plans */}
-			<div className="space-y-4">
-				{plansCatalog
-					?.filter((p) => p.key !== "custom")
-					?.filter((p) => {
-						if (billingCadence === "annual") {
-							return p.key !== "starter";
-						}
-						return true;
-					})
-					?.map((plan) => {
-						const pricing = plan.pricing.find((p) => p.cadence === billingCadence);
-
-						return (
-							<div
-								key={plan.key}
-								className={`border rounded-xl p-4 cursor-pointer relative transition ${
-									selectedPlanKey === plan.key ? "border-brand-600 bg-brand-50/40" : "border-gray-300"
-								}`}
-								onClick={() => setSelectedPlanKey(plan.key)}
-							>
-								{/* Round radio */}
-								<div
-									className={`absolute top-4 right-4 h-5 w-5 rounded-full border flex items-center justify-center ${
-										selectedPlanKey === plan.key
-											? "border-brand-600 bg-brand-600"
-											: "border-gray-400"
-									}`}
-								>
-									{selectedPlanKey === plan.key && <div className="h-2 w-2 bg-white rounded-full" />}
-								</div>
-
-								<p className="font-semibold text-gray-900">{plan.name}</p>
-								<p className="text-gray-600 text-sm mt-1">{plan.subtitle}</p>
-
-								<div className="mt-2 text-brand-600 font-bold text-lg">{pricing?.pricingText}</div>
-							</div>
-						);
-					})}
-			</div>
-
-			{/* ===== Selected Plan Features ===== */}
-			{selectedPlanKey && (
-				<div className="mt-6 p-5 border border-brand-300 rounded-xl bg-white">
-					<h3 className="font-semibold text-gray-900 mb-4">Your Selected Plan Includes</h3>
-
+				{/* Plans */}
+				<div className="space-y-4 mt-4">
 					{plansCatalog
-						?.find((p) => p.key === selectedPlanKey)
-						?.publicFeatures?.map((feature: string, idx: number) => (
-							<div key={idx} className="flex items-start gap-3 mb-2">
-								<img src="/images/icons/check-icon-green.svg" className="h-5 w-5 mt-0.5" alt="" />
-								<p className="text-gray-700 text-sm">{feature}</p>
-							</div>
-						))}
-				</div>
-			)}
+						?.filter((p) => p.key !== "custom")
+						?.filter((p) => {
+							if (billingCadence === "annual") {
+								return p.key !== "starter";
+							}
+							return true;
+						})
+						?.map((plan) => {
+							const pricing = plan.pricing.find((p) => p.cadence === billingCadence);
 
-			{/* Subscribe Button */}
-			<button
-				disabled={!selectedPlanKey || isCreatingIntent || isResolvingCheckout}
-				onClick={handleSubscribe}
-				className={`w-full py-3 rounded-md font-semibold text-white ${
-					!selectedPlanKey ? "bg-gray-400 cursor-not-allowed" : "bg-brand-600 hover:bg-brand-500"
-				}`}
-			>
-				{isCreatingIntent || isResolvingCheckout ? "Processing..." : "Subscribe Now"}
-			</button>
-		</div>
+							return (
+								<div
+									key={plan.key}
+									className={`flex flex-wrap items-start  rounded-[12px] p-4 transition-all duration-300 relative before:absolute before:top-0 before:left-0 before:w-full before:h-full before:rounded-[12px] before:border before:transition-all before:duration-300  ${
+										selectedPlanKey === plan.key
+											? "before:border-2 before:border-[var(--brand-600)] cursor-default"
+											: "before:border-gray-200 dark:before:border-gray-600 cursor-pointer"
+									}`}
+									onClick={() => setSelectedPlanKey(plan.key)}
+								>
+									<span className="inline-flex justify-center items-center w-10 h-10 border border-gray-300 dark:border-gray-500 rounded-[8px]">
+										<img
+											src="/images/icons/layer-single.svg"
+											alt=""
+											className="h-5 w-auto max-w-5 dark:filter dark:brightness-0 dark:invert"
+										/>
+									</span>
+									<div className="flex flex-col flex-1 max-w-[calc(100%-60px)] px-4 text-[16px] leading-[24px] text-gray-600 dark:text-gray-200">
+										<span>
+											<span className="font-semibold text-gray-700 dark:text-white">
+												{plan.name}
+											</span>{" "}
+											{pricing?.pricingText}
+										</span>
+										<p className="mt-1">{plan.subtitle}</p>
+									</div>
+
+									{/* Round radio */}
+									<div
+										className={`w-5 h-5 rounded-[6px] border overflow-hidden transition-all duration-200 ${
+											selectedPlanKey === plan.key
+												? "border-brand-600 bg-brand-600"
+												: "border-gray-400 dark:border-gray-500"
+										}`}
+									>
+										{selectedPlanKey === plan.key && (
+											<img
+												src="/images/icons/tick-color-icon.svg"
+												className="w-7 h-auto filter brightness-0 invert"
+											/>
+										)}
+									</div>
+
+									<p className="font-semibold text-gray-900"></p>
+									<p className="text-gray-600 text-sm mt-1"></p>
+
+									<div className="mt-2 text-brand-600 font-bold text-lg"></div>
+								</div>
+							);
+						})}
+				</div>
+
+				{/* ===== Selected Plan Features ===== */}
+				{selectedPlanKey && (
+					<>
+						<h3 className="text-[18px] leading-[28px] font-semibold text-gray-900 dark:text-white mt-4">
+							Your Selected Plan Includes
+						</h3>
+						<div className="mt-4 text-[16px] leading-[24px] text-gray-600 dark:text-gray-200">
+							{plansCatalog
+								?.find((p) => p.key === selectedPlanKey)
+								?.publicFeatures?.map((feature: string, idx: number) => (
+									<div key={idx} className="flex items-start gap-3 mb-3.5">
+										<img src="/images/icons/check-icon-green.svg" className="h-autu w-6" alt="" />
+										<p>{feature}</p>
+									</div>
+								))}
+						</div>
+					</>
+				)}
+
+				<div className="mt-10">
+					{/* Subscribe Button */}
+					<button
+						disabled={!selectedPlanKey || isCreatingIntent || isResolvingCheckout}
+						onClick={handleSubscribe}
+						className={`site-btn md w-full ${
+							!selectedPlanKey ? "!bg-gray-400 dark:!bg-gray-800 cursor-not-allowed" : ""
+						}`}
+					>
+						{isCreatingIntent || isResolvingCheckout ? "Processing..." : "Subscribe Now"}
+					</button>
+				</div>
+			</div>
+		</>
 	);
 };
 
