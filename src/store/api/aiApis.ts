@@ -42,6 +42,20 @@ export interface UpdatePromptResponse {
 	newPrompt: string;
 }
 
+export interface LeadData {
+	key: string;
+	value: string;
+	label: string;
+}
+
+export interface ProfileExtractStatusResponse {
+	status: string;
+	progress: number;
+	processed_batches: number;
+	total_batches: number;
+	data: LeadData[][]; // batches of extracted items
+}
+
 export const masterDataApi = apiSlice.injectEndpoints({
 	endpoints: (builder) => ({
 		getGoogleSheetData: builder.mutation<ExtractCompaniesResponse, ExtractCompaniesRequest>({
@@ -82,8 +96,24 @@ export const masterDataApi = apiSlice.injectEndpoints({
 				return res.data;
 			},
 		}),
+
+		checkProfileExtractStatus: builder.mutation<ProfileExtractStatusResponse, string>({
+			query: (taskId) => ({
+				url: `/ai-api/profile-pilot/extract-profiles/status/${taskId}`,
+				method: "GET",
+				skipSuccessToast: true,
+			}),
+			transformResponse: (res: ApiResponse<ProfileExtractStatusResponse>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+		}),
 	}),
 });
 
-export const { useGetGoogleSheetDataMutation, useCheckAnalyzeCompaniesLeadStatusQuery, useUpdatePromptMutation } =
-	masterDataApi;
+export const {
+	useGetGoogleSheetDataMutation,
+	useCheckAnalyzeCompaniesLeadStatusQuery,
+	useUpdatePromptMutation,
+	useCheckProfileExtractStatusMutation,
+} = masterDataApi;

@@ -16,6 +16,8 @@ export default function ColumnMappingModal({
 }) {
 	const [input, setInput] = useState("");
 
+	console.log(tableData);
+
 	// ⛔ If no data, show friendly message
 	if (!tableData || !Array.isArray(tableData) || tableData.length === 0) {
 		return (
@@ -27,10 +29,10 @@ export default function ColumnMappingModal({
 	}
 
 	const aiIntroMessage = `
-Here is the initial table generated from your document.
+		Here is the initial table generated from your document.
 
-You can easily change rows and columns, or add/delete them based on your needs.
-`;
+		You can easily change rows and columns, or add/delete them based on your needs.
+		`;
 
 	return (
 		<Dialog

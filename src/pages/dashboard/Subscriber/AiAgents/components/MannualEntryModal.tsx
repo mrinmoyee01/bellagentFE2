@@ -1,183 +1,254 @@
-import { Dialog, DialogTitle, DialogContent, CircularProgress } from "@mui/material";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { Dialog, DialogTitle, DialogContent, IconButton } from "@mui/material";
+import { Plus, Trash2, Pencil, Check, X } from "lucide-react";
 import { useState, type FC } from "react";
 
-import type { LeadData } from "@/store/api/aiApis";
+// ✔ NORMAL URL VALIDATOR
+const isValidUrl = (url: string) => {
+	try {
+		new URL(url.trim());
+		return true;
+	} catch {
+		return false;
+	}
+};
+
+interface ManualRow {
+	company_name: string;
+	link: string;
+
+	_editing?: boolean;
+
+	// backup for cancel
+	_backupCompany?: string;
+	_backupLink?: string;
+
+	// validation error fields
+	_errorName?: string;
+	_errorLink?: string;
+
+	[key: string]: string | boolean | undefined;
+}
 
 interface ModalProps {
 	open: boolean;
 	onClose: () => void;
-	onSubmit: (dataList: LeadData[][]) => void;
-	// isEdit: boolean;
+	onSubmit: (rows: ManualRow[]) => void;
 }
 
-const mannualSchema = z.object({
-	company_name: z.string().trim().min(1, "Name is required"), // This will fail on empty or space-only inputmpany Name is required'),
-	link: z.string().nonempty("Link is required").url("Enter a valid URL"),
-});
-type FormValues = z.infer<typeof mannualSchema>;
+export const MannualEntryModal: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
+	const emptyRow: ManualRow = {
+		company_name: "",
+		link: "",
+		_editing: true,
+		_errorName: "", // no error by default
+		_errorLink: "",
+	};
 
-export const MannualEntryModal: FC<ModalProps> = ({ onClose, onSubmit, open }) => {
-	const [loading, setLoading] = useState(false);
+	const [rows, setRows] = useState<ManualRow[]>([emptyRow]);
 
-	const {
-		register,
-		handleSubmit,
-		reset,
-		formState: { errors },
-	} = useForm<FormValues>({
-		resolver: zodResolver(mannualSchema),
-		defaultValues: {},
-	});
+	// ➕ ADD ROW
+	const addNewRow = () => {
+		setRows([...rows, { ...emptyRow }]);
+	};
 
-	const [companyList, setCompanyList] = useState<FormValues[]>([]);
-	const [submitError, setSubmitError] = useState<string | null>(null); // Step 1: error state
+	// 🗑 Delete row
+	const deleteRow = (index: number) => {
+		const updated = rows.filter((_, i) => i !== index);
+		setRows(updated.length ? updated : [emptyRow]);
+	};
 
-	const handleAdd = (data: FormValues) => {
-		setSubmitError(null);
+	// ✏ Start Edit Mode
+	const toggleEdit = (index: number, makeEdit: boolean) => {
+		const updated = [...rows];
 
-		// Trim input values
-		const newCompanyName = data.company_name.trim().toLowerCase();
-		const newLink = data.link.trim().toLowerCase();
+		if (makeEdit) {
+			updated[index]._backupCompany = updated[index].company_name;
+			updated[index]._backupLink = updated[index].link;
+		}
 
-		// Check for duplicate
-		const isDuplicate = companyList.some(
-			(company) =>
-				company.company_name.trim().toLowerCase() === newCompanyName &&
-				company.link.trim().toLowerCase() === newLink
-		);
+		updated[index]._editing = makeEdit;
+		setRows(updated);
+	};
 
-		if (isDuplicate) {
-			setSubmitError("This Name and Link already exists.");
+	// ❌ Cancel Edit → restore backup values
+	const cancelEdit = (index: number) => {
+		const updated = [...rows];
+		updated[index].company_name = updated[index]._backupCompany || "";
+		updated[index].link = updated[index]._backupLink || "";
+		updated[index]._editing = false;
+
+		updated[index]._errorName = "";
+		updated[index]._errorLink = "";
+
+		setRows(updated);
+	};
+
+	// 🔄 Update Input Field
+	const updateField = (index: number, field: keyof ManualRow, value: string) => {
+		const updated = [...rows];
+		updated[index][field] = value;
+		setRows(updated);
+	};
+
+	// ✔ SAVE button inside row (✓ icon)
+	const handleSaveEdit = (index: number) => {
+		const updated = [...rows];
+		const row = updated[index];
+
+		// Run validation
+		row._errorName = row.company_name.trim() ? "" : "Name is required";
+		row._errorLink = isValidUrl(row.link) ? "" : "Enter a valid URL";
+
+		// ❌ Fail → stay in edit mode
+		if (row._errorName || row._errorLink) {
+			row._editing = true;
+			setRows(updated);
 			return;
 		}
 
-		// Add to list
-		setCompanyList((prev) => [...prev, data]);
-		reset(); // clear form
+		// ✔ Success → exit edit mode + store backup
+		row._editing = false;
+		row._backupCompany = row.company_name;
+		row._backupLink = row.link;
+
+		setRows(updated);
 	};
 
-	const handleDelete = (index: number) => {
-		setCompanyList((prev) => prev.filter((_, i) => i !== index));
-	};
+	// CHECK if global Save button should be disabled
+	const isSaveDisabled = rows.some(
+		(row) =>
+			row._editing || // can't save if any row still being edited
+			!row.company_name.trim() ||
+			!row.link.trim() ||
+			row._errorName ||
+			row._errorLink
+	);
 
-	const handleFinalSubmit = async () => {
-		// if (companyList.length === 0) return;
-		if (companyList.length === 0) {
-			setSubmitError("Please add at least one name before saving."); // Step 2: show error
-			return;
-		}
-		setSubmitError(null); // clear previous error if any
-		// onSubmit(companyList);
-		// setCompanyList([]);
+	// SAVE ALL
+	const saveAll = () => {
+		const finalRows = rows.map((row) => {
+			const cleanRow = { ...row };
+			delete cleanRow._editing;
+			delete cleanRow._backupCompany;
+			delete cleanRow._backupLink;
+			delete cleanRow._errorName;
+			delete cleanRow._errorLink;
+			return cleanRow;
+		});
 
-		const leadDataList: LeadData[][] = companyList.map(({ company_name, link }) => [
-			{ key: "companyName", value: company_name, label: "Name" },
-			{ key: "link", value: link, label: "Link" },
-		]);
-
-		setLoading(true);
-		try {
-			await onSubmit(leadDataList); // make sure onSubmit returns a Promise
-			setCompanyList([]);
-		} finally {
-			setLoading(false);
-		}
+		onSubmit(finalRows);
+		onClose();
 	};
 
 	return (
 		<Dialog
 			open={open}
 			onClose={onClose}
-			PaperProps={{
-				sx: {
-					width: "100%",
-					maxWidth: "700px",
-					borderRadius: "10px",
-				},
-			}}
+			PaperProps={{ sx: { width: "100%", maxWidth: "900px", borderRadius: "10px" } }}
 		>
-			<DialogTitle>Manual Entry</DialogTitle>
-			<DialogContent>
-				<form onSubmit={handleSubmit(handleAdd)}>
-					<div className="flex flex-col items-end sm:items-start sm:flex-row flex-wrap gap-4 mb-4">
-						<div className="w-full flex-1">
-							<label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Name</label>
-							<input
-								{...register("company_name")}
-								type="text"
-								placeholder="Name"
-								className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 
-      
-                                      appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-							/>
-							{errors.company_name && (
-								<p className="text-red-500 text-sm mt-1"> {errors.company_name.message} </p>
-							)}
-						</div>
-						<div className="w-full flex-1">
-							<label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">
-								Linkdin URL
-							</label>
-							<input
-								{...register("link")}
-								type="text"
-								placeholder="Linkdin Url"
-								className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 
-      
-                                      appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-							/>
-							{errors.link && <p className="text-red-500 text-sm mt-1"> {errors.link.message} </p>}
-						</div>
-						<button
-							type="submit"
-							className="w-auto sm:min-w-25 py-2 px-4 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none mt-0 sm:mt-5.75"
-						>
-							Add
-						</button>
-					</div>
-				</form>
+			<DialogTitle className="flex justify-between items-center">
+				Manual Entry
+				<button
+					onClick={addNewRow}
+					className="px-4 py-2 bg-brand-600 text-white rounded-md flex items-center gap-2"
+				>
+					<Plus size={18} /> Add New Row
+				</button>
+			</DialogTitle>
 
-				{/* Preview List */}
-				{companyList.map((company, index) => (
-					<div className="mb-4 relative" key={index}>
-						<input
-							type="text"
-							value={`${company.company_name} - ${company.link}`}
-							disabled
-							placeholder="Dummy Company Name 4"
-							className="w-full h-11 px-4 py-2 pr-11 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 
-        
-                                appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-						/>
-						<button
-							onClick={() => handleDelete(index)}
-							className="absolute top-1 right-1 inline-flex justify-center items-center p-0 w-9 h-9 rounded-full cursor-pointer hover:bg-[var(--error-100)] transition duration-300"
-						>
-							<img src="/images/icons/delete-icon-2.svg" alt="" className="w-5 h-auto" />
-						</button>
-					</div>
-				))}
-				{submitError && <p className="text-red-500 text-center text-sm mb-2">{submitError}</p>}
-				<div className="flex justify-center mt-8">
-					{/* <button
-            type="submit"
-            className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
-            onClick={() => {
-              // previewLeadsDialogOpen(true);
-              // manualEntryDialogClose();
-              handleFinalSubmit()
-            }}
-          >Save</button> */}
+			<DialogContent>
+				<div className="overflow-x-auto bg-white rounded-lg border p-4">
+					<table className="min-w-full border-collapse text-sm">
+						<thead>
+							<tr className="bg-gray-100">
+								<th className="py-2 px-3 border-b text-left font-semibold">Name</th>
+								<th className="py-2 px-3 border-b text-left font-semibold">URL</th>
+								<th className="py-2 px-3 border-b text-center font-semibold">Action</th>
+							</tr>
+						</thead>
+
+						<tbody>
+							{rows.map((row, index) => (
+								<tr key={index} className="border-b">
+									{/* NAME CELL */}
+									<td className="px-2 py-2">
+										{row._editing ? (
+											<>
+												<input
+													type="text"
+													value={row.company_name}
+													onChange={(e) => updateField(index, "company_name", e.target.value)}
+													className="w-full px-2 py-1 border rounded"
+													placeholder="Enter name"
+												/>
+												{row._errorName && (
+													<p className="text-red-500 text-xs mt-1">{row._errorName}</p>
+												)}
+											</>
+										) : (
+											row.company_name || "-"
+										)}
+									</td>
+
+									{/* URL CELL */}
+									<td className="px-2 py-2">
+										{row._editing ? (
+											<>
+												<input
+													type="text"
+													value={row.link}
+													onChange={(e) => updateField(index, "link", e.target.value)}
+													className="w-full px-2 py-1 border rounded"
+													placeholder="Enter a valid URL"
+												/>
+												{row._errorLink && (
+													<p className="text-red-500 text-xs mt-1">{row._errorLink}</p>
+												)}
+											</>
+										) : (
+											row.link || "-"
+										)}
+									</td>
+
+									{/* ACTIONS */}
+									<td className="text-center flex justify-center gap-2 py-2">
+										{row._editing ? (
+											<>
+												{/* SAVE ✓ */}
+												<IconButton onClick={() => handleSaveEdit(index)}>
+													<Check size={18} className="text-green-600" />
+												</IconButton>
+
+												{/* CANCEL X */}
+												<IconButton onClick={() => cancelEdit(index)}>
+													<X size={18} className="text-gray-600" />
+												</IconButton>
+											</>
+										) : (
+											<IconButton onClick={() => toggleEdit(index, true)}>
+												<Pencil size={18} />
+											</IconButton>
+										)}
+
+										{/* DELETE */}
+										<IconButton onClick={() => deleteRow(index)}>
+											<Trash2 size={18} className="text-red-500" />
+										</IconButton>
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+
+				{/* SAVE BUTTON */}
+				<div className="flex justify-end mt-6">
 					<button
-						type="submit"
-						className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none flex items-center justify-center gap-2"
-						onClick={handleFinalSubmit}
-						disabled={loading}
+						onClick={saveAll}
+						disabled={isSaveDisabled}
+						className={`px-6 py-2 rounded-lg text-white 
+                            ${isSaveDisabled ? "bg-gray-300 cursor-not-allowed" : "bg-brand-600 hover:bg-brand-500"}`}
 					>
-						{loading && <CircularProgress size={20} color="inherit" />}
 						Save
 					</button>
 				</div>
