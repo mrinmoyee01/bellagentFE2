@@ -280,11 +280,6 @@ export default function ApiTesterModal({
 											</div> */}
 											<div className={`message-box ${msg.role === "user" ? "" : "ai"}`}>
 												{msg.content}
-												{msg.role === "agent" && msg.meta && (
-													<span className="block w-full text-[13px] opacity-80 mt-1.5">
-														Transfer to human: {msg.meta.transfer_to_human ? "Yes" : "No"}
-													</span>
-												)}
 											</div>
 										</div>
 									</div>

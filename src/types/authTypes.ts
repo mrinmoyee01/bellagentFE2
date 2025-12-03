@@ -31,6 +31,7 @@ export interface iUser {
 	isOnboarded: boolean;
 	isQuestionnairesCompleted: boolean;
 	hasProfile: boolean;
+	profileCompleted?: boolean;
 	profile?: {
 		id: string;
 		aiTaskId: string;
