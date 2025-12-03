@@ -1,11 +1,5 @@
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import { Avatar, Dialog, DialogContent, DialogTitle, TextField } from "@mui/material";
-import { toast } from "react-toastify";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-
-import { useOutputFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
+import CloseIcon from "@mui/icons-material/Close";
+import { Dialog, DialogContent, DialogTitle, IconButton } from "@mui/material";
 
 type OutputStepProps = {
 	open: boolean;
@@ -14,226 +8,231 @@ type OutputStepProps = {
 	onSaveForLater?: () => void;
 };
 
-type Message = { id: string; from: "assistant" | "user"; text: string };
+const steps = ["1. Instruct", "2. Qualifiers", "3. Identity", "4. Output", "5. Finalize"];
 
-const initialBot: Message[] = [
+const blueprintBlocks = [
 	{
-		id: "o0",
-		from: "assistant",
-		text: `For every lead, your AI agent will:
-		
-• Capture a clear summary (who they are, what they need, and how qualified they are)
-• Share the next step or meeting link automatically
-• Update your CRM based on your configured rules
-
-**Which option would you like to configure first?**`,
+		title: "Output blueprint",
+		description:
+			"Your agent will capture a clean summary of every lead, propose the next best action, and log it everywhere you need. You can fine tune the structure, tone, and where it gets delivered.",
+	},
+	{
+		title: "Delivery & handoff",
+		description:
+			"Decide whether the agent shares links, files, or next steps automatically, and which teams get notified.",
+	},
+	{
+		title: "Data compliance",
+		description: "Confirm what’s stored, what’s anonymized, and where PII is masked before syncing anywhere.",
 	},
 ];
 
-export const DeterministicStep4: React.FC<OutputStepProps> = ({ open, onClose, onNext }) => {
-	const { id } = useParams<{ id: string }>();
-	const [messages, setMessages] = useState<Message[]>(initialBot);
-	const [input, setInput] = useState("");
-	const [sending, setSending] = useState(false);
-	const [chatEnd, setChatEnd] = useState(false);
+const previewRows = [
+	{
+		label: "Lead summary",
+		value: "Sarah Chen, Head of Growth at NovaMart (Marketplace). Looking for an onboarding workflow that boosts seller activation. Budget aligned to mid-tier plan.",
+	},
+	{
+		label: "Qualification signal",
+		value: "High intent — matched 7/8 qualification factors. Key drivers: business fit, timing, budget readiness.",
+	},
+	{
+		label: "Risks & blockers",
+		value: "Needs security review and data residency confirmation for EU sellers.",
+	},
+	{
+		label: "Recommended next step",
+		value: "Offer a 20-minute onboarding audit and send a Calendly link with 3 time slots this week.",
+	},
+];
 
-	const [outputFlow] = useOutputFlowMutation();
+const distributionOptions = [
+	{ title: "Send recap to lead", hint: "Includes action items and scheduling link." },
+	{ title: "Notify sales channel", hint: "Post to Slack and CRM timeline." },
+	{ title: "Create CRM note", hint: "Attach structured summary with scores." },
+	{ title: "Escalate to manager", hint: "If risk is high or deal is enterprise." },
+];
 
-	useEffect(() => {
-		if (!open) {
-			setMessages(initialBot);
-			setInput("");
-			setSending(false);
-			setChatEnd(false);
-		}
-	}, [open]);
+const rules = [
+	"Keep tone concise, confident, and human.",
+	"Never expose internal notes in the lead-facing recap.",
+	"Flag compliance risks before scheduling.",
+	"Respect do-not-contact rules automatically.",
+];
 
-	// Convert UI messages -> API `converstation` turns (same as Step-2/LeadSetup)
-	const buildPayload = (all: Message[]) => {
-		const turns: ConversationFlowTurn[] = [];
-		let cur: ConversationFlowTurn | undefined;
-
-		all.forEach((m) => {
-			if (m.from === "assistant") {
-				if (cur && (cur.system_msg || cur.user_msg)) turns.push(cur);
-				cur = { system_msg: m.text };
-			} else {
-				if (!cur) cur = {};
-				if (cur.user_msg) {
-					turns.push(cur);
-					cur = { user_msg: m.text };
-				} else {
-					cur.user_msg = m.text;
-				}
-			}
-		});
-
-		if (cur && (cur.system_msg || cur.user_msg)) turns.push(cur);
-
-		return {
-			agent_id: id!,
-			flow_nodes_catalog: "inbound_lead_qualifier_ai_instruction",
-			converstation: turns,
-		};
-	};
-
-	const handleSend = async () => {
-		const userText = input.trim();
-		if (!userText || sending) return;
-		if (!id) {
-			toast.error("Agent id missing in URL");
-			return;
-		}
-
-		const userMsg: Message = { id: `${Date.now()}`, from: "user", text: userText };
-		const nextMsgs = [...messages, userMsg];
-		setMessages(nextMsgs);
-		setInput("");
-		setSending(true);
-		try {
-			const payload = buildPayload(nextMsgs);
-			// POST /api/ai-api/output-flow
-			const res = await outputFlow(payload).unwrap();
-			const botText: string =
-				res?.data?.msg ?? "Thanks — noted. Share any other output formatting/rules, or confirm to proceed.";
-			setMessages((prev) => [...prev, { id: `${Date.now()}-bot`, from: "assistant", text: botText }]);
-			const shouldStop = !!(res?.data?.chat_end || res?.data?.continue_chat);
-			if (shouldStop) setChatEnd(true);
-		} catch (err: any) {
-			toast.error(err?.message ?? "Failed to send message");
-		} finally {
-			setSending(false);
-		}
-	};
-
+export const DeterministicStep4: React.FC<OutputStepProps> = ({ open, onClose, onNext, onSaveForLater }) => {
 	return (
 		<Dialog
 			open={open}
 			onClose={(_, reason) => {
-				if (reason === "backdropClick" || reason === "escapeKeyDown") {
-					return;
-				}
+				if (reason === "backdropClick" || reason === "escapeKeyDown") return;
 				onClose();
 			}}
 			disableEscapeKeyDown
-			// fullWidth
-			// maxWidth="md"
 			PaperProps={{
 				sx: {
 					width: "100%",
-					maxWidth: "1000px",
-					borderRadius: "10px",
+					maxWidth: "1080px",
+					borderRadius: "14px",
 				},
 			}}
 		>
-			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
-				Set the lead for Determinist Conversations
-				{/* <span className="step-text">Steps 2/6</span> */}
+			<DialogTitle className="!text-left flex items-center justify-between">
+				<div>
+					<p className="text-lg font-semibold text-gray-900">Configure Output Experience</p>
+					<p className="text-sm text-gray-600">
+						Shape how every qualified conversation is summarized and shared.
+					</p>
+				</div>
+				<IconButton onClick={onClose} size="small" aria-label="Close">
+					<CloseIcon fontSize="small" />
+				</IconButton>
 			</DialogTitle>
-			<DialogContent>
-				<span>Follow the steps below to configure your agent</span>
-				<div className="agentCreate-steps mt-4 !mb-0">
-					{["1. Instruct", "2. Qualifiers", "3. Identity", "4. Output", "5. Finalize"].map((step, index) => (
-						<div key={index} className="step-btnset">
+
+			<DialogContent className="space-y-6">
+				<div className="agentCreate-steps mt-2 !mb-0">
+					{steps.map((step, index) => (
+						<div key={step} className="step-btnset">
 							<span className={`step-btn ${index === 3 ? "active" : ""}`}>
 								{index < 3 && (
 									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
 								)}
 								{step}
 							</span>
-							{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
+							{index < steps.length - 1 && (
+								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
+							)}
 						</div>
 					))}
 				</div>
 
 				<div className="n-border-box">
-					<div className="ai-chat-container">
-						{messages.map((m) => (
-							<div
-								key={m.id}
-								className={`chat-list ${m.from === "user" ? "justify-end" : "justify-start pl-14"}`}
-							>
-								{m.from === "assistant" && (
-									<Avatar
-										src="/images/bellagent-logo-icon2.svg"
-										sx={{ width: 40, height: 40 }}
-										className={`chat-avatar ${m.from === "assistant" ? "left-0" : ""}`}
+					<div className="grid gap-6">
+						<section className="rounded-2xl border border-gray-200 bg-gradient-to-r from-indigo-50 via-white to-slate-50 p-5 shadow-sm">
+							<p className="text-sm font-medium text-indigo-800 uppercase tracking-[0.08em]">
+								Assistant Brief
+							</p>
+							<h3 className="mt-2 text-xl font-semibold text-gray-900">
+								“Send a crisp summary, suggest the next best step, and push it to the right channels.”
+							</h3>
+							<p className="mt-3 text-sm text-gray-700 max-w-4xl">
+								Your agent will generate a structured recap after every interaction. Review the
+								blueprint below to ensure the content, tone, and distribution matches what you see in
+								the Figma frames.
+							</p>
+						</section>
+
+						<section className="grid gap-4 md:grid-cols-3">
+							{blueprintBlocks.map((block) => (
+								<div
+									key={block.title}
+									className="rounded-xl border border-gray-200 bg-white p-4 shadow-[0_10px_30px_rgba(15,23,42,0.06)]"
+								>
+									<p className="text-sm font-semibold text-gray-900">{block.title}</p>
+									<p className="mt-2 text-sm text-gray-600 leading-relaxed">{block.description}</p>
+								</div>
+							))}
+						</section>
+
+						<section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+							<div className="flex items-center justify-between gap-4">
+								<div>
+									<p className="text-base font-semibold text-gray-900">
+										Preview: What the agent will share
+									</p>
+									<p className="text-sm text-gray-600">
+										This mirrors the long-form modal preview from the Figma screenshots.
+									</p>
+								</div>
+								<span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+									Auto-generated
+								</span>
+							</div>
+							<div className="mt-4 grid gap-4 md:grid-cols-2">
+								{previewRows.map((row) => (
+									<div key={row.label} className="rounded-xl border border-gray-100 bg-gray-50 p-4">
+										<p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+											{row.label}
+										</p>
+										<p className="mt-2 text-sm leading-relaxed text-gray-800">{row.value}</p>
+									</div>
+								))}
+							</div>
+						</section>
+
+						<section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+							<div className="flex items-center justify-between gap-4">
+								<div>
+									<p className="text-base font-semibold text-gray-900">Where it gets delivered</p>
+									<p className="text-sm text-gray-600">
+										Choose distribution points that mirror the Figma layout.
+									</p>
+								</div>
+								<span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+									Routing
+								</span>
+							</div>
+							<div className="mt-4 grid gap-3 sm:grid-cols-2">
+								{distributionOptions.map((option) => (
+									<div
+										key={option.title}
+										className="flex items-start gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3"
 									>
-										{m.from === "assistant" ? "B" : "Y"}
-									</Avatar>
-								)}
-								<div className="message-area">
-									<div className="message-top">
-										<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
-											{m.from === "assistant" ? "Bellagent" : "You"}
-										</span>
+										<div className="mt-1 h-2.5 w-2.5 rounded-full bg-indigo-600" />
+										<div>
+											<p className="text-sm font-semibold text-gray-900">{option.title}</p>
+											<p className="text-sm text-gray-600">{option.hint}</p>
+										</div>
 									</div>
-									<div className={`message-box ${m.from === "assistant" ? "ai" : ""}`}>
-										<ReactMarkdown remarkPlugins={[remarkGfm]}>{m.text}</ReactMarkdown>
-									</div>
+								))}
+							</div>
+						</section>
+
+						<section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+							<div className="flex items-center justify-between">
+								<div>
+									<p className="text-base font-semibold text-gray-900">Rules & exceptions</p>
+									<p className="text-sm text-gray-600">
+										Keep the assistant aligned with policy before sending anything out.
+									</p>
+								</div>
+								<div className="rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-700">
+									Guardrails
 								</div>
 							</div>
-						))}
+							<ul className="mt-3 space-y-2 text-sm text-gray-800">
+								{rules.map((rule) => (
+									<li key={rule} className="flex items-start gap-2">
+										<span className="mt-1 h-1.5 w-1.5 rounded-full bg-gray-700" />
+										<span>{rule}</span>
+									</li>
+								))}
+							</ul>
+						</section>
+
+						<section className="rounded-2xl border border-dashed border-indigo-200 bg-indigo-50 p-5 text-indigo-900 shadow-inner">
+							<p className="text-sm font-semibold uppercase tracking-[0.08em]">Final polish</p>
+							<p className="mt-2 text-base font-semibold">
+								Add the finishing touches you saw in the Figma screens: CTA buttons, spacing, and
+								stacked sections.
+							</p>
+							<p className="mt-2 text-sm leading-relaxed">
+								This modal intentionally mirrors a long, scrollable layout: hero brief, preview cards,
+								delivery settings, and guardrails. Wire up your data later — the scaffolding is ready.
+							</p>
+						</section>
 					</div>
-					{chatEnd && (
-						<>
-							<div className="flex flex-col gap-6 w-full">
-								<span className="step-success">
-									Output configured successfully. Continue to the next setup step.
-								</span>
-								<button className="site-btn border-btn gray v2" onClick={onNext}>
-									Save and complete step
-								</button>
-							</div>
-						</>
-					)}
-
-					{sending && (
-						<div className="flex justify-center py-3">
-							<div className="w-6 h-6 border-[3.5px] border-[var(--brand-600)] border-t-transparent rounded-full animate-spin"></div>
-						</div>
-					)}
-
-					{!chatEnd ? (
-						<form className="w-full relative mt-8">
-							<TextField
-								placeholder="Describe the output you want…"
-								value={input}
-								onChange={(e) => setInput(e.target.value)}
-								onKeyDown={(e) => {
-									if (e.key === "Enter" && !e.shiftKey) {
-										e.preventDefault();
-										handleSend();
-									}
-								}}
-								disabled={sending}
-								fullWidth
-								multiline
-								minRows={3}
-								size="small"
-								variant="outlined"
-								className="[&>.MuiInputBase-root]:!pb-13.5"
-							/>
-							<button
-								onClick={handleSend}
-								disabled={sending}
-								className="site-btn absolute bottom-2 right-2"
-							>
-								Send
-							</button>
-						</form>
-					) : (
-						<></>
-					)}
 				</div>
 
-				{/* Footer actions */}
-				<div className="flex flex-wrap justify-end gap-4 mt-4">
-					<button type="button" className="site-btn border-btn gray v2">
+				<div className="flex flex-wrap justify-end gap-3">
+					<button type="button" className="site-btn border-btn gray v2" onClick={onSaveForLater}>
 						Save for later
 					</button>
-					<button disabled={!chatEnd} type="button" className="site-btn" onClick={onNext}>
-						Next step
+					<button type="button" className="site-btn border-btn gray" onClick={onClose}>
+						Back
+					</button>
+					<button type="button" className="site-btn" onClick={onNext}>
+						Continue to Finalize
 					</button>
 				</div>
 			</DialogContent>
