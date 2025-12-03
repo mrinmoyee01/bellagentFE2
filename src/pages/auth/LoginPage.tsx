@@ -41,7 +41,7 @@ const LoginPage = () => {
 		if (location.state?.fromPaymentSuccess) {
 			setSuccessMsg(true);
 
-			// Clear state so refresh korle abar na ashe
+			// Clear state so refresh
 			navigate(window.location.pathname, { replace: true, state: null });
 		}
 	}, [location.state, navigate]);
@@ -138,6 +138,8 @@ const LoginPage = () => {
 			console.error("Resend failed:", err);
 		}
 	};
+
+	console.log("03-12 build check");
 
 	return (
 		<>

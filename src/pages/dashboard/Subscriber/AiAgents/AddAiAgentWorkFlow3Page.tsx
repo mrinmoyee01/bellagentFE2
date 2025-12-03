@@ -7,7 +7,6 @@ import "@xyflow/react/dist/style.css";
 import "intro.js/introjs.css";
 import type { Connection, Integration } from "@integration-app/sdk";
 import { IntegrationAppClient } from "@integration-app/sdk";
-import introJs from "intro.js";
 import { toast } from "react-toastify";
 import { useLocation } from "react-router-dom";
 
@@ -45,6 +44,7 @@ import { NODE_STATUS } from "@/helpers/constants";
 import { useCheckAnalyzeCompaniesLeadStatusQuery, type LeadData } from "@/store/api/aiApis";
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
 import { envConfig } from "@/configs/env";
+import { Avatar } from "@mui/material";
 
 const ALL_MODAL_TYPES = {
 	USE_CASE: "USE_CASE",
@@ -147,7 +147,6 @@ const AddAiAgentWorkFlow3Page = () => {
 	const [taskProgress, setTaskProgress] = useState<number>(0);
 
 	const [modal, setModal] = useState<{ type?: ModalTypes; data?: any }>({});
-	const hasRunIntro = useRef<boolean>(false);
 
 	const modalStatusRef = useRef(completedModals);
 	const agentDataRef = useRef(AgentData);
@@ -165,7 +164,6 @@ const AddAiAgentWorkFlow3Page = () => {
 	}, [id, generateToken]);
 
 	const integrationApp = new IntegrationAppClient({ fetchToken });
-	const [loading, setLoading] = useState<boolean>(true);
 
 	const ALL_DROPDOWN_OPTIONS = [
 		{
@@ -178,16 +176,16 @@ const AddAiAgentWorkFlow3Page = () => {
 			label: "Paste a link",
 			onClick: () => setModal({ type: ALL_MODAL_TYPES.PASTE_LINK }),
 		},
-		{
-			key: ALL_MODAL_TYPES.CONNECT_CRM,
-			label: "Connect a CRM",
-			onClick: () => setModal({ type: ALL_MODAL_TYPES.CONNECT_CRM }),
-		},
-		{
-			key: ALL_MODAL_TYPES.MANNUAL_ENTRY,
-			label: "Manual Entry",
-			onClick: () => setModal({ type: ALL_MODAL_TYPES.MANNUAL_ENTRY }),
-		},
+		// {
+		// 	key: ALL_MODAL_TYPES.CONNECT_CRM,
+		// 	label: "Connect a CRM",
+		// 	onClick: () => setModal({ type: ALL_MODAL_TYPES.CONNECT_CRM }),
+		// },
+		// {
+		// 	key: ALL_MODAL_TYPES.MANNUAL_ENTRY,
+		// 	label: "Manual Entry",
+		// 	onClick: () => setModal({ type: ALL_MODAL_TYPES.MANNUAL_ENTRY }),
+		// },
 	];
 
 	const [nodes, setNodes] = useState<Node[]>([
@@ -197,6 +195,7 @@ const AddAiAgentWorkFlow3Page = () => {
 			position: { x: -280, y: 200 },
 			data: {
 				label: "Use Case",
+				subtitle: "Configure your email or slack.",
 				text: "",
 				dropdownOptions: [],
 				onThreeDots: () => {
@@ -209,7 +208,6 @@ const AddAiAgentWorkFlow3Page = () => {
 				},
 				status: NODE_STATUS.PENDING,
 			},
-			className: "use-case-node",
 		},
 		{
 			id: "1",
@@ -226,14 +224,34 @@ const AddAiAgentWorkFlow3Page = () => {
 				},
 				status: NODE_STATUS.PENDING,
 			},
-			className: "select-channel-node",
 		},
+		// {
+		// 	id: "2",
+		// 	type: "textNode",
+		// 	position: { x: 280, y: 200 },
+		// 	data: {
+		// 		label: "Enrich With LinkedIn Insights",
+		// 		text: "",
+		// 		onThreeDots: () => {
+		// 			const { UPLOAD_GOOGLE_SHEET, MANNUAL_ENTRY, PASTE_LINK, PREVIEW_LEADS } = modalStatusRef.current;
+		// 			if ((UPLOAD_GOOGLE_SHEET || MANNUAL_ENTRY || PASTE_LINK) && PREVIEW_LEADS) {
+		// 				if (dataTypeRef.current === "Person Profile")
+		// 					setModal({ type: ALL_MODAL_TYPES.CANDIDATE_PROFILE_FIELDS });
+		// 				else if (dataTypeRef.current === "Business Profile")
+		// 					setModal({ type: ALL_MODAL_TYPES.COMPANY_PROFILE_FIELDS });
+		// 			} else {
+		// 				toast.warning("Please complete the previous step before proceeding.");
+		// 			}
+		// 		},
+		// 		status: NODE_STATUS.PENDING,
+		// 	},
+		// },
 		{
 			id: "2",
 			type: "textNode",
 			position: { x: 280, y: 200 },
 			data: {
-				label: "Enrich With LinkedIn Insights",
+				label: "Fill ICP form",
 				text: "",
 				onThreeDots: () => {
 					const { UPLOAD_GOOGLE_SHEET, MANNUAL_ENTRY, PASTE_LINK, PREVIEW_LEADS } = modalStatusRef.current;
@@ -248,14 +266,13 @@ const AddAiAgentWorkFlow3Page = () => {
 				},
 				status: NODE_STATUS.PENDING,
 			},
-			className: "configure-your-ai-analyzer",
 		},
 		{
 			id: "3",
 			type: "textNode",
 			position: { x: 560, y: 200 },
 			data: {
-				label: "Let AI Summarize & Score Profile",
+				label: "Review Results",
 				text: "",
 				onThreeDots: () => {
 					const { CANDIDATE_PROFILE_FIELDS, COMPANY_PROFILE_FIELDS } = modalStatusRef.current;
@@ -267,7 +284,6 @@ const AddAiAgentWorkFlow3Page = () => {
 				},
 				status: NODE_STATUS.PENDING,
 			},
-			className: "automate-crm-record",
 		},
 		{
 			id: "4",
@@ -286,7 +302,6 @@ const AddAiAgentWorkFlow3Page = () => {
 				},
 				status: NODE_STATUS.PENDING,
 			},
-			className: "qualified-lead-conversion",
 		},
 		{
 			id: "5",
@@ -312,76 +327,6 @@ const AddAiAgentWorkFlow3Page = () => {
 
 	const onNodesChange = useCallback((changes: any) => setNodes((nds) => applyNodeChanges(changes, nds)), []);
 
-	const startIntro = useCallback(() => {
-		introJs()
-			.setOptions({
-				showBullets: true,
-				showProgress: true,
-				nextLabel: "Next",
-				prevLabel: "Back",
-				doneLabel: "Finish",
-				steps: [
-					{
-						element: ".use-case-node",
-						intro: `
-                        <div style="text-align: center;">
-                            <h2><strong>Define Your Use Case</strong></h2>
-                            <p style="margin: 0;">Choose what this agent should solve first.</p>
-                        </div>
-                    `,
-					},
-					{
-						element: ".select-channel-node",
-						intro: `
-                        <div style="text-align: center;">
-                            <h2><strong>Hi there!</strong></h2>
-                            <p style="margin: 0;">Select Channel</p>
-                        </div>
-                    `,
-					},
-					{
-						element: ".configure-your-ai-analyzer",
-						intro: `
-                        <div style="text-align: center;">
-                            <img src="https://picsum.photos/seed/ai/400/200" alt="AI Example" style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;" />
-                            <p style="margin: 0;">Set your AI analyzer logic.</p>
-                        </div>
-                    `,
-					},
-					{
-						element: ".automate-crm-record",
-						intro: `
-                        <div style="text-align: center;">
-                            <video controls style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;">
-                                <source src="https://samplelib.com/lib/preview/mp4/sample-5s.mp4" type="video/mp4" />
-                                Your browser does not support the video tag.
-                            </video>
-                            <p style="margin: 0;">Setup CRM automation here.</p>
-                        </div>
-                    `,
-					},
-					{
-						element: ".qualified-lead-conversion",
-						intro: `
-                        <div style="text-align: center;">
-                            <h2><strong>Hi there!</strong></h2>
-                            <p style="margin: 0;">Drop Your Meeting Link</p>
-                        </div>
-                    `,
-					},
-					{
-						element: document.querySelector(".start-now-btn") as HTMLElement,
-						intro: "Click here to launch the workflow after setting everything up.",
-					},
-				],
-			})
-			.start();
-	}, []);
-
-	const handleStart = () => {
-		startIntro();
-	};
-
 	const loadChannels = useCallback(async () => {
 		try {
 			const { items } = await integrationApp.integrations.find({ limit: 10 });
@@ -389,7 +334,6 @@ const AddAiAgentWorkFlow3Page = () => {
 		} catch (err) {
 			console.error("Couldn’t load integrations", err);
 		} finally {
-			setLoading(false);
 		}
 	}, [integrationApp]);
 
@@ -485,29 +429,6 @@ const AddAiAgentWorkFlow3Page = () => {
 					clearInterval(intervalId);
 					setPreviewLeadData(statusRes.company_list);
 					setModal({ type: ALL_MODAL_TYPES.PREVIEW_LEADS });
-					// const nodeId = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_loads_prospects")?.id
-					// if (nodeId) {
-					//     updateAgentNode({
-					//         id: nodeId,
-					//         changes: {
-					//             templateId,
-					//             agentId: id!,
-					//             nodeOrder: 1,
-					//             isActive: true,
-					//             nodeCatalogKey: "template_3_loads_prospects",
-					//             config: {
-					//                 isRunTimeProcess: true,
-					//                 nodeData: {
-					//                     dataType,
-					//                     taskId,
-					//                     previewLeadData: statusRes.company_list,
-					//                     completedModal: [ALL_MODAL_TYPES.PASTE_LINK, ALL_MODAL_TYPES.USE_CASE, ALL_MODAL_TYPES.PREVIEW_LEADS],
-					//                     completedNodeId: 1
-					//                 }
-					//             },
-					//         },
-					//     }).unwrap();
-					// }
 					setTaskId(null);
 				}
 			}, 5000);
@@ -531,36 +452,7 @@ const AddAiAgentWorkFlow3Page = () => {
 					setEnrichedDataList(result?.data?.outputData?.enrichedCompanies || []);
 					setModal({ type: ALL_MODAL_TYPES.COMPANY_LIST_TABLE_WITH_DETAILS });
 					setCompletedModals((prev) => ({ ...prev, COMPANY_PROFILE_FIELDS: true }));
-					// const nodeId = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_enrich_with_linkedIn_insights")?.id
-					// if (nodeId) {
-					//     updateAgentNode({
-					//         id: nodeId,
-					//         changes: {
-					//             templateId,
-					//             agentId: id!,
-					//             nodeOrder: 2,
-					//             isActive: true,
-					//             nodeCatalogKey: "template_3_enrich_with_linkedIn_insights",
 
-					//             config: {
-					//                 previewLeadDataList: previewLeadData,
-					//                 isRunTimeProcess: true,
-					//                 dataFetchType: dataType === 'Person Profile' ? 'user' : 'company',
-					//                 nodeData: {
-					//                     completedModal: [
-					//                         dataType === 'Person Profile'
-					//                             ? ALL_MODAL_TYPES.CANDIDATE_PROFILE_FIELDS
-					//                             : ALL_MODAL_TYPES.COMPANY_PROFILE_FIELDS
-					//                     ],
-					//                     selectedProfileFields,
-					//                     completedNodeId: 2,
-					//                     nodeRunId,
-					//                 }
-					//             },
-
-					//         },
-					//     }).unwrap();
-					// }
 					setNodeRunId("");
 				}
 			}, 5000);
@@ -581,39 +473,6 @@ const AddAiAgentWorkFlow3Page = () => {
 				setTaskProgress(percent);
 				if (percent === 100) {
 					clearInterval(intervalId);
-					// const nodeId = allAgentNodes?.find(n => n.nodeCatalog.key === "template_3_enrich_with_linkedIn_insights")?.id
-					// if (nodeId) {
-					//     updateAgentNode({
-					//         id: nodeId,
-					//         changes: {
-					//             templateId,
-					//             agentId: id!,
-					//             nodeOrder: 3,
-					//             isActive: true,
-					//             nodeCatalogKey: "template_3_let_ai_summarize_and_score_company",
-					//             config: {
-					//                 isRunTimeProcess: true,
-					//                 api_url: "https://py-staging.bellagent.ai/api/v1/multiple-companies-lead",
-					//                 flowRunId,
-					//                 data: {
-					//                     message_data: enrichedDataList.filter((s: any) => !!s.enrichedData),
-					//                     selected_field: Object
-					//                         .entries(selectedProfileFields)
-					//                         .filter(([, section]) => section.enabled)
-					//                         .flatMap(([, section]) => section.selected.map(s => s.key)),
-					//                     prompt: generatedPrompt,
-					//                 },
-					//                 nodeData: {
-					//                     selectedUseCase,
-					//                     prompt: generatedPrompt,
-					//                     enrichedCompaniesFromAi: result?.data?.outputData,
-					//                     completedModal: [ALL_MODAL_TYPES.GENERATE_PROMPT],
-					//                 }
-					//             },
-
-					//         },
-					//     }).unwrap();
-					// }
 					setAiDataSyncRunId("");
 					setModal({});
 					setCompletedModals((prev) => ({ ...prev, GENERATE_PROMPT: true }));
@@ -646,28 +505,6 @@ const AddAiAgentWorkFlow3Page = () => {
 	useEffect(() => {
 		dataTypeRef.current = dataType;
 	}, [dataType]);
-
-	useEffect(() => {
-		if (loading || hasRunIntro.current || isEdit) return;
-
-		hasRunIntro.current = true;
-
-		// Inject custom styles
-		const style = document.createElement("style");
-		style.innerHTML = `/* Intro.js custom styles */`;
-		document.head.appendChild(style);
-
-		// Start intro tour after a short delay
-		const timeout = setTimeout(() => {
-			startIntro();
-		}, 800);
-
-		// Cleanup both timeout and injected style
-		return () => {
-			clearTimeout(timeout);
-			document.head.removeChild(style);
-		};
-	}, [loading, startIntro]);
 
 	useEffect(() => {
 		if (!allAgentNodes?.length) return;
@@ -805,15 +642,33 @@ const AddAiAgentWorkFlow3Page = () => {
 		};
 	}, []);
 
+	const [showCanvasModal, setShowCanvasModal] = useState(true);
+
 	return (
 		<ReactFlowProvider>
-			<div className="flex items-center pb-5">
-				<h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">ProfilePilot</h2>
-				{/* <div className="ml-auto">
+			{/* <div className="flex items-center pb-5">
+				<h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">ProfilePilot</h2> */}
+			{/* <div className="ml-auto">
                     <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200">
                         <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
                     </button>
                 </div> */}
+			{/* </div> */}
+			{/* --- Stepper Navigation --- */}
+			<div className="agentCreate-steps">
+				{["1. Select Your Agentmplate", "2. Select Template", "3. Configure", "4. Review", "5. Launch"].map(
+					(step, index) => (
+						<div key={index} className="step-btnset">
+							<span className={`step-btn ${index === 2 ? "active" : ""}`}>
+								{index < 2 && (
+									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
+								)}
+								{step}
+							</span>
+							{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
+						</div>
+					)
+				)}
 			</div>
 			{loadingToken || creatingAgentNode || syncLoading ? (
 				<div className="min-h-[400px] flex items-center justify-center">
@@ -821,14 +676,155 @@ const AddAiAgentWorkFlow3Page = () => {
 				</div>
 			) : (
 				<div className="min-h-full w-full bg-[#F5F5F5] dark:bg-[#1e1e1e] relative">
+					{/* MODAL START */}
+					{showCanvasModal && (
+						<div className="canvas-modal">
+							<div className="canvas-modal-box">
+								<div className="flex flex-wrap">
+									<div className="w-full lg:w-[49%] lg:pr-8">
+										<div className="welcome-modal-left">
+											<h2>Welcome to your automation workspace</h2>
+											<p>This is where you’ll configure your AI agent’s workflow.</p>
+											<p>Here’s how to get started:</p>
+											<ul className="list-disc pl-5">
+												<li>Click on any node to configure it.</li>
+												<li>Adjust settings as needed.</li>
+												<li>Preview your agent before going live.</li>
+												<li>Click “Tour Guide” for a quick refresher.</li>
+											</ul>
+										</div>
+									</div>
+									<div className="w-full lg:w-[51%] pt-8 lg:pt-0">
+										<div className="welcome-modal-right">
+											<div className="flex flex-col relative z-1">
+												<div className="flex flex-wrap justify-end gap-4">
+													<span className="tl-guide">
+														See this screen anytime
+														<span className="arrow">
+															<img src="/images/icons/arrow-block.svg" alt="" />
+														</span>
+													</span>
+													<button
+														type="button"
+														className="site-btn border-btn gray v2"
+														style={{ cursor: "default" }}
+													>
+														<img src="/images/icons/help-circle.svg" alt="" />
+														Tour Guide
+													</button>
+												</div>
+												<div className="instruct-box-row">
+													<div className="instruct-box-colm">
+														<div className="instruct-box">
+															<h2>Use Case</h2>
+															<span className="sm-txt">
+																Lorem Ipsum has been the industry's standard
+															</span>
+															<button className="site-btn border-btn gray v2 mt-auto cursor-default">
+																Configure
+															</button>
+														</div>
+														<div className="flex flex-wrap justify-center gap-4">
+															<span className="tl-guide">
+																<span className="arrow">
+																	<img
+																		src="/images/icons/arrow-block.svg"
+																		alt=""
+																		className="transform -rotate-90"
+																	/>
+																</span>
+																Configure node
+															</span>
+														</div>
+													</div>
+													<div className="instruct-box-colm">
+														<div className="instruct-box">
+															<h2>Loads Prospects</h2>
+															<span className="sm-txt">
+																Lorem Ipsum has been the industry's standard
+															</span>
+															<button
+																className="site-btn border-btn gray v2 mt-auto"
+																style={{ cursor: "default" }}
+															>
+																Preview
+															</button>
+														</div>
+														<div className="flex flex-wrap justify-center gap-4">
+															<span className="tl-guide">
+																<span className="arrow">
+																	<img
+																		src="/images/icons/arrow-block.svg"
+																		alt=""
+																		className="transform -rotate-90"
+																	/>
+																</span>
+																Preview before launch
+															</span>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+									<div className="mt-4">
+										<button
+											className="site-btn border-btn gray v2"
+											onClick={() => setShowCanvasModal(false)}
+										>
+											I’m ready to build
+										</button>
+									</div>
+								</div>
+							</div>
+						</div>
+					)}
+					{/* MODAL END */}
+
+					<div className="absolute top-3 left-3 sm:top-4 sm:left-4 md:top-8 md:left-8 z-10 hidden sm:flex flex-col space-y-2">
+						<span className="text-[12px] leading-[16px] text-gray-900 dark:text-white font-medium">
+							Currently customizing the automation for:
+						</span>
+						<div className="bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-500 rounded-[8px] p-4 flex items-center">
+							<Avatar
+								alt="Profile Pilot"
+								src="/"
+								sx={{ width: 46, height: 46 }}
+								className="!bg-[var(--warning-300)] !text-[16px] font-bold !text-gray-900 border border-gray-200"
+							/>
+							{/* <Avatar
+								alt={aiAgentDetail?.name || "AI"}
+								src={aiAgentDetail?.profilePic || undefined}
+								sx={{
+									width: 46,
+									height: 46,
+									bgcolor: aiAgentDetail?.colorCode || "#FEDF89",
+									color: "#1e1e1e",
+									fontSize: "16px",
+									fontWeight: "bold",
+								}}
+							>
+								Profile Pilot
+							</Avatar> */}
+							<div className="flex flex-col w-[calc(100%-46px)] pl-4">
+								<span className="text-gray-900 dark:text-white text-[16px] leading-[18px] font-medium">
+									ProfilePilot
+								</span>
+								<span className="text-gray-600 dark:text-gray-200 text-[12px] leading-[14px] mt-1.5">
+									ProfilePilot
+								</span>
+							</div>
+						</div>
+					</div>
 					{/* Absolute positioned top-right button + error */}
 					<div className="absolute top-3 right-3 sm:top-4 sm:right-4 md:top-8 md:right-8 z-10 flex flex-col items-end space-y-2">
 						<button
-							onClick={handleStart}
 							type="button"
-							className="start-now-btn py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
+							className="site-btn border-btn gray v2"
+							onClick={() => setShowCanvasModal(true)}
 						>
-							Guide Me
+							<img src="/images/icons/help-circle.svg" alt="" />
+							Canvas Guide
 						</button>
 						<AutoCloseModal
 							open={!!channelError}

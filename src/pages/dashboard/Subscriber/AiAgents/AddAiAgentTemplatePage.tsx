@@ -24,7 +24,7 @@ const AddAiAgentTemplatePage = () => {
 	// const visibleTemplates: iTemplate[] = (templates ?? []).filter((t) => selectedIds.has(t.id));
 	const visibleTemplates: iTemplate[] = (templates ?? [])
 		.filter((t) => selectedIds.has(t.id))
-		.filter((t) => t.name !== "ProfilePilot" && t.name !== "LeadLens");
+		.filter((t) => t.name !== "LeadLens");
 
 	const handleSelectTemplate = (template: iTemplate) => {
 		if (!canCreate) {
@@ -91,7 +91,7 @@ const AddAiAgentTemplatePage = () => {
 											Select Template
 										</button>
 									</div>
-									{/* <span className="integrates">Integrates with:</span> */}
+									<span className="integrates">Integrates with</span>
 									<div className="integrate-logos">
 										<span className="logo-ico">
 											<img src="/images/icons/google-icon.svg" alt="" />
