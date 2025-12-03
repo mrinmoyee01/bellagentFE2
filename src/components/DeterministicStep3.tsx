@@ -730,10 +730,7 @@ export default function DeterministicStep3({
 
 				<div className="n-border-box mt-4">
 					<div className="ai-chat-container">
-						<div
-							className="flex flex-col w-full gap-4 max-h-[70vh] overflow-y-auto pr-2"
-							ref={chatContainerRef}
-						>
+						<div className="flex flex-col w-full gap-4 pb-4" ref={chatContainerRef}>
 							{isInitialLoading && (
 								<div className="flex justify-center py-8">
 									<CircularProgress size={32} />
