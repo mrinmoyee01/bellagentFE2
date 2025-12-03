@@ -24,6 +24,7 @@ import CompanyLinkedInProfileFieldSelection from "./components/CompanyLinkedInPr
 import DataProcessingLoaderModal from "./components/DataProcessingLoaderModal";
 import MapCrmModal3 from "./components/MapCrmModal3";
 
+import LoadsProspectsSelectionModal from "./components/LoadsProspectsSelectionModal";
 import { pagePaths } from "@/configs/pagePaths";
 import { AutomateCrmDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/AutomateCrmDialog.tsx";
 import { DagEngineCore } from "@/pages/dashboard/Subscriber/AiAgents/components/DagEngineCore.tsx";
@@ -39,10 +40,12 @@ import {
 import { NODE_STATUS } from "@/helpers/constants";
 import { useCheckAnalyzeCompaniesLeadStatusQuery, type LeadData } from "@/store/api/aiApis";
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
-import LoadsProspectsSelectionModal from "./components/LoadsProspectsSelectionModal";
+import { useGetTemplateQuery } from "@/store/api/templateApi";
+import ColumnMappingModal from "@/components/ColumnMappingModal";
 
 const ALL_MODAL_TYPES = {
 	LOAD_PROSPECTS_SELECTION: "LOAD_PROSPECTS_SELECTION",
+	COLUMN_MAPPING: "COLUMN_MAPPING",
 
 	PASTE_LINK: "PASTE_LINK",
 	MANNUAL_ENTRY: "MANNUAL_ENTRY",
@@ -70,6 +73,8 @@ const AddAiAgentWorkFlow3Page = () => {
 	const location = useLocation();
 	const navigate = useNavigate();
 	const templateId = new URLSearchParams(location.search).get("templateId")!;
+	const { data: aiAgentDetail } = useGetAiAgentQuery(id!, { skip: !id });
+	const { data: templateData } = useGetTemplateQuery(templateId, { skip: !templateId });
 	const [generateToken, { isLoading: loadingToken }] = useGenerateCustomerTokenMutation();
 	const [connectCRMJobId, setConnectCRMJobId] = useState<string | null>(null);
 	const [flowRunId, setFlowRunId] = useState("");
@@ -162,12 +167,13 @@ const AddAiAgentWorkFlow3Page = () => {
 				subtitle: "Lorem Ipsum has ",
 				text: "",
 				onThreeDots: () => {
-					const { PREVIEW_LEADS } = modalStatusRef.current;
-					if (PREVIEW_LEADS) {
-						setModal({ type: ALL_MODAL_TYPES.CANDIDATE_PROFILE_FIELDS });
-					} else {
-						toast.warning("Please complete the previous step before proceeding.");
-					}
+					// const { PREVIEW_LEADS } = modalStatusRef.current;
+					// if (PREVIEW_LEADS) {
+					// setModal({ type: ALL_MODAL_TYPES.CANDIDATE_PROFILE_FIELDS });
+					setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
+					// } else {
+					// 	toast.warning("Please complete the previous step before proceeding.");
+					// }
 				},
 				status: NODE_STATUS.PENDING,
 			},
@@ -526,6 +532,12 @@ const AddAiAgentWorkFlow3Page = () => {
 
 	const [showCanvasModal, setShowCanvasModal] = useState(true);
 
+	const getInitials = (name?: string): string => {
+		if (!name || typeof name !== "string") return "M";
+		const parts = name.trim().split(" ").filter(Boolean);
+		return parts.map((p) => p[0].toUpperCase()).join("");
+	};
+
 	return (
 		<ReactFlowProvider>
 			<div className="agentCreate-steps">
@@ -661,17 +673,25 @@ const AddAiAgentWorkFlow3Page = () => {
 						</span>
 						<div className="bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-500 rounded-[8px] p-4 flex items-center">
 							<Avatar
-								alt="Profile Pilot"
-								src="/"
-								sx={{ width: 46, height: 46 }}
-								className="!bg-[var(--warning-300)] !text-[16px] font-bold !text-gray-900 border border-gray-200"
-							/>
+								alt={aiAgentDetail?.name || "AI"}
+								src={aiAgentDetail?.profilePic || undefined}
+								sx={{
+									width: 46,
+									height: 46,
+									bgcolor: aiAgentDetail?.colorCode || "#FEDF89",
+									color: "#1e1e1e",
+									fontSize: "16px",
+									fontWeight: "bold",
+								}}
+							>
+								{!aiAgentDetail?.profilePic && getInitials(aiAgentDetail?.name)}
+							</Avatar>
 							<div className="flex flex-col w-[calc(100%-46px)] pl-4">
 								<span className="text-gray-900 dark:text-white text-[16px] leading-[18px] font-medium">
-									ProfilePilot
+									{aiAgentDetail?.name}
 								</span>
 								<span className="text-gray-600 dark:text-gray-200 text-[12px] leading-[14px] mt-1.5">
-									ProfilePilot
+									{templateData?.name}
 								</span>
 							</div>
 						</div>
@@ -861,6 +881,44 @@ const AddAiAgentWorkFlow3Page = () => {
 						if (dataType === "Person Profile") setModal({ type: ALL_MODAL_TYPES.CANDIDATE_PROFILE_FIELDS });
 						else if (dataType === "Business Profile")
 							setModal({ type: ALL_MODAL_TYPES.COMPANY_PROFILE_FIELDS });
+					}}
+				/>
+			)}
+
+			{modal.type === "COLUMN_MAPPING" && (
+				<ColumnMappingModal
+					open={true}
+					tableData={previewLeadData}
+					onClose={() => setModal({})}
+					onSubmit={async (msg) => {
+						setCompletedModals((prev) => ({ ...prev, COLUMN_MAPPING: true }));
+
+						// Save node into backend
+						const nodePayload = {
+							templateId,
+							agentId: id!,
+							nodeOrder: 2,
+							isActive: true,
+							nodeCatalogKey: "template_3_column_mapping",
+							config: {
+								tableData: previewLeadData,
+								userMessage: msg,
+								nodeData: {
+									completedModal: ["COLUMN_MAPPING"],
+									completedNodeId: 2,
+								},
+							},
+						};
+
+						const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_column_mapping");
+
+						if (existing) {
+							await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+						} else {
+							await createAgentNode(nodePayload).unwrap();
+						}
+
+						await getAllNodes().unwrap();
 					}}
 				/>
 			)}
