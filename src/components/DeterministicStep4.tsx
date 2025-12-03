@@ -391,7 +391,6 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({ open, onClose, o
 						<ReviewList />
 						<UserInline text="Save questions" />
 						<FinalMessage />
-						<UserInline text="I’m ready" />
 					</div>
 
 					<div className="text-center text-sm text-gray-800 mt-6">
