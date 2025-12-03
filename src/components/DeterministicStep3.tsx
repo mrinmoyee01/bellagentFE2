@@ -17,13 +17,16 @@ type DeterministicStep3Props = {
 	onNextStep: () => void;
 	industry?: string;
 	subIndustry?: string;
+	onFactorsResolved?: (factors: Factor[]) => void;
 };
 
-type Factor = {
+export type QualificationFactor = {
 	name: string;
 	description: string;
 	influence: string;
 };
+
+type Factor = QualificationFactor;
 
 type LeadExample = {
 	factor_name: string;
@@ -120,6 +123,7 @@ export default function DeterministicStep3({
 	onNextStep,
 	industry,
 	subIndustry,
+	onFactorsResolved,
 }: DeterministicStep3Props) {
 	const { id } = useParams<{ id: string }>();
 	const agentId = useMemo(() => id || "", [id]);
@@ -361,6 +365,7 @@ export default function DeterministicStep3({
 				toast.error("Please complete the conversation before proceeding.");
 				return;
 			}
+			onFactorsResolved?.(factors);
 			onNextStep();
 		} catch (err: any) {
 			toast.error(err?.message || "Unable to proceed to the next step.");

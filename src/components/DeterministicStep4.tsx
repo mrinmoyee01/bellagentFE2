@@ -1,335 +1,577 @@
 import CloseIcon from "@mui/icons-material/Close";
-import { Dialog, DialogContent, DialogTitle, IconButton } from "@mui/material";
+import { CircularProgress, Dialog, DialogContent, DialogTitle, IconButton, TextField } from "@mui/material";
+import { zodResolver } from "@hookform/resolvers/zod";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { useEffect, useMemo, useState } from "react";
+import { useForm } from "react-hook-form";
+import { useParams } from "react-router-dom";
+import { toast } from "react-toastify";
+import { z } from "zod";
+
+import type { QualificationFactor } from "./DeterministicStep3";
+import { useQuestionsFlowMutation } from "@/store/api/aiApisViaBackend";
 
 type OutputStepProps = {
 	open: boolean;
 	onClose: () => void;
 	onNext: () => void;
 	onSaveForLater?: () => void;
+	industry?: string;
+	subIndustry?: string;
+	factors?: QualificationFactor[];
 };
 
-const steps = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
-
-type DraftSet = {
-	title: string;
-	primary: string[];
-	follow: string;
-	progress: string;
+type QuestionGroup = {
+	factor: string;
+	primary_questions: string[];
+	follow_up_questions: string[];
 };
 
-const draftSets: DraftSet[] = [
-	{
-		title: "1. Business Need and Fit",
-		primary: [
-			"What specific challenge in your commercial real estate operations are you looking to improve right now?",
-			"How are you currently handling this issue across your team or portfolio?",
-		],
-		follow: "What is the biggest friction point in your current process?",
-		progress: "Save and review next question (2/8)",
-	},
-	{
-		title: "2. Stakeholder Influence and Decision Power",
-		primary: [
-			"Who would typically be involved in deciding on a solution like this within your team?",
-			"Is the person you are speaking on behalf of a decision maker or someone who influences the decision?",
-		],
-		follow: "Is there someone internally who would champion an operational improvement initiative?",
-		progress: "Save and review next question (3/8)",
-	},
-	{
-		title: "3. Budget and Financial Readiness",
-		primary: [
-			"Do you have a defined budget range for improving operational efficiency or deal flow this year?",
-			"How flexible is your team when it comes to allocating funds toward workflow improvements?",
-		],
-		follow: "If a solution delivered meaningful efficiency gains, would budget be a constraint?",
-		progress: "Save and review next question (4/8)",
-	},
-	{
-		title: "4. Regulatory or Compliance Alignment",
-		primary: [
-			"Are there any zoning or compliance constraints that could affect your ability to adopt a new approach?",
-			"Does your team follow any specific legal review or approval processes that we should consider?",
-		],
-		follow: "Are there any regulatory factors that have slowed previous initiatives?",
-		progress: "Save and review next question (5/8)",
-	},
-	{
-		title: "5. Operational Feasibility",
-		primary: [
-			"How large is your active portfolio or current transaction pipeline?",
-			"How structured is your team’s internal process for managing deals or client interactions?",
-		],
-		follow: "What would need to be true internally for you to adopt a new operational workflow?",
-		progress: "Save and review next question (6/8)",
-	},
-	{
-		title: "6. Competitive Landscape Position",
-		primary: [
-			"Are you currently working with any service providers offering similar capabilities?",
-			"What has been your experience with those providers so far?",
-		],
-		follow: "Is there anything missing from your current solution that you would like to improve?",
-		progress: "Save and review next question (7/8)",
-	},
-	{
-		title: "7. Timing and Priority Level",
-		primary: [
-			"When are you hoping to evaluate or implement a solution for operational improvements?",
-			"Is this initiative viewed as a priority for the upcoming quarter or more of a long-term exploration?",
-		],
-		follow: "What is driving your timeline for considering a change?",
-		progress: "Save and review next question (8/8)",
-	},
-	{
-		title: "8. Relationship Strength and Access",
-		primary: [
-			"Who on your team is best positioned to discuss this opportunity in more depth?",
-			"How familiar are you with our approach to improving brokerage and operational workflows?",
-		],
-		follow: "Would it be helpful for us to walk through a real example based on a recent deal cycle?",
-		progress: "Save and review all questions",
-	},
-];
+type AiQuestionFlowResponse = {
+	msg?: string;
+	current_question_group?: QuestionGroup | null;
+	all_questions?: QuestionGroup[];
+	index?: number;
+	continue_chat?: 0 | 1;
+	final_result?: { all_questions?: QuestionGroup[] };
+};
 
-const consolidatedSets = [
-	{
-		title: "1. Business Need and Fit",
-		primary: [
-			"What specific challenge in your commercial real estate operations are you looking to improve right now?",
-			"How are you currently handling this issue across your team or portfolio?",
-		],
-		follow: "What is the biggest friction point in your current process?",
-		edit: "Edit questions set 1",
-	},
-	{
-		title: "2. Stakeholder Influence and Decision Power",
-		primary: [
-			"Who would typically be involved in deciding on a solution like this within your team?",
-			"Is the person you are speaking on behalf of a decision maker or someone who influences the decision?",
-		],
-		follow: "Is there someone internally who would champion an operational improvement initiative?",
-		edit: "Edit questions set 2",
-	},
-	{
-		title: "3. Budget and Financial Readiness",
-		primary: [
-			"Do you have a defined budget range for improving operational efficiency or deal flow this year?",
-			"How flexible is your team when it comes to allocating funds toward workflow improvements?",
-		],
-		follow: "If a solution delivered meaningful efficiency gains, would budget be a constraint?",
-		edit: "Edit questions set 3",
-	},
-	{
-		title: "4. Regulatory or Compliance Alignment",
-		primary: [
-			"Are there any zoning or compliance constraints that could affect your ability to adopt a new approach?",
-			"Does your team follow any specific legal review or approval processes that we should consider?",
-		],
-		follow: "Are there any regulatory factors that have slowed previous initiatives?",
-		edit: "Edit questions set 4",
-	},
-	{
-		title: "5. Operational Feasibility",
-		primary: [
-			"How large is your active portfolio or current transaction pipeline?",
-			"How structured is your team’s internal process for managing deals or client interactions?",
-		],
-		follow: "What would need to be true internally for you to adopt a new operational workflow?",
-		edit: "Edit questions set 5",
-	},
-	{
-		title: "6. Competitive Landscape Position",
-		primary: [
-			"Are you currently working with any service providers offering similar capabilities?",
-			"What has been your experience with those providers so far?",
-		],
-		follow: "Is there anything missing from your current solution that you would like to improve?",
-		edit: "Edit questions set 6",
-	},
-	{
-		title: "7. Timing and Priority Level",
-		primary: [
-			"When are you hoping to evaluate or implement a solution for operational improvements?",
-			"Is this initiative viewed as a priority for the upcoming quarter or more of a long-term exploration?",
-		],
-		follow: "What is driving your timeline for considering a change?",
-		edit: "Edit questions set 7",
-	},
-	{
-		title: "8. Relationship Strength and Access",
-		primary: [
-			"Who on your team is best positioned to discuss this opportunity in more depth?",
-			"How familiar are you with our approach to improving brokerage and operational workflows?",
-		],
-		follow: "Would it be helpful for us to walk through a real example based on a recent deal cycle?",
-		edit: "Edit questions set 8",
-	},
-];
+type QuestionsFlowPayload = {
+	agent_id: string;
+	flow_nodes_catalog: string;
+	industry: string;
+	sub_industry: string;
+	factors: QualificationFactor[];
+	current_question_group: QuestionGroup | null;
+	all_questions: QuestionGroup[];
+	index: number;
+	action_type: "next" | "finalize";
+};
 
-const MessageShell = ({ children, user }: { children: React.ReactNode; user?: boolean }) => (
+type AllQuestionsFormValues = {
+	questionSets: QuestionGroup[];
+};
+
+const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
+const STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
+const CURRENT_STEP_INDEX = 3;
+
+const defaultGroup: QuestionGroup = {
+	factor: "",
+	primary_questions: [""],
+	follow_up_questions: [""],
+};
+
+const baseQuestionSchema = z.object({
+	factor: z.string().trim().min(1, "Factor is required"),
+	primary_questions: z
+		.array(z.string().trim().min(1, "Primary question is required"))
+		.min(1, "Add at least one primary question"),
+	follow_up_questions: z
+		.array(z.string().trim().min(1, "Follow-up question is required"))
+		.min(1, "Add at least one follow-up question"),
+});
+
+const singleSchema = baseQuestionSchema;
+const allQuestionsSchema = z.object({
+	questionSets: z.array(baseQuestionSchema),
+});
+
+const cleanGroup = (group?: QuestionGroup | null): QuestionGroup => ({
+	factor: group?.factor?.trim() || "",
+	primary_questions:
+		group?.primary_questions?.length && group.primary_questions.some((q) => q?.trim())
+			? group.primary_questions.map((q) => q || "")
+			: [""],
+	follow_up_questions:
+		group?.follow_up_questions?.length && group.follow_up_questions.some((q) => q?.trim())
+			? group.follow_up_questions.map((q) => q || "")
+			: [""],
+});
+
+const normalizeQuestions = (list?: QuestionGroup[] | null) =>
+	Array.isArray(list) && list.length
+		? list.map((item) => cleanGroup(item)).filter((item) => item.factor || item.primary_questions.some((q) => q))
+		: [];
+
+const MessageShell = ({ children }: { children: React.ReactNode }) => (
 	<div className="flex w-full">
-		{!user && (
-			<div className="h-8 w-8 mr-2 rounded-full bg-white shadow-inner flex items-center justify-center">
-				<img src="/images/bellagent-logo-icon2.svg" alt="Bellagent" className="h-5 w-5" />
-			</div>
-		)}
+		<div className="h-8 w-8 mr-2 rounded-full bg-white shadow-inner flex items-center justify-center">
+			<img src="/images/bellagent-logo-icon2.svg" alt="Bellagent" className="h-5 w-5" />
+		</div>
 		<div className="flex-1">
-			{!user && <p className="mb-1 text-xs font-semibold text-gray-600">Bellagent</p>}
+			<p className="mb-1 text-xs font-semibold text-gray-600">Bellagent</p>
 			{children}
 		</div>
 	</div>
 );
 
-const QuestionCard = ({ text }: { text: string }) => (
-	<div className="relative rounded-lg bg-white px-3 py-3 shadow-sm text-sm text-gray-900">
-		{text}
-		<div className="absolute right-3 top-3 text-gray-400">×</div>
-	</div>
-);
+const InputLabel = ({ text }: { text: string }) => <p className="text-sm font-semibold text-gray-800">{text}</p>;
 
-const UserInline = ({ text }: { text: string }) => (
-	<div className="w-full space-y-1">
-		<p className="text-xs font-semibold text-gray-600">You</p>
-		<input
-			readOnly
-			value={text}
-			className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800"
-		/>
-	</div>
-);
+export const DeterministicStep4: React.FC<OutputStepProps> = ({
+	open,
+	onClose,
+	onNext,
+	onSaveForLater,
+	industry,
+	subIndustry,
+	factors = [],
+}) => {
+	const { id } = useParams<{ id: string }>();
+	const agentId = useMemo(() => id || "", [id]);
+	const resolvedIndustry = industry || "";
+	const resolvedSubIndustry = subIndustry || "";
+	const resolvedFactors = factors || [];
 
-const ReviewList = () => (
-	<div className="rounded-[14px] border border-gray-200 bg-[#ebe9fb] p-4 shadow-sm space-y-3">
-		<MessageShell>
-			<div className="space-y-3 text-sm text-gray-900 leading-6">
-				<p>
-					You have now reviewed and adjusted the qualification questions for each of the eight factors. Before
-					we continue, I want to provide a consolidated view of the full question bank so you can validate
-					everything at a high level. This will be the master script your agent uses when speaking with
-					prospective clients.
-				</p>
-				<p>Please review the full set below. You may reply to edit any section, if you’d like.</p>
-				{consolidatedSets.map((set, idx) => (
-					<div key={set.title} className="space-y-2">
-						<p className="font-semibold text-gray-900">
-							{idx + 1}. {set.title}
-						</p>
-						<p className="font-semibold text-gray-800">Primary Questions:</p>
-						<ol className="list-decimal pl-6 space-y-1 text-sm text-gray-900">
-							{set.primary.map((q) => (
-								<li key={q}>{q}</li>
-							))}
-						</ol>
-						<p className="font-semibold text-gray-800">Follow-Up Variant:</p>
-						<p className="text-sm text-gray-900">{set.follow}</p>
-						<button className="site-btn border-btn gray text-xs px-3 py-1 w-fit">{set.edit}</button>
+	const [questionsFlow] = useQuestionsFlowMutation();
+
+	const [aiMessage, setAiMessage] = useState("");
+	const [allQuestions, setAllQuestions] = useState<QuestionGroup[]>([]);
+	const [currentIndex, setCurrentIndex] = useState(0);
+	const [continueChat, setContinueChat] = useState<0 | 1>(0);
+	const [isReviewMode, setIsReviewMode] = useState(false);
+	const [isInitialLoading, setIsInitialLoading] = useState(false);
+	const [isSubmitting, setIsSubmitting] = useState(false);
+
+	const {
+		handleSubmit,
+		reset,
+		register,
+		formState: { errors },
+		setValue: setCurrentValue,
+		watch: watchCurrent,
+	} = useForm<QuestionGroup>({
+		resolver: zodResolver(singleSchema),
+		defaultValues: defaultGroup,
+		mode: "onBlur",
+	});
+
+	const {
+		handleSubmit: handleSubmitAll,
+		reset: resetAll,
+		register: registerAll,
+		setValue: setAllValue,
+		watch: watchAll,
+		formState: { errors: allErrors },
+	} = useForm<AllQuestionsFormValues>({
+		resolver: zodResolver(allQuestionsSchema),
+		defaultValues: { questionSets: [] },
+		mode: "onBlur",
+	});
+
+	useEffect(() => {
+		if (!open) return;
+		setAiMessage("");
+		setAllQuestions([]);
+		setCurrentIndex(0);
+		setContinueChat(0);
+		setIsReviewMode(false);
+		reset(defaultGroup);
+		resetAll({ questionSets: [] });
+		void fetchInitialCase();
+	}, [open]);
+
+	const ensureContextReady = () => {
+		if (!agentId || !resolvedIndustry || !resolvedSubIndustry || resolvedFactors.length === 0) {
+			toast.error("Missing setup details. Please complete the previous steps.");
+			return false;
+		}
+		return true;
+	};
+
+	const primaryQuestions = watchCurrent("primary_questions") || [];
+	const followUpQuestions = watchCurrent("follow_up_questions") || [];
+
+	const addPrimary = () => setCurrentValue("primary_questions", [...primaryQuestions, ""]);
+	const removePrimary = (index: number) => {
+		const updated = [...primaryQuestions];
+		updated.splice(index, 1);
+		setCurrentValue("primary_questions", updated.length ? updated : [""]);
+	};
+
+	const addFollowUp = () => setCurrentValue("follow_up_questions", [...followUpQuestions, ""]);
+	const removeFollowUp = (index: number) => {
+		const updated = [...followUpQuestions];
+		updated.splice(index, 1);
+		setCurrentValue("follow_up_questions", updated.length ? updated : [""]);
+	};
+
+	const buildPayload = (params: {
+		current_question_group: QuestionGroup | null;
+		all_questions: QuestionGroup[];
+		index: number;
+		action_type: "next" | "finalize";
+	}): QuestionsFlowPayload => ({
+		agent_id: agentId,
+		flow_nodes_catalog: FLOW_CATALOG_KEY,
+		industry: resolvedIndustry,
+		sub_industry: resolvedSubIndustry,
+		factors: resolvedFactors,
+		current_question_group: params.current_question_group,
+		all_questions: params.all_questions,
+		index: params.index,
+		action_type: params.action_type,
+	});
+
+	const applyResponse = (res: any) => {
+		const data = res?.data || res;
+		const aiResponse: AiQuestionFlowResponse | undefined = data?.aiResponse || data;
+		if (!aiResponse) {
+			toast.error("No response received. Please try again.");
+			return;
+		}
+
+		const normalizedGroup = aiResponse.current_question_group
+			? cleanGroup(aiResponse.current_question_group)
+			: null;
+		const normalizedAll = normalizeQuestions(aiResponse.all_questions);
+
+		setAiMessage(aiResponse.msg || "");
+		setAllQuestions(normalizedAll);
+		const continueValue = (data?.continue_chat ?? aiResponse.continue_chat) as 0 | 1 | undefined;
+		setContinueChat(continueValue === 1 ? 1 : 0);
+		setCurrentIndex(typeof aiResponse.index === "number" ? aiResponse.index : currentIndex);
+
+		if (normalizedGroup) {
+			reset(normalizedGroup);
+			setIsReviewMode(false);
+		} else if (normalizedAll.length > 0) {
+			resetAll({ questionSets: normalizedAll });
+			setIsReviewMode(true);
+		}
+	};
+
+	const fetchInitialCase = async () => {
+		if (!ensureContextReady()) return;
+		setIsInitialLoading(true);
+		try {
+			const payload = buildPayload({
+				current_question_group: defaultGroup,
+				all_questions: [],
+				index: 0,
+				action_type: "next",
+			});
+			const res = await questionsFlow(payload as any).unwrap();
+			applyResponse(res);
+		} catch (err: any) {
+			toast.error(err?.message || err?.data?.message || "Unable to start question flow.");
+		} finally {
+			setIsInitialLoading(false);
+		}
+	};
+
+	const submitCurrentGroup = handleSubmit(async (values) => {
+		if (!ensureContextReady()) return;
+		setIsSubmitting(true);
+		try {
+			const payload = buildPayload({
+				current_question_group: cleanGroup(values),
+				all_questions: allQuestions,
+				index: currentIndex || 1,
+				action_type: "next",
+			});
+			const res = await questionsFlow(payload as any).unwrap();
+			applyResponse(res);
+		} catch (err: any) {
+			toast.error(err?.message || err?.data?.message || "Unable to save questions. Please try again.");
+		} finally {
+			setIsSubmitting(false);
+		}
+	});
+
+	const submitAllQuestions = handleSubmitAll(async (values) => {
+		if (!ensureContextReady()) return;
+		setIsSubmitting(true);
+		try {
+			const sanitized = normalizeQuestions(values.questionSets);
+			const payload = buildPayload({
+				current_question_group: null,
+				all_questions: sanitized,
+				index: Math.max((currentIndex || 8) + 1, 9),
+				action_type: "finalize",
+			});
+			const res = await questionsFlow(payload as any).unwrap();
+			applyResponse(res);
+		} catch (err: any) {
+			toast.error(err?.message || err?.data?.message || "Unable to finalize questions.");
+		} finally {
+			setIsSubmitting(false);
+		}
+	});
+
+	const renderMessage = () => {
+		if (!aiMessage) return null;
+		return (
+			<div className="rounded-[14px] border border-gray-200 bg-[#ebe9fb] p-4 shadow-sm space-y-3">
+				<MessageShell>
+					<div className="prose prose-sm max-w-none text-gray-900 leading-6">
+						<ReactMarkdown remarkPlugins={[remarkGfm]}>{aiMessage}</ReactMarkdown>
 					</div>
-				))}
-				<div className="rounded-md bg-white/70 text-center text-xs text-gray-600 px-3 py-2">Save questions</div>
+				</MessageShell>
 			</div>
-		</MessageShell>
-	</div>
-);
+		);
+	};
 
-const FinalMessage = () => (
-	<div className="rounded-[14px] border border-gray-200 bg-[#ebe9fb] p-4 shadow-sm space-y-3">
-		<MessageShell>
-			<div className="space-y-3 text-sm text-gray-900 leading-6">
-				<p>
-					Excellent. I have saved this as your master question set. These questions form the core script your
-					agent will follow in every conversation. Based on this script, I will now create a set of
-					deterministic paths that guide the interaction from start to finish.
-				</p>
-				<p>
-					Deterministic paths allow the conversation to branch logically depending on how a prospect answers,
-					while still ensuring that the interaction moves toward a clear conclusion. I will build at least
-					thirty structured paths using your questions. These paths help the agent handle common scenarios
-					such as:
-				</p>
-				<ul className="list-disc pl-5 space-y-1">
-					<li>A strong-fit lead who should move forward quickly</li>
-					<li>A prospect who is uncertain about budget</li>
-					<li>A prospect with unclear needs or use case</li>
-					<li>A poor-fit lead who requires a polite and consistent disqualification</li>
-				</ul>
-				<p>
-					Each path remains focused and ends within a reasonable number of steps. Regardless of the branch,
-					the agent will always conclude with:
-				</p>
-				<ul className="list-disc pl-5 space-y-1">
-					<li>A qualification status such as Qualified, Nurture or Disqualified</li>
-					<li>A prompt to offer your meeting link when appropriate</li>
-					<li>A concise summary note reflecting key details from the conversation</li>
-				</ul>
-				<p>
-					These paths ensure that your agent operates predictably, professionally and in alignment with the
-					qualification framework we established.
-				</p>
-				<p>Please let me know when you are ready to proceed to the next step.</p>
-			</div>
-		</MessageShell>
-	</div>
-);
+	const renderCurrentGroupForm = () => (
+		<form className="space-y-4" onSubmit={submitCurrentGroup}>
+			<div className="rounded-[14px] border border-gray-200 bg-white p-4 shadow-sm space-y-4">
+				<InputLabel text="Factor" />
+				<TextField
+					fullWidth
+					placeholder="Enter factor"
+					{...register("factor")}
+					error={Boolean(errors.factor)}
+					helperText={errors.factor?.message}
+					disabled={isSubmitting}
+				/>
 
-const DraftCard = ({ set }: { set: DraftSet }) => (
-	<div className="rounded-[14px] border border-gray-200 bg-[#ebe9fb] p-4 shadow-sm space-y-3">
-		<MessageShell>
-			<div className="w-full space-y-3 text-sm text-gray-900">
-				<p className="font-semibold text-gray-900">{set.title}</p>
-				<p className="font-semibold text-gray-800">Primary questions:</p>
-				{set.primary.map((q) => (
-					<QuestionCard key={q} text={q} />
-				))}
-				<button className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit">Add question</button>
-				<p className="font-semibold text-gray-800">Follow-up question:</p>
-				<QuestionCard text={set.follow} />
-				<button className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit">Add question</button>
-				<div className="rounded-md bg-white/70 text-center text-xs text-gray-600 px-3 py-2">{set.progress}</div>
-			</div>
-		</MessageShell>
-	</div>
-);
+				<div className="space-y-2">
+					<InputLabel text="Primary questions" />
+					<div className="space-y-2">
+						{primaryQuestions.map((_, index) => (
+							<div key={`primary-${index}`} className="flex items-start gap-2">
+								<textarea
+									className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 shadow-[0_1px_2px_rgba(15,23,42,0.08)] focus:border-brand-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-70"
+									rows={2}
+									placeholder="Add primary question"
+									{...register(`primary_questions.${index}` as const)}
+									disabled={isSubmitting}
+								/>
+								<button
+									type="button"
+									className="site-btn border-btn gray px-2 py-2 text-xs"
+									onClick={() => removePrimary(index)}
+									disabled={isSubmitting}
+								>
+									Remove
+								</button>
+							</div>
+						))}
+						{errors.primary_questions?.root?.message && (
+							<p className="text-sm text-red-600">{errors.primary_questions.root.message}</p>
+						)}
+						{Array.isArray(errors.primary_questions) &&
+							errors.primary_questions.map(
+								(err, idx) =>
+									err?.message && (
+										<p key={idx} className="text-sm text-red-600">
+											{err.message}
+										</p>
+									)
+							)}
+						<button
+							type="button"
+							className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
+							onClick={addPrimary}
+							disabled={isSubmitting}
+						>
+							Add question
+						</button>
+					</div>
+				</div>
 
-const IntroCard = () => (
-	<div className="rounded-[14px] border border-gray-200 bg-[#ebe9fb] p-4 shadow-sm space-y-3">
-		<MessageShell>
-			<div className="space-y-3 text-gray-900 text-sm leading-6">
-				<p>
-					Now that we have your ideal customer profile and eight qualification factors, I’ll generate the core
-					qualification questions your agent will use in live conversations. This will form the standard flow
-					your agent follows with new leads.
-				</p>
-				<p>
-					You can edit, add, or remove any question. Once finalized, I’ll use this set to create branching
-					paths that always end with
-				</p>
-				<ul className="list-disc pl-5 space-y-1 font-semibold">
-					<li>a Qualification outcome</li>
-					<li>a Meeting prompt</li>
-					<li>and a Summary note.</li>
-				</ul>
-				<p>
-					Below is your draft question bank, organized by qualification factor with primary and follow-up
-					questions. All items are editable.
-				</p>
-				<p>1. Business Need and Fit</p>
-				<p className="font-semibold text-gray-800">Primary questions:</p>
-				<QuestionCard text="What specific challenge in your commercial real estate operations are you looking to improve right now?" />
-				<QuestionCard text="How are you currently handling this issue across your team or portfolio?" />
-				<button className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit">Add question</button>
-				<p className="font-semibold text-gray-800">Follow-up question:</p>
-				<QuestionCard text="What is the biggest friction point in your current process?" />
-				<button className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit">Add question</button>
-				<div className="rounded-md bg-white/70 text-center text-xs text-gray-600 px-3 py-2">
-					Save and review next question (2/8)
+				<div className="space-y-2">
+					<InputLabel text="Follow-up questions" />
+					<div className="space-y-2">
+						{followUpQuestions.map((_, index) => (
+							<div key={`follow-up-${index}`} className="flex items-start gap-2">
+								<textarea
+									className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 shadow-[0_1px_2px_rgba(15,23,42,0.08)] focus:border-brand-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-70"
+									rows={2}
+									placeholder="Add follow-up question"
+									{...register(`follow_up_questions.${index}` as const)}
+									disabled={isSubmitting}
+								/>
+								<button
+									type="button"
+									className="site-btn border-btn gray px-2 py-2 text-xs"
+									onClick={() => removeFollowUp(index)}
+									disabled={isSubmitting}
+								>
+									Remove
+								</button>
+							</div>
+						))}
+						{errors.follow_up_questions?.root?.message && (
+							<p className="text-sm text-red-600">{errors.follow_up_questions.root.message}</p>
+						)}
+						{Array.isArray(errors.follow_up_questions) &&
+							errors.follow_up_questions.map(
+								(err, idx) =>
+									err?.message && (
+										<p key={idx} className="text-sm text-red-600">
+											{err.message}
+										</p>
+									)
+							)}
+						<button
+							type="button"
+							className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
+							onClick={addFollowUp}
+							disabled={isSubmitting}
+						>
+							Add question
+						</button>
+					</div>
 				</div>
 			</div>
-		</MessageShell>
-	</div>
-);
+			<button type="submit" className="site-btn w-full" disabled={isSubmitting}>
+				{isSubmitting
+					? "Saving..."
+					: currentIndex >= 8
+						? "Save and review all questions"
+						: `Save and review next question (${Math.min(currentIndex + 1, 8)}/8)`}
+			</button>
+		</form>
+	);
 
-export const DeterministicStep4: React.FC<OutputStepProps> = ({ open, onClose, onNext, onSaveForLater }) => {
+	const allQuestionSets = watchAll("questionSets") || [];
+
+	const addPrimaryToSet = (setIndex: number) => {
+		const updated = [...allQuestionSets];
+		updated[setIndex] = cleanGroup(updated[setIndex]);
+		updated[setIndex].primary_questions.push("");
+		setAllValue("questionSets", updated);
+	};
+
+	const removePrimaryFromSet = (setIndex: number, questionIndex: number) => {
+		const updated = [...allQuestionSets];
+		const items = updated[setIndex]?.primary_questions || [];
+		items.splice(questionIndex, 1);
+		updated[setIndex].primary_questions = items.length ? items : [""];
+		setAllValue("questionSets", updated);
+	};
+
+	const addFollowUpToSet = (setIndex: number) => {
+		const updated = [...allQuestionSets];
+		updated[setIndex] = cleanGroup(updated[setIndex]);
+		updated[setIndex].follow_up_questions.push("");
+		setAllValue("questionSets", updated);
+	};
+
+	const removeFollowUpFromSet = (setIndex: number, questionIndex: number) => {
+		const updated = [...allQuestionSets];
+		const items = updated[setIndex]?.follow_up_questions || [];
+		items.splice(questionIndex, 1);
+		updated[setIndex].follow_up_questions = items.length ? items : [""];
+		setAllValue("questionSets", updated);
+	};
+
+	const renderAllQuestionsForm = () => (
+		<form className="space-y-4" onSubmit={submitAllQuestions}>
+			<div className="space-y-4">
+				{allQuestionSets.map((set, setIndex) => (
+					<div
+						key={`${set.factor}-${setIndex}`}
+						className="rounded-[14px] border border-gray-200 bg-white p-4 shadow-sm space-y-3"
+					>
+						<div className="space-y-1">
+							<InputLabel text={`Factor ${setIndex + 1}`} />
+							<TextField
+								fullWidth
+								placeholder="Enter factor"
+								{...registerAll(`questionSets.${setIndex}.factor` as const)}
+								error={Boolean(allErrors.questionSets?.[setIndex]?.factor)}
+								helperText={allErrors.questionSets?.[setIndex]?.factor?.message}
+								disabled={isSubmitting}
+							/>
+						</div>
+
+						<div className="space-y-2">
+							<InputLabel text="Primary questions" />
+							{(set.primary_questions || []).map((_, qIndex) => (
+								<div key={`${setIndex}-primary-${qIndex}`} className="flex items-start gap-2">
+									<textarea
+										className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 shadow-[0_1px_2px_rgba(15,23,42,0.08)] focus:border-brand-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-70"
+										rows={2}
+										placeholder="Add primary question"
+										{...registerAll(
+											`questionSets.${setIndex}.primary_questions.${qIndex}` as const
+										)}
+										disabled={isSubmitting}
+									/>
+									<button
+										type="button"
+										className="site-btn border-btn gray px-2 py-2 text-xs"
+										onClick={() => removePrimaryFromSet(setIndex, qIndex)}
+										disabled={isSubmitting}
+									>
+										Remove
+									</button>
+								</div>
+							))}
+							{Array.isArray(allErrors.questionSets?.[setIndex]?.primary_questions) &&
+								allErrors.questionSets?.[setIndex]?.primary_questions?.map(
+									(err, qIdx) =>
+										err?.message && (
+											<p key={qIdx} className="text-sm text-red-600">
+												{err.message}
+											</p>
+										)
+								)}
+							<button
+								type="button"
+								className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
+								onClick={() => addPrimaryToSet(setIndex)}
+								disabled={isSubmitting}
+							>
+								Add question
+							</button>
+						</div>
+
+						<div className="space-y-2">
+							<InputLabel text="Follow-up questions" />
+							{(set.follow_up_questions || []).map((_, qIndex) => (
+								<div key={`${setIndex}-follow-${qIndex}`} className="flex items-start gap-2">
+									<textarea
+										className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 shadow-[0_1px_2px_rgba(15,23,42,0.08)] focus:border-brand-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-70"
+										rows={2}
+										placeholder="Add follow-up question"
+										{...registerAll(
+											`questionSets.${setIndex}.follow_up_questions.${qIndex}` as const
+										)}
+										disabled={isSubmitting}
+									/>
+									<button
+										type="button"
+										className="site-btn border-btn gray px-2 py-2 text-xs"
+										onClick={() => removeFollowUpFromSet(setIndex, qIndex)}
+										disabled={isSubmitting}
+									>
+										Remove
+									</button>
+								</div>
+							))}
+							{Array.isArray(allErrors.questionSets?.[setIndex]?.follow_up_questions) &&
+								allErrors.questionSets?.[setIndex]?.follow_up_questions?.map(
+									(err, qIdx) =>
+										err?.message && (
+											<p key={qIdx} className="text-sm text-red-600">
+												{err.message}
+											</p>
+										)
+								)}
+							<button
+								type="button"
+								className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
+								onClick={() => addFollowUpToSet(setIndex)}
+								disabled={isSubmitting}
+							>
+								Add question
+							</button>
+						</div>
+					</div>
+				))}
+			</div>
+			<button type="submit" className="site-btn w-full" disabled={isSubmitting}>
+				{isSubmitting ? "Saving..." : "Save questions"}
+			</button>
+		</form>
+	);
+
+	const canProceed = continueChat === 1;
+
 	return (
 		<Dialog
 			open={open}
@@ -357,15 +599,15 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({ open, onClose, o
 			</DialogTitle>
 			<DialogContent className="space-y-5">
 				<div className="agentCreate-steps mt-1 !mb-0">
-					{steps.map((step, index) => (
+					{STEP_LABELS.map((step, index) => (
 						<div key={step} className="step-btnset">
-							<span className={`step-btn ${index === 3 ? "active" : ""}`}>
-								{index < 3 && (
+							<span className={`step-btn ${index === CURRENT_STEP_INDEX ? "active" : ""}`}>
+								{index < CURRENT_STEP_INDEX && (
 									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
 								)}
 								{step}
 							</span>
-							{index < steps.length - 1 && (
+							{index < STEP_LABELS.length - 1 && (
 								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
 							)}
 						</div>
@@ -373,36 +615,34 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({ open, onClose, o
 				</div>
 
 				<div className="n-border-box">
-					<div className="space-y-5">
-						<IntroCard />
-						<UserInline text="Save and review next question" />
-						{draftSets.slice(1, 7).map((set) => (
-							<div key={set.title} className="space-y-3">
-								<DraftCard set={set} />
-								<UserInline text="Save and review next question" />
-							</div>
-						))}
-						{draftSets.slice(7, 8).map((set) => (
-							<div key={set.title} className="space-y-3">
-								<DraftCard set={set} />
-								<UserInline text="Save and review all questions" />
-							</div>
-						))}
-						<ReviewList />
-						<UserInline text="Save questions" />
-						<FinalMessage />
-					</div>
+					{isInitialLoading ? (
+						<div className="flex items-center justify-center py-10">
+							<CircularProgress size={32} />
+						</div>
+					) : (
+						<div className="space-y-5">
+							{renderMessage()}
+							{isReviewMode ? renderAllQuestionsForm() : renderCurrentGroupForm()}
+							{canProceed && (
+								<div className="rounded-[14px] border border-gray-200 bg-[#ebe9fb] p-4 shadow-sm">
+									<p className="text-sm text-gray-800">
+										Questions finalized. You can proceed to the next step.
+									</p>
+								</div>
+							)}
+						</div>
+					)}
 
 					<div className="text-center text-sm text-gray-800 mt-6">
 						Your qualification questions are now finalized. Let’s move on to training your agent with
 						supporting knowledge and defining fallback behavior for uncertain or incomplete answers.
 					</div>
 					<div className="mt-3 flex flex-col items-stretch gap-3">
-						<button type="button" className="site-btn w-full" onClick={onNext}>
+						<button type="button" className="site-btn w-full" onClick={onNext} disabled={!canProceed}>
 							Continue to Step 4: Knowledge and Fallback Behavior
 						</button>
 						<div className="flex flex-wrap justify-between gap-3">
-							<button type="button" className="site-btn border-btn gray">
+							<button type="button" className="site-btn border-btn gray" onClick={onClose}>
 								Previous step
 							</button>
 							<button type="button" className="site-btn border-btn gray v2" onClick={onSaveForLater}>

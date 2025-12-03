@@ -41,7 +41,7 @@ import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 import AgentStyleModal from "@/components/AgentStyleModal";
 import InstructAgentForAgenticConversation from "@/components/InstructAgentForAgenticConversation";
 import { DeterministicStep2 } from "@/components/DeterministicStep2";
-import DeterministicStep3 from "@/components/DeterministicStep3";
+import DeterministicStep3, { type QualificationFactor } from "@/components/DeterministicStep3";
 import { DeterministicStep4 } from "@/components/DeterministicStep4";
 import { DeterministicStep5 } from "@/components/DeterministicStep5";
 import CustomizeChatModal from "@/components/CustomizeChatModal";
@@ -75,7 +75,11 @@ const AddAiAgentWorkFlow1Page = () => {
 	const [showWelcomeModal, setShowWelcomeModal] = useState<boolean>(true);
 	const [qualifiedData, setQualifiedData] = useState<{ link: string; note: string } | null>(null);
 	const [showSuccess, setShowSuccess] = useState(false);
-	const [qualificationContext, setQualificationContext] = useState<{ industry?: string; subIndustry?: string }>({});
+	const [qualificationContext, setQualificationContext] = useState<{
+		industry?: string;
+		subIndustry?: string;
+		factors?: QualificationFactor[];
+	}>({});
 
 	const [selectedChannel, setSelectedChannel] = useState<string>("");
 	const [channelError, setChannelError] = useState<string | null>(null);
@@ -799,12 +803,16 @@ const AddAiAgentWorkFlow1Page = () => {
 				onNextStep={() => openOnly(setDialogStates, "deterministicStep4")}
 				industry={qualificationContext.industry}
 				subIndustry={qualificationContext.subIndustry}
+				onFactorsResolved={(factors) => setQualificationContext((prev) => ({ ...prev, factors }))}
 			/>
 			<DeterministicStep4
 				open={dialogStates?.deterministicStep4}
 				// open={true}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep4: false }))}
 				onNext={() => openOnly(setDialogStates, "deterministicStep5")}
+				industry={qualificationContext.industry}
+				subIndustry={qualificationContext.subIndustry}
+				factors={qualificationContext.factors}
 			/>
 
 			<DeterministicStep5
