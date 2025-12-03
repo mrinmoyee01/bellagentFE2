@@ -498,6 +498,7 @@ export default function DeterministicStep3({
 												fullWidth
 												disabled={factorsLocked || isInitialLoading || isSavingFactors}
 												{...registerFactors(`factors.${index}.influence` as const)}
+												defaultValue={field.influence}
 												error={Boolean(factorErrors.factors?.[index]?.influence)}
 												helperText={factorErrors.factors?.[index]?.influence?.message || ""}
 											>
@@ -561,6 +562,7 @@ export default function DeterministicStep3({
 											rows={3}
 											disabled={!editingExamples || isProcessingChoice}
 											{...registerExamples(`strong.${index}.example` as const)}
+											defaultValue={field.example}
 										/>
 										{exampleErrors.strong?.[index]?.example?.message && (
 											<span className="text-sm text-red-600">
@@ -587,6 +589,7 @@ export default function DeterministicStep3({
 											rows={3}
 											disabled={!editingExamples || isProcessingChoice}
 											{...registerExamples(`poor.${index}.example` as const)}
+											defaultValue={field.example}
 										/>
 										{exampleErrors.poor?.[index]?.example?.message && (
 											<span className="text-sm text-red-600">
