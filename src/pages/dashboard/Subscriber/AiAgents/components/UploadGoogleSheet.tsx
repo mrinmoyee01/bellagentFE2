@@ -1,9 +1,9 @@
-import { Dialog, DialogTitle, DialogContent, Tooltip } from "@mui/material";
+import { Dialog, DialogTitle, DialogContent } from "@mui/material";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState, type FC } from "react";
-import { Info } from "lucide-react";
+// import { Info } from "lucide-react";
 
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 import { useGetGoogleSheetDataMutation } from "@/store/api/aiApis";
@@ -177,15 +177,13 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 						<label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">
 							Instruction
 						</label>
-						<div className="inline-flex items-center">
-							{/* Toggle Switch */}
+						{/* <div className="inline-flex items-center">
+							
 							<label className="flex items-center cursor-pointer space-x-2">
 								<span className="text-sm text-gray-700 dark:text-white">Auto Clean</span>
 								<div className="relative">
 									<input
 										type="checkbox"
-										// {...register('autoClean')}
-										// disabled={isSubmitting || uploading || extracting}
 										className="sr-only peer"
 									/>
 									<div className="w-11 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-500 rounded-full peer dark:bg-neutral-600 peer-checked:bg-blue-600 transition-all"></div>
@@ -201,7 +199,7 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 									<Info size={24} />
 								</span>
 							</Tooltip>
-						</div>
+						</div> */}
 					</div>
 					<div className="mb-4">
 						<textarea
