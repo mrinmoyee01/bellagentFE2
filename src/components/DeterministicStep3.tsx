@@ -207,11 +207,6 @@ export default function DeterministicStep3({
 		void fetchInitialCase();
 	}, [open, agentId, resolvedIndustry, resolvedSubIndustry]);
 
-	useEffect(() => {
-		const node = comparisonRef.current || chatContainerRef.current;
-		node?.scrollIntoView({ behavior: "smooth", block: "end" });
-	}, [timeline, isInitialLoading, isProcessingChoice, isSavingFactors, editingExamples]);
-
 	const callQualificationsFlow = async (payload: QualificationsPayload) => {
 		const res = (await qualificationsFlow(payload).unwrap()) as any;
 		const aiResponse = res?.aiResponse;
@@ -647,7 +642,6 @@ export default function DeterministicStep3({
 							onClick={() => {
 								setSelectedOption(1);
 								setEditingExamples(true);
-								setTimeout(() => comparisonRef.current?.scrollIntoView({ behavior: "smooth" }), 100);
 							}}
 						>
 							Adjust qualification examples

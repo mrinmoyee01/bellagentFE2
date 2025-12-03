@@ -11,7 +11,7 @@ import {
 	RadioGroup,
 	TextField,
 } from "@mui/material";
-import { type FormEvent, Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { type FormEvent, Fragment, useEffect, useMemo, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useParams } from "react-router-dom";
@@ -71,8 +71,6 @@ export default function DeterministicStep1({
 	} | null>(null);
 	const [selectedSubIndustry, setSelectedSubIndustry] = useState("");
 
-	const chatEndRef = useRef<HTMLDivElement | null>(null);
-
 	const [industryFlow] = useIndustryFlowMutation();
 
 	const hasPendingPrompt = useMemo(
@@ -97,10 +95,6 @@ export default function DeterministicStep1({
 			void fetchInitialMessage();
 		}
 	}, [open]);
-
-	useEffect(() => {
-		chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
-	}, [conversation]);
 
 	const fetchInitialMessage = async () => {
 		setIsSubmitting(true);
@@ -339,7 +333,6 @@ export default function DeterministicStep1({
 								</Fragment>
 							);
 						})}
-						<div ref={chatEndRef} />
 					</div>
 
 					{isSubmitting && (
