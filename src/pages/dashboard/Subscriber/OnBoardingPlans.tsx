@@ -138,7 +138,9 @@ const OnBoardingPlans = () => {
 	const [upgradeFlowStep, setUpgradeFlowStep] = React.useState<"templates" | "addons" | "agents" | null>(null);
 
 	// Billing cadence state
-	const [billingCadence, setBillingCadence] = React.useState<"monthly" | "annual">("monthly");
+	// const [billingCadence, setBillingCadence] = React.useState<"monthly" | "annual">("monthly");
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
+	const [billingCadence, _setBillingCadence] = React.useState<"monthly" | "annual">("monthly");
 
 	// Initial selection flags
 	const [isInitialSelection, setIsInitialSelection] = React.useState(false);
@@ -1546,7 +1548,7 @@ const OnBoardingPlans = () => {
 							Choose Billing Frequency
 						</h3>
 						<div className="flex items-center bg-gray-100 dark:bg-neutral-700 rounded-lg p-1">
-							<button
+							{/* <button
 								onClick={() => setBillingCadence("monthly")}
 								className={`px-6 py-3 text-sm font-medium rounded-md transition-all duration-200 ${
 									billingCadence === "monthly"
@@ -1571,10 +1573,8 @@ const OnBoardingPlans = () => {
 								{billingCadence === "annual" && (
 									<span className="ml-2 w-2 h-2 bg-blue-500 rounded-full inline-block"></span>
 								)}
-								{/* <span className="ml-2 px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 text-xs rounded-full">
-													Save 30%
-												</span> */}
-							</button>
+								
+							</button> */}
 						</div>
 					</div>
 				</div>
