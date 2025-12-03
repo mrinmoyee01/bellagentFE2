@@ -251,7 +251,7 @@ export default function DeterministicStep1({
 				</div>
 
 				<div className="n-border-box mt-4">
-					<div className="ai-chat-container max-h-[620px] overflow-y-auto pr-1">
+					<div className="ai-chat-container space-y-4">
 						{conversation.map((turn, index) => {
 							const isInitial =
 								index === 0 && turn.system_msg === INITIAL_CONVERSATION[0].system_msg && !turn.user_msg;
