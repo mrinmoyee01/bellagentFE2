@@ -36,12 +36,16 @@ const MessageShell = ({ children, user }: { children: React.ReactNode; user?: bo
 				<img src="/images/bellagent-logo-icon2.svg" alt="Bellagent" className="h-5 w-5" />
 			</div>
 		)}
-		<div className="flex-1">{children}</div>
+		<div className="flex-1">
+			{!user && <p className="mb-1 text-xs font-semibold text-gray-600">Bellagent</p>}
+			{children}
+		</div>
 	</div>
 );
 
 const UserInline = ({ text }: { text: string }) => (
-	<div className="w-full">
+	<div className="w-full space-y-1">
+		<p className="text-xs font-semibold text-gray-600">You</p>
 		<input
 			readOnly
 			value={text}
