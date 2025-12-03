@@ -91,7 +91,7 @@ const AddAiAgentTemplatePage = () => {
 											Select Template
 										</button>
 									</div>
-									{/* <span className="integrates">Integrates with:</span> */}
+									<span className="integrates">Integrates with</span>
 									<div className="integrate-logos">
 										<span className="logo-ico">
 											<img src="/images/icons/google-icon.svg" alt="" />

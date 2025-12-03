@@ -118,7 +118,7 @@ const LoginPage = () => {
 		}
 	};
 
-	console.log("build check");
+	console.log("03-12 build check");
 
 	return (
 		<>
