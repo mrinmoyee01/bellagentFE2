@@ -156,7 +156,9 @@ export default function DeterministicStep3({
 		if (latestFactors.length && onFactorsResolved) {
 			onFactorsResolved(latestFactors);
 		}
-	}, [latestFactors, onFactorsResolved]);
+		// onFactorsResolved is intentionally omitted to avoid re-triggering when parent recreates the callback
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [latestFactors]);
 
 	const chatContainerRef = useRef<HTMLDivElement | null>(null);
 	const comparisonRef = useRef<HTMLDivElement | null>(null);
