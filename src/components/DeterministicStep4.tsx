@@ -243,7 +243,10 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 	};
 
 	const fetchInitialCase = async () => {
-		if (!ensureContextReady()) return;
+		if (!ensureContextReady()) {
+			setIsInitialLoading(false);
+			return;
+		}
 		setIsInitialLoading(true);
 		try {
 			const payload = buildPayload({
@@ -351,6 +354,9 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 						{errors.primary_questions?.root?.message && (
 							<p className="text-sm text-red-600">{errors.primary_questions.root.message}</p>
 						)}
+						{typeof errors.primary_questions?.message === "string" && (
+							<p className="text-sm text-red-600">{errors.primary_questions.message}</p>
+						)}
 						{Array.isArray(errors.primary_questions) &&
 							errors.primary_questions.map(
 								(err, idx) =>
@@ -391,6 +397,9 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 								>
 									Remove
 								</button>
+								{typeof errors.follow_up_questions?.message === "string" && (
+									<p className="text-sm text-red-600">{errors.follow_up_questions.message}</p>
+								)}
 							</div>
 						))}
 						{errors.follow_up_questions?.root?.message && (
