@@ -13,12 +13,13 @@ import { Avatar } from "@mui/material";
 import { PasteLinkModal } from "./components/PasteLinkModal";
 import UploadGoogleSheet from "./components/UploadGoogleSheet";
 import LoadsProspectsSelectionModal from "./components/LoadsProspectsSelectionModal";
+import DataProcessingLoaderModal from "./components/DataProcessingLoaderModal";
+import { MannualEntryModal } from "./components/MannualEntryModal";
 import ColumnMappingModal from "@/components/ColumnMappingModal";
 
 import { DagEngineCore } from "@/pages/dashboard/Subscriber/AiAgents/components/DagEngineCore.tsx";
 import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
-
 import {
 	useCreateAgentNodeMutation,
 	useGetAllNodesForAgentQuery,
@@ -28,8 +29,11 @@ import { NODE_STATUS } from "@/helpers/constants";
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
 import { useGetTemplateQuery } from "@/store/api/templateApi";
 import { useCheckProfileExtractStatusMutation } from "@/store/api/aiApis";
-import DataProcessingLoaderModal from "./components/DataProcessingLoaderModal";
-import { MannualEntryModal } from "./components/MannualEntryModal";
+
+import ProfilePilotStep1 from "@/components/ProfilePilotStep1";
+import type { QualificationFactor } from "@/components/ProfilePilotStep3";
+import ProfilepilotStep3 from "@/components/ProfilePilotStep3";
+import ProfilepilotStep2 from "@/components/ProfilePilotStep2";
 
 const ALL_MODAL_TYPES = {
 	LOAD_PROSPECTS_SELECTION: "LOAD_PROSPECTS_SELECTION",
@@ -74,6 +78,17 @@ const AddAiAgentWorkFlow3Page = () => {
 	// const isEdit = location.pathname.includes("/edit");
 	const [checkProfileExtractStatus] = useCheckProfileExtractStatusMutation();
 	const [columnMappingData, setColumnMappingData] = useState<any[][]>([]);
+	const [dialogStates, setDialogStates] = useState({
+		deterministicStep1: false,
+		deterministicStep2: false,
+		deterministicStep3: false,
+	});
+
+	const [qualificationContext, setQualificationContext] = useState<{
+		industry?: string;
+		subIndustry?: string;
+		factors?: QualificationFactor[];
+	}>({});
 
 	useEffect(() => {
 		modalStatusRef.current = completedModals;
@@ -151,9 +166,10 @@ const AddAiAgentWorkFlow3Page = () => {
 				onThreeDots: () => {
 					// kept original guard check but those modals were removed, so user must complete
 					// column mapping or upload step manually via UI to proceed
-					const { COLUMN_MAPPING } = modalStatusRef.current;
-					if (COLUMN_MAPPING) {
-						toast.info("Proceeding to next step (no AI flow enabled).");
+					const { COLUMN_MAPPING, UPLOAD_GOOGLE_SHEET, MANNUAL_ENTRY, PASTE_LINK } = modalStatusRef.current;
+					if (COLUMN_MAPPING || UPLOAD_GOOGLE_SHEET || MANNUAL_ENTRY || PASTE_LINK) {
+						// instead of toast → open DeterministicStep1
+						setDialogStates((d) => ({ ...d, deterministicStep1: true }));
 					} else {
 						toast.warning("Please complete Column Mapping or Upload first.");
 					}
@@ -226,6 +242,18 @@ const AddAiAgentWorkFlow3Page = () => {
 			{ key: "location", label: "Location", value: "Seattle" },
 		],
 	];
+
+	function openOnly<T extends Record<string, boolean>>(
+		setter: React.Dispatch<React.SetStateAction<T>>,
+		key: keyof T
+	) {
+		setter((prev) =>
+			Object.keys(prev).reduce((acc, k) => {
+				(acc as any)[k] = k === (key as string);
+				return acc;
+			}, {} as T)
+		);
+	}
 
 	return (
 		<ReactFlowProvider>
@@ -672,11 +700,17 @@ const AddAiAgentWorkFlow3Page = () => {
 				<ColumnMappingModal
 					open={true}
 					tableData={columnMappingData}
-					onClose={() => {
+					onClose={async () => {
 						setModal({}); // close modal
 
 						// mark as completed
-						setCompletedModals((prev) => ({ ...prev, COLUMN_MAPPING: true }));
+
+						await new Promise((resolve) => {
+							setCompletedModals((prev) => {
+								resolve(true);
+								return { ...prev, COLUMN_MAPPING: true };
+							});
+						});
 
 						// auto-open next node modal
 						const nextNode = nodes.find((n) => n.id === "2");
@@ -688,6 +722,35 @@ const AddAiAgentWorkFlow3Page = () => {
 					}}
 				/>
 			)}
+
+			<ProfilePilotStep1
+				open={dialogStates?.deterministicStep1}
+				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep1: false }))}
+				onNext={() => openOnly(setDialogStates, "deterministicStep2")}
+				onIndustryResolved={(industry, subIndustry) => setQualificationContext({ industry, subIndustry })}
+				flowRunId={flowRunId}
+			/>
+
+			<ProfilepilotStep2
+				open={dialogStates?.deterministicStep2}
+				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep2: false }))}
+				onNextStep={() => openOnly(setDialogStates, "deterministicStep3")}
+				industry={qualificationContext.industry}
+				subIndustry={qualificationContext.subIndustry}
+			/>
+
+			<ProfilepilotStep3
+				open={dialogStates?.deterministicStep3}
+				// open={true}
+				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep3: false }))}
+				// onNextStep={() => openOnly(setDialogStates, "deterministicStep4")}
+				industry={qualificationContext.industry}
+				subIndustry={qualificationContext.subIndustry}
+				onFactorsResolved={(factors) => setQualificationContext((prev) => ({ ...prev, factors }))}
+				onNextStep={function (): void {
+					throw new Error("Function not implemented.");
+				}}
+			/>
 
 			<DataProcessingLoaderModal
 				open={modal.type === ALL_MODAL_TYPES.PROGRESS_LOADER}

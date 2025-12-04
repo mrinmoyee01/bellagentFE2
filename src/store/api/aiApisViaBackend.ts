@@ -102,6 +102,18 @@ export type QualificationsFlowRequest = {
 	user_response: number;
 };
 
+export interface ProfilePilotIndustryFlowRequest {
+	agentId: string;
+	// nodeCatalogId: string;
+	nodeCatalogKey: string;
+	nodeOrder: number;
+	isActive: boolean;
+	config: {
+		flowRunId: string;
+		messages: ConversationFlowTurn[];
+	};
+}
+
 export const aiApisViaBackend = apiSlice.injectEndpoints({
 	endpoints: (builder) => ({
 		// Evaluate lead via AI backend
@@ -238,6 +250,17 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 				return res.data;
 			},
 		}),
+
+		// for profile pilot
+
+		industryPilotFlow: builder.mutation<ApiResponse<ConversationFlowResponse>, ProfilePilotIndustryFlowRequest>({
+			query: (body) => ({
+				url: "/ai-api/profile-pilot/industry-flow-profile",
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+		}),
 	}),
 });
 
@@ -251,6 +274,7 @@ export const {
 	useUnderstandFlowMutation,
 	useQualifiersFlowMutation,
 	useIndustryFlowMutation,
+	useIndustryPilotFlowMutation,
 	useQuestionsFlowMutation,
 	useOutputFlowMutation,
 	useFinalizeFlowMutation,
