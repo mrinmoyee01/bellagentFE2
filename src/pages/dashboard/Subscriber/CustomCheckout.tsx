@@ -9,6 +9,7 @@ import {
 } from "@/store/api/subscriptionApi";
 import { getDashboardBillingSuccessUrl, getDashboardBillingCancelUrl } from "@/configs/env";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
+import TemplateSelectorModal from "@/components/TemplateSelectorModal";
 
 const CustomCheckout = () => {
 	const { data: plansCatalog } = useGetPlansCatalogQuery();
@@ -16,27 +17,38 @@ const CustomCheckout = () => {
 	const [checkoutIntent, { isLoading: isCreatingIntent }] = useCheckoutIntentMutation();
 	const [checkoutResolve, { isLoading: isResolvingCheckout }] = useCheckoutResolveMutation();
 
-	const [billingCadence, setBillingCadence] = React.useState<"monthly" | "annual">("monthly");
+	const [showTemplateModal, setShowTemplateModal] = React.useState(false);
+	const [selectedTemplateIds, setSelectedTemplateIds] = React.useState<string[]>([]);
+
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
+	const [billingCadence, _setBillingCadence] = React.useState<"monthly" | "annual">("monthly");
 
 	// Default Starter only for monthly
 	const [selectedPlanKey, setSelectedPlanKey] = React.useState<string>("starter");
+	// const [selectedPlanKey, setSelectedPlanKey] = React.useState<string>("");
 
 	// When switching billing cadence: remove selected plan
-	const handleCadenceChange = (cadence: "monthly" | "annual") => {
-		setBillingCadence(cadence);
+	// const handleCadenceChange = (cadence: "monthly" | "annual") => {
+	// 	setBillingCadence(cadence);
 
-		if (cadence === "annual") {
-			setSelectedPlanKey("");
-		}
+	// 	if (cadence === "annual") {
+	// 		setSelectedPlanKey("");
+	// 	}
 
-		if (cadence === "monthly") {
-			setSelectedPlanKey("starter");
-		}
-	};
+	// 	if (cadence === "monthly") {
+	// 		setSelectedPlanKey("starter");
+	// 	}
+	// };
 
 	// Checkout handler
 	const handleSubscribe = async () => {
 		if (!selectedPlanKey) return; // safety
+
+		// Starter requires template selection
+		if (selectedPlanKey === "starter" && selectedTemplateIds.length === 0) {
+			setShowTemplateModal(true);
+			return;
+		}
 
 		try {
 			const successUrl = getDashboardBillingSuccessUrl();
@@ -97,7 +109,7 @@ const CustomCheckout = () => {
 					<h3 className="text-[18px] leading-[28px] font-semibold text-gray-900 dark:text-white">
 						Choose your plan
 					</h3>
-					<div className="inline-flex items-center bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-[8px] text-gray-500 dark:text-gray-300 text-sm leading-[20px] font-semibold mt-3">
+					{/* <div className="inline-flex items-center bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-[8px] text-gray-500 dark:text-gray-300 text-sm leading-[20px] font-semibold mt-3">
 						<button
 							onClick={() => handleCadenceChange("monthly")}
 							className={`border rounded-[8px] min-h-9 px-4 py-1.5 -my-0.25 -ml-0.25 sm:min-w-[154px] transition-all duration-300 ${
@@ -119,7 +131,7 @@ const CustomCheckout = () => {
 						>
 							Yearly <span className="text-brand-500">(Save XX%)</span>
 						</button>
-					</div>
+					</div> */}
 				</div>
 
 				{/* Plans */}
@@ -143,7 +155,14 @@ const CustomCheckout = () => {
 											? "before:border-2 before:border-[var(--brand-600)] cursor-default"
 											: "before:border-gray-200 dark:before:border-gray-600 cursor-pointer"
 									}`}
-									onClick={() => setSelectedPlanKey(plan.key)}
+									// onClick={() => setSelectedPlanKey(plan.key)}
+									onClick={() => {
+										setSelectedPlanKey(plan.key);
+
+										if (plan.key === "starter") {
+											setShowTemplateModal(true);
+										}
+									}}
 								>
 									<span className="inline-flex justify-center items-center w-10 h-10 border border-gray-300 dark:border-gray-500 rounded-[8px]">
 										<img
@@ -218,6 +237,24 @@ const CustomCheckout = () => {
 						{isCreatingIntent || isResolvingCheckout ? "Processing..." : "Subscribe Now"}
 					</button>
 				</div>
+
+				{showTemplateModal && (
+					<TemplateSelectorModal
+						isOpen={showTemplateModal}
+						onClose={() => {
+							setShowTemplateModal(false);
+							setSelectedTemplateIds([]);
+						}}
+						// selectedPlan={{ key: selectedPlanKey, name: "Starter" } as any}
+						selectedTemplateIds={selectedTemplateIds}
+						onTemplateSelect={setSelectedTemplateIds}
+						onProceed={() => {
+							setShowTemplateModal(false);
+							handleSubscribe();
+						}}
+						isProcessing={isCreatingIntent || isResolvingCheckout}
+					/>
+				)}
 			</div>
 		</>
 	);
