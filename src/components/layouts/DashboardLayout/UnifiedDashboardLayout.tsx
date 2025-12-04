@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, useCallback } from "react";
 import { type ReactNode } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
@@ -19,6 +19,8 @@ import UpgradeModal from "@/components/modals/UpgradeModal";
 import { useGetPlansCatalogQuery, useGetCreditLogsQuery } from "@/store/api/subscriptionApi";
 import AppHeader from "@/components/layouts/AppHeader";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
+import { setLastRoute } from "@/utils/lastRouteStorage";
+import { isPathAllowedByMenu } from "@/utils/menuAccess";
 
 interface UnifiedDashboardLayoutProps {
 	children: ReactNode;
@@ -50,6 +52,50 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 		// Checks that every permission in the array is allowed
 		return Boolean(typeof hasPermission === "function" && slugs.every((slug) => hasPermission(slug)));
 	};
+
+	const isMenuItemVisible = useCallback(
+		(menuItem: (typeof unifiedMenuList)[number]) => {
+			// Only show "Subscription Plans" when user is a subscriber and questionnaires are not completed
+			if (user?.roleWithPermission?.slug === "subscriber" && !user?.isQuestionnairesCompleted) {
+				return menuItem.text === "Subscription Plans";
+			}
+
+			// Exclude certain bottom-only items from the main menu
+			const excludedItems = ["Need Help", "Help Center", "Settings"];
+			if (excludedItems.includes(menuItem.text)) {
+				return false;
+			}
+
+			return true;
+		},
+		[user?.roleWithPermission?.slug, user?.isQuestionnairesCompleted]
+	);
+
+	// Persist the last allowed dashboard route (for post-login restore)
+	useEffect(() => {
+		const fullPath = `${location.pathname}${location.search}${location.hash}`;
+		const allowed = isPathAllowedByMenu(
+			fullPath,
+			{
+				hasPermission: safeHasPermission,
+				hasAnyPermission: safeHasAnyPermission,
+				hasAllPermission: safeHasAllPermission,
+			},
+			isMenuItemVisible
+		);
+		if (user && allowed) {
+			setLastRoute(fullPath);
+		}
+	}, [
+		location.pathname,
+		location.search,
+		location.hash,
+		user,
+		safeHasPermission,
+		safeHasAnyPermission,
+		safeHasAllPermission,
+		isMenuItemVisible,
+	]);
 
 	const [showAddons, setShowAddons] = useState(false);
 	const [showUpgradeModal, setShowUpgradeModal] = useState(false);

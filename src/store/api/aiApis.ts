@@ -1,7 +1,7 @@
 // import { aiApiSlice } from "@/store/slices/apiSlice";
 import { apiSlice } from "@/store/slices/apiSlice";
 import type { ApiResponse } from "@/types";
-
+/*  */
 export interface ExtractCompaniesRequest {
 	link?: string;
 	prompt?: string;
