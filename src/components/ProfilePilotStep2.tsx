@@ -5,13 +5,12 @@ import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 
 import {
-	type GenerateCustomerIcpRequest,
 	type IcpData,
-	useGenerateCustomerIcpMutation,
+	type profilePilotGenerateCustomerIcpRequest,
+	useProfilePilotGenerateCustomerIcpMutation,
 } from "@/store/api/aiApisViaBackend";
 
 const STEP_LABELS = ["1. Industry", "2. Customer", "3. Scoring"];
-const FLOW_NODES_CATALOG = "inbound_lead_qualifier_ai_instruction";
 const DEFAULT_INDUSTRY = "";
 const DEFAULT_SUB_INDUSTRY = "";
 
@@ -184,12 +183,14 @@ export function ProfilepilotStep2({
 	onNextStep,
 	industry: industryFromStep1,
 	subIndustry: subIndustryFromStep1,
+	flowRunId,
 }: {
 	open: boolean;
 	onClose: () => void;
-	onNextStep: () => void;
+	onNextStep: (icp: IcpData) => void;
 	industry?: string;
 	subIndustry?: string;
+	flowRunId: string;
 }) {
 	const { id } = useParams<{ id: string }>();
 	const [introMessage, setIntroMessage] = useState("");
@@ -207,7 +208,7 @@ export function ProfilepilotStep2({
 	const [isLoading, setIsLoading] = useState(false);
 	const [isSaving, setIsSaving] = useState(false);
 
-	const [generateCustomerIcp] = useGenerateCustomerIcpMutation();
+	const [generateCustomerIcp] = useProfilePilotGenerateCustomerIcpMutation();
 
 	const agentId = useMemo(() => id || "", [id]);
 
@@ -233,18 +234,23 @@ export function ProfilepilotStep2({
 	const fetchInitialIcp = async (industryValue = industry, subIndustryValue = subIndustry) => {
 		setIsLoading(true);
 		try {
-			const payload: GenerateCustomerIcpRequest = {
-				agent_id: agentId,
-				flow_nodes_catalog: FLOW_NODES_CATALOG,
-				industry: industryValue,
-				sub_industry: subIndustryValue,
-				action_type: "generate",
+			const payload: profilePilotGenerateCustomerIcpRequest = {
+				agentId,
+				nodeCatalogKey: "template_3_chat_with_ai",
+				nodeOrder: 2,
+				isActive: true,
+				config: {
+					flowRunId,
+					industry: industryValue,
+					sub_industry: subIndustryValue,
+					action_type: "generate",
+				},
 			};
 
 			const res = await generateCustomerIcp(payload).unwrap();
-			setIntroMessage(res?.ai_output?.msg || "");
-			if (res?.ai_output?.icp_data) {
-				setIcpData(normalizeIcpData(res.ai_output.icp_data));
+			setIntroMessage(res?.aiResponse?.msg || "");
+			if (res?.aiResponse?.icp_data) {
+				setIcpData(normalizeIcpData(res.aiResponse.icp_data));
 			}
 			if (res?.saved?.industry) setIndustry(res.saved.industry);
 			if (res?.saved?.sub_industry) setSubIndustry(res.saved.sub_industry);
@@ -291,17 +297,22 @@ export function ProfilepilotStep2({
 
 		setIsSaving(true);
 		try {
-			const payload: GenerateCustomerIcpRequest = {
-				agent_id: agentId,
-				flow_nodes_catalog: FLOW_NODES_CATALOG,
-				industry,
-				sub_industry: subIndustry,
-				action_type: "save",
-				final_icp_data: icpData,
+			const payload: profilePilotGenerateCustomerIcpRequest = {
+				agentId,
+				nodeCatalogKey: "template_3_chat_with_ai",
+				nodeOrder: 2,
+				isActive: true,
+				config: {
+					flowRunId,
+					industry: industry,
+					sub_industry: subIndustry,
+					action_type: "save",
+					final_icp_data: icpData,
+				},
 			};
 
 			await generateCustomerIcp(payload).unwrap();
-			onNextStep();
+			onNextStep(icpData);
 		} catch (err) {
 			toast.error(getErrorMessage(err));
 		} finally {
@@ -422,7 +433,7 @@ export function ProfilepilotStep2({
 									onClick={handleSave}
 									disabled={isSaving}
 								>
-									{isSaving ? "Saving..." : "Save Profile and Continue to Step 3: Qualification"}
+									{isSaving ? "Saving..." : "Save Profile and Continue to Step 3: Scroing"}
 								</button>
 							</div>
 						)}

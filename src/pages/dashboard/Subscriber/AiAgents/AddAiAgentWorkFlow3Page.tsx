@@ -34,6 +34,7 @@ import ProfilePilotStep1 from "@/components/ProfilePilotStep1";
 import type { QualificationFactor } from "@/components/ProfilePilotStep3";
 import ProfilepilotStep3 from "@/components/ProfilePilotStep3";
 import ProfilepilotStep2 from "@/components/ProfilePilotStep2";
+import type { IcpData } from "@/store/api/aiApisViaBackend";
 
 const ALL_MODAL_TYPES = {
 	LOAD_PROSPECTS_SELECTION: "LOAD_PROSPECTS_SELECTION",
@@ -42,7 +43,9 @@ const ALL_MODAL_TYPES = {
 	PASTE_LINK: "PASTE_LINK",
 	MANNUAL_ENTRY: "MANNUAL_ENTRY",
 	UPLOAD_GOOGLE_SHEET: "UPLOAD_GOOGLE_SHEET",
-	CONNECT_CRM: "CONNECT_CRM",
+
+	VIEW_RESULTS: "VIEW_RESULTS",
+	PROFILE_SCORE_LOADER: "PROFILE_SCORE_LOADER",
 
 	PROGRESS_LOADER: "PROGRESS_LOADER",
 } as const;
@@ -67,6 +70,9 @@ const AddAiAgentWorkFlow3Page = () => {
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	const [_taskId, setTaskId] = useState<string | null>(null);
 	const [taskProgress, setTaskProgress] = useState<number>(0);
+	// const [scoreResults, setScoreResults] = useState<any[]>([]);
+	// const [scoreJobId, setScoreJobId] = useState<string | null>(null);
+
 	const [modal, setModal] = useState<{ type?: ModalTypes; data?: any }>({});
 	const [showCanvasModal, setShowCanvasModal] = useState(true);
 	const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -77,6 +83,8 @@ const AddAiAgentWorkFlow3Page = () => {
 	const resetType = location.state?.resetType; // "linkedin-reset"
 	// const isEdit = location.pathname.includes("/edit");
 	const [checkProfileExtractStatus] = useCheckProfileExtractStatusMutation();
+	// const [checkScoreStatus] = useCheckProfileExtractStatusMutation();
+
 	const [columnMappingData, setColumnMappingData] = useState<any[][]>([]);
 	const [dialogStates, setDialogStates] = useState({
 		deterministicStep1: false,
@@ -88,6 +96,9 @@ const AddAiAgentWorkFlow3Page = () => {
 		industry?: string;
 		subIndustry?: string;
 		factors?: QualificationFactor[];
+		icpData?: IcpData;
+		strong_qualified_lead?: { factor_name: string; example: string }[];
+		poor_fit_lead?: { factor_name: string; example: string }[];
 	}>({});
 
 	useEffect(() => {
@@ -255,10 +266,37 @@ const AddAiAgentWorkFlow3Page = () => {
 		);
 	}
 
+	// const startScoringJob = async (jobId: string) => {
+	// 	let completed = false;
+
+	// 	while (!completed) {
+	// 		try {
+	// 			const res: any = await checkScoreStatus(jobId).unwrap();
+
+	// 			if (res.progress !== undefined) {
+	// 				// setScoreProgress(res.progress);
+	// 			}
+
+	// 			if (res.progress < 100) {
+	// 				await new Promise((r) => setTimeout(r, 2000));
+	// 				continue;
+	// 			}
+
+	// 			completed = true;
+	// 			setScoreResults(res.data); // scoring result list
+	// 			setModal({ type: ALL_MODAL_TYPES.VIEW_RESULTS });
+
+	// 		} catch (err) {
+	// 			console.error("Scoring failed", err);
+	// 			break;
+	// 		}
+	// 	}
+	// };
+
 	return (
 		<ReactFlowProvider>
 			<div className="agentCreate-steps">
-				{["1. Select Your Agentmplate", "2. Select Template", "3. Configure", "4. Review", "5. Launch"].map(
+				{["1. Select Your Agentmplate", "2. Select Template", "3. Configure & Review", "4. Success"].map(
 					(step, index) => (
 						<div key={index} className="step-btnset">
 							<span className={`step-btn ${index === 2 ? "active" : ""}`}>
@@ -734,21 +772,88 @@ const AddAiAgentWorkFlow3Page = () => {
 			<ProfilepilotStep2
 				open={dialogStates?.deterministicStep2}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep2: false }))}
-				onNextStep={() => openOnly(setDialogStates, "deterministicStep3")}
+				// onNextStep={() => openOnly(setDialogStates, "deterministicStep3")}
+				onNextStep={(finalIcpData) => {
+					setQualificationContext((prev) => ({
+						...prev,
+						icpData: finalIcpData, // ⭐ SAVE FINAL ICP DATA IN PARENT
+					}));
+
+					openOnly(setDialogStates, "deterministicStep3");
+				}}
 				industry={qualificationContext.industry}
 				subIndustry={qualificationContext.subIndustry}
+				flowRunId={flowRunId}
 			/>
 
 			<ProfilepilotStep3
 				open={dialogStates?.deterministicStep3}
-				// open={true}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep3: false }))}
-				// onNextStep={() => openOnly(setDialogStates, "deterministicStep4")}
 				industry={qualificationContext.industry}
 				subIndustry={qualificationContext.subIndustry}
 				onFactorsResolved={(factors) => setQualificationContext((prev) => ({ ...prev, factors }))}
-				onNextStep={function (): void {
-					throw new Error("Function not implemented.");
+				onExamplesResolved={(strong, poor) =>
+					setQualificationContext((prev) => ({
+						...prev,
+						strong_qualified_lead: strong,
+						poor_fit_lead: poor,
+					}))
+				}
+				flowRunId={flowRunId}
+				onNextStep={async () => {
+					try {
+						const nodePayload = {
+							templateId,
+							agentId: id!,
+							nodeCatalogKey: "template_3_chat_with_ai",
+							nodeOrder: 2,
+							isActive: true,
+							config: {
+								flowRunId: flowRunId,
+
+								industry: qualificationContext.industry,
+								sub_industry: qualificationContext.subIndustry,
+								icp_data: qualificationContext.icpData,
+								factors: qualificationContext.factors ?? [],
+								strong_qualified_lead: qualificationContext.strong_qualified_lead ?? [],
+								poor_fit_lead: qualificationContext.poor_fit_lead ?? [],
+								profiles: columnMappingData ?? [],
+							},
+						};
+
+						const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_chat_with_ai");
+
+						if (existing) {
+							await updateAgentNode({
+								id: existing.id,
+								changes: nodePayload,
+							}).unwrap();
+						} else {
+							await createAgentNode(nodePayload).unwrap();
+						}
+
+						// mark node #3 COMPLETE
+						setNodes((prev) =>
+							prev.map((n) =>
+								n.id === "2"
+									? {
+											...n,
+											data: {
+												...n.data,
+												status: NODE_STATUS.COMPLETED,
+											},
+										}
+									: n
+							)
+						);
+
+						// 🚀 Close Step-3 modal + open next popup if needed
+						setDialogStates((d) => ({ ...d, deterministicStep3: false }));
+
+						toast.success("Scoring & ICP saved successfully!");
+					} catch (err: any) {
+						toast.error(err?.message || "Failed to save AI scoring results.");
+					}
 				}}
 			/>
 
