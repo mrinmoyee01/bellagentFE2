@@ -4,6 +4,15 @@ import { useSelector } from "react-redux";
 
 import type { RootState } from "@/store/store";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
+import { rememberReturnTo } from "@/utils/returnToStorage";
+
+const deriveProfileComplete = (user?: RootState["auth"]["user"] | any) => {
+	if (!user) return false;
+	if (typeof user.profileCompleted === "boolean") return user.profileCompleted;
+	if (typeof user.isQuestionnairesCompleted === "boolean") return user.isQuestionnairesCompleted;
+	const p = user.profile;
+	return Boolean(p?.aiTaskId && p?.industryId && p?.jobCategoryId && p?.jobRoleId);
+};
 
 interface DashboardGuardProps {
 	children: React.ReactNode;
@@ -49,11 +58,14 @@ export const DashboardGuard: React.FC<DashboardGuardProps> = ({ children }) => {
 			const parsedUser = JSON.parse(storedUser);
 			// Apply the same logic using stored user data
 			const pathname = window.location.pathname || "";
-			const allowList = new Set<string>(["/billing", "/complete-profile"]);
+			const fullPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+			const allowList = new Set<string>(["/billing", "/complete-profile", "/onboarding-plans"]);
 			const isAllowed = [...allowList].some((p) => pathname.startsWith(p));
-			if (parsedUser?.role === "subscriber" && parsedUser?.isQuestionnairesCompleted === false && !isAllowed) {
+			const profileComplete = deriveProfileComplete(parsedUser);
+			if (parsedUser?.role === "subscriber" && !profileComplete && !isAllowed) {
 				const currentParams = searchParams.toString();
 				const completeProfileUrl = currentParams ? `/complete-profile?${currentParams}` : "/complete-profile";
+				rememberReturnTo(fullPath);
 				return <Navigate to={completeProfileUrl} replace />;
 			}
 
@@ -76,12 +88,20 @@ export const DashboardGuard: React.FC<DashboardGuardProps> = ({ children }) => {
 	if (user) {
 		// BLOCK dashboard access for subscribers with incomplete profiles
 		const pathname = window.location.pathname || "";
-		const allowList = new Set<string>(["/billing/success", "/billing/cancel", "/complete-profile"]);
+		const fullPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+		const allowList = new Set<string>([
+			"/billing/success",
+			"/billing/cancel",
+			"/complete-profile",
+			"/onboarding-plans",
+		]);
 		const isAllowed = [...allowList].some((p) => pathname.startsWith(p));
+		const profileComplete = deriveProfileComplete(user);
 
-		if (user.roleWithPermission?.slug === "subscriber" && user.isQuestionnairesCompleted === false && !isAllowed) {
+		if (user.roleWithPermission?.slug === "subscriber" && !profileComplete && !isAllowed) {
 			const currentParams = searchParams.toString();
 			const completeProfileUrl = currentParams ? `/complete-profile?${currentParams}` : "/complete-profile";
+			rememberReturnTo(fullPath);
 			return <Navigate to={completeProfileUrl} replace />;
 		}
 	}

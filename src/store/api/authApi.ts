@@ -140,6 +140,8 @@ export const authApi = apiSlice.injectEndpoints({
 					...user,
 					// Force hasProfile to follow STRICT completeness (ignore backend's hasProfile)
 					isQuestionnairesCompleted: isProfileComplete,
+					// Expose explicit derived flag for downstream guards
+					profileCompleted: isProfileComplete,
 					// also expose a dedicated flag if other parts want it
 					// @ts-expect-error runtime extension
 					isProfileComplete,
