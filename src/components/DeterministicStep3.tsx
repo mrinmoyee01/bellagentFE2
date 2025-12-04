@@ -63,6 +63,16 @@ type QualificationsPayload = {
 const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
 const STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
 const CURRENT_STEP_INDEX = 2;
+const sanitizeFactors = (factors?: QualificationFactor[] | null): QualificationFactor[] =>
+	Array.isArray(factors)
+		? factors
+				.map((f) => ({
+					name: f.name || "",
+					description: f.description || "",
+					influence: f.influence || "",
+				}))
+				.filter((f) => f.name || f.description || f.influence)
+		: [];
 
 const factorSchema = z.object({
 	name: z.string(),
@@ -140,6 +150,13 @@ export default function DeterministicStep3({
 	const [selectedOption, setSelectedOption] = useState<1 | 2 | 3 | null>(null);
 	const [latestExamples, setLatestExamples] = useState<ExamplesFormValues>({ strong: [], poor: [] });
 	const [canProceed, setCanProceed] = useState(false);
+	const [latestFactors, setLatestFactors] = useState<QualificationFactor[]>([]);
+
+	useEffect(() => {
+		if (latestFactors.length && onFactorsResolved) {
+			onFactorsResolved(latestFactors);
+		}
+	}, [latestFactors, onFactorsResolved]);
 
 	const chatContainerRef = useRef<HTMLDivElement | null>(null);
 	const comparisonRef = useRef<HTMLDivElement | null>(null);
@@ -211,11 +228,15 @@ export default function DeterministicStep3({
 		void fetchInitialCase();
 	}, [open, agentId, resolvedIndustry, resolvedSubIndustry]);
 
-	const callQualificationsFlow = async (payload: QualificationsPayload) => {
+	const callQualificationsFlow = async (
+		payload: QualificationsPayload
+	): Promise<{ aiResponse: AiQualificationResponse; factors: QualificationFactor[] }> => {
 		const res = (await qualificationsFlow(payload).unwrap()) as any;
-		const aiResponse = res?.aiResponse;
+		const finalResult = res?.final_result || res?.data?.final_result;
+		const aiResponse = res?.aiResponse || res?.data?.aiResponse;
 		if (!aiResponse) throw new Error("No data returned from server.");
-		return aiResponse as AiQualificationResponse;
+		const finalFactors = sanitizeFactors(finalResult?.factors || aiResponse?.factors);
+		return { aiResponse: aiResponse as AiQualificationResponse, factors: finalFactors };
 	};
 
 	const fetchInitialCase = async () => {
@@ -227,6 +248,7 @@ export default function DeterministicStep3({
 		resetFactorsForm({ factors: [] });
 		resetExamplesForm({ strong: [], poor: [] });
 		setLatestExamples({ strong: [], poor: [] });
+		setLatestFactors([]);
 		setTimeline([]);
 
 		if (!resolvedIndustry || !resolvedSubIndustry) {
@@ -247,13 +269,13 @@ export default function DeterministicStep3({
 				poor_fit_lead: [],
 			});
 
-			const aiResponse = await callQualificationsFlow(payload);
+			const { aiResponse, factors } = await callQualificationsFlow(payload);
+			setLatestFactors(factors);
 			setCanProceed(Boolean(aiResponse.continue_chat));
 			const introMessage = buildTimelineMessage(formatMessage(aiResponse.msg));
-			const factors = aiResponse.factors || [];
 
 			resetFactorsForm({
-				factors: factors.map((factor) => ({
+				factors: factors.map((factor: QualificationFactor) => ({
 					...factor,
 					influence: factor.influence || "",
 				})),
@@ -295,7 +317,8 @@ export default function DeterministicStep3({
 				poor_fit_lead: [],
 			});
 
-			const aiResponse = await callQualificationsFlow(payload);
+			const { aiResponse, factors: returnedFactors } = await callQualificationsFlow(payload);
+			setLatestFactors(returnedFactors);
 			setCanProceed(Boolean(aiResponse.continue_chat));
 			const prompt = aiResponse.msg_2 ? formatMessage(aiResponse.msg_2) : "";
 			setTimeline((prev) => {
@@ -358,14 +381,15 @@ export default function DeterministicStep3({
 				poor_fit_lead: examples.poor,
 			});
 
-			const aiResponse = await callQualificationsFlow(payload);
+			const { aiResponse, factors: returnedFactors } = await callQualificationsFlow(payload);
+			setLatestFactors(returnedFactors.length ? returnedFactors : factors);
 			setCanProceed(Boolean(aiResponse.continue_chat));
 			setEditingExamples(false);
 			if (!aiResponse.continue_chat) {
 				toast.error("Please complete the conversation before proceeding.");
 				return;
 			}
-			onFactorsResolved?.(factors);
+			onFactorsResolved?.(returnedFactors.length ? returnedFactors : factors);
 			onNextStep();
 		} catch (err: any) {
 			toast.error(err?.message || "Unable to proceed to the next step.");
@@ -399,7 +423,8 @@ export default function DeterministicStep3({
 				poor_fit_lead: examples.poor,
 			});
 
-			const aiResponse = await callQualificationsFlow(payload);
+			const { aiResponse, factors: returnedFactors } = await callQualificationsFlow(payload);
+			setLatestFactors(returnedFactors.length ? returnedFactors : factors);
 			const prompt = aiResponse.msg_2 ? formatMessage(aiResponse.msg_2) : "";
 			setCanProceed(Boolean(aiResponse.continue_chat));
 
