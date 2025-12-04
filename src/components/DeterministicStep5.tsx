@@ -17,7 +17,7 @@ import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 type DeterministConversationModalProps = {
 	open: boolean;
 	onClose: () => void;
-	onNextStep?: () => void;
+	onNextStep?: (finalResult?: any) => void;
 	onSaveForLater?: () => void;
 	industry?: string;
 	subIndustry?: string;
@@ -117,6 +117,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 	const [shouldPollDocStatus, setShouldPollDocStatus] = useState(false);
 	const [processingProgress, setProcessingProgress] = useState(0);
 	const fileInputRef = useRef<HTMLInputElement | null>(null);
+	const completionTriggeredRef = useRef(false);
 
 	const [knowledgeFlow] = useKnowledgeFlowMutation();
 	const [getPresignedUrl] = useGetPresignedS3UrlMutation();
@@ -146,6 +147,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 		setShouldPollDocStatus(false);
 		setProcessingProgress(0);
 		if (fileInputRef.current) fileInputRef.current.value = "";
+		completionTriggeredRef.current = false;
 
 		if (missingContext) {
 			toast.error("Missing setup details. Please complete the previous steps.");
@@ -196,8 +198,12 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 	useEffect(() => {
 		if (continueChat === 1) {
 			console.log("Knowledge flow completed", finalResult);
+			if (!completionTriggeredRef.current) {
+				completionTriggeredRef.current = true;
+				onNextStep?.(finalResult);
+			}
 		}
-	}, [continueChat, finalResult]);
+	}, [continueChat, finalResult, onNextStep]);
 
 	const fetchInitialMessage = async () => {
 		setIsInitialLoading(true);
@@ -398,6 +404,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 	};
 
 	const handleFileSelection = (event: React.ChangeEvent<HTMLInputElement>) => {
+		if (continueChat === 1) return;
 		const list = event.target.files ? Array.from(event.target.files) : [];
 		if (fileInputRef.current) fileInputRef.current.value = "";
 		if (!list.length) return;
@@ -504,6 +511,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 	};
 
 	const handleUploadAndSend = async () => {
+		if (continueChat === 1) return;
 		if (missingContext) {
 			toast.error("Missing setup details. Please complete the previous steps.");
 			return;
@@ -755,6 +763,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 										type="button"
 										className="site-btn border-btn gray v2"
 										onClick={() => fileInputRef.current?.click()}
+										disabled={continueChat === 1 || isLoading || uploading}
 									>
 										Add files
 									</button>
@@ -762,7 +771,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 										type="button"
 										className="site-btn"
 										onClick={handleUploadAndSend}
-										disabled={isLoading || uploading || !uploads.length}
+										disabled={isLoading || uploading || !uploads.length || continueChat === 1}
 									>
 										{uploading ? "Uploading..." : "Upload & continue"}
 									</button>
