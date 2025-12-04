@@ -56,6 +56,52 @@ export interface ProcessAgentDocumentsResponse {
 	agent_id?: string;
 }
 
+export type IcpData = {
+	customer_profiles: string[];
+	buyer_intent_signals: string[];
+	key_buyer_roles: string[];
+	key_influencers: string[];
+	core_problems: string[];
+	must_have_criteria: string[];
+	nice_to_have_criteria: string[];
+	red_flags: string[];
+};
+
+export type GenerateCustomerIcpRequest = {
+	agent_id: string;
+	flow_nodes_catalog: string;
+	industry: string;
+	sub_industry: string;
+	action_type: "generate" | "save";
+	final_icp_data?: IcpData;
+};
+
+export type GenerateCustomerIcpResponse = {
+	saved?: {
+		industry: string;
+		sub_industry: string;
+		action_type: "generate" | "save";
+		final_icp_data?: IcpData;
+	};
+	ai_output?: {
+		msg?: string;
+		icp_data?: IcpData;
+		continue_chat?: 0 | 1;
+	};
+};
+
+export type QualificationsFlowRequest = {
+	agent_id: string;
+	flow_nodes_catalog: string;
+	industry: string;
+	sub_industry: string;
+	factors: any[];
+	strong_qualified_lead: any[];
+	poor_fit_lead: any[];
+	index: number;
+	user_response: number;
+};
+
 export const aiApisViaBackend = apiSlice.injectEndpoints({
 	endpoints: (builder) => ({
 		// Evaluate lead via AI backend
@@ -104,6 +150,19 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 			},
 		}),
 
+		generateCustomerIcp: builder.mutation<GenerateCustomerIcpResponse, GenerateCustomerIcpRequest>({
+			query: (body) => ({
+				url: "/ai-api/generate-customer-icp",
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+			transformResponse: (res: ApiResponse<GenerateCustomerIcpResponse>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+		}),
+
 		conversationFlow: builder.mutation<ApiResponse<ConversationFlowResponse>, ConversationFlowRequest>({
 			query: (body) => ({
 				url: API_AI_API_PATHS.CONVERSATION_FLOW.path,
@@ -125,6 +184,15 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 		qualifiersFlow: builder.mutation<ApiResponse<ConversationFlowResponse>, ConversationFlowRequest>({
 			query: (body) => ({
 				url: `/ai-api/qualifiers-flow`,
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+		}),
+
+		industryFlow: builder.mutation<ApiResponse<ConversationFlowResponse>, ConversationFlowRequest>({
+			query: (body) => ({
+				url: `/ai-api/industry-flow`,
 				method: "POST",
 				body,
 				skipSuccessToast: true,
@@ -157,6 +225,19 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 				skipSuccessToast: true,
 			}),
 		}),
+
+		qualificationsFlow: builder.mutation<any, QualificationsFlowRequest>({
+			query: (body) => ({
+				url: "/ai-api/qualifications-flow",
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+			transformResponse: (res: ApiResponse<any>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+		}),
 	}),
 });
 
@@ -169,7 +250,10 @@ export const {
 	useConversationFlowMutation,
 	useUnderstandFlowMutation,
 	useQualifiersFlowMutation,
+	useIndustryFlowMutation,
 	useQuestionsFlowMutation,
 	useOutputFlowMutation,
 	useFinalizeFlowMutation,
+	useGenerateCustomerIcpMutation,
+	useQualificationsFlowMutation,
 } = aiApisViaBackend;

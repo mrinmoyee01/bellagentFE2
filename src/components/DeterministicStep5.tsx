@@ -1,23 +1,5 @@
-import * as React from "react";
-import { Avatar, Dialog, DialogContent, DialogTitle, TextField } from "@mui/material";
-import { useParams } from "react-router-dom";
-import { toast } from "react-toastify";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-
-import { useFinalizeFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
-
-type Message = { id: string; from: "assistant" | "user"; text: string };
-
-const initialBot: Message[] = [
-	{
-		id: "f0",
-		from: "assistant",
-		text: `Final step: **Let’s Finalize the flow**.
-Confirm any last rules, exceptions, or handoff criteria.
-When you’re done, say : **done**.`,
-	},
-];
+import CloseIcon from "@mui/icons-material/Close";
+import { Dialog, DialogContent, DialogTitle, IconButton } from "@mui/material";
 
 type DeterministConversationModalProps = {
 	open: boolean;
@@ -25,7 +7,233 @@ type DeterministConversationModalProps = {
 	onNextStep?: () => void;
 	onSaveForLater?: () => void;
 };
-/*  */
+
+const steps = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
+
+const fallbackQuestions = [
+	{
+		title: "1. Problem or Need Clarification",
+		text: "“What specific challenge in your commercial real estate operations are you trying to address?”",
+	},
+	{
+		title: "2. Role and Authority Check",
+		text: "“Who is typically responsible for deciding on solutions related to operational or brokerage improvements?”",
+	},
+	{
+		title: "3. Budget or Timing Insight",
+		text: "“Is there a particular budget range or timeline you are working with as you consider this?”",
+	},
+	{
+		title: "4. Use Case or Goal Clarification",
+		text: "“What outcome would you ideally like to achieve if you moved forward with a new approach?”",
+	},
+];
+
+const MessageShell = ({ children, user }: { children: React.ReactNode; user?: boolean }) => (
+	<div className="flex w-full">
+		{!user && (
+			<div className="h-8 w-8 mr-2 rounded-full bg-white shadow-inner flex items-center justify-center">
+				<img src="/images/bellagent-logo-icon2.svg" alt="Bellagent" className="h-5 w-5" />
+			</div>
+		)}
+		<div className="flex-1">
+			{!user && <p className="mb-1 text-xs font-semibold text-gray-600">Bellagent</p>}
+			{children}
+		</div>
+	</div>
+);
+
+const UserInline = ({ text }: { text: string }) => (
+	<div className="w-full space-y-1">
+		<p className="text-xs font-semibold text-gray-600">You</p>
+		<input
+			readOnly
+			value={text}
+			className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800"
+		/>
+	</div>
+);
+
+const KnowledgeIntro = () => (
+	<div className="rounded-[14px] border border-gray-200 bg-[#ebe9fb] p-4 shadow-sm space-y-3">
+		<MessageShell>
+			<div className="space-y-3 text-sm text-gray-900 leading-6">
+				<p>
+					Thank you for confirming your qualification questions. We will now build your{" "}
+					<strong>Knowledge Hub</strong> and define how your agent should behave when it does not have enough
+					information to respond confidently.
+				</p>
+				<p>
+					Your <strong>Knowledge Hub</strong> is where you can add the content your agent should rely on
+					during conversations. This can include written material such as FAQs, service descriptions, internal
+					scripts, or objection handling notes. You may also upload PDFs, slide decks or implementation
+					documents, as well as links to pages on your public website. I will use this information to provide
+					accurate, consistent and on-brand responses.
+				</p>
+				<p>Would you like to upload your first document?</p>
+			</div>
+		</MessageShell>
+	</div>
+);
+
+const UploadCard = () => (
+	<div className="rounded-[14px] border border-gray-200 bg-[#ebe9fb] p-4 shadow-sm space-y-3">
+		<MessageShell>
+			<div className="space-y-3 text-sm text-gray-900 leading-6 w-full">
+				<p>Great. Please upload your first document.</p>
+				<div className="rounded-lg border border-gray-200 bg-white p-3 shadow-sm">
+					<div className="flex items-center gap-3 text-sm text-gray-900">
+						<img src="/images/icons/pdf-icon.svg" alt="pdf" className="h-6 w-6" />
+						<div className="flex-1">
+							<p>Commercial Real Estate Service Overview.pdf</p>
+							<p className="text-xs text-gray-600">200 KB of 200 KB</p>
+						</div>
+						<span className="text-xs font-semibold text-emerald-600">Complete</span>
+					</div>
+					<div className="mt-2 h-2 rounded-full bg-gray-200">
+						<div className="h-2 w-full rounded-full bg-indigo-600" />
+					</div>
+				</div>
+				<p>
+					Thank you. I have added this document to your Knowledge Hub. Would you like to include any
+					additional files or links before we proceed? You can add more documents or provide website URLs that
+					reflect your services.
+				</p>
+			</div>
+		</MessageShell>
+	</div>
+);
+
+const ControllerExplain = () => (
+	<div className="rounded-[14px] border border-gray-200 bg-[#ebe9fb] p-4 shadow-sm space-y-3">
+		<MessageShell>
+			<div className="space-y-3 text-sm text-gray-900 leading-6">
+				<p>
+					Great. Your Knowledge Hub now includes your uploaded document and your website. When answering
+					questions, I will rely on this content first, then reference your ideal customer profile and
+					qualification questions as needed. I will only improvise when I can do so while remaining aligned
+					with your rules and messaging.
+				</p>
+				<p>Next, let’s define how much control you want your agent to have when responding.</p>
+				<p>
+					You can decide whether the agent responds freely or operates with more structured guardrails. This
+					is controlled through a setting called Controller Mode.
+				</p>
+				<p className="font-semibold">Controller OFF:</p>
+				<p>I can answer more freely, ask clarifying questions and state when I am not certain.</p>
+				<p className="font-semibold">Controller ON:</p>
+				<p>
+					If I cannot answer confidently using your Knowledge Hub, I will stop freeform replies and switch
+					into a structured rescue sequence. This sequence contains up to four deterministic questions
+					selected from your approved question set. These questions typically clarify:
+				</p>
+				<ul className="list-disc pl-5 space-y-1">
+					<li>The prospect’s problem or need</li>
+					<li>Their role or authority</li>
+					<li>Their budget or timing</li>
+					<li>Their intended use case or goal</li>
+				</ul>
+				<p>
+					After these questions, I will always conclude with a clear next step: offering your meeting link if
+					they appear qualified, sharing a helpful resource or politely ending the conversation if they are
+					not a good fit.
+				</p>
+				<p>All fallback questions can be edited, since they come directly from your master question list.</p>
+				<p>Would you like to turn Controller Mode on or off?</p>
+			</div>
+		</MessageShell>
+	</div>
+);
+
+const FallbackSet = () => (
+	<div className="rounded-[14px] border border-gray-200 bg-[#ebe9fb] p-4 shadow-sm space-y-3">
+		<MessageShell>
+			<div className="space-y-3 text-sm text-gray-900 leading-6">
+				<p>
+					Controller Mode is now on. When I cannot answer confidently using your Knowledge Hub, I will stop
+					freeform responses and shift into a short, structured rescue flow. This fallback sequence pulls only
+					from your approved question set and allows you to maintain full control over how the agent handles
+					uncertainty.
+				</p>
+				<p>
+					To finalize this behavior, I will show you the four fallback questions I intend to use. Each one is
+					editable.
+				</p>
+				<p>Here is your default fallback set.</p>
+				{fallbackQuestions.map((item) => (
+					<div key={item.title} className="space-y-1">
+						<p className="font-semibold">{item.title}</p>
+						<div className="rounded-lg bg-white px-3 py-3 shadow-sm text-sm text-gray-900">{item.text}</div>
+					</div>
+				))}
+				<div className="rounded-md bg-white/70 text-center text-xs text-gray-600 px-3 py-2">
+					Save and continue
+				</div>
+			</div>
+		</MessageShell>
+	</div>
+);
+
+const ConfirmationList = () => (
+	<div className="rounded-[14px] border border-gray-200 bg-[#ebe9fb] p-4 shadow-sm space-y-3">
+		<MessageShell>
+			<div className="space-y-3 text-sm text-gray-900 leading-6">
+				<p>
+					I have saved your updates. Before we proceed, I want to confirm the elements completed in this step:
+				</p>
+				<ol className="list-decimal pl-5 space-y-2">
+					<li>
+						Knowledge Hub
+						<ul className="list-disc pl-5 space-y-1">
+							<li>
+								You provided your <strong>service overview PDF and your website</strong>, and both have
+								been added as primary reference sources for future responses.
+							</li>
+						</ul>
+					</li>
+					<li>
+						Controller Mode
+						<ul className="list-disc pl-5 space-y-1">
+							<li>
+								You selected <strong>Controller Mode ON.</strong> This ensures the agent will pause
+								freeform responses when uncertain and rely on structured guidance.
+							</li>
+						</ul>
+					</li>
+					<li>
+						Fallback Questions
+						<ul className="list-disc pl-5 space-y-1">
+							<li>
+								You reviewed and finalized the four deterministic fallback questions that will be used
+								when the agent requires clarification.
+							</li>
+						</ul>
+					</li>
+				</ol>
+				<p>Please confirm that everything listed above is correct.</p>
+			</div>
+		</MessageShell>
+	</div>
+);
+
+const FinalWrap = () => (
+	<div className="rounded-[14px] border border-gray-200 bg-[#ebe9fb] p-4 shadow-sm space-y-3">
+		<MessageShell>
+			<div className="space-y-3 text-sm text-gray-900 leading-6">
+				<p>
+					That completes your instruction setup. Your agent now has a clear understanding of your ideal
+					customer profile, qualification framework, question script, knowledge sources and fallback behavior.
+					These elements form the foundation for consistent, accurate and controlled lead qualification.
+				</p>
+				<p>
+					We will now move to the next part of your setup, where you will connect your CRM so qualified leads,
+					notes, scores and bookings can be stored and managed without anything slipping through the cracks.
+				</p>
+				<p>Please let me know when you are ready to continue.</p>
+			</div>
+		</MessageShell>
+	</div>
+);
 
 export const DeterministicStep5: React.FC<DeterministConversationModalProps> = ({
 	open,
@@ -33,297 +241,90 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 	onNextStep,
 	onSaveForLater,
 }) => {
-	const { id } = useParams<{ id: string }>();
-	const [finalizeFlow] = useFinalizeFlowMutation();
-
-	const [messages, setMessages] = React.useState<Message[]>(initialBot);
-	const [input, setInput] = React.useState("");
-	const [sending, setSending] = React.useState(false);
-	const [chatEnd, setChatEnd] = React.useState(false);
-
-	React.useEffect(() => {
-		if (!open) {
-			setMessages(initialBot);
-			setInput("");
-			setSending(false);
-			setChatEnd(false);
-		}
-	}, [open]);
-
-	// Convert UI messages -> API `converstation` array (same builder as Step-2/4)
-	const buildPayload = (all: Message[]) => {
-		const turns: ConversationFlowTurn[] = [];
-		let cur: ConversationFlowTurn | undefined;
-		all.forEach((m) => {
-			if (m.from === "assistant") {
-				if (cur && (cur.system_msg || cur.user_msg)) turns.push(cur);
-				cur = { system_msg: m.text };
-			} else {
-				if (!cur) cur = {};
-				if (cur.user_msg) {
-					turns.push(cur);
-					cur = { user_msg: m.text };
-				} else {
-					cur.user_msg = m.text;
-				}
-			}
-		});
-		if (cur && (cur.system_msg || cur.user_msg)) turns.push(cur);
-		return {
-			agent_id: id!,
-			flow_nodes_catalog: "inbound_lead_qualifier_ai_instruction",
-			converstation: turns, // NOTE: server expects this exact (misspelled) key
-		};
-	};
-
-	const handleSend = async (event?: React.FormEvent<HTMLFormElement> | React.MouseEvent<HTMLButtonElement>) => {
-		event?.preventDefault();
-
-		const text = input.trim();
-		if (!text || sending) return;
-		if (!id) {
-			toast.error("Agent id missing in URL");
-			return;
-		}
-
-		try {
-			setInput("");
-			setSending(true);
-			const userMsg: Message = { id: `${Date.now()}`, from: "user", text };
-			const next = [...messages, userMsg];
-			setMessages(next);
-
-			const payload = buildPayload(next);
-			const res = await finalizeFlow(payload).unwrap();
-
-			const replyText =
-				res?.data?.msg ??
-				res?.data?.message ??
-				res?.data?.response ??
-				res?.data?.reply ??
-				res?.message ??
-				"Okay, noted.";
-
-			const botMsg: Message = { id: `${Date.now()}-bot`, from: "assistant", text: String(replyText) };
-			setMessages((cur) => [...cur, botMsg]);
-
-			const shouldStop = !!(res?.data?.chat_end || res?.data?.continue_chat || res?.data?.endOfStep);
-			if (shouldStop) setChatEnd(true);
-		} catch (e: any) {
-			console.error(e);
-			toast.error(e?.data?.message || "Failed to send. Please try again.");
-		} finally {
-			setSending(false);
-		}
-	};
-
-	const handleKeyDown: React.KeyboardEventHandler<HTMLInputElement> = (e) => {
-		if (e.key === "Enter" && !e.shiftKey) {
-			e.preventDefault();
-			handleSend();
-		}
-	};
-
-	const handleNext = () => {
-		onNextStep?.();
-	};
-
-	const handleSaveLater = () => {
-		onSaveForLater?.();
-	};
-
 	return (
 		<Dialog
 			open={open}
 			onClose={(_, reason) => {
-				if (reason === "backdropClick" || reason === "escapeKeyDown") {
-					return;
-				}
+				if (reason === "backdropClick" || reason === "escapeKeyDown") return;
 				onClose();
 			}}
 			disableEscapeKeyDown
 			PaperProps={{
 				sx: {
 					width: "100%",
-					maxWidth: "1000px",
-					borderRadius: "10px",
+					maxWidth: "1060px",
+					borderRadius: "14px",
 				},
 			}}
 		>
-			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
-				Set the lead for Determinist Conversations
-				{/* <span className="step-text">Steps 2/6</span> */}
+			<DialogTitle className="!text-left flex items-center justify-between">
+				<div className="flex flex-col gap-1">
+					<p className="text-lg font-semibold text-gray-900">Instruct Agent</p>
+					<p className="text-sm text-gray-600">Follow the steps below to configure your agent</p>
+				</div>
+				<IconButton onClick={onClose} size="small" aria-label="Close">
+					<CloseIcon fontSize="small" />
+				</IconButton>
 			</DialogTitle>
-			{/* HEADER */}
-			{/* <DialogTitle
-				sx={{
-					px: 3,
-					pt: 3,
-					pb: 2,
-					borderBottom: `1px solid ${theme.palette.divider}`,
-				}}
-			>
-				<Box
-					sx={{
-						display: "flex",
-						alignItems: "flex-start",
-						justifyContent: "space-between",
-					}}
-				>
-					<Box>
-						<Typography variant="h6" sx={{ fontWeight: 600 }}>
-							Set the lead for Determinist Conversations 
-						</Typography> 
-						<Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-							Follow the steps below to configure your agent
-						</Typography>
-					</Box>
-
-					<Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-						Steps 2/6
-					</Typography>
-				</Box> */}
-
-			{/* STEPS ROW */}
-			{/* <Stack direction="row" spacing={1.5} sx={{ mt: 2.5, overflowX: "auto", pb: 0.5 }}>
-					{steps.map((step) => {
-						const isCurrent = step.state === "current";
-						const isDone = step.state === "done";
-
-						return (
-							<Box
-								key={step.number}
-								sx={{
-									display: "flex",
-									alignItems: "center",
-									px: 1.75,
-									py: 0.75,
-									borderRadius: 999,
-									bgcolor: isCurrent ? "#ede7ff" : isDone ? "#f5f7fb" : "transparent",
-									border: isCurrent ? "1px solid #a180ff" : "1px solid transparent",
-									boxShadow: isCurrent ? 1 : "none",
-									whiteSpace: "nowrap",
-								}}
-							>
-								<CheckCircleOutlineIcon
-									sx={{
-										fontSize: 18,
-										mr: 1,
-										color: isCurrent ? "#6b4bff" : "#22a06b",
-									}}
-								/>
-								<Typography variant="body2" sx={{ fontWeight: isCurrent ? 600 : 500 }}>
-									{step.number}. {step.label}
-								</Typography>
-							</Box>
-						);
-					})}
-				</Stack>
-			</DialogTitle> */}
-
-			{/* BODY */}
-			<DialogContent>
-				<span>Follow the steps below to configure your agent</span>
-				<div className="agentCreate-steps mt-4 !mb-0">
-					{["1. Instruct", "2. Qualifiers", "3. Identity", "4. Output", "5. Finalize"].map((step, index) => (
-						<div key={index} className="step-btnset">
+			<DialogContent className="space-y-5">
+				<div className="agentCreate-steps mt-1 !mb-0">
+					{steps.map((step, index) => (
+						<div key={step} className="step-btnset">
 							<span className={`step-btn ${index === 4 ? "active" : ""}`}>
 								{index < 4 && (
 									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
 								)}
 								{step}
 							</span>
-							{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
+							{index < steps.length - 1 && (
+								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
+							)}
 						</div>
 					))}
 				</div>
 
 				<div className="n-border-box">
-					<div className="ai-chat-container">
-						{/* Conversation list */}
-						{messages.map((m) => (
-							<div
-								key={m.id}
-								className={`chat-list ${m.from === "user" ? "justify-end" : "justify-start pl-14"}`}
-							>
-								{m.from === "assistant" && (
-									<Avatar
-										src="/images/bellagent-logo-icon2.svg"
-										sx={{ width: 40, height: 40 }}
-										className={`chat-avatar ${m.from === "assistant" ? "left-0" : ""}`}
-									>
-										{m.from === "assistant" ? "B" : "Y"}
-									</Avatar>
-								)}
-								<div className="message-area">
-									<div className="message-top">
-										<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
-											{m.from === "assistant" ? "Bellagent" : "You"}
-										</span>
-									</div>
-									<div className={`message-box ${m.from === "assistant" ? "ai" : ""}`}>
-										<ReactMarkdown remarkPlugins={[remarkGfm]}>{m.text}</ReactMarkdown>
-									</div>
-								</div>
+					<div className="space-y-4">
+						<KnowledgeIntro />
+						<UserInline text="Yes, I will upload a PDF." />
+						<UploadCard />
+						<MessageShell>
+							<div className="space-y-3 text-sm text-gray-900 leading-6">
+								<p>
+									Understood. I will include the content from
+									https://www.horizoncommercialpartners.com in your Knowledge Hub and use it as a
+									reference point for future responses.
+								</p>
+								<p>Would you like to add anything else before we continue?</p>
 							</div>
-						))}
+						</MessageShell>
+						<UserInline text="No, that is all." />
+						<ControllerExplain />
+						<UserInline text="Let’s turn it on." />
+						<FallbackSet />
+						<UserInline text="Save and continue" />
+						<ConfirmationList />
+						<UserInline text="Yes, everything looks correct." />
+						<FinalWrap />
 					</div>
 
-					{sending && (
-						<div className="flex justify-center py-3">
-							<div className="w-6 h-6 border-[3.5px] border-[var(--brand-600)] border-t-transparent rounded-full animate-spin"></div>
-						</div>
-					)}
-
-					{chatEnd && (
-						<>
-							<div className="flex flex-col gap-6 w-full">
-								<span className="step-success">Setup complete!</span>
-								<button className="site-btn border-btn gray v2" onClick={handleNext}>
-									Save and complete step
-								</button>
-							</div>
-						</>
-					)}
-
-					{/* INPUT */}
-					{!chatEnd && (
-						<form className="w-full relative mt-8" onSubmit={handleSend}>
-							<TextField
-								placeholder="Type your finalization instruction..."
-								value={input}
-								onChange={(e) => setInput(e.target.value.replace(/^\s+/, ""))}
-								onKeyDown={handleKeyDown}
-								disabled={sending}
-								fullWidth
-								multiline
-								minRows={3}
-								size="small"
-								variant="outlined"
-								className="[&>.MuiInputBase-root]:!pb-13.5"
-							/>
-							<button
-								onClick={handleSend}
-								disabled={sending || input.trim() === ""}
-								className={`site-btn absolute bottom-2 right-2 ${
-									input.trim() === "" ? "opacity-50 cursor-not-allowed" : ""
-								}`}
-								type="submit"
-							>
-								Send
+					<div className="text-center text-sm text-gray-800 mt-6">
+						You’ve completed the Instruct AI setup. Next, you can configure how lead details will be stored
+						and synced in the Connect Database node.
+					</div>
+					<div className="mt-3 flex flex-col items-stretch gap-3">
+						<button type="button" className="site-btn w-full" onClick={onNextStep}>
+							Complete Instruct Agent Setup
+						</button>
+						<div className="flex flex-wrap justify-between gap-3">
+							<button type="button" className="site-btn border-btn gray" onClick={onClose}>
+								Previous step
 							</button>
-						</form>
-					)}
-				</div>
-
-				{/* Footer actions */}
-				<div className="flex flex-wrap justify-end gap-4 mt-4">
-					<button type="button" className="site-btn border-btn gray v2" onClick={handleSaveLater}>
-						Save for later
-					</button>
-					<button disabled={!chatEnd} type="button" className="site-btn" onClick={handleNext}>
-						Next step
-					</button>
+							<button type="button" className="site-btn border-btn gray v2" onClick={onSaveForLater}>
+								Save for later
+							</button>
+						</div>
+					</div>
 				</div>
 			</DialogContent>
 		</Dialog>
