@@ -687,7 +687,7 @@ export default function DeterministicStep3({
 							disabled={isProcessingChoice}
 							onClick={() => void handleSeeAnotherComparison()}
 						>
-							See another comparison
+							Regenerate
 						</button>
 						{canProceed && (
 							<button
