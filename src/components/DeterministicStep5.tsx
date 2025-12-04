@@ -782,7 +782,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 						</div>
 					)}
 
-					{fallbackQuestions.length > 0 && (
+					{fallbackQuestions.length > 0 && !fallbackLocked && (
 						<div className="rounded-[14px] border border-gray-200 bg-[#ebe9fb] p-4 shadow-sm space-y-3 mt-4">
 							<MessageShell>
 								<div className="space-y-3 text-sm text-gray-900 leading-6 w-full">

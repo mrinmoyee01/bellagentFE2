@@ -571,9 +571,11 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 					</div>
 				))}
 			</div>
-			<button type="submit" className="site-btn w-full" disabled={isSubmitting}>
-				{isSubmitting ? "Saving..." : "Save questions"}
-			</button>
+			{!canProceed && (
+				<button type="submit" className="site-btn w-full" disabled={isSubmitting}>
+					{isSubmitting ? "Saving..." : "Save questions"}
+				</button>
+			)}
 		</form>
 	);
 
