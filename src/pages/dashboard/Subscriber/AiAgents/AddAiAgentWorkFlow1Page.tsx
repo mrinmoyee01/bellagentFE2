@@ -822,17 +822,18 @@ const AddAiAgentWorkFlow1Page = () => {
 				industry={qualificationContext.industry}
 				subIndustry={qualificationContext.subIndustry}
 				onNextStep={async () => {
+					const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
 					setDialogStates((d) => ({ ...d, deterministicStep5: false }));
 					const refetched = await getAllNodes().unwrap();
 					showSuccessMessage();
 					const node1 = refetched?.find((n) => n.nodeOrder == 1);
-					if (node1?.config?.final_data?.endOfStep) {
+					if (node1?.config?.knowledge_flow?.continue_chat) {
 						const nodePayload = {
 							templateId,
 							agentId: id!,
 							nodeOrder: 1,
 							isActive: true,
-							nodeCatalogKey: "inbound_lead_qualifier_ai_instruction",
+							nodeCatalogKey: FLOW_CATALOG_KEY,
 							config: {
 								...node1?.config,
 								nodeData: {
@@ -841,9 +842,7 @@ const AddAiAgentWorkFlow1Page = () => {
 								},
 							},
 						};
-						const existing = refetched?.find(
-							(n) => n.nodeCatalog.key === "inbound_lead_qualifier_ai_instruction"
-						);
+						const existing = refetched?.find((n) => n.nodeCatalog.key === FLOW_CATALOG_KEY);
 						if (existing) {
 							await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
 						} else {
