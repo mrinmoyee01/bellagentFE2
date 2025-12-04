@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Dialog, DialogTitle, DialogContent } from "@mui/material";
 
 export type ProspectOption = "UPLOAD" | "PASTE" | "MANUAL";
 
@@ -22,36 +23,45 @@ const LoadsProspectsSelectionModal = ({ open, onClose, onSelect }: LoadsProspect
 	if (!open) return null;
 
 	return (
-		<div className="fixed inset-0 bg-black/40 flex justify-center items-center z-50">
-			<div className="bg-white rounded-xl w-[520px] p-6 shadow-lg">
-				<h2 className="text-2xl font-semibold">Connect</h2>
+		<>
+			<Dialog
+				open={open}
+				onClose={onClose}
+				PaperProps={{
+					sx: {
+						width: "100%",
+						maxWidth: "1000px",
+						borderRadius: "10px",
+					},
+				}}
+			>
+				<DialogTitle>Connect</DialogTitle>
+				<DialogContent>
+					<span className="block mb-3">
+						Link your existing customer or lead database for direct syncing or skip to use Bellagent’s
+						built-in storage.
+					</span>
+					<div className="mb-4 min-h-50">
+						<div className="select-option-img">
+							<SelectMenu selected={selected} setSelected={setSelected} options={OPTIONS} />
+						</div>
+					</div>
+					<div className="flex gap-4 items-center justify-end">
+						<button className="site-btn border-btn v2 md" onClick={onClose}>
+							Cancel
+						</button>
 
-				<p className="text-gray-600 mt-1">
-					Link your existing customer or lead database for direct syncing or skip to use Bellagent’s built-in
-					storage.
-				</p>
-
-				{/* Dropdown */}
-				<div className="mt-4 border rounded-lg px-4 py-2 bg-gray-50">
-					<SelectMenu selected={selected} setSelected={setSelected} options={OPTIONS} />
-				</div>
-
-				{/* Buttons */}
-				<div className="flex justify-end gap-3 mt-6">
-					<button className="px-4 py-2 bg-gray-200 rounded-lg" onClick={onClose}>
-						Cancel
-					</button>
-
-					<button
-						className="px-5 py-2 bg-purple-600 text-white rounded-lg disabled:opacity-50"
-						disabled={!selected}
-						onClick={() => onSelect(selected as ProspectOption)}
-					>
-						Next
-					</button>
-				</div>
-			</div>
-		</div>
+						<button
+							className="site-btn md"
+							disabled={!selected}
+							onClick={() => onSelect(selected as ProspectOption)}
+						>
+							Next
+						</button>
+					</div>
+				</DialogContent>
+			</Dialog>
+		</>
 	);
 };
 
