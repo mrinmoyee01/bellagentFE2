@@ -1,6 +1,6 @@
 // src/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow3Page.tsx
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { applyNodeChanges, ReactFlowProvider } from "@xyflow/react";
 import type { Node } from "@xyflow/react";
 
@@ -15,7 +15,6 @@ import UploadGoogleSheet from "./components/UploadGoogleSheet";
 import LoadsProspectsSelectionModal from "./components/LoadsProspectsSelectionModal";
 import ColumnMappingModal from "@/components/ColumnMappingModal";
 
-import { pagePaths } from "@/configs/pagePaths";
 import { DagEngineCore } from "@/pages/dashboard/Subscriber/AiAgents/components/DagEngineCore.tsx";
 import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
@@ -49,7 +48,7 @@ export type ModalTypes = (typeof ALL_MODAL_TYPES)[keyof typeof ALL_MODAL_TYPES];
 const AddAiAgentWorkFlow3Page = () => {
 	const { id } = useParams<{ id: string }>();
 	const location = useLocation();
-	const navigate = useNavigate();
+
 	const templateId = new URLSearchParams(location.search).get("templateId")!;
 	const { data: aiAgentDetail } = useGetAiAgentQuery(id!, { skip: !id });
 	const { data: templateData } = useGetTemplateQuery(templateId, { skip: !templateId });
@@ -144,35 +143,16 @@ const AddAiAgentWorkFlow3Page = () => {
 		{
 			id: "2",
 			type: "textNode",
-			position: { x: 0, y: 200 },
-			data: {
-				label: "Column Mapping",
-				subtitle: "Lorem Ipsum has ",
-				text: "",
-				onThreeDots: () => {
-					const { UPLOAD_GOOGLE_SHEET, PASTE_LINK, MANNUAL_ENTRY } = modalStatusRef.current;
-					if (UPLOAD_GOOGLE_SHEET || PASTE_LINK || MANNUAL_ENTRY) {
-						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
-					} else {
-						toast.warning("Please complete Loads Prospects Node.");
-					}
-				},
-				status: NODE_STATUS.PENDING,
-			},
-		},
-		{
-			id: "3",
-			type: "textNode",
 			position: { x: 280, y: 200 },
 			data: {
-				label: "Chat With AI",
+				label: "Build Your Criteria",
 				subtitle: "Lorem Ipsum ",
 				text: "",
 				onThreeDots: () => {
 					// kept original guard check but those modals were removed, so user must complete
 					// column mapping or upload step manually via UI to proceed
-					const { COLUMN_MAPPING, UPLOAD_GOOGLE_SHEET } = modalStatusRef.current;
-					if (COLUMN_MAPPING || UPLOAD_GOOGLE_SHEET) {
+					const { COLUMN_MAPPING } = modalStatusRef.current;
+					if (COLUMN_MAPPING) {
 						toast.info("Proceeding to next step (no AI flow enabled).");
 					} else {
 						toast.warning("Please complete Column Mapping or Upload first.");
@@ -182,7 +162,7 @@ const AddAiAgentWorkFlow3Page = () => {
 			},
 		},
 		{
-			id: "4",
+			id: "3",
 			type: "textNode",
 			position: { x: 560, y: 200 },
 			data: {
@@ -190,8 +170,8 @@ const AddAiAgentWorkFlow3Page = () => {
 				subtitle: "Lorem Ipsum has been",
 				text: "",
 				onThreeDots: () => {
-					const { COLUMN_MAPPING, UPLOAD_GOOGLE_SHEET } = modalStatusRef.current;
-					if (COLUMN_MAPPING || UPLOAD_GOOGLE_SHEET) {
+					const { COLUMN_MAPPING } = modalStatusRef.current;
+					if (COLUMN_MAPPING) {
 						toast.info("Open results (no AI flow enabled).");
 					} else {
 						toast.warning("Please complete previous steps before proceeding.");
@@ -201,7 +181,7 @@ const AddAiAgentWorkFlow3Page = () => {
 			},
 		},
 		{
-			id: "5",
+			id: "4",
 			type: "textNode",
 			position: { x: 840, y: 200 },
 			data: {
@@ -218,25 +198,6 @@ const AddAiAgentWorkFlow3Page = () => {
 				},
 				status: NODE_STATUS.PENDING,
 			},
-		},
-		{
-			id: "6",
-			type: "textNode",
-			position: { x: 1120, y: 200 },
-			data: {
-				label: "Deploy",
-				text: "",
-				onThreeDots: async () => {
-					const { COLUMN_MAPPING, UPLOAD_GOOGLE_SHEET } = modalStatusRef.current;
-					if (COLUMN_MAPPING || UPLOAD_GOOGLE_SHEET) {
-						const target = pagePaths.aiAgent.deploy("add", 3, id!);
-						navigate(`${target}`, { state: { flowRunId: flowRunIdRef.current } });
-					} else {
-						toast.warning("Please complete the previous step before proceeding.");
-					}
-				},
-			},
-			className: "qualified-lead-conversion-2",
 		},
 	]);
 
@@ -641,7 +602,7 @@ const AddAiAgentWorkFlow3Page = () => {
 								manual_entry: previewLeadDataList,
 								nodeData: {
 									completedModal: [ALL_MODAL_TYPES.MANNUAL_ENTRY],
-									previewLeadData: previewLeadDataList,
+									// previewLeadData: previewLeadDataList,
 									completedNodeId: 1,
 									sourceModal: ALL_MODAL_TYPES.MANNUAL_ENTRY,
 								},
@@ -711,33 +672,19 @@ const AddAiAgentWorkFlow3Page = () => {
 				<ColumnMappingModal
 					open={true}
 					tableData={columnMappingData}
-					onClose={() => setModal((prev) => ({ ...prev, type: undefined }))}
-					onSubmit={async (msg) => {
+					onClose={() => {
+						setModal({}); // close modal
+
+						// mark as completed
 						setCompletedModals((prev) => ({ ...prev, COLUMN_MAPPING: true }));
 
-						const nodePayload = {
-							templateId,
-							agentId: id!,
-							nodeOrder: 2,
-							isActive: true,
-							nodeCatalogKey: "template_3_column_mapping",
-							config: {
-								userMessage: msg,
-								nodeData: {
-									completedModal: ["COLUMN_MAPPING"],
-									completedNodeId: 2,
-								},
-							},
-						};
+						// auto-open next node modal
+						const nextNode = nodes.find((n) => n.id === "2");
+						const handler = (nextNode?.data as any)?.onThreeDots;
 
-						const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_column_mapping");
-						if (existing) {
-							await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-						} else {
-							await createAgentNode(nodePayload).unwrap();
+						if (typeof handler === "function") {
+							handler();
 						}
-						await getAllNodes().unwrap();
-						setModal({});
 					}}
 				/>
 			)}

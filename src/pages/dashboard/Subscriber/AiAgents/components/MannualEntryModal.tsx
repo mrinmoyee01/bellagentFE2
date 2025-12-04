@@ -2,8 +2,9 @@ import { Dialog, DialogTitle, DialogContent, IconButton } from "@mui/material";
 import { Plus, Trash2, Pencil, Check, X } from "lucide-react";
 import { useState, type FC } from "react";
 
-// ✔ NORMAL URL VALIDATOR
+// URL Validation
 const isValidUrl = (url: string) => {
+	if (!url.trim()) return false;
 	try {
 		new URL(url.trim());
 		return true;
@@ -13,20 +14,10 @@ const isValidUrl = (url: string) => {
 };
 
 interface ManualRow {
-	company_name: string;
-	link: string;
-
+	[key: string]: any;
 	_editing?: boolean;
-
-	// backup for cancel
-	_backupCompany?: string;
-	_backupLink?: string;
-
-	// validation error fields
-	_errorName?: string;
-	_errorLink?: string;
-
-	[key: string]: string | boolean | undefined;
+	_backup?: Record<string, string>;
+	_errors?: Record<string, string>;
 }
 
 interface ModalProps {
@@ -36,203 +27,248 @@ interface ModalProps {
 }
 
 export const MannualEntryModal: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
-	const emptyRow: ManualRow = {
-		company_name: "",
-		link: "",
-		_editing: true,
-		_errorName: "", // no error by default
-		_errorLink: "",
+	// ⬇️ Dynamic Header State
+	const [headers, setHeaders] = useState<string[]>(["company_name", "link"]);
+
+	// ⬇️ Empty Row তৈরি
+	const createEmptyRow = () => {
+		const obj: ManualRow = { _editing: true, _backup: {}, _errors: {} };
+		headers.forEach((h) => (obj[h] = ""));
+		return obj;
 	};
 
-	const [rows, setRows] = useState<ManualRow[]>([emptyRow]);
+	const [rows, setRows] = useState<ManualRow[]>([createEmptyRow()]);
 
-	// ➕ ADD ROW
+	// ---------------------------
+	// HEADER CONTROL SECTION
+	// ---------------------------
+
+	// Header Add
+	const addHeader = () => {
+		const newKey = `column_${headers.length + 1}`;
+		const updatedHeaders = [...headers, newKey];
+
+		// প্রত্যেক row তে নতুন column add করতে হবে
+		const updatedRows = rows.map((r) => ({
+			...r,
+			[newKey]: "",
+		}));
+
+		setHeaders(updatedHeaders);
+		setRows(updatedRows);
+	};
+
+	// Header Rename
+	const renameHeader = (index: number, newName: string) => {
+		const oldName = headers[index];
+		const updatedHeaders = [...headers];
+		updatedHeaders[index] = newName;
+
+		const updatedRows = rows.map((row) => {
+			const newRow = { ...row };
+			newRow[newName] = newRow[oldName];
+			delete newRow[oldName];
+			return newRow;
+		});
+
+		setHeaders(updatedHeaders);
+		setRows(updatedRows);
+	};
+
+	// Header Delete
+	const deleteHeader = (index: number) => {
+		if (headers.length <= 1) return;
+
+		const key = headers[index];
+		const updatedHeaders = headers.filter((_, i) => i !== index);
+
+		const updatedRows = rows.map((row) => {
+			const newRow = { ...row };
+			delete newRow[key];
+			return newRow;
+		});
+
+		setHeaders(updatedHeaders);
+		setRows(updatedRows);
+	};
+
+	// ---------------------------
+	// ROW ACTIONS
+	// ---------------------------
+
 	const addNewRow = () => {
-		setRows([...rows, { ...emptyRow }]);
+		setRows([...rows, createEmptyRow()]);
 	};
 
-	// 🗑 Delete row
 	const deleteRow = (index: number) => {
 		const updated = rows.filter((_, i) => i !== index);
-		setRows(updated.length ? updated : [emptyRow]);
+		setRows(updated.length ? updated : [createEmptyRow()]);
 	};
 
-	// ✏ Start Edit Mode
-	const toggleEdit = (index: number, makeEdit: boolean) => {
+	const toggleEdit = (index: number, edit: boolean) => {
 		const updated = [...rows];
-
-		if (makeEdit) {
-			updated[index]._backupCompany = updated[index].company_name;
-			updated[index]._backupLink = updated[index].link;
+		if (edit) {
+			updated[index]._backup = {};
+			headers.forEach((h) => {
+				updated[index]._backup![h] = updated[index][h];
+			});
 		}
-
-		updated[index]._editing = makeEdit;
+		updated[index]._editing = edit;
 		setRows(updated);
 	};
 
-	// ❌ Cancel Edit → restore backup values
 	const cancelEdit = (index: number) => {
 		const updated = [...rows];
-		updated[index].company_name = updated[index]._backupCompany || "";
-		updated[index].link = updated[index]._backupLink || "";
+		headers.forEach((h) => {
+			updated[index][h] = updated[index]._backup?.[h] || "";
+		});
+		updated[index]._errors = {};
 		updated[index]._editing = false;
-
-		updated[index]._errorName = "";
-		updated[index]._errorLink = "";
-
 		setRows(updated);
 	};
 
-	// 🔄 Update Input Field
-	const updateField = (index: number, field: keyof ManualRow, value: string) => {
+	const updateField = (rowIndex: number, field: string, value: string) => {
 		const updated = [...rows];
-		updated[index][field] = value;
+		updated[rowIndex][field] = value;
 		setRows(updated);
 	};
 
-	// ✔ SAVE button inside row (✓ icon)
 	const handleSaveEdit = (index: number) => {
 		const updated = [...rows];
 		const row = updated[index];
+		row._errors = {};
 
-		// Run validation
-		row._errorName = row.company_name.trim() ? "" : "Name is required";
-		row._errorLink = isValidUrl(row.link) ? "" : "Enter a valid URL";
+		// প্রতিটি header ভিত্তিক validation
+		headers.forEach((col) => {
+			const value = row[col]?.trim();
 
-		// ❌ Fail → stay in edit mode
-		if (row._errorName || row._errorLink) {
-			row._editing = true;
+			if (!value) {
+				row._errors![col] = "This field is required";
+			} else if (col.toLowerCase().includes("url") || col === "link") {
+				if (!isValidUrl(value)) {
+					row._errors![col] = "Enter a valid URL";
+				}
+			}
+		});
+
+		if (Object.keys(row._errors).length > 0) {
 			setRows(updated);
 			return;
 		}
 
-		// ✔ Success → exit edit mode + store backup
 		row._editing = false;
-		row._backupCompany = row.company_name;
-		row._backupLink = row.link;
-
 		setRows(updated);
 	};
 
-	// CHECK if global Save button should be disabled
-	const isSaveDisabled = rows.some(
-		(row) =>
-			row._editing || // can't save if any row still being edited
-			!row.company_name.trim() ||
-			!row.link.trim() ||
-			row._errorName ||
-			row._errorLink
-	);
+	// Global Save Disable Logic
+	const isSaveDisabled = rows.some((r) => r._editing || Object.keys(r._errors || {}).length > 0);
 
-	// SAVE ALL
+	// Final Save
 	const saveAll = () => {
-		const finalRows = rows.map((row) => {
-			const cleanRow = { ...row };
-			delete cleanRow._editing;
-			delete cleanRow._backupCompany;
-			delete cleanRow._backupLink;
-			delete cleanRow._errorName;
-			delete cleanRow._errorLink;
-			return cleanRow;
+		const cleaned = rows.map((row) => {
+			const obj: any = {};
+			headers.forEach((h) => (obj[h] = row[h]));
+			return obj;
 		});
 
-		onSubmit(finalRows);
+		onSubmit(cleaned);
 		onClose();
 	};
 
 	return (
-		<Dialog
-			open={open}
-			onClose={onClose}
-			PaperProps={{ sx: { width: "100%", maxWidth: "900px", borderRadius: "10px" } }}
-		>
+		<Dialog open={open} onClose={onClose} PaperProps={{ sx: { maxWidth: "950px" } }}>
 			<DialogTitle className="flex justify-between items-center">
 				Manual Entry
 				<button
 					onClick={addNewRow}
 					className="px-4 py-2 bg-brand-600 text-white rounded-md flex items-center gap-2"
 				>
-					<Plus size={18} /> Add New Row
+					<Plus size={18} /> Add Row
 				</button>
 			</DialogTitle>
 
 			<DialogContent>
-				<div className="overflow-x-auto bg-white rounded-lg border p-4">
-					<table className="min-w-full border-collapse text-sm">
+				{/* HEADER BUILDER UI */}
+				<div className="mb-5 p-4 border rounded bg-gray-50">
+					<h3 className="font-semibold mb-3">Table Headers</h3>
+
+					{headers.map((h, i) => (
+						<div key={i} className="flex items-center gap-3 mb-2">
+							<input
+								type="text"
+								value={h}
+								onChange={(e) => renameHeader(i, e.target.value)}
+								className="border px-2 py-1 rounded w-60"
+							/>
+
+							{headers.length > 1 && (
+								<button onClick={() => deleteHeader(i)} className="text-red-500">
+									Delete
+								</button>
+							)}
+						</div>
+					))}
+
+					<button onClick={addHeader} className="mt-2 px-3 py-1 bg-brand-600 text-white rounded">
+						+ Add Header
+					</button>
+				</div>
+
+				{/* TABLE */}
+				<div className="overflow-x-auto border rounded">
+					<table className="min-w-full text-sm">
 						<thead>
 							<tr className="bg-gray-100">
-								<th className="py-2 px-3 border-b text-left font-semibold">Name</th>
-								<th className="py-2 px-3 border-b text-left font-semibold">URL</th>
-								<th className="py-2 px-3 border-b text-center font-semibold">Action</th>
+								{headers.map((h, i) => (
+									<th key={i} className="px-3 py-2 border text-left font-semibold">
+										{h}
+									</th>
+								))}
+								<th className="px-3 py-2 border text-center font-semibold">Action</th>
 							</tr>
 						</thead>
 
 						<tbody>
-							{rows.map((row, index) => (
-								<tr key={index} className="border-b">
-									{/* NAME CELL */}
-									<td className="px-2 py-2">
-										{row._editing ? (
-											<>
-												<input
-													type="text"
-													value={row.company_name}
-													onChange={(e) => updateField(index, "company_name", e.target.value)}
-													className="w-full px-2 py-1 border rounded"
-													placeholder="Enter name"
-												/>
-												{row._errorName && (
-													<p className="text-red-500 text-xs mt-1">{row._errorName}</p>
-												)}
-											</>
-										) : (
-											row.company_name || "-"
-										)}
-									</td>
+							{rows.map((row, rowIndex) => (
+								<tr key={rowIndex} className="border-b">
+									{headers.map((col, colIndex) => (
+										<td key={colIndex} className="px-3 py-2">
+											{row._editing ? (
+												<>
+													<input
+														value={row[col]}
+														onChange={(e) => updateField(rowIndex, col, e.target.value)}
+														className="border px-2 py-1 rounded w-full"
+													/>
+													{row._errors?.[col] && (
+														<p className="text-xs text-red-500 mt-1">{row._errors[col]}</p>
+													)}
+												</>
+											) : (
+												row[col] || "-"
+											)}
+										</td>
+									))}
 
-									{/* URL CELL */}
-									<td className="px-2 py-2">
+									<td className="text-center py-2 flex justify-center gap-2">
 										{row._editing ? (
 											<>
-												<input
-													type="text"
-													value={row.link}
-													onChange={(e) => updateField(index, "link", e.target.value)}
-													className="w-full px-2 py-1 border rounded"
-													placeholder="Enter a valid URL"
-												/>
-												{row._errorLink && (
-													<p className="text-red-500 text-xs mt-1">{row._errorLink}</p>
-												)}
-											</>
-										) : (
-											row.link || "-"
-										)}
-									</td>
-
-									{/* ACTIONS */}
-									<td className="text-center flex justify-center gap-2 py-2">
-										{row._editing ? (
-											<>
-												{/* SAVE ✓ */}
-												<IconButton onClick={() => handleSaveEdit(index)}>
-													<Check size={18} className="text-green-600" />
+												<IconButton onClick={() => handleSaveEdit(rowIndex)}>
+													<Check className="text-green-600" />
 												</IconButton>
 
-												{/* CANCEL X */}
-												<IconButton onClick={() => cancelEdit(index)}>
-													<X size={18} className="text-gray-600" />
+												<IconButton onClick={() => cancelEdit(rowIndex)}>
+													<X className="text-gray-600" />
 												</IconButton>
 											</>
 										) : (
-											<IconButton onClick={() => toggleEdit(index, true)}>
-												<Pencil size={18} />
+											<IconButton onClick={() => toggleEdit(rowIndex, true)}>
+												<Pencil />
 											</IconButton>
 										)}
 
-										{/* DELETE */}
-										<IconButton onClick={() => deleteRow(index)}>
-											<Trash2 size={18} className="text-red-500" />
+										<IconButton onClick={() => deleteRow(rowIndex)}>
+											<Trash2 className="text-red-500" />
 										</IconButton>
 									</td>
 								</tr>
@@ -242,12 +278,12 @@ export const MannualEntryModal: FC<ModalProps> = ({ open, onClose, onSubmit }) =
 				</div>
 
 				{/* SAVE BUTTON */}
-				<div className="flex justify-end mt-6">
+				<div className="flex justify-end mt-5">
 					<button
 						onClick={saveAll}
 						disabled={isSaveDisabled}
-						className={`px-6 py-2 rounded-lg text-white 
-                            ${isSaveDisabled ? "bg-gray-300 cursor-not-allowed" : "bg-brand-600 hover:bg-brand-500"}`}
+						className={`px-6 py-2 rounded text-white 
+                        ${isSaveDisabled ? "bg-gray-300" : "bg-brand-600"}`}
 					>
 						Save
 					</button>
