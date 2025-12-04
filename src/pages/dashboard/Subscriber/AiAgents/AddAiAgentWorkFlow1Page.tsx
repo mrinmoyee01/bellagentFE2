@@ -819,6 +819,8 @@ const AddAiAgentWorkFlow1Page = () => {
 				// open={true}
 				open={dialogStates?.deterministicStep5}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep5: false }))}
+				industry={qualificationContext.industry}
+				subIndustry={qualificationContext.subIndustry}
 				onNextStep={async () => {
 					setDialogStates((d) => ({ ...d, deterministicStep5: false }));
 					const refetched = await getAllNodes().unwrap();

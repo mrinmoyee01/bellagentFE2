@@ -1,237 +1,86 @@
 import CloseIcon from "@mui/icons-material/Close";
-import { Dialog, DialogContent, DialogTitle, IconButton } from "@mui/material";
+import { Avatar, CircularProgress, Dialog, DialogContent, DialogTitle, IconButton, TextField } from "@mui/material";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useParams } from "react-router-dom";
+import { toast } from "react-toastify";
+
+import {
+	useCheckDocumentStatusQuery,
+	useKnowledgeFlowMutation,
+	useProcessAgentDocumentsMutation,
+	type KnowledgeFlowMessage,
+} from "@/store/api/aiApisViaBackend";
+import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 
 type DeterministConversationModalProps = {
 	open: boolean;
 	onClose: () => void;
 	onNextStep?: () => void;
 	onSaveForLater?: () => void;
+	industry?: string;
+	subIndustry?: string;
 };
 
-const steps = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
+type FallbackQuestion = { id: number; label: string; question: string };
 
-const fallbackQuestions = [
-	{
-		title: "1. Problem or Need Clarification",
-		text: "“What specific challenge in your commercial real estate operations are you trying to address?”",
-	},
-	{
-		title: "2. Role and Authority Check",
-		text: "“Who is typically responsible for deciding on solutions related to operational or brokerage improvements?”",
-	},
-	{
-		title: "3. Budget or Timing Insight",
-		text: "“Is there a particular budget range or timeline you are working with as you consider this?”",
-	},
-	{
-		title: "4. Use Case or Goal Clarification",
-		text: "“What outcome would you ideally like to achieve if you moved forward with a new approach?”",
-	},
-];
+type KnowledgeTurn = KnowledgeFlowMessage & {
+	raw_system_msg?: string;
+	msg_2?: string | null;
+};
 
-const MessageShell = ({ children, user }: { children: React.ReactNode; user?: boolean }) => (
-	<div className="flex w-full">
-		{!user && (
-			<div className="h-8 w-8 mr-2 rounded-full bg-white shadow-inner flex items-center justify-center">
-				<img src="/images/bellagent-logo-icon2.svg" alt="Bellagent" className="h-5 w-5" />
+type UploadItem = {
+	id: string;
+	file: File;
+	name: string;
+	size: number;
+	uploadStatus: "pending" | "uploading" | "uploaded" | "error";
+	processingStatus: "idle" | "processing" | "processed" | "failed";
+	progress: number;
+	url?: string;
+	error?: string;
+	processingError?: string;
+};
+
+const STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
+const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
+const INITIAL_MESSAGES: KnowledgeTurn[] = [{ system_msg: "", user_msg: "" }];
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
+const MAX_FILES = 5;
+const ACCEPTED_EXTENSIONS = ["pdf", "doc", "docx"];
+
+const getErrorMessage = (err: any) => err?.data?.message || err?.message || "Something went wrong. Please try again.";
+const formatFileSize = (bytes: number) => {
+	if (!bytes) return "0 KB";
+	if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+	return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+};
+const combineMessages = (msg?: string | null, msg2?: string | null) =>
+	[msg?.trim(), msg2?.trim()].filter(Boolean).join("\n\n");
+
+const MessageShell = ({ children }: { children: React.ReactNode }) => (
+	<div className="chat-list justify-start pl-14">
+		<Avatar src="/images/bellagent-logo-icon2.svg" sx={{ width: 40, height: 40 }} className="chat-avatar left-0" />
+		<div className="message-area max-w-[760px] w-full">
+			<div className="message-top">
+				<span className="nm">Bellagent</span>
 			</div>
-		)}
-		<div className="flex-1">
-			{!user && <p className="mb-1 text-xs font-semibold text-gray-600">Bellagent</p>}
-			{children}
+			<div className="message-box ai">{children}</div>
 		</div>
 	</div>
 );
 
-const UserInline = ({ text }: { text: string }) => (
-	<div className="w-full space-y-1">
-		<p className="text-xs font-semibold text-gray-600">You</p>
-		<input
-			readOnly
-			value={text}
-			className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800"
-		/>
-	</div>
-);
-
-const KnowledgeIntro = () => (
-	<div className="rounded-[14px] border border-gray-200 bg-[#ebe9fb] p-4 shadow-sm space-y-3">
-		<MessageShell>
-			<div className="space-y-3 text-sm text-gray-900 leading-6">
-				<p>
-					Thank you for confirming your qualification questions. We will now build your{" "}
-					<strong>Knowledge Hub</strong> and define how your agent should behave when it does not have enough
-					information to respond confidently.
-				</p>
-				<p>
-					Your <strong>Knowledge Hub</strong> is where you can add the content your agent should rely on
-					during conversations. This can include written material such as FAQs, service descriptions, internal
-					scripts, or objection handling notes. You may also upload PDFs, slide decks or implementation
-					documents, as well as links to pages on your public website. I will use this information to provide
-					accurate, consistent and on-brand responses.
-				</p>
-				<p>Would you like to upload your first document?</p>
+const UserMessage = ({ text }: { text: string }) => (
+	<div className="chat-list justify-end">
+		<div className="message-area max-w-[620px] w-full ml-auto">
+			<div className="message-top">
+				<span className="nm">You</span>
 			</div>
-		</MessageShell>
-	</div>
-);
-
-const UploadCard = () => (
-	<div className="rounded-[14px] border border-gray-200 bg-[#ebe9fb] p-4 shadow-sm space-y-3">
-		<MessageShell>
-			<div className="space-y-3 text-sm text-gray-900 leading-6 w-full">
-				<p>Great. Please upload your first document.</p>
-				<div className="rounded-lg border border-gray-200 bg-white p-3 shadow-sm">
-					<div className="flex items-center gap-3 text-sm text-gray-900">
-						<img src="/images/icons/pdf-icon.svg" alt="pdf" className="h-6 w-6" />
-						<div className="flex-1">
-							<p>Commercial Real Estate Service Overview.pdf</p>
-							<p className="text-xs text-gray-600">200 KB of 200 KB</p>
-						</div>
-						<span className="text-xs font-semibold text-emerald-600">Complete</span>
-					</div>
-					<div className="mt-2 h-2 rounded-full bg-gray-200">
-						<div className="h-2 w-full rounded-full bg-indigo-600" />
-					</div>
-				</div>
-				<p>
-					Thank you. I have added this document to your Knowledge Hub. Would you like to include any
-					additional files or links before we proceed? You can add more documents or provide website URLs that
-					reflect your services.
-				</p>
+			<div className="message-box">
+				<ReactMarkdown remarkPlugins={[remarkGfm]}>{text}</ReactMarkdown>
 			</div>
-		</MessageShell>
-	</div>
-);
-
-const ControllerExplain = () => (
-	<div className="rounded-[14px] border border-gray-200 bg-[#ebe9fb] p-4 shadow-sm space-y-3">
-		<MessageShell>
-			<div className="space-y-3 text-sm text-gray-900 leading-6">
-				<p>
-					Great. Your Knowledge Hub now includes your uploaded document and your website. When answering
-					questions, I will rely on this content first, then reference your ideal customer profile and
-					qualification questions as needed. I will only improvise when I can do so while remaining aligned
-					with your rules and messaging.
-				</p>
-				<p>Next, let’s define how much control you want your agent to have when responding.</p>
-				<p>
-					You can decide whether the agent responds freely or operates with more structured guardrails. This
-					is controlled through a setting called Controller Mode.
-				</p>
-				<p className="font-semibold">Controller OFF:</p>
-				<p>I can answer more freely, ask clarifying questions and state when I am not certain.</p>
-				<p className="font-semibold">Controller ON:</p>
-				<p>
-					If I cannot answer confidently using your Knowledge Hub, I will stop freeform replies and switch
-					into a structured rescue sequence. This sequence contains up to four deterministic questions
-					selected from your approved question set. These questions typically clarify:
-				</p>
-				<ul className="list-disc pl-5 space-y-1">
-					<li>The prospect’s problem or need</li>
-					<li>Their role or authority</li>
-					<li>Their budget or timing</li>
-					<li>Their intended use case or goal</li>
-				</ul>
-				<p>
-					After these questions, I will always conclude with a clear next step: offering your meeting link if
-					they appear qualified, sharing a helpful resource or politely ending the conversation if they are
-					not a good fit.
-				</p>
-				<p>All fallback questions can be edited, since they come directly from your master question list.</p>
-				<p>Would you like to turn Controller Mode on or off?</p>
-			</div>
-		</MessageShell>
-	</div>
-);
-
-const FallbackSet = () => (
-	<div className="rounded-[14px] border border-gray-200 bg-[#ebe9fb] p-4 shadow-sm space-y-3">
-		<MessageShell>
-			<div className="space-y-3 text-sm text-gray-900 leading-6">
-				<p>
-					Controller Mode is now on. When I cannot answer confidently using your Knowledge Hub, I will stop
-					freeform responses and shift into a short, structured rescue flow. This fallback sequence pulls only
-					from your approved question set and allows you to maintain full control over how the agent handles
-					uncertainty.
-				</p>
-				<p>
-					To finalize this behavior, I will show you the four fallback questions I intend to use. Each one is
-					editable.
-				</p>
-				<p>Here is your default fallback set.</p>
-				{fallbackQuestions.map((item) => (
-					<div key={item.title} className="space-y-1">
-						<p className="font-semibold">{item.title}</p>
-						<div className="rounded-lg bg-white px-3 py-3 shadow-sm text-sm text-gray-900">{item.text}</div>
-					</div>
-				))}
-				<div className="rounded-md bg-white/70 text-center text-xs text-gray-600 px-3 py-2">
-					Save and continue
-				</div>
-			</div>
-		</MessageShell>
-	</div>
-);
-
-const ConfirmationList = () => (
-	<div className="rounded-[14px] border border-gray-200 bg-[#ebe9fb] p-4 shadow-sm space-y-3">
-		<MessageShell>
-			<div className="space-y-3 text-sm text-gray-900 leading-6">
-				<p>
-					I have saved your updates. Before we proceed, I want to confirm the elements completed in this step:
-				</p>
-				<ol className="list-decimal pl-5 space-y-2">
-					<li>
-						Knowledge Hub
-						<ul className="list-disc pl-5 space-y-1">
-							<li>
-								You provided your <strong>service overview PDF and your website</strong>, and both have
-								been added as primary reference sources for future responses.
-							</li>
-						</ul>
-					</li>
-					<li>
-						Controller Mode
-						<ul className="list-disc pl-5 space-y-1">
-							<li>
-								You selected <strong>Controller Mode ON.</strong> This ensures the agent will pause
-								freeform responses when uncertain and rely on structured guidance.
-							</li>
-						</ul>
-					</li>
-					<li>
-						Fallback Questions
-						<ul className="list-disc pl-5 space-y-1">
-							<li>
-								You reviewed and finalized the four deterministic fallback questions that will be used
-								when the agent requires clarification.
-							</li>
-						</ul>
-					</li>
-				</ol>
-				<p>Please confirm that everything listed above is correct.</p>
-			</div>
-		</MessageShell>
-	</div>
-);
-
-const FinalWrap = () => (
-	<div className="rounded-[14px] border border-gray-200 bg-[#ebe9fb] p-4 shadow-sm space-y-3">
-		<MessageShell>
-			<div className="space-y-3 text-sm text-gray-900 leading-6">
-				<p>
-					That completes your instruction setup. Your agent now has a clear understanding of your ideal
-					customer profile, qualification framework, question script, knowledge sources and fallback behavior.
-					These elements form the foundation for consistent, accurate and controlled lead qualification.
-				</p>
-				<p>
-					We will now move to the next part of your setup, where you will connect your CRM so qualified leads,
-					notes, scores and bookings can be stored and managed without anything slipping through the cracks.
-				</p>
-				<p>Please let me know when you are ready to continue.</p>
-			</div>
-		</MessageShell>
+		</div>
 	</div>
 );
 
@@ -240,7 +89,541 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 	onClose,
 	onNextStep,
 	onSaveForLater,
+	industry,
+	subIndustry,
 }) => {
+	const { id } = useParams<{ id: string }>();
+	const agentId = useMemo(() => id || "", [id]);
+	const resolvedIndustry = industry || "";
+	const resolvedSubIndustry = subIndustry || "";
+	const missingContext = !agentId || !resolvedIndustry || !resolvedSubIndustry;
+
+	const [conversation, setConversation] = useState<KnowledgeTurn[]>([]);
+	const [userInput, setUserInput] = useState("");
+	const [isLoading, setIsLoading] = useState(false);
+	const [isInitialLoading, setIsInitialLoading] = useState(false);
+	const [lastSystemContext, setLastSystemContext] = useState("");
+	const [showUploadUI, setShowUploadUI] = useState(false);
+	const [fallbackQuestions, setFallbackQuestions] = useState<FallbackQuestion[]>([]);
+	const [continueChat, setContinueChat] = useState<0 | 1>(0);
+	const [finalResult, setFinalResult] = useState<any>(null);
+	const [errorText, setErrorText] = useState("");
+
+	const [uploads, setUploads] = useState<UploadItem[]>([]);
+	const [uploadError, setUploadError] = useState("");
+	const [uploading, setUploading] = useState(false);
+	const [shouldPollDocStatus, setShouldPollDocStatus] = useState(false);
+	const [processingProgress, setProcessingProgress] = useState(0);
+	const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+	const [knowledgeFlow] = useKnowledgeFlowMutation();
+	const [getPresignedUrl] = useGetPresignedS3UrlMutation();
+	const [processAgentDocuments] = useProcessAgentDocumentsMutation();
+	const { data: documentStatus, error: documentStatusError } = useCheckDocumentStatusQuery(agentId, {
+		skip: !agentId || !open || !shouldPollDocStatus,
+		pollingInterval: 3500,
+	});
+
+	useEffect(() => {
+		if (!open) return;
+		setConversation([...INITIAL_MESSAGES]);
+		setUserInput("");
+		setIsLoading(false);
+		setIsInitialLoading(false);
+		setLastSystemContext("");
+		setShowUploadUI(false);
+		setFallbackQuestions([]);
+		setContinueChat(0);
+		setFinalResult(null);
+		setErrorText("");
+		setUploads([]);
+		setUploadError("");
+		setUploading(false);
+		setShouldPollDocStatus(false);
+		setProcessingProgress(0);
+		if (fileInputRef.current) fileInputRef.current.value = "";
+
+		if (missingContext) {
+			toast.error("Missing setup details. Please complete the previous steps.");
+			return;
+		}
+		void fetchInitialMessage();
+	}, [open]);
+
+	useEffect(() => {
+		if (!documentStatus || !shouldPollDocStatus) return;
+		const normalizedStatus = (documentStatus.status || "").toLowerCase();
+		const progressValue =
+			typeof documentStatus.progress === "number"
+				? Math.min(100, Math.max(0, Math.round(documentStatus.progress)))
+				: undefined;
+
+		if (normalizedStatus === "completed") {
+			setProcessingProgress(100);
+			setUploads((prev) =>
+				prev.map((u) => ({ ...u, processingStatus: "processed", processingError: undefined }))
+			);
+			setShouldPollDocStatus(false);
+		} else if (normalizedStatus === "failed" || normalizedStatus === "error") {
+			const message =
+				documentStatus.error ||
+				documentStatus.message ||
+				"Document processing failed. Please contact support with this incident.";
+			setUploadError(message);
+			setUploads((prev) => prev.map((u) => ({ ...u, processingStatus: "failed", processingError: message })));
+			setShouldPollDocStatus(false);
+		} else {
+			setProcessingProgress(progressValue ?? 10);
+			setUploads((prev) => prev.map((u) => ({ ...u, processingStatus: "processing" })));
+		}
+	}, [documentStatus, shouldPollDocStatus]);
+
+	useEffect(() => {
+		if (!documentStatusError) return;
+		const message =
+			(documentStatusError as any)?.message ||
+			(documentStatusError as any)?.data?.message ||
+			"Unable to check document status.";
+		setUploadError(message);
+		setUploads((prev) => prev.map((u) => ({ ...u, processingStatus: "failed", processingError: message })));
+		setShouldPollDocStatus(false);
+	}, [documentStatusError]);
+
+	useEffect(() => {
+		if (continueChat === 1) {
+			console.log("Knowledge flow completed", finalResult);
+		}
+	}, [continueChat, finalResult]);
+
+	const fetchInitialMessage = async () => {
+		setIsInitialLoading(true);
+		setErrorText("");
+		try {
+			const payload = {
+				agent_id: agentId,
+				flow_nodes_catalog: FLOW_CATALOG_KEY,
+				industry: resolvedIndustry,
+				sub_industry: resolvedSubIndustry,
+				messages: INITIAL_MESSAGES,
+				fallback_questions: [],
+			};
+			const res = await knowledgeFlow(payload).unwrap();
+			applyResponse(res, INITIAL_MESSAGES);
+		} catch (err) {
+			setErrorText(getErrorMessage(err));
+		} finally {
+			setIsInitialLoading(false);
+		}
+	};
+
+	const applyResponse = (res: any, fallbackConversation: KnowledgeTurn[]) => {
+		const data = res?.data ?? res ?? {};
+		const aiResponse = data?.aiResponse ?? data ?? {};
+
+		const baseConversation: KnowledgeTurn[] = Array.isArray(data?.updated_converstation)
+			? (data.updated_converstation as KnowledgeFlowMessage[]).map((turn) => ({ ...turn }))
+			: fallbackConversation.map((turn) => ({ ...turn }));
+
+		const mergedFromPrevious = baseConversation.map((turn) => {
+			const match = conversation.find(
+				(prev) => (prev.raw_system_msg || prev.system_msg || "").trim() === (turn.system_msg || "").trim()
+			);
+			if (match?.msg_2) {
+				const combinedPrev = combineMessages(match.raw_system_msg || match.system_msg, match.msg_2);
+				return {
+					...turn,
+					system_msg: combinedPrev || turn.system_msg,
+					raw_system_msg: match.raw_system_msg || turn.system_msg,
+					msg_2: match.msg_2,
+					user_msg: turn.user_msg,
+				};
+			}
+			return turn;
+		});
+
+		const combinedMsg = combineMessages(aiResponse.msg, aiResponse.msg_2);
+		if (combinedMsg) {
+			if (mergedFromPrevious.length) {
+				const lastIdx = mergedFromPrevious.length - 1;
+				const lastTurn = mergedFromPrevious[lastIdx];
+				if ((lastTurn.system_msg || "").trim() === (aiResponse.msg || "").trim()) {
+					mergedFromPrevious[lastIdx] = {
+						...lastTurn,
+						system_msg: combinedMsg,
+						raw_system_msg: aiResponse.msg || lastTurn.system_msg,
+						msg_2: aiResponse.msg_2,
+					};
+				} else {
+					mergedFromPrevious.push({
+						system_msg: combinedMsg,
+						raw_system_msg: aiResponse.msg || combinedMsg,
+						msg_2: aiResponse.msg_2,
+					});
+				}
+			} else {
+				mergedFromPrevious.push({
+					system_msg: combinedMsg,
+					raw_system_msg: aiResponse.msg || combinedMsg,
+					msg_2: aiResponse.msg_2,
+				});
+			}
+			setLastSystemContext(combinedMsg);
+		}
+
+		setConversation(mergedFromPrevious);
+		setShowUploadUI(Boolean(aiResponse.show_upload_ui));
+		setFallbackQuestions(Array.isArray(aiResponse.fallback_questions) ? aiResponse.fallback_questions : []);
+		setContinueChat(aiResponse.continue_chat === 1 ? 1 : 0);
+		setFinalResult(data?.final_result ?? aiResponse.final_result ?? null);
+	};
+
+	const findLastSystemContext = (history: KnowledgeTurn[]) => {
+		if (lastSystemContext) return lastSystemContext;
+		for (let i = history.length - 1; i >= 0; i -= 1) {
+			if (history[i].system_msg) return history[i].system_msg ?? "";
+		}
+		return "";
+	};
+
+	const mergeUserResponse = (history: KnowledgeTurn[], response: string) => {
+		const updated = history.map((turn) => ({ ...turn }));
+		const latestSystem = findLastSystemContext(updated);
+
+		for (let i = updated.length - 1; i >= 0; i -= 1) {
+			const turn = updated[i];
+			if (turn.system_msg && (!turn.user_msg || turn.user_msg.trim() === "")) {
+				updated[i] = { ...turn, system_msg: turn.system_msg || latestSystem, user_msg: response };
+				return updated;
+			}
+		}
+
+		updated.push({ system_msg: latestSystem, user_msg: response });
+		return updated;
+	};
+
+	const buildPayloadMessages = (turns: KnowledgeTurn[]): KnowledgeFlowMessage[] =>
+		turns.map((turn) => ({
+			system_msg: turn.system_msg ?? "",
+			user_msg: turn.user_msg ?? "",
+		}));
+
+	const sendConversation = async (reply: string, opts?: { includeFallback?: boolean }) => {
+		if (missingContext) {
+			toast.error("Missing setup details. Please complete the previous steps.");
+			return;
+		}
+		if (isLoading || continueChat === 1 || uploading) return;
+		const trimmed = reply.trim();
+		if (!trimmed) return;
+
+		const previousConversation = conversation.map((turn) => ({ ...turn }));
+		setIsLoading(true);
+		setErrorText("");
+		setUserInput("");
+
+		const mergedConversation = mergeUserResponse(conversation, trimmed);
+		setConversation(mergedConversation);
+
+		try {
+			const shouldSendFallback = opts?.includeFallback || fallbackQuestions.length > 0;
+			const payload = {
+				agent_id: agentId,
+				flow_nodes_catalog: FLOW_CATALOG_KEY,
+				industry: resolvedIndustry,
+				sub_industry: resolvedSubIndustry,
+				messages: buildPayloadMessages(mergedConversation),
+				fallback_questions: shouldSendFallback ? fallbackQuestions : [],
+			};
+			const res = await knowledgeFlow(payload).unwrap();
+			applyResponse(res, mergedConversation);
+		} catch (err) {
+			setErrorText(getErrorMessage(err));
+			setConversation(previousConversation);
+			setUserInput(reply);
+		} finally {
+			setIsLoading(false);
+		}
+	};
+
+	const handleSubmit = (e: React.FormEvent) => {
+		e.preventDefault();
+		void sendConversation(userInput);
+	};
+
+	const validateFile = (file: File) => {
+		const ext = file.name.split(".").pop()?.toLowerCase();
+		if (!ext || !ACCEPTED_EXTENSIONS.includes(ext)) {
+			return `Unsupported file type. Please upload PDF or DOC/DOCX files.`;
+		}
+		if (file.size > MAX_FILE_SIZE) {
+			return `${file.name} exceeds the 5MB size limit.`;
+		}
+		return null;
+	};
+
+	const handleFileSelection = (event: React.ChangeEvent<HTMLInputElement>) => {
+		const list = event.target.files ? Array.from(event.target.files) : [];
+		if (fileInputRef.current) fileInputRef.current.value = "";
+		if (!list.length) return;
+
+		const total = uploads.length + list.length;
+		if (total > MAX_FILES) {
+			setUploadError(`You can upload up to ${MAX_FILES} files. Remove some to continue.`);
+			return;
+		}
+
+		for (const file of list) {
+			const validation = validateFile(file);
+			if (validation) {
+				setUploadError(validation);
+				return;
+			}
+		}
+
+		setUploadError("");
+		const newItems: UploadItem[] = list.map((file) => ({
+			id: `${file.name}-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+			file,
+			name: file.name,
+			size: file.size,
+			uploadStatus: "pending",
+			processingStatus: "idle",
+			progress: 0,
+		}));
+		setUploads((prev) => [...prev, ...newItems]);
+	};
+
+	const removeUpload = (id: string) => {
+		if (uploading || isLoading) return;
+		setUploads((prev) => prev.filter((u) => u.id !== id));
+	};
+
+	const uploadPendingFiles = async (): Promise<string[]> => {
+		if (!uploads.length) return [];
+		setUploading(true);
+		const completed: string[] = [];
+
+		try {
+			for (const item of uploads) {
+				if (item.uploadStatus === "uploaded" && item.url) {
+					completed.push(item.url);
+					continue;
+				}
+
+				setUploads((prev) =>
+					prev.map((u) =>
+						u.id === item.id
+							? {
+									...u,
+									uploadStatus: "uploading",
+									progress: 20,
+									error: undefined,
+									processingError: undefined,
+								}
+							: u
+					)
+				);
+
+				const ext = item.file.name.split(".").pop() || "";
+				const filename = item.file.name.replace(/\.[^.]+$/, "");
+				const {
+					data: { presignedUrl, publicUrl },
+				} = await getPresignedUrl({
+					filename_frontend: filename,
+					extension: ext,
+				}).unwrap();
+
+				const uploadRes = await fetch(presignedUrl, {
+					method: "PUT",
+					headers: { "Content-Type": item.file.type || "application/octet-stream" },
+					body: item.file,
+				});
+
+				if (!uploadRes.ok) throw new Error(`Upload failed for ${item.name}`);
+
+				setUploads((prev) =>
+					prev.map((u) =>
+						u.id === item.id ? { ...u, uploadStatus: "uploaded", progress: 100, url: publicUrl } : u
+					)
+				);
+
+				completed.push(publicUrl);
+			}
+
+			return Array.from(new Set(completed));
+		} catch (err: any) {
+			const message = err?.message || "Unable to upload files. Please try again.";
+			setUploadError(message);
+			setUploads((prev) =>
+				prev.map((u) =>
+					u.uploadStatus !== "uploaded"
+						? { ...u, uploadStatus: "error", progress: 0, error: message, processingError: message }
+						: u
+				)
+			);
+			throw err;
+		} finally {
+			setUploading(false);
+		}
+	};
+
+	const handleUploadAndSend = async () => {
+		if (missingContext) {
+			toast.error("Missing setup details. Please complete the previous steps.");
+			return;
+		}
+		if (!uploads.length) {
+			setUploadError("Please add at least one file (PDF, DOC, DOCX).");
+			return;
+		}
+		if (!agentId) {
+			setUploadError("Agent id missing in URL.");
+			return;
+		}
+
+		try {
+			setUploadError("");
+			setProcessingProgress(0);
+
+			const documents = await uploadPendingFiles();
+			if (!documents.length) {
+				throw new Error("No files uploaded. Please try again.");
+			}
+
+			await processAgentDocuments({
+				agentId,
+				documents,
+			}).unwrap();
+
+			setUploads((prev) =>
+				prev.map((u) => ({ ...u, processingStatus: "processing", processingError: undefined }))
+			);
+			setShouldPollDocStatus(true);
+
+			const joinedLinks = documents.join(", ");
+			await sendConversation(joinedLinks);
+		} catch (err) {
+			setErrorText(getErrorMessage(err));
+		}
+	};
+
+	const renderUploads = () => {
+		if (!uploads.length) return null;
+		const processingLabel =
+			processingProgress > 0
+				? `Processing… ${processingProgress}%${
+						typeof documentStatus?.completed === "number" &&
+						typeof documentStatus?.total_documents === "number"
+							? ` (${documentStatus.completed}/${documentStatus.total_documents} files)`
+							: ""
+					}`
+				: "";
+
+		return (
+			<div className="mt-3 space-y-3">
+				{uploads.map((file) => {
+					const progress = file.uploadStatus === "uploaded" ? 100 : file.progress || 0;
+					const statusText =
+						file.uploadStatus === "uploaded"
+							? "Upload complete"
+							: file.uploadStatus === "uploading"
+								? "Uploading…"
+								: file.uploadStatus === "pending"
+									? "Pending upload"
+									: "Upload failed";
+
+					const progressColor =
+						file.uploadStatus === "error"
+							? "bg-[var(--error-500)]"
+							: file.uploadStatus === "uploaded"
+								? "bg-[var(--brand-600)]"
+								: "bg-[var(--brand-600)]";
+
+					return (
+						<div key={file.id} className="message-box shadow-sm border border-gray-200 bg-white">
+							<div className="flex flex-wrap items-center relative pr-10 min-h-10">
+								<div className="flex flex-col gap-1 w-full">
+									<span className="text-gray-700 text-sm leading-[20px] font-medium !truncate">
+										{file.name}
+									</span>
+									<span className="flex flex-wrap items-center gap-x-1.75 gap-y-0.5 text-sm leading-[16px] text-gray-600">
+										<span className="pr-2.5 mr-1.5 relative before:absolute before:top-1/2 before:right-0 before:-translate-y-1/2 before:h-3 before:w-0.5 before:border-r-1 before:border-r-gray-300">
+											{formatFileSize(file.size)} of {formatFileSize(file.size)}
+										</span>
+										<span
+											className={`inline-flex items-center font-medium ${
+												file.uploadStatus === "pending"
+													? "text-[var(--brand-600)]"
+													: file.uploadStatus === "error"
+														? "text-[var(--error-600)]"
+														: "text-[var(--success-600)]"
+											}`}
+										>
+											{file.uploadStatus === "uploaded" && (
+												<img
+													src="/images/icons/check-circle.svg"
+													alt="loading"
+													className="inline-block w-4 h-4 mr-1"
+												/>
+											)}
+											{statusText}
+										</span>
+									</span>
+								</div>
+								{!isLoading && !uploading && file.uploadStatus !== "uploading" && (
+									<button
+										type="button"
+										onClick={() => removeUpload(file.id)}
+										className="icon-btn absolute -top-1 -right-1"
+										aria-label="Remove file"
+									>
+										<img src="/images/icons/delete-icon-3.svg" alt="" className="default" />
+									</button>
+								)}
+							</div>
+							<div className="w-full mt-1.5 relative pr-14 pt-1.5">
+								<div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+									<div
+										className={`${progressColor} h-full rounded-full transition-all duration-300`}
+										style={{ width: `${progress}%` }}
+									/>
+								</div>
+								<span className="absolute top-0 right-0 w-14 text-gray-700 font-sm leading-[20px] font-medium text-right">
+									{`${progress}%`}
+								</span>
+							</div>
+							{processingLabel && file.processingStatus === "processing" && (
+								<p className="text-xs text-gray-700 mt-2">{processingLabel}</p>
+							)}
+							{file.processingStatus === "processed" && (
+								<p className="text-xs text-emerald-600 mt-2">Processed successfully</p>
+							)}
+							{(file.error || file.processingError) && (
+								<p className="text-xs text-[var(--error-600)] mt-2">
+									{file.error || file.processingError}
+								</p>
+							)}
+						</div>
+					);
+				})}
+			</div>
+		);
+	};
+
+	const handleFallbackChange = (index: number, key: "label" | "question", value: string) => {
+		setFallbackQuestions((prev) => prev.map((item, idx) => (idx === index ? { ...item, [key]: value } : item)));
+	};
+
+	const handleSaveFallbackQuestions = async () => {
+		if (!fallbackQuestions.length) return;
+		await sendConversation("save & continue", { includeFallback: true });
+	};
+
+	const visibleConversation = conversation.filter(
+		(turn) => (turn.system_msg && turn.system_msg.trim()) || (turn.user_msg && turn.user_msg.trim())
+	);
+	const canSend = !isLoading && !uploading && continueChat === 0;
+
 	return (
 		<Dialog
 			open={open}
@@ -268,7 +651,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 			</DialogTitle>
 			<DialogContent className="space-y-5">
 				<div className="agentCreate-steps mt-1 !mb-0">
-					{steps.map((step, index) => (
+					{STEP_LABELS.map((step, index) => (
 						<div key={step} className="step-btnset">
 							<span className={`step-btn ${index === 4 ? "active" : ""}`}>
 								{index < 4 && (
@@ -276,7 +659,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 								)}
 								{step}
 							</span>
-							{index < steps.length - 1 && (
+							{index < STEP_LABELS.length - 1 && (
 								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
 							)}
 						</div>
@@ -284,46 +667,191 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 				</div>
 
 				<div className="n-border-box">
-					<div className="space-y-4">
-						<KnowledgeIntro />
-						<UserInline text="Yes, I will upload a PDF." />
-						<UploadCard />
-						<MessageShell>
-							<div className="space-y-3 text-sm text-gray-900 leading-6">
-								<p>
-									Understood. I will include the content from
-									https://www.horizoncommercialpartners.com in your Knowledge Hub and use it as a
-									reference point for future responses.
-								</p>
-								<p>Would you like to add anything else before we continue?</p>
+					<div className="ai-chat-container space-y-4">
+						{isInitialLoading && (
+							<div className="flex justify-center py-4">
+								<CircularProgress size={24} />
 							</div>
-						</MessageShell>
-						<UserInline text="No, that is all." />
-						<ControllerExplain />
-						<UserInline text="Let’s turn it on." />
-						<FallbackSet />
-						<UserInline text="Save and continue" />
-						<ConfirmationList />
-						<UserInline text="Yes, everything looks correct." />
-						<FinalWrap />
+						)}
+
+						{!isInitialLoading && !visibleConversation.length && (
+							<p className="text-sm text-gray-600">Waiting for the first response…</p>
+						)}
+
+						{visibleConversation.map((turn, index) => (
+							<div key={index} className="space-y-3">
+								{turn.system_msg && (
+									<MessageShell>
+										<ReactMarkdown remarkPlugins={[remarkGfm]}>
+											{turn.raw_system_msg || turn.system_msg}
+										</ReactMarkdown>
+										{turn.msg_2 && (
+											<div className="mt-3">
+												<ReactMarkdown remarkPlugins={[remarkGfm]}>{turn.msg_2}</ReactMarkdown>
+											</div>
+										)}
+									</MessageShell>
+								)}
+								{turn.user_msg && <UserMessage text={turn.user_msg} />}
+							</div>
+						))}
 					</div>
 
-					<div className="text-center text-sm text-gray-800 mt-6">
-						You’ve completed the Instruct AI setup. Next, you can configure how lead details will be stored
-						and synced in the Connect Database node.
-					</div>
-					<div className="mt-3 flex flex-col items-stretch gap-3">
-						<button type="button" className="site-btn w-full" onClick={onNextStep}>
-							Complete Instruct Agent Setup
-						</button>
-						<div className="flex flex-wrap justify-between gap-3">
-							<button type="button" className="site-btn border-btn gray" onClick={onClose}>
-								Previous step
-							</button>
-							<button type="button" className="site-btn border-btn gray v2" onClick={onSaveForLater}>
-								Save for later
+					{showUploadUI && (
+						<div className="rounded-[14px] border border-gray-200 bg-[#ebe9fb] p-4 shadow-sm mt-4">
+							<div className="flex flex-wrap items-center justify-between gap-3">
+								<div>
+									<p className="text-sm font-semibold text-gray-800">
+										Upload documents (max 5 files)
+									</p>
+									<p className="text-xs text-gray-600">Supported: PDF or DOC/DOCX up to 5MB each.</p>
+								</div>
+								<div className="flex items-center gap-3">
+									<input
+										type="file"
+										multiple
+										accept=".pdf,.doc,.docx"
+										className="hidden"
+										ref={fileInputRef}
+										onChange={handleFileSelection}
+									/>
+									<button
+										type="button"
+										className="site-btn border-btn gray v2"
+										onClick={() => fileInputRef.current?.click()}
+									>
+										Add files
+									</button>
+									<button
+										type="button"
+										className="site-btn"
+										onClick={handleUploadAndSend}
+										disabled={isLoading || uploading || !uploads.length}
+									>
+										{uploading ? "Uploading..." : "Upload & continue"}
+									</button>
+								</div>
+							</div>
+							{uploadError && <p className="text-sm text-red-600 mt-2">{uploadError}</p>}
+							{renderUploads()}
+						</div>
+					)}
+
+					{fallbackQuestions.length > 0 && (
+						<div className="rounded-[14px] border border-gray-200 bg-[#ebe9fb] p-4 shadow-sm space-y-3 mt-4">
+							<MessageShell>
+								<div className="space-y-3 text-sm text-gray-900 leading-6 w-full">
+									<p>Review and edit your fallback questions below.</p>
+									<div className="space-y-3">
+										{fallbackQuestions.map((question, index) => (
+											<div
+												key={question.id}
+												className="rounded-lg bg-white px-3 py-3 shadow-sm space-y-2"
+											>
+												<input
+													value={question.label}
+													onChange={(e) =>
+														handleFallbackChange(index, "label", e.target.value)
+													}
+													className="w-full rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-800"
+													placeholder="Label"
+													disabled={continueChat === 1}
+												/>
+												<textarea
+													value={question.question}
+													onChange={(e) =>
+														handleFallbackChange(index, "question", e.target.value)
+													}
+													className="w-full rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-800"
+													placeholder="Question"
+													rows={2}
+													disabled={continueChat === 1}
+												/>
+											</div>
+										))}
+									</div>
+									<div className="flex justify-end">
+										<button
+											type="button"
+											className="site-btn"
+											onClick={handleSaveFallbackQuestions}
+											disabled={continueChat === 1 || isLoading}
+										>
+											Save & continue
+										</button>
+									</div>
+								</div>
+							</MessageShell>
+						</div>
+					)}
+
+					{isLoading && (
+						<div className="flex justify-center py-3">
+							<div className="w-6 h-6 border-[3.5px] border-[var(--brand-600)] border-t-transparent rounded-full animate-spin" />
+						</div>
+					)}
+
+					{errorText && (
+						<p className="text-red-600 text-sm mt-2" role="alert">
+							{errorText}
+						</p>
+					)}
+
+					{continueChat === 1 ? (
+						<div className="flex flex-col gap-4 w-full mt-6">
+							<span className="step-success">
+								Setup completed. Final responses captured for your agent’s knowledge flow.
+							</span>
+							<button type="button" className="site-btn" onClick={onNextStep}>
+								Complete Instruct Agent Setup
 							</button>
 						</div>
+					) : (
+						<form className="w-full relative mt-6" onSubmit={handleSubmit}>
+							<TextField
+								placeholder="Type your answer..."
+								value={userInput}
+								onChange={(e) => setUserInput(e.target.value.replace(/^\s+/, ""))}
+								onKeyDown={(e) => {
+									if (e.key === "Enter" && !e.shiftKey) {
+										e.preventDefault();
+										void sendConversation(userInput);
+									}
+								}}
+								disabled={!canSend}
+								fullWidth
+								multiline
+								minRows={3}
+								size="small"
+								className="[&>.MuiInputBase-root]:!pb-13.5"
+							/>
+							<button
+								type="submit"
+								disabled={!userInput.trim() || !canSend}
+								className={`site-btn absolute bottom-2 right-2 flex items-center gap-2 ${
+									!userInput.trim() || !canSend ? "opacity-60 cursor-not-allowed" : ""
+								}`}
+							>
+								{isLoading && (
+									<span className="w-4 h-4 border-[3px] border-white border-t-transparent rounded-full animate-spin" />
+								)}
+								<span>{isLoading ? "Loading..." : "Continue"}</span>
+							</button>
+						</form>
+					)}
+				</div>
+
+				<div className="flex flex-wrap justify-between gap-3 mt-3">
+					<button type="button" className="site-btn border-btn gray" onClick={onClose}>
+						Previous step
+					</button>
+					<div className="flex flex-wrap gap-3">
+						<button type="button" className="site-btn border-btn gray v2" onClick={onSaveForLater}>
+							Save for later
+						</button>
+						<button type="button" className="site-btn" onClick={onNextStep} disabled={continueChat === 0}>
+							Complete Instruct Agent Setup
+						</button>
 					</div>
 				</div>
 			</DialogContent>
