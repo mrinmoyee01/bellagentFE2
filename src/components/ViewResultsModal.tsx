@@ -15,6 +15,7 @@ export default function ViewResultsModal({
 	tableData: any[][]; // [{ key, label, value }] per row
 	onNext: () => void;
 }) {
+	console.log(tableData, "tableData==");
 	// empty fallback
 	if (!tableData || tableData.length === 0) {
 		return (

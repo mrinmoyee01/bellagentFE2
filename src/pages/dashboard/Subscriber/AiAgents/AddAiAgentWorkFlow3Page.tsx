@@ -284,6 +284,43 @@ const AddAiAgentWorkFlow3Page = () => {
 		}));
 	}
 
+	const convertProfilePilotData = (response: any) => {
+		const headers = response.headers;
+		const rows = response.results;
+
+		return rows.map((item: any) =>
+			headers.map((header: string) => {
+				const key = header.toLowerCase();
+
+				// Direct fields: status, score, summary
+				if (item[key] !== undefined) {
+					return { key, label: header, value: item[key] ?? "" };
+				}
+
+				// profile_data exact key match
+				if (item.profile_data && item.profile_data[header] !== undefined) {
+					return {
+						key: header.toLowerCase(),
+						label: header,
+						value: item.profile_data[header] ?? "",
+					};
+				}
+
+				// profile_data lowercase match
+				const matchedKey = Object.keys(item.profile_data || {}).find((k) => k.toLowerCase() === key);
+				if (matchedKey) {
+					return {
+						key: matchedKey.toLowerCase(),
+						label: header,
+						value: item.profile_data[matchedKey] ?? "",
+					};
+				}
+
+				return { key, label: header, value: "" };
+			})
+		);
+	};
+
 	return (
 		<ReactFlowProvider>
 			<div className="agentCreate-steps">
@@ -810,7 +847,6 @@ const AddAiAgentWorkFlow3Page = () => {
 				industry={qualificationContext.industry}
 				subIndustry={qualificationContext.subIndustry}
 				onFactorsResolved={(factors) => {
-					console.log("Received Factors in Parent:", factors);
 					setQualificationContext((prev) => ({ ...prev, factors }));
 				}}
 				onExamplesResolved={(strong, poor) =>
@@ -822,7 +858,6 @@ const AddAiAgentWorkFlow3Page = () => {
 				}
 				flowRunId={flowRunId}
 				onNextStep={async () => {
-					// setDialogStates((d) => ({ ...d, deterministicStep3: false }));
 					setTaskProgress(0);
 					setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
 					try {
@@ -859,31 +894,38 @@ const AddAiAgentWorkFlow3Page = () => {
 							setJobId(jobId);
 						}
 
+						setDialogStates((d) => ({ ...d, deterministicStep3: false }));
+
 						// 2️⃣ Poll API until done
 						let isCompleted = false;
 						let reviewList;
 
 						while (!isCompleted) {
 							try {
-								const result: any = await checkScoreStatus({
+								const data: any = await checkScoreStatus({
 									jobId,
 									agentId: id!,
 									nodeRunId,
 								}).unwrap();
 
+								const result = data.aiResponse;
+
 								// Update loader progress
-								if (result.progress !== undefined) {
-									setTaskProgress(result.progress);
+								// percentage
+								if (result.total && result.progress !== undefined) {
+									const percentage = Math.round((result.progress / result.total) * 100);
+									setTaskProgress(percentage);
 								}
 
-								if (result.progress < 100) {
+								const isDone = result.progress >= result.total;
+
+								if (!isDone) {
 									await new Promise((res) => setTimeout(res, 2000));
 									continue;
 								}
 
 								isCompleted = true;
-
-								reviewList = result.data;
+								reviewList = result;
 							} catch (err) {
 								console.error("Polling failed", err);
 								break;
@@ -921,7 +963,7 @@ const AddAiAgentWorkFlow3Page = () => {
 			{modal.type === ALL_MODAL_TYPES.VIEW_RESULTS && (
 				<ViewResultsModal
 					open={true}
-					tableData={reviewListData}
+					tableData={convertProfilePilotData(reviewListData)}
 					onClose={() => {
 						// mark node 3 completed
 						setNodes((prev) =>
