@@ -163,7 +163,7 @@ const AddAiAgentWorkFlow3Page = () => {
 		{
 			id: "1",
 			type: "textNode",
-			position: { x: -280, y: 200 },
+			position: { x: 0, y: 200 },
 			data: {
 				label: "Loads Prospects",
 				subtitle: "Lorem Ipsum has been ",

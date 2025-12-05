@@ -76,20 +76,24 @@ const SelectMenu = ({ selected, setSelected, options }: SelectMenuProps) => {
 
 	return (
 		<div className="relative">
-			<div
-				className="bg-white border rounded-lg px-4 py-2 flex justify-between items-center cursor-pointer"
-				onClick={() => setOpen(!open)}
-			>
+			<div className="field !pr-8.5 relative cursor-pointer" onClick={() => setOpen(!open)}>
 				<span>{selected ? options.find((o) => o.key === selected)?.label : "Select a database"}</span>
-				<span>▾</span>
+				<svg
+					className="w-8.5 h-8.5 absolute top-1/2 right-0 transform -translate-y-1/2"
+					aria-hidden="true"
+					viewBox="0 0 24 24"
+					data-testid="ArrowDropDownIcon"
+				>
+					<path d="M7 10l5 5 5-5z"></path>
+				</svg>
 			</div>
 
 			{open && (
-				<div className="absolute left-0 right-0 bg-white border rounded-lg shadow-md mt-1 z-50">
+				<div className="absolute top-full left-0 right-0 border border-gray-300 dark:border-[#BABABA] rounded-[6px] shadow-md z-50">
 					{options.map((opt) => (
 						<div
 							key={opt.key}
-							className="px-4 py-3 hover:bg-gray-100 cursor-pointer flex items-center gap-3"
+							className="px-4 py-3 hover:bg-gray-100 cursor-pointer flex items-center gap-3 first:rounded-[6px_6px_0_0] last:rounded-[0_0_6px_6px]"
 							onClick={() => {
 								setSelected(opt.key);
 								setOpen(false);
