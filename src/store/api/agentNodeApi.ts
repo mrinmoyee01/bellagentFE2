@@ -202,6 +202,18 @@ export const agentNodeApi = apiSlice.injectEndpoints({
 				{ type: "FlowNodeRun" as const, id: typeof arg === "string" ? arg : arg.flowRunId },
 			],
 		}),
+
+		downloadProfilePilotResults: builder.mutation<any, string>({
+			query: (agentId) => ({
+				url: `/template-engine/agent-nodes/agent/${agentId}/view-results`,
+				method: "GET",
+				skipSuccessToast: true,
+			}),
+			transformResponse: (res: ApiResponse<any>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+		}),
 	}),
 });
 
@@ -220,4 +232,5 @@ export const {
 	useGetAllNodesForAgentQuery,
 	useGetFlowNodeRunQuery,
 	useGetFlowNodeRunsByFlowRunQuery,
+	useDownloadProfilePilotResultsMutation,
 } = agentNodeApi;

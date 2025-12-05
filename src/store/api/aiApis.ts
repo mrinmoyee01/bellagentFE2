@@ -108,6 +108,21 @@ export const masterDataApi = apiSlice.injectEndpoints({
 				return res.data;
 			},
 		}),
+
+		checkScoreStatus: builder.mutation<
+			ProfileExtractStatusResponse,
+			{ jobId: string; agentId: string; nodeRunId: string }
+		>({
+			query: ({ jobId, agentId, nodeRunId }) => ({
+				url: `/ai-api/profile-pilot/score-status/${jobId}?agent_id=${agentId}&node_run_id=${nodeRunId}`,
+				method: "GET",
+				skipSuccessToast: true,
+			}),
+			transformResponse: (res: ApiResponse<ProfileExtractStatusResponse>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+		}),
 	}),
 });
 
@@ -116,4 +131,5 @@ export const {
 	useCheckAnalyzeCompaniesLeadStatusQuery,
 	useUpdatePromptMutation,
 	useCheckProfileExtractStatusMutation,
+	useCheckScoreStatusMutation,
 } = masterDataApi;

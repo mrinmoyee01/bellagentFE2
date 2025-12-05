@@ -17,6 +17,7 @@ import remarkGfm from "remark-gfm";
 import { useParams } from "react-router-dom";
 
 import { useIndustryPilotFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
+import TypingIndicator from "./TypingIndicator";
 
 const STEP_LABELS = ["1. Industry", "2. Customer", "3. Scoring"];
 const INITIAL_CONVERSATION: ConversationFlowTurn[] = [{ system_msg: "Start the setup flow", user_msg: "" }];
@@ -120,62 +121,6 @@ export default function ProfilepilotStep1({
 			setIsSubmitting(false);
 		}
 	};
-
-	// const applyResponse = (res: any, fallbackConversation: ConversationFlowTurn[]) => {
-
-	//     console.log(res.data.aiResponse)
-	// 	const data = res?.data?.aiResponse ?? {};
-	// 	const {
-	// 		msg,
-	// 		msg_2: msg2,
-	// 		sub_industries: subIndustries,
-	// 		continue_chat: continueChat,
-	// 		chat_end: chatEnd,
-	// 		final_result: finalResult,
-	// 		updated_converstation: updatedConversation,
-	// 	} = data;
-
-	// 	const nextConversation = (updatedConversation as ConversationFlowTurn[] | undefined)?.length
-	// 		? updatedConversation.map((turn: ConversationFlowTurn) => ({ ...turn }))
-	// 		: [...fallbackConversation];
-
-	// 	if (Array.isArray(subIndustries) && subIndustries.length > 0 && msg) {
-	// 		setSelectedSubIndustry("");
-	// 		const combinedMsg = buildSubIndustryMessage(msg, subIndustries);
-	// 		if (nextConversation.length) {
-	// 			const lastIdx = nextConversation.length - 1;
-	// 			const lastTurn = nextConversation[lastIdx];
-	// 			nextConversation[lastIdx] = { ...lastTurn, system_msg: combinedMsg };
-	// 		} else {
-	// 			nextConversation.push({ system_msg: combinedMsg });
-	// 		}
-	// 		setSubIndustryMeta({
-	// 			options: subIndustries,
-	// 			turnIndex: nextConversation.length - 1,
-	// 			msg2: msg2 || "",
-	// 		});
-	// 	} else if (msg) {
-	// 		setSelectedSubIndustry("");
-	// 		setSubIndustryMeta(null);
-	// 		if (!nextConversation.length || nextConversation[nextConversation.length - 1]?.system_msg !== msg) {
-	// 			nextConversation.push({ system_msg: msg });
-	// 		}
-	// 	} else {
-	// 		setSubIndustryMeta(null);
-	// 		setSelectedSubIndustry("");
-	// 	}
-
-	// 	if (!msg && !(Array.isArray(subIndustries) && subIndustries.length) && !updatedConversation) {
-	// 		setErrorText("Something went wrong. Please try again.");
-	// 	}
-
-	// 	setConversation(nextConversation);
-	// 	setChatComplete(hasChatCompleted({ data: { continue_chat: continueChat, chat_end: chatEnd } }));
-
-	// 	if (continueChat === 1 && finalResult?.industry && finalResult?.sub_industry) {
-	// 		onIndustryResolved?.(finalResult.industry, finalResult.sub_industry);
-	// 	}
-	// };
 
 	const applyResponse = (res: any, fallbackConversation: ConversationFlowTurn[]) => {
 		const data = res?.data ?? {};
@@ -402,11 +347,7 @@ export default function ProfilepilotStep1({
 						})}
 					</div>
 
-					{isSubmitting && (
-						<div className="flex justify-center py-3">
-							<div className="w-6 h-6 border-[3.5px] border-[var(--brand-600)] border-t-transparent rounded-full animate-spin" />
-						</div>
-					)}
+					{isSubmitting && <TypingIndicator />}
 
 					{chatComplete ? (
 						<div className="flex flex-col gap-4 w-full mt-6">
