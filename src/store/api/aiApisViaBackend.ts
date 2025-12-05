@@ -310,6 +310,16 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 			},
 		}),
 
+		/* ---------- Knowledge Flow (HEAD version) ---------- */
+		knowledgeFlow: builder.mutation<any, KnowledgeFlowRequest>({
+			query: (body) => ({
+				url: "/ai-api/knowledge-flow",
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+		}),
+
 		// for profile pilot
 
 		industryPilotFlow: builder.mutation<ApiResponse<ConversationFlowResponse>, ProfilePilotIndustryFlowRequest>({
@@ -369,5 +379,6 @@ export const {
 	useGenerateCustomerIcpMutation,
 	useProfilePilotGenerateCustomerIcpMutation,
 	useQualificationsFlowMutation,
+	useKnowledgeFlowMutation,
 	useProfilePilotQualificationsFlowMutation,
 } = aiApisViaBackend;
