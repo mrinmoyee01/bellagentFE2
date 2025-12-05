@@ -41,7 +41,7 @@ import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 import AgentStyleModal from "@/components/AgentStyleModal";
 import InstructAgentForAgenticConversation from "@/components/InstructAgentForAgenticConversation";
 import { DeterministicStep2 } from "@/components/DeterministicStep2";
-import DeterministicStep3 from "@/components/DeterministicStep3";
+import DeterministicStep3, { type QualificationFactor } from "@/components/DeterministicStep3";
 import { DeterministicStep4 } from "@/components/DeterministicStep4";
 import { DeterministicStep5 } from "@/components/DeterministicStep5";
 import CustomizeChatModal from "@/components/CustomizeChatModal";
@@ -75,6 +75,11 @@ const AddAiAgentWorkFlow1Page = () => {
 	const [showWelcomeModal, setShowWelcomeModal] = useState<boolean>(true);
 	const [qualifiedData, setQualifiedData] = useState<{ link: string; note: string } | null>(null);
 	const [showSuccess, setShowSuccess] = useState(false);
+	const [qualificationContext, setQualificationContext] = useState<{
+		industry?: string;
+		subIndustry?: string;
+		factors?: QualificationFactor[];
+	}>({});
 
 	const [selectedChannel, setSelectedChannel] = useState<string>("");
 	const [channelError, setChannelError] = useState<string | null>(null);
@@ -777,14 +782,18 @@ const AddAiAgentWorkFlow1Page = () => {
 
 			<DeterministicStep1
 				open={dialogStates?.deterministicStep1}
+				// open={true}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep1: false }))}
 				onNext={() => openOnly(setDialogStates, "deterministicStep2")}
+				onIndustryResolved={(ind, subInd) => setQualificationContext({ industry: ind, subIndustry: subInd })}
 			/>
 
 			<DeterministicStep2
 				open={dialogStates?.deterministicStep2}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep2: false }))}
 				onNextStep={() => openOnly(setDialogStates, "deterministicStep3")}
+				industry={qualificationContext.industry}
+				subIndustry={qualificationContext.subIndustry}
 			/>
 
 			<DeterministicStep3
@@ -792,28 +801,39 @@ const AddAiAgentWorkFlow1Page = () => {
 				// open={true}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep3: false }))}
 				onNextStep={() => openOnly(setDialogStates, "deterministicStep4")}
+				industry={qualificationContext.industry}
+				subIndustry={qualificationContext.subIndustry}
+				onFactorsResolved={(factors) => setQualificationContext((prev) => ({ ...prev, factors }))}
 			/>
 			<DeterministicStep4
 				open={dialogStates?.deterministicStep4}
+				// open={true}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep4: false }))}
 				onNext={() => openOnly(setDialogStates, "deterministicStep5")}
+				industry={qualificationContext.industry}
+				subIndustry={qualificationContext.subIndustry}
+				factors={qualificationContext.factors}
 			/>
 
 			<DeterministicStep5
+				// open={true}
 				open={dialogStates?.deterministicStep5}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep5: false }))}
+				industry={qualificationContext.industry}
+				subIndustry={qualificationContext.subIndustry}
 				onNextStep={async () => {
+					const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
 					setDialogStates((d) => ({ ...d, deterministicStep5: false }));
 					const refetched = await getAllNodes().unwrap();
 					showSuccessMessage();
 					const node1 = refetched?.find((n) => n.nodeOrder == 1);
-					if (node1?.config?.final_data?.endOfStep) {
+					if (node1?.config?.knowledge_flow?.continue_chat) {
 						const nodePayload = {
 							templateId,
 							agentId: id!,
 							nodeOrder: 1,
 							isActive: true,
-							nodeCatalogKey: "inbound_lead_qualifier_ai_instruction",
+							nodeCatalogKey: FLOW_CATALOG_KEY,
 							config: {
 								...node1?.config,
 								nodeData: {
@@ -822,9 +842,7 @@ const AddAiAgentWorkFlow1Page = () => {
 								},
 							},
 						};
-						const existing = refetched?.find(
-							(n) => n.nodeCatalog.key === "inbound_lead_qualifier_ai_instruction"
-						);
+						const existing = refetched?.find((n) => n.nodeCatalog.key === FLOW_CATALOG_KEY);
 						if (existing) {
 							await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
 						} else {

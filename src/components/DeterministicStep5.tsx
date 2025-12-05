@@ -1,329 +1,920 @@
-import * as React from "react";
-import { Avatar, Dialog, DialogContent, DialogTitle, TextField } from "@mui/material";
-import { useParams } from "react-router-dom";
-import { toast } from "react-toastify";
+import CloseIcon from "@mui/icons-material/Close";
+import { Avatar, CircularProgress, Dialog, DialogContent, DialogTitle, IconButton, TextField } from "@mui/material";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useParams } from "react-router-dom";
+import { toast } from "react-toastify";
 
-import { useFinalizeFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
-
-type Message = { id: string; from: "assistant" | "user"; text: string };
-
-const initialBot: Message[] = [
-	{
-		id: "f0",
-		from: "assistant",
-		text: `Final step: **Let’s Finalize the flow**.
-Confirm any last rules, exceptions, or handoff criteria.
-When you’re done, say : **done**.`,
-	},
-];
+import {
+	useCheckDocumentStatusQuery,
+	useKnowledgeFlowMutation,
+	useProcessAgentDocumentsMutation,
+	type KnowledgeFlowMessage,
+} from "@/store/api/aiApisViaBackend";
+import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 
 type DeterministConversationModalProps = {
 	open: boolean;
 	onClose: () => void;
-	onNextStep?: () => void;
+	onNextStep?: (finalResult?: any) => void;
 	onSaveForLater?: () => void;
+	industry?: string;
+	subIndustry?: string;
 };
-/*  */
+
+type FallbackQuestion = { id: number; label: string; question: string };
+
+type KnowledgeTurn = KnowledgeFlowMessage & {
+	raw_system_msg?: string;
+	msg_2?: string | null;
+};
+
+type UploadItem = {
+	id: string;
+	file: File;
+	name: string;
+	size: number;
+	uploadStatus: "pending" | "uploading" | "uploaded" | "error";
+	processingStatus: "idle" | "processing" | "processed" | "failed";
+	progress: number;
+	url?: string;
+	error?: string;
+	processingError?: string;
+};
+
+const STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
+const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
+const INITIAL_MESSAGES: KnowledgeTurn[] = [{ system_msg: "", user_msg: "" }];
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
+const MAX_FILES = 5;
+const ACCEPTED_EXTENSIONS = ["pdf", "doc", "docx"];
+
+const getErrorMessage = (err: any) => err?.data?.message || err?.message || "Something went wrong. Please try again.";
+const formatFileSize = (bytes: number) => {
+	if (!bytes) return "0 KB";
+	if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+	return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+};
+const combineMessages = (msg?: string | null, msg2?: string | null) =>
+	[msg?.trim(), msg2?.trim()].filter(Boolean).join("\n\n");
+
+const MessageShell = ({ children }: { children: React.ReactNode }) => (
+	<div className="chat-list justify-start pl-14">
+		<Avatar src="/images/bellagent-logo-icon2.svg" sx={{ width: 40, height: 40 }} className="chat-avatar left-0" />
+		<div className="message-area max-w-[760px] w-full">
+			<div className="message-top">
+				<span className="nm">Bellagent</span>
+			</div>
+			<div className="message-box ai">{children}</div>
+		</div>
+	</div>
+);
+
+const UserMessage = ({ text }: { text: string }) => (
+	<div className="chat-list justify-end">
+		<div className="message-area max-w-[620px] w-full ml-auto">
+			<div className="message-top">
+				<span className="nm">You</span>
+			</div>
+			<div className="message-box">
+				<ReactMarkdown remarkPlugins={[remarkGfm]}>{text}</ReactMarkdown>
+			</div>
+		</div>
+	</div>
+);
 
 export const DeterministicStep5: React.FC<DeterministConversationModalProps> = ({
 	open,
 	onClose,
 	onNextStep,
 	onSaveForLater,
+	industry,
+	subIndustry,
 }) => {
 	const { id } = useParams<{ id: string }>();
-	const [finalizeFlow] = useFinalizeFlowMutation();
+	const agentId = useMemo(() => id || "", [id]);
+	const resolvedIndustry = industry || "";
+	const resolvedSubIndustry = subIndustry || "";
+	const missingContext = !agentId || !resolvedIndustry || !resolvedSubIndustry;
 
-	const [messages, setMessages] = React.useState<Message[]>(initialBot);
-	const [input, setInput] = React.useState("");
-	const [sending, setSending] = React.useState(false);
-	const [chatEnd, setChatEnd] = React.useState(false);
+	const [conversation, setConversation] = useState<KnowledgeTurn[]>([]);
+	const [userInput, setUserInput] = useState("");
+	const [isLoading, setIsLoading] = useState(false);
+	const [isInitialLoading, setIsInitialLoading] = useState(false);
+	const [lastSystemContext, setLastSystemContext] = useState("");
+	const [showUploadUI, setShowUploadUI] = useState(false);
+	const [fallbackQuestions, setFallbackQuestions] = useState<FallbackQuestion[]>([]);
+	const fallbackCacheRef = useRef<FallbackQuestion[]>([]);
+	const [fallbackLocked, setFallbackLocked] = useState(false);
+	const [continueChat, setContinueChat] = useState<0 | 1>(0);
+	const [finalResult, setFinalResult] = useState<any>(null);
+	const [errorText, setErrorText] = useState("");
 
-	React.useEffect(() => {
-		if (!open) {
-			setMessages(initialBot);
-			setInput("");
-			setSending(false);
-			setChatEnd(false);
+	const [uploads, setUploads] = useState<UploadItem[]>([]);
+	const [uploadError, setUploadError] = useState("");
+	const [uploading, setUploading] = useState(false);
+	const [shouldPollDocStatus, setShouldPollDocStatus] = useState(false);
+	const [processingProgress, setProcessingProgress] = useState(0);
+	const fileInputRef = useRef<HTMLInputElement | null>(null);
+	const completionTriggeredRef = useRef(false);
+
+	const [knowledgeFlow] = useKnowledgeFlowMutation();
+	const [getPresignedUrl] = useGetPresignedS3UrlMutation();
+	const [processAgentDocuments] = useProcessAgentDocumentsMutation();
+	const { data: documentStatus, error: documentStatusError } = useCheckDocumentStatusQuery(agentId, {
+		skip: !agentId || !open || !shouldPollDocStatus,
+		pollingInterval: 3500,
+	});
+
+	useEffect(() => {
+		if (!open) return;
+		setConversation([...INITIAL_MESSAGES]);
+		setUserInput("");
+		setIsLoading(false);
+		setIsInitialLoading(false);
+		setLastSystemContext("");
+		setShowUploadUI(false);
+		setFallbackQuestions([]);
+		fallbackCacheRef.current = [];
+		setFallbackLocked(false);
+		setContinueChat(0);
+		setFinalResult(null);
+		setErrorText("");
+		setUploads([]);
+		setUploadError("");
+		setUploading(false);
+		setShouldPollDocStatus(false);
+		setProcessingProgress(0);
+		if (fileInputRef.current) fileInputRef.current.value = "";
+		completionTriggeredRef.current = false;
+
+		if (missingContext) {
+			toast.error("Missing setup details. Please complete the previous steps.");
+			return;
 		}
+		void fetchInitialMessage();
 	}, [open]);
 
-	// Convert UI messages -> API `converstation` array (same builder as Step-2/4)
-	const buildPayload = (all: Message[]) => {
-		const turns: ConversationFlowTurn[] = [];
-		let cur: ConversationFlowTurn | undefined;
-		all.forEach((m) => {
-			if (m.from === "assistant") {
-				if (cur && (cur.system_msg || cur.user_msg)) turns.push(cur);
-				cur = { system_msg: m.text };
-			} else {
-				if (!cur) cur = {};
-				if (cur.user_msg) {
-					turns.push(cur);
-					cur = { user_msg: m.text };
-				} else {
-					cur.user_msg = m.text;
-				}
+	useEffect(() => {
+		if (!documentStatus || !shouldPollDocStatus) return;
+		const normalizedStatus = (documentStatus.status || "").toLowerCase();
+		const progressValue =
+			typeof documentStatus.progress === "number"
+				? Math.min(100, Math.max(0, Math.round(documentStatus.progress)))
+				: undefined;
+
+		if (normalizedStatus === "completed") {
+			setProcessingProgress(100);
+			setUploads((prev) =>
+				prev.map((u) => ({ ...u, processingStatus: "processed", processingError: undefined }))
+			);
+			setShouldPollDocStatus(false);
+		} else if (normalizedStatus === "failed" || normalizedStatus === "error") {
+			const message =
+				documentStatus.error ||
+				documentStatus.message ||
+				"Document processing failed. Please contact support with this incident.";
+			setUploadError(message);
+			setUploads((prev) => prev.map((u) => ({ ...u, processingStatus: "failed", processingError: message })));
+			setShouldPollDocStatus(false);
+		} else {
+			setProcessingProgress(progressValue ?? 10);
+			setUploads((prev) => prev.map((u) => ({ ...u, processingStatus: "processing" })));
+		}
+	}, [documentStatus, shouldPollDocStatus]);
+
+	useEffect(() => {
+		if (!documentStatusError) return;
+		const message =
+			(documentStatusError as any)?.message ||
+			(documentStatusError as any)?.data?.message ||
+			"Unable to check document status.";
+		setUploadError(message);
+		setUploads((prev) => prev.map((u) => ({ ...u, processingStatus: "failed", processingError: message })));
+		setShouldPollDocStatus(false);
+	}, [documentStatusError]);
+
+	useEffect(() => {
+		if (continueChat === 1) {
+			console.log("Knowledge flow completed", finalResult);
+			if (!completionTriggeredRef.current) {
+				completionTriggeredRef.current = true;
+				onNextStep?.(finalResult);
 			}
-		});
-		if (cur && (cur.system_msg || cur.user_msg)) turns.push(cur);
-		return {
-			agent_id: id!,
-			flow_nodes_catalog: "inbound_lead_qualifier_ai_instruction",
-			converstation: turns, // NOTE: server expects this exact (misspelled) key
-		};
+		}
+	}, [continueChat, finalResult, onNextStep]);
+
+	const fetchInitialMessage = async () => {
+		setIsInitialLoading(true);
+		setErrorText("");
+		try {
+			const payload = {
+				agent_id: agentId,
+				flow_nodes_catalog: FLOW_CATALOG_KEY,
+				industry: resolvedIndustry,
+				sub_industry: resolvedSubIndustry,
+				messages: INITIAL_MESSAGES,
+				fallback_questions: [],
+			};
+			const res = await knowledgeFlow(payload).unwrap();
+			applyResponse(res, INITIAL_MESSAGES);
+		} catch (err) {
+			setErrorText(getErrorMessage(err));
+		} finally {
+			setIsInitialLoading(false);
+		}
 	};
 
-	const handleSend = async (event?: React.FormEvent<HTMLFormElement> | React.MouseEvent<HTMLButtonElement>) => {
-		event?.preventDefault();
+	const applyResponse = (res: any, fallbackConversation: KnowledgeTurn[]) => {
+		const data = res?.data ?? res ?? {};
+		const aiResponse = data?.aiResponse ?? data ?? {};
 
-		const text = input.trim();
-		if (!text || sending) return;
-		if (!id) {
-			toast.error("Agent id missing in URL");
+		const baseConversation: KnowledgeTurn[] = Array.isArray(data?.updated_converstation)
+			? (data.updated_converstation as KnowledgeFlowMessage[]).map((turn) => ({ ...turn }))
+			: fallbackConversation.map((turn) => ({ ...turn }));
+
+		const mergedFromPrevious = baseConversation.map((turn) => {
+			const match = conversation.find(
+				(prev) => (prev.raw_system_msg || prev.system_msg || "").trim() === (turn.system_msg || "").trim()
+			);
+			if (match?.msg_2) {
+				const combinedPrev = combineMessages(match.raw_system_msg || match.system_msg, match.msg_2);
+				return {
+					...turn,
+					system_msg: combinedPrev || turn.system_msg,
+					raw_system_msg: match.raw_system_msg || turn.system_msg,
+					msg_2: match.msg_2,
+					user_msg: turn.user_msg,
+				};
+			}
+			return turn;
+		});
+
+		const combinedMsg = combineMessages(aiResponse.msg, aiResponse.msg_2);
+		if (combinedMsg) {
+			if (mergedFromPrevious.length) {
+				const lastIdx = mergedFromPrevious.length - 1;
+				const lastTurn = mergedFromPrevious[lastIdx];
+				if ((lastTurn.system_msg || "").trim() === (aiResponse.msg || "").trim()) {
+					mergedFromPrevious[lastIdx] = {
+						...lastTurn,
+						system_msg: combinedMsg,
+						raw_system_msg: aiResponse.msg || lastTurn.system_msg,
+						msg_2: aiResponse.msg_2,
+					};
+				} else {
+					mergedFromPrevious.push({
+						system_msg: combinedMsg,
+						raw_system_msg: aiResponse.msg || combinedMsg,
+						msg_2: aiResponse.msg_2,
+					});
+				}
+			} else {
+				mergedFromPrevious.push({
+					system_msg: combinedMsg,
+					raw_system_msg: aiResponse.msg || combinedMsg,
+					msg_2: aiResponse.msg_2,
+				});
+			}
+			setLastSystemContext(combinedMsg);
+		}
+
+		let nextFallback = fallbackCacheRef.current;
+		if (Array.isArray(aiResponse.fallback_questions) && aiResponse.fallback_questions.length > 0) {
+			nextFallback = aiResponse.fallback_questions;
+		} else if (
+			Array.isArray(data?.final_result?.fallback_questions) &&
+			data.final_result.fallback_questions.length > 0
+		) {
+			nextFallback = data.final_result.fallback_questions;
+		}
+
+		fallbackCacheRef.current = nextFallback;
+
+		setConversation(mergedFromPrevious);
+		setShowUploadUI(Boolean(aiResponse.show_upload_ui));
+		setFallbackQuestions(nextFallback);
+		const continueValue = aiResponse.continue_chat === 1 ? 1 : 0;
+		setContinueChat(continueValue);
+		setFinalResult(data?.final_result ?? aiResponse.final_result ?? null);
+
+		const hasSavedFallback = mergedFromPrevious.some(
+			(turn) => (turn.user_msg || "").trim().toLowerCase() === "save & continue"
+		);
+		if (hasSavedFallback || (nextFallback.length > 0 && (continueValue === 1 || fallbackLocked))) {
+			setFallbackLocked(true);
+		}
+	};
+
+	const findLastSystemContext = (history: KnowledgeTurn[]) => {
+		if (lastSystemContext) return lastSystemContext;
+		for (let i = history.length - 1; i >= 0; i -= 1) {
+			if (history[i].system_msg) return history[i].system_msg ?? "";
+		}
+		return "";
+	};
+
+	const mergeUserResponse = (history: KnowledgeTurn[], response: string) => {
+		const updated = history.map((turn) => ({ ...turn }));
+		const latestSystem = findLastSystemContext(updated);
+
+		for (let i = updated.length - 1; i >= 0; i -= 1) {
+			const turn = updated[i];
+			if (turn.system_msg && (!turn.user_msg || turn.user_msg.trim() === "")) {
+				updated[i] = { ...turn, system_msg: turn.system_msg || latestSystem, user_msg: response };
+				return updated;
+			}
+		}
+
+		updated.push({ system_msg: latestSystem, user_msg: response });
+		return updated;
+	};
+
+	const buildPayloadMessages = (turns: KnowledgeTurn[]): KnowledgeFlowMessage[] =>
+		turns.map((turn) => ({
+			system_msg: turn.system_msg ?? "",
+			user_msg: turn.user_msg ?? "",
+		}));
+
+	const sendConversation = async (reply: string, opts?: { includeFallback?: boolean }) => {
+		if (missingContext) {
+			toast.error("Missing setup details. Please complete the previous steps.");
+			return false;
+		}
+		if (isLoading || continueChat === 1 || uploading) return false;
+		const trimmed = reply.trim();
+		if (!trimmed) return false;
+
+		const previousConversation = conversation.map((turn) => ({ ...turn }));
+		setIsLoading(true);
+		setErrorText("");
+		setUserInput("");
+
+		const mergedConversation = mergeUserResponse(conversation, trimmed);
+		setConversation(mergedConversation);
+
+		try {
+			let fallbackPayload: FallbackQuestion[] = [];
+			if (opts?.includeFallback) {
+				fallbackPayload = fallbackQuestions;
+				fallbackCacheRef.current = fallbackQuestions;
+			} else if (fallbackLocked && fallbackCacheRef.current.length > 0) {
+				fallbackPayload = fallbackCacheRef.current;
+			}
+
+			const payload = {
+				agent_id: agentId,
+				flow_nodes_catalog: FLOW_CATALOG_KEY,
+				industry: resolvedIndustry,
+				sub_industry: resolvedSubIndustry,
+				messages: buildPayloadMessages(mergedConversation),
+				fallback_questions: fallbackPayload,
+			};
+			const res = await knowledgeFlow(payload).unwrap();
+			applyResponse(res, mergedConversation);
+			if (opts?.includeFallback) {
+				setFallbackLocked(true);
+			}
+			return true;
+		} catch (err) {
+			setErrorText(getErrorMessage(err));
+			setConversation(previousConversation);
+			setUserInput(reply);
+		} finally {
+			setIsLoading(false);
+		}
+		return false;
+	};
+
+	const handleSubmit = (e: React.FormEvent) => {
+		e.preventDefault();
+		void sendConversation(userInput);
+	};
+
+	const validateFile = (file: File) => {
+		const ext = file.name.split(".").pop()?.toLowerCase();
+		if (!ext || !ACCEPTED_EXTENSIONS.includes(ext)) {
+			return `Unsupported file type. Please upload PDF or DOC/DOCX files.`;
+		}
+		if (file.size > MAX_FILE_SIZE) {
+			return `${file.name} exceeds the 5MB size limit.`;
+		}
+		return null;
+	};
+
+	const handleFileSelection = (event: React.ChangeEvent<HTMLInputElement>) => {
+		if (continueChat === 1) return;
+		const list = event.target.files ? Array.from(event.target.files) : [];
+		if (fileInputRef.current) fileInputRef.current.value = "";
+		if (!list.length) return;
+
+		const total = uploads.length + list.length;
+		if (total > MAX_FILES) {
+			setUploadError(`You can upload up to ${MAX_FILES} files. Remove some to continue.`);
+			return;
+		}
+
+		for (const file of list) {
+			const validation = validateFile(file);
+			if (validation) {
+				setUploadError(validation);
+				return;
+			}
+		}
+
+		setUploadError("");
+		const newItems: UploadItem[] = list.map((file) => ({
+			id: `${file.name}-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+			file,
+			name: file.name,
+			size: file.size,
+			uploadStatus: "pending",
+			processingStatus: "idle",
+			progress: 0,
+		}));
+		setUploads((prev) => [...prev, ...newItems]);
+	};
+
+	const removeUpload = (id: string) => {
+		if (uploading || isLoading) return;
+		setUploads((prev) => prev.filter((u) => u.id !== id));
+	};
+
+	const uploadPendingFiles = async (): Promise<string[]> => {
+		if (!uploads.length) return [];
+		setUploading(true);
+		const completed: string[] = [];
+
+		try {
+			for (const item of uploads) {
+				if (item.uploadStatus === "uploaded" && item.url) {
+					completed.push(item.url);
+					continue;
+				}
+
+				setUploads((prev) =>
+					prev.map((u) =>
+						u.id === item.id
+							? {
+									...u,
+									uploadStatus: "uploading",
+									progress: 20,
+									error: undefined,
+									processingError: undefined,
+								}
+							: u
+					)
+				);
+
+				const ext = item.file.name.split(".").pop() || "";
+				const filename = item.file.name.replace(/\.[^.]+$/, "");
+				const {
+					data: { presignedUrl, publicUrl },
+				} = await getPresignedUrl({
+					filename_frontend: filename,
+					extension: ext,
+				}).unwrap();
+
+				const uploadRes = await fetch(presignedUrl, {
+					method: "PUT",
+					headers: { "Content-Type": item.file.type || "application/octet-stream" },
+					body: item.file,
+				});
+
+				if (!uploadRes.ok) throw new Error(`Upload failed for ${item.name}`);
+
+				setUploads((prev) =>
+					prev.map((u) =>
+						u.id === item.id ? { ...u, uploadStatus: "uploaded", progress: 100, url: publicUrl } : u
+					)
+				);
+
+				completed.push(publicUrl);
+			}
+
+			return Array.from(new Set(completed));
+		} catch (err: any) {
+			const message = err?.message || "Unable to upload files. Please try again.";
+			setUploadError(message);
+			setUploads((prev) =>
+				prev.map((u) =>
+					u.uploadStatus !== "uploaded"
+						? { ...u, uploadStatus: "error", progress: 0, error: message, processingError: message }
+						: u
+				)
+			);
+			throw err;
+		} finally {
+			setUploading(false);
+		}
+	};
+
+	const handleUploadAndSend = async () => {
+		if (continueChat === 1) return;
+		if (missingContext) {
+			toast.error("Missing setup details. Please complete the previous steps.");
+			return;
+		}
+		if (!uploads.length) {
+			setUploadError("Please add at least one file (PDF, DOC, DOCX).");
+			return;
+		}
+		if (!agentId) {
+			setUploadError("Agent id missing in URL.");
 			return;
 		}
 
 		try {
-			setInput("");
-			setSending(true);
-			const userMsg: Message = { id: `${Date.now()}`, from: "user", text };
-			const next = [...messages, userMsg];
-			setMessages(next);
+			setUploadError("");
+			setProcessingProgress(0);
 
-			const payload = buildPayload(next);
-			const res = await finalizeFlow(payload).unwrap();
+			const documents = await uploadPendingFiles();
+			if (!documents.length) {
+				throw new Error("No files uploaded. Please try again.");
+			}
 
-			const replyText =
-				res?.data?.msg ??
-				res?.data?.message ??
-				res?.data?.response ??
-				res?.data?.reply ??
-				res?.message ??
-				"Okay, noted.";
+			await processAgentDocuments({
+				agentId,
+				documents,
+			}).unwrap();
 
-			const botMsg: Message = { id: `${Date.now()}-bot`, from: "assistant", text: String(replyText) };
-			setMessages((cur) => [...cur, botMsg]);
+			setUploads((prev) =>
+				prev.map((u) => ({ ...u, processingStatus: "processing", processingError: undefined }))
+			);
+			setShouldPollDocStatus(true);
 
-			const shouldStop = !!(res?.data?.chat_end || res?.data?.continue_chat || res?.data?.endOfStep);
-			if (shouldStop) setChatEnd(true);
-		} catch (e: any) {
-			console.error(e);
-			toast.error(e?.data?.message || "Failed to send. Please try again.");
-		} finally {
-			setSending(false);
+			const joinedLinks = documents.join(", ");
+			await sendConversation(joinedLinks);
+		} catch (err) {
+			setErrorText(getErrorMessage(err));
 		}
 	};
 
-	const handleKeyDown: React.KeyboardEventHandler<HTMLInputElement> = (e) => {
-		if (e.key === "Enter" && !e.shiftKey) {
-			e.preventDefault();
-			handleSend();
-		}
+	const renderUploads = () => {
+		if (!uploads.length) return null;
+		const processingLabel =
+			processingProgress > 0
+				? `Processing… ${processingProgress}%${
+						typeof documentStatus?.completed === "number" &&
+						typeof documentStatus?.total_documents === "number"
+							? ` (${documentStatus.completed}/${documentStatus.total_documents} files)`
+							: ""
+					}`
+				: "";
+
+		return (
+			<div className="mt-3 space-y-3">
+				{uploads.map((file) => {
+					const progress = file.uploadStatus === "uploaded" ? 100 : file.progress || 0;
+					const statusText =
+						file.uploadStatus === "uploaded"
+							? "Upload complete"
+							: file.uploadStatus === "uploading"
+								? "Uploading…"
+								: file.uploadStatus === "pending"
+									? "Pending upload"
+									: "Upload failed";
+
+					const progressColor =
+						file.uploadStatus === "error"
+							? "bg-[var(--error-500)]"
+							: file.uploadStatus === "uploaded"
+								? "bg-[var(--brand-600)]"
+								: "bg-[var(--brand-600)]";
+
+					return (
+						<div key={file.id} className="message-box shadow-sm border border-gray-200 bg-white">
+							<div className="flex flex-wrap items-center relative pr-10 min-h-10">
+								<div className="flex flex-col gap-1 w-full">
+									<span className="text-gray-700 text-sm leading-[20px] font-medium !truncate">
+										{file.name}
+									</span>
+									<span className="flex flex-wrap items-center gap-x-1.75 gap-y-0.5 text-sm leading-[16px] text-gray-600">
+										<span className="pr-2.5 mr-1.5 relative before:absolute before:top-1/2 before:right-0 before:-translate-y-1/2 before:h-3 before:w-0.5 before:border-r-1 before:border-r-gray-300">
+											{formatFileSize(file.size)} of {formatFileSize(file.size)}
+										</span>
+										<span
+											className={`inline-flex items-center font-medium ${
+												file.uploadStatus === "pending"
+													? "text-[var(--brand-600)]"
+													: file.uploadStatus === "error"
+														? "text-[var(--error-600)]"
+														: "text-[var(--success-600)]"
+											}`}
+										>
+											{file.uploadStatus === "uploaded" && (
+												<img
+													src="/images/icons/check-circle.svg"
+													alt="loading"
+													className="inline-block w-4 h-4 mr-1"
+												/>
+											)}
+											{statusText}
+										</span>
+									</span>
+								</div>
+								{!isLoading && !uploading && file.uploadStatus !== "uploading" && (
+									<button
+										type="button"
+										onClick={() => removeUpload(file.id)}
+										className="icon-btn absolute -top-1 -right-1"
+										aria-label="Remove file"
+									>
+										<img src="/images/icons/delete-icon-3.svg" alt="" className="default" />
+									</button>
+								)}
+							</div>
+							<div className="w-full mt-1.5 relative pr-14 pt-1.5">
+								<div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+									<div
+										className={`${progressColor} h-full rounded-full transition-all duration-300`}
+										style={{ width: `${progress}%` }}
+									/>
+								</div>
+								<span className="absolute top-0 right-0 w-14 text-gray-700 font-sm leading-[20px] font-medium text-right">
+									{`${progress}%`}
+								</span>
+							</div>
+							{processingLabel && file.processingStatus === "processing" && (
+								<p className="text-xs text-gray-700 mt-2">{processingLabel}</p>
+							)}
+							{file.processingStatus === "processed" && (
+								<p className="text-xs text-emerald-600 mt-2">Processed successfully</p>
+							)}
+							{(file.error || file.processingError) && (
+								<p className="text-xs text-[var(--error-600)] mt-2">
+									{file.error || file.processingError}
+								</p>
+							)}
+						</div>
+					);
+				})}
+			</div>
+		);
 	};
 
-	const handleNext = () => {
-		onNextStep?.();
+	const handleFallbackChange = (index: number, key: "label" | "question", value: string) => {
+		setFallbackQuestions((prev) => prev.map((item, idx) => (idx === index ? { ...item, [key]: value } : item)));
 	};
 
-	const handleSaveLater = () => {
-		onSaveForLater?.();
+	const handleSaveFallbackQuestions = async () => {
+		if (!fallbackQuestions.length || fallbackLocked) return;
+		await sendConversation("save & continue", { includeFallback: true });
 	};
+
+	const visibleConversation = conversation.filter(
+		(turn) => (turn.system_msg && turn.system_msg.trim()) || (turn.user_msg && turn.user_msg.trim())
+	);
+	const canSend = !isLoading && !uploading && continueChat === 0;
 
 	return (
 		<Dialog
 			open={open}
 			onClose={(_, reason) => {
-				if (reason === "backdropClick" || reason === "escapeKeyDown") {
-					return;
-				}
+				if (reason === "backdropClick" || reason === "escapeKeyDown") return;
 				onClose();
 			}}
 			disableEscapeKeyDown
 			PaperProps={{
 				sx: {
 					width: "100%",
-					maxWidth: "1000px",
-					borderRadius: "10px",
+					maxWidth: "1060px",
+					borderRadius: "14px",
 				},
 			}}
 		>
-			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
-				Set the lead for Determinist Conversations
-				{/* <span className="step-text">Steps 2/6</span> */}
+			<DialogTitle className="!text-left flex items-center justify-between">
+				<div className="flex flex-col gap-1">
+					<p className="text-lg font-semibold text-gray-900">Instruct Agent</p>
+					<p className="text-sm text-gray-600">Follow the steps below to configure your agent</p>
+				</div>
+				<IconButton onClick={onClose} size="small" aria-label="Close">
+					<CloseIcon fontSize="small" />
+				</IconButton>
 			</DialogTitle>
-			{/* HEADER */}
-			{/* <DialogTitle
-				sx={{
-					px: 3,
-					pt: 3,
-					pb: 2,
-					borderBottom: `1px solid ${theme.palette.divider}`,
-				}}
-			>
-				<Box
-					sx={{
-						display: "flex",
-						alignItems: "flex-start",
-						justifyContent: "space-between",
-					}}
-				>
-					<Box>
-						<Typography variant="h6" sx={{ fontWeight: 600 }}>
-							Set the lead for Determinist Conversations 
-						</Typography> 
-						<Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-							Follow the steps below to configure your agent
-						</Typography>
-					</Box>
-
-					<Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-						Steps 2/6
-					</Typography>
-				</Box> */}
-
-			{/* STEPS ROW */}
-			{/* <Stack direction="row" spacing={1.5} sx={{ mt: 2.5, overflowX: "auto", pb: 0.5 }}>
-					{steps.map((step) => {
-						const isCurrent = step.state === "current";
-						const isDone = step.state === "done";
-
-						return (
-							<Box
-								key={step.number}
-								sx={{
-									display: "flex",
-									alignItems: "center",
-									px: 1.75,
-									py: 0.75,
-									borderRadius: 999,
-									bgcolor: isCurrent ? "#ede7ff" : isDone ? "#f5f7fb" : "transparent",
-									border: isCurrent ? "1px solid #a180ff" : "1px solid transparent",
-									boxShadow: isCurrent ? 1 : "none",
-									whiteSpace: "nowrap",
-								}}
-							>
-								<CheckCircleOutlineIcon
-									sx={{
-										fontSize: 18,
-										mr: 1,
-										color: isCurrent ? "#6b4bff" : "#22a06b",
-									}}
-								/>
-								<Typography variant="body2" sx={{ fontWeight: isCurrent ? 600 : 500 }}>
-									{step.number}. {step.label}
-								</Typography>
-							</Box>
-						);
-					})}
-				</Stack>
-			</DialogTitle> */}
-
-			{/* BODY */}
-			<DialogContent>
-				<span>Follow the steps below to configure your agent</span>
-				<div className="agentCreate-steps mt-4 !mb-0">
-					{["1. Instruct", "2. Qualifiers", "3. Identity", "4. Output", "5. Finalize"].map((step, index) => (
-						<div key={index} className="step-btnset">
+			<DialogContent className="space-y-5">
+				<div className="agentCreate-steps mt-1 !mb-0">
+					{STEP_LABELS.map((step, index) => (
+						<div key={step} className="step-btnset">
 							<span className={`step-btn ${index === 4 ? "active" : ""}`}>
 								{index < 4 && (
 									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
 								)}
 								{step}
 							</span>
-							{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
+							{index < STEP_LABELS.length - 1 && (
+								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
+							)}
 						</div>
 					))}
 				</div>
 
 				<div className="n-border-box">
-					<div className="ai-chat-container">
-						{/* Conversation list */}
-						{messages.map((m) => (
-							<div
-								key={m.id}
-								className={`chat-list ${m.from === "user" ? "justify-end" : "justify-start pl-14"}`}
-							>
-								{m.from === "assistant" && (
-									<Avatar
-										src="/images/bellagent-logo-icon2.svg"
-										sx={{ width: 40, height: 40 }}
-										className={`chat-avatar ${m.from === "assistant" ? "left-0" : ""}`}
-									>
-										{m.from === "assistant" ? "B" : "Y"}
-									</Avatar>
+					<div className="ai-chat-container space-y-4">
+						{isInitialLoading && (
+							<div className="flex justify-center py-4">
+								<CircularProgress size={24} />
+							</div>
+						)}
+
+						{!isInitialLoading && !visibleConversation.length && (
+							<p className="text-sm text-gray-600">Waiting for the first response…</p>
+						)}
+
+						{visibleConversation.map((turn, index) => (
+							<div key={index} className="space-y-3">
+								{turn.system_msg && (
+									<MessageShell>
+										<ReactMarkdown remarkPlugins={[remarkGfm]}>
+											{turn.raw_system_msg || turn.system_msg}
+										</ReactMarkdown>
+										{turn.msg_2 && (
+											<div className="mt-3">
+												<ReactMarkdown remarkPlugins={[remarkGfm]}>{turn.msg_2}</ReactMarkdown>
+											</div>
+										)}
+									</MessageShell>
 								)}
-								<div className="message-area">
-									<div className="message-top">
-										<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
-											{m.from === "assistant" ? "Bellagent" : "You"}
-										</span>
-									</div>
-									<div className={`message-box ${m.from === "assistant" ? "ai" : ""}`}>
-										<ReactMarkdown remarkPlugins={[remarkGfm]}>{m.text}</ReactMarkdown>
-									</div>
-								</div>
+								{turn.user_msg && <UserMessage text={turn.user_msg} />}
 							</div>
 						))}
 					</div>
 
-					{sending && (
-						<div className="flex justify-center py-3">
-							<div className="w-6 h-6 border-[3.5px] border-[var(--brand-600)] border-t-transparent rounded-full animate-spin"></div>
+					{showUploadUI && (
+						<div className="rounded-[14px] border border-gray-200 bg-[#ebe9fb] p-4 shadow-sm mt-4">
+							<div className="flex flex-wrap items-center justify-between gap-3">
+								<div>
+									<p className="text-sm font-semibold text-gray-800">
+										Upload documents (max 5 files)
+									</p>
+									<p className="text-xs text-gray-600">Supported: PDF or DOC/DOCX up to 5MB each.</p>
+								</div>
+								<div className="flex items-center gap-3">
+									<input
+										type="file"
+										multiple
+										accept=".pdf,.doc,.docx"
+										className="hidden"
+										ref={fileInputRef}
+										onChange={handleFileSelection}
+									/>
+									<button
+										type="button"
+										className="site-btn border-btn gray v2"
+										onClick={() => fileInputRef.current?.click()}
+										disabled={continueChat === 1 || isLoading || uploading}
+									>
+										Add files
+									</button>
+									<button
+										type="button"
+										className="site-btn"
+										onClick={handleUploadAndSend}
+										disabled={isLoading || uploading || !uploads.length || continueChat === 1}
+									>
+										{uploading ? "Uploading..." : "Upload & continue"}
+									</button>
+								</div>
+							</div>
+							{uploadError && <p className="text-sm text-red-600 mt-2">{uploadError}</p>}
+							{renderUploads()}
 						</div>
 					)}
 
-					{chatEnd && (
-						<>
-							<div className="flex flex-col gap-6 w-full">
-								<span className="step-success">Setup complete!</span>
-								<button className="site-btn border-btn gray v2" onClick={handleNext}>
-									Save and complete step
-								</button>
-							</div>
-						</>
+					{fallbackQuestions.length > 0 && !fallbackLocked && (
+						<div className="rounded-[14px] border border-gray-200 bg-[#ebe9fb] p-4 shadow-sm space-y-3 mt-4">
+							<MessageShell>
+								<div className="space-y-3 text-sm text-gray-900 leading-6 w-full">
+									<p>
+										{fallbackLocked
+											? "Your saved fallback questions:"
+											: "Review and edit your fallback questions below."}
+									</p>
+									<div className="space-y-3">
+										{fallbackQuestions.map((question, index) => (
+											<div
+												key={question.id}
+												className="rounded-lg bg-white px-3 py-3 shadow-sm space-y-2"
+											>
+												{fallbackLocked ? (
+													<>
+														<p className="text-sm font-semibold text-gray-800">
+															{question.label}
+														</p>
+														<p className="text-sm text-gray-700">{question.question}</p>
+													</>
+												) : (
+													<>
+														<input
+															value={question.label}
+															onChange={(e) =>
+																handleFallbackChange(index, "label", e.target.value)
+															}
+															className="w-full rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-800"
+															placeholder="Label"
+															disabled={continueChat === 1}
+														/>
+														<textarea
+															value={question.question}
+															onChange={(e) =>
+																handleFallbackChange(index, "question", e.target.value)
+															}
+															className="w-full rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-800"
+															placeholder="Question"
+															rows={2}
+															disabled={continueChat === 1}
+														/>
+													</>
+												)}
+											</div>
+										))}
+									</div>
+									{!fallbackLocked && (
+										<div className="flex justify-end">
+											<button
+												type="button"
+												className="site-btn"
+												onClick={handleSaveFallbackQuestions}
+												disabled={continueChat === 1 || isLoading}
+											>
+												Save & continue
+											</button>
+										</div>
+									)}
+								</div>
+							</MessageShell>
+						</div>
 					)}
 
-					{/* INPUT */}
-					{!chatEnd && (
-						<form className="w-full relative mt-8" onSubmit={handleSend}>
+					{isLoading && (
+						<div className="flex justify-center py-3">
+							<div className="w-6 h-6 border-[3.5px] border-[var(--brand-600)] border-t-transparent rounded-full animate-spin" />
+						</div>
+					)}
+
+					{errorText && (
+						<p className="text-red-600 text-sm mt-2" role="alert">
+							{errorText}
+						</p>
+					)}
+
+					{continueChat === 1 ? (
+						<div className="flex flex-col gap-4 w-full mt-6">
+							<span className="step-success">
+								Setup completed. Final responses captured for your agent’s knowledge flow.
+							</span>
+							<button type="button" className="site-btn" onClick={onNextStep}>
+								Complete Instruct Agent Setup
+							</button>
+						</div>
+					) : (
+						<form className="w-full relative mt-6" onSubmit={handleSubmit}>
 							<TextField
-								placeholder="Type your finalization instruction..."
-								value={input}
-								onChange={(e) => setInput(e.target.value.replace(/^\s+/, ""))}
-								onKeyDown={handleKeyDown}
-								disabled={sending}
+								placeholder="Type your answer..."
+								value={userInput}
+								onChange={(e) => setUserInput(e.target.value.replace(/^\s+/, ""))}
+								onKeyDown={(e) => {
+									if (e.key === "Enter" && !e.shiftKey) {
+										e.preventDefault();
+										void sendConversation(userInput);
+									}
+								}}
+								disabled={!canSend}
 								fullWidth
 								multiline
 								minRows={3}
 								size="small"
-								variant="outlined"
 								className="[&>.MuiInputBase-root]:!pb-13.5"
 							/>
 							<button
-								onClick={handleSend}
-								disabled={sending || input.trim() === ""}
-								className={`site-btn absolute bottom-2 right-2 ${
-									input.trim() === "" ? "opacity-50 cursor-not-allowed" : ""
-								}`}
 								type="submit"
+								disabled={!userInput.trim() || !canSend}
+								className={`site-btn absolute bottom-2 right-2 flex items-center gap-2 ${
+									!userInput.trim() || !canSend ? "opacity-60 cursor-not-allowed" : ""
+								}`}
 							>
-								Send
+								{isLoading && (
+									<span className="w-4 h-4 border-[3px] border-white border-t-transparent rounded-full animate-spin" />
+								)}
+								<span>{isLoading ? "Loading..." : "Continue"}</span>
 							</button>
 						</form>
 					)}
 				</div>
 
-				{/* Footer actions */}
-				<div className="flex flex-wrap justify-end gap-4 mt-4">
-					<button type="button" className="site-btn border-btn gray v2" onClick={handleSaveLater}>
-						Save for later
+				<div className="flex flex-wrap justify-between gap-3 mt-3">
+					<button type="button" className="site-btn border-btn gray" onClick={onClose}>
+						Previous step
 					</button>
-					<button disabled={!chatEnd} type="button" className="site-btn" onClick={handleNext}>
-						Next step
-					</button>
+					<div className="flex flex-wrap gap-3">
+						<button type="button" className="site-btn border-btn gray v2" onClick={onSaveForLater}>
+							Save for later
+						</button>
+						<button type="button" className="site-btn" onClick={onNextStep} disabled={continueChat === 0}>
+							Complete Instruct Agent Setup
+						</button>
+					</div>
 				</div>
 			</DialogContent>
 		</Dialog>
