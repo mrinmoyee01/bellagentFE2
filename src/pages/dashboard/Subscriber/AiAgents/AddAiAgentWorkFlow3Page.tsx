@@ -1,6 +1,7 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 // src/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow3Page.tsx
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { applyNodeChanges, ReactFlowProvider } from "@xyflow/react";
 import type { Node } from "@xyflow/react";
 
@@ -28,13 +29,15 @@ import {
 import { NODE_STATUS } from "@/helpers/constants";
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
 import { useGetTemplateQuery } from "@/store/api/templateApi";
-import { useCheckProfileExtractStatusMutation } from "@/store/api/aiApis";
+import { useCheckProfileExtractStatusMutation, useCheckScoreStatusMutation } from "@/store/api/aiApis";
 
 import ProfilePilotStep1 from "@/components/ProfilePilotStep1";
 import type { QualificationFactor } from "@/components/ProfilePilotStep3";
 import ProfilepilotStep3 from "@/components/ProfilePilotStep3";
 import ProfilepilotStep2 from "@/components/ProfilePilotStep2";
 import type { IcpData } from "@/store/api/aiApisViaBackend";
+import ViewResultsModal from "@/components/ViewResultsModal";
+import { pagePaths } from "@/configs/pagePaths";
 
 const ALL_MODAL_TYPES = {
 	LOAD_PROSPECTS_SELECTION: "LOAD_PROSPECTS_SELECTION",
@@ -45,7 +48,6 @@ const ALL_MODAL_TYPES = {
 	UPLOAD_GOOGLE_SHEET: "UPLOAD_GOOGLE_SHEET",
 
 	VIEW_RESULTS: "VIEW_RESULTS",
-	PROFILE_SCORE_LOADER: "PROFILE_SCORE_LOADER",
 
 	PROGRESS_LOADER: "PROGRESS_LOADER",
 } as const;
@@ -55,6 +57,7 @@ export type ModalTypes = (typeof ALL_MODAL_TYPES)[keyof typeof ALL_MODAL_TYPES];
 const AddAiAgentWorkFlow3Page = () => {
 	const { id } = useParams<{ id: string }>();
 	const location = useLocation();
+	const navigate = useNavigate();
 
 	const templateId = new URLSearchParams(location.search).get("templateId")!;
 	const { data: aiAgentDetail } = useGetAiAgentQuery(id!, { skip: !id });
@@ -67,8 +70,11 @@ const AddAiAgentWorkFlow3Page = () => {
 	const [completedModals, setCompletedModals] = useState<{ [K in ModalTypes]?: boolean }>({});
 
 	const [flowRunId, setFlowRunId] = useState("");
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
+	const [nodeRunId, setNodeRunId] = useState("");
+
 	const [_taskId, setTaskId] = useState<string | null>(null);
+	const [_jobId, setJobId] = useState<string | null>(null);
+
 	const [taskProgress, setTaskProgress] = useState<number>(0);
 	// const [scoreResults, setScoreResults] = useState<any[]>([]);
 	// const [scoreJobId, setScoreJobId] = useState<string | null>(null);
@@ -83,9 +89,11 @@ const AddAiAgentWorkFlow3Page = () => {
 	const resetType = location.state?.resetType; // "linkedin-reset"
 	// const isEdit = location.pathname.includes("/edit");
 	const [checkProfileExtractStatus] = useCheckProfileExtractStatusMutation();
-	// const [checkScoreStatus] = useCheckProfileExtractStatusMutation();
+	const [checkScoreStatus] = useCheckScoreStatusMutation();
 
 	const [columnMappingData, setColumnMappingData] = useState<any[][]>([]);
+	const [reviewListData, setReviewListData] = useState<any[][]>([]);
+
 	const [dialogStates, setDialogStates] = useState({
 		deterministicStep1: false,
 		deterministicStep2: false,
@@ -266,32 +274,15 @@ const AddAiAgentWorkFlow3Page = () => {
 		);
 	}
 
-	// const startScoringJob = async (jobId: string) => {
-	// 	let completed = false;
-
-	// 	while (!completed) {
-	// 		try {
-	// 			const res: any = await checkScoreStatus(jobId).unwrap();
-
-	// 			if (res.progress !== undefined) {
-	// 				// setScoreProgress(res.progress);
-	// 			}
-
-	// 			if (res.progress < 100) {
-	// 				await new Promise((r) => setTimeout(r, 2000));
-	// 				continue;
-	// 			}
-
-	// 			completed = true;
-	// 			setScoreResults(res.data); // scoring result list
-	// 			setModal({ type: ALL_MODAL_TYPES.VIEW_RESULTS });
-
-	// 		} catch (err) {
-	// 			console.error("Scoring failed", err);
-	// 			break;
-	// 		}
-	// 	}
-	// };
+	function transformRows(rows: any[][]) {
+		return rows.map((row, index) => ({
+			row_id: String(index + 1),
+			data: row.reduce((acc, item) => {
+				acc[item.label] = item.value; // label → key
+				return acc;
+			}, {}),
+		}));
+	}
 
 	return (
 		<ReactFlowProvider>
@@ -506,11 +497,13 @@ const AddAiAgentWorkFlow3Page = () => {
 						if (existing) {
 							const resp: any = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
 							setFlowRunId(resp.flowRunId);
+							setNodeRunId(resp.nodeRunId);
 							finalTaskId = resp.aiResponse.task_id;
 							setTaskId(finalTaskId);
 						} else {
 							const resp: any = await createAgentNode(nodePayload).unwrap();
 							setFlowRunId(resp.flowRunId);
+							setNodeRunId(resp.nodeRunId);
 							finalTaskId = resp.aiResponse.task_id;
 							setTaskId(finalTaskId);
 						}
@@ -555,6 +548,12 @@ const AddAiAgentWorkFlow3Page = () => {
 
 						setColumnMappingData(profileList);
 						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
+
+						setNodes((prev) =>
+							prev.map((n) =>
+								n.id === "1" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
+							)
+						);
 
 						await getAllNodes().unwrap();
 					}}
@@ -593,11 +592,13 @@ const AddAiAgentWorkFlow3Page = () => {
 						if (existing) {
 							const resp: any = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
 							setFlowRunId(resp.flowRunId);
+							setNodeRunId(resp.nodeRunId);
 							finalTaskId = resp.aiResponse.task_id;
 							setTaskId(finalTaskId);
 						} else {
 							const resp: any = await createAgentNode(nodePayload).unwrap();
 							setFlowRunId(resp.flowRunId);
+							setNodeRunId(resp.nodeRunId);
 							finalTaskId = resp.aiResponse.task_id;
 							setTaskId(finalTaskId);
 						}
@@ -642,6 +643,11 @@ const AddAiAgentWorkFlow3Page = () => {
 
 						setColumnMappingData(profileList);
 						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
+						setNodes((prev) =>
+							prev.map((n) =>
+								n.id === "1" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
+							)
+						);
 						await getAllNodes().unwrap();
 					}}
 				/>
@@ -652,7 +658,6 @@ const AddAiAgentWorkFlow3Page = () => {
 					open={modal.type === ALL_MODAL_TYPES.MANNUAL_ENTRY}
 					onClose={() => setModal({})}
 					onSubmit={async (previewLeadDataList: any) => {
-						console.log(previewLeadDataList);
 						setTaskProgress(0);
 						setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
 						setCompletedModals((prev) => ({ ...prev, MANNUAL_ENTRY: true }));
@@ -680,11 +685,13 @@ const AddAiAgentWorkFlow3Page = () => {
 						if (existing) {
 							const resp: any = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
 							setFlowRunId(resp.flowRunId);
+							setNodeRunId(resp.nodeRunId);
 							finalTaskId = resp.aiResponse.task_id;
 							setTaskId(finalTaskId);
 						} else {
 							const resp: any = await createAgentNode(nodePayload).unwrap();
 							setFlowRunId(resp.flowRunId);
+							setNodeRunId(resp.nodeRunId);
 							finalTaskId = resp.aiResponse.task_id;
 							setTaskId(finalTaskId);
 						}
@@ -728,7 +735,13 @@ const AddAiAgentWorkFlow3Page = () => {
 						}
 
 						setColumnMappingData(profileList);
+						console.log(profileList);
 						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
+						setNodes((prev) =>
+							prev.map((n) =>
+								n.id === "1" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
+							)
+						);
 						await getAllNodes().unwrap();
 					}}
 				/>
@@ -748,6 +761,11 @@ const AddAiAgentWorkFlow3Page = () => {
 								resolve(true);
 								return { ...prev, COLUMN_MAPPING: true };
 							});
+							setNodes((prev) =>
+								prev.map((n) =>
+									n.id === "1" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
+								)
+							);
 						});
 
 						// auto-open next node modal
@@ -791,7 +809,10 @@ const AddAiAgentWorkFlow3Page = () => {
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep3: false }))}
 				industry={qualificationContext.industry}
 				subIndustry={qualificationContext.subIndustry}
-				onFactorsResolved={(factors) => setQualificationContext((prev) => ({ ...prev, factors }))}
+				onFactorsResolved={(factors) => {
+					console.log("Received Factors in Parent:", factors);
+					setQualificationContext((prev) => ({ ...prev, factors }));
+				}}
 				onExamplesResolved={(strong, poor) =>
 					setQualificationContext((prev) => ({
 						...prev,
@@ -801,36 +822,77 @@ const AddAiAgentWorkFlow3Page = () => {
 				}
 				flowRunId={flowRunId}
 				onNextStep={async () => {
+					// setDialogStates((d) => ({ ...d, deterministicStep3: false }));
+					setTaskProgress(0);
+					setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
 					try {
 						const nodePayload = {
 							templateId,
 							agentId: id!,
-							nodeCatalogKey: "template_3_chat_with_ai",
+							nodeCatalogKey: "template_3_view_results",
 							nodeOrder: 2,
 							isActive: true,
 							config: {
+								isRunTimeProcess: true,
 								flowRunId: flowRunId,
-
+								nodeRunId: nodeRunId,
 								industry: qualificationContext.industry,
 								sub_industry: qualificationContext.subIndustry,
 								icp_data: qualificationContext.icpData,
 								factors: qualificationContext.factors ?? [],
 								strong_qualified_lead: qualificationContext.strong_qualified_lead ?? [],
 								poor_fit_lead: qualificationContext.poor_fit_lead ?? [],
-								profiles: columnMappingData ?? [],
+								profiles: transformRows(columnMappingData) ?? [],
 							},
 						};
 
-						const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_chat_with_ai");
-
+						const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_view_results");
+						let jobId = "";
 						if (existing) {
 							await updateAgentNode({
 								id: existing.id,
 								changes: nodePayload,
 							}).unwrap();
 						} else {
-							await createAgentNode(nodePayload).unwrap();
+							const resp: any = await createAgentNode(nodePayload).unwrap();
+							jobId = resp.aiResponse.job_id;
+							setJobId(jobId);
 						}
+
+						// 2️⃣ Poll API until done
+						let isCompleted = false;
+						let reviewList;
+
+						while (!isCompleted) {
+							try {
+								const result: any = await checkScoreStatus({
+									jobId,
+									agentId: id!,
+									nodeRunId,
+								}).unwrap();
+
+								// Update loader progress
+								if (result.progress !== undefined) {
+									setTaskProgress(result.progress);
+								}
+
+								if (result.progress < 100) {
+									await new Promise((res) => setTimeout(res, 2000));
+									continue;
+								}
+
+								isCompleted = true;
+
+								reviewList = result.data;
+							} catch (err) {
+								console.error("Polling failed", err);
+								break;
+							}
+						}
+
+						setReviewListData(reviewList);
+						setModal({ type: ALL_MODAL_TYPES.VIEW_RESULTS });
+						await getAllNodes().unwrap();
 
 						// mark node #3 COMPLETE
 						setNodes((prev) =>
@@ -848,14 +910,39 @@ const AddAiAgentWorkFlow3Page = () => {
 						);
 
 						// 🚀 Close Step-3 modal + open next popup if needed
-						setDialogStates((d) => ({ ...d, deterministicStep3: false }));
 
 						toast.success("Scoring & ICP saved successfully!");
 					} catch (err: any) {
-						toast.error(err?.message || "Failed to save AI scoring results.");
+						// toast.error(err?.message || "Failed to save AI scoring results.");
 					}
 				}}
 			/>
+
+			{modal.type === ALL_MODAL_TYPES.VIEW_RESULTS && (
+				<ViewResultsModal
+					open={true}
+					tableData={reviewListData}
+					onClose={() => {
+						// mark node 3 completed
+						setNodes((prev) =>
+							prev.map((n) =>
+								n.id === "3"
+									? {
+											...n,
+											data: { ...n.data, status: NODE_STATUS.COMPLETED },
+										}
+									: n
+							)
+						);
+						const target = pagePaths.aiAgent.deploy("add", 3, id!);
+						navigate(target);
+					}}
+					onNext={() => {
+						setModal({});
+						// open node 4 or sync srm modal
+					}}
+				/>
+			)}
 
 			<DataProcessingLoaderModal
 				open={modal.type === ALL_MODAL_TYPES.PROGRESS_LOADER}

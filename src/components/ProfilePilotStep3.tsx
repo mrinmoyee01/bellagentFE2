@@ -183,6 +183,7 @@ export default function ProfilepilotStep3({
 		resolver: zodResolver(factorsSchema),
 		defaultValues: { factors: [] },
 		mode: "onBlur",
+		shouldUnregister: false,
 	});
 
 	const { fields: factorFields } = useFieldArray({
@@ -288,6 +289,14 @@ export default function ProfilepilotStep3({
 					influence: f.influence || "",
 				})),
 			});
+
+			onFactorsResolved?.(
+				factors.map((f) => ({
+					name: f.name,
+					description: f.description,
+					influence: f.influence || "",
+				}))
+			);
 
 			// set examples if returned (so comparison blocks later can use defaults)
 			const strongDefaults = aiResponse.strong_qualified_lead || [];

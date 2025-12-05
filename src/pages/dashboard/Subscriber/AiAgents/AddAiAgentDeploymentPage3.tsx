@@ -209,20 +209,6 @@ const AddAiAgentDeploymentPage3 = () => {
 					</div>
 				</>
 			)}
-
-			{/* <DeploySuccessModal
-				open={isSuccessOpen}
-				onClose={() => {}}
-				onSubmit={() => {
-					if (agentInfo?.template?.name === "ProfilePilot" && flowRunId && id) {
-						// Deep-link to the run -> nodes view for this agent
-						navigate(pagePaths.aiAgent.showRunNodesCard3(flowRunId, id));
-						return;
-					}
-
-					navigate(pagePaths.aiAgent.list);
-				}}
-			/> */}
 		</>
 	);
 };
