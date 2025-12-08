@@ -31,8 +31,7 @@ const Bubble = ({ message }: { message: ChatMessage }) => {
 				<Typography variant="body2">{message.content}</Typography>
 				{message.role === "agent" && message.meta && (
 					<Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
-						Status: {message.meta.status} · Escalation: {message.meta.escalation_level} · Transfer to human:{" "}
-						{message.meta.transfer_to_human ? "Yes" : "No"}
+						Status: {message.meta.status} · Escalation: {message.meta.escalation_level}
 					</Typography>
 				)}
 			</Box>
