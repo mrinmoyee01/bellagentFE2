@@ -427,7 +427,7 @@ const OnBoardingPlans = () => {
 		}
 	};
 
-	// Handle subscription cancellation
+	/*// Handle subscription cancellation
 	const handleCancelSubscription = async () => {
 		showConfirmModal({
 			title: "Cancel Subscription",
@@ -436,9 +436,18 @@ const OnBoardingPlans = () => {
 			type: "warning",
 			onConfirm: performCancelSubscription,
 		});
+	};*/
+	// 🚫 Self-service cancellation disabled (temporarily)
+	const handleCancelSubscription = async () => {
+		showNotificationModal({
+			title: "Subscription cancellation disabled",
+			message:
+				"Cancelling your subscription from the app is temporarily disabled. Please contact support if you need to cancel your plan.",
+			type: "info",
+		});
 	};
 
-	const performCancelSubscription = async () => {
+	/*const performCancelSubscription = async () => {
 		try {
 			await cancelSubscription().unwrap();
 			showNotificationModal({
@@ -458,7 +467,7 @@ const OnBoardingPlans = () => {
 				type: "error",
 			});
 		}
-	};
+	};*/
 
 	// Handle plan change (upgrade/downgrade) or initial selection
 	const handlePlanChange = React.useCallback(
@@ -1523,7 +1532,7 @@ const OnBoardingPlans = () => {
 												</button>
 											</>
 										)}
-									{canManageSubPlans && (
+									{/*{canManageSubPlans && (
 										<button
 											className="py-2 px-3 min-h-11 text-[#FF1A1A] font-semibold rounded-[8px] border-1 border-[#FF1A1A] hover:text-white hover:bg-[#FF1A1A] shadow-[0px_1px_2px_0px_rgba(255,26,26,1)] transition cursor-pointer outline-none"
 											onClick={handleCancelSubscription}
@@ -1534,7 +1543,7 @@ const OnBoardingPlans = () => {
 													? "Reactivate Subscription"
 													: "Cancel Subscription"}
 										</button>
-									)}
+									)}*/}
 								</>
 							)}
 						</div>
