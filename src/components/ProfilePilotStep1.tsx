@@ -244,7 +244,7 @@ export default function ProfilepilotStep1({
 					</span>
 				</div>
 			</DialogTitle>
-			<DialogContent className="!pt-2">
+			<DialogContent className="!pt-0">
 				<div className="agentCreate-steps !m-0 !justify-start">
 					{STEP_LABELS.map((step, index) => (
 						<div key={step} className="step-btnset">
