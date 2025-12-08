@@ -222,7 +222,7 @@ export const MannualEntryModal: FC<ModalProps> = ({ open, onClose, onSubmit }) =
 				</div>
 
 				{/* TABLE */}
-				<div className="overflow-x-auto border rounded">
+				{/* <div className="overflow-x-auto border rounded">
 					<table className="min-w-full text-sm">
 						<thead>
 							<tr className="bg-gray-100">
@@ -282,12 +282,12 @@ export const MannualEntryModal: FC<ModalProps> = ({ open, onClose, onSubmit }) =
 							))}
 						</tbody>
 					</table>
-				</div>
+				</div> */}
 
-				{/* <div className="p-2 overflow-x-auto border rounded-lg bg-white">
+				<div className="overflow-auto site-table-c">
 					<table className="site-table">
 						<thead>
-							<tr>
+							{/* <tr>
 								{headers.map((h, i) => (
 									<th key={i}>
 										<input
@@ -305,6 +305,13 @@ export const MannualEntryModal: FC<ModalProps> = ({ open, onClose, onSubmit }) =
 									</th>
 								))}
 								<th>Action</th>
+							</tr> */}
+
+							<tr>
+								{headers.map((h, i) => (
+									<th key={i}>{h}</th>
+								))}
+								<th>Action</th>
 							</tr>
 						</thead>
 
@@ -318,7 +325,7 @@ export const MannualEntryModal: FC<ModalProps> = ({ open, onClose, onSubmit }) =
 													<input
 														value={row[col]}
 														onChange={(e) => updateField(rowIndex, col, e.target.value)}
-														className="border px-2 py-1 rounded w-full"
+														className="field"
 													/>
 													{row._errors?.[col] && (
 														<p className="text-xs text-red-500 mt-1">{row._errors[col]}</p>
@@ -330,32 +337,42 @@ export const MannualEntryModal: FC<ModalProps> = ({ open, onClose, onSubmit }) =
 										</td>
 									))}
 
-									<td className="text-center py-2 flex justify-center gap-2">
+									<td>
 										{row._editing ? (
-											<>
-												<IconButton onClick={() => handleSaveEdit(rowIndex)}>
-													<Check className="text-green-600" />
+											<div className="flex gap-3 w-full justify-center">
+												<IconButton
+													onClick={() => handleSaveEdit(rowIndex)}
+													className="icon-btn update"
+												>
+													<img src="/images/icons/check-circle.svg" alt="" />
 												</IconButton>
 
-												<IconButton onClick={() => cancelEdit(rowIndex)}>
-													<X className="text-gray-600" />
+												<IconButton
+													onClick={() => cancelEdit(rowIndex)}
+													className="icon-btn update"
+												>
+													<img src="/images/icons/cross-circle.svg" alt="" />
 												</IconButton>
-											</>
+											</div>
 										) : (
-											<IconButton onClick={() => toggleEdit(rowIndex, true)}>
-												<Pencil />
-											</IconButton>
+											<div className="flex gap-3 w-full justify-center">
+												<IconButton
+													onClick={() => toggleEdit(rowIndex, true)}
+													className="icon-btn"
+												>
+													<img src="/images/icons/edit-icon-3.svg" alt="" />
+												</IconButton>
+												<IconButton onClick={() => deleteRow(rowIndex)} className="icon-btn">
+													<img src="/images/icons/delete-icon-3.svg" alt="" />
+												</IconButton>
+											</div>
 										)}
-
-										<IconButton onClick={() => deleteRow(rowIndex)}>
-											<Trash2 className="text-red-500" />
-										</IconButton>
 									</td>
 								</tr>
 							))}
 						</tbody>
 					</table>
-				</div> */}
+				</div>
 
 				{/* SAVE BUTTON */}
 				<div className="flex justify-end mt-5">
