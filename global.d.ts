@@ -1,2 +1,2 @@
 // global.d.ts
-declare module 'vite-plugin-eslint';
+declare module "vite-plugin-eslint";

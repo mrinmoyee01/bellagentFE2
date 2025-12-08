@@ -22,8 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-/.env
+*.env
 
 # Claude Code settings
-.claude
-.claude/settings.local.json
+.claude*
+AGENT*.md
+test.*

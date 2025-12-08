@@ -1,0 +1,967 @@
+// src/components/ProfilepilotStep3.tsx
+import CloseIcon from "@mui/icons-material/Close";
+import { CircularProgress, Dialog, DialogContent, DialogTitle, IconButton, MenuItem, TextField } from "@mui/material";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useFieldArray, useForm } from "react-hook-form";
+import { useParams } from "react-router-dom";
+import { toast } from "react-toastify";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+import { useProfilePilotQualificationsFlowMutation } from "@/store/api/aiApisViaBackend";
+
+type DeterministicStep3Props = {
+	open: boolean;
+	onClose: () => void;
+	onNextStep: () => void;
+	industry?: string;
+	subIndustry?: string;
+	onFactorsResolved?: (factors: Factor[]) => void;
+
+	onExamplesResolved?: (strong: LeadExample[], poor: LeadExample[]) => void;
+	flowRunId: string;
+};
+
+export type QualificationFactor = {
+	name: string;
+	description: string;
+	influence: string;
+};
+
+type Factor = QualificationFactor;
+
+type LeadExample = {
+	factor_name: string;
+	example: string;
+};
+
+type AiQualificationResponse = {
+	msg?: string;
+	msg_2?: string | null;
+	factors?: Factor[];
+	strong_qualified_lead?: LeadExample[];
+	poor_fit_lead?: LeadExample[];
+	continue_chat?: 0 | 1;
+};
+
+type TimelineEntry =
+	| { id: string; type: "message"; text: string }
+	| { id: string; type: "factors" }
+	| { id: "comparison"; type: "comparison"; strong: LeadExample[]; poor: LeadExample[]; uid: string }
+	| { id: string; type: "choices"; prompt: string };
+
+type ScoresPayload = {
+	agentId: string;
+	nodeCatalogKey: string;
+	nodeOrder: number;
+	isActive: boolean;
+	config: {
+		flowRunId: string;
+		industry: string;
+		sub_industry: string;
+		factors: Factor[];
+		strong_qualified_lead: LeadExample[];
+		poor_fit_lead: LeadExample[];
+		index: number;
+		user_response: number;
+	};
+};
+
+const FLOW_CATALOG_KEY = "template_3_chat_with_ai";
+const STEP_LABELS = ["1. Industry", "2. Customer", "3. Scoring"];
+const CURRENT_STEP_INDEX = 2;
+
+const factorSchema = z.object({
+	name: z.string(),
+	description: z.string(),
+	influence: z.string().trim().min(1, "Select influence"),
+});
+
+const factorsSchema = z.object({
+	factors: z.array(factorSchema),
+});
+
+const exampleSchema = z.object({
+	factor_name: z.string(),
+	example: z.string().trim().min(1, "Example is required"),
+});
+
+const examplesSchema = z.object({
+	strong: z.array(exampleSchema),
+	poor: z.array(exampleSchema),
+});
+
+type FactorsFormValues = z.infer<typeof factorsSchema>;
+type ExamplesFormValues = z.infer<typeof examplesSchema>;
+
+const formatMessage = (msg?: string | null) => (msg ? msg.replace(/\\n/g, "\n") : "");
+
+const uniqueId = (prefix = "id") => `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+
+const buildMessageEntry = (text?: string | null): TimelineEntry | null =>
+	text ? { id: uniqueId("msg"), type: "message", text } : null;
+
+const createBasePayload = (opts: {
+	agentId: string;
+	flowRunId: string;
+	industry: string;
+	subIndustry: string;
+	factors: Factor[];
+	strong_qualified_lead: LeadExample[];
+	poor_fit_lead: LeadExample[];
+	index: number;
+	user_response: number;
+}): ScoresPayload => ({
+	agentId: opts.agentId,
+	nodeCatalogKey: FLOW_CATALOG_KEY,
+	nodeOrder: 2,
+	isActive: true,
+	config: {
+		flowRunId: opts.flowRunId,
+		industry: opts.industry,
+		sub_industry: opts.subIndustry,
+		factors: opts.factors,
+		strong_qualified_lead: opts.strong_qualified_lead,
+		poor_fit_lead: opts.poor_fit_lead,
+		index: opts.index,
+		user_response: opts.user_response,
+	},
+});
+
+export default function ProfilepilotStep3({
+	open,
+	onClose,
+	onNextStep,
+	industry,
+	subIndustry,
+	onFactorsResolved,
+	onExamplesResolved,
+	flowRunId,
+}: DeterministicStep3Props) {
+	const { id } = useParams<{ id: string }>();
+	const agentId = useMemo(() => id || "", [id]);
+	const resolvedIndustry = industry || "";
+	const resolvedSubIndustry = subIndustry || "";
+
+	const [timeline, setTimeline] = useState<TimelineEntry[]>([]);
+	const [isInitialLoading, setIsInitialLoading] = useState(false);
+	const [isSavingFactors, setIsSavingFactors] = useState(false);
+	const [isProcessingChoice, setIsProcessingChoice] = useState(false);
+	const [factorsLocked, setFactorsLocked] = useState(false);
+	const [finalized, setFinalized] = useState(false);
+
+	// editing inline state:
+	// uidOfEditableComparison -> uid string of the latest comparison entry that is in edit mode
+	const [uidOfEditableComparison, setUidOfEditableComparison] = useState<string | null>(null);
+
+	// store latest examples (so when user clicks "Adjust" we preload them)
+	const [latestExamples, setLatestExamples] = useState<ExamplesFormValues>({ strong: [], poor: [] });
+
+	const [canProceed, setCanProceed] = useState(false);
+
+	const chatContainerRef = useRef<HTMLDivElement | null>(null);
+	const [qualificationsFlow] = useProfilePilotQualificationsFlowMutation();
+
+	const ensureContextReady = () => {
+		if (!agentId || !resolvedIndustry || !resolvedSubIndustry) {
+			toast.error("Missing required setup details. Please complete previous steps.");
+			return false;
+		}
+		return true;
+	};
+
+	const {
+		control,
+		handleSubmit: handleSubmitFactors,
+		reset: resetFactorsForm,
+		getValues: getFactorValues,
+		register: registerFactors,
+		formState: { errors: factorErrors },
+	} = useForm<FactorsFormValues>({
+		resolver: zodResolver(factorsSchema),
+		defaultValues: { factors: [] },
+		mode: "onBlur",
+		shouldUnregister: false,
+	});
+
+	const { fields: factorFields } = useFieldArray({
+		control,
+		name: "factors",
+	});
+
+	const {
+		control: examplesControl,
+		reset: resetExamplesForm,
+		getValues: getExampleValues,
+		trigger: triggerExamples,
+		register: registerExamples,
+		formState: { errors: exampleErrors },
+	} = useForm<ExamplesFormValues>({
+		resolver: zodResolver(examplesSchema),
+		defaultValues: { strong: [], poor: [] },
+		mode: "onBlur",
+	});
+
+	const { fields: strongFields } = useFieldArray({
+		control: examplesControl,
+		name: "strong",
+	});
+
+	const { fields: poorFields } = useFieldArray({
+		control: examplesControl,
+		name: "poor",
+	});
+
+	useEffect(() => {
+		if (!open) {
+			// reset all UI state
+			setTimeline([]);
+			setIsInitialLoading(false);
+			setIsSavingFactors(false);
+			setIsProcessingChoice(false);
+			setFactorsLocked(false);
+			setUidOfEditableComparison(null);
+			resetFactorsForm({ factors: [] });
+			resetExamplesForm({ strong: [], poor: [] });
+			setLatestExamples({ strong: [], poor: [] });
+			setCanProceed(false);
+			return;
+		}
+		void fetchInitialCase();
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [open, agentId, resolvedIndustry, resolvedSubIndustry, flowRunId]);
+
+	const callQualificationsFlow = async (payload: ScoresPayload) => {
+		const res = (await qualificationsFlow(payload).unwrap()) as any;
+		// backend sometimes returns aiResponse nested differently - try common shapes
+		const aiResponse = res?.aiResponse ?? res?.data ?? res;
+		if (!aiResponse) throw new Error("No data returned from server.");
+		return aiResponse as AiQualificationResponse;
+	};
+
+	const fetchInitialCase = async () => {
+		setIsInitialLoading(true);
+		setFactorsLocked(false);
+		setUidOfEditableComparison(null);
+		resetFactorsForm({ factors: [] });
+		resetExamplesForm({ strong: [], poor: [] });
+		setLatestExamples({ strong: [], poor: [] });
+		setTimeline([]);
+
+		if (!resolvedIndustry || !resolvedSubIndustry) {
+			toast.error("Industry details missing. Please complete the previous step.");
+			setIsInitialLoading(false);
+			return;
+		}
+
+		try {
+			const payload = createBasePayload({
+				agentId,
+				flowRunId,
+				industry: resolvedIndustry,
+				subIndustry: resolvedSubIndustry,
+				index: 0,
+				user_response: 0,
+				factors: [],
+				strong_qualified_lead: [],
+				poor_fit_lead: [],
+			});
+
+			const aiResponse = await callQualificationsFlow(payload);
+			setCanProceed(Boolean(aiResponse.continue_chat));
+
+			// Build timeline: intro message (if present) + factors block
+			const entries: TimelineEntry[] = [];
+			const intro = buildMessageEntry(formatMessage(aiResponse.msg));
+			if (intro) entries.push(intro);
+
+			// push factors block marker
+			entries.push({ id: uniqueId("factors-block"), type: "factors" } as any);
+
+			// reset factor form with returned factors (if any)
+			const factors = aiResponse.factors || [];
+			resetFactorsForm({
+				factors: factors.map((f) => ({
+					name: f.name,
+					description: f.description,
+					influence: f.influence || "",
+				})),
+			});
+
+			onFactorsResolved?.(
+				factors.map((f) => ({
+					name: f.name,
+					description: f.description,
+					influence: f.influence || "",
+				}))
+			);
+
+			// set examples if returned (so comparison blocks later can use defaults)
+			const strongDefaults = aiResponse.strong_qualified_lead || [];
+			const poorDefaults = aiResponse.poor_fit_lead || [];
+			resetExamplesForm({ strong: strongDefaults, poor: poorDefaults });
+			setLatestExamples({ strong: strongDefaults, poor: poorDefaults });
+
+			setTimeline(entries);
+		} catch (err: any) {
+			toast.error(err?.message || "Unable to start qualification flow.");
+		} finally {
+			setIsInitialLoading(false);
+		}
+	};
+
+	const appendEntry = (entry: TimelineEntry) => {
+		setTimeline((prev) => [...prev, entry]);
+		// scroll to bottom if chat container exists
+		setTimeout(() => {
+			if (chatContainerRef.current) {
+				chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+			}
+		}, 50);
+	};
+
+	const handleSaveFactors = async (values: FactorsFormValues) => {
+		if (!ensureContextReady()) return;
+		setIsSavingFactors(true);
+		setUidOfEditableComparison(null);
+
+		try {
+			const sanitizedFactors = values.factors.map((factor) => ({
+				name: factor.name,
+				description: factor.description,
+				influence: factor.influence,
+			}));
+
+			const payload = createBasePayload({
+				agentId,
+				flowRunId,
+				industry: resolvedIndustry,
+				subIndustry: resolvedSubIndustry,
+				index: 1,
+				user_response: 0,
+				factors: sanitizedFactors,
+				strong_qualified_lead: [],
+				poor_fit_lead: [],
+			});
+
+			const aiResponse = await callQualificationsFlow(payload);
+			setCanProceed(Boolean(aiResponse.continue_chat));
+
+			// Append comparison/message blocks (preserve history)
+			const comparisonMsg = buildMessageEntry(formatMessage(aiResponse.msg));
+			if (comparisonMsg) appendEntry(comparisonMsg);
+
+			// Append comparison block with returned examples (if any)
+			const strong = aiResponse.strong_qualified_lead || [];
+			const poor = aiResponse.poor_fit_lead || [];
+			appendEntry({ id: "comparison", type: "comparison", strong, poor, uid: uniqueId("cmp") });
+
+			// Append choices / prompt if available
+			const prompt = aiResponse.msg_2 ? formatMessage(aiResponse.msg_2) : "";
+			if (prompt) {
+				appendEntry({ id: uniqueId("choices"), type: "choices", prompt });
+			}
+
+			// store examples for editing and default display
+			resetExamplesForm({ strong, poor });
+			setLatestExamples({ strong, poor });
+
+			setFactorsLocked(true);
+			onFactorsResolved?.(sanitizedFactors);
+		} catch (err: any) {
+			toast.error(err?.message || "Unable to save qualification factors.");
+		} finally {
+			setIsSavingFactors(false);
+		}
+	};
+
+	const submitFinal = async () => {
+		if (!ensureContextReady()) return;
+		const isValid = await triggerExamples();
+		if (!isValid) return;
+
+		const factors = getFactorValues().factors;
+		const examples = getExampleValues();
+
+		setIsProcessingChoice(true);
+		try {
+			const payload = createBasePayload({
+				agentId,
+				flowRunId,
+				industry: resolvedIndustry,
+				subIndustry: resolvedSubIndustry,
+				index: 1,
+				user_response: 3,
+				factors,
+				strong_qualified_lead: examples.strong,
+				poor_fit_lead: examples.poor,
+			});
+
+			const aiResponse = await callQualificationsFlow(payload);
+			setCanProceed(Boolean(aiResponse.continue_chat));
+
+			if (!aiResponse.continue_chat) {
+				toast.error("Please complete the conversation before proceeding.");
+				return;
+			}
+
+			// append assistant confirmation message (if any)
+			const confirm = buildMessageEntry(formatMessage(aiResponse.msg));
+			if (confirm) appendEntry(confirm);
+
+			onFactorsResolved?.(factors);
+			// ⭐ SEND TO PARENT
+			onExamplesResolved?.(examples.strong, examples.poor);
+			//   onNextStep();
+			setFinalized(true);
+		} catch (err: any) {
+			toast.error(err?.message || "Unable to proceed to the next step.");
+		} finally {
+			setIsProcessingChoice(false);
+		}
+	};
+
+	const handleSeeAnotherComparison = async () => {
+		if (!ensureContextReady()) return;
+		const valid = await triggerExamples();
+		if (!valid) return;
+
+		const factors = getFactorValues().factors;
+		const examples = getExampleValues();
+
+		setIsProcessingChoice(true);
+		try {
+			const payload = createBasePayload({
+				agentId,
+				flowRunId,
+				industry: resolvedIndustry,
+				subIndustry: resolvedSubIndustry,
+				index: 1,
+				user_response: 2,
+				factors,
+				strong_qualified_lead: examples.strong,
+				poor_fit_lead: examples.poor,
+			});
+
+			const aiResponse = await callQualificationsFlow(payload);
+			setCanProceed(Boolean(aiResponse.continue_chat));
+
+			// Append the AI comparison message (keeps history)
+			const comparisonMsg = buildMessageEntry(formatMessage(aiResponse.msg));
+			if (comparisonMsg) appendEntry(comparisonMsg);
+
+			// Append comparison block
+			const strong = aiResponse.strong_qualified_lead || [];
+			const poor = aiResponse.poor_fit_lead || [];
+			appendEntry({ id: "comparison", type: "comparison", strong, poor, uid: uniqueId("cmp") });
+
+			// Append choices block if present
+			const prompt = aiResponse.msg_2 ? formatMessage(aiResponse.msg_2) : "";
+			if (prompt) appendEntry({ id: uniqueId("choices"), type: "choices", prompt });
+
+			// update latest examples for editing
+			resetExamplesForm({ strong, poor });
+			setLatestExamples({ strong, poor });
+			setUidOfEditableComparison(null);
+		} catch (err: any) {
+			toast.error(err?.message || "Unable to fetch another comparison.");
+		} finally {
+			setIsProcessingChoice(false);
+		}
+	};
+
+	// When user clicks "Adjust qualification examples" we open the EDIT mode for the **last comparison entry**
+	const openAdjustExamplesForLastComparison = () => {
+		// find last comparison entry
+		for (let i = timeline.length - 1; i >= 0; i--) {
+			const e = timeline[i] as any;
+			if (e?.type === "comparison") {
+				// set editable uid
+				setUidOfEditableComparison(e.uid);
+				// preload examples form with that entry
+				resetExamplesForm({ strong: e.strong || [], poor: e.poor || [] });
+				return;
+			}
+		}
+		// if none found, fallback to latestExamples (defaults)
+		resetExamplesForm(latestExamples);
+		setUidOfEditableComparison(null); // will create new comparison on save if user edits
+	};
+
+	// Save inline edited examples for the editable comparison block
+	const saveEditedExamplesInline = async () => {
+		if (!ensureContextReady()) return;
+		const valid = await triggerExamples();
+		if (!valid) return;
+
+		const examples = getExampleValues();
+		const factors = getFactorValues().factors;
+
+		setIsProcessingChoice(true);
+		try {
+			const payload = createBasePayload({
+				agentId,
+				flowRunId,
+				industry: resolvedIndustry,
+				subIndustry: resolvedSubIndustry,
+				index: 1,
+				user_response: 1, // user_response 1 -> user modified examples (interpreted)
+				factors,
+				strong_qualified_lead: examples.strong,
+				poor_fit_lead: examples.poor,
+			});
+
+			const aiResponse = await callQualificationsFlow(payload);
+			setCanProceed(Boolean(aiResponse.continue_chat));
+
+			// replace the specific comparison block if uid exists, otherwise append new
+			setTimeline((prev) => {
+				const uid = uidOfEditableComparison;
+				const strong = examples.strong;
+				const poor = examples.poor;
+				const newComparison: TimelineEntry = {
+					id: "comparison",
+					type: "comparison",
+					strong,
+					poor,
+					uid: uid || uniqueId("cmp"),
+				} as any;
+
+				if (uid) {
+					// replace the entry with matching uid
+					return prev.map((entry) => {
+						if ((entry as any).uid && (entry as any).uid === uid && entry.type === "comparison") {
+							return newComparison;
+						}
+						return entry;
+					});
+				} else {
+					// append if no uid (rare)
+					return [...prev, newComparison];
+				}
+			});
+
+			// update latestExamples
+			setLatestExamples(examples);
+			setUidOfEditableComparison(null);
+
+			// append assistant response message if any (aiResponse.msg)
+			const assistantMsg = buildMessageEntry(formatMessage(aiResponse.msg));
+			if (assistantMsg) appendEntry(assistantMsg);
+
+			// if ai provided new examples, update them too
+			if (aiResponse.strong_qualified_lead || aiResponse.poor_fit_lead) {
+				// overwrite the comparison block we just saved with AI's returned examples (append new one)
+				const strongAI = aiResponse.strong_qualified_lead || [];
+				const poorAI = aiResponse.poor_fit_lead || [];
+				appendEntry({
+					id: "comparison",
+					type: "comparison",
+					strong: strongAI,
+					poor: poorAI,
+					uid: uniqueId("cmp"),
+				});
+				resetExamplesForm({ strong: strongAI, poor: poorAI });
+				setLatestExamples({ strong: strongAI, poor: poorAI });
+			}
+		} catch (err: any) {
+			toast.error(err?.message || "Unable to save examples.");
+		} finally {
+			setIsProcessingChoice(false);
+		}
+	};
+
+	const cancelInlineEdit = () => {
+		// revert form to latestExamples and exit edit mode
+		resetExamplesForm(latestExamples);
+		setUidOfEditableComparison(null);
+	};
+
+	// Render helpers
+	const renderMessage = (entry: Extract<TimelineEntry, { type: "message" }>) => (
+		<div className="chat-list justify-start pl-12" key={entry.id}>
+			<div className="message-area w-full">
+				<div className="message-top">
+					<span className="nm">Bellagent</span>
+				</div>
+				<div className="message-box ai w-full">
+					<ReactMarkdown remarkPlugins={[remarkGfm]}>{entry.text}</ReactMarkdown>
+				</div>
+			</div>
+		</div>
+	);
+
+	const renderFactorsTable = () => (
+		<div className="chat-list justify-start pl-12" key="factors-table">
+			<div className="message-area w-full">
+				<div className="message-box ai w-full">
+					<div className="flex items-center justify-between mb-3">
+						<div>
+							<p className="text-base font-semibold text-gray-900">Qualification factors</p>
+							<p className="text-sm text-gray-600">
+								Set the influence for each factor. These stay read-only after you save.
+							</p>
+						</div>
+						{factorsLocked && <span className="text-sm font-medium text-green-700">Saved</span>}
+					</div>
+					<div className="overflow-x-auto">
+						<table className="w-full text-sm">
+							<thead>
+								<tr className="text-left text-gray-500">
+									<th className="py-2 pr-3 font-medium">Factor</th>
+									<th className="py-2 pr-3 font-medium">Description</th>
+									<th className="py-2 font-medium">Influence</th>
+								</tr>
+							</thead>
+							<tbody>
+								{factorFields.map((field, index) => (
+									<tr key={field.id} className="align-top">
+										<td className="py-3 pr-3 w-[24%]">
+											<input
+												type="hidden"
+												defaultValue={(field as any).name}
+												{...registerFactors(`factors.${index}.name` as const)}
+											/>
+											<p className="text-gray-900 font-semibold">{(field as any).name}</p>
+										</td>
+										<td className="py-3 pr-3 w-[50%]">
+											<input
+												type="hidden"
+												defaultValue={(field as any).description}
+												{...registerFactors(`factors.${index}.description` as const)}
+											/>
+											<p className="text-gray-700 leading-relaxed">
+												{(field as any).description}
+											</p>
+										</td>
+										<td className="py-3 w-[26%]">
+											<TextField
+												select
+												size="small"
+												fullWidth
+												disabled={factorsLocked || isInitialLoading || isSavingFactors}
+												{...registerFactors(`factors.${index}.influence` as const)}
+												defaultValue={(field as any).influence}
+												error={Boolean(factorErrors.factors?.[index]?.influence)}
+												helperText={factorErrors.factors?.[index]?.influence?.message || ""}
+											>
+												<MenuItem value="">Select</MenuItem>
+												<MenuItem value="Low">Low</MenuItem>
+												<MenuItem value="Moderate">Moderate</MenuItem>
+												<MenuItem value="High">High</MenuItem>
+											</TextField>
+										</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+					<div className="flex justify-end gap-2 mt-4">
+						{!factorsLocked && (
+							<button
+								type="button"
+								className="site-btn border-btn gray"
+								onClick={() => void handleSubmitFactors(handleSaveFactors)()}
+								disabled={isInitialLoading || isSavingFactors}
+							>
+								{isSavingFactors ? "Saving..." : "Save factors"}
+							</button>
+						)}
+					</div>
+				</div>
+			</div>
+		</div>
+	);
+
+	// Static (non-editable) comparison render
+	const renderStaticComparison = (entry: Extract<TimelineEntry, { type: "comparison" }>) => (
+		<div className="chat-list justify-start pl-12" key={(entry as any).uid}>
+			<div className="message-area w-full">
+				<div className="message-box ai w-full">
+					<div className="flex items-center justify-between mb-4">
+						<div>
+							<p className="text-base font-semibold text-gray-900">Lead comparison</p>
+							<p className="text-sm text-gray-600">
+								Examples of a strong qualified lead vs. a poor-fit lead.
+							</p>
+						</div>
+					</div>
+					<div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+						<div className="rounded-xl border border-gray-200 bg-gray-50 p-4 shadow-sm">
+							<p className="text-sm font-semibold text-green-700 mb-2">Strong qualified lead</p>
+							<div className="space-y-3">
+								{entry.strong.map((field, idx) => (
+									<div key={`${(entry as any).uid}-s-${idx}`} className="flex flex-col gap-1">
+										<p className="text-sm font-semibold text-gray-900">{field.factor_name}</p>
+										<p className="text-sm text-gray-700">{field.example}</p>
+									</div>
+								))}
+							</div>
+						</div>
+						<div className="rounded-xl border border-gray-200 bg-gray-50 p-4 shadow-sm">
+							<p className="text-sm font-semibold text-red-700 mb-2">Poor-fit lead</p>
+							<div className="space-y-3">
+								{entry.poor.map((field, idx) => (
+									<div key={`${(entry as any).uid}-p-${idx}`} className="flex flex-col gap-1">
+										<p className="text-sm font-semibold text-gray-900">{field.factor_name}</p>
+										<p className="text-sm text-gray-700">{field.example}</p>
+									</div>
+								))}
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	);
+
+	// Editable comparison: only rendered inline for the comparison entry whose uid === uidOfEditableComparison
+	const renderEditableComparison = (entry: Extract<TimelineEntry, { type: "comparison" }>) => {
+		const isEditable = uidOfEditableComparison && (entry as any).uid === uidOfEditableComparison;
+		if (!isEditable) return renderStaticComparison(entry);
+
+		// When editable: show textareas wired to examples form (strongFields/poorFields)
+		return (
+			<div className="chat-list justify-start pl-12" key={`${(entry as any).uid}-editable`}>
+				<div className="message-area w-full">
+					<div className="message-box ai w-full">
+						<div className="flex items-center justify-between mb-4">
+							<div>
+								<p className="text-base font-semibold text-gray-900">Lead comparison — Edit examples</p>
+								<p className="text-sm text-gray-600">
+									Modify the examples for each factor and Save or Cancel.
+								</p>
+							</div>
+						</div>
+
+						<div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+							{/* Strong column */}
+							<div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+								<p className="text-sm font-semibold text-green-700 mb-2">Strong qualified lead</p>
+								<div className="space-y-3">
+									{strongFields.map((field, idx) => (
+										<div
+											key={`${(entry as any).uid}-s-edit-${field.id}`}
+											className="flex flex-col gap-1"
+										>
+											<p className="text-sm font-semibold text-gray-900">{field.factor_name}</p>
+											<input
+												type="hidden"
+												defaultValue={field.factor_name}
+												{...registerExamples(`strong.${idx}.factor_name` as const)}
+											/>
+											<textarea
+												rows={3}
+												className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800"
+												{...registerExamples(`strong.${idx}.example` as const)}
+												defaultValue={field.example}
+											/>
+											{exampleErrors.strong?.[idx]?.example?.message && (
+												<span className="text-sm text-red-600">
+													{exampleErrors.strong?.[idx]?.example?.message}
+												</span>
+											)}
+										</div>
+									))}
+								</div>
+							</div>
+
+							{/* Poor column */}
+							<div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+								<p className="text-sm font-semibold text-red-700 mb-2">Poor-fit lead</p>
+								<div className="space-y-3">
+									{poorFields.map((field, idx) => (
+										<div
+											key={`${(entry as any).uid}-p-edit-${field.id}`}
+											className="flex flex-col gap-1"
+										>
+											<p className="text-sm font-semibold text-gray-900">{field.factor_name}</p>
+											<input
+												type="hidden"
+												defaultValue={field.factor_name}
+												{...registerExamples(`poor.${idx}.factor_name` as const)}
+											/>
+											<textarea
+												rows={3}
+												className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800"
+												{...registerExamples(`poor.${idx}.example` as const)}
+												defaultValue={field.example}
+											/>
+											{exampleErrors.poor?.[idx]?.example?.message && (
+												<span className="text-sm text-red-600">
+													{exampleErrors.poor?.[idx]?.example?.message}
+												</span>
+											)}
+										</div>
+									))}
+								</div>
+							</div>
+						</div>
+
+						<div className="flex flex-wrap justify-end gap-2 mt-4">
+							<button
+								type="button"
+								className="site-btn border-btn gray"
+								disabled={isProcessingChoice}
+								onClick={() => cancelInlineEdit()}
+							>
+								Cancel
+							</button>
+							<button
+								type="button"
+								className="site-btn"
+								disabled={isProcessingChoice}
+								onClick={async () => {
+									await saveEditedExamplesInline(); // 1️⃣ save edited examples
+									await submitFinal(); // 2️⃣ go to next step
+								}}
+							>
+								{isProcessingChoice ? "Saving..." : "Save & continue"}
+							</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		);
+	};
+
+	const renderChoices = (entry: Extract<TimelineEntry, { type: "choices" }>) => (
+		<div className="chat-list justify-start pl-12" key={entry.id}>
+			<div className="message-area w-full">
+				<div className="message-box ai w-full">
+					{entry.prompt && (
+						<div className="mb-3 text-sm text-gray-800 whitespace-pre-wrap">{entry.prompt}</div>
+					)}
+					<div className="grid gap-3 sm:grid-cols-3">
+						<button
+							type="button"
+							className="site-btn border-btn gray"
+							disabled={isProcessingChoice || finalized}
+							onClick={() => {
+								// open editor for examples for the last comparison
+								openAdjustExamplesForLastComparison();
+							}}
+						>
+							Adjust qualification examples
+						</button>
+						<button
+							type="button"
+							className="site-btn border-btn gray"
+							disabled={isProcessingChoice || finalized}
+							onClick={() => void handleSeeAnotherComparison()}
+						>
+							See another comparison
+						</button>
+
+						<button
+							type="button"
+							className="site-btn border-btn gray"
+							disabled={isProcessingChoice || finalized}
+							onClick={() => void submitFinal()}
+						>
+							{isProcessingChoice ? "Processing..." : "Proceed to next step"}
+						</button>
+					</div>
+					{!canProceed && (
+						<p className="text-xs text-gray-500 mt-2">
+							Next step unlocks once the assistant marks this conversation complete.
+						</p>
+					)}
+				</div>
+			</div>
+		</div>
+	);
+
+	return (
+		<Dialog
+			open={open}
+			onClose={(_, reason) => {
+				if (reason === "backdropClick" || reason === "escapeKeyDown") return;
+				onClose();
+			}}
+			disableEscapeKeyDown
+			PaperProps={{
+				sx: {
+					width: "100%",
+					maxWidth: "1100px",
+					borderRadius: "14px",
+				},
+			}}
+		>
+			<DialogTitle className="!text-left flex items-center justify-between">
+				<div className="flex items-center gap-3">
+					<span className="text-lg font-semibold text-gray-900">Qualification Framework</span>
+					<span className="step-text text-gray-500 text-xs font-medium">
+						Step {CURRENT_STEP_INDEX + 1}/{STEP_LABELS.length}
+					</span>
+				</div>
+				<IconButton onClick={onClose} size="small" aria-label="Close modal">
+					<CloseIcon fontSize="small" />
+				</IconButton>
+			</DialogTitle>
+
+			<DialogContent>
+				<p className="text-sm text-gray-600">
+					Follow the steps below to configure your agent&apos;s qualification logic.
+				</p>
+
+				<div className="agentCreate-steps mt-4 !mb-0">
+					{STEP_LABELS.map((step, index) => (
+						<div key={step} className="step-btnset">
+							<span className={`step-btn ${index === CURRENT_STEP_INDEX ? "active" : ""}`}>
+								{index < CURRENT_STEP_INDEX && (
+									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
+								)}
+								{step}
+							</span>
+							{index < STEP_LABELS.length - 1 && (
+								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
+							)}
+						</div>
+					))}
+				</div>
+
+				<div className="n-border-box mt-4">
+					<div className="ai-chat-container">
+						<div className="flex flex-col w-full gap-4 pb-4" ref={chatContainerRef}>
+							{isInitialLoading && (
+								<div className="flex justify-center py-8">
+									<CircularProgress size={32} />
+								</div>
+							)}
+
+							{!isInitialLoading &&
+								timeline.map((entry) => {
+									if (entry.type === "message") return renderMessage(entry as any);
+									if (entry.type === "factors") return renderFactorsTable();
+									if (entry.type === "comparison") {
+										// if this comparison is the one currently being edited -> show editable block
+										return renderEditableComparison(entry as any);
+									}
+									if (entry.type === "choices") return renderChoices(entry as any);
+									return null;
+								})}
+						</div>
+					</div>
+				</div>
+
+				{finalized && (
+					<div className="flex justify-end mt-4">
+						<button
+							type="button"
+							className="site-btn"
+							onClick={() => {
+								// onClose();      // modal close
+								onNextStep(); // go next step
+							}}
+						>
+							Next Step
+						</button>
+					</div>
+				)}
+			</DialogContent>
+		</Dialog>
+	);
+}

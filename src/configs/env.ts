@@ -1,17 +1,36 @@
+const DEFAULT_API_BASE = "https://api.example.com";
+
+const stripTrailingSlash = (url: string) => url.replace(/\/+$/, "");
+const stripApiSuffix = (url: string) => url.replace(/\/api$/i, "");
+
+const rawApiBase = (import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE).trim();
+const normalizedApiRoot = stripApiSuffix(stripTrailingSlash(rawApiBase)) || DEFAULT_API_BASE;
+
 export const envConfig = {
-    APP_NAME: import.meta.env.VITE_PUBLIC_APP_NAME || "MyAppName",
-    API_BASE_URL: import.meta.env.VITE_API_BASE_URL || "https://api.example.com/api/",
-    AI_BASE_URL: import.meta.env.VITE_AI_BASE_URL || "https://api.example.com/api/",
-    HOMEPAGE: import.meta.env.VITE_HOMEPAGE || "/",
-    PUBLIC_URL: import.meta.env.VITE_PUBLIC_URL || "http://localhost:3000/",
-    DEBUG: import.meta.env.VITE_DEBUG === "true",
-    ENCRYPTION_KEY: import.meta.env.VITE_ENCRYPTION_KEY || "U29tZVNlY3JldEtleTIzNDU=",
-    SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL || null,
-    SUPABASE_ANON_KEY: import.meta.env.VITE_SUPABASE_ANON_KEY || null,
-    ENVIRONMENT: import.meta.env.VITE_ENVIRONMENT || "development",
-    INTEGRATION_WORKSPACE_JWT_TOKEN: import.meta.env.VITE_INTEGRATION_WORKSPACE_JWT_TOKEN || null
+	APP_NAME: import.meta.env.VITE_PUBLIC_APP_NAME || "Bellagent",
+	API_BASE_URL: `${normalizedApiRoot}/api/`,
+	BACKEND_ROOT_URL: normalizedApiRoot,
+	AI_BASE_URL: import.meta.env.VITE_AI_BASE_URL || "https://api.example.com",
+	HOMEPAGE: import.meta.env.VITE_HOMEPAGE || "/",
+	PUBLIC_URL: import.meta.env.VITE_PUBLIC_URL || "http://localhost:3000",
+	DEBUG: import.meta.env.VITE_DEBUG === "true",
+	ENCRYPTION_KEY: import.meta.env.VITE_ENCRYPTION_KEY || "U29tZVNlY3JldEtleTIzNDU=",
+	SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL || null,
+	CURRENT_URL: import.meta.env.VITE_CURRENT_URL || "https://app-dev.bellagent.ai",
+	SUPABASE_ANON_KEY: import.meta.env.VITE_SUPABASE_ANON_KEY || null,
+	ENVIRONMENT: import.meta.env.VITE_ENVIRONMENT || "development",
+	INTEGRATION_WORKSPACE_JWT_TOKEN: import.meta.env.VITE_INTEGRATION_WORKSPACE_JWT_TOKEN || null,
+	VITE_GA_MEASUREMENT_ID: import.meta.env.VITE_GA_MEASUREMENT_ID || "G-XXXXXXXXX",
 };
 
 export const IS_PRODUCTION = envConfig.ENVIRONMENT === "production";
 export const IS_DEVELOPMENT = envConfig.ENVIRONMENT === "development";
 export const IS_LOCAL = !IS_PRODUCTION && !IS_DEVELOPMENT;
+
+// Billing URL helpers
+export const getBillingSuccessUrl = () => `${envConfig.CURRENT_URL}/public/success`;
+export const getBillingCancelUrl = () => `${envConfig.CURRENT_URL}/billing/cancel`;
+export const getDashboardBillingSuccessUrl = () => `${envConfig.CURRENT_URL}/public/success`;
+export const getDashboardBillingCancelUrl = () => `${envConfig.CURRENT_URL}/billing/cancel`;
+export const getDashboardUrl = (type?: string) =>
+	type ? `${envConfig.CURRENT_URL}/dashboard?type=${type}` : `${envConfig.CURRENT_URL}/dashboard`;

@@ -1,195 +1,311 @@
-import { Dialog, DialogTitle, DialogContent } from "@mui/material";
+import { Dialog, DialogTitle, DialogContent, Tooltip, IconButton } from "@mui/material";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState, type FC } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FC } from "react";
+import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
-import { supportedFileTypes } from "@/types/aiAgentTypes";
+import { getUserFriendlyName } from "@/helpers/utils";
 
 interface ModalResponse {
-    link: string;
-    prompt: string;
+	link: string[];
+	prompt: string;
 }
 
 interface ModalProps {
-    open: boolean;
-    onClose: () => void;
-    onSubmit: (resp: ModalResponse) => void;
-    initialData?: { link: string; prompt: string };
+	open: boolean;
+	onClose: () => void;
+	onSubmit: (resp: ModalResponse) => void;
+	initialData?: { link?: string[]; prompt: string };
+	canModifyFiles?: boolean;
 }
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
-
-const getExtension = (fileName: string) => {
-    return fileName.slice(((fileName.lastIndexOf(".") - 1) >>> 0) + 1).toLowerCase();
-};
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
+const MAX_FILES = 5;
 
 const uploadSchema = z.object({
-    file: z
-        .any()
-        .refine((files: FileList) => files?.length === 1, "File is required")
-        .refine((files: FileList) => {
-            const file = files[0];
-            if (!file) return false;
-            const extension = getExtension(file.name);
-            return supportedFileTypes.includes(extension as any);
-        }, `Supported file types are: ${supportedFileTypes.join(", ")}`)
-        .refine((files: FileList) => {
-            const file = files[0];
-            return file && file.size <= MAX_FILE_SIZE;
-        }, "Max file size is 5MB"),
-    prompt: z.string(),
-    // autoClean: z.boolean(),
-    // type: z.enum(['Person Profile', 'Business Profile']),
+	prompt: z.string(),
 });
+
 type FormValues = z.infer<typeof uploadSchema>;
 
-const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialData }) => {
-    const [getPresignedUrl] = useGetPresignedS3UrlMutation();
-    const [uploading, setUploading] = useState(false);
-    const isEdit = location.pathname.includes("/edit");
+const toInitialLinks = (data?: ModalProps["initialData"]): string[] => {
+	if (!data) return [];
+	if (Array.isArray(data.link) && data.link.length) return data.link.filter(Boolean);
+	return [];
+};
 
-    const {
-        register,
-        handleSubmit,
-        watch,
-        reset,
-        formState: { errors, isSubmitting },
-    } = useForm<FormValues>({
-        resolver: zodResolver(uploadSchema),
-        mode: "onSubmit",
-        defaultValues: {
-            prompt: initialData?.prompt ?? "",
-        },
-    });
+const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialData, canModifyFiles = true }) => {
+	const [getPresignedUrl] = useGetPresignedS3UrlMutation();
+	const [uploading, setUploading] = useState(false);
 
-    const onFormSubmit = handleSubmit(async (data) => {
-        setUploading(true);
-        try {
-            // extract the selected file
-            const file = data.file[0];
-            if (file) {
-                const filename = file.name.replace(/\.[^.]+$/, "");
-                const ext = file.name.split(".").pop()!;
+	const [existingLinks, setExistingLinks] = useState<string[]>(() => toInitialLinks(initialData));
+	const [queuedFiles, setQueuedFiles] = useState<File[]>([]);
+	const [fileError, setFileError] = useState<string | null>(null);
 
-                // 4a. get presigned URL
-                const res = await getPresignedUrl({ filename_frontend: filename, extension: ext }).unwrap();
-                const { presignedUrl, publicUrl } = res.data;
+	const {
+		handleSubmit,
+		reset,
+		formState: { errors, isSubmitting },
+	} = useForm<FormValues>({
+		resolver: zodResolver(uploadSchema),
+		mode: "onSubmit",
+		defaultValues: {
+			prompt: initialData?.prompt ?? "",
+		},
+	});
 
-                // 4b. upload to S3 via PUT
-                await fetch(presignedUrl, {
-                    method: "PUT",
-                    headers: { "Content-Type": file.type },
-                    body: file,
-                });
+	const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-                const response: ModalResponse = {
-                    link: publicUrl,
-                    prompt: data.prompt,
-                };
+	// Reset on open
+	useEffect(() => {
+		if (open) {
+			reset({
+				prompt: initialData?.prompt ?? "",
+			});
+			setExistingLinks(toInitialLinks(initialData));
+			setQueuedFiles([]);
+			setFileError(null);
+			if (fileInputRef.current) fileInputRef.current.value = "";
+		}
+	}, [open, initialData, reset]);
 
-                onSubmit(response);
-            }
-        } catch (err) {
-            console.error("Upload error", err);
-        } finally {
-            setUploading(false);
-        }
-    });
+	const validateFiles = (files: File[]) => {
+		for (const file of files) {
+			const ext = file.name.split(".").pop()?.toLowerCase();
+			if (ext !== "pdf") {
+				return `${file.name} is not a PDF. Only PDF files are allowed.`;
+			}
+			if (file.size > MAX_FILE_SIZE) {
+				return `${file.name} exceeds the 5MB size limit.`;
+			}
+		}
+		return null;
+	};
 
-    useEffect(() => {
-        reset({ prompt: initialData?.prompt ?? "" });
-    }, [initialData, reset]);
+	const handleFileSelection = (event: ChangeEvent<HTMLInputElement>) => {
+		if (!canModifyFiles) return;
+		setFileError(null);
 
-    // watch the 'file' field to show its name
-    const watchedFiles = watch("file");
-    const selectedFileName = watchedFiles?.length ? watchedFiles[0].name : "";
+		const list = event.target.files ? Array.from(event.target.files) : [];
+		if (fileInputRef.current) fileInputRef.current.value = "";
+		if (!list.length) return;
 
-    return (
-        <Dialog
-            open={open}
-            onClose={onClose}
-            PaperProps={{
-                sx: {
-                    width: "100%",
-                    maxWidth: "598px",
-                    borderRadius: "10px",
-                },
-            }}
-        >
-            <DialogTitle>Create Knowlwdge Base</DialogTitle>
-            <DialogContent>
-                <form onSubmit={onFormSubmit} noValidate>
-                    <div className="mb-4">
-                        <label
-                            htmlFor=""
-                            className="flex justify-center items-center min-h-32 rounded rounded-[10px] overflow-hidden cursor-pointer border-2 border-brand-600 border-dashed relative w-full transition duration-300"
-                        >
-                            <input
-                                type="file"
-                                // accept=".xls,.xlsx"
-                                accept={supportedFileTypes.join(",")}
-                                {...register("file")}
-                                disabled={isSubmitting || uploading || isEdit}
-                                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                            />
-                            <div className="flex flex-col items-center">
-                                <span className="inline-flex justify-center items-center w-11.5 h-11.5 flex items-center justify-center pointer-events-none bg-brand-600 rounded-full">
-                                    <img src="/images/icons/upload-file-icon.svg" alt="" className="w-6 h-auto" />
-                                </span>
-                                <span className="text-sm text-gray-600 dark:text-gray-200 font-semibold mt-3">Upload Document</span>
-                                <span className="text-[9px] text-gray-500 dark:text-gray-200 font-normal mt-1">(Maximum up to 5MB)</span>
-                            </div>
-                        </label>
-                        {errors?.file && typeof errors.file.message === "string" && (
-                            <p className="text-red-500 text-sm mt-1">{errors?.file?.message}</p>
-                        )}
-                        {selectedFileName && (
-                            <p className="text-gray-700 dark:text-gray-200 text-xs mt-1.5">
-                                {" "}
-                                Selected file: <strong>{selectedFileName}</strong>{" "}
-                            </p>
-                        )}
-                    </div>
+		const totalSelected = existingLinks.length + queuedFiles.length + list.length;
+		if (totalSelected > MAX_FILES) {
+			setFileError(`You can upload up to ${MAX_FILES} files. Remove files before adding new ones.`);
+			return;
+		}
 
-                    <div className="flex justify-between items-center mb-2">
-                        <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Instruction</label>
-                    </div>
-                    <div className="mb-4">
-                        <textarea
-                            placeholder="Type..."
-                            className="w-full h-54 px-4 py-2 pr-10 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-500 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-                            {...register("prompt")}
-                            disabled={isSubmitting || uploading || isEdit}
-                        ></textarea>
-                        {errors.prompt && <p className="text-red-500 text-sm mt-1">{errors.prompt.message}</p>}
-                    </div>
-                    <div className="flex gap-4 items-center">
-                        <div className="w-1/2">
-                            <button
-                                type="button"
-                                className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer"
-                                onClick={onClose}
-                                disabled={isSubmitting || uploading}
-                            >
-                                Cancel
-                            </button>
-                        </div>
-                        <div className="w-1/2">
-                            <button
-                                type="submit"
-                                className="w-full max-w-73 py-2 px-4 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] font-medium transition duration-300 cursor-pointer outline-none"
-                                disabled={isSubmitting || uploading || isEdit}
-                            >
-                                {uploading ? "Processing…" : "Next"}
-                            </button>
-                        </div>
-                    </div>
-                </form>
-            </DialogContent>
-        </Dialog>
-    );
+		const validationMessage = validateFiles(list);
+		if (validationMessage) {
+			setFileError(validationMessage);
+			return;
+		}
+
+		setFileError(null);
+		setQueuedFiles((prev) => [...prev, ...list]);
+	};
+
+	const removeExistingFile = (index: number) => {
+		if (!canModifyFiles) return;
+		setExistingLinks((prev) => prev.filter((_, idx) => idx !== index));
+		setFileError(null);
+	};
+
+	const removeQueuedFile = (index: number) => {
+		if (!canModifyFiles) return;
+		setQueuedFiles((prev) => prev.filter((_, idx) => idx !== index));
+		setFileError(null);
+	};
+
+	const hasFiles = canModifyFiles ? existingLinks.length + queuedFiles.length > 0 : existingLinks.length > 0;
+	const totalFiles = canModifyFiles ? existingLinks.length + queuedFiles.length : existingLinks.length;
+
+	const formatFileName = (name: string) => {
+		return name;
+	};
+
+	// SUBMIT
+	const onFormSubmit = handleSubmit(async (data) => {
+		if (!hasFiles) {
+			setFileError("Please upload at least one PDF file.");
+			return;
+		}
+
+		setUploading(true);
+		setFileError(null);
+		try {
+			const newlyUploadedLinks = [];
+
+			for (const file of queuedFiles) {
+				const filename = file.name.replace(/\.[^.]+$/, "");
+				const ext = file.name.split(".").pop()!;
+				const { data: presigned } = await getPresignedUrl({
+					filename_frontend: filename,
+					extension: ext,
+				}).unwrap();
+
+				await fetch(presigned.presignedUrl, {
+					method: "PUT",
+					headers: { "Content-Type": file.type },
+					body: file,
+				});
+
+				newlyUploadedLinks.push(presigned.publicUrl);
+			}
+
+			const finalLinks = [...existingLinks, ...newlyUploadedLinks];
+
+			onSubmit({
+				link: finalLinks,
+				prompt: data.prompt,
+			});
+		} catch (err) {
+			console.error("Upload error", err);
+			setFileError("We were unable to upload your file(s). Please try again.");
+		} finally {
+			setUploading(false);
+		}
+	});
+
+	return (
+		<Dialog
+			open={open}
+			onClose={onClose}
+			PaperProps={{
+				sx: { width: "100%", maxWidth: "1000px", borderRadius: "10px" },
+			}}
+		>
+			<DialogTitle className="flex items-center justify-between">
+				<span>Create Your Knowledge Base</span>
+				<Tooltip title="Read Documentation">
+					<IconButton onClick={() => window.open("https://docs.google.com/", "_blank")}>
+						<DescriptionOutlinedIcon />
+					</IconButton>
+				</Tooltip>
+			</DialogTitle>
+
+			<DialogContent>
+				<form onSubmit={onFormSubmit} noValidate>
+					<div className="mb-4">
+						<label className="field-label">
+							{/* Add documents, FAQs, or guides your agent can reference. */}
+							Provide as much data in the form of documents, FAQs, or guides your agent can reference to
+							answer questions accurately.
+						</label>
+
+						{/* UPLOAD */}
+						<label className="upload-box">
+							<input
+								type="file"
+								multiple
+								accept=".pdf,application/pdf"
+								ref={(el) => {
+									fileInputRef.current = el;
+								}}
+								onChange={handleFileSelection}
+								disabled={isSubmitting || uploading || !canModifyFiles}
+								className="upload-input"
+							/>
+
+							<div className="inner-box">
+								<span className="ico">
+									<img src="/images/icons/upload-file-icon.svg" alt="" className="w-6" />
+								</span>
+								<span className="tl">Upload Documents</span>
+								<span className="txt-msg">Drag or upload up to {MAX_FILES} PDFs (max 5MB each)</span>
+							</div>
+						</label>
+						{!canModifyFiles && (
+							<p className="text-xs text-gray-500 mt-2">
+								Knowledge base files can only be managed while creating a new agent.
+							</p>
+						)}
+
+						{/* ERRORS */}
+						{(fileError || errors.prompt?.message) && (
+							<p className="text-red-500 text-sm mt-1">{fileError || errors.prompt?.message}</p>
+						)}
+
+						{/* SHOW FILE LIST */}
+						{hasFiles && (
+							<div className="selected-file-list mt-2">
+								<span className="file-tl">
+									Selected files ({totalFiles}/{MAX_FILES}):
+								</span>
+								<div className="flex flex-col gap-2 mt-1 w-full items-start">
+									{existingLinks.map((link, idx) => (
+										<div key={`existing-${idx}`} className="file-name !w-auto !max-w-full">
+											<span className="file-name-text">
+												<span
+													className="file-name-truncate"
+													title={getUserFriendlyName(link) || `Existing document ${idx + 1}`}
+												>
+													{formatFileName(
+														getUserFriendlyName(link) || `Existing document ${idx + 1}`
+													)}
+												</span>
+											</span>
+											{canModifyFiles && (
+												<button
+													type="button"
+													className="del"
+													onClick={() => removeExistingFile(idx)}
+												>
+													<img src="/images/icons/delete-icon-3.svg" alt="Remove file" />
+												</button>
+											)}
+										</div>
+									))}
+									{canModifyFiles &&
+										queuedFiles.map((file, idx) => (
+											<div
+												key={`pending-${file.name}-${idx}`}
+												className="file-name !w-auto !max-w-full"
+											>
+												<span className="file-name-text">
+													<span className="file-name-truncate" title={file.name}>
+														{formatFileName(file.name)}
+													</span>
+													<span className="file-size">
+														{(file.size / (1024 * 1024)).toFixed(2)} MB
+													</span>
+												</span>
+												<button
+													type="button"
+													className="del"
+													onClick={() => removeQueuedFile(idx)}
+												>
+													<img src="/images/icons/delete-icon-3.svg" alt="Remove file" />
+												</button>
+											</div>
+										))}
+								</div>
+							</div>
+						)}
+					</div>
+
+					{/* BUTTONS */}
+					<div className="flex gap-4 items-center justify-end">
+						<button
+							type="button"
+							className="site-btn border-btn gray v2 md danger"
+							onClick={onClose}
+							disabled={isSubmitting || uploading}
+						>
+							Cancel
+						</button>
+
+						<button type="submit" className="site-btn md" disabled={isSubmitting || uploading || !hasFiles}>
+							{uploading ? "Processing…" : "Save"}
+						</button>
+					</div>
+				</form>
+			</DialogContent>
+		</Dialog>
+	);
 };
 
 export default CreateKnowledgeBase;

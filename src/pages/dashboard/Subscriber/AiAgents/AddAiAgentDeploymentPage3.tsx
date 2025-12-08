@@ -1,88 +1,243 @@
-import { useNavigate, useParams, } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
+// import { useState } from "react";
+
+// import DeploySuccessModal from "./components/DeploySuccessModal";
+
 import { useState } from "react";
 
-import DeploySuccessModal from "./components/DeploySuccessModal";
-
-import { useGetAiAgentQuery, usePublishAiAgentMutation, } from "@/store/api/aiAgentApi";
+import { useGetAiAgentQuery, usePublishAiAgentMutation, useUpdateAiAgentMutation } from "@/store/api/aiAgentApi";
 import { pagePaths } from "@/configs/pagePaths";
+import { useGetAllNodesForAgentQuery } from "@/store/api/agentNodeApi";
+import AgentAvatar from "@/components/ai/AgentAvatar";
+import ProfilePilotSuccessPage from "./ProfilePilotSuccessPage";
+// import { template } from "lodash";
 // import { pagePaths } from "@/configs/pagePaths";
 
 const AddAiAgentDeploymentPage3 = () => {
-    const { id } = useParams<{ id: string }>();
+	const { id } = useParams<{ id: string }>();
+	// const location = useLocation();
+	// const flowRunId = (location.state as { flowRunId?: string } | null)?.flowRunId;
 
-    const { data: agentInfo, isLoading, isError } = useGetAiAgentQuery(id!, {
-        skip: !id, // skip query if id is undefined
-    });
+	const {
+		data: agentInfo,
+		isLoading,
+		isError,
+	} = useGetAiAgentQuery(id!, {
+		skip: !id, // skip query if id is undefined
+	});
+	const isPublished = Boolean(agentInfo?.isPublished);
 
-    const navigate = useNavigate();
-    const [publishAiAgent] = usePublishAiAgentMutation();
-    const [isSuccessOpen, setIsSuccessOpen] = useState(false)
+	const navigate = useNavigate();
+	const [publishAiAgent, { isLoading: isPublishing }] = usePublishAiAgentMutation();
+	// const [isSuccessOpen, setIsSuccessOpen] = useState(false);
 
-    const handleCreate = async () => {
-        try {
-            await publishAiAgent(id!).unwrap();
-            setIsSuccessOpen(true)
-            // navigate(pagePaths.aiAgent.list);
-        } catch (err) {
-            console.error("Failed to finalize agent", err);
-        }
-    };
+	const [isEditingName, setIsEditingName] = useState(false);
+	const [tempName, setTempName] = useState("");
+	const [loading, setLoading] = useState(false);
+	const [updateAgentName] = useUpdateAiAgentMutation();
 
-    if (isError) return <div className="p-8 text-red-600">Failed to load agents.</div>;
+	// Fetch nodes to detect selected channel (saved earlier in 'select_channel' node)
+	const { data: agentNodes } = useGetAllNodesForAgentQuery(id!, { skip: !id });
+	const selectedChannel = agentNodes?.find((n: any) => n?.nodeCatalog?.key === "select_channel")?.config?.nodeData
+		?.selectedChannel;
 
+	const handleCreate = async () => {
+		if (!id) return;
 
-    return (
-        <>
-            <div className="flex items-center border-b-1 border-b-gray-200 dark:border-b-gray-700 pb-5">
-                <h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Start creating AI Agents</h2>
-                {/* <div className="ml-auto">
-                    <button className="flex items-center justify-center p-0 w-8 h-8 border-0 outline-none shadow-none ml-auto cursor-pointer rounded-full transition duration-300 hover:bg-gray-200 hover:dark:bg-gray-700">
-                        <img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
-                    </button>
-                </div> */}
-            </div>
-            {!isLoading &&
-                <>
-                    <div className="flex items-start justify-center border-b-1 border-b-gray-200 dark:border-b-gray-700 py-5 gap-4">
-                        <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Select Your Agent</button>
-                        <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert" />
-                        <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Agent Initialization</button>
-                        <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert" />
-                        <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Agent Persona</button>
-                        <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert" />
-                        <button type="button" className="py-2 px-3 min-h-11 bg-gray-200 dark:bg-gray-800 hover:bg-[var(--brand-500)] text-gray-900 dark:text-gray-200 hover:text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">AI Workflow</button>
-                        <img src="/images/icons/arrow-right.svg" alt="" className="w-5 self-center dark:filter dark:brightness-0 dark:invert" />
-                        <button type="button" className="py-2 px-3 min-h-11 bg-brand-500 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Deployment</button>
-                    </div><div className="mt-20">
-                        <div className="flex justify-center">
-                            <div className="d-block w-41 h-41 rounded-full border border-1 border-gray-200 overflow-hidden">
-                                <img src={agentInfo?.profilePic} alt="" className="w-full h-full object-cover object-top object-center" />
-                            </div>
-                        </div>
-                        <div className="flex justify-between gap-4 mt-10">
-                            <button
-                                type="button"
-                                onClick={() => navigate(-1)}
-                                className="py-2 px-3 min-h-11 min-w-30 border border-gray-400 text-gray-600 font-semibold hover:bg-gray-300 hover:border-gray-300 hover:text-gray-800 dark:text-gray-400 rounded-[8px] transition cursor-pointer outline-none">Reset</button>
-                            <button
-                                type="button"
-                                onClick={handleCreate}
-                                className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">Create Agent</button>
-                        </div>
-                    </div>
-                </>
-            }
+		const handlePostPublishNavigation = () => {
+			if (selectedChannel === "website_chatbot") {
+				navigate(pagePaths.aiAgent.deploy("add", 0, id));
+			} else {
+				// ⬇️ redirect to My Agents WITH modal flag
+				navigate(pagePaths.aiAgent.list, {
+					state: { showSuccessModal: true, agentId: id },
+				});
+			}
+		};
 
+		if (isPublished) {
+			handlePostPublishNavigation();
+			return;
+		}
 
+		try {
+			await publishAiAgent(id).unwrap();
+			handlePostPublishNavigation();
+		} catch (err) {
+			console.error("Failed to finalize agent", err);
+		}
+	};
 
-            <DeploySuccessModal
-                open={isSuccessOpen}
-                onClose={() => {}}
-                onSubmit={() => navigate(pagePaths.aiAgent.list)}
-            />
+	if (isError) return <div className="p-8 text-red-600">Failed to load agents.</div>;
 
-        </>
-    );
+	return (
+		<>
+			{/* <div className="flex items-center gap-3 border-b-1 border-b-gray-200 dark:border-b-gray-700 pb-5">
+				<h2 className="text-gray-900 dark:text-white text-lg font-semibold pr-4">Start creating AI Agents</h2>
+				
+			</div> */}
+			{!isLoading && (
+				<>
+					{agentInfo?.template?.name === "ProfilePilot" ? (
+						<ProfilePilotSuccessPage agentInfo={agentInfo} />
+					) : (
+						<>
+							{/* --- Stepper Navigation --- */}
+							<div className="agentCreate-steps">
+								{["1. Template", "2. Setup", "3. Configure", "4. Review", "5. Launch"].map(
+									(step, index) => (
+										<div key={index} className="step-btnset">
+											<span className={`step-btn ${index === 4 ? "active" : ""}`}>
+												{index < 4 && (
+													<img
+														src="/images/icons/check-circle.svg"
+														alt=""
+														className="step-check"
+													/>
+												)}
+												{step}
+											</span>
+											{index < 4 && (
+												<img
+													src="/images/icons/arrow-right.svg"
+													alt=""
+													className="step-arrow"
+												/>
+											)}
+										</div>
+									)
+								)}
+							</div>
+							<div className="agent-create-form flex flex-col items-center text-gray-900 dark:text-white text-center">
+								<h2 className="text-[24px] leading-[30px] text-center mb-6">
+									Your automation is ready to launch
+								</h2>
+								<AgentAvatar
+									name={agentInfo?.name}
+									profilePic={agentInfo?.profilePic}
+									colorCode={agentInfo?.colorCode}
+									size={122}
+									className="new-user-circle !text-[36px] !font-semibold"
+								/>
+								{/* <h2 className="text-[24px] leading-[30px] font-semibold mt-5">
+							{agentInfo?.name}
+							<button 
+								className="icon-btn"
+								onClick={() => {
+									setTempName(agentInfo?.name || "");
+									setIsEditingName(true);
+								}}
+							>
+								<img src="/images/icons/edit-icon-2.svg" alt="" />
+							</button>
+						</h2> */}
+								<h2 className="text-[24px] leading-[30px] font-semibold mt-5">
+									{isEditingName ? (
+										<div className="flex items-center gap-1">
+											<input
+												value={tempName}
+												onChange={(e) => setTempName(e.target.value)}
+												className="w-full py-2 px-3 border border-gray-300 dark:border-gray-600 rounded text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-500)] focus:border-[var(--brand-500)] disabled:opacity-50 disabled:cursor-not-allowed"
+												maxLength={50}
+											/>
+
+											<div className="inline-flex ml-auto">
+												<button
+													className="icon-btn md"
+													disabled={loading}
+													onClick={async () => {
+														if (!tempName.trim() || tempName.trim().length < 3) return;
+
+														setLoading(true);
+
+														await updateAgentName({
+															id: id!,
+															changes: { name: tempName.trim() },
+														});
+
+														setLoading(false);
+														setIsEditingName(false);
+													}}
+												>
+													{loading ? (
+														<>
+															<div className="loader-spinner border-3 border-t-transparent w-5 h-5 rounded-full animate-spin border-[var(--success-500)]"></div>
+														</>
+													) : (
+														<img
+															src="/images/icons/check-circle.svg"
+															alt=""
+															className="default"
+														/>
+													)}
+												</button>
+
+												<button className="icon-btn md" onClick={() => setIsEditingName(false)}>
+													<img
+														src="/images/icons/cross-circle.svg"
+														alt=""
+														className="default"
+													/>
+												</button>
+											</div>
+										</div>
+									) : (
+										<>
+											{agentInfo?.name}
+											<button
+												className="icon-btn"
+												onClick={() => {
+													setTempName(agentInfo?.name || "");
+													setIsEditingName(true);
+												}}
+											>
+												<img src="/images/icons/edit-icon-2.svg" alt="" />
+											</button>
+										</>
+									)}
+								</h2>
+
+								<h3 className="text-[20px] leading-[26px] mt-4">{agentInfo?.template?.name}</h3>
+								<span className="text-gray-600 dark:text-gray-300 text-[16px] leading-[24px] mt-4">
+									With Support Flow, your new agent will automatically reply to incoming support
+									queries and escalating requests you deem worthy of escalation.
+								</span>
+								<button
+									type="button"
+									className="site-btn border-btn gray mt-5"
+									onClick={() => {
+										if (agentInfo?.template?.name === "ProfilePilot") {
+											const templateId = agentInfo?.template?.id || "";
+											// Reset button → navigate with state
+											navigate(pagePaths.aiAgent.workflow("add", 3, id!, templateId), {
+												state: { resetType: "linkedin-reset" },
+											});
+										} else {
+											// Back button case → just go back
+											// navigate(-1);
+											navigate(-1);
+										}
+									}}
+								>
+									{agentInfo?.template?.name === "ProfilePilot" ? "Reset" : "Continue Customizing"}
+								</button>
+								<div className="flex justify-center mt-12 w-full">
+									<button
+										type="button"
+										className="site-btn lg w-full"
+										onClick={handleCreate}
+										disabled={isPublishing}
+									>
+										{isPublished ? "Launch Website Support" : "Launch Website Support"}
+									</button>
+								</div>
+							</div>
+						</>
+					)}
+				</>
+			)}
+		</>
+	);
 };
 
-export default AddAiAgentDeploymentPage3
+export default AddAiAgentDeploymentPage3;

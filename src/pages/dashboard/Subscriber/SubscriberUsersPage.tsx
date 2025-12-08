@@ -1,188 +1,265 @@
-import { usePermissions } from "@/hooks/usePermissions";
+import React, { useMemo, useState, type MouseEvent } from "react";
+import {
+	Typography,
+	Menu,
+	MenuItem,
+	Dialog,
+	DialogTitle,
+	DialogContent,
+	DialogActions,
+	TableContainer,
+	Table,
+	TableHead,
+	TableRow,
+	TableCell,
+	TableBody,
+	CircularProgress,
+} from "@mui/material";
 
-const SubscriberUsersPage = () => {
-    const { getResourcePermissions } = usePermissions();
-    
-    // Get subscriber users permissions
-    const subscriberUsersPermissions = getResourcePermissions('subscriber-users');
+import { Button } from "@/components/ui/ButtonVariants";
+import CreateOrUpdateSubUserModal from "@/components/Subscriber/user/modals/CreateOrUpdateSubUserModal";
+import {
+	useGetSubUsersQuery,
+	useCreateSubUserMutation,
+	useUpdateSubUserMutation,
+	useDeleteSubUserMutation,
+} from "@/store/api/userApi";
+import type { SubUserRow, QuerySubUsers, CreateSubUserRequest, UpdateSubUserRequest } from "@/types/userDataTypes";
+import { useGetRolesQuery } from "@/store/api/rolePermissionApi";
+import SearchInput from "@/components/ui/SearchInput";
+import { PERMISSION_SLUGS, usePermissions } from "@/hooks/usePermissions";
 
-    // Check if user has view permissions
-    if (!subscriberUsersPermissions.canView) {
-        return (
-            <div className="flex items-center justify-center min-h-[400px]">
-                <div className="text-center">
-                    <div className="w-16 h-16 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <svg className="w-8 h-8 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                        </svg>
-                    </div>
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Access Denied</h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                        You don&apos;t have permission to view subscriber users.
-                    </p>
-                </div>
-            </div>
-        );
-    }
-    // Sample users data
-    const users = [
-        { id: 1, name: "John Doe", email: "john@example.com", role: "Admin", status: "Active", lastActive: "2 hours ago" },
-        { id: 2, name: "Jane Smith", email: "jane@example.com", role: "Editor", status: "Active", lastActive: "1 day ago" },
-        { id: 3, name: "Mike Johnson", email: "mike@example.com", role: "Viewer", status: "Pending", lastActive: "Never" },
-        { id: 4, name: "Sarah Wilson", email: "sarah@example.com", role: "Editor", status: "Inactive", lastActive: "1 week ago" },
-        { id: 5, name: "Tom Brown", email: "tom@example.com", role: "Viewer", status: "Active", lastActive: "3 hours ago" }
-    ];
+const SubscriberUsersPage: React.FC = () => {
+	// query params (basic search/pagination – expand later if needed)
+	const [search, setSearch] = useState<string>("");
+	const query: QuerySubUsers = useMemo(() => ({ page: 1, limit: 25, search }), [search]);
+	const { hasAnyPermission } = usePermissions();
 
-    return (
-        <div className="space-y-8">
-            {/* Page Header */}
-            <div className="flex justify-between items-start">
-                <div className="space-y-1">
-                    <h1 className="text-2xl font-semibold text-foreground tracking-tight">
-                        User Management
-                    </h1>
-                    <p className="text-sm text-muted-foreground">
-                        {subscriberUsersPermissions.canManage 
-                            ? "Manage members of your workspace and assign appropriate roles."
-                            : "View workspace members and their roles."
-                        }
-                    </p>
-                </div>
-                {subscriberUsersPermissions.canManage && (
-                    <button className="px-4 py-2 bg-brand-600 text-white rounded-md hover:bg-brand-700 transition-colors">
-                        Add User
-                    </button>
-                )}
-            </div>
+	// data hooks
+	const { data: list, isLoading, isFetching, refetch } = useGetSubUsersQuery(query);
+	const rows = list?.data ?? []; // IMPORTANT: SubUsersList has `data`, not `items`
+	const total = list?.meta?.total ?? 0;
 
-            {/* Users Table */}
-            <div className="rounded-xl border border-[var(--gray-200)] dark:border-[var(--gray-700)] bg-white dark:bg-[var(--gray-800)] shadow-sm overflow-auto">
-                <table className="min-w-full text-sm">
-                    <thead className="bg-[var(--gray-50)] dark:bg-[var(--gray-700)] text-left text-muted-foreground">
-                    <tr>
-                        <th className="px-6 py-3">Name</th>
-                        <th className="px-6 py-3">Email</th>
-                        <th className="px-6 py-3">Role</th>
-                        <th className="px-6 py-3">Status</th>
-                        <th className="px-6 py-3">Last Active</th>
-                        {subscriberUsersPermissions.canManage && (
-                            <th className="px-6 py-3 text-right">Actions</th>
-                        )}
-                    </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[var(--gray-200)] dark:divide-[var(--gray-700)]">
-                    {users.map((user) => (
-                        <tr key={user.id}>
-                            <td className="px-6 py-4 font-medium text-foreground">{user.name}</td>
-                            <td className="px-6 py-4">{user.email}</td>
-                            <td className="px-6 py-4">
-                                <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400">
-                                    {user.role}
-                                </span>
-                            </td>
-                            <td className="px-6 py-4">
-                                <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                                    user.status === 'Active' ? 'bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-400' :
-                                    user.status === 'Pending' ? 'bg-yellow-100 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-400' :
-                                    'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400'
-                                }`}>
-                                    {user.status}
-                                </span>
-                            </td>
-                            <td className="px-6 py-4 text-gray-600 dark:text-gray-400">{user.lastActive}</td>
-                            {subscriberUsersPermissions.canManage && (
-                                <td className="px-6 py-4 text-right">
-                                    <div className="flex justify-end gap-2">
-                                        {user.status === 'Pending' ? (
-                                            <button className="text-sm text-brand-600 hover:underline">Resend Invite</button>
-                                        ) : (
-                                            <button className="text-sm text-brand-600 hover:underline">Edit</button>
-                                        )}
-                                        <button className="text-sm text-error-600 hover:underline">Remove</button>
-                                    </div>
-                                </td>
-                            )}
-                        </tr>
-                    ))}
-                    </tbody>
-                </table>
-            </div>
+	// roles (optional role assignment in modal)
+	const { data: roles = [] } = useGetRolesQuery();
 
-            {/* User Statistics */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-                    <div className="flex items-center">
-                        <div className="p-2 bg-blue-100 dark:bg-blue-900/20 rounded-lg">
-                            <svg className="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
-                            </svg>
-                        </div>
-                        <div className="ml-4">
-                            <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Users</p>
-                            <p className="text-2xl font-semibold text-gray-900 dark:text-white">{users.length}</p>
-                        </div>
-                    </div>
-                </div>
-                
-                <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-                    <div className="flex items-center">
-                        <div className="p-2 bg-green-100 dark:bg-green-900/20 rounded-lg">
-                            <svg className="w-5 h-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                        </div>
-                        <div className="ml-4">
-                            <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Active</p>
-                            <p className="text-2xl font-semibold text-gray-900 dark:text-white">{users.filter(u => u.status === 'Active').length}</p>
-                        </div>
-                    </div>
-                </div>
-                
-                <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-                    <div className="flex items-center">
-                        <div className="p-2 bg-yellow-100 dark:bg-yellow-900/20 rounded-lg">
-                            <svg className="w-5 h-5 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                        </div>
-                        <div className="ml-4">
-                            <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Pending</p>
-                            <p className="text-2xl font-semibold text-gray-900 dark:text-white">{users.filter(u => u.status === 'Pending').length}</p>
-                        </div>
-                    </div>
-                </div>
-                
-                <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-                    <div className="flex items-center">
-                        <div className="p-2 bg-gray-100 dark:bg-gray-700 rounded-lg">
-                            <svg className="w-5 h-5 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728L5.636 5.636m12.728 12.728L5.636 5.636" />
-                            </svg>
-                        </div>
-                        <div className="ml-4">
-                            <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Inactive</p>
-                            <p className="text-2xl font-semibold text-gray-900 dark:text-white">{users.filter(u => u.status === 'Inactive').length}</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+	// CRUD mutations
+	const [createSubUser, { isLoading: isCreating }] = useCreateSubUserMutation();
+	const [updateSubUser, { isLoading: isUpdating }] = useUpdateSubUserMutation();
+	const [deleteSubUser, { isLoading: isDeleting }] = useDeleteSubUserMutation();
 
-            {/* View-only message */}
-            {!subscriberUsersPermissions.canManage && (
-                <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                    <div className="flex items-center gap-2">
-                        <svg className="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        <h4 className="font-medium text-blue-900 dark:text-blue-100">View-Only Mode</h4>
-                    </div>
-                    <p className="text-sm text-blue-700 dark:text-blue-300 mt-1">
-                        You have read-only access to workspace users. Contact your administrator to request user management permissions.
-                    </p>
-                </div>
-            )}
-        </div>
-    );
+	// modal/menu state
+	const [showModal, setShowModal] = useState(false);
+	const [selected, setSelected] = useState<SubUserRow | null>(null);
+	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+	const [menuUser, setMenuUser] = useState<SubUserRow | null>(null);
+	const menuOpen = Boolean(anchorEl);
+	const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+
+	const canManageUsers = hasAnyPermission([PERMISSION_SLUGS.USERS.MANAGE, PERMISSION_SLUGS.SUBSCRIBER_USERS.MANAGE]);
+
+	// Handlers
+	const handleNew = () => {
+		setSelected(null);
+		setShowModal(true);
+	};
+
+	const handleMenuOpen = (e: MouseEvent<HTMLButtonElement>, user: SubUserRow) => {
+		setAnchorEl(e.currentTarget);
+		setMenuUser(user);
+	};
+	const handleMenuClose = () => {
+		setAnchorEl(null);
+	};
+
+	/* const handleView = () => {
+		setSelected(menuUser);
+		setShowModal(true);
+		handleMenuClose();
+	}; */
+
+	const handleEdit = () => {
+		setSelected(menuUser);
+		setShowModal(true);
+		handleMenuClose();
+	};
+
+	const handleDeleteClick = () => {
+		setConfirmDeleteOpen(true);
+		handleMenuClose();
+	};
+
+	const handleConfirmDelete = async () => {
+		if (!menuUser?.profileId) return;
+		try {
+			await deleteSubUser(menuUser.profileId).unwrap();
+			setConfirmDeleteOpen(false);
+			await refetch();
+		} catch (err) {
+			console.error(err);
+		}
+	};
+
+	// Save (create/update)
+	const handleSave = async (
+		payload: (CreateSubUserRequest & { id?: string }) | (UpdateSubUserRequest & { id?: string })
+	) => {
+		try {
+			if (payload.id) {
+				const { id, ...changes } = payload as UpdateSubUserRequest & { id: string };
+				await updateSubUser({ id, changes }).unwrap();
+			} else {
+				await createSubUser(payload as CreateSubUserRequest).unwrap();
+			}
+			setShowModal(false);
+			setSelected(null);
+			await refetch();
+		} catch (err: any) {
+			console.error("Failed to save sub-user", err);
+			throw new Error(err?.data?.message || err?.message || "Save failed");
+		}
+	};
+
+	return (
+		<div className="space-y-6">
+			<div className="flex items-center justify-between">
+				<div>
+					<h1 className="text-2xl font-semibold text-foreground tracking-tight">Sub Users</h1>
+					<p className="text-sm text-muted-foreground">Manage your sub-users. Total: {total}</p>
+				</div>
+				<div className="flex gap-2">
+					{/* Debounced search input (calls onChange after debounceMs) */}
+					<SearchInput
+						placeholder="Search by name or email"
+						value={search}
+						onChange={setSearch}
+						debounceMs={500}
+						className="w-64"
+					/>
+					{canManageUsers && <Button onClick={handleNew}>Add Sub User</Button>}
+				</div>
+			</div>
+
+			<div className="wh-box mt-4">
+				<TableContainer>
+					<Table>
+						<TableHead>
+							<TableRow>
+								<TableCell>Name</TableCell>
+								<TableCell>Role</TableCell>
+								<TableCell>Email</TableCell>
+								<TableCell>Phone</TableCell>
+								<TableCell>Active</TableCell>
+								<TableCell>Created</TableCell>
+								{canManageUsers && <TableCell align="right">Actions</TableCell>}
+							</TableRow>
+						</TableHead>
+						<TableBody>
+							{isLoading || isFetching ? (
+								<TableRow>
+									<TableCell colSpan={7}>
+										<div className="flex items-center justify-center py-8">
+											<CircularProgress size={24} />
+										</div>
+									</TableCell>
+								</TableRow>
+							) : rows.length === 0 ? (
+								<TableRow>
+									<TableCell colSpan={7}>
+										<div className="flex items-center justify-center py-10 text-muted-foreground">
+											No sub-users found.
+										</div>
+									</TableCell>
+								</TableRow>
+							) : (
+								rows.map((u) => {
+									const name = u.user?.fullName ?? "—";
+									const email = u.user?.email ?? "—";
+									const phone = u.user?.phone ?? "—";
+									const isActive = (u.user?.isActive ?? true) ? "Yes" : "No";
+									const created = u.createdAt ? new Date(u.createdAt).toLocaleString() : "—";
+									return (
+										<TableRow key={u.profileId}>
+											<TableCell>{name}</TableCell>
+											<TableCell>{u.role?.name ?? "—"}</TableCell>
+											<TableCell>{email}</TableCell>
+											<TableCell>{phone}</TableCell>
+											<TableCell>{isActive}</TableCell>
+											<TableCell>{created}</TableCell>
+											{canManageUsers && (
+												<TableCell align="right">
+													<button
+														className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+														onClick={(e) => handleMenuOpen(e, u)}
+													>
+														<img
+															src="/images/icons/edit-dots-dark-icon.svg"
+															alt=""
+															className="w-5 dark:brightness-1 dark:invert"
+														/>
+													</button>
+												</TableCell>
+											)}
+										</TableRow>
+									);
+								})
+							)}
+						</TableBody>
+					</Table>
+				</TableContainer>
+			</div>
+
+			<Menu anchorEl={anchorEl} open={menuOpen} onClose={handleMenuClose}>
+				{/* <MenuItem onClick={handleView}>View</MenuItem> */}
+				<MenuItem onClick={handleEdit}>Edit</MenuItem>
+				<MenuItem onClick={handleDeleteClick} className="danger">
+					Delete
+				</MenuItem>
+			</Menu>
+
+			{/* Delete confirm */}
+			<Dialog
+				open={confirmDeleteOpen}
+				onClose={() => setConfirmDeleteOpen(false)}
+				PaperProps={{ sx: { width: "100%", maxWidth: 328, borderRadius: 2 } }}
+			>
+				<DialogTitle>Delete this sub-user?</DialogTitle>
+				<DialogContent className="!pb-10">
+					<Typography>This action cannot be undone.</Typography>
+				</DialogContent>
+				<DialogActions className="!px-6 !py-4">
+					<div className="flex flex-wrap gap-4 justify-center items-center w-full">
+						<button
+							className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer"
+							onClick={() => setConfirmDeleteOpen(false)}
+						>
+							Cancel
+						</button>
+						<button
+							className="w-auto py-2 px-4 ml-auto min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition duration-300 cursor-pointer outline-none"
+							onClick={handleConfirmDelete}
+							disabled={isDeleting}
+						>
+							{isDeleting ? "Deleting…" : "Delete"}
+						</button>
+					</div>
+				</DialogActions>
+			</Dialog>
+
+			{/* Create/Update modal */}
+			<CreateOrUpdateSubUserModal
+				open={showModal}
+				onClose={() => {
+					setShowModal(false);
+					setSelected(null);
+				}}
+				initial={selected}
+				roles={roles}
+				loading={isCreating || isUpdating}
+				onSave={handleSave}
+			/>
+		</div>
+	);
 };
 
 export default SubscriberUsersPage;

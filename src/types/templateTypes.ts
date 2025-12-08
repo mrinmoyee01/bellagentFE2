@@ -1,19 +1,17 @@
 export interface iTemplate {
-  id: string;
-  name: string;
-  description?: string;
-  createdAt: string;
-  updatedAt: string;
+	id: string;
+	name: string;
+	description?: string;
+	createdAt: string;
+	updatedAt: string;
 }
-
 
 export interface iCreateTemplateRequest {
-  name: string;
-  description?: string;
+	name: string;
+	description?: string;
 }
 
-
 export interface iUpdateTemplateRequest {
-  name?: string;
-  description?: string;
+	name?: string;
+	description?: string;
 }
