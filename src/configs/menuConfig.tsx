@@ -10,8 +10,7 @@ import {
 	FileText,
 	FileQuestion,
 	BookAIcon,
-	TrendingUp,
-	CreditCard,
+	User,
 } from "lucide-react";
 
 import { PERMISSION_SLUGS } from "@/hooks/usePermissions";
@@ -26,7 +25,7 @@ interface MenuConfig {
 
 const unifiedMenuList: MenuConfig[] = [
 	{
-		text: "Dashboard",
+		text: "My Agent Activity",
 		icon: <Home size={20} />,
 		to: "/dashboard",
 		permissions: [PERMISSION_SLUGS.DASHBOARD.VIEW_ADMIN, PERMISSION_SLUGS.DASHBOARD.VIEW_SUBSCRIBER],
@@ -52,23 +51,29 @@ const unifiedMenuList: MenuConfig[] = [
 	},
 	// Subscriber Menu Items
 	{
-		text: "My AI Agents",
+		text: "My Agents",
 		icon: <Bot size={20} />,
 		to: "/dashboard/ai-agents",
 		permissions: [PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE],
 	},
 	{
-		text: "Agent Performance",
-		icon: <TrendingUp size={20} />,
-		to: "/dashboard/agent-performance",
-		permissions: [PERMISSION_SLUGS.AGENT_PERFORMANCE_SUBSCRIBER.VIEW, PERMISSION_SLUGS.AI_AGENTS.VIEW],
+		text: "Agents Framework Library",
+		icon: <User size={20} />,
+		to: "/dashboard/ai-agents/add",
+		permissions: [PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE],
 	},
-	{
-		text: "Subscription Plans",
-		icon: <CreditCard size={20} />,
-		to: "/dashboard/subscription-plans",
-		permissions: [PERMISSION_SLUGS.SUBSCRIPTION_PLANS.VIEW, PERMISSION_SLUGS.SUBSCRIPTION_PLANS.MANAGE],
-	},
+	// {
+	// 	text: "Agent Performance",
+	// 	icon: <TrendingUp size={20} />,
+	// 	to: "/dashboard/agent-performance",
+	// 	permissions: [PERMISSION_SLUGS.AGENT_PERFORMANCE_SUBSCRIBER.VIEW, PERMISSION_SLUGS.AI_AGENTS.VIEW],
+	// },
+	// {
+	// 	text: "Subscription Plans",
+	// 	icon: <CreditCard size={20} />,
+	// 	to: "/dashboard/subscription-plans",
+	// 	permissions: [PERMISSION_SLUGS.SUBSCRIPTION_PLANS.VIEW, PERMISSION_SLUGS.SUBSCRIPTION_PLANS.MANAGE],
+	// },
 	{
 		text: "Admin",
 		icon: <ShieldCheck size={20} />,
