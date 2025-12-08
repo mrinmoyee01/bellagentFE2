@@ -54,6 +54,11 @@ const SubscriptionPage: React.FC = () => {
 
 					<div className="max-w-2xl mx-auto">
 						<div className="wh-box text-left">
+							<div className="flex flex-wrap justify-between mt-8 gap-3">
+								<Link to="/dashboard/subscription-plans" className="site-btn flex-1">
+									Manage Add-ons
+								</Link>
+							</div>
 							<div className="p-6 md:p-8 flex flex-col space-y-6">
 								<div>
 									<h3 className="text-xl font-semibold text-center mb-2">
