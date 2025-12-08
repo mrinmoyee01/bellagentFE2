@@ -10,7 +10,7 @@ const EmailVerificationPage: React.FC = () => {
 	const location = useLocation();
 	const email = location.state?.email;
 
-	const [resendEmail, { isLoading }] = useResendConfirmationMutation();
+	const [resendEmail] = useResendConfirmationMutation();
 
 	const handleResend = async () => {
 		if (!email) return;
@@ -54,14 +54,25 @@ const EmailVerificationPage: React.FC = () => {
 								<p>Please click the link to verify your address and activate your Bellagent account.</p>
 								<p>Once confirmed, you’ll be ready to create your first automated workflow.</p>
 							</div>
-							<p className="block text-gray-600 dark:text-white text-sm font-normal mt-8">
-								Didn’t get it? Check the spam folder or{" "}
+							<p className="block text-gray-600 dark:text-white text-md leading-[24px] font-bold mt-8">
+								Didn't receive an email?{" "}
 								<span
 									onClick={handleResend}
 									className="text-brand-700 font-bold cursor-pointer hover:underline"
 								>
+									Click here
+								</span>{" "}
+								to resend or{" "}
+								<span className="text-brand-700 font-bold cursor-pointer hover:underline">
+									click here
+								</span>{" "}
+								to contact our support team.
+								{/* <span
+									onClick={handleResend}
+									className="text-brand-700 font-bold cursor-pointer hover:underline"
+								>
 									{isLoading ? "Sending..." : "try resending."}
-								</span>
+								</span> */}
 							</p>
 						</div>
 					</div>

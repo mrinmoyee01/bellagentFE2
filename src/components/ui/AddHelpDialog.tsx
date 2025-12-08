@@ -1,7 +1,6 @@
 "use client";
 
-import Dialog from "@mui/material/Dialog";
-import DialogContent from "@mui/material/DialogContent";
+import { Dialog, DialogContent, DialogTitle } from "@mui/material";
 import { useForm } from "react-hook-form";
 import { useEffect, useState } from "react";
 
@@ -101,9 +100,10 @@ const AddHelpDialog = ({ open, onClose, onSubmit, submitting }: AddHelpDialogPro
 				},
 			}}
 		>
+			<DialogTitle>How can I help you?</DialogTitle>
 			<DialogContent>
 				<form onSubmit={handleSubmit(handleFormSubmit)} noValidate>
-					<div className="flex flex-col w-full px-4 pt-2 pb-3 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 mb-4">
+					{/* <div className="flex flex-col w-full px-4 pt-2 pb-3 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 mb-4">
 						<span className="text-gray-600 dark:text-gray-100 text-[14px] leading-[20px] mb-4">
 							TO: support@bellagent.ai
 						</span>
@@ -129,7 +129,7 @@ const AddHelpDialog = ({ open, onClose, onSubmit, submitting }: AddHelpDialogPro
 								</div>
 							</div>
 						</div>
-					</div>
+					</div> */}
 
 					{/* Subject Field */}
 					<div className="mb-4">

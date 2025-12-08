@@ -1,5 +1,5 @@
 import { Dialog, DialogTitle, DialogContent, IconButton } from "@mui/material";
-import { Plus, Trash2, Pencil, Check, X } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useState, type FC } from "react";
 
 // URL Validation
@@ -176,18 +176,25 @@ export const MannualEntryModal: FC<ModalProps> = ({ open, onClose, onSubmit }) =
 	};
 
 	return (
-		<Dialog open={open} onClose={onClose} PaperProps={{ sx: { maxWidth: "950px" } }}>
-			<DialogTitle className="flex justify-between items-center">
-				Manual Entry
-				<button
-					onClick={addNewRow}
-					className="px-4 py-2 bg-brand-600 text-white rounded-md flex items-center gap-2"
-				>
-					<Plus size={18} /> Add Row
-				</button>
-			</DialogTitle>
+		<Dialog
+			open={open}
+			onClose={onClose}
+			PaperProps={{
+				sx: {
+					width: "100%",
+					maxWidth: "1000px",
+					borderRadius: "10px",
+				},
+			}}
+		>
+			<DialogTitle className="!text-center">Manual Entry</DialogTitle>
 
 			<DialogContent>
+				<div className="flex flex-wrap justify-end mb-4">
+					<button onClick={addNewRow} className="site-btn md">
+						<Plus size={18} /> Add Row
+					</button>
+				</div>
 				{/* HEADER BUILDER UI */}
 				<div className="mb-5 p-4 border rounded bg-gray-50">
 					<h3 className="font-semibold mb-3">Table Headers</h3>
@@ -215,7 +222,7 @@ export const MannualEntryModal: FC<ModalProps> = ({ open, onClose, onSubmit }) =
 				</div>
 
 				{/* TABLE */}
-				<div className="overflow-x-auto border rounded">
+				{/* <div className="overflow-x-auto border rounded">
 					<table className="min-w-full text-sm">
 						<thead>
 							<tr className="bg-gray-100">
@@ -270,6 +277,96 @@ export const MannualEntryModal: FC<ModalProps> = ({ open, onClose, onSubmit }) =
 										<IconButton onClick={() => deleteRow(rowIndex)}>
 											<Trash2 className="text-red-500" />
 										</IconButton>
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div> */}
+
+				<div className="overflow-auto site-table-c">
+					<table className="site-table">
+						<thead>
+							{/* <tr>
+								{headers.map((h, i) => (
+									<th key={i}>
+										<input
+											type="text"
+											value={h}
+											onChange={(e) => renameHeader(i, e.target.value)}
+											className="border px-2 py-1 rounded w-60"
+										/>
+
+										{headers.length > 1 && (
+											<IconButton onClick={() => deleteHeader(i)} className="icon-btn">
+												<img src="/images/icons/cross-icon-2.svg" alt="" className="filter brightness-0 invert"/>
+											</IconButton>
+										)}
+									</th>
+								))}
+								<th>Action</th>
+							</tr> */}
+
+							<tr>
+								{headers.map((h, i) => (
+									<th key={i}>{h}</th>
+								))}
+								<th>Action</th>
+							</tr>
+						</thead>
+
+						<tbody>
+							{rows.map((row, rowIndex) => (
+								<tr key={rowIndex}>
+									{headers.map((col, colIndex) => (
+										<td key={colIndex}>
+											{row._editing ? (
+												<>
+													<input
+														value={row[col]}
+														onChange={(e) => updateField(rowIndex, col, e.target.value)}
+														className="field"
+													/>
+													{row._errors?.[col] && (
+														<p className="text-xs text-red-500 mt-1">{row._errors[col]}</p>
+													)}
+												</>
+											) : (
+												row[col] || "-"
+											)}
+										</td>
+									))}
+
+									<td>
+										{row._editing ? (
+											<div className="flex gap-3 w-full justify-center">
+												<IconButton
+													onClick={() => handleSaveEdit(rowIndex)}
+													className="icon-btn update"
+												>
+													<img src="/images/icons/check-circle.svg" alt="" />
+												</IconButton>
+
+												<IconButton
+													onClick={() => cancelEdit(rowIndex)}
+													className="icon-btn update"
+												>
+													<img src="/images/icons/cross-circle.svg" alt="" />
+												</IconButton>
+											</div>
+										) : (
+											<div className="flex gap-3 w-full justify-center">
+												<IconButton
+													onClick={() => toggleEdit(rowIndex, true)}
+													className="icon-btn"
+												>
+													<img src="/images/icons/edit-icon-3.svg" alt="" />
+												</IconButton>
+												<IconButton onClick={() => deleteRow(rowIndex)} className="icon-btn">
+													<img src="/images/icons/delete-icon-3.svg" alt="" />
+												</IconButton>
+											</div>
+										)}
 									</td>
 								</tr>
 							))}

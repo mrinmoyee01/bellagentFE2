@@ -124,8 +124,8 @@ const SubscriberUsersPage: React.FC = () => {
 		<div className="space-y-6">
 			<div className="flex items-center justify-between">
 				<div>
-					<h1 className="text-2xl font-semibold text-foreground tracking-tight">Sub Users</h1>
-					<p className="text-sm text-muted-foreground">Manage your sub-users. Total: {total}</p>
+					<h1 className="text-2xl font-semibold text-foreground tracking-tight">My Team</h1>
+					<p className="text-sm text-muted-foreground">Manage your team. Total: {total}</p>
 				</div>
 				<div className="flex gap-2">
 					{/* Debounced search input (calls onChange after debounceMs) */}
@@ -136,7 +136,7 @@ const SubscriberUsersPage: React.FC = () => {
 						debounceMs={500}
 						className="w-64"
 					/>
-					{canManageUsers && <Button onClick={handleNew}>Add Sub User</Button>}
+					{canManageUsers && <Button onClick={handleNew}>Invite Member</Button>}
 				</div>
 			</div>
 

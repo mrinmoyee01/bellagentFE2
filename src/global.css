@@ -992,6 +992,38 @@ button:disabled {
 .table-head-filter .box {
 	@apply inline-flex flex-col max-w-[200px] p-2.5;
 }
+.site-table-c {
+	@apply border border-[#E9EAEB] rounded-[10px];
+}
+.site-table {
+	@apply min-w-full border-collapse text-xs font-medium leading-[18px];
+	tr {
+		&:first-child {
+			th {
+				@apply border-t-0 first:rounded-tl-[16px];
+			}
+		}
+		th,
+		td {
+			@apply border-t-2 border-t-[#E9EAEB] border-l-2 border-l-[#E9EAEB] first:border-l-0 px-3 py-3.25;
+			.icon-btn {
+				@apply w-7 h-7 min-w-7 p-0 hover:[&_img]:opacity-100 hover:[&_img]:filter-none;
+				img {
+					@apply w-4 h-auto filter grayscale opacity-70 transition-all duration-300;
+				}
+				&.update {
+					@apply [&_img]:opacity-100 [&_img]:filter-none [&_img]:w-4.5;
+				}
+			}
+		}
+		th {
+			@apply text-[#717680] font-semibold bg-gray-50 border-l-gray-50 text-center;
+		}
+		td {
+			@apply text-gray-900;
+		}
+	}
+}
 
 @keyframes spin {
 	to {
@@ -1307,6 +1339,15 @@ button {
 }
 .field-character {
 	@apply text-sm -mt-2 text-right text-gray-500 dark:text-gray-300;
+}
+.field {
+	@apply w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-sm font-medium text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500;
+}
+select.field {
+	@apply pr-10;
+}
+textarea.field {
+	@apply h-[154px] resize-none;
 }
 
 .agentCreate-steps {

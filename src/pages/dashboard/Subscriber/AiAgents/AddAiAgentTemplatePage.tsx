@@ -66,7 +66,7 @@ const AddAiAgentTemplatePage = () => {
 	return (
 		<>
 			<div className="agent-create-header">
-				<h2>Build from a Ready-to-Run template</h2>
+				<h2>Build from a Ready-to-Run Framework</h2>
 				<span className="sm-txt">
 					Choose a starting point from our automation templates designed for common workflows.
 				</span>
@@ -80,7 +80,7 @@ const AddAiAgentTemplatePage = () => {
 									<span className="ico">
 										<img src="/images/icons/inbound-icon.svg" alt="" />
 									</span>
-									<h3> {t.name} </h3>
+									<h3>{t.name}</h3>
 									<span className="desc">{t.description}</span>
 									<div className="btns">
 										<button
@@ -88,7 +88,7 @@ const AddAiAgentTemplatePage = () => {
 											type="button"
 											className="site-btn border-btn gray"
 										>
-											Select Template
+											Select Framework
 										</button>
 									</div>
 									<span className="integrates">Integrates with</span>
