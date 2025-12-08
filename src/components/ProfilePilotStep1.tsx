@@ -1,4 +1,3 @@
-import CloseIcon from "@mui/icons-material/Close";
 import {
 	Avatar,
 	Dialog,
@@ -6,7 +5,6 @@ import {
 	DialogTitle,
 	FormControl,
 	FormControlLabel,
-	IconButton,
 	Radio,
 	RadioGroup,
 	TextField,
