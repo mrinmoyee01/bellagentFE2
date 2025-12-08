@@ -14,7 +14,6 @@ import { toast } from "react-toastify";
 import DataProcessingLoaderModal from "./components/DataProcessingLoaderModal";
 import CreateKnowledgeBase from "./components/CreateKnowledgeBase";
 import InstructAgentModal, { type Threshold } from "./components/InstructAgentModal";
-import { WebhookListenerModal } from "./components/WebhookListenerModal";
 import SlackOrEmailSetup, { type SlackOrEmailPayload } from "./components/SlackOrEmailSetup";
 
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
@@ -34,7 +33,6 @@ import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
 
 const ALL_MODAL_TYPES = {
 	CREATE_KNOWLWDGE_BASE: "CREATE_KNOWLWDGE_BASE",
-	WEBHOOK_LISTENER: "WEBHOOK_LISTENER",
 	INSTRUCT_AGENT: "INSTRUCT_AGENT",
 	SET_UP_EMAIL_SLACK: "SET_UP_EMAIL_SLACK",
 	API_TESTER: "API_TESTER",
@@ -63,7 +61,6 @@ const AddAiAgentWorkFlow5Page = () => {
 	const { data: templateData } = useGetTemplateQuery(templateId, { skip: !templateId });
 	const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
 	const [response1, setResponse1] = useState<any>();
-	const [response2, setResponse2] = useState<any>();
 	const [emailOrSlackConfig, setEmailOrSlackConfig] = useState<SlackOrEmailPayload | null>(null);
 	const [formDataNode1, setFormDataNode1] = useState<any>(null);
 	const [loaderOpen, setLoaderOpen] = useState(false);
@@ -86,7 +83,6 @@ const AddAiAgentWorkFlow5Page = () => {
 	const [channelError, setChannelError] = useState<string | null>(null);
 	const [completedModals, setCompletedModals] = useState<{ [K in ModalTypes]: boolean }>({
 		INSTRUCT_AGENT: false,
-		WEBHOOK_LISTENER: false,
 		CREATE_KNOWLWDGE_BASE: false,
 		API_TESTER: false,
 		SET_UP_EMAIL_SLACK: false,
@@ -135,32 +131,12 @@ const AddAiAgentWorkFlow5Page = () => {
 			type: "textNode",
 			position: { x: 280, y: 200 },
 			data: {
-				label: "Webhook listener",
-				subtitle: "Connect or test external data..",
-				text: "",
-				onThreeDots: () => {
-					const { CREATE_KNOWLWDGE_BASE } = modalStatusRef.current;
-					if (CREATE_KNOWLWDGE_BASE) {
-						setModal({ type: ALL_MODAL_TYPES.WEBHOOK_LISTENER });
-					} else {
-						toast.warning("Please complete the previous step before proceeding.");
-					}
-				},
-				status: NODE_STATUS.PENDING,
-			},
-			className: "webhook-listener",
-		},
-		{
-			id: "3",
-			type: "textNode",
-			position: { x: 560, y: 200 },
-			data: {
 				label: "Instruct your AI Agent",
 				subtitle: "Define how your agent responds.",
 				text: "",
 				onThreeDots: () => {
-					const { WEBHOOK_LISTENER } = modalStatusRef.current;
-					if (WEBHOOK_LISTENER) {
+					const { CREATE_KNOWLWDGE_BASE } = modalStatusRef.current;
+					if (CREATE_KNOWLWDGE_BASE) {
 						setModal({ type: ALL_MODAL_TYPES.INSTRUCT_AGENT });
 					} else {
 						toast.warning("Please complete the previous step before proceeding.");
@@ -171,9 +147,9 @@ const AddAiAgentWorkFlow5Page = () => {
 			className: "instruct-your-ai-agent",
 		},
 		{
-			id: "4",
+			id: "3",
 			type: "textNode",
-			position: { x: 840, y: 200 },
+			position: { x: 560, y: 200 },
 			data: {
 				label: "Connect Email/Slack",
 				subtitle: "Configure your email or slack.",
@@ -191,9 +167,9 @@ const AddAiAgentWorkFlow5Page = () => {
 			className: "instruct-your-ai-agent",
 		},
 		{
-			id: "5",
+			id: "4",
 			type: "textNode",
-			position: { x: 1120, y: 200 },
+			position: { x: 840, y: 200 },
 			className: "api-test",
 			data: {
 				label: "Preview and test",
@@ -214,9 +190,9 @@ const AddAiAgentWorkFlow5Page = () => {
 			},
 		},
 		{
-			id: "6",
+			id: "5",
 			type: "textNode",
-			position: { x: 1400, y: 200 },
+			position: { x: 1120, y: 200 },
 			className: "deploy",
 			data: {
 				label: "Launch",
@@ -264,7 +240,7 @@ const AddAiAgentWorkFlow5Page = () => {
 						...node.data,
 						status: completedSteps.has(step)
 							? NODE_STATUS.COMPLETED
-							: step < 6
+							: step < 5
 								? NODE_STATUS.PENDING
 								: undefined,
 					},
@@ -625,46 +601,6 @@ const AddAiAgentWorkFlow5Page = () => {
 				/>
 			)}
 
-			<WebhookListenerModal
-				open={modal.type === ALL_MODAL_TYPES.WEBHOOK_LISTENER}
-				onClose={() => setModal({})}
-				webhookLink={`${envConfig.API_BASE_URL}hooks/inbound/${id}`}
-				onSubmit={async () => {
-					setCompletedModals((prev) => ({ ...prev, WEBHOOK_LISTENER: true }));
-					setModal({});
-					const nodePayload = {
-						templateId,
-						agentId: id!,
-						nodeOrder: 2,
-						isActive: true,
-						nodeCatalogKey: "template_5_webhook_Listener",
-						config: {
-							response: response1,
-							nodeData: {
-								completedModal: [ALL_MODAL_TYPES.WEBHOOK_LISTENER],
-								completedNodeId: 2,
-								response: response1,
-							},
-						},
-					};
-					const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_5_webhook_Listener");
-					if (existing) {
-						const resp = await updateAgentNode({
-							id: existing.id,
-							changes: nodePayload,
-						}).unwrap();
-						setResponse2(resp);
-					} else {
-						const resp = await createAgentNode(nodePayload).unwrap();
-						setResponse2(resp);
-					}
-					await getAllNodes().unwrap();
-					if (!showSuccess) {
-						setShowSuccess(true);
-					}
-				}}
-			/>
-
 			{modal.type === ALL_MODAL_TYPES.INSTRUCT_AGENT && (
 				<InstructAgentModal
 					open={modal.type === ALL_MODAL_TYPES.INSTRUCT_AGENT}
@@ -674,17 +610,17 @@ const AddAiAgentWorkFlow5Page = () => {
 						const nodePayload = {
 							templateId,
 							agentId: id!,
-							nodeOrder: 3,
+							nodeOrder: 2,
 							isActive: true,
 							nodeCatalogKey: "template_5_instruct_your_ai_agent",
 							config: {
 								formData: formData,
-								response: response2,
+								response: response1,
 								prompt,
 								nodeData: {
 									completedModal: [ALL_MODAL_TYPES.INSTRUCT_AGENT],
-									completedNodeId: 3,
-									response: response2,
+									completedNodeId: 2,
+									response: response1,
 									formData: formData,
 									prompt,
 								},
@@ -730,14 +666,14 @@ const AddAiAgentWorkFlow5Page = () => {
 						const nodePayload = {
 							templateId,
 							agentId: id!,
-							nodeOrder: 4,
+							nodeOrder: 3,
 							isActive: true,
 							nodeCatalogKey: "template_5_set_up_email_slack",
 							config: {
 								formData,
 								nodeData: {
 									completedModal: [ALL_MODAL_TYPES.SET_UP_EMAIL_SLACK],
-									completedNodeId: 4,
+									completedNodeId: 3,
 									formData,
 								},
 							},
@@ -769,13 +705,13 @@ const AddAiAgentWorkFlow5Page = () => {
 						const nodePayload = {
 							templateId,
 							agentId: id!,
-							nodeOrder: 5,
+							nodeOrder: 4,
 							isActive: true,
 							nodeCatalogKey: "template_5_api_tester",
 							config: {
 								nodeData: {
 									completedModal: [ALL_MODAL_TYPES.API_TESTER],
-									completedNodeId: 5,
+									completedNodeId: 4,
 								},
 							},
 						};
@@ -792,7 +728,7 @@ const AddAiAgentWorkFlow5Page = () => {
 						setModal({});
 						setNodes((nds) =>
 							nds.map((n) =>
-								n.id === "5" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
+								n.id === "4" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
 							)
 						);
 					}}

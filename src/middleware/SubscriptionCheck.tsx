@@ -124,15 +124,14 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 	const windowEnd = sub?.window?.end ? new Date(sub.window.end).getTime() : 0;
 	const windowValid = !windowEnd || windowEnd > now;
 
-	const subscriptionActive = Boolean(sub?.id) && sub?.status === "active" && windowValid;
-	const subscriptionValidForProfile =
+	// Treat trialing subscriptions as "active" for routing/access purposes
+	const subscriptionActive =
 		Boolean(sub?.id) && (sub?.status === "active" || sub?.status === "trialing") && windowValid;
+	const subscriptionValidForProfile = subscriptionActive;
 
 	const allowList = new Set<string>(["/billing", "/onboarding-plans"]);
-	const allowListWhileInactive = new Set<string>(["/billing", "/onboarding-plans", "/complete-profile"]);
 	const currentPath = pathname;
 	const isAllowed = [...allowList].some((p) => currentPath.startsWith(p));
-	const isAllowedWhileInactive = [...allowListWhileInactive].some((p) => currentPath.startsWith(p));
 
 	// No valid subscription (null, expired window, or non-active/non-trialing status) -> force onboarding plans
 	if (user?.roleWithPermission?.slug === USER_ROLES.SUBSCRIBER && !subscriptionValidForProfile && !isAllowed) {
@@ -140,11 +139,8 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 		return <Navigate to="/onboarding-plans" replace state={{ reason: "no_plan" }} />;
 	}
 
-	// If subscription is valid for profile but NOT active (e.g., trialing), block dashboard/features but allow onboarding/profile
-	if (subscriptionValidForProfile && !subscriptionActive && !isAllowedWhileInactive) {
-		rememberReturnTo(fullPath);
-		return <Navigate to="/onboarding-plans" replace state={{ reason: "activation_required" }} />;
-	}
+	// Note: since we treat trialing as active above, there is no separate "activation_required"
+	// redirect path anymore. Any subscriber with an eligible subscription window can proceed.
 
 	// If subscription just became active and user is on onboarding, route them to the right place
 	if (
@@ -153,7 +149,8 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 		subscriptionActive &&
 		currentPath.startsWith("/onboarding-plans")
 	) {
-		const target = consumeReturnTo() || (isProfileComplete ? "/dashboard" : "/complete-profile");
+		// "Complete profile" flow is deprecated; always send to dashboard (or returnTo if present)
+		const target = consumeReturnTo() || (isProfileComplete ? "/dashboard" : "/dashboard");
 		return <Navigate to={target} replace />;
 	}
 
