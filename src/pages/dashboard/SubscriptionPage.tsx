@@ -54,11 +54,13 @@ const SubscriptionPage: React.FC = () => {
 
 					<div className="max-w-2xl mx-auto">
 						<div className="wh-box text-left">
-							<div className="flex justify-end mt-4">
-								<Link to="/dashboard/subscription-plans" className="site-btn">
-									Manage Add-ons
-								</Link>
-							</div>
+							{Number(currentSubscription?.subscription?.addons?.length) > 0 && (
+								<div className="flex justify-end mt-4">
+									<Link to="/dashboard/subscription-plans" className="site-btn">
+										Manage Add-ons
+									</Link>
+								</div>
+							)}
 							<div className="p-6 md:p-8 flex flex-col space-y-6">
 								<div>
 									<h3 className="text-xl font-semibold text-center mb-2">
