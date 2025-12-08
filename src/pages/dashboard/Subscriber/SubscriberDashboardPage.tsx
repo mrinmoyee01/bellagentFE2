@@ -266,12 +266,21 @@ const SubscriberDashboardPage = () => {
 			{/* Page Header - conditionally hide "Welcome to Bellagent" for subscribers with null subscription */}
 			{!(user?.roleWithPermission?.slug === "subscriber" && currentSubscription === null) && (
 				<div className="space-y-1">
-					<h1 className="text-2xl font-semibold text-foreground tracking-tight">Welcome to Bellagent</h1>
+					<h1 className="text-2xl font-semibold text-foreground tracking-tight">Welcome, Olivia!</h1>
 					{/* <p className="text-sm text-muted-foreground">
 						Your no-code AI workspace to build and deploy intelligent agents effortlessly.
 					</p> */}
 				</div>
 			)}
+
+			<div className="flex flex-col items-start bg-brand-100 rounded-xl p-5 sm:6 md:p-8 gap-5 mt-6 text-gray-900 dark:text-gray-200 text-md leading-[24px]">
+				<h2 className="font-bold text-[24px] leading-[30px]">Welcome to Bellagent</h2>
+				<p>
+					You’re all set. Explore our ready-to-use frameworks to see how Bellagent can automate your workflows
+					and help you build your first agent with confidence.
+				</p>
+				<button className="site-btn">Explore Agent Frameworks to Get Started</button>
+			</div>
 
 			{/* Dashboard Content Placeholder */}
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 !hidden">

@@ -10,9 +10,7 @@ import {
 	FileText,
 	FileQuestion,
 	BookAIcon,
-	TrendingUp,
-	CreditCard,
-	UserPlusIcon,
+	User,
 } from "lucide-react";
 
 import { PERMISSION_SLUGS } from "@/hooks/usePermissions";
@@ -60,7 +58,7 @@ const unifiedMenuList: MenuConfig[] = [
 	},
 	{
 		text: "Agents Framework Library",
-		icon: <UserPlusIcon size={20} />,
+		icon: <User size={20} />,
 		to: "/dashboard/ai-agents/add",
 		permissions: [PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE],
 	},
