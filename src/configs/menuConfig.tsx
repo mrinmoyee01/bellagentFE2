@@ -12,6 +12,7 @@ import {
 	BookAIcon,
 	TrendingUp,
 	CreditCard,
+	UserPlusIcon,
 } from "lucide-react";
 
 import { PERMISSION_SLUGS } from "@/hooks/usePermissions";
@@ -58,11 +59,17 @@ const unifiedMenuList: MenuConfig[] = [
 		permissions: [PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE],
 	},
 	{
-		text: "Agent Performance",
-		icon: <TrendingUp size={20} />,
-		to: "/dashboard/agent-performance",
-		permissions: [PERMISSION_SLUGS.AGENT_PERFORMANCE_SUBSCRIBER.VIEW, PERMISSION_SLUGS.AI_AGENTS.VIEW],
+		text: "Add Agent",
+		icon: <UserPlusIcon size={20} />,
+		to: "/dashboard/ai-agents/add",
+		permissions: [PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE],
 	},
+	// {
+	// 	text: "Agent Performance",
+	// 	icon: <TrendingUp size={20} />,
+	// 	to: "/dashboard/agent-performance",
+	// 	permissions: [PERMISSION_SLUGS.AGENT_PERFORMANCE_SUBSCRIBER.VIEW, PERMISSION_SLUGS.AI_AGENTS.VIEW],
+	// },
 	{
 		text: "Subscription Plans",
 		icon: <CreditCard size={20} />,

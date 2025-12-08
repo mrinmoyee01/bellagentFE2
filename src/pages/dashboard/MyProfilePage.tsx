@@ -130,7 +130,7 @@ const MyProfilePage = () => {
 			</div>
 
 			{/* Tab Navigation */}
-			<div className="sticky top-[56px] z-10 border-b border-gray-200 dark:border-gray-700 bg-[var(--background)] mb-4">
+			<div className="sticky top-0 z-10 border-b border-gray-200 dark:border-gray-700 bg-[var(--background)] mb-4">
 				<nav className="-mb-px flex space-x-4 sm:space-x-6 md:space-x-8 overflow-auto">
 					<button
 						onClick={() => setActiveTab("overview")}

@@ -246,7 +246,11 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 			}
 
 			// Include only Settings, Need Help, and Help Center in this group
-			const includedItems = ["Need Help", "Help Center", "Settings"];
+			const includedItems = [
+				"Need Help",
+				"Help Center",
+				// "Settings"
+			];
 			if (!includedItems.includes(menuItem.text)) {
 				return false;
 			}
@@ -606,7 +610,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 							)}
 						</Menu>
 
-						<div className="flex items-center justify-end gap-2 mt-4">
+						<div className="flex items-center justify-start gap-2 mt-4">
 							<ThemeSwitcher2 />
 						</div>
 					</div>
@@ -614,7 +618,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 			</div>
 
 			<div className="w-full h-screen overflow-auto">
-				<AppHeader />
+				{/* <AppHeader /> */}
 				{/* Main Content Area */}
 				<div className="w-full px-3 md:px-9 pt-14 pb-3 md:pb-6 md:pt-6 flex flex-col min-h-full">
 					{children}

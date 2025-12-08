@@ -274,7 +274,7 @@ const SubscriberDashboardPage = () => {
 			)}
 
 			{/* Dashboard Content Placeholder */}
-			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 hidden">
+			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 !hidden">
 				<div className="rounded-xl border border-[var(--gray-200)] dark:border-[var(--gray-700)] p-6 bg-white dark:bg-[var(--gray-800)] shadow-sm">
 					<h3 className="text-lg font-medium text-foreground">Start Building</h3>
 					<p className="text-sm text-muted-foreground mt-2">
@@ -293,7 +293,7 @@ const SubscriberDashboardPage = () => {
 				</div>
 			</div>
 
-			<div className="hidden sm:block mt-4 first:m-0">
+			<div className="!hidden sm:block mt-4 first:m-0">
 				<div className="flex flex-wrap -m-2">
 					{stats.map(({ icon, label, value, percentage }) => (
 						<div key={label} className="sm:w-1/3 md:w-1/2 lg:w-1/3 p-2 flex flex-col">
@@ -324,7 +324,7 @@ const SubscriberDashboardPage = () => {
 			</div>
 
 			{shouldFetch && (
-				<div className="wh-box mt-4 first:m-0">
+				<div className="!hidden wh-box mt-4 first:m-0">
 					<div className="table-head mb-2">
 						<h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold self-center">
 							Top AI agent
@@ -638,7 +638,7 @@ const SubscriberDashboardPage = () => {
 				</div>
 			)}
 
-			<div className="flex flex-wrap -m-2 pt-4">
+			<div className="!hidden flex-wrap -m-2 pt-4">
 				{shouldFetch && (
 					<div className="w-full lg:w-2/3 p-2">
 						<div className="wh-box mt-4 first:m-0">
