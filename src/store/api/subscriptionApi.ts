@@ -382,6 +382,27 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 			}),
 			transformResponse: (response: ApiResponse<CurrentSubscriptionResponse>) => {
 				if (!response.success) throw new Error(response.message);
+
+				// Helper to normalize to max 2 decimals
+				const normalize = (val: string | number | null | undefined): number => {
+					if (val === null || val === undefined) return 0;
+					const num = Number(val);
+					return isNaN(num) ? 0 : parseFloat(num.toFixed(2));
+				};
+
+				if (response.data?.subscription) {
+					if (response.data.subscription.limits) {
+						// Cast to any to handle incoming string string
+						const limits = response.data.subscription.limits as any;
+						response.data.subscription.limits.creditsLimit = normalize(limits.creditsLimit);
+						response.data.subscription.limits.creditsUsed = normalize(limits.creditsUsed);
+					}
+					if (response.data.subscription.usage) {
+						const usage = response.data.subscription.usage as any;
+						response.data.subscription.usage.creditsUsed = normalize(usage.creditsUsed);
+					}
+				}
+
 				return response.data;
 			},
 			providesTags: ["Subscription"],
