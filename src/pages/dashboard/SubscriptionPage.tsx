@@ -23,7 +23,7 @@ interface AddonSelection {
 }
 
 const SubscriptionPage: React.FC = () => {
-	const { data: credits, isLoading: isLoadingCredits } = useGetCreditsQuery();
+	const { isLoading: isLoadingCredits } = useGetCreditsQuery();
 	const { data: currentSubscription, isLoading: isLoadingSubscription } = useGetCurrentSubscriptionQuery();
 	const { isLoading: isLoadingPlans, data: plansCatalog } = useGetPlansCatalogQuery();
 
@@ -211,25 +211,32 @@ const SubscriptionPage: React.FC = () => {
 								{/* Current Plan Features */}
 								<div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
 									<FeatureItem
-										text={`${currentSubscription.subscription.limits.agentLimit || 0} Premium AI Agent${
-											currentSubscription.subscription.limits.agentLimit > 1 ? "s" : ""
+										text={`${currentSubscription.subscription.usage?.agentsUsed || 0} / ${currentSubscription.subscription.limits.agentLimit || 0} Premium AI Agent${
+											(currentSubscription.subscription.limits.agentLimit || 0) > 1 ? "s" : ""
 										}`}
 									/>
-									<FeatureItem text="Access Integrations" />
 									<FeatureItem
-										text={`${
-											currentSubscription.subscription.limits.creditsLimit?.toLocaleString() ||
-											credits?.limit?.toLocaleString() ||
-											"0"
-										} Credits (Tasks ran)`}
+										text={`${parseFloat(String(currentSubscription.subscription.usage?.creditsUsed || "0")).toLocaleString()} / ${parseFloat(
+											String(currentSubscription.subscription.limits.creditsLimit || "0")
+										).toLocaleString()} Credits Used`}
 									/>
-									<FeatureItem text="Basic Support" />
 									<FeatureItem
-										text={`${currentSubscription.subscription.limits.templateLimit || "Unlimited"} Knowledge Templates`}
+										text={`${currentSubscription.subscription.usage?.templatesUsed || 0} / ${currentSubscription.subscription.limits.templateLimit || "Unlimited"} Knowledge Templates`}
 									/>
-									{currentSubscription.subscription.features?.map((f: string, idx: number) => (
-										<FeatureItem key={idx} text={f} />
-									))}
+
+									{/* Render public features from the catalog for the current plan */}
+									{plansCatalog
+										?.find((p) => p.key === currentSubscription.subscription.planKey)
+										?.publicFeatures?.map((feature, idx) => (
+											<FeatureItem key={`feature-${idx}`} text={feature} />
+										))}
+
+									{/* Fallback features if none are found in catalog */}
+									{!plansCatalog?.find((p) => p.key === currentSubscription.subscription.planKey)
+										?.publicFeatures &&
+										currentSubscription.subscription.features?.map((f: string, idx: number) => (
+											<FeatureItem key={`sub-feature-${idx}`} text={f.replace(/_/g, " ")} />
+										))}
 								</div>
 							</div>
 						</div>

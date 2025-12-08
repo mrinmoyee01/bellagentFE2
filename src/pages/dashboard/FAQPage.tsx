@@ -268,7 +268,35 @@ const FAQPage = () => {
 								</div>
 								{openIndex === idx && (
 									<div
-										className="flex flex-col text-gray-600 dark:text-gray-200 text-[15px] leading-[24px] font-normal pt-2 pb-4 [&_ul]:list-disc [&_ul]:ml-5 [&_ol]:list-decimal [&_ol]:ml-5 [&_li]:my-1"
+										className="
+											faq-answer 
+											text-black dark:!text-white
+											[&_*]:text-black [&_*]:dark:!text-white
+											text-[16px] 
+											leading-[26px] 
+											font-normal
+											pt-2 pb-4
+											
+											[&_ul]:list-disc
+											[&_ul]:ml-6
+
+											[&_ul_ul]:list-[circle]
+											[&_ul_ul]:ml-8
+
+											[&_ul_ul_ul]:list-[square]
+											[&_ul_ul_ul]:ml-10
+
+											[&_ol]:list-decimal
+											[&_ol]:ml-6
+
+											[&_ol_ol]:list-[lower-alpha]
+											[&_ol_ol]:ml-8
+
+											[&_ol_ol_ol]:list-[lower-roman]
+											[&_ol_ol_ol]:ml-10
+
+											[&_li]:my-1
+										"
 										dangerouslySetInnerHTML={{ __html: faq.answer }}
 									/>
 								)}
@@ -359,7 +387,35 @@ const FAQPage = () => {
 											{selectedFAQ.question}
 										</h4>
 										<div
-											className="text-gray-600 dark:text-gray-300 leading-relaxed prose prose-sm max-w-none font-normal pt-2 pb-4 [&_ul]:list-disc [&_ul]:ml-5 [&_ol]:list-decimal [&_ol]:ml-5 [&_li]:my-1"
+											className="
+												faq-answer 
+												 text-black dark:!text-white
+                                                 [&_*]:text-black [&_*]:dark:!text-white
+												text-[16px] 
+												leading-[26px] 
+												font-normal
+												pt-2 pb-4
+												
+												[&_ul]:list-disc
+												[&_ul]:ml-6
+
+												[&_ul_ul]:list-[circle]
+												[&_ul_ul]:ml-8
+
+												[&_ul_ul_ul]:list-[square]
+												[&_ul_ul_ul]:ml-10
+
+												[&_ol]:list-decimal
+												[&_ol]:ml-6
+
+												[&_ol_ol]:list-[lower-alpha]
+												[&_ol_ol]:ml-8
+
+												[&_ol_ol_ol]:list-[lower-roman]
+												[&_ol_ol_ol]:ml-10
+
+												[&_li]:my-1
+											"
 											dangerouslySetInnerHTML={{ __html: selectedFAQ.answer }}
 										/>
 									</div>
