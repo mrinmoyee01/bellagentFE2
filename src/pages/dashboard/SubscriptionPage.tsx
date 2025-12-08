@@ -54,8 +54,8 @@ const SubscriptionPage: React.FC = () => {
 
 					<div className="max-w-2xl mx-auto">
 						<div className="wh-box text-left">
-							<div className="flex flex-wrap justify-between mt-8 gap-3">
-								<Link to="/dashboard/subscription-plans" className="site-btn flex-1">
+							<div className="flex justify-end mt-4">
+								<Link to="/dashboard/subscription-plans" className="site-btn">
 									Manage Add-ons
 								</Link>
 							</div>
