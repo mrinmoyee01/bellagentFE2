@@ -114,17 +114,17 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 			PaperProps={{
 				sx: {
 					width: "100%",
-					maxWidth: "598px",
+					maxWidth: "1000px",
 					borderRadius: "10px",
 				},
 			}}
 		>
-			<DialogTitle>Upload Google Sheet</DialogTitle>
+			<DialogTitle className="!text-center">Upload Google Sheet</DialogTitle>
 			<DialogContent>
 				<form onSubmit={onFormSubmit} noValidate>
 					{/* FILE INPUT */}
 					<div className="mb-4">
-						<label className="flex justify-center items-center min-h-32 rounded-[10px] cursor-pointer border-2 border-brand-600 border-dashed relative w-full">
+						<label className="flex justify-center items-center p-4 min-h-32 rounded-[10px] cursor-pointer border border-gray-300 relative w-full">
 							<input
 								type="file"
 								accept={supportedFileTypes.join(",")}
@@ -133,11 +133,16 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 								className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
 							/>
 							<div className="flex flex-col items-center">
-								<span className="inline-flex w-11.5 h-11.5 bg-brand-600 rounded-full items-center justify-center">
-									<img src="/images/icons/upload-file-icon.svg" alt="" className="w-6" />
+								<span className="inline-flex w-10 h-10 rounded-md border border-gray-300 items-center justify-center">
+									<img src="/images/icons/upload-cloud.svg" alt="" className="w-5 h-auto" />
 								</span>
-								<span className="text-sm text-gray-600 font-semibold mt-3">Upload Document</span>
-								<span className="text-[9px] text-gray-500 mt-1">(Max up to 5MB)</span>
+								<span className="text-sm text-gray-600 mt-3">
+									<span className="text-[var(--brand-700)] font-semibold ">Click to upload </span>or
+									drag and drop
+								</span>
+								<span className="text-xs text-gray-500 mt-1">
+									SVG, PNG, JPG or GIF (max. 800x400px)
+								</span>
 							</div>
 						</label>
 
@@ -153,31 +158,28 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 
 					{/* PROMPT */}
 					<div className="mb-4">
+						<label htmlFor="" className="field-label">
+							Instructon
+						</label>
 						<textarea
 							placeholder="Enter a description..."
-							className="w-full h-54 px-4 py-2 border border-gray-300 rounded-md bg-white text-gray-700 resize-none"
+							className="field"
 							{...register("prompt")}
 							disabled={isSubmitting || uploading}
 						></textarea>
 						{errors.prompt && <p className="text-red-500 text-sm mt-1">{errors.prompt.message}</p>}
 					</div>
-
-					{/* ACTION BUTTONS */}
-					<div className="flex gap-4 items-center">
+					<div className="flex gap-4 items-center justify-end">
 						<button
 							type="button"
-							className="text-gray-600 font-semibold"
+							className="site-btn border-btn v2 md"
 							onClick={onClose}
 							disabled={uploading}
 						>
 							Cancel
 						</button>
 
-						<button
-							type="submit"
-							className="w-full py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-[8px]"
-							disabled={uploading || isSubmitting}
-						>
+						<button type="submit" className="site-btn md" disabled={uploading || isSubmitting}>
 							{uploading ? "Uploading…" : "Next"}
 						</button>
 					</div>

@@ -331,7 +331,7 @@ const HelpCenterPage = () => {
 						to={`/dashboard/help-center/chat/${selectedHelpId}`}
 						onClick={handleMenuClose}
 					>
-						Chat
+						View Chat
 					</MenuItem>
 				)}
 			</Menu>
