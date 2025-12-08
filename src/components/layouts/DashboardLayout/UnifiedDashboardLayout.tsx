@@ -54,20 +54,15 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 
 	const isMenuItemVisible = useCallback(
 		(menuItem: (typeof unifiedMenuList)[number]) => {
-			// Hidden items for main menus (still globally excluded)
+			// Exclude certain bottom-only items from the main menu
 			const excludedItems = ["Need Help", "Help Center", "Settings"];
-			if (excludedItems.includes(menuItem.text)) return false;
-
-			// If permission is specified, require it
-			if (menuItem.permission) return safeHasPermission(menuItem.permission);
-			if (menuItem.permissions && menuItem.permissions.length > 0) {
-				return safeHasAnyPermission(menuItem.permissions) || safeHasAllPermission(menuItem.permissions);
+			if (excludedItems.includes(menuItem.text)) {
+				return false;
 			}
 
-			// Unprotected items visible by default
 			return true;
 		},
-		[safeHasPermission, safeHasAnyPermission, safeHasAllPermission]
+		[user?.roleWithPermission?.slug]
 	);
 
 	// Persist the last allowed dashboard route (for post-login restore)
@@ -198,11 +193,13 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	// Filter main menu list based on permissions, search and current plan
 	const filteredMenuList = useMemo(() => {
 		return unifiedMenuList.filter((menuItem) => {
+			console.log("AA => ", menuItem.text);
 			// Exclude certain bottom-only items from the main menu
 			const excludedItems = ["Need Help", "Help Center", "Settings"];
 			if (excludedItems.includes(menuItem.text)) {
 				return false;
 			}
+			console.log("AA => 1");
 
 			// Admin menu visibility is controlled by permissions, not plan.
 
@@ -211,6 +208,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 				return false;
 			}
 
+			console.log("AA => 2");
 			// Permission checks (use safe wrappers)
 			if (menuItem.permission) {
 				const hasPermission = safeHasPermission(menuItem.permission);
@@ -219,9 +217,10 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 				}
 				return hasPermission;
 			}
+			console.log("AA => 3");
 			if (menuItem.permissions && menuItem.permissions.length > 0) {
 				const hasAllPermissions = safeHasAllPermission(menuItem.permissions);
-				const hasAnyPermissions = safeHasAllPermission(menuItem.permissions);
+				const hasAnyPermissions = safeHasAnyPermission(menuItem.permissions);
 
 				if (hasAnyPermissions) {
 					console.log(`vv-> has any permission`);
@@ -238,6 +237,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 				// 👇 For all other menus: require ANY permission
 				return hasAnyPermissions;
 			}
+			console.log("AA => 4");
 			// If no permission requirements, show the item
 			return true;
 		});
@@ -246,11 +246,6 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	// Bottom items: Settings, Need Help, Help Center (and any items that are meant for bottom)
 	const bottomMenuItems = useMemo(() => {
 		return unifiedMenuList.filter((menuItem) => {
-			// Hide all bottom items while questionnaires are pending for subscribers
-			if (user?.roleWithPermission?.slug === "subscriber") {
-				return false;
-			}
-
 			// Include only Settings, Need Help, and Help Center in this group
 			const includedItems = [
 				"Need Help",
@@ -595,17 +590,16 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 							transformOrigin={{ vertical: "bottom", horizontal: "right" }}
 						>
 							{(safeHasPermission(PERMISSION_SLUGS.PROFILE.VIEW) ||
-								safeHasPermission(PERMISSION_SLUGS.PROFILE.MANAGE)) &&
-								!(user?.roleWithPermission?.slug === "subscriber") && (
-									<MenuItem
-										onClick={() => {
-											handleClose();
-											navigate("/dashboard/profile");
-										}}
-									>
-										My Profile
-									</MenuItem>
-								)}
+								safeHasPermission(PERMISSION_SLUGS.PROFILE.MANAGE)) && (
+								<MenuItem
+									onClick={() => {
+										handleClose();
+										navigate("/dashboard/profile");
+									}}
+								>
+									My Profile
+								</MenuItem>
+							)}
 							{showLogout && (
 								<MenuItem onClick={handleLogout} className="danger">
 									Logout
