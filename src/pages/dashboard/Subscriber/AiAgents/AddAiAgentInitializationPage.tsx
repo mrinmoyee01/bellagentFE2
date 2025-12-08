@@ -28,10 +28,10 @@ const MAX_NAME_CHARS = 50;
 type WorkflowStep = Parameters<(typeof pagePaths)["aiAgent"]["workflow"]>[1];
 const TEMPLATE_WORKFLOW_STEPS: Record<string, WorkflowStep> = {
 	LeadLens: 0,
-	"Inbound Lead Qualifier": 1,
-	"Inbound Lead Qualifier (Email)": 2,
+	"Qualification Studio": 1,
+	"Qualification Studio (Email)": 2,
 	ProfilePilot: 3,
-	SupportFlow: 5,
+	"Advanced SupportFlow": 5,
 };
 
 const sanitizeFreeText = (value: string) => {

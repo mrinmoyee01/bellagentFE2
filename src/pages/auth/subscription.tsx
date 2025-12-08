@@ -338,7 +338,7 @@ const Subscription = () => {
                                                             
                                                             before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"
 															></span>{" "}
-															SupportFlow
+															Advanced SupportFlow
 														</label>
 													</MenuItem>
 												</Menu>

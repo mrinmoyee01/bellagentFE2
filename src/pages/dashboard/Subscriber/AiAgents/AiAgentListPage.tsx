@@ -491,7 +491,7 @@ const AiAgentListPage = () => {
 																	</button>
 																</Tooltip>
 															)}
-															{aa?.template?.name === "Inbound Lead Qualifier" &&
+															{aa?.template?.name === "Qualification Studio" &&
 																aa.isPublished && (
 																	<Tooltip
 																		title="View sharable link"
@@ -512,7 +512,7 @@ const AiAgentListPage = () => {
 																		</button>
 																	</Tooltip>
 																)}
-															{aa?.template?.name === "SupportFlow" && (
+															{aa?.template?.name === "Advanced SupportFlow" && (
 																<button
 																	type="button"
 																	onClick={() =>
