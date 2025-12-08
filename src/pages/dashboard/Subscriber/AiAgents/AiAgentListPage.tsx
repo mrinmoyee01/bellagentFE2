@@ -438,7 +438,8 @@ const AiAgentListPage = () => {
 													<div className="min-w-21 bg-white dark:bg-gray-800 rounded rounded-[10px] shadow-lg absolute top-0 right-0">
 														<div className="">
 															{aiAgentsPermissions.canManage &&
-																aa?.template?.name !== "ProfilePilot" && (
+																aa?.template?.name !==
+																	"Intelligent Meeting Preparation" && (
 																	<Tooltip
 																		title="Reconfigure the agent and redeploy if needed"
 																		arrow
@@ -475,7 +476,8 @@ const AiAgentListPage = () => {
 																	<span>Preview</span>
 																</button>
 															</Tooltip>
-															{aa?.template?.name === "ProfilePilot" && (
+															{aa?.template?.name ===
+																"Intelligent Meeting Preparation" && (
 																<Tooltip title="Download" arrow placement="left">
 																	<button
 																		type="button"
@@ -491,7 +493,7 @@ const AiAgentListPage = () => {
 																	</button>
 																</Tooltip>
 															)}
-															{aa?.template?.name === "Inbound Lead Qualifier" &&
+															{aa?.template?.name === "Qualification Studio" &&
 																aa.isPublished && (
 																	<Tooltip
 																		title="View sharable link"
@@ -512,7 +514,7 @@ const AiAgentListPage = () => {
 																		</button>
 																	</Tooltip>
 																)}
-															{aa?.template?.name === "SupportFlow" && (
+															{aa?.template?.name === "Advanced SupportFlow" && (
 																<button
 																	type="button"
 																	onClick={() =>
@@ -582,7 +584,7 @@ const AiAgentListPage = () => {
 										</div>
 										<div className="flex flex-wrap items-center gap-2">
 											{hasPermission(PERMISSION_SLUGS.AI_AGENTS.MANAGE) &&
-												aa?.template?.name !== "ProfilePilot" && (
+												aa?.template?.name !== "Intelligent Meeting Preparation" && (
 													<Tooltip title="Reconfigure the agent and redeploy if needed" arrow>
 														<button
 															onClick={() => handleEdit(aa.id)}

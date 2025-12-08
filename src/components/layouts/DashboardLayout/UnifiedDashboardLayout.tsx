@@ -54,20 +54,20 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 
 	const isMenuItemVisible = useCallback(
 		(menuItem: (typeof unifiedMenuList)[number]) => {
-			// Only show "Subscription Plans" when user is a subscriber and questionnaires are not completed
-			if (user?.roleWithPermission?.slug === "subscriber" && !user?.isQuestionnairesCompleted) {
-				return menuItem.text === "Subscription Plans";
-			}
-
-			// Exclude certain bottom-only items from the main menu
+			// Hidden items for main menus (still globally excluded)
 			const excludedItems = ["Need Help", "Help Center", "Settings"];
-			if (excludedItems.includes(menuItem.text)) {
-				return false;
+			if (excludedItems.includes(menuItem.text)) return false;
+
+			// If permission is specified, require it
+			if (menuItem.permission) return safeHasPermission(menuItem.permission);
+			if (menuItem.permissions && menuItem.permissions.length > 0) {
+				return safeHasAnyPermission(menuItem.permissions) || safeHasAllPermission(menuItem.permissions);
 			}
 
+			// Unprotected items visible by default
 			return true;
 		},
-		[user?.roleWithPermission?.slug, user?.isQuestionnairesCompleted]
+		[safeHasPermission, safeHasAnyPermission, safeHasAllPermission]
 	);
 
 	// Persist the last allowed dashboard route (for post-login restore)
@@ -198,13 +198,6 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	// Filter main menu list based on permissions, search and current plan
 	const filteredMenuList = useMemo(() => {
 		return unifiedMenuList.filter((menuItem) => {
-			// Only show "Subscription Plans" when user is a subscriber and questionnaires are not completed
-			if (user?.roleWithPermission?.slug === "subscriber" && !user?.isQuestionnairesCompleted) {
-				return menuItem.text === "Subscription Plans";
-			}
-
-			// Do not gate by plan resolution; rely on permissions only.
-
 			// Exclude certain bottom-only items from the main menu
 			const excludedItems = ["Need Help", "Help Center", "Settings"];
 			if (excludedItems.includes(menuItem.text)) {
@@ -220,16 +213,30 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 
 			// Permission checks (use safe wrappers)
 			if (menuItem.permission) {
-				return safeHasPermission(menuItem.permission);
+				const hasPermission = safeHasPermission(menuItem.permission);
+				if (hasPermission) {
+					console.log(`vv-> has permission => ${menuItem.permission}`);
+				}
+				return hasPermission;
 			}
 			if (menuItem.permissions && menuItem.permissions.length > 0) {
+				const hasAllPermissions = safeHasAllPermission(menuItem.permissions);
+				const hasAnyPermissions = safeHasAllPermission(menuItem.permissions);
+
+				if (hasAnyPermissions) {
+					console.log(`vv-> has any permission`);
+				}
+
 				// 👇 Special rule for Agent Performance: require ALL permissions
 				if (menuItem.text === "Agent Performance") {
-					return safeHasAllPermission(menuItem.permissions);
+					if (hasAllPermissions) {
+						console.log(`vv-> has all permission`);
+					}
+					return hasAllPermissions;
 				}
 
 				// 👇 For all other menus: require ANY permission
-				return safeHasAnyPermission(menuItem.permissions);
+				return hasAnyPermissions;
 			}
 			// If no permission requirements, show the item
 			return true;
@@ -240,7 +247,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	const bottomMenuItems = useMemo(() => {
 		return unifiedMenuList.filter((menuItem) => {
 			// Hide all bottom items while questionnaires are pending for subscribers
-			if (user?.roleWithPermission?.slug === "subscriber" && user?.isQuestionnairesCompleted === false) {
+			if (user?.roleWithPermission?.slug === "subscriber") {
 				return false;
 			}
 
@@ -502,8 +509,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 									{/* Upgrade Button - Show only if user has manage credits permission and next plan exists */}
 									{safeHasPermission(PERMISSION_SLUGS.CREDITS.MANAGE) &&
 										nextUpgradePlan &&
-										user?.roleWithPermission?.slug === "subscriber" &&
-										!!user?.isQuestionnairesCompleted && (
+										user?.roleWithPermission?.slug === "subscriber" && (
 											<button
 												onClick={handleUpgradeClick}
 												disabled={plansLoading}
@@ -590,9 +596,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 						>
 							{(safeHasPermission(PERMISSION_SLUGS.PROFILE.VIEW) ||
 								safeHasPermission(PERMISSION_SLUGS.PROFILE.MANAGE)) &&
-								!(
-									user?.roleWithPermission?.slug === "subscriber" && !user?.isQuestionnairesCompleted
-								) && (
+								!(user?.roleWithPermission?.slug === "subscriber") && (
 									<MenuItem
 										onClick={() => {
 											handleClose();
