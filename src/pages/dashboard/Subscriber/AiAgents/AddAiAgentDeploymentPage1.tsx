@@ -169,14 +169,14 @@ export default function AddAiAgentDeploymentPage1() {
 					</h2>
 					<h3 className="text-[20px] leading-[26px] mt-4">{agentInfo?.template?.name}</h3>
 					<span className="text-gray-600 dark:text-gray-300 text-[16px] leading-[24px] mt-4">
-						With Inbound Lead Qualifier, your agent will automatically qualify inbound leads with scoring
+						With Qualification Studio, your agent will automatically qualify inbound leads with scoring
 						rules and update your customer database in real time.
 					</span>
 					<button onClick={() => navigate(-1)} className="site-btn border-btn gray md mt-5">
 						Continue configuring
 					</button>
 					<button className="site-btn md mt-4" onClick={handleLaunch}>
-						Launch Inbound Lead Qualifier
+						Launch Qualification Studio
 					</button>
 				</div>
 

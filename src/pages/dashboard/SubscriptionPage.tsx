@@ -6,12 +6,140 @@ import {
 	useGetCreditsQuery,
 	useGetCurrentSubscriptionQuery,
 	useGetPlansCatalogQuery,
+	useGetBillingTransactionsQuery,
+	useGetAddonsCatalogQuery,
+	useGetPlanByKeyQuery,
+	usePurchaseAddonsMutation,
 } from "@/store/api/subscriptionApi";
+import InvoiceHistoryModal from "./Subscriber/components/InvoiceHistoryModal";
+import AddOnModal from "./Subscriber/components/AddOnModal";
+import ManageAddonsModal from "@/components/billing/ManageAddonsModal";
+import { toast } from "react-toastify";
+import { getBillingSuccessUrl, getBillingCancelUrl } from "@/configs/env";
+
+interface AddonSelection {
+	selected: boolean;
+	quantity: number;
+}
 
 const SubscriptionPage: React.FC = () => {
 	const { data: credits, isLoading: isLoadingCredits } = useGetCreditsQuery();
 	const { data: currentSubscription, isLoading: isLoadingSubscription } = useGetCurrentSubscriptionQuery();
-	const { isLoading: isLoadingPlans } = useGetPlansCatalogQuery();
+	const { isLoading: isLoadingPlans, data: plansCatalog } = useGetPlansCatalogQuery();
+
+	const {
+		data: billingTransactions,
+		isLoading: isLoadingTransactions,
+		error: transactionsError,
+	} = useGetBillingTransactionsQuery(undefined, { skip: !currentSubscription });
+
+	// Add-ons data
+	const {
+		data: addonsCatalog,
+		isLoading: isLoadingAddons,
+		error: addonsError,
+	} = useGetAddonsCatalogQuery({ activeOnly: true });
+
+	// Modal states
+	const [invoiceHistoryModalOpen, setInvoiceHistoryModalOpen] = React.useState(false);
+	const handleOpenInvoiceHistoryModal = React.useCallback(() => setInvoiceHistoryModalOpen(true), []);
+	const handleCloseInvoiceHistoryModal = React.useCallback(() => setInvoiceHistoryModalOpen(false), []);
+
+	const [addonsModalOpen, setAddonsModalOpen] = React.useState(false);
+	const handleOpenAddonsModal = () => setAddonsModalOpen(true);
+	const handleCloseAddonsModal = () => {
+		setAddonsModalOpen(false);
+		setSelectedAddons({});
+	};
+
+	const [manageAddonsOpen, setManageAddonsOpen] = React.useState(false);
+	const handleOpenManageAddons = () => setManageAddonsOpen(true);
+	const handleCloseManageAddons = () => setManageAddonsOpen(false);
+
+	// Addon Logic
+	const [selectedAddons, setSelectedAddons] = React.useState<Record<string, AddonSelection>>({});
+	const [purchaseAddons, { isLoading: isPurchasing }] = usePurchaseAddonsMutation();
+
+	const currentPlanKey = currentSubscription?.subscription?.planKey;
+
+	const {
+		data: planDetails,
+		isLoading: isLoadingPlanDetails,
+		error: planDetailsError,
+	} = useGetPlanByKeyQuery({ planKey: currentPlanKey || "" }, { skip: !currentPlanKey || !addonsModalOpen });
+
+	// Helper functions for AddOnModal
+	const isAddonPurchased = React.useCallback(
+		(addonKey: string): boolean => {
+			return currentSubscription?.subscription?.addons?.some((addon: any) => addon.key === addonKey) || false;
+		},
+		[currentSubscription]
+	);
+
+	const getAddonQuantityRestrictions = React.useCallback((addonKey: string) => {
+		const restrictions: Record<string, { maxQuantity: number; defaultQuantity: number }> = {
+			view_logs_addon: { maxQuantity: 1, defaultQuantity: 1 },
+		};
+		return restrictions[addonKey] || { maxQuantity: 999, defaultQuantity: 1 };
+	}, []);
+
+	const handleAddonChange = (addonKey: string, field: "selected" | "quantity", value: boolean | number) => {
+		const restrictions = getAddonQuantityRestrictions(addonKey);
+		const isPurchased = isAddonPurchased(addonKey);
+
+		setSelectedAddons((prev: Record<string, AddonSelection>) => ({
+			...prev,
+			[addonKey]: {
+				selected: prev[addonKey]?.selected || false,
+				quantity: prev[addonKey]?.quantity || 0,
+				[field]: value,
+				...(field === "selected" && !value ? { quantity: 0 } : {}),
+				...(field === "selected" && value && (!prev[addonKey] || prev[addonKey].quantity === 0)
+					? { quantity: restrictions.defaultQuantity }
+					: {}),
+				...(field === "quantity" && typeof value === "number"
+					? {
+							quantity:
+								addonKey === "view_logs_addon" && !isPurchased
+									? Math.min(Math.max(value, 0), restrictions.maxQuantity)
+									: Math.max(value, 0),
+						}
+					: {}),
+			},
+		}));
+	};
+
+	const handlePurchaseAddons = async () => {
+		try {
+			const lines = (Object.entries(selectedAddons) as [string, AddonSelection][])
+				.filter(([, addon]) => addon.selected && addon.quantity > 0)
+				.map(([addonKey, addon]) => ({
+					addonKey,
+					quantity: addon.quantity,
+				}));
+
+			if (lines.length === 0) {
+				toast.warning("Please select at least one add-on");
+				return;
+			}
+
+			const response = await purchaseAddons({
+				lines,
+				successUrl: getBillingSuccessUrl(),
+				cancelUrl: getBillingCancelUrl(),
+			}).unwrap();
+
+			if (response.stripeCheckoutSessionUrl) {
+				window.location.href = response.stripeCheckoutSessionUrl;
+			} else {
+				toast.success("Add-ons added successfully");
+				handleCloseAddonsModal();
+			}
+		} catch (error) {
+			console.error("Failed to purchase addons:", error);
+			toast.error("Failed to purchase addons. Please try again.");
+		}
+	};
 
 	// ---------------------------
 	// Hooks must be called unconditionally here
@@ -54,6 +182,13 @@ const SubscriptionPage: React.FC = () => {
 
 					<div className="max-w-2xl mx-auto">
 						<div className="wh-box text-left">
+							{Number(currentSubscription?.subscription?.addons?.length) > 0 && (
+								<div className="flex justify-end mt-4">
+									<button onClick={handleOpenManageAddons} className="site-btn">
+										Manage Add-ons
+									</button>
+								</div>
+							)}
 							<div className="p-6 md:p-8 flex flex-col space-y-6">
 								<div>
 									<h3 className="text-xl font-semibold text-center mb-2">
@@ -103,13 +238,50 @@ const SubscriptionPage: React.FC = () => {
 							<Link to="/dashboard/subscription-plans" className="site-btn flex-1">
 								Upgrade
 							</Link>
-							<Link to="/dashboard/subscription-plans" className="site-btn flex-1">
-								Add-ons
-							</Link>
-							<Link to="/dashboard/subscription-plans" className="site-btn sm:flex-1 w-full sm:w-auto">
+							<button onClick={handleOpenAddonsModal} className="site-btn flex-1">
+								Add Add-ons
+							</button>
+							<button
+								onClick={handleOpenInvoiceHistoryModal}
+								className="site-btn sm:flex-1 w-full sm:w-auto"
+							>
 								View Invoice History
-							</Link>
+							</button>
 						</div>
+
+						{/* Modals */}
+						<InvoiceHistoryModal
+							invoiceHistoryModalOpen={invoiceHistoryModalOpen}
+							handleCloseInvoiceHistoryModal={handleCloseInvoiceHistoryModal}
+							isLoadingTransactions={isLoadingTransactions}
+							transactionsError={transactionsError}
+							billingTransactions={billingTransactions}
+							formatDate={formatDate}
+						/>
+
+						<AddOnModal
+							addonsModalOpen={addonsModalOpen}
+							handleCloseAddonsModal={handleCloseAddonsModal}
+							upgradeFlowStep={null}
+							currentPlanChange={null}
+							plansCatalog={plansCatalog}
+							isLoadingAddons={isLoadingAddons}
+							isPurchasing={isPurchasing}
+							templateStates={{}}
+							handlePurchaseAddons={handlePurchaseAddons}
+							planDetails={planDetails}
+							addonsCatalog={addonsCatalog}
+							isLoadingPlanDetails={isLoadingPlanDetails}
+							addonsError={addonsError}
+							planDetailsError={planDetailsError}
+							isAddonPurchased={isAddonPurchased}
+							handleAddonChange={handleAddonChange}
+							getAddonQuantityRestrictions={getAddonQuantityRestrictions}
+							selectedAddons={selectedAddons}
+							setSelectedAddons={setSelectedAddons}
+						/>
+
+						<ManageAddonsModal open={manageAddonsOpen} onClose={handleCloseManageAddons} />
 					</div>
 				</div>
 			)}

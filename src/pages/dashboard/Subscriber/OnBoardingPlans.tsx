@@ -1550,13 +1550,13 @@ const OnBoardingPlans = () => {
 				)}
 
 				{/* Billing Cadence Toggle */}
-				<div className="wh-box">
+				{/* <div className="wh-box">
 					<div className="flex flex-col items-center justify-center space-y-3">
 						<h3 className="text-gray-900 dark:text-white text-lg font-semibold">
 							Choose Billing Frequency
 						</h3>
 						<div className="flex items-center bg-gray-100 dark:bg-neutral-700 rounded-lg p-1">
-							{/* <button
+							<button
 								onClick={() => setBillingCadence("monthly")}
 								className={`px-6 py-3 text-sm font-medium rounded-md transition-all duration-200 ${
 									billingCadence === "monthly"
@@ -1582,10 +1582,10 @@ const OnBoardingPlans = () => {
 									<span className="ml-2 w-2 h-2 bg-blue-500 rounded-full inline-block"></span>
 								)}
 								
-							</button> */}
+							</button>
 						</div>
 					</div>
-				</div>
+				</div> */}
 
 				{/* Dynamic Plans Catalog */}
 				{plansCatalog
@@ -1594,15 +1594,30 @@ const OnBoardingPlans = () => {
 						if (currentSubscription?.subscription === null) {
 							return true;
 						}
+
 						// For existing users, filter out their current plan
-						return plan.key !== currentSubscription?.subscription?.planKey;
-					})
-					?.filter((plan) => {
-						// Custom plan should always be shown
-						if (plan.key === "custom") {
+						if (plan.key === currentSubscription?.subscription?.planKey) {
+							return false;
+						}
+
+						// Show only plans with higher sortOrder (sortOrder: null means Unlimited/Highest)
+						const currentPlan = getCurrentPlan();
+						const currentSortOrder = currentPlan?.sortOrder;
+
+						// If current plan is Unlimited (sortOrder: null), nothing is higher -> show nothing
+						if (currentSortOrder === null || currentSortOrder === undefined) {
+							return false;
+						}
+
+						// If target plan is Unlimited (sortOrder: null), it's higher than any numeric current -> show it
+						if (plan.sortOrder === null || plan.sortOrder === undefined) {
 							return true;
 						}
-						// If yearly is selected, only show plans that have annual pricing
+
+						// Otherwise, show only if target sortOrder is greater than current
+						return plan.sortOrder > currentSortOrder;
+					})
+					?.filter((plan) => {
 						if (billingCadence === "annual") {
 							return plan.pricing.some((p) => p.cadence === "annual");
 						}
