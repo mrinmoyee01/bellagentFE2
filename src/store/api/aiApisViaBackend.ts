@@ -56,6 +56,20 @@ export interface ProcessAgentDocumentsResponse {
 	agent_id?: string;
 }
 
+export type KnowledgeFlowMessage = {
+	system_msg?: string;
+	user_msg?: string;
+};
+
+export type KnowledgeFlowRequest = {
+	agent_id: string;
+	flow_nodes_catalog: string;
+	industry: string;
+	sub_industry: string;
+	messages: KnowledgeFlowMessage[];
+	fallback_questions?: { id: number; label: string; question: string }[];
+};
+
 export type IcpData = {
 	customer_profiles: string[];
 	buyer_intent_signals: string[];
@@ -296,6 +310,16 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 			},
 		}),
 
+		/* ---------- Knowledge Flow (HEAD version) ---------- */
+		knowledgeFlow: builder.mutation<any, KnowledgeFlowRequest>({
+			query: (body) => ({
+				url: "/ai-api/knowledge-flow",
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+		}),
+
 		// for profile pilot
 
 		industryPilotFlow: builder.mutation<ApiResponse<ConversationFlowResponse>, ProfilePilotIndustryFlowRequest>({
@@ -355,5 +379,6 @@ export const {
 	useGenerateCustomerIcpMutation,
 	useProfilePilotGenerateCustomerIcpMutation,
 	useQualificationsFlowMutation,
+	useKnowledgeFlowMutation,
 	useProfilePilotQualificationsFlowMutation,
 } = aiApisViaBackend;

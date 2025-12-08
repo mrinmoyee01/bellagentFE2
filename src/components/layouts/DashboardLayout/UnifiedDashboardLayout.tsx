@@ -17,7 +17,6 @@ import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import AddonsModal from "@/components/billing/AddonsModal";
 import UpgradeModal from "@/components/modals/UpgradeModal";
 import { useGetPlansCatalogQuery, useGetCreditLogsQuery } from "@/store/api/subscriptionApi";
-import AppHeader from "@/components/layouts/AppHeader";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import { setLastRoute } from "@/utils/lastRouteStorage";
 import { isPathAllowedByMenu } from "@/utils/menuAccess";

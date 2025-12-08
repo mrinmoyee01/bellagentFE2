@@ -6,6 +6,7 @@ interface SimpleTextNodeProps {
 	label: string;
 	subLabel?: string;
 	status?: (typeof NODE_STATUS)[keyof typeof NODE_STATUS];
+	showGuide?: boolean;
 }
 
 const badge = (status?: string, label?: string) => {
@@ -30,8 +31,18 @@ const badge = (status?: string, label?: string) => {
 	return null;
 };
 
-export const SimpleTextNode: React.FC<SimpleTextNodeProps> = ({ label, subLabel, status }) => {
-	const [showNote, setShowNote] = useState(true);
+export const SimpleTextNode: React.FC<SimpleTextNodeProps> = ({ label, subLabel, status, showGuide }) => {
+	const [showNote, setShowNote] = useState(() => {
+		if (!showGuide) return false;
+		return localStorage.getItem("bellagent_workflow_guide_dismissed") !== "true";
+	});
+
+	const handleDismiss = (e: React.MouseEvent) => {
+		e.stopPropagation();
+		localStorage.setItem("bellagent_workflow_guide_dismissed", "true");
+		setShowNote(false);
+	};
+
 	return (
 		<>
 			<div className="node-box">
@@ -51,13 +62,7 @@ export const SimpleTextNode: React.FC<SimpleTextNodeProps> = ({ label, subLabel,
 						Use <strong>Configure</strong> to customize this node. Update each one as you go, then review
 						and launch when ready.
 					</p>
-					<button
-						className="site-btn border-btn gray v2"
-						onClick={(e) => {
-							e.stopPropagation();
-							setShowNote(false);
-						}}
-					>
+					<button className="site-btn border-btn gray v2" onClick={handleDismiss}>
 						Got it
 					</button>
 				</div>

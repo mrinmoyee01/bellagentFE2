@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Dialog, DialogTitle, DialogContent } from "@mui/material";
 
 export type ProspectOption = "UPLOAD" | "PASTE" | "MANUAL";

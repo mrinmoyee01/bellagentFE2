@@ -1602,7 +1602,6 @@ const OnBoardingPlans = () => {
 						return true;
 					})
 					.map((plan) => {
-						const isPro = plan.key === "pro";
 						const isBusiness = plan.key === "business";
 						const isCustom = plan.key === "custom";
 

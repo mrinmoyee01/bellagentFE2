@@ -123,6 +123,7 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 	const resolvedIndustry = industry || "";
 	const resolvedSubIndustry = subIndustry || "";
 	const resolvedFactors = factors || [];
+	const missingContext = !agentId || !resolvedIndustry || !resolvedSubIndustry || resolvedFactors.length === 0;
 
 	const [questionsFlow] = useQuestionsFlowMutation();
 
@@ -173,7 +174,7 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 	}, [open]);
 
 	const ensureContextReady = () => {
-		if (!agentId || !resolvedIndustry || !resolvedSubIndustry || resolvedFactors.length === 0) {
+		if (missingContext) {
 			toast.error("Missing setup details. Please complete the previous steps.");
 			return false;
 		}
@@ -243,12 +244,9 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 	};
 
 	const fetchInitialCase = async () => {
-		if (!ensureContextReady()) {
-			setIsInitialLoading(false);
-			return;
-		}
 		setIsInitialLoading(true);
 		try {
+			if (!ensureContextReady()) return;
 			const payload = buildPayload({
 				current_question_group: defaultGroup,
 				all_questions: [],
@@ -573,9 +571,11 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 					</div>
 				))}
 			</div>
-			<button type="submit" className="site-btn w-full" disabled={isSubmitting}>
-				{isSubmitting ? "Saving..." : "Save questions"}
-			</button>
+			{!canProceed && (
+				<button type="submit" className="site-btn w-full" disabled={isSubmitting}>
+					{isSubmitting ? "Saving..." : "Save questions"}
+				</button>
+			)}
 		</form>
 	);
 
@@ -627,6 +627,14 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 					{isInitialLoading ? (
 						<div className="flex items-center justify-center py-10">
 							<CircularProgress size={32} />
+						</div>
+					) : missingContext ? (
+						<div className="rounded-[14px] border border-red-200 bg-red-50 p-4 shadow-sm space-y-2">
+							<p className="text-sm font-semibold text-red-700">Setup details missing</p>
+							<p className="text-sm text-red-700">
+								We need your saved qualification factors from the previous step to continue. Please
+								complete Step 3 first.
+							</p>
 						</div>
 					) : (
 						<div className="space-y-5">

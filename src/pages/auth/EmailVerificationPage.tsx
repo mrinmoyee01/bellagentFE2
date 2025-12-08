@@ -10,7 +10,7 @@ const EmailVerificationPage: React.FC = () => {
 	const location = useLocation();
 	const email = location.state?.email;
 
-	const [resendEmail, { isLoading }] = useResendConfirmationMutation();
+	const [resendEmail] = useResendConfirmationMutation();
 
 	const handleResend = async () => {
 		if (!email) return;
