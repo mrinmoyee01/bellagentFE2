@@ -1523,12 +1523,14 @@ const OnBoardingPlans = () => {
 												>
 													{`Add Addon(s)`}
 												</button>
-												<button
-													onClick={handleOpenManageAddons}
-													className="py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none"
-												>
-													{`Manage AddOn(s)`}
-												</button>
+												{Number(currentSubscription?.subscription?.addons?.length) > 0 && (
+													<button
+														onClick={handleOpenManageAddons}
+														className="py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none"
+													>
+														{`Manage AddOn(s)`}
+													</button>
+												)}
 											</>
 										)}
 									{/*{canManageSubPlans && (
