@@ -98,15 +98,10 @@ const LoginPage = () => {
 			const allowedLast = lastRoute && isPathAllowedByMenu(lastRoute, guards, isMenuItemVisible);
 			const firstAllowed = getFirstAllowedMenuPath(guards, isMenuItemVisible);
 
-			// Check hasProfile and redirect accordingly (only subscribers need profile completion)
-			if (user?.isQuestionnairesCompleted || user?.roleWithPermission?.slug !== "subscriber") {
-				const target = allowedLast ? lastRoute! : firstAllowed || buildUrlWithStoredParams(pagePaths.home);
-				navigate(target, { replace: true });
-			} else {
-				// Navigate to complete-profile page (only for subscribers with incomplete profile)
-				navigate(pagePaths.dashboard.completeProfile, { replace: true });
-				// Note: Don't clear intentId here - it will be used when user reaches dashboard
-			}
+			// "Complete profile" flow is deprecated.
+			// After login, all roles (including subscribers) go to the best allowed route.
+			const target = allowedLast ? lastRoute! : firstAllowed || buildUrlWithStoredParams(pagePaths.home);
+			navigate(target, { replace: true });
 		} catch (err) {
 			console.error("Login failed:", err);
 			const errorStatus = (err as any)?.status;

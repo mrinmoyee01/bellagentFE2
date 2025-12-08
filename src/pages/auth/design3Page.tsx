@@ -267,7 +267,7 @@ const DesignPage3 = () => {
 				{/* RIGHT PANEL */}
 				<div className="w-full max-h-screen overflow-auto px-8 py-6">
 					<div className="flex items-center border-b-1 border-b-gray-200 pb-5">
-						<h2 className="text-gray-900 text-lg font-semibold pr-4">ProfilePilot</h2>
+						<h2 className="text-gray-900 text-lg font-semibold pr-4">Intelligent Meeting Preparation</h2>
 						<div className="ml-auto inline-flex items-start gap-2">
 							<select className="w-28 h-11 px-2 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
 								<option value="">Short By</option>

@@ -69,40 +69,37 @@ export const PasteLinkModal: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 			PaperProps={{
 				sx: {
 					width: "100%",
-					maxWidth: "598px",
+					maxWidth: "1000px",
 					borderRadius: "10px",
 				},
 			}}
 		>
-			<DialogTitle>Paste a Link</DialogTitle>
+			<DialogTitle className="!text-center">Paste a Link</DialogTitle>
 			<DialogContent>
 				<form onSubmit={onFormSubmit} noValidate>
 					{/* LINK INPUT */}
 					<div className="mb-4">
-						<input
-							{...register("link")}
-							type="text"
-							placeholder="Paste URL here"
-							className="w-full h-11 px-4 py-2 border border-gray-300 rounded-md"
-						/>
+						<label className="block text-sm text-gray-700 mb-1">Paste URL here</label>
+						<input {...register("link")} type="text" placeholder="Paste URL here" className="field" />
 						{errors.link && <p className="text-red-500 text-sm mt-1">{errors.link.message}</p>}
 					</div>
 
 					{/* PROMPT INPUT */}
 					<div className="mb-4">
-						<label className="block text-sm text-gray-700 mb-1">Prompt</label>
+						<label className="block text-sm text-gray-700 mb-1">Instructon</label>
 						<textarea
 							{...register("prompt")}
 							placeholder="Enter a description..."
-							className="w-full h-54 px-4 py-2 border border-gray-300 rounded-md resize-none"
+							className="field"
 						></textarea>
 					</div>
 
-					<div className="flex justify-center">
-						<button
-							type="submit"
-							className="w-full max-w-73 py-2 px-4 bg-brand-600 hover:bg-brand-500 text-white rounded"
-						>
+					<div className="flex gap-4 items-center justify-end">
+						<button className="site-btn border-btn v2 md" onClick={onClose}>
+							Cancel
+						</button>
+
+						<button className="site-btn md" type="submit">
 							Submit
 						</button>
 					</div>

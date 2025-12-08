@@ -18,7 +18,6 @@ import {
 	useGetAddonsCatalogQuery,
 	useGetPlanByKeyQuery,
 	usePurchaseAddonsMutation,
-	useCancelSubscriptionMutation,
 	useChangePlanMutation,
 	useRestartPlanMutation,
 	useGetTemplatesForSubscriptionQuery,
@@ -206,7 +205,7 @@ const OnBoardingPlans = () => {
 
 	// API Mutations
 	const [purchaseAddons, { isLoading: isPurchasing }] = usePurchaseAddonsMutation();
-	const [cancelSubscription, { isLoading: isCancelling }] = useCancelSubscriptionMutation();
+	// const [cancelSubscription, { isLoading: isCancelling }] = useCancelSubscriptionMutation();
 	const [changePlan, { isLoading: isChangingPlan }] = useChangePlanMutation();
 	const [restartPlan, { isLoading: isRestartingPlan }] = useRestartPlanMutation();
 	const [checkoutIntent, { isLoading: isCreatingIntent }] = useCheckoutIntentMutation();
@@ -427,7 +426,7 @@ const OnBoardingPlans = () => {
 		}
 	};
 
-	// Handle subscription cancellation
+	/*// Handle subscription cancellation
 	const handleCancelSubscription = async () => {
 		showConfirmModal({
 			title: "Cancel Subscription",
@@ -436,9 +435,18 @@ const OnBoardingPlans = () => {
 			type: "warning",
 			onConfirm: performCancelSubscription,
 		});
-	};
+	};*/
+	// 🚫 Self-service cancellation disabled (temporarily)
+	/*const handleCancelSubscription = async () => {
+		showNotificationModal({
+			title: "Subscription cancellation disabled",
+			message:
+				"Cancelling your subscription from the app is temporarily disabled. Please contact support if you need to cancel your plan.",
+			type: "info",
+		});
+	};*/
 
-	const performCancelSubscription = async () => {
+	/*const performCancelSubscription = async () => {
 		try {
 			await cancelSubscription().unwrap();
 			showNotificationModal({
@@ -458,7 +466,7 @@ const OnBoardingPlans = () => {
 				type: "error",
 			});
 		}
-	};
+	};*/
 
 	// Handle plan change (upgrade/downgrade) or initial selection
 	const handlePlanChange = React.useCallback(
@@ -1440,18 +1448,18 @@ const OnBoardingPlans = () => {
 						</div>
 						<div className="flex flex-wrap py-1 -m-2 text-md leading-[18px] text-gray-600 dark:text-gray-200">
 							<div className="flex items-start gap-3 p-2 w-full md:w-[60%] md:[&:nth-child(2n)]:w-[40%]">
-								<img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto" />
+								<img src="/images/icons/check-circle-dark.svg" alt="" className="h-6 w-auto" />
 								<div className="inline-flex items-center flex-wrap gap-3">
 									{currentSubscription?.subscription?.limits.agentLimit} Premium AI Agent
 									{currentSubscription?.subscription?.limits.agentLimit > 1 ? "s" : ""}
 								</div>
 							</div>
 							<div className="flex items-start gap-3 p-2 w-full md:w-[60%] md:[&:nth-child(2n)]:w-[40%]">
-								<img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto" />
+								<img src="/images/icons/check-circle-dark.svg" alt="" className="h-6 w-auto" />
 								<div className="inline-flex flex-wrap">Access Integrations</div>
 							</div>
 							<div className="flex items-start gap-3 p-2 w-full md:w-[60%] md:[&:nth-child(2n)]:w-[40%]">
-								<img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto" />
+								<img src="/images/icons/check-circle-dark.svg" alt="" className="h-6 w-auto" />
 								<div className="inline-flex flex-wrap">
 									{currentSubscription?.subscription?.limits.creditsLimit?.toLocaleString() ||
 										credits?.limit?.toLocaleString() ||
@@ -1460,11 +1468,11 @@ const OnBoardingPlans = () => {
 								</div>
 							</div>
 							<div className="flex items-start gap-3 p-2 w-full md:w-[60%] md:[&:nth-child(2n)]:w-[40%]">
-								<img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto" />
+								<img src="/images/icons/check-circle-dark.svg" alt="" className="h-6 w-auto" />
 								<div className="inline-flex flex-wrap">Basic support</div>
 							</div>
 							<div className="flex items-start gap-3 p-2 w-full md:w-[60%] md:[&:nth-child(2n)]:w-[40%]">
-								<img src="/images/icons/check-icon-green.svg" alt="" className="h-6 w-auto" />
+								<img src="/images/icons/check-circle-dark.svg" alt="" className="h-6 w-auto" />
 								<div className="inline-flex flex-wrap">
 									{currentSubscription?.subscription?.limits.templateLimit || "Unlimited"} Knowledge
 									Templates
@@ -1489,14 +1497,14 @@ const OnBoardingPlans = () => {
 								</button>
 							) : currentSubscription?.subscription?.status === "trialing" ? (
 								<>
-									{canManageSubPlans && (
+									{/*{canManageSubPlans && (
 										<button
 											className="py-2 px-3 min-h-11 text-[#FF1A1A] font-semibold rounded-[8px] border-1 border-[#FF1A1A] hover:text-white hover:bg-[#FF1A1A] shadow-[0px_1px_2px_0px_rgba(255,26,26,1)] transition cursor-pointer outline-none ml-auto"
 											onClick={handleCancelSubscription}
 										>
 											{isCancelling ? "Cancelling..." : "Cancel Trial"}
 										</button>
-									)}
+									)}*/}
 								</>
 							) : (
 								// Active subscription: Show addon buttons (but hide for create intent when subscription is null)
@@ -1515,15 +1523,17 @@ const OnBoardingPlans = () => {
 												>
 													{`Add Addon(s)`}
 												</button>
-												<button
-													onClick={handleOpenManageAddons}
-													className="py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none"
-												>
-													{`Manage AddOn(s)`}
-												</button>
+												{Number(currentSubscription?.subscription?.addons?.length) > 0 && (
+													<button
+														onClick={handleOpenManageAddons}
+														className="py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none"
+													>
+														{`Manage AddOn(s)`}
+													</button>
+												)}
 											</>
 										)}
-									{canManageSubPlans && (
+									{/*{canManageSubPlans && (
 										<button
 											className="py-2 px-3 min-h-11 text-[#FF1A1A] font-semibold rounded-[8px] border-1 border-[#FF1A1A] hover:text-white hover:bg-[#FF1A1A] shadow-[0px_1px_2px_0px_rgba(255,26,26,1)] transition cursor-pointer outline-none"
 											onClick={handleCancelSubscription}
@@ -1534,7 +1544,7 @@ const OnBoardingPlans = () => {
 													? "Reactivate Subscription"
 													: "Cancel Subscription"}
 										</button>
-									)}
+									)}*/}
 								</>
 							)}
 						</div>
@@ -1542,13 +1552,13 @@ const OnBoardingPlans = () => {
 				)}
 
 				{/* Billing Cadence Toggle */}
-				<div className="wh-box">
+				{/* <div className="wh-box">
 					<div className="flex flex-col items-center justify-center space-y-3">
 						<h3 className="text-gray-900 dark:text-white text-lg font-semibold">
 							Choose Billing Frequency
 						</h3>
 						<div className="flex items-center bg-gray-100 dark:bg-neutral-700 rounded-lg p-1">
-							{/* <button
+							<button
 								onClick={() => setBillingCadence("monthly")}
 								className={`px-6 py-3 text-sm font-medium rounded-md transition-all duration-200 ${
 									billingCadence === "monthly"
@@ -1574,10 +1584,10 @@ const OnBoardingPlans = () => {
 									<span className="ml-2 w-2 h-2 bg-blue-500 rounded-full inline-block"></span>
 								)}
 								
-							</button> */}
+							</button>
 						</div>
 					</div>
-				</div>
+				</div> */}
 
 				{/* Dynamic Plans Catalog */}
 				{plansCatalog
@@ -1586,15 +1596,30 @@ const OnBoardingPlans = () => {
 						if (currentSubscription?.subscription === null) {
 							return true;
 						}
+
 						// For existing users, filter out their current plan
-						return plan.key !== currentSubscription?.subscription?.planKey;
-					})
-					?.filter((plan) => {
-						// Custom plan should always be shown
-						if (plan.key === "custom") {
+						if (plan.key === currentSubscription?.subscription?.planKey) {
+							return false;
+						}
+
+						// Show only plans with higher sortOrder (sortOrder: null means Unlimited/Highest)
+						const currentPlan = getCurrentPlan();
+						const currentSortOrder = currentPlan?.sortOrder;
+
+						// If current plan is Unlimited (sortOrder: null), nothing is higher -> show nothing
+						if (currentSortOrder === null || currentSortOrder === undefined) {
+							return false;
+						}
+
+						// If target plan is Unlimited (sortOrder: null), it's higher than any numeric current -> show it
+						if (plan.sortOrder === null || plan.sortOrder === undefined) {
 							return true;
 						}
-						// If yearly is selected, only show plans that have annual pricing
+
+						// Otherwise, show only if target sortOrder is greater than current
+						return plan.sortOrder > currentSortOrder;
+					})
+					?.filter((plan) => {
 						if (billingCadence === "annual") {
 							return plan.pricing.some((p) => p.cadence === "annual");
 						}
@@ -1602,17 +1627,17 @@ const OnBoardingPlans = () => {
 						return true;
 					})
 					.map((plan) => {
-						const isPro = plan.key === "pro";
-						const isBusiness = plan.key === "business";
-						const isCustom = plan.key === "custom";
-
 						// Get pricing for selected cadence (API uses "annual" for yearly)
 						const actualCadence = billingCadence === "annual" ? "annual" : billingCadence;
 						const selectedPricing =
 							plan.pricing.find((p) => p.cadence === actualCadence) || plan.pricing[0];
 
 						// Only show if plan has pricing for the selected cadence, fallback to available pricing
+						// For custom plan, pricing might be empty
 						const finalPricing = selectedPricing || plan.pricing[0];
+						const isCustom = !finalPricing && !plan.pricing?.length;
+
+						const pricingText = finalPricing?.pricingText || "Contact Sales";
 
 						return (
 							<div key={plan.key} className="wh-box">
@@ -1623,102 +1648,41 @@ const OnBoardingPlans = () => {
 									<p className="text-gray-600 dark:text-gray-400 text-sm mt-1">{plan.subtitle}</p>
 								)}
 								<div className="flex flex-wrap mt-3 gap-3 pb-3 border-b-1 border-b-black/20 dark:border-b-gray-700 mb-3">
-									{isCustom ? (
-										<span className="text-gray-600 dark:text-gray-200 text-[16px] leading-[20px]">
-											Contact Sales
-										</span>
-									) : (
-										<div className="flex flex-col space-y-3 w-full">
-											{/* Current selected pricing with animation */}
-											<div className="flex flex-col transition-all duration-300 ease-in-out">
-												<div className="flex items-baseline gap-2 mb-1">
-													<span className="text-gray-900 dark:text-white text-[24px] md:text-[30px] lg:text-[36px] leading-[30px] md:leading-[34px] lg:leading-[38px] font-bold">
-														{finalPricing?.pricingText || "Contact Sales"}
-													</span>
-												</div>
+									<div className="flex flex-col space-y-3 w-full">
+										{/* Current selected pricing with animation */}
+										<div className="flex flex-col transition-all duration-300 ease-in-out">
+											<div className="flex items-baseline gap-2 mb-1">
+												<span className="text-gray-900 dark:text-white text-[24px] md:text-[30px] lg:text-[36px] leading-[30px] md:leading-[34px] lg:leading-[38px] font-bold">
+													{pricingText}
+												</span>
 											</div>
 										</div>
-									)}
-								</div>
-								{isBusiness && (
-									<div className="flex flex-wrap mb-3">
-										<div className="inline-flex flex-wrap items-start gap-2 bg-brand-50 dark:bg-white/5 border-1 border-brand-200 dark:border-[var(--brand-500)]/40 p-0.75 pr-3 rounded-full text-brand-700 text-[12px] leading-[16px] font-medium">
-											<span className="bg-white dark:bg-white/80 border-1 border-brand-200 px-1.5 py-0.5 rounded-full">
-												Just for you
-											</span>
-											<span className="self-center">30% discount for annual signup</span>
-										</div>
 									</div>
-								)}
+								</div>
+
 								<div
 									className={`flex flex-wrap py-1 -m-2 text-md leading-[18px] text-gray-600 dark:text-gray-200`}
 								>
-									{plan.publicFeatures ? (
-										plan.publicFeatures.map((feature, index) => (
-											<div
-												key={index}
-												className={`flex items-start gap-3 p-2 ${isCustom ? "w-full" : isBusiness ? "w-full md:w-[50%]" : "w-full md:w-[70%] md:[&:nth-child(2n)]:w-[30%]"}`}
-											>
-												<img
-													src={`/images/icons/check-icon-${isPro ? "purple" : "green"}.svg`}
-													alt=""
-													className="h-6 w-auto"
-												/>
-												<div className="inline-flex flex-wrap">{feature}</div>
-											</div>
-										))
-									) : isCustom ? (
-										<>
-											<div className="flex items-start gap-3 p-2 w-full">
-												<img
-													src="/images/icons/check-icon-green.svg"
-													alt=""
-													className="h-6 w-auto"
-												/>
-												<div className="inline-flex items-center flex-wrap gap-3">
-													Personalized setup of intelligent agents tailored to your workflows
-												</div>
-											</div>
-											<div className="flex items-start gap-3 p-2 w-full">
-												<img
-													src="/images/icons/check-icon-green.svg"
-													alt=""
-													className="h-6 w-auto"
-												/>
-												<div className="inline-flex items-center flex-wrap gap-3">
-													One-on-one support from a dedicated customer success expert
-												</div>
-											</div>
-											<div className="flex items-start gap-3 p-2 w-full">
-												<img
-													src="/images/icons/check-icon-green.svg"
-													alt=""
-													className="h-6 w-auto"
-												/>
-												<div className="inline-flex items-center flex-wrap gap-3">
-													Assurance your workflows will meet expectations or we'll make it
-													right
-												</div>
-											</div>
-											<div className="flex items-start gap-3 p-2 w-full">
-												<img
-													src="/images/icons/check-icon-green.svg"
-													alt=""
-													className="h-6 w-auto"
-												/>
-												<div className="inline-flex items-center flex-wrap gap-3">
-													Real-time assistance and hands-on onboarding
-												</div>
-											</div>
-										</>
-									) : (
-										<div className="flex items-start gap-3 p-2 w-full">
+									{plan.publicFeatures?.map((feature, index) => (
+										<div key={index} className={`flex items-start gap-3 p-2 w-full`}>
 											<img
-												src="/images/icons/check-icon-green.svg"
+												src={`/images/icons/check-circle-dark.svg`}
 												alt=""
 												className="h-6 w-auto"
 											/>
-											<div className="inline-flex flex-wrap">Contact us for feature details</div>
+											<div className="inline-flex flex-wrap">{feature}</div>
+										</div>
+									))}
+									{plan.includedMemberSeats && (
+										<div className="flex items-start gap-3 p-2 w-full">
+											<img
+												src={`/images/icons/check-circle-dark.svg`}
+												alt=""
+												className="h-6 w-auto"
+											/>
+											<div className="inline-flex flex-wrap">
+												{plan.includedMemberSeats} Included Member Seats
+											</div>
 										</div>
 									)}
 								</div>

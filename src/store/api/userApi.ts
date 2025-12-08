@@ -286,6 +286,26 @@ export const userDataApi = apiSlice.injectEndpoints({
 			},
 			transformResponse: (res: { success: boolean; data: Paginated<UserWithSubscription> }) => {
 				if (!res?.success) throw new Error("Failed to load user subscriptions");
+
+				const normalizeNullable = (val: string | number | null | undefined): number | null => {
+					if (val === null || val === undefined) return null;
+					const num = Number(val);
+					// If it's not a valid number, return original or 0? 0 seems safer for display.
+					// But if it was a string that failed parsing, maybe it shouldn't have been there.
+					return isNaN(num) ? 0 : parseFloat(num.toFixed(2));
+				};
+
+				if (res.data?.data) {
+					res.data.data.forEach((user) => {
+						if (user.subscription) {
+							// Cast to any to handle potential incoming strings that TS might not digest before runtime
+							const sub = user.subscription as any;
+							user.subscription.creditsLimit = normalizeNullable(sub.creditsLimit);
+							user.subscription.creditsUsed = normalizeNullable(sub.creditsUsed);
+						}
+					});
+				}
+
 				return res.data;
 			},
 			providesTags: ["User"],

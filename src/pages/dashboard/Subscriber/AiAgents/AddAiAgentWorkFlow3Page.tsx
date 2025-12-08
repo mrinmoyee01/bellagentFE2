@@ -163,11 +163,12 @@ const AddAiAgentWorkFlow3Page = () => {
 		{
 			id: "1",
 			type: "textNode",
-			position: { x: -280, y: 200 },
+			position: { x: 0, y: 200 },
 			data: {
 				label: "Loads Prospects",
 				subtitle: "Lorem Ipsum has been ",
 				text: "",
+				disabled: false,
 				onThreeDots: () => {
 					setModal({ type: ALL_MODAL_TYPES.LOAD_PROSPECTS_SELECTION });
 				},
@@ -207,7 +208,7 @@ const AddAiAgentWorkFlow3Page = () => {
 				onThreeDots: () => {
 					const { COLUMN_MAPPING } = modalStatusRef.current;
 					if (COLUMN_MAPPING) {
-						toast.info("Open results (no AI flow enabled).");
+						toast.warning("Please complete previous steps before proceeding.");
 					} else {
 						toast.warning("Please complete previous steps before proceeding.");
 					}
@@ -226,7 +227,8 @@ const AddAiAgentWorkFlow3Page = () => {
 				onThreeDots: () => {
 					const { COLUMN_MAPPING, UPLOAD_GOOGLE_SHEET } = modalStatusRef.current;
 					if (COLUMN_MAPPING || UPLOAD_GOOGLE_SHEET) {
-						toast.info("Open CRM sync (CRM integration flow removed in this cleaned file).");
+						// toast.info("Open CRM sync (CRM integration flow removed in this cleaned file).");
+						toast.warning("Please complete previous steps before proceeding.");
 					} else {
 						toast.warning("Please complete previous steps before proceeding.");
 					}
@@ -244,23 +246,23 @@ const AddAiAgentWorkFlow3Page = () => {
 		return parts.map((p) => p[0].toUpperCase()).join("");
 	};
 
-	const dummyProfileList = [
-		[
-			{ key: "company_name", label: "Company Name", value: "Google" },
-			{ key: "website", label: "Website", value: "https://google.com" },
-			{ key: "location", label: "Location", value: "California" },
-		],
-		[
-			{ key: "company_name", label: "Company Name", value: "Microsoft" },
-			{ key: "website", label: "Website", value: "https://microsoft.com" },
-			{ key: "location", label: "Location", value: "Washington" },
-		],
-		[
-			{ key: "company_name", label: "Company Name", value: "Amazon" },
-			{ key: "website", label: "Website", value: "https://amazon.com" },
-			{ key: "location", label: "Location", value: "Seattle" },
-		],
-	];
+	// const dummyProfileList = [
+	// 	[
+	// 		{ key: "company_name", label: "Company Name", value: "Google" },
+	// 		{ key: "website", label: "Website", value: "https://google.com" },
+	// 		{ key: "location", label: "Location", value: "California" },
+	// 	],
+	// 	[
+	// 		{ key: "company_name", label: "Company Name", value: "Microsoft" },
+	// 		{ key: "website", label: "Website", value: "https://microsoft.com" },
+	// 		{ key: "location", label: "Location", value: "Washington" },
+	// 	],
+	// 	[
+	// 		{ key: "company_name", label: "Company Name", value: "Amazon" },
+	// 		{ key: "website", label: "Website", value: "https://amazon.com" },
+	// 		{ key: "location", label: "Location", value: "Seattle" },
+	// 	],
+	// ];
 
 	function openOnly<T extends Record<string, boolean>>(
 		setter: React.Dispatch<React.SetStateAction<T>>,
@@ -575,8 +577,9 @@ const AddAiAgentWorkFlow3Page = () => {
 								isCompleted = true;
 
 								// console.log(result.data, "====>476")
-								if (result.data.length === 0) profileList = dummyProfileList;
-								else profileList = result.data;
+								// if (result.data.length === 0) profileList = dummyProfileList;
+								// else
+								profileList = result.data;
 							} catch (err) {
 								console.error("Polling failed", err);
 								break;
@@ -586,9 +589,25 @@ const AddAiAgentWorkFlow3Page = () => {
 						setColumnMappingData(profileList);
 						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
 
+						// setNodes((prev) =>
+						// 	prev.map((n) =>
+						// 		n.id === "1" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
+						// 	)
+						// );
+
 						setNodes((prev) =>
 							prev.map((n) =>
-								n.id === "1" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
+								n.id === "1"
+									? {
+											...n,
+											data: {
+												...n.data,
+												status: NODE_STATUS.COMPLETED,
+												disabled: true, // ⭐ disable the node
+												onThreeDots: () => {}, // ⭐ clicking does nothing
+											},
+										}
+									: n
 							)
 						);
 
@@ -670,8 +689,9 @@ const AddAiAgentWorkFlow3Page = () => {
 								isCompleted = true;
 
 								// console.log(result.data, "====>476")
-								if (result.data.length === 0) profileList = dummyProfileList;
-								else profileList = result.data;
+								// if (result.data.length === 0) profileList = dummyProfileList;
+								// else
+								profileList = result.data;
 							} catch (err) {
 								console.error("Polling failed", err);
 								break;
@@ -680,9 +700,24 @@ const AddAiAgentWorkFlow3Page = () => {
 
 						setColumnMappingData(profileList);
 						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
+						// setNodes((prev) =>
+						// 	prev.map((n) =>
+						// 		n.id === "1" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
+						// 	)
+						// );
 						setNodes((prev) =>
 							prev.map((n) =>
-								n.id === "1" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
+								n.id === "1"
+									? {
+											...n,
+											data: {
+												...n.data,
+												status: NODE_STATUS.COMPLETED,
+												disabled: true, // ⭐ disable the node
+												onThreeDots: () => {}, // ⭐ clicking does nothing
+											},
+										}
+									: n
 							)
 						);
 						await getAllNodes().unwrap();
@@ -763,8 +798,9 @@ const AddAiAgentWorkFlow3Page = () => {
 								isCompleted = true;
 
 								// console.log(result.data, "====>476")
-								if (result.data.length === 0) profileList = dummyProfileList;
-								else profileList = result.data;
+								// if (result.data.length === 0) profileList = dummyProfileList;
+								// else
+								profileList = result.data;
 							} catch (err) {
 								console.error("Polling failed", err);
 								break;
@@ -774,9 +810,24 @@ const AddAiAgentWorkFlow3Page = () => {
 						setColumnMappingData(profileList);
 						console.log(profileList);
 						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
+						// setNodes((prev) =>
+						// 	prev.map((n) =>
+						// 		n.id === "1" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
+						// 	)
+						// );
 						setNodes((prev) =>
 							prev.map((n) =>
-								n.id === "1" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
+								n.id === "1"
+									? {
+											...n,
+											data: {
+												...n.data,
+												status: NODE_STATUS.COMPLETED,
+												disabled: true, // ⭐ disable the node
+												onThreeDots: () => {}, // ⭐ clicking does nothing
+											},
+										}
+									: n
 							)
 						);
 						await getAllNodes().unwrap();

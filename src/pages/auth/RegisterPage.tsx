@@ -270,10 +270,10 @@ const RegisterWizard: React.FC = () => {
 										/>
 									</a>
 									<h2 className="mt-6 text-gray-900 dark:text-white text-[30px] leading-[38px] font-semibold text-center md:text-left">
-										Sign up
+										Setup Your Account
 									</h2>
 									<p className="mt-2.5 text-md leading-[24px] text-gray-600 dark:text-white font-normal">
-										Start your 30-day free trial.
+										Signup and verify your email to get started on Bellagent
 									</p>
 								</div>
 
