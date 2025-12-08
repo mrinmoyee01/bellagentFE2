@@ -47,7 +47,7 @@ const LoadsProspectsSelectionModal = ({ open, onClose, onSelect }: LoadsProspect
 						</div>
 					</div>
 					<div className="flex gap-4 items-center justify-end">
-						<button className="site-btn border-btn v2 md" onClick={onClose}>
+						<button className="site-btn border-btn gray v2 md" onClick={onClose}>
 							Cancel
 						</button>
 
@@ -76,10 +76,16 @@ const SelectMenu = ({ selected, setSelected, options }: SelectMenuProps) => {
 
 	return (
 		<div className="relative">
-			<div className="field !pr-8.5 relative cursor-pointer" onClick={() => setOpen(!open)}>
-				<span>{selected ? options.find((o) => o.key === selected)?.label : "Select a database"}</span>
+			<div
+				className="field flex flex-wrap align-center !pr-8.5 relative cursor-pointer"
+				onClick={() => setOpen(!open)}
+			>
+				<span className="leading-[26px] flex align-center gap-3">
+					<span>{selected ? options.find((o) => o.key === selected)?.icon : ""}</span>
+					{selected ? options.find((o) => o.key === selected)?.label : "Select a database"}
+				</span>
 				<svg
-					className="w-8.5 h-8.5 absolute top-1/2 right-0 transform -translate-y-1/2"
+					className="w-8.5 h-8.5 absolute top-1/2 right-0 transform -translate-y-1/2 dark:fill-white"
 					aria-hidden="true"
 					viewBox="0 0 24 24"
 					data-testid="ArrowDropDownIcon"
@@ -93,7 +99,7 @@ const SelectMenu = ({ selected, setSelected, options }: SelectMenuProps) => {
 					{options.map((opt) => (
 						<div
 							key={opt.key}
-							className="px-4 py-3 hover:bg-gray-100 cursor-pointer flex items-center gap-3 first:rounded-[6px_6px_0_0] last:rounded-[0_0_6px_6px]"
+							className="px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer flex items-center gap-3 first:rounded-[6px_6px_0_0] last:rounded-[0_0_6px_6px]"
 							onClick={() => {
 								setSelected(opt.key);
 								setOpen(false);

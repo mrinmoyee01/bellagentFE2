@@ -36,10 +36,21 @@ const LoginPage = () => {
 	const [showEmailVerifyAlert, setShowEmailVerifyAlert] = React.useState(false);
 	const [resendEmail] = useResendConfirmationMutation();
 	const [successMsg, setSuccessMsg] = React.useState(false);
+	const [dynamicSuccessContent, setDynamicSuccessContent] = React.useState<{
+		title: string;
+		description: string;
+	} | null>(null);
 
 	React.useEffect(() => {
 		if (location.state?.fromPaymentSuccess) {
 			setSuccessMsg(true);
+
+			if (location.state.successTitle && location.state.successDescription) {
+				setDynamicSuccessContent({
+					title: location.state.successTitle,
+					description: location.state.successDescription,
+				});
+			}
 
 			// Clear state so refresh
 			navigate(window.location.pathname, { replace: true, state: null });
@@ -182,10 +193,10 @@ const LoginPage = () => {
 								<button className="icon-btn" onClick={() => setSuccessMsg(false)}>
 									<img src="/images/icons/cross-icon-2.svg" alt="" />
 								</button>
-								<h2>Email Verified! Welcome to Bellagent</h2>
+								<h2>{dynamicSuccessContent?.title || "Email Verified! Welcome to Bellagent"}</h2>
 								<p>
-									Your account is now confirmed. Login to start exploring Bellagent and build your
-									first automation in just a few clicks.
+									{dynamicSuccessContent?.description ||
+										"Your account is now confirmed. Login to start exploring Bellagent and build your first automation in just a few clicks."}
 								</p>
 							</div>
 						)}
