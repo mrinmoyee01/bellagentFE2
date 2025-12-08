@@ -271,7 +271,7 @@ export const MannualEntryModal: FC<ModalProps> = ({ open, onClose, onSubmit }) =
 							{rows.map((row, rowIndex) => (
 								<tr key={rowIndex}>
 									{headers.map((col, colIndex) => (
-										<td key={colIndex}>
+										<td key={colIndex} className="text-center">
 											{row._editing ? (
 												<>
 													<input

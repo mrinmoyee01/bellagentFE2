@@ -238,17 +238,16 @@ export default function ProfilepilotStep1({
 				},
 			}}
 		>
-			<DialogTitle className="!text-left flex items-start justify-between gap-4 !pb-2">
+			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
 				<div className="flex flex-col gap-1">
-					<span className="text-xl font-semibold text-[#1f2937]">Instruct Agent</span>
-					<span className="text-sm text-gray-600">Follow the steps below to configure your agent</span>
+					<span>Instruct Agent</span>
+					<span className="text-sm text-gray-900 dark:text-gray-200 font-normal">
+						Follow the steps below to configure your agent
+					</span>
 				</div>
-				<IconButton aria-label="Close" onClick={onClose} size="small">
-					<CloseIcon />
-				</IconButton>
 			</DialogTitle>
 			<DialogContent className="!pt-2">
-				<div className="agentCreate-steps mt-2 !mb-0">
+				<div className="agentCreate-steps !m-0 !justify-start">
 					{STEP_LABELS.map((step, index) => (
 						<div key={step} className="step-btnset">
 							<span className={`step-btn ${index === 0 ? "active" : ""}`}>
