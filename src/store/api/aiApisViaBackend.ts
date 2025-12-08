@@ -90,6 +90,20 @@ export type GenerateCustomerIcpRequest = {
 	final_icp_data?: IcpData;
 };
 
+export type profilePilotGenerateCustomerIcpRequest = {
+	agentId: string;
+	nodeCatalogKey: string;
+	nodeOrder: number;
+	isActive: boolean;
+	config: {
+		flowRunId: string;
+		industry?: string;
+		sub_industry: string;
+		action_type: "generate" | "save";
+		final_icp_data?: IcpData;
+	};
+};
+
 export type GenerateCustomerIcpResponse = {
 	saved?: {
 		industry: string;
@@ -98,6 +112,20 @@ export type GenerateCustomerIcpResponse = {
 		final_icp_data?: IcpData;
 	};
 	ai_output?: {
+		msg?: string;
+		icp_data?: IcpData;
+		continue_chat?: 0 | 1;
+	};
+};
+
+export type GenerateProfilePilotCustomerIcpResponse = {
+	saved?: {
+		industry: string;
+		sub_industry: string;
+		action_type: "generate" | "save";
+		final_icp_data?: IcpData;
+	};
+	aiResponse?: {
 		msg?: string;
 		icp_data?: IcpData;
 		continue_chat?: 0 | 1;
@@ -115,6 +143,35 @@ export type QualificationsFlowRequest = {
 	index: number;
 	user_response: number;
 };
+
+export type ScroesFlowRequest = {
+	agentId: string;
+	nodeCatalogKey: string;
+	nodeOrder: number;
+	isActive: boolean;
+	config: {
+		flowRunId: string;
+		industry: string;
+		sub_industry: string;
+		factors: any[];
+		strong_qualified_lead: any[];
+		poor_fit_lead: any[];
+		index: number;
+		user_response: number;
+	};
+};
+
+export interface ProfilePilotIndustryFlowRequest {
+	agentId: string;
+	// nodeCatalogId: string;
+	nodeCatalogKey: string;
+	nodeOrder: number;
+	isActive: boolean;
+	config: {
+		flowRunId: string;
+		messages: ConversationFlowTurn[];
+	};
+}
 
 export const aiApisViaBackend = apiSlice.injectEndpoints({
 	endpoints: (builder) => ({
@@ -253,6 +310,7 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 			},
 		}),
 
+		/* ---------- Knowledge Flow (HEAD version) ---------- */
 		knowledgeFlow: builder.mutation<any, KnowledgeFlowRequest>({
 			query: (body) => ({
 				url: "/ai-api/knowledge-flow",
@@ -260,6 +318,46 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 				body,
 				skipSuccessToast: true,
 			}),
+		}),
+
+		// for profile pilot
+
+		industryPilotFlow: builder.mutation<ApiResponse<ConversationFlowResponse>, ProfilePilotIndustryFlowRequest>({
+			query: (body) => ({
+				url: "/ai-api/profile-pilot/industry-flow-profile",
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+		}),
+
+		profilePilotGenerateCustomerIcp: builder.mutation<
+			GenerateProfilePilotCustomerIcpResponse,
+			profilePilotGenerateCustomerIcpRequest
+		>({
+			query: (body) => ({
+				url: "ai-api/profile-pilot/generate-customer-icp-profile",
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+			transformResponse: (res: ApiResponse<GenerateProfilePilotCustomerIcpResponse>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+		}),
+
+		profilePilotQualificationsFlow: builder.mutation<any, ScroesFlowRequest>({
+			query: (body) => ({
+				url: "/ai-api/profile-pilot/qualifications-flow-profile",
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+			transformResponse: (res: ApiResponse<any>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
 		}),
 	}),
 });
@@ -274,10 +372,13 @@ export const {
 	useUnderstandFlowMutation,
 	useQualifiersFlowMutation,
 	useIndustryFlowMutation,
+	useIndustryPilotFlowMutation,
 	useQuestionsFlowMutation,
 	useOutputFlowMutation,
 	useFinalizeFlowMutation,
 	useGenerateCustomerIcpMutation,
+	useProfilePilotGenerateCustomerIcpMutation,
 	useQualificationsFlowMutation,
 	useKnowledgeFlowMutation,
+	useProfilePilotQualificationsFlowMutation,
 } = aiApisViaBackend;
