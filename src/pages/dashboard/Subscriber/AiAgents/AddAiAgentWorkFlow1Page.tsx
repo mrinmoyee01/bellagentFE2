@@ -727,7 +727,7 @@ const AddAiAgentWorkFlow1Page = () => {
 						const nodePayload = {
 							templateId,
 							agentId: id!,
-							nodeOrder: 3,
+							nodeOrder: 2,
 							isActive: true,
 							nodeCatalogKey: "inbound_lead_qualifier_connect_database", //"key": "inbound_lead_qualifier_connect_database",
 							config: {
@@ -737,7 +737,7 @@ const AddAiAgentWorkFlow1Page = () => {
 								selectionType,
 								nodeData: {
 									completedModal: ["mapCrmData", "crm"],
-									completedNodeId: 3,
+									completedNodeId: 2,
 									mapping,
 									active: crmActiveConnection,
 									selectionType,
@@ -776,9 +776,9 @@ const AddAiAgentWorkFlow1Page = () => {
 				onClose={() => setDialogStates((d) => ({ ...d, instructAgentForAgenticConversation: false }))}
 				onNext={() => openOnly(setDialogStates, "deterministicStep1")}
 				/* initialConversation={
-		allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
-			?.conversation_flow?.converstation ?? []
-	} */
+	allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
+		?.conversation_flow?.converstation ?? []
+} */
 			/>
 
 			<DeterministicStep1
