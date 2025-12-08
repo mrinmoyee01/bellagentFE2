@@ -1627,16 +1627,17 @@ const OnBoardingPlans = () => {
 						return true;
 					})
 					.map((plan) => {
-						const isBusiness = plan.key === "business";
-						const isCustom = plan.key === "custom";
-
 						// Get pricing for selected cadence (API uses "annual" for yearly)
 						const actualCadence = billingCadence === "annual" ? "annual" : billingCadence;
 						const selectedPricing =
 							plan.pricing.find((p) => p.cadence === actualCadence) || plan.pricing[0];
 
 						// Only show if plan has pricing for the selected cadence, fallback to available pricing
+						// For custom plan, pricing might be empty
 						const finalPricing = selectedPricing || plan.pricing[0];
+						const isCustom = !finalPricing && !plan.pricing?.length;
+
+						const pricingText = finalPricing?.pricingText || "Contact Sales";
 
 						return (
 							<div key={plan.key} className="wh-box">
@@ -1647,103 +1648,41 @@ const OnBoardingPlans = () => {
 									<p className="text-gray-600 dark:text-gray-400 text-sm mt-1">{plan.subtitle}</p>
 								)}
 								<div className="flex flex-wrap mt-3 gap-3 pb-3 border-b-1 border-b-black/20 dark:border-b-gray-700 mb-3">
-									{isCustom ? (
-										<span className="text-gray-600 dark:text-gray-200 text-[16px] leading-[20px]">
-											Contact Sales
-										</span>
-									) : (
-										<div className="flex flex-col space-y-3 w-full">
-											{/* Current selected pricing with animation */}
-											<div className="flex flex-col transition-all duration-300 ease-in-out">
-												<div className="flex items-baseline gap-2 mb-1">
-													<span className="text-gray-900 dark:text-white text-[24px] md:text-[30px] lg:text-[36px] leading-[30px] md:leading-[34px] lg:leading-[38px] font-bold">
-														{finalPricing?.pricingText || "Contact Sales"}
-													</span>
-												</div>
+									<div className="flex flex-col space-y-3 w-full">
+										{/* Current selected pricing with animation */}
+										<div className="flex flex-col transition-all duration-300 ease-in-out">
+											<div className="flex items-baseline gap-2 mb-1">
+												<span className="text-gray-900 dark:text-white text-[24px] md:text-[30px] lg:text-[36px] leading-[30px] md:leading-[34px] lg:leading-[38px] font-bold">
+													{pricingText}
+												</span>
 											</div>
 										</div>
-									)}
-								</div>
-								{isBusiness && (
-									<div className="flex flex-wrap mb-3">
-										<div className="inline-flex flex-wrap items-start gap-2 bg-brand-50 dark:bg-white/5 border-1 border-brand-200 dark:border-[var(--brand-500)]/40 p-0.75 pr-3 rounded-full text-brand-700 text-[12px] leading-[16px] font-medium">
-											<span className="bg-white dark:bg-white/80 border-1 border-brand-200 px-1.5 py-0.5 rounded-full">
-												Just for you
-											</span>
-											<span className="self-center">30% discount for annual signup</span>
-										</div>
 									</div>
-								)}
+								</div>
+
 								<div
 									className={`flex flex-wrap py-1 -m-2 text-md leading-[18px] text-gray-600 dark:text-gray-200`}
 								>
-									{plan.publicFeatures ? (
-										plan.publicFeatures.map((feature, index) => (
-											<div
-												key={index}
-												className={`flex items-start gap-3 p-2 ${isCustom ? "w-full" : isBusiness ? "w-full md:w-[50%]" : "w-full md:w-[70%] md:[&:nth-child(2n)]:w-[30%]"}`}
-											>
-												<img
-													// src={`/images/icons/check-icon-${isPro ? "purple" : "green"}.svg`}
-													src={`/images/icons/check-circle-dark.svg`}
-													alt=""
-													className="h-6 w-auto"
-												/>
-												<div className="inline-flex flex-wrap">{feature}</div>
-											</div>
-										))
-									) : isCustom ? (
-										<>
-											<div className="flex items-start gap-3 p-2 w-full">
-												<img
-													src="/images/icons/check-circle-dark.svg"
-													alt=""
-													className="h-6 w-auto"
-												/>
-												<div className="inline-flex items-center flex-wrap gap-3">
-													Personalized setup of intelligent agents tailored to your workflows
-												</div>
-											</div>
-											<div className="flex items-start gap-3 p-2 w-full">
-												<img
-													src="/images/icons/check-circle-dark.svg"
-													alt=""
-													className="h-6 w-auto"
-												/>
-												<div className="inline-flex items-center flex-wrap gap-3">
-													One-on-one support from a dedicated customer success expert
-												</div>
-											</div>
-											<div className="flex items-start gap-3 p-2 w-full">
-												<img
-													src="/images/icons/check-circle-dark.svg"
-													alt=""
-													className="h-6 w-auto"
-												/>
-												<div className="inline-flex items-center flex-wrap gap-3">
-													Assurance your workflows will meet expectations or we'll make it
-													right
-												</div>
-											</div>
-											<div className="flex items-start gap-3 p-2 w-full">
-												<img
-													src="/images/icons/check-circle-dark.svg"
-													alt=""
-													className="h-6 w-auto"
-												/>
-												<div className="inline-flex items-center flex-wrap gap-3">
-													Real-time assistance and hands-on onboarding
-												</div>
-											</div>
-										</>
-									) : (
-										<div className="flex items-start gap-3 p-2 w-full">
+									{plan.publicFeatures?.map((feature, index) => (
+										<div key={index} className={`flex items-start gap-3 p-2 w-full`}>
 											<img
-												src="/images/icons/check-circle-dark.svg"
+												src={`/images/icons/check-circle-dark.svg`}
 												alt=""
 												className="h-6 w-auto"
 											/>
-											<div className="inline-flex flex-wrap">Contact us for feature details</div>
+											<div className="inline-flex flex-wrap">{feature}</div>
+										</div>
+									))}
+									{plan.includedMemberSeats && (
+										<div className="flex items-start gap-3 p-2 w-full">
+											<img
+												src={`/images/icons/check-circle-dark.svg`}
+												alt=""
+												className="h-6 w-auto"
+											/>
+											<div className="inline-flex flex-wrap">
+												{plan.includedMemberSeats} Included Member Seats
+											</div>
 										</div>
 									)}
 								</div>
