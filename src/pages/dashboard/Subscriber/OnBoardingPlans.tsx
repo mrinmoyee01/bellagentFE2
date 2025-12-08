@@ -18,7 +18,6 @@ import {
 	useGetAddonsCatalogQuery,
 	useGetPlanByKeyQuery,
 	usePurchaseAddonsMutation,
-	useCancelSubscriptionMutation,
 	useChangePlanMutation,
 	useRestartPlanMutation,
 	useGetTemplatesForSubscriptionQuery,
@@ -206,7 +205,7 @@ const OnBoardingPlans = () => {
 
 	// API Mutations
 	const [purchaseAddons, { isLoading: isPurchasing }] = usePurchaseAddonsMutation();
-	const [cancelSubscription, { isLoading: isCancelling }] = useCancelSubscriptionMutation();
+	// const [cancelSubscription, { isLoading: isCancelling }] = useCancelSubscriptionMutation();
 	const [changePlan, { isLoading: isChangingPlan }] = useChangePlanMutation();
 	const [restartPlan, { isLoading: isRestartingPlan }] = useRestartPlanMutation();
 	const [checkoutIntent, { isLoading: isCreatingIntent }] = useCheckoutIntentMutation();
@@ -427,7 +426,7 @@ const OnBoardingPlans = () => {
 		}
 	};
 
-	// Handle subscription cancellation
+	/*// Handle subscription cancellation
 	const handleCancelSubscription = async () => {
 		showConfirmModal({
 			title: "Cancel Subscription",
@@ -436,9 +435,18 @@ const OnBoardingPlans = () => {
 			type: "warning",
 			onConfirm: performCancelSubscription,
 		});
-	};
+	};*/
+	// 🚫 Self-service cancellation disabled (temporarily)
+	/*const handleCancelSubscription = async () => {
+		showNotificationModal({
+			title: "Subscription cancellation disabled",
+			message:
+				"Cancelling your subscription from the app is temporarily disabled. Please contact support if you need to cancel your plan.",
+			type: "info",
+		});
+	};*/
 
-	const performCancelSubscription = async () => {
+	/*const performCancelSubscription = async () => {
 		try {
 			await cancelSubscription().unwrap();
 			showNotificationModal({
@@ -458,7 +466,7 @@ const OnBoardingPlans = () => {
 				type: "error",
 			});
 		}
-	};
+	};*/
 
 	// Handle plan change (upgrade/downgrade) or initial selection
 	const handlePlanChange = React.useCallback(
@@ -1489,14 +1497,14 @@ const OnBoardingPlans = () => {
 								</button>
 							) : currentSubscription?.subscription?.status === "trialing" ? (
 								<>
-									{canManageSubPlans && (
+									{/*{canManageSubPlans && (
 										<button
 											className="py-2 px-3 min-h-11 text-[#FF1A1A] font-semibold rounded-[8px] border-1 border-[#FF1A1A] hover:text-white hover:bg-[#FF1A1A] shadow-[0px_1px_2px_0px_rgba(255,26,26,1)] transition cursor-pointer outline-none ml-auto"
 											onClick={handleCancelSubscription}
 										>
 											{isCancelling ? "Cancelling..." : "Cancel Trial"}
 										</button>
-									)}
+									)}*/}
 								</>
 							) : (
 								// Active subscription: Show addon buttons (but hide for create intent when subscription is null)
@@ -1515,15 +1523,17 @@ const OnBoardingPlans = () => {
 												>
 													{`Add Addon(s)`}
 												</button>
-												<button
-													onClick={handleOpenManageAddons}
-													className="py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none"
-												>
-													{`Manage AddOn(s)`}
-												</button>
+												{Number(currentSubscription?.subscription?.addons?.length) > 0 && (
+													<button
+														onClick={handleOpenManageAddons}
+														className="py-2 px-3 min-h-11 text-[#616161] font-semibold rounded-[8px] border-1 border-gray-400/80 shadow-[0px_1px_2px_0px_#616161] hover:text-[#ffffff] hover:bg-gray-400/80 transition cursor-pointer outline-none"
+													>
+														{`Manage AddOn(s)`}
+													</button>
+												)}
 											</>
 										)}
-									{canManageSubPlans && (
+									{/*{canManageSubPlans && (
 										<button
 											className="py-2 px-3 min-h-11 text-[#FF1A1A] font-semibold rounded-[8px] border-1 border-[#FF1A1A] hover:text-white hover:bg-[#FF1A1A] shadow-[0px_1px_2px_0px_rgba(255,26,26,1)] transition cursor-pointer outline-none"
 											onClick={handleCancelSubscription}
@@ -1534,7 +1544,7 @@ const OnBoardingPlans = () => {
 													? "Reactivate Subscription"
 													: "Cancel Subscription"}
 										</button>
-									)}
+									)}*/}
 								</>
 							)}
 						</div>
@@ -1542,13 +1552,13 @@ const OnBoardingPlans = () => {
 				)}
 
 				{/* Billing Cadence Toggle */}
-				<div className="wh-box">
+				{/* <div className="wh-box">
 					<div className="flex flex-col items-center justify-center space-y-3">
 						<h3 className="text-gray-900 dark:text-white text-lg font-semibold">
 							Choose Billing Frequency
 						</h3>
 						<div className="flex items-center bg-gray-100 dark:bg-neutral-700 rounded-lg p-1">
-							{/* <button
+							<button
 								onClick={() => setBillingCadence("monthly")}
 								className={`px-6 py-3 text-sm font-medium rounded-md transition-all duration-200 ${
 									billingCadence === "monthly"
@@ -1574,10 +1584,10 @@ const OnBoardingPlans = () => {
 									<span className="ml-2 w-2 h-2 bg-blue-500 rounded-full inline-block"></span>
 								)}
 								
-							</button> */}
+							</button>
 						</div>
 					</div>
-				</div>
+				</div> */}
 
 				{/* Dynamic Plans Catalog */}
 				{plansCatalog
@@ -1586,15 +1596,30 @@ const OnBoardingPlans = () => {
 						if (currentSubscription?.subscription === null) {
 							return true;
 						}
+
 						// For existing users, filter out their current plan
-						return plan.key !== currentSubscription?.subscription?.planKey;
-					})
-					?.filter((plan) => {
-						// Custom plan should always be shown
-						if (plan.key === "custom") {
+						if (plan.key === currentSubscription?.subscription?.planKey) {
+							return false;
+						}
+
+						// Show only plans with higher sortOrder (sortOrder: null means Unlimited/Highest)
+						const currentPlan = getCurrentPlan();
+						const currentSortOrder = currentPlan?.sortOrder;
+
+						// If current plan is Unlimited (sortOrder: null), nothing is higher -> show nothing
+						if (currentSortOrder === null || currentSortOrder === undefined) {
+							return false;
+						}
+
+						// If target plan is Unlimited (sortOrder: null), it's higher than any numeric current -> show it
+						if (plan.sortOrder === null || plan.sortOrder === undefined) {
 							return true;
 						}
-						// If yearly is selected, only show plans that have annual pricing
+
+						// Otherwise, show only if target sortOrder is greater than current
+						return plan.sortOrder > currentSortOrder;
+					})
+					?.filter((plan) => {
 						if (billingCadence === "annual") {
 							return plan.pricing.some((p) => p.cadence === "annual");
 						}

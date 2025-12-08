@@ -1,4 +1,3 @@
-import CloseIcon from "@mui/icons-material/Close";
 import {
 	Avatar,
 	Dialog,
@@ -6,7 +5,6 @@ import {
 	DialogTitle,
 	FormControl,
 	FormControlLabel,
-	IconButton,
 	Radio,
 	RadioGroup,
 	TextField,
@@ -238,17 +236,16 @@ export default function ProfilepilotStep1({
 				},
 			}}
 		>
-			<DialogTitle className="!text-left flex items-start justify-between gap-4 !pb-2">
+			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
 				<div className="flex flex-col gap-1">
-					<span className="text-xl font-semibold text-[#1f2937]">Instruct Agent</span>
-					<span className="text-sm text-gray-600">Follow the steps below to configure your agent</span>
+					<span>Instruct Agent</span>
+					<span className="text-sm text-gray-900 dark:text-gray-200 font-normal">
+						Follow the steps below to configure your agent
+					</span>
 				</div>
-				<IconButton aria-label="Close" onClick={onClose} size="small">
-					<CloseIcon />
-				</IconButton>
 			</DialogTitle>
 			<DialogContent className="!pt-2">
-				<div className="agentCreate-steps mt-2 !mb-0">
+				<div className="agentCreate-steps !m-0 !justify-start">
 					{STEP_LABELS.map((step, index) => (
 						<div key={step} className="step-btnset">
 							<span className={`step-btn ${index === 0 ? "active" : ""}`}>
@@ -361,42 +358,45 @@ export default function ProfilepilotStep1({
 						</div>
 					) : (
 						<form className="w-full relative mt-6" onSubmit={handleSubmit}>
-							<TextField
-								placeholder="Type your answer..."
-								value={userInput}
-								onChange={(e) => setUserInput(e.target.value.replace(/^\s+/, ""))}
-								onKeyDown={(e) => {
-									if (e.key === "Enter" && !e.shiftKey) {
-										e.preventDefault();
-										void submitConversation();
-									}
-								}}
-								disabled={isSubmitting || !hasPendingPrompt}
-								fullWidth
-								multiline
-								minRows={3}
-								size="small"
-								className="[&>.MuiInputBase-root]:!pb-13.5"
-							/>
+							<div className="relative">
+								<TextField
+									placeholder="Type your answer..."
+									value={userInput}
+									onChange={(e) => setUserInput(e.target.value.replace(/^\s+/, ""))}
+									onKeyDown={(e) => {
+										if (e.key === "Enter" && !e.shiftKey) {
+											e.preventDefault();
+											void submitConversation();
+										}
+									}}
+									disabled={isSubmitting || !hasPendingPrompt}
+									fullWidth
+									multiline
+									minRows={3}
+									size="small"
+									className="[&>.MuiInputBase-root]:!pb-13.5"
+								/>
+								<button
+									type="submit"
+									disabled={isSubmitting || !userInput.trim() || !hasPendingPrompt}
+									className={`site-btn absolute bottom-2 right-2 flex items-center gap-2 ${
+										isSubmitting || !userInput.trim() || !hasPendingPrompt
+											? "opacity-60 cursor-not-allowed"
+											: ""
+									}`}
+								>
+									{isSubmitting && (
+										<span className="w-4 h-4 border-[3px] border-white border-t-transparent rounded-full animate-spin" />
+									)}
+									<span>{isSubmitting ? "Loading..." : "Continue"}</span>
+								</button>
+							</div>
+
 							{errorText && (
-								<p className="text-red-600 text-sm mt-2" role="alert">
+								<p className="text-red-600 text-xs mt-1 text-left" role="alert">
 									{errorText}
 								</p>
 							)}
-							<button
-								type="submit"
-								disabled={isSubmitting || !userInput.trim() || !hasPendingPrompt}
-								className={`site-btn absolute bottom-2 right-2 flex items-center gap-2 ${
-									isSubmitting || !userInput.trim() || !hasPendingPrompt
-										? "opacity-60 cursor-not-allowed"
-										: ""
-								}`}
-							>
-								{isSubmitting && (
-									<span className="w-4 h-4 border-[3px] border-white border-t-transparent rounded-full animate-spin" />
-								)}
-								<span>{isSubmitting ? "Loading..." : "Continue"}</span>
-							</button>
 						</form>
 					)}
 				</div>

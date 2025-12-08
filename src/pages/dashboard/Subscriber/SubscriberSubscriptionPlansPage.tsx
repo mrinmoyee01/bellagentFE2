@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Avatar, CircularProgress } from "@mui/material";
+import { CircularProgress } from "@mui/material";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -41,7 +41,7 @@ const SubscriberSubscriptionPlansPage = () => {
 	const [, setConfirmModalOpen] = React.useState(false);
 
 	const [invoiceHistoryModalOpen, setInvoiceHistoryModalOpen] = React.useState(false);
-	const handleOpenInvoiceHistoryModal = React.useCallback(() => setInvoiceHistoryModalOpen(true), []);
+	// const handleOpenInvoiceHistoryModal = React.useCallback(() => setInvoiceHistoryModalOpen(true), []);
 	const handleCloseInvoiceHistoryModal = React.useCallback(() => setInvoiceHistoryModalOpen(false), []);
 	const [, setNotificationModalOpen] = React.useState(false);
 
@@ -185,11 +185,11 @@ const SubscriberSubscriptionPlansPage = () => {
 		[plansCatalog]
 	);
 
-	const getInitials = (fullName: string) => {
+	/* const getInitials = (fullName: string) => {
 		if (!fullName) return "";
 		const names = fullName.split(" ").filter((_n, i) => i < 2);
 		return names.map((name) => name.charAt(0).toUpperCase()).join("");
-	};
+	}; */
 
 	// Handle plan change (upgrade/downgrade) or initial selection
 	const handlePlanChange = React.useCallback(
@@ -700,7 +700,7 @@ const SubscriberSubscriptionPlansPage = () => {
 
 				<div className="w-full">
 					<div className="flex flex-wrap -m-3">
-						<div className="flex flex-col w-full lg:w-1/3 p-3 gap-6">
+						{/* <div className="flex flex-col w-full lg:w-1/3 p-3 gap-6">
 							<div className="wh-box flex flex-col items-center">
 								<Avatar
 									alt={getInitials(meData?.fullName || "")}
@@ -757,9 +757,9 @@ const SubscriberSubscriptionPlansPage = () => {
 									This will permanently delete your account and all associated data.
 								</span>
 							</div>
-						</div>
+						</div> */}
 
-						<div className="flex flex-col w-full lg:w-2/3 p-3 gap-6 plane-c-full">
+						<div className="flex flex-col w-full p-3 gap-6 plane-c-full">
 							<OnBoardingPlans />
 						</div>
 					</div>

@@ -76,7 +76,7 @@ const AiAgentConversationListPage: React.FC = () => {
 			<div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-5">
 				<div className="relative pl-9.5">
 					<BackButton />
-					<h2 className="text-gray-900 dark:text-white text-lg font-semibold">SupportFlow</h2>
+					<h2 className="text-gray-900 dark:text-white text-lg font-semibold">Advanced SupportFlow</h2>
 				</div>
 			</div>
 

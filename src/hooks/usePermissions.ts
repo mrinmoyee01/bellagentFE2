@@ -38,48 +38,106 @@ export const usePermissions = () => {
 	const user = useSelector((state: RootState) => state.auth.user) as UserWithPermissions | null;
 
 	const permissions = useMemo(() => {
+		console.debug("[usePermissions] computing permissions from user:", user);
 		if (!user?.roleWithPermission?.permissions) {
+			console.warn("[usePermissions] No permissions found on user");
 			return [];
 		}
+		console.debug("[usePermissions] permissions resolved:", user.roleWithPermission.permissions);
 		return user.roleWithPermission.permissions;
 	}, [user]);
 
 	const permissionSlugs = useMemo(() => {
-		return permissions.map((p) => p.slug);
+		console.debug("[usePermissions] mapping permission slugs from permissions:", permissions);
+
+		const slugs = permissions.map((p) => p.slug);
+
+		console.debug("[usePermissions] permissionSlugs result:", slugs);
+		return slugs;
 	}, [permissions]);
 
 	const hasPermission = (permissionSlug: string): boolean => {
-		return permissionSlugs.includes(permissionSlug);
+		const result = permissionSlugs.includes(permissionSlug);
+
+		console.debug("[usePermissions] hasPermission check:", {
+			permissionSlug,
+			permissionSlugs,
+			result,
+		});
+		return result;
 	};
 
 	const hasAnyPermission = (permissionSlugs: string[]): boolean => {
-		return permissionSlugs.some((slug) => hasPermission(slug));
+		const result = permissionSlugs.some((slug) => hasPermission(slug));
+
+		console.debug("[usePermissions] hasAnyPermission check:", {
+			inputSlugs: permissionSlugs,
+			result,
+		});
+		return result;
 	};
 
 	const hasAllPermissions = (permissionSlugs: string[]): boolean => {
-		return permissionSlugs.every((slug) => hasPermission(slug));
+		const result = permissionSlugs.every((slug) => hasPermission(slug));
+
+		console.debug("[usePermissions] hasAllPermissions check:", {
+			inputSlugs: permissionSlugs,
+			result,
+		});
+		return result;
 	};
 
 	// Check if user has manage permission (which implies view permission)
 	const hasManagePermission = (baseSlug: string): boolean => {
-		return hasPermission(`manage-${baseSlug}`);
+		const slug = `manage-${baseSlug}`;
+		const result = hasPermission(slug);
+
+		console.debug("[usePermissions] hasManagePermission check:", {
+			baseSlug,
+			manageSlug: slug,
+			result,
+		});
+		return result;
 	};
 
 	// Check if user has view permission or manage permission
 	const hasViewPermission = (baseSlug: string): boolean => {
-		return hasPermission(`view-${baseSlug}`) || hasManagePermission(baseSlug);
+		const viewSlug = `view-${baseSlug}`;
+		const hasView = hasPermission(viewSlug);
+		const hasManage = hasManagePermission(baseSlug);
+
+		const result = hasView || hasManage;
+
+		console.debug("[usePermissions] hasViewPermission check:", {
+			baseSlug,
+			viewSlug,
+			hasView,
+			hasManage,
+			result,
+		});
+		return result;
 	};
 
 	// Get effective permissions for a resource (view + manage status)
 	const getResourcePermissions = (baseSlug: string) => {
 		const manage = hasManagePermission(baseSlug);
 		const view = hasViewPermission(baseSlug);
-		return {
+
+		const resourcePermissions = {
 			canView: view,
 			canManage: manage,
 			canEdit: manage,
 			canDelete: manage,
 			canCreate: manage,
+		};
+
+		console.debug("[usePermissions] getResourcePermissions result:", {
+			baseSlug,
+			resourcePermissions,
+		});
+
+		return {
+			...resourcePermissions,
 		};
 	};
 
