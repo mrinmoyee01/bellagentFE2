@@ -18,7 +18,6 @@ import {
 	useGetAddonsCatalogQuery,
 	useGetPlanByKeyQuery,
 	usePurchaseAddonsMutation,
-	useCancelSubscriptionMutation,
 	useChangePlanMutation,
 	useRestartPlanMutation,
 	useGetTemplatesForSubscriptionQuery,
@@ -206,7 +205,7 @@ const OnBoardingPlans = () => {
 
 	// API Mutations
 	const [purchaseAddons, { isLoading: isPurchasing }] = usePurchaseAddonsMutation();
-	const [cancelSubscription, { isLoading: isCancelling }] = useCancelSubscriptionMutation();
+	// const [cancelSubscription, { isLoading: isCancelling }] = useCancelSubscriptionMutation();
 	const [changePlan, { isLoading: isChangingPlan }] = useChangePlanMutation();
 	const [restartPlan, { isLoading: isRestartingPlan }] = useRestartPlanMutation();
 	const [checkoutIntent, { isLoading: isCreatingIntent }] = useCheckoutIntentMutation();
@@ -1498,14 +1497,14 @@ const OnBoardingPlans = () => {
 								</button>
 							) : currentSubscription?.subscription?.status === "trialing" ? (
 								<>
-									{canManageSubPlans && (
+									{/*{canManageSubPlans && (
 										<button
 											className="py-2 px-3 min-h-11 text-[#FF1A1A] font-semibold rounded-[8px] border-1 border-[#FF1A1A] hover:text-white hover:bg-[#FF1A1A] shadow-[0px_1px_2px_0px_rgba(255,26,26,1)] transition cursor-pointer outline-none ml-auto"
 											onClick={handleCancelSubscription}
 										>
 											{isCancelling ? "Cancelling..." : "Cancel Trial"}
 										</button>
-									)}
+									)}*/}
 								</>
 							) : (
 								// Active subscription: Show addon buttons (but hide for create intent when subscription is null)
