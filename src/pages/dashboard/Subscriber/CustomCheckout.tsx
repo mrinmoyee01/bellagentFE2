@@ -59,6 +59,11 @@ const CustomCheckout = () => {
 				cadence: billingCadence,
 				successUrl,
 				cancelUrl,
+
+				// ⬅️ Add templates only if provided
+				...(selectedTemplateIds.length > 0 && {
+					preselectedTemplateIds: selectedTemplateIds,
+				}),
 			};
 
 			const intentRes = await checkoutIntent(intentPayload).unwrap();
