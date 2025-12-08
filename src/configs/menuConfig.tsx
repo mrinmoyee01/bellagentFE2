@@ -27,7 +27,7 @@ interface MenuConfig {
 
 const unifiedMenuList: MenuConfig[] = [
 	{
-		text: "Dashboard",
+		text: "My Agent Activity",
 		icon: <Home size={20} />,
 		to: "/dashboard",
 		permissions: [PERMISSION_SLUGS.DASHBOARD.VIEW_ADMIN, PERMISSION_SLUGS.DASHBOARD.VIEW_SUBSCRIBER],
@@ -53,13 +53,13 @@ const unifiedMenuList: MenuConfig[] = [
 	},
 	// Subscriber Menu Items
 	{
-		text: "My AI Agents",
+		text: "My Agents",
 		icon: <Bot size={20} />,
 		to: "/dashboard/ai-agents",
 		permissions: [PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE],
 	},
 	{
-		text: "Add Agent",
+		text: "Agents Framework Library",
 		icon: <UserPlusIcon size={20} />,
 		to: "/dashboard/ai-agents/add",
 		permissions: [PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE],
@@ -70,12 +70,12 @@ const unifiedMenuList: MenuConfig[] = [
 	// 	to: "/dashboard/agent-performance",
 	// 	permissions: [PERMISSION_SLUGS.AGENT_PERFORMANCE_SUBSCRIBER.VIEW, PERMISSION_SLUGS.AI_AGENTS.VIEW],
 	// },
-	{
-		text: "Subscription Plans",
-		icon: <CreditCard size={20} />,
-		to: "/dashboard/subscription-plans",
-		permissions: [PERMISSION_SLUGS.SUBSCRIPTION_PLANS.VIEW, PERMISSION_SLUGS.SUBSCRIPTION_PLANS.MANAGE],
-	},
+	// {
+	// 	text: "Subscription Plans",
+	// 	icon: <CreditCard size={20} />,
+	// 	to: "/dashboard/subscription-plans",
+	// 	permissions: [PERMISSION_SLUGS.SUBSCRIPTION_PLANS.VIEW, PERMISSION_SLUGS.SUBSCRIPTION_PLANS.MANAGE],
+	// },
 	{
 		text: "Admin",
 		icon: <ShieldCheck size={20} />,

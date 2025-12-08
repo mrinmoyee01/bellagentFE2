@@ -1,5 +1,6 @@
 import React from "react";
 import { CircularProgress } from "@mui/material";
+import { Link } from "react-router-dom";
 
 import {
 	useGetCreditsQuery,
@@ -99,9 +100,15 @@ const SubscriptionPage: React.FC = () => {
 						</div>
 
 						<div className="flex flex-wrap justify-between mt-8 gap-3">
-							<button className="site-btn flex-1">Upgrade</button>
-							<button className="site-btn flex-1">Add-ons</button>
-							<button className="site-btn sm:flex-1 w-full sm:w-auto">View Invoice History</button>
+							<Link to="/dashboard/subscription-plans" className="site-btn flex-1">
+								Upgrade
+							</Link>
+							<Link to="/dashboard/subscription-plans" className="site-btn flex-1">
+								Add-ons
+							</Link>
+							<Link to="/dashboard/subscription-plans" className="site-btn sm:flex-1 w-full sm:w-auto">
+								View Invoice History
+							</Link>
 						</div>
 					</div>
 				</div>
