@@ -437,14 +437,14 @@ const OnBoardingPlans = () => {
 		});
 	};*/
 	// 🚫 Self-service cancellation disabled (temporarily)
-	const handleCancelSubscription = async () => {
+	/*const handleCancelSubscription = async () => {
 		showNotificationModal({
 			title: "Subscription cancellation disabled",
 			message:
 				"Cancelling your subscription from the app is temporarily disabled. Please contact support if you need to cancel your plan.",
 			type: "info",
 		});
-	};
+	};*/
 
 	/*const performCancelSubscription = async () => {
 		try {
