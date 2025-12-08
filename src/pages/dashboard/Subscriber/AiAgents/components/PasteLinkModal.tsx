@@ -74,18 +74,19 @@ export const PasteLinkModal: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 				},
 			}}
 		>
-			<DialogTitle>Paste a Link</DialogTitle>
+			<DialogTitle className="!text-center">Paste a Link</DialogTitle>
 			<DialogContent>
 				<form onSubmit={onFormSubmit} noValidate>
 					{/* LINK INPUT */}
 					<div className="mb-4">
+						<label className="block text-sm text-gray-700 mb-1">Paste URL here</label>
 						<input {...register("link")} type="text" placeholder="Paste URL here" className="field" />
 						{errors.link && <p className="text-red-500 text-sm mt-1">{errors.link.message}</p>}
 					</div>
 
 					{/* PROMPT INPUT */}
 					<div className="mb-4">
-						<label className="block text-sm text-gray-700 mb-1">Prompt</label>
+						<label className="block text-sm text-gray-700 mb-1">Instructon</label>
 						<textarea
 							{...register("prompt")}
 							placeholder="Enter a description..."

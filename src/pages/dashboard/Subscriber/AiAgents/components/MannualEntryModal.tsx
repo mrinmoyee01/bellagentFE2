@@ -187,102 +187,54 @@ export const MannualEntryModal: FC<ModalProps> = ({ open, onClose, onSubmit }) =
 				},
 			}}
 		>
-			<DialogTitle className="!text-center">Manual Entry</DialogTitle>
+			<DialogTitle className="flex flex-wrap items-center gap-4 justify-between">
+				Manual Entry
+				<button onClick={addNewRow} className="site-btn">
+					<Plus size={18} /> Add Row
+				</button>
+			</DialogTitle>
 
 			<DialogContent>
-				<div className="flex flex-wrap justify-end mb-4">
-					<button onClick={addNewRow} className="site-btn md">
-						<Plus size={18} /> Add Row
-					</button>
-				</div>
 				{/* HEADER BUILDER UI */}
-				<div className="mb-5 p-4 border rounded bg-gray-50">
+				<div className="mb-8">
 					<h3 className="font-semibold mb-3">Table Headers</h3>
+					<div className="overflow-auto site-table-c">
+						<table className="site-table">
+							<tbody>
+								<tr>
+									{headers.map((h, i) => (
+										<td key={i} className="!border-t-0">
+											<div className="w-full relative pr-9">
+												<input
+													type="text"
+													value={h}
+													onChange={(e) => renameHeader(i, e.target.value)}
+													className="field !px-2 min-w-30"
+												/>
 
-					{headers.map((h, i) => (
-						<div key={i} className="flex items-center gap-3 mb-2">
-							<input
-								type="text"
-								value={h}
-								onChange={(e) => renameHeader(i, e.target.value)}
-								className="border px-2 py-1 rounded w-60"
-							/>
-
-							{headers.length > 1 && (
-								<button onClick={() => deleteHeader(i)} className="text-red-500">
-									Delete
-								</button>
-							)}
-						</div>
-					))}
-
-					<button onClick={addHeader} className="mt-2 px-3 py-1 bg-brand-600 text-white rounded">
-						+ Add Header
-					</button>
+												{headers.length > 1 && (
+													<button
+														onClick={() => deleteHeader(i)}
+														className="icon-btn absolute top-1.5 right-1"
+													>
+														<img src="/images/icons/delete-icon-3.svg" alt="" />
+													</button>
+												)}
+											</div>
+										</td>
+									))}
+									<td>
+										<button onClick={addHeader} className="site-btn sm">
+											Add
+										</button>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
 				</div>
 
 				{/* TABLE */}
-				{/* <div className="overflow-x-auto border rounded">
-					<table className="min-w-full text-sm">
-						<thead>
-							<tr className="bg-gray-100">
-								{headers.map((h, i) => (
-									<th key={i} className="px-3 py-2 border text-left font-semibold">
-										{h}
-									</th>
-								))}
-								<th className="px-3 py-2 border text-center font-semibold">Action</th>
-							</tr>
-						</thead>
-
-						<tbody>
-							{rows.map((row, rowIndex) => (
-								<tr key={rowIndex} className="border-b">
-									{headers.map((col, colIndex) => (
-										<td key={colIndex} className="px-3 py-2">
-											{row._editing ? (
-												<>
-													<input
-														value={row[col]}
-														onChange={(e) => updateField(rowIndex, col, e.target.value)}
-														className="border px-2 py-1 rounded w-full"
-													/>
-													{row._errors?.[col] && (
-														<p className="text-xs text-red-500 mt-1">{row._errors[col]}</p>
-													)}
-												</>
-											) : (
-												row[col] || "-"
-											)}
-										</td>
-									))}
-
-									<td className="text-center py-2 flex justify-center gap-2">
-										{row._editing ? (
-											<>
-												<IconButton onClick={() => handleSaveEdit(rowIndex)}>
-													<Check className="text-green-600" />
-												</IconButton>
-
-												<IconButton onClick={() => cancelEdit(rowIndex)}>
-													<X className="text-gray-600" />
-												</IconButton>
-											</>
-										) : (
-											<IconButton onClick={() => toggleEdit(rowIndex, true)}>
-												<Pencil />
-											</IconButton>
-										)}
-
-										<IconButton onClick={() => deleteRow(rowIndex)}>
-											<Trash2 className="text-red-500" />
-										</IconButton>
-									</td>
-								</tr>
-							))}
-						</tbody>
-					</table>
-				</div> */}
 
 				<div className="overflow-auto site-table-c">
 					<table className="site-table">
@@ -325,7 +277,7 @@ export const MannualEntryModal: FC<ModalProps> = ({ open, onClose, onSubmit }) =
 													<input
 														value={row[col]}
 														onChange={(e) => updateField(rowIndex, col, e.target.value)}
-														className="field"
+														className="field !px-2 min-w-30"
 													/>
 													{row._errors?.[col] && (
 														<p className="text-xs text-red-500 mt-1">{row._errors[col]}</p>
@@ -375,12 +327,15 @@ export const MannualEntryModal: FC<ModalProps> = ({ open, onClose, onSubmit }) =
 				</div>
 
 				{/* SAVE BUTTON */}
-				<div className="flex justify-end mt-5">
+				<div className="flex gap-4 items-center justify-end mt-4">
+					<button className="site-btn border-btn v2 md" onClick={onClose}>
+						Cancel
+					</button>
 					<button
 						onClick={saveAll}
 						disabled={isSaveDisabled}
-						className={`px-6 py-2 rounded text-white 
-                        ${isSaveDisabled ? "bg-gray-300" : "bg-brand-600"}`}
+						className={`site-btn md 
+                        ${isSaveDisabled ? "disabled" : ""}`}
 					>
 						Save
 					</button>
