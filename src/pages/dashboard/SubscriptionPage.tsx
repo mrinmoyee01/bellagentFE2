@@ -125,7 +125,7 @@ const SubscriptionPage: React.FC = () => {
 
 			const response = await purchaseAddons({
 				lines,
-				successUrl: getBillingSuccessUrl(),
+				successUrl: `${getBillingSuccessUrl()}?successTitle=Addon purchase successful&successDescription=Your addon has been successfully purchased. You can now start using it.`,
 				cancelUrl: getBillingCancelUrl(),
 			}).unwrap();
 
