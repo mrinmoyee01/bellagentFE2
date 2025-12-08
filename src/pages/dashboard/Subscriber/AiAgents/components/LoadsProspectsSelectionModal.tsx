@@ -47,7 +47,7 @@ const LoadsProspectsSelectionModal = ({ open, onClose, onSelect }: LoadsProspect
 						</div>
 					</div>
 					<div className="flex gap-4 items-center justify-end">
-						<button className="site-btn border-btn v2 md" onClick={onClose}>
+						<button className="site-btn border-btn gray v2 md danger" onClick={onClose}>
 							Cancel
 						</button>
 

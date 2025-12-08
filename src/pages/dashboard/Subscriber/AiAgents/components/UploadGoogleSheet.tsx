@@ -172,7 +172,7 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 					<div className="flex gap-4 items-center justify-end">
 						<button
 							type="button"
-							className="site-btn border-btn v2 md"
+							className="site-btn border-btn gray v2 md danger"
 							onClick={onClose}
 							disabled={uploading}
 						>
