@@ -13,6 +13,10 @@ import { setUser } from "@/store/slices/authSlice";
 import { useLoginMutation, useResendConfirmationMutation } from "@/store/api/authApi";
 import { signInWithGoogle } from "@/libs/supabase/auth";
 import { storeIntentParamsFromUrl, buildUrlWithStoredParams } from "@/utils/intentIdStorage";
+import { getLastRoute } from "@/utils/lastRouteStorage";
+import { getFirstAllowedMenuPath, isPathAllowedByMenu } from "@/utils/menuAccess";
+import { usePermissions } from "@/hooks/usePermissions";
+import unifiedMenuList from "@/configs/menuConfig";
 
 const loginSchema = z.object({
 	email: z.string().min(1, "Email is required").email("Invalid email address"),
@@ -26,6 +30,7 @@ const LoginPage = () => {
 	const navigate = useNavigate();
 	const location = useLocation();
 	const [searchParams] = useSearchParams();
+	const { hasPermission, hasAnyPermission } = usePermissions();
 
 	const [login, { isLoading }] = useLoginMutation();
 	const [showEmailVerifyAlert, setShowEmailVerifyAlert] = React.useState(false);
@@ -76,11 +81,27 @@ const LoginPage = () => {
 				}
 			}
 
+			// Resolve post-login target honoring last allowed route
+			const guards = {
+				hasPermission,
+				hasAnyPermission,
+				hasAllPermission: (slugs: string[]) => slugs.every((slug) => hasPermission(slug)),
+			};
+			const isMenuItemVisible = (item: (typeof unifiedMenuList)[number]) => {
+				if (user?.roleWithPermission?.slug === "subscriber" && user?.isQuestionnairesCompleted === false) {
+					return item.text === "Subscription Plans";
+				}
+				const excludedItems = ["Need Help", "Help Center", "Settings"];
+				return !excludedItems.includes(item.text);
+			};
+			const lastRoute = getLastRoute();
+			const allowedLast = lastRoute && isPathAllowedByMenu(lastRoute, guards, isMenuItemVisible);
+			const firstAllowed = getFirstAllowedMenuPath(guards, isMenuItemVisible);
+
 			// Check hasProfile and redirect accordingly (only subscribers need profile completion)
 			if (user?.isQuestionnairesCompleted || user?.roleWithPermission?.slug !== "subscriber") {
-				// RootRedirect -> SmartRedirect
-				const homeUrl = buildUrlWithStoredParams(pagePaths.home);
-				navigate(homeUrl, { replace: true });
+				const target = allowedLast ? lastRoute! : firstAllowed || buildUrlWithStoredParams(pagePaths.home);
+				navigate(target, { replace: true });
 			} else {
 				// Navigate to complete-profile page (only for subscribers with incomplete profile)
 				navigate(pagePaths.dashboard.completeProfile, { replace: true });

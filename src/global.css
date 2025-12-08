@@ -1130,6 +1130,9 @@ button {
 
 .inner-page-title {
 	@apply text-gray-900 dark:text-white text-[40px] md:text-[48px] lg:text-[60px] leading-[52px] md:leading-[60px] lg:leading-[72px] font-semibold mb-6;
+	&.md {
+		@apply text-[22px] md:text-[28px] lg:text-[40px] leading-[32px] md:leading-[40px] lg:leading-[52px];
+	}
 }
 .MuiFormHelperText-contained {
 	@apply dark:!text-gray-300;
@@ -1248,6 +1251,9 @@ button {
 }
 .site-btn.xs {
 	@apply min-h-[30px] text-[12px] leading-[16px] px-3 py-1.5;
+}
+.site-btn.xxs {
+	@apply min-h-[26px] text-[12px] leading-[16px] px-3 py-1;
 }
 .site-btn.danger {
 	@apply bg-[var(--error-600)] hover:bg-[var(--error-700)] text-white;

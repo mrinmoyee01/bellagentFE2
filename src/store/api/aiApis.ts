@@ -1,11 +1,10 @@
 // import { aiApiSlice } from "@/store/slices/apiSlice";
 import { apiSlice } from "@/store/slices/apiSlice";
 import type { ApiResponse } from "@/types";
-
+/*  */
 export interface ExtractCompaniesRequest {
 	link?: string;
 	prompt?: string;
-	type: string;
 }
 
 export interface Company {
@@ -43,13 +42,27 @@ export interface UpdatePromptResponse {
 	newPrompt: string;
 }
 
+export interface LeadData {
+	key: string;
+	value: string;
+	label: string;
+}
+
+export interface ProfileExtractStatusResponse {
+	status: string;
+	progress: number;
+	processed_batches: number;
+	total_batches: number;
+	data: LeadData[][]; // batches of extracted items
+}
+
 export const masterDataApi = apiSlice.injectEndpoints({
 	endpoints: (builder) => ({
 		getGoogleSheetData: builder.mutation<ExtractCompaniesResponse, ExtractCompaniesRequest>({
-			query: ({ link, type, prompt }) => ({
+			query: ({ link, prompt }) => ({
 				url: "/ai-api/extract-companies",
 				method: "POST",
-				body: { link, type, prompt },
+				body: { link, prompt },
 				skipSuccessToast: true,
 			}),
 			transformResponse: (res: ApiResponse<ExtractCompaniesResponse>) => {
@@ -83,8 +96,40 @@ export const masterDataApi = apiSlice.injectEndpoints({
 				return res.data;
 			},
 		}),
+
+		checkProfileExtractStatus: builder.mutation<ProfileExtractStatusResponse, string>({
+			query: (taskId) => ({
+				url: `/ai-api/profile-pilot/extract-profiles/status/${taskId}`,
+				method: "GET",
+				skipSuccessToast: true,
+			}),
+			transformResponse: (res: ApiResponse<ProfileExtractStatusResponse>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+		}),
+
+		checkScoreStatus: builder.mutation<
+			ProfileExtractStatusResponse,
+			{ jobId: string; agentId: string; nodeRunId: string }
+		>({
+			query: ({ jobId, agentId, nodeRunId }) => ({
+				url: `/ai-api/profile-pilot/score-status/${jobId}?agent_id=${agentId}&node_run_id=${nodeRunId}`,
+				method: "GET",
+				skipSuccessToast: true,
+			}),
+			transformResponse: (res: ApiResponse<ProfileExtractStatusResponse>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+		}),
 	}),
 });
 
-export const { useGetGoogleSheetDataMutation, useCheckAnalyzeCompaniesLeadStatusQuery, useUpdatePromptMutation } =
-	masterDataApi;
+export const {
+	useGetGoogleSheetDataMutation,
+	useCheckAnalyzeCompaniesLeadStatusQuery,
+	useUpdatePromptMutation,
+	useCheckProfileExtractStatusMutation,
+	useCheckScoreStatusMutation,
+} = masterDataApi;

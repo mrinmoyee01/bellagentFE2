@@ -24,6 +24,7 @@ import { useGetAiAgentsQuery, useDeleteAiAgentMutation, useLazyGetAiAgentQuery }
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import { useGetTemplatesQuery } from "@/store/api/templateApi";
 import AgentAvatar from "@/components/ai/AgentAvatar";
+import { useDownloadProfilePilotResultsMutation } from "@/store/api/agentNodeApi";
 // import BackButton from "@/components/ui/BackButton";
 
 const AiAgentListPage = () => {
@@ -49,6 +50,8 @@ const AiAgentListPage = () => {
 	const showModal = location.state?.showSuccessModal || false;
 
 	const [open, setOpen] = useState(showModal);
+
+	const [downloadProfilePilotResults] = useDownloadProfilePilotResultsMutation();
 
 	// 🔥 Show once & remove state
 	useEffect(() => {
@@ -175,6 +178,79 @@ const AiAgentListPage = () => {
 
 	const handlePreview = (id: string) => {
 		navigate(pagePaths.aiAgent.showRunsCard3(id));
+	};
+
+	const jsonToCsvDynamic = (headers: string[], rows: any[]) => {
+		// const finalHeaders = ["row_id", ...headers];
+		const finalHeaders = [...headers];
+		const csvRows = [];
+
+		// Add header row
+		csvRows.push(finalHeaders.join(","));
+
+		// Convert data rows
+		rows.forEach((row) => {
+			const csvRow = finalHeaders.map((header) => {
+				const key = header.toLowerCase(); // normalize header
+
+				// if (header === "row_id") return row.row_id ?? "";
+
+				// Direct fields (status, score, summary)
+				if (row[key] !== undefined) return row[key] ?? "";
+
+				// Inside profile_data
+				if (row.profile_data) {
+					// Try exact match
+					if (row.profile_data[header] !== undefined) return row.profile_data[header] ?? "";
+
+					// Try lowercase match
+					const profileKey = Object.keys(row.profile_data).find((k) => k.toLowerCase() === key);
+					if (profileKey) return row.profile_data[profileKey] ?? "";
+				}
+
+				return "";
+			});
+
+			csvRows.push(csvRow.join(","));
+		});
+
+		return csvRows.join("\n");
+	};
+
+	const handleDownload = async (agentId: string) => {
+		try {
+			// res = JSON (not blob)
+			const res = await downloadProfilePilotResults(agentId).unwrap();
+
+			console.log(res);
+
+			const headers = res?.result?.headers || [];
+			const rows = res?.result?.results || [];
+
+			// Convert JSON → CSV dynamically
+			const csvString = jsonToCsvDynamic(headers, rows);
+
+			// Convert CSV string to Blob
+			const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
+
+			// Create URL for Blob
+			const url = window.URL.createObjectURL(blob);
+
+			// Create <a> for download
+			const link = document.createElement("a");
+			link.href = url;
+			link.download = `profilepilot-results-${agentId}.csv`;
+
+			// Trigger download
+			document.body.appendChild(link);
+			link.click();
+
+			// Cleanup
+			link.remove();
+			window.URL.revokeObjectURL(url);
+		} catch (err) {
+			console.error("Download failed:", err);
+		}
 	};
 
 	const handleEdit = async (id: string) => {
@@ -361,25 +437,26 @@ const AiAgentListPage = () => {
 												{openMenuId === aa.id && (
 													<div className="min-w-21 bg-white dark:bg-gray-800 rounded rounded-[10px] shadow-lg absolute top-0 right-0">
 														<div className="">
-															{aiAgentsPermissions.canManage && (
-																<Tooltip
-																	title="Reconfigure the agent and redeploy if needed"
-																	arrow
-																	placement="left"
-																>
-																	<button
-																		onClick={() => handleEdit(aa.id)}
-																		className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
+															{aiAgentsPermissions.canManage &&
+																aa?.template?.name !== "ProfilePilot" && (
+																	<Tooltip
+																		title="Reconfigure the agent and redeploy if needed"
+																		arrow
+																		placement="left"
 																	>
-																		<img
-																			src="/images/icons/edit-icon.svg"
-																			alt=""
-																			className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
-																		/>
-																		<span>Edit</span>
-																	</button>
-																</Tooltip>
-															)}
+																		<button
+																			onClick={() => handleEdit(aa.id)}
+																			className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
+																		>
+																			<img
+																				src="/images/icons/edit-icon.svg"
+																				alt=""
+																				className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
+																			/>
+																			<span>Edit</span>
+																		</button>
+																	</Tooltip>
+																)}
 															<Tooltip
 																title="View logs of the deployed agent"
 																arrow
@@ -398,6 +475,22 @@ const AiAgentListPage = () => {
 																	<span>Preview</span>
 																</button>
 															</Tooltip>
+															{aa?.template?.name === "ProfilePilot" && (
+																<Tooltip title="Download" arrow placement="left">
+																	<button
+																		type="button"
+																		onClick={() => handleDownload(aa.id)}
+																		className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
+																	>
+																		<img
+																			src="/images/icons/download-icon.svg"
+																			alt=""
+																			className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
+																		/>
+																		<span>Download</span>
+																	</button>
+																</Tooltip>
+															)}
 															{aa?.template?.name === "Inbound Lead Qualifier" &&
 																aa.isPublished && (
 																	<Tooltip
@@ -488,17 +581,18 @@ const AiAgentListPage = () => {
 											<div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
 										</div>
 										<div className="flex flex-wrap items-center gap-2">
-											{hasPermission(PERMISSION_SLUGS.AI_AGENTS.MANAGE) && (
-												<Tooltip title="Reconfigure the agent and redeploy if needed" arrow>
-													<button
-														onClick={() => handleEdit(aa.id)}
-														type="button"
-														className="w-full flex-1 py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none"
-													>
-														Edit
-													</button>
-												</Tooltip>
-											)}
+											{hasPermission(PERMISSION_SLUGS.AI_AGENTS.MANAGE) &&
+												aa?.template?.name !== "ProfilePilot" && (
+													<Tooltip title="Reconfigure the agent and redeploy if needed" arrow>
+														<button
+															onClick={() => handleEdit(aa.id)}
+															type="button"
+															className="w-full flex-1 py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none"
+														>
+															Edit
+														</button>
+													</Tooltip>
+												)}
 											<Tooltip title="View logs of the deployed agent" arrow>
 												<button
 													onClick={() => handlePreview(aa.id)}
