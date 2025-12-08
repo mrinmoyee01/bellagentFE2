@@ -480,7 +480,7 @@ const DashboardPage = () => {
 								<div className="flex flex-col border border-[#b9b9b9] rounded rounded-[10px] p-5">
 									<div className="flex flex-col items-center relative px-9 gap-1 min-h-30">
 										<h2 className="text-gray-900 text-lg font-semibold text-center w-full">
-											ProfilePilot
+											Intelligent Meeting Preparation
 										</h2>
 										<span className="w-full text-gray-600 text-sm text-center">
 											Lorem Ipsum Doler sit

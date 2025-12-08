@@ -164,7 +164,8 @@ const TemplateSelectionModal = (props: any) => {
 								) {
 									// Remove ProfilePilot & LeadLens
 									const filtered = templatesData.filter(
-										(t: any) => t.name !== "ProfilePilot" && t.name !== "LeadLens"
+										(t: any) =>
+											t.name !== "Intelligent Meeting Preparation" && t.name !== "LeadLens"
 									);
 									// Show first 3 templates from all available templates
 									// return templatesData.slice(0, 3);
