@@ -39,7 +39,7 @@ export const SimpleTextNode: React.FC<SimpleTextNodeProps> = ({ label, subLabel,
 
 	const handleDismiss = (e: React.MouseEvent) => {
 		e.stopPropagation();
-		// localStorage.setItem("bellagent_workflow_guide_dismissed", "true");
+		localStorage.setItem("bellagent_workflow_guide_dismissed", "true");
 		setShowNote(false);
 	};
 
