@@ -458,6 +458,7 @@ const AddAiAgentWorkFlow1Page = () => {
 									label={n.data.label}
 									subLabel={n.data.subLabel}
 									status={n.data.status}
+									showGuide={n.id === "1"}
 								/>
 							)
 						}
@@ -775,9 +776,9 @@ const AddAiAgentWorkFlow1Page = () => {
 				onClose={() => setDialogStates((d) => ({ ...d, instructAgentForAgenticConversation: false }))}
 				onNext={() => openOnly(setDialogStates, "deterministicStep1")}
 				/* initialConversation={
-			allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
-				?.conversation_flow?.converstation ?? []
-		} */
+		allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
+			?.conversation_flow?.converstation ?? []
+	} */
 			/>
 
 			<DeterministicStep1
