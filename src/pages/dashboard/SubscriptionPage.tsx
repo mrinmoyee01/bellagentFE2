@@ -111,7 +111,7 @@ const SubscriptionPage: React.FC = () => {
 								Upgrade
 							</Link>
 							<Link to="/dashboard/subscription-plans" className="site-btn flex-1">
-								Add-ons
+								Add Add-ons
 							</Link>
 							<Link to="/dashboard/subscription-plans" className="site-btn sm:flex-1 w-full sm:w-auto">
 								View Invoice History
