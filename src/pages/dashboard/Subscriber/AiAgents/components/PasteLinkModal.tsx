@@ -95,7 +95,7 @@ export const PasteLinkModal: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 					</div>
 
 					<div className="flex gap-4 items-center justify-end">
-						<button className="site-btn border-btn v2 md" onClick={onClose}>
+						<button className="site-btn border-btn gray v2 md" onClick={onClose}>
 							Cancel
 						</button>
 
