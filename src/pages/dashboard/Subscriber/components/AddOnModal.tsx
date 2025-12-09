@@ -199,7 +199,7 @@ const AddOnModal = (props: any) => {
 													if (addon.key === "agent_template") return "$58.50 Per template";
 													if (addon.key === "credit_pack_10k") return "$72.00/month";
 													if (addon.key === "view_logs_addon") return "$19.00/month";
-													return "Contact Sales";
+													return "$24.00/month";
 												};
 
 												const getDisplayName = () => {
