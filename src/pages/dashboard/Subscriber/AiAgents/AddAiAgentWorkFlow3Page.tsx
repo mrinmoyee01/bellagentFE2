@@ -14,7 +14,7 @@ import { Avatar } from "@mui/material";
 import { PasteLinkModal } from "./components/PasteLinkModal";
 import UploadGoogleSheet from "./components/UploadGoogleSheet";
 import LoadsProspectsSelectionModal from "./components/LoadsProspectsSelectionModal";
-import DataProcessingLoaderModal from "./components/DataProcessingLoaderModal";
+
 import { MannualEntryModal } from "./components/MannualEntryModal";
 import ColumnMappingModal from "@/components/ColumnMappingModal";
 
@@ -38,6 +38,7 @@ import ProfilepilotStep2 from "@/components/ProfilePilotStep2";
 import type { IcpData } from "@/store/api/aiApisViaBackend";
 import ViewResultsModal from "@/components/ViewResultsModal";
 import { pagePaths } from "@/configs/pagePaths";
+import GetDataProcessingLoaderModal from "./components/GetDataProcessingLoaderModal";
 
 const ALL_MODAL_TYPES = {
 	LOAD_PROSPECTS_SELECTION: "LOAD_PROSPECTS_SELECTION",
@@ -1037,7 +1038,7 @@ const AddAiAgentWorkFlow3Page = () => {
 				/>
 			)}
 
-			<DataProcessingLoaderModal
+			<GetDataProcessingLoaderModal
 				open={modal.type === ALL_MODAL_TYPES.PROGRESS_LOADER}
 				onClose={() => {}}
 				progress={taskProgress}
