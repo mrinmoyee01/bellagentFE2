@@ -1,5 +1,4 @@
-import CloseIcon from "@mui/icons-material/Close";
-import { CircularProgress, Dialog, DialogContent, DialogTitle, IconButton } from "@mui/material";
+import { Avatar, CircularProgress, Dialog, DialogContent, DialogTitle, IconButton } from "@mui/material";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -81,17 +80,19 @@ const TextAreaField = ({ label, value, onChange, placeholder, disabled, error }:
 	};
 
 	return (
-		<div className="flex flex-col gap-1.5">
-			<label className="text-sm font-medium text-gray-800">{label}</label>
+		<div className="flex flex-col items-start">
+			<label htmlFor="" className="field-label">
+				{label}
+			</label>
 			<textarea
-				className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 shadow-[0_1px_2px_rgba(15,23,42,0.08)] focus:border-brand-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-70"
+				className="field !h-24"
 				placeholder={placeholder || "Add more if needed..."}
 				value={value.join("\n")}
 				onChange={(e) => handleChange(e.target.value)}
 				disabled={disabled}
 				rows={2}
 			/>
-			{error && <span className="text-sm text-red-600">{error}</span>}
+			{error && <span className="text-xs text-red-600 mt-1">{error}</span>}
 		</div>
 	);
 };
@@ -134,24 +135,24 @@ const ChipInput = ({
 	};
 
 	return (
-		<div className="flex flex-col gap-1.5">
-			<label className="text-sm font-medium text-gray-800">{label}</label>
-			<div className="rounded-lg border border-gray-200 bg-white px-3 py-2 shadow-[0_1px_2px_rgba(15,23,42,0.08)]">
+		<div className="flex flex-col items-start">
+			<label className="field-label">{label}</label>
+			<div className="field !h-auto">
 				<div className="flex flex-wrap items-center gap-2">
 					{value.map((chip) => (
 						<span
 							key={chip}
-							className="flex items-center gap-2 rounded-md bg-[#eae9f5] px-2 py-1 text-sm text-gray-800"
+							className="flex items-center gap-0.5 rounded-[8px] pl-2 pr-0.5 py-0.5 text-sm leading-[16px] font-medium text-gray-700 dark:text-gray-100 border border-gray-300 dark:border-gray-400"
 						>
 							{chip}
 							<button
 								type="button"
-								className="text-gray-500 hover:text-gray-700"
+								className="icon-btn !w-5 !h-5 !min-w-5 !p-0"
 								onClick={() => removeChip(chip)}
 								disabled={disabled}
 								aria-label={`Remove ${chip}`}
 							>
-								&times;
+								<img src="/images/icons/x-close.svg" alt="close" className="!h-3.5 !w-auto" />
 							</button>
 						</span>
 					))}
@@ -341,17 +342,10 @@ export function ProfilepilotStep2({
 				},
 			}}
 		>
-			<DialogTitle className="!text-left flex items-start justify-between gap-4 !pb-2">
-				<div className="flex flex-col gap-1">
-					<span className="text-xl font-semibold text-[#1f2937]">Instruct Agent</span>
-					<span className="text-sm text-gray-600">Follow the steps below to configure your agent</span>
-				</div>
-				<IconButton aria-label="Close" onClick={onClose} size="small">
-					<CloseIcon />
-				</IconButton>
-			</DialogTitle>
-			<DialogContent className="!pt-2">
-				<div className="agentCreate-steps mt-2 !mb-0">
+			<DialogTitle className="!text-left">Instruct Agent</DialogTitle>
+			<DialogContent>
+				<span>Follow the steps below to configure your agent</span>
+				<div className="agentCreate-steps mt-4 !mb-0 !justify-start">
 					{STEP_LABELS.map((step, index) => (
 						<div key={step} className="step-btnset">
 							<span className={`step-btn ${index === 1 ? "active" : ""}`}>
@@ -366,78 +360,90 @@ export function ProfilepilotStep2({
 				</div>
 
 				<div className="n-border-box mt-4">
-					<div className="rounded-xl border border-[#ded9ff] bg-[#f0edff] px-4 py-5 shadow-sm sm:px-6 sm:py-6">
-						<div className="flex items-center gap-3">
-							<img src="/images/bellagent-logo-icon2.svg" alt="Bellagent" className="h-10 w-10" />
-							<div className="text-sm font-semibold text-gray-700">Bellagent</div>
+					{isLoading && (
+						<div className="flex justify-center py-3">
+							<div className="w-6 h-6 border-[3.5px] border-[var(--brand-600)] border-t-transparent rounded-full animate-spin"></div>
 						</div>
-
-						{isLoading ? (
-							<div className="flex items-center justify-center py-8">
-								<CircularProgress size={28} />
-							</div>
-						) : (
-							<div className="mt-4 flex flex-col gap-4">
-								{introParagraphs.length > 0 && (
-									<div className="rounded-lg bg-white/70 px-4 py-3 text-sm leading-6 text-gray-800 shadow-sm">
-										{introParagraphs.map((paragraph, idx) => (
-											<p key={idx} className={idx > 0 ? "mt-3" : ""}>
-												{paragraph}
-											</p>
-										))}
+					)}
+					{!isLoading && (
+						<div className="ai-chat-container space-y-4">
+							<div className="chat-list justify-start pl-14">
+								<Avatar
+									src="/images/bellagent-logo-icon2.svg"
+									sx={{ width: 40, height: 40 }}
+									className="chat-avatar left-0"
+								/>
+								<div className="message-area">
+									<div className="message-top">
+										<span className="nm">Bellagent</span>
 									</div>
-								)}
+									<div className="message-box ai">
+										<div className="flex flex-col gap-4 text-left">
+											{introParagraphs.length > 0 && (
+												<>
+													{introParagraphs.map((paragraph, idx) => (
+														<p key={idx} className={idx > 0 ? " " : ""}>
+															{paragraph}
+														</p>
+													))}
+												</>
+											)}
 
-								<div className="grid grid-cols-1 gap-4">
-									{TEXT_FIELDS.map(({ key, label, placeholder }) => (
-										<TextAreaField
-											key={key}
-											label={label}
-											value={icpData[key]}
-											onChange={(val) => updateField(key, val)}
-											placeholder={placeholder}
-											error={errors[key]}
-											disabled={isSaving}
-										/>
-									))}
+											<div className="grid grid-cols-1 gap-4">
+												{TEXT_FIELDS.map(({ key, label, placeholder }) => (
+													<TextAreaField
+														key={key}
+														label={label}
+														value={icpData[key]}
+														onChange={(val) => updateField(key, val)}
+														placeholder={placeholder}
+														error={errors[key]}
+														disabled={isSaving}
+													/>
+												))}
 
-									{CHIP_FIELDS.map(({ key, label, placeholder }) => (
-										<ChipInput
-											key={key}
-											label={label}
-											value={icpData[key]}
-											draft={chipDrafts[key]}
-											onChange={(val) => updateField(key, val)}
-											onDraftChange={(val) =>
-												setChipDrafts((prev) => ({
-													...prev,
-													[key]: val,
-												}))
-											}
-											placeholder={placeholder}
-											error={errors[key]}
-											disabled={isSaving}
-										/>
-									))}
+												{CHIP_FIELDS.map(({ key, label, placeholder }) => (
+													<ChipInput
+														key={key}
+														label={label}
+														value={icpData[key]}
+														draft={chipDrafts[key]}
+														onChange={(val) => updateField(key, val)}
+														onDraftChange={(val) =>
+															setChipDrafts((prev) => ({
+																...prev,
+																[key]: val,
+															}))
+														}
+														placeholder={placeholder}
+														error={errors[key]}
+														disabled={isSaving}
+													/>
+												))}
+											</div>
+
+											<div className="w-full">
+												Please review the details above and make any edits needed to better
+												match your ideal customer. Once everything looks accurate, select the
+												option below to save and continue to the next step.
+											</div>
+
+											<button
+												type="button"
+												className="site-btn w-full mt-4"
+												onClick={handleSave}
+												disabled={isSaving}
+											>
+												{isSaving
+													? "Saving..."
+													: "Save Profile and Continue to Step 3: Scoring"}
+											</button>
+										</div>
+									</div>
 								</div>
-
-								<div className="rounded-lg bg-white/70 px-4 py-3 text-sm text-gray-800 shadow-sm">
-									Please review the details above and make any edits needed to better match your ideal
-									customer. Once everything looks accurate, select the option below to save and
-									continue to the next step.
-								</div>
-
-								<button
-									type="button"
-									className="site-btn w-full sm:w-auto sm:self-start"
-									onClick={handleSave}
-									disabled={isSaving}
-								>
-									{isSaving ? "Saving..." : "Save Profile and Continue to Step 3: Scroing"}
-								</button>
 							</div>
-						)}
-					</div>
+						</div>
+					)}
 				</div>
 
 				<div className="flex flex-wrap justify-end gap-4 mt-4">

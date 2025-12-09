@@ -236,16 +236,10 @@ export default function ProfilepilotStep1({
 				},
 			}}
 		>
-			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
-				<div className="flex flex-col gap-1">
-					<span>Instruct Agent</span>
-					<span className="text-sm text-gray-900 dark:text-gray-200 font-normal">
-						Follow the steps below to configure your agent
-					</span>
-				</div>
-			</DialogTitle>
+			<DialogTitle className="!text-left">Instruct Agent</DialogTitle>
 			<DialogContent className="!pt-0">
-				<div className="agentCreate-steps !m-0 !justify-start">
+				<span>Follow the steps below to configure your agent</span>
+				<div className="agentCreate-steps mt-4 !mb-0 !justify-start">
 					{STEP_LABELS.map((step, index) => (
 						<div key={step} className="step-btnset">
 							<span className={`step-btn ${index === 0 ? "active" : ""}`}>
@@ -304,7 +298,7 @@ export default function ProfilepilotStep1({
 																			value={option}
 																			control={<Radio color="primary" />}
 																			label={option}
-																			className="!items-start"
+																			className="!items-start !mt-1.5 [&_.MuiRadio-root]:!relative [&_.MuiRadio-root]:!-mt-2.5"
 																		/>
 																	))}
 																</RadioGroup>
