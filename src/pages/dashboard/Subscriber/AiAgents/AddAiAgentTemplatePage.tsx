@@ -68,7 +68,7 @@ const AddAiAgentTemplatePage = () => {
 			<div className="agent-create-header">
 				<h2>Build from a Ready-to-Run Framework</h2>
 				<span className="sm-txt">
-					Choose a starting point from our automation templates designed for common workflows.
+					Choose a starting point from our automation framework designed for common workflows.
 				</span>
 			</div>
 			<div className="agent-create-options">
@@ -104,6 +104,56 @@ const AddAiAgentTemplatePage = () => {
 							</div>
 						</Fragment>
 					))}
+
+				<div className="agent-create-colm">
+					<div className="agent-border-box">
+						<div className="flex flex-wrap justify-center items-center w-full min-h-[240px] overflow-hidden">
+							<span className="text-gray-200 dark:text-gray-700 text-[28px] leading-[34px] font-bold text-center uppercase transform -rotate-45">
+								Coming Soon..
+							</span>
+						</div>
+					</div>
+				</div>
+
+				<div className="agent-create-colm">
+					<div className="agent-border-box">
+						<div className="flex flex-wrap justify-center items-center w-full min-h-[240px] overflow-hidden">
+							<span className="text-gray-200 dark:text-gray-700 text-[28px] leading-[34px] font-bold text-center uppercase transform -rotate-45">
+								Coming Soon..
+							</span>
+						</div>
+					</div>
+				</div>
+
+				<div className="agent-create-colm">
+					<div className="agent-border-box">
+						<div className="flex flex-wrap justify-center items-center w-full min-h-[240px] overflow-hidden">
+							<span className="text-gray-200 dark:text-gray-700 text-[28px] leading-[34px] font-bold text-center uppercase transform -rotate-45">
+								Coming Soon..
+							</span>
+						</div>
+					</div>
+				</div>
+
+				<div className="agent-create-colm">
+					<div className="agent-border-box">
+						<div className="flex flex-wrap justify-center items-center w-full min-h-[240px] overflow-hidden">
+							<span className="text-gray-200 dark:text-gray-700 text-[28px] leading-[34px] font-bold text-center uppercase transform -rotate-45">
+								Coming Soon..
+							</span>
+						</div>
+					</div>
+				</div>
+
+				<div className="agent-create-colm">
+					<div className="agent-border-box">
+						<div className="flex flex-wrap justify-center items-center w-full min-h-[240px] overflow-hidden">
+							<span className="text-gray-200 dark:text-gray-700 text-[28px] leading-[34px] font-bold text-center uppercase transform -rotate-45">
+								Coming Soon..
+							</span>
+						</div>
+					</div>
+				</div>
 			</div>
 		</>
 	);

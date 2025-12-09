@@ -122,7 +122,6 @@ export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({ open, onCl
 						</button>
 					)}
 				</div>
-				<div className="flex items-start mb-4"></div>
 			</DialogContent>
 		</Dialog>
 	);

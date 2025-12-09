@@ -29,43 +29,104 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
 }) => {
 	const editorRef = useRef<HTMLDivElement>(null);
 
+	// Sync external value → editor HTML
 	useEffect(() => {
 		if (editorRef.current && editorRef.current.innerHTML !== value) {
 			editorRef.current.innerHTML = value || "";
 		}
 	}, [value]);
 
-	const executeCommand = (command: string, value?: string) => {
-		document.execCommand(command, false, value);
+	// Execute formatting commands
+	const executeCommand = (command: string, val?: string) => {
+		document.execCommand(command, false, val);
 		if (editorRef.current) {
 			onChange(editorRef.current.innerHTML);
 		}
 	};
 
 	const handleInput = () => {
-		if (editorRef.current) {
-			onChange(editorRef.current.innerHTML);
-		}
+		if (editorRef.current) onChange(editorRef.current.innerHTML);
 	};
 
 	const insertLink = () => {
 		const url = prompt("Enter URL:");
-		if (url) {
-			executeCommand("createLink", url);
-		}
+		if (url) executeCommand("createLink", url);
 	};
 
 	const insertImage = () => {
 		const url = prompt("Enter image URL:");
-		if (url) {
-			executeCommand("insertImage", url);
-		}
+		if (url) executeCommand("insertImage", url);
 	};
 
 	const formatHeading = (level: number) => {
 		executeCommand("formatBlock", `h${level}`);
 	};
 
+	// -------- Nested bullet helper functions -------- //
+
+	const getCurrentLI = (): HTMLLIElement | null => {
+		const sel = window.getSelection();
+		if (!sel || sel.rangeCount === 0) return null;
+
+		let node = sel.getRangeAt(0).startContainer as HTMLElement;
+
+		while (node && node.tagName !== "LI") {
+			node = node.parentElement as HTMLElement;
+			if (!node) return null;
+		}
+		return node as HTMLLIElement;
+	};
+
+	const indentListItem = () => {
+		const li = getCurrentLI();
+		if (!li) return;
+
+		const prev = li.previousElementSibling as HTMLElement | null;
+		if (!prev || prev.tagName !== "LI") return;
+
+		let nestedUL = prev.querySelector("ul");
+		if (!nestedUL) {
+			nestedUL = document.createElement("ul");
+			prev.appendChild(nestedUL);
+		}
+
+		nestedUL.appendChild(li);
+	};
+
+	const outdentListItem = () => {
+		const li = getCurrentLI();
+		if (!li) return;
+
+		const parentUL = li.parentElement;
+		const parentLI = parentUL?.parentElement;
+
+		if (parentUL?.tagName === "UL" && parentLI?.tagName === "LI") {
+			parentUL.parentElement?.after(li);
+		}
+	};
+
+	useEffect(() => {
+		const editor = editorRef.current;
+		if (!editor) return;
+
+		const handleKeyDown = (e: KeyboardEvent) => {
+			if (e.key === "Tab" && !e.shiftKey) {
+				e.preventDefault();
+				indentListItem();
+				onChange(editor.innerHTML);
+			}
+			if (e.key === "Tab" && e.shiftKey) {
+				e.preventDefault();
+				outdentListItem();
+				onChange(editor.innerHTML);
+			}
+		};
+
+		editor.addEventListener("keydown", handleKeyDown);
+		return () => editor.removeEventListener("keydown", handleKeyDown);
+	}, [onChange]);
+
+	// Toolbar setup
 	const toolbarButtons = [
 		{ icon: <Bold size={16} />, command: "bold", tooltip: "Bold" },
 		{ icon: <Italic size={16} />, command: "italic", tooltip: "Italic" },
@@ -89,7 +150,6 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
 		<div className="border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800">
 			{/* Toolbar */}
 			<div className="min-h-[48px] bg-gray-100 dark:bg-gray-700 border-b border-gray-300 dark:border-gray-600 px-4 py-2 flex items-center gap-2 flex-wrap">
-				{/* Heading Dropdown */}
 				<select
 					onChange={(e) => formatHeading(parseInt(e.target.value))}
 					className="mr-2 px-2 py-1 border border-gray-300 dark:border-gray-600 rounded text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
@@ -102,30 +162,28 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
 					<option value="4">Heading 4</option>
 				</select>
 
-				{toolbarButtons.map((button, index) => {
-					if (button.divider) {
-						return <div key={index} className="w-px h-6 bg-gray-300 dark:bg-gray-600 mx-2"></div>;
-					}
-
-					return (
+				{toolbarButtons.map((btn, i) =>
+					btn.divider ? (
+						<div key={i} className="w-px h-6 bg-gray-300 dark:bg-gray-600 mx-2"></div>
+					) : (
 						<button
-							key={index}
-							onClick={button.action ? button.action : () => executeCommand(button.command!)}
-							title={button.tooltip}
+							key={i}
+							onClick={btn.action ? btn.action : () => executeCommand(btn.command!)}
+							title={btn.tooltip}
 							className="p-2 hover:bg-gray-200 dark:hover:bg-gray-600 rounded text-gray-700 dark:text-gray-300"
 						>
-							{button.icon}
+							{btn.icon}
 						</button>
-					);
-				})}
+					)
+				)}
 			</div>
 
-			{/* Editor */}
+			{/* Editable Area */}
 			<div
 				ref={editorRef}
 				contentEditable
 				onInput={handleInput}
-				suppressContentEditableWarning={true}
+				suppressContentEditableWarning
 				className="rich-text-editor"
 				style={{
 					minHeight: `${minHeight}px`,
@@ -133,79 +191,64 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
 					outline: "none",
 					lineHeight: 1.6,
 					fontSize: "16px",
-					color: "var(--text-primary)",
+					color: "#000",
 					backgroundColor: "var(--background)",
 				}}
 			/>
 
+			{/* STYLE FIXES */}
 			<style>{`
                 .rich-text-editor:empty::before {
                     content: "${placeholder}";
                     color: #aaa;
                     font-style: italic;
                 }
-				.rich-text-editor ul,
-				.rich-text-editor ol {
-					margin: 1em 0;
-					padding-left: 40px;
-				}
-				.rich-text-editor ul {
-					list-style-type: disc;   /* bullet points */
-				}
-				.rich-text-editor ol {
-					list-style-type: decimal; /* numbering */
-				}
 
-				.rich-text-editor li {
-					margin: 0.5em 0;
-				}
-
-                .rich-text-editor h1 {
-                    font-size: 2em;
-                    font-weight: bold;
-                    margin: 0.67em 0;
-                }
-                .rich-text-editor h2 {
-                    font-size: 1.5em;
-                    font-weight: bold;
-                    margin: 0.75em 0;
-                }
-                .rich-text-editor h3 {
-                    font-size: 1.17em;
-                    font-weight: bold;
-                    margin: 0.83em 0;
-                }
-                .rich-text-editor h4 {
-                    font-size: 1em;
-                    font-weight: bold;
-                    margin: 1.12em 0;
-                }
-                .rich-text-editor p {
-                    margin: 1em 0;
-                }
+                /* LEVEL 1 */
                 .rich-text-editor ul,
                 .rich-text-editor ol {
                     margin: 1em 0;
-                    padding-left: 40px;
+                    padding-left: 24px;   /* ★ Proper clean indent */
                 }
+
+                /* LEVEL 2 */
+                .rich-text-editor ul ul,
+                .rich-text-editor ol ol {
+                    padding-left: 32px;   /* ★ Sub-level spacing */
+                }
+
+                /* LEVEL 3 */
+                .rich-text-editor ul ul ul,
+                .rich-text-editor ol ol ol {
+                    padding-left: 40px;   /* ★ Deep nested spacing */
+                }
+
+                /* BULLET TYPES */
+                .rich-text-editor ul { list-style-type: disc; }
+                .rich-text-editor ul ul { list-style-type: circle; }
+                .rich-text-editor ul ul ul { list-style-type: square; }
+
+                /* NUMBERING TYPES */
+                .rich-text-editor ol { list-style-type: decimal; }
+                .rich-text-editor ol ol { list-style-type: lower-alpha; }
+                .rich-text-editor ol ol ol { list-style-type: lower-roman; }
+
                 .rich-text-editor li {
-                    margin: 0.5em 0;
+                    margin: 0.4em 0;
+                    color: #000;
                 }
+
+                /* Links */
                 .rich-text-editor a {
                     color: #1976d2;
                     text-decoration: underline;
                 }
+
+                /* Images */
                 .rich-text-editor img {
                     max-width: 100%;
-                    height: auto;
                     display: block;
                     margin: 1em 0;
-                }
-                .rich-text-editor blockquote {
-                    border-left: 4px solid #ccc;
-                    margin: 1em 0;
-                    padding-left: 1em;
-                    font-style: italic;
                 }
             `}</style>
 		</div>

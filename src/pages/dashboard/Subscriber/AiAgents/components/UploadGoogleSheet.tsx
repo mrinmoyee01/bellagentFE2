@@ -119,7 +119,7 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 				},
 			}}
 		>
-			<DialogTitle className="!text-center">Upload Google Sheet</DialogTitle>
+			<DialogTitle className="!text-center">Upload Sheet</DialogTitle>
 			<DialogContent>
 				<form onSubmit={onFormSubmit} noValidate>
 					{/* FILE INPUT */}
@@ -133,14 +133,20 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 								className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
 							/>
 							<div className="flex flex-col items-center">
-								<span className="inline-flex w-10 h-10 rounded-md border border-gray-300 items-center justify-center">
-									<img src="/images/icons/upload-cloud.svg" alt="" className="w-5 h-auto" />
+								<span className="inline-flex w-10 h-10 rounded-md border border-gray-300 dark:border-gray-500 items-center justify-center">
+									<img
+										src="/images/icons/upload-cloud.svg"
+										alt=""
+										className="w-5 h-auto dark:filter dark:brightness-0 dark:invert dark:opacity-70"
+									/>
 								</span>
-								<span className="text-sm text-gray-600 mt-3">
-									<span className="text-[var(--brand-700)] font-semibold ">Click to upload </span>or
-									drag and drop
+								<span className="text-sm text-gray-600 dark:text-gray-100 mt-3">
+									<span className="text-[var(--brand-700)] dark:text-[var(--brand-500)] font-semibold ">
+										Click to upload{" "}
+									</span>
+									or drag and drop
 								</span>
-								<span className="text-xs text-gray-500 mt-1">
+								<span className="text-xs text-gray-500 dark:text-gray-400 mt-1">
 									SVG, PNG, JPG or GIF (max. 800x400px)
 								</span>
 							</div>
@@ -172,7 +178,7 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 					<div className="flex gap-4 items-center justify-end">
 						<button
 							type="button"
-							className="site-btn border-btn v2 md"
+							className="site-btn border-btn gray v2 md danger"
 							onClick={onClose}
 							disabled={uploading}
 						>
