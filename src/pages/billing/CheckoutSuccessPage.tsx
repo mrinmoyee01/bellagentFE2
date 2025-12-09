@@ -6,6 +6,7 @@ import { subscriptionApi, useGetCurrentSubscriptionQuery } from "@/store/api/sub
 import { clearStoredIntentParams } from "@/utils/intentIdStorage";
 import type { RootState } from "@/store/store";
 import { USER_ROLES } from "@/helpers/constants";
+import { pagePaths } from "@/configs/pagePaths";
 
 export default function CheckoutSuccessPage() {
 	const dispatch = useDispatch();
@@ -23,7 +24,6 @@ export default function CheckoutSuccessPage() {
 		skip: !isSubscriber || !sliceToken,
 	});
 	const [subscriptionChecked, setSubscriptionChecked] = useState(false);
-	const isQuestionnairesCompleted = user?.isQuestionnairesCompleted === true;
 
 	useEffect(() => {
 		const checkSubscriptionStatus = async () => {
@@ -97,10 +97,10 @@ export default function CheckoutSuccessPage() {
 
 			<div className="mt-8">
 				<Link
-					to={isQuestionnairesCompleted ? "/dashboard" : "/complete-profile"}
+					to={pagePaths.profile.index}
 					className="inline-flex items-center px-4 py-2 rounded-md bg-[#5FC859] text-white font-medium"
 				>
-					{isQuestionnairesCompleted ? "Go to Dashboard" : "Complete your profile"}
+					{"View Profile"}
 				</Link>
 			</div>
 		</div>

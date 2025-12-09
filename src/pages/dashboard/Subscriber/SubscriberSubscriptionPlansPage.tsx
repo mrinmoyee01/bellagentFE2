@@ -24,12 +24,7 @@ import { performLogout } from "@/store/authHelpers";
 import { useGetAiAgentsQuery } from "@/store/api/aiAgentApi";
 import type { iAiAgent } from "@/types/aiAgentTypes";
 import type { RootState } from "@/store/store";
-import {
-	getBillingSuccessUrl,
-	getBillingCancelUrl,
-	getDashboardBillingSuccessUrl,
-	getDashboardBillingCancelUrl,
-} from "@/configs/env";
+import { getDashboardBillingSuccessUrl, getDashboardBillingCancelUrl } from "@/configs/env";
 import { useGetBillingTransactionsQuery } from "@/store/api/subscriptionApi";
 
 const SubscriberSubscriptionPlansPage = () => {
@@ -542,8 +537,8 @@ const SubscriberSubscriptionPlansPage = () => {
 					// Skip add-ons during upgrade/downgrade - they should be managed separately
 					addonLines: [], // Empty array since we're not adding any add-ons
 					templateIntents,
-					successUrl: getBillingSuccessUrl(),
-					cancelUrl: getBillingCancelUrl(),
+					successUrl: getDashboardBillingSuccessUrl(),
+					cancelUrl: getDashboardBillingCancelUrl(),
 				}).unwrap();
 
 				// Redirect to Stripe checkout URL if available
