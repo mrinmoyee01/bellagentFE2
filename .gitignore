@@ -26,5 +26,6 @@ dist-ssr
 
 # Claude Code settings
 .claude*
-AGENT*.md
 test.*
+AGENT*.md
+.agent
