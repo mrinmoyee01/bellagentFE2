@@ -1,15 +1,5 @@
 // src/components/ProfilepilotStep3.tsx
-import CloseIcon from "@mui/icons-material/Close";
-import {
-	Avatar,
-	CircularProgress,
-	Dialog,
-	DialogContent,
-	DialogTitle,
-	IconButton,
-	MenuItem,
-	TextField,
-} from "@mui/material";
+import { Avatar, CircularProgress, Dialog, DialogContent, DialogTitle, MenuItem, TextField } from "@mui/material";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useEffect, useMemo, useRef, useState } from "react";
