@@ -180,56 +180,6 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 			});
 		}
 
-		// -------------------------------
-		// Subscription preflight guards
-		// -------------------------------
-
-		// 1) Add-on purchase during trial requires completed profile (only for subscribers)
-		if (derivedUrl === "/subscription/subscriber/addons/purchase" && derivedMethod === "POST") {
-			const state = api.getState() as any;
-			const user = state?.auth?.user;
-			const subscription = state?.api?.queries?.["getCurrentSubscription(undefined)"]?.data;
-
-			if (
-				subscription?.subscription?.status === "trialing" &&
-				user?.role === "subscriber" &&
-				user?.isQuestionnairesCompleted === false
-			) {
-				return {
-					error: {
-						status: 403,
-						data: {
-							message: "Please complete your profile before purchasing add-ons during the trial period.",
-							success: false,
-						},
-					},
-				};
-			}
-		}
-
-		// 3) Plan change during trial requires completed profile (only for subscribers)
-		if (derivedUrl === "/subscription/subscriber/plan/change" && derivedMethod === "POST") {
-			const state = api.getState() as any;
-			const user = state?.auth?.user;
-			const subscription = state?.api?.queries?.["getCurrentSubscription(undefined)"]?.data;
-
-			if (
-				subscription?.subscription?.status === "trialing" &&
-				user?.role === "subscriber" &&
-				user?.isQuestionnairesCompleted === false
-			) {
-				return {
-					error: {
-						status: 403,
-						data: {
-							message: "Please complete your profile before changing plans during the trial period.",
-							success: false,
-						},
-					},
-				};
-			}
-		}
-
 		// Perform request
 		// const res = await rawBase(realArgs as any, api, extraOptions);
 		// --- Proactive refresh preflight ---
