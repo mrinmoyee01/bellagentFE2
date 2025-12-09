@@ -1,204 +1,346 @@
-import { Dialog, DialogTitle, DialogContent, } from '@mui/material';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
-import type { LeadData } from '@/store/api/aiApis';
+import { Dialog, DialogTitle, DialogContent, IconButton } from "@mui/material";
+import { Plus } from "lucide-react";
+import { useState, type FC } from "react";
+
+// URL Validation
+const isValidUrl = (url: string) => {
+	if (!url.trim()) return false;
+	try {
+		new URL(url.trim());
+		return true;
+	} catch {
+		return false;
+	}
+};
+
+interface ManualRow {
+	[key: string]: any;
+	_editing?: boolean;
+	_backup?: Record<string, string>;
+	_errors?: Record<string, string>;
+}
 
 interface ModalProps {
-  open: boolean;
-  onClose: () => void;
-  onSubmit: (dataList: LeadData[][], type: string) => void;
-  isEdit: boolean;
-  initialType?: 'Person Profile' | 'Business Profile';
+	open: boolean;
+	onClose: () => void;
+	onSubmit: (rows: ManualRow[]) => void;
 }
 
-const mannualSchema = z.object({
-  company_name: z
-    .string()
-    .trim()
-    .min(1, 'Name is required'), // This will fail on empty or space-only inputmpany Name is required'),
-  link: z
-    .string()
-    .nonempty('Link is required')
-    .url('Enter a valid URL'),
-  type: z.enum(['Person Profile', 'Business Profile']),
-});
-type FormValues = z.infer<typeof mannualSchema>;
+export const MannualEntryModal: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
+	// ⬇️ Dynamic Header State
+	const [headers, setHeaders] = useState<string[]>(["company_name", "link"]);
 
-export const MannualEntryModal: React.FC<ModalProps> = ({ onClose, onSubmit, open, isEdit, initialType }) => {
+	// ⬇️ Empty Row তৈরি
+	const createEmptyRow = () => {
+		const obj: ManualRow = { _editing: true, _backup: {}, _errors: {} };
+		headers.forEach((h) => (obj[h] = ""));
+		return obj;
+	};
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<FormValues>({
-    resolver: zodResolver(mannualSchema),
-    defaultValues: {
-      type: isEdit && initialType ? initialType : 'Person Profile',
-    },
-  });
+	const [rows, setRows] = useState<ManualRow[]>([createEmptyRow()]);
 
-  const [companyList, setCompanyList] = useState<FormValues[]>([]);
-  const [submitError, setSubmitError] = useState<string | null>(null); // Step 1: error state
+	// ---------------------------
+	// HEADER CONTROL SECTION
+	// ---------------------------
 
+	// Header Add
+	const addHeader = () => {
+		const newKey = `column_${headers.length + 1}`;
+		const updatedHeaders = [...headers, newKey];
 
-  const handleAdd = (data: FormValues) => {
-    setSubmitError(null);
+		// প্রত্যেক row তে নতুন column add করতে হবে
+		const updatedRows = rows.map((r) => ({
+			...r,
+			[newKey]: "",
+		}));
 
-    // Trim input values
-    const newCompanyName = data.company_name.trim().toLowerCase();
-    const newLink = data.link.trim().toLowerCase();
+		setHeaders(updatedHeaders);
+		setRows(updatedRows);
+	};
 
-    // Check for duplicate
-    const isDuplicate = companyList.some(
-      (company) =>
-        company.company_name.trim().toLowerCase() === newCompanyName &&
-        company.link.trim().toLowerCase() === newLink
-    );
+	// Header Rename
+	const renameHeader = (index: number, newName: string) => {
+		const oldName = headers[index];
+		const updatedHeaders = [...headers];
+		updatedHeaders[index] = newName;
 
-    if (isDuplicate) {
-      setSubmitError('This Name and Link already exists.');
-      return;
-    }
+		const updatedRows = rows.map((row) => {
+			const newRow = { ...row };
+			newRow[newName] = newRow[oldName];
+			delete newRow[oldName];
+			return newRow;
+		});
 
-    // Add to list
-    setCompanyList((prev) => [...prev, data]);
-    reset(); // clear form
-  };
+		setHeaders(updatedHeaders);
+		setRows(updatedRows);
+	};
 
+	// Header Delete
+	const deleteHeader = (index: number) => {
+		if (headers.length <= 1) return;
 
-  const handleDelete = (index: number) => {
-    setCompanyList((prev) => prev.filter((_, i) => i !== index));
-  };
+		const key = headers[index];
+		const updatedHeaders = headers.filter((_, i) => i !== index);
 
-  const handleFinalSubmit = () => {
-    // if (companyList.length === 0) return;
-    if (companyList.length === 0) {
-      setSubmitError('Please add at least one name before saving.'); // Step 2: show error
-      return;
-    }
-    setSubmitError(null); // clear previous error if any
-    // onSubmit(companyList);
-    // setCompanyList([]);
+		const updatedRows = rows.map((row) => {
+			const newRow = { ...row };
+			delete newRow[key];
+			return newRow;
+		});
 
-    const leadDataList: LeadData[][] = companyList.map(({ company_name, link }) => [
-      { key: 'companyName', value: company_name, label: 'Name' },
-      { key: 'link', value: link, label: 'Link' },
-    ]);
+		setHeaders(updatedHeaders);
+		setRows(updatedRows);
+	};
 
-    const profileType = companyList[0].type;
-    onSubmit(leadDataList, profileType);
-    setCompanyList([]);
-  };
+	// ---------------------------
+	// ROW ACTIONS
+	// ---------------------------
 
-  return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      PaperProps={{
-        sx: {
-          width: '100%',
-          maxWidth: '700px',
-          borderRadius: '10px',
-        },
-      }}
-    >
-      <DialogTitle>Manual Entry</DialogTitle>
-      <DialogContent>
-        <form onSubmit={handleSubmit(handleAdd)}>
-          {/* Profile Type Radio Buttons */}
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 dark:text-white mb-2">
-              Select Profile Type
-            </label>
-            <div className="flex space-x-6">
-              <label className="flex items-center space-x-2">
-                <input
-                  type="radio"
-                  value="Person Profile"
-                  {...register('type')}
-                  className="text-blue-600"
-                  disabled={isEdit}
-                />
-                <span className="text-sm text-gray-700 dark:text-white">Person Profile</span>
-              </label>
-              <label className="flex items-center space-x-2">
-                <input
-                  type="radio"
-                  value="Business Profile"
-                  {...register('type')}
-                  className="text-blue-600"
-                  disabled={isEdit}
-                />
-                <span className="text-sm text-gray-700 dark:text-white">Business Profile</span>
-              </label>
-            </div>
-          </div>
+	const addNewRow = () => {
+		setRows([...rows, createEmptyRow()]);
+	};
 
-          <div className="flex flex-col items-end sm:items-start sm:flex-row flex-wrap gap-4 mb-4">
-            <div className="w-full flex-1">
-              <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Name</label>
-              <input
-                {...register('company_name')}
-                type="text"
-                placeholder="Name"
-                className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 
-      
-                                      appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"/>
-              {errors.company_name && (<p className="text-red-500 text-sm mt-1"> {errors.company_name.message} </p>)}
-            </div>
-            <div className="w-full flex-1">
-              <label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">Linkdin URL</label>
-              <input
-                {...register('link')}
-                type="text"
-                placeholder="Linkdin Url"
-                className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 
-      
-                                      appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"/>
-              {errors.link && (<p className="text-red-500 text-sm mt-1"> {errors.link.message} </p>)}
-            </div>
-            <button
-              type="submit"
-              className="w-auto sm:min-w-25 py-2 px-4 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none mt-0 sm:mt-5.75">Add</button>
-          </div>
-        </form>
+	const deleteRow = (index: number) => {
+		const updated = rows.filter((_, i) => i !== index);
+		setRows(updated.length ? updated : [createEmptyRow()]);
+	};
 
-        {/* Preview List */}
-        {companyList.map((company, index) => (
-          <div className="mb-4 relative" key={index}>
-            <input
-              type="text"
-              value={`${company.company_name} - ${company.link}`}
-              disabled
-              placeholder="Dummy Company Name 4"
-              className="w-full h-11 px-4 py-2 pr-11 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 
-        
-                                appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"/>
-            <button
-              onClick={() => handleDelete(index)}
-              className="absolute top-1 right-1 inline-flex justify-center items-center p-0 w-9 h-9 rounded-full cursor-pointer hover:bg-[var(--error-100)] transition duration-300">
-              <img src="/images/icons/delete-icon-2.svg" alt="" className="w-5 h-auto" />
-            </button>
-          </div>
-        ))}
-        {submitError && (
-          <p className="text-red-500 text-center text-sm mb-2">{submitError}</p>
-        )}
-        <div className="flex justify-center mt-8">
-          <button
-            type="submit"
-            className="w-full max-w-73 py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
-            onClick={() => {
-              // previewLeadsDialogOpen(true);
-              // manualEntryDialogClose();
-              handleFinalSubmit()
-            }}
-          >Save</button>
-        </div>
-      </DialogContent>
-    </Dialog>
-  )
-}
+	const toggleEdit = (index: number, edit: boolean) => {
+		const updated = [...rows];
+		if (edit) {
+			updated[index]._backup = {};
+			headers.forEach((h) => {
+				updated[index]._backup![h] = updated[index][h];
+			});
+		}
+		updated[index]._editing = edit;
+		setRows(updated);
+	};
+
+	const cancelEdit = (index: number) => {
+		const updated = [...rows];
+		headers.forEach((h) => {
+			updated[index][h] = updated[index]._backup?.[h] || "";
+		});
+		updated[index]._errors = {};
+		updated[index]._editing = false;
+		setRows(updated);
+	};
+
+	const updateField = (rowIndex: number, field: string, value: string) => {
+		const updated = [...rows];
+		updated[rowIndex][field] = value;
+		setRows(updated);
+	};
+
+	const handleSaveEdit = (index: number) => {
+		const updated = [...rows];
+		const row = updated[index];
+		row._errors = {};
+
+		// প্রতিটি header ভিত্তিক validation
+		headers.forEach((col) => {
+			const value = row[col]?.trim();
+
+			if (!value) {
+				row._errors![col] = "This field is required";
+			} else if (col.toLowerCase().includes("url") || col === "link") {
+				if (!isValidUrl(value)) {
+					row._errors![col] = "Enter a valid URL";
+				}
+			}
+		});
+
+		if (Object.keys(row._errors).length > 0) {
+			setRows(updated);
+			return;
+		}
+
+		row._editing = false;
+		setRows(updated);
+	};
+
+	// Global Save Disable Logic
+	const isSaveDisabled = rows.some((r) => r._editing || Object.keys(r._errors || {}).length > 0);
+
+	// Final Save
+	const saveAll = () => {
+		const cleaned = rows.map((row) => {
+			const obj: any = {};
+			headers.forEach((h) => (obj[h] = row[h]));
+			return obj;
+		});
+
+		onSubmit(cleaned);
+		onClose();
+	};
+
+	return (
+		<Dialog
+			open={open}
+			onClose={onClose}
+			PaperProps={{
+				sx: {
+					width: "100%",
+					maxWidth: "1000px",
+					borderRadius: "10px",
+				},
+			}}
+		>
+			<DialogTitle className="flex flex-wrap items-center gap-4 justify-between">
+				Manual Entry
+				<button onClick={addNewRow} className="site-btn">
+					<Plus size={18} /> Add Row
+				</button>
+			</DialogTitle>
+
+			<DialogContent>
+				{/* HEADER BUILDER UI */}
+				<div className="mb-8">
+					<h3 className="font-semibold mb-3">Table Headers</h3>
+					<div className="overflow-auto site-table-c">
+						<table className="site-table">
+							<tbody>
+								<tr>
+									{headers.map((h, i) => (
+										<td key={i} className="!border-t-0">
+											<div className="w-full relative pr-9">
+												<input
+													type="text"
+													value={h}
+													onChange={(e) => renameHeader(i, e.target.value)}
+													className="field !px-2 min-w-30"
+												/>
+
+												{headers.length > 1 && (
+													<button
+														onClick={() => deleteHeader(i)}
+														className="icon-btn absolute top-1.5 right-1"
+													>
+														<img src="/images/icons/delete-icon-3.svg" alt="" />
+													</button>
+												)}
+											</div>
+										</td>
+									))}
+									<td>
+										<button onClick={addHeader} className="site-btn sm">
+											Add
+										</button>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				{/* TABLE */}
+
+				<div className="overflow-auto site-table-c">
+					<table className="site-table">
+						<thead>
+							{/* <tr>
+								{headers.map((h, i) => (
+									<th key={i}>
+										<input
+											type="text"
+											value={h}
+											onChange={(e) => renameHeader(i, e.target.value)}
+											className="border px-2 py-1 rounded w-60"
+										/>
+
+										{headers.length > 1 && (
+											<IconButton onClick={() => deleteHeader(i)} className="icon-btn">
+												<img src="/images/icons/cross-icon-2.svg" alt="" className="filter brightness-0 invert"/>
+											</IconButton>
+										)}
+									</th>
+								))}
+								<th>Action</th>
+							</tr> */}
+
+							<tr>
+								{headers.map((h, i) => (
+									<th key={i}>{h}</th>
+								))}
+								<th>Action</th>
+							</tr>
+						</thead>
+
+						<tbody>
+							{rows.map((row, rowIndex) => (
+								<tr key={rowIndex}>
+									{headers.map((col, colIndex) => (
+										<td key={colIndex} className="text-center">
+											{row._editing ? (
+												<>
+													<input
+														value={row[col]}
+														onChange={(e) => updateField(rowIndex, col, e.target.value)}
+														className="field !px-2 min-w-30"
+													/>
+													{row._errors?.[col] && (
+														<p className="text-xs text-red-500 mt-1">{row._errors[col]}</p>
+													)}
+												</>
+											) : (
+												row[col] || "-"
+											)}
+										</td>
+									))}
+
+									<td>
+										{row._editing ? (
+											<div className="flex gap-3 w-full justify-center">
+												<IconButton
+													onClick={() => handleSaveEdit(rowIndex)}
+													className="icon-btn update"
+												>
+													<img src="/images/icons/check-circle.svg" alt="" />
+												</IconButton>
+
+												<IconButton
+													onClick={() => cancelEdit(rowIndex)}
+													className="icon-btn update"
+												>
+													<img src="/images/icons/cross-circle.svg" alt="" />
+												</IconButton>
+											</div>
+										) : (
+											<div className="flex gap-3 w-full justify-center">
+												<IconButton
+													onClick={() => toggleEdit(rowIndex, true)}
+													className="icon-btn"
+												>
+													<img src="/images/icons/edit-icon-3.svg" alt="" />
+												</IconButton>
+												<IconButton onClick={() => deleteRow(rowIndex)} className="icon-btn">
+													<img src="/images/icons/delete-icon-3.svg" alt="" />
+												</IconButton>
+											</div>
+										)}
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+
+				{/* SAVE BUTTON */}
+				<div className="flex gap-4 items-center justify-end mt-4">
+					<button className="site-btn border-btn v2 md" onClick={onClose}>
+						Cancel
+					</button>
+					<button
+						onClick={saveAll}
+						disabled={isSaveDisabled}
+						className={`site-btn md 
+                        ${isSaveDisabled ? "disabled" : ""}`}
+					>
+						Save
+					</button>
+				</div>
+			</DialogContent>
+		</Dialog>
+	);
+};

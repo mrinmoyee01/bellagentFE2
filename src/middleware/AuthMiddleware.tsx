@@ -1,68 +1,98 @@
+import React, { useMemo } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
-import type { RootState } from "@/store/store";
-import { type JSX, useMemo } from "react";
+import { useSelector } from "react-redux";
 import { jwtDecode } from "jwt-decode";
+
+import type { RootState } from "@/store/store";
 import { pagePaths } from "@/configs/pagePaths.ts";
-import { logout } from "@/store/slices/authSlice.ts";
-import { getRolePathCorrection } from "@/libs/utils";
+import { useGetMeQuery } from "@/store/api/authApi";
 
 interface AuthMiddlewareProps {
-    requireAuth?: boolean;
-    redirectPath?: string;
-    children?: JSX.Element;
+	requireAuth?: boolean;
+	redirectPath?: string;
+	children?: React.ReactElement;
 }
 
 interface DecodedToken {
-    exp: number;
+	exp?: number;
 }
 
-const AuthMiddleware = ({
-                            requireAuth = false,
-                            redirectPath,
-                            children,
-                        }: AuthMiddlewareProps) => {
-    const dispatch = useDispatch();
-    const location = useLocation();
+const normalizeToken = (value?: string | null) => {
+	if (!value) return "";
+	return value.startsWith("Bearer ") ? value.slice(7) : value;
+};
 
-    const user = useSelector((state: RootState) => state.auth.user);
+const isTokenActive = (value?: string | null) => {
+	const normalizedToken = normalizeToken(value);
+	if (!normalizedToken) return false;
+	const isLikelyJwt = normalizedToken.split(".").length === 3;
+	if (!isLikelyJwt) return true;
+	try {
+		const decoded = jwtDecode<DecodedToken>(normalizedToken);
+		if (typeof decoded.exp !== "number") {
+			return true;
+		}
+		return decoded.exp * 1000 > Date.now();
+	} catch {
+		return true;
+	}
+};
 
-    const token = useSelector((state: RootState) => state.auth.token);
-    const isAuthenticatedFromSlice = useSelector((state: RootState) => state.auth.isAuthenticated);
-    const isTokenValid = useMemo(() => {
-        if (!token) return false;
-        try {
-            const decoded: DecodedToken = jwtDecode(token);
-            return decoded.exp * 1000 > Date.now();
-        } catch {
-            return false;
-        }
-    }, [token]);
+const mergeQueryToTarget = (targetPath: string, search: string) => {
+	const qs = new URLSearchParams(search).toString(); // no leading '?'
+	if (!qs) return targetPath;
+	const sep = targetPath.includes("?") ? "&" : "?";
+	return `${targetPath}${sep}${qs}`;
+};
 
-    const isAuthenticated = isAuthenticatedFromSlice && user && isTokenValid;
+const AuthMiddleware = ({ requireAuth = false, redirectPath, children }: AuthMiddlewareProps) => {
+	const location = useLocation();
+	const user = useSelector((state: RootState) => state.auth.user);
+	const sliceToken = useSelector((state: RootState) => state.auth.token);
+	const effectiveToken =
+		sliceToken || (typeof window !== "undefined" ? localStorage.getItem("bellagent_token") : null);
+	useGetMeQuery(undefined, { skip: !effectiveToken });
 
-    // If not authenticated or invalid token
-    if (!requireAuth && isAuthenticated) {
-        return <Navigate to={redirectPath || pagePaths.auth.login} replace />;
-    }
+	const isTokenValid = useMemo(() => isTokenActive(effectiveToken), [effectiveToken]);
+	const hasReduxAuth = Boolean(user && effectiveToken);
 
-    if (requireAuth && !isAuthenticated) {
-        return <Navigate to={redirectPath || pagePaths.auth.login} replace />;
-    }
+	// If the app wants to allow smoother UX on hard refreshes:
+	// "hasOnlyLocalToken" = we don't have Redux auth yet, but there's a valid token in localStorage.
+	// This permits rendering protected UI until /me finishes; change behavior if you prefer strict blocking.
+	const hasOnlyLocalToken = !hasReduxAuth && isTokenValid && !!localStorage.getItem("bellagent_token");
 
-    // Protected route: redirect if authenticated
-    if (requireAuth && isAuthenticated) {
-        const result = getRolePathCorrection(user.role, location.pathname);
-        if (!result.isInPath) {
-            if (result.expectedPathByRole) {
-                return <Navigate to={result.expectedPathByRole} replace />;
-            } else {
-                dispatch(logout());
-            }
-        }
-    }
+	// ---------- Public/Auth route: logged-in ⇒ redirect (preserve/merge query safely) ----------
+	if (!requireAuth && (hasReduxAuth || hasOnlyLocalToken) && isTokenValid) {
+		const target = redirectPath || pagePaths.dashboard.root;
+		const redirectTo = mergeQueryToTarget(target, location.search);
+		return <Navigate to={redirectTo} replace />;
+	}
 
-    return <>{children || <Outlet />}</>;
+	// ---------- Protected route: no auth in Redux ⇒ block (allow hydration if only local token) ----------
+	if (requireAuth && !hasReduxAuth && !hasOnlyLocalToken) {
+		const fullCurrent = location.pathname + location.search + location.hash;
+		const loginTarget = redirectPath || pagePaths.auth.login;
+		const sep = loginTarget.includes("?") ? "&" : "?";
+		return <Navigate to={`${loginTarget}${sep}next=${encodeURIComponent(fullCurrent)}`} replace />;
+	}
+
+	/**
+	 * BLOCK AUTH PAGES WHEN LOGGED IN:
+	 * - If route is public (requireAuth === false) AND we have a valid token (even if Redux hasn't hydrated user yet),
+	 *   immediately redirect to dashboard (or provided redirectPath). This prevents ever seeing /auth/* when logged in.
+	 */
+	/* const shouldRedirectAuthenticatedUser = !requireAuth && isTokenValid && hasReduxAuth;
+
+	if (shouldRedirectAuthenticatedUser) {
+		const searchParams = new URLSearchParams(location.search);
+		const queryString = searchParams.toString();
+		const targetPath = redirectPath || pagePaths.dashboard.root;
+		const redirectTo = queryString ? `${targetPath}?${queryString}` : targetPath;
+		return <Navigate to={redirectTo} replace />;
+	} */
+
+	// For protected routes (requireAuth === true), leave enforcement to downstream guards/outlets
+	return <>{children || <Outlet />}</>;
 };
 
 export default AuthMiddleware;

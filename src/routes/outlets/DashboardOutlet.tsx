@@ -1,18 +1,17 @@
 import { Outlet } from "react-router-dom";
-import { DashboardLayout } from "@/components/layouts/DashboardLayout";
-import {PageTransition} from "@/components/PageTransition.tsx";
+
+import { PageTransition } from "@/components/PageTransition.tsx";
 
 /**
- * AuthOutlet Layout:
- * - Wraps all authentication pages with a layout.
- * - Ensures the theme and branding consistency.
+ * DashboardMainOutlet:
+ * - Main dashboard outlet that doesn't impose any specific layout
+ * - UnifiedDashboardOutlet handles the unified layout
+ * - Only provides page transitions for top-level routes
  */
-export const DashboardOutlet = () => {
-    return (
-        <DashboardLayout>
-            <PageTransition>
-                <Outlet />
-            </PageTransition>
-        </DashboardLayout>
-    );
+export const DashboardMainOutlet = () => {
+	return (
+		<PageTransition>
+			<Outlet />
+		</PageTransition>
+	);
 };

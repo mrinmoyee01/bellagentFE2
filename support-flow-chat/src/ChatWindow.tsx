@@ -1,0 +1,175 @@
+import { Alert, Box, Button, CircularProgress, Divider, Paper, TextField, Typography } from "@mui/material";
+import { useMemo, useState } from "react";
+
+import { DEFAULT_CHAT_INPUT, type ChatMessage, useAgentChatSession } from "@/features/chat/useAgentChatSession";
+import { envConfig } from "@/configs/env";
+
+export interface ChatWindowProps {
+	agentId: string;
+	agentName?: string;
+	botSlug?: string | null;
+	pageUrl?: string | null;
+}
+
+const Bubble = ({ message }: { message: ChatMessage }) => {
+	const isUser = message.role === "user";
+	return (
+		<Box sx={{ display: "flex", justifyContent: isUser ? "flex-end" : "flex-start" }}>
+			<Box
+				sx={{
+					maxWidth: "85%",
+					px: 1.5,
+					py: 1,
+					bgcolor: isUser ? "primary.main" : "grey.100",
+					color: isUser ? "primary.contrastText" : "text.primary",
+					borderRadius: 2,
+					border: isUser ? "none" : "1px solid",
+					borderColor: "grey.200",
+					boxShadow: isUser ? "none" : "0px 2px 8px rgba(18, 38, 63, 0.08)",
+				}}
+			>
+				<Typography variant="body2">{message.content}</Typography>
+				{message.role === "agent" && message.meta && (
+					<Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
+						Status: {message.meta.status} · Escalation: {message.meta.escalation_level}
+					</Typography>
+				)}
+			</Box>
+		</Box>
+	);
+};
+
+export default function ChatWindow({ agentId, agentName }: ChatWindowProps) {
+	const [inputValue, setInputValue] = useState(DEFAULT_CHAT_INPUT);
+
+	const { messages, isSending, sendMessage, resetSession } = useAgentChatSession({
+		agentId,
+		agentName,
+		initialAssistantText: `You're chatting with ${agentName || "our support bot"}. Ask anything to get started.`,
+	});
+
+	const heading = useMemo(() => agentName || "AI Support Agent", [agentName]);
+	const canSend = inputValue.trim().length > 0;
+
+	if (!agentId) {
+		return (
+			<Alert severity="error" variant="outlined" sx={{ maxWidth: 420 }}>
+				Missing agent configuration. Please verify the embed script includes a valid <code>data-agent-id</code>.
+			</Alert>
+		);
+	}
+
+	const handleSend = async () => {
+		if (!canSend) return;
+		const message = inputValue;
+		setInputValue("");
+		try {
+			await sendMessage(message);
+		} catch {
+			// error already surfaced inside the chat list
+		}
+	};
+
+	const handleReset = () => {
+		resetSession();
+		setInputValue(DEFAULT_CHAT_INPUT);
+	};
+
+	return (
+		<Paper
+			elevation={6}
+			sx={{
+				width: "100%",
+				maxWidth: 420,
+				height: { xs: "90vh", sm: 600 },
+				display: "flex",
+				flexDirection: "column",
+				borderRadius: 4,
+				overflow: "hidden",
+			}}
+		>
+			<Box
+				sx={{
+					px: 3,
+					py: 2.5,
+					bgcolor: "primary.main",
+					color: "primary.contrastText",
+					display: "flex",
+					alignItems: "center",
+					justifyContent: "space-between",
+				}}
+			>
+				<div>
+					<Typography variant="h6" fontWeight={600}>
+						{heading}
+					</Typography>
+					<Typography variant="body2" color="primary.contrastText">
+						Ask anything to experience your support flow.
+					</Typography>
+				</div>
+				<Button variant="outlined" color="inherit" size="small" onClick={handleReset}>
+					Reset
+				</Button>
+			</Box>
+
+			<Divider />
+
+			<Box
+				sx={{
+					flexGrow: 1,
+					overflowY: "auto",
+					px: 3,
+					py: 2,
+					gap: 1.5,
+					display: "flex",
+					flexDirection: "column",
+					bgcolor: "background.default",
+				}}
+			>
+				{messages.map((msg) => (
+					<Bubble key={msg.id} message={msg} />
+				))}
+				{isSending && (
+					<Box sx={{ display: "flex", alignItems: "center", gap: 1, color: "text.secondary", mt: 1 }}>
+						<CircularProgress size={16} thickness={6} />
+						<Typography variant="caption">Assistant is typing…</Typography>
+					</Box>
+				)}
+			</Box>
+
+			<Divider />
+
+			<Box sx={{ p: 2, display: "flex", gap: 1 }}>
+				<TextField
+					fullWidth
+					size="small"
+					value={inputValue}
+					onChange={(e) => setInputValue(e.target.value)}
+					placeholder="Type a message…"
+					onKeyDown={(e) => {
+						if (e.key === "Enter" && !e.shiftKey) {
+							e.preventDefault();
+							void handleSend();
+						}
+					}}
+				/>
+				<Button
+					variant="contained"
+					disableElevation
+					disabled={!canSend || isSending}
+					onClick={() => void handleSend()}
+				>
+					{isSending ? "Sending…" : "Send"}
+				</Button>
+			</Box>
+
+			<Divider />
+
+			<Box sx={{ textAlign: "center", py: 1.5 }}>
+				<Typography variant="caption" color="text.secondary">
+					Powered by {envConfig.APP_NAME}
+				</Typography>
+			</Box>
+		</Paper>
+	);
+}

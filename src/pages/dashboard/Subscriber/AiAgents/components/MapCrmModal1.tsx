@@ -1,0 +1,988 @@
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Dialog, DialogTitle, DialogContent, MenuItem, Select } from "@mui/material";
+import { useForm, type SubmitHandler } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { toast } from "react-toastify";
+
+import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
+import type { LeadData } from "@/store/api/aiApisViaBackend";
+
+// Zod schema for HubSpot field creation
+const hubspotSchema = z.object({
+	name: z.string().nonempty("Key is required"),
+	label: z.string().nonempty("Label is required"),
+	type: z.enum(["string", "number", "boolean"], {
+		errorMap: () => ({ message: "Type is required" }),
+	}),
+	fieldType: z.enum(["text", "number", "boolean"], {
+		errorMap: () => ({ message: "Field type is required" }),
+	}),
+	description: z.string().optional(), // Made optional
+});
+
+// Zod schema for Zoho CRM field creation
+const zohoSchema = z.object({
+	api_name: z.string().nonempty("API name is required"),
+	field_label: z.string().nonempty("Field label is required"),
+	data_type: z.enum(["text", "integer", "email", "phone", "bigint", "double"], {
+		errorMap: () => ({ message: "Data type is required" }),
+	}),
+	length: z
+		.number({ invalid_type_error: "Length must be a number" })
+		.int("Length must be an integer")
+		.min(10, "Min length is 10")
+		.max(250, "Max length is 250"),
+});
+
+// Updated Salesforce schema with optional description
+const salesforceSchema = z.object({
+	name: z.string().nonempty("Key is required"),
+	label: z.string().nonempty("Label is required"),
+	// type: z.enum(["Contact", "Account"], {
+	//     errorMap: () => ({ message: "Object type is required" }),
+	// }),
+	// fieldType: z.enum(["Text", "Number", "Checkbox"], {
+	//     errorMap: () => ({ message: "Field type is required" }),
+	// }),
+	type: z.enum(["text", "number", "boolean"], {
+		errorMap: () => ({ message: "Type is required" }),
+	}),
+	fieldType: z.enum(["string", "number", "boolean"], {
+		errorMap: () => ({ message: "Field type is required" }),
+	}),
+	description: z.string().optional(), // Made optional
+	length: z
+		.number({ invalid_type_error: "Length must be a number" })
+		.int("Length must be an integer")
+		.min(5, "Min length is 5")
+		.max(255, "Max length is 255")
+		.optional(),
+});
+
+// Zod schema for Pipedrive custom field creation (same shape as HubSpot UI)
+const pipedriveSchema = z.object({
+	name: z.string().nonempty("Key is required"),
+	label: z.string().nonempty("Label is required"),
+	type: z.enum(["string", "number", "boolean", "Numerical"], {
+		errorMap: () => ({ message: "Type is required" }),
+	}),
+	fieldType: z.enum(["text", "number", "boolean", "double"], {
+		errorMap: () => ({ message: "Field type is required" }),
+	}),
+	description: z.string().optional(), // optional; not sent to API payload
+});
+
+// Utility function to slugify text
+const slugify = (text: string): string => {
+	return text
+		.toLowerCase()
+		.trim()
+		.replace(/[^\w\s-]/g, "") // Remove special characters
+		.replace(/[\s_-]+/g, "_") // Replace spaces, underscores, and hyphens with single underscore
+		.replace(/^_+|_+$/g, ""); // Remove leading/trailing underscores
+};
+
+type FieldTypeChoice = "text" | "integer" | "decimal";
+
+interface FieldTypeOptionVisual {
+	value: FieldTypeChoice;
+	label: string;
+	description: string;
+}
+
+const FIELD_TYPE_OPTIONS: Record<FieldTypeChoice, FieldTypeOptionVisual> = {
+	text: {
+		value: "text",
+		label: "Text",
+		description: "Names, titles, and other free-form content.",
+	},
+	integer: {
+		value: "integer",
+		label: "Number (Whole)",
+		description: "IDs, counts, or any whole-number data.",
+	},
+	decimal: {
+		value: "decimal",
+		label: "Number (Decimal)",
+		description: "Scores, revenue, or values with decimal points.",
+	},
+};
+
+interface FieldTypeSelectorProps {
+	value: FieldTypeChoice;
+	onChange: (value: FieldTypeChoice) => void;
+	options: FieldTypeChoice[];
+}
+
+const FieldTypeSelector: React.FC<FieldTypeSelectorProps> = ({ value, onChange, options }) => {
+	const columnsClass =
+		options.length >= 3 ? "sm:grid-cols-3" : options.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-1";
+
+	return (
+		<div className={`grid gap-3 ${columnsClass}`}>
+			{options.map((option) => {
+				const optionMeta = FIELD_TYPE_OPTIONS[option];
+				const isActive = value === option;
+				return (
+					<button
+						type="button"
+						key={option}
+						onClick={() => onChange(option)}
+						className={`text-left px-4 py-3 rounded-lg border transition focus-visible:outline-none focus-visible:ring-2 ${
+							isActive
+								? "border-brand-500 focus-visible:ring-brand-200 bg-brand-50 dark:bg-[#1f2937]"
+								: "border-gray-200 dark:border-gray-700 hover:border-brand-300 focus-visible:ring-gray-200"
+						}`}
+						aria-pressed={isActive}
+					>
+						<span className="block font-semibold text-gray-900 dark:text-white">{optionMeta.label}</span>
+						<span className="mt-1 text-sm text-gray-600 dark:text-gray-300">{optionMeta.description}</span>
+					</button>
+				);
+			})}
+		</div>
+	);
+};
+
+const stringFieldTokens = ["string", "text", "textarea", "varchar"];
+const numberFieldTokens = ["number", "numeric", "integer", "int", "bigint", "double", "decimal", "float"];
+const booleanFieldTokens = ["bool", "boolean"];
+
+const normalizeFieldCategory = (value?: string): "string" | "number" | "boolean" | string => {
+	if (!value) return "string";
+	const normalized = value.toLowerCase();
+	if (stringFieldTokens.includes(normalized)) return "string";
+	if (numberFieldTokens.includes(normalized)) return "number";
+	if (booleanFieldTokens.includes(normalized)) return "boolean";
+	return value;
+};
+
+type HubspotFormValues = z.infer<typeof hubspotSchema>;
+type ZohoFormValues = z.infer<typeof zohoSchema>;
+type SalesForceFormValues = z.infer<typeof salesforceSchema>;
+type PipedriveFormValues = z.infer<typeof pipedriveSchema>;
+interface CrmFieldDef {
+	type: "string" | "number" | "boolean" | string;
+	title?: string;
+	[key: string]: any;
+}
+type CrmPropsMap = Record<string, CrmFieldDef>;
+
+interface CompanyField {
+	key: string;
+	label: string;
+	ansType: string;
+	value: string | number | string[];
+}
+
+interface MapCrmModalProps {
+	open: boolean;
+	selectedCRM: string;
+	data: LeadData[];
+	onClose: () => void;
+	onSubmit: (syncDataSet: Record<string, string>) => void;
+	selectionType: string;
+	customerToken?: string;
+}
+
+const MapCrmModal1: React.FC<MapCrmModalProps> = ({
+	open,
+	onClose,
+	onSubmit,
+	data,
+	selectedCRM,
+	selectionType,
+	customerToken,
+}) => {
+	const [mapping, setMapping] = useState<Record<string, string>>({});
+	const [showAddFieldForm, setShowAddFieldForm] = useState(false);
+	const [errorMsg, setErrorMsg] = useState<string>("");
+	const [fieldsInCrm, setFieldsInCrm] = useState<{ key: string; title: string; type: string }[]>([]);
+	const [isLoading, setIsLoading] = useState<boolean>(true);
+	const [saveLoading, setSaveLoading] = useState(false);
+
+	// State for new-option form
+	const [addLoading, setAddLoading] = useState<boolean>(false);
+	const [fieldSelection, setFieldSelection] = useState<FieldTypeChoice>("text");
+	const isHubspot = selectedCRM === "hubspot";
+	const isZoho = selectedCRM === "zoho-crm";
+	const isSalesforce = selectedCRM === "salesforce";
+	const isPipedrive = selectedCRM === "pipedrive";
+	const availableFieldTypes = useMemo<FieldTypeChoice[]>(() => {
+		if (isZoho) return ["text", "integer", "decimal"];
+		if (isPipedrive) return ["text", "decimal"];
+		if (isSalesforce) return ["text", "integer"];
+		return ["text"];
+	}, [isZoho, isPipedrive, isSalesforce]);
+	const canSelectFieldType = availableFieldTypes.length > 1;
+	const isNumberFieldSelected = fieldSelection !== "text";
+	const isIntegerFieldSelected = fieldSelection === "integer";
+	const isDecimalFieldSelected = fieldSelection === "decimal";
+	const isZohoNumberField = isZoho && isNumberFieldSelected;
+	const isSalesforceNumberField = isSalesforce && isNumberFieldSelected;
+
+	// choose the appropriate schema based on CRM
+	const schema = isHubspot
+		? hubspotSchema
+		: isZoho
+			? zohoSchema
+			: isSalesforce
+				? salesforceSchema
+				: isPipedrive
+					? pipedriveSchema
+					: hubspotSchema;
+	const {
+		register,
+		handleSubmit,
+		formState: { errors },
+		reset,
+		setValue,
+		watch,
+	} = useForm<HubspotFormValues & ZohoFormValues & SalesForceFormValues & PipedriveFormValues>({
+		resolver: zodResolver(schema as any),
+		defaultValues: {
+			type: "string" as any,
+			// fieldType: (isHubspot || isSalesforce ? "text" : "string") as any,
+			fieldType: (isHubspot || isPipedrive ? "text" : "string") as any,
+			data_type: "text" as any,
+			length: 50,
+		},
+	});
+
+	// Watch label changes and auto-generate key/api_name
+	const labelValue = watch("label");
+	const fieldLabelValue = watch("field_label");
+	const typeValue = watch("type");
+	const fieldTypeValue = watch("fieldType");
+	const zohoDataTypeValue = watch("data_type");
+
+	useEffect(() => {
+		if (labelValue && (isHubspot || isSalesforce || isPipedrive)) {
+			const slugifiedKey = slugify(labelValue);
+			setValue("name", slugifiedKey);
+		}
+	}, [labelValue, isHubspot, isSalesforce, isPipedrive, setValue]);
+
+	useEffect(() => {
+		if (fieldLabelValue && isZoho) {
+			const slugifiedKey = slugify(fieldLabelValue) + "__c";
+			setValue("api_name", slugifiedKey);
+		}
+	}, [fieldLabelValue, isZoho, setValue]);
+
+	useEffect(() => {
+		if (!availableFieldTypes.includes(fieldSelection)) {
+			setFieldSelection(availableFieldTypes[0]);
+		}
+	}, [availableFieldTypes, fieldSelection]);
+
+	useEffect(() => {
+		if (isSalesforce) {
+			const sfType = isNumberFieldSelected ? "number" : "text";
+			const sfFieldType = isNumberFieldSelected ? "number" : "string";
+			(setValue as any)("type", sfType, { shouldValidate: false, shouldDirty: false });
+			(setValue as any)("fieldType", sfFieldType, { shouldValidate: false, shouldDirty: false });
+			if (isNumberFieldSelected) {
+				(setValue as any)("length", undefined, { shouldValidate: false, shouldDirty: false });
+			}
+		}
+	}, [isSalesforce, isNumberFieldSelected, setValue]);
+
+	useEffect(() => {
+		if (isPipedrive) {
+			(setValue as any)("type", isNumberFieldSelected ? "Numerical" : "string", {
+				shouldValidate: false,
+				shouldDirty: false,
+			});
+			(setValue as any)("fieldType", isNumberFieldSelected ? "double" : "text", {
+				shouldValidate: false,
+				shouldDirty: false,
+			});
+		} else if (isHubspot) {
+			(setValue as any)("type", isNumberFieldSelected ? "number" : "string", {
+				shouldValidate: false,
+				shouldDirty: false,
+			});
+			(setValue as any)("fieldType", isNumberFieldSelected ? "number" : "text", {
+				shouldValidate: false,
+				shouldDirty: false,
+			});
+		}
+
+		if (isZoho) {
+			const zohoType = isIntegerFieldSelected ? "bigint" : isDecimalFieldSelected ? "double" : "text";
+			(setValue as any)("data_type", zohoType, { shouldValidate: false, shouldDirty: false });
+			if (isNumberFieldSelected) {
+				(setValue as any)("length", 15, { shouldValidate: false, shouldDirty: false });
+			}
+		}
+	}, [
+		isPipedrive,
+		isHubspot,
+		isZoho,
+		isNumberFieldSelected,
+		isIntegerFieldSelected,
+		isDecimalFieldSelected,
+		setValue,
+	]);
+
+	const callSetupApi = useCallback(async () => {
+		if (!customerToken) throw new Error("Customer token not available");
+		setIsLoading(true);
+		try {
+			const entity = selectionType === "Business Profile" ? "companies" : "contacts";
+			const url1 = `https://api.integration.app/connections/${selectedCRM}/data-sources/${entity}/setup`;
+			const url2 = `https://api.integration.app/connections/${selectedCRM}/data-sources/${entity}?autoCreate=true`;
+
+			await fetch(url1, {
+				method: "POST",
+				headers: { Authorization: `Bearer ${customerToken}` },
+			});
+
+			const res2 = await fetch(url2, {
+				method: "GET",
+				headers: { Authorization: `Bearer ${customerToken}` },
+			});
+			const crmJson = await res2.json();
+
+			// cast and extract only simple fields
+			const props = crmJson.collectionSpec.fieldsSchema.properties as CrmPropsMap;
+			// after—allow all basic‐typed fields for Salesforce
+			const simpleStringFields = Object.entries(props)
+				.filter(([, def]) => {
+					const normalizedType = normalizeFieldCategory(def.type || "string");
+					const isAllowedType = ["string", "number", "boolean"].includes(normalizedType);
+					if (!isAllowedType) return false;
+					return isSalesforce ? true : Object.keys(def).length === 2;
+				})
+				.map(([key, def]) => ({
+					key,
+					title: def.title || key,
+					type: normalizeFieldCategory(def.type || "string"),
+				}));
+
+			setFieldsInCrm(simpleStringFields);
+		} catch (err) {
+			console.error("Error loading CRM fields", err);
+		} finally {
+			setIsLoading(false);
+		}
+	}, [customerToken, selectedCRM, selectionType]);
+
+	useEffect(() => {
+		if (open) {
+			callSetupApi();
+		}
+	}, [open, callSetupApi]);
+
+	// handle adding a new option
+	const handleAddOption: SubmitHandler<any> = async (formData) => {
+		if (isLoading) return;
+		if (!customerToken) {
+			toast.error("Customer token missing");
+			return;
+		}
+		setAddLoading(true);
+		try {
+			const actionName =
+				selectionType === "Business Profile" ? "create-crm--companies-fields" : "create-crm-fields";
+			let url = `https://api.integration.app/connections/${selectedCRM}/actions/${actionName}/run`;
+
+			let body: any;
+			if (isHubspot) {
+				// HubSpot expects flat object
+				const groupName = selectionType === "Business Profile" ? "companyinformation" : "contactinformation";
+				body = {
+					name: formData.name,
+					label: formData.label,
+					type: formData.type,
+					groupName,
+					fieldType: formData.fieldType,
+					description: formData.description || "",
+				};
+			} else if (isPipedrive) {
+				const groupName = selectionType === "Business Profile" ? "companyinformation" : "contactinformation";
+				const pipedriveType = isNumberFieldSelected ? "Numerical" : "string";
+				const pipedriveFieldType = isNumberFieldSelected ? "double" : "text";
+				body = {
+					name: formData.name,
+					label: formData.label,
+					type: pipedriveType,
+					field_type: pipedriveFieldType,
+					groupName,
+					group_name: groupName,
+					hidden: false,
+					description: formData.description || "",
+				};
+			} else if (isZoho) {
+				// Zoho expects fields array
+				const zohoDataType = isIntegerFieldSelected
+					? "bigint"
+					: isDecimalFieldSelected
+						? "double"
+						: formData.data_type;
+				const zohoLength = isNumberFieldSelected ? 15 : formData.length;
+				body = {
+					fields: [
+						{
+							api_name: formData.api_name,
+							data_type: zohoDataType,
+							length: zohoLength,
+							field_label: formData.field_label,
+							created_source: "ext",
+						},
+					],
+				};
+			} else if (isSalesforce) {
+				const objectType = selectionType === "Business Profile" ? "Account" : "Contact";
+				url = `https://api.integration.app/connections/${selectedCRM}/actions/create-custom-fields-fieldpermissions/run`;
+				const isNumberField = isNumberFieldSelected;
+				body = {
+					name: formData.name,
+					label: formData.label,
+					groupName: "Custom Fields",
+					type: objectType,
+					description: formData.description || "",
+					fieldType: isNumberField ? "Number" : "Text",
+					length: isNumberField ? undefined : String(formData.length || 50),
+					precision: isNumberField ? 18 : undefined,
+					scale: isNumberField ? 0 : undefined,
+				};
+			} else {
+				throw new Error("Unsupported CRM");
+			}
+
+			const res = await fetch(url, {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${customerToken}`,
+				},
+				body: JSON.stringify(body),
+			});
+
+			if (!res.ok) {
+				const errorText = await res.text();
+				throw new Error(errorText || "Failed to add option");
+			}
+			toast.success("Option added successfully");
+			reset();
+			setFieldSelection(availableFieldTypes[0]);
+			setShowAddFieldForm(false);
+			// reload latest options
+			await callSetupApi();
+		} catch (err: any) {
+			console.error(err);
+			toast.error("Error adding option");
+		} finally {
+			setAddLoading(false);
+		}
+	};
+
+	// map your CRM‐fields into select options
+	const options = fieldsInCrm.map((f) => ({
+		label: f.title,
+		value: f.key,
+		fieldType: f.type,
+	}));
+
+	// incoming example fields to map
+	const fields: CompanyField[] = data?.map((item) => ({
+		key: item.key,
+		label: item.label,
+		ansType: normalizeFieldCategory(item.field_type),
+		value: item.value,
+	}));
+
+	const handleSelect = (fieldKey: string, value: string) => {
+		setErrorMsg("");
+		setMapping((prev) => ({ ...prev, [fieldKey]: value }));
+	};
+
+	const handleSubmitClick = async () => {
+		if (!Object.values(mapping).some((v) => v)) {
+			return setErrorMsg("Minimum 1 field mapping is required");
+		}
+		try {
+			setSaveLoading(true); // start loader
+			const filtered = Object.fromEntries(Object.entries(mapping).filter(([, v]) => v));
+			await onSubmit(filtered); // wait if onSubmit is async
+		} finally {
+			setSaveLoading(false); // stop loader
+		}
+	};
+
+	return (
+		<Dialog
+			open={open}
+			onClose={onClose}
+			PaperProps={{
+				sx: {
+					width: "100%",
+					maxWidth: "1000px",
+					borderRadius: "10px",
+				},
+			}}
+		>
+			<DialogTitle>Sync to Your Database</DialogTitle>
+			<DialogContent>
+				<span>
+					Decide where each lead detail should go. Match the qualifier’s data such as name, score, email,
+					phone, and summary to your database fields.
+				</span>
+				{isLoading ? (
+					<div className="min-h-[400px] flex items-center justify-center">
+						<SectionLazyLoader />
+					</div>
+				) : (
+					<>
+						{(isHubspot || isZoho || isSalesforce || isPipedrive) && (
+							<>
+								{/* <div className="flex justify-end mb-4">
+									<button
+										type="button"
+										className="site-btn sm"
+										onClick={() => setShowAddFieldForm((prev) => !prev)}
+									>
+										{showAddFieldForm ? "Back" : "Add field option(s)"}
+									</button>
+								</div> */}
+
+								{showAddFieldForm && (
+									<div className="mb-6 p-4 border border-gray-300 dark:border-[#BABABA] rounded-md">
+										<h3 className="text-lg font-semibold mb-4">Add Option</h3>
+										<form onSubmit={handleSubmit(handleAddOption)} className="space-y-4">
+											{(isHubspot || isPipedrive) && (
+												<>
+													<input
+														type="hidden"
+														readOnly
+														aria-hidden="true"
+														{...register("type")}
+														value={typeValue || ""}
+													/>
+													<input
+														type="hidden"
+														readOnly
+														aria-hidden="true"
+														{...register("fieldType")}
+														value={fieldTypeValue || ""}
+													/>
+												</>
+											)}
+											{isSalesforce && (
+												<>
+													<input
+														type="hidden"
+														readOnly
+														aria-hidden="true"
+														{...register("type")}
+														value={typeValue || ""}
+													/>
+													<input
+														type="hidden"
+														readOnly
+														aria-hidden="true"
+														{...register("fieldType")}
+														value={fieldTypeValue || ""}
+													/>
+												</>
+											)}
+											{isZoho && (
+												<input
+													type="hidden"
+													readOnly
+													aria-hidden="true"
+													{...register("data_type")}
+													value={zohoDataTypeValue || ""}
+												/>
+											)}
+											{canSelectFieldType && (
+												<div>
+													<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
+														Field type
+													</label>
+													<FieldTypeSelector
+														value={fieldSelection}
+														onChange={(next) => setFieldSelection(next)}
+														options={availableFieldTypes}
+													/>
+													{isZoho && (
+														<p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+															Zoho data type:&nbsp;
+															<span className="font-semibold uppercase text-gray-700 dark:text-white">
+																{zohoDataTypeValue}
+															</span>
+														</p>
+													)}
+													{isPipedrive && (
+														<p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+															Pipedrive will create a{" "}
+															<span className="font-semibold">
+																{isNumberFieldSelected ? "numerical" : "text"}
+															</span>{" "}
+															field inside{" "}
+															{selectionType === "Business Profile"
+																? "company"
+																: "contact"}{" "}
+															records.
+														</p>
+													)}
+													{isSalesforce && (
+														<p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+															Salesforce numeric fields use precision 18 and scale 0 for
+															compatibility with mappings.
+														</p>
+													)}
+												</div>
+											)}
+											{(isHubspot || isPipedrive) && (
+												<>
+													{/* HubSpot fields */}
+													<div>
+														<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
+															Label <span className="text-red-500">*</span>
+														</label>
+														<input
+															{...register("label")}
+															className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+															placeholder="e.g. Custom Field"
+														/>
+														{errors.label && (
+															<p className="text-red-500 text-sm">
+																{errors.label.message}
+															</p>
+														)}
+													</div>
+													<div>
+														<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
+															Key <span className="text-red-500">*</span>
+														</label>
+														<input
+															{...register("name")}
+															className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+															placeholder="e.g. custom_field_key"
+														/>
+														{errors.name && (
+															<p className="text-red-500 text-sm">
+																{errors.name.message}
+															</p>
+														)}
+													</div>
+													<div>
+														<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
+															Description{" "}
+															<span className="text-xs text-gray-500">(optional)</span>
+														</label>
+														<textarea
+															{...register("description")}
+															className="w-full h-18 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+															rows={2}
+															placeholder="Optional description"
+														/>
+														{errors.description && (
+															<p className="text-red-500 text-sm">
+																{errors.description.message}
+															</p>
+														)}
+													</div>
+												</>
+											)}
+
+											{isZoho && (
+												<>
+													{/* Zoho fields */}
+													<div>
+														<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
+															Field Label <span className="text-red-500">*</span>
+														</label>
+														<input
+															{...register("field_label")}
+															className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+															placeholder="Custom Text Field"
+														/>
+														{errors.field_label && (
+															<p className="text-red-500 text-sm">
+																{errors.field_label.message}
+															</p>
+														)}
+													</div>
+													<div>
+														<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
+															API Name <span className="text-red-500">*</span>
+														</label>
+														<input
+															{...register("api_name")}
+															className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+															placeholder="Custom_Text_Field__c"
+														/>
+														{errors.api_name && (
+															<p className="text-red-500 text-sm">
+																{errors.api_name.message}
+															</p>
+														)}
+													</div>
+													<div>
+														<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
+															Length (text fields){" "}
+															{!isSalesforceNumberField && (
+																<span className="text-red-500">*</span>
+															)}
+														</label>
+														<input
+															type="number"
+															{...register("length", { valueAsNumber: true })}
+															readOnly={isZohoNumberField}
+															className={`w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+																isZohoNumberField
+																	? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed"
+																	: ""
+															}`}
+															placeholder="Between 10 and 250"
+														/>
+														{errors.length && (
+															<p className="text-red-500 text-sm">
+																{errors.length.message}
+															</p>
+														)}
+														{isZohoNumberField && (
+															<p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+																Zoho numeric fields are fixed to 15 digits for
+																integration safety.
+															</p>
+														)}
+													</div>
+												</>
+											)}
+
+											{isSalesforce && (
+												<>
+													{/* Salesforce fields */}
+													<div>
+														<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
+															Label <span className="text-red-500">*</span>
+														</label>
+														<input
+															{...register("label")}
+															className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+															placeholder="e.g. Custom Field"
+														/>
+														{errors.label && (
+															<p className="text-red-500 text-sm">
+																{errors.label.message}
+															</p>
+														)}
+													</div>
+													<div>
+														<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
+															Key <span className="text-red-500">*</span>
+														</label>
+														<input
+															{...register("name")}
+															className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+															placeholder="e.g. custom_field_key"
+														/>
+														{errors.name && (
+															<p className="text-red-500 text-sm">
+																{errors.name.message}
+															</p>
+														)}
+													</div>
+													<div>
+														<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
+															Length <span className="text-red-500">*</span>
+														</label>
+														<input
+															type="number"
+															{...register("length", { valueAsNumber: true })}
+															disabled={isSalesforceNumberField}
+															className={`w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+																isSalesforceNumberField
+																	? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed"
+																	: ""
+															}`}
+															placeholder="e.g. 100"
+														/>
+														{errors.length && (
+															<p className="text-red-500 text-sm">
+																{errors.length.message}
+															</p>
+														)}
+														{isSalesforceNumberField && (
+															<p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+																Numeric Salesforce fields use precision 18 and scale 0.
+															</p>
+														)}
+													</div>
+													<div>
+														<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
+															Description{" "}
+															<span className="text-xs text-gray-500">(optional)</span>
+														</label>
+														<textarea
+															{...register("description")}
+															className="w-full h-18 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+															rows={2}
+															placeholder="Optional description"
+														/>
+														{errors.description && (
+															<p className="text-red-500 text-sm">
+																{errors.description.message}
+															</p>
+														)}
+													</div>
+												</>
+											)}
+
+											<div className="flex justify-center">
+												<button
+													type="submit"
+													disabled={addLoading}
+													className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none w-full max-w-73"
+												>
+													{addLoading ? "Adding..." : "Add Option"}
+												</button>
+											</div>
+										</form>
+									</div>
+								)}
+							</>
+						)}
+
+						{!showAddFieldForm && (
+							<div className="block mb-6 mt-1 sm:mt-6">
+								<div className="hidden sm:flex flex-col sm:flex-row gap-1.5 sm:gap-4 items-start pb-3">
+									<div className="inline-flex flex-wrap w-full sm:w-1/3]">
+										<span className="text-[16px] md:text-[18px] lg:text-[20px] leading-[22px] md:leading-[24px] lg:leading-[26px] text-gray-900 dark:text-white font-semibold">
+											Incoming data
+										</span>
+									</div>
+									<div className="inline-flex flex-wrap w-full sm:w-1/3]">
+										<span className="text-[16px] md:text-[18px] lg:text-[20px] leading-[22px] md:leading-[24px] lg:leading-[26px] text-gray-900 dark:text-white font-semibold">
+											Sample data
+										</span>
+									</div>
+									<div className="inline-flex flex-wrap w-full sm:w-1/3]">
+										<span className="text-[16px] md:text-[18px] lg:text-[20px] leading-[22px] md:leading-[24px] lg:leading-[26px] text-gray-900 dark:text-white font-semibold">
+											Select where to store
+										</span>
+									</div>
+								</div>
+								{fields.length > 0 ? (
+									fields.map(({ key, label, value, ansType }) => {
+										const selectedValues = Object.values(mapping).filter((v) => v);
+										// const typeOptions = options.filter((opt) => opt.fieldType === ansType);
+										const typeOptions = options.filter((opt) => opt.fieldType === ansType);
+										const fieldOptions = typeOptions.filter(
+											(opt) => opt.value === mapping[key] || !selectedValues.includes(opt.value)
+										);
+										return (
+											<div
+												key={key}
+												className="flex flex-col sm:flex-row gap-1.5 sm:gap-4 items-start py-2"
+											>
+												<div className="inline-flex flex-wrap w-full sm:w-1/3">
+													<span className="inline-flex flex-col text-gray-700 dark:text-white text-sm font-medium pt-3">
+														{label}
+													</span>
+												</div>
+												<div className="inline-flex w-full sm:w-1/3">
+													{value && (
+														<span className="text-gray-500 dark:text-gray-300 text-sm leading-2xl font-normal break-all">
+															{` (Eg: ${value})`}
+														</span>
+													)}
+												</div>
+												<div className="inline-flex w-full sm:w-1/3">
+													<Select
+														onChange={(e) => handleSelect(key, e.target.value)}
+														value={mapping[key] || "default"}
+														className="c-select"
+														MenuProps={{
+															PaperProps: {
+																style: {
+																	maxHeight: 200,
+																},
+															},
+														}}
+													>
+														<MenuItem value="default" className="c-select-option">
+															Select Field
+														</MenuItem>
+														{fieldOptions.map((opt) => (
+															<MenuItem
+																key={opt.value}
+																value={opt.value}
+																className="c-select-option"
+															>
+																{opt.label}
+																<span
+																	className="text-[var(--brand-600)] text-[15px] font-normal add-new hover:underline"
+																	onClick={(e) => {
+																		e.stopPropagation();
+																		setShowAddFieldForm((prev) => !prev);
+																	}}
+																>
+																	Add New
+																</span>
+																<svg
+																	xmlns="http://www.w3.org/2000/svg"
+																	fill="none"
+																	viewBox="0 0 24 24"
+																	strokeWidth={2.5}
+																	stroke="currentColor"
+																	className="tick"
+																>
+																	<path
+																		strokeLinecap="round"
+																		strokeLinejoin="round"
+																		d="M5 13l4 4L19 7"
+																	/>
+																</svg>
+															</MenuItem>
+														))}
+													</Select>
+												</div>
+											</div>
+										);
+									})
+								) : (
+									<p className="text-center text-gray-600 dark:text-gray-300 py-4">
+										No example fields available to map.
+									</p>
+								)}
+							</div>
+						)}
+					</>
+				)}
+
+				{!showAddFieldForm && (
+					<>
+						{errorMsg && <div className="text-red-500 text-sm text-center mb-2">{errorMsg}</div>}
+						<div className="flex flex-wrap justify-end gap-4 mt-4">
+							<button
+								type="button"
+								className="site-btn border-btn gray v2"
+								onClick={onClose}
+								disabled={isLoading || fields.length === 0 || saveLoading}
+							>
+								Finish Later
+							</button>
+							<button
+								type="button"
+								className="site-btn"
+								onClick={handleSubmitClick}
+								disabled={isLoading || fields.length === 0 || saveLoading}
+							>
+								{saveLoading ? "Saving..." : "Save"}
+							</button>
+						</div>
+					</>
+				)}
+			</DialogContent>
+		</Dialog>
+	);
+};
+
+export default MapCrmModal1;

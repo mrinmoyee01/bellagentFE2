@@ -1,6 +1,7 @@
 import { Outlet } from "react-router-dom";
+
 import { AuthLayout } from "@/components/layouts/AuthLayout";
-import {PageTransition} from "@/components/PageTransition.tsx";
+import { PageTransition } from "@/components/PageTransition.tsx";
 
 /**
  * AuthOutlet Layout:
@@ -8,11 +9,11 @@ import {PageTransition} from "@/components/PageTransition.tsx";
  * - Ensures the theme and branding consistency.
  */
 export const AuthOutlet = () => {
-    return (
-        <AuthLayout>
-            <PageTransition>
-                <Outlet />
-            </PageTransition>
-        </AuthLayout>
-    );
+	return (
+		<AuthLayout>
+			<PageTransition>
+				<Outlet />
+			</PageTransition>
+		</AuthLayout>
+	);
 };
