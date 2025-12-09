@@ -12,9 +12,32 @@ export default function ColumnMappingModal({
 	// No data → friendly fallback
 	if (!tableData || !Array.isArray(tableData) || tableData.length === 0) {
 		return (
-			<Dialog open={open} onClose={onClose}>
-				<DialogTitle>No Data Found</DialogTitle>
-				<DialogContent>Please load data first.</DialogContent>
+			<Dialog
+				open={open}
+				onClose={onClose}
+				PaperProps={{
+					sx: {
+						width: "100%",
+						maxWidth: "500px",
+						borderRadius: "10px",
+					},
+				}}
+			>
+				{/* <DialogTitle>No Data Found</DialogTitle> */}
+				<DialogContent>
+					<div className="flex flex-col items-center text-center py-6">
+						<span className="inline-flex justify-center items-center bg-[#fff2e6] dark:bg-[#dc6803]/25 w-25 h-25 rounded-full mb-5">
+							<img src="/images/icons/warning-icon.svg" alt="" className="w-13 h-auto" />
+						</span>
+						<h2 className="text-[22px] leading-[28px] font-semibold">No data found</h2>
+						<span className="mt-1.5">Please load data first.</span>
+						<div className="flex gap-4 items-center justify-center mt-6">
+							<button type="button" className="site-btn min-w-[120px] sm:min-w-[200px]" onClick={onClose}>
+								Cancel
+							</button>
+						</div>
+					</div>
+				</DialogContent>
 			</Dialog>
 		);
 	}
@@ -30,34 +53,29 @@ export default function ColumnMappingModal({
 			PaperProps={{
 				sx: {
 					width: "100%",
-					maxWidth: "950px",
+					maxWidth: "1000px",
 					borderRadius: "10px",
 				},
 			}}
 		>
-			<DialogTitle className="!text-left">Data Preview</DialogTitle>
+			<DialogTitle className="!text-left">Manual Entry</DialogTitle>
 
 			<DialogContent>
-				<div className="p-2 overflow-x-auto border rounded-lg bg-white">
-					<table className="min-w-full border-collapse text-sm">
+				<div className="overflow-auto site-table-c">
+					<table className="site-table">
 						<thead>
-							<tr className="bg-gray-100">
+							<tr>
 								{tableData[0].map((col: any, idx: number) => (
-									<th
-										key={idx}
-										className="border-b border-gray-300 py-2 px-3 text-left font-semibold"
-									>
-										{col.label}
-									</th>
+									<th key={idx}>{col.label}</th>
 								))}
 							</tr>
 						</thead>
 
 						<tbody>
 							{tableData.slice(0, 10).map((row, rowIndex) => (
-								<tr key={rowIndex} className="border-b border-gray-200">
+								<tr key={rowIndex}>
 									{row.map((cell: any, colIndex: number) => (
-										<td key={colIndex} className="py-2 px-3">
+										<td key={colIndex} className="text-center">
 											{cell?.value ?? ""}
 										</td>
 									))}
@@ -68,8 +86,11 @@ export default function ColumnMappingModal({
 				</div>
 
 				{/* Footer Button */}
-				<div className="flex justify-end mt-6">
-					<button className="site-btn" onClick={onClose}>
+				<div className="flex gap-4 items-center justify-end mt-4">
+					{/* <button className="site-btn border-btn gray v2 md" onClick={onClose}>
+						Cancel
+					</button> */}
+					<button className="site-btn md" onClick={onClose}>
 						Next
 					</button>
 				</div>

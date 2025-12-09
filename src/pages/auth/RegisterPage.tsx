@@ -273,7 +273,7 @@ const RegisterWizard: React.FC = () => {
 										Setup Your Account
 									</h2>
 									<p className="mt-2.5 text-md leading-[24px] text-gray-600 dark:text-white font-normal">
-										Signup and verify your email to get started on Bellagent
+										Verify your email to get started on Bellagent
 									</p>
 								</div>
 

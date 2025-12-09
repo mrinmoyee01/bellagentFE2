@@ -15,7 +15,7 @@ import InvoiceHistoryModal from "./Subscriber/components/InvoiceHistoryModal";
 import AddOnModal from "./Subscriber/components/AddOnModal";
 import ManageAddonsModal from "@/components/billing/ManageAddonsModal";
 import { toast } from "react-toastify";
-import { getBillingSuccessUrl, getBillingCancelUrl } from "@/configs/env";
+import { getBillingSuccessUrl, getDashboardBillingCancelUrl } from "@/configs/env";
 
 interface AddonSelection {
 	selected: boolean;
@@ -125,12 +125,8 @@ const SubscriptionPage: React.FC = () => {
 
 			const response = await purchaseAddons({
 				lines,
-				successUrl: `${getBillingSuccessUrl()}?successTitle=${encodeURIComponent(
-					"Addon purchase successful"
-				)}&successDescription=${encodeURIComponent(
-					"Your addon has been successfully purchased. You can now start using it."
-				)}`,
-				cancelUrl: getBillingCancelUrl(),
+				successUrl: getBillingSuccessUrl(),
+				cancelUrl: getDashboardBillingCancelUrl(),
 			}).unwrap();
 
 			if (response.stripeCheckoutSessionUrl) {

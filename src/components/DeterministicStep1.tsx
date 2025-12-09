@@ -295,13 +295,13 @@ export default function DeterministicStep1({
 																			value={option}
 																			control={<Radio color="primary" />}
 																			label={option}
-																			className="!items-start"
+																			className="!items-start !mt-1.5 [&_.MuiRadio-root]:!relative [&_.MuiRadio-root]:!-mt-2.5"
 																		/>
 																	))}
 																</RadioGroup>
 															</FormControl>
 															{subIndustryMeta.msg2 && (
-																<p className="text-sm text-gray-700">
+																<p className="text-sm text-gray-700 dark:text-gray-300">
 																	{subIndustryMeta.msg2}
 																</p>
 															)}
