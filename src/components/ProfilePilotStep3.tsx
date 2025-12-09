@@ -613,8 +613,10 @@ export default function ProfilepilotStep3({
 				<div className="message-box ai w-full">
 					<div className="flex items-center justify-between mb-3">
 						<div>
-							<p className="text-base font-semibold text-gray-900">Qualification factors</p>
-							<p className="text-sm text-gray-600">
+							<p className="text-base font-semibold text-gray-900 dark:text-white">
+								Qualification factors
+							</p>
+							<p className="text-sm text-gray-600 dark:text-gray-200">
 								Set the influence for each factor. These stay read-only after you save.
 							</p>
 						</div>
@@ -623,7 +625,7 @@ export default function ProfilepilotStep3({
 					<div className="overflow-x-auto">
 						<table className="w-full text-sm">
 							<thead>
-								<tr className="text-left text-gray-500">
+								<tr className="text-left text-gray-500 dark:text-gray-300">
 									<th className="py-2 pr-3 font-medium">Factor</th>
 									{/* <th className="py-2 pr-3 font-medium">Description</th> */}
 									<th className="py-2 font-medium">Influence</th>
@@ -638,7 +640,7 @@ export default function ProfilepilotStep3({
 												defaultValue={(field as any).name}
 												{...registerFactors(`factors.${index}.name` as const)}
 											/>
-											<p className="text-gray-900 font-semibold">{(field as any).name}</p>
+											<p className="font-semibold">{(field as any).name}</p>
 											{/* </td>
 										<td className="py-3 pr-3 w-[50%]"> */}
 											<input
@@ -646,7 +648,7 @@ export default function ProfilepilotStep3({
 												defaultValue={(field as any).description}
 												{...registerFactors(`factors.${index}.description` as const)}
 											/>
-											<p className="text-gray-700 leading-relaxed">
+											<p className="text-gray-700 dark:text-gray-200 leading-relaxed">
 												{(field as any).description}
 											</p>
 										</td>
@@ -697,33 +699,39 @@ export default function ProfilepilotStep3({
 				<div className="message-box ai w-full">
 					<div className="flex items-center justify-between mb-4">
 						<div>
-							<p className="text-base font-semibold text-gray-900">Lead comparison</p>
-							<p className="text-sm text-gray-600">
+							<p className="text-base font-semibold text-gray-900 dark:text-white">Lead comparison</p>
+							<p className="text-sm text-gray-600 dark:text-gray-200">
 								Examples of a strong qualified lead vs. a poor-fit lead.
 							</p>
 						</div>
 					</div>
 					<div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-						<div className="rounded-[8px] border border-[var(--success-600)] bg-gray-50 p-4 shadow-sm">
-							<span className="block text-sm font-bold text-[var(--success-700)] mb-2">
+						<div className="rounded-[8px] border border-[var(--success-600)] bg-gray-50 dark:bg-gray-800 p-4 shadow-sm">
+							<span className="block text-sm font-bold text-[var(--success-700)] dark:text-[var(--success-500)] mb-2">
 								Strong qualified lead
 							</span>
 							<div className="space-y-3">
 								{entry.strong.map((field, idx) => (
 									<div key={`${(entry as any).uid}-s-${idx}`} className="flex flex-col gap-1">
-										<p className="text-sm font-semibold text-gray-900">{field.factor_name}</p>
-										<p className="text-sm text-gray-700">{field.example}</p>
+										<p className="text-sm font-semibold text-gray-900 dark:text-white">
+											{field.factor_name}
+										</p>
+										<p className="text-sm text-gray-700 dark:text-gray-300">{field.example}</p>
 									</div>
 								))}
 							</div>
 						</div>
-						<div className="rounded-[8px] border border-[var(--error-600)] bg-gray-50 p-4 shadow-sm">
-							<span className="block text-sm font-bold text-[var(--error-700)] mb-2">Poor-fit lead</span>
+						<div className="rounded-[8px] border border-[var(--error-600)] bg-gray-50 dark:bg-gray-800 p-4 shadow-sm">
+							<span className="block text-sm font-bold text-[var(--error-700)] dark:text-[var(--error-500)] mb-2">
+								Poor-fit lead
+							</span>
 							<div className="space-y-3">
 								{entry.poor.map((field, idx) => (
 									<div key={`${(entry as any).uid}-p-${idx}`} className="flex flex-col gap-1">
-										<p className="text-sm font-semibold text-gray-900">{field.factor_name}</p>
-										<p className="text-sm text-gray-700">{field.example}</p>
+										<p className="text-sm font-semibold text-gray-900 dark:text-white">
+											{field.factor_name}
+										</p>
+										<p className="text-sm text-gray-700 dark:text-gray-300">{field.example}</p>
 									</div>
 								))}
 							</div>
@@ -746,8 +754,10 @@ export default function ProfilepilotStep3({
 					<div className="message-box ai w-full">
 						<div className="flex items-center justify-between mb-4">
 							<div>
-								<p className="text-base font-semibold text-gray-900">Lead comparison — Edit examples</p>
-								<p className="text-sm text-gray-600">
+								<p className="text-base font-semibold text-gray-900 dark:text-white">
+									Lead comparison — Edit examples
+								</p>
+								<p className="text-sm text-gray-600 dark:text-gray-200">
 									Modify the examples for each factor and Save or Cancel.
 								</p>
 							</div>
@@ -755,15 +765,19 @@ export default function ProfilepilotStep3({
 
 						<div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
 							{/* Strong column */}
-							<div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-								<p className="text-sm font-semibold text-green-700 mb-2">Strong qualified lead</p>
+							<div className="rounded-[8px] border border-[var(--success-600)] bg-gray-50 dark:bg-gray-800 p-4 shadow-sm">
+								<span className="block text-sm font-bold text-[var(--success-700)] dark:text-[var(--success-500)] mb-2">
+									Strong qualified lead
+								</span>
 								<div className="space-y-3">
 									{strongFields.map((field, idx) => (
 										<div
 											key={`${(entry as any).uid}-s-edit-${field.id}`}
 											className="flex flex-col gap-1"
 										>
-											<p className="text-sm font-semibold text-gray-900">{field.factor_name}</p>
+											<p className="text-sm font-semibold text-gray-900 dark:text-white">
+												{field.factor_name}
+											</p>
 											<input
 												type="hidden"
 												defaultValue={field.factor_name}
@@ -771,7 +785,7 @@ export default function ProfilepilotStep3({
 											/>
 											<textarea
 												rows={3}
-												className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800"
+												className="field"
 												{...registerExamples(`strong.${idx}.example` as const)}
 												defaultValue={field.example}
 											/>
@@ -786,15 +800,19 @@ export default function ProfilepilotStep3({
 							</div>
 
 							{/* Poor column */}
-							<div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-								<p className="text-sm font-semibold text-red-700 mb-2">Poor-fit lead</p>
+							<div className="rounded-[8px] border border-[var(--error-600)] bg-gray-50 dark:bg-gray-800 p-4 shadow-sm">
+								<span className="block text-sm font-bold text-[var(--error-700)] dark:text-[var(--error-500)] mb-2">
+									Poor-fit lead
+								</span>
 								<div className="space-y-3">
 									{poorFields.map((field, idx) => (
 										<div
 											key={`${(entry as any).uid}-p-edit-${field.id}`}
 											className="flex flex-col gap-1"
 										>
-											<p className="text-sm font-semibold text-gray-900">{field.factor_name}</p>
+											<p className="text-sm font-semibold text-gray-900 dark:text-white">
+												{field.factor_name}
+											</p>
 											<input
 												type="hidden"
 												defaultValue={field.factor_name}
@@ -802,7 +820,7 @@ export default function ProfilepilotStep3({
 											/>
 											<textarea
 												rows={3}
-												className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800"
+												className="field"
 												{...registerExamples(`poor.${idx}.example` as const)}
 												defaultValue={field.example}
 											/>
@@ -880,7 +898,7 @@ export default function ProfilepilotStep3({
 						</button>
 					</div>
 					{!canProceed && (
-						<p className="text-xs text-gray-500 mt-2">
+						<p className="text-xs text-gray-500 dark:text-gray-300 mt-2">
 							Next step unlocks once the assistant marks this conversation complete.
 						</p>
 					)}
@@ -900,7 +918,7 @@ export default function ProfilepilotStep3({
 			PaperProps={{
 				sx: {
 					width: "100%",
-					maxWidth: "1100px",
+					maxWidth: "1000px",
 					borderRadius: "14px",
 				},
 			}}

@@ -301,7 +301,7 @@ export default function DeterministicStep1({
 																</RadioGroup>
 															</FormControl>
 															{subIndustryMeta.msg2 && (
-																<p className="text-sm text-gray-700">
+																<p className="text-sm text-gray-700 dark:text-gray-300">
 																	{subIndustryMeta.msg2}
 																</p>
 															)}
