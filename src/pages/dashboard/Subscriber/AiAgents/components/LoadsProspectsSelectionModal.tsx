@@ -9,10 +9,10 @@ interface LoadsProspectsSelectionModalProps {
 	onSelect: (key: ProspectOption) => void;
 }
 
-const OPTIONS: { key: ProspectOption; label: string; icon: string }[] = [
-	{ key: "UPLOAD", label: "Upload a file", icon: "📤" },
-	{ key: "PASTE", label: "Paste a link", icon: "🔗" },
-	{ key: "MANUAL", label: "Manual Entry", icon: "📄" },
+const OPTIONS: { key: ProspectOption; label: string; icon: React.ReactNode }[] = [
+	{ key: "UPLOAD", label: "Upload a file", icon: <img src="/images/icons/upload-icon.svg" alt="" /> },
+	{ key: "PASTE", label: "Paste a link", icon: <img src="/images/icons/link-icon-dark.svg" alt="" /> },
+	{ key: "MANUAL", label: "Manual Entry", icon: <img src="/images/icons/file-icon.svg" alt="" /> },
 ];
 
 const LoadsProspectsSelectionModal = ({ open, onClose, onSelect }: LoadsProspectsSelectionModalProps) => {
@@ -47,7 +47,7 @@ const LoadsProspectsSelectionModal = ({ open, onClose, onSelect }: LoadsProspect
 						</div>
 					</div>
 					<div className="flex gap-4 items-center justify-end">
-						<button className="site-btn border-btn gray v2 md" onClick={onClose}>
+						<button className="site-btn border-btn gray v2 md danger" onClick={onClose}>
 							Cancel
 						</button>
 
@@ -80,8 +80,8 @@ const SelectMenu = ({ selected, setSelected, options }: SelectMenuProps) => {
 				className="field flex flex-wrap align-center !pr-8.5 relative cursor-pointer"
 				onClick={() => setOpen(!open)}
 			>
-				<span className="leading-[26px] flex align-center gap-3">
-					<span>{selected ? options.find((o) => o.key === selected)?.icon : ""}</span>
+				<span className="leading-[26px] flex items-center w-full gap-2 [&_img]:h-5 [&_img]:w-auto dark:[&_img]:filter dark:[&_img]:brightness-0 dark:[&_img]:invert">
+					{selected ? options.find((o) => o.key === selected)?.icon : ""}
 					{selected ? options.find((o) => o.key === selected)?.label : "Select a database"}
 				</span>
 				<svg
@@ -99,13 +99,13 @@ const SelectMenu = ({ selected, setSelected, options }: SelectMenuProps) => {
 					{options.map((opt) => (
 						<div
 							key={opt.key}
-							className="px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer flex items-center gap-3 first:rounded-[6px_6px_0_0] last:rounded-[0_0_6px_6px]"
+							className="px-4 py-2.5 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer flex items-center gap-2 first:rounded-[6px_6px_0_0] last:rounded-[0_0_6px_6px] text-sm leading-[20px] dark:[&_img]:filter dark:[&_img]:brightness-0 dark:[&_img]:invert"
 							onClick={() => {
 								setSelected(opt.key);
 								setOpen(false);
 							}}
 						>
-							<span>{opt.icon}</span>
+							{opt.icon}
 							{opt.label}
 						</div>
 					))}
