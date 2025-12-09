@@ -28,4 +28,4 @@ dist-ssr
 .claude*
 test.*
 AGENT*.md
-.cursorrules
+.agent
