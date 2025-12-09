@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { performLogout } from "@/store/authHelpers";
 
@@ -8,13 +8,20 @@ export default function PublicSuccess() {
 	const dispatch = useDispatch();
 	const navigate = useNavigate();
 
+	const [searchParams] = useSearchParams();
+
 	useEffect(() => {
 		const doLogout = async () => {
 			try {
+				const successTitle = searchParams.get("successTitle");
+				const successDescription = searchParams.get("successDescription");
+
 				// clear tokens, redux user, cookies etc.
-				await performLogout(dispatch, navigate, { fromPaymentSuccess: true });
-				// redirect to home/login after forced logout
-				// navigate("/", { replace: true, state: { fromPaymentSuccess: true } });
+				await performLogout(dispatch, navigate, {
+					fromPaymentSuccess: true,
+					successTitle,
+					successDescription,
+				});
 			} catch (err) {
 				console.log(err);
 				// If logout fails, still redirect for safety
@@ -23,7 +30,7 @@ export default function PublicSuccess() {
 		};
 
 		doLogout();
-	}, [dispatch, navigate]);
+	}, [dispatch, navigate, searchParams]);
 
 	// Optional: simple minimal UI (won't flash long due to redirect)
 	return (
