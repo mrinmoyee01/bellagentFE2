@@ -68,7 +68,7 @@ const LoadsProspectsSelectionModal = ({ open, onClose, onSelect }: LoadsProspect
 interface SelectMenuProps {
 	selected: ProspectOption | "";
 	setSelected: (key: ProspectOption) => void;
-	options: { key: ProspectOption; label: string; icon: string }[];
+	options: { key: ProspectOption; label: string; icon: React.ReactNode }[];
 }
 
 const SelectMenu = ({ selected, setSelected, options }: SelectMenuProps) => {
