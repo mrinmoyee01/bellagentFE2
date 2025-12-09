@@ -1,6 +1,5 @@
 // src/components/ProfilepilotStep3.tsx
-import CloseIcon from "@mui/icons-material/Close";
-import { CircularProgress, Dialog, DialogContent, DialogTitle, IconButton, MenuItem, TextField } from "@mui/material";
+import { Avatar, CircularProgress, Dialog, DialogContent, DialogTitle, MenuItem, TextField } from "@mui/material";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -581,8 +580,13 @@ export default function ProfilepilotStep3({
 
 	// Render helpers
 	const renderMessage = (entry: Extract<TimelineEntry, { type: "message" }>) => (
-		<div className="chat-list justify-start pl-12" key={entry.id}>
-			<div className="message-area w-full">
+		<div className="chat-list justify-start pl-14 111" key={entry.id}>
+			<Avatar
+				src="/images/bellagent-logo-icon2.svg"
+				sx={{ width: 40, height: 40 }}
+				className="chat-avatar left-0"
+			/>
+			<div className="message-area">
 				<div className="message-top">
 					<span className="nm">Bellagent</span>
 				</div>
@@ -594,13 +598,15 @@ export default function ProfilepilotStep3({
 	);
 
 	const renderFactorsTable = () => (
-		<div className="chat-list justify-start pl-12" key="factors-table">
-			<div className="message-area w-full">
+		<div className="chat-list justify-start pl-14 2222" key="factors-table">
+			<div className="message-area">
 				<div className="message-box ai w-full">
 					<div className="flex items-center justify-between mb-3">
 						<div>
-							<p className="text-base font-semibold text-gray-900">Qualification factors</p>
-							<p className="text-sm text-gray-600">
+							<p className="text-base font-semibold text-gray-900 dark:text-white">
+								Qualification factors
+							</p>
+							<p className="text-sm text-gray-600 dark:text-gray-200">
 								Set the influence for each factor. These stay read-only after you save.
 							</p>
 						</div>
@@ -609,38 +615,39 @@ export default function ProfilepilotStep3({
 					<div className="overflow-x-auto">
 						<table className="w-full text-sm">
 							<thead>
-								<tr className="text-left text-gray-500">
+								<tr className="text-left text-gray-500 dark:text-gray-300">
 									<th className="py-2 pr-3 font-medium">Factor</th>
-									<th className="py-2 pr-3 font-medium">Description</th>
+									{/* <th className="py-2 pr-3 font-medium">Description</th> */}
 									<th className="py-2 font-medium">Influence</th>
 								</tr>
 							</thead>
 							<tbody>
 								{factorFields.map((field, index) => (
 									<tr key={field.id} className="align-top">
-										<td className="py-3 pr-3 w-[24%]">
+										<td className="py-3 pr-3 w-3/4">
 											<input
 												type="hidden"
 												defaultValue={(field as any).name}
 												{...registerFactors(`factors.${index}.name` as const)}
 											/>
-											<p className="text-gray-900 font-semibold">{(field as any).name}</p>
-										</td>
-										<td className="py-3 pr-3 w-[50%]">
+											<p className="font-semibold">{(field as any).name}</p>
+											{/* </td>
+										<td className="py-3 pr-3 w-[50%]"> */}
 											<input
 												type="hidden"
 												defaultValue={(field as any).description}
 												{...registerFactors(`factors.${index}.description` as const)}
 											/>
-											<p className="text-gray-700 leading-relaxed">
+											<p className="text-gray-700 dark:text-gray-200 leading-relaxed">
 												{(field as any).description}
 											</p>
 										</td>
-										<td className="py-3 w-[26%]">
+										<td className="py-3 w-1/4">
 											<TextField
 												select
 												size="small"
 												fullWidth
+												className="field"
 												disabled={factorsLocked || isInitialLoading || isSavingFactors}
 												{...registerFactors(`factors.${index}.influence` as const)}
 												defaultValue={(field as any).influence}
@@ -658,15 +665,15 @@ export default function ProfilepilotStep3({
 							</tbody>
 						</table>
 					</div>
-					<div className="flex justify-end gap-2 mt-4">
+					<div className="flex gap-2 mt-4">
 						{!factorsLocked && (
 							<button
 								type="button"
-								className="site-btn border-btn gray"
+								className="site-btn border-btn gray v2 w-full"
 								onClick={() => void handleSubmitFactors(handleSaveFactors)()}
 								disabled={isInitialLoading || isSavingFactors}
 							>
-								{isSavingFactors ? "Saving..." : "Save factors"}
+								{isSavingFactors ? "Saving..." : "Save & Continue"}
 							</button>
 						)}
 					</div>
@@ -677,36 +684,44 @@ export default function ProfilepilotStep3({
 
 	// Static (non-editable) comparison render
 	const renderStaticComparison = (entry: Extract<TimelineEntry, { type: "comparison" }>) => (
-		<div className="chat-list justify-start pl-12" key={(entry as any).uid}>
+		<div className="chat-list justify-start pl-14 333333" key={(entry as any).uid}>
 			<div className="message-area w-full">
 				<div className="message-box ai w-full">
 					<div className="flex items-center justify-between mb-4">
 						<div>
-							<p className="text-base font-semibold text-gray-900">Lead comparison</p>
-							<p className="text-sm text-gray-600">
+							<p className="text-base font-semibold text-gray-900 dark:text-white">Lead comparison</p>
+							<p className="text-sm text-gray-600 dark:text-gray-200">
 								Examples of a strong qualified lead vs. a poor-fit lead.
 							</p>
 						</div>
 					</div>
 					<div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-						<div className="rounded-xl border border-gray-200 bg-gray-50 p-4 shadow-sm">
-							<p className="text-sm font-semibold text-green-700 mb-2">Strong qualified lead</p>
+						<div className="rounded-[8px] border border-[var(--success-600)] bg-gray-50 dark:bg-gray-800 p-4 shadow-sm">
+							<span className="block text-sm font-bold text-[var(--success-700)] dark:text-[var(--success-500)] mb-2">
+								Strong qualified lead
+							</span>
 							<div className="space-y-3">
 								{entry.strong.map((field, idx) => (
 									<div key={`${(entry as any).uid}-s-${idx}`} className="flex flex-col gap-1">
-										<p className="text-sm font-semibold text-gray-900">{field.factor_name}</p>
-										<p className="text-sm text-gray-700">{field.example}</p>
+										<p className="text-sm font-semibold text-gray-900 dark:text-white">
+											{field.factor_name}
+										</p>
+										<p className="text-sm text-gray-700 dark:text-gray-300">{field.example}</p>
 									</div>
 								))}
 							</div>
 						</div>
-						<div className="rounded-xl border border-gray-200 bg-gray-50 p-4 shadow-sm">
-							<p className="text-sm font-semibold text-red-700 mb-2">Poor-fit lead</p>
+						<div className="rounded-[8px] border border-[var(--error-600)] bg-gray-50 dark:bg-gray-800 p-4 shadow-sm">
+							<span className="block text-sm font-bold text-[var(--error-700)] dark:text-[var(--error-500)] mb-2">
+								Poor-fit lead
+							</span>
 							<div className="space-y-3">
 								{entry.poor.map((field, idx) => (
 									<div key={`${(entry as any).uid}-p-${idx}`} className="flex flex-col gap-1">
-										<p className="text-sm font-semibold text-gray-900">{field.factor_name}</p>
-										<p className="text-sm text-gray-700">{field.example}</p>
+										<p className="text-sm font-semibold text-gray-900 dark:text-white">
+											{field.factor_name}
+										</p>
+										<p className="text-sm text-gray-700 dark:text-gray-300">{field.example}</p>
 									</div>
 								))}
 							</div>
@@ -724,13 +739,15 @@ export default function ProfilepilotStep3({
 
 		// When editable: show textareas wired to examples form (strongFields/poorFields)
 		return (
-			<div className="chat-list justify-start pl-12" key={`${(entry as any).uid}-editable`}>
+			<div className="chat-list justify-start pl-14 4444" key={`${(entry as any).uid}-editable`}>
 				<div className="message-area w-full">
 					<div className="message-box ai w-full">
 						<div className="flex items-center justify-between mb-4">
 							<div>
-								<p className="text-base font-semibold text-gray-900">Lead comparison — Edit examples</p>
-								<p className="text-sm text-gray-600">
+								<p className="text-base font-semibold text-gray-900 dark:text-white">
+									Lead comparison — Edit examples
+								</p>
+								<p className="text-sm text-gray-600 dark:text-gray-200">
 									Modify the examples for each factor and Save or Cancel.
 								</p>
 							</div>
@@ -738,15 +755,19 @@ export default function ProfilepilotStep3({
 
 						<div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
 							{/* Strong column */}
-							<div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-								<p className="text-sm font-semibold text-green-700 mb-2">Strong qualified lead</p>
+							<div className="rounded-[8px] border border-[var(--success-600)] bg-gray-50 dark:bg-gray-800 p-4 shadow-sm">
+								<span className="block text-sm font-bold text-[var(--success-700)] dark:text-[var(--success-500)] mb-2">
+									Strong qualified lead
+								</span>
 								<div className="space-y-3">
 									{strongFields.map((field, idx) => (
 										<div
 											key={`${(entry as any).uid}-s-edit-${field.id}`}
 											className="flex flex-col gap-1"
 										>
-											<p className="text-sm font-semibold text-gray-900">{field.factor_name}</p>
+											<p className="text-sm font-semibold text-gray-900 dark:text-white">
+												{field.factor_name}
+											</p>
 											<input
 												type="hidden"
 												defaultValue={field.factor_name}
@@ -754,7 +775,7 @@ export default function ProfilepilotStep3({
 											/>
 											<textarea
 												rows={3}
-												className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800"
+												className="field"
 												{...registerExamples(`strong.${idx}.example` as const)}
 												defaultValue={field.example}
 											/>
@@ -769,15 +790,19 @@ export default function ProfilepilotStep3({
 							</div>
 
 							{/* Poor column */}
-							<div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-								<p className="text-sm font-semibold text-red-700 mb-2">Poor-fit lead</p>
+							<div className="rounded-[8px] border border-[var(--error-600)] bg-gray-50 dark:bg-gray-800 p-4 shadow-sm">
+								<span className="block text-sm font-bold text-[var(--error-700)] dark:text-[var(--error-500)] mb-2">
+									Poor-fit lead
+								</span>
 								<div className="space-y-3">
 									{poorFields.map((field, idx) => (
 										<div
 											key={`${(entry as any).uid}-p-edit-${field.id}`}
 											className="flex flex-col gap-1"
 										>
-											<p className="text-sm font-semibold text-gray-900">{field.factor_name}</p>
+											<p className="text-sm font-semibold text-gray-900 dark:text-white">
+												{field.factor_name}
+											</p>
 											<input
 												type="hidden"
 												defaultValue={field.factor_name}
@@ -785,7 +810,7 @@ export default function ProfilepilotStep3({
 											/>
 											<textarea
 												rows={3}
-												className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800"
+												className="field"
 												{...registerExamples(`poor.${idx}.example` as const)}
 												defaultValue={field.example}
 											/>
@@ -828,16 +853,14 @@ export default function ProfilepilotStep3({
 	};
 
 	const renderChoices = (entry: Extract<TimelineEntry, { type: "choices" }>) => (
-		<div className="chat-list justify-start pl-12" key={entry.id}>
+		<div className="chat-list justify-start pl-14 5555" key={entry.id}>
 			<div className="message-area w-full">
 				<div className="message-box ai w-full">
-					{entry.prompt && (
-						<div className="mb-3 text-sm text-gray-800 whitespace-pre-wrap">{entry.prompt}</div>
-					)}
-					<div className="grid gap-3 sm:grid-cols-3">
+					{entry.prompt && <>{entry.prompt}</>}
+					<div className="grid gap-3 sm:grid-cols-3 mt-4">
 						<button
 							type="button"
-							className="site-btn border-btn gray"
+							className="site-btn border-btn gray v2"
 							disabled={isProcessingChoice || finalized}
 							onClick={() => {
 								// open editor for examples for the last comparison
@@ -848,7 +871,7 @@ export default function ProfilepilotStep3({
 						</button>
 						<button
 							type="button"
-							className="site-btn border-btn gray"
+							className="site-btn border-btn gray v2"
 							disabled={isProcessingChoice || finalized}
 							onClick={() => void handleSeeAnotherComparison()}
 						>
@@ -857,7 +880,7 @@ export default function ProfilepilotStep3({
 
 						<button
 							type="button"
-							className="site-btn border-btn gray"
+							className="site-btn border-btn gray v2"
 							disabled={isProcessingChoice || finalized}
 							onClick={() => void submitFinal()}
 						>
@@ -865,7 +888,7 @@ export default function ProfilepilotStep3({
 						</button>
 					</div>
 					{!canProceed && (
-						<p className="text-xs text-gray-500 mt-2">
+						<p className="text-xs text-gray-500 dark:text-gray-300 mt-2">
 							Next step unlocks once the assistant marks this conversation complete.
 						</p>
 					)}
@@ -885,29 +908,17 @@ export default function ProfilepilotStep3({
 			PaperProps={{
 				sx: {
 					width: "100%",
-					maxWidth: "1100px",
+					maxWidth: "1000px",
 					borderRadius: "14px",
 				},
 			}}
 		>
-			<DialogTitle className="!text-left flex items-center justify-between">
-				<div className="flex items-center gap-3">
-					<span className="text-lg font-semibold text-gray-900">Qualification Framework</span>
-					<span className="step-text text-gray-500 text-xs font-medium">
-						Step {CURRENT_STEP_INDEX + 1}/{STEP_LABELS.length}
-					</span>
-				</div>
-				<IconButton onClick={onClose} size="small" aria-label="Close modal">
-					<CloseIcon fontSize="small" />
-				</IconButton>
-			</DialogTitle>
+			<DialogTitle className="!text-left">Instruct Agent</DialogTitle>
 
 			<DialogContent>
-				<p className="text-sm text-gray-600">
-					Follow the steps below to configure your agent&apos;s qualification logic.
-				</p>
+				<span>Follow the steps below to configure your agent&apos;s qualification logic.</span>
 
-				<div className="agentCreate-steps mt-4 !mb-0">
+				<div className="agentCreate-steps mt-4 !mb-0 !justify-start">
 					{STEP_LABELS.map((step, index) => (
 						<div key={step} className="step-btnset">
 							<span className={`step-btn ${index === CURRENT_STEP_INDEX ? "active" : ""}`}>
@@ -924,26 +935,23 @@ export default function ProfilepilotStep3({
 				</div>
 
 				<div className="n-border-box mt-4">
-					<div className="ai-chat-container">
-						<div className="flex flex-col w-full gap-4 pb-4" ref={chatContainerRef}>
-							{isInitialLoading && (
-								<div className="flex justify-center py-8">
-									<CircularProgress size={32} />
-								</div>
-							)}
-
-							{!isInitialLoading &&
-								timeline.map((entry) => {
-									if (entry.type === "message") return renderMessage(entry as any);
-									if (entry.type === "factors") return renderFactorsTable();
-									if (entry.type === "comparison") {
-										// if this comparison is the one currently being edited -> show editable block
-										return renderEditableComparison(entry as any);
-									}
-									if (entry.type === "choices") return renderChoices(entry as any);
-									return null;
-								})}
+					{isInitialLoading && (
+						<div className="flex justify-center py-8">
+							<CircularProgress size={32} />
 						</div>
+					)}
+					<div className="ai-chat-container" ref={chatContainerRef}>
+						{!isInitialLoading &&
+							timeline.map((entry) => {
+								if (entry.type === "message") return renderMessage(entry as any);
+								if (entry.type === "factors") return renderFactorsTable();
+								if (entry.type === "comparison") {
+									// if this comparison is the one currently being edited -> show editable block
+									return renderEditableComparison(entry as any);
+								}
+								if (entry.type === "choices") return renderChoices(entry as any);
+								return null;
+							})}
 					</div>
 				</div>
 

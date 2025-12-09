@@ -30,10 +30,10 @@ import type { iAiAgent } from "@/types/aiAgentTypes";
 import type { RootState } from "@/store/store";
 import ManageAddonsModal from "@/components/billing/ManageAddonsModal";
 import {
-	getBillingSuccessUrl,
 	getBillingCancelUrl,
 	getDashboardBillingSuccessUrl,
 	getDashboardBillingCancelUrl,
+	getBillingSuccessUrl,
 } from "@/configs/env";
 import { PERMISSION_SLUGS, usePermissions } from "@/hooks/usePermissions";
 
@@ -408,11 +408,7 @@ const OnBoardingPlans = () => {
 
 			const response = await purchaseAddons({
 				lines,
-				successUrl: `${getBillingSuccessUrl()}?successTitle=${encodeURIComponent(
-					"Addon purchase successful"
-				)}&successDescription=${encodeURIComponent(
-					"Your addon has been successfully purchased. You can now start using it."
-				)}`,
+				successUrl: getBillingSuccessUrl(),
 				cancelUrl: getBillingCancelUrl(),
 			}).unwrap();
 
@@ -824,7 +820,7 @@ const OnBoardingPlans = () => {
 					// Skip add-ons during upgrade/downgrade - they should be managed separately
 					addonLines: [], // Empty array since we're not adding any add-ons
 					templateIntents,
-					successUrl: getBillingSuccessUrl(),
+					successUrl: getDashboardBillingSuccessUrl(),
 					cancelUrl: getBillingCancelUrl(),
 				}).unwrap();
 
