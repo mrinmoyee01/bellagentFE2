@@ -52,7 +52,7 @@ const SubscriberDashboardPage = () => {
 				</div>
 			)}
 
-			<div className="flex flex-col items-start bg-brand-100 dark:bg-[var(--brand-800)]/40 rounded-xl p-5 sm:6 md:p-8 gap-5 mt-6 text-gray-900 dark:text-gray-200 text-md leading-[24px]">
+			<div className="flex flex-col items-start bg-brand-100 dark:bg-[#2c2544] rounded-xl p-5 sm:6 md:p-8 gap-5 mt-6 text-gray-900 dark:text-gray-200 text-md leading-[24px]">
 				<h2 className="font-bold text-[24px] leading-[30px]">Welcome to Bellagent</h2>
 				<p>
 					You’re all set. Explore our ready-to-use frameworks to see how Bellagent can automate your workflows
@@ -124,7 +124,7 @@ const SubscriberDashboardPage = () => {
 											{(metricsByTemplate[tpl.id] || defaultMetrics).map((metric) => (
 												<div
 													key={metric}
-													className="flex items-center justify-between border-b border-b-[#B8B8B8] py-2.5"
+													className="flex items-center justify-between border-b border-b-[#B8B8B8] dark:border-gray-500 py-2.5"
 												>
 													<span className="text-sm leading-[18px] text-gray-600 dark:text-gray-300 font-medium whitespace-nowrap overflow-hidden text-ellipsis pr-2">
 														{metric}

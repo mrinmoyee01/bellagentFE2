@@ -79,14 +79,14 @@ export const PasteLinkModal: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 				<form onSubmit={onFormSubmit} noValidate>
 					{/* LINK INPUT */}
 					<div className="mb-4">
-						<label className="block text-sm text-gray-700 mb-1">Paste URL here</label>
+						<label className="field-label">Paste URL here</label>
 						<input {...register("link")} type="text" placeholder="Paste URL here" className="field" />
 						{errors.link && <p className="text-red-500 text-sm mt-1">{errors.link.message}</p>}
 					</div>
 
 					{/* PROMPT INPUT */}
 					<div className="mb-4">
-						<label className="block text-sm text-gray-700 mb-1">Instructon</label>
+						<label className="field-label">Instructon</label>
 						<textarea
 							{...register("prompt")}
 							placeholder="Enter a description..."
@@ -95,7 +95,7 @@ export const PasteLinkModal: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 					</div>
 
 					<div className="flex gap-4 items-center justify-end">
-						<button className="site-btn border-btn v2 md" onClick={onClose}>
+						<button className="site-btn border-btn gray v2 md danger" onClick={onClose}>
 							Cancel
 						</button>
 
