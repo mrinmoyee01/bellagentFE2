@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
 	Box,
 	Dialog,
@@ -87,6 +87,12 @@ export default function ApiTesterModal({
 		{}
 	);
 	const [respBody, setRespBody] = useState<any>(null);
+
+	const messagesEndRef = useRef<HTMLDivElement>(null);
+
+	useEffect(() => {
+		messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+	}, [messages, isChatSending]);
 
 	useEffect(() => {
 		if (!open) return;
@@ -285,6 +291,7 @@ export default function ApiTesterModal({
 										</div>
 									</div>
 								))}
+								<div ref={messagesEndRef} />
 							</div>
 						</div>
 

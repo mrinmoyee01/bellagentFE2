@@ -1,5 +1,5 @@
 import { Alert, Box, Button, CircularProgress, Divider, Paper, TextField, Typography } from "@mui/material";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { DEFAULT_CHAT_INPUT, type ChatMessage, useAgentChatSession } from "@/features/chat/useAgentChatSession";
 import { envConfig } from "@/configs/env";
@@ -42,6 +42,12 @@ export default function ChatWindow({ agentId, agentName }: ChatWindowProps) {
 		agentName,
 		initialAssistantText: `You're chatting with ${agentName || "our support bot"}. Ask anything to get started.`,
 	});
+
+	const messagesEndRef = useRef<HTMLDivElement>(null);
+
+	useEffect(() => {
+		messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+	}, [messages, isSending]);
 
 	const heading = useMemo(() => agentName || "AI Support Agent", [agentName]);
 	const canSend = inputValue.trim().length > 0;
@@ -130,6 +136,7 @@ export default function ChatWindow({ agentId, agentName }: ChatWindowProps) {
 						<Typography variant="caption">Assistant is typing…</Typography>
 					</Box>
 				)}
+				<div ref={messagesEndRef} />
 			</Box>
 
 			<Divider />
