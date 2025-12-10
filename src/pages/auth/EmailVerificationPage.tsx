@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { pagePaths } from "@/configs/pagePaths";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import { useResendConfirmationMutation } from "@/store/api/authApi";
+import { envConfig } from "@/configs/env";
 
 const EmailVerificationPage: React.FC = () => {
 	const navigate = useNavigate();
@@ -63,7 +64,12 @@ const EmailVerificationPage: React.FC = () => {
 									Click here
 								</span>{" "}
 								to resend or{" "}
-								<span className="text-brand-700 font-bold cursor-pointer hover:underline">
+								<span
+									className="text-brand-700 font-bold cursor-pointer hover:underline"
+									onClick={() => {
+										window.location.href = `${envConfig.PUBLIC_URL}/contact-us`;
+									}}
+								>
 									click here
 								</span>{" "}
 								to contact our support team.
