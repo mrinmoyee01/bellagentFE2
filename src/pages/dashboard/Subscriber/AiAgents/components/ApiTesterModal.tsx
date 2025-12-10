@@ -130,7 +130,7 @@ export default function ApiTesterModal({
 	}, [bodyText]);
 
 	const scriptSnippet = useMemo(() => {
-		const baseUrl = envConfig.PUBLIC_URL.replace(/\/$/, "");
+		const baseUrl = envConfig.CURRENT_URL.replace(/\/$/, "");
 		return `<script src="${baseUrl}/support-flow-chat.js" data-bot-slug="${agentId}" data-agent-id="${agentId}" data-agent-name="${agentName}" data-widget-path="/support-flow-chat/index.html"></script>`;
 	}, [agentId]);
 
