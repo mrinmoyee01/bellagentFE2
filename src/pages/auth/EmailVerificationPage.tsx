@@ -67,7 +67,7 @@ const EmailVerificationPage: React.FC = () => {
 								<span
 									className="text-brand-700 font-bold cursor-pointer hover:underline"
 									onClick={() => {
-										window.location.href = `${envConfig.CURRENT_URL}/contact-us`;
+										window.location.href = `${envConfig.PUBLIC_URL}/contact-us`;
 									}}
 								>
 									click here
