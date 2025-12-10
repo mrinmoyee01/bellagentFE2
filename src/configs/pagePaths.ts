@@ -8,6 +8,9 @@ export const pagePaths = {
 		resenndEmail: "/auth/resend-email",
 		forgotPassword: "/auth/forgot-password",
 	},
+	profile: {
+		index: "/dashboard/profile",
+	},
 	dashboard: {
 		root: "/dashboard",
 		// Backward compatibility - all redirect to unified dashboard

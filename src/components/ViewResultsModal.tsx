@@ -58,75 +58,64 @@ export default function ViewResultsModal({
 				if (["backdropClick", "escapeKeyDown"].includes(r)) return;
 				onClose();
 			}}
-			fullWidth
-			maxWidth="lg"
 			PaperProps={{
 				sx: {
+					width: "100%",
+					maxWidth: "1040px",
 					borderRadius: "12px",
-					padding: "0px",
 				},
 			}}
 		>
-			{/* HEADER */}
-			<div className="flex justify-between items-center px-6 pt-5 pb-2">
-				<h2 className="text-[22px] font-semibold">View Result</h2>
-
-				<button onClick={handleDownloadCSV} className="site-btn flex items-center gap-2 !py-2">
+			<DialogTitle className="flex flex-wrap items-center gap-4 justify-between">
+				View Result
+				<button onClick={handleDownloadCSV} className="site-btn">
 					<DownloadIcon fontSize="small" />
 					Download CSV File
 				</button>
-			</div>
-
-			<DialogContent sx={{ paddingTop: 0 }}>
+			</DialogTitle>
+			<DialogContent>
 				{/* TABLE */}
-				<div className="w-full border rounded-xl bg-white overflow-hidden">
-					<div className="overflow-auto max-h-[480px]">
-						<table className="min-w-full border-collapse text-sm">
-							<thead>
-								<tr className="bg-gray-100 text-gray-700">
-									{tableData[0].map((col: any, idx: number) => (
-										<th
-											key={idx}
-											className="border-b border-gray-300 py-3 px-4 text-left font-semibold"
-										>
-											{col.label}
-										</th>
+				<div className="overflow-auto site-table-c">
+					<table className="site-table">
+						<thead>
+							<tr>
+								{tableData[0].map((col: any, idx: number) => (
+									<th key={idx}>{col.label}</th>
+								))}
+							</tr>
+						</thead>
+
+						<tbody>
+							{tableData.map((row, rowIndex) => (
+								<tr key={rowIndex}>
+									{row.map((cell: any, colIndex: number) => (
+										<td key={colIndex}>
+											{/* Avatar column — detect field like 'name' */}
+											{cell?.key === "name" ? (
+												<div className="flex items-center gap-2">
+													<Avatar
+														sx={{
+															width: 32,
+															height: 32,
+															bgcolor: "#FBE4A2",
+															color: "#222",
+															fontSize: "14px",
+															fontWeight: "bold",
+														}}
+													>
+														{getInitials(cell.value)}
+													</Avatar>
+													<span>{cell.value}</span>
+												</div>
+											) : (
+												(cell?.value ?? "")
+											)}
+										</td>
 									))}
 								</tr>
-							</thead>
-
-							<tbody>
-								{tableData.map((row, rowIndex) => (
-									<tr key={rowIndex} className="border-b border-gray-200 hover:bg-gray-50 transition">
-										{row.map((cell: any, colIndex: number) => (
-											<td key={colIndex} className="py-3 px-4">
-												{/* Avatar column — detect field like 'name' */}
-												{cell?.key === "name" ? (
-													<div className="flex items-center gap-2">
-														<Avatar
-															sx={{
-																width: 32,
-																height: 32,
-																bgcolor: "#FBE4A2",
-																color: "#222",
-																fontSize: "14px",
-																fontWeight: "bold",
-															}}
-														>
-															{getInitials(cell.value)}
-														</Avatar>
-														<span>{cell.value}</span>
-													</div>
-												) : (
-													(cell?.value ?? "")
-												)}
-											</td>
-										))}
-									</tr>
-								))}
-							</tbody>
-						</table>
-					</div>
+							))}
+						</tbody>
+					</table>
 				</div>
 
 				{/* FOOTER ACTIONS */}
