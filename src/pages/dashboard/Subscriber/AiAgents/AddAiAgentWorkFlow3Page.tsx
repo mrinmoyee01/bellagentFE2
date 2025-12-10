@@ -39,6 +39,10 @@ import type { IcpData } from "@/store/api/aiApisViaBackend";
 import ViewResultsModal from "@/components/ViewResultsModal";
 import { pagePaths } from "@/configs/pagePaths";
 import GetDataProcessingLoaderModal from "./components/GetDataProcessingLoaderModal";
+import { useGenerateCustomerTokenMutation } from "@/store/api/integrationAppApi";
+import { Connection, IntegrationAppClient, type Integration } from "@integration-app/sdk";
+import { AutomateCrmDialog } from "./components/AutomateCrmDialog";
+import MapCrmModal3 from "./components/MapCrmModal3";
 
 const ALL_MODAL_TYPES = {
 	LOAD_PROSPECTS_SELECTION: "LOAD_PROSPECTS_SELECTION",
@@ -49,6 +53,9 @@ const ALL_MODAL_TYPES = {
 	UPLOAD_GOOGLE_SHEET: "UPLOAD_GOOGLE_SHEET",
 
 	VIEW_RESULTS: "VIEW_RESULTS",
+
+	SYNC_CRM: "SYNC_CRM",
+	MAP_WITH_CRM: "MAP_WITH_CRM",
 
 	PROGRESS_LOADER: "PROGRESS_LOADER",
 } as const;
@@ -109,6 +116,24 @@ const AddAiAgentWorkFlow3Page = () => {
 		strong_qualified_lead?: { factor_name: string; example: string }[];
 		poor_fit_lead?: { factor_name: string; example: string }[];
 	}>({});
+
+	// for crm
+
+	const [customerToken, setCustomerToken] = useState("");
+	const [selectedCRM, setSelectedCRM] = useState("");
+	const [crmData, setCrmData] = useState<Connection | undefined>();
+	const [, setMapping] = useState<any>([]);
+	const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([]);
+
+	const [generateToken] = useGenerateCustomerTokenMutation();
+
+	const fetchToken = async () => {
+		const { token } = await generateToken({ customerId: id! }).unwrap();
+		setCustomerToken(token);
+		return token;
+	};
+
+	const integrationApp = new IntegrationAppClient({ fetchToken });
 
 	useEffect(() => {
 		modalStatusRef.current = completedModals;
@@ -323,6 +348,54 @@ const AddAiAgentWorkFlow3Page = () => {
 			})
 		);
 	};
+
+	async function saveSyncCrmNode(mapping: Record<string, string>) {
+		const nodePayload = {
+			templateId,
+			agentId: id!,
+			nodeOrder: 4,
+			isActive: true,
+			nodeCatalogKey: "template_3_sync_to_crm",
+			config: {
+				isRunTimeProcess: true,
+				crm: selectedCRM,
+				crmData,
+				mapping,
+				CustomerToken: customerToken,
+				profiles: reviewListData,
+				flowRunId,
+				nodeData: {
+					completedModal: ["SYNC_CRM", "MAP_WITH_CRM"],
+					mapping,
+					completedNodeId: 4,
+				},
+			},
+		};
+
+		const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_sync_to_crm");
+
+		if (existing) {
+			await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+		} else {
+			await createAgentNode(nodePayload).unwrap();
+		}
+
+		await getAllNodes().unwrap();
+	}
+
+	const loadChannels = useCallback(async () => {
+		try {
+			const { items } = await integrationApp.integrations.find({ limit: 10 });
+			setAllIntegrationChannels(items);
+		} catch (err) {
+			console.error("Couldn’t load integrations", err);
+		} finally {
+		}
+	}, [integrationApp]);
+
+	useEffect(() => {
+		loadChannels();
+	}, []);
 
 	return (
 		<ReactFlowProvider>
@@ -1034,6 +1107,82 @@ const AddAiAgentWorkFlow3Page = () => {
 					onNext={() => {
 						setModal({});
 						// open node 4 or sync srm modal
+						setModal({ type: ALL_MODAL_TYPES.SYNC_CRM });
+					}}
+				/>
+			)}
+
+			<AutomateCrmDialog
+				options={[
+					...allIntegrationChannels
+						.filter((ac) => !!["hubspot", "salesforce", "zoho-crm", "pipedrive"].includes(ac.key))
+						.map((ch) => ({
+							id: ch.id,
+							value: ch.key,
+							label: ch.name,
+							img: typeof ch.logoUri === "string" ? ch.logoUri : "",
+						})),
+				]}
+				open={modal.type === ALL_MODAL_TYPES.SYNC_CRM}
+				onClose={() => setModal({})}
+				onSubmit={async (crmId) => {
+					await integrationApp.integration(crmId).open({
+						onClose: async () => {
+							const conns = await integrationApp.connections.find({ integrationId: crmId });
+							const active = conns.items.find((c) => !c.disconnected);
+
+							if (active) {
+								setCrmData(active);
+								setSelectedCRM(active.integration?.key || "");
+								setModal({ type: ALL_MODAL_TYPES.MAP_WITH_CRM });
+							}
+						},
+					});
+				}}
+			/>
+
+			{modal.type === ALL_MODAL_TYPES.MAP_WITH_CRM && (
+				<MapCrmModal3
+					open={true}
+					// data={reviewListData}
+					data={{
+						status: "success",
+						examples: {
+							companyName: "Example Corp",
+							website: "https://example.com",
+						},
+						enriched_companies: [
+							{
+								status: "ok",
+								lead_data: {
+									qualification_status: true,
+									company_data: [
+										{
+											key: "companyName",
+											label: "Company Name",
+											ansType: "string",
+											value: "Example Corp",
+										},
+										{
+											key: "website",
+											label: "Website",
+											ansType: "string",
+											value: "https://example.com",
+										},
+									],
+								},
+							},
+						],
+					}}
+					selectedCRM={selectedCRM}
+					selectionType="Business Profile"
+					customerToken={customerToken}
+					onClose={() => setModal({})}
+					onSubmit={async (mapping) => {
+						setMapping(mapping);
+						await saveSyncCrmNode(mapping);
+						setModal({});
+						navigate(pagePaths.aiAgent.deploy("add", 3, id!));
 					}}
 				/>
 			)}
