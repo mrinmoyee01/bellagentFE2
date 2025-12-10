@@ -48,13 +48,17 @@ export interface SupportAgentConvoPayload {
 	message: string;
 	user_id: string;
 	user_name?: string;
+	inboundMessageId?: string;
 }
 
 export interface SupportAgentConvoResponse {
-	status: string;
-	response: string;
-	escalation_level: string;
-	transfer_to_human: boolean;
+	inboundMessageId: string;
+	aiResponse: {
+		status: string;
+		response: string;
+		escalation_level?: string;
+		transfer_to_human: boolean;
+	};
 }
 
 // ── Endpoint ────────────────────────────────────────────────────────────────────
