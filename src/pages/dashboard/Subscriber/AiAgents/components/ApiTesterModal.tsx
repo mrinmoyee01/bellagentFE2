@@ -48,6 +48,7 @@ const formatPayload = (userId: string, message = DEFAULT_CHAT_INPUT, userName = 
 			message,
 			user_id: userId,
 			user_name: userName,
+			inboundMessageId: "",
 		},
 		null,
 		4
