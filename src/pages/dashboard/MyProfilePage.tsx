@@ -175,7 +175,6 @@
 // export default MyProfilePage;
 
 import { useState } from "react";
-import { Edit, KeyRound } from "lucide-react";
 import { useSelector } from "react-redux";
 
 import SubscriptionPage from "./SubscriptionPage";
