@@ -597,7 +597,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 										navigate("/dashboard/profile");
 									}}
 								>
-									My Profile
+									My Account Settings
 								</MenuItem>
 							)}
 							{showLogout && (
