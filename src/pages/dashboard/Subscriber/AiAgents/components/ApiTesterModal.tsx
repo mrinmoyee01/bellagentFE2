@@ -209,130 +209,139 @@ export default function ApiTesterModal({
 		}
 	};
 
-	const renderBasicTab = () => (
-		<div className="flex flex-col">
-			<div className="flex flex-col items-center w-[390px] max-w-full mx-auto text-center">
-				<span className="text-[18px] ledaing-[26px] font-semibold mt-10">Share Your Agent</span>
-				<span className="text-[16px] leading-[24px] mt-4">
-					Add your agent to your website and/or experience the same chat.
-				</span>
-			</div>
-			<div className="flex flex-wrap -m-4">
-				<div className="flex flex-col w-full sm:w-1/2 p-4">
-					<div className="n-border-box !p-5.5 !items-start h-full">
-						<h3 className="text-[18px] ledaing-[26px] font-semibold relative pl-7 min-h-5">
-							<img
-								src="/images/icons/chat-circle-icon.svg"
-								alt=""
-								className="h-5 w-auto absolute top-0.5 left-0"
-							/>
-							Chat Widget
-						</h3>
-						<span className="text-sm leading-[18px] font-medium text-[#3C4658] dark:text-gray-200 mt-1.5 text-left">
-							Embed your agent as a chat widget on any landing page.
-						</span>
-						<Box
-							component="pre"
-							sx={{
-								fontSize: 14,
-								lineHeight: "24px",
-								p: 2,
-								// bgcolor: "rgba(99,57,255,0.06)",
-								overflow: "auto",
-								maxHeight: 160,
-								whiteSpace: "pre-wrap",
-								marginTop: "16px",
-								textAlign: "left",
-							}}
-							className="!text-[#717680] dark:!text-gray-300 bg-[#EDECF8] dark:bg-gray-700 border border-[#D5D7DA4D]/30 rounded-[8px] shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05)] w-full overflow-auto"
-						>
-							{scriptSnippet}
-						</Box>
-						<div className="mt-auto w-full">
-							<button onClick={handleCopy} className="site-btn gray-fill md w-full mt-4 !rounded-full">
-								{copyLabel}
-							</button>
-						</div>
-					</div>
+	const renderBasicTab = () => {
+		const lastMessage = messages[messages.length - 1];
+		const disabledInput = lastMessage?.meta?.transfer_to_human === true;
+
+		return (
+			<div className="flex flex-col">
+				<div className="flex flex-col items-center w-[390px] max-w-full mx-auto text-center">
+					<span className="text-[18px] ledaing-[26px] font-semibold mt-10">Share Your Agent</span>
+					<span className="text-[16px] leading-[24px] mt-4">
+						Add your agent to your website and/or experience the same chat.
+					</span>
 				</div>
-
-				<div className="flex flex-col w-full sm:w-1/2 p-4">
-					<div className="n-border-box !p-5.5 !items-start h-full">
-						<h3 className="text-[18px] ledaing-[26px] font-semibold relative pl-7 min-h-5">
-							<img
-								src="/images/icons/conversation-icon-blue.svg"
-								alt=""
-								className="h-5 w-auto absolute top-0.5 left-0"
-							/>
-							Live Conversation
-						</h3>
-						<span className="text-sm leading-[18px] font-medium text-[#3C4658] dark:text-gray-200 mt-1.5 text-left">
-							Preview what the experience looks like for visitors chatting with your agent.
-						</span>
-
-						<div className="w-full mt-4 max-h-[260px] overflow-auto">
-							<div className="ai-chat-container sm-view">
-								{messages.map((msg) => (
-									<div
-										className={`chat-list justify-end ${msg.role === "user" ? "justify-end" : "justify-start"}`}
-										key={msg.id}
-									>
-										{/* justifyContent: msg.role === "user" ? "flex-end" : "flex-start", */}
-										<div className="message-area">
-											{/* <div className="message-top">
-												<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
-													Customer
-												</span>
-												<span className="time">Friday 2:20pm</span>
-											</div> */}
-											<div className={`message-box ${msg.role === "user" ? "" : "ai"}`}>
-												{msg.content}
-											</div>
-										</div>
-									</div>
-								))}
-								<div ref={messagesEndRef} />
-							</div>
-						</div>
-
-						<div className="mt-auto w-full">
-							<div className="mt-3 w-full relative">
-								<TextField
-									placeholder="Type a message..."
-									value={chatInput}
-									onChange={(e) => setChatInput(e.target.value)}
-									onKeyDown={(e) => {
-										if (e.key === "Enter" && !e.shiftKey) {
-											e.preventDefault();
-											void handleChatSend();
-										}
-									}}
-									disabled={isChatSending}
-									fullWidth
-									multiline
-									minRows={2}
-									size="small"
-									variant="outlined"
-									className="[&>.MuiInputBase-root]:!pr-13.5 [&>.MuiInputBase-root>.MuiInputBase-input]:!h-10 [&>.MuiInputBase-root>.MuiInputBase-input]:!overflow-auto"
+				<div className="flex flex-wrap -m-4">
+					<div className="flex flex-col w-full sm:w-1/2 p-4">
+						<div className="n-border-box !p-5.5 !items-start h-full">
+							<h3 className="text-[18px] ledaing-[26px] font-semibold relative pl-7 min-h-5">
+								<img
+									src="/images/icons/chat-circle-icon.svg"
+									alt=""
+									className="h-5 w-auto absolute top-0.5 left-0"
 								/>
+								Chat Widget
+							</h3>
+							<span className="text-sm leading-[18px] font-medium text-[#3C4658] dark:text-gray-200 mt-1.5 text-left">
+								Embed your agent as a chat widget on any landing page.
+							</span>
+							<Box
+								component="pre"
+								sx={{
+									fontSize: 14,
+									lineHeight: "24px",
+									p: 2,
+									// bgcolor: "rgba(99,57,255,0.06)",
+									overflow: "auto",
+									maxHeight: 160,
+									whiteSpace: "pre-wrap",
+									marginTop: "16px",
+									textAlign: "left",
+								}}
+								className="!text-[#717680] dark:!text-gray-300 bg-[#EDECF8] dark:bg-gray-700 border border-[#D5D7DA4D]/30 rounded-[8px] shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05)] w-full overflow-auto"
+							>
+								{scriptSnippet}
+							</Box>
+							<div className="mt-auto w-full">
 								<button
-									className="icon-btn md absolute top-2.5 right-1"
-									onClick={() => void handleChatSend()}
-									disabled={!chatInput.trim() || isChatSending}
+									onClick={handleCopy}
+									className="site-btn gray-fill md w-full mt-4 !rounded-full"
 								>
-									{isChatSending ? (
-										<Loader2 className="w-6 h-6 mx-auto animate-spin text-brand-600" />
-									) : (
-										<img src="/images/icons/send-icon.svg" className="default" />
-									)}
+									{copyLabel}
 								</button>
 							</div>
 						</div>
 					</div>
+
+					<div className="flex flex-col w-full sm:w-1/2 p-4">
+						<div className="n-border-box !p-5.5 !items-start h-full">
+							<h3 className="text-[18px] ledaing-[26px] font-semibold relative pl-7 min-h-5">
+								<img
+									src="/images/icons/conversation-icon-blue.svg"
+									alt=""
+									className="h-5 w-auto absolute top-0.5 left-0"
+								/>
+								Live Conversation
+							</h3>
+							<span className="text-sm leading-[18px] font-medium text-[#3C4658] dark:text-gray-200 mt-1.5 text-left">
+								Preview what the experience looks like for visitors chatting with your agent.
+							</span>
+
+							<div className="w-full mt-4 max-h-[260px] overflow-auto">
+								<div className="ai-chat-container sm-view">
+									{messages.map((msg) => (
+										<div
+											className={`chat-list flex w-full mb-2 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
+											key={msg.id}
+										>
+											<div className="message-area max-w-[85%]">
+												<div
+													className={`px-3 py-2 rounded-lg text-sm ${
+														msg.role === "user"
+															? "bg-gray-100 text-gray-900 border border-gray-200"
+															: "bg-[#602cfb] text-white"
+													}`}
+												>
+													{msg.content}
+												</div>
+											</div>
+										</div>
+									))}
+									<div ref={messagesEndRef} />
+								</div>
+							</div>
+
+							<div className="mt-auto w-full">
+								<div className="mt-3 w-full relative">
+									<TextField
+										placeholder={
+											disabledInput ? "Transferred to human support" : "Type a message..."
+										}
+										value={chatInput}
+										onChange={(e) => setChatInput(e.target.value)}
+										onKeyDown={(e) => {
+											if (e.key === "Enter" && !e.shiftKey) {
+												e.preventDefault();
+												void handleChatSend();
+											}
+										}}
+										disabled={isChatSending || disabledInput}
+										fullWidth
+										multiline
+										minRows={2}
+										size="small"
+										variant="outlined"
+										className="[&>.MuiInputBase-root]:!pr-13.5 [&>.MuiInputBase-root>.MuiInputBase-input]:!h-10 [&>.MuiInputBase-root>.MuiInputBase-input]:!overflow-auto"
+									/>
+									<button
+										className="icon-btn md absolute top-2.5 right-1"
+										onClick={() => void handleChatSend()}
+										disabled={!chatInput.trim() || isChatSending || disabledInput}
+									>
+										{isChatSending ? (
+											<Loader2 className="w-6 h-6 mx-auto animate-spin text-brand-600" />
+										) : (
+											<img src="/images/icons/send-icon.svg" className="default" />
+										)}
+									</button>
+								</div>
+							</div>
+						</div>
+					</div>
 				</div>
 			</div>
-		</div>
-	);
+		);
+	};
 
 	return (
 		<Dialog
