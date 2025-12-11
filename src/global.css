@@ -1755,3 +1755,6 @@ label.upload-box {
 		}
 	}
 }
+.link-text {
+	@apply inline-flex items-center text-sm leading-[18px] text-[var(--brand-700)] font-semibold gap-1 hover:underline;
+}

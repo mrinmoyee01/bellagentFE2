@@ -15,9 +15,9 @@ interface AddonSelection {
 
 // Determine bar color based on percentage
 const getProgressColor = (percentage: number) => {
-	if (percentage < 70) return "bg-purple-500";
-	if (percentage < 90) return "bg-yellow-500";
-	return "bg-red-500"; // including 90–100%
+	if (percentage < 70) return "bg-brand-600";
+	if (percentage < 90) return "bg-warning-600";
+	return "bg-error-600"; // including 90–100%
 };
 
 const PlanTab = () => {
@@ -91,112 +91,126 @@ const PlanTab = () => {
 	return (
 		<div className="space-y-6">
 			{/* Page Title */}
-			<div>
+			<div className="border-b border-b-[#E9EAEB] dark:border-b-gray-600 pb-6">
 				<h3 className="text-lg font-semibold text-gray-900 dark:text-white">Your Plan</h3>
-				<p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+				<p className="text-sm text-gray-600 dark:text-gray-400 mt-0.75">
 					See your current package and upgrade or modify as needed.
 				</p>
 			</div>
 
 			<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 				{/* LEFT — Current Plan Card */}
-				<div className="wh-box p-6 border border-gray-200 dark:border-gray-700 rounded-lg flex flex-col justify-between">
-					<div>
-						<h4 className="text-base font-semibold text-gray-900 dark:text-white">{currentPlan} Plan</h4>
+				<div className="wh-box border border-gray-200 dark:border-gray-700 rounded-lg flex flex-col">
+					<h4 className="text-lg font-semibold text-gray-900 dark:text-white">{currentPlan} Plan</h4>
+					<p className="text-sm text-gray-600 dark:text-gray-400 mt-0.75">
+						Explore Bellagent with limited usage during your trial.
+					</p>
 
-						<p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-							Explore Bellagent with limited usage during your trial.
+					{/* Agents Remaining */}
+					<div className="mt-6">
+						<span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+							Agents Remaining:{" "}
+							<span className="text-[var(--error-600)] font-bold">
+								{agentsUsed}/{agentsLimit}
+							</span>
+						</span>
+
+						<div className="w-full bg-[#E9EAEB] dark:bg-gray-800 h-2 rounded mt-1">
+							<div
+								className={`h-2 rounded ${getProgressColor(agentsPercent)}`}
+								style={{ width: `${agentsPercent}%` }}
+							></div>
+						</div>
+					</div>
+
+					{/* Credits Remaining */}
+					<div className="mt-6">
+						<p className="text-sm font-medium text-gray-700 dark:text-gray-300">
+							Credit remaining: {creditsUsed.toLocaleString()}/{creditsLimit.toLocaleString()}
 						</p>
 
-						{/* Agents Remaining */}
-						<div className="mt-6">
-							<p className="text-sm font-medium text-gray-700 dark:text-gray-300">
-								Agents Remaining: {agentsUsed}/{agentsLimit}
-							</p>
-
-							<div className="w-full bg-gray-200 dark:bg-gray-800 h-2 rounded mt-1">
-								<div
-									className={`h-2 rounded ${getProgressColor(agentsPercent)}`}
-									style={{ width: `${agentsPercent}%` }}
-								></div>
-							</div>
-						</div>
-
-						{/* Credits Remaining */}
-						<div className="mt-4">
-							<p className="text-sm font-medium text-gray-700 dark:text-gray-300">
-								Credit remaining: {creditsUsed.toLocaleString()}/{creditsLimit.toLocaleString()}
-							</p>
-
-							<div className="w-full bg-gray-200 dark:bg-gray-800 h-2 rounded mt-1">
-								<div
-									className={`h-2 rounded ${getProgressColor(creditsPercent)}`}
-									style={{ width: `${creditsPercent}%` }}
-								></div>
-							</div>
+						<div className="w-full bg-[#E9EAEB] dark:bg-gray-800 h-2 rounded mt-1">
+							<div
+								className={`h-2 rounded ${getProgressColor(creditsPercent)}`}
+								style={{ width: `${creditsPercent}%` }}
+							></div>
 						</div>
 					</div>
 
 					{/* Upgrade Link */}
-					<div className="mt-6 text-right">
-						<Link
-							to="/dashboard/subscription-plans"
-							className="text-brand-600 font-medium hover:underline flex items-center gap-1 ml-auto"
-						>
-							Upgrade plan <span>↗</span>
-						</Link>
+					<div className="mt-8 -mx-5">
+						<div className="flex flex-wrap justify-end pt-4 px-5 border-t border-t-gray-200 dark:border-gray-700">
+							<Link to="/dashboard/subscription-plans" className="link-text">
+								Upgrade plan{" "}
+								<img src="/images/icons/arrow-up-right-blue.svg" alt="" className="h-5 w-auto" />
+							</Link>
+						</div>
 					</div>
 				</div>
 
 				{/* RIGHT — Add-ons Card */}
-				<div className="wh-box p-6 border border-gray-200 dark:border-gray-700 rounded-lg">
-					<h4 className="text-base font-semibold text-gray-900 dark:text-white">Add-ons</h4>
+				<div className="wh-box border border-gray-200 dark:border-gray-700 rounded-lg flex flex-col">
+					<h4 className="text-lg font-semibold text-gray-900 dark:text-white">Add-ons</h4>
 
-					<p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Change how you pay for your plan.</p>
+					<p className="text-sm text-gray-600 dark:text-gray-400 mt-0.75">
+						Change how you pay for your plan.
+					</p>
 
 					<div className="mt-6 space-y-4">
 						{/* Add-on 1 */}
-						<div className="flex items-center justify-between">
-							<div>
-								<p className="font-medium text-gray-900 dark:text-white">
-									Keep running without interruptions
-								</p>
-							</div>
+						<div className="flex flex-wrap flex-col sm:flex-row items-start sm:items-center gap-4 pl-11 relative min-h-8">
+							<span className="bg-gray-100 w-8 h-8 rounded-full inline-flex justify-center items-center absolute top-1 left-0">
+								<img
+									src="/images/icons/inbound-icon.svg"
+									alt=""
+									className="h-4 w-auto filter grayscale"
+								/>
+							</span>
+							<p className="text-sm font-medium text-gray-700 dark:text-white md:max-w-[calc(100%-176px)]">
+								Keep running without interruptions
+							</p>
 							<button
-								className="px-4 py-2 bg-brand-600 text-white rounded-md hover:bg-brand-500"
+								className="site-btn border-btn gray v2 sm:ml-auto min-w-40"
 								onClick={() => setShowCreditModal(true)}
 							>
 								Buy More Credits
 							</button>
 						</div>
 
-						{/* Add-on 2 */}
-						<div className="flex items-center justify-between">
-							<div>
-								<p className="font-medium text-gray-900 dark:text-white">Scale as you grow</p>
-							</div>
+						<div className="flex flex-wrap flex-col sm:flex-row items-start sm:items-center gap-4 pl-11 relative min-h-8">
+							<span className="bg-gray-100 w-8 h-8 rounded-full inline-flex justify-center items-center absolute top-1 left-0">
+								<img
+									src="/images/icons/expand-icon.svg"
+									alt=""
+									className="h-4 w-auto filter grayscale"
+								/>
+							</span>
+							<p className="text-sm font-medium text-gray-700 dark:text-white md:max-w-[calc(100%-176px)]">
+								Scale as you grow
+							</p>
 							<button
-								className="px-4 py-2 bg-brand-600 text-white rounded-md hover:bg-brand-500"
+								className="site-btn border-btn gray v2 sm:ml-auto min-w-40"
 								onClick={() => setShowAgentModal(true)}
 							>
 								Add More Agents
 							</button>
 						</div>
 
-						{/* Add-on 3 */}
-						<div className="flex items-center justify-between">
-							<div>
-								<p className="font-medium text-gray-900 dark:text-white">
-									Add seats for your growing team
-								</p>
-							</div>
+						{/* <div className="flex flex-wrap items-center gap-4 pl-11 relative min-h-8">
+							<span className="bg-gray-100 w-8 h-8 rounded-full inline-flex justify-center items-center absolute top-1 left-0">
+								<img src="/images/icons/expand-icon.svg" alt="" className="h-4 w-auto filter grayscale"/>
+							</span>
+							<p className="text-sm font-medium text-gray-700 dark:text-white">
+								Add seats for your growing team
+							</p>
 							<button
-								className="px-4 py-2 bg-brand-600 text-white rounded-md hover:bg-brand-500"
-								//    onClick={() => setShowAgentModal(true)}
+								className="site-btn border-btn gray v2 ml-auto"
+								// onClick={() => setShowAgentModal(true)}
 							>
 								Buy More Licenses
 							</button>
 						</div>
+						 */}
 					</div>
 				</div>
 			</div>
