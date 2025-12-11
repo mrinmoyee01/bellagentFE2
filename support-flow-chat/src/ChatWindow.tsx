@@ -27,7 +27,9 @@ const Bubble = ({ message }: { message: ChatMessage }) => {
 					boxShadow: "none",
 				}}
 			>
-				<Typography variant="body2">{message.content}</Typography>
+				<Typography variant="body2" sx={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
+					{message.content}
+				</Typography>
 			</Box>
 		</Box>
 	);
