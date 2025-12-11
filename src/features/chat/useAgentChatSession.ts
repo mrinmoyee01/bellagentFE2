@@ -49,7 +49,7 @@ const createInitialMessages = (agentName?: string, customText?: string): ChatMes
 		role: "agent",
 		content:
 			customText ||
-			`You're chatting with ${agentName || "our AI assistant"}. Send a quick question to preview the real response.`,
+			`You're chatting with ${agentName || "our AI Agent"}. Send a quick question to preview the real response.`,
 	},
 ];
 
