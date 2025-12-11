@@ -177,7 +177,7 @@
 import { useState } from "react";
 import { useSelector } from "react-redux";
 
-import SubscriptionPage from "./SubscriptionPage";
+// import SubscriptionPage from "./SubscriptionPage";
 
 import type { RootState } from "@/store/store";
 import AccountTab from "@/components/mySettings/AccountTab";
@@ -237,7 +237,7 @@ const MyProfilePage = () => {
 			{activeTab === "account" && user && <AccountTab key={user.fullName} user={user} />}
 			{activeTab === "plan" && <PlanTab key="plan-tab" />}
 			{activeTab === "billing" && <BillingTab />}
-			{activeTab === "subscription" && <SubscriptionPage />}
+			{/* {activeTab === "subscription" && <SubscriptionPage />} */}
 		</>
 	);
 };

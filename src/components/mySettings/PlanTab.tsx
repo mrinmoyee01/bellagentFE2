@@ -7,6 +7,7 @@ import AddExtraAgentModal from "./AddExtraAgentModal";
 
 import { useGetCurrentSubscriptionQuery, usePurchaseAddonsMutation } from "@/store/api/subscriptionApi";
 import { getBillingSuccessUrl, getDashboardBillingCancelUrl } from "@/configs/env";
+import AddAdditionalSeatModal from "./AddAdditionalSeatModal";
 
 interface AddonSelection {
 	selected: boolean;
@@ -23,6 +24,8 @@ const getProgressColor = (percentage: number) => {
 const PlanTab = () => {
 	const [showCreditModal, setShowCreditModal] = useState(false);
 	const [showAgentModal, setShowAgentModal] = useState(false);
+	const [moreLicenseModal, setMoreLicenseModal] = useState(false);
+
 	// Addon Logic
 	const [selectedAddons, setSelectedAddons] = useState<Record<string, AddonSelection>>({});
 	const [isRedirecting, setIsRedirecting] = useState(false);
@@ -196,21 +199,24 @@ const PlanTab = () => {
 							</button>
 						</div>
 
-						{/* <div className="flex flex-wrap items-center gap-4 pl-11 relative min-h-8">
+						<div className="flex flex-wrap items-center gap-4 pl-11 relative min-h-8">
 							<span className="bg-gray-100 w-8 h-8 rounded-full inline-flex justify-center items-center absolute top-1 left-0">
-								<img src="/images/icons/expand-icon.svg" alt="" className="h-4 w-auto filter grayscale"/>
+								<img
+									src="/images/icons/expand-icon.svg"
+									alt=""
+									className="h-4 w-auto filter grayscale"
+								/>
 							</span>
 							<p className="text-sm font-medium text-gray-700 dark:text-white">
 								Add seats for your growing team
 							</p>
 							<button
 								className="site-btn border-btn gray v2 ml-auto"
-								// onClick={() => setShowAgentModal(true)}
+								onClick={() => setMoreLicenseModal(true)}
 							>
 								Buy More Licenses
 							</button>
 						</div>
-						 */}
 					</div>
 				</div>
 			</div>
@@ -223,7 +229,21 @@ const PlanTab = () => {
 				onCheckout={(packs) => handlePurchaseAddons([{ addonKey: "credit_pack_10k", quantity: packs }])}
 			/>
 
-			<AddExtraAgentModal open={showAgentModal} onClose={() => setShowAgentModal(false)} />
+			<AddExtraAgentModal
+				open={showAgentModal}
+				onClose={() => setShowAgentModal(false)}
+				isPurchasing={isPurchasing}
+				isRedirecting={isRedirecting}
+				onCheckout={(qty) => handlePurchaseAddons([{ addonKey: "additional_agent", quantity: qty }])}
+			/>
+
+			<AddAdditionalSeatModal
+				open={moreLicenseModal}
+				onClose={() => setMoreLicenseModal(false)}
+				isPurchasing={isPurchasing}
+				isRedirecting={isRedirecting}
+				onCheckout={(qty) => handlePurchaseAddons([{ addonKey: "additional_user_seat", quantity: qty }])}
+			/>
 		</div>
 	);
 };
