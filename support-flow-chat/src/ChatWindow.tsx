@@ -20,12 +20,12 @@ const Bubble = ({ message }: { message: ChatMessage }) => {
 					maxWidth: "85%",
 					px: 1.5,
 					py: 1,
-					bgcolor: isUser ? "primary.main" : "grey.100",
-					color: isUser ? "primary.contrastText" : "text.primary",
+					bgcolor: isUser ? "grey.200" : "primary.main",
+					color: isUser ? "text.primary" : "primary.contrastText",
 					borderRadius: 2,
 					border: isUser ? "none" : "1px solid",
 					borderColor: "grey.200",
-					boxShadow: isUser ? "none" : "0px 2px 8px rgba(18, 38, 63, 0.08)",
+					boxShadow: "none",
 				}}
 			>
 				<Typography variant="body2">{message.content}</Typography>
@@ -36,6 +36,7 @@ const Bubble = ({ message }: { message: ChatMessage }) => {
 
 export default function ChatWindow({ agentId, agentName }: ChatWindowProps) {
 	const [inputValue, setInputValue] = useState(DEFAULT_CHAT_INPUT);
+	const [isLoading, setIsLoading] = useState(true);
 
 	const { messages, isSending, sendMessage, resetSession } = useAgentChatSession({
 		agentId,
@@ -46,11 +47,21 @@ export default function ChatWindow({ agentId, agentName }: ChatWindowProps) {
 	const messagesEndRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
+		// Simulate initial load or wait for session readiness if needed
+		// For now, we just show it briefly to visually confirm "loading" behavior as requested
+		const timer = setTimeout(() => setIsLoading(false), 800);
+		return () => clearTimeout(timer);
+	}, []);
+
+	useEffect(() => {
 		messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-	}, [messages, isSending]);
+	}, [messages, isSending, isLoading]);
 
 	const heading = useMemo(() => agentName || "AI Support Agent", [agentName]);
-	const canSend = inputValue.trim().length > 0;
+
+	const lastMessage = messages[messages.length - 1];
+	const isTransferredToHuman = lastMessage?.meta?.transfer_to_human === true;
+	const canSend = inputValue.trim().length > 0 && !isTransferredToHuman;
 
 	if (!agentId) {
 		return (
@@ -75,6 +86,26 @@ export default function ChatWindow({ agentId, agentName }: ChatWindowProps) {
 		resetSession();
 		setInputValue(DEFAULT_CHAT_INPUT);
 	};
+
+	if (isLoading) {
+		return (
+			<Paper
+				elevation={6}
+				sx={{
+					width: "100%",
+					maxWidth: 420,
+					height: { xs: "90vh", sm: 600 },
+					display: "flex",
+					alignItems: "center",
+					justifyContent: "center",
+					borderRadius: 4,
+					overflow: "hidden",
+				}}
+			>
+				<CircularProgress />
+			</Paper>
+		);
+	}
 
 	return (
 		<Paper
@@ -133,7 +164,7 @@ export default function ChatWindow({ agentId, agentName }: ChatWindowProps) {
 				{isSending && (
 					<Box sx={{ display: "flex", alignItems: "center", gap: 1, color: "text.secondary", mt: 1 }}>
 						<CircularProgress size={16} thickness={6} />
-						<Typography variant="caption">Assistant is typing…</Typography>
+						<Typography variant="caption">Bellagent is typing…</Typography>
 					</Box>
 				)}
 				<div ref={messagesEndRef} />
@@ -147,7 +178,8 @@ export default function ChatWindow({ agentId, agentName }: ChatWindowProps) {
 					size="small"
 					value={inputValue}
 					onChange={(e) => setInputValue(e.target.value)}
-					placeholder="Type a message…"
+					placeholder={isTransferredToHuman ? "Transferred to human support" : "Type a message…"}
+					disabled={isTransferredToHuman}
 					onKeyDown={(e) => {
 						if (e.key === "Enter" && !e.shiftKey) {
 							e.preventDefault();
@@ -158,7 +190,7 @@ export default function ChatWindow({ agentId, agentName }: ChatWindowProps) {
 				<Button
 					variant="contained"
 					disableElevation
-					disabled={!canSend || isSending}
+					disabled={!canSend || isSending || isTransferredToHuman}
 					onClick={() => void handleSend()}
 				>
 					{isSending ? "Sending…" : "Send"}
@@ -167,10 +199,20 @@ export default function ChatWindow({ agentId, agentName }: ChatWindowProps) {
 
 			<Divider />
 
-			<Box sx={{ textAlign: "center", py: 1.5 }}>
+			<Box
+				sx={{
+					textAlign: "center",
+					py: 1.5,
+					display: "flex",
+					alignItems: "center",
+					justifyContent: "center",
+					gap: 0.5,
+				}}
+			>
 				<Typography variant="caption" color="text.secondary">
 					Powered by {envConfig.APP_NAME}
 				</Typography>
+				<img src="/vite.svg" alt="Bellagent Logo" style={{ height: "14px", width: "auto" }} />
 			</Box>
 		</Paper>
 	);
