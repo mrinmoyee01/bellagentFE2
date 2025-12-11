@@ -286,7 +286,7 @@ export default function ApiTesterModal({
 										>
 											<div className="message-area !w-auto !max-w-[85%]">
 												<div
-													className={`px-3 py-2 rounded-lg text-sm ${
+													className={`px-3 py-2 rounded-lg text-sm whitespace-pre-wrap break-words ${
 														msg.role === "user"
 															? "bg-gray-100 text-gray-900 border border-gray-200"
 															: "bg-[#602cfb] text-white"
