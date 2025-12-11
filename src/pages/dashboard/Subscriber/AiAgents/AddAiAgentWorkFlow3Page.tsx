@@ -151,35 +151,19 @@ const AddAiAgentWorkFlow3Page = () => {
 			allAgentNodes.map((n) => Number(n.config?.nodeData?.completedNodeId)).filter(Boolean)
 		);
 
-		setNodes((nodes) =>
-			nodes.map((node) => {
-				// preserve linkedin-reset behavior if needed
-				if (resetType === "linkedin-reset") {
-					return {
-						...node,
-						data: {
-							...node.data,
-							status: NODE_STATUS.PENDING,
-							...(node.id === "1" ? { text: "" } : {}),
-						},
-					};
-				}
-
+		setNodes((prev) =>
+			prev.map((node) => {
 				const step = Number(node.id);
+
 				return {
 					...node,
 					data: {
 						...node.data,
-						status: completedSteps.has(step)
-							? NODE_STATUS.COMPLETED
-							: step < 6
-								? NODE_STATUS.PENDING
-								: undefined,
+						status: completedSteps.has(step) ? NODE_STATUS.COMPLETED : NODE_STATUS.PENDING,
 					},
 				};
 			})
 		);
-
 		// NOTE: intentionally do NOT auto-open source modal on reload.
 		// That behavior caused modals to re-open after page reloads.
 	}, [allAgentNodes, resetType]);
@@ -396,6 +380,38 @@ const AddAiAgentWorkFlow3Page = () => {
 	useEffect(() => {
 		loadChannels();
 	}, []);
+
+	const handleViewresultNodePersist = async () => {
+		const nodePayload = {
+			templateId,
+			agentId: id!,
+			nodeOrder: 3,
+			isActive: true,
+			nodeCatalogKey: "template_3_view_results",
+			config: {
+				isRunTimeProcess: true,
+				nodeData: {
+					completedModal: [ALL_MODAL_TYPES.VIEW_RESULTS],
+					reviewListData: convertProfilePilotData(reviewListData),
+					completedNodeId: 3,
+					sourceModal: ALL_MODAL_TYPES.VIEW_RESULTS,
+				},
+			},
+		};
+
+		const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_view_results");
+
+		if (existing) {
+			await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+		} else {
+			await createAgentNode(nodePayload).unwrap();
+		}
+
+		// mark node 3 completed
+		setNodes((prev) =>
+			prev.map((n) => (n.id === "3" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n))
+		);
+	};
 
 	return (
 		<ReactFlowProvider>
@@ -1089,23 +1105,13 @@ const AddAiAgentWorkFlow3Page = () => {
 				<ViewResultsModal
 					open={true}
 					tableData={convertProfilePilotData(reviewListData)}
-					onClose={() => {
-						// mark node 3 completed
-						setNodes((prev) =>
-							prev.map((n) =>
-								n.id === "3"
-									? {
-											...n,
-											data: { ...n.data, status: NODE_STATUS.COMPLETED },
-										}
-									: n
-							)
-						);
+					onClose={async () => {
+						await handleViewresultNodePersist();
 						const target = pagePaths.aiAgent.deploy("add", 3, id!);
 						navigate(target);
 					}}
-					onNext={() => {
-						setModal({});
+					onNext={async () => {
+						await handleViewresultNodePersist();
 						// open node 4 or sync srm modal
 						setModal({ type: ALL_MODAL_TYPES.SYNC_CRM });
 					}}
@@ -1181,6 +1187,19 @@ const AddAiAgentWorkFlow3Page = () => {
 					onSubmit={async (mapping) => {
 						setMapping(mapping);
 						await saveSyncCrmNode(mapping);
+
+						// ⭐ FIX: Mark Node #4 as Completed locally
+						setNodes((prev) =>
+							prev.map((n) =>
+								n.id === "4"
+									? {
+											...n,
+											data: { ...n.data, status: NODE_STATUS.COMPLETED },
+										}
+									: n
+							)
+						);
+
 						setModal({});
 						navigate(pagePaths.aiAgent.deploy("add", 3, id!));
 					}}
