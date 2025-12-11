@@ -281,10 +281,10 @@ export default function ApiTesterModal({
 								<div className="ai-chat-container sm-view">
 									{messages.map((msg) => (
 										<div
-											className={`chat-list flex w-full mb-2 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
+											className={`chat-list flex w-full mb-2 ${msg.role === "user" ? "items-end text-right" : "items-start text-left"}`}
 											key={msg.id}
 										>
-											<div className="message-area max-w-[85%]">
+											<div className="message-area !w-auto !max-w-[85%]">
 												<div
 													className={`px-3 py-2 rounded-lg text-sm ${
 														msg.role === "user"
