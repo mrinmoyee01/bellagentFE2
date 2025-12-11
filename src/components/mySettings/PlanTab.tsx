@@ -3,10 +3,10 @@ import { useState } from "react";
 import { toast } from "react-toastify";
 
 import CreditPackModal from "./CreditPackModal";
+import AddExtraAgentModal from "./AddExtraAgentModal";
 
 import { useGetCurrentSubscriptionQuery, usePurchaseAddonsMutation } from "@/store/api/subscriptionApi";
 import { getBillingSuccessUrl, getDashboardBillingCancelUrl } from "@/configs/env";
-import AddExtraAgentModal from "./AddExtraAgentModal";
 
 interface AddonSelection {
 	selected: boolean;

@@ -1,16 +1,85 @@
-import type { iUser } from "@/types/authTypes";
 import { MenuItem, TextField } from "@mui/material";
+import { useState, useEffect } from "react";
+import { toast } from "react-toastify";
 
-// import { CustomInput } from "@/components";
+import ChangePasswordModal from "../profile/ChangePasswordModal";
+
+import { useUpdateProfileMutation } from "@/store/api/authApi";
+import type { iUser } from "@/types/authTypes";
+import { useTheme } from "@/hooks/useTheme";
 
 interface AccountTabProps {
 	user: iUser;
 }
 
 const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
-	// Safely split full name
-	const firstName = user?.fullName?.split(" ")?.[0] || "";
-	const lastName = user?.fullName?.split(" ")?.slice(1).join(" ") || "";
+	const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
+	const [editMode, setEditMode] = useState(false);
+
+	const { theme: appTheme, setTheme: setAppTheme } = useTheme();
+	const [theme, setTheme] = useState(appTheme);
+
+	const [firstName, setFirstName] = useState("");
+	const [lastName, setLastName] = useState("");
+
+	const [updateProfile, { isLoading: isSaving }] = useUpdateProfileMutation();
+
+	// Initialize name fields
+	useEffect(() => {
+		const f = user?.fullName?.split(" ")?.[0] || "";
+		const l = user?.fullName?.split(" ")?.slice(1).join(" ") || "";
+		setFirstName(f);
+		setLastName(l);
+	}, [user]);
+
+	const handleChangePassword = () => setShowChangePasswordModal(true);
+
+	// ---------- Save Handler ----------
+	const handleSave = async () => {
+		const fullNameSanitized = `${firstName} ${lastName}`.trim().replace(/\s+/g, " ");
+
+		const currentFullName = (user?.fullName ?? "").trim().replace(/\s+/g, " ");
+
+		const payload: Record<string, string> = {};
+
+		if (fullNameSanitized !== currentFullName) {
+			payload.fullName = fullNameSanitized;
+		}
+
+		const isNameChanged = Object.keys(payload).length > 0;
+		const isThemeChanged = theme !== appTheme;
+
+		if (!isNameChanged && !isThemeChanged) {
+			toast.info("No changes to update.");
+			setEditMode(false);
+			return;
+		}
+
+		try {
+			await updateProfile(payload).unwrap();
+			if (theme !== appTheme) {
+				setAppTheme(theme);
+			}
+			setEditMode(false);
+		} catch (err) {
+			console.error(err);
+			toast.error("Failed to update profile.");
+		}
+	};
+
+	// ---------- Cancel Handler ----------
+	const handleCancel = () => {
+		const f = user?.fullName?.split(" ")?.[0] || "";
+		const l = user?.fullName?.split(" ")?.slice(1).join(" ") || "";
+		setFirstName(f);
+		setLastName(l);
+		setEditMode(false);
+	};
+
+	useEffect(() => {
+		setTheme(appTheme);
+	}, [editMode]);
+
 	return (
 		<>
 			<div className="flex flex-wrap gap-4">
@@ -20,43 +89,52 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 						View and update your personal details, login information, and security settings.
 					</p>
 				</div>
-				<div className="ml-auto inline-flex items-center gap-2">
-					<button className="site-btn border-btn gray v2">Edit</button>
 
-					{/* <button className="site-btn border-btn gray v2">Cancel</button>
-					<button className="site-btn">Save</button> */}
+				<div className="ml-auto inline-flex items-center gap-2">
+					{!editMode && (
+						<button className="site-btn border-btn gray v2" onClick={() => setEditMode(true)}>
+							Edit
+						</button>
+					)}
+
+					{editMode && (
+						<>
+							<button className="site-btn border-btn gray v2" onClick={handleCancel}>
+								Cancel
+							</button>
+							<button className="site-btn" onClick={handleSave} disabled={isSaving}>
+								{isSaving ? "Saving..." : "Save"}
+							</button>
+						</>
+					)}
 				</div>
 			</div>
 
 			<div className="mt-6">
+				{/* -------- Name -------- */}
 				<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
-					<div className="flex flex-col justify-center w-full sm:w-[280px] sm:max-w-2/5">
-						<label htmlFor="" className="field-label sm:!mb-0">
-							Name
-						</label>
+					<div className="flex flex-col justify-center w-full sm:w-[280px]">
+						<label className="field-label sm:!mb-0">Name</label>
 					</div>
-					<div className="flex gap-5 w-full sm:w-[512px] sm:max-w-3/5">
-						{/* <CustomInput 
-							label="Password"
-							type="password"
-							required
-							autoComplete="new-password"
-						/> */}
+					<div className="flex gap-5 w-full sm:w-[512px]">
 						<label className="relative w-full flex-1">
 							<TextField
 								placeholder="First Name"
 								value={firstName}
-								disabled
+								disabled={!editMode}
+								onChange={(e) => setFirstName(e.target.value)}
 								fullWidth
 								size="small"
 								className="field"
 							/>
 						</label>
+
 						<label className="relative w-full flex-1">
 							<TextField
 								placeholder="Last Name"
 								value={lastName}
-								disabled
+								disabled={!editMode}
+								onChange={(e) => setLastName(e.target.value)}
 								fullWidth
 								size="small"
 								className="field"
@@ -65,111 +143,71 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 					</div>
 				</div>
 
+				{/* -------- Email -------- */}
 				<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
-					<div className="flex flex-col justify-center w-full sm:w-[280px] sm:max-w-2/5">
-						<label htmlFor="" className="field-label sm:!mb-0">
-							Email address
-						</label>
+					<div className="flex flex-col justify-center w-full sm:w-[280px]">
+						<label className="field-label sm:!mb-0">Email address</label>
 					</div>
-					<div className="flex gap-5 w-full sm:w-[512px] sm:max-w-3/5">
+					<div className="flex gap-5 w-full sm:w-[512px]">
 						<label className="relative w-full flex-1">
-							<TextField
-								placeholder="Last Name"
-								value={user?.email}
-								disabled
-								fullWidth
-								size="small"
-								className="field ico"
-							/>
-							<img
-								src="/images/icons/email-icon.svg"
-								alt=""
-								className="absolute top-3 left-3 w-5 h-auto"
-							/>
+							<TextField value={user?.email} disabled fullWidth size="small" className="field ico" />
+							<img src="/images/icons/email-icon.svg" alt="" className="absolute top-3 left-3 w-5" />
 						</label>
 					</div>
 				</div>
 
+				{/* -------- Change Password -------- */}
 				<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
-					<div className="flex flex-col justify-center w-full sm:w-[280px] sm:max-w-2/5">
-						<label htmlFor="" className="field-label sm:!mb-0">
-							Change Password
-						</label>
+					<div className="flex flex-col justify-center w-full sm:w-[280px]">
+						<label className="field-label sm:!mb-0">Change Password</label>
 					</div>
-					<div className="flex gap-5 w-full sm:w-[512px] sm:max-w-3/5">
-						<button className="site-btn border-btn gray v2">Change password</button>
+					<div className="flex gap-5 w-full sm:w-[512px]">
+						<button className="site-btn border-btn gray v2" onClick={handleChangePassword}>
+							Change password
+						</button>
 					</div>
 				</div>
 
+				{/* -------- Appearance -------- */}
 				<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
-					<div className="flex flex-col justify-center w-full sm:w-[280px] sm:max-w-2/5">
-						<label htmlFor="" className="field-label sm:!mb-0">
-							Appearance
-						</label>
+					<div className="flex flex-col justify-center w-full sm:w-[280px]">
+						<label className="field-label sm:!mb-0">Appearance</label>
 						<span className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
 							Set your preferred workspace theme
 						</span>
 					</div>
-					<div className="flex gap-5 w-full sm:w-[512px] sm:max-w-3/5">
-						<div className="relative w-full flex-1">
-							<TextField select size="small" fullWidth defaultValue="light" className="field" disabled>
-								<MenuItem value="light">Light mode</MenuItem>
-								<MenuItem value="dark">Dark mode</MenuItem>
-							</TextField>
-						</div>
+
+					<div className="flex gap-5 w-full sm:w-[512px]">
+						<TextField
+							select
+							size="small"
+							fullWidth
+							value={theme}
+							disabled={!editMode}
+							onChange={(e) => {
+								const selected = e.target.value as "light" | "dark" | "system";
+								setTheme(selected); // temporary change
+							}}
+							className="field"
+						>
+							<MenuItem value="light">Light mode</MenuItem>
+							<MenuItem value="dark">Dark mode</MenuItem>
+						</TextField>
 					</div>
 				</div>
 
+				{/* -------- Role -------- */}
 				<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
-					<div className="flex flex-col justify-center w-full sm:w-[280px] sm:max-w-2/5">
-						<label htmlFor="" className="field-label sm:!mb-0">
-							Role
-						</label>
+					<div className="flex flex-col justify-center w-full sm:w-[280px]">
+						<label className="field-label sm:!mb-0">Role</label>
 					</div>
-					<div className="flex gap-5 w-full sm:w-[512px] sm:max-w-3/5">
-						<div className="relative w-full flex-1">
-							<TextField
-								placeholder="First Name"
-								value={"Admin"}
-								disabled
-								fullWidth
-								size="small"
-								className="field"
-							/>
-						</div>
+					<div className="flex gap-5 w-full sm:w-[512px]">
+						<TextField value="Admin" disabled fullWidth size="small" className="field" />
 					</div>
 				</div>
 			</div>
 
-			{/* Name */}
-			{/* <div>
-				<label className="text-sm font-medium">Name</label>
-				<div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2">
-					<input defaultValue={firstName} disabled className="wh-input" />
-					<input defaultValue={lastName} disabled className="wh-input" />
-				</div>
-			</div> */}
-
-			{/* Email */}
-			{/* <div>
-				<label className="text-sm font-medium">Email address</label>
-				<input defaultValue={user?.email} disabled className="wh-input mt-2" />
-			</div> */}
-
-			{/* Appearance */}
-			{/* <div>
-				<label className="text-sm font-medium">Appearance</label>
-				<select className="wh-input mt-2">
-					<option>Light mode</option>
-					<option>Dark Mode</option>
-				</select>
-			</div> */}
-
-			{/* Role */}
-			{/* <div>
-				<label className="text-sm font-medium">Role</label>
-				<input disabled value={user?.roleWithPermission?.slug} className="wh-input mt-2 capitalize" />
-			</div> */}
+			<ChangePasswordModal open={showChangePasswordModal} onClose={() => setShowChangePasswordModal(false)} />
 		</>
 	);
 };

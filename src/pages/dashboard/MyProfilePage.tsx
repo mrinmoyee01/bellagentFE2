@@ -179,8 +179,6 @@ import { useSelector } from "react-redux";
 
 import SubscriptionPage from "./SubscriptionPage";
 
-import EditProfileModal from "@/components/profile/EditProfileModal";
-import ChangePasswordModal from "@/components/profile/ChangePasswordModal";
 import type { RootState } from "@/store/store";
 import AccountTab from "@/components/mySettings/AccountTab";
 import PlanTab from "@/components/mySettings/PlanTab";
@@ -190,11 +188,6 @@ const MyProfilePage = () => {
 	const user = useSelector((state: RootState) => state.auth.user);
 
 	const [activeTab, setActiveTab] = useState("account");
-	const [showEditProfileModal, setShowEditProfileModal] = useState(false);
-	const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
-
-	// const handleEditProfile = () => setShowEditProfileModal(true);
-	// const handleChangePassword = () => setShowChangePasswordModal(true);
 
 	return (
 		<>
@@ -245,10 +238,6 @@ const MyProfilePage = () => {
 			{activeTab === "plan" && <PlanTab key="plan-tab" />}
 			{activeTab === "billing" && <BillingTab />}
 			{activeTab === "subscription" && <SubscriptionPage />}
-
-			{/* Modals */}
-			<EditProfileModal open={showEditProfileModal} onClose={() => setShowEditProfileModal(false)} />
-			<ChangePasswordModal open={showChangePasswordModal} onClose={() => setShowChangePasswordModal(false)} />
 		</>
 	);
 };
