@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AppBar, Toolbar, Typography, Box, TextField, IconButton, Paper, Stack } from "@mui/material";
+import { AppBar, Toolbar, Typography, Box, TextField, IconButton, Paper, Stack, CircularProgress } from "@mui/material";
 import SendIcon from "@mui/icons-material/Send";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
@@ -30,6 +30,7 @@ export default function App() {
 	const foundForActiveFlowRef = useRef<boolean>(false);
 	const isTickingRef = useRef<boolean>(false);
 	const [isBotTyping, setIsBotTyping] = useState(false);
+	const [isLoading, setIsLoading] = useState(true);
 
 	// Helper: safely extract the inner conversation object regardless of { data } vs { data: { data } }
 	function pickConversationInner(raw: any) {
@@ -124,13 +125,18 @@ export default function App() {
 	useEffect(() => {
 		let cancelled = false;
 		(async () => {
-			if (!agentId) return;
+			if (!agentId) {
+				setIsLoading(false);
+				return;
+			}
 			try {
 				const cfg = await fetchCustomizeChat(agentId);
 				if (cancelled) return;
 				setCustomize(cfg);
 			} catch (e) {
 				console.warn("customize-chat load error", e);
+			} finally {
+				if (!cancelled) setIsLoading(false);
 			}
 		})();
 		return () => {
@@ -233,6 +239,22 @@ export default function App() {
 		} catch (e) {
 			console.error(e);
 		}
+	}
+
+	if (isLoading) {
+		return (
+			<Box
+				sx={{
+					height: "100vh",
+					display: "flex",
+					alignItems: "center",
+					justifyContent: "center",
+					bgcolor: "#f4f1ff",
+				}}
+			>
+				<CircularProgress />
+			</Box>
+		);
 	}
 
 	return (
