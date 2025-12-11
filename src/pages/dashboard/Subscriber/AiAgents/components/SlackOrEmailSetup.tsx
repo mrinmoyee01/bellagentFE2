@@ -221,7 +221,7 @@ const SlackOrEmailSetup = ({ open, onClose, onSubmit, initialEmail, initialSlack
 				{activeTab === "slack" && (
 					<Tooltip title="Need help?">
 						<IconButton onClick={() => window.open(slackGuidePdf, "_blank")} size="small">
-							<Info size={20} />
+							<Info size={20} className="text-gray-500 dark:text-gray-400" />
 						</IconButton>
 					</Tooltip>
 				)}
