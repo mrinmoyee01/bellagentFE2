@@ -243,7 +243,7 @@ const MyProfilePage = () => {
 
 			{/* Tab Content */}
 			{activeTab === "account" && user && <AccountTab key={user.fullName} user={user} />}
-			{activeTab === "plan" && <PlanTab />}
+			{activeTab === "plan" && <PlanTab key="plan-tab" />}
 			{activeTab === "billing" && <BillingTab />}
 			{activeTab === "subscription" && <SubscriptionPage />}
 
