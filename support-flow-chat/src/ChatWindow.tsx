@@ -2,7 +2,6 @@ import { Alert, Box, Button, CircularProgress, Divider, Paper, TextField, Typogr
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { DEFAULT_CHAT_INPUT, type ChatMessage, useAgentChatSession } from "@/features/chat/useAgentChatSession";
-import { envConfig } from "@/configs/env";
 
 export interface ChatWindowProps {
 	agentId: string;
@@ -41,7 +40,7 @@ export default function ChatWindow({ agentId, agentName }: ChatWindowProps) {
 	const { messages, isSending, sendMessage, resetSession } = useAgentChatSession({
 		agentId,
 		agentName,
-		initialAssistantText: `You're chatting with ${agentName || "our support bot"}. Ask anything to get started.`,
+		initialAssistantText: `You're chatting with ${agentName || "our support Agent"}. Ask anything to get started.`,
 	});
 
 	const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -210,9 +209,9 @@ export default function ChatWindow({ agentId, agentName }: ChatWindowProps) {
 				}}
 			>
 				<Typography variant="caption" color="text.secondary">
-					Powered by {envConfig.APP_NAME}
+					Powered by
 				</Typography>
-				<img src="/vite.svg" alt="Bellagent Logo" style={{ height: "14px", width: "auto" }} />
+				<img src="/images/bellagent-logo.svg" alt="Bellagent Logo" style={{ height: "14px", width: "auto" }} />
 			</Box>
 		</Paper>
 	);

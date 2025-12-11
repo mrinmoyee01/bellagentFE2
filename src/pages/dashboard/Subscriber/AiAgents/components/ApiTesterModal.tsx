@@ -54,7 +54,7 @@ const formatPayload = (userId: string, message = DEFAULT_CHAT_INPUT, userName = 
 		4
 	);
 
-const DEFAULT_ASSISTANT_TEXT = "Hi! Send a quick message to preview your AI agent's real response before sharing it.";
+const DEFAULT_ASSISTANT_TEXT = "Hi! Send a quick message to preview your AI Agent's real response before sharing it.";
 
 export default function ApiTesterModal({
 	open,
