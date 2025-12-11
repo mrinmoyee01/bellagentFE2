@@ -193,13 +193,13 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	// Filter main menu list based on permissions, search and current plan
 	const filteredMenuList = useMemo(() => {
 		return unifiedMenuList.filter((menuItem) => {
-			console.log("AA => ", menuItem.text);
+			// console.log("AA => ", menuItem.text);
 			// Exclude certain bottom-only items from the main menu
 			const excludedItems = ["Need Help", "Help Center", "Settings"];
 			if (excludedItems.includes(menuItem.text)) {
 				return false;
 			}
-			console.log("AA => 1");
+			// console.log("AA => 1");
 
 			// Admin menu visibility is controlled by permissions, not plan.
 
@@ -208,7 +208,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 				return false;
 			}
 
-			console.log("AA => 2");
+			// console.log("AA => 2");
 			// Permission checks (use safe wrappers)
 			if (menuItem.permission) {
 				const hasPermission = safeHasPermission(menuItem.permission);
@@ -217,19 +217,19 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 				}
 				return hasPermission;
 			}
-			console.log("AA => 3");
+			// console.log("AA => 3");
 			if (menuItem.permissions && menuItem.permissions.length > 0) {
 				const hasAllPermissions = safeHasAllPermission(menuItem.permissions);
 				const hasAnyPermissions = safeHasAnyPermission(menuItem.permissions);
 
 				if (hasAnyPermissions) {
-					console.log(`vv-> has any permission`);
+					// console.log(`vv-> has any permission`);
 				}
 
 				// 👇 Special rule for Agent Performance: require ALL permissions
 				if (menuItem.text === "Agent Performance") {
 					if (hasAllPermissions) {
-						console.log(`vv-> has all permission`);
+						// console.log(`vv-> has all permission`);
 					}
 					return hasAllPermissions;
 				}
@@ -237,7 +237,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 				// 👇 For all other menus: require ANY permission
 				return hasAnyPermissions;
 			}
-			console.log("AA => 4");
+			// console.log("AA => 4");
 			// If no permission requirements, show the item
 			return true;
 		});

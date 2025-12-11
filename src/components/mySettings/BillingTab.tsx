@@ -1,8 +1,10 @@
-import React, { useState } from "react";
+import { useState } from "react";
+
 import { useGetCurrentSubscriptionQuery, useGetBillingTransactionsQuery } from "@/store/api/subscriptionApi";
 
 const BillingTab = () => {
 	const { data: currentSubscription } = useGetCurrentSubscriptionQuery();
+	console.log("BillingTab render with subscription:", currentSubscription);
 
 	const {
 		data: billingTransactions,
@@ -12,14 +14,16 @@ const BillingTab = () => {
 		skip: !currentSubscription,
 	});
 
-	console.log("BillingTab render with transactions:", billingTransactions);
-
-	const pageSize = 1;
+	const pageSize = 10;
 	const [page, setPage] = useState(1);
 
-	const totalPages = Math.ceil((billingTransactions?.length || 0) / pageSize);
+	const totalInvoices = billingTransactions?.length || 0;
+	const totalPages = totalInvoices > 0 ? Math.ceil(totalInvoices / pageSize) : 1;
 
-	const currentInvoice = billingTransactions?.slice((page - 1) * pageSize, page * pageSize)[0];
+	// Ensure page is never out of range
+	const currentPage = Math.min(page, totalPages);
+
+	const currentInvoices = billingTransactions?.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
 	const formatDate = (dateString: string) => {
 		const date = new Date(dateString);
@@ -45,13 +49,14 @@ const BillingTab = () => {
 				<h4 className="text-base font-semibold text-gray-900 dark:text-white">Renewal Date</h4>
 
 				<div className="mt-4 text-sm text-gray-700 dark:text-gray-300 border p-3 rounded-lg bg-gray-50 dark:bg-neutral-800">
-					{currentInvoice && currentSubscription ? (
+					{currentSubscription ? (
 						<>
 							Your next monthly payment for your{" "}
 							<span className="font-semibold">{currentSubscription?.subscription.planName}</span> is
 							scheduled for{" "}
 							<span className="font-semibold">
-								{formatDate(currentInvoice?.periodStart)} - {formatDate(currentInvoice.periodEnd)}
+								{formatDate(currentSubscription.subscription.window.start)} -{" "}
+								{formatDate(currentSubscription.subscription.window.end)}
 							</span>
 						</>
 					) : (
@@ -100,34 +105,33 @@ const BillingTab = () => {
 					<div className="py-6 text-center text-gray-500">No invoices found.</div>
 				)}
 
-				{/* ONE ROW ONLY (per page) */}
-				{currentInvoice && (
+				{currentInvoices?.map((inv) => (
 					<div className="grid grid-cols-4 px-5 py-4 border-b text-sm">
 						<span className="text-blue-600 cursor-pointer font-medium hover:underline">
-							Invoice #{currentInvoice.id}
+							Invoice #{inv.id}
 						</span>
 
-						<span>{formatDate(currentInvoice.created)}</span>
+						<span>{formatDate(inv.created)}</span>
 
 						<span>
-							${currentInvoice.total.toFixed(2)} {currentInvoice.currency.toUpperCase()}
+							${inv.total.toFixed(2)} {inv.currency.toUpperCase()}
 						</span>
 
 						{/* <span>{currentInvoice.planName}</span> */}
 					</div>
-				)}
+				))}
 
 				{/* PAGINATION */}
 				{billingTransactions && billingTransactions?.length > 0 && (
 					<div className="flex items-center justify-between mt-4">
 						<p className="text-sm text-gray-500 dark:text-gray-400">
-							Page {page} of {totalPages}
+							Page {currentPage} of {totalPages}
 						</p>
 
 						<div className="flex gap-3">
 							<button
 								className="site-btn border-btn gray"
-								disabled={page === 1}
+								disabled={currentPage === 1}
 								onClick={() => setPage((p) => Math.max(p - 1, 1))}
 							>
 								Previous
@@ -135,7 +139,7 @@ const BillingTab = () => {
 
 							<button
 								className="site-btn border-btn gray"
-								disabled={page === totalPages}
+								disabled={currentPage === totalPages}
 								onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
 							>
 								Next
