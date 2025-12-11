@@ -178,6 +178,8 @@ import { useState } from "react";
 import { Edit, KeyRound } from "lucide-react";
 import { useSelector } from "react-redux";
 
+import SubscriptionPage from "./SubscriptionPage";
+
 import EditProfileModal from "@/components/profile/EditProfileModal";
 import ChangePasswordModal from "@/components/profile/ChangePasswordModal";
 import type { RootState } from "@/store/store";
@@ -220,7 +222,7 @@ const MyProfilePage = () => {
 			{/* Tabs */}
 			<div className="border-b border-gray-200 dark:border-gray-700 mb-4">
 				<nav className="flex gap-6">
-					{["account", "plan", "billing"].map((type) => (
+					{["account", "plan", "billing", "subscription"].map((type) => (
 						<button
 							key={type}
 							onClick={() => setActiveTab(type)}
@@ -233,6 +235,7 @@ const MyProfilePage = () => {
 							{type === "account" && "Account"}
 							{type === "plan" && "Plan"}
 							{type === "billing" && "Billing"}
+							{type === "subscription" && "Subscription"}
 						</button>
 					))}
 				</nav>
@@ -242,6 +245,7 @@ const MyProfilePage = () => {
 			{activeTab === "account" && user && <AccountTab key={user.fullName} user={user} />}
 			{activeTab === "plan" && <PlanTab />}
 			{activeTab === "billing" && <BillingTab />}
+			{activeTab === "subscription" && <SubscriptionPage />}
 
 			{/* Modals */}
 			<EditProfileModal open={showEditProfileModal} onClose={() => setShowEditProfileModal(false)} />
