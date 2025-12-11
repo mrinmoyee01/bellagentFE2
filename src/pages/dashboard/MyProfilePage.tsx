@@ -194,15 +194,15 @@ const MyProfilePage = () => {
 	const [showEditProfileModal, setShowEditProfileModal] = useState(false);
 	const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
 
-	const handleEditProfile = () => setShowEditProfileModal(true);
-	const handleChangePassword = () => setShowChangePasswordModal(true);
+	// const handleEditProfile = () => setShowEditProfileModal(true);
+	// const handleChangePassword = () => setShowChangePasswordModal(true);
 
 	return (
 		<>
 			{/* Header */}
-			<div className="flex justify-between items-center border-b border-gray-200 dark:border-gray-700 pb-4 mb-6">
+			<div className="flex justify-between items-center mb-5">
 				<h2 className="text-xl font-semibold text-gray-900 dark:text-white">Settings</h2>
-				<div className="flex gap-3">
+				{/* <div className="flex gap-3">
 					<button
 						onClick={handleEditProfile}
 						className="inline-flex items-center gap-1.5 py-2 px-3 bg-brand-600 hover:bg-brand-500 text-white rounded-md"
@@ -216,20 +216,20 @@ const MyProfilePage = () => {
 					>
 						<KeyRound className="w-4 h-4" /> Change Password
 					</button>
-				</div>
+				</div> */}
 			</div>
 
 			{/* Tabs */}
-			<div className="border-b border-gray-200 dark:border-gray-700 mb-4">
-				<nav className="flex gap-6">
+			<div className="border border-[#E9EAEB] bg-gray-50 dark:border-gray-600 dark:bg-gray-700 rounded-[10px] mb-8">
+				<nav className="flex gap-1">
 					{["account", "plan", "billing", "subscription"].map((type) => (
 						<button
 							key={type}
 							onClick={() => setActiveTab(type)}
-							className={`py-2 border-b-2 text-sm font-medium ${
+							className={`text-sm leading-[16px] font-semibold border rounded-[10px] min-h-9 -my-0.25 px-3.5 transition-all duration-500 hover:text-gray-700 ${
 								activeTab === type
-									? "border-brand-500 text-brand-600 dark:text-brand-400"
-									: "border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400"
+									? "text-gray-700 dark:text-gray-50 border-gray-300 dark:border-gray-500 bg-white dark:bg-gray-800 cursor-default"
+									: "text-gray-500 dark:text-gray-200 border-transparent cursor-pointer"
 							}`}
 						>
 							{type === "account" && "Account"}
