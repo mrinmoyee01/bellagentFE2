@@ -1,13 +1,20 @@
+// PlanTab.tsx
 import { Link } from "react-router-dom";
-import { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 
 import CreditPackModal from "./CreditPackModal";
 import AddExtraAgentModal from "./AddExtraAgentModal";
-
-import { useGetCurrentSubscriptionQuery, usePurchaseAddonsMutation } from "@/store/api/subscriptionApi";
-import { getBillingSuccessUrl, getDashboardBillingCancelUrl } from "@/configs/env";
 import AddAdditionalSeatModal from "./AddAdditionalSeatModal";
+import ManageSingleAddonModal from "./ManageSingleAddonModal";
+
+import {
+	useCancelSubscriberAddonsMutation,
+	useGetCurrentSubscriptionQuery,
+	useGetSubscriberActiveAddonsQuery,
+	usePurchaseAddonsMutation,
+} from "@/store/api/subscriptionApi";
+import { getBillingSuccessUrl, getDashboardBillingCancelUrl } from "@/configs/env";
 
 interface AddonSelection {
 	selected: boolean;
@@ -21,7 +28,7 @@ const getProgressColor = (percentage: number) => {
 	return "bg-error-600"; // including 90–100%
 };
 
-const PlanTab = () => {
+const PlanTab: React.FC = () => {
 	const [showCreditModal, setShowCreditModal] = useState(false);
 	const [showAgentModal, setShowAgentModal] = useState(false);
 	const [moreLicenseModal, setMoreLicenseModal] = useState(false);
@@ -29,18 +36,34 @@ const PlanTab = () => {
 	// Addon Logic
 	const [selectedAddons, setSelectedAddons] = useState<Record<string, AddonSelection>>({});
 	const [isRedirecting, setIsRedirecting] = useState(false);
+
+	// Manage single addon modal state
+	const [manageAddonModalOpen, setManageAddonModalOpen] = useState(false);
+	const [selectedAddonKey, setSelectedAddonKey] = useState<string | null>(null);
+	const [selectedAddon, setSelectedAddon] = useState<any | null>(null);
+
 	const [purchaseAddons, { isLoading: isPurchasing }] = usePurchaseAddonsMutation();
 
-	const { data: currentSubscription, isLoading } = useGetCurrentSubscriptionQuery(undefined, {
-		refetchOnMountOrArgChange: true,
-	});
+	// current subscription (also get refetch)
+	const {
+		data: currentSubscription,
+		isLoading: isSubLoading,
+		refetch: refetchSubscription,
+	} = useGetCurrentSubscriptionQuery(undefined, { refetchOnMountOrArgChange: true });
 
-	if (isLoading) {
-		return <p className="text-gray-500">Loading subscription...</p>;
-	}
+	// active addons — only fetch when modal is open
+	const {
+		data: activeAddons = [],
+		// isLoading: isActiveLoading,
+		// isFetching: isActiveFetching,
+		refetch: refetchActiveAddons,
+	} = useGetSubscriberActiveAddonsQuery();
+
+	const [cancelAddon, { isLoading: isCancelling }] = useCancelSubscriberAddonsMutation();
 
 	const sub = currentSubscription?.subscription;
 	const currentPlan = sub?.planName || "free-trial";
+	const currentPlanKey = sub?.planKey;
 
 	// Usage values
 	const agentsUsed = sub?.usage?.agentsUsed || 0;
@@ -50,6 +73,47 @@ const PlanTab = () => {
 	const creditsUsed = Number(sub?.usage?.creditsUsed || 0);
 	const creditsLimit = Number(sub?.limits?.creditsLimit || 1);
 	const creditsPercent = Math.min((creditsUsed / creditsLimit) * 100, 100);
+
+	// For Manage Add-ons (from subscription payload — light info)
+	const addons = sub?.addons || [];
+	const additionalAgentAddon = addons.find((a: any) => a.key === "additional_agent");
+	const additionalUserSeatAddon = addons.find((a: any) => a.key === "additional_user_seat");
+
+	const additionalAgents = additionalAgentAddon?.quantity || 0;
+	const additionalUserSeats = additionalUserSeatAddon?.quantity || 0;
+
+	// If manage modal is opened and activeAddons loaded, pick matching full addon object
+	useEffect(() => {
+		if (!manageAddonModalOpen) {
+			// when modal closes we clear selected
+			setSelectedAddon(null);
+			setSelectedAddonKey(null);
+			return;
+		}
+
+		// modal is open: if we already have a key, try to select full addon from activeAddons
+		if (selectedAddonKey) {
+			const found = activeAddons.find((a: any) => a.key === selectedAddonKey);
+			if (found) {
+				setSelectedAddon(found);
+				return;
+			}
+			// fallback: try to find in subscription 'addons' (less info)
+			const fallback = addons.find((a: any) => a.key === selectedAddonKey);
+			if (fallback) {
+				// create minimal object so modal still shows something
+				setSelectedAddon({
+					key: fallback.key,
+					quantity: fallback.quantity,
+					id: fallback.id ?? `${fallback.key}-fallback`,
+					purchasedAt: fallback.purchasedAt ?? null,
+					nextRenewalDate: fallback.nextRenewalDate ?? null,
+					name: fallback.name ?? fallback.key,
+				});
+			}
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [manageAddonModalOpen, activeAddons, selectedAddonKey]);
 
 	const handlePurchaseAddons = async (customLines?: { addonKey: string; quantity: number }[]) => {
 		try {
@@ -65,6 +129,7 @@ const PlanTab = () => {
 
 			if (lines.length === 0) {
 				toast.warning("Please select at least one add-on");
+				setIsRedirecting(false);
 				return;
 			}
 
@@ -83,6 +148,8 @@ const PlanTab = () => {
 		} catch (error) {
 			console.error("Failed to purchase addons:", error);
 			toast.error("Failed to purchase addons. Please try again.");
+		} finally {
+			setIsRedirecting(false);
 		}
 	};
 
@@ -90,6 +157,35 @@ const PlanTab = () => {
 		setShowCreditModal(false);
 		setSelectedAddons({});
 	};
+
+	const handleCancelSingleAddon = async (id: string) => {
+		try {
+			const res = await cancelAddon({ ids: [id] }).unwrap();
+			console.log("cancel response:", res);
+			toast.success("Add-on cancelled successfully");
+
+			// close modal and clear selection
+			setManageAddonModalOpen(false);
+			setSelectedAddon(null);
+			setSelectedAddonKey(null);
+
+			// refetch both sources so UI updates
+			try {
+				await Promise.all([refetchActiveAddons(), refetchSubscription()]);
+			} catch (e) {
+				// ignore if refetch fails, but log
+				console.warn("refetch after cancel failed", e);
+			}
+		} catch (err: any) {
+			console.error(err);
+			toast.error(err?.message || "Failed to cancel add-on.");
+		}
+	};
+
+	// handle loading state for whole page
+	if (isSubLoading) {
+		return <p className="text-gray-500">Loading subscription...</p>;
+	}
 
 	return (
 		<div className="space-y-6">
@@ -103,7 +199,7 @@ const PlanTab = () => {
 
 			<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 				{/* LEFT — Current Plan Card */}
-				<div className="wh-box border border-gray-200 dark:border-gray-700 rounded-lg flex flex-col">
+				<div className="wh-box border border-gray-200 dark:border-gray-700 rounded-lg flex flex-col p-6">
 					<h4 className="text-lg font-semibold text-gray-900 dark:text-white">{currentPlan} Plan</h4>
 					<p className="text-sm text-gray-600 dark:text-gray-400 mt-0.75">
 						Explore Bellagent with limited usage during your trial.
@@ -152,7 +248,7 @@ const PlanTab = () => {
 				</div>
 
 				{/* RIGHT — Add-ons Card */}
-				<div className="wh-box border border-gray-200 dark:border-gray-700 rounded-lg flex flex-col">
+				<div className="wh-box border border-gray-200 dark:border-gray-700 rounded-lg flex flex-col p-6">
 					<h4 className="text-lg font-semibold text-gray-900 dark:text-white">Add-ons</h4>
 
 					<p className="text-sm text-gray-600 dark:text-gray-400 mt-0.75">
@@ -199,28 +295,112 @@ const PlanTab = () => {
 							</button>
 						</div>
 
-						<div className="flex flex-wrap items-center gap-4 pl-11 relative min-h-8">
-							<span className="bg-gray-100 w-8 h-8 rounded-full inline-flex justify-center items-center absolute top-1 left-0">
-								<img
-									src="/images/icons/expand-icon.svg"
-									alt=""
-									className="h-4 w-auto filter grayscale"
-								/>
-							</span>
-							<p className="text-sm font-medium text-gray-700 dark:text-white">
-								Add seats for your growing team
-							</p>
-							<button
-								className="site-btn border-btn gray v2 ml-auto"
-								onClick={() => setMoreLicenseModal(true)}
-							>
-								Buy More Licenses
-							</button>
-						</div>
+						{(currentPlanKey === "business" || currentPlanKey === "custom") && (
+							<div className="flex flex-wrap items-center gap-4 pl-11 relative min-h-8">
+								<span className="bg-gray-100 w-8 h-8 rounded-full inline-flex justify-center items-center absolute top-1 left-0">
+									<img
+										src="/images/icons/user-plus-icon.svg"
+										alt=""
+										className="h-4 w-auto filter grayscale"
+									/>
+								</span>
+								<p className="text-sm font-medium text-gray-700 dark:text-white">
+									Add seats for your growing team
+								</p>
+
+								<button
+									className="site-btn border-btn gray v2 ml-auto"
+									onClick={() => setMoreLicenseModal(true)}
+								>
+									Buy More Licenses
+								</button>
+							</div>
+						)}
 					</div>
 				</div>
 			</div>
 
+			{/* SECOND ROW — Add-on Summary Cards */}
+			<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+				{/* Additional Agent Add-on */}
+				{additionalAgentAddon && (
+					<div className="wh-box border border-gray-200 dark:border-gray-700 rounded-lg p-6 flex flex-col justify-between">
+						<div>
+							<h4 className="text-base font-semibold text-gray-900 dark:text-white">
+								Additional Agent Add-on
+							</h4>
+							<p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+								Extra agent capacity for larger workloads.
+							</p>
+
+							{/* Agents Included */}
+							<div className="mt-4">
+								<p className="text-sm font-medium text-gray-700 dark:text-gray-300">
+									Agents included:{" "}
+									<span className="font-semibold text-gray-900 dark:text-white">
+										{additionalAgents}
+									</span>
+								</p>
+							</div>
+						</div>
+
+						<div className="mt-6 text-right">
+							<button
+								className="link-text flex items-center gap-1 ml-auto"
+								onClick={() => {
+									const fullAddon = activeAddons.find((a) => a.name === "Extra Agent");
+									setSelectedAddon(fullAddon);
+									setManageAddonModalOpen(true);
+								}}
+							>
+								Managed add-on
+								<img src="/images/icons/arrow-up-right-blue.svg" className="h-5 w-auto" />
+							</button>
+						</div>
+					</div>
+				)}
+
+				{/* Additional Team Licenses */}
+
+				{additionalUserSeatAddon && (
+					<div className="wh-box border border-gray-200 dark:border-gray-700 rounded-lg p-6 flex flex-col justify-between">
+						<div>
+							<h4 className="text-base font-semibold text-gray-900 dark:text-white">
+								Additional Team Licenses
+							</h4>
+							<p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+								More seats for teammates who help manage and use your agents.
+							</p>
+
+							{/* Seats Included */}
+							<div className="mt-4">
+								<p className="text-sm font-medium text-gray-700 dark:text-gray-300">
+									Agents included:{" "}
+									<span className="font-semibold text-gray-900 dark:text-white">
+										{additionalUserSeats}
+									</span>
+								</p>
+							</div>
+						</div>
+
+						<div className="mt-6 text-right">
+							<button
+								className="link-text flex items-center gap-1 ml-auto"
+								onClick={() => {
+									const fullAddon = activeAddons.find((a) => a.name === "Additional User Seat");
+									setSelectedAddon(fullAddon);
+									setManageAddonModalOpen(true);
+								}}
+							>
+								Managed seats
+								<img src="/images/icons/arrow-up-right-blue.svg" className="h-5 w-auto" />
+							</button>
+						</div>
+					</div>
+				)}
+			</div>
+
+			{/* Modals */}
 			<CreditPackModal
 				open={showCreditModal}
 				onClose={() => setShowCreditModal(false)}
@@ -243,6 +423,14 @@ const PlanTab = () => {
 				isPurchasing={isPurchasing}
 				isRedirecting={isRedirecting}
 				onCheckout={(qty) => handlePurchaseAddons([{ addonKey: "additional_user_seat", quantity: qty }])}
+			/>
+
+			<ManageSingleAddonModal
+				open={manageAddonModalOpen}
+				onClose={() => setManageAddonModalOpen(false)}
+				addon={selectedAddon}
+				onCancel={handleCancelSingleAddon}
+				isCancelling={isCancelling}
 			/>
 		</div>
 	);

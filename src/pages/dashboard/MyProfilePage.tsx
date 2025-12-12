@@ -177,7 +177,7 @@
 import { useState } from "react";
 import { useSelector } from "react-redux";
 
-// import SubscriptionPage from "./SubscriptionPage";
+import SubscriptionPage from "./SubscriptionPage";
 
 import type { RootState } from "@/store/store";
 import AccountTab from "@/components/mySettings/AccountTab";
@@ -194,21 +194,6 @@ const MyProfilePage = () => {
 			{/* Header */}
 			<div className="flex justify-between items-center mb-5">
 				<h2 className="text-xl font-semibold text-gray-900 dark:text-white">Settings</h2>
-				{/* <div className="flex gap-3">
-					<button
-						onClick={handleEditProfile}
-						className="inline-flex items-center gap-1.5 py-2 px-3 bg-brand-600 hover:bg-brand-500 text-white rounded-md"
-					>
-						<Edit className="w-4 h-4" /> Edit
-					</button>
-
-					<button
-						onClick={handleChangePassword}
-						className="inline-flex items-center gap-1.5 py-2 px-3 bg-gray-600 hover:bg-gray-500 text-white rounded-md"
-					>
-						<KeyRound className="w-4 h-4" /> Change Password
-					</button>
-				</div> */}
 			</div>
 
 			{/* Tabs */}
@@ -237,7 +222,7 @@ const MyProfilePage = () => {
 			{activeTab === "account" && user && <AccountTab key={user.fullName} user={user} />}
 			{activeTab === "plan" && <PlanTab key="plan-tab" />}
 			{activeTab === "billing" && <BillingTab />}
-			{/* {activeTab === "subscription" && <SubscriptionPage />} */}
+			{activeTab === "subscription" && <SubscriptionPage />}
 		</>
 	);
 };
