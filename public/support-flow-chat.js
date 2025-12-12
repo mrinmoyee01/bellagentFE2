@@ -1,54 +1,53 @@
 (() => {
 	// src/mini-apps-entry-points/dom-factory.ts
-	var AppJSX;
-	((AppJSX2) => {
-		function h(tag, props, ...children) {
-			props = props || {};
-			const childNodes = children.flat(Infinity);
-			if (typeof tag === "function") {
-				return tag(props, childNodes);
-			}
-			const element = document.createElement(tag);
-			for (const key in props) {
-				if (key === "style" && typeof props[key] === "object") {
-					Object.assign(element.style, props[key]);
-				} else if (key.startsWith("on") && typeof props[key] === "function") {
-					const eventName = key.substring(2).toLowerCase();
-					element.addEventListener(eventName, props[key]);
-				} else if (key === "className") {
-					element.setAttribute("class", props[key]);
-				} else if (key === "innerHTML") {
-					element.innerHTML = props[key];
-				} else if (props[key] !== null && props[key] !== void 0 && props[key] !== false) {
-					element.setAttribute(key, String(props[key]));
-				}
-			}
-			childNodes.forEach((child) => {
-				if (child === null || child === void 0 || child === false) return;
-				if (child instanceof Node) {
-					element.appendChild(child);
-				} else {
-					element.appendChild(document.createTextNode(String(child)));
-				}
-			});
-			return element;
+	function h(tag, props, ...children) {
+		props = props || {};
+		const childNodes = children.flat(Infinity);
+		if (typeof tag === "function") {
+			return tag(props, childNodes);
 		}
-		AppJSX2.h = h;
-		function Fragment(_, children) {
-			const fragment = document.createDocumentFragment();
-			const childNodes = children.flat(Infinity);
-			childNodes.forEach((child) => {
-				if (child === null || child === void 0 || child === false) return;
-				if (child instanceof Node) {
-					fragment.appendChild(child);
-				} else {
-					fragment.appendChild(document.createTextNode(String(child)));
-				}
-			});
-			return fragment;
+		const element = document.createElement(tag);
+		for (const key in props) {
+			if (key === "style" && typeof props[key] === "object") {
+				Object.assign(element.style, props[key]);
+			} else if (key.startsWith("on") && typeof props[key] === "function") {
+				const eventName = key.substring(2).toLowerCase();
+				element.addEventListener(eventName, props[key]);
+			} else if (key === "className") {
+				element.setAttribute("class", props[key]);
+			} else if (key === "innerHTML") {
+				element.innerHTML = props[key];
+			} else if (props[key] !== null && props[key] !== void 0 && props[key] !== false) {
+				element.setAttribute(key, String(props[key]));
+			}
 		}
-		AppJSX2.Fragment = Fragment;
-	})(AppJSX || (AppJSX = {}));
+		childNodes.forEach((child) => {
+			if (child === null || child === void 0 || child === false) return;
+			if (child instanceof Node) {
+				element.appendChild(child);
+			} else {
+				element.appendChild(document.createTextNode(String(child)));
+			}
+		});
+		return element;
+	}
+	function Fragment(_, children) {
+		const fragment = document.createDocumentFragment();
+		const childNodes = children.flat(Infinity);
+		childNodes.forEach((child) => {
+			if (child === null || child === void 0 || child === false) return;
+			if (child instanceof Node) {
+				fragment.appendChild(child);
+			} else {
+				fragment.appendChild(document.createTextNode(String(child)));
+			}
+		});
+		return fragment;
+	}
+	var AppJSX = {
+		h,
+		Fragment,
+	};
 
 	// src/mini-apps-entry-points/support-flow-chat.tsx
 	(function () {
@@ -107,7 +106,7 @@
 					border: "0",
 				},
 				title: "Support Flow Chat",
-				referrerpolicy: "no-referrer-when-downgrade",
+				referrerPolicy: "no-referrer-when-downgrade",
 			});
 			panel = /* @__PURE__ */ AppJSX.h(
 				"div",

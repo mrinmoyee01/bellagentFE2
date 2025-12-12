@@ -1,6 +1,8 @@
 /** @jsx AppJSX.h */
 /** @jsxFrag AppJSX.Fragment */
 import { AppJSX } from "./dom-factory";
+// eslint-disable-next-line @typescript-eslint/no-unused-expressions
+void AppJSX;
 
 export {};
 
@@ -44,6 +46,7 @@ export {};
 		// Inject styles for the spinner
 		const style = (
 			<style
+				// @ts-expect-error - innerHTML prop missing in type
 				innerHTML={`
       @keyframes bellagent-spin {
         0% { transform: rotate(0deg); }
@@ -60,7 +63,7 @@ export {};
       }
     `}
 			/>
-		) as HTMLStyleElement;
+		) as unknown as HTMLStyleElement;
 		document.head.appendChild(style);
 
 		const iframe = (
@@ -72,9 +75,9 @@ export {};
 					border: "0",
 				}}
 				title="Support Flow Chat"
-				referrerpolicy="no-referrer-when-downgrade"
+				referrerPolicy="no-referrer-when-downgrade"
 			/>
-		) as HTMLIFrameElement;
+		) as unknown as HTMLIFrameElement;
 
 		panel = (
 			<div
@@ -97,9 +100,9 @@ export {};
 					zIndex: "99999",
 				}}
 			>
-				{iframe}
+				{iframe as any}
 			</div>
-		) as HTMLDivElement;
+		) as unknown as HTMLDivElement;
 		document.body.appendChild(panel);
 
 		// Create a loader container that sits where the button will be
@@ -128,7 +131,7 @@ export {};
 					}}
 				/>
 			</div>
-		) as HTMLDivElement;
+		) as unknown as HTMLDivElement;
 		// Aggressive styling to prevent white box
 		loaderContainer.style.setProperty("background", "transparent", "important");
 		loaderContainer.style.setProperty("box-shadow", "none", "important");
@@ -141,6 +144,7 @@ export {};
 			<button
 				id={BUTTON_ID}
 				type="button"
+				// @ts-expect-error - innerHTML prop missing in type
 				innerHTML="💬"
 				aria-label="Open chat"
 				aria-expanded="false"
@@ -162,7 +166,7 @@ export {};
 					display: "none",
 				}}
 			/>
-		) as HTMLButtonElement;
+		) as unknown as HTMLButtonElement;
 
 		button.addEventListener("mouseenter", () => {
 			button.style.transform = "translateY(-2px)";
