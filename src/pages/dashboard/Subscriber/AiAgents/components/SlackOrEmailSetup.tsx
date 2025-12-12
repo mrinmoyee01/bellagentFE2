@@ -19,7 +19,11 @@ import {
 	TableRow,
 	TextField,
 	Typography,
+	IconButton,
+	Tooltip,
 } from "@mui/material";
+import { Info } from "lucide-react";
+import slackGuidePdf from "@/assets/Slack Notification Setup Guide.pdf";
 
 import { Button } from "@/components/ui/ButtonVariants";
 
@@ -212,7 +216,16 @@ const SlackOrEmailSetup = ({ open, onClose, onSubmit, initialEmail, initialSlack
 
 	return (
 		<Dialog open={open} onClose={handleDialogClose} fullWidth maxWidth="md">
-			<DialogTitle>Configure Email or Slack</DialogTitle>
+			<DialogTitle sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", pr: 2 }}>
+				Configure Email or Slack
+				{activeTab === "slack" && (
+					<Tooltip title="Need help?">
+						<IconButton onClick={() => window.open(slackGuidePdf, "_blank")} size="small">
+							<Info size={20} className="text-gray-500 dark:text-gray-400" />
+						</IconButton>
+					</Tooltip>
+				)}
+			</DialogTitle>
 			<DialogContent dividers>
 				<Tabs
 					value={activeTab}
