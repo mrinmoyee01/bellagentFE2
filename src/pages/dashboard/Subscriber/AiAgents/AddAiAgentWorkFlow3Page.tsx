@@ -1153,39 +1153,13 @@ const AddAiAgentWorkFlow3Page = () => {
 			{modal.type === ALL_MODAL_TYPES.MAP_WITH_CRM && (
 				<MapCrmModal3
 					open={true}
-					// data={reviewListData}
-					data={{
-						status: "success",
-						examples: {
-							companyName: "Example Corp",
-							website: "https://example.com",
-						},
-						enriched_companies: [
-							{
-								status: "ok",
-								lead_data: {
-									qualification_status: true,
-									company_data: [
-										{
-											key: "companyName",
-											label: "Company Name",
-											ansType: "string",
-											value: "Example Corp",
-										},
-										{
-											key: "website",
-											label: "Website",
-											ansType: "string",
-											value: "https://example.com",
-										},
-									],
-								},
-							},
-						],
-					}}
+					data={(reviewListData as any)?.results || []}
 					selectedCRM={selectedCRM}
 					selectionType="Business Profile"
 					customerToken={customerToken}
+					headers={
+						allAgentNodes?.find((n) => n.nodeOrder === 2)?.config?.aiScoreDatasetResponse?.headers || []
+					}
 					onClose={() => setModal({})}
 					onSubmit={async (mapping) => {
 						setMapping(mapping);
