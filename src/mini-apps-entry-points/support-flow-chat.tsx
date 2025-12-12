@@ -1,3 +1,7 @@
+/** @jsx AppJSX.h */
+/** @jsxFrag AppJSX.Fragment */
+import { AppJSX } from "./dom-factory";
+
 export {};
 
 (function () {
@@ -38,8 +42,9 @@ export {};
 		if (panel) return panel;
 
 		// Inject styles for the spinner
-		const style = document.createElement("style");
-		style.innerHTML = `
+		const style = (
+			<style
+				innerHTML={`
       @keyframes bellagent-spin {
         0% { transform: rotate(0deg); }
         100% { transform: rotate(360deg); }
@@ -53,88 +58,111 @@ export {};
         animation: bellagent-spin 1s linear infinite;
         box-sizing: border-box;
       }
-    `;
+    `}
+			/>
+		) as HTMLStyleElement;
 		document.head.appendChild(style);
 
-		panel = document.createElement("div");
-		panel.id = PANEL_ID;
-		panel.style.position = "fixed";
-		panel.style.bottom = "70px";
-		panel.style.right = "20px";
-		panel.style.width = "420px";
-		panel.style.height = "560px";
-		panel.style.border = "none";
-		panel.style.overflow = "hidden";
-		panel.style.display = "none";
-		panel.style.opacity = "0";
-		panel.style.transform = "translateY(14px)";
-		panel.style.transition = "opacity 180ms ease, transform 220ms cubic-bezier(.2,.8,.2,1)";
-		panel.style.borderRadius = "18px";
-		panel.style.boxShadow = "0 18px 48px rgba(18, 38, 63, 0.25)";
-		panel.style.background = "transparent";
-		panel.style.zIndex = "99999";
+		const iframe = (
+			<iframe
+				id={IFRAME_ID}
+				style={{
+					width: "100%",
+					height: "100%",
+					border: "0",
+				}}
+				title="Support Flow Chat"
+				referrerpolicy="no-referrer-when-downgrade"
+			/>
+		) as HTMLIFrameElement;
+
+		panel = (
+			<div
+				id={PANEL_ID}
+				style={{
+					position: "fixed",
+					bottom: "70px",
+					right: "20px",
+					width: "420px",
+					height: "560px",
+					border: "none",
+					overflow: "hidden",
+					display: "none",
+					opacity: "0",
+					transform: "translateY(14px)",
+					transition: "opacity 180ms ease, transform 220ms cubic-bezier(.2,.8,.2,1)",
+					borderRadius: "18px",
+					boxShadow: "0 18px 48px rgba(18, 38, 63, 0.25)",
+					background: "transparent",
+					zIndex: "99999",
+				}}
+			>
+				{iframe}
+			</div>
+		) as HTMLDivElement;
 		document.body.appendChild(panel);
 
-		const iframe = document.createElement("iframe");
-		iframe.id = IFRAME_ID;
-		iframe.style.width = "100%";
-		iframe.style.height = "100%";
-		iframe.style.border = "0";
-		iframe.setAttribute("title", "Support Flow Chat");
-		iframe.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
-		panel.appendChild(iframe);
-
 		// Create a loader container that sits where the button will be
-		const loaderContainer = document.createElement("div");
-		loaderContainer.style.position = "fixed";
-		loaderContainer.style.bottom = "15px";
-		loaderContainer.style.right = "20px";
-		loaderContainer.style.width = "56px";
-		loaderContainer.style.height = "56px";
-		loaderContainer.style.display = "flex";
-		loaderContainer.style.alignItems = "center";
-		loaderContainer.style.justifyContent = "center";
-		loaderContainer.style.zIndex = "100000";
-
+		const loaderContainer = (
+			<div
+				style={{
+					position: "fixed",
+					bottom: "15px",
+					right: "20px",
+					width: "56px",
+					height: "56px",
+					display: "flex",
+					alignItems: "center",
+					justifyContent: "center",
+					zIndex: "100000",
+				}}
+			>
+				<div
+					className="bellagent-loader"
+					style={{
+						width: "30px",
+						height: "30px",
+						border: "4px solid #f3f3f3",
+						borderTop: "4px solid #602cfb",
+						borderRadius: "50%",
+					}}
+				/>
+			</div>
+		) as HTMLDivElement;
 		// Aggressive styling to prevent white box
 		loaderContainer.style.setProperty("background", "transparent", "important");
 		loaderContainer.style.setProperty("box-shadow", "none", "important");
 		loaderContainer.style.setProperty("border", "none", "important");
 		loaderContainer.style.setProperty("border-radius", "50%", "important");
 
-		// Add global loader class
-		const loader = document.createElement("div");
-		loader.className = "bellagent-loader";
-		// Add inline styles to ensure visibility before CSS loads
-		loader.style.width = "30px";
-		loader.style.height = "30px";
-		loader.style.border = "4px solid #f3f3f3";
-		loader.style.borderTop = "4px solid #602cfb";
-		loader.style.borderRadius = "50%";
-		loaderContainer.appendChild(loader);
 		document.body.appendChild(loaderContainer);
 
-		const button = document.createElement("button");
-		button.id = BUTTON_ID;
-		button.type = "button";
-		button.innerHTML = "💬";
-		button.style.position = "fixed";
-		button.style.bottom = "15px";
-		button.style.right = "20px";
-		button.style.width = "56px";
-		button.style.height = "56px";
-		button.style.borderRadius = "50%";
-		button.style.border = "none";
-		button.style.backgroundColor = "#602cfb";
-		button.style.color = "#fff";
-		button.style.fontSize = "24px";
-		button.style.cursor = "pointer";
-		button.style.zIndex = "100000";
-		button.style.boxShadow = "0 12px 30px rgba(96, 44, 251, 0.35)";
-		button.style.transition = "transform 160ms ease, box-shadow 160ms ease";
-		button.setAttribute("aria-label", "Open chat");
-		button.setAttribute("aria-expanded", "false");
-		button.style.display = "none";
+		const button = (
+			<button
+				id={BUTTON_ID}
+				type="button"
+				innerHTML="💬"
+				aria-label="Open chat"
+				aria-expanded="false"
+				style={{
+					position: "fixed",
+					bottom: "15px",
+					right: "20px",
+					width: "56px",
+					height: "56px",
+					borderRadius: "50%",
+					border: "none",
+					backgroundColor: "#602cfb",
+					color: "#fff",
+					fontSize: "24px",
+					cursor: "pointer",
+					zIndex: "100000",
+					boxShadow: "0 12px 30px rgba(96, 44, 251, 0.35)",
+					transition: "transform 160ms ease, box-shadow 160ms ease",
+					display: "none",
+				}}
+			/>
+		) as HTMLButtonElement;
 
 		button.addEventListener("mouseenter", () => {
 			button.style.transform = "translateY(-2px)";
