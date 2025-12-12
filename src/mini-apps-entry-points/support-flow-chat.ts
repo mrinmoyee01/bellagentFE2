@@ -1,11 +1,5 @@
 export {};
 
-declare global {
-	interface Window {
-		// Add any global variables if needed
-	}
-}
-
 (function () {
 	const scriptEl = document.currentScript as HTMLScriptElement | null;
 	if (!scriptEl) {

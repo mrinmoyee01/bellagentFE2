@@ -1,11 +1,5 @@
 export {};
 
-declare global {
-	interface Window {
-		// Add any global variables if needed
-	}
-}
-
 (function () {
 	const BOT_WIDGET_ID = "chatbot-widget";
 	const BOT_IFRAME_ID = "chatbot-iframe";
