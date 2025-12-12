@@ -975,13 +975,19 @@ button:disabled {
 .MuiTable-root.default .MuiTableRow-root .MuiTableCell-head {
 	@apply font-semibold;
 }
-.MuiTable-root.default .MuiTableRow-root .MuiTableCell-body:first-child,
-.MuiTable-root.default .MuiTableRow-root .MuiTableCell-head:first-child {
+.MuiTable-root.default:not(.v2) .MuiTableRow-root .MuiTableCell-body:first-child,
+.MuiTable-root.default:not(.v2) .MuiTableRow-root .MuiTableCell-head:first-child {
 	@apply pl-0;
 }
-.MuiTable-root.default .MuiTableRow-root .MuiTableCell-body:last-child,
-.MuiTable-root.default .MuiTableRow-root .MuiTableCell-head:last-child {
+.MuiTable-root.default.v2 .MuiTableRow-root .MuiTableCell-body {
+	@apply py-5;
+}
+.MuiTable-root.default:not(.v2) .MuiTableRow-root .MuiTableCell-body:last-child,
+.MuiTable-root.default:not(.v2) .MuiTableRow-root .MuiTableCell-head:last-child {
 	@apply pr-0;
+}
+.MuiTable-root.default.v2 .MuiTableRow-root:last-child .MuiTableCell-body {
+	@apply border-0;
 }
 
 .table-head {
