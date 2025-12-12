@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-// src/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow3Page.tsx
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { applyNodeChanges, ReactFlowProvider } from "@xyflow/react";
@@ -44,6 +42,8 @@ import { Connection, IntegrationAppClient, type Integration } from "@integration
 import { AutomateCrmDialog } from "./components/AutomateCrmDialog";
 import MapCrmModal3 from "./components/MapCrmModal3";
 
+const NODE_CATELOG1 = "template_3_loads_prospects";
+
 const ALL_MODAL_TYPES = {
 	LOAD_PROSPECTS_SELECTION: "LOAD_PROSPECTS_SELECTION",
 	COLUMN_MAPPING: "COLUMN_MAPPING",
@@ -61,6 +61,55 @@ const ALL_MODAL_TYPES = {
 } as const;
 
 export type ModalTypes = (typeof ALL_MODAL_TYPES)[keyof typeof ALL_MODAL_TYPES];
+
+// -----------------------------
+// API Types
+// -----------------------------
+
+export type ExtractTaskStatus = "queued" | "processing" | "completed" | "failed";
+
+export interface ExtractedField {
+	key: string;
+	value: string;
+	label: string;
+}
+
+export type ExtractedRow = ExtractedField[];
+export type ExtractedDataPayload = ExtractedRow[]; // array of rows
+
+export interface ExtractProfilesStatusData {
+	status: ExtractTaskStatus;
+	progress: number; // 0-100
+	processed_batches: number;
+	total_batches: number;
+	data: ExtractedDataPayload; // IMPORTANT: this is what we will persist into node.config.data
+}
+
+export interface ExtractProfilesStatusResponse {
+	success: boolean;
+	message: string;
+	data: ExtractProfilesStatusData;
+}
+
+export interface AgentNodeConfig {
+	link?: string;
+	prompt?: string;
+	nodeData?: {
+		sourceModal?: string;
+		completedModal?: string[];
+		completedNodeId?: number;
+	};
+	isRunTimeProcess?: boolean;
+	aiExtractProfilesResponse?: {
+		message: string;
+		task_id: string;
+		status_endpoint: string; // e.g. "/extract-profiles/status/..."
+		status_endpoint_full?: string; // optional convenience
+	};
+	// Added data field
+	data?: ExtractedDataPayload;
+	[key: string]: any; // Allow other props
+}
 
 const AddAiAgentWorkFlow3Page = () => {
 	const { id } = useParams<{ id: string }>();
@@ -649,7 +698,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
 						// 2️⃣ Poll API until done
 						let isCompleted = false;
-						let profileList;
+						let profileList: ExtractedDataPayload = [];
 
 						while (!isCompleted) {
 							try {
@@ -660,31 +709,61 @@ const AddAiAgentWorkFlow3Page = () => {
 									setTaskProgress(result.progress);
 								}
 
-								if (result.progress < 100) {
+								if (result.status === "completed" || (result.progress === 100 && result.data)) {
+									isCompleted = true;
+									profileList = result.data.data || result.data || []; // Adjust based on actual API response structure
+								} else if (result.status === "failed") {
+									console.error("Extraction failed");
+									break;
+								} else {
 									await new Promise((res) => setTimeout(res, 2000));
 									continue;
 								}
-
-								isCompleted = true;
-
-								// console.log(result.data, "====>476")
-								// if (result.data.length === 0) profileList = dummyProfileList;
-								// else
-								profileList = result.data;
 							} catch (err) {
 								console.error("Polling failed", err);
 								break;
 							}
 						}
 
-						setColumnMappingData(profileList);
-						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
+						if (isCompleted) {
+							// 3️⃣ Fetch latest nodes to get the one we need to update
+							const { data: nodesResponse } = await getAllNodes();
+							// nodesResponse is AgentNode[] based on usage, let's find node 1
+							// Note: getAllNodes return might be wrapped in { data: ... } or array depending on api definition,
+							// but usage line 74 says 'data: allAgentNodes' so unwrap likely returns the data directly or we check.
+							// Assuming unwrap returns the payload. If it's Array:
+							const nodesList = Array.isArray(nodesResponse)
+								? nodesResponse
+								: (nodesResponse as any).data;
 
-						// setNodes((prev) =>
-						// 	prev.map((n) =>
-						// 		n.id === "1" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
-						// 	)
-						// );
+							const node1 = nodesList?.find((n: any) => n.nodeOrder === 1);
+
+							if (node1) {
+								const nodePayload = {
+									templateId,
+									agentId: id!,
+									nodeOrder: 1,
+									isActive: true,
+									nodeCatalogKey: NODE_CATELOG1,
+									config: {
+										...node1.config,
+										data: profileList,
+										nodeData: {
+											completedModal: ["instructAgentForAgenticConversation"],
+											completedNodeId: 1,
+											data: profileList,
+										},
+									},
+								};
+
+								await updateAgentNode({ id: node1.id, changes: nodePayload }).unwrap();
+								// 5️⃣ Fetch nodes again to refresh UI/state
+								await getAllNodes();
+							}
+						}
+
+						setColumnMappingData(profileList as any[][]);
+						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
 
 						setNodes((prev) =>
 							prev.map((n) =>
@@ -701,8 +780,6 @@ const AddAiAgentWorkFlow3Page = () => {
 									: n
 							)
 						);
-
-						await getAllNodes().unwrap();
 					}}
 				/>
 			)}
@@ -761,7 +838,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
 						// 2️⃣ Poll API until done
 						let isCompleted = false;
-						let profileList;
+						let profileList: ExtractedDataPayload = [];
 
 						while (!isCompleted) {
 							try {
@@ -772,24 +849,50 @@ const AddAiAgentWorkFlow3Page = () => {
 									setTaskProgress(result.progress);
 								}
 
-								if (result.progress < 100) {
+								if (result.status === "completed" || (result.progress === 100 && result.data)) {
+									isCompleted = true;
+									profileList = result.data.data || result.data || [];
+								} else if (result.status === "failed") {
+									console.error("Extraction failed");
+									break;
+								} else {
 									await new Promise((res) => setTimeout(res, 2000));
 									continue;
 								}
-
-								isCompleted = true;
-
-								// console.log(result.data, "====>476")
-								// if (result.data.length === 0) profileList = dummyProfileList;
-								// else
-								profileList = result.data;
 							} catch (err) {
 								console.error("Polling failed", err);
 								break;
 							}
 						}
 
-						setColumnMappingData(profileList);
+						if (isCompleted) {
+							// 3️⃣ Fetch latest nodes to get the one we need to update
+							const { data: nodesResponse } = await getAllNodes();
+							const nodesList = Array.isArray(nodesResponse)
+								? nodesResponse
+								: (nodesResponse as any).data;
+							const node1 = nodesList?.find((n: any) => n.nodeOrder === 1);
+
+							if (node1) {
+								// 4️⃣ Update node 1 config with extracted data
+								const updatedConfig = {
+									...node1.config,
+									data: profileList,
+								};
+
+								await updateAgentNode({
+									id: node1.id,
+									changes: {
+										config: updatedConfig,
+									},
+								}).unwrap();
+
+								// 5️⃣ Fetch nodes again to refresh UI/state
+								await getAllNodes();
+							}
+						}
+
+						setColumnMappingData(profileList as any[][]);
 						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
 						// setNodes((prev) =>
 						// 	prev.map((n) =>
