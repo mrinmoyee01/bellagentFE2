@@ -488,8 +488,10 @@ export default function DeterministicStep3({
 				<div className="message-box ai w-full">
 					<div className="flex items-center justify-between mb-3">
 						<div>
-							<p className="text-base font-semibold text-gray-900">Qualification factors</p>
-							<p className="text-sm text-gray-600">
+							<p className="text-base font-semibold text-gray-900 dark:text-white">
+								Qualification factors
+							</p>
+							<p className="text-sm text-gray-600 dark:text-gray-200">
 								Set the influence for each factor. These stay read-only after you save.
 							</p>
 						</div>
@@ -498,7 +500,7 @@ export default function DeterministicStep3({
 					<div className="overflow-x-auto">
 						<table className="w-full text-sm">
 							<thead>
-								<tr className="text-left text-gray-500">
+								<tr className="text-left text-gray-500 dark:text-gray-300">
 									<th className="py-2 pr-3 font-medium">Factor</th>
 									<th className="py-2 pr-3 font-medium">Description</th>
 									<th className="py-2 font-medium">Influence</th>
@@ -513,7 +515,7 @@ export default function DeterministicStep3({
 												defaultValue={field.name}
 												{...registerFactors(`factors.${index}.name` as const)}
 											/>
-											<p className="text-gray-900 font-semibold">{field.name}</p>
+											<p className="font-semibold">{field.name}</p>
 										</td>
 										<td className="py-3 pr-3 w-[50%]">
 											<input
@@ -521,7 +523,9 @@ export default function DeterministicStep3({
 												defaultValue={field.description}
 												{...registerFactors(`factors.${index}.description` as const)}
 											/>
-											<p className="text-gray-700 leading-relaxed">{field.description}</p>
+											<p className="text-gray-700 dark:text-gray-200 leading-relaxed">
+												{field.description}
+											</p>
 										</td>
 										<td className="py-3 w-[26%]">
 											<TextField
@@ -568,8 +572,8 @@ export default function DeterministicStep3({
 				<div className="message-box ai w-full">
 					<div className="flex items-center justify-between mb-4">
 						<div>
-							<p className="text-base font-semibold text-gray-900">Lead comparison</p>
-							<p className="text-sm text-gray-600">
+							<p className="text-base font-semibold text-gray-900 dark:text-white">Lead comparison</p>
+							<p className="text-sm text-gray-600 dark:text-gray-200">
 								Examples of a strong qualified lead vs. a poor-fit lead.
 							</p>
 						</div>
@@ -578,19 +582,23 @@ export default function DeterministicStep3({
 						) : null}
 					</div>
 					<div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-						<div className="rounded-xl border border-gray-200 bg-gray-50 p-4 shadow-sm">
-							<p className="text-sm font-semibold text-green-700 mb-2">Strong qualified lead</p>
+						<div className="rounded-[8px] border border-[var(--success-600)] bg-gray-50 dark:bg-gray-800 p-4 shadow-sm">
+							<span className="block text-sm font-bold text-[var(--success-700)] dark:text-[var(--success-500)] mb-2">
+								Strong qualified lead
+							</span>
 							<div className="space-y-3">
 								{strongFields.map((field, index) => (
 									<div key={field.id} className="flex flex-col gap-1">
-										<p className="text-sm font-semibold text-gray-900">{field.factor_name}</p>
+										<p className="text-sm font-semibold text-gray-900 dark:text-white">
+											{field.factor_name}
+										</p>
 										<input
 											type="hidden"
 											defaultValue={field.factor_name}
 											{...registerExamples(`strong.${index}.factor_name` as const)}
 										/>
 										<textarea
-											className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 shadow-[0_1px_2px_rgba(15,23,42,0.08)] focus:border-brand-500 focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-100"
+											className="field"
 											rows={3}
 											disabled={!editingExamples || isProcessingChoice}
 											{...registerExamples(`strong.${index}.example` as const)}
@@ -605,19 +613,23 @@ export default function DeterministicStep3({
 								))}
 							</div>
 						</div>
-						<div className="rounded-xl border border-gray-200 bg-gray-50 p-4 shadow-sm">
-							<p className="text-sm font-semibold text-red-700 mb-2">Poor-fit lead</p>
+						<div className="rounded-[8px] border border-[var(--error-600)] bg-gray-50 dark:bg-gray-800 p-4 shadow-sm">
+							<span className="block text-sm font-bold text-[var(--error-700)] dark:text-[var(--error-500)] mb-2">
+								Poor-fit lead
+							</span>
 							<div className="space-y-3">
 								{poorFields.map((field, index) => (
 									<div key={field.id} className="flex flex-col gap-1">
-										<p className="text-sm font-semibold text-gray-900">{field.factor_name}</p>
+										<p className="text-sm font-semibold text-gray-900 dark:text-white">
+											{field.factor_name}
+										</p>
 										<input
 											type="hidden"
 											defaultValue={field.factor_name}
 											{...registerExamples(`poor.${index}.factor_name` as const)}
 										/>
 										<textarea
-											className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 shadow-[0_1px_2px_rgba(15,23,42,0.08)] focus:border-brand-500 focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-100"
+											className="field"
 											rows={3}
 											disabled={!editingExamples || isProcessingChoice}
 											{...registerExamples(`poor.${index}.example` as const)}

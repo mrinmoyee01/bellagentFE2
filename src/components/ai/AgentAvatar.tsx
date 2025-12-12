@@ -122,3 +122,5 @@ const AgentAvatar: React.FC<Props> = ({
 };
 
 export default AgentAvatar;
+
+/* added for testing CI/CD */

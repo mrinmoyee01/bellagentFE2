@@ -18,10 +18,17 @@ export interface ChatMessage {
 }
 
 export interface AgentResponsePayload {
-	status: string;
-	response: string;
-	escalation_level: string;
-	transfer_to_human: boolean;
+	status?: string;
+	response?: string;
+	escalation_level?: string;
+	transfer_to_human?: boolean;
+	inboundMessageId?: string;
+	aiResponse?: {
+		status: string;
+		response: string;
+		escalation_level?: string;
+		transfer_to_human: boolean;
+	};
 }
 
 export interface UseAgentChatSessionOptions {
@@ -42,7 +49,7 @@ const createInitialMessages = (agentName?: string, customText?: string): ChatMes
 		role: "agent",
 		content:
 			customText ||
-			`You're chatting with ${agentName || "our AI assistant"}. Send a quick question to preview the real response.`,
+			`You're chatting with ${agentName || "our AI Agent"}. Send a quick question to preview the real response.`,
 	},
 ];
 
@@ -56,6 +63,7 @@ export function useAgentChatSession({
 	userName = DEFAULT_USER_NAME,
 }: UseAgentChatSessionOptions) {
 	const [sessionUserId, setSessionUserId] = useState(generateSessionUserId);
+	const [inboundMessageId, setInboundMessageId] = useState<string | undefined>(undefined);
 	const [messages, setMessages] = useState<ChatMessage[]>(() =>
 		createInitialMessages(agentName, initialAssistantText)
 	);
@@ -65,6 +73,7 @@ export function useAgentChatSession({
 
 	const resetSession = useCallback(() => {
 		setSessionUserId(generateSessionUserId());
+		setInboundMessageId(undefined);
 		setMessages(createInitialMessages(agentName, initialAssistantText));
 	}, [agentName, initialAssistantText]);
 
@@ -86,32 +95,53 @@ export function useAgentChatSession({
 			setIsSending(true);
 
 			try {
+				const body: any = {
+					message: trimmed,
+					user_id: sessionUserId,
+					user_name: userName,
+				};
+				if (inboundMessageId) {
+					body.inboundMessageId = inboundMessageId;
+				}
+
 				const resp = await fetch(`${normalizedBaseUrl}/hooks/inbound/${agentId}`, {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
 						"Idempotency-Key": generateIdempotencyKey(),
 					},
-					body: JSON.stringify({
-						message: trimmed,
-						user_id: sessionUserId,
-						user_name: userName,
-					}),
+					body: JSON.stringify(body),
 				});
 				const json = (await resp.json()) as ApiResponse<AgentResponsePayload>;
 				if (!resp.ok || !json?.success) {
 					throw new Error(json?.message || `Request failed (${resp.status})`);
 				}
+
+				const data = json.data;
+				// Handle both new and old response structures
+				const responseText = data.aiResponse?.response || data.response;
+				const status = data.aiResponse?.status || data.status;
+				const escalationLevel = data.aiResponse?.escalation_level || data.escalation_level;
+				const transferToHuman = data.aiResponse?.transfer_to_human ?? data.transfer_to_human;
+
+				if (data.inboundMessageId) {
+					setInboundMessageId(data.inboundMessageId);
+				}
+
+				if (!responseText) {
+					throw new Error("Empty response from agent");
+				}
+
 				setMessages((prev) => [
 					...prev,
 					{
 						id: `agent-${Date.now()}`,
 						role: "agent",
-						content: json.data.response,
+						content: responseText,
 						meta: {
-							status: json.data.status,
-							escalation_level: json.data.escalation_level,
-							transfer_to_human: json.data.transfer_to_human,
+							status: status,
+							escalation_level: escalationLevel,
+							transfer_to_human: transferToHuman,
 						},
 					},
 				]);
@@ -136,7 +166,7 @@ export function useAgentChatSession({
 				setIsSending(false);
 			}
 		},
-		[agentId, normalizedBaseUrl, sessionUserId, userName]
+		[agentId, normalizedBaseUrl, sessionUserId, userName, inboundMessageId]
 	);
 
 	return { messages, isSending, sessionUserId, sendMessage, resetSession };
