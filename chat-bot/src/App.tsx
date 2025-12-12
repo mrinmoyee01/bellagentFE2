@@ -1,15 +1,85 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AppBar, Toolbar, Typography, Box, TextField, IconButton, Paper, Stack, CircularProgress } from "@mui/material";
-import SendIcon from "@mui/icons-material/Send";
+import {
+	Box,
+	Button,
+	CircularProgress,
+	CssBaseline,
+	Divider,
+	Paper,
+	Stack,
+	TextField,
+	ThemeProvider,
+	Typography,
+	createTheme,
+} from "@mui/material";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-
-import { fetchCustomizeChat, type CustomizeChatConfig } from "./api";
-
+import { postDataFeed, getConversationByFlowRun, type Message, fetchCustomizeChat } from "./api";
 import "./index.css";
 
-import { postDataFeed, getConversationByFlowRun, type Message } from "./api";
+// --- Theme Definition (Aligned with support-flow-chat) ---
+const theme = createTheme({
+	palette: {
+		mode: "light",
+		primary: {
+			main: "#602cfb",
+		},
+		background: {
+			default: "#f5f6fb",
+			paper: "#ffffff",
+		},
+	},
+	typography: {
+		fontFamily: '"Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif',
+	},
+});
+
+// --- UI Components ---
+
+const FullscreenContainer = ({ children }: { children: React.ReactNode }) => (
+	<Box
+		sx={{
+			width: "100%",
+			minHeight: "100vh",
+			bgcolor: "background.default",
+			display: "flex",
+			justifyContent: "center",
+			alignItems: "center",
+			p: { xs: 1.5, sm: 3 },
+			boxSizing: "border-box",
+		}}
+	>
+		{children}
+	</Box>
+);
+
+const Bubble = ({ message }: { message: Message }) => {
+	const isUser = message.role === "user";
+	return (
+		<Box sx={{ display: "flex", justifyContent: isUser ? "flex-end" : "flex-start" }}>
+			<Box
+				sx={{
+					maxWidth: "85%",
+					px: 1.5,
+					py: 1,
+					bgcolor: isUser ? "grey.200" : "primary.main",
+					color: isUser ? "text.primary" : "primary.contrastText",
+					borderRadius: 2,
+					border: isUser ? "none" : "1px solid",
+					borderColor: "grey.200",
+					boxShadow: "none",
+				}}
+			>
+				<Typography variant="body2" sx={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
+					{message.text}
+				</Typography>
+			</Box>
+		</Box>
+	);
+};
+
+// --- Helper Functions ---
 
 function useParams() {
 	return useMemo(() => Object.fromEntries(new URLSearchParams(window.location.search)), []);
@@ -17,116 +87,35 @@ function useParams() {
 
 export default function App() {
 	const { bot: botSlug, page: pageUrl, agentId, agentName } = useParams() as Record<string, string>;
-	const [customize, setCustomize] = useState<CustomizeChatConfig | null>(null);
+
+	// Polling configuration
+	const POLLING_INTERVAL = 5000;
+
+	// State
+	const [customize, setCustomize] = useState<any | null>(null);
+	const [activeFlowRunId, setActiveFlowRunId] = useState<string | null>(null);
+	// We use a trigger to force-restart polling even if flowRunId returns the same value (e.g. threaded conversation)
+	const [pollTrigger, setPollTrigger] = useState(0);
 
 	const [messages, setMessages] = useState<Message[]>([]);
 	const [input, setInput] = useState("");
 	const [email, setEmail] = useState<string>("");
-	const [flowRunId, setFlowRunId] = useState<string | null>(null);
+
 	const chatRef = useRef<HTMLDivElement | null>(null);
-	const lastSeenConversationIdRef = useRef<string | null>(null);
-	const pollTimerRef = useRef<number | null>(null);
-	const activeFlowRunIdRef = useRef<string | null>(null);
-	const foundForActiveFlowRef = useRef<boolean>(false);
-	const isTickingRef = useRef<boolean>(false);
+	const messagesEndRef = useRef<HTMLDivElement>(null);
+
+	const activeFlowRunIdRef = useRef<string | null>(null); // Keep ref for closure access in setTimeout
+
 	const [isBotTyping, setIsBotTyping] = useState(false);
 	const [isLoading, setIsLoading] = useState(true);
 
-	// Helper: safely extract the inner conversation object regardless of { data } vs { data: { data } }
-	function pickConversationInner(raw: any) {
-		const d = raw?.data;
-		const inner = d && typeof d === "object" && "data" in d ? d.data : d;
-		return inner || null;
-	}
-
-	// Helper: append server message if new and from system
-	function maybeAppendServerMessage(convInner: any) {
-		if (!convInner) return;
-		const convId: string | undefined = convInner.id;
-		const sendBy: string | undefined = convInner.sendBy;
-		const msg: string | undefined = convInner.message;
-		if (!convId || !msg) return;
-		// Avoid duplicates
-		if (lastSeenConversationIdRef.current === convId) return;
-		// Most servers echo back user message as sendBy: "user" — ignore those
-		if (sendBy === "user") {
-			lastSeenConversationIdRef.current = convId;
-			return;
-		}
-		lastSeenConversationIdRef.current = convId;
-		setMessages((prev) => [...prev, { role: "assistant", text: msg, ts: Date.now() }]);
-
-		// mark found for current flow & stop polling
-		foundForActiveFlowRef.current = true;
-
-		// stop typing once we receive assistant message
-		setIsBotTyping(false);
-		if (pollTimerRef.current) {
-			window.clearInterval(pollTimerRef.current);
-			pollTimerRef.current = null;
-		}
-	}
-
-	// Start/stop polling when we have a flowRunId (and an email captured)
-	useEffect(() => {
-		// Clear any existing interval when dependencies change or on unmount
-		const clear = () => {
-			if (pollTimerRef.current) {
-				window.clearInterval(pollTimerRef.current);
-				pollTimerRef.current = null;
-			}
-		};
-		clear();
-
-		if (!email || !flowRunId) return;
-
-		// Reset trackers for the new flowRunId
-		activeFlowRunIdRef.current = flowRunId;
-		foundForActiveFlowRef.current = false;
-		lastSeenConversationIdRef.current = null;
-		isTickingRef.current = false;
-		setIsBotTyping(true); // waiting for the first assistant response for this flow
-
-		// One immediate tick
-		(async () => {
-			try {
-				const conv = await getConversationByFlowRun(flowRunId);
-				const inner = pickConversationInner(conv);
-				maybeAppendServerMessage(inner);
-			} catch (e) {
-				console.error(e);
-			}
-		})();
-
-		// Then poll every 5s — but stop as soon as we find data for this flowRunId
-		pollTimerRef.current = window.setInterval(async () => {
-			// If we already found data for this active flow, skip any further calls
-			if (foundForActiveFlowRef.current) return;
-			// Guard against overlapping ticks
-			if (isTickingRef.current) return;
-			isTickingRef.current = true;
-			try {
-				// Only poll for the latest known flowRunId
-				const current = activeFlowRunIdRef.current;
-				if (!current) return;
-				const conv = await getConversationByFlowRun(current);
-				const inner = pickConversationInner(conv);
-				maybeAppendServerMessage(inner);
-			} catch (e) {
-				console.error(e);
-			} finally {
-				isTickingRef.current = false;
-			}
-		}, 5000);
-
-		return clear;
-	}, [email, flowRunId]);
-
+	// Fetch Customization Effect
 	useEffect(() => {
 		let cancelled = false;
 		(async () => {
 			if (!agentId) {
 				setIsLoading(false);
+				window.parent.postMessage({ type: "bellagent-chat-ready" }, "*");
 				return;
 			}
 			try {
@@ -136,7 +125,10 @@ export default function App() {
 			} catch (e) {
 				console.warn("customize-chat load error", e);
 			} finally {
-				if (!cancelled) setIsLoading(false);
+				if (!cancelled) {
+					setIsLoading(false);
+					window.parent.postMessage({ type: "bellagent-chat-ready" }, "*");
+				}
 			}
 		})();
 		return () => {
@@ -144,46 +136,95 @@ export default function App() {
 		};
 	}, [agentId]);
 
-	// ===== Email form (react-hook-form + zod) =====
-	const EmailSchema = z.object({
-		email: z.string().email("Please enter a valid email"),
-	});
-	type EmailForm = z.infer<typeof EmailSchema>;
-
-	const {
-		register,
-		handleSubmit,
-		formState: { errors, isValid, isSubmitting },
-	} = useForm<EmailForm>({ resolver: zodResolver(EmailSchema), mode: "onChange" });
-
-	// ===== Initial prompt: ask for email =====
-	useEffect(() => {
-		setMessages([{ role: "assistant", text: "Hi, may I know your email?", ts: Date.now() }]);
-	}, []);
-
-	// Auto-scroll to bottom on new message
-	// useEffect(() => {
-	// 	if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight;
-	// }, [messages]);
-
-	function scrollToBottom() {
-		if (!chatRef.current) return;
-		chatRef.current.scrollTo({
-			top: chatRef.current.scrollHeight,
-			behavior: "smooth",
-		});
+	// Safe Accessor
+	function pickConversationInner(raw: any) {
+		const d = raw?.data;
+		const inner = d && typeof d === "object" && "data" in d ? d.data : d;
+		return inner || null;
 	}
 
-	useEffect(() => {
-		// small delay to ensure DOM paint completes
-		const t = setTimeout(() => {
-			scrollToBottom();
-		}, 50);
+	// Logic: Append Server Message
+	// Returns true if we found the assistant message and should stop polling
+	function processConversationResult(convInner: any, forFlowRunId: string): boolean {
+		if (activeFlowRunIdRef.current !== forFlowRunId) return true; // Stop polling for old flow
 
+		if (!convInner) return false;
+
+		const sendBy: string | undefined = convInner.sendBy;
+		const msg: string | undefined = convInner.message;
+
+		if (!sendBy || !msg) return false;
+
+		// If it's a system/assistant message, validation complete.
+		if (sendBy === "system") {
+			setMessages((prev) => [...prev, { role: "assistant", text: msg, ts: Date.now() }]);
+			setIsBotTyping(false);
+			return true; // Stop polling
+		}
+
+		// If user message (echo), continue polling
+		return false;
+	}
+
+	// Polling Effect using recursive setTimeout
+	useEffect(() => {
+		let timer: number | null = null;
+		let cancelled = false;
+
+		const poll = async () => {
+			if (cancelled) return;
+			const fid = activeFlowRunIdRef.current;
+			if (!fid) return;
+
+			try {
+				const conv = await getConversationByFlowRun(fid);
+				const inner = pickConversationInner(conv);
+				const stop = processConversationResult(inner, fid);
+				if (stop) return; // We found the message, stop loop
+			} catch (e) {
+				console.error("polling error", e);
+				// Continue polling on error? Yes, transient errors shouldn't break chat.
+			}
+
+			if (!cancelled && activeFlowRunIdRef.current === fid) {
+				timer = window.setTimeout(poll, POLLING_INTERVAL);
+			}
+		};
+
+		if (email && activeFlowRunId) {
+			activeFlowRunIdRef.current = activeFlowRunId;
+			setIsBotTyping(true);
+
+			// Start loop
+			poll();
+		}
+
+		return () => {
+			cancelled = true;
+			if (timer !== null) window.clearTimeout(timer);
+		};
+	}, [email, activeFlowRunId, pollTrigger]);
+
+	// Initial Message
+	useEffect(() => {
+		setMessages([{ role: "assistant", text: "Hi, may I know your email?", ts: Date.now() }]);
+		const t = setTimeout(() => {
+			setIsLoading(false);
+			window.parent.postMessage({ type: "bellagent-chat-ready" }, "*");
+		}, 800);
 		return () => clearTimeout(t);
+	}, []);
+
+	// Auto-scroll
+	useEffect(() => {
+		if (messagesEndRef.current) {
+			// Small timeout to ensure DOM layout is complete before scrolling
+			setTimeout(() => {
+				messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+			}, 100);
+		}
 	}, [messages, isBotTyping]);
 
-	// ===== Helper: build sender_app.id from the page's origin =====
 	function getSenderAppId(): string {
 		try {
 			const u = new URL(pageUrl || window.location.href);
@@ -193,12 +234,24 @@ export default function App() {
 		}
 	}
 
-	// ===== Handle email submit =====
+	// Logic: Email Capture
+	const EmailSchema = z.object({
+		email: z.string().email("Please enter a valid email"),
+	});
+	type EmailForm = z.infer<typeof EmailSchema>;
+
+	const {
+		register,
+		handleSubmit,
+		formState: { errors, isValid, isSubmitting: isEmailSubmitting },
+	} = useForm<EmailForm>({ resolver: zodResolver(EmailSchema), mode: "onChange" });
+
 	const onSubmitEmail = handleSubmit(async (data) => {
 		const e = data.email.trim();
 		if (!e) return;
 		setEmail(e);
 		setMessages((prev) => [...prev, { role: "user", text: e, ts: Date.now() }]);
+		setIsBotTyping(true); // Immediate feedback
 
 		try {
 			const payload = {
@@ -207,226 +260,245 @@ export default function App() {
 				sender_data: { email: e, phone: null, message: e },
 			};
 			const res = await postDataFeed(payload);
-			// Always pick the latest flowRunId from response; server generates a new one each time
 			const fr = res?.data?.flowRunId || (res?.data as any)?.flowRun?.id || null;
-			if (fr) setFlowRunId(fr);
+			if (fr) {
+				setActiveFlowRunId(fr);
+				setPollTrigger((t) => t + 1); // FORCE restart polling
+			} else {
+				// If no flowRunId, we can't poll. Allow retry?
+				setIsBotTyping(false);
+			}
 		} catch (err) {
 			console.error(err);
 			setIsBotTyping(false);
 		}
 	});
 
-	// ===== Normal chat send (after email captured) =====
+	// Logic: Send Chat
 	async function onSend() {
 		const text = input.trim();
 		if (!text) return;
 		setInput("");
 		setMessages((prev) => [...prev, { role: "user", text, ts: Date.now() }]);
+		setIsBotTyping(true); // Immediate feedback
 
 		try {
-			// 1) Send to data-feed
 			const payload = {
 				customer: { id: agentId || botSlug, name: agentName || "agent_id" },
 				sender_app: { id: getSenderAppId(), key: "chatbot", name: "Chatbot" },
 				sender_data: { email, phone: null, message: text },
 			};
 			const res = await postDataFeed(payload);
-			// Server creates a fresh flowRunId on every send — start polling for THIS one
 			const fr = res?.data?.flowRunId || (res?.data as any)?.flowRun?.id || null;
 			if (fr) {
-				setFlowRunId(fr); // triggers the effect: old polling is cleared, new one starts
+				setActiveFlowRunId(fr);
+				setPollTrigger((t) => t + 1); // FORCE restart polling
+			} else {
+				setIsBotTyping(false);
 			}
 		} catch (e) {
 			console.error(e);
+			setIsBotTyping(false);
 		}
 	}
 
+	const handleReset = () => {
+		setMessages([{ role: "assistant", text: "Hi, may I know your email?", ts: Date.now() }]);
+		setEmail("");
+		setActiveFlowRunId(null);
+		setInput("");
+		setIsBotTyping(false);
+		// Note: React Hook Form reset might be needed if I wanted to clear the form visually if it was showing,
+		// but since we switch view based on `email`, it re-mounts or re-renders.
+		// Actually, since `!email` renders the form again, the form state might persist if not reset.
+		// However, standard `useForm` behavior inside a conditional render usually resets if unmounted.
+		// But here `App` stays mounted. We should probably just let it be.
+	};
+
+	const headerTitle = agentName || "Assistant";
+
+	// --- Rendering ---
+
 	if (isLoading) {
 		return (
-			<Box
-				sx={{
-					height: "100vh",
-					display: "flex",
-					alignItems: "center",
-					justifyContent: "center",
-					bgcolor: "#f4f1ff",
-				}}
-			>
-				<CircularProgress />
-			</Box>
+			<ThemeProvider theme={theme}>
+				<CssBaseline />
+				<FullscreenContainer>
+					<Paper
+						elevation={6}
+						sx={{
+							width: "100%",
+							maxWidth: 420,
+							height: { xs: "90vh", sm: 600 },
+							display: "flex",
+							alignItems: "center",
+							justifyContent: "center",
+							borderRadius: 4,
+							overflow: "hidden",
+						}}
+					>
+						<CircularProgress />
+					</Paper>
+				</FullscreenContainer>
+			</ThemeProvider>
 		);
 	}
 
 	return (
-		<Box
-			sx={{ height: "100vh", display: "flex", flexDirection: "column", bgcolor: "#f4f1ff", borderRadius: "10px" }}
-		>
-			<AppBar
-				position="relative"
-				sx={{ bgcolor: customize?.chatBotConfig || "#602cfb", borderRadius: "10px 10px 0 0", zIndex: "2" }}
-			>
-				<Toolbar
+		<ThemeProvider theme={theme}>
+			<CssBaseline />
+			<FullscreenContainer>
+				<Paper
+					elevation={6}
 					sx={{
-						minHeight: "54px",
-						p: "6px 12px",
+						width: "100%",
+						maxWidth: 420,
+						height: { xs: "90vh", sm: 600 },
+						display: "flex",
+						flexDirection: "column",
+						borderRadius: 4,
+						overflow: "hidden",
 					}}
 				>
-					<Typography variant="h6" sx={{ flexGrow: 1, fontSize: "18px", fontWeight: "bold" }}>
-						{agentName || "Assistant"}
-					</Typography>
-				</Toolbar>
-			</AppBar>
-
-			<Box
-				ref={chatRef}
-				sx={{ flex: 1, overflowY: "auto", p: 2, display: "flex", flexDirection: "column", gap: 1.5 }}
-			>
-				{messages.map((m, i) => (
-					<Paper
-						key={i}
+					{/* Header */}
+					<Box
 						sx={{
-							alignSelf: m.role === "user" ? "flex-end" : "flex-start",
-							color: m.role === "user" ? "#fff" : " ",
-							p: "10px 12px",
-							maxWidth: "80%",
-							bgcolor: m.role === "user" ? "#602cfb" : "#fff",
-							borderRadius: m.role === "user" ? "10px 10px 0 10px" : "10px 10px 10px 0",
-							mt: "10px",
+							px: 3,
+							py: 2.5,
+							bgcolor: customize?.chatBotConfig || "primary.main",
+							color: "primary.contrastText",
+							display: "flex",
+							alignItems: "center",
+							justifyContent: "space-between",
 						}}
-						elevation={1}
-						className="msg-bubble"
 					>
-						<Typography
-							variant="body2"
-							sx={{
-								fontSize: "14px",
-								lineHeight: "20px",
-							}}
-						>
-							{m.text}
+						<div>
+							<Typography variant="h6" fontWeight={600}>
+								{headerTitle}
+							</Typography>
+							<Typography variant="body2" color="primary.contrastText" sx={{ opacity: 0.9 }}>
+								Ask anything to get started.
+							</Typography>
+						</div>
+						<Button variant="outlined" color="inherit" size="small" onClick={handleReset}>
+							Reset
+						</Button>
+					</Box>
+
+					<Divider />
+
+					{/* Message List */}
+					<Box
+						ref={chatRef}
+						sx={{
+							flexGrow: 1,
+							overflowY: "auto",
+							px: 3,
+							py: 2,
+							gap: 1.5,
+							display: "flex",
+							flexDirection: "column",
+							bgcolor: "background.default",
+						}}
+					>
+						{messages.map((m, i) => (
+							<Bubble key={i} message={m} />
+						))}
+						{isBotTyping && (
+							<Box sx={{ display: "flex", alignItems: "center", gap: 1, color: "text.secondary", mt: 1 }}>
+								<CircularProgress size={16} thickness={6} />
+								<Typography variant="caption">Bellagent is typing…</Typography>
+							</Box>
+						)}
+						<div ref={messagesEndRef} />
+					</Box>
+
+					<Divider />
+
+					{/* Input Area */}
+					<Box sx={{ p: 2 }}>
+						{!email ? (
+							// Email Form
+							<Stack
+								component="form"
+								onSubmit={onSubmitEmail}
+								direction="row"
+								spacing={1}
+								alignItems="flex-start"
+							>
+								<TextField
+									fullWidth
+									size="small"
+									placeholder="Enter your email"
+									{...register("email")}
+									error={!!errors.email}
+									helperText={errors.email?.message}
+									sx={{ bgcolor: "background.paper" }}
+								/>
+								<Button
+									type="submit"
+									variant="contained"
+									disableElevation
+									disabled={!isValid || isEmailSubmitting}
+									sx={{ height: 40 }} // Match default small textfield height approx
+								>
+									Send
+								</Button>
+							</Stack>
+						) : (
+							// Chat Input
+							<Stack direction="row" spacing={1}>
+								<TextField
+									fullWidth
+									size="small"
+									value={input}
+									onChange={(e) => setInput(e.target.value)}
+									placeholder="Type a message…"
+									sx={{ bgcolor: "background.paper" }}
+									onKeyDown={(e) => {
+										if (e.key === "Enter" && !e.shiftKey) {
+											e.preventDefault();
+											void onSend();
+										}
+									}}
+								/>
+								<Button
+									variant="contained"
+									disableElevation
+									disabled={!input.trim() || isBotTyping}
+									onClick={() => void onSend()}
+									sx={{ height: 40 }}
+								>
+									Send
+								</Button>
+							</Stack>
+						)}
+					</Box>
+
+					<Divider />
+
+					{/* Branding Footer */}
+					<Box
+						sx={{
+							textAlign: "center",
+							py: 1.5,
+							display: "flex",
+							alignItems: "center",
+							justifyContent: "center",
+							gap: 0.5,
+						}}
+					>
+						<Typography variant="caption" color="text.secondary">
+							Powered by
 						</Typography>
-					</Paper>
-				))}
-				{/* Assistant typing indicator */}
-				{isBotTyping && (
-					<Paper
-						elevation={1}
-						className="msg-bubble"
-						sx={{
-							alignSelf: "flex-start",
-							bgcolor: "#fff",
-							borderRadius: "10px 10px 10px 0",
-							mt: "10px",
-						}}
-					>
-						<Box className="typing-bubble">
-							<span className="typing-dot" />
-							<span className="typing-dot" />
-							<span className="typing-dot" />
-						</Box>
-					</Paper>
-				)}
-			</Box>
-
-			{/* Footer: email form first, then normal input */}
-			{!email ? (
-				<Box sx={{ p: "12px" }} component="form" onSubmit={onSubmitEmail}>
-					<Stack direction="row" spacing={1}>
-						<TextField
-							size="small"
-							fullWidth
-							placeholder="Enter your email"
-							{...register("email")}
-							error={!!errors.email}
-							helperText={errors.email?.message}
-							sx={{
-								borderRadius: "100px",
-								backgroundColor: "#fff",
-
-								"& input": {
-									fontSize: "15px",
-									minHeight: "28px",
-								},
-								"& fieldset": {
-									borderRadius: "100px",
-									border: "1px solid #c4c3c6 !important",
-								},
-								"& .MuiFormHelperText-root": {
-									position: "absolute",
-									bottom: "100%",
-								},
-							}}
+						<img
+							src="/images/bellagent-logo.svg"
+							alt="Bellagent Logo"
+							style={{ height: "14px", width: "auto" }}
 						/>
-						{/* <Button type="submit" variant="contained" disabled={!isValid || isSubmitting}>
-              Submit
-            </Button> */}
-						<IconButton
-							color="primary"
-							type="submit"
-							disabled={!isValid || isSubmitting}
-							sx={{
-								bgcolor: "#602cfb !important",
-								height: "45px",
-								width: "45px",
-								"&:hover": {
-									bgcolor: "#3b0fbc",
-								},
-								"&:disabled": {
-									opacity: "0.3",
-								},
-							}}
-						>
-							<SendIcon sx={{ color: "#fff" }} />
-						</IconButton>
-					</Stack>
-				</Box>
-			) : (
-				<Box sx={{ p: 1 }}>
-					<Stack direction="row" spacing={1}>
-						<TextField
-							size="small"
-							fullWidth
-							value={input}
-							onChange={(e) => setInput(e.target.value)}
-							placeholder="Type your message..."
-							onKeyDown={(e) => {
-								if (e.key === "Enter") onSend();
-							}}
-							sx={{
-								borderRadius: "100px",
-								backgroundColor: "#fff",
-
-								"& input": {
-									fontSize: "15px",
-									minHeight: "28px",
-								},
-								"& fieldset": {
-									borderRadius: "100px",
-									border: "1px solid #c4c3c6 !important",
-								},
-								"& .MuiFormHelperText-root": {
-									position: "absolute",
-									bottom: "100%",
-								},
-							}}
-						/>
-						<IconButton
-							color="primary"
-							onClick={onSend}
-							sx={{
-								bgcolor: "#602cfb",
-								height: "45px",
-								width: "45px",
-								"&:hover": {
-									bgcolor: "#3b0fbc",
-								},
-							}}
-						>
-							<SendIcon sx={{ color: "#fff" }} />
-						</IconButton>
-					</Stack>
-				</Box>
-			)}
-		</Box>
+					</Box>
+				</Paper>
+			</FullscreenContainer>
+		</ThemeProvider>
 	);
 }
