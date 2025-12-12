@@ -115,6 +115,7 @@ export default function App() {
 		(async () => {
 			if (!agentId) {
 				setIsLoading(false);
+				window.parent.postMessage({ type: "bellagent-chat-ready" }, "*");
 				return;
 			}
 			try {
@@ -124,7 +125,10 @@ export default function App() {
 			} catch (e) {
 				console.warn("customize-chat load error", e);
 			} finally {
-				if (!cancelled) setIsLoading(false);
+				if (!cancelled) {
+					setIsLoading(false);
+					window.parent.postMessage({ type: "bellagent-chat-ready" }, "*");
+				}
 			}
 		})();
 		return () => {
@@ -204,7 +208,10 @@ export default function App() {
 	// Initial Message
 	useEffect(() => {
 		setMessages([{ role: "assistant", text: "Hi, may I know your email?", ts: Date.now() }]);
-		const t = setTimeout(() => setIsLoading(false), 800);
+		const t = setTimeout(() => {
+			setIsLoading(false);
+			window.parent.postMessage({ type: "bellagent-chat-ready" }, "*");
+		}, 800);
 		return () => clearTimeout(t);
 	}, []);
 
