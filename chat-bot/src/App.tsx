@@ -15,7 +15,7 @@ import {
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { postDataFeed, getConversationByFlowRun, type Message } from "./api";
+import { postDataFeed, getConversationByFlowRun, type Message, fetchCustomizeChat } from "./api";
 import "./index.css";
 
 // --- Theme Definition (Aligned with support-flow-chat) ---
@@ -92,6 +92,7 @@ export default function App() {
 	const POLLING_INTERVAL = 5000;
 
 	// State
+	const [customize, setCustomize] = useState<any | null>(null);
 	const [activeFlowRunId, setActiveFlowRunId] = useState<string | null>(null);
 	// We use a trigger to force-restart polling even if flowRunId returns the same value (e.g. threaded conversation)
 	const [pollTrigger, setPollTrigger] = useState(0);
@@ -107,6 +108,29 @@ export default function App() {
 
 	const [isBotTyping, setIsBotTyping] = useState(false);
 	const [isLoading, setIsLoading] = useState(true);
+
+	// Fetch Customization Effect
+	useEffect(() => {
+		let cancelled = false;
+		(async () => {
+			if (!agentId) {
+				setIsLoading(false);
+				return;
+			}
+			try {
+				const cfg = await fetchCustomizeChat(agentId);
+				if (cancelled) return;
+				setCustomize(cfg);
+			} catch (e) {
+				console.warn("customize-chat load error", e);
+			} finally {
+				if (!cancelled) setIsLoading(false);
+			}
+		})();
+		return () => {
+			cancelled = true;
+		};
+	}, [agentId]);
 
 	// Safe Accessor
 	function pickConversationInner(raw: any) {
@@ -334,7 +358,7 @@ export default function App() {
 						sx={{
 							px: 3,
 							py: 2.5,
-							bgcolor: "primary.main",
+							bgcolor: customize?.chatBotConfig || "primary.main",
 							color: "primary.contrastText",
 							display: "flex",
 							alignItems: "center",
