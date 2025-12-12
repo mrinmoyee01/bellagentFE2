@@ -51,7 +51,7 @@ const BillingTab = () => {
 					<div className="flex flex-col justify-center w-full sm:w-[280px]">
 						<label className="field-label sm:!mb-0">Renewel Date</label>
 					</div>
-					<div className="flex gap-5 w-full flex-1 sm:pl-6">
+					<div className="flex flex-col gap-4 w-full flex-1 sm:pl-6">
 						<div className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] py-3 px-3 text-gray-700 text-sm leading-[18px] w-full">
 							{currentSubscription ? (
 								<>
@@ -75,7 +75,7 @@ const BillingTab = () => {
 					<div className="flex flex-col justify-center w-full sm:w-[280px]">
 						<label className="field-label sm:!mb-0">Payment Method</label>
 					</div>
-					<div className="flex gap-5 w-full flex-1 sm:pl-6">
+					<div className="flex flex-col gap-4 w-full flex-1 sm:pl-6">
 						<div className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] py-3 px-3 text-gray-700 text-sm leading-[18px] w-full">
 							<div className="flex flex-wrap items-center gap-4">
 								<div className="inline-flex flex-col gap-0.25 text-gray-600 text-sm leading-[18px] pl-18 relative min-h-10">
