@@ -1,5 +1,5 @@
 (() => {
-	// src/mini-apps-entry-points/embed.ts
+	/// src/mini-apps-entry-points/embed.ts
 	(function () {
 		const BOT_WIDGET_ID = "chatbot-widget";
 		const BOT_IFRAME_ID = "chatbot-iframe";
