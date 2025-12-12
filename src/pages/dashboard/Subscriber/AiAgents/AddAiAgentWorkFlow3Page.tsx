@@ -39,6 +39,10 @@ import type { IcpData } from "@/store/api/aiApisViaBackend";
 import ViewResultsModal from "@/components/ViewResultsModal";
 import { pagePaths } from "@/configs/pagePaths";
 import GetDataProcessingLoaderModal from "./components/GetDataProcessingLoaderModal";
+import { useGenerateCustomerTokenMutation } from "@/store/api/integrationAppApi";
+import { Connection, IntegrationAppClient, type Integration } from "@integration-app/sdk";
+import { AutomateCrmDialog } from "./components/AutomateCrmDialog";
+import MapCrmModal3 from "./components/MapCrmModal3";
 
 const ALL_MODAL_TYPES = {
 	LOAD_PROSPECTS_SELECTION: "LOAD_PROSPECTS_SELECTION",
@@ -49,6 +53,9 @@ const ALL_MODAL_TYPES = {
 	UPLOAD_GOOGLE_SHEET: "UPLOAD_GOOGLE_SHEET",
 
 	VIEW_RESULTS: "VIEW_RESULTS",
+
+	SYNC_CRM: "SYNC_CRM",
+	MAP_WITH_CRM: "MAP_WITH_CRM",
 
 	PROGRESS_LOADER: "PROGRESS_LOADER",
 } as const;
@@ -110,6 +117,24 @@ const AddAiAgentWorkFlow3Page = () => {
 		poor_fit_lead?: { factor_name: string; example: string }[];
 	}>({});
 
+	// for crm
+
+	const [customerToken, setCustomerToken] = useState("");
+	const [selectedCRM, setSelectedCRM] = useState("");
+	const [crmData, setCrmData] = useState<Connection | undefined>();
+	const [, setMapping] = useState<any>([]);
+	const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([]);
+
+	const [generateToken] = useGenerateCustomerTokenMutation();
+
+	const fetchToken = async () => {
+		const { token } = await generateToken({ customerId: id! }).unwrap();
+		setCustomerToken(token);
+		return token;
+	};
+
+	const integrationApp = new IntegrationAppClient({ fetchToken });
+
 	useEffect(() => {
 		modalStatusRef.current = completedModals;
 	}, [completedModals]);
@@ -126,35 +151,19 @@ const AddAiAgentWorkFlow3Page = () => {
 			allAgentNodes.map((n) => Number(n.config?.nodeData?.completedNodeId)).filter(Boolean)
 		);
 
-		setNodes((nodes) =>
-			nodes.map((node) => {
-				// preserve linkedin-reset behavior if needed
-				if (resetType === "linkedin-reset") {
-					return {
-						...node,
-						data: {
-							...node.data,
-							status: NODE_STATUS.PENDING,
-							...(node.id === "1" ? { text: "" } : {}),
-						},
-					};
-				}
-
+		setNodes((prev) =>
+			prev.map((node) => {
 				const step = Number(node.id);
+
 				return {
 					...node,
 					data: {
 						...node.data,
-						status: completedSteps.has(step)
-							? NODE_STATUS.COMPLETED
-							: step < 6
-								? NODE_STATUS.PENDING
-								: undefined,
+						status: completedSteps.has(step) ? NODE_STATUS.COMPLETED : NODE_STATUS.PENDING,
 					},
 				};
 			})
 		);
-
 		// NOTE: intentionally do NOT auto-open source modal on reload.
 		// That behavior caused modals to re-open after page reloads.
 	}, [allAgentNodes, resetType]);
@@ -321,6 +330,86 @@ const AddAiAgentWorkFlow3Page = () => {
 
 				return { key, label: header, value: "" };
 			})
+		);
+	};
+
+	async function saveSyncCrmNode(mapping: Record<string, string>) {
+		const nodePayload = {
+			templateId,
+			agentId: id!,
+			nodeOrder: 4,
+			isActive: true,
+			nodeCatalogKey: "template_3_sync_to_crm",
+			config: {
+				isRunTimeProcess: true,
+				crm: selectedCRM,
+				crmData,
+				mapping,
+				CustomerToken: customerToken,
+				profiles: reviewListData,
+				flowRunId,
+				nodeData: {
+					completedModal: ["SYNC_CRM", "MAP_WITH_CRM"],
+					mapping,
+					completedNodeId: 4,
+				},
+			},
+		};
+
+		const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_sync_to_crm");
+
+		if (existing) {
+			await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+		} else {
+			await createAgentNode(nodePayload).unwrap();
+		}
+
+		await getAllNodes().unwrap();
+	}
+
+	const loadChannels = useCallback(async () => {
+		try {
+			const { items } = await integrationApp.integrations.find({ limit: 10 });
+			setAllIntegrationChannels(items);
+		} catch (err) {
+			console.error("Couldn’t load integrations", err);
+		} finally {
+		}
+	}, [integrationApp]);
+
+	useEffect(() => {
+		loadChannels();
+	}, []);
+
+	const handleViewresultNodePersist = async () => {
+		const nodePayload = {
+			templateId,
+			agentId: id!,
+			nodeOrder: 3,
+			isActive: true,
+			nodeCatalogKey: "template_3_view_results",
+			config: {
+				isRunTimeProcess: true,
+				nodeData: {
+					completedModal: [ALL_MODAL_TYPES.VIEW_RESULTS],
+					reviewListData: convertProfilePilotData(reviewListData),
+					completedNodeId: 3,
+					sourceModal: ALL_MODAL_TYPES.VIEW_RESULTS,
+				},
+			},
+		};
+
+		const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_view_results");
+
+		if (existing) {
+			await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+		} else {
+			await createAgentNode(nodePayload).unwrap();
+		}
+
+		// mark node 3 completed
+		setNodes((prev) =>
+			prev.map((n) => (n.id === "3" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n))
 		);
 	};
 
@@ -1016,11 +1105,93 @@ const AddAiAgentWorkFlow3Page = () => {
 				<ViewResultsModal
 					open={true}
 					tableData={convertProfilePilotData(reviewListData)}
-					onClose={() => {
-						// mark node 3 completed
+					onClose={async () => {
+						await handleViewresultNodePersist();
+						const target = pagePaths.aiAgent.deploy("add", 3, id!);
+						navigate(target);
+					}}
+					onNext={async () => {
+						await handleViewresultNodePersist();
+						// open node 4 or sync srm modal
+						setModal({ type: ALL_MODAL_TYPES.SYNC_CRM });
+					}}
+				/>
+			)}
+
+			<AutomateCrmDialog
+				options={[
+					...allIntegrationChannels
+						.filter((ac) => !!["hubspot", "salesforce", "zoho-crm", "pipedrive"].includes(ac.key))
+						.map((ch) => ({
+							id: ch.id,
+							value: ch.key,
+							label: ch.name,
+							img: typeof ch.logoUri === "string" ? ch.logoUri : "",
+						})),
+				]}
+				open={modal.type === ALL_MODAL_TYPES.SYNC_CRM}
+				onClose={() => setModal({})}
+				onSubmit={async (crmId) => {
+					await integrationApp.integration(crmId).open({
+						onClose: async () => {
+							const conns = await integrationApp.connections.find({ integrationId: crmId });
+							const active = conns.items.find((c) => !c.disconnected);
+
+							if (active) {
+								setCrmData(active);
+								setSelectedCRM(active.integration?.key || "");
+								setModal({ type: ALL_MODAL_TYPES.MAP_WITH_CRM });
+							}
+						},
+					});
+				}}
+			/>
+
+			{modal.type === ALL_MODAL_TYPES.MAP_WITH_CRM && (
+				<MapCrmModal3
+					open={true}
+					// data={reviewListData}
+					data={{
+						status: "success",
+						examples: {
+							companyName: "Example Corp",
+							website: "https://example.com",
+						},
+						enriched_companies: [
+							{
+								status: "ok",
+								lead_data: {
+									qualification_status: true,
+									company_data: [
+										{
+											key: "companyName",
+											label: "Company Name",
+											ansType: "string",
+											value: "Example Corp",
+										},
+										{
+											key: "website",
+											label: "Website",
+											ansType: "string",
+											value: "https://example.com",
+										},
+									],
+								},
+							},
+						],
+					}}
+					selectedCRM={selectedCRM}
+					selectionType="Business Profile"
+					customerToken={customerToken}
+					onClose={() => setModal({})}
+					onSubmit={async (mapping) => {
+						setMapping(mapping);
+						await saveSyncCrmNode(mapping);
+
+						// ⭐ FIX: Mark Node #4 as Completed locally
 						setNodes((prev) =>
 							prev.map((n) =>
-								n.id === "3"
+								n.id === "4"
 									? {
 											...n,
 											data: { ...n.data, status: NODE_STATUS.COMPLETED },
@@ -1028,12 +1199,9 @@ const AddAiAgentWorkFlow3Page = () => {
 									: n
 							)
 						);
-						const target = pagePaths.aiAgent.deploy("add", 3, id!);
-						navigate(target);
-					}}
-					onNext={() => {
+
 						setModal({});
-						// open node 4 or sync srm modal
+						navigate(pagePaths.aiAgent.deploy("add", 3, id!));
 					}}
 				/>
 			)}
