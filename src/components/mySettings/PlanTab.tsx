@@ -318,44 +318,36 @@ const PlanTab: React.FC = () => {
 						)}
 					</div>
 				</div>
-			</div>
 
-			{/* SECOND ROW — Add-on Summary Cards */}
-			<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 				{/* Additional Agent Add-on */}
 				{additionalAgentAddon && (
-					<div className="wh-box border border-gray-200 dark:border-gray-700 rounded-lg p-6 flex flex-col justify-between">
-						<div>
-							<h4 className="text-base font-semibold text-gray-900 dark:text-white">
-								Additional Agent Add-on
-							</h4>
-							<p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-								Extra agent capacity for larger workloads.
-							</p>
+					<div className="wh-box border border-gray-200 dark:border-gray-700 rounded-lg flex flex-col p-6">
+						<h4 className="text-lg font-semibold text-gray-900 dark:text-white">Additional Agent Add-on</h4>
+						<p className="text-sm text-gray-600 dark:text-gray-400 mt-0.75">
+							Extra agent capacity for larger workloads.
+						</p>
 
-							{/* Agents Included */}
-							<div className="mt-4">
-								<p className="text-sm font-medium text-gray-700 dark:text-gray-300">
-									Agents included:{" "}
-									<span className="font-semibold text-gray-900 dark:text-white">
-										{additionalAgents}
-									</span>
-								</p>
-							</div>
+						{/* Agents Included */}
+						<div className="mt-6">
+							<span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+								Agents included: <span className="font-bold">{additionalAgents}</span>
+							</span>
 						</div>
-
-						<div className="mt-6 text-right">
-							<button
-								className="link-text flex items-center gap-1 ml-auto"
-								onClick={() => {
-									const fullAddon = activeAddons.find((a) => a.name === "Extra Agent");
-									setSelectedAddon(fullAddon);
-									setManageAddonModalOpen(true);
-								}}
-							>
-								Managed add-on
-								<img src="/images/icons/arrow-up-right-blue.svg" className="h-5 w-auto" />
-							</button>
+						{/* Upgrade Link */}
+						<div className="mt-8 -mx-5">
+							<div className="flex flex-wrap justify-end pt-4 px-5 border-t border-t-gray-200 dark:border-gray-700">
+								<button
+									className="link-text"
+									onClick={() => {
+										const fullAddon = activeAddons.find((a) => a.name === "Extra Agent");
+										setSelectedAddon(fullAddon);
+										setManageAddonModalOpen(true);
+									}}
+								>
+									Managed add-on
+									<img src="/images/icons/arrow-up-right-blue.svg" alt="" className="h-5 w-auto" />
+								</button>
+							</div>
 						</div>
 					</div>
 				)}
@@ -363,38 +355,35 @@ const PlanTab: React.FC = () => {
 				{/* Additional Team Licenses */}
 
 				{additionalUserSeatAddon && (
-					<div className="wh-box border border-gray-200 dark:border-gray-700 rounded-lg p-6 flex flex-col justify-between">
-						<div>
-							<h4 className="text-base font-semibold text-gray-900 dark:text-white">
-								Additional Team Licenses
-							</h4>
-							<p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-								More seats for teammates who help manage and use your agents.
-							</p>
+					<div className="wh-box border border-gray-200 dark:border-gray-700 rounded-lg flex flex-col p-6">
+						<h4 className="text-lg font-semibold text-gray-900 dark:text-white">
+							Additional Team Licenses
+						</h4>
+						<p className="text-sm text-gray-600 dark:text-gray-400 mt-0.75">
+							More seats for teammates who help manage and use your agents.
+						</p>
 
-							{/* Seats Included */}
-							<div className="mt-4">
-								<p className="text-sm font-medium text-gray-700 dark:text-gray-300">
-									Agents included:{" "}
-									<span className="font-semibold text-gray-900 dark:text-white">
-										{additionalUserSeats}
-									</span>
-								</p>
-							</div>
+						{/* Agents Included */}
+						<div className="mt-6">
+							<span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+								Agents included: <span className="font-bold">{additionalUserSeats}</span>
+							</span>
 						</div>
-
-						<div className="mt-6 text-right">
-							<button
-								className="link-text flex items-center gap-1 ml-auto"
-								onClick={() => {
-									const fullAddon = activeAddons.find((a) => a.name === "Additional User Seat");
-									setSelectedAddon(fullAddon);
-									setManageAddonModalOpen(true);
-								}}
-							>
-								Managed seats
-								<img src="/images/icons/arrow-up-right-blue.svg" className="h-5 w-auto" />
-							</button>
+						{/* Upgrade Link */}
+						<div className="mt-8 -mx-5">
+							<div className="flex flex-wrap justify-end pt-4 px-5 border-t border-t-gray-200 dark:border-gray-700">
+								<button
+									className="link-text"
+									onClick={() => {
+										const fullAddon = activeAddons.find((a) => a.name === "Additional User Seat");
+										setSelectedAddon(fullAddon);
+										setManageAddonModalOpen(true);
+									}}
+								>
+									Managed seats
+									<img src="/images/icons/arrow-up-right-blue.svg" alt="" className="h-5 w-auto" />
+								</button>
+							</div>
 						</div>
 					</div>
 				)}

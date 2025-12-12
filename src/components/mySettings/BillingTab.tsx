@@ -67,6 +67,10 @@ const BillingTab = () => {
 								"N/A"
 							)}
 						</div>
+						<div className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] py-3 px-3 text-gray-700 text-sm leading-[18px] w-full">
+							Your next monthly payment for your <span className="font-bold">(1) Agent Add-on</span> is
+							scheduled for <span className="font-bold">December 12, 2025</span>
+						</div>
 					</div>
 				</div>
 
