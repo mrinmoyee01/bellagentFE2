@@ -216,12 +216,13 @@ const AddAiAgentWorkFlow3Page = () => {
 				subtitle: "Lorem Ipsum has been",
 				text: "",
 				onThreeDots: () => {
-					const { COLUMN_MAPPING } = modalStatusRef.current;
+					setModal({ type: ALL_MODAL_TYPES.SYNC_CRM });
+					/* const { COLUMN_MAPPING } = modalStatusRef.current;
 					if (COLUMN_MAPPING) {
 						toast.warning("Please complete previous steps before proceeding.");
 					} else {
 						toast.warning("Please complete previous steps before proceeding.");
-					}
+					} */
 				},
 				status: NODE_STATUS.PENDING,
 			},
@@ -382,7 +383,7 @@ const AddAiAgentWorkFlow3Page = () => {
 	}, []);
 
 	const handleViewresultNodePersist = async () => {
-		const nodePayload = {
+		/* const nodePayload = {
 			templateId,
 			agentId: id!,
 			nodeOrder: 3,
@@ -410,7 +411,7 @@ const AddAiAgentWorkFlow3Page = () => {
 		// mark node 3 completed
 		setNodes((prev) =>
 			prev.map((n) => (n.id === "3" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n))
-		);
+		); */
 	};
 
 	return (
@@ -1107,8 +1108,10 @@ const AddAiAgentWorkFlow3Page = () => {
 					tableData={convertProfilePilotData(reviewListData)}
 					onClose={async () => {
 						await handleViewresultNodePersist();
-						const target = pagePaths.aiAgent.deploy("add", 3, id!);
-						navigate(target);
+						setModal({ type: ALL_MODAL_TYPES.SYNC_CRM });
+
+						/* const target = pagePaths.aiAgent.deploy("add", 3, id!);
+						navigate(target); */
 					}}
 					onNext={async () => {
 						await handleViewresultNodePersist();
