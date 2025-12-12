@@ -1,11 +1,17 @@
 import { useState } from "react";
 import { TableContainer, Table, TableHead, TableRow, TableCell, TableBody } from "@mui/material";
 import { Loader2 } from "lucide-react";
-import { useGetCurrentSubscriptionQuery, useGetBillingTransactionsQuery } from "@/store/api/subscriptionApi";
+
+import {
+	useGetCurrentSubscriptionQuery,
+	useGetBillingTransactionsQuery,
+	useGetSubscriberActiveAddonsQuery,
+} from "@/store/api/subscriptionApi";
 
 const BillingTab = () => {
 	const { data: currentSubscription } = useGetCurrentSubscriptionQuery();
-	console.log("BillingTab render with subscription:", currentSubscription);
+	const { data: activeAddons } = useGetSubscriberActiveAddonsQuery();
+	console.log("BillingTab render with activeAddons:", activeAddons);
 
 	const {
 		data: billingTransactions,
@@ -75,7 +81,7 @@ const BillingTab = () => {
 				</div>
 
 				{/* PAYMENT METHOD SECTION */}
-				<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
+				{/* <div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
 					<div className="flex flex-col justify-center w-full sm:w-[280px]">
 						<label className="field-label sm:!mb-0">Payment Method</label>
 					</div>
@@ -97,7 +103,7 @@ const BillingTab = () => {
 							</div>
 						</div>
 					</div>
-				</div>
+				</div> */}
 
 				{/* INVOICE HISTORY SECTION */}
 				<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
