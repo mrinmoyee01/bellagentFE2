@@ -11,7 +11,6 @@ import {
 const BillingTab = () => {
 	const { data: currentSubscription } = useGetCurrentSubscriptionQuery();
 	const { data: activeAddons } = useGetSubscriberActiveAddonsQuery();
-	console.log("BillingTab render with activeAddons:", activeAddons);
 
 	const {
 		data: billingTransactions,
@@ -73,10 +72,39 @@ const BillingTab = () => {
 								"N/A"
 							)}
 						</div>
-						<div className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] py-3 px-3 text-gray-700 text-sm leading-[18px] w-full">
+						{/* <div className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] py-3 px-3 text-gray-700 text-sm leading-[18px] w-full">
 							Your next monthly payment for your <span className="font-bold">(1) Agent Add-on</span> is
 							scheduled for <span className="font-bold">December 12, 2025</span>
-						</div>
+						</div> */}
+
+						{activeAddons
+							?.filter((a) => a.nextRenewalDate) // keep credit pack if you want to show
+							.map((addon) => {
+								const readableName =
+									addon.name === "Extra Agent"
+										? "Agent Add-on"
+										: addon.name === "Additional User Seat"
+											? "Team Seat Add-on"
+											: addon.name.startsWith("Credit Pack")
+												? "Credit Pack"
+												: addon.name;
+
+								return (
+									<div
+										key={addon.id}
+										className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] py-3 px-3 text-gray-700 text-sm leading-[18px] w-full"
+									>
+										Your next monthly payment for your{" "}
+										<span className="font-bold">
+											({addon.quantity}) {readableName}
+										</span>{" "}
+										is scheduled for{" "}
+										<span className="font-bold">
+											{addon.nextRenewalDate ? formatDate(addon.nextRenewalDate) : "N/A"}
+										</span>
+									</div>
+								);
+							})}
 					</div>
 				</div>
 
@@ -119,7 +147,7 @@ const BillingTab = () => {
 											<TableCell>Invoice</TableCell>
 											<TableCell>Billing Date</TableCell>
 											<TableCell>Amount</TableCell>
-											<TableCell>Plan</TableCell>
+											{/* <TableCell>Plan</TableCell> */}
 										</TableRow>
 									</TableHead>
 									<TableBody>

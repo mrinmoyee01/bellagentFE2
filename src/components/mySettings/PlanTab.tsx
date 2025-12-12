@@ -135,7 +135,7 @@ const PlanTab: React.FC = () => {
 
 			const response = await purchaseAddons({
 				lines,
-				successUrl: getBillingSuccessUrl(),
+				successUrl: getBillingSuccessUrl(lines[0].addonKey),
 				cancelUrl: getDashboardBillingCancelUrl(),
 			}).unwrap();
 
