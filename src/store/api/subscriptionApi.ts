@@ -163,7 +163,7 @@ export interface AddonCatalogItem {
 }
 
 interface PlanPricing {
-	cadence: string;
+	cadence: typeBillingCadence;
 	currency: string;
 	pricingText: string;
 	isDefault: boolean;

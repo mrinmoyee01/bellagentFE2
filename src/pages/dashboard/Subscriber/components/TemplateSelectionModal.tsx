@@ -16,6 +16,24 @@ const TemplateSelectionModal = (props: any) => {
 		isCreatingIntent,
 		isResolvingCheckout,
 	} = props;
+
+	const isLoading = isCreatingIntent || isResolvingCheckout;
+
+	const getTemplateSelectionMeta = () => {
+		const plan = plansCatalog?.find((p: any) => p.key === currentPlanChange?.targetPlanKey);
+		const planLimit = plan?.defaultTemplateLimit ?? null; // null => Unlimited
+		const available = templatesData ?? [];
+		const requiredCount = typeof planLimit === "number" ? Math.min(planLimit, available.length) : null;
+
+		const availableIds = new Set((available ?? []).map((t: any) => String(t.id)));
+		const activeCount = Object.entries(templateStates).filter(
+			([id, state]) => availableIds.has(String(id)) && (state === "KEEP" || state === "ADD")
+		).length;
+
+		const isValid = requiredCount === null || activeCount === requiredCount;
+		return { planLimit, availableCount: available.length, requiredCount, activeCount, isValid, availableIds };
+	};
+
 	return (
 		<Dialog
 			open={templateModalOpen}
@@ -68,22 +86,30 @@ const TemplateSelectionModal = (props: any) => {
 						</div>
 						<div className="text-blue-700 dark:text-blue-300 text-sm">
 							{(() => {
-								// NOTE: defaultTemplateLimit === null => Unlimited (no exact-count requirement)
-								const limit =
-									plansCatalog?.find((p: any) => p.key === currentPlanChange.targetPlanKey)
-										?.defaultTemplateLimit ?? null;
-								if (limit !== null && limit > 0) {
+								const { planLimit, availableCount, requiredCount } = getTemplateSelectionMeta();
+
+								if (requiredCount !== null) {
+									if (planLimit > availableCount) {
+										return (
+											<>
+												You must select all{" "}
+												<strong>
+													{availableCount} template{availableCount > 1 ? "s" : ""}
+												</strong>{" "}
+												available for this plan.
+											</>
+										);
+									}
 									return (
 										<>
 											You must select exactly{" "}
 											<strong>
-												{limit} template{limit > 1 ? "s" : ""}
+												{requiredCount} template{requiredCount > 1 ? "s" : ""}
 											</strong>{" "}
 											for this plan.
 										</>
 									);
 								}
-								// For Unlimited (null) we don't force exact count
 								return <>You can select any number of templates (Unlimited).</>;
 							})()}
 							This selection is mandatory to proceed with your {currentPlanChange.changeType}.
@@ -230,19 +256,13 @@ const TemplateSelectionModal = (props: any) => {
 			<DialogActions className="!p-6 !pt-4 !justify-between !bg-white dark:!bg-neutral-800">
 				<div className="text-sm">
 					{(() => {
-						const activeTemplateCount = Object.values(templateStates).filter(
-							(state) => state === "KEEP" || state === "ADD"
-						).length;
-						const requiredCount =
-							plansCatalog?.find((p: any) => p.key === currentPlanChange?.targetPlanKey)
-								?.defaultTemplateLimit ?? null; // null => Unlimited
-						const isValid = requiredCount === null || activeTemplateCount === requiredCount;
+						const { requiredCount, activeCount, isValid } = getTemplateSelectionMeta();
 
 						return (
 							<div
 								className={`${isValid ? "text-green-600 dark:text-green-400" : "text-orange-600 dark:text-orange-400"}`}
 							>
-								Active Templates: {activeTemplateCount}
+								Active Templates: {activeCount}
 								{" / "}
 								{requiredCount === null ? "Unlimited" : `${requiredCount} required`}
 							</div>
@@ -258,14 +278,7 @@ const TemplateSelectionModal = (props: any) => {
 					</button>
 					<button
 						className={`py-2 px-6 font-semibold rounded-lg transition-all duration-200 flex items-center gap-2 ${(() => {
-							const activeTemplateCount = Object.values(templateStates).filter(
-								(state) => state === "KEEP" || state === "ADD"
-							).length;
-							const requiredCount =
-								plansCatalog?.find((p: any) => p.key === currentPlanChange?.targetPlanKey)
-									?.defaultTemplateLimit ?? null; // null => Unlimited
-							const isValidSelection = requiredCount === null || activeTemplateCount === requiredCount;
-							const isLoading = isCreatingIntent || isResolvingCheckout;
+							const { isValid: isValidSelection } = getTemplateSelectionMeta();
 
 							if (isLoading) {
 								return "bg-gray-400 text-white cursor-not-allowed";
@@ -277,16 +290,8 @@ const TemplateSelectionModal = (props: any) => {
 						})()}`}
 						onClick={handleTemplateConfirmation}
 						disabled={(() => {
-							const activeTemplateCount = Object.values(templateStates).filter(
-								(state) => state === "KEEP" || state === "ADD"
-							).length;
-							const requiredCount =
-								plansCatalog?.find((p: any) => p.key === currentPlanChange?.targetPlanKey)
-									?.defaultTemplateLimit ?? null; // null => Unlimited
-							const isValidSelection = requiredCount === null || activeTemplateCount === requiredCount;
-							const isLoading = isCreatingIntent || isResolvingCheckout;
-
-							return !isValidSelection || isLoading;
+							const { isValid: isValidSelection } = getTemplateSelectionMeta();
+							return isLoading || !isValidSelection;
 						})()}
 					>
 						{(isCreatingIntent || isResolvingCheckout) && (
