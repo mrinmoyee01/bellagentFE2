@@ -1,0 +1,226 @@
+import { MenuItem, TextField } from "@mui/material";
+import { useState, useEffect } from "react";
+import { toast } from "react-toastify";
+
+import ChangePasswordModal from "../profile/ChangePasswordModal";
+
+import { useUpdateProfileMutation } from "@/store/api/authApi";
+import type { iUser } from "@/types/authTypes";
+import { useTheme } from "@/hooks/useTheme";
+
+interface AccountTabProps {
+	user: iUser;
+}
+
+const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
+	const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
+	const [editMode, setEditMode] = useState(false);
+
+	const { theme: appTheme, setTheme: setAppTheme } = useTheme();
+	const [theme, setTheme] = useState(appTheme);
+
+	const [firstName, setFirstName] = useState("");
+	const [lastName, setLastName] = useState("");
+
+	const [updateProfile, { isLoading: isSaving }] = useUpdateProfileMutation();
+
+	// Initialize name fields
+	useEffect(() => {
+		const f = user?.fullName?.split(" ")?.[0] || "";
+		const l = user?.fullName?.split(" ")?.slice(1).join(" ") || "";
+		setFirstName(f);
+		setLastName(l);
+	}, [user]);
+
+	const handleChangePassword = () => setShowChangePasswordModal(true);
+
+	// ---------- Save Handler ----------
+	const handleSave = async () => {
+		const fullNameSanitized = `${firstName} ${lastName}`.trim().replace(/\s+/g, " ");
+
+		const currentFullName = (user?.fullName ?? "").trim().replace(/\s+/g, " ");
+
+		const payload: Record<string, string> = {};
+
+		if (fullNameSanitized !== currentFullName) {
+			payload.fullName = fullNameSanitized;
+		}
+
+		const isNameChanged = Object.keys(payload).length > 0;
+		const isThemeChanged = theme !== appTheme;
+
+		if (!isNameChanged && !isThemeChanged) {
+			toast.info("No changes to update.");
+			setEditMode(false);
+			return;
+		}
+
+		try {
+			await updateProfile(payload).unwrap();
+			if (theme !== appTheme) {
+				setAppTheme(theme);
+			}
+			setEditMode(false);
+		} catch (err) {
+			console.error(err);
+			toast.error("Failed to update profile.");
+		}
+	};
+
+	// ---------- Cancel Handler ----------
+	const handleCancel = () => {
+		const f = user?.fullName?.split(" ")?.[0] || "";
+		const l = user?.fullName?.split(" ")?.slice(1).join(" ") || "";
+		setFirstName(f);
+		setLastName(l);
+		setEditMode(false);
+	};
+
+	useEffect(() => {
+		setTheme(appTheme);
+	}, [editMode]);
+
+	return (
+		<>
+			{/* <div className="flex flex-wrap items-center justify-center text-center bg-[var(--success-500)] text-white min-h-13 pl-4 pr-10 py-2.5 fixed top-0 left-0 w-full z-[999999]">
+				<span className="font-semibold">You’ve upgraded to the Business plan!</span> Your team now has the scale
+				and performance needed for high-volume automation.
+				<button className="icon-btn absolute top-2.5 right-1.5 hover:!bg-black/10 !p-0 !w-7 !min-w-7 !h-7">
+					<img
+						src="/images/icons/cross-icon-2.svg"
+						alt=""
+						className="w-5 h-auto filter brightness-0 invert"
+					/>
+				</button>
+			</div> */}
+			<div className="flex flex-wrap gap-4">
+				<div className="flex flex-col">
+					<h3 className="text-lg font-semibold text-gray-900 dark:text-white">Account Info</h3>
+					<p className="text-sm text-gray-600 dark:text-gray-400 mt-0.75">
+						View and update your personal details, login information, and security settings.
+					</p>
+				</div>
+
+				<div className="ml-auto inline-flex items-center gap-2">
+					{!editMode && (
+						<button className="site-btn border-btn gray v2" onClick={() => setEditMode(true)}>
+							Edit
+						</button>
+					)}
+
+					{editMode && (
+						<>
+							<button className="site-btn border-btn gray v2" onClick={handleCancel}>
+								Cancel
+							</button>
+							<button className="site-btn" onClick={handleSave} disabled={isSaving}>
+								{isSaving ? "Saving..." : "Save"}
+							</button>
+						</>
+					)}
+				</div>
+			</div>
+
+			<div className="mt-6">
+				{/* -------- Name -------- */}
+				<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
+					<div className="flex flex-col justify-center w-full sm:w-[280px]">
+						<label className="field-label sm:!mb-0">Name</label>
+					</div>
+					<div className="flex gap-5 w-full sm:w-[512px]">
+						<label className="relative w-full flex-1">
+							<TextField
+								placeholder="First Name"
+								value={firstName}
+								disabled={!editMode}
+								onChange={(e) => setFirstName(e.target.value)}
+								fullWidth
+								size="small"
+								className="field"
+							/>
+						</label>
+
+						<label className="relative w-full flex-1">
+							<TextField
+								placeholder="Last Name"
+								value={lastName}
+								disabled={!editMode}
+								onChange={(e) => setLastName(e.target.value)}
+								fullWidth
+								size="small"
+								className="field"
+							/>
+						</label>
+					</div>
+				</div>
+
+				{/* -------- Email -------- */}
+				<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
+					<div className="flex flex-col justify-center w-full sm:w-[280px]">
+						<label className="field-label sm:!mb-0">Email address</label>
+					</div>
+					<div className="flex gap-5 w-full sm:w-[512px]">
+						<label className="relative w-full flex-1">
+							<TextField value={user?.email} disabled fullWidth size="small" className="field ico" />
+							<img src="/images/icons/email-icon.svg" alt="" className="absolute top-3 left-3 w-5" />
+						</label>
+					</div>
+				</div>
+
+				{/* -------- Change Password -------- */}
+				<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
+					<div className="flex flex-col justify-center w-full sm:w-[280px]">
+						<label className="field-label sm:!mb-0">Change Password</label>
+					</div>
+					<div className="flex gap-5 w-full sm:w-[512px]">
+						<button className="site-btn border-btn gray v2" onClick={handleChangePassword}>
+							Change password
+						</button>
+					</div>
+				</div>
+
+				{/* -------- Appearance -------- */}
+				<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
+					<div className="flex flex-col justify-center w-full sm:w-[280px]">
+						<label className="field-label sm:!mb-0">Appearance</label>
+						<span className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
+							Set your preferred workspace theme
+						</span>
+					</div>
+
+					<div className="flex gap-5 w-full sm:w-[512px]">
+						<TextField
+							select
+							size="small"
+							fullWidth
+							value={theme}
+							disabled={!editMode}
+							onChange={(e) => {
+								const selected = e.target.value as "light" | "dark" | "system";
+								setTheme(selected); // temporary change
+							}}
+							className="field"
+						>
+							<MenuItem value="light">Light mode</MenuItem>
+							<MenuItem value="dark">Dark mode</MenuItem>
+						</TextField>
+					</div>
+				</div>
+
+				{/* -------- Role -------- */}
+				<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
+					<div className="flex flex-col justify-center w-full sm:w-[280px]">
+						<label className="field-label sm:!mb-0">Role</label>
+					</div>
+					<div className="flex gap-5 w-full sm:w-[512px]">
+						<TextField value="Admin" disabled fullWidth size="small" className="field" />
+					</div>
+				</div>
+			</div>
+
+			<ChangePasswordModal open={showChangePasswordModal} onClose={() => setShowChangePasswordModal(false)} />
+		</>
+	);
+};
+
+export default AccountTab;

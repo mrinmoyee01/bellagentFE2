@@ -5,7 +5,8 @@
 	"type": "module",
 	"scripts": {
 		"dev": "vite",
-		"build": "tsc -b && vite build",
+		"build:embeds": "esbuild src/mini-apps-entry-points/embed.tsx --bundle --outfile=public/embed.js --target=es2015 --format=iife && esbuild src/mini-apps-entry-points/support-flow-chat.tsx --bundle --outfile=public/support-flow-chat.js --target=es2015 --format=iife",
+		"build": "tsc -b && npm run build:embeds && vite build",
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
 		"typecheck": "tsc -p tsconfig.app.json --noEmit",

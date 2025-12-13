@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import { pagePaths } from "@/configs/pagePaths";
+import { envConfig } from "@/configs/env";
 
 const EmailResendPage: React.FC = () => {
 	const navigate = useNavigate();
@@ -49,7 +50,7 @@ const EmailResendPage: React.FC = () => {
 								<span
 									className="text-brand-700 font-bold cursor-pointer hover:underline"
 									onClick={() => {
-										window.location.href = "https://dev.bellagent.ai/contact-us";
+										window.location.href = `${envConfig.PUBLIC_URL}/contact-us`;
 									}}
 								>
 									contact our sales team.

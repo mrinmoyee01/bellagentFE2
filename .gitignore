@@ -27,5 +27,5 @@ dist-ssr
 # Claude Code settings
 .claude*
 test.*
+.cursorrules
 AGENT*.md
-.agent
