@@ -17,7 +17,7 @@ import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import AddonsModal from "@/components/billing/AddonsModal";
 import UpgradeModal from "@/components/modals/UpgradeModal";
 import { useGetPlansCatalogQuery, useGetCreditLogsQuery } from "@/store/api/subscriptionApi";
-import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
+// import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import { setLastRoute } from "@/utils/lastRouteStorage";
 import { isPathAllowedByMenu } from "@/utils/menuAccess";
 
@@ -668,19 +668,29 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 											navigate("/dashboard/profile");
 										}}
 									>
+										<img
+											src="/images/icons/menu-setting-icon.svg"
+											alt="Settings"
+											className="w-5 h-auto mr-2"
+										/>
 										My Account Settings
 									</MenuItem>
 								)}
 								{showLogout && (
-									<MenuItem onClick={handleLogout} className="danger">
+									<MenuItem onClick={handleLogout}>
+										<img
+											src="/images/icons/log-out-icon.svg"
+											alt="Settings"
+											className="w-5 h-auto mr-2"
+										/>
 										Logout
 									</MenuItem>
 								)}
 							</Menu>
 
-							<div className="flex items-center justify-start gap-2 mt-4">
+							{/* <div className="flex items-center justify-start gap-2 mt-4">
 								<ThemeSwitcher2 />
-							</div>
+							</div> */}
 						</div>
 					</div>
 				</div>

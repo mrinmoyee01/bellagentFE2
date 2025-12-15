@@ -1,6 +1,6 @@
-import { Dialog, DialogTitle, DialogContent, DialogActions, IconButton } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
+import { Dialog, DialogTitle, DialogContent } from "@mui/material";
 import { useState, useMemo } from "react";
+import { X } from "lucide-react";
 
 interface AdditionalSeatModalProps {
 	open: boolean;
@@ -35,79 +35,67 @@ export default function AddAdditionalSeatModal({
 				},
 			}}
 		>
-			<DialogTitle className="flex items-center justify-between font-semibold text-[18px]">
-				Add an Additional User Seat
-				<IconButton onClick={onClose}>
-					<CloseIcon />
-				</IconButton>
+			<DialogTitle className="flex items-center justify-between !pb-2">
+				<div className="flex items-center gap-3 text-lg">
+					<span>Add an Additional User Seat</span>
+				</div>
+				<button
+					onClick={onClose}
+					className="w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center transition-colors cursor-pointer"
+				>
+					<X className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+				</button>
 			</DialogTitle>
 
-			<DialogContent dividers className="space-y-5 text-gray-700">
-				<p className="text-sm leading-5 text-gray-600">
+			<DialogContent className="space-y-5 text-gray-700">
+				<p className="text-sm leading-5 text-gray-600 dark:text-gray-200">
 					Increase your team’s access by adding another user seat. This will allow an additional teammate to
 					log in, collaborate, and access all permitted features instantly.
-				</p>
-
-				<p className="text-sm leading-5 text-gray-600">
-					Because this add-on is custom-priced, our team will ensure the correct configuration for your needs.
 				</p>
 
 				{/* Quantity + Price */}
 				<div className="flex items-center gap-4 mt-2">
 					{/* Quantity Input */}
 					<div className="flex-1">
-						<label className="text-sm font-medium block mb-1">Number of Additional Seats</label>
+						<label className="field-label">Number of Additional Seats</label>
 						<input
 							type="number"
 							min={1}
 							value={qty}
 							onChange={(e) => setQty(Math.max(1, Number(e.target.value)))}
-							className="w-full h-11 px-3 border rounded-md bg-white text-gray-800 focus:ring-brand-600 focus:outline-none"
+							className="field"
 						/>
 					</div>
 
 					{/* Price per seat */}
 					<div className="w-40">
-						<label className="text-sm font-medium block mb-1">Price per</label>
-						<input
-							disabled
-							value={`$${PRICE_PER_SEAT}/month`}
-							className="w-full h-11 px-3 border rounded-md bg-gray-100 text-gray-500"
-						/>
+						<label className="field-label">Price per</label>
+						<input disabled value={`$${PRICE_PER_SEAT}/month`} className="field" />
 					</div>
 				</div>
 
 				{/* Total Cost */}
-				<div className="pt-3 border-t">
-					<p className="font-semibold text-gray-900">Total Cost</p>
-					<p className="text-sm text-gray-700 mt-1">
+				<div className="pt-3">
+					<p className="font-semibold text-gray-900 dark:text-white">Total Cost</p>
+					<p className="text-sm text-gray-700 dark:text-gray-200 mt-1">
 						{qty} seat{qty > 1 ? "s" : ""} × ${PRICE_PER_SEAT} each ={" "}
-						<span className="font-bold text-gray-900">${totalCost}/month</span>
+						<span className="font-bold text-gray-800 dark:text-white">${totalCost}/month</span>
 					</p>
 				</div>
+				<div className="flex flex-wrap justify-end gap-3 mt-10">
+					<button onClick={onClose} className="site-btn border-btn gray v2">
+						Cancel
+					</button>
+
+					<button
+						disabled={isPurchasing || isRedirecting}
+						className={`site-btn ${isPurchasing || isRedirecting ? "disabled" : " "}`}
+						onClick={() => onCheckout(qty)}
+					>
+						{isPurchasing || isRedirecting ? "Processing..." : "Go to checkout"}
+					</button>
+				</div>
 			</DialogContent>
-
-			<DialogActions className="flex items-center justify-end gap-3 px-6 py-4">
-				<button
-					onClick={onClose}
-					className="px-5 py-2 border border-gray-300 rounded-md bg-white hover:bg-gray-50 text-gray-700"
-				>
-					Cancel
-				</button>
-
-				<button
-					disabled={isPurchasing || isRedirecting}
-					className={`px-6 py-2 rounded-md text-white transition
-            ${
-				isPurchasing || isRedirecting
-					? "bg-gray-400 cursor-not-allowed"
-					: "bg-brand-600 hover:bg-brand-700 cursor-pointer"
-			}`}
-					onClick={() => onCheckout(qty)}
-				>
-					{isPurchasing || isRedirecting ? "Processing..." : "Go to checkout"}
-				</button>
-			</DialogActions>
 		</Dialog>
 	);
 }
