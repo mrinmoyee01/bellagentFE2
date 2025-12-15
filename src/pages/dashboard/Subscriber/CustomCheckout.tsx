@@ -1,51 +1,55 @@
-import * as React from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import { Link } from "react-router-dom";
+import { Skeleton } from "@mui/material";
 
 import {
 	useGetPlansCatalogQuery,
 	useCheckoutIntentMutation,
 	useCheckoutResolveMutation,
+	type typeBillingCadence,
 } from "@/store/api/subscriptionApi";
 import { getDashboardBillingSuccessUrl, getDashboardBillingCancelUrl } from "@/configs/env";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import TemplateSelectorModal from "@/components/TemplateSelectorModal";
 
 const CustomCheckout = () => {
-	const { data: plansCatalog } = useGetPlansCatalogQuery();
+	const { data: plansCatalog, isLoading: isPlansLoading, isError: isPlansError } = useGetPlansCatalogQuery();
 
 	const [checkoutIntent, { isLoading: isCreatingIntent }] = useCheckoutIntentMutation();
 	const [checkoutResolve, { isLoading: isResolvingCheckout }] = useCheckoutResolveMutation();
 
-	const [showTemplateModal, setShowTemplateModal] = React.useState(false);
-	const [selectedTemplateIds, setSelectedTemplateIds] = React.useState<string[]>([]);
+	const [showTemplateModal, setShowTemplateModal] = useState(false);
+	const [selectedTemplateIds, setSelectedTemplateIds] = useState<string[]>([]);
 
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	const [billingCadence, _setBillingCadence] = React.useState<"monthly" | "annual">("monthly");
+	// drive defaults from API (plan.isDefault + pricing.isDefault)
+	const [selectedPlanKey, setSelectedPlanKey] = useState<string>("");
+	const [billingCadence, setBillingCadence] = useState<typeBillingCadence>("monthly");
 
-	// Default Starter only for monthly
-	const [selectedPlanKey, setSelectedPlanKey] = React.useState<string>("starter");
-	// const [selectedPlanKey, setSelectedPlanKey] = React.useState<string>("");
+	const selectedPlan = useMemo(
+		() => plansCatalog?.find((p: any) => p?.key === selectedPlanKey),
+		[plansCatalog, selectedPlanKey]
+	);
 
-	// When switching billing cadence: remove selected plan
-	// const handleCadenceChange = (cadence: "monthly" | "annual") => {
-	// 	setBillingCadence(cadence);
+	const selectedPlanPricing = Array.isArray(selectedPlan?.pricing) ? selectedPlan!.pricing : [];
 
-	// 	if (cadence === "annual") {
-	// 		setSelectedPlanKey("");
-	// 	}
+	const templateLimit = selectedPlan?.defaultTemplateLimit as number | null | undefined;
 
-	// 	if (cadence === "monthly") {
-	// 		setSelectedPlanKey("starter");
-	// 	}
-	// };
+	const needsTemplateModal = useMemo(() => {
+		return typeof templateLimit === "number" && Number.isFinite(templateLimit);
+	}, [templateLimit]);
 
 	// Checkout handler
 	const handleSubscribe = async () => {
 		if (!selectedPlanKey) return; // safety
 
-		// Starter requires template selection
-		if (selectedPlanKey === "starter" && selectedTemplateIds.length === 0) {
+		/**
+		 * Template modal appearance rules:
+		 * - Only opens when "Subscribe Now" is clicked
+		 * - Opens ONLY if plan.defaultTemplateLimit is a number
+		 * - If null/undefined => treat as unlimited => no modal
+		 */
+		if (needsTemplateModal && selectedTemplateIds.length === 0) {
 			setShowTemplateModal(true);
 			return;
 		}
@@ -81,9 +85,6 @@ const CustomCheckout = () => {
 		}
 	};
 
-	{
-		/* Dynamic plan icon */
-	}
 	const getPlanIcon = (key: string) => {
 		switch (key) {
 			case "starter":
@@ -96,6 +97,51 @@ const CustomCheckout = () => {
 				return "/images/icons/layer-single.svg";
 		}
 	};
+
+	// pick plan default pricing (pricing.isDefault) else first pricing
+	const getDefaultPricing = useCallback((plan: any) => {
+		const list = Array.isArray(plan?.pricing) ? plan.pricing : [];
+		return list.find((x: any) => x?.isDefault) ?? list[0] ?? null;
+	}, []);
+
+	const availableCadences: typeBillingCadence[] = selectedPlanPricing
+		.map((x: any) => x?.cadence as typeBillingCadence)
+		.filter(Boolean);
+
+	const visiblePlans = useMemo(() => {
+		const list = Array.isArray(plansCatalog) ? plansCatalog : [];
+		return list.filter((p: any) => p?.key !== "custom");
+	}, [plansCatalog]);
+
+	// initialize default selected plan + cadence based on API response
+	useEffect(() => {
+		if (!plansCatalog?.length) return;
+
+		if (!visiblePlans.length) return;
+
+		const defaultPlan = visiblePlans.find((p: any) => p?.isDefault) ?? visiblePlans[0];
+		setSelectedPlanKey(defaultPlan.key);
+
+		const defPricing = getDefaultPricing(defaultPlan);
+		if (defPricing?.cadence) {
+			setBillingCadence(defPricing.cadence as typeBillingCadence);
+		}
+	}, [plansCatalog, visiblePlans, getDefaultPricing]);
+
+	// when plan changes, auto-switch cadence to that plan's default cadence
+	useEffect(() => {
+		if (!selectedPlan) return;
+
+		// Reset template selections when switching plan (avoid carrying prior plan choices)
+		setSelectedTemplateIds([]);
+		// IMPORTANT: modal must not open on plan click; only on Subscribe Now.
+		setShowTemplateModal(false);
+
+		const defPricing = getDefaultPricing(selectedPlan);
+		if (defPricing?.cadence) {
+			setBillingCadence(defPricing.cadence as typeBillingCadence);
+		}
+	}, [selectedPlanKey, selectedPlan, getDefaultPricing]);
 
 	return (
 		<>
@@ -114,43 +160,62 @@ const CustomCheckout = () => {
 					<h3 className="text-[18px] leading-[28px] font-semibold text-gray-900 dark:text-white">
 						Choose your plan
 					</h3>
-					{/* <div className="inline-flex items-center bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-[8px] text-gray-500 dark:text-gray-300 text-sm leading-[20px] font-semibold mt-3">
-						<button
-							onClick={() => handleCadenceChange("monthly")}
-							className={`border rounded-[8px] min-h-9 px-4 py-1.5 -my-0.25 -ml-0.25 sm:min-w-[154px] transition-all duration-300 ${
-								billingCadence === "monthly"
-									? "text-gray-700 dark:text-white border-gray-300 dark:border-gray-500 bg-white dark:bg-gray-700 cursor-default"
-									: "cursor-pointer border-transparent"
-							}`}
-						>
-							Monthly
-						</button>
-
-						<button
-							onClick={() => handleCadenceChange("annual")}
-							className={`border rounded-[8px] min-h-9 px-4 py-1.5 -my-0.25 -ml-0.25 sm:min-w-[154px] transition-all duration-300 ${
-								billingCadence === "annual"
-									? "text-gray-700 dark:text-white border-gray-300 dark:border-gray-500 bg-white dark:bg-gray-700 cursor-default"
-									: "cursor-pointer border-transparent"
-							}`}
-						>
-							Yearly <span className="text-brand-500">(Save XX%)</span>
-						</button>
-					</div> */}
 				</div>
+
+				{/* Cadence options should come from selected plan pricing list */}
+				{!isPlansLoading && selectedPlanKey && availableCadences.length > 1 && (
+					<div className="mt-4 flex flex-wrap gap-2">
+						{availableCadences.map((c) => (
+							<button
+								key={c}
+								type="button"
+								onClick={() => setBillingCadence(c)}
+								className={`px-3 py-1.5 rounded-[10px] border text-sm transition-all ${
+									billingCadence === c
+										? "border-[var(--brand-600)] text-[var(--brand-600)]"
+										: "border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-200"
+								}`}
+							>
+								{c === "monthly" ? "Monthly" : c === "quarterly" ? "Quarterly" : "Annual"}
+							</button>
+						))}
+					</div>
+				)}
 
 				{/* Plans */}
 				<div className="space-y-4 mt-4">
-					{plansCatalog
-						?.filter((p) => p.key !== "custom")
-						?.filter((p) => {
-							if (billingCadence === "annual") {
-								return p.key !== "starter";
-							}
-							return true;
-						})
-						?.map((plan) => {
-							const pricing = plan.pricing.find((p) => p.cadence === billingCadence);
+					{isPlansLoading && (
+						<>
+							{Array.from({ length: 3 }).map((_, idx) => (
+								<div
+									key={idx}
+									className="flex flex-wrap items-start rounded-[12px] p-4 relative before:absolute before:top-0 before:left-0 before:w-full before:h-full before:rounded-[12px] before:border before:border-gray-200 dark:before:border-gray-600"
+								>
+									<span className="inline-flex justify-center items-center w-10 h-10 border border-gray-300 dark:border-gray-500 rounded-[8px]">
+										<Skeleton variant="rounded" width={20} height={20} />
+									</span>
+									<div className="flex flex-col flex-1 max-w-[calc(100%-60px)] px-4">
+										<Skeleton variant="text" width="70%" height={24} />
+										<Skeleton variant="text" width="40%" height={18} />
+									</div>
+									<div className="w-5 h-5 rounded-[6px] border border-gray-300 dark:border-gray-600 overflow-hidden">
+										<Skeleton variant="rounded" width={18} height={18} />
+									</div>
+								</div>
+							))}
+						</>
+					)}
+
+					{!isPlansLoading &&
+						visiblePlans?.map((plan: any) => {
+							// show default price for each plan card (from API), not from fixed cadence
+							const defaultPricing = getDefaultPricing(plan);
+
+							// For selected plan, show currently selected cadence pricing (fallback default)
+							const pricingForSelectedPlan =
+								plan.key === selectedPlanKey
+									? (plan.pricing.find((p: any) => p.cadence === billingCadence) ?? defaultPricing)
+									: defaultPricing;
 
 							return (
 								<div
@@ -160,13 +225,8 @@ const CustomCheckout = () => {
 											? "before:border-2 before:border-[var(--brand-600)] cursor-default"
 											: "before:border-gray-200 dark:before:border-gray-600 cursor-pointer"
 									}`}
-									// onClick={() => setSelectedPlanKey(plan.key)}
 									onClick={() => {
 										setSelectedPlanKey(plan.key);
-
-										if (plan.key === "starter") {
-											setShowTemplateModal(true);
-										}
 									}}
 								>
 									<span className="inline-flex justify-center items-center w-10 h-10 border border-gray-300 dark:border-gray-500 rounded-[8px]">
@@ -181,7 +241,7 @@ const CustomCheckout = () => {
 											<span className="font-semibold text-gray-700 dark:text-white">
 												{plan.name}
 											</span>{" "}
-											{pricing?.pricingText}
+											{pricingForSelectedPlan?.pricingText ?? ""}
 										</span>
 										<p className="mt-1">{plan.subtitle}</p>
 									</div>
@@ -212,7 +272,9 @@ const CustomCheckout = () => {
 				</div>
 
 				{/* ===== Selected Plan Features ===== */}
-				{selectedPlanKey && (
+				{isPlansError && <div className="mt-6 text-error-500">Failed to load plans. Please refresh.</div>}
+
+				{!isPlansLoading && selectedPlanKey && (
 					<>
 						<h3 className="text-[18px] leading-[28px] font-semibold text-gray-900 dark:text-white mt-4">
 							Your Selected Plan Includes
@@ -226,6 +288,24 @@ const CustomCheckout = () => {
 										<p>{feature}</p>
 									</div>
 								))}
+						</div>
+					</>
+				)}
+
+				{isPlansLoading && (
+					<>
+						<h3 className="text-[18px] leading-[28px] font-semibold text-gray-900 dark:text-white mt-4">
+							Your Selected Plan Includes
+						</h3>
+						<div className="mt-4 space-y-3">
+							{Array.from({ length: 5 }).map((_, idx) => (
+								<div key={idx} className="flex items-start gap-3">
+									<Skeleton variant="circular" width={24} height={24} />
+									<div className="flex-1">
+										<Skeleton variant="text" width="85%" height={22} />
+									</div>
+								</div>
+							))}
 						</div>
 					</>
 				)}
@@ -246,6 +326,7 @@ const CustomCheckout = () => {
 				{showTemplateModal && (
 					<TemplateSelectorModal
 						isOpen={showTemplateModal}
+						templateLimit={templateLimit}
 						onClose={() => {
 							setShowTemplateModal(false);
 							setSelectedTemplateIds([]);
