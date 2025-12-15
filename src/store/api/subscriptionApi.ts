@@ -2,11 +2,14 @@ import { apiSlice } from "@/store/slices/apiSlice";
 import type { ApiResponse } from "@/types";
 import { getDashboardBillingSuccessUrl, getDashboardBillingCancelUrl } from "@/configs/env";
 
+// Keep cadence aligned with backend subscription module
+export type typeBillingCadence = "monthly" | "quarterly" | "annual";
+
 interface CheckoutPlanRequest {
 	planKey: string;
 	successUrl: string;
 	cancelUrl: string;
-	cadence: "monthly" | "yearly" | "annual";
+	cadence: typeBillingCadence;
 }
 
 // Cancel Upcoming Event
@@ -33,7 +36,7 @@ interface CheckoutResolveResponse {
 
 interface CheckoutIntentRequest {
 	planKey?: string;
-	cadence?: "monthly" | "yearly" | "annual";
+	cadence?: typeBillingCadence;
 	templateIntents?: {
 		templateId: string;
 		intent: "ADD";
@@ -160,7 +163,7 @@ export interface AddonCatalogItem {
 }
 
 interface PlanPricing {
-	cadence: string;
+	cadence: typeBillingCadence;
 	currency: string;
 	pricingText: string;
 	isDefault: boolean;
@@ -205,7 +208,7 @@ export interface PlanDetailsResponse {
 	sortOrder: number;
 	stripeProductId: string;
 	prices: Array<{
-		cadence: "monthly" | "yearly" | "annual";
+		cadence: typeBillingCadence;
 		stripePriceId: string;
 		currency: string;
 	}>;
@@ -253,7 +256,7 @@ export type AgentContinuityPayload =
 // ---------- Plan Change Types ----------
 export interface PlanChangeRequest {
 	targetPlanKey: string;
-	cadence: "monthly" | "quarterly" | "annual"; // keep aligned with backend
+	cadence: typeBillingCadence; // keep aligned with backend
 	addonLines: Array<{ addonKey: string; quantity: number }>;
 	templateIntents: Array<{
 		templateId: string;
@@ -281,7 +284,7 @@ interface SubscriptionCancelResponse {
 // ---------- Plan Restart Types ----------
 interface PlanRestartRequest {
 	planKey: string;
-	cadence: "monthly" | "annual";
+	cadence: typeBillingCadence;
 	successUrl: string;
 	cancelUrl: string;
 }
@@ -362,7 +365,7 @@ export interface iSubscription {
 	planKey: string;
 	planName: string;
 	price: number;
-	cadence: "monthly" | "yearly" | "annual";
+	cadence: typeBillingCadence;
 	status: "active" | "canceled" | "past_due";
 	renewsAt: string | null;
 	addons: {

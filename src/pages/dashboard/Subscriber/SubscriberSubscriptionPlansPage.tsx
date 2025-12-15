@@ -18,6 +18,7 @@ import {
 	useGetSelectedTemplatesQuery,
 	useCheckoutIntentMutation,
 	useCheckoutResolveMutation,
+	type typeBillingCadence,
 } from "@/store/api/subscriptionApi";
 import { useDeleteAccountMutation } from "@/store/api/authApi";
 import { performLogout } from "@/store/authHelpers";
@@ -80,7 +81,7 @@ const SubscriberSubscriptionPlansPage = () => {
 	const [, setTemplateModalOpen] = React.useState(false);
 	const [, setCurrentPlanChange] = React.useState<{
 		targetPlanKey: string;
-		cadence: "monthly" | "annual";
+		cadence: typeBillingCadence;
 		changeType: "upgrade" | "downgrade" | "reactivate";
 	} | null>(null);
 
@@ -88,7 +89,7 @@ const SubscriberSubscriptionPlansPage = () => {
 	const [, setUpgradeFlowStep] = React.useState<"templates" | "addons" | "agents" | null>(null);
 
 	// Billing cadence state
-	const [billingCadence] = React.useState<"monthly" | "annual">("monthly");
+	const [billingCadence] = React.useState<typeBillingCadence>("monthly");
 
 	// Initial selection flags
 	const [, setIsInitialSelection] = React.useState(false);
@@ -121,7 +122,7 @@ const SubscriberSubscriptionPlansPage = () => {
 	const [, setKeepAgentIds] = React.useState<Set<string>>(new Set());
 	const [, setPendingPlanChange] = React.useState<{
 		targetPlanKey: string;
-		cadence: "monthly" | "annual";
+		cadence: typeBillingCadence;
 		changeType: "upgrade" | "downgrade" | "reactivate";
 		addonLines: { addonKey: string; quantity: number }[];
 	} | null>(null);
@@ -188,7 +189,7 @@ const SubscriberSubscriptionPlansPage = () => {
 
 	// Handle plan change (upgrade/downgrade) or initial selection
 	const handlePlanChange = React.useCallback(
-		async (targetPlanKey: string, cadence: "monthly" | "annual" = "monthly") => {
+		async (targetPlanKey: string, cadence: typeBillingCadence = "monthly") => {
 			try {
 				const currentPlan = getCurrentPlan();
 				const targetPlan = getTargetPlan(targetPlanKey);
@@ -518,7 +519,7 @@ const SubscriberSubscriptionPlansPage = () => {
 	const performPlanChange = React.useCallback(
 		async (
 			targetPlanKey: string,
-			cadence: "monthly" | "annual",
+			cadence: typeBillingCadence,
 			changeType: "upgrade" | "downgrade" | "reactivate"
 		) => {
 			try {
@@ -533,7 +534,7 @@ const SubscriberSubscriptionPlansPage = () => {
 
 				const response = await changePlan({
 					targetPlanKey,
-					cadence: (cadence === "annual" ? "annual" : cadence) as "monthly" | "annual",
+					cadence,
 					// Skip add-ons during upgrade/downgrade - they should be managed separately
 					addonLines: [], // Empty array since we're not adding any add-ons
 					templateIntents,
@@ -575,7 +576,7 @@ const SubscriberSubscriptionPlansPage = () => {
 	const openAgentsSelection = React.useCallback(
 		(planChange: {
 			targetPlanKey: string;
-			cadence: "monthly" | "annual";
+			cadence: typeBillingCadence;
 			changeType: "upgrade" | "downgrade" | "reactivate";
 			addonLines: { addonKey: string; quantity: number }[];
 		}) => {
