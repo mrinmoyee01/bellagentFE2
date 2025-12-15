@@ -3,7 +3,6 @@ import {
 	Dialog,
 	DialogTitle,
 	DialogContent,
-	DialogActions,
 	TextField,
 	InputAdornment,
 	IconButton,
@@ -11,7 +10,7 @@ import {
 	Box,
 	Typography,
 } from "@mui/material";
-import { KeyRound, X, Eye, EyeOff } from "lucide-react";
+import { X, Eye, EyeOff } from "lucide-react";
 import { useDispatch } from "react-redux";
 // import { useNavigate } from "react-router-dom";
 import { z } from "zod";
@@ -81,42 +80,52 @@ function PasswordField({
 			name={name as any}
 			control={control}
 			render={({ field }) => (
-				<TextField
-					{...field}
-					id={String(name)}
-					label={label}
-					type={visible ? "text" : "password"}
-					fullWidth
-					variant="outlined"
-					autoComplete={autoComplete}
-					error={Boolean(error)}
-					helperText={error ?? helperText}
-					inputProps={{
-						"aria-invalid": Boolean(error),
-						// turn off spellcheck/autocorrect for passwords
-						autoCorrect: "off",
-						spellCheck: false,
-					}}
-					InputProps={{
-						startAdornment: (
-							<InputAdornment position="start" sx={{ mr: 1 }}>
-								<KeyRound aria-hidden />
-							</InputAdornment>
-						),
-						endAdornment: (
-							<InputAdornment position="end">
-								<IconButton
-									aria-label={visible ? `Hide ${label}` : `Show ${label}`}
-									onClick={onToggleVisibility}
-									edge="end"
-									size="large"
-								>
-									{visible ? <Eye /> : <EyeOff />}
-								</IconButton>
-							</InputAdornment>
-						),
-					}}
-				/>
+				<>
+					<label htmlFor="" className="field-label">
+						{label}
+					</label>
+					<TextField
+						{...field}
+						id={String(name)}
+						label=""
+						type={visible ? "text" : "password"}
+						fullWidth
+						variant="outlined"
+						autoComplete={autoComplete}
+						error={Boolean(error)}
+						helperText={error ?? helperText}
+						className="field"
+						inputProps={{
+							"aria-invalid": Boolean(error),
+							// turn off spellcheck/autocorrect for passwords
+							autoCorrect: "off",
+							spellCheck: false,
+						}}
+						InputProps={{
+							// startAdornment: (
+							// 	<InputAdornment position="start" sx={{ mr: 1 }}>
+							// 		<KeyRound aria-hidden />
+							// 	</InputAdornment>
+							// ),
+							endAdornment: (
+								<InputAdornment position="end">
+									<IconButton
+										aria-label={visible ? `Hide ${label}` : `Show ${label}`}
+										onClick={onToggleVisibility}
+										edge="end"
+										size="large"
+									>
+										{visible ? (
+											<Eye size={18} className="dark:!fill-none dark:stroke-white" />
+										) : (
+											<EyeOff size={18} className="dark:!fill-none dark:stroke-white" />
+										)}
+									</IconButton>
+								</InputAdornment>
+							),
+						}}
+					/>
+				</>
 			)}
 		/>
 	);
@@ -204,7 +213,7 @@ export default function ChangePasswordModal({ open, onClose }: ChangePasswordMod
 			}}
 		>
 			<DialogTitle className="flex items-center justify-between">
-				<div className="flex items-center gap-3">
+				<div className="flex items-center gap-3 text-lg">
 					<span>Change Password</span>
 				</div>
 				<button
@@ -214,96 +223,89 @@ export default function ChangePasswordModal({ open, onClose }: ChangePasswordMod
 					<X className="w-5 h-5 text-gray-500 dark:text-gray-400" />
 				</button>
 			</DialogTitle>
-			<DialogContent dividers>
+			<DialogContent>
 				<Box
 					component="form"
 					id="change-password-form"
 					onSubmit={handleSubmit(onSubmit)}
 					noValidate
 					autoComplete="off"
-					sx={{
-						display: "grid",
-						gap: 2,
-						// responsive columns could be added if needed
-					}}
 				>
 					{/* Current Password */}
-					<PasswordField
-						name="currentPassword"
-						label="Current Password"
-						control={control}
-						error={errors.currentPassword?.message}
-						autoComplete="current-password"
-						visible={visibility.currentPassword}
-						onToggleVisibility={() => toggleVisibility("currentPassword")}
-					/>
+					<div className="flex flex-col mb-4">
+						<PasswordField
+							name="currentPassword"
+							label="Current Password"
+							control={control}
+							error={errors.currentPassword?.message}
+							autoComplete="current-password"
+							visible={visibility.currentPassword}
+							onToggleVisibility={() => toggleVisibility("currentPassword")}
+						/>
+					</div>
 
 					{/* New Password */}
-					<PasswordField
-						name="newPassword"
-						label="New Password"
-						control={control}
-						error={errors.newPassword?.message}
-						helperText={
-							<Typography variant="caption" component="span">
-								Password must contain at least 8 characters, including uppercase, lowercase, number, and
-								special character (@$!%*?&).
-							</Typography>
-						}
-						autoComplete="new-password"
-						visible={visibility.newPassword}
-						onToggleVisibility={() => toggleVisibility("newPassword")}
-					/>
+					<div className="flex flex-col mb-4">
+						<PasswordField
+							name="newPassword"
+							label="New Password"
+							control={control}
+							error={errors.newPassword?.message}
+							helperText={
+								<Typography variant="caption" component="span">
+									Password must contain at least 8 characters, including uppercase, lowercase, number,
+									and special character (@$!%*?&).
+								</Typography>
+							}
+							autoComplete="new-password"
+							visible={visibility.newPassword}
+							onToggleVisibility={() => toggleVisibility("newPassword")}
+						/>
+					</div>
 
 					{/* Confirm Password */}
-					<PasswordField
-						name="confirmPassword"
-						label="Confirm New Password"
-						control={control}
-						error={errors.confirmPassword?.message}
-						autoComplete="new-password"
-						visible={visibility.confirmPassword}
-						onToggleVisibility={() => toggleVisibility("confirmPassword")}
-					/>
+					<div className="flex flex-col mb-4">
+						<PasswordField
+							name="confirmPassword"
+							label="Confirm New Password"
+							control={control}
+							error={errors.confirmPassword?.message}
+							autoComplete="new-password"
+							visible={visibility.confirmPassword}
+							onToggleVisibility={() => toggleVisibility("confirmPassword")}
+						/>
+					</div>
 				</Box>
+				<div className="flex flex-wrap justify-end gap-3 mt-10">
+					<button
+						onClick={handleClose}
+						disabled={isBusy}
+						// variant="outlined"
+						// size="medium"
+						className="site-btn border-btn gray v2"
+					>
+						Cancel
+					</button>
+
+					<button
+						type="submit"
+						form="change-password-form"
+						// variant="contained"
+						// size="medium"
+						disabled={isBusy}
+						className="site-btn"
+					>
+						{isBusy ? (
+							<Box display="inline-flex" alignItems="center" gap={1}>
+								<CircularProgress size={18} thickness={5} color="inherit" />
+								<Typography component="span">Updating…</Typography>
+							</Box>
+						) : (
+							"Update Password"
+						)}
+					</button>
+				</div>
 			</DialogContent>
-
-			<DialogActions
-				sx={{
-					px: { xs: 2, sm: 3 },
-					py: { xs: 2, sm: 2 },
-					borderTop: 1,
-					borderColor: "divider",
-				}}
-			>
-				<button
-					onClick={handleClose}
-					disabled={isBusy}
-					// variant="outlined"
-					// size="medium"
-					className="px-6 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer"
-				>
-					Cancel
-				</button>
-
-				<button
-					type="submit"
-					form="change-password-form"
-					// variant="contained"
-					// size="medium"
-					disabled={isBusy}
-					className="px-6 py-2 bg-brand-600 hover:bg-brand-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg transition-colors flex items-center gap-2 cursor-pointer"
-				>
-					{isBusy ? (
-						<Box display="inline-flex" alignItems="center" gap={1}>
-							<CircularProgress size={18} thickness={5} color="inherit" />
-							<Typography component="span">Updating…</Typography>
-						</Box>
-					) : (
-						"Update Password"
-					)}
-				</button>
-			</DialogActions>
 		</Dialog>
 	);
 }

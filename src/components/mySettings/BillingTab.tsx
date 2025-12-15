@@ -57,7 +57,7 @@ const BillingTab = () => {
 						<label className="field-label sm:!mb-0">Renewel Date</label>
 					</div>
 					<div className="flex flex-col gap-4 w-full flex-1 sm:pl-6">
-						<div className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] py-3 px-3 text-gray-700 text-sm leading-[18px] w-full">
+						<div className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] py-3 px-3 text-gray-700 dark:text-gray-100 text-sm leading-[18px] w-full">
 							{currentSubscription ? (
 								<>
 									Your next monthly payment for your{" "}
@@ -92,7 +92,7 @@ const BillingTab = () => {
 								return (
 									<div
 										key={addon.id}
-										className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] py-3 px-3 text-gray-700 text-sm leading-[18px] w-full"
+										className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] py-3 px-3 text-gray-700 dark:text-gray-100 text-sm leading-[18px] w-full"
 									>
 										Your next monthly payment for your{" "}
 										<span className="font-bold">
@@ -155,7 +155,7 @@ const BillingTab = () => {
 										{isLoadingTransactions && (
 											<TableRow>
 												<TableCell
-													colSpan={4}
+													colSpan={3}
 													className="!align-middle text-center py-10 text-gray-500 dark:text-gray-400"
 												>
 													<Loader2 className="w-6 h-6 mx-auto animate-spin text-brand-600" />{" "}
@@ -168,7 +168,7 @@ const BillingTab = () => {
 										{transactionsError && (
 											<TableRow>
 												<TableCell
-													colSpan={4}
+													colSpan={3}
 													className="!align-middle text-center py-10 text-gray-500 dark:text-gray-400"
 												>
 													<div className="block py-2 text-center text-red-500">
@@ -196,7 +196,7 @@ const BillingTab = () => {
 													</span>
 												</TableCell>
 
-												<TableCell>{/* {currentInvoice.planName} */}</TableCell>
+												{/* <TableCell>{currentInvoice.planName}</TableCell> */}
 											</TableRow>
 										))}
 

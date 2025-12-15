@@ -668,11 +668,21 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 											navigate("/dashboard/profile");
 										}}
 									>
+										<img
+											src="/images/icons/menu-setting-icon.svg"
+											alt="Settings"
+											className="w-5 h-auto mr-2"
+										/>
 										My Account Settings
 									</MenuItem>
 								)}
 								{showLogout && (
-									<MenuItem onClick={handleLogout} className="danger">
+									<MenuItem onClick={handleLogout}>
+										<img
+											src="/images/icons/log-out-icon.svg"
+											alt="Settings"
+											className="w-5 h-auto mr-2"
+										/>
 										Logout
 									</MenuItem>
 								)}
