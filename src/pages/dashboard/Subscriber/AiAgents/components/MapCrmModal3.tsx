@@ -151,6 +151,12 @@ interface CrmFieldDef {
 }
 type CrmPropsMap = Record<string, CrmFieldDef>;
 
+interface HeaderItem {
+	key: string;
+	type: string;
+	value: string | number;
+}
+
 interface MapCrmModalProps {
 	open: boolean;
 	selectedCRM: string;
@@ -159,7 +165,7 @@ interface MapCrmModalProps {
 	onSubmit: (syncDataSet: Record<string, string>) => void;
 	selectionType: string;
 	customerToken?: string;
-	headers?: string[];
+	headers?: string[] | HeaderItem[];
 }
 
 const MapCrmModal3: React.FC<MapCrmModalProps> = ({
@@ -172,6 +178,8 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 	customerToken,
 	headers,
 }) => {
+	console.log({ data, headers }, "{data, headers}");
+
 	const [mapping, setMapping] = useState<Record<string, string>>({});
 	const [showAddFieldForm, setShowAddFieldForm] = useState(false);
 	const [errorMsg, setErrorMsg] = useState<string>("");
@@ -465,11 +473,33 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 	// incoming example fields to map
 	// Use headers if available, otherwise try to extract from keys of the first item
 	const fields = React.useMemo(() => {
-		const resultKeys = headers && headers.length > 0 ? headers : Object.keys(data?.[0] || {});
+		if (headers && headers.length > 0) {
+			// Check if it's the new object structure
+			if (typeof headers[0] !== "string") {
+				const headerItems = headers as HeaderItem[];
+				return headerItems.map((h) => ({
+					key: h.key,
+					label: h.key,
+					ansType: h.type,
+					value: h.value,
+				}));
+			}
+			// Backward compatibility for string array
+			const headerStrings = headers as string[];
+			const firstRow = data?.[0] || {};
+			return headerStrings.map((key) => ({
+				key,
+				label: key,
+				ansType: "string", // Forced to string as requested
+				value: firstRow[key] || "",
+			}));
+		}
+
+		const resultKeys = Object.keys(data?.[0] || {});
 		const firstRow = data?.[0] || {};
 		return resultKeys.map((key) => ({
 			key,
-			label: key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()), // humanize label
+			label: key,
 			ansType: "string", // Forced to string as requested
 			value: firstRow[key] || "",
 		}));
@@ -502,23 +532,6 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 		>
 			<DialogTitle>Automate CRM</DialogTitle>
 			<DialogContent>
-				{headers && headers.length > 0 && (
-					<div className="mb-4">
-						<label className="block text-sm text-gray-700 dark:text-white font-medium mb-1">
-							Available Headers from Dataset:
-						</label>
-						<div className="flex flex-wrap gap-2">
-							{headers.map((header) => (
-								<span
-									key={header}
-									className="bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 px-2 py-1 rounded text-xs"
-								>
-									{header}
-								</span>
-							))}
-						</div>
-					</div>
-				)}
 				{isLoading ? (
 					<div className="min-h-[400px] flex items-center justify-center">
 						<SectionLazyLoader />
@@ -881,7 +894,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 												<div className="inline-flex flex-wrap w-full sm:w-[60%]">
 													<span className="inline-flex flex-col text-gray-700 dark:text-white text-sm font-semibold pt-3">
 														{label}
-														{value && (
+														{value !== null && value !== undefined && value !== "" && (
 															<span className="text-gray-500 dark:text-gray-300 font-normal break-all">
 																{` (Eg: ${value})`}
 															</span>

@@ -844,7 +844,7 @@ button:disabled {
 }
 
 .MuiRadio-root {
-	@apply filter brightness-0 invert;
+	/* @apply filter brightness-0 invert; */
 }
 
 /* SLICK SLIDER REGISTER PAGE */
