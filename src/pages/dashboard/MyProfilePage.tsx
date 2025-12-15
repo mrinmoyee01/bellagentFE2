@@ -27,10 +27,10 @@ const MyProfilePage = () => {
 						<button
 							key={type}
 							onClick={() => setActiveTab(type)}
-							className={`text-sm leading-[16px] font-semibold border rounded-[10px] min-h-9 -my-0.25 px-3.5 transition-all duration-500 hover:text-gray-700 ${
+							className={`text-sm leading-[16px] font-semibold border rounded-[10px] min-h-9 -my-0.25 px-3.5 transition-all duration-500 ${
 								activeTab === type
 									? "text-gray-700 dark:text-gray-50 border-gray-300 dark:border-gray-500 bg-white dark:bg-gray-800 cursor-default"
-									: "text-gray-500 dark:text-gray-200 border-transparent cursor-pointer"
+									: "text-gray-500 hover:text-gray-700 dark:text-gray-300 dark:hover:text-gray-50 border-transparent cursor-pointer"
 							}`}
 						>
 							{type === "account" && "Account"}

@@ -57,7 +57,7 @@ const BillingTab = () => {
 						<label className="field-label sm:!mb-0">Renewel Date</label>
 					</div>
 					<div className="flex flex-col gap-4 w-full flex-1 sm:pl-6">
-						<div className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] py-3 px-3 text-gray-700 text-sm leading-[18px] w-full">
+						<div className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] py-3 px-3 text-gray-700 dark:text-gray-100 text-sm leading-[18px] w-full">
 							{currentSubscription ? (
 								<>
 									Your next monthly payment for your{" "}
@@ -92,7 +92,7 @@ const BillingTab = () => {
 								return (
 									<div
 										key={addon.id}
-										className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] py-3 px-3 text-gray-700 text-sm leading-[18px] w-full"
+										className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] py-3 px-3 text-gray-700 dark:text-gray-100 text-sm leading-[18px] w-full"
 									>
 										Your next monthly payment for your{" "}
 										<span className="font-bold">
