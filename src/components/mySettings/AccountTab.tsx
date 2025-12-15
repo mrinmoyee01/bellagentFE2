@@ -23,6 +23,7 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 	const [lastName, setLastName] = useState("");
 
 	const [updateProfile, { isLoading: isSaving }] = useUpdateProfileMutation();
+	const appearanceValue = appTheme === "dark" ? "dark" : "light";
 
 	// Initialize name fields
 	useEffect(() => {
@@ -185,17 +186,16 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 							select
 							size="small"
 							fullWidth
-							value={appTheme}
+							value={appearanceValue}
 							// disabled={!editMode}
 							onChange={(e) => {
-								const selected = e.target.value as "light" | "dark" | "system";
-								setAppTheme(selected);
+								const selected = e.target.value as "light" | "dark";
+								setAppTheme(selected === "dark" ? "dark" : "light");
 							}}
 							className="field"
 						>
 							<MenuItem value="light">Light mode</MenuItem>
 							<MenuItem value="dark">Dark mode</MenuItem>
-							<MenuItem value="system">System default</MenuItem>
 						</TextField>
 					</div>
 				</div>
