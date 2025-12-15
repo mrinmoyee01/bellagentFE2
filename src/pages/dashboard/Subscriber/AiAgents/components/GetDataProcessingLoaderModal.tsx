@@ -1,4 +1,4 @@
-import { Dialog, DialogContent, DialogTitle, LinearProgress } from "@mui/material";
+import { Dialog, DialogContent, LinearProgress } from "@mui/material";
 import type { FC } from "react";
 
 import type { CustomModalProps } from "@/types";
