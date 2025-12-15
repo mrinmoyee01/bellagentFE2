@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-// src/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow3Page.tsx
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { applyNodeChanges, ReactFlowProvider } from "@xyflow/react";
@@ -39,6 +37,12 @@ import type { IcpData } from "@/store/api/aiApisViaBackend";
 import ViewResultsModal from "@/components/ViewResultsModal";
 import { pagePaths } from "@/configs/pagePaths";
 import GetDataProcessingLoaderModal from "./components/GetDataProcessingLoaderModal";
+import { useGenerateCustomerTokenMutation } from "@/store/api/integrationAppApi";
+import { Connection, IntegrationAppClient, type Integration } from "@integration-app/sdk";
+import { AutomateCrmDialog } from "./components/AutomateCrmDialog";
+import MapCrmModal3 from "./components/MapCrmModal3";
+
+const NODE_CATELOG1 = "template_3_loads_prospects";
 
 const ALL_MODAL_TYPES = {
 	LOAD_PROSPECTS_SELECTION: "LOAD_PROSPECTS_SELECTION",
@@ -50,10 +54,62 @@ const ALL_MODAL_TYPES = {
 
 	VIEW_RESULTS: "VIEW_RESULTS",
 
+	SYNC_CRM: "SYNC_CRM",
+	MAP_WITH_CRM: "MAP_WITH_CRM",
+
 	PROGRESS_LOADER: "PROGRESS_LOADER",
 } as const;
 
 export type ModalTypes = (typeof ALL_MODAL_TYPES)[keyof typeof ALL_MODAL_TYPES];
+
+// -----------------------------
+// API Types
+// -----------------------------
+
+export type ExtractTaskStatus = "queued" | "processing" | "completed" | "failed";
+
+export interface ExtractedField {
+	key: string;
+	value: string;
+	label: string;
+}
+
+export type ExtractedRow = ExtractedField[];
+export type ExtractedDataPayload = ExtractedRow[]; // array of rows
+
+export interface ExtractProfilesStatusData {
+	status: ExtractTaskStatus;
+	progress: number; // 0-100
+	processed_batches: number;
+	total_batches: number;
+	data: ExtractedDataPayload; // IMPORTANT: this is what we will persist into node.config.data
+}
+
+export interface ExtractProfilesStatusResponse {
+	success: boolean;
+	message: string;
+	data: ExtractProfilesStatusData;
+}
+
+export interface AgentNodeConfig {
+	link?: string;
+	prompt?: string;
+	nodeData?: {
+		sourceModal?: string;
+		completedModal?: string[];
+		completedNodeId?: number;
+	};
+	isRunTimeProcess?: boolean;
+	aiExtractProfilesResponse?: {
+		message: string;
+		task_id: string;
+		status_endpoint: string; // e.g. "/extract-profiles/status/..."
+		status_endpoint_full?: string; // optional convenience
+	};
+	// Added data field
+	data?: ExtractedDataPayload;
+	[key: string]: any; // Allow other props
+}
 
 const AddAiAgentWorkFlow3Page = () => {
 	const { id } = useParams<{ id: string }>();
@@ -73,7 +129,9 @@ const AddAiAgentWorkFlow3Page = () => {
 	const [flowRunId, setFlowRunId] = useState("");
 	const [nodeRunId, setNodeRunId] = useState("");
 
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	const [_taskId, setTaskId] = useState<string | null>(null);
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	const [_jobId, setJobId] = useState<string | null>(null);
 
 	const [taskProgress, setTaskProgress] = useState<number>(0);
@@ -110,6 +168,24 @@ const AddAiAgentWorkFlow3Page = () => {
 		poor_fit_lead?: { factor_name: string; example: string }[];
 	}>({});
 
+	// for crm
+
+	const [customerToken, setCustomerToken] = useState("");
+	const [selectedCRM, setSelectedCRM] = useState("");
+	const [crmData, setCrmData] = useState<Connection | undefined>();
+	const [, setMapping] = useState<any>([]);
+	const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([]);
+
+	const [generateToken] = useGenerateCustomerTokenMutation();
+
+	const fetchToken = async () => {
+		const { token } = await generateToken({ customerId: id! }).unwrap();
+		setCustomerToken(token);
+		return token;
+	};
+
+	const integrationApp = new IntegrationAppClient({ fetchToken });
+
 	useEffect(() => {
 		modalStatusRef.current = completedModals;
 	}, [completedModals]);
@@ -126,35 +202,19 @@ const AddAiAgentWorkFlow3Page = () => {
 			allAgentNodes.map((n) => Number(n.config?.nodeData?.completedNodeId)).filter(Boolean)
 		);
 
-		setNodes((nodes) =>
-			nodes.map((node) => {
-				// preserve linkedin-reset behavior if needed
-				if (resetType === "linkedin-reset") {
-					return {
-						...node,
-						data: {
-							...node.data,
-							status: NODE_STATUS.PENDING,
-							...(node.id === "1" ? { text: "" } : {}),
-						},
-					};
-				}
-
+		setNodes((prev) =>
+			prev.map((node) => {
 				const step = Number(node.id);
+
 				return {
 					...node,
 					data: {
 						...node.data,
-						status: completedSteps.has(step)
-							? NODE_STATUS.COMPLETED
-							: step < 6
-								? NODE_STATUS.PENDING
-								: undefined,
+						status: completedSteps.has(step) ? NODE_STATUS.COMPLETED : NODE_STATUS.PENDING,
 					},
 				};
 			})
 		);
-
 		// NOTE: intentionally do NOT auto-open source modal on reload.
 		// That behavior caused modals to re-open after page reloads.
 	}, [allAgentNodes, resetType]);
@@ -207,12 +267,13 @@ const AddAiAgentWorkFlow3Page = () => {
 				subtitle: "Lorem Ipsum has been",
 				text: "",
 				onThreeDots: () => {
-					const { COLUMN_MAPPING } = modalStatusRef.current;
+					setModal({ type: ALL_MODAL_TYPES.SYNC_CRM });
+					/* const { COLUMN_MAPPING } = modalStatusRef.current;
 					if (COLUMN_MAPPING) {
 						toast.warning("Please complete previous steps before proceeding.");
 					} else {
 						toast.warning("Please complete previous steps before proceeding.");
-					}
+					} */
 				},
 				status: NODE_STATUS.PENDING,
 			},
@@ -287,41 +348,168 @@ const AddAiAgentWorkFlow3Page = () => {
 		}));
 	}
 
+	// const convertProfilePilotData = (response: any) => {
+	// 	const headers = response.headers;
+	// 	const rows = response.results;
+
+	// 	return rows.map((item: any) =>
+	// 		headers.map((header: {key: string, type: string, value: string}) => {
+	// 			const key = header.toLowerCase();
+
+	// 			// Direct fields: status, score, summary
+	// 			if (item[key] !== undefined) {
+	// 				return { key, label: header, value: item[key] ?? "" };
+	// 			}
+
+	// 			// profile_data exact key match
+	// 			if (item.profile_data && item.profile_data[header] !== undefined) {
+	// 				return {
+	// 					key: header.toLowerCase(),
+	// 					label: header,
+	// 					value: item.profile_data[header] ?? "",
+	// 				};
+	// 			}
+
+	// 			// profile_data lowercase match
+	// 			const matchedKey = Object.keys(item.profile_data || {}).find((k) => k.toLowerCase() === key);
+	// 			if (matchedKey) {
+	// 				return {
+	// 					key: matchedKey.toLowerCase(),
+	// 					label: header,
+	// 					value: item.profile_data[matchedKey] ?? "",
+	// 				};
+	// 			}
+
+	// 			return { key, label: header, value: "" };
+	// 		})
+	// 	);
+	// };
+
 	const convertProfilePilotData = (response: any) => {
 		const headers = response.headers;
 		const rows = response.results;
 
 		return rows.map((item: any) =>
-			headers.map((header: string) => {
-				const key = header.toLowerCase();
+			headers.map((header: { key: string; type: string; value: string }) => {
+				const key = header.key.toLowerCase();
 
-				// Direct fields: status, score, summary
+				// 1️⃣ Direct fields (status, score, summary etc.)
 				if (item[key] !== undefined) {
-					return { key, label: header, value: item[key] ?? "" };
-				}
-
-				// profile_data exact key match
-				if (item.profile_data && item.profile_data[header] !== undefined) {
 					return {
-						key: header.toLowerCase(),
-						label: header,
-						value: item.profile_data[header] ?? "",
+						key,
+						label: header.value || header.key,
+						value: item[key] ?? "",
 					};
 				}
 
-				// profile_data lowercase match
+				// 2️⃣ profile_data exact key match
+				if (item.profile_data && item.profile_data[header.key] !== undefined) {
+					return {
+						key,
+						label: header.value || header.key,
+						value: item.profile_data[header.key] ?? "",
+					};
+				}
+
+				// 3️⃣ profile_data lowercase match
 				const matchedKey = Object.keys(item.profile_data || {}).find((k) => k.toLowerCase() === key);
+
 				if (matchedKey) {
 					return {
 						key: matchedKey.toLowerCase(),
-						label: header,
+						label: header.value || header.key,
 						value: item.profile_data[matchedKey] ?? "",
 					};
 				}
 
-				return { key, label: header, value: "" };
+				// 4️⃣ fallback
+				return {
+					key,
+					label: header.value || header.key,
+					value: "",
+				};
 			})
 		);
+	};
+
+	async function saveSyncCrmNode(mapping: Record<string, string>) {
+		const nodePayload = {
+			templateId,
+			agentId: id!,
+			nodeOrder: 4,
+			isActive: true,
+			nodeCatalogKey: "template_3_sync_to_crm",
+			config: {
+				isRunTimeProcess: true,
+				crm: selectedCRM,
+				crmData,
+				mapping,
+				CustomerToken: customerToken,
+				profiles: reviewListData,
+				flowRunId,
+				nodeData: {
+					completedModal: ["SYNC_CRM", "MAP_WITH_CRM"],
+					mapping,
+					completedNodeId: 4,
+				},
+			},
+		};
+
+		const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_sync_to_crm");
+
+		if (existing) {
+			await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+		} else {
+			await createAgentNode(nodePayload).unwrap();
+		}
+
+		await getAllNodes().unwrap();
+	}
+
+	const loadChannels = useCallback(async () => {
+		try {
+			const { items } = await integrationApp.integrations.find({ limit: 10 });
+			setAllIntegrationChannels(items);
+		} catch (err) {
+			console.error("Couldn’t load integrations", err);
+		} finally {
+		}
+	}, [integrationApp]);
+
+	useEffect(() => {
+		loadChannels();
+	}, []);
+
+	const handleViewresultNodePersist = async () => {
+		/* const nodePayload = {
+			templateId,
+			agentId: id!,
+			nodeOrder: 3,
+			isActive: true,
+			nodeCatalogKey: "template_3_view_results",
+			config: {
+				isRunTimeProcess: true,
+				nodeData: {
+					completedModal: [ALL_MODAL_TYPES.VIEW_RESULTS],
+					reviewListData: convertProfilePilotData(reviewListData),
+					completedNodeId: 3,
+					sourceModal: ALL_MODAL_TYPES.VIEW_RESULTS,
+				},
+			},
+		};
+
+		const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_view_results");
+
+		if (existing) {
+			await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+		} else {
+			await createAgentNode(nodePayload).unwrap();
+		}
+
+		// mark node 3 completed
+		setNodes((prev) =>
+			prev.map((n) => (n.id === "3" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n))
+		); */
 	};
 
 	return (
@@ -559,7 +747,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
 						// 2️⃣ Poll API until done
 						let isCompleted = false;
-						let profileList;
+						let profileList: ExtractedDataPayload = [];
 
 						while (!isCompleted) {
 							try {
@@ -570,31 +758,61 @@ const AddAiAgentWorkFlow3Page = () => {
 									setTaskProgress(result.progress);
 								}
 
-								if (result.progress < 100) {
+								if (result.status === "completed" || (result.progress === 100 && result.data)) {
+									isCompleted = true;
+									profileList = result.data.data || result.data || []; // Adjust based on actual API response structure
+								} else if (result.status === "failed") {
+									console.error("Extraction failed");
+									break;
+								} else {
 									await new Promise((res) => setTimeout(res, 2000));
 									continue;
 								}
-
-								isCompleted = true;
-
-								// console.log(result.data, "====>476")
-								// if (result.data.length === 0) profileList = dummyProfileList;
-								// else
-								profileList = result.data;
 							} catch (err) {
 								console.error("Polling failed", err);
 								break;
 							}
 						}
 
-						setColumnMappingData(profileList);
-						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
+						if (isCompleted) {
+							// 3️⃣ Fetch latest nodes to get the one we need to update
+							const { data: nodesResponse } = await getAllNodes();
+							// nodesResponse is AgentNode[] based on usage, let's find node 1
+							// Note: getAllNodes return might be wrapped in { data: ... } or array depending on api definition,
+							// but usage line 74 says 'data: allAgentNodes' so unwrap likely returns the data directly or we check.
+							// Assuming unwrap returns the payload. If it's Array:
+							const nodesList = Array.isArray(nodesResponse)
+								? nodesResponse
+								: (nodesResponse as any).data;
 
-						// setNodes((prev) =>
-						// 	prev.map((n) =>
-						// 		n.id === "1" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
-						// 	)
-						// );
+							const node1 = nodesList?.find((n: any) => n.nodeOrder === 1);
+
+							if (node1) {
+								const nodePayload = {
+									templateId,
+									agentId: id!,
+									nodeOrder: 1,
+									isActive: true,
+									nodeCatalogKey: NODE_CATELOG1,
+									config: {
+										...node1.config,
+										data: profileList,
+										nodeData: {
+											completedModal: ["instructAgentForAgenticConversation"],
+											completedNodeId: 1,
+											data: profileList,
+										},
+									},
+								};
+
+								await updateAgentNode({ id: node1.id, changes: nodePayload }).unwrap();
+								// 5️⃣ Fetch nodes again to refresh UI/state
+								await getAllNodes();
+							}
+						}
+
+						setColumnMappingData(profileList as any[][]);
+						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
 
 						setNodes((prev) =>
 							prev.map((n) =>
@@ -611,8 +829,6 @@ const AddAiAgentWorkFlow3Page = () => {
 									: n
 							)
 						);
-
-						await getAllNodes().unwrap();
 					}}
 				/>
 			)}
@@ -671,7 +887,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
 						// 2️⃣ Poll API until done
 						let isCompleted = false;
-						let profileList;
+						let profileList: ExtractedDataPayload = [];
 
 						while (!isCompleted) {
 							try {
@@ -682,24 +898,50 @@ const AddAiAgentWorkFlow3Page = () => {
 									setTaskProgress(result.progress);
 								}
 
-								if (result.progress < 100) {
+								if (result.status === "completed" || (result.progress === 100 && result.data)) {
+									isCompleted = true;
+									profileList = result.data.data || result.data || [];
+								} else if (result.status === "failed") {
+									console.error("Extraction failed");
+									break;
+								} else {
 									await new Promise((res) => setTimeout(res, 2000));
 									continue;
 								}
-
-								isCompleted = true;
-
-								// console.log(result.data, "====>476")
-								// if (result.data.length === 0) profileList = dummyProfileList;
-								// else
-								profileList = result.data;
 							} catch (err) {
 								console.error("Polling failed", err);
 								break;
 							}
 						}
 
-						setColumnMappingData(profileList);
+						if (isCompleted) {
+							// 3️⃣ Fetch latest nodes to get the one we need to update
+							const { data: nodesResponse } = await getAllNodes();
+							const nodesList = Array.isArray(nodesResponse)
+								? nodesResponse
+								: (nodesResponse as any).data;
+							const node1 = nodesList?.find((n: any) => n.nodeOrder === 1);
+
+							if (node1) {
+								// 4️⃣ Update node 1 config with extracted data
+								const updatedConfig = {
+									...node1.config,
+									data: profileList,
+								};
+
+								await updateAgentNode({
+									id: node1.id,
+									changes: {
+										config: updatedConfig,
+									},
+								}).unwrap();
+
+								// 5️⃣ Fetch nodes again to refresh UI/state
+								await getAllNodes();
+							}
+						}
+
+						setColumnMappingData(profileList as any[][]);
 						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
 						// setNodes((prev) =>
 						// 	prev.map((n) =>
@@ -1007,6 +1249,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
 						toast.success("Scoring & ICP saved successfully!");
 					} catch (err: any) {
+						console.log(err);
 						// toast.error(err?.message || "Failed to save AI scoring results.");
 					}
 				}}
@@ -1016,11 +1259,69 @@ const AddAiAgentWorkFlow3Page = () => {
 				<ViewResultsModal
 					open={true}
 					tableData={convertProfilePilotData(reviewListData)}
-					onClose={() => {
-						// mark node 3 completed
+					onClose={async () => {
+						await handleViewresultNodePersist();
+						setModal({ type: ALL_MODAL_TYPES.SYNC_CRM });
+
+						/* const target = pagePaths.aiAgent.deploy("add", 3, id!);
+						navigate(target); */
+					}}
+					onNext={async () => {
+						await handleViewresultNodePersist();
+						// open node 4 or sync srm modal
+						setModal({ type: ALL_MODAL_TYPES.SYNC_CRM });
+					}}
+				/>
+			)}
+
+			<AutomateCrmDialog
+				options={[
+					...allIntegrationChannels
+						.filter((ac) => !!["hubspot", "salesforce", "zoho-crm", "pipedrive"].includes(ac.key))
+						.map((ch) => ({
+							id: ch.id,
+							value: ch.key,
+							label: ch.name,
+							img: typeof ch.logoUri === "string" ? ch.logoUri : "",
+						})),
+				]}
+				open={modal.type === ALL_MODAL_TYPES.SYNC_CRM}
+				onClose={() => setModal({})}
+				onSubmit={async (crmId) => {
+					await integrationApp.integration(crmId).open({
+						onClose: async () => {
+							const conns = await integrationApp.connections.find({ integrationId: crmId });
+							const active = conns.items.find((c) => !c.disconnected);
+
+							if (active) {
+								setCrmData(active);
+								setSelectedCRM(active.integration?.key || "");
+								setModal({ type: ALL_MODAL_TYPES.MAP_WITH_CRM });
+							}
+						},
+					});
+				}}
+			/>
+
+			{modal.type === ALL_MODAL_TYPES.MAP_WITH_CRM && (
+				<MapCrmModal3
+					open={true}
+					data={(reviewListData as any)?.results || []}
+					selectedCRM={selectedCRM}
+					selectionType="Business Profile"
+					customerToken={customerToken}
+					headers={
+						allAgentNodes?.find((n) => n.nodeOrder === 2)?.config?.aiScoreDatasetResponse?.headers || []
+					}
+					onClose={() => setModal({})}
+					onSubmit={async (mapping) => {
+						setMapping(mapping);
+						await saveSyncCrmNode(mapping);
+
+						// ⭐ FIX: Mark Node #4 as Completed locally
 						setNodes((prev) =>
 							prev.map((n) =>
-								n.id === "3"
+								n.id === "4"
 									? {
 											...n,
 											data: { ...n.data, status: NODE_STATUS.COMPLETED },
@@ -1028,12 +1329,9 @@ const AddAiAgentWorkFlow3Page = () => {
 									: n
 							)
 						);
-						const target = pagePaths.aiAgent.deploy("add", 3, id!);
-						navigate(target);
-					}}
-					onNext={() => {
+
 						setModal({});
-						// open node 4 or sync srm modal
+						navigate(pagePaths.aiAgent.deploy("add", 3, id!));
 					}}
 				/>
 			)}
