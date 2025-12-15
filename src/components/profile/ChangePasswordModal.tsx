@@ -20,6 +20,7 @@ import { useForm, Controller, type SubmitHandler } from "react-hook-form";
 
 import { performLogout } from "@/store/authHelpers";
 import { useUpdatePasswordMutation } from "@/store/api/authApi";
+import { toast } from "react-toastify";
 
 /**
  * Validation schema
@@ -110,7 +111,7 @@ function PasswordField({
 									edge="end"
 									size="large"
 								>
-									{visible ? <EyeOff /> : <Eye />}
+									{visible ? <Eye /> : <EyeOff />}
 								</IconButton>
 							</InputAdornment>
 						),
@@ -175,6 +176,7 @@ export default function ChangePasswordModal({ open, onClose }: ChangePasswordMod
 		} catch (err: any) {
 			// Log and show toast error. You can surface server messages to the form if desired.
 			console.error("ChangePasswordModal:onSubmit error ->", err);
+			if (err?.status === 401) toast.error(err?.data?.message || "Please try again!.");
 		}
 	};
 
@@ -184,7 +186,12 @@ export default function ChangePasswordModal({ open, onClose }: ChangePasswordMod
 	return (
 		<Dialog
 			open={open}
-			onClose={handleClose}
+			onClose={(_, reason) => {
+				if (reason === "backdropClick" || reason === "escapeKeyDown") {
+					return;
+				}
+				handleClose();
+			}}
 			aria-labelledby="change-password-title"
 			maxWidth="sm"
 			fullWidth

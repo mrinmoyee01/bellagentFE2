@@ -202,7 +202,7 @@ const PlanTab: React.FC = () => {
 				<div className="wh-box border border-gray-200 dark:border-gray-700 rounded-lg flex flex-col p-6">
 					<h4 className="text-lg font-semibold text-gray-900 dark:text-white">{currentPlan} Plan</h4>
 					<p className="text-sm text-gray-600 dark:text-gray-400 mt-0.75">
-						Explore Bellagent with limited usage during your trial.
+						See your current package and upgrade or modify as needed.
 					</p>
 
 					{/* Agents Remaining */}
