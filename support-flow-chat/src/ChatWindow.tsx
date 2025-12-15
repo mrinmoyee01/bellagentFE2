@@ -50,12 +50,18 @@ export default function ChatWindow({ agentId, agentName }: ChatWindowProps) {
 	useEffect(() => {
 		// Simulate initial load or wait for session readiness if needed
 		// For now, we just show it briefly to visually confirm "loading" behavior as requested
-		const timer = setTimeout(() => setIsLoading(false), 800);
+		const timer = setTimeout(() => {
+			setIsLoading(false);
+			window.parent.postMessage({ type: "bellagent-chat-ready" }, "*");
+		}, 800);
 		return () => clearTimeout(timer);
 	}, []);
 
 	useEffect(() => {
 		messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+		if (!isLoading) {
+			window.parent.postMessage({ type: "bellagent-chat-ready" }, "*");
+		}
 	}, [messages, isSending, isLoading]);
 
 	const heading = useMemo(() => agentName || "AI Support Agent", [agentName]);

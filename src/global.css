@@ -975,13 +975,19 @@ button:disabled {
 .MuiTable-root.default .MuiTableRow-root .MuiTableCell-head {
 	@apply font-semibold;
 }
-.MuiTable-root.default .MuiTableRow-root .MuiTableCell-body:first-child,
-.MuiTable-root.default .MuiTableRow-root .MuiTableCell-head:first-child {
+.MuiTable-root.default:not(.v2) .MuiTableRow-root .MuiTableCell-body:first-child,
+.MuiTable-root.default:not(.v2) .MuiTableRow-root .MuiTableCell-head:first-child {
 	@apply pl-0;
 }
-.MuiTable-root.default .MuiTableRow-root .MuiTableCell-body:last-child,
-.MuiTable-root.default .MuiTableRow-root .MuiTableCell-head:last-child {
+.MuiTable-root.default.v2 .MuiTableRow-root .MuiTableCell-body {
+	@apply py-5;
+}
+.MuiTable-root.default:not(.v2) .MuiTableRow-root .MuiTableCell-body:last-child,
+.MuiTable-root.default:not(.v2) .MuiTableRow-root .MuiTableCell-head:last-child {
 	@apply pr-0;
+}
+.MuiTable-root.default.v2 .MuiTableRow-root:last-child .MuiTableCell-body {
+	@apply border-0;
 }
 
 .table-head {
@@ -1348,9 +1354,20 @@ button {
 	@apply text-sm -mt-2 text-right text-gray-500 dark:text-gray-300;
 }
 .field {
-	@apply w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-sm font-medium text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500;
+	@apply w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-sm font-medium text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-500 disabled:cursor-not-allowed disabled:[&~img]:cursor-not-allowed;
 	.MuiInputBase-root {
 		@apply h-full;
+		&.Mui-disabled {
+			@apply bg-gray-50 dark:bg-gray-700 text-gray-500 !cursor-not-allowed [&_*]:!cursor-not-allowed;
+			.MuiSelect-icon {
+				@apply opacity-20;
+			}
+		}
+	}
+	&.ico {
+		.MuiInputBase-input {
+			@apply !pl-10;
+		}
 	}
 }
 select.field {
@@ -1743,4 +1760,7 @@ label.upload-box {
 			@apply !block;
 		}
 	}
+}
+.link-text {
+	@apply inline-flex items-center text-sm leading-[18px] text-[var(--brand-700)] font-semibold gap-1 hover:underline;
 }

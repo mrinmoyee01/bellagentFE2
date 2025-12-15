@@ -1,0 +1,251 @@
+import { useState } from "react";
+import { TableContainer, Table, TableHead, TableRow, TableCell, TableBody } from "@mui/material";
+import { Loader2 } from "lucide-react";
+
+import {
+	useGetCurrentSubscriptionQuery,
+	useGetBillingTransactionsQuery,
+	useGetSubscriberActiveAddonsQuery,
+} from "@/store/api/subscriptionApi";
+
+const BillingTab = () => {
+	const { data: currentSubscription } = useGetCurrentSubscriptionQuery();
+	const { data: activeAddons } = useGetSubscriberActiveAddonsQuery();
+
+	const {
+		data: billingTransactions,
+		isLoading: isLoadingTransactions,
+		error: transactionsError,
+	} = useGetBillingTransactionsQuery(undefined, {
+		skip: !currentSubscription,
+	});
+
+	const pageSize = 10;
+	const [page, setPage] = useState(1);
+
+	const totalInvoices = billingTransactions?.length || 0;
+	const totalPages = totalInvoices > 0 ? Math.ceil(totalInvoices / pageSize) : 1;
+
+	// Ensure page is never out of range
+	const currentPage = Math.min(page, totalPages);
+
+	const currentInvoices = billingTransactions?.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+	const formatDate = (dateString: string) => {
+		const date = new Date(dateString);
+		return date.toLocaleDateString("en-US", {
+			year: "numeric",
+			month: "short",
+			day: "numeric",
+		});
+	};
+
+	return (
+		<div className="space-y-6">
+			{/* Page Title */}
+			<div className="flex flex-col">
+				<h3 className="text-lg font-semibold text-gray-900 dark:text-white">Billing Info</h3>
+				<p className="text-sm text-gray-600 dark:text-gray-400 mt-0.75">
+					Manage your payment methods and view invoices
+				</p>
+			</div>
+
+			<div className="mt-6">
+				{/* RENEWAL DATE SECTION */}
+				<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
+					<div className="flex flex-col justify-center w-full sm:w-[280px]">
+						<label className="field-label sm:!mb-0">Renewel Date</label>
+					</div>
+					<div className="flex flex-col gap-4 w-full flex-1 sm:pl-6">
+						<div className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] py-3 px-3 text-gray-700 text-sm leading-[18px] w-full">
+							{currentSubscription ? (
+								<>
+									Your next monthly payment for your{" "}
+									<span className="font-bold">{currentSubscription?.subscription.planName}</span> is
+									scheduled for{" "}
+									<span className="font-bold">
+										{formatDate(currentSubscription.subscription.window.start)} -{" "}
+										{formatDate(currentSubscription.subscription.window.end)}
+									</span>
+								</>
+							) : (
+								"N/A"
+							)}
+						</div>
+						{/* <div className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] py-3 px-3 text-gray-700 text-sm leading-[18px] w-full">
+							Your next monthly payment for your <span className="font-bold">(1) Agent Add-on</span> is
+							scheduled for <span className="font-bold">December 12, 2025</span>
+						</div> */}
+
+						{activeAddons
+							?.filter((a) => a.nextRenewalDate) // keep credit pack if you want to show
+							.map((addon) => {
+								const readableName =
+									addon.name === "Extra Agent"
+										? "Agent Add-on"
+										: addon.name === "Additional User Seat"
+											? "Team Seat Add-on"
+											: addon.name.startsWith("Credit Pack")
+												? "Credit Pack"
+												: addon.name;
+
+								return (
+									<div
+										key={addon.id}
+										className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] py-3 px-3 text-gray-700 text-sm leading-[18px] w-full"
+									>
+										Your next monthly payment for your{" "}
+										<span className="font-bold">
+											({addon.quantity}) {readableName}
+										</span>{" "}
+										is scheduled for{" "}
+										<span className="font-bold">
+											{addon.nextRenewalDate ? formatDate(addon.nextRenewalDate) : "N/A"}
+										</span>
+									</div>
+								);
+							})}
+					</div>
+				</div>
+
+				{/* PAYMENT METHOD SECTION */}
+				{/* <div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
+					<div className="flex flex-col justify-center w-full sm:w-[280px]">
+						<label className="field-label sm:!mb-0">Payment Method</label>
+					</div>
+					<div className="flex flex-col gap-4 w-full flex-1 sm:pl-6">
+						<div className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] py-3 px-3 text-gray-700 text-sm leading-[18px] w-full">
+							<div className="flex flex-wrap items-center gap-4">
+								<div className="inline-flex flex-col gap-0.25 text-gray-600 text-sm leading-[18px] pl-18 relative min-h-10">
+									<span className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] inline-flex justify-center items-center p-1 w-[58px] h-10 absolute top-1/2 left-0 transform -translate-y-1/2">
+										<img
+											src="/images/icons/visa-logo.svg"
+											alt=""
+											className="w-auto h-auto max-w-full max-h-full"
+										/>
+									</span>
+									<span className="text-gray-700 font-medium">Visa ending in 1234</span>
+									<span>Expiry 06/2025</span>
+								</div>
+								<button className="site-btn border-btn gray v2 ml-auto">Edit</button>
+							</div>
+						</div>
+					</div>
+				</div> */}
+
+				{/* INVOICE HISTORY SECTION */}
+				<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
+					<div className="flex flex-col justify-start w-full sm:w-[280px] pt-3">
+						<label className="field-label sm:!mb-0">Invoice History</label>
+					</div>
+					<div className="flex flex-col w-full sm:flex-1 sm:pl-6">
+						<div className="w-full border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] overflow-hidden">
+							<TableContainer>
+								<Table className="default v2">
+									<TableHead>
+										<TableRow>
+											<TableCell>Invoice</TableCell>
+											<TableCell>Billing Date</TableCell>
+											<TableCell>Amount</TableCell>
+											{/* <TableCell>Plan</TableCell> */}
+										</TableRow>
+									</TableHead>
+									<TableBody>
+										{/* Loading */}
+										{isLoadingTransactions && (
+											<TableRow>
+												<TableCell
+													colSpan={4}
+													className="!align-middle text-center py-10 text-gray-500 dark:text-gray-400"
+												>
+													<Loader2 className="w-6 h-6 mx-auto animate-spin text-brand-600" />{" "}
+													Loading...
+												</TableCell>
+											</TableRow>
+										)}
+
+										{/* Error */}
+										{transactionsError && (
+											<TableRow>
+												<TableCell
+													colSpan={4}
+													className="!align-middle text-center py-10 text-gray-500 dark:text-gray-400"
+												>
+													<div className="block py-2 text-center text-red-500">
+														Failed to load invoices
+													</div>
+												</TableCell>
+											</TableRow>
+										)}
+
+										{currentInvoices?.map((inv) => (
+											<TableRow>
+												<TableCell>
+													<span className="font-medium">Invoice #{inv.id}</span>
+												</TableCell>
+
+												<TableCell>
+													<span className="text-nowrap font-normal">
+														{formatDate(inv.created)}
+													</span>
+												</TableCell>
+
+												<TableCell>
+													<span className="text-nowrap font-normal">
+														${inv.total.toFixed(2)} {inv.currency.toUpperCase()}
+													</span>
+												</TableCell>
+
+												<TableCell>{/* {currentInvoice.planName} */}</TableCell>
+											</TableRow>
+										))}
+
+										{/* No Invoice */}
+										{!isLoadingTransactions && billingTransactions?.length === 0 && (
+											<TableRow>
+												<TableCell colSpan={4}>
+													<span className="block w-full text-center py-6 text-gray-600 dark:text-gray-400 font-semibold">
+														No data found
+													</span>
+												</TableCell>
+											</TableRow>
+										)}
+									</TableBody>
+								</Table>
+							</TableContainer>
+						</div>
+
+						{/* PAGINATION */}
+						{billingTransactions && billingTransactions?.length > 0 && (
+							<div className="flex items-center justify-between mt-4 pt-4 border-t border-t-[#E9EAEB] dark:border-t-gray-600">
+								<p className="text-sm text-gray-500 dark:text-gray-400">
+									Page {currentPage} of {totalPages}
+								</p>
+
+								<div className="flex gap-3">
+									<button
+										className="site-btn border-btn gray"
+										disabled={currentPage === 1}
+										onClick={() => setPage((p) => Math.max(p - 1, 1))}
+									>
+										Previous
+									</button>
+
+									<button
+										className="site-btn border-btn gray"
+										disabled={currentPage === totalPages}
+										onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
+									>
+										Next
+									</button>
+								</div>
+							</div>
+						)}
+					</div>
+				</div>
+			</div>
+		</div>
+	);
+};
+
+export default BillingTab;

@@ -1,6 +1,10 @@
 import React from "react";
 import { CircularProgress } from "@mui/material";
 import { Link } from "react-router-dom";
+import { toast } from "react-toastify";
+
+import InvoiceHistoryModal from "./Subscriber/components/InvoiceHistoryModal";
+import AddOnModal from "./Subscriber/components/AddOnModal";
 
 import {
 	useGetCreditsQuery,
@@ -11,10 +15,7 @@ import {
 	useGetPlanByKeyQuery,
 	usePurchaseAddonsMutation,
 } from "@/store/api/subscriptionApi";
-import InvoiceHistoryModal from "./Subscriber/components/InvoiceHistoryModal";
-import AddOnModal from "./Subscriber/components/AddOnModal";
 import ManageAddonsModal from "@/components/billing/ManageAddonsModal";
-import { toast } from "react-toastify";
 import { getBillingSuccessUrl, getDashboardBillingCancelUrl } from "@/configs/env";
 
 interface AddonSelection {

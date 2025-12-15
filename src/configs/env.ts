@@ -28,7 +28,15 @@ export const IS_DEVELOPMENT = envConfig.ENVIRONMENT === "development";
 export const IS_LOCAL = !IS_PRODUCTION && !IS_DEVELOPMENT;
 
 // Billing URL helpers
-export const getBillingSuccessUrl = () => `${envConfig.CURRENT_URL}/billing/success`;
+export const getBillingSuccessUrl = (addonKey?: string) => {
+	let base = `${envConfig.CURRENT_URL}/billing/success`;
+
+	if (addonKey) {
+		base += `?billingInfo=${encodeURIComponent(addonKey)}`;
+	}
+
+	return base;
+};
 export const getDashboardBillingSuccessUrl = () => `${envConfig.CURRENT_URL}/public/success`; //redirectional
 
 export const getBillingCancelUrl = () => `${envConfig.CURRENT_URL}/billing/cancel`;

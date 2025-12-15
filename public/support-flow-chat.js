@@ -1,126 +1,250 @@
-(function () {
-	const scriptEl = document.currentScript;
-	if (!scriptEl) {
-		console.warn("support-flow-chat: script element not found.");
-		return;
-	}
-
-	const botSlug = scriptEl.getAttribute("data-bot-slug") || "support-flow-chat";
-	const agentId = scriptEl.getAttribute("data-agent-id") || botSlug;
-	const agentName = scriptEl.getAttribute("data-agent-name") || "AI Support";
-	const widgetPathAttr = scriptEl.getAttribute("data-widget-path") || "/support-flow-chat/index.html";
-	const scriptUrl = new URL(scriptEl.src, window.location.href);
-	const widgetUrl = new URL(widgetPathAttr, scriptUrl.origin).href;
-
-	const PANEL_ID = `support-flow-chat-panel-${botSlug}`;
-	const IFRAME_ID = `${PANEL_ID}-iframe`;
-	const BUTTON_ID = `${PANEL_ID}-launcher`;
-
-	function getThreadKey() {
-		try {
-			const keyName = `support_flow_thread_${botSlug}`;
-			const cached = localStorage.getItem(keyName);
-			if (cached) return cached;
-			const next = Math.random().toString(36).slice(2, 11);
-			localStorage.setItem(keyName, next);
-			return next;
-		} catch {
-			return Math.random().toString(36).slice(2, 11);
+(() => {
+	// src/mini-apps-entry-points/dom-factory.ts
+	function h(tag, props, ...children) {
+		props = props || {};
+		const childNodes = children.flat(Infinity);
+		if (typeof tag === "function") {
+			return tag(props, childNodes);
 		}
-	}
-
-	if (document.getElementById(PANEL_ID)) {
-		return;
-	}
-
-	const panel = document.createElement("div");
-	panel.id = PANEL_ID;
-	panel.style.position = "fixed";
-	panel.style.bottom = "70px";
-	panel.style.right = "20px";
-	panel.style.width = "420px";
-	panel.style.height = "560px";
-	panel.style.border = "none";
-	panel.style.overflow = "hidden";
-	panel.style.display = "none";
-	panel.style.opacity = "0";
-	panel.style.transform = "translateY(14px)";
-	panel.style.transition = "opacity 180ms ease, transform 220ms cubic-bezier(.2,.8,.2,1)";
-	panel.style.borderRadius = "18px";
-	panel.style.boxShadow = "0 18px 48px rgba(18, 38, 63, 0.25)";
-	panel.style.background = "transparent";
-	panel.style.zIndex = "99999";
-
-	const iframe = document.createElement("iframe");
-	iframe.id = IFRAME_ID;
-	iframe.style.width = "100%";
-	iframe.style.height = "100%";
-	iframe.style.border = "0";
-	iframe.setAttribute("title", "Support Flow Chat");
-	iframe.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
-	panel.appendChild(iframe);
-
-	const button = document.createElement("button");
-	button.id = BUTTON_ID;
-	button.type = "button";
-	button.innerHTML = "💬";
-	button.style.position = "fixed";
-	button.style.bottom = "15px";
-	button.style.right = "20px";
-	button.style.width = "56px";
-	button.style.height = "56px";
-	button.style.borderRadius = "50%";
-	button.style.border = "none";
-	button.style.backgroundColor = "#602cfb";
-	button.style.color = "#fff";
-	button.style.fontSize = "24px";
-	button.style.cursor = "pointer";
-	button.style.zIndex = "100000";
-	button.style.boxShadow = "0 12px 30px rgba(96, 44, 251, 0.35)";
-	button.style.transition = "transform 160ms ease, box-shadow 160ms ease";
-	button.setAttribute("aria-label", "Open chat");
-	button.setAttribute("aria-expanded", "false");
-
-	button.addEventListener("mouseenter", () => (button.style.transform = "translateY(-2px)"));
-	button.addEventListener("mouseleave", () => (button.style.transform = "translateY(0)"));
-
-	document.body.appendChild(panel);
-	document.body.appendChild(button);
-
-	const showPanel = () => {
-		panel.style.display = "block";
-		requestAnimationFrame(() => {
-			panel.style.opacity = "1";
-			panel.style.transform = "translateY(0)";
+		const element = document.createElement(tag);
+		for (const key in props) {
+			if (key === "style" && typeof props[key] === "object") {
+				Object.assign(element.style, props[key]);
+			} else if (key.startsWith("on") && typeof props[key] === "function") {
+				const eventName = key.substring(2).toLowerCase();
+				element.addEventListener(eventName, props[key]);
+			} else if (key === "className") {
+				element.setAttribute("class", props[key]);
+			} else if (key === "innerHTML") {
+				element.innerHTML = props[key];
+			} else if (props[key] !== null && props[key] !== void 0 && props[key] !== false) {
+				element.setAttribute(key, String(props[key]));
+			}
+		}
+		childNodes.forEach((child) => {
+			if (child === null || child === void 0 || child === false) return;
+			if (child instanceof Node) {
+				element.appendChild(child);
+			} else {
+				element.appendChild(document.createTextNode(String(child)));
+			}
 		});
-		button.setAttribute("aria-expanded", "true");
+		return element;
+	}
+	function Fragment(_, children) {
+		const fragment = document.createDocumentFragment();
+		const childNodes = children.flat(Infinity);
+		childNodes.forEach((child) => {
+			if (child === null || child === void 0 || child === false) return;
+			if (child instanceof Node) {
+				fragment.appendChild(child);
+			} else {
+				fragment.appendChild(document.createTextNode(String(child)));
+			}
+		});
+		return fragment;
+	}
+	var AppJSX = {
+		h,
+		Fragment,
 	};
 
-	const hidePanel = () => {
-		panel.style.opacity = "0";
-		panel.style.transform = "translateY(14px)";
-		button.setAttribute("aria-expanded", "false");
-		setTimeout(() => {
-			panel.style.display = "none";
-		}, 220);
-	};
-
-	button.addEventListener("click", () => {
-		const isOpen = panel.style.display === "block";
-		if (isOpen) {
-			hidePanel();
+	// src/mini-apps-entry-points/support-flow-chat.tsx
+	(function () {
+		const scriptEl = document.currentScript;
+		if (!scriptEl) {
+			console.warn("support-flow-chat: script element not found.");
 			return;
 		}
-		showPanel();
-		const params = new URLSearchParams();
-		params.set("bot", botSlug);
-		params.set("agentId", agentId);
-		params.set("agentName", agentName);
-		params.set("thread", getThreadKey());
-		params.set("page", window.location.href);
-		const src = `${widgetUrl}?${params.toString()}`;
-		if (iframe.src !== src) {
-			iframe.src = src;
+		const botSlug = scriptEl.getAttribute("data-bot-slug") || "support-flow-chat";
+		const agentId = scriptEl.getAttribute("data-agent-id") || botSlug;
+		const agentName = scriptEl.getAttribute("data-agent-name") || "AI Support";
+		const widgetPathAttr = scriptEl.getAttribute("data-widget-path") || "/support-flow-chat/index.html";
+		const scriptUrl = new URL(scriptEl.src, window.location.href);
+		const widgetUrl = new URL(widgetPathAttr, scriptUrl.origin).href;
+		const PANEL_ID = `support-flow-chat-panel-${botSlug}`;
+		const IFRAME_ID = `${PANEL_ID}-iframe`;
+		const BUTTON_ID = `${PANEL_ID}-launcher`;
+		function getThreadKey() {
+			try {
+				const keyName = `support_flow_thread_${botSlug}`;
+				const cached = localStorage.getItem(keyName);
+				if (cached) return cached;
+				const next = Math.random().toString(36).slice(2, 11);
+				localStorage.setItem(keyName, next);
+				return next;
+			} catch (e) {
+				return Math.random().toString(36).slice(2, 11);
+			}
 		}
-	});
+		function createWidget() {
+			let panel = document.getElementById(PANEL_ID);
+			if (panel) return panel;
+			const style = /* @__PURE__ */ AppJSX.h("style", {
+				innerHTML: `
+      @keyframes bellagent-spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+      .bellagent-loader {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #602cfb;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        animation: bellagent-spin 1s linear infinite;
+        box-sizing: border-box;
+      }
+    `,
+			});
+			document.head.appendChild(style);
+			const iframe = /* @__PURE__ */ AppJSX.h("iframe", {
+				id: IFRAME_ID,
+				style: {
+					width: "100%",
+					height: "100%",
+					border: "0",
+				},
+				title: "Support Flow Chat",
+				referrerPolicy: "no-referrer-when-downgrade",
+			});
+			panel = /* @__PURE__ */ AppJSX.h(
+				"div",
+				{
+					id: PANEL_ID,
+					style: {
+						position: "fixed",
+						bottom: "70px",
+						right: "20px",
+						width: "420px",
+						height: "560px",
+						border: "none",
+						overflow: "hidden",
+						display: "none",
+						opacity: "0",
+						transform: "translateY(14px)",
+						transition: "opacity 180ms ease, transform 220ms cubic-bezier(.2,.8,.2,1)",
+						borderRadius: "18px",
+						boxShadow: "0 18px 48px rgba(18, 38, 63, 0.25)",
+						background: "transparent",
+						zIndex: "99999",
+					},
+				},
+				iframe
+			);
+			document.body.appendChild(panel);
+			const loaderContainer = /* @__PURE__ */ AppJSX.h(
+				"div",
+				{
+					style: {
+						position: "fixed",
+						bottom: "15px",
+						right: "20px",
+						width: "56px",
+						height: "56px",
+						display: "flex",
+						alignItems: "center",
+						justifyContent: "center",
+						zIndex: "100000",
+					},
+				},
+				/* @__PURE__ */ AppJSX.h("div", {
+					className: "bellagent-loader",
+					style: {
+						width: "30px",
+						height: "30px",
+						border: "4px solid #f3f3f3",
+						borderTop: "4px solid #602cfb",
+						borderRadius: "50%",
+					},
+				})
+			);
+			loaderContainer.style.setProperty("background", "transparent", "important");
+			loaderContainer.style.setProperty("box-shadow", "none", "important");
+			loaderContainer.style.setProperty("border", "none", "important");
+			loaderContainer.style.setProperty("border-radius", "50%", "important");
+			document.body.appendChild(loaderContainer);
+			const button = /* @__PURE__ */ AppJSX.h("button", {
+				id: BUTTON_ID,
+				type: "button",
+				innerHTML: "\u{1F4AC}",
+				"aria-label": "Open chat",
+				"aria-expanded": "false",
+				style: {
+					position: "fixed",
+					bottom: "15px",
+					right: "20px",
+					width: "56px",
+					height: "56px",
+					borderRadius: "50%",
+					border: "none",
+					backgroundColor: "#602cfb",
+					color: "#fff",
+					fontSize: "24px",
+					cursor: "pointer",
+					zIndex: "100000",
+					boxShadow: "0 12px 30px rgba(96, 44, 251, 0.35)",
+					transition: "transform 160ms ease, box-shadow 160ms ease",
+					display: "none",
+				},
+			});
+			button.addEventListener("mouseenter", () => {
+				button.style.transform = "translateY(-2px)";
+			});
+			button.addEventListener("mouseleave", () => {
+				button.style.transform = "translateY(0)";
+			});
+			document.body.appendChild(button);
+			const params = new URLSearchParams();
+			params.set("bot", botSlug);
+			params.set("agentId", agentId);
+			params.set("agentName", agentName);
+			params.set("thread", getThreadKey());
+			params.set("page", window.location.href);
+			const src = `${widgetUrl}?${params.toString()}`;
+			iframe.src = src;
+			window.addEventListener("message", (event) => {
+				if (event.data && event.data.type === "bellagent-chat-ready") {
+					loaderContainer.style.display = "none";
+					button.style.display = "block";
+				}
+			});
+			let closingTimer = null;
+			function openPanel() {
+				if (closingTimer) {
+					clearTimeout(closingTimer);
+					closingTimer = null;
+				}
+				if (!panel) return;
+				panel.style.display = "block";
+				requestAnimationFrame(() => {
+					if (panel) {
+						panel.style.opacity = "1";
+						panel.style.transform = "translateY(0)";
+					}
+				});
+				button.setAttribute("aria-expanded", "true");
+			}
+			function closePanel() {
+				if (!panel) return;
+				panel.style.opacity = "0";
+				panel.style.transform = "translateY(14px)";
+				button.setAttribute("aria-expanded", "false");
+				closingTimer = window.setTimeout(() => {
+					if (panel) panel.style.display = "none";
+				}, 220);
+			}
+			button.addEventListener("click", () => {
+				if (!panel) return;
+				const isOpen = panel.style.display === "block";
+				if (!isOpen) {
+					openPanel();
+				} else {
+					closePanel();
+				}
+			});
+			return panel;
+		}
+		createWidget();
+	})();
 })();
