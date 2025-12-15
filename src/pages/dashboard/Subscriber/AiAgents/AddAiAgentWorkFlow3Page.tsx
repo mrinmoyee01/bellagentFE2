@@ -129,7 +129,9 @@ const AddAiAgentWorkFlow3Page = () => {
 	const [flowRunId, setFlowRunId] = useState("");
 	const [nodeRunId, setNodeRunId] = useState("");
 
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	const [_taskId, setTaskId] = useState<string | null>(null);
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	const [_jobId, setJobId] = useState<string | null>(null);
 
 	const [taskProgress, setTaskProgress] = useState<number>(0);
@@ -346,39 +348,86 @@ const AddAiAgentWorkFlow3Page = () => {
 		}));
 	}
 
+	// const convertProfilePilotData = (response: any) => {
+	// 	const headers = response.headers;
+	// 	const rows = response.results;
+
+	// 	return rows.map((item: any) =>
+	// 		headers.map((header: {key: string, type: string, value: string}) => {
+	// 			const key = header.toLowerCase();
+
+	// 			// Direct fields: status, score, summary
+	// 			if (item[key] !== undefined) {
+	// 				return { key, label: header, value: item[key] ?? "" };
+	// 			}
+
+	// 			// profile_data exact key match
+	// 			if (item.profile_data && item.profile_data[header] !== undefined) {
+	// 				return {
+	// 					key: header.toLowerCase(),
+	// 					label: header,
+	// 					value: item.profile_data[header] ?? "",
+	// 				};
+	// 			}
+
+	// 			// profile_data lowercase match
+	// 			const matchedKey = Object.keys(item.profile_data || {}).find((k) => k.toLowerCase() === key);
+	// 			if (matchedKey) {
+	// 				return {
+	// 					key: matchedKey.toLowerCase(),
+	// 					label: header,
+	// 					value: item.profile_data[matchedKey] ?? "",
+	// 				};
+	// 			}
+
+	// 			return { key, label: header, value: "" };
+	// 		})
+	// 	);
+	// };
+
 	const convertProfilePilotData = (response: any) => {
 		const headers = response.headers;
 		const rows = response.results;
 
 		return rows.map((item: any) =>
-			headers.map((header: string) => {
-				const key = header.toLowerCase();
+			headers.map((header: { key: string; type: string; value: string }) => {
+				const key = header.key.toLowerCase();
 
-				// Direct fields: status, score, summary
+				// 1️⃣ Direct fields (status, score, summary etc.)
 				if (item[key] !== undefined) {
-					return { key, label: header, value: item[key] ?? "" };
-				}
-
-				// profile_data exact key match
-				if (item.profile_data && item.profile_data[header] !== undefined) {
 					return {
-						key: header.toLowerCase(),
-						label: header,
-						value: item.profile_data[header] ?? "",
+						key,
+						label: header.value || header.key,
+						value: item[key] ?? "",
 					};
 				}
 
-				// profile_data lowercase match
+				// 2️⃣ profile_data exact key match
+				if (item.profile_data && item.profile_data[header.key] !== undefined) {
+					return {
+						key,
+						label: header.value || header.key,
+						value: item.profile_data[header.key] ?? "",
+					};
+				}
+
+				// 3️⃣ profile_data lowercase match
 				const matchedKey = Object.keys(item.profile_data || {}).find((k) => k.toLowerCase() === key);
+
 				if (matchedKey) {
 					return {
 						key: matchedKey.toLowerCase(),
-						label: header,
+						label: header.value || header.key,
 						value: item.profile_data[matchedKey] ?? "",
 					};
 				}
 
-				return { key, label: header, value: "" };
+				// 4️⃣ fallback
+				return {
+					key,
+					label: header.value || header.key,
+					value: "",
+				};
 			})
 		);
 	};
@@ -1200,6 +1249,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
 						toast.success("Scoring & ICP saved successfully!");
 					} catch (err: any) {
+						console.log(err);
 						// toast.error(err?.message || "Failed to save AI scoring results.");
 					}
 				}}
