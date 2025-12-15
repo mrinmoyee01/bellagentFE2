@@ -23,18 +23,19 @@ const GetDataProcessingLoaderModal: FC<CustomProps> = (props) => {
 				},
 			}}
 		>
-			<DialogTitle className="flex items-center justify-between">
+			{/* <DialogTitle className="flex items-center justify-between">
 				<span>Create Knowledge Base</span>
-			</DialogTitle>
+			</DialogTitle> */}
 			<DialogContent>
-				<label className="field-label">
+				{/* <label className="field-label">
 					Add documents, FAQs, or guides your agent can reference to answer questions accurately.
-				</label>
-				<div className="upload-box">
-					<div className="upload-progress-box">
-						<h3>Uploading your file</h3>
-						<p>Hold tight-we're getting everything set up for you.</p>
-						<div className="progress-bar-box">
+				</label> */}
+				<div className="flex flex-col items-center py-8 sm:py-10">
+					<div className="inline-flex justify-center items-center w-25 sm:w-30 lg:w-40 h-25 sm:h-30 lg:h-40 rounded-full bg-[#E4E0FF]">
+						<img src="/images/icons/progress-icon.svg" alt="progress" className="w-12 sm:w-16 h-auto" />
+					</div>
+					<div className="upload-progress-box text-center max-w-[784px]">
+						<div className="progress-bar-box text-left mb-6">
 							<span className="progress-tl">
 								{" "}
 								{"Progress : "}
@@ -46,6 +47,8 @@ const GetDataProcessingLoaderModal: FC<CustomProps> = (props) => {
 								className="!h-2 rounded-full !bg-[#D9D9D9] [&>.MuiLinearProgress-bar]:rounded-full  [&>.MuiLinearProgress-bar]:!bg-[#9747FF]"
 							/>
 						</div>
+						<h3>Processing</h3>
+						<p>Hold tight-we're getting everything set up for you.</p>
 					</div>
 				</div>
 				{/* <div className="flex justify-center pt-6 pb-10">
