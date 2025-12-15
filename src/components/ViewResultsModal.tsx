@@ -15,7 +15,6 @@ export default function ViewResultsModal({
 	tableData: any[][]; // [{ key, label, value }] per row
 	onNext: () => void;
 }) {
-	console.log(tableData, "tableData==");
 	// empty fallback
 	if (!tableData || tableData.length === 0) {
 		return (
@@ -127,7 +126,7 @@ export default function ViewResultsModal({
 					<button
 						className="site-btn border-btn gray v2 !py-3 w-[150px] flex items-center justify-center gap-2"
 						onClick={onNext}
-						disabled
+						// disabled
 					>
 						Next
 						<ChevronRight size={18} />

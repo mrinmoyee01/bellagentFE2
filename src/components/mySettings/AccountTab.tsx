@@ -17,7 +17,7 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 	const [editMode, setEditMode] = useState(false);
 
 	const { theme: appTheme, setTheme: setAppTheme } = useTheme();
-	const [theme, setTheme] = useState(appTheme);
+	// const [theme, setTheme] = useState(appTheme);
 
 	const [firstName, setFirstName] = useState("");
 	const [lastName, setLastName] = useState("");
@@ -47,9 +47,8 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 		}
 
 		const isNameChanged = Object.keys(payload).length > 0;
-		const isThemeChanged = theme !== appTheme;
 
-		if (!isNameChanged && !isThemeChanged) {
+		if (!isNameChanged) {
 			toast.info("No changes to update.");
 			setEditMode(false);
 			return;
@@ -57,9 +56,6 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 
 		try {
 			await updateProfile(payload).unwrap();
-			if (theme !== appTheme) {
-				setAppTheme(theme);
-			}
 			setEditMode(false);
 		} catch (err) {
 			console.error(err);
@@ -75,10 +71,6 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 		setLastName(l);
 		setEditMode(false);
 	};
-
-	useEffect(() => {
-		setTheme(appTheme);
-	}, [editMode]);
 
 	return (
 		<>
@@ -193,16 +185,17 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 							select
 							size="small"
 							fullWidth
-							value={theme}
-							disabled={!editMode}
+							value={appTheme}
+							// disabled={!editMode}
 							onChange={(e) => {
 								const selected = e.target.value as "light" | "dark" | "system";
-								setTheme(selected); // temporary change
+								setAppTheme(selected);
 							}}
 							className="field"
 						>
 							<MenuItem value="light">Light mode</MenuItem>
 							<MenuItem value="dark">Dark mode</MenuItem>
+							<MenuItem value="system">System default</MenuItem>
 						</TextField>
 					</div>
 				</div>

@@ -44,6 +44,7 @@ const LoginPage = () => {
 	React.useEffect(() => {
 		if (location.state?.fromPaymentSuccess) {
 			setSuccessMsg(true);
+			setShowEmailVerifyAlert(false);
 
 			if (location.state.successTitle && location.state.successDescription) {
 				setDynamicSuccessContent({
@@ -119,6 +120,7 @@ const LoginPage = () => {
 			// If unauthorized (email not verified)
 			if (errorStatus === 401) {
 				setShowEmailVerifyAlert(true);
+				setSuccessMsg(false);
 			} else {
 				setShowEmailVerifyAlert(false);
 			}
