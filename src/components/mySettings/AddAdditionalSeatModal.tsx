@@ -54,9 +54,9 @@ export default function AddAdditionalSeatModal({
 				</p>
 
 				{/* Quantity + Price */}
-				<div className="flex items-center gap-4 mt-2">
+				<div className="flex flex-wrap items-center gap-4 mt-2">
 					{/* Quantity Input */}
-					<div className="flex-1">
+					<div className="w-full sm:flex-1">
 						<label className="field-label">Number of Additional Seats</label>
 						<input
 							type="number"
@@ -68,7 +68,7 @@ export default function AddAdditionalSeatModal({
 					</div>
 
 					{/* Price per seat */}
-					<div className="w-40">
+					<div className="w-full sm:w-40">
 						<label className="field-label">Price per</label>
 						<input disabled value={`$${PRICE_PER_SEAT}/month`} className="field" />
 					</div>

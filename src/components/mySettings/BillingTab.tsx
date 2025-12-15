@@ -155,7 +155,7 @@ const BillingTab = () => {
 										{isLoadingTransactions && (
 											<TableRow>
 												<TableCell
-													colSpan={4}
+													colSpan={3}
 													className="!align-middle text-center py-10 text-gray-500 dark:text-gray-400"
 												>
 													<Loader2 className="w-6 h-6 mx-auto animate-spin text-brand-600" />{" "}
@@ -168,7 +168,7 @@ const BillingTab = () => {
 										{transactionsError && (
 											<TableRow>
 												<TableCell
-													colSpan={4}
+													colSpan={3}
 													className="!align-middle text-center py-10 text-gray-500 dark:text-gray-400"
 												>
 													<div className="block py-2 text-center text-red-500">
@@ -196,7 +196,7 @@ const BillingTab = () => {
 													</span>
 												</TableCell>
 
-												<TableCell>{/* {currentInvoice.planName} */}</TableCell>
+												{/* <TableCell>{currentInvoice.planName}</TableCell> */}
 											</TableRow>
 										))}
 
