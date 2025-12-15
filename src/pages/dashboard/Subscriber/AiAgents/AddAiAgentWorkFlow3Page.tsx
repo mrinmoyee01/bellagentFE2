@@ -1244,10 +1244,6 @@ const AddAiAgentWorkFlow3Page = () => {
 									: n
 							)
 						);
-
-						// 🚀 Close Step-3 modal + open next popup if needed
-
-						toast.success("Scoring & ICP saved successfully!");
 					} catch (err: any) {
 						console.log(err);
 						// toast.error(err?.message || "Failed to save AI scoring results.");
