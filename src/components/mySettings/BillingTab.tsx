@@ -192,7 +192,7 @@ const BillingTab = () => {
 
 												<TableCell>
 													<span className="text-nowrap font-normal">
-														${inv.total.toFixed(2)} {inv.currency.toUpperCase()}
+														${(inv.total / 100).toFixed(2)} {inv.currency.toUpperCase()}
 													</span>
 												</TableCell>
 
