@@ -29,6 +29,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 	const [searchParams] = useSearchParams();
 	const [checkoutResolve] = useCheckoutResolveMutation();
 	const [hasCalledCheckout, setHasCalledCheckout] = useState(false);
+	const [isResolvingCheckoutFlow, setIsResolvingCheckoutFlow] = useState(false);
 
 	const roleSlug = user?.roleWithPermission?.slug;
 	const isProfileComplete = deriveProfileComplete(user);
@@ -64,8 +65,10 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 				const storedIntentId = getStoredIntentId();
 				const intentId = urlIntentId || storedIntentId;
 
-				try {
-					if (intentId) {
+				if (intentId) {
+					try {
+						setIsResolvingCheckoutFlow(true);
+
 						const checkoutResponse = await checkoutResolve({
 							intentId,
 							successUrl: getDashboardBillingSuccessUrl(),
@@ -76,15 +79,15 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 
 						if (checkoutResponse?.stripeCheckoutSessionUrl) {
 							window.location.href = checkoutResponse.stripeCheckoutSessionUrl;
+							return;
 						}
-					} else {
-						// no intent: your trial / blank checkout logic would go here (if needed)
+					} catch (err) {
+						console.error(err);
+						clearStoredIntentParams();
+					} finally {
+						setIsResolvingCheckoutFlow(false);
+						setHasCalledCheckout(true);
 					}
-
-					setHasCalledCheckout(true);
-				} catch (err) {
-					console.error("SubscriptionCheck - Failed to call checkout API:", err);
-					if (intentId) clearStoredIntentParams();
 				}
 			}
 		};
@@ -116,6 +119,10 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 
 	// For subscribers: show loader while subscription query is loading
 	if (shouldFetchSubscription && isSubscriptionLoading) {
+		return <PageLoader />;
+	}
+
+	if (isResolvingCheckoutFlow) {
 		return <PageLoader />;
 	}
 
