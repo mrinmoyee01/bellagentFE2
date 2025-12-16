@@ -160,24 +160,6 @@ export async function postDataFeed(payload: DataFeedPayload): Promise<DataFeedRe
 	return r.json();
 }
 
-export type ConversationByFlowRun = ApiEnvelope<{
-	id?: string;
-	flowRun?: { id: string };
-	inboundMessage?: { id: string };
-	sendBy?: "user" | "system";
-	message?: string;
-	createdAt?: string;
-} | null>;
-
-export async function getConversationByFlowRun(flowRunId: string): Promise<ConversationByFlowRun> {
-	const url = apiUrlWithQuery(`/template-engine/inbound-message-conversations/by-flow-run`, {
-		flowRunId,
-	});
-	const r = await fetch(url);
-	if (!r.ok) throw new Error(`by-flow-run failed (${r.status})`);
-	return r.json();
-}
-
 export async function fetchCustomizeChat(agentId: string): Promise<CustomizeChatConfig | null> {
 	const url = apiUrlWithQuery(`/template-engine/agent-nodes/public/${encodeURIComponent(agentId)}/customize-chat`);
 	const r = await fetch(url, { method: "GET", credentials: "omit" });
