@@ -15,7 +15,7 @@ import {
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { postDataFeed, getConversationByFlowRun, type Message, fetchCustomizeChat } from "./api";
+import { postDataFeed, type Message, fetchCustomizeChat } from "./api";
 import "./index.css";
 
 // --- Theme Definition (Aligned with support-flow-chat) ---
@@ -88,14 +88,8 @@ function useParams() {
 export default function App() {
 	const { bot: botSlug, page: pageUrl, agentId, agentName } = useParams() as Record<string, string>;
 
-	// Polling configuration
-	const POLLING_INTERVAL = 5000;
-
 	// State
 	const [customize, setCustomize] = useState<any | null>(null);
-	const [activeFlowRunId, setActiveFlowRunId] = useState<string | null>(null);
-	// We use a trigger to force-restart polling even if flowRunId returns the same value (e.g. threaded conversation)
-	const [pollTrigger, setPollTrigger] = useState(0);
 
 	const [messages, setMessages] = useState<Message[]>([]);
 	const [input, setInput] = useState("");
@@ -103,8 +97,6 @@ export default function App() {
 
 	const chatRef = useRef<HTMLDivElement | null>(null);
 	const messagesEndRef = useRef<HTMLDivElement>(null);
-
-	const activeFlowRunIdRef = useRef<string | null>(null); // Keep ref for closure access in setTimeout
 
 	const [isBotTyping, setIsBotTyping] = useState(false);
 	const [isLoading, setIsLoading] = useState(true);
@@ -137,73 +129,6 @@ export default function App() {
 	}, [agentId]);
 
 	// Safe Accessor
-	function pickConversationInner(raw: any) {
-		const d = raw?.data;
-		const inner = d && typeof d === "object" && "data" in d ? d.data : d;
-		return inner || null;
-	}
-
-	// Logic: Append Server Message
-	// Returns true if we found the assistant message and should stop polling
-	function processConversationResult(convInner: any, forFlowRunId: string): boolean {
-		if (activeFlowRunIdRef.current !== forFlowRunId) return true; // Stop polling for old flow
-
-		if (!convInner) return false;
-
-		const sendBy: string | undefined = convInner.sendBy;
-		const msg: string | undefined = convInner.message;
-
-		if (!sendBy || !msg) return false;
-
-		// If it's a system/assistant message, validation complete.
-		if (sendBy === "system") {
-			setMessages((prev) => [...prev, { role: "assistant", text: msg, ts: Date.now() }]);
-			setIsBotTyping(false);
-			return true; // Stop polling
-		}
-
-		// If user message (echo), continue polling
-		return false;
-	}
-
-	// Polling Effect using recursive setTimeout
-	useEffect(() => {
-		let timer: number | null = null;
-		let cancelled = false;
-
-		const poll = async () => {
-			if (cancelled) return;
-			const fid = activeFlowRunIdRef.current;
-			if (!fid) return;
-
-			try {
-				const conv = await getConversationByFlowRun(fid);
-				const inner = pickConversationInner(conv);
-				const stop = processConversationResult(inner, fid);
-				if (stop) return; // We found the message, stop loop
-			} catch (e) {
-				console.error("polling error", e);
-				// Continue polling on error? Yes, transient errors shouldn't break chat.
-			}
-
-			if (!cancelled && activeFlowRunIdRef.current === fid) {
-				timer = window.setTimeout(poll, POLLING_INTERVAL);
-			}
-		};
-
-		if (email && activeFlowRunId) {
-			activeFlowRunIdRef.current = activeFlowRunId;
-			setIsBotTyping(true);
-
-			// Start loop
-			poll();
-		}
-
-		return () => {
-			cancelled = true;
-			if (timer !== null) window.clearTimeout(timer);
-		};
-	}, [email, activeFlowRunId, pollTrigger]);
 
 	// Initial Message
 	useEffect(() => {
@@ -260,14 +185,11 @@ export default function App() {
 				sender_data: { email: e, phone: null, message: e },
 			};
 			const res = await postDataFeed(payload);
-			const fr = res?.data?.flowRunId || (res?.data as any)?.flowRun?.id || null;
-			if (fr) {
-				setActiveFlowRunId(fr);
-				setPollTrigger((t) => t + 1); // FORCE restart polling
-			} else {
-				// If no flowRunId, we can't poll. Allow retry?
-				setIsBotTyping(false);
+			const responseMsg = res?.data?.message;
+			if (responseMsg) {
+				setMessages((prev) => [...prev, { role: "assistant", text: responseMsg, ts: Date.now() }]);
 			}
+			setIsBotTyping(false);
 		} catch (err) {
 			console.error(err);
 			setIsBotTyping(false);
@@ -289,13 +211,11 @@ export default function App() {
 				sender_data: { email, phone: null, message: text },
 			};
 			const res = await postDataFeed(payload);
-			const fr = res?.data?.flowRunId || (res?.data as any)?.flowRun?.id || null;
-			if (fr) {
-				setActiveFlowRunId(fr);
-				setPollTrigger((t) => t + 1); // FORCE restart polling
-			} else {
-				setIsBotTyping(false);
+			const responseMsg = res?.data?.message;
+			if (responseMsg) {
+				setMessages((prev) => [...prev, { role: "assistant", text: responseMsg, ts: Date.now() }]);
 			}
+			setIsBotTyping(false);
 		} catch (e) {
 			console.error(e);
 			setIsBotTyping(false);
@@ -305,7 +225,7 @@ export default function App() {
 	const handleReset = () => {
 		setMessages([{ role: "assistant", text: "Hi, may I know your email?", ts: Date.now() }]);
 		setEmail("");
-		setActiveFlowRunId(null);
+
 		setInput("");
 		setIsBotTyping(false);
 		// Note: React Hook Form reset might be needed if I wanted to clear the form visually if it was showing,
