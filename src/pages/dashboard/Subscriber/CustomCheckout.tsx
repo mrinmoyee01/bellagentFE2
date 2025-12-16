@@ -331,7 +331,7 @@ const CustomCheckout = () => {
 							setShowTemplateModal(false);
 							setSelectedTemplateIds([]);
 						}}
-						// selectedPlan={{ key: selectedPlanKey, name: "Starter" } as any}
+						selectedPlan={selectedPlan!}
 						selectedTemplateIds={selectedTemplateIds}
 						onTemplateSelect={setSelectedTemplateIds}
 						onProceed={() => {
