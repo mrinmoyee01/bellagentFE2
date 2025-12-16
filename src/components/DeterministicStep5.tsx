@@ -684,16 +684,14 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 				},
 			}}
 		>
-			<DialogTitle className="!text-left flex items-center justify-between">
-				<div className="flex flex-col gap-1">
-					<p className="text-lg font-semibold text-gray-900">Instruct Agent</p>
-					<p className="text-sm text-gray-600">Follow the steps below to configure your agent</p>
-				</div>
-				<IconButton onClick={onClose} size="small" aria-label="Close">
+			<DialogTitle className="!text-left">
+				Instruct Agent
+				{/* <IconButton onClick={onClose} size="small" aria-label="Close">
 					<CloseIcon fontSize="small" />
-				</IconButton>
+				</IconButton> */}
 			</DialogTitle>
 			<DialogContent className="space-y-5">
+				<span>Follow the steps below to configure your agent</span>
 				<div className="agentCreate-steps mt-1 !mb-0">
 					{STEP_LABELS.map((step, index) => (
 						<div key={step} className="step-btnset">
