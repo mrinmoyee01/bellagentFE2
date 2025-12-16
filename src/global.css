@@ -844,7 +844,7 @@ button:disabled {
 }
 
 .MuiRadio-root {
-	/* @apply filter brightness-0 invert; */
+	@apply dark:filter dark:brightness-0 dark:invert;
 }
 
 /* SLICK SLIDER REGISTER PAGE */
@@ -1669,7 +1669,7 @@ label.upload-box {
 .ai-chat-container {
 	@apply flex flex-col w-full gap-6;
 	.chat-list {
-		@apply flex flex-col w-full relative min-h-10;
+		@apply flex flex-wrap w-full relative min-h-10;
 		@media (max-width: 640px) {
 			@apply pl-0 pr-0;
 		}
@@ -1691,7 +1691,12 @@ label.upload-box {
 				}
 			}
 			.message-box {
-				@apply text-gray-900 dark:text-white text-[16px] leading-[24px] border border-gray-200 dark:border-gray-500 px-4 py-3 rounded-[8px] text-left whitespace-pre-wrap wrap-break-word [&_*]:whitespace-normal;
+				@apply text-gray-900 dark:text-white text-[16px] leading-[24px] border border-gray-200 dark:border-gray-500 px-4 py-3 rounded-[8px] text-left whitespace-pre-wrap wrap-break-word 
+				[&_*]:whitespace-normal;
+				p,
+				li {
+					@apply whitespace-pre-wrap;
+				}
 				&.ai {
 					@apply bg-[var(--brand-100)] dark:bg-[var(--brand-700)]/14;
 				}
