@@ -469,7 +469,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
 	const loadChannels = useCallback(async () => {
 		try {
-			const { items } = await integrationApp.integrations.find({ limit: 10 });
+			const { items } = await integrationApp.integrations.find({ limit: 50 });
 			setAllIntegrationChannels(items);
 		} catch (err) {
 			console.error("Couldn’t load integrations", err);
