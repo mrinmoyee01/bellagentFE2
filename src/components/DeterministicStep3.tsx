@@ -1,5 +1,14 @@
 import CloseIcon from "@mui/icons-material/Close";
-import { CircularProgress, Dialog, DialogContent, DialogTitle, IconButton, MenuItem, TextField } from "@mui/material";
+import {
+	Avatar,
+	CircularProgress,
+	Dialog,
+	DialogContent,
+	DialogTitle,
+	IconButton,
+	MenuItem,
+	TextField,
+} from "@mui/material";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -470,7 +479,14 @@ export default function DeterministicStep3({
 	};
 
 	const renderMessage = (entry: Extract<TimelineEntry, { type: "message" }>) => (
-		<div className="chat-list justify-start pl-12" key={entry.id}>
+		<div className="chat-list justify-start pl-14" key={entry.id}>
+			<Avatar
+				src="/images/bellagent-logo-icon2.svg"
+				sx={{ width: 40, height: 40 }}
+				className={`chat-avatar left-0`}
+			>
+				Bellagent
+			</Avatar>
 			<div className="message-area w-full">
 				<div className="message-top">
 					<span className="nm">Bellagent</span>
@@ -483,7 +499,7 @@ export default function DeterministicStep3({
 	);
 
 	const renderFactorsTable = () => (
-		<div className="chat-list justify-start pl-12" key="factors-table">
+		<div className="chat-list justify-start pl-14" key="factors-table">
 			<div className="message-area w-full">
 				<div className="message-box ai w-full">
 					<div className="flex items-center justify-between mb-3">
@@ -495,10 +511,14 @@ export default function DeterministicStep3({
 								Set the influence for each factor. These stay read-only after you save.
 							</p>
 						</div>
-						{factorsLocked && <span className="text-sm font-medium text-green-700">Saved</span>}
+						{factorsLocked && (
+							<span className="text-sm font-semibold text-success-700 dark:text-[var(--success-500)]">
+								Saved
+							</span>
+						)}
 					</div>
 					<div className="overflow-x-auto">
-						<table className="w-full text-sm">
+						<table className="w-auto min-w-[600px] md:min-w-full text-sm">
 							<thead>
 								<tr className="text-left text-gray-500 dark:text-gray-300">
 									<th className="py-2 pr-3 font-medium">Factor</th>
@@ -567,7 +587,7 @@ export default function DeterministicStep3({
 	);
 
 	const renderComparisonTables = () => (
-		<div className="chat-list justify-start pl-12" key="comparison-table" ref={comparisonRef}>
+		<div className="chat-list justify-start pl-14" key="comparison-table" ref={comparisonRef}>
 			<div className="message-area w-full">
 				<div className="message-box ai w-full">
 					<div className="flex items-center justify-between mb-4">
@@ -578,7 +598,9 @@ export default function DeterministicStep3({
 							</p>
 						</div>
 						{editingExamples ? (
-							<span className="text-sm text-brand-700 font-medium">Editing examples</span>
+							<span className="text-sm text-brand-700 dark:text-[var(--brand-500)] font-medium">
+								Editing examples
+							</span>
 						) : null}
 					</div>
 					<div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -588,10 +610,10 @@ export default function DeterministicStep3({
 							</span>
 							<div className="space-y-3">
 								{strongFields.map((field, index) => (
-									<div key={field.id} className="flex flex-col gap-1">
-										<p className="text-sm font-semibold text-gray-900 dark:text-white">
+									<div key={field.id} className="mb-4 last:mb-0">
+										<label htmlFor="" className="field-label">
 											{field.factor_name}
-										</p>
+										</label>
 										<input
 											type="hidden"
 											defaultValue={field.factor_name}
@@ -619,10 +641,10 @@ export default function DeterministicStep3({
 							</span>
 							<div className="space-y-3">
 								{poorFields.map((field, index) => (
-									<div key={field.id} className="flex flex-col gap-1">
-										<p className="text-sm font-semibold text-gray-900 dark:text-white">
+									<div key={field.id} className="mb-4 last:mb-0">
+										<label htmlFor="" className="field-label">
 											{field.factor_name}
-										</p>
+										</label>
 										<input
 											type="hidden"
 											defaultValue={field.factor_name}
@@ -675,13 +697,11 @@ export default function DeterministicStep3({
 	);
 
 	const renderChoices = () => (
-		<div className="chat-list justify-start pl-12" key="choices">
+		<div className="chat-list justify-start pl-14" key="choices">
 			<div className="message-area w-full">
 				<div className="message-box ai w-full">
-					{optionsPrompt && (
-						<div className="mb-3 text-sm text-gray-800 whitespace-pre-wrap">{optionsPrompt}</div>
-					)}
-					<div className="grid gap-3 sm:grid-cols-3">
+					{optionsPrompt && <p>{optionsPrompt}</p>}
+					<div className="grid gap-3 sm:grid-cols-3 mt-4">
 						<button
 							type="button"
 							className={`site-btn border-btn gray ${selectedOption === 1 ? "!border-brand-600" : ""}`}
@@ -717,7 +737,7 @@ export default function DeterministicStep3({
 						)}
 					</div>
 					{!canProceed && (
-						<p className="text-xs text-gray-500 mt-2">
+						<p className="text-xs text-gray-500 dark:text-gray-300 mt-2">
 							Next step unlocks once the assistant marks this conversation complete.
 						</p>
 					)}
@@ -742,22 +762,18 @@ export default function DeterministicStep3({
 				},
 			}}
 		>
-			<DialogTitle className="!text-left flex items-center justify-between">
-				<div className="flex items-center gap-3">
-					<span className="text-lg font-semibold text-gray-900">Qualification Framework</span>
-					<span className="step-text text-gray-500 text-xs font-medium">
-						Step {CURRENT_STEP_INDEX + 1}/{STEP_LABELS.length}
-					</span>
-				</div>
-				<IconButton onClick={onClose} size="small" aria-label="Close modal">
+			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
+				Qualification Framework
+				<span className="step-text text-gray-500 dark:text-gray-300 text-xs font-medium">
+					Step {CURRENT_STEP_INDEX + 1}/{STEP_LABELS.length}
+				</span>
+				{/* <IconButton onClick={onClose} size="small" aria-label="Close modal">
 					<CloseIcon fontSize="small" />
-				</IconButton>
+				</IconButton> */}
 			</DialogTitle>
 
 			<DialogContent>
-				<p className="text-sm text-gray-600">
-					Follow the steps below to configure your agent&apos;s qualification logic.
-				</p>
+				<span>Follow the steps below to configure your agent&apos;s qualification logic.</span>
 
 				<div className="agentCreate-steps mt-4 !mb-0">
 					{STEP_LABELS.map((step, index) => (

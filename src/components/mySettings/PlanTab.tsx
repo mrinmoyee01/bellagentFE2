@@ -258,11 +258,11 @@ const PlanTab: React.FC = () => {
 					<div className="mt-6 space-y-4">
 						{/* Add-on 1 */}
 						<div className="flex flex-wrap flex-col sm:flex-row items-start sm:items-center gap-x-4 pl-11 relative min-h-8">
-							<span className="bg-gray-100 w-8 h-8 rounded-full inline-flex justify-center items-center absolute top-1 left-0">
+							<span className="bg-gray-100 dark:bg-gray-800 w-8 h-8 rounded-full inline-flex justify-center items-center absolute top-1 left-0">
 								<img
 									src="/images/icons/inbound-icon.svg"
 									alt=""
-									className="h-4 w-auto filter grayscale"
+									className="h-4 w-auto filter grayscale dark:filter dark:brightness-0 dark:invert dark:opacity-90"
 								/>
 							</span>
 							<p className="flex items-center min-h-10 text-sm font-medium text-gray-700 dark:text-white w-full sm:max-w-[calc(100%-180px)] lg:max-w-full xl:max-w-[calc(100%-180px)]">
@@ -277,11 +277,11 @@ const PlanTab: React.FC = () => {
 						</div>
 
 						<div className="flex flex-wrap flex-col sm:flex-row items-start sm:items-center gap-x-4 pl-11 relative min-h-8">
-							<span className="bg-gray-100 w-8 h-8 rounded-full inline-flex justify-center items-center absolute top-1 left-0">
+							<span className="bg-gray-100 dark:bg-gray-800 w-8 h-8 rounded-full inline-flex justify-center items-center absolute top-1 left-0">
 								<img
 									src="/images/icons/expand-icon.svg"
 									alt=""
-									className="h-4 w-auto filter grayscale"
+									className="h-4 w-auto filter grayscale dark:filter dark:brightness-0 dark:invert dark:opacity-90"
 								/>
 							</span>
 							<p className="flex items-center min-h-10 text-sm font-medium text-gray-700 dark:text-white w-full sm:max-w-[calc(100%-180px)] lg:max-w-full xl:max-w-[calc(100%-180px)]">
@@ -297,11 +297,11 @@ const PlanTab: React.FC = () => {
 
 						{(currentPlanKey === "business" || currentPlanKey === "custom") && (
 							<div className="flex flex-wrap flex-col sm:flex-row items-start sm:items-center gap-x-4 pl-11 relative min-h-8">
-								<span className="bg-gray-100 w-8 h-8 rounded-full inline-flex justify-center items-center absolute top-1 left-0">
+								<span className="bg-gray-100 dark:bg-gray-800 w-8 h-8 rounded-full inline-flex justify-center items-center absolute top-1 left-0">
 									<img
 										src="/images/icons/user-plus-icon.svg"
 										alt=""
-										className="h-4 w-auto filter grayscale"
+										className="h-4 w-auto filter grayscale dark:filter dark:brightness-0 dark:invert dark:opacity-90"
 									/>
 								</span>
 								<p className="flex items-center min-h-10 text-sm font-medium text-gray-700 dark:text-white w-full sm:max-w-[calc(100%-180px)] lg:max-w-full xl:max-w-[calc(100%-180px)]">
