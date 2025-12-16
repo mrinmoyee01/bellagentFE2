@@ -131,6 +131,7 @@ export type DataFeedResponse = ApiEnvelope<{
 	flowRunId?: string;
 	// fallback possible shape
 	flowRun?: { id: string };
+	message?: string;
 }>;
 
 export async function postDataFeed(payload: DataFeedPayload): Promise<DataFeedResponse> {
