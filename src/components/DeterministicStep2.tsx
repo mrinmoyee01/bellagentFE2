@@ -1,5 +1,5 @@
-import CloseIcon from "@mui/icons-material/Close";
-import { Avatar, CircularProgress, Dialog, DialogContent, DialogTitle, IconButton } from "@mui/material";
+// import CloseIcon from "@mui/icons-material/Close";
+import { Avatar, CircularProgress, Dialog, DialogContent, DialogTitle } from "@mui/material";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -72,7 +72,7 @@ type TextAreaFieldProps = {
 	onChange: (value: string[]) => void;
 };
 
-const TextAreaField = ({ label, value, onChange, placeholder, disabled, error }: TextAreaFieldProps) => {
+const TextAreaField = ({ value, onChange, placeholder, disabled, error }: TextAreaFieldProps) => {
 	const handleChange = (val: string) => {
 		const items = val
 			.split(/\n/)
@@ -109,7 +109,7 @@ type ChipInputProps = {
 };
 
 const ChipInput = ({
-	label,
+	// label,
 	value,
 	draft,
 	placeholder = "Add more if needed...",
