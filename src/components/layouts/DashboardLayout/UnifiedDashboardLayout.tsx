@@ -382,8 +382,8 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 
 				{/* Sidebar */}
 				<div
-					className={`flex flex-col z-50 border-r-1 border-r-gray-200 dark:border-r-gray-700 top-0 h-screen transition-all duration-400 fixed top-0 md:relative md:left-0 bg-[var(--background)]
-                ${isActive ? "md:w-20" : "w-64 lg:w-74"} ${smisActive ? "left-0 w-64" : "-left-64 w-64"}`}
+					className={`flex flex-col z-50 border-r-1 border-r-gray-200 dark:border-r-gray-700 h-screen transition-all duration-400 fixed top-0 md:relative left-0 bg-[var(--background)]
+                ${isActive ? "md:w-20" : "w-80"} ${smisActive ? "" : "!-left-64 w-64"}`}
 				>
 					{/* Mobile menu toggle */}
 					<button
@@ -485,7 +485,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 												<button
 													key={text}
 													onClick={() => navigate(to)}
-													className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden ${isActive ? "" : "px-2.5 lg:px-3"} ${
+													className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden ${isActive ? "justify-center" : "px-2.5 lg:px-3"} ${
 														location.pathname === to
 															? "bg-gray-50 dark:bg-gray-800 text-foreground"
 															: "text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800"
@@ -493,7 +493,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 												>
 													{icon}
 													<span
-														className={`transition-all duration-300 ${isActive ? "w-0 overflow-hidden" : "pl-2 lg:pl-2.5"}`}
+														className={`transition-all duration-800 ${isActive ? "w-0 overflow-hidden" : "pl-2 lg:pl-2.5"}`}
 													>
 														{text}
 													</span>
@@ -599,7 +599,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 										<button
 											key={text}
 											onClick={() => navigate(to)}
-											className={`flex w-full items-center py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden ${isActive ? "px-4" : "px-3"} ${
+											className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden ${isActive ? "justify-center" : "px-2.5 lg:px-3"} ${
 												location.pathname === to
 													? "bg-gray-50 dark:bg-gray-800 text-foreground"
 													: "text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800"
@@ -607,7 +607,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 										>
 											{icon}
 											<span
-												className={`transition-all duration-300 ${isActive ? "w-0 overflow-hidden" : "pl-2.5"}`}
+												className={`transition-all duration-800 ${isActive ? "w-0 overflow-hidden" : "pl-2.5"}`}
 											>
 												{text}
 											</span>
