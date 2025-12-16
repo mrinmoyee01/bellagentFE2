@@ -382,8 +382,8 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 
 				{/* Sidebar */}
 				<div
-					className={`flex flex-col z-50 border-r-1 border-r-gray-200 dark:border-r-gray-700 top-0 h-screen transition-all duration-400 fixed top-0 md:relative md:left-0 bg-[var(--background)]
-                ${isActive ? "md:w-20" : "w-64 lg:w-74"} ${smisActive ? "left-0 w-64" : "-left-64 w-64"}`}
+					className={`flex flex-col z-50 border-r-1 border-r-gray-200 dark:border-r-gray-700 h-screen transition-all duration-400 fixed top-0 md:!left-0 md:relative bg-[var(--background)]
+                ${isActive ? "md:w-20" : " w-64 lg:w-80"} ${smisActive ? "left-0" : "-left-64 w-64"}`}
 				>
 					{/* Mobile menu toggle */}
 					<button
@@ -405,17 +405,17 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 									<img
 										src="/images/bellagent-logo.svg"
 										alt=""
-										className={`h-7.5 dark:hidden ${isActive ? "hidden" : "block"}`}
+										className={`h-7.5 dark:hidden ${isActive ? "block md:hidden" : "block"}`}
 									/>
 									<img
 										src="/images/bellagent-white-logo.svg"
 										alt=""
-										className={`h-7.5 hidden ${isActive ? "hidden" : "dark:block"}`}
+										className={`h-7.5 hidden ${isActive ? "dark:block dark:md:hidden" : "dark:block"}`}
 									/>
 									<img
 										src="/images/bellagent-logo-icon.svg"
 										alt=""
-										className={`h-7.5 ${isActive ? "block" : "hidden"}`}
+										className={`h-7.5 ${isActive ? "hidden md:block" : "hidden"}`}
 									/>
 								</Link>
 
@@ -438,7 +438,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 							</div>
 
 							{/* Search input */}
-							<div className={`block w-full relative mt-3 ${isActive ? "invisible" : ""}`}>
+							<div className={`block w-full relative mt-3 ${isActive ? "md:invisible" : ""}`}>
 								<button className="absolute left-0 top-0 w-11 h-full flex items-center justify-center">
 									<img
 										src="/images/search-icon-thin.svg"
@@ -485,7 +485,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 												<button
 													key={text}
 													onClick={() => navigate(to)}
-													className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden ${isActive ? "" : "px-2.5 lg:px-3"} ${
+													className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden ${isActive ? "md:justify-center" : "px-2.5 lg:px-3"} ${
 														location.pathname === to
 															? "bg-gray-50 dark:bg-gray-800 text-foreground"
 															: "text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800"
@@ -493,7 +493,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 												>
 													{icon}
 													<span
-														className={`transition-all duration-300 ${isActive ? "w-0 overflow-hidden" : "pl-2 lg:pl-2.5"}`}
+														className={`transition-all duration-800 ${isActive ? "md:w-0 md:overflow-hidden pl-2 md:pl-0" : "pl-2 lg:pl-2.5"}`}
 													>
 														{text}
 													</span>
@@ -532,7 +532,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 							{safeHasPermission(PERMISSION_SLUGS.CREDITS.VIEW) &&
 								!(currentSubscription === null && user?.roleWithPermission?.slug === "subscriber") && (
 									<div
-										className={`bg-gray-100 dark:bg-[var(--gray-800)] p-4 -mx-2.75 ${isActive ? "hidden" : ""}`}
+										className={`bg-gray-100 dark:bg-[var(--gray-800)] p-4 -mx-2.75 ${isActive ? "md:hidden" : ""}`}
 									>
 										<div className="flex items-center justify-between">
 											<span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">
@@ -599,7 +599,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 										<button
 											key={text}
 											onClick={() => navigate(to)}
-											className={`flex w-full items-center py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden ${isActive ? "px-4" : "px-3"} ${
+											className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden ${isActive ? "md:justify-center" : "px-2.5 lg:px-3"} ${
 												location.pathname === to
 													? "bg-gray-50 dark:bg-gray-800 text-foreground"
 													: "text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800"
@@ -607,7 +607,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 										>
 											{icon}
 											<span
-												className={`transition-all duration-300 ${isActive ? "w-0 overflow-hidden" : "pl-2.5"}`}
+												className={`transition-all duration-800 ${isActive ? "md:w-0 md:overflow-hidden pl-2 md:pl-0" : "pl-2 lg:pl-2.5"}`}
 											>
 												{text}
 											</span>
@@ -620,7 +620,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 							<div
 								ref={anchorRef}
 								onClick={userDropdownClick}
-								className={`flex items-center border border-gray-200 dark:border-gray-500 rounded-[12px] mt-4 relative cursor-pointer ${isActive ? "p-1.5" : "p-3"}`}
+								className={`flex items-center border border-gray-200 dark:border-gray-500 rounded-[12px] mt-4 relative cursor-pointer ${isActive ? "p-3 md:p-1.5" : "p-3"}`}
 							>
 								<div className="relative min-w-10 h-10">
 									<div className="w-full h-full rounded-full overflow-hidden border border-gray-200">
@@ -635,9 +635,9 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 									<span className="w-3.5 h-3.5 bg-success-500 rounded-full border-2 border-white absolute -bottom-[2px] -right-[2px]" />
 								</div>
 
-								<div className="flex w-full items-start max-w-[calc(100%-40px)]">
+								<div className="flex items-start w-[calc(100%-40px)]">
 									<div
-										className={`flex flex-col max-w-[calc(100%-16px)] overflow-hidden ${isActive ? "w-0 h-0" : "pl-2 pr-2"}`}
+										className={`flex flex-col w-[calc(100%-16px)] overflow-hidden ${isActive ? "md:w-0 md:h-0 px-2 md:px-0" : "px-2"}`}
 									>
 										<span className="text-gray-900 dark:text-gray-200 text-sm font-semibold capitalize">
 											{user?.fullName?.toLowerCase() || "N/A"}

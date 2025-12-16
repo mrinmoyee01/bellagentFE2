@@ -619,7 +619,7 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 		>
 			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
 				Set the lead for Determinist Conversations
-				<span className="step-text text-gray-500 text-xs font-medium">Steps 2/6</span>
+				<span className="step-text text-gray-500 dark:text-gray-300 text-xs font-medium">Steps 2/6</span>
 			</DialogTitle>
 
 			<DialogContent>
