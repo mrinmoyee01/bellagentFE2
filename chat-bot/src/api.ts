@@ -131,10 +131,11 @@ export type DataFeedResponse = ApiEnvelope<{
 	flowRunId?: string;
 	// fallback possible shape
 	flowRun?: { id: string };
+	message?: string;
 }>;
 
 export async function postDataFeed(payload: DataFeedPayload): Promise<DataFeedResponse> {
-	const r = await fetch(apiUrl(`/integration-app/data-feed-chatbot`), {
+	const r = await fetch(apiUrl(`/integration-app/v2/data-feed-chatbot`), {
 		method: "POST",
 		headers: {
 			"Content-Type": "application/json",
@@ -156,24 +157,6 @@ export async function postDataFeed(payload: DataFeedPayload): Promise<DataFeedRe
 		body: JSON.stringify(payload),
 	});
 	if (!r.ok) throw new Error(`data-feed-chatbot failed (${r.status})`);
-	return r.json();
-}
-
-export type ConversationByFlowRun = ApiEnvelope<{
-	id?: string;
-	flowRun?: { id: string };
-	inboundMessage?: { id: string };
-	sendBy?: "user" | "system";
-	message?: string;
-	createdAt?: string;
-} | null>;
-
-export async function getConversationByFlowRun(flowRunId: string): Promise<ConversationByFlowRun> {
-	const url = apiUrlWithQuery(`/template-engine/inbound-message-conversations/by-flow-run`, {
-		flowRunId,
-	});
-	const r = await fetch(url);
-	if (!r.ok) throw new Error(`by-flow-run failed (${r.status})`);
 	return r.json();
 }
 

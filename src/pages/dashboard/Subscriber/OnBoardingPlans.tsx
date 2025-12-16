@@ -1501,18 +1501,30 @@ const OnBoardingPlans = () => {
 						</div>
 						<div className="flex flex-wrap py-1 -m-2 text-md leading-[18px] text-gray-600 dark:text-gray-200">
 							<div className="flex items-start gap-3 p-2 w-full md:w-[60%] md:[&:nth-child(2n)]:w-[40%]">
-								<img src="/images/icons/check-circle-dark.svg" alt="" className="h-6 w-auto" />
+								<img
+									src="/images/icons/check-circle-dark.svg"
+									alt=""
+									className="h-6 w-auto dark:filter dark:brightness-0 dark:invert"
+								/>
 								<div className="inline-flex items-center flex-wrap gap-3">
 									{currentSubscription?.subscription?.limits.agentLimit} Premium AI Agent
 									{currentSubscription?.subscription?.limits.agentLimit > 1 ? "s" : ""}
 								</div>
 							</div>
 							<div className="flex items-start gap-3 p-2 w-full md:w-[60%] md:[&:nth-child(2n)]:w-[40%]">
-								<img src="/images/icons/check-circle-dark.svg" alt="" className="h-6 w-auto" />
+								<img
+									src="/images/icons/check-circle-dark.svg"
+									alt=""
+									className="h-6 w-auto dark:filter dark:brightness-0 dark:invert"
+								/>
 								<div className="inline-flex flex-wrap">Access Integrations</div>
 							</div>
 							<div className="flex items-start gap-3 p-2 w-full md:w-[60%] md:[&:nth-child(2n)]:w-[40%]">
-								<img src="/images/icons/check-circle-dark.svg" alt="" className="h-6 w-auto" />
+								<img
+									src="/images/icons/check-circle-dark.svg"
+									alt=""
+									className="h-6 w-auto dark:filter dark:brightness-0 dark:invert"
+								/>
 								<div className="inline-flex flex-wrap">
 									{currentSubscription?.subscription?.limits.creditsLimit?.toLocaleString() ||
 										credits?.limit?.toLocaleString() ||
@@ -1521,11 +1533,19 @@ const OnBoardingPlans = () => {
 								</div>
 							</div>
 							<div className="flex items-start gap-3 p-2 w-full md:w-[60%] md:[&:nth-child(2n)]:w-[40%]">
-								<img src="/images/icons/check-circle-dark.svg" alt="" className="h-6 w-auto" />
+								<img
+									src="/images/icons/check-circle-dark.svg"
+									alt=""
+									className="h-6 w-auto dark:filter dark:brightness-0 dark:invert"
+								/>
 								<div className="inline-flex flex-wrap">Basic support</div>
 							</div>
 							<div className="flex items-start gap-3 p-2 w-full md:w-[60%] md:[&:nth-child(2n)]:w-[40%]">
-								<img src="/images/icons/check-circle-dark.svg" alt="" className="h-6 w-auto" />
+								<img
+									src="/images/icons/check-circle-dark.svg"
+									alt=""
+									className="h-6 w-auto dark:filter dark:brightness-0 dark:invert"
+								/>
 								<div className="inline-flex flex-wrap">
 									{currentSubscription?.subscription?.limits.templateLimit || "Unlimited"} Knowledge
 									Templates
