@@ -551,7 +551,19 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 
 								{showAddFieldForm && (
 									<div className="mb-6 p-4 border border-gray-300 dark:border-[#BABABA] rounded-md">
-										<h3 className="text-lg font-semibold mb-4">Add Option</h3>
+										<div className="flex items-center justify-between mb-4">
+											<h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+												Add Option
+											</h3>
+
+											<button
+												type="button"
+												onClick={() => setShowAddFieldForm(false)}
+												className="site-btn sm"
+											>
+												Back
+											</button>
+										</div>
 										<form onSubmit={handleSubmit(handleAddOption)} className="space-y-4">
 											{(isHubspot || isPipedrive) && (
 												<>
