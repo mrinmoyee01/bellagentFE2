@@ -1,5 +1,5 @@
-import { Dialog, DialogTitle, DialogContent, DialogActions, IconButton } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
+import { Dialog, DialogTitle, DialogContent } from "@mui/material";
+import { X } from "lucide-react";
 
 interface ManageSingleAddonProps {
 	open: boolean;
@@ -33,50 +33,57 @@ export default function ManageSingleAddonModal({
 				: "Manage Add-on";
 
 	return (
-		<Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-			<DialogTitle className="flex items-center justify-between font-semibold text-lg">
-				{title}
-				<IconButton onClick={onClose}>
-					<CloseIcon />
-				</IconButton>
+		<Dialog
+			open={open}
+			onClose={onClose}
+			maxWidth="sm"
+			fullWidth
+			PaperProps={{
+				sx: {
+					borderRadius: "12px",
+				},
+			}}
+		>
+			<DialogTitle className="flex items-center justify-between !pb-2">
+				<div className="flex items-center gap-3 text-lg">{title}</div>
+				<button
+					onClick={onClose}
+					className="w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center transition-colors cursor-pointer"
+				>
+					<X className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+				</button>
 			</DialogTitle>
 
-			<DialogContent dividers>
-				<p className="text-sm text-gray-700">
+			<DialogContent className="space-y-5 text-gray-700 dark:text-gray-100">
+				<p className="text-sm font-semibold">
 					Current quantity: <strong>{addon.quantity}</strong>
 				</p>
 
-				<p className="text-sm text-gray-600 mt-2">
+				<p className="text-sm leading-5 text-gray-600 dark:text-gray-200">
 					Do you want to cancel this add-on? If canceled, it will no longer renew in the next billing cycle.
 				</p>
 
-				<p className="text-xs text-gray-500 mt-3">
+				<p className="text-sm leading-5 text-gray-600 dark:text-gray-200 font-semibold">
 					Purchased at: {new Date(addon.purchasedAt).toLocaleString()}
 				</p>
 
-				<p className="text-xs text-gray-500">
+				<p className="text-sm leading-5 text-gray-600 dark:text-gray-200 font-semibold">
 					Next renewal: {new Date(addon.nextRenewalDate).toLocaleString()}
 				</p>
+				<div className="flex flex-wrap justify-end gap-3 mt-10">
+					<button onClick={onClose} className="site-btn border-btn gray v2">
+						Close
+					</button>
+
+					<button
+						disabled={isCancelling}
+						className={`site-btn ${isCancelling ? "disabled" : ""}`}
+						onClick={() => onCancel(addon.id)}
+					>
+						{isCancelling ? "Cancelling…" : "Cancel Add-on"}
+					</button>
+				</div>
 			</DialogContent>
-
-			<DialogActions className="px-6 py-4">
-				<button
-					onClick={onClose}
-					className="px-5 py-2 border rounded-md bg-white hover:bg-gray-50 text-gray-700"
-				>
-					Close
-				</button>
-
-				<button
-					disabled={isCancelling}
-					className={`px-6 py-2 rounded-md text-white ${
-						isCancelling ? "bg-gray-400 cursor-not-allowed" : "bg-error-600 hover:bg-error-700"
-					}`}
-					onClick={() => onCancel(addon.id)}
-				>
-					{isCancelling ? "Cancelling…" : "Cancel Add-on"}
-				</button>
-			</DialogActions>
 		</Dialog>
 	);
 }

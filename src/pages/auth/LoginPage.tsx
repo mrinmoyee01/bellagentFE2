@@ -17,6 +17,7 @@ import { getLastRoute } from "@/utils/lastRouteStorage";
 import { getFirstAllowedMenuPath, isPathAllowedByMenu } from "@/utils/menuAccess";
 import { usePermissions } from "@/hooks/usePermissions";
 import unifiedMenuList from "@/configs/menuConfig";
+import type { FetchBaseQueryError } from "@reduxjs/toolkit/query";
 
 const loginSchema = z.object({
 	email: z.string().min(1, "Email is required").email("Invalid email address"),
@@ -44,6 +45,7 @@ const LoginPage = () => {
 	React.useEffect(() => {
 		if (location.state?.fromPaymentSuccess) {
 			setSuccessMsg(true);
+			setShowEmailVerifyAlert(false);
 
 			if (location.state.successTitle && location.state.successDescription) {
 				setDynamicSuccessContent({
@@ -115,10 +117,20 @@ const LoginPage = () => {
 			navigate(target, { replace: true });
 		} catch (err) {
 			console.error("Login failed:", err);
-			const errorStatus = (err as any)?.status;
-			// If unauthorized (email not verified)
+
+			const fbqError = err as FetchBaseQueryError & {
+				data?: { message?: string };
+			};
+
+			const errorStatus = fbqError.status;
+
+			console.log(fbqError.data?.message, "=111");
+
 			if (errorStatus === 401) {
-				setShowEmailVerifyAlert(true);
+				if (fbqError.data?.message !== "Invalid login credentials") {
+					setShowEmailVerifyAlert(true);
+				}
+				setSuccessMsg(false);
 			} else {
 				setShowEmailVerifyAlert(false);
 			}

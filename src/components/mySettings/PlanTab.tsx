@@ -202,7 +202,7 @@ const PlanTab: React.FC = () => {
 				<div className="wh-box border border-gray-200 dark:border-gray-700 rounded-lg flex flex-col p-6">
 					<h4 className="text-lg font-semibold text-gray-900 dark:text-white">{currentPlan} Plan</h4>
 					<p className="text-sm text-gray-600 dark:text-gray-400 mt-0.75">
-						Explore Bellagent with limited usage during your trial.
+						See your current package and upgrade or modify as needed.
 					</p>
 
 					{/* Agents Remaining */}
@@ -257,7 +257,7 @@ const PlanTab: React.FC = () => {
 
 					<div className="mt-6 space-y-4">
 						{/* Add-on 1 */}
-						<div className="flex flex-wrap flex-col sm:flex-row items-start sm:items-center gap-4 pl-11 relative min-h-8">
+						<div className="flex flex-wrap flex-col sm:flex-row items-start sm:items-center gap-x-4 pl-11 relative min-h-8">
 							<span className="bg-gray-100 w-8 h-8 rounded-full inline-flex justify-center items-center absolute top-1 left-0">
 								<img
 									src="/images/icons/inbound-icon.svg"
@@ -265,18 +265,18 @@ const PlanTab: React.FC = () => {
 									className="h-4 w-auto filter grayscale"
 								/>
 							</span>
-							<p className="text-sm font-medium text-gray-700 dark:text-white md:max-w-[calc(100%-176px)]">
+							<p className="flex items-center min-h-10 text-sm font-medium text-gray-700 dark:text-white w-full sm:max-w-[calc(100%-180px)] lg:max-w-full xl:max-w-[calc(100%-180px)]">
 								Keep running without interruptions
 							</p>
 							<button
-								className="site-btn border-btn gray v2 sm:ml-auto min-w-40"
+								className="site-btn border-btn gray v2 sm:ml-auto lg:ml-0 xl:ml-auto min-w-40.5"
 								onClick={() => setShowCreditModal(true)}
 							>
 								Buy More Credits
 							</button>
 						</div>
 
-						<div className="flex flex-wrap flex-col sm:flex-row items-start sm:items-center gap-4 pl-11 relative min-h-8">
+						<div className="flex flex-wrap flex-col sm:flex-row items-start sm:items-center gap-x-4 pl-11 relative min-h-8">
 							<span className="bg-gray-100 w-8 h-8 rounded-full inline-flex justify-center items-center absolute top-1 left-0">
 								<img
 									src="/images/icons/expand-icon.svg"
@@ -284,11 +284,11 @@ const PlanTab: React.FC = () => {
 									className="h-4 w-auto filter grayscale"
 								/>
 							</span>
-							<p className="text-sm font-medium text-gray-700 dark:text-white md:max-w-[calc(100%-176px)]">
+							<p className="flex items-center min-h-10 text-sm font-medium text-gray-700 dark:text-white w-full sm:max-w-[calc(100%-180px)] lg:max-w-full xl:max-w-[calc(100%-180px)]">
 								Scale as you grow
 							</p>
 							<button
-								className="site-btn border-btn gray v2 sm:ml-auto min-w-40"
+								className="site-btn border-btn gray v2 sm:ml-auto lg:ml-0 xl:ml-auto min-w-40.5"
 								onClick={() => setShowAgentModal(true)}
 							>
 								Add More Agents
@@ -296,7 +296,7 @@ const PlanTab: React.FC = () => {
 						</div>
 
 						{(currentPlanKey === "business" || currentPlanKey === "custom") && (
-							<div className="flex flex-wrap items-center gap-4 pl-11 relative min-h-8">
+							<div className="flex flex-wrap flex-col sm:flex-row items-start sm:items-center gap-x-4 pl-11 relative min-h-8">
 								<span className="bg-gray-100 w-8 h-8 rounded-full inline-flex justify-center items-center absolute top-1 left-0">
 									<img
 										src="/images/icons/user-plus-icon.svg"
@@ -304,12 +304,12 @@ const PlanTab: React.FC = () => {
 										className="h-4 w-auto filter grayscale"
 									/>
 								</span>
-								<p className="text-sm font-medium text-gray-700 dark:text-white">
+								<p className="flex items-center min-h-10 text-sm font-medium text-gray-700 dark:text-white w-full sm:max-w-[calc(100%-180px)] lg:max-w-full xl:max-w-[calc(100%-180px)]">
 									Add seats for your growing team
 								</p>
 
 								<button
-									className="site-btn border-btn gray v2 ml-auto"
+									className="site-btn border-btn gray v2 sm:ml-auto lg:ml-0 xl:ml-auto min-w-40.5"
 									onClick={() => setMoreLicenseModal(true)}
 								>
 									Buy More Licenses
