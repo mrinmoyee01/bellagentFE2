@@ -184,7 +184,7 @@ const SubscriberDashboardPage = () => {
 
 				<div className="flex flex-wrap -mx-1 mt-6">
 					{/* BOX 1 */}
-					<div className="flex flex-col p-1 w-1/3">
+					<div className="flex flex-col p-1 w-full sm:w-1/2 md:w-full lg:w-1/2 xl:w-1/3 2xl:1/4">
 						<div className="flex flex-col border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] min-h-full">
 							<div className="flex flex-wrap gap-3 items-center text-gray-900 dark:text-white text-lg leading-[24px] font-semibold px-4.5 py-4.5 border-b border-b-[#E9EAEB] dark:border-b-gray-600">
 								<h3 className="w-full flex-1">Sales Intelligence</h3>
@@ -247,7 +247,7 @@ const SubscriberDashboardPage = () => {
 					</div>
 
 					{/* BOX 2 */}
-					<div className="flex flex-col p-1 w-1/3">
+					<div className="flex flex-col p-1 w-full sm:w-1/2 md:w-full lg:w-1/2 xl:w-1/3 2xl:1/4">
 						<div className="flex flex-col border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] min-h-full">
 							<div className="flex flex-wrap gap-3 items-center text-gray-900 dark:text-white text-lg leading-[24px] font-semibold px-4.5 py-4.5 border-b border-b-[#E9EAEB] dark:border-b-gray-600">
 								<h3 className="w-full flex-1">Qualification Studio</h3>
@@ -331,7 +331,7 @@ const SubscriberDashboardPage = () => {
 					</div>
 
 					{/* BOX 3 */}
-					<div className="flex flex-col p-1 w-1/3">
+					<div className="flex flex-col p-1 w-full sm:w-1/2 md:w-full lg:w-1/2 xl:w-1/3 2xl:1/4">
 						<div className="flex flex-col border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] min-h-full">
 							<div className="flex flex-wrap gap-3 items-center text-gray-900 dark:text-white text-lg leading-[24px] font-semibold px-4.5 py-4.5 border-b border-b-[#E9EAEB] dark:border-b-gray-600">
 								<h3 className="w-full flex-1">Email Qualifier</h3>
@@ -415,7 +415,7 @@ const SubscriberDashboardPage = () => {
 					</div>
 
 					{/* BOX 4 */}
-					<div className="flex flex-col p-1 w-1/3">
+					<div className="flex flex-col p-1 w-full sm:w-1/2 md:w-full lg:w-1/2 xl:w-1/3 2xl:1/4">
 						<div className="flex flex-col border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] min-h-full">
 							<div className="flex flex-wrap gap-3 items-center text-gray-900 dark:text-white text-lg leading-[24px] font-semibold px-4.5 py-4.5 border-b border-b-[#E9EAEB] dark:border-b-gray-600">
 								<h3 className="w-full flex-1">Meeting Prep Agent</h3>
@@ -478,7 +478,7 @@ const SubscriberDashboardPage = () => {
 					</div>
 
 					{/* BOX 5 */}
-					<div className="flex flex-col p-1 w-1/3">
+					<div className="flex flex-col p-1 w-full sm:w-1/2 md:w-full lg:w-1/2 xl:w-1/3 2xl:1/4">
 						<div className="flex flex-col border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] min-h-full">
 							<div className="flex flex-wrap gap-3 items-center text-gray-900 dark:text-white text-lg leading-[24px] font-semibold px-4.5 py-4.5 border-b border-b-[#E9EAEB] dark:border-b-gray-600">
 								<h3 className="w-full flex-1">SupportFlow</h3>
