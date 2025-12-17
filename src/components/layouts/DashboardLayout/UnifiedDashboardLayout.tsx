@@ -198,7 +198,12 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	}, [currentPlan, plansCatalog, currentSubscription]);
 
 	const handleUpgradeClick = () => {
-		navigate(`/dashboard/subscription-plans`);
+		navigate("/dashboard/profile", {
+			state: {
+				activeTab: "plan",
+				openCreditModal: true,
+			},
+		});
 	};
 
 	const handleUpgradeModalClose = () => {
@@ -665,7 +670,12 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 									<MenuItem
 										onClick={() => {
 											handleClose();
-											navigate("/dashboard/profile");
+											navigate("/dashboard/profile", {
+												state: {
+													activeTab: "account",
+													openCreditModal: false,
+												},
+											});
 										}}
 									>
 										<img
