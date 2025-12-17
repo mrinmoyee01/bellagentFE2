@@ -41,6 +41,7 @@ import { useGenerateCustomerTokenMutation } from "@/store/api/integrationAppApi"
 import { Connection, IntegrationAppClient, type Integration } from "@integration-app/sdk";
 import { AutomateCrmDialog } from "./components/AutomateCrmDialog";
 import MapCrmModal3 from "./components/MapCrmModal3";
+// import MapCrmModal1 from "./components/MapCrmModal1";
 
 const NODE_CATELOG1 = "template_3_loads_prospects";
 
@@ -468,7 +469,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
 	const loadChannels = useCallback(async () => {
 		try {
-			const { items } = await integrationApp.integrations.find({ limit: 10 });
+			const { items } = await integrationApp.integrations.find({ limit: 50 });
 			setAllIntegrationChannels(items);
 		} catch (err) {
 			console.error("Couldn’t load integrations", err);
@@ -1284,6 +1285,54 @@ const AddAiAgentWorkFlow3Page = () => {
 				open={modal.type === ALL_MODAL_TYPES.SYNC_CRM}
 				onClose={() => setModal({})}
 				onSubmit={async (crmId) => {
+					if (crmId === "no-crm") {
+						try {
+							const nodePayload = {
+								templateId,
+								agentId: id!,
+								nodeOrder: 4,
+								isActive: true,
+								nodeCatalogKey: "template_3_sync_to_crm",
+								config: {
+									active: undefined as any,
+									selectedCRM: "no-crm",
+									nodeData: {
+										selectedCRM: "no-crm",
+										completedModal: ["mapCrmData"],
+										completedNodeId: 4,
+										active: undefined as any,
+									},
+								},
+							};
+							const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_sync_to_crm");
+							if (existing) {
+								await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+							} else {
+								await createAgentNode(nodePayload).unwrap();
+							}
+							await getAllNodes().unwrap();
+							setSelectedCRM("no-crm");
+
+							// ⭐ FIX: Mark Node #4 as Completed locally
+							setNodes((prev) =>
+								prev.map((n) =>
+									n.id === "4"
+										? {
+												...n,
+												data: { ...n.data, status: NODE_STATUS.COMPLETED },
+											}
+										: n
+								)
+							);
+
+							setModal({});
+							navigate(pagePaths.aiAgent.deploy("add", 3, id!));
+						} catch (err) {
+							console.error("Failed to proceed with No CRM:", err);
+						}
+						return;
+					}
+
 					await integrationApp.integration(crmId).open({
 						onClose: async () => {
 							const conns = await integrationApp.connections.find({ integrationId: crmId });
@@ -1300,11 +1349,39 @@ const AddAiAgentWorkFlow3Page = () => {
 			/>
 
 			{modal.type === ALL_MODAL_TYPES.MAP_WITH_CRM && (
+				// <MapCrmModal1
+				// 	customerToken={customerToken}
+				// 	selectedCRM={selectedCRM}
+				// 	open={true}
+				// 	onClose={() => setModal({})}
+				// 	onSubmit={async (mapping) => {
+				// 	setMapping(mapping);
+				// 	await saveSyncCrmNode(mapping);
+
+				// 	// ⭐ FIX: Mark Node #4 as Completed locally
+				// 	setNodes((prev) =>
+				// 		prev.map((n) =>
+				// 			n.id === "4"
+				// 				? {
+				// 						...n,
+				// 						data: { ...n.data, status: NODE_STATUS.COMPLETED },
+				// 					}
+				// 				: n
+				// 		)
+				// 	);
+
+				// 	setModal({});
+				// 	navigate(pagePaths.aiAgent.deploy("add", 3, id!));
+				// }}
+				// 	selectionType="Business Profile"
+				// 	data={(reviewListData as any)?.results || []}
+				// 				/>
 				<MapCrmModal3
 					open={true}
 					data={(reviewListData as any)?.results || []}
 					selectedCRM={selectedCRM}
-					selectionType="Business Profile"
+					// selectionType="Business Profile"
+					selectionType="Person Profile"
 					customerToken={customerToken}
 					headers={
 						allAgentNodes?.find((n) => n.nodeOrder === 2)?.config?.aiScoreDatasetResponse?.headers || []

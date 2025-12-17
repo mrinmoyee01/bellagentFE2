@@ -3,11 +3,40 @@ import { Dialog, DialogContent, Skeleton } from "@mui/material";
 
 import { useGetTemplatesQuery } from "@/store/api/templateApi";
 
+interface PlanData {
+	key: string;
+	name: string;
+	subtitle: string | null;
+	publicFeatures: string[] | null;
+	trialFirstForFirstTime: boolean;
+	minTermMonths: number;
+	defaultCreditLimit: number | null;
+	defaultAgentLimit: number | null;
+	defaultTemplateLimit: number | null;
+	isDefault: boolean;
+	defaultCorrectionGraceDays: number | null;
+	autoAdjustOnGraceEnd: boolean;
+	autoAdjustPolicy: string;
+	stripeProductId: string | null;
+	isSelfServe: boolean;
+	includedMemberSeats: number | null;
+	sortOrder: number;
+	isActive: boolean;
+	pricing: Array<{
+		cadence: string;
+		currency: string;
+		pricingText: string;
+		isDefault: boolean;
+		discountPercent: number | null;
+	}>;
+}
+
 interface TemplateSelectorModalProps {
 	isOpen: boolean;
 	/** If number => modal is relevant and selection max is this limit. If null/undefined => unlimited (but modal should not be opened by parent). */
 	templateLimit?: number | null;
 	onClose: () => void;
+	selectedPlan: PlanData;
 	selectedTemplateIds: string[];
 	onTemplateSelect: (templateIds: string[]) => void;
 	onProceed: () => void;
@@ -18,6 +47,7 @@ export default function TemplateSelectorModal({
 	isOpen,
 	templateLimit = null,
 	onClose,
+	selectedPlan,
 	selectedTemplateIds,
 	onTemplateSelect,
 	onProceed,
@@ -27,11 +57,23 @@ export default function TemplateSelectorModal({
 	const { data, isLoading, isError } = useGetTemplatesQuery();
 
 	// Filter templates (LeadLens remove) — safe default to []
+	// const templates = useMemo(() => {
+	// 	return (data ?? []).filter((t) => t.name !== "LeadLens");
+	// }, [data]);
+
 	const templates = useMemo(() => {
-		return (data ?? []).filter((t) => t.name !== "LeadLens");
+		return data ?? [];
 	}, [data]);
 
 	const limitIsNumber = typeof templateLimit === "number" && Number.isFinite(templateLimit);
+
+	const minimumRequiredTemplates = useMemo(() => {
+		if (!limitIsNumber) return 1;
+
+		// If available templates are less than limit,
+		// user must select all available templates
+		return Math.min(templateLimit!, templates.length);
+	}, [limitIsNumber, templateLimit, templates.length]);
 
 	/**
 	 * Auto-selection rules (only when modal opens):
@@ -87,14 +129,30 @@ export default function TemplateSelectorModal({
 		}
 	};
 
-	const canProceed = selectedTemplateIds.length > 0 && !isProcessing;
+	const canProceed = selectedTemplateIds.length >= minimumRequiredTemplates && !isProcessing;
 
 	const subtitleText = useMemo(() => {
-		if (!limitIsNumber) return "Choose templates for your plan";
-		const limit = templateLimit as number;
-		if (limit === 1) return "Choose one template for your plan";
-		return `Choose up to ${limit} templates for your plan`;
-	}, [limitIsNumber, templateLimit]);
+		if (!limitIsNumber) {
+			return `Choose templates for your ${selectedPlan.name} plan`;
+		}
+
+		const minRequired = Math.min(templateLimit!, templates.length);
+
+		// When available templates are equal to or greater than the limit
+		if (minRequired === templateLimit) {
+			return `Choose up to ${templateLimit} templates for your ${selectedPlan.name} plan`;
+		}
+
+		// When available templates are fewer than the limit (minimum selection required)
+		return `You must select at least ${minRequired} templates for your ${selectedPlan.name} plan (up to ${templateLimit})`;
+	}, [limitIsNumber, templateLimit, templates.length, selectedPlan.name]);
+
+	// const subtitleText = useMemo(() => {
+	// 	if (!limitIsNumber) return "Choose templates for your plan";
+	// 	const limit = templateLimit as number;
+	// 	if (limit === 1) return "Choose one template for your plan";
+	// 	return `Choose up to ${limit} templates for your plan`;
+	// }, [limitIsNumber, templateLimit]);
 
 	return (
 		<Dialog

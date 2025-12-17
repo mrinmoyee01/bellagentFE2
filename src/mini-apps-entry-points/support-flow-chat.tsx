@@ -87,6 +87,7 @@ export {};
 					bottom: "70px",
 					right: "20px",
 					width: "420px",
+					maxWidth: "calc(100% - 40px)",
 					height: "560px",
 					border: "none",
 					overflow: "hidden",

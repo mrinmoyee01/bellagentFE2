@@ -643,7 +643,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 											{user?.fullName?.toLowerCase() || "N/A"}
 										</span>
 										<span className="text-gray-600 dark:text-gray-400 text-sm truncate">
-											{user?.email}
+											{currentPlan?.name}
 										</span>
 									</div>
 
@@ -673,7 +673,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 											alt="Settings"
 											className="w-5 h-auto mr-2"
 										/>
-										My Account Settings
+										Account Settings
 									</MenuItem>
 								)}
 								{showLogout && (
