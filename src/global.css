@@ -846,6 +846,19 @@ button:disabled {
 .MuiRadio-root {
 	@apply dark:filter dark:brightness-0 dark:invert;
 }
+.bg-radio {
+	@apply bg-white dark:bg-gray-950 border-[#E9EAEB] dark:border-gray-600 rounded-[10px] !mt-1.5 !mx-0 flex items-center gap-2.5 min-h-13 px-4 py-2 relative;
+	.MuiRadio-root {
+		@apply p-0 w-4 h-4 border-[1.5px] border-gray-300 dark:border-gray-600 rounded-full transition-all duration-300 static dark:filter-none [&_span]:opacity-0
+		before:absolute before:top-0 before:left-0 before:w-full before:h-full before:rounded-[10px] before:border-[2px] before:border-[var(--brand-600)] before:opacity-0 before:transition-all before:duration-300;
+		&.Mui-checked {
+			@apply !border-[5px] !border-[var(--brand-600)] before:opacity-100;
+		}
+	}
+	.MuiFormControlLabel-label {
+		@apply text-gray-700 dark:text-gray-100 !text-[15px] leading-[18px] font-medium;
+	}
+}
 
 /* SLICK SLIDER REGISTER PAGE */
 .slick-slider.register-slider {
