@@ -1,7 +1,7 @@
 import * as React from "react";
 import { CircularProgress } from "@mui/material";
 import { useSelector } from "react-redux";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 
 import AddOnModal from "./components/AddOnModal";
@@ -47,6 +47,7 @@ interface AddonSelection {
 
 const OnBoardingPlans = () => {
 	const user = useSelector((state: RootState) => state.auth.user);
+	const navigate = useNavigate();
 	const [searchParams, setSearchParams] = useSearchParams();
 	// Removed unused variables: anchorEl, open, userDropdownClick, handleClose, anchorEl1, open1, handleClick1, handleClose1
 
@@ -71,6 +72,8 @@ const OnBoardingPlans = () => {
 	const [upcomingModalOpen, setUpcomingModalOpen] = React.useState(false);
 	const handleOpenUpcomingModal = () => setUpcomingModalOpen(true);
 	const handleCloseUpcomingModal = () => setUpcomingModalOpen(false);
+
+	const [isNavigating, setIsNavigating] = React.useState(false);
 
 	// Confirmation modal states
 	const [confirmModalOpen, setConfirmModalOpen] = React.useState(false);
@@ -852,6 +855,7 @@ const OnBoardingPlans = () => {
 			changeType: "upgrade" | "downgrade" | "reactivate"
 		) => {
 			try {
+				setIsNavigating(true);
 				// Build template intents based on template states
 				const templateIntents = Object.entries(templateStates)
 					.filter(([, intent]) => intent !== "NONE") // Exclude templates with no state change
@@ -889,8 +893,16 @@ const OnBoardingPlans = () => {
 						type: "success",
 					});
 				}
+
+				navigate("/dashboard/profile", {
+					state: {
+						activeTab: "plan",
+						openCreditModal: false,
+					},
+				});
 			} catch (error) {
 				console.error("Failed to change plan:", error);
+				setIsNavigating(false);
 				showNotificationModal({
 					title: "Plan Change Failed",
 					message: `Failed to ${changeType === "reactivate" ? "reactivate" : changeType} plan. Please try again.`,
@@ -1406,11 +1418,13 @@ const OnBoardingPlans = () => {
 		isLoadingTemplates ||
 		isLoadingSelectedTemplates;
 
-	if (isActuallyLoading) {
+	if (isActuallyLoading || isNavigating) {
 		return (
 			<div className="flex justify-center items-center h-64">
 				<CircularProgress />
-				<div className="ml-4 text-sm text-gray-600">Loading subscription data...</div>
+				<div className="ml-4 text-sm text-gray-600">
+					{isNavigating ? "Redirecting..." : "Loading subscription data..."}
+				</div>
 			</div>
 		);
 	}
