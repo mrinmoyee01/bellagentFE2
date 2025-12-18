@@ -264,7 +264,8 @@ const AddAiAgentWorkFlow3Page = () => {
 						// instead of toast → open DeterministicStep1
 						setDialogStates((d) => ({ ...d, deterministicStep1: true }));
 					} else {
-						toast.warning("Please complete Column Mapping or Upload first.");
+						toast.warning("Please complete previous steps before proceeding.");
+						// toast.warning("Please complete Column Mapping or Upload first.");
 					}
 				},
 				status: NODE_STATUS.PENDING,
@@ -868,7 +869,10 @@ const AddAiAgentWorkFlow3Page = () => {
 								link: response.link,
 								prompt: response.prompt,
 								nodeData: {
-									completedModal: [ALL_MODAL_TYPES.PASTE_LINK],
+									completedModal: [
+										ALL_MODAL_TYPES.PASTE_LINK,
+										ALL_MODAL_TYPES.LOAD_PROSPECTS_SELECTION,
+									],
 									completedNodeId: 1,
 									sourceModal: ALL_MODAL_TYPES.PASTE_LINK,
 								},
@@ -1125,146 +1129,154 @@ const AddAiAgentWorkFlow3Page = () => {
 				/>
 			)}
 
-			<ProfilePilotStep1
-				open={dialogStates?.deterministicStep1}
-				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep1: false }))}
-				onNext={() => openOnly(setDialogStates, "deterministicStep2")}
-				onIndustryResolved={(industry, subIndustry) => setQualificationContext({ industry, subIndustry })}
-				flowRunId={flowRunId}
-			/>
+			{dialogStates?.deterministicStep1 && (
+				<ProfilePilotStep1
+					open={dialogStates?.deterministicStep1}
+					onClose={() => setDialogStates((d) => ({ ...d, deterministicStep1: false }))}
+					onNext={() => openOnly(setDialogStates, "deterministicStep2")}
+					onIndustryResolved={(industry, subIndustry) => setQualificationContext({ industry, subIndustry })}
+					flowRunId={flowRunId}
+				/>
+			)}
 
-			<ProfilepilotStep2
-				open={dialogStates?.deterministicStep2}
-				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep2: false }))}
-				// onNextStep={() => openOnly(setDialogStates, "deterministicStep3")}
-				onNextStep={(finalIcpData) => {
-					setQualificationContext((prev) => ({
-						...prev,
-						icpData: finalIcpData, // ⭐ SAVE FINAL ICP DATA IN PARENT
-					}));
+			{dialogStates?.deterministicStep2 && (
+				<ProfilepilotStep2
+					open={dialogStates?.deterministicStep2}
+					onClose={() => setDialogStates((d) => ({ ...d, deterministicStep2: false }))}
+					// onNextStep={() => openOnly(setDialogStates, "deterministicStep3")}
+					onNextStep={(finalIcpData) => {
+						setQualificationContext((prev) => ({
+							...prev,
+							icpData: finalIcpData, // ⭐ SAVE FINAL ICP DATA IN PARENT
+						}));
 
-					openOnly(setDialogStates, "deterministicStep3");
-				}}
-				industry={qualificationContext.industry}
-				subIndustry={qualificationContext.subIndustry}
-				flowRunId={flowRunId}
-			/>
+						openOnly(setDialogStates, "deterministicStep3");
+					}}
+					industry={qualificationContext.industry}
+					subIndustry={qualificationContext.subIndustry}
+					flowRunId={flowRunId}
+				/>
+			)}
 
-			<ProfilepilotStep3
-				open={dialogStates?.deterministicStep3}
-				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep3: false }))}
-				industry={qualificationContext.industry}
-				subIndustry={qualificationContext.subIndustry}
-				onFactorsResolved={(factors) => {
-					setQualificationContext((prev) => ({ ...prev, factors }));
-				}}
-				onExamplesResolved={(strong, poor) =>
-					setQualificationContext((prev) => ({
-						...prev,
-						strong_qualified_lead: strong,
-						poor_fit_lead: poor,
-					}))
-				}
-				flowRunId={flowRunId}
-				onNextStep={async () => {
-					setTaskProgress(0);
-					setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
-					try {
-						const nodePayload = {
-							templateId,
-							agentId: id!,
-							nodeCatalogKey: "template_3_view_results",
-							nodeOrder: 2,
-							isActive: true,
-							config: {
-								isRunTimeProcess: true,
-								flowRunId: flowRunId,
-								nodeRunId: nodeRunId,
-								industry: qualificationContext.industry,
-								sub_industry: qualificationContext.subIndustry,
-								icp_data: qualificationContext.icpData,
-								factors: qualificationContext.factors ?? [],
-								strong_qualified_lead: qualificationContext.strong_qualified_lead ?? [],
-								poor_fit_lead: qualificationContext.poor_fit_lead ?? [],
-								profiles: transformRows(columnMappingData) ?? [],
-							},
-						};
-
-						const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_view_results");
-						let jobId = "";
-						if (existing) {
-							await updateAgentNode({
-								id: existing.id,
-								changes: nodePayload,
-							}).unwrap();
-						} else {
-							const resp: any = await createAgentNode(nodePayload).unwrap();
-							jobId = resp.aiResponse.job_id;
-							setJobId(jobId);
-						}
-
-						setDialogStates((d) => ({ ...d, deterministicStep3: false }));
-
-						// 2️⃣ Poll API until done
-						let isCompleted = false;
-						let reviewList;
-
-						while (!isCompleted) {
-							try {
-								const data: any = await checkScoreStatus({
-									jobId,
-									agentId: id!,
-									nodeRunId,
-								}).unwrap();
-
-								const result = data.aiResponse;
-
-								// Update loader progress
-								// percentage
-								if (result.total && result.progress !== undefined) {
-									const percentage = Math.round((result.progress / result.total) * 100);
-									setTaskProgress(percentage);
-								}
-
-								const isDone = result.progress >= result.total;
-
-								if (!isDone) {
-									await new Promise((res) => setTimeout(res, 2000));
-									continue;
-								}
-
-								isCompleted = true;
-								reviewList = result;
-							} catch (err) {
-								console.error("Polling failed", err);
-								break;
-							}
-						}
-
-						setReviewListData(reviewList);
-						setModal({ type: ALL_MODAL_TYPES.VIEW_RESULTS });
-						await getAllNodes().unwrap();
-
-						// mark node #3 COMPLETE
-						setNodes((prev) =>
-							prev.map((n) =>
-								n.id === "2"
-									? {
-											...n,
-											data: {
-												...n.data,
-												status: NODE_STATUS.COMPLETED,
-											},
-										}
-									: n
-							)
-						);
-					} catch (err: any) {
-						console.log(err);
-						// toast.error(err?.message || "Failed to save AI scoring results.");
+			{dialogStates?.deterministicStep3 && (
+				<ProfilepilotStep3
+					open={dialogStates?.deterministicStep3}
+					onClose={() => setDialogStates((d) => ({ ...d, deterministicStep3: false }))}
+					industry={qualificationContext.industry}
+					subIndustry={qualificationContext.subIndustry}
+					onFactorsResolved={(factors) => {
+						setQualificationContext((prev) => ({ ...prev, factors }));
+					}}
+					onExamplesResolved={(strong, poor) =>
+						setQualificationContext((prev) => ({
+							...prev,
+							strong_qualified_lead: strong,
+							poor_fit_lead: poor,
+						}))
 					}
-				}}
-			/>
+					flowRunId={flowRunId}
+					onNextStep={async () => {
+						setTaskProgress(0);
+						setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
+						try {
+							const nodePayload = {
+								templateId,
+								agentId: id!,
+								nodeCatalogKey: "template_3_view_results",
+								nodeOrder: 2,
+								isActive: true,
+								config: {
+									isRunTimeProcess: true,
+									flowRunId: flowRunId,
+									nodeRunId: nodeRunId,
+									industry: qualificationContext.industry,
+									sub_industry: qualificationContext.subIndustry,
+									icp_data: qualificationContext.icpData,
+									factors: qualificationContext.factors ?? [],
+									strong_qualified_lead: qualificationContext.strong_qualified_lead ?? [],
+									poor_fit_lead: qualificationContext.poor_fit_lead ?? [],
+									profiles: transformRows(columnMappingData) ?? [],
+								},
+							};
+
+							const existing = allAgentNodes?.find(
+								(n) => n.nodeCatalog.key === "template_3_view_results"
+							);
+							let jobId = "";
+							if (existing) {
+								await updateAgentNode({
+									id: existing.id,
+									changes: nodePayload,
+								}).unwrap();
+							} else {
+								const resp: any = await createAgentNode(nodePayload).unwrap();
+								jobId = resp.aiResponse.job_id;
+								setJobId(jobId);
+							}
+
+							setDialogStates((d) => ({ ...d, deterministicStep3: false }));
+
+							// 2️⃣ Poll API until done
+							let isCompleted = false;
+							let reviewList;
+
+							while (!isCompleted) {
+								try {
+									const data: any = await checkScoreStatus({
+										jobId,
+										agentId: id!,
+										nodeRunId,
+									}).unwrap();
+
+									const result = data.aiResponse;
+
+									// Update loader progress
+									// percentage
+									if (result.total && result.progress !== undefined) {
+										const percentage = Math.round((result.progress / result.total) * 100);
+										setTaskProgress(percentage);
+									}
+
+									const isDone = result.progress >= result.total;
+
+									if (!isDone) {
+										await new Promise((res) => setTimeout(res, 2000));
+										continue;
+									}
+
+									isCompleted = true;
+									reviewList = result;
+								} catch (err) {
+									console.error("Polling failed", err);
+									break;
+								}
+							}
+
+							setReviewListData(reviewList);
+							setModal({ type: ALL_MODAL_TYPES.VIEW_RESULTS });
+							await getAllNodes().unwrap();
+
+							// mark node #3 COMPLETE
+							setNodes((prev) =>
+								prev.map((n) =>
+									n.id === "2"
+										? {
+												...n,
+												data: {
+													...n.data,
+													status: NODE_STATUS.COMPLETED,
+												},
+											}
+										: n
+								)
+							);
+						} catch (err: any) {
+							console.log(err);
+							// toast.error(err?.message || "Failed to save AI scoring results.");
+						}
+					}}
+				/>
+			)}
 
 			{modal.type === ALL_MODAL_TYPES.VIEW_RESULTS && (
 				<ViewResultsModal
