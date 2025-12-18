@@ -1285,6 +1285,54 @@ const AddAiAgentWorkFlow3Page = () => {
 				open={modal.type === ALL_MODAL_TYPES.SYNC_CRM}
 				onClose={() => setModal({})}
 				onSubmit={async (crmId) => {
+					if (crmId === "no-crm") {
+						try {
+							const nodePayload = {
+								templateId,
+								agentId: id!,
+								nodeOrder: 4,
+								isActive: true,
+								nodeCatalogKey: "template_3_sync_to_crm",
+								config: {
+									active: undefined as any,
+									selectedCRM: "no-crm",
+									nodeData: {
+										selectedCRM: "no-crm",
+										completedModal: ["mapCrmData"],
+										completedNodeId: 4,
+										active: undefined as any,
+									},
+								},
+							};
+							const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_sync_to_crm");
+							if (existing) {
+								await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+							} else {
+								await createAgentNode(nodePayload).unwrap();
+							}
+							await getAllNodes().unwrap();
+							setSelectedCRM("no-crm");
+
+							// ⭐ FIX: Mark Node #4 as Completed locally
+							setNodes((prev) =>
+								prev.map((n) =>
+									n.id === "4"
+										? {
+												...n,
+												data: { ...n.data, status: NODE_STATUS.COMPLETED },
+											}
+										: n
+								)
+							);
+
+							setModal({});
+							navigate(pagePaths.aiAgent.deploy("add", 3, id!));
+						} catch (err) {
+							console.error("Failed to proceed with No CRM:", err);
+						}
+						return;
+					}
+
 					await integrationApp.integration(crmId).open({
 						onClose: async () => {
 							const conns = await integrationApp.connections.find({ integrationId: crmId });
