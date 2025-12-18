@@ -1385,6 +1385,12 @@ button {
 		}
 		.MuiInputBase-root {
 			@apply h-11 bg-[var(--background)];
+			&.MuiInputBase-multiline {
+				@apply h-auto min-h-[154px];
+				/* .MuiInputBase-input{
+					@apply !h-full;
+				} */
+			}
 			&.Mui-disabled {
 				@apply bg-gray-50 dark:bg-gray-700 text-gray-500 !cursor-not-allowed [&_*]:!cursor-not-allowed;
 				.MuiSelect-icon {
