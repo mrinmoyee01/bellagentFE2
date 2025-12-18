@@ -1,16 +1,31 @@
 import { Chip } from "@mui/material";
-
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 
 import type { RootState } from "@/store/store";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetTemplateMetricsQuery } from "@/store/api/templateApi";
+import {
+	useGetPlansCatalogQuery,
+	useGetSelectedTemplatesQuery,
+	useSelectPlanTemplatesMutation,
+} from "@/store/api/subscriptionApi";
+import TemplateSelectorModal from "@/components/TemplateSelectorModal";
 
 const SubscriberDashboardPage = () => {
 	const navigate = useNavigate();
 	const user = useSelector((state: RootState) => state.auth.user);
 	const currentSubscription = useSelector((state: RootState) => state.auth.subscription);
+	const { data: plansCatalog, isLoading: plansLoading } = useGetPlansCatalogQuery();
+	const { data: selectedTemplatesData, isLoading: isLoadingSelected } = useGetSelectedTemplatesQuery();
+	const [selectPlanTemplates, { isLoading: isResolvingSelectedTemplates }] = useSelectPlanTemplatesMutation();
+
+	const [selectedPlan, setSelectedPlan] = useState<any | null>(null);
+	const [showTemplateModal, setShowTemplateModal] = useState(false);
+	const [selectedTemplateIds, setSelectedTemplateIds] = useState<string[]>([]);
+
+	const templateLimit = selectedPlan?.defaultTemplateLimit as number | null | undefined;
 
 	const {
 		data: allTemplateMetrics = [],
@@ -19,6 +34,30 @@ const SubscriberDashboardPage = () => {
 	} = useGetTemplateMetricsQuery();
 
 	const defaultMetrics = ["Total Interactions", "Leads Synced To CRM"];
+
+	useEffect(() => {
+		if (plansLoading) return;
+		if (!Array.isArray(plansCatalog)) return;
+		if (!currentSubscription?.planKey) return;
+
+		const plan = plansCatalog.find((p: any) => p.key === currentSubscription.planKey);
+
+		if (plan) {
+			setSelectedPlan(plan);
+		}
+	}, [plansLoading, plansCatalog, currentSubscription?.planKey]);
+
+	const selectedTemplatesLength = selectedTemplatesData?.templates?.length ?? null;
+	useEffect(() => {
+		if (isLoadingSelected) return;
+
+		// open modal only when NO templates are selected
+		if (selectedTemplatesLength === 0) {
+			setShowTemplateModal(true);
+		} else {
+			setShowTemplateModal(false);
+		}
+	}, [isLoadingSelected, selectedTemplatesLength]);
 
 	const metricsByTemplate: Record<string, string[]> = {
 		"80cff553-d2dc-4c7d-b8bb-d08738c96d56": [
@@ -36,6 +75,23 @@ const SubscriberDashboardPage = () => {
 			"Number of leads unqualified",
 			"Number of leads successfully synced to the CRM",
 		],
+	};
+
+	const handleTemplates = async () => {
+		if (!selectedPlan) return;
+		if (selectedTemplateIds.length === 0) return;
+
+		try {
+			await selectPlanTemplates({
+				templateIds: selectedTemplateIds,
+			}).unwrap();
+
+			setShowTemplateModal(false);
+			setSelectedTemplateIds([]);
+		} catch (e: any) {
+			console.error(e);
+			// toast.error(e?.message ?? "Failed to select templates");
+		}
 	};
 
 	return (
@@ -151,6 +207,25 @@ const SubscriberDashboardPage = () => {
 								</div>
 							))}
 				</div>
+
+				{showTemplateModal && selectedPlan && (
+					<TemplateSelectorModal
+						isOpen={showTemplateModal}
+						templateLimit={templateLimit}
+						onClose={() => {
+							setShowTemplateModal(false);
+							setSelectedTemplateIds([]);
+						}}
+						selectedPlan={selectedPlan!}
+						selectedTemplateIds={selectedTemplateIds}
+						onTemplateSelect={setSelectedTemplateIds}
+						onProceed={() => {
+							setShowTemplateModal(false);
+							handleTemplates();
+						}}
+						isProcessing={isResolvingSelectedTemplates}
+					/>
+				)}
 			</div>
 
 			{/* Dashboard Content Placeholder */}

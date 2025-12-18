@@ -82,7 +82,7 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 	const creditsLimit = Number(sub?.limits?.creditsLimit || 1);
 	const creditsPercent = Math.min((creditsUsed / creditsLimit) * 100, 100);
 
-	const seatsUsed = Number(0);
+	const seatsUsed = Number(sub?.usage?.seatsUsed || 0);
 	const seatsLimit = Number(sub?.limits?.seatLimit || 1);
 	const seatsPercent = Math.min((seatsUsed / seatsLimit) * 100, 100);
 

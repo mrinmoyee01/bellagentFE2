@@ -157,7 +157,12 @@ export default function TemplateSelectorModal({
 	return (
 		<Dialog
 			open={isOpen} // <-- use `open` (not isOpen)
-			onClose={onClose}
+			onClose={(_, reason) => {
+				if (reason === "backdropClick" || reason === "escapeKeyDown") {
+					return;
+				}
+				onClose(); // ✅ only explicit close
+			}}
 			aria-labelledby="template-modal-title"
 			aria-describedby="template-modal-description"
 			// you can add other Modal props here (disableBackdropClick etc.)
@@ -276,17 +281,17 @@ export default function TemplateSelectorModal({
 										Cancel
 									</button>
 								</div>
-								<div className="w-1/2 p-2">
-									<button
-										className={`site-btn w-full md ${
-											!canProceed ? "opacity-50 cursor-not-allowed" : ""
-										}`}
-										onClick={onProceed}
-										disabled={!canProceed}
-									>
-										{isProcessing ? "Processing..." : "Continue"}
-									</button>
-								</div>
+								{/* <div className="w-1/2 p-2"> */}
+								<button
+									className={`site-btn w-full md ${
+										!canProceed ? "opacity-50 cursor-not-allowed" : ""
+									}`}
+									onClick={onProceed}
+									disabled={!canProceed}
+								>
+									{isProcessing ? "Processing..." : "Continue"}
+								</button>
+								{/* </div> */}
 							</div>
 						</div>
 					</>

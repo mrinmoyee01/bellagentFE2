@@ -131,6 +131,7 @@ export interface CurrentSubscriptionResponse {
 			creditsUsed: number;
 			agentsUsed: number;
 			templatesUsed: number;
+			seatsUsed: number;
 		};
 		upcoming: {
 			cancelAtPeriodEnd: boolean;
@@ -373,6 +374,17 @@ export interface iSubscription {
 		name: string;
 		quantity: number;
 	}[];
+}
+
+// -------------for selection template----------
+
+interface SelectTemplatesRequest {
+	templateIds: string[];
+}
+
+interface SelectTemplatesResponse {
+	success: boolean;
+	message: string;
 }
 
 export const subscriptionApi = apiSlice.injectEndpoints({
@@ -724,6 +736,19 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 			// Refresh current subscription so 'upcoming' is updated everywhere
 			invalidatesTags: ["Subscription"],
 		}),
+
+		selectPlanTemplates: builder.mutation<SelectTemplatesResponse, SelectTemplatesRequest>({
+			query: (body) => ({
+				url: "/user/profile/templates/selection",
+				method: "POST",
+				body,
+			}),
+			transformResponse: (res: ApiResponse<SelectTemplatesResponse>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+			invalidatesTags: ["Subscription", "Template"],
+		}),
 	}),
 	overrideExisting: false,
 });
@@ -751,4 +776,5 @@ export const {
 	useGetSubscriberActiveAddonsQuery,
 	useCancelSubscriberAddonsMutation,
 	useCancelUpcomingEventMutation,
+	useSelectPlanTemplatesMutation,
 } = subscriptionApi;
