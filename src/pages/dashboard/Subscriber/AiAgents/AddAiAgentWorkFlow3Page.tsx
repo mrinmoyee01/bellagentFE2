@@ -145,6 +145,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
 	const modalStatusRef = useRef(completedModals);
 	const flowRunIdRef = useRef(flowRunId);
+	console.log(completedModals, "completedModals");
 
 	const resetType = location.state?.resetType; // "linkedin-reset"
 	// const isEdit = location.pathname.includes("/edit");
@@ -202,6 +203,16 @@ const AddAiAgentWorkFlow3Page = () => {
 		const completedSteps = new Set<number>(
 			allAgentNodes.map((n) => Number(n.config?.nodeData?.completedNodeId)).filter(Boolean)
 		);
+
+		// Re-hydrate completed modals from backend response
+		const completedFromApi = allAgentNodes.flatMap((n) => n.config?.nodeData?.completedModal || []);
+		setCompletedModals((prev) => {
+			const next = { ...prev };
+			completedFromApi.forEach((modalType) => {
+				next[modalType as keyof typeof next] = true;
+			});
+			return next;
+		});
 
 		setNodes((prev) =>
 			prev.map((node) => {
@@ -713,7 +724,10 @@ const AddAiAgentWorkFlow3Page = () => {
 								link: response.s3Url,
 								prompt: response.prompt,
 								nodeData: {
-									completedModal: [ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET],
+									completedModal: [
+										ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET,
+										ALL_MODAL_TYPES.LOAD_PROSPECTS_SELECTION,
+									],
 									completedNodeId: 1,
 									sourceModal: ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET,
 								},
