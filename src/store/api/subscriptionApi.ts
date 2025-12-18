@@ -101,6 +101,7 @@ export interface CurrentSubscriptionResponse {
 		planKey: string;
 		planName: string;
 		status: "active" | "canceled" | "past_due" | "trialing";
+		templateSelectionActionRequired: boolean;
 		window: {
 			start: string;
 			end: string;
@@ -739,8 +740,8 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 
 		selectPlanTemplates: builder.mutation<SelectTemplatesResponse, SelectTemplatesRequest>({
 			query: (body) => ({
-				url: "/user/profile/templates/selection",
-				method: "POST",
+				url: "/subscription/subscriber/plan/selected-templates",
+				method: "PUT",
 				body,
 			}),
 			transformResponse: (res: ApiResponse<SelectTemplatesResponse>) => {
