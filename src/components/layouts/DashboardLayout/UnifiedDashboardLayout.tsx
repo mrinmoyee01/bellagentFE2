@@ -388,7 +388,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 				{/* Sidebar */}
 				<div
 					className={`flex flex-col z-50 border-r-1 border-r-gray-200 dark:border-r-gray-700 h-screen transition-all duration-400 fixed top-0 md:!left-0 md:relative bg-[var(--background)]
-                ${isActive ? "md:w-20" : " w-64 lg:w-80"} ${smisActive ? "left-0" : "-left-64 w-64"}`}
+                ${isActive ? "md:!w-20" : " w-64 lg:w-74"} ${smisActive ? "left-0 w-64" : "-left-64 md:left-0 w-64 md:w-64"}`}
 				>
 					{/* Mobile menu toggle */}
 					<button
@@ -705,7 +705,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 					</div>
 				</div>
 
-				<div className="w-full h-screen overflow-auto">
+				<div className="w-full flex-1 h-screen overflow-auto">
 					{/* <AppHeader /> */}
 					{/* Main Content Area */}
 					<div className="w-full px-3 md:px-9 pt-14 pb-3 md:pb-6 md:pt-6 flex flex-col min-h-full">
