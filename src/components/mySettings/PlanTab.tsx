@@ -1,6 +1,7 @@
 // PlanTab.tsx
 import { Link } from "react-router-dom";
 import React, { useEffect, useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
 
 import CreditPackModal from "./CreditPackModal";
@@ -21,14 +22,21 @@ interface AddonSelection {
 	quantity: number;
 }
 
-// Determine bar color based on percentage
-const getProgressColor = (percentage: number) => {
-	if (percentage < 70) return "bg-brand-600";
-	if (percentage < 90) return "bg-warning-600";
-	return "bg-error-600"; // including 90–100%
-};
+interface PlanTabProps {
+	openCreditModal?: boolean;
+	onCreditModalConsumed?: () => void;
+}
 
-const PlanTab: React.FC = () => {
+// Determine bar color based on percentage
+// const getProgressColor = (percentage: number) => {
+// 	if (percentage < 70) return "bg-brand-600";
+// 	if (percentage < 90) return "bg-warning-600";
+// 	return "bg-error-600"; // including 90–100%
+// };
+
+const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsumed }) => {
+	const navigate = useNavigate();
+	const location = useLocation();
 	const [showCreditModal, setShowCreditModal] = useState(false);
 	const [showAgentModal, setShowAgentModal] = useState(false);
 	const [moreLicenseModal, setMoreLicenseModal] = useState(false);
@@ -74,6 +82,10 @@ const PlanTab: React.FC = () => {
 	const creditsLimit = Number(sub?.limits?.creditsLimit || 1);
 	const creditsPercent = Math.min((creditsUsed / creditsLimit) * 100, 100);
 
+	const seatsUsed = Number(0);
+	const seatsLimit = Number(sub?.limits?.seatLimit || 1);
+	const seatsPercent = Math.min((seatsUsed / seatsLimit) * 100, 100);
+
 	// For Manage Add-ons (from subscription payload — light info)
 	const addons = sub?.addons || [];
 	const additionalAgentAddon = addons.find((a: any) => a.key === "additional_agent");
@@ -81,6 +93,13 @@ const PlanTab: React.FC = () => {
 
 	const additionalAgents = additionalAgentAddon?.quantity || 0;
 	const additionalUserSeats = additionalUserSeatAddon?.quantity || 0;
+
+	useEffect(() => {
+		if (openCreditModal) {
+			setShowCreditModal(true);
+			onCreditModalConsumed?.(); // 👈 consume once
+		}
+	}, [openCreditModal]);
 
 	// If manage modal is opened and activeAddons loaded, pick matching full addon object
 	useEffect(() => {
@@ -182,6 +201,21 @@ const PlanTab: React.FC = () => {
 		}
 	};
 
+	// 🔐 allowed plan keys
+	type PlanKey = "starter" | "pro" | "business";
+
+	// 🔐 runtime guard (security + TS safe)
+	const isValidPlanKey = (key: unknown): key is PlanKey => {
+		return key === "starter" || key === "pro" || key === "business";
+	};
+
+	// 📄 plan description map
+	const PLAN_DESCRIPTION_MAP: Record<PlanKey, string> = {
+		starter: "A flexible plan for individuals and small teams.",
+		pro: "Our most popular plan for small teams.",
+		business: "Advanced capacity and control for larger organizations.",
+	};
+
 	// handle loading state for whole page
 	if (isSubLoading) {
 		return <p className="text-gray-500">Loading subscription...</p>;
@@ -202,23 +236,20 @@ const PlanTab: React.FC = () => {
 				<div className="wh-box border border-gray-200 dark:border-gray-700 rounded-lg flex flex-col p-6">
 					<h4 className="text-lg font-semibold text-gray-900 dark:text-white">{currentPlan} Plan</h4>
 					<p className="text-sm text-gray-600 dark:text-gray-400 mt-0.75">
-						See your current package and upgrade or modify as needed.
+						{isValidPlanKey(currentPlanKey) ? PLAN_DESCRIPTION_MAP[currentPlanKey] : ""}
 					</p>
 
 					{/* Agents Remaining */}
 					<div className="mt-6">
 						<span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-							Agents Remaining:{" "}
+							Agents remaining:{" "}
 							<span className="text-[var(--error-600)] font-bold">
 								{agentsUsed}/{agentsLimit}
 							</span>
 						</span>
 
 						<div className="w-full bg-[#E9EAEB] dark:bg-gray-800 h-2 rounded mt-1">
-							<div
-								className={`h-2 rounded ${getProgressColor(agentsPercent)}`}
-								style={{ width: `${agentsPercent}%` }}
-							></div>
+							<div className={`h-2 rounded bg-error-600`} style={{ width: `${agentsPercent}%` }}></div>
 						</div>
 					</div>
 
@@ -229,12 +260,25 @@ const PlanTab: React.FC = () => {
 						</p>
 
 						<div className="w-full bg-[#E9EAEB] dark:bg-gray-800 h-2 rounded mt-1">
-							<div
-								className={`h-2 rounded ${getProgressColor(creditsPercent)}`}
-								style={{ width: `${creditsPercent}%` }}
-							></div>
+							<div className={`h-2 rounded bg-brand-600`} style={{ width: `${creditsPercent}%` }}></div>
 						</div>
 					</div>
+
+					{/* Seats Remaining */}
+					{(currentPlanKey === "business" || currentPlanKey === "custom") && (
+						<div className="mt-6">
+							<p className="text-sm font-medium text-gray-700 dark:text-gray-300">
+								Seats remaining: {seatsUsed.toLocaleString()}/{seatsLimit.toLocaleString()}
+							</p>
+
+							<div className="w-full bg-[#E9EAEB] dark:bg-gray-800 h-2 rounded mt-1">
+								<div
+									className={`h-2 rounded bg-success-600`}
+									style={{ width: `${seatsPercent}%` }}
+								></div>
+							</div>
+						</div>
+					)}
 
 					{/* Upgrade Link */}
 					<div className="mt-8 -mx-5">
@@ -258,11 +302,11 @@ const PlanTab: React.FC = () => {
 					<div className="mt-6 space-y-4">
 						{/* Add-on 1 */}
 						<div className="flex flex-wrap flex-col sm:flex-row items-start sm:items-center gap-x-4 pl-11 relative min-h-8">
-							<span className="bg-gray-100 w-8 h-8 rounded-full inline-flex justify-center items-center absolute top-1 left-0">
+							<span className="bg-gray-100 dark:bg-gray-800 w-8 h-8 rounded-full inline-flex justify-center items-center absolute top-1 left-0">
 								<img
 									src="/images/icons/inbound-icon.svg"
 									alt=""
-									className="h-4 w-auto filter grayscale"
+									className="h-4 w-auto filter grayscale dark:filter dark:brightness-0 dark:invert dark:opacity-90"
 								/>
 							</span>
 							<p className="flex items-center min-h-10 text-sm font-medium text-gray-700 dark:text-white w-full sm:max-w-[calc(100%-180px)] lg:max-w-full xl:max-w-[calc(100%-180px)]">
@@ -277,11 +321,11 @@ const PlanTab: React.FC = () => {
 						</div>
 
 						<div className="flex flex-wrap flex-col sm:flex-row items-start sm:items-center gap-x-4 pl-11 relative min-h-8">
-							<span className="bg-gray-100 w-8 h-8 rounded-full inline-flex justify-center items-center absolute top-1 left-0">
+							<span className="bg-gray-100 dark:bg-gray-800 w-8 h-8 rounded-full inline-flex justify-center items-center absolute top-1 left-0">
 								<img
 									src="/images/icons/expand-icon.svg"
 									alt=""
-									className="h-4 w-auto filter grayscale"
+									className="h-4 w-auto filter grayscale dark:filter dark:brightness-0 dark:invert dark:opacity-90"
 								/>
 							</span>
 							<p className="flex items-center min-h-10 text-sm font-medium text-gray-700 dark:text-white w-full sm:max-w-[calc(100%-180px)] lg:max-w-full xl:max-w-[calc(100%-180px)]">
@@ -297,11 +341,11 @@ const PlanTab: React.FC = () => {
 
 						{(currentPlanKey === "business" || currentPlanKey === "custom") && (
 							<div className="flex flex-wrap flex-col sm:flex-row items-start sm:items-center gap-x-4 pl-11 relative min-h-8">
-								<span className="bg-gray-100 w-8 h-8 rounded-full inline-flex justify-center items-center absolute top-1 left-0">
+								<span className="bg-gray-100 dark:bg-gray-800 w-8 h-8 rounded-full inline-flex justify-center items-center absolute top-1 left-0">
 									<img
 										src="/images/icons/user-plus-icon.svg"
 										alt=""
-										className="h-4 w-auto filter grayscale"
+										className="h-4 w-auto filter grayscale dark:filter dark:brightness-0 dark:invert dark:opacity-90"
 									/>
 								</span>
 								<p className="flex items-center min-h-10 text-sm font-medium text-gray-700 dark:text-white w-full sm:max-w-[calc(100%-180px)] lg:max-w-full xl:max-w-[calc(100%-180px)]">
@@ -338,11 +382,11 @@ const PlanTab: React.FC = () => {
 							<div className="flex flex-wrap justify-end pt-4 px-5 border-t border-t-gray-200 dark:border-gray-700">
 								<button
 									className="link-text"
-									onClick={() => {
-										const fullAddon = activeAddons.find((a) => a.name === "Extra Agent");
-										setSelectedAddon(fullAddon);
-										setManageAddonModalOpen(true);
-									}}
+									// onClick={() => {
+									// 	const fullAddon = activeAddons.find((a) => a.name === "Extra Agent");
+									// 	setSelectedAddon(fullAddon);
+									// 	setManageAddonModalOpen(true);
+									// }}
 								>
 									Managed add-on
 									<img src="/images/icons/arrow-up-right-blue.svg" alt="" className="h-5 w-auto" />
@@ -366,7 +410,7 @@ const PlanTab: React.FC = () => {
 						{/* Agents Included */}
 						<div className="mt-6">
 							<span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-								Agents included: <span className="font-bold">{additionalUserSeats}</span>
+								Total team licenses: <span className="font-bold">{additionalUserSeats}</span>
 							</span>
 						</div>
 						{/* Upgrade Link */}
@@ -374,11 +418,11 @@ const PlanTab: React.FC = () => {
 							<div className="flex flex-wrap justify-end pt-4 px-5 border-t border-t-gray-200 dark:border-gray-700">
 								<button
 									className="link-text"
-									onClick={() => {
-										const fullAddon = activeAddons.find((a) => a.name === "Additional User Seat");
-										setSelectedAddon(fullAddon);
-										setManageAddonModalOpen(true);
-									}}
+									// onClick={() => {
+									// 	const fullAddon = activeAddons.find((a) => a.name === "Additional User Seat");
+									// 	setSelectedAddon(fullAddon);
+									// 	setManageAddonModalOpen(true);
+									// }}
 								>
 									Managed seats
 									<img src="/images/icons/arrow-up-right-blue.svg" alt="" className="h-5 w-auto" />
@@ -392,7 +436,18 @@ const PlanTab: React.FC = () => {
 			{/* Modals */}
 			<CreditPackModal
 				open={showCreditModal}
-				onClose={() => setShowCreditModal(false)}
+				onClose={() => {
+					// 1️⃣ local modal state close
+					setShowCreditModal(false);
+
+					// 2️⃣ router state clear (IMPORTANT)
+					if (location.state?.openCreditModal) {
+						navigate(location.pathname, {
+							replace: true,
+							state: null,
+						});
+					}
+				}}
 				isPurchasing={isPurchasing}
 				isRedirecting={isRedirecting}
 				onCheckout={(packs) => handlePurchaseAddons([{ addonKey: "credit_pack_10k", quantity: packs }])}
