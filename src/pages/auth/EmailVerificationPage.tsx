@@ -25,6 +25,8 @@ const EmailVerificationPage: React.FC = () => {
 		}
 	};
 
+	console.log(envConfig.PUBLIC_URL, "envConfig==");
+
 	return (
 		<div className="min-h-screen flex flex-nowrap items-center justify-center md:[align-items:normal] md:justify-normal gap-8 p-4 pt-15 md:pt-4">
 			<ThemeSwitcher2 className="fixed top-2 md:top-7 right-2 md:right-7" />
