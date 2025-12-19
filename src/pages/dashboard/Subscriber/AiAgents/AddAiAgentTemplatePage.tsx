@@ -22,9 +22,7 @@ const AddAiAgentTemplatePage = () => {
 
 	// Filter only selected templates
 	// const visibleTemplates: iTemplate[] = (templates ?? []).filter((t) => selectedIds.has(t.id));
-	const visibleTemplates: iTemplate[] = (templates ?? [])
-		.filter((t) => selectedIds.has(t.id))
-		.filter((t) => t.name !== "LeadLens");
+	const visibleTemplates: iTemplate[] = (templates ?? []).filter((t) => selectedIds.has(t.id));
 
 	const handleSelectTemplate = (template: iTemplate) => {
 		if (!canCreate) {
