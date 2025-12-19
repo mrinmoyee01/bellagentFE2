@@ -1,16 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-	Box,
-	Dialog,
-	DialogContent,
-	DialogTitle,
-	TextField,
-	FormControl,
-	Tab,
-	Tabs,
-	Typography,
-	DialogActions,
-} from "@mui/material";
+import { Box, Dialog, DialogContent, DialogTitle, TextField, Tab, Tabs, DialogActions } from "@mui/material";
 import { Loader2 } from "lucide-react";
 
 import { envConfig } from "@/configs/env";
@@ -281,7 +270,7 @@ export default function ApiTesterModal({
 								<div className="ai-chat-container sm-view">
 									{messages.map((msg) => (
 										<div
-											className={`chat-list flex w-full mb-2 ${msg.role === "user" ? "items-end text-right" : "items-start text-left"}`}
+											className={`chat-list flex w-full mb-2 ${msg.role === "user" ? "justify-end text-right" : "justify-start text-left"}`}
 											key={msg.id}
 										>
 											<div className="message-area !w-auto !max-w-[85%]">
@@ -365,44 +354,61 @@ export default function ApiTesterModal({
 					renderBasicTab()
 				) : (
 					<div className="space-y-3">
-						<div className="flex gap-3 items-center">
-							<FormControl size="small" sx={{ minWidth: 140 }}>
-								<TextField label="Method" value={method} disabled={true} fullWidth size="small" />
-							</FormControl>
-							<TextField
-								fullWidth
-								size="small"
-								label="URL"
-								value={url}
-								disabled={true}
-								onChange={(e) => setUrl(e.target.value)}
-								placeholder="https://api.example.com/endpoint"
-							/>
+						<div className="flex flex-wrap sm:flex-nowrap gap-3 items-center">
+							<div className="w-full sm:w-[140px]">
+								<label htmlFor="" className="field-label">
+									Method
+								</label>
+								<TextField
+									// label="Method"
+									value={method}
+									disabled={true}
+									fullWidth
+									size="small"
+									className="field"
+								/>
+							</div>
+							<div className="w-full flex-1">
+								<label htmlFor="" className="field-label">
+									URL
+								</label>
+								<TextField
+									fullWidth
+									size="small"
+									// label="URL"
+									value={url}
+									disabled={true}
+									onChange={(e) => setUrl(e.target.value)}
+									placeholder="https://api.example.com/endpoint"
+									className="field"
+								/>
+							</div>
 						</div>
 
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-12">
 							<div>
 								{method !== "GET" && method !== "DELETE" && (
 									<>
-										<Typography variant="subtitle2" sx={{ mt: 0, mb: 1 }}>
+										<label htmlFor="" className="field-label">
 											Body
-										</Typography>
+										</label>
 										<TextField
 											multiline
 											minRows={8}
 											fullWidth
 											value={bodyText}
 											onChange={(e) => setBodyText(e.target.value)}
+											className="field"
 										/>
 									</>
 								)}
 							</div>
 
 							<div>
-								<Typography variant="subtitle2" sx={{ mb: 1 }}>
+								<label htmlFor="" className="field-label">
 									Response
-								</Typography>
-								<div className="rounded border p-2">
+								</label>
+								<div className="field !h-auto max-h-[154px] overflow-auto">
 									<pre className="text-xs whitespace-pre-wrap break-words max-h-[360px] overflow-auto">
 										{pretty(respBody)}
 									</pre>
