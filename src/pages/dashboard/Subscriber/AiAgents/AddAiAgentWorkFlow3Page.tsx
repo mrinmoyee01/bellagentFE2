@@ -1144,19 +1144,19 @@ const AddAiAgentWorkFlow3Page = () => {
 					initialMessages={(() => {
 						// Fallback: Look for any node containing the profile data if the specific key isn't found
 						const node = allAgentNodes?.find(
-							(n) => n.nodeCatalog.key === "template_3_chat_with_ai" || n.config?.industry_flow_profile
+							(n) => n.nodeCatalog.key === "template_3_loads_prospects" || n.config?.industry_flow_profile
 						);
 						return node?.config?.industry_flow_profile?.messages;
 					})()}
 					initialFinalResult={(() => {
 						const node = allAgentNodes?.find(
-							(n) => n.nodeCatalog.key === "template_3_chat_with_ai" || n.config?.industry_flow_profile
+							(n) => n.nodeCatalog.key === "template_3_loads_prospects" || n.config?.industry_flow_profile
 						);
 						return node?.config?.industry_flow_profile?.final_result;
 					})()}
 					initialContinueChat={(() => {
 						const node = allAgentNodes?.find(
-							(n) => n.nodeCatalog.key === "template_3_chat_with_ai" || n.config?.industry_flow_profile
+							(n) => n.nodeCatalog.key === "template_3_loads_prospects" || n.config?.industry_flow_profile
 						);
 						return node?.config?.industry_flow_profile?.continue_chat;
 					})()}
@@ -1199,12 +1199,15 @@ const AddAiAgentWorkFlow3Page = () => {
 					onFactorsResolved={(factors) => {
 						setQualificationContext((prev) => ({ ...prev, factors }));
 					}}
-					onExamplesResolved={(strong, poor) =>
+					onExamplesResolved={(strong, poor) => {
 						setQualificationContext((prev) => ({
 							...prev,
 							strong_qualified_lead: strong,
 							poor_fit_lead: poor,
-						}))
+						}));
+					}}
+					initialScoringData={
+						allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_loads_prospects")?.config
 					}
 					flowRunId={flowRunId}
 					onNextStep={async () => {
@@ -1235,15 +1238,39 @@ const AddAiAgentWorkFlow3Page = () => {
 								(n) => n.nodeCatalog.key === "template_3_view_results"
 							);
 							let jobId = "";
-							if (existing) {
-								await updateAgentNode({
-									id: existing.id,
-									changes: nodePayload,
-								}).unwrap();
-							} else {
-								const resp: any = await createAgentNode(nodePayload).unwrap();
-								jobId = resp.aiResponse.job_id;
+							let activeNodeRunId = nodeRunId;
+
+							// Check if we can resume an existing job
+							const savedJobId = existing?.config?.aiScoreDatasetResponse?.job_id;
+							const savedNodeRunId = existing?.config?.nodeRunId;
+
+							if (existing && savedJobId) {
+								// RESUME: Use saved details, skip create/update
+								jobId = savedJobId;
+								if (savedNodeRunId) activeNodeRunId = savedNodeRunId;
 								setJobId(jobId);
+								setNodeRunId(activeNodeRunId);
+							} else {
+								// NEW / UPDATE: Call API
+								if (existing) {
+									const resp: any = await updateAgentNode({
+										id: existing.id,
+										changes: nodePayload,
+									}).unwrap();
+									// Some backends return job_id directly or nested.
+									// Adjust based on observation of creaetAgentNode response below
+									// Assuming update returns similar structure if job restarts
+									jobId = resp?.aiResponse?.job_id || existing.config?.aiScoreDatasetResponse?.job_id;
+								} else {
+									const resp: any = await createAgentNode(nodePayload).unwrap();
+									jobId = resp.aiResponse.job_id;
+									setJobId(jobId);
+									// Update local nodeRunId if returned
+									if (resp.nodeRunId) {
+										activeNodeRunId = resp.nodeRunId;
+										setNodeRunId(resp.nodeRunId);
+									}
+								}
 							}
 
 							setDialogStates((d) => ({ ...d, deterministicStep3: false }));
@@ -1257,7 +1284,7 @@ const AddAiAgentWorkFlow3Page = () => {
 									const data: any = await checkScoreStatus({
 										jobId,
 										agentId: id!,
-										nodeRunId,
+										nodeRunId: activeNodeRunId,
 									}).unwrap();
 
 									const result = data.aiResponse;

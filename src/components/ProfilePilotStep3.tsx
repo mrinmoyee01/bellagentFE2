@@ -21,7 +21,8 @@ type DeterministicStep3Props = {
 
 	onExamplesResolved?: (strong: LeadExample[], poor: LeadExample[]) => void;
 	flowRunId: string;
-	initialQualificationData?: any; // Received from parent
+	initialQualificationData?: any;
+	initialScoringData?: any; // Config for view_results node
 };
 
 export type QualificationFactor = {
