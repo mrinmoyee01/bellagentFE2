@@ -1429,6 +1429,20 @@ const OnBoardingPlans = () => {
 		);
 	}
 
+	const normalizePriceValue = (value: string) => {
+		const num = Number(value);
+
+		if (Number.isNaN(num)) return value;
+
+		const fractional = num % 1;
+
+		if (fractional !== 0 && fractional < 0.01) {
+			return Math.floor(num);
+		}
+
+		return num;
+	};
+
 	return (
 		<>
 			<div className="plane-c">
@@ -1725,7 +1739,7 @@ const OnBoardingPlans = () => {
 						const finalPricing = selectedPricing || plan.pricing[0];
 						const isCustom = !finalPricing && !plan.pricing?.length;
 
-						const pricingText = finalPricing?.pricingText || "Contact Sales";
+						// const pricingText = finalPricing?.pricingText || "Contact Sales";
 
 						return (
 							<div key={plan.key} className="wh-box">
@@ -1741,7 +1755,15 @@ const OnBoardingPlans = () => {
 										<div className="flex flex-col transition-all duration-300 ease-in-out">
 											<div className="flex items-baseline gap-2 mb-1">
 												<span className="text-gray-900 dark:text-white text-[24px] md:text-[30px] lg:text-[36px] leading-[30px] md:leading-[34px] lg:leading-[38px] font-bold">
-													{pricingText}
+													{plan.pricing[0].currency === "usd"
+														? "$"
+														: plan.pricing[0].currency}
+													{normalizePriceValue(plan.pricing[0].pricingText)}
+													<span className="text-gray-500 text-[24px] font-normal">
+														&nbsp;/
+														{plan.pricing[0].cadence === "quarterly" ? "month" : "month"}
+														{plan.pricing[0].cadence === "quarterly" && <span>*</span>}
+													</span>
 												</span>
 											</div>
 										</div>
@@ -1761,7 +1783,7 @@ const OnBoardingPlans = () => {
 											<div className="inline-flex flex-wrap">{feature}</div>
 										</div>
 									))}
-									{plan.includedMemberSeats && (
+									{/* {plan.includedMemberSeats && (
 										<div className="flex items-start gap-3 p-2 w-full">
 											<img
 												src={`/images/icons/check-circle-dark.svg`}
@@ -1772,13 +1794,20 @@ const OnBoardingPlans = () => {
 												{plan.includedMemberSeats} Included Member Seats
 											</div>
 										</div>
-									)}
+									)} */}
 								</div>
 
 								{canManageSubPlans && (
 									<div
-										className={`flex flex-wrap ${isCustom ? "justify-center" : "justify-end"} mt-3 gap-3 pt-3 border-t-1 border-t-black/20 dark:border-t-gray-700`}
+										className={`flex items-center ${
+											isCustom ? "justify-center" : "justify-between"
+										} mt-3 gap-3 pt-3 border-t-1 border-t-black/20 dark:border-t-gray-700`}
 									>
+										{plan.pricing[0].cadence === "quarterly" && (
+											<p className="text-gray-600 dark:text-gray-300 text-[16px] leading-[20px] font-semibold italic">
+												*Billed Quarterly
+											</p>
+										)}
 										<button
 											className={`${isCustom ? " " : ""} ${isCustom ? "min-w-[180px]" : " "} py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none`}
 											onClick={() => {
