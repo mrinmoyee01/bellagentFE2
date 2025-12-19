@@ -1099,18 +1099,28 @@ button:disabled {
 }
 
 /* WORKFLOW INFO BOX */
-.introjs-tooltip {
-	@apply dark:!bg-gray-800;
+body .introjs-tooltip {
+	@apply dark:!bg-gray-800 dark:!text-white;
+	.introjs-tooltip-header {
+		.introjs-skipbutton {
+			@apply dark:filter dark:brightness-0 dark:invert dark:opacity-60 dark:hover:opacity-100;
+		}
+	}
 }
-.introjs-tooltipbuttons {
+body .introjs-tooltipbuttons {
 	@apply dark:!border-gray-500;
 }
-.introjs-button {
-	@apply dark:!bg-gray-700 hover:dark:!bg-gray-500 dark:!border-gray-600 dark:!text-white dark:!text-shadow-none !outline-none !shadow-none transition duration-300 ease-out;
+body .introjs-button,
+body .introjs-button.introjs-prevbutton {
+	@apply dark:!bg-gray-700 dark:hover:!bg-gray-500 dark:!border-gray-600 dark:!text-white dark:!text-shadow-none !outline-none !shadow-none transition duration-300 ease-out;
+	&.introjs-disabled {
+		@apply opacity-50 dark:!bg-gray-700;
+	}
 }
-.introjs-button.introjs-disabled {
-	@apply opacity-50 hover:dark:!bg-gray-700;
-}
+/* body .introjs-button{
+	@apply dark:!bg-gray-600 dark:hover:!bg-gray-600 dark:!text-gray-100;
+	
+} */
 .text-wrap-force {
 	overflow-wrap: break-word;
 	word-wrap: break-word;
