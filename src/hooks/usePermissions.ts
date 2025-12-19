@@ -38,52 +38,33 @@ export const usePermissions = () => {
 	const user = useSelector((state: RootState) => state.auth.user) as UserWithPermissions | null;
 
 	const permissions = useMemo(() => {
-		console.debug("[usePermissions] computing permissions from user:", user);
 		if (!user?.roleWithPermission?.permissions) {
-			console.warn("[usePermissions] No permissions found on user");
 			return [];
 		}
-		console.debug("[usePermissions] permissions resolved:", user.roleWithPermission.permissions);
 		return user.roleWithPermission.permissions;
 	}, [user]);
 
 	const permissionSlugs = useMemo(() => {
-		console.debug("[usePermissions] mapping permission slugs from permissions:", permissions);
-
 		const slugs = permissions.map((p) => p.slug);
 
-		console.debug("[usePermissions] permissionSlugs result:", slugs);
 		return slugs;
 	}, [permissions]);
 
 	const hasPermission = (permissionSlug: string): boolean => {
 		const result = permissionSlugs.includes(permissionSlug);
 
-		console.debug("[usePermissions] hasPermission check:", {
-			permissionSlug,
-			permissionSlugs,
-			result,
-		});
 		return result;
 	};
 
 	const hasAnyPermission = (permissionSlugs: string[]): boolean => {
 		const result = permissionSlugs.some((slug) => hasPermission(slug));
 
-		console.debug("[usePermissions] hasAnyPermission check:", {
-			inputSlugs: permissionSlugs,
-			result,
-		});
 		return result;
 	};
 
 	const hasAllPermissions = (permissionSlugs: string[]): boolean => {
 		const result = permissionSlugs.every((slug) => hasPermission(slug));
 
-		console.debug("[usePermissions] hasAllPermissions check:", {
-			inputSlugs: permissionSlugs,
-			result,
-		});
 		return result;
 	};
 
@@ -92,11 +73,6 @@ export const usePermissions = () => {
 		const slug = `manage-${baseSlug}`;
 		const result = hasPermission(slug);
 
-		console.debug("[usePermissions] hasManagePermission check:", {
-			baseSlug,
-			manageSlug: slug,
-			result,
-		});
 		return result;
 	};
 
@@ -108,13 +84,6 @@ export const usePermissions = () => {
 
 		const result = hasView || hasManage;
 
-		console.debug("[usePermissions] hasViewPermission check:", {
-			baseSlug,
-			viewSlug,
-			hasView,
-			hasManage,
-			result,
-		});
 		return result;
 	};
 
@@ -130,11 +99,6 @@ export const usePermissions = () => {
 			canDelete: manage,
 			canCreate: manage,
 		};
-
-		console.debug("[usePermissions] getResourcePermissions result:", {
-			baseSlug,
-			resourcePermissions,
-		});
 
 		return {
 			...resourcePermissions,

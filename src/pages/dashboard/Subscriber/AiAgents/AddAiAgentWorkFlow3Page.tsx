@@ -42,6 +42,7 @@ import { Connection, IntegrationAppClient, type Integration } from "@integration
 import { AutomateCrmDialog } from "./components/AutomateCrmDialog";
 import MapCrmModal3 from "./components/MapCrmModal3";
 // import MapCrmModal1 from "./components/MapCrmModal1";
+// import MapCrmModal1 from "./components/MapCrmModal1";
 
 const NODE_CATELOG1 = "template_3_loads_prospects";
 
@@ -145,7 +146,6 @@ const AddAiAgentWorkFlow3Page = () => {
 
 	const modalStatusRef = useRef(completedModals);
 	const flowRunIdRef = useRef(flowRunId);
-	console.log(completedModals, "completedModals");
 
 	const resetType = location.state?.resetType; // "linkedin-reset"
 	// const isEdit = location.pathname.includes("/edit");

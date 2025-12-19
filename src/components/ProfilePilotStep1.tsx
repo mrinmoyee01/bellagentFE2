@@ -67,8 +67,6 @@ export default function ProfilepilotStep1({
 	const { id } = useParams<{ id: string }>();
 	const agentId = id || "";
 
-	console.log(initialMessages, "initialMessages");
-
 	// Initialize conversation with persisted history if available, else default
 	const [conversation, setConversation] = useState<ConversationFlowTurn[]>(
 		initialMessages && initialMessages.length > 0 ? initialMessages : [...INITIAL_CONVERSATION]
