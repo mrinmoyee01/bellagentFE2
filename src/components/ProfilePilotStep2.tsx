@@ -1,5 +1,5 @@
 import { Avatar, Dialog, DialogContent, DialogTitle } from "@mui/material";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 
@@ -185,6 +185,7 @@ export function ProfilepilotStep2({
 	industry: industryFromStep1,
 	subIndustry: subIndustryFromStep1,
 	flowRunId,
+	initialIcpData,
 }: {
 	open: boolean;
 	onClose: () => void;
@@ -192,6 +193,7 @@ export function ProfilepilotStep2({
 	industry?: string;
 	subIndustry?: string;
 	flowRunId: string;
+	initialIcpData?: IcpData; // Received from parent
 }) {
 	const { id } = useParams<{ id: string }>();
 	const [introMessage, setIntroMessage] = useState("");
@@ -208,6 +210,8 @@ export function ProfilepilotStep2({
 	const [subIndustry, setSubIndustry] = useState(subIndustryFromStep1 || DEFAULT_SUB_INDUSTRY);
 	const [isLoading, setIsLoading] = useState(false);
 	const [isSaving, setIsSaving] = useState(false);
+
+	const initialDataRef = useRef<string | null>(null);
 
 	const [generateCustomerIcp] = useProfilePilotGenerateCustomerIcpMutation();
 
@@ -229,8 +233,20 @@ export function ProfilepilotStep2({
 		const nextSubIndustry = subIndustryFromStep1 || DEFAULT_SUB_INDUSTRY;
 		setIndustry(nextIndustry);
 		setSubIndustry(nextSubIndustry);
-		void fetchInitialIcp(nextIndustry, nextSubIndustry);
-	}, [open, agentId, industryFromStep1, subIndustryFromStep1]);
+
+		// If we have saved data, use it and SKIP the generation API call
+		if (initialIcpData) {
+			const normalized = normalizeIcpData(initialIcpData);
+			setIcpData(normalized);
+			// We store stringified version to compare later (dirty check)
+			initialDataRef.current = JSON.stringify(normalized);
+		} else {
+			// Otherwise, fetch/generate fresh
+			initialDataRef.current = null;
+			void fetchInitialIcp(nextIndustry, nextSubIndustry);
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [open, agentId, industryFromStep1, subIndustryFromStep1, initialIcpData]);
 
 	const fetchInitialIcp = async (industryValue = industry, subIndustryValue = subIndustry) => {
 		setIsLoading(true);
@@ -295,6 +311,15 @@ export function ProfilepilotStep2({
 		const validationErrors = validateForm();
 		setErrors(validationErrors);
 		if (Object.keys(validationErrors).length > 0) return;
+
+		// Dirty check: if data hasn't changed from what we loaded, skip SAVE API
+		if (initialDataRef.current) {
+			const currentStr = JSON.stringify(icpData);
+			if (currentStr === initialDataRef.current) {
+				onNextStep(icpData);
+				return;
+			}
+		}
 
 		setIsSaving(true);
 		try {

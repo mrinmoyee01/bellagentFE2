@@ -1179,6 +1179,10 @@ const AddAiAgentWorkFlow3Page = () => {
 					industry={qualificationContext.industry}
 					subIndustry={qualificationContext.subIndustry}
 					flowRunId={flowRunId}
+					initialIcpData={
+						allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_loads_prospects")?.config
+							?.generate_customer_icp_profile?.final_icp_data
+					}
 				/>
 			)}
 
