@@ -51,19 +51,33 @@ export default function ProfilepilotStep1({
 	onNext,
 	onIndustryResolved,
 	flowRunId,
+	initialMessages,
+	initialFinalResult,
+	initialContinueChat,
 }: {
 	open: boolean;
 	onClose: () => void;
 	onNext: () => void;
 	onIndustryResolved?: (industry: string, subIndustry: string) => void;
 	flowRunId: string;
+	initialMessages?: ConversationFlowTurn[];
+	initialFinalResult?: any;
+	initialContinueChat?: number;
 }) {
 	const { id } = useParams<{ id: string }>();
 	const agentId = id || "";
-	const [conversation, setConversation] = useState<ConversationFlowTurn[]>([...INITIAL_CONVERSATION]);
+
+	console.log(initialMessages, "initialMessages");
+
+	// Initialize conversation with persisted history if available, else default
+	const [conversation, setConversation] = useState<ConversationFlowTurn[]>(
+		initialMessages && initialMessages.length > 0 ? initialMessages : [...INITIAL_CONVERSATION]
+	);
 	const [userInput, setUserInput] = useState("");
 	const [isSubmitting, setIsSubmitting] = useState(false);
-	const [chatComplete, setChatComplete] = useState(false);
+	const [chatComplete, setChatComplete] = useState(
+		initialContinueChat === 1 || (initialFinalResult?.industry && initialFinalResult?.sub_industry) ? true : false
+	);
 	const [errorText, setErrorText] = useState("");
 	const [subIndustryMeta, setSubIndustryMeta] = useState<{
 		options: string[];
@@ -87,15 +101,33 @@ export default function ProfilepilotStep1({
 
 	useEffect(() => {
 		if (open) {
-			setConversation([...INITIAL_CONVERSATION]);
+			if (initialMessages && initialMessages.length > 0) {
+				setConversation(initialMessages);
+				// If we have persisted history, we don't fetch initial message again
+				// unless we want to resume an interrupted active turn.
+				// For now, assuming hydration is sufficient.
+
+				// Restore chat completion state
+				const isComplete =
+					initialContinueChat === 1 && !!initialFinalResult?.industry && !!initialFinalResult?.sub_industry;
+				setChatComplete(isComplete);
+
+				if (isComplete && onIndustryResolved) {
+					onIndustryResolved(initialFinalResult.industry, initialFinalResult.sub_industry);
+				}
+			} else {
+				setConversation([...INITIAL_CONVERSATION]);
+				setChatComplete(false);
+				// Only fetch if we have NO messages at all
+				void fetchInitialMessage();
+			}
+
 			setUserInput("");
 			setErrorText("");
-			setChatComplete(false);
 			setSubIndustryMeta(null);
 			setSelectedSubIndustry("");
-			void fetchInitialMessage();
 		}
-	}, [open]);
+	}, [open, initialMessages]);
 
 	const fetchInitialMessage = async () => {
 		setIsSubmitting(true);

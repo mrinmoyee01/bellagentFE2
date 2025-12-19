@@ -214,6 +214,11 @@ const AddAiAgentWorkFlow3Page = () => {
 			return next;
 		});
 
+		const node2 = allAgentNodes.find((n) => n.nodeCatalog.key === "template_3_chat_with_ai");
+		if (node2?.config?.flowRunId && !flowRunIdRef.current) {
+			setFlowRunId(node2.config.flowRunId);
+		}
+
 		setNodes((prev) =>
 			prev.map((node) => {
 				const step = Number(node.id);
@@ -812,11 +817,11 @@ const AddAiAgentWorkFlow3Page = () => {
 									nodeCatalogKey: NODE_CATELOG1,
 									config: {
 										...node1.config,
-										data: profileList,
+										profileListData: profileList,
 										nodeData: {
 											completedModal: ["instructAgentForAgenticConversation"],
 											completedNodeId: 1,
-											data: profileList,
+											profileListData: profileList,
 										},
 									},
 								};
@@ -1136,6 +1141,25 @@ const AddAiAgentWorkFlow3Page = () => {
 					onNext={() => openOnly(setDialogStates, "deterministicStep2")}
 					onIndustryResolved={(industry, subIndustry) => setQualificationContext({ industry, subIndustry })}
 					flowRunId={flowRunId}
+					initialMessages={(() => {
+						// Fallback: Look for any node containing the profile data if the specific key isn't found
+						const node = allAgentNodes?.find(
+							(n) => n.nodeCatalog.key === "template_3_chat_with_ai" || n.config?.industry_flow_profile
+						);
+						return node?.config?.industry_flow_profile?.messages;
+					})()}
+					initialFinalResult={(() => {
+						const node = allAgentNodes?.find(
+							(n) => n.nodeCatalog.key === "template_3_chat_with_ai" || n.config?.industry_flow_profile
+						);
+						return node?.config?.industry_flow_profile?.final_result;
+					})()}
+					initialContinueChat={(() => {
+						const node = allAgentNodes?.find(
+							(n) => n.nodeCatalog.key === "template_3_chat_with_ai" || n.config?.industry_flow_profile
+						);
+						return node?.config?.industry_flow_profile?.continue_chat;
+					})()}
 				/>
 			)}
 
