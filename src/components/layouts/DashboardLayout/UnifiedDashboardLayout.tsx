@@ -579,7 +579,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 
 										{/* Upgrade Button - Show only if user has manage credits permission and next plan exists */}
 										{safeHasPermission(PERMISSION_SLUGS.CREDITS.MANAGE) &&
-											nextUpgradePlan &&
+											// nextUpgradePlan &&
 											user?.roleWithPermission?.slug === "subscriber" && (
 												<button
 													onClick={handleUpgradeClick}
