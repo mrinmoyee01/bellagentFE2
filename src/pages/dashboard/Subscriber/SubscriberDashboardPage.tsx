@@ -1,16 +1,67 @@
+import { useEffect, useState } from "react";
 import { Chip } from "@mui/material";
-
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
+
+import SubscriberDashboardOverviewPage from "./SubscriberDashboardOverviewPage";
 
 import type { RootState } from "@/store/store";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetTemplateMetricsQuery } from "@/store/api/templateApi";
+import { useGetPlansCatalogQuery, useSelectPlanTemplatesMutation } from "@/store/api/subscriptionApi";
+import TemplateSelectorModal from "@/components/TemplateSelectorModal";
 
 const SubscriberDashboardPage = () => {
 	const navigate = useNavigate();
 	const user = useSelector((state: RootState) => state.auth.user);
 	const currentSubscription = useSelector((state: RootState) => state.auth.subscription);
+	const { data: plansCatalog, isLoading: plansLoading } = useGetPlansCatalogQuery();
+
+	const [selectPlanTemplates, { isLoading: isResolvingSelectedTemplates }] = useSelectPlanTemplatesMutation();
+
+	const [selectedPlan, setSelectedPlan] = useState<any | null>(null);
+	const [isTemplateSelectionActionRequired, setIsTemplateSelectionActionRequired] = useState(false);
+	const [selectedTemplateIds, setSelectedTemplateIds] = useState<string[]>([]);
+
+	const templateLimit = selectedPlan?.defaultTemplateLimit as number | null | undefined;
+
+	useEffect(() => {
+		if (plansLoading) return;
+		if (!Array.isArray(plansCatalog)) return;
+		if (!currentSubscription?.planKey) return;
+
+		const plan = plansCatalog.find((p: any) => p.key === currentSubscription.planKey);
+
+		if (plan) {
+			setSelectedPlan(plan);
+		}
+	}, [plansLoading, plansCatalog, currentSubscription?.planKey]);
+
+	const isTemplateRequired = currentSubscription?.templateSelectionActionRequired ?? false;
+
+	useEffect(() => {
+		if (!selectedPlan) return;
+		setIsTemplateSelectionActionRequired(isTemplateRequired);
+	}, [selectedPlan, isTemplateRequired]);
+
+	const handleTemplates = async () => {
+		if (!selectedPlan) return;
+		if (selectedTemplateIds.length === 0) return;
+
+		try {
+			await selectPlanTemplates({
+				templateIds: selectedTemplateIds,
+			}).unwrap();
+
+			setIsTemplateSelectionActionRequired(false);
+			setSelectedTemplateIds([]);
+		} catch (e: any) {
+			console.error(e);
+			// toast.error(e?.message ?? "Failed to select templates");
+		}
+	};
+
+	// Metrics related
 
 	const {
 		data: allTemplateMetrics = [],
@@ -54,10 +105,21 @@ const SubscriberDashboardPage = () => {
 
 			<div className="flex flex-col items-start bg-brand-100 dark:bg-[#2c2544] rounded-xl p-5 sm:6 md:p-8 gap-5 mt-6 text-gray-900 dark:text-gray-200 text-md leading-[24px]">
 				<h2 className="font-bold text-[24px] leading-[30px]">Welcome to Bellagent</h2>
-				<p>
-					You’re all set. Explore our ready-to-use frameworks to see how Bellagent can automate your workflows
-					and help you build your first agent with confidence.
-				</p>
+
+				{currentSubscription?.planKey === "starter" && (
+					<p>
+						Setup your first agent using your selected framework to start automating your workflow and see
+						results right away.
+					</p>
+				)}
+
+				{currentSubscription?.planKey !== "starter" && (
+					<p>
+						You’re all set. Explore our ready-to-use frameworks to see how Bellagent can automate your
+						workflows and help you build your first agent with confidence.
+					</p>
+				)}
+
 				<button onClick={() => navigate(`/dashboard/ai-agents/add`)} className="site-btn">
 					Explore Agent Frameworks to Get Started
 				</button>
@@ -66,7 +128,7 @@ const SubscriberDashboardPage = () => {
 			{/* =======================
 			 *  Dynamic Summary Cards (Top KPI)
 			 *  ======================= */}
-			<div className="mt-8">
+			<div className="mt-8 hidden">
 				<div className="flex flex-wrap -m-2 lg:-m-4">
 					{/* Loading skeletons */}
 					{isMetricsLoading &&
@@ -151,9 +213,28 @@ const SubscriberDashboardPage = () => {
 								</div>
 							))}
 				</div>
+
+				{isTemplateSelectionActionRequired && selectedPlan && (
+					<TemplateSelectorModal
+						isOpen={isTemplateSelectionActionRequired}
+						templateLimit={templateLimit}
+						onClose={() => {
+							setIsTemplateSelectionActionRequired(false);
+							setSelectedTemplateIds([]);
+						}}
+						selectedPlan={selectedPlan!}
+						selectedTemplateIds={selectedTemplateIds}
+						onTemplateSelect={setSelectedTemplateIds}
+						onProceed={() => {
+							setIsTemplateSelectionActionRequired(false);
+							handleTemplates();
+						}}
+						isProcessing={isResolvingSelectedTemplates}
+					/>
+				)}
 			</div>
 
-			{/* Dashboard Content Placeholder */}
+			<SubscriberDashboardOverviewPage />
 		</>
 	);
 };

@@ -35,9 +35,9 @@ const CustomCheckout = () => {
 
 	const templateLimit = selectedPlan?.defaultTemplateLimit as number | null | undefined;
 
-	const needsTemplateModal = useMemo(() => {
-		return typeof templateLimit === "number" && Number.isFinite(templateLimit);
-	}, [templateLimit]);
+	// const needsTemplateModal = useMemo(() => {
+	// 	return typeof templateLimit === "number" && Number.isFinite(templateLimit);
+	// }, [templateLimit]);
 
 	// Checkout handler
 	const handleSubscribe = async () => {
@@ -49,10 +49,10 @@ const CustomCheckout = () => {
 		 * - Opens ONLY if plan.defaultTemplateLimit is a number
 		 * - If null/undefined => treat as unlimited => no modal
 		 */
-		if (needsTemplateModal && selectedTemplateIds.length === 0) {
-			setShowTemplateModal(true);
-			return;
-		}
+		// if (needsTemplateModal && selectedTemplateIds.length === 0) {
+		// 	setShowTemplateModal(true);
+		// 	return;
+		// }
 
 		try {
 			const successUrl = getDashboardBillingSuccessUrl();
@@ -65,9 +65,9 @@ const CustomCheckout = () => {
 				cancelUrl,
 
 				// ⬅️ Add templates only if provided
-				...(selectedTemplateIds.length > 0 && {
-					preselectedTemplateIds: selectedTemplateIds,
-				}),
+				// ...(selectedTemplateIds.length > 0 && {
+				// 	preselectedTemplateIds: selectedTemplateIds,
+				// }),
 			};
 
 			const intentRes = await checkoutIntent(intentPayload).unwrap();
