@@ -21,6 +21,7 @@ type DeterministicStep3Props = {
 
 	onExamplesResolved?: (strong: LeadExample[], poor: LeadExample[]) => void;
 	flowRunId: string;
+	initialQualificationData?: any; // Received from parent
 };
 
 export type QualificationFactor = {
@@ -138,6 +139,7 @@ export default function ProfilepilotStep3({
 	onFactorsResolved,
 	onExamplesResolved,
 	flowRunId,
+	initialQualificationData,
 }: DeterministicStep3Props) {
 	const { id } = useParams<{ id: string }>();
 	const agentId = useMemo(() => id || "", [id]);
@@ -226,11 +228,68 @@ export default function ProfilepilotStep3({
 			resetExamplesForm({ strong: [], poor: [] });
 			setLatestExamples({ strong: [], poor: [] });
 			setCanProceed(false);
+			setFinalized(false);
 			return;
 		}
-		void fetchInitialCase();
+
+		if (initialQualificationData) {
+			loadSavedState(initialQualificationData);
+		} else {
+			void fetchInitialCase();
+		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [open, agentId, resolvedIndustry, resolvedSubIndustry, flowRunId]);
+	}, [open, agentId, resolvedIndustry, resolvedSubIndustry, flowRunId, initialQualificationData]);
+
+	const loadSavedState = (data: any) => {
+		// Populate UI from saved data
+		const entries: TimelineEntry[] = [];
+
+		// 1. Initial Message
+		if (data.msg) {
+			const intro = buildMessageEntry(formatMessage(data.msg));
+			if (intro) entries.push(intro);
+		}
+
+		// 2. Factors
+		if (data.factors && data.factors.length > 0) {
+			entries.push({ id: uniqueId("factors-block"), type: "factors" } as any);
+
+			const factors = data.factors;
+			resetFactorsForm({
+				factors: factors.map((f: any) => ({
+					name: f.name,
+					description: f.description,
+					influence: f.influence || "",
+				})),
+			});
+			onFactorsResolved?.(factors);
+			// Assume factors are locked if we have them saved in this context
+			setFactorsLocked(true);
+		}
+
+		// 3. Comparisons / Examples
+		if (data.strong_qualified_lead || data.poor_fit_lead) {
+			const strong = data.strong_qualified_lead || [];
+			const poor = data.poor_fit_lead || [];
+
+			// Append comparison block
+			entries.push({ id: "comparison", type: "comparison", strong, poor, uid: uniqueId("cmp") });
+
+			resetExamplesForm({ strong, poor });
+			setLatestExamples({ strong, poor });
+			onExamplesResolved?.(strong, poor);
+		}
+
+		// 4. Final message / Continuation
+		if (data.continue_chat) {
+			setCanProceed(true);
+			if (data.final_result) {
+				setFinalized(true);
+			}
+		}
+
+		setTimeline(entries);
+	};
 
 	const callQualificationsFlow = async (payload: ScoresPayload) => {
 		const res = (await qualificationsFlow(payload).unwrap()) as any;

@@ -1192,6 +1192,10 @@ const AddAiAgentWorkFlow3Page = () => {
 					onClose={() => setDialogStates((d) => ({ ...d, deterministicStep3: false }))}
 					industry={qualificationContext.industry}
 					subIndustry={qualificationContext.subIndustry}
+					initialQualificationData={
+						allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_loads_prospects")?.config
+							?.qualifications_flow_profile
+					}
 					onFactorsResolved={(factors) => {
 						setQualificationContext((prev) => ({ ...prev, factors }));
 					}}
