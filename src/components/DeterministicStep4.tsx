@@ -1,5 +1,5 @@
-import CloseIcon from "@mui/icons-material/Close";
-import { CircularProgress, Dialog, DialogContent, DialogTitle, IconButton, TextField } from "@mui/material";
+// import CloseIcon from "@mui/icons-material/Close";
+import { Avatar, CircularProgress, Dialog, DialogContent, DialogTitle, TextField } from "@mui/material";
 import { zodResolver } from "@hookform/resolvers/zod";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -95,17 +95,7 @@ const normalizeQuestions = (list?: QuestionGroup[] | null) =>
 		? list.map((item) => cleanGroup(item)).filter((item) => item.factor || item.primary_questions.some((q) => q))
 		: [];
 
-const MessageShell = ({ children }: { children: React.ReactNode }) => (
-	<div className="flex w-full">
-		<div className="h-8 w-8 mr-2 rounded-full bg-white shadow-inner flex items-center justify-center">
-			<img src="/images/bellagent-logo-icon2.svg" alt="Bellagent" className="h-5 w-5" />
-		</div>
-		<div className="flex-1">
-			<p className="mb-1 text-xs font-semibold text-gray-600">Bellagent</p>
-			{children}
-		</div>
-	</div>
-);
+const MessageShell = ({ children }: { children: React.ReactNode }) => <>{children}</>;
 
 const InputLabel = ({ text }: { text: string }) => <p className="text-sm font-semibold text-gray-800">{text}</p>;
 
@@ -304,66 +294,69 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 	const renderMessage = () => {
 		if (!aiMessage) return null;
 		return (
-			<div className="rounded-[14px] border border-gray-200 bg-[#ebe9fb] p-4 shadow-sm space-y-3">
-				<MessageShell>
-					<div className="prose prose-sm max-w-none text-gray-900 leading-6">
-						<ReactMarkdown remarkPlugins={[remarkGfm]}>{aiMessage}</ReactMarkdown>
-					</div>
-				</MessageShell>
-			</div>
+			<MessageShell>
+				<ReactMarkdown remarkPlugins={[remarkGfm]}>{aiMessage}</ReactMarkdown>
+			</MessageShell>
 		);
 	};
 
 	const renderCurrentGroupForm = () => (
-		<form className="space-y-4" onSubmit={submitCurrentGroup}>
-			<div className="rounded-[14px] border border-gray-200 bg-white p-4 shadow-sm space-y-4">
-				<InputLabel text="Factor" />
+		<form onSubmit={submitCurrentGroup} className="mt-6">
+			<div className="mb-4">
+				<label htmlFor="" className="field-label">
+					Factor
+				</label>
 				<TextField
 					fullWidth
+					className="field"
 					placeholder="Enter factor"
 					{...register("factor")}
 					error={Boolean(errors.factor)}
 					helperText={errors.factor?.message}
 					disabled={isSubmitting}
 				/>
+			</div>
 
-				<div className="space-y-2">
-					<InputLabel text="Primary questions" />
-					<div className="space-y-2">
-						{primaryQuestions.map((_, index) => (
-							<div key={`primary-${index}`} className="flex items-start gap-2">
-								<textarea
-									className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 shadow-[0_1px_2px_rgba(15,23,42,0.08)] focus:border-brand-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-70"
-									rows={2}
-									placeholder="Add primary question"
-									{...register(`primary_questions.${index}` as const)}
-									disabled={isSubmitting}
-								/>
-								<button
-									type="button"
-									className="site-btn border-btn gray px-2 py-2 text-xs"
-									onClick={() => removePrimary(index)}
-									disabled={isSubmitting}
-								>
-									Remove
-								</button>
-							</div>
-						))}
-						{errors.primary_questions?.root?.message && (
-							<p className="text-sm text-red-600">{errors.primary_questions.root.message}</p>
+			<div className="mb-4">
+				<label htmlFor="" className="field-label">
+					Primary questions
+				</label>
+				<div className="space-y-4">
+					{primaryQuestions.map((_, index) => (
+						<div key={`primary-${index}`} className="flex items-start gap-2">
+							<textarea
+								className="field !h-[96px]"
+								rows={2}
+								placeholder="Add primary question"
+								{...register(`primary_questions.${index}` as const)}
+								disabled={isSubmitting}
+							/>
+							<button
+								type="button"
+								className="icon-btn sm"
+								onClick={() => removePrimary(index)}
+								disabled={isSubmitting}
+							>
+								<img src="/images/icons/delete-icon-light.svg" alt="Delete" className="default" />
+							</button>
+						</div>
+					))}
+					{errors.primary_questions?.root?.message && (
+						<p className="text-sm text-red-600">{errors.primary_questions.root.message}</p>
+					)}
+					{typeof errors.primary_questions?.message === "string" && (
+						<p className="text-sm text-red-600">{errors.primary_questions.message}</p>
+					)}
+					{Array.isArray(errors.primary_questions) &&
+						errors.primary_questions.map(
+							(err, idx) =>
+								err?.message && (
+									<p key={idx} className="text-sm text-red-600">
+										{err.message}
+									</p>
+								)
 						)}
-						{typeof errors.primary_questions?.message === "string" && (
-							<p className="text-sm text-red-600">{errors.primary_questions.message}</p>
-						)}
-						{Array.isArray(errors.primary_questions) &&
-							errors.primary_questions.map(
-								(err, idx) =>
-									err?.message && (
-										<p key={idx} className="text-sm text-red-600">
-											{err.message}
-										</p>
-									)
-							)}
+					<div className="flex flex-wrap justify-end">
 						<button
 							type="button"
 							className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
@@ -374,44 +367,48 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 						</button>
 					</div>
 				</div>
+			</div>
 
+			<div className="mb-4">
+				<label htmlFor="" className="field-label">
+					Follow-up questions
+				</label>
 				<div className="space-y-2">
-					<InputLabel text="Follow-up questions" />
-					<div className="space-y-2">
-						{followUpQuestions.map((_, index) => (
-							<div key={`follow-up-${index}`} className="flex items-start gap-2">
-								<textarea
-									className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 shadow-[0_1px_2px_rgba(15,23,42,0.08)] focus:border-brand-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-70"
-									rows={2}
-									placeholder="Add follow-up question"
-									{...register(`follow_up_questions.${index}` as const)}
-									disabled={isSubmitting}
-								/>
-								<button
-									type="button"
-									className="site-btn border-btn gray px-2 py-2 text-xs"
-									onClick={() => removeFollowUp(index)}
-									disabled={isSubmitting}
-								>
-									Remove
-								</button>
-								{typeof errors.follow_up_questions?.message === "string" && (
-									<p className="text-sm text-red-600">{errors.follow_up_questions.message}</p>
-								)}
-							</div>
-						))}
-						{errors.follow_up_questions?.root?.message && (
-							<p className="text-sm text-red-600">{errors.follow_up_questions.root.message}</p>
-						)}
-						{Array.isArray(errors.follow_up_questions) &&
-							errors.follow_up_questions.map(
-								(err, idx) =>
-									err?.message && (
-										<p key={idx} className="text-sm text-red-600">
-											{err.message}
-										</p>
-									)
+					{followUpQuestions.map((_, index) => (
+						<div key={`follow-up-${index}`} className="flex items-start gap-2">
+							<textarea
+								className="field !h-[96px]"
+								rows={2}
+								placeholder="Add follow-up question"
+								{...register(`follow_up_questions.${index}` as const)}
+								disabled={isSubmitting}
+							/>
+							<button
+								type="button"
+								className="icon-btn sm"
+								onClick={() => removeFollowUp(index)}
+								disabled={isSubmitting}
+							>
+								<img src="/images/icons/delete-icon-light.svg" alt="Delete" className="default" />
+							</button>
+							{typeof errors.follow_up_questions?.message === "string" && (
+								<p className="text-sm text-red-600">{errors.follow_up_questions.message}</p>
 							)}
+						</div>
+					))}
+					{errors.follow_up_questions?.root?.message && (
+						<p className="text-sm text-red-600">{errors.follow_up_questions.root.message}</p>
+					)}
+					{Array.isArray(errors.follow_up_questions) &&
+						errors.follow_up_questions.map(
+							(err, idx) =>
+								err?.message && (
+									<p key={idx} className="text-sm text-red-600">
+										{err.message}
+									</p>
+								)
+						)}
+					<div className="flex flex-wrap justify-end">
 						<button
 							type="button"
 							className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
@@ -423,13 +420,16 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 					</div>
 				</div>
 			</div>
-			<button type="submit" className="site-btn w-full" disabled={isSubmitting}>
-				{isSubmitting
-					? "Saving..."
-					: currentIndex >= 8
-						? "Save and review all questions"
-						: `Save and review next question (${Math.min(currentIndex + 1, 8)}/8)`}
-			</button>
+
+			<div className="mt-8">
+				<button type="submit" className="site-btn w-full" disabled={isSubmitting}>
+					{isSubmitting
+						? "Saving..."
+						: currentIndex >= 8
+							? "Save and review all questions"
+							: `Save and review next question (${Math.min(currentIndex + 1, 8)}/8)`}
+				</button>
+			</div>
 		</form>
 	);
 
@@ -517,14 +517,16 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 											</p>
 										)
 								)}
-							<button
-								type="button"
-								className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
-								onClick={() => addPrimaryToSet(setIndex)}
-								disabled={isSubmitting}
-							>
-								Add question
-							</button>
+							<div className="flex flex-wrap justify-end">
+								<button
+									type="button"
+									className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
+									onClick={() => addPrimaryToSet(setIndex)}
+									disabled={isSubmitting}
+								>
+									Add question
+								</button>
+							</div>
 						</div>
 
 						<div className="space-y-2">
@@ -559,14 +561,16 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 											</p>
 										)
 								)}
-							<button
-								type="button"
-								className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
-								onClick={() => addFollowUpToSet(setIndex)}
-								disabled={isSubmitting}
-							>
-								Add question
-							</button>
+							<div className="flex flex-wrap justify-end">
+								<button
+									type="button"
+									className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
+									onClick={() => addFollowUpToSet(setIndex)}
+									disabled={isSubmitting}
+								>
+									Add question
+								</button>
+							</div>
 						</div>
 					</div>
 				))}
@@ -597,16 +601,14 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 				},
 			}}
 		>
-			<DialogTitle className="!text-left flex items-center justify-between">
-				<div className="flex flex-col gap-1">
-					<p className="text-lg font-semibold text-gray-900">Instruct Agent</p>
-					<p className="text-sm text-gray-600">Follow the steps below to configure your agent</p>
-				</div>
-				<IconButton onClick={onClose} size="small" aria-label="Close">
+			<DialogTitle className="!text-left">
+				Instruct Agent
+				{/* <IconButton onClick={onClose} size="small" aria-label="Close">
 					<CloseIcon fontSize="small" />
-				</IconButton>
+				</IconButton> */}
 			</DialogTitle>
 			<DialogContent className="space-y-5">
+				<span>Follow the steps below to configure your agent</span>
 				<div className="agentCreate-steps mt-1 !mb-0">
 					{STEP_LABELS.map((step, index) => (
 						<div key={step} className="step-btnset">
@@ -637,36 +639,51 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 							</p>
 						</div>
 					) : (
-						<div className="space-y-5">
-							{renderMessage()}
-							{isReviewMode ? renderAllQuestionsForm() : renderCurrentGroupForm()}
-							{canProceed && (
-								<div className="rounded-[14px] border border-gray-200 bg-[#ebe9fb] p-4 shadow-sm">
-									<p className="text-sm text-gray-800">
-										Questions finalized. You can proceed to the next step.
-									</p>
+						<div className="ai-chat-container">
+							<div className="chat-list justify-start pl-14">
+								<Avatar
+									src="/images/bellagent-logo-icon2.svg"
+									sx={{ width: 40, height: 40 }}
+									className={`chat-avatar left-0`}
+								>
+									Bellagent
+								</Avatar>
+								<div className="message-area">
+									<div className="message-top">
+										<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
+											Bellagent
+										</span>
+									</div>
+									<div className="message-box ai">
+										{renderMessage()}
+										{isReviewMode ? renderAllQuestionsForm() : renderCurrentGroupForm()}
+										{canProceed && <p>Questions finalized. You can proceed to the next step.</p>}
+									</div>
 								</div>
-							)}
+							</div>
 						</div>
 					)}
 
-					<div className="text-center text-sm text-gray-800 mt-6">
+					<p className="text-dark dark:text-white text-[14px] leading-[21px] mt-10">
 						Your qualification questions are now finalized. Let’s move on to training your agent with
 						supporting knowledge and defining fallback behavior for uncertain or incomplete answers.
-					</div>
-					<div className="mt-3 flex flex-col items-stretch gap-3">
-						<button type="button" className="site-btn w-full" onClick={onNext} disabled={!canProceed}>
-							Continue to Step 4: Knowledge and Fallback Behavior
-						</button>
-						<div className="flex flex-wrap justify-between gap-3">
-							<button type="button" className="site-btn border-btn gray" onClick={onClose}>
-								Previous step
-							</button>
-							<button type="button" className="site-btn border-btn gray v2" onClick={onSaveForLater}>
-								Save for later
-							</button>
-						</div>
-					</div>
+					</p>
+					<button
+						type="button"
+						className="site-btn border-btn gray v2 w-full mt-6"
+						onClick={onNext}
+						disabled={!canProceed}
+					>
+						Continue to Step 4: Knowledge and Fallback Behavior
+					</button>
+				</div>
+				<div className="flex flex-wrap justify-between gap-3">
+					<button type="button" className="site-btn border-btn gray v2" onClick={onClose}>
+						Previous step
+					</button>
+					<button type="button" className="site-btn border-btn gray v2" onClick={onSaveForLater}>
+						Save for later
+					</button>
 				</div>
 			</DialogContent>
 		</Dialog>

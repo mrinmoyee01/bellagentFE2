@@ -1,4 +1,4 @@
-import CloseIcon from "@mui/icons-material/Close";
+// import CloseIcon from "@mui/icons-material/Close";
 import {
 	Avatar,
 	Dialog,
@@ -6,7 +6,7 @@ import {
 	DialogTitle,
 	FormControl,
 	FormControlLabel,
-	IconButton,
+	// IconButton,
 	Radio,
 	RadioGroup,
 	TextField,
@@ -226,17 +226,15 @@ export default function DeterministicStep1({
 				},
 			}}
 		>
-			<DialogTitle className="!text-left flex items-start justify-between gap-4 !pb-2">
-				<div className="flex flex-col gap-1">
-					<span className="text-xl font-semibold text-[#1f2937]">Instruct Agent</span>
-					<span className="text-sm text-gray-600">Follow the steps below to configure your agent</span>
-				</div>
-				<IconButton aria-label="Close" onClick={onClose} size="small">
+			<DialogTitle className="!text-left">
+				Instruct Agent
+				{/* <IconButton aria-label="Close" onClick={onClose} size="small">
 					<CloseIcon />
-				</IconButton>
+				</IconButton> */}
 			</DialogTitle>
-			<DialogContent className="!pt-2">
-				<div className="agentCreate-steps mt-2 !mb-0">
+			<DialogContent>
+				<span>Follow the steps below to configure your agent</span>
+				<div className="agentCreate-steps mt-4 !mb-0">
 					{STEP_LABELS.map((step, index) => (
 						<div key={step} className="step-btnset">
 							<span className={`step-btn ${index === 0 ? "active" : ""}`}>
@@ -295,7 +293,7 @@ export default function DeterministicStep1({
 																			value={option}
 																			control={<Radio color="primary" />}
 																			label={option}
-																			className="!items-start !mt-1.5 [&_.MuiRadio-root]:!relative [&_.MuiRadio-root]:!-mt-2.5"
+																			className="bg-radio"
 																		/>
 																	))}
 																</RadioGroup>

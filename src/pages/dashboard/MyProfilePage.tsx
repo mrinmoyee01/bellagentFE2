@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
+import { useLocation } from "react-router-dom";
 
 // import SubscriptionPage from "./SubscriptionPage";
 
@@ -10,8 +11,21 @@ import BillingTab from "@/components/mySettings/BillingTab";
 
 const MyProfilePage = () => {
 	const user = useSelector((state: RootState) => state.auth.user);
+	const location = useLocation();
 
 	const [activeTab, setActiveTab] = useState("account");
+	const [openCreditModal, setOpenCreditModal] = useState(false);
+
+	// 🔑 THIS IS THE FIX
+	useEffect(() => {
+		if (location.state?.activeTab) {
+			setActiveTab(location.state.activeTab);
+		}
+
+		if (location.state?.openCreditModal) {
+			setOpenCreditModal(true);
+		}
+	}, [location.state]);
 
 	return (
 		<>
@@ -44,7 +58,9 @@ const MyProfilePage = () => {
 
 			{/* Tab Content */}
 			{activeTab === "account" && user && <AccountTab key={user.fullName} user={user} />}
-			{activeTab === "plan" && <PlanTab key="plan-tab" />}
+			{activeTab === "plan" && (
+				<PlanTab openCreditModal={openCreditModal} onCreditModalConsumed={() => setOpenCreditModal(false)} />
+			)}
 			{activeTab === "billing" && <BillingTab />}
 			{/* {activeTab === "subscription" && <SubscriptionPage />} */}
 		</>
