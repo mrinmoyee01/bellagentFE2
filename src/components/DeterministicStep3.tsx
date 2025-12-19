@@ -557,6 +557,7 @@ export default function DeterministicStep3({
 												defaultValue={field.influence}
 												error={Boolean(factorErrors.factors?.[index]?.influence)}
 												helperText={factorErrors.factors?.[index]?.influence?.message || ""}
+												className="field"
 											>
 												<MenuItem value="">Select</MenuItem>
 												<MenuItem value="Low">Low</MenuItem>

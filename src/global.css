@@ -849,7 +849,7 @@ button:disabled {
 .bg-radio {
 	@apply bg-white dark:bg-gray-950 border-[#E9EAEB] dark:border-gray-600 rounded-[10px] !mt-1.5 !mx-0 flex items-center gap-2.5 min-h-13 px-4 py-2 relative;
 	.MuiRadio-root {
-		@apply p-0 w-4 h-4 border-[1.5px] border-gray-300 dark:border-gray-600 rounded-full transition-all duration-300 static dark:filter-none [&_span]:opacity-0
+		@apply w-4 h-4 p-0 -mt-0.5 border-[1.5px] border-gray-300 dark:border-gray-600 rounded-full transition-all duration-300 static dark:filter-none [&_span]:opacity-0
 		before:absolute before:top-0 before:left-0 before:w-full before:h-full before:rounded-[10px] before:border-[2px] before:border-[var(--brand-600)] before:opacity-0 before:transition-all before:duration-300;
 		&.Mui-checked {
 			@apply !border-[5px] !border-[var(--brand-600)] before:opacity-100;
@@ -1322,7 +1322,7 @@ button {
 }
 .site-btn.border-btn.gray {
 	@apply text-gray-700 border-gray-300 hover:border-[var(--brand-500)] hover:bg-[var(--brand-500)] hover:text-white
-	dark:text-gray-200 dark:border-gray-500 hover:[&>img]:brightness-0 hover:[&>img]:invert;
+	dark:text-gray-200 dark:border-gray-500 dark:[&>img]:brightness-0 dark:[&>img]:invert dark:[&>img]:opacity-80 dark:hover:opacity-100;
 	&.v2 {
 		@apply bg-white hover:bg-[var(--brand-500)] dark:bg-[var(--gray-800)] shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05),inset_0px_-2px_0px_0px_rgba(10,13,18,0.05),inset_0px_0px_0px_1px_rgba(10,13,18,0.18)];
 	}
@@ -1385,6 +1385,12 @@ button {
 		}
 		.MuiInputBase-root {
 			@apply h-11 bg-[var(--background)];
+			&.MuiInputBase-multiline {
+				@apply h-auto min-h-[154px];
+				/* .MuiInputBase-input{
+					@apply !h-full;
+				} */
+			}
 			&.Mui-disabled {
 				@apply bg-gray-50 dark:bg-gray-700 text-gray-500 !cursor-not-allowed [&_*]:!cursor-not-allowed;
 				.MuiSelect-icon {

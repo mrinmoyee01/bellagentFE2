@@ -181,9 +181,9 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 			<DialogTitle className="flex items-center justify-between">
 				<span>Create Your Knowledge Base</span>
 				<Tooltip title="Read Documentation">
-					<IconButton onClick={() => window.open("https://docs.google.com/", "_blank")}>
-						<DescriptionOutlinedIcon />
-					</IconButton>
+					<button className="icon-btn md" onClick={() => window.open("https://docs.google.com/", "_blank")}>
+						<DescriptionOutlinedIcon fontSize="medium" />
+					</button>
 				</Tooltip>
 			</DialogTitle>
 

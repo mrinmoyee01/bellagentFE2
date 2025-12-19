@@ -238,23 +238,26 @@ const SlackOrEmailSetup = ({ open, onClose, onSubmit, initialEmail, initialSlack
 				</Tabs>
 
 				{activeTab === "email" ? (
-					<Box
-						component="form"
-						onSubmit={handleEmailSubmit(onEmailSubmit)}
-						noValidate
-						sx={{ display: "grid", gap: 2, mt: 1 }}
-					>
-						<Typography variant="subtitle1">Send agent notifications to an email inbox.</Typography>
-						<TextField
-							label="Notification Email"
-							placeholder="name@example.com"
-							fullWidth
-							disabled={sending}
-							error={Boolean(emailErrors.email)}
-							helperText={emailErrors.email?.message ?? "We'll send agent notifications to this email."}
-							{...registerEmail("email")}
-						/>
-					</Box>
+					<>
+						<span>Send agent notifications to an email inbox.</span>
+						<div className="mt-4">
+							<label htmlFor="" className="field-label">
+								Notification Email
+							</label>
+							<TextField
+								// label=" "
+								placeholder="name@example.com"
+								fullWidth
+								disabled={sending}
+								error={Boolean(emailErrors.email)}
+								helperText={
+									emailErrors.email?.message ?? "We'll send agent notifications to this email."
+								}
+								{...registerEmail("email")}
+								className="field"
+							/>
+						</div>
+					</>
 				) : (
 					<Box
 						component="form"
@@ -273,20 +276,26 @@ const SlackOrEmailSetup = ({ open, onClose, onSubmit, initialEmail, initialSlack
 						</Tabs>
 
 						{slackTab === 0 ? (
-							<Box sx={{ mt: 1, display: "grid", gap: 2 }}>
-								<TextField
-									label="Slack Incoming Webhook URL"
-									placeholder="https://hooks.slack.com/services/..."
-									fullWidth
-									disabled={sending}
-									error={Boolean(slackErrors.webhookUrl)}
-									helperText={slackErrors.webhookUrl?.message ?? "Provide a valid Slack webhook URL."}
-									{...registerSlack("webhookUrl")}
-								/>
-								<Box sx={{ mb: 2 }}>
-									<Typography component="span" variant="subtitle2" className="block !mb-3 !font-bold">
-										Webhook Payload Set Up Guidance
-									</Typography>
+							<>
+								<div className="mb-4">
+									<label htmlFor="" className="field-label">
+										Slack Incoming Webhook URL
+									</label>
+									<TextField
+										// label="Slack Incoming Webhook URL"
+										placeholder="https://hooks.slack.com/services/..."
+										fullWidth
+										disabled={sending}
+										error={Boolean(slackErrors.webhookUrl)}
+										helperText={
+											slackErrors.webhookUrl?.message ?? "Provide a valid Slack webhook URL."
+										}
+										{...registerSlack("webhookUrl")}
+										className="field"
+									/>
+								</div>
+								<div>
+									<span>Webhook Payload Set Up Guidance</span>
 									<Divider sx={{ mb: 1 }} />
 									<Table size="small" aria-label="Slack payload fields">
 										<TableHead>
@@ -316,45 +325,53 @@ const SlackOrEmailSetup = ({ open, onClose, onSubmit, initialEmail, initialSlack
 											))}
 										</TableBody>
 									</Table>
-								</Box>
-							</Box>
+								</div>
+							</>
 						) : (
-							<Box sx={{ mt: 1, display: "grid", gap: 2 }}>
-								<TextField
-									label="Bot Token"
-									placeholder="xoxb-***"
-									fullWidth
-									disabled={sending}
-									error={Boolean(slackErrors.botToken)}
-									helperText={slackErrors.botToken?.message ?? "Slack Bot User OAuth Token."}
-									{...registerSlack("botToken")}
-								/>
-								<TextField
-									label="Channel ID"
-									placeholder="C0123456789"
-									fullWidth
-									disabled={sending}
-									error={Boolean(slackErrors.channelId)}
-									helperText={slackErrors.channelId?.message ?? "Target Slack channel ID."}
-									{...registerSlack("channelId")}
-								/>
-							</Box>
+							<>
+								<div>
+									<label htmlFor="" className="field-label">
+										Bot Token
+									</label>
+									<TextField
+										// label="Bot Token"
+										placeholder="xoxb-***"
+										fullWidth
+										disabled={sending}
+										error={Boolean(slackErrors.botToken)}
+										helperText={slackErrors.botToken?.message ?? "Slack Bot User OAuth Token."}
+										{...registerSlack("botToken")}
+										className="field"
+									/>
+								</div>
+								<div>
+									<label htmlFor="" className="field-label">
+										Channel ID
+									</label>
+									<TextField
+										// label="Channel ID"
+										placeholder="C0123456789"
+										fullWidth
+										disabled={sending}
+										error={Boolean(slackErrors.channelId)}
+										helperText={slackErrors.channelId?.message ?? "Target Slack channel ID."}
+										{...registerSlack("channelId")}
+										className="field"
+									/>
+								</div>
+							</>
 						)}
 					</Box>
 				)}
+				<div className="flex gap-4 items-center justify-end mt-4">
+					<button className="site-btn border-btn gray v2 md danger" onClick={onClose} disabled={sending}>
+						Cancel
+					</button>
+					<button className="site-btn md" onClick={handlePrimarySubmit} disabled={sending}>
+						{sending ? "Saving…" : "Save"}
+					</button>
+				</div>
 			</DialogContent>
-			<DialogActions sx={{ p: 2 }}>
-				<Button variant="outline" onClick={onClose} disabled={sending}>
-					Cancel
-				</Button>
-				<Button
-					className="bg-indigo-600 hover:bg-indigo-700 text-white"
-					onClick={handlePrimarySubmit}
-					disabled={sending}
-				>
-					{sending ? "Saving…" : "Save"}
-				</Button>
-			</DialogActions>
 		</Dialog>
 	);
 };
