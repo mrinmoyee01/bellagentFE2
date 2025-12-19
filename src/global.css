@@ -1101,6 +1101,20 @@ button:disabled {
 /* WORKFLOW INFO BOX */
 body .introjs-tooltip {
 	@apply dark:!bg-gray-800 dark:!text-white;
+	.introjs-arrow {
+		&.top {
+			@apply dark:!border-b-gray-800;
+		}
+		&.bottom {
+			@apply dark:!border-t-gray-800;
+		}
+		&.left {
+			@apply dark:!border-r-gray-800;
+		}
+		&.right {
+			@apply dark:!border-l-gray-800;
+		}
+	}
 	.introjs-tooltip-header {
 		.introjs-skipbutton {
 			@apply dark:filter dark:brightness-0 dark:invert dark:opacity-60 dark:hover:opacity-100;
