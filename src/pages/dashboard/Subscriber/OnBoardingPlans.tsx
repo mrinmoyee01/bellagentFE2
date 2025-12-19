@@ -14,7 +14,7 @@ import UpcomingChangesModal from "./components/UpcomingChangesModal";
 import {
 	useGetCurrentSubscriptionQuery,
 	useGetPlansCatalogQuery,
-	useGetCreditsQuery,
+	// useGetCreditsQuery,
 	useGetAddonsCatalogQuery,
 	useGetPlanByKeyQuery,
 	usePurchaseAddonsMutation,
@@ -53,7 +53,7 @@ const OnBoardingPlans = () => {
 
 	// Modal states
 	const [addonsModalOpen, setAddonsModalOpen] = React.useState(false);
-	const handleOpenAddonsModal = () => setAddonsModalOpen(true);
+	// const handleOpenAddonsModal = () => setAddonsModalOpen(true);
 	const handleCloseAddonsModal = () => {
 		setAddonsModalOpen(false);
 		if (upgradeFlowStep === "addons") {
@@ -66,7 +66,7 @@ const OnBoardingPlans = () => {
 
 	const [manageAddonsOpen, setManageAddonsOpen] = React.useState(false);
 
-	const handleOpenManageAddons = () => setManageAddonsOpen(true);
+	// const handleOpenManageAddons = () => setManageAddonsOpen(true);
 	const handleCloseManageAddons = () => setManageAddonsOpen(false);
 
 	const [upcomingModalOpen, setUpcomingModalOpen] = React.useState(false);
@@ -95,7 +95,7 @@ const OnBoardingPlans = () => {
 
 	// ---- Permission flags (UI visibility only) ----
 	const { hasPermission } = usePermissions();
-	const canManageAddons = hasPermission(PERMISSION_SLUGS.CREDITS.MANAGE);
+	// const canManageAddons = hasPermission(PERMISSION_SLUGS.CREDITS.MANAGE);
 	const canManageSubPlans = hasPermission(PERMISSION_SLUGS.SUBSCRIPTION_PLANS.MANAGE);
 
 	const showConfirmModal = React.useCallback((data: typeof confirmModalData) => {
@@ -153,7 +153,7 @@ const OnBoardingPlans = () => {
 		error: subscriptionError,
 	} = useGetCurrentSubscriptionQuery();
 	const { data: plansCatalog, isLoading: isLoadingPlans, error: plansError } = useGetPlansCatalogQuery();
-	const { data: credits, isLoading: isLoadingCredits, error: creditsError } = useGetCreditsQuery();
+	// const { data: credits, isLoading: isLoadingCredits, error: creditsError } = useGetCreditsQuery();
 
 	const {
 		data: addonsCatalog,
@@ -222,6 +222,20 @@ const OnBoardingPlans = () => {
 			day: "numeric",
 		});
 	};
+
+	const getSelectedPlan = React.useMemo(() => {
+		if (!currentSubscription || !plansCatalog) return null;
+
+		const currentPlanKey = currentSubscription.subscription?.planKey;
+		if (!currentPlanKey) return null;
+
+		return plansCatalog.find((plan) => plan.key === currentPlanKey) || null;
+	}, [currentSubscription, plansCatalog]);
+
+	const selectedPlanFeatures = React.useMemo<string[]>(() => {
+		if (!getSelectedPlan) return [];
+		return getSelectedPlan.publicFeatures ?? [];
+	}, [getSelectedPlan]);
 
 	// Determine if plan change is upgrade or downgrade
 	const getPlanChangeType = React.useCallback(
@@ -824,7 +838,7 @@ const OnBoardingPlans = () => {
 	);
 
 	// Get intent parameter from URL
-	const intentParam = searchParams.get("intent");
+	// const intentParam = searchParams.get("intent");
 
 	// Auto-trigger upgrade flow from sidebar
 	React.useEffect(() => {
@@ -1060,7 +1074,7 @@ const OnBoardingPlans = () => {
 	React.useEffect(() => {}, [
 		isLoadingSubscription,
 		isLoadingPlans,
-		isLoadingCredits,
+		// isLoadingCredits,
 		isLoadingAddons,
 		isLoadingTemplates,
 		isLoadingSelectedTemplates,
@@ -1071,7 +1085,7 @@ const OnBoardingPlans = () => {
 		if (
 			subscriptionError ||
 			plansError ||
-			creditsError ||
+			// creditsError ||
 			addonsError ||
 			templatesError ||
 			selectedTemplatesError
@@ -1079,13 +1093,13 @@ const OnBoardingPlans = () => {
 			console.error("API Errors:", {
 				subscriptionError,
 				plansError,
-				creditsError,
+				// creditsError,
 				addonsError,
 				templatesError,
 				selectedTemplatesError,
 			});
 		}
-	}, [subscriptionError, plansError, creditsError, addonsError, templatesError, selectedTemplatesError]);
+	}, [subscriptionError, plansError, addonsError, templatesError, selectedTemplatesError]);
 
 	// Template selection handlers
 	const handleTemplateStateChange = (templateId: string, state: "KEEP" | "DROP" | "ADD" | "NONE") => {
@@ -1413,7 +1427,7 @@ const OnBoardingPlans = () => {
 	const isActuallyLoading =
 		isLoadingSubscription ||
 		isLoadingPlans ||
-		isLoadingCredits ||
+		// isLoadingCredits ||
 		isLoadingAddons ||
 		isLoadingTemplates ||
 		isLoadingSelectedTemplates;
@@ -1527,6 +1541,8 @@ const OnBoardingPlans = () => {
 								</span>
 							</div>
 						</div>
+
+						{/* 
 						<div className="flex flex-wrap py-1 -m-2 text-md leading-[18px] text-gray-600 dark:text-gray-200">
 							<div className="flex items-start gap-3 p-2 w-full md:w-[60%] md:[&:nth-child(2n)]:w-[40%]">
 								<img
@@ -1579,7 +1595,24 @@ const OnBoardingPlans = () => {
 									Templates
 								</div>
 							</div>
+						</div> */}
+
+						<div className="flex flex-wrap py-1 -m-2 text-md leading-[18px] text-gray-600 dark:text-gray-200">
+							{selectedPlanFeatures.map((item, index) => (
+								<div
+									key={index}
+									className="flex items-start gap-3 p-2 w-full md:w-[60%] md:[&:nth-child(2n)]:w-[40%]"
+								>
+									<img
+										src="/images/icons/check-circle-dark.svg"
+										alt=""
+										className="h-6 w-auto dark:filter dark:brightness-0 dark:invert"
+									/>
+									<div className="inline-flex flex-wrap">{item}</div>
+								</div>
+							))}
 						</div>
+
 						<div className="flex flex-wrap justify-between mt-3 gap-3 pt-3 border-t-1 border-t-black/20 dark:border-t-gray-700">
 							{currentSubscription?.subscription?.status === "canceled" ? (
 								// Canceled subscription: Show Buy Again button only
@@ -1611,7 +1644,7 @@ const OnBoardingPlans = () => {
 								// Active subscription: Show addon buttons (but hide for create intent when subscription is null)
 								<>
 									{/* Only show add-on buttons if not (subscriber with null subscription and create intent) */}
-									{!(
+									{/* {!(
 										user?.roleWithPermission?.slug === "subscriber" &&
 										currentSubscription?.subscription == null &&
 										intentParam === "create"
@@ -1633,7 +1666,7 @@ const OnBoardingPlans = () => {
 													</button>
 												)}
 											</>
-										)}
+										)} */}
 									{/*{canManageSubPlans && (
 										<button
 											className="py-2 px-3 min-h-11 text-[#FF1A1A] font-semibold rounded-[8px] border-1 border-[#FF1A1A] hover:text-white hover:bg-[#FF1A1A] shadow-[0px_1px_2px_0px_rgba(255,26,26,1)] transition cursor-pointer outline-none"
