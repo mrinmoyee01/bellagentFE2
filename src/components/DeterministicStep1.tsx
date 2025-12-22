@@ -21,6 +21,20 @@ import { useIndustryFlowMutation, type ConversationFlowTurn } from "@/store/api/
 const STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
 const INITIAL_CONVERSATION: ConversationFlowTurn[] = [{ system_msg: "Start the setup flow", user_msg: "" }];
 
+type ConversationItem = {
+	user_msg?: string;
+	system_msg?: string;
+};
+
+type IndustryFlow = {
+	final_result: {
+		industry: string;
+		sub_industry: string;
+	} | null;
+	continue_chat: 0 | 1;
+	converstation: ConversationItem[];
+};
+
 const getErrorMessage = (err: any) => err?.data?.message || err?.message || "Something went wrong. Please try again.";
 
 const hasChatCompleted = (res: any) =>
@@ -51,11 +65,13 @@ export default function DeterministicStep1({
 	onClose,
 	onNext,
 	onIndustryResolved,
+	previousIndustry,
 }: {
 	open: boolean;
 	onClose: () => void;
 	onNext: () => void;
 	onIndustryResolved?: (industry: string, subIndustry: string) => void;
+	previousIndustry?: IndustryFlow;
 }) {
 	const { id } = useParams<{ id: string }>();
 	const agentId = id || "";
@@ -84,17 +100,41 @@ export default function DeterministicStep1({
 		[conversation]
 	);
 
+	function convertConversationToMessages(data: IndustryFlow["converstation"]): ConversationFlowTurn[] {
+		const messages: ConversationFlowTurn[] = [];
+
+		for (const item of data) {
+			messages.push({
+				user_msg: item.user_msg,
+				system_msg: item.system_msg,
+			});
+		}
+
+		return messages;
+	}
+
 	useEffect(() => {
 		if (open) {
-			setConversation([...INITIAL_CONVERSATION]);
-			setUserInput("");
-			setErrorText("");
-			setChatComplete(false);
-			setSubIndustryMeta(null);
-			setSelectedSubIndustry("");
-			void fetchInitialMessage();
+			if (previousIndustry?.continue_chat === 1) {
+				setChatComplete(true);
+				let data = convertConversationToMessages(previousIndustry?.converstation ?? []);
+				// console.log(data, "test");
+				setConversation(data);
+				onIndustryResolved?.(
+					previousIndustry.final_result?.industry ?? "",
+					previousIndustry.final_result?.sub_industry ?? ""
+				);
+			} else {
+				setConversation([...INITIAL_CONVERSATION]);
+				setUserInput("");
+				setErrorText("");
+				setChatComplete(false);
+				setSubIndustryMeta(null);
+				setSelectedSubIndustry("");
+				void fetchInitialMessage();
+			}
 		}
-	}, [open]);
+	}, [previousIndustry, open]);
 
 	const fetchInitialMessage = async () => {
 		setIsSubmitting(true);
@@ -345,7 +385,12 @@ export default function DeterministicStep1({
 								Your industry and audience are now set. Let’s move on to defining your Ideal Customer
 								Profile.
 							</span>
-							<button type="button" className="site-btn border-btn gray v2" onClick={onNext}>
+							<button
+								disabled={previousIndustry?.continue_chat === 1}
+								type="button"
+								className="site-btn border-btn gray v2"
+								onClick={onNext}
+							>
 								Continue to Step 2
 							</button>
 						</div>
@@ -396,7 +441,7 @@ export default function DeterministicStep1({
 						Save for later
 					</button>
 					<button type="button" className="site-btn" onClick={onNext} disabled={!chatComplete}>
-						Save and continue
+						{previousIndustry?.continue_chat === 1 ? "Next" : "Save and continue"}
 					</button>
 				</div>
 			</DialogContent>
