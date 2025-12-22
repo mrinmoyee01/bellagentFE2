@@ -9,7 +9,7 @@ import {
 	RadioGroup,
 	TextField,
 } from "@mui/material";
-import { type FormEvent, Fragment, useEffect, useMemo, useState } from "react";
+import { type FormEvent, Fragment, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useParams } from "react-router-dom";
@@ -89,6 +89,7 @@ export default function ProfilepilotStep1({
 		msg2?: string;
 	} | null>(null);
 	const [selectedSubIndustry, setSelectedSubIndustry] = useState("");
+	const messagesEndRef = useRef<HTMLDivElement>(null);
 
 	const [industryFlow] = useIndustryPilotFlowMutation();
 
@@ -132,6 +133,10 @@ export default function ProfilepilotStep1({
 			setSelectedSubIndustry("");
 		}
 	}, [open, initialMessages]);
+
+	useEffect(() => {
+		messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+	}, [conversation]);
 
 	const fetchInitialMessage = async () => {
 		setIsSubmitting(true);
@@ -400,9 +405,25 @@ export default function ProfilepilotStep1({
 								</Fragment>
 							);
 						})}
+						{isSubmitting && (
+							<div className="chat-list justify-start pl-14">
+								<Avatar
+									src="/images/bellagent-logo-icon2.svg"
+									sx={{ width: 40, height: 40 }}
+									className="chat-avatar left-0"
+								/>
+								<div className="message-area max-w-[760px] w-full">
+									<div className="message-top">
+										<span className="nm">Bellagent</span>
+									</div>
+									<div className="message-box ai">
+										<TypingIndicator />
+									</div>
+								</div>
+							</div>
+						)}
+						<div ref={messagesEndRef} />
 					</div>
-
-					{isSubmitting && <TypingIndicator />}
 
 					{chatComplete ? (
 						<div className="flex flex-col gap-4 w-full mt-6">
