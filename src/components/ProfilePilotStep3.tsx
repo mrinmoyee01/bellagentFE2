@@ -163,6 +163,8 @@ export default function ProfilepilotStep3({
 
 	const [canProceed, setCanProceed] = useState(false);
 
+	// const canProceedRef = useRef(false); // unused
+	const messagesEndRef = useRef<HTMLDivElement>(null);
 	const chatContainerRef = useRef<HTMLDivElement | null>(null);
 	const [qualificationsFlow] = useProfilePilotQualificationsFlowMutation();
 
@@ -215,6 +217,13 @@ export default function ProfilepilotStep3({
 		control: examplesControl,
 		name: "poor",
 	});
+
+	// Auto-scroll whenever timeline updates
+	useEffect(() => {
+		if (messagesEndRef.current) {
+			messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+		}
+	}, [timeline]);
 
 	useEffect(() => {
 		if (!open) {
@@ -373,12 +382,6 @@ export default function ProfilepilotStep3({
 
 	const appendEntry = (entry: TimelineEntry) => {
 		setTimeline((prev) => [...prev, entry]);
-		// scroll to bottom if chat container exists
-		setTimeout(() => {
-			if (chatContainerRef.current) {
-				chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
-			}
-		}, 50);
 	};
 
 	const handleSaveFactors = async (values: FactorsFormValues) => {
@@ -1012,6 +1015,7 @@ export default function ProfilepilotStep3({
 								if (entry.type === "choices") return renderChoices(entry as any);
 								return null;
 							})}
+						<div ref={messagesEndRef} />
 					</div>
 				</div>
 

@@ -50,8 +50,8 @@ export function logTraceIdsForDev(): void {
 	if (_traceLoggedOnce) return;
 	_traceLoggedOnce = true;
 	try {
-		sessionStorage.getItem(CORRELATION_KEY) || getSessionCorrelationId();
-		sessionStorage.getItem(CASE_TAG_KEY) || getSessionCaseTag();
+		getSessionCorrelationId();
+		getSessionCaseTag();
 	} catch {}
 }
 
