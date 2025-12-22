@@ -10,7 +10,7 @@ interface ExtraAgentModalProps {
 	isRedirecting: boolean;
 }
 
-const PRICE_PER_AGENT = 24; // $24/month per additional agent
+const PRICE_PER_AGENT = 27; // $27/month per additional agent
 
 export default function AddExtraAgentModal({
 	open,
@@ -55,8 +55,7 @@ export default function AddExtraAgentModal({
 				</p>
 
 				<p className="text-sm leading-5 text-gray-600 dark:text-gray-200">
-					Because this add-on is custom-priced, our team will reach out to ensure the right configuration for
-					your needs.
+					You will be charged $27 per agent per month.
 				</p>
 
 				{/* Quantity + Price */}

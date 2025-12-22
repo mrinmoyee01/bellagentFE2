@@ -154,6 +154,7 @@ export const API_TEMPLATE_PATHS = {
 	DELETE: (id: string) => ({ path: `/template-engine/templates/${id}`, method: "DELETE" }),
 	AGENT_USAGE: { path: "/template-engine/templates/agent-usage", method: "GET" },
 	METRICS: { path: "/template-engine/templates/metrics", method: "GET" },
+	ACTIVITY: { path: "/template-engine/my-agent-activity/overview", method: "GET" },
 } as const;
 
 export const API_INTEGRATION_APP_PATHS = {
