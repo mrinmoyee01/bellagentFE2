@@ -380,7 +380,7 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 						{/* Upgrade Link */}
 						<div className="mt-8 -mx-5">
 							<div className="flex flex-wrap justify-end pt-4 px-5 border-t border-t-gray-200 dark:border-gray-700">
-								<button
+								{/* <button
 									className="link-text"
 									// onClick={() => {
 									// 	const fullAddon = activeAddons.find((a) => a.name === "Extra Agent");
@@ -390,7 +390,7 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 								>
 									Managed add-on
 									<img src="/images/icons/arrow-up-right-blue.svg" alt="" className="h-5 w-auto" />
-								</button>
+								</button> */}
 							</div>
 						</div>
 					</div>
@@ -416,7 +416,7 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 						{/* Upgrade Link */}
 						<div className="mt-8 -mx-5">
 							<div className="flex flex-wrap justify-end pt-4 px-5 border-t border-t-gray-200 dark:border-gray-700">
-								<button
+								{/* <button
 									className="link-text"
 									// onClick={() => {
 									// 	const fullAddon = activeAddons.find((a) => a.name === "Additional User Seat");
@@ -426,7 +426,7 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 								>
 									Managed seats
 									<img src="/images/icons/arrow-up-right-blue.svg" alt="" className="h-5 w-auto" />
-								</button>
+								</button> */}
 							</div>
 						</div>
 					</div>

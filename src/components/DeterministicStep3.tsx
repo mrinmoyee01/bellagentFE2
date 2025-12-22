@@ -27,6 +27,15 @@ type DeterministicStep3Props = {
 	industry?: string;
 	subIndustry?: string;
 	onFactorsResolved?: (factors: Factor[]) => void;
+	previousData?: {
+		continue_chat: boolean;
+		converstation: Record<string, string>;
+		final_result: {
+			factors: QualificationFactor[];
+			poor_fit_lead: LeadExample[];
+			strong_qualified_lead: LeadExample[];
+		};
+	};
 };
 
 export type QualificationFactor = {
@@ -143,6 +152,7 @@ export default function DeterministicStep3({
 	industry,
 	subIndustry,
 	onFactorsResolved,
+	previousData,
 }: DeterministicStep3Props) {
 	const { id } = useParams<{ id: string }>();
 	const agentId = useMemo(() => id || "", [id]);
@@ -223,7 +233,57 @@ export default function DeterministicStep3({
 	});
 
 	useEffect(() => {
-		if (!open) {
+		if (open) {
+			if (previousData && previousData.final_result) {
+				setCanProceed(Boolean(previousData.continue_chat));
+
+				setTimeline([
+					{
+						id: "options-message",
+						text: "",
+						type: "message",
+					},
+					{
+						id: "factors-block",
+
+						type: "factors",
+					},
+					{
+						id: "comparison-block",
+
+						type: "comparison",
+					},
+					{
+						id: "choices-block",
+
+						type: "choices",
+					},
+				]);
+
+				// setOptionsPrompt(prompt);
+				setFactorsLocked(true);
+
+				setLatestFactors(sanitizeFactors(previousData.final_result.factors));
+				// console.log(previousData.final_result);
+				resetFactorsForm({
+					factors: sanitizeFactors(previousData.final_result.factors).map((factor: QualificationFactor) => ({
+						...factor,
+						influence: factor.influence || "",
+					})),
+				});
+				resetExamplesForm({
+					strong: previousData.final_result.strong_qualified_lead || [],
+					poor: previousData.final_result.poor_fit_lead || [],
+				});
+				setLatestExamples({
+					strong: previousData.final_result.strong_qualified_lead || [],
+					poor: previousData.final_result.poor_fit_lead || [],
+				});
+			} else {
+				console.log(previousData, "=previousData=", open);
+				void fetchInitialCase();
+			}
+		} else {
 			setTimeline([]);
 			setOptionsPrompt("");
 			setFactorsLocked(false);
@@ -233,11 +293,10 @@ export default function DeterministicStep3({
 			resetExamplesForm({ strong: [], poor: [] });
 			setLatestExamples({ strong: [], poor: [] });
 			setCanProceed(false);
-			return;
 		}
+	}, [open, agentId, resolvedIndustry, resolvedSubIndustry, previousData]);
 
-		void fetchInitialCase();
-	}, [open, agentId, resolvedIndustry, resolvedSubIndustry]);
+	// console.log(previousData);
 
 	const callQualificationsFlow = async (
 		payload: QualificationsPayload
@@ -628,7 +687,7 @@ export default function DeterministicStep3({
 											defaultValue={field.example}
 										/>
 										{exampleErrors.strong?.[index]?.example?.message && (
-											<span className="text-sm text-red-600">
+											<span className="text-sm text-red-500">
 												{exampleErrors.strong?.[index]?.example?.message}
 											</span>
 										)}
@@ -659,7 +718,7 @@ export default function DeterministicStep3({
 											defaultValue={field.example}
 										/>
 										{exampleErrors.poor?.[index]?.example?.message && (
-											<span className="text-sm text-red-600">
+											<span className="text-sm text-red-500">
 												{exampleErrors.poor?.[index]?.example?.message}
 											</span>
 										)}
@@ -685,7 +744,7 @@ export default function DeterministicStep3({
 							<button
 								type="button"
 								className="site-btn"
-								disabled={isProcessingChoice}
+								disabled={isProcessingChoice || isView}
 								onClick={() => void submitFinal()}
 							>
 								{isProcessingChoice ? "Submitting..." : "Save changes and continue"}
@@ -706,7 +765,7 @@ export default function DeterministicStep3({
 						<button
 							type="button"
 							className={`site-btn border-btn gray ${selectedOption === 1 ? "!border-brand-600" : ""}`}
-							disabled={isProcessingChoice}
+							disabled={isProcessingChoice || isView}
 							onClick={() => {
 								setSelectedOption(1);
 								setEditingExamples(true);
@@ -717,11 +776,12 @@ export default function DeterministicStep3({
 						<button
 							type="button"
 							className={`site-btn border-btn gray ${selectedOption === 2 ? "!border-brand-600" : ""}`}
-							disabled={isProcessingChoice}
+							disabled={isProcessingChoice || isView}
 							onClick={() => void handleSeeAnotherComparison()}
 						>
 							Regenerate
 						</button>
+
 						{canProceed && (
 							<button
 								type="button"
@@ -729,11 +789,15 @@ export default function DeterministicStep3({
 								disabled={isProcessingChoice}
 								aria-disabled={!canProceed}
 								onClick={() => {
+									if (isView) {
+										onNextStep();
+										return;
+									}
 									setSelectedOption(3);
 									void submitFinal();
 								}}
 							>
-								{isProcessingChoice ? "Processing..." : "Proceed to next step"}
+								{isProcessingChoice ? "Processing..." : isView ? "Next" : "Proceed to next step"}
 							</button>
 						)}
 					</div>
@@ -746,6 +810,8 @@ export default function DeterministicStep3({
 			</div>
 		</div>
 	);
+
+	const isView = Boolean(previousData?.continue_chat);
 
 	return (
 		<Dialog

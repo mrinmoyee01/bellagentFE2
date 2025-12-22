@@ -28,6 +28,69 @@ export interface QueryAgentUsage {
 	search?: string;
 }
 
+// ================= Agent Activity Types =================
+
+export type AgentActivityMode = "pre_deploy" | "in_flight";
+export type AgentActivityPeriod = "day" | "week" | "month";
+export type AgentStatus = "Active" | "Inactive";
+
+export interface iAgentActivityCTA {
+	title: string;
+	description: string;
+	actionKey: string; // e.g. "go_to_create_agent"
+}
+
+// -------- Pre Deploy --------
+export interface iAgentActivityPreDeployData {
+	mode: "pre_deploy";
+	cta: iAgentActivityCTA;
+	overview: null;
+}
+// -------- Activity row --------
+export interface iAgentActivityAgentRow {
+	agentId: string;
+	agentName: string;
+	template: {
+		templateId: string;
+		templateName: string;
+	};
+	lastRunAt: string | null;
+	status: AgentStatus;
+}
+
+export interface iAgentActivityRunsPoint {
+	label: string; // "12/15"
+	value: number;
+}
+
+export interface iAgentActivityRunsSeries {
+	granularity: "day" | "week";
+	points: iAgentActivityRunsPoint[];
+}
+
+// -------- In Flight (future ready) --------
+export interface iAgentActivityInFlightData {
+	mode: "in_flight";
+	period: AgentActivityPeriod;
+	range: {
+		from: string; // ISO date
+		to: string; // ISO date
+	};
+	agentTable: iAgentActivityAgentRow[];
+	templateCards: unknown[];
+	runsSeries: iAgentActivityRunsSeries;
+}
+
+// -------- Union --------
+export type iAgentActivityData = iAgentActivityPreDeployData | iAgentActivityInFlightData;
+
+// -------- API Wrapper --------
+export interface iGetAgentActivityResponse {
+	success: boolean;
+	message: string;
+	data: iAgentActivityData;
+}
+
 export const templateApi = apiSlice.injectEndpoints({
 	endpoints: (builder) => ({
 		// Fetch all templates
@@ -130,6 +193,23 @@ export const templateApi = apiSlice.injectEndpoints({
 			},
 			providesTags: ["Template"],
 		}),
+
+		getAgentActivity: builder.query<iAgentActivityData, { period?: "day" | "week" | "month" } | void>({
+			query: (params) => {
+				const q = new URLSearchParams();
+				if (params?.period) q.set("period", params.period);
+
+				return {
+					url: API_TEMPLATE_PATHS.ACTIVITY.path + (q.toString() ? `?${q}` : ""),
+					method: API_TEMPLATE_PATHS.ACTIVITY.method,
+				};
+			},
+			transformResponse: (res: iGetAgentActivityResponse) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+			providesTags: ["Template"],
+		}),
 	}),
 });
 
@@ -141,4 +221,5 @@ export const {
 	useDeleteTemplateMutation,
 	useGetTemplateAgentUsageQuery,
 	useGetTemplateMetricsQuery,
+	useGetAgentActivityQuery,
 } = templateApi;

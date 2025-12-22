@@ -387,7 +387,7 @@ export default function ProfilepilotStep1({
 							</div>
 
 							{errorText && (
-								<p className="text-red-600 text-xs mt-1 text-left" role="alert">
+								<p className="text-red-500 text-xs mt-1 text-left" role="alert">
 									{errorText}
 								</p>
 							)}
