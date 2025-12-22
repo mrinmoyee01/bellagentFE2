@@ -53,7 +53,7 @@ export interface ProfileExtractStatusResponse {
 	progress: number;
 	processed_batches: number;
 	total_batches: number;
-	data: LeadData[][]; // batches of extracted items
+	profiles: LeadData[][]; // batches of extracted items
 }
 
 export const masterDataApi = apiSlice.injectEndpoints({

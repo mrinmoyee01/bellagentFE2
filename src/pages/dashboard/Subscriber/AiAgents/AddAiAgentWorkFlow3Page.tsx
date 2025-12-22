@@ -775,7 +775,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
 						while (!isCompleted) {
 							try {
-								const result: any = await checkProfileExtractStatus({
+								const result = await checkProfileExtractStatus({
 									taskId: finalTaskId,
 									nodeRunId: finalNodeRunId,
 								}).unwrap();
@@ -785,9 +785,9 @@ const AddAiAgentWorkFlow3Page = () => {
 									setTaskProgress(result.progress);
 								}
 
-								if (result.status === "completed" || (result.progress === 100 && result.data)) {
+								if (result.status === "completed" || (result.progress === 100 && result.profiles)) {
 									isCompleted = true;
-									profileList = result.data.data || result.data || []; // Adjust based on actual API response structure
+									profileList = result.profiles || []; // Adjust based on actual API response structure
 								} else if (result.status === "failed") {
 									console.error("Extraction failed");
 									break;
@@ -823,11 +823,9 @@ const AddAiAgentWorkFlow3Page = () => {
 									nodeCatalogKey: NODE_CATELOG1,
 									config: {
 										...node1.config,
-										profileListData: profileList,
 										nodeData: {
 											completedModal: ["instructAgentForAgenticConversation"],
 											completedNodeId: 1,
-											profileListData: profileList,
 										},
 									},
 								};
@@ -1122,12 +1120,10 @@ const AddAiAgentWorkFlow3Page = () => {
 
 			{modal.type === ALL_MODAL_TYPES.COLUMN_MAPPING && (
 				<ColumnMappingModal
-					open={true}
+					open={modal.type === ALL_MODAL_TYPES.COLUMN_MAPPING}
 					tableData={columnMappingData}
 					onClose={async () => {
 						setModal({}); // close modal
-
-						// mark as completed
 
 						await new Promise((resolve) => {
 							setCompletedModals((prev) => {
