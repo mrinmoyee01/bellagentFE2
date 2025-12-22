@@ -14,8 +14,13 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useParams } from "react-router-dom";
 
-import { useIndustryPilotFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
+import {
+	useIndustryPilotFlowMutation,
+	type ConversationFlowResponse,
+	type ConversationFlowTurn,
+} from "@/store/api/aiApisViaBackend";
 import TypingIndicator from "./TypingIndicator";
+import type { ApiResponse } from "@/types";
 
 const STEP_LABELS = ["1. Industry", "2. Customer", "3. Scoring"];
 const INITIAL_CONVERSATION: ConversationFlowTurn[] = [{ system_msg: "Start the setup flow", user_msg: "" }];
@@ -59,7 +64,7 @@ export default function ProfilepilotStep1({
 	onClose: () => void;
 	onNext: () => void;
 	onIndustryResolved?: (industry: string, subIndustry: string) => void;
-	flowRunId: string;
+	flowRunId: string; // initial flowRunId
 	initialMessages?: ConversationFlowTurn[];
 	initialFinalResult?: any;
 	initialContinueChat?: number;
@@ -71,6 +76,7 @@ export default function ProfilepilotStep1({
 	const [conversation, setConversation] = useState<ConversationFlowTurn[]>(
 		initialMessages && initialMessages.length > 0 ? initialMessages : [...INITIAL_CONVERSATION]
 	);
+	const [localFlowRunId, setLocalFlowRunId] = useState(flowRunId);
 	const [userInput, setUserInput] = useState("");
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [chatComplete, setChatComplete] = useState(
@@ -137,7 +143,7 @@ export default function ProfilepilotStep1({
 				nodeOrder: 2,
 				isActive: true,
 				config: {
-					flowRunId,
+					flowRunId: localFlowRunId,
 					messages: INITIAL_CONVERSATION,
 				},
 			};
@@ -150,7 +156,10 @@ export default function ProfilepilotStep1({
 		}
 	};
 
-	const applyResponse = (res: any, fallbackConversation: ConversationFlowTurn[]) => {
+	const applyResponse = (
+		res: ApiResponse<ConversationFlowResponse>,
+		fallbackConversation: ConversationFlowTurn[]
+	) => {
 		const data = res?.data ?? {};
 		const {
 			msg,
@@ -159,14 +168,39 @@ export default function ProfilepilotStep1({
 			continue_chat: continueChat,
 			chat_end: chatEnd,
 			final_result: finalResult,
-			updated_converstation: updatedConversation,
+			updated_converstation: updatedConversationTypo, // typo from backend?
+			updated_conversation: updatedConversationCorrect,
+			messages, // sometimes used
+			flowRunId: newFlowRunId,
 		} = data;
+
+		if (newFlowRunId) {
+			setLocalFlowRunId(newFlowRunId);
+		}
+
+		// Prioritize correctly spelled keys, then fallback to typo or messages
+		const updatedConversation = updatedConversationCorrect || messages || updatedConversationTypo;
 
 		let nextConversation: ConversationFlowTurn[];
 
 		if (updatedConversation?.length) {
 			// Backend gave us full conversation
-			nextConversation = updatedConversation.map((t: ConversationFlowTurn) => ({ ...t }));
+			// FIX: Backend might return "from cache" state which is empty of user's last message.
+			// We MUST preserve our user message if the backend one is empty but matches the system message.
+			nextConversation = updatedConversation.map((t: ConversationFlowTurn, idx) => {
+				// If we have a local turn at this index
+				const localTurn = fallbackConversation[idx];
+				// If backend user_msg is empty, but local was not, and system_msg matches (or local is empty/undefined)
+				if (
+					localTurn &&
+					(localTurn.system_msg === t.system_msg || (!localTurn.system_msg && !t.system_msg)) &&
+					!t.user_msg &&
+					localTurn.user_msg
+				) {
+					return { ...t, user_msg: localTurn.user_msg };
+				}
+				return { ...t };
+			});
 		} else {
 			// Backend NOT sending updated_conversation → WE append manually
 			nextConversation = [...fallbackConversation];
@@ -228,7 +262,7 @@ export default function ProfilepilotStep1({
 				nodeOrder: 2,
 				isActive: true,
 				config: {
-					flowRunId,
+					flowRunId: localFlowRunId,
 					messages: updatedConversation,
 				},
 			};

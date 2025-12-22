@@ -45,6 +45,8 @@ import MapCrmModal3 from "./components/MapCrmModal3";
 // import MapCrmModal1 from "./components/MapCrmModal1";
 
 const NODE_CATELOG1 = "template_3_loads_prospects";
+const NODE_CATELOG2 = "template_3_chat_with_ai";
+const NODE_CATELOG3 = "template_3_view_results";
 
 const ALL_MODAL_TYPES = {
 	LOAD_PROSPECTS_SELECTION: "LOAD_PROSPECTS_SELECTION",
@@ -724,7 +726,7 @@ const AddAiAgentWorkFlow3Page = () => {
 							agentId: id!,
 							nodeOrder: 1,
 							isActive: true,
-							nodeCatalogKey: "template_3_loads_prospects",
+							nodeCatalogKey: NODE_CATELOG1,
 							config: {
 								isRunTimeProcess: true,
 								link: response.s3Url,
@@ -740,7 +742,7 @@ const AddAiAgentWorkFlow3Page = () => {
 							},
 						};
 
-						const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_loads_prospects");
+						const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === NODE_CATELOG1);
 						let finalTaskId = "";
 						let finalNodeRunId = "";
 
@@ -872,7 +874,7 @@ const AddAiAgentWorkFlow3Page = () => {
 							agentId: id!,
 							nodeOrder: 1,
 							isActive: true,
-							nodeCatalogKey: "template_3_loads_prospects",
+							nodeCatalogKey: NODE_CATELOG1,
 							config: {
 								isRunTimeProcess: true,
 								link: response.link,
@@ -888,7 +890,7 @@ const AddAiAgentWorkFlow3Page = () => {
 							},
 						};
 
-						const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_loads_prospects");
+						const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === NODE_CATELOG1);
 						let finalTaskId = "";
 						let finalNodeRunId = "";
 						if (existing) {
@@ -1016,7 +1018,7 @@ const AddAiAgentWorkFlow3Page = () => {
 							agentId: id!,
 							nodeOrder: 1,
 							isActive: true,
-							nodeCatalogKey: "template_3_loads_prospects",
+							nodeCatalogKey: NODE_CATELOG1,
 							config: {
 								isRunTimeProcess: true,
 								manual_entry: previewLeadDataList,
@@ -1029,7 +1031,7 @@ const AddAiAgentWorkFlow3Page = () => {
 							},
 						};
 
-						const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_loads_prospects");
+						const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === NODE_CATELOG1);
 						let finalTaskId = "";
 						let finalNodeRunId = "";
 						if (existing) {
@@ -1158,19 +1160,19 @@ const AddAiAgentWorkFlow3Page = () => {
 					initialMessages={(() => {
 						// Fallback: Look for any node containing the profile data if the specific key isn't found
 						const node = allAgentNodes?.find(
-							(n) => n.nodeCatalog.key === "template_3_loads_prospects" || n.config?.industry_flow_profile
+							(n) => n.nodeCatalog.key === NODE_CATELOG2 || n.config?.industry_flow_profile
 						);
 						return node?.config?.industry_flow_profile?.messages;
 					})()}
 					initialFinalResult={(() => {
 						const node = allAgentNodes?.find(
-							(n) => n.nodeCatalog.key === "template_3_loads_prospects" || n.config?.industry_flow_profile
+							(n) => n.nodeCatalog.key === NODE_CATELOG2 || n.config?.industry_flow_profile
 						);
 						return node?.config?.industry_flow_profile?.final_result;
 					})()}
 					initialContinueChat={(() => {
 						const node = allAgentNodes?.find(
-							(n) => n.nodeCatalog.key === "template_3_loads_prospects" || n.config?.industry_flow_profile
+							(n) => n.nodeCatalog.key === NODE_CATELOG2 || n.config?.industry_flow_profile
 						);
 						return node?.config?.industry_flow_profile?.continue_chat;
 					})()}
@@ -1194,7 +1196,7 @@ const AddAiAgentWorkFlow3Page = () => {
 					subIndustry={qualificationContext.subIndustry}
 					flowRunId={flowRunId}
 					initialIcpData={
-						allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_loads_prospects")?.config
+						allAgentNodes?.find((n) => n.nodeCatalog.key === NODE_CATELOG2)?.config
 							?.generate_customer_icp_profile?.final_icp_data
 					}
 				/>
@@ -1207,7 +1209,7 @@ const AddAiAgentWorkFlow3Page = () => {
 					industry={qualificationContext.industry}
 					subIndustry={qualificationContext.subIndustry}
 					initialQualificationData={
-						allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_loads_prospects")?.config
+						allAgentNodes?.find((n) => n.nodeCatalog.key === NODE_CATELOG2)?.config
 							?.qualifications_flow_profile
 					}
 					onFactorsResolved={(factors) => {
@@ -1220,9 +1222,7 @@ const AddAiAgentWorkFlow3Page = () => {
 							poor_fit_lead: poor,
 						}));
 					}}
-					initialScoringData={
-						allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_loads_prospects")?.config
-					}
+					initialScoringData={allAgentNodes?.find((n) => n.nodeCatalog.key === NODE_CATELOG2)?.config}
 					flowRunId={flowRunId}
 					onNextStep={async () => {
 						setTaskProgress(0);
@@ -1231,7 +1231,7 @@ const AddAiAgentWorkFlow3Page = () => {
 							const nodePayload = {
 								templateId,
 								agentId: id!,
-								nodeCatalogKey: "template_3_view_results",
+								nodeCatalogKey: NODE_CATELOG3,
 								nodeOrder: 2,
 								isActive: true,
 								config: {
@@ -1248,9 +1248,7 @@ const AddAiAgentWorkFlow3Page = () => {
 								},
 							};
 
-							const existing = allAgentNodes?.find(
-								(n) => n.nodeCatalog.key === "template_3_view_results"
-							);
+							const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === NODE_CATELOG3);
 							let jobId = "";
 							let activeNodeRunId = nodeRunId;
 
