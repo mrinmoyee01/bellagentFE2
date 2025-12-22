@@ -143,6 +143,20 @@ const CustomCheckout = () => {
 		}
 	}, [selectedPlanKey, selectedPlan, getDefaultPricing]);
 
+	const normalizePriceValue = (value: string) => {
+		const num = Number(value);
+
+		if (Number.isNaN(num)) return value;
+
+		const fractional = num % 1;
+
+		if (fractional !== 0 && fractional < 0.01) {
+			return Math.floor(num);
+		}
+
+		return num;
+	};
+
 	return (
 		<>
 			<header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between bg-[var(--background)] px-4 border-b-1 border-b-gray-200 dark:border-b-gray-700">
@@ -241,7 +255,16 @@ const CustomCheckout = () => {
 											<span className="font-semibold text-gray-700 dark:text-white">
 												{plan.name}
 											</span>{" "}
-											{pricingForSelectedPlan?.pricingText ?? ""}
+											{/* {pricingForSelectedPlan?.pricingText ?? ""} */}
+											{pricingForSelectedPlan.currency === "usd"
+												? "$"
+												: pricingForSelectedPlan.currency}
+											{normalizePriceValue(pricingForSelectedPlan.pricingText)}
+											<span>
+												&nbsp;/
+												{pricingForSelectedPlan.cadence === "quarterly" ? "month" : "month"}
+												{pricingForSelectedPlan.cadence === "quarterly" && <span>*</span>}
+											</span>
 										</span>
 										<p className="mt-1">{plan.subtitle}</p>
 									</div>
@@ -321,6 +344,12 @@ const CustomCheckout = () => {
 					>
 						{isCreatingIntent || isResolvingCheckout ? "Processing..." : "Subscribe Now"}
 					</button>
+				</div>
+
+				<div className="w-full text-center py-12">
+					<p className="text-gray-600 dark:text-gray-300 text-[16px] leading-[20px] font-semibold italic">
+						*Billed Quarterly
+					</p>
 				</div>
 
 				{showTemplateModal && (
