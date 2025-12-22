@@ -92,6 +92,14 @@ export const agentNodeApi = apiSlice.injectEndpoints({
 			providesTags: (_res, _err, agentId) => [{ type: "AgentNode" as const, id: agentId }],
 		}),
 
+		deleteKnowledgeBaseFile: builder.mutation<Record<string, unknown>, { publicUrl: string; nodeId: string }>({
+			query: ({ nodeId, publicUrl }) => ({
+				url: `template-engine/agent-nodes/${nodeId}/files`,
+				method: "delete",
+				body: { publicUrl },
+			}),
+		}),
+
 		// 6️⃣ Fetch CRM‐sync nodes for a given agent
 		getCrmSyncNodesByAgent: builder.query<iAgentNode[], string>({
 			query: (agentId) => ({
@@ -233,4 +241,5 @@ export const {
 	useGetFlowNodeRunQuery,
 	useGetFlowNodeRunsByFlowRunQuery,
 	useDownloadProfilePilotResultsMutation,
+	useDeleteKnowledgeBaseFileMutation,
 } = agentNodeApi;
