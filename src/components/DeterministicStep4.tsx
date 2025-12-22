@@ -323,7 +323,7 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 				</label>
 				<div className="space-y-4">
 					{primaryQuestions.map((_, index) => (
-						<div key={`primary-${index}`} className="flex items-start gap-2">
+						<div key={`primary-${index}`} className="flex items-start gap:0-5 sm:gap-1">
 							<textarea
 								className="field !h-[96px]"
 								rows={2}
@@ -342,16 +342,16 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 						</div>
 					))}
 					{errors.primary_questions?.root?.message && (
-						<p className="text-sm text-red-600">{errors.primary_questions.root.message}</p>
+						<p className="text-sm text-red-500 dark:text">{errors.primary_questions.root.message}</p>
 					)}
 					{typeof errors.primary_questions?.message === "string" && (
-						<p className="text-sm text-red-600">{errors.primary_questions.message}</p>
+						<p className="text-sm text-red-500">{errors.primary_questions.message}</p>
 					)}
 					{Array.isArray(errors.primary_questions) &&
 						errors.primary_questions.map(
 							(err, idx) =>
 								err?.message && (
-									<p key={idx} className="text-sm text-red-600">
+									<p key={idx} className="text-sm text-red-500">
 										{err.message}
 									</p>
 								)
@@ -392,18 +392,18 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 								<img src="/images/icons/delete-icon-light.svg" alt="Delete" className="default" />
 							</button>
 							{typeof errors.follow_up_questions?.message === "string" && (
-								<p className="text-sm text-red-600">{errors.follow_up_questions.message}</p>
+								<p className="text-sm text-red-500">{errors.follow_up_questions.message}</p>
 							)}
 						</div>
 					))}
 					{errors.follow_up_questions?.root?.message && (
-						<p className="text-sm text-red-600">{errors.follow_up_questions.root.message}</p>
+						<p className="text-sm text-red-500">{errors.follow_up_questions.root.message}</p>
 					)}
 					{Array.isArray(errors.follow_up_questions) &&
 						errors.follow_up_questions.map(
 							(err, idx) =>
 								err?.message && (
-									<p key={idx} className="text-sm text-red-600">
+									<p key={idx} className="text-sm text-red-500">
 										{err.message}
 									</p>
 								)
@@ -512,7 +512,7 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 								allErrors.questionSets?.[setIndex]?.primary_questions?.map(
 									(err, qIdx) =>
 										err?.message && (
-											<p key={qIdx} className="text-sm text-red-600">
+											<p key={qIdx} className="text-sm text-red-500">
 												{err.message}
 											</p>
 										)
@@ -556,7 +556,7 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 								allErrors.questionSets?.[setIndex]?.follow_up_questions?.map(
 									(err, qIdx) =>
 										err?.message && (
-											<p key={qIdx} className="text-sm text-red-600">
+											<p key={qIdx} className="text-sm text-red-500">
 												{err.message}
 											</p>
 										)

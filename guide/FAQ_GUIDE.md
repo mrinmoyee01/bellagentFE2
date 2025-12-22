@@ -350,7 +350,7 @@ if (showPreview) {
 		onChange={(e) => setFormData({ ...formData, category: e.target.value })}
 		className={`w-full h-11 px-4 py-2 pr-10 border rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${validationErrors.category ? "border-red-500" : "border-gray-300 dark:border-[#BABABA]"}`}
 	/>
-	{validationErrors.category && <p className="text-red-600 text-sm mt-1">{validationErrors.category}</p>}
+	{validationErrors.category && <p className="text-red-500 text-sm mt-1">{validationErrors.category}</p>}
 </div>
 ```
 
@@ -382,7 +382,7 @@ if (showPreview) {
 		onChange={(e) => setFormData({ ...formData, displayOrder: parseInt(e.target.value) || 1 })}
 		className={`w-full h-11 px-4 py-2 pr-10 border rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${validationErrors.displayOrder ? "border-red-500" : "border-gray-300 dark:border-[#BABABA]"}`}
 	/>
-	{validationErrors.displayOrder && <p className="text-red-600 text-sm mt-1">{validationErrors.displayOrder}</p>}
+	{validationErrors.displayOrder && <p className="text-red-500 text-sm mt-1">{validationErrors.displayOrder}</p>}
 	<p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Lower numbers appear first in the FAQ list</p>
 </div>
 ```
