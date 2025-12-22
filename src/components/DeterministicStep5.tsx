@@ -775,7 +775,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 									</button>
 								</div>
 							</div>
-							{uploadError && <p className="text-sm text-red-600 mt-2">{uploadError}</p>}
+							{uploadError && <p className="text-sm text-red-500 mt-2">{uploadError}</p>}
 							{renderUploads()}
 						</div>
 					)}
@@ -852,7 +852,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 					)}
 
 					{errorText && (
-						<p className="text-red-600 text-sm mt-2" role="alert">
+						<p className="text-red-500 text-sm mt-2" role="alert">
 							{errorText}
 						</p>
 					)}

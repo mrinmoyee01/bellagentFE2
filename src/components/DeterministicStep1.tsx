@@ -369,7 +369,7 @@ export default function DeterministicStep1({
 								className="[&>.MuiInputBase-root]:!pb-13.5"
 							/>
 							{errorText && (
-								<p className="text-red-600 text-sm mt-2" role="alert">
+								<p className="text-red-500 text-sm mt-2" role="alert">
 									{errorText}
 								</p>
 							)}

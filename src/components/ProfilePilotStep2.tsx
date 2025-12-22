@@ -92,7 +92,7 @@ const TextAreaField = ({ label, value, onChange, placeholder, disabled, error }:
 				disabled={disabled}
 				rows={2}
 			/>
-			{error && <span className="text-xs text-red-600 mt-1">{error}</span>}
+			{error && <span className="text-xs text-red-500 mt-1">{error}</span>}
 		</div>
 	);
 };
@@ -173,7 +173,7 @@ const ChipInput = ({
 					/>
 				</div>
 			</div>
-			{error && <span className="text-sm text-red-600">{error}</span>}
+			{error && <span className="text-sm text-red-500">{error}</span>}
 		</div>
 	);
 };

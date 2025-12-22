@@ -628,7 +628,7 @@ export default function DeterministicStep3({
 											defaultValue={field.example}
 										/>
 										{exampleErrors.strong?.[index]?.example?.message && (
-											<span className="text-sm text-red-600">
+											<span className="text-sm text-red-500">
 												{exampleErrors.strong?.[index]?.example?.message}
 											</span>
 										)}
@@ -659,7 +659,7 @@ export default function DeterministicStep3({
 											defaultValue={field.example}
 										/>
 										{exampleErrors.poor?.[index]?.example?.message && (
-											<span className="text-sm text-red-600">
+											<span className="text-sm text-red-500">
 												{exampleErrors.poor?.[index]?.example?.message}
 											</span>
 										)}
