@@ -103,7 +103,7 @@ const AddAiAgentTemplatePage = () => {
 										<span className="logo-ico">
 											<img src="/images/icons/pipedrive.svg" alt="" />
 										</span>
-										<button className="site-btn gray-fill xs !p-0 w-6 h-6 !min-h-6">
+										<button disabled className="site-btn gray-fill xs !p-0 w-6 h-6 !min-h-6">
 											<img src="/images/icons/plus-icon.svg" alt="" className="!w-4 !h-auto" />
 										</button>
 									</div>

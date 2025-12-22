@@ -10,13 +10,14 @@ import {
 	FileText,
 	FileQuestion,
 	BookAIcon,
-	User,
-	CalendarClock,
+	LayoutGrid,
+	HelpCircle,
+	UserCircle,
 } from "lucide-react";
 
-import { PERMISSION_SLUGS } from "@/hooks/usePermissions";
-
 import { envConfig } from "./env";
+
+import { PERMISSION_SLUGS } from "@/hooks/usePermissions";
 
 interface MenuConfig {
 	text: string;
@@ -61,7 +62,7 @@ const unifiedMenuList: MenuConfig[] = [
 	},
 	{
 		text: "Explore Frameworks",
-		icon: <User size={20} />,
+		icon: <LayoutGrid size={20} />,
 		to: "/dashboard/ai-agents/add",
 		permissions: [PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE],
 	},
@@ -104,13 +105,13 @@ const unifiedMenuList: MenuConfig[] = [
 	// Settings (both admin and subscriber can have settings)
 	{
 		text: "Need Help", // was "Help Center"
-		icon: <ShieldCheck size={20} />,
+		icon: <HelpCircle size={20} />,
 		to: "/dashboard/help-center",
 		permissions: [PERMISSION_SLUGS.HELP_CENTER_SUBSCRIBER.VIEW, PERMISSION_SLUGS.HELP_CENTER_SUBSCRIBER.MANAGE],
 	},
 	{
 		text: "Contact Sales",
-		icon: <CalendarClock size={20} />,
+		icon: <UserCircle size={20} />,
 		to: `${envConfig.PUBLIC_URL}/calendly`,
 		// permissions: [],
 	},
