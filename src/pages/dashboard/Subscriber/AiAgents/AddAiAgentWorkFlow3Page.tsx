@@ -1227,6 +1227,7 @@ const AddAiAgentWorkFlow3Page = () => {
 					onNextStep={async () => {
 						setTaskProgress(0);
 						setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
+
 						try {
 							const nodePayload = {
 								templateId,
@@ -1236,8 +1237,8 @@ const AddAiAgentWorkFlow3Page = () => {
 								isActive: true,
 								config: {
 									isRunTimeProcess: true,
-									flowRunId: flowRunId,
-									nodeRunId: nodeRunId,
+									flowRunId,
+									nodeRunId,
 									industry: qualificationContext.industry,
 									sub_industry: qualificationContext.subIndustry,
 									icp_data: qualificationContext.icpData,
@@ -1245,6 +1246,10 @@ const AddAiAgentWorkFlow3Page = () => {
 									strong_qualified_lead: qualificationContext.strong_qualified_lead ?? [],
 									poor_fit_lead: qualificationContext.poor_fit_lead ?? [],
 									profiles: transformRows(columnMappingData) ?? [],
+									nodeData: {
+										completedModal: [],
+										completedNodeId: 2,
+									},
 								},
 							};
 

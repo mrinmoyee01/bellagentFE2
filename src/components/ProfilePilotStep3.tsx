@@ -14,7 +14,7 @@ import { useProfilePilotQualificationsFlowMutation } from "@/store/api/aiApisVia
 type DeterministicStep3Props = {
 	open: boolean;
 	onClose: () => void;
-	onNextStep: () => void;
+	onNextStep: (data?: { flowRunId?: string; nodeRunId?: string }) => void;
 	industry?: string;
 	subIndustry?: string;
 	onFactorsResolved?: (factors: Factor[]) => void;
@@ -151,6 +151,8 @@ export default function ProfilepilotStep3({
 	const resolvedIndustry = industry || "";
 	const resolvedSubIndustry = subIndustry || "";
 
+	const [localFlowRunId, setLocalFlowRunId] = useState(flowRunId);
+	const [localNodeRunId, setLocalNodeRunId] = useState("");
 	const [timeline, setTimeline] = useState<TimelineEntry[]>([]);
 	const [isInitialLoading, setIsInitialLoading] = useState(false);
 	const [isSavingFactors, setIsSavingFactors] = useState(false);
@@ -252,7 +254,7 @@ export default function ProfilepilotStep3({
 			void fetchInitialCase();
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [open, agentId, resolvedIndustry, resolvedSubIndustry, flowRunId, initialQualificationData]);
+	}, [open, agentId, resolvedIndustry, resolvedSubIndustry, initialQualificationData]);
 
 	const loadSavedState = (data: any) => {
 		// Populate UI from saved data
@@ -321,6 +323,13 @@ export default function ProfilepilotStep3({
 		if (!data.completeChat || data.completeChat.length === 0) {
 			setTimeline(entries);
 		}
+
+		if (data.flowRunId) {
+			setLocalFlowRunId(data.flowRunId);
+		}
+		if (data.nodeRunId) {
+			setLocalNodeRunId(data.nodeRunId);
+		}
 	};
 
 	const callQualificationsFlow = async (payload: ScoresPayload) => {
@@ -349,7 +358,7 @@ export default function ProfilepilotStep3({
 		try {
 			const payload = createBasePayload({
 				agentId,
-				flowRunId,
+				flowRunId: localFlowRunId,
 				industry: resolvedIndustry,
 				subIndustry: resolvedSubIndustry,
 				index: 0,
@@ -421,7 +430,7 @@ export default function ProfilepilotStep3({
 
 			const payload = createBasePayload({
 				agentId,
-				flowRunId,
+				flowRunId: localFlowRunId,
 				industry: resolvedIndustry,
 				subIndustry: resolvedSubIndustry,
 				index: 1,
@@ -475,7 +484,7 @@ export default function ProfilepilotStep3({
 		try {
 			const payload = createBasePayload({
 				agentId,
-				flowRunId,
+				flowRunId: localFlowRunId,
 				industry: resolvedIndustry,
 				subIndustry: resolvedSubIndustry,
 				index: 1,
@@ -502,6 +511,7 @@ export default function ProfilepilotStep3({
 			// ⭐ SEND TO PARENT
 			onExamplesResolved?.(examples.strong, examples.poor);
 			//   onNextStep();
+			onNextStep?.({ flowRunId: localFlowRunId, nodeRunId: localNodeRunId });
 			setFinalized(true);
 		} catch (err: any) {
 			toast.error(err?.message || "Unable to proceed to the next step.");
@@ -522,7 +532,7 @@ export default function ProfilepilotStep3({
 		try {
 			const payload = createBasePayload({
 				agentId,
-				flowRunId,
+				flowRunId: localFlowRunId,
 				industry: resolvedIndustry,
 				subIndustry: resolvedSubIndustry,
 				index: 1,
@@ -591,7 +601,7 @@ export default function ProfilepilotStep3({
 		try {
 			const payload = createBasePayload({
 				agentId,
-				flowRunId,
+				flowRunId: localFlowRunId,
 				industry: resolvedIndustry,
 				subIndustry: resolvedSubIndustry,
 				index: 1,
@@ -1053,7 +1063,7 @@ export default function ProfilepilotStep3({
 							className="site-btn"
 							onClick={() => {
 								// onClose();      // modal close
-								onNextStep(); // go next step
+								onNextStep({ flowRunId: localFlowRunId, nodeRunId: localNodeRunId }); // go next step
 							}}
 						>
 							Next Step
