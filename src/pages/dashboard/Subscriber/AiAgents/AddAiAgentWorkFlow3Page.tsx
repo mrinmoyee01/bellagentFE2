@@ -41,7 +41,7 @@ import { useGenerateCustomerTokenMutation } from "@/store/api/integrationAppApi"
 import { Connection, IntegrationAppClient, type Integration } from "@integration-app/sdk";
 import { AutomateCrmDialog } from "./components/AutomateCrmDialog";
 import MapCrmModal3 from "./components/MapCrmModal3";
-import SyncFilterModal from "./components/SyncFilterModal";
+import SyncFilterModal, { type SyncFilterValue } from "./components/SyncFilterModal";
 // import MapCrmModal1 from "./components/MapCrmModal1";
 // import MapCrmModal1 from "./components/MapCrmModal1";
 
@@ -60,6 +60,7 @@ const ALL_MODAL_TYPES = {
 	VIEW_RESULTS: "VIEW_RESULTS",
 
 	SYNC_CRM: "SYNC_CRM",
+	SYNC_FILTER: "SYNC_FILTER",
 	MAP_WITH_CRM: "MAP_WITH_CRM",
 
 	PROGRESS_LOADER: "PROGRESS_LOADER",
@@ -180,6 +181,7 @@ const AddAiAgentWorkFlow3Page = () => {
 	const [crmData, setCrmData] = useState<Connection | undefined>();
 	const [, setMapping] = useState<any>([]);
 	const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([]);
+	const [syncFilterData, setSyncFilterData] = useState<SyncFilterValue | null>(null);
 
 	const [generateToken] = useGenerateCustomerTokenMutation();
 
@@ -472,7 +474,9 @@ const AddAiAgentWorkFlow3Page = () => {
 					completedModal: ["SYNC_CRM", "MAP_WITH_CRM"],
 					mapping,
 					completedNodeId: 4,
+					syncFilter: syncFilterData, // Include sync filter data
 				},
+				syncFilter: syncFilterData, // Include sync filter data in config root as well if needed
 			},
 		};
 
@@ -1444,12 +1448,24 @@ const AddAiAgentWorkFlow3Page = () => {
 							if (active) {
 								setCrmData(active);
 								setSelectedCRM(active.integration?.key || "");
-								setModal({ type: ALL_MODAL_TYPES.MAP_WITH_CRM });
+								// setModal({ type: ALL_MODAL_TYPES.MAP_WITH_CRM });
+								setModal({ type: ALL_MODAL_TYPES.SYNC_FILTER });
 							}
 						},
 					});
 				}}
 			/>
+
+			{modal.type === ALL_MODAL_TYPES.SYNC_FILTER && (
+				<SyncFilterModal
+					open={true}
+					onClose={() => setModal({})}
+					onApply={(val) => {
+						setSyncFilterData(val);
+						setModal({ type: ALL_MODAL_TYPES.MAP_WITH_CRM });
+					}}
+				/>
+			)}
 
 			{modal.type === ALL_MODAL_TYPES.MAP_WITH_CRM && (
 				// <MapCrmModal1
@@ -1516,15 +1532,6 @@ const AddAiAgentWorkFlow3Page = () => {
 				open={modal.type === ALL_MODAL_TYPES.PROGRESS_LOADER}
 				onClose={() => {}}
 				progress={taskProgress}
-			/>
-
-			<SyncFilterModal
-				open={true}
-				onClose={() => {}}
-				onApply={(val) => {
-					// persist val / send to API / store
-					console.log(val);
-				}}
 			/>
 		</ReactFlowProvider>
 	);

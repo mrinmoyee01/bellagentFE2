@@ -156,7 +156,7 @@ const SyncFilterModal: React.FC<SyncFilterModalProps> = ({ open, onClose, onAppl
 
 	const handleApply = () => {
 		onApply(valueToApply);
-		onClose();
+		// onClose(); // Removed to allow parent to handle transition
 	};
 
 	return (
