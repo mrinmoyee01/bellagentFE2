@@ -41,6 +41,7 @@ import { useGenerateCustomerTokenMutation } from "@/store/api/integrationAppApi"
 import { Connection, IntegrationAppClient, type Integration } from "@integration-app/sdk";
 import { AutomateCrmDialog } from "./components/AutomateCrmDialog";
 import MapCrmModal3 from "./components/MapCrmModal3";
+import SyncFilterModal from "./components/SyncFilterModal";
 // import MapCrmModal1 from "./components/MapCrmModal1";
 // import MapCrmModal1 from "./components/MapCrmModal1";
 
@@ -1515,6 +1516,15 @@ const AddAiAgentWorkFlow3Page = () => {
 				open={modal.type === ALL_MODAL_TYPES.PROGRESS_LOADER}
 				onClose={() => {}}
 				progress={taskProgress}
+			/>
+
+			<SyncFilterModal
+				open={true}
+				onClose={() => {}}
+				onApply={(val) => {
+					// persist val / send to API / store
+					console.log(val);
+				}}
 			/>
 		</ReactFlowProvider>
 	);
