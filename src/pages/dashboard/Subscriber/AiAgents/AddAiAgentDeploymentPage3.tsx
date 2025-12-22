@@ -199,8 +199,8 @@ const AddAiAgentDeploymentPage3 = () => {
 
 								<h3 className="text-[20px] leading-[26px] mt-4">{agentInfo?.template?.name}</h3>
 								<span className="text-gray-600 dark:text-gray-300 text-[16px] leading-[24px] mt-4">
-									With Support Flow, your new agent will automatically reply to incoming support
-									queries and escalating requests you deem worthy of escalation.
+									With Advanced Support Flow, your new agent will automatically reply to incoming
+									support queries and escalating requests you deem worthy of escalation.
 								</span>
 								<button
 									type="button"
