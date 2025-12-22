@@ -45,6 +45,7 @@ type AiQualificationResponse = {
 	strong_qualified_lead?: LeadExample[];
 	poor_fit_lead?: LeadExample[];
 	continue_chat?: 0 | 1;
+	completeChat?: TimelineEntry[];
 };
 
 type TimelineEntry =
@@ -67,6 +68,7 @@ type ScoresPayload = {
 		poor_fit_lead: LeadExample[];
 		index: number;
 		user_response: number;
+		completeChat: TimelineEntry[];
 	};
 };
 
@@ -114,6 +116,7 @@ const createBasePayload = (opts: {
 	poor_fit_lead: LeadExample[];
 	index: number;
 	user_response: number;
+	completeChat: TimelineEntry[];
 }): ScoresPayload => ({
 	agentId: opts.agentId,
 	nodeCatalogKey: FLOW_CATALOG_KEY,
@@ -128,6 +131,7 @@ const createBasePayload = (opts: {
 		poor_fit_lead: opts.poor_fit_lead,
 		index: opts.index,
 		user_response: opts.user_response,
+		completeChat: opts.completeChat,
 	},
 });
 
@@ -254,16 +258,28 @@ export default function ProfilepilotStep3({
 		// Populate UI from saved data
 		const entries: TimelineEntry[] = [];
 
-		// 1. Initial Message
-		if (data.msg) {
-			const intro = buildMessageEntry(formatMessage(data.msg));
-			if (intro) entries.push(intro);
+		// 0. Restore Full Chat if available
+		if (data.completeChat && Array.isArray(data.completeChat) && data.completeChat.length > 0) {
+			setTimeline(data.completeChat);
+		} else {
+			// Fallback: Reconstruct from partials if completeChat missing (legacy support)
+			// 1. Initial Message
+			if (data.msg) {
+				const intro = buildMessageEntry(formatMessage(data.msg));
+				if (intro) entries.push(intro);
+			}
 		}
 
-		// 2. Factors
-		if (data.factors && data.factors.length > 0) {
-			entries.push({ id: uniqueId("factors-block"), type: "factors" } as any);
+		if (!data.completeChat || data.completeChat.length === 0) {
+			// 2. Factors
+			if (data.factors && data.factors.length > 0) {
+				entries.push({ id: uniqueId("factors-block"), type: "factors" } as any);
+			}
+		}
 
+		// Rehydrate Forms regardless of timeline source
+		if (data.factors && data.factors.length > 0) {
+			// 2. Factors
 			const factors = data.factors;
 			resetFactorsForm({
 				factors: factors.map((f: any) => ({
@@ -282,8 +298,10 @@ export default function ProfilepilotStep3({
 			const strong = data.strong_qualified_lead || [];
 			const poor = data.poor_fit_lead || [];
 
-			// Append comparison block
-			entries.push({ id: "comparison", type: "comparison", strong, poor, uid: uniqueId("cmp") });
+			// Append comparison block only if we are reconstructing (no completeChat)
+			if (!data.completeChat || data.completeChat.length === 0) {
+				entries.push({ id: "comparison", type: "comparison", strong, poor, uid: uniqueId("cmp") });
+			}
 
 			resetExamplesForm({ strong, poor });
 			setLatestExamples({ strong, poor });
@@ -293,12 +311,16 @@ export default function ProfilepilotStep3({
 		// 4. Final message / Continuation
 		if (data.continue_chat) {
 			setCanProceed(true);
-			if (data.final_result) {
-				setFinalized(true);
-			}
+			// Treat as finalized if continue_chat is 1 (completed), allowing Next Step
+			setFinalized(true);
+		} else if (data.final_result) {
+			// Fallback if continue_chat is missing but final_result exists
+			setFinalized(true);
 		}
 
-		setTimeline(entries);
+		if (!data.completeChat || data.completeChat.length === 0) {
+			setTimeline(entries);
+		}
 	};
 
 	const callQualificationsFlow = async (payload: ScoresPayload) => {
@@ -335,6 +357,7 @@ export default function ProfilepilotStep3({
 				factors: [],
 				strong_qualified_lead: [],
 				poor_fit_lead: [],
+				completeChat: [],
 			});
 
 			const aiResponse = await callQualificationsFlow(payload);
@@ -406,6 +429,7 @@ export default function ProfilepilotStep3({
 				factors: sanitizedFactors,
 				strong_qualified_lead: [],
 				poor_fit_lead: [],
+				completeChat: timeline,
 			});
 
 			const aiResponse = await callQualificationsFlow(payload);
@@ -459,6 +483,7 @@ export default function ProfilepilotStep3({
 				factors,
 				strong_qualified_lead: examples.strong,
 				poor_fit_lead: examples.poor,
+				completeChat: timeline,
 			});
 
 			const aiResponse = await callQualificationsFlow(payload);
@@ -505,6 +530,7 @@ export default function ProfilepilotStep3({
 				factors,
 				strong_qualified_lead: examples.strong,
 				poor_fit_lead: examples.poor,
+				completeChat: timeline,
 			});
 
 			const aiResponse = await callQualificationsFlow(payload);
@@ -573,6 +599,7 @@ export default function ProfilepilotStep3({
 				factors,
 				strong_qualified_lead: examples.strong,
 				poor_fit_lead: examples.poor,
+				completeChat: timeline,
 			});
 
 			const aiResponse = await callQualificationsFlow(payload);
