@@ -184,12 +184,16 @@ export function DeterministicStep2({
 	onNextStep,
 	industry: industryFromStep1,
 	subIndustry: subIndustryFromStep1,
+	// initialConversation,
+	previousData,
 }: {
 	open: boolean;
 	onClose: () => void;
 	onNextStep: () => void;
 	industry?: string;
 	subIndustry?: string;
+	previousData?: IcpData;
+	// initialConversation?: { industry: string; sub_industry: string };
 }) {
 	const { id } = useParams<{ id: string }>();
 	const [introMessage, setIntroMessage] = useState("");
@@ -210,25 +214,6 @@ export function DeterministicStep2({
 	const [generateCustomerIcp] = useGenerateCustomerIcpMutation();
 
 	const agentId = useMemo(() => id || "", [id]);
-
-	useEffect(() => {
-		if (!open) return;
-		setErrors({});
-		setIntroMessage("");
-		setIcpData(EMPTY_ICP_DATA);
-		setChipDrafts({
-			buyer_intent_signals: "",
-			core_problems: "",
-			must_have_criteria: "",
-			nice_to_have_criteria: "",
-			red_flags: "",
-		});
-		const nextIndustry = industryFromStep1 || DEFAULT_INDUSTRY;
-		const nextSubIndustry = subIndustryFromStep1 || DEFAULT_SUB_INDUSTRY;
-		setIndustry(nextIndustry);
-		setSubIndustry(nextSubIndustry);
-		void fetchInitialIcp(nextIndustry, nextSubIndustry);
-	}, [open, agentId, industryFromStep1, subIndustryFromStep1]);
 
 	const fetchInitialIcp = async (industryValue = industry, subIndustryValue = subIndustry) => {
 		setIsLoading(true);
@@ -309,10 +294,40 @@ export function DeterministicStep2({
 		}
 	};
 
+	useEffect(() => {
+		if (open) {
+			setErrors({});
+			setIntroMessage("");
+			setChipDrafts({
+				buyer_intent_signals: "",
+				core_problems: "",
+				must_have_criteria: "",
+				nice_to_have_criteria: "",
+				red_flags: "",
+			});
+			const nextIndustry = industryFromStep1 || DEFAULT_INDUSTRY;
+			const nextSubIndustry = subIndustryFromStep1 || DEFAULT_SUB_INDUSTRY;
+
+			setIndustry(nextIndustry);
+			setSubIndustry(nextSubIndustry);
+			if (previousData) {
+				setIcpData(normalizeIcpData(previousData));
+			} else {
+				setIcpData(EMPTY_ICP_DATA);
+
+				void fetchInitialIcp(nextIndustry, nextSubIndustry);
+			}
+		}
+	}, [open, agentId, industryFromStep1, subIndustryFromStep1, previousData]);
+
 	const introParagraphs = introMessage
 		.split(/\n{2,}/)
 		.map((segment) => segment.trim())
 		.filter(Boolean);
+
+	// console.log(initialConversation);
+
+	const isView = previousData ? true : false;
 
 	return (
 		<Dialog
@@ -441,7 +456,7 @@ export function DeterministicStep2({
 												type="button"
 												className="site-btn w-full"
 												onClick={handleSave}
-												disabled={isSaving}
+												disabled={isSaving || isView}
 											>
 												{isSaving
 													? "Saving..."
@@ -456,9 +471,20 @@ export function DeterministicStep2({
 				</div>
 
 				<div className="flex flex-wrap justify-end gap-4 mt-4">
-					<button type="button" className="site-btn border-btn gray v2" onClick={onClose} disabled={isSaving}>
-						Save for later
-					</button>
+					{isView ? (
+						<button type="button" className="site-btn border-btn gray v2" onClick={onNextStep}>
+							Next
+						</button>
+					) : (
+						<button
+							type="button"
+							className="site-btn border-btn gray v2"
+							onClick={onClose}
+							disabled={isSaving}
+						>
+							Save for later
+						</button>
+					)}
 				</div>
 			</DialogContent>
 		</Dialog>

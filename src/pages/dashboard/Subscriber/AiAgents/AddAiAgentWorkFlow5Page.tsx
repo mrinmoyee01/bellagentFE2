@@ -22,6 +22,7 @@ import { DagEngineCore } from "@/pages/dashboard/Subscriber/AiAgents/components/
 import { NODE_STATUS } from "@/helpers/constants";
 import {
 	useCreateAgentNodeMutation,
+	useDeleteKnowledgeBaseFileMutation,
 	useGetAllNodesForAgentQuery,
 	useUpdateAgentNodeMutation,
 } from "@/store/api/agentNodeApi";
@@ -79,6 +80,10 @@ const AddAiAgentWorkFlow5Page = () => {
 		skip: !loaderOpen,
 		pollingInterval: 5000,
 	});
+
+	console.log(docStatus, "docStatus");
+
+	const [deleteKnowledgeBase] = useDeleteKnowledgeBaseFileMutation();
 
 	const [channelError, setChannelError] = useState<string | null>(null);
 	const [completedModals, setCompletedModals] = useState<{ [K in ModalTypes]: boolean }>({
@@ -597,6 +602,17 @@ const AddAiAgentWorkFlow5Page = () => {
 						setLoaderOpen(true);
 						setWasUploading(true);
 						setCompletedModals((prev) => ({ ...prev, CREATE_KNOWLWDGE_BASE: true }));
+					}}
+					onDelete={async (link) => {
+						const existing = allAgentNodes?.find(
+							(n) => n.nodeCatalog.key === "template_5_create_knowledge_base"
+						);
+						if (existing) {
+							await deleteKnowledgeBase({
+								nodeId: existing.id,
+								publicUrl: link,
+							}).unwrap();
+						}
 					}}
 				/>
 			)}
