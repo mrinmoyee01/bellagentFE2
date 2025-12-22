@@ -97,9 +97,12 @@ export const masterDataApi = apiSlice.injectEndpoints({
 			},
 		}),
 
-		checkProfileExtractStatus: builder.mutation<ProfileExtractStatusResponse, string>({
-			query: (taskId) => ({
-				url: `/ai-api/profile-pilot/extract-profiles/status/${taskId}`,
+		checkProfileExtractStatus: builder.mutation<
+			ProfileExtractStatusResponse,
+			{ taskId: string; nodeRunId: string }
+		>({
+			query: ({ taskId, nodeRunId }) => ({
+				url: `/ai-api/profile-pilot/extract-profiles/status/${taskId}?nodeRunId=${nodeRunId}`,
 				method: "GET",
 				skipSuccessToast: true,
 			}),

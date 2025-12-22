@@ -742,18 +742,21 @@ const AddAiAgentWorkFlow3Page = () => {
 
 						const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_loads_prospects");
 						let finalTaskId = "";
+						let finalNodeRunId = "";
 
 						if (existing) {
 							const resp: any = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
 							setFlowRunId(resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
 							finalTaskId = resp.aiResponse.task_id;
+							finalNodeRunId = resp.nodeRunId;
 							setTaskId(finalTaskId);
 						} else {
 							const resp: any = await createAgentNode(nodePayload).unwrap();
 							setFlowRunId(resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
 							finalTaskId = resp.aiResponse.task_id;
+							finalNodeRunId = resp.nodeRunId;
 							setTaskId(finalTaskId);
 						}
 
@@ -772,7 +775,10 @@ const AddAiAgentWorkFlow3Page = () => {
 
 						while (!isCompleted) {
 							try {
-								const result: any = await checkProfileExtractStatus(finalTaskId).unwrap();
+								const result: any = await checkProfileExtractStatus({
+									taskId: finalTaskId,
+									nodeRunId: finalNodeRunId,
+								}).unwrap();
 
 								// Update loader progress
 								if (result.progress !== undefined) {
@@ -886,17 +892,20 @@ const AddAiAgentWorkFlow3Page = () => {
 
 						const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_loads_prospects");
 						let finalTaskId = "";
+						let finalNodeRunId = "";
 						if (existing) {
 							const resp: any = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
 							setFlowRunId(resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
 							finalTaskId = resp.aiResponse.task_id;
+							finalNodeRunId = resp.nodeRunId;
 							setTaskId(finalTaskId);
 						} else {
 							const resp: any = await createAgentNode(nodePayload).unwrap();
 							setFlowRunId(resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
 							finalTaskId = resp.aiResponse.task_id;
+							finalNodeRunId = resp.nodeRunId;
 							setTaskId(finalTaskId);
 						}
 
@@ -915,7 +924,10 @@ const AddAiAgentWorkFlow3Page = () => {
 
 						while (!isCompleted) {
 							try {
-								const result: any = await checkProfileExtractStatus(finalTaskId).unwrap();
+								const result: any = await checkProfileExtractStatus({
+									taskId: finalTaskId,
+									nodeRunId: finalNodeRunId,
+								}).unwrap();
 
 								// Update loader progress
 								if (result.progress !== undefined) {
@@ -1021,17 +1033,20 @@ const AddAiAgentWorkFlow3Page = () => {
 
 						const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_loads_prospects");
 						let finalTaskId = "";
+						let finalNodeRunId = "";
 						if (existing) {
 							const resp: any = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
 							setFlowRunId(resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
 							finalTaskId = resp.aiResponse.task_id;
+							finalNodeRunId = resp.nodeRunId;
 							setTaskId(finalTaskId);
 						} else {
 							const resp: any = await createAgentNode(nodePayload).unwrap();
 							setFlowRunId(resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
 							finalTaskId = resp.aiResponse.task_id;
+							finalNodeRunId = resp.nodeRunId;
 							setTaskId(finalTaskId);
 						}
 
@@ -1050,7 +1065,10 @@ const AddAiAgentWorkFlow3Page = () => {
 
 						while (!isCompleted) {
 							try {
-								const result: any = await checkProfileExtractStatus(finalTaskId).unwrap();
+								const result: any = await checkProfileExtractStatus({
+									taskId: finalTaskId,
+									nodeRunId: finalNodeRunId,
+								}).unwrap();
 
 								// Update loader progress
 								if (result.progress !== undefined) {
