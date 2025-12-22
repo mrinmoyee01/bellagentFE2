@@ -226,7 +226,6 @@ const SubscriberDashboardPage = () => {
 						selectedTemplateIds={selectedTemplateIds}
 						onTemplateSelect={setSelectedTemplateIds}
 						onProceed={() => {
-							setIsTemplateSelectionActionRequired(false);
 							handleTemplates();
 						}}
 						isProcessing={isResolvingSelectedTemplates}
