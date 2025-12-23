@@ -16,12 +16,7 @@ const DEFAULT_INDUSTRY = "";
 const DEFAULT_SUB_INDUSTRY = "";
 
 type FieldKey = keyof IcpData;
-type ChipFieldKey =
-	| "buyer_intent_signals"
-	| "core_problems"
-	| "must_have_criteria"
-	| "nice_to_have_criteria"
-	| "red_flags";
+type ChipFieldKey = "buyer_intent_signals" | "core_problems" | "must_have_criteria" | "red_flags";
 
 const TEXT_FIELDS: Array<{ key: FieldKey; label: string; placeholder?: string }> = [
 	{ key: "customer_profiles", label: "Customer profiles" },
@@ -33,7 +28,6 @@ const CHIP_FIELDS: Array<{ key: ChipFieldKey; label: string; placeholder?: strin
 	{ key: "buyer_intent_signals", label: "Top 3 buyer intent signals", placeholder: "Add more if needed..." },
 	{ key: "core_problems", label: "Core problems you solve", placeholder: "Add more if needed..." },
 	{ key: "must_have_criteria", label: "Must-have criteria (non-negotiables)", placeholder: "Add more if needed..." },
-	{ key: "nice_to_have_criteria", label: "Nice-to-have criteria", placeholder: "Add more if needed..." },
 	{ key: "red_flags", label: "Red flags / poor-fit indicators", placeholder: "Add more if needed..." },
 ];
 
@@ -44,7 +38,6 @@ const EMPTY_ICP_DATA: IcpData = {
 	key_influencers: [],
 	core_problems: [],
 	must_have_criteria: [],
-	nice_to_have_criteria: [],
 	red_flags: [],
 };
 
@@ -57,7 +50,6 @@ const normalizeIcpData = (icp?: Partial<IcpData>): IcpData => ({
 	key_influencers: ensureArray(icp?.key_influencers),
 	core_problems: ensureArray(icp?.core_problems),
 	must_have_criteria: ensureArray(icp?.must_have_criteria),
-	nice_to_have_criteria: ensureArray(icp?.nice_to_have_criteria),
 	red_flags: ensureArray(icp?.red_flags),
 });
 
@@ -205,7 +197,6 @@ export default function DeterministicStep2({
 		buyer_intent_signals: "",
 		core_problems: "",
 		must_have_criteria: "",
-		nice_to_have_criteria: "",
 		red_flags: "",
 	});
 	const [industry, setIndustry] = useState(industryFromStep1 || DEFAULT_INDUSTRY);
@@ -260,7 +251,6 @@ export default function DeterministicStep2({
 			"buyer_intent_signals",
 			"core_problems",
 			"must_have_criteria",
-			"nice_to_have_criteria",
 			"red_flags",
 		];
 
@@ -305,7 +295,6 @@ export default function DeterministicStep2({
 				buyer_intent_signals: "",
 				core_problems: "",
 				must_have_criteria: "",
-				nice_to_have_criteria: "",
 				red_flags: "",
 			});
 			const nextIndustry = industryFromStep1 || DEFAULT_INDUSTRY;

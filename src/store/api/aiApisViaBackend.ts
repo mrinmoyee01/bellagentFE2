@@ -84,7 +84,6 @@ export type IcpData = {
 	key_influencers: string[];
 	core_problems: string[];
 	must_have_criteria: string[];
-	nice_to_have_criteria: string[];
 	red_flags: string[];
 };
 
