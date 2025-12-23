@@ -18,9 +18,32 @@ export default function ViewResultsModal({
 	// empty fallback
 	if (!tableData || tableData.length === 0) {
 		return (
-			<Dialog open={open} onClose={onClose}>
-				<DialogTitle>No Results Found</DialogTitle>
-				<DialogContent>No data returned from AI Scoring.</DialogContent>
+			<Dialog
+				open={open}
+				onClose={onClose}
+				PaperProps={{
+					sx: {
+						width: "100%",
+						maxWidth: "500px",
+						borderRadius: "10px",
+					},
+				}}
+			>
+				{/* <DialogTitle>No Results Found</DialogTitle> */}
+				<DialogContent>
+					<div className="flex flex-col items-center text-center py-6">
+						<span className="inline-flex justify-center items-center bg-[#fff2e6] dark:bg-[#dc6803]/25 w-25 h-25 rounded-full mb-5">
+							<img src="/images/icons/warning-icon.svg" alt="" className="w-13 h-auto" />
+						</span>
+						<h2 className="text-[22px] leading-[28px] font-semibold">No Results Found</h2>
+						<span className="mt-1.5">No data returned from AI Scoring.</span>
+						<div className="flex gap-4 items-center justify-center mt-6">
+							<button type="button" className="site-btn min-w-[120px] sm:min-w-[200px]" onClick={onClose}>
+								Cancel
+							</button>
+						</div>
+					</div>
+				</DialogContent>
 			</Dialog>
 		);
 	}

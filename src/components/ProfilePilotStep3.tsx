@@ -2,7 +2,7 @@
 import { Avatar, CircularProgress, Dialog, DialogContent, DialogTitle, MenuItem, TextField } from "@mui/material";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -680,156 +680,132 @@ export default function ProfilepilotStep3({
 
 	// Render helpers
 	const renderMessage = (entry: Extract<TimelineEntry, { type: "message" }>) => (
-		<div className="chat-list justify-start pl-14 111" key={entry.id}>
-			<Avatar
-				src="/images/bellagent-logo-icon2.svg"
-				sx={{ width: 40, height: 40 }}
-				className="chat-avatar left-0"
-			/>
-			<div className="message-area">
-				<div className="message-top">
-					<span className="nm">Bellagent</span>
-				</div>
-				<div className="message-box ai w-full">
-					<ReactMarkdown remarkPlugins={[remarkGfm]}>{entry.text}</ReactMarkdown>
-				</div>
-			</div>
-		</div>
+		<Fragment key={entry.id}>
+			<ReactMarkdown remarkPlugins={[remarkGfm]}>{entry.text}</ReactMarkdown>
+		</Fragment>
 	);
 
 	const renderFactorsTable = () => (
-		<div className="chat-list justify-start pl-14 2222" key="factors-table">
-			<div className="message-area">
-				<div className="message-box ai w-full">
-					<div className="flex items-center justify-between mb-3">
-						<div>
-							<p className="text-base font-semibold text-gray-900 dark:text-white">
-								Qualification factors
-							</p>
-							<p className="text-sm text-gray-600 dark:text-gray-200">
-								Set the influence for each factor. These stay read-only after you save.
-							</p>
-						</div>
-						{factorsLocked && <span className="text-sm font-medium text-green-700">Saved</span>}
-					</div>
-					<div className="overflow-x-auto">
-						<table className="w-full text-sm">
-							<thead>
-								<tr className="text-left text-gray-500 dark:text-gray-300">
-									<th className="py-2 pr-3 font-medium">Factor</th>
-									{/* <th className="py-2 pr-3 font-medium">Description</th> */}
-									<th className="py-2 font-medium">Influence</th>
-								</tr>
-							</thead>
-							<tbody>
-								{factorFields.map((field, index) => (
-									<tr key={field.id} className="align-top">
-										<td className="py-3 pr-3 w-3/4">
-											<input
-												type="hidden"
-												defaultValue={(field as any).name}
-												{...registerFactors(`factors.${index}.name` as const)}
-											/>
-											<p className="font-semibold">{(field as any).name}</p>
-											{/* </td>
-										<td className="py-3 pr-3 w-[50%]"> */}
-											<input
-												type="hidden"
-												defaultValue={(field as any).description}
-												{...registerFactors(`factors.${index}.description` as const)}
-											/>
-											<p className="text-gray-700 dark:text-gray-200 leading-relaxed">
-												{(field as any).description}
-											</p>
-										</td>
-										<td className="py-3 w-1/4">
-											<TextField
-												select
-												size="small"
-												fullWidth
-												className="field"
-												disabled={factorsLocked || isInitialLoading || isSavingFactors}
-												{...registerFactors(`factors.${index}.influence` as const)}
-												defaultValue={(field as any).influence}
-												error={Boolean(factorErrors.factors?.[index]?.influence)}
-												helperText={factorErrors.factors?.[index]?.influence?.message || ""}
-											>
-												<MenuItem value="">Select</MenuItem>
-												<MenuItem value="Low">Low</MenuItem>
-												<MenuItem value="Moderate">Moderate</MenuItem>
-												<MenuItem value="High">High</MenuItem>
-											</TextField>
-										</td>
-									</tr>
-								))}
-							</tbody>
-						</table>
-					</div>
-					<div className="flex gap-2 mt-4">
-						{!factorsLocked && (
-							<button
-								type="button"
-								className="site-btn border-btn gray v2 w-full"
-								onClick={() => void handleSubmitFactors(handleSaveFactors)()}
-								disabled={isInitialLoading || isSavingFactors}
-							>
-								{isSavingFactors ? "Saving..." : "Save & Continue"}
-							</button>
-						)}
-					</div>
+		<Fragment key="factors-table">
+			<div className="flex items-center justify-between mt-4">
+				<div>
+					<p className="text-base font-semibold text-gray-900 dark:text-white">Qualification factors</p>
+					<p className="text-sm text-gray-600 dark:text-gray-200">
+						Set the influence for each factor. These stay read-only after you save.
+					</p>
 				</div>
+				{factorsLocked && <span className="text-sm font-medium text-green-700">Saved</span>}
 			</div>
-		</div>
+			<div className="overflow-x-auto mt-4">
+				<table className="w-full text-sm">
+					<thead>
+						<tr className="text-left text-gray-500 dark:text-gray-300">
+							<th className="py-2 pr-3 font-medium">Factor</th>
+							{/* <th className="py-2 pr-3 font-medium">Description</th> */}
+							<th className="py-2 font-medium">Influence</th>
+						</tr>
+					</thead>
+					<tbody>
+						{factorFields.map((field, index) => (
+							<tr key={field.id} className="align-top">
+								<td className="py-3 pr-3 w-3/4">
+									<input
+										type="hidden"
+										defaultValue={(field as any).name}
+										{...registerFactors(`factors.${index}.name` as const)}
+									/>
+									<p className="font-semibold">{(field as any).name}</p>
+									{/* </td>
+								<td className="py-3 pr-3 w-[50%]"> */}
+									<input
+										type="hidden"
+										defaultValue={(field as any).description}
+										{...registerFactors(`factors.${index}.description` as const)}
+									/>
+									<p className="text-gray-700 dark:text-gray-200 leading-relaxed">
+										{(field as any).description}
+									</p>
+								</td>
+								<td className="py-3 w-1/4">
+									<TextField
+										select
+										size="small"
+										fullWidth
+										className="field"
+										disabled={factorsLocked || isInitialLoading || isSavingFactors}
+										{...registerFactors(`factors.${index}.influence` as const)}
+										defaultValue={(field as any).influence}
+										error={Boolean(factorErrors.factors?.[index]?.influence)}
+										helperText={factorErrors.factors?.[index]?.influence?.message || ""}
+									>
+										<MenuItem value="">Select</MenuItem>
+										<MenuItem value="Low">Low</MenuItem>
+										<MenuItem value="Moderate">Moderate</MenuItem>
+										<MenuItem value="High">High</MenuItem>
+									</TextField>
+								</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
+			{!factorsLocked && (
+				<div className="flex gap-2 mt-4">
+					<button
+						type="button"
+						className="site-btn border-btn gray v2 w-full"
+						onClick={() => void handleSubmitFactors(handleSaveFactors)()}
+						disabled={isInitialLoading || isSavingFactors}
+					>
+						{isSavingFactors ? "Saving..." : "Save & Continue"}
+					</button>
+				</div>
+			)}
+		</Fragment>
 	);
 
 	// Static (non-editable) comparison render
 	const renderStaticComparison = (entry: Extract<TimelineEntry, { type: "comparison" }>) => (
-		<div className="chat-list justify-start pl-14 333333" key={(entry as any).uid}>
-			<div className="message-area w-full">
-				<div className="message-box ai w-full">
-					<div className="flex items-center justify-between mb-4">
-						<div>
-							<p className="text-base font-semibold text-gray-900 dark:text-white">Lead comparison</p>
-							<p className="text-sm text-gray-600 dark:text-gray-200">
-								Examples of a strong qualified lead vs. a poor-fit lead.
-							</p>
-						</div>
+		<Fragment key={(entry as any).uid}>
+			<div className="flex flex-wrap items-center justify-between mb-4 mt-4">
+				<p className="text-base font-semibold text-gray-900 dark:text-white">Lead comparison</p>
+				<p className="text-sm text-gray-600 dark:text-gray-200">
+					Examples of a strong qualified lead vs. a poor-fit lead.
+				</p>
+			</div>
+			<div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
+				<div className="rounded-[8px] border border-[var(--success-600)] bg-gray-50 dark:bg-gray-800 p-4 shadow-sm">
+					<span className="block text-sm font-bold text-[var(--success-700)] dark:text-[var(--success-500)] mb-2">
+						Strong qualified lead
+					</span>
+					<div className="space-y-3">
+						{entry.strong.map((field, idx) => (
+							<div key={`${(entry as any).uid}-s-${idx}`} className="flex flex-col gap-1">
+								<p className="text-sm font-semibold text-gray-900 dark:text-white">
+									{field.factor_name}
+								</p>
+								<p className="text-sm text-gray-700 dark:text-gray-300">{field.example}</p>
+							</div>
+						))}
 					</div>
-					<div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-						<div className="rounded-[8px] border border-[var(--success-600)] bg-gray-50 dark:bg-gray-800 p-4 shadow-sm">
-							<span className="block text-sm font-bold text-[var(--success-700)] dark:text-[var(--success-500)] mb-2">
-								Strong qualified lead
-							</span>
-							<div className="space-y-3">
-								{entry.strong.map((field, idx) => (
-									<div key={`${(entry as any).uid}-s-${idx}`} className="flex flex-col gap-1">
-										<p className="text-sm font-semibold text-gray-900 dark:text-white">
-											{field.factor_name}
-										</p>
-										<p className="text-sm text-gray-700 dark:text-gray-300">{field.example}</p>
-									</div>
-								))}
+				</div>
+				<div className="rounded-[8px] border border-[var(--error-600)] bg-gray-50 dark:bg-gray-800 p-4 shadow-sm">
+					<span className="block text-sm font-bold text-[var(--error-700)] dark:text-[var(--error-500)] mb-2">
+						Poor-fit lead
+					</span>
+					<div className="space-y-3">
+						{entry.poor.map((field, idx) => (
+							<div key={`${(entry as any).uid}-p-${idx}`} className="flex flex-col gap-1">
+								<p className="text-sm font-semibold text-gray-900 dark:text-white">
+									{field.factor_name}
+								</p>
+								<p className="text-sm text-gray-700 dark:text-gray-300">{field.example}</p>
 							</div>
-						</div>
-						<div className="rounded-[8px] border border-[var(--error-600)] bg-gray-50 dark:bg-gray-800 p-4 shadow-sm">
-							<span className="block text-sm font-bold text-[var(--error-700)] dark:text-[var(--error-500)] mb-2">
-								Poor-fit lead
-							</span>
-							<div className="space-y-3">
-								{entry.poor.map((field, idx) => (
-									<div key={`${(entry as any).uid}-p-${idx}`} className="flex flex-col gap-1">
-										<p className="text-sm font-semibold text-gray-900 dark:text-white">
-											{field.factor_name}
-										</p>
-										<p className="text-sm text-gray-700 dark:text-gray-300">{field.example}</p>
-									</div>
-								))}
-							</div>
-						</div>
+						))}
 					</div>
 				</div>
 			</div>
-		</div>
+		</Fragment>
 	);
 
 	// Editable comparison: only rendered inline for the comparison entry whose uid === uidOfEditableComparison
@@ -839,162 +815,148 @@ export default function ProfilepilotStep3({
 
 		// When editable: show textareas wired to examples form (strongFields/poorFields)
 		return (
-			<div className="chat-list justify-start pl-14 4444" key={`${(entry as any).uid}-editable`}>
-				<div className="message-area w-full">
-					<div className="message-box ai w-full">
-						<div className="flex items-center justify-between mb-4">
-							<div>
-								<p className="text-base font-semibold text-gray-900 dark:text-white">
-									Lead comparison — Edit examples
-								</p>
-								<p className="text-sm text-gray-600 dark:text-gray-200">
-									Modify the examples for each factor and Save or Cancel.
-								</p>
-							</div>
-						</div>
+			<Fragment key={`${(entry as any).uid}-editable`}>
+				<div className="flex items-center justify-between mt-4">
+					<div>
+						<p className="text-base font-semibold text-gray-900 dark:text-white">
+							Lead comparison — Edit examples
+						</p>
+						<p className="text-sm text-gray-600 dark:text-gray-200">
+							Modify the examples for each factor and Save or Cancel.
+						</p>
+					</div>
+				</div>
 
-						<div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-							{/* Strong column */}
-							<div className="rounded-[8px] border border-[var(--success-600)] bg-gray-50 dark:bg-gray-800 p-4 shadow-sm">
-								<span className="block text-sm font-bold text-[var(--success-700)] dark:text-[var(--success-500)] mb-2">
-									Strong qualified lead
-								</span>
-								<div className="space-y-3">
-									{strongFields.map((field, idx) => (
-										<div
-											key={`${(entry as any).uid}-s-edit-${field.id}`}
-											className="flex flex-col gap-1"
-										>
-											<p className="text-sm font-semibold text-gray-900 dark:text-white">
-												{field.factor_name}
-											</p>
-											<input
-												type="hidden"
-												defaultValue={field.factor_name}
-												{...registerExamples(`strong.${idx}.factor_name` as const)}
-											/>
-											<textarea
-												rows={3}
-												className="field"
-												{...registerExamples(`strong.${idx}.example` as const)}
-												defaultValue={field.example}
-											/>
-											{exampleErrors.strong?.[idx]?.example?.message && (
-												<span className="text-sm text-red-500">
-													{exampleErrors.strong?.[idx]?.example?.message}
-												</span>
-											)}
-										</div>
-									))}
+				<div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
+					{/* Strong column */}
+					<div className="rounded-[8px] border border-[var(--success-600)] bg-gray-50 dark:bg-gray-800 p-4 shadow-sm">
+						<span className="block text-sm font-bold text-[var(--success-700)] dark:text-[var(--success-500)] mb-2">
+							Strong qualified lead
+						</span>
+						<div className="space-y-3">
+							{strongFields.map((field, idx) => (
+								<div key={`${(entry as any).uid}-s-edit-${field.id}`} className="flex flex-col gap-1">
+									<p className="text-sm font-semibold text-gray-900 dark:text-white">
+										{field.factor_name}
+									</p>
+									<input
+										type="hidden"
+										defaultValue={field.factor_name}
+										{...registerExamples(`strong.${idx}.factor_name` as const)}
+									/>
+									<textarea
+										rows={3}
+										className="field"
+										{...registerExamples(`strong.${idx}.example` as const)}
+										defaultValue={field.example}
+									/>
+									{exampleErrors.strong?.[idx]?.example?.message && (
+										<span className="text-sm text-red-500">
+											{exampleErrors.strong?.[idx]?.example?.message}
+										</span>
+									)}
 								</div>
-							</div>
-
-							{/* Poor column */}
-							<div className="rounded-[8px] border border-[var(--error-600)] bg-gray-50 dark:bg-gray-800 p-4 shadow-sm">
-								<span className="block text-sm font-bold text-[var(--error-700)] dark:text-[var(--error-500)] mb-2">
-									Poor-fit lead
-								</span>
-								<div className="space-y-3">
-									{poorFields.map((field, idx) => (
-										<div
-											key={`${(entry as any).uid}-p-edit-${field.id}`}
-											className="flex flex-col gap-1"
-										>
-											<p className="text-sm font-semibold text-gray-900 dark:text-white">
-												{field.factor_name}
-											</p>
-											<input
-												type="hidden"
-												defaultValue={field.factor_name}
-												{...registerExamples(`poor.${idx}.factor_name` as const)}
-											/>
-											<textarea
-												rows={3}
-												className="field"
-												{...registerExamples(`poor.${idx}.example` as const)}
-												defaultValue={field.example}
-											/>
-											{exampleErrors.poor?.[idx]?.example?.message && (
-												<span className="text-sm text-red-500">
-													{exampleErrors.poor?.[idx]?.example?.message}
-												</span>
-											)}
-										</div>
-									))}
-								</div>
-							</div>
+							))}
 						</div>
+					</div>
 
-						<div className="flex flex-wrap justify-end gap-2 mt-4">
-							<button
-								type="button"
-								className="site-btn border-btn gray"
-								disabled={isProcessingChoice}
-								onClick={() => cancelInlineEdit()}
-							>
-								Cancel
-							</button>
-							<button
-								type="button"
-								className="site-btn"
-								disabled={isProcessingChoice}
-								onClick={async () => {
-									await saveEditedExamplesInline(); // 1️⃣ save edited examples
-									await submitFinal(); // 2️⃣ go to next step
-								}}
-							>
-								{isProcessingChoice ? "Saving..." : "Save & continue"}
-							</button>
+					{/* Poor column */}
+					<div className="rounded-[8px] border border-[var(--error-600)] bg-gray-50 dark:bg-gray-800 p-4 shadow-sm">
+						<span className="block text-sm font-bold text-[var(--error-700)] dark:text-[var(--error-500)] mb-2">
+							Poor-fit lead
+						</span>
+						<div className="space-y-3">
+							{poorFields.map((field, idx) => (
+								<div key={`${(entry as any).uid}-p-edit-${field.id}`} className="flex flex-col gap-1">
+									<p className="text-sm font-semibold text-gray-900 dark:text-white">
+										{field.factor_name}
+									</p>
+									<input
+										type="hidden"
+										defaultValue={field.factor_name}
+										{...registerExamples(`poor.${idx}.factor_name` as const)}
+									/>
+									<textarea
+										rows={3}
+										className="field"
+										{...registerExamples(`poor.${idx}.example` as const)}
+										defaultValue={field.example}
+									/>
+									{exampleErrors.poor?.[idx]?.example?.message && (
+										<span className="text-sm text-red-500">
+											{exampleErrors.poor?.[idx]?.example?.message}
+										</span>
+									)}
+								</div>
+							))}
 						</div>
 					</div>
 				</div>
-			</div>
+
+				<div className="flex flex-wrap justify-end gap-2 mt-4">
+					<button
+						type="button"
+						className="site-btn border-btn gray"
+						disabled={isProcessingChoice}
+						onClick={() => cancelInlineEdit()}
+					>
+						Cancel
+					</button>
+					<button
+						type="button"
+						className="site-btn"
+						disabled={isProcessingChoice}
+						onClick={async () => {
+							await saveEditedExamplesInline(); // 1️⃣ save edited examples
+							await submitFinal(); // 2️⃣ go to next step
+						}}
+					>
+						{isProcessingChoice ? "Saving..." : "Save & continue"}
+					</button>
+				</div>
+			</Fragment>
 		);
 	};
 
 	const renderChoices = (entry: Extract<TimelineEntry, { type: "choices" }>) => (
-		<div className="chat-list justify-start pl-14 5555" key={entry.id}>
-			<div className="message-area w-full">
-				<div className="message-box ai w-full">
-					{entry.prompt && <>{entry.prompt}</>}
-					<div className="grid gap-3 sm:grid-cols-3 mt-4">
-						<button
-							type="button"
-							className="site-btn border-btn gray v2"
-							disabled={isProcessingChoice || finalized}
-							onClick={() => {
-								// open editor for examples for the last comparison
-								openAdjustExamplesForLastComparison();
-							}}
-						>
-							Adjust qualification examples
-						</button>
-						<button
-							type="button"
-							className="site-btn border-btn gray v2"
-							disabled={isProcessingChoice || finalized}
-							onClick={() => void handleSeeAnotherComparison()}
-						>
-							See another comparison
-						</button>
+		<Fragment key={entry.id}>
+			{entry.prompt && <p className="mt-4">{entry.prompt}</p>}
+			<div className="grid gap-3 sm:grid-cols-3 mt-4">
+				<button
+					type="button"
+					className="site-btn border-btn gray v2"
+					disabled={isProcessingChoice || finalized}
+					onClick={() => {
+						// open editor for examples for the last comparison
+						openAdjustExamplesForLastComparison();
+					}}
+				>
+					Adjust qualification examples
+				</button>
+				<button
+					type="button"
+					className="site-btn border-btn gray v2"
+					disabled={isProcessingChoice || finalized}
+					onClick={() => void handleSeeAnotherComparison()}
+				>
+					See another comparison
+				</button>
 
-						<button
-							type="button"
-							className="site-btn border-btn gray v2"
-							disabled={isProcessingChoice || finalized}
-							onClick={() => void submitFinal()}
-						>
-							{isProcessingChoice ? "Processing..." : "Proceed to next step"}
-						</button>
-					</div>
-					{!canProceed && (
-						<p className="text-xs text-gray-500 dark:text-gray-300 mt-2">
-							Next step unlocks once the assistant marks this conversation complete.
-						</p>
-					)}
-				</div>
+				<button
+					type="button"
+					className="site-btn border-btn gray v2"
+					disabled={isProcessingChoice || finalized}
+					onClick={() => void submitFinal()}
+				>
+					{isProcessingChoice ? "Processing..." : "Proceed to next step"}
+				</button>
 			</div>
-		</div>
+			{!canProceed && (
+				<p className="text-xs text-gray-500 dark:text-gray-300 mt-2">
+					Next step unlocks once the assistant marks this conversation complete.
+				</p>
+			)}
+		</Fragment>
 	);
 
 	return (
@@ -1035,24 +997,42 @@ export default function ProfilepilotStep3({
 				</div>
 
 				<div className="n-border-box mt-4">
-					{isInitialLoading && (
-						<div className="flex justify-center py-8">
-							<CircularProgress size={32} />
+					<div className="ai-chat-container">
+						<div className="chat-list justify-start pl-14">
+							<Avatar
+								src="/images/bellagent-logo-icon2.svg"
+								sx={{ width: 40, height: 40 }}
+								className="chat-avatar left-0"
+							/>
+							<div className="message-area">
+								<div className="message-top">
+									<span className="nm">Bellagent</span>
+								</div>
+								<div className="message-box ai w-full">
+									{isInitialLoading && (
+										<div className="message-box ai w-full">
+											<div className="flex justify-center py-8">
+												<CircularProgress size={32} />
+											</div>
+										</div>
+									)}
+									<div ref={chatContainerRef}>
+										{!isInitialLoading &&
+											timeline.map((entry) => {
+												if (entry.type === "message") return renderMessage(entry as any);
+												if (entry.type === "factors") return renderFactorsTable();
+												if (entry.type === "comparison") {
+													// if this comparison is the one currently being edited -> show editable block
+													return renderEditableComparison(entry as any);
+												}
+												if (entry.type === "choices") return renderChoices(entry as any);
+												return null;
+											})}
+										<div ref={messagesEndRef} />
+									</div>
+								</div>
+							</div>
 						</div>
-					)}
-					<div className="ai-chat-container" ref={chatContainerRef}>
-						{!isInitialLoading &&
-							timeline.map((entry) => {
-								if (entry.type === "message") return renderMessage(entry as any);
-								if (entry.type === "factors") return renderFactorsTable();
-								if (entry.type === "comparison") {
-									// if this comparison is the one currently being edited -> show editable block
-									return renderEditableComparison(entry as any);
-								}
-								if (entry.type === "choices") return renderChoices(entry as any);
-								return null;
-							})}
-						<div ref={messagesEndRef} />
 					</div>
 				</div>
 

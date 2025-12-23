@@ -375,24 +375,24 @@ export function ProfilepilotStep2({
 				</div>
 
 				<div className="n-border-box mt-4">
-					{isLoading && (
-						<div className="flex justify-center py-3">
-							<div className="w-6 h-6 border-[3.5px] border-[var(--brand-600)] border-t-transparent rounded-full animate-spin"></div>
-						</div>
-					)}
-					{!isLoading && (
-						<div className="ai-chat-container space-y-4">
-							<div className="chat-list justify-start pl-14">
-								<Avatar
-									src="/images/bellagent-logo-icon2.svg"
-									sx={{ width: 40, height: 40 }}
-									className="chat-avatar left-0"
-								/>
-								<div className="message-area">
-									<div className="message-top">
-										<span className="nm">Bellagent</span>
-									</div>
-									<div className="message-box ai">
+					<div className="ai-chat-container space-y-4">
+						<div className="chat-list justify-start pl-14">
+							<Avatar
+								src="/images/bellagent-logo-icon2.svg"
+								sx={{ width: 40, height: 40 }}
+								className="chat-avatar left-0"
+							/>
+							<div className="message-area">
+								<div className="message-top">
+									<span className="nm">Bellagent</span>
+								</div>
+								<div className="message-box ai">
+									{isLoading && (
+										<div className="flex justify-center py-3">
+											<div className="w-6 h-6 border-[3.5px] border-[var(--brand-600)] border-t-transparent rounded-full animate-spin"></div>
+										</div>
+									)}
+									{!isLoading && (
 										<div className="flex flex-col gap-4 text-left">
 											{introParagraphs.length > 0 && (
 												<>
@@ -454,11 +454,11 @@ export function ProfilepilotStep2({
 													: "Save Profile and Continue to Step 3: Scoring"}
 											</button>
 										</div>
-									</div>
+									)}
 								</div>
 							</div>
 						</div>
-					)}
+					</div>
 				</div>
 
 				<div className="flex flex-wrap justify-end gap-4 mt-4">
