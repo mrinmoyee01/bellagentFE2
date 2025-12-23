@@ -33,6 +33,14 @@ const UnifiedDashboardPage = () => {
 
 	const planParam = searchParams.get("plan");
 	const typeParam = searchParams.get("type");
+	const nextParam = searchParams.get("next");
+
+	// Handle next parameter redirect
+	useEffect(() => {
+		if (nextParam) {
+			navigate(nextParam, { replace: true });
+		}
+	}, [nextParam, navigate]); // typeParam handling below will remain, this runs parallel or first
 
 	// Handle trial part
 	useEffect(() => {
