@@ -334,6 +334,7 @@ interface CreditLogsResponse {
 interface Template {
 	id: string;
 	name: string;
+	slug: string;
 	description: string;
 	burnRate: string;
 	createdAt: string;
