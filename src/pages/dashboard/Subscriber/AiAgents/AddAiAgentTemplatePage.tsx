@@ -12,17 +12,23 @@ import { useAgentCreationAllowance } from "@/hooks/useAgentCreationAllowance";
 
 const AddAiAgentTemplatePage = () => {
 	const navigate = useNavigate();
-	const { data: templates, isLoading: isLoadingAll } = useGetTemplatesQuery(); // all templates
-	const { data: selectedTemplatesData, isLoading: isLoadingSelected } = useGetSelectedTemplatesQuery();
+	const { canCreate, used, limit, subscription } = useAgentCreationAllowance();
 
-	const { canCreate, used, limit } = useAgentCreationAllowance();
+	// If templateLimit is null => unlimited access => skip fetching selected templates
+	const isUnlimitedTemplates = subscription?.limits?.templateLimit === null;
+
+	const { data: templates, isLoading: isLoadingAll } = useGetTemplatesQuery(); // all templates
+	const { data: selectedTemplatesData, isLoading: isLoadingSelected } = useGetSelectedTemplatesQuery(undefined, {
+		skip: isUnlimitedTemplates,
+	});
 
 	// Build a Set of selected template IDs for O(1) lookup
 	const selectedIds = new Set(selectedTemplatesData?.templates?.map((t) => t.id) ?? []);
 
 	// Filter only selected templates
-	// const visibleTemplates: iTemplate[] = (templates ?? []).filter((t) => selectedIds.has(t.id));
-	const visibleTemplates: iTemplate[] = (templates ?? []).filter((t) => selectedIds.has(t.id));
+	const visibleTemplates: iTemplate[] = isUnlimitedTemplates
+		? (templates ?? [])
+		: (templates ?? []).filter((t) => selectedIds.has(t.id));
 
 	const handleSelectTemplate = (template: iTemplate) => {
 		if (!canCreate) {
