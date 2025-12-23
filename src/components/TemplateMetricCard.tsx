@@ -1,0 +1,89 @@
+import { useState } from "react";
+import { TableContainer, Table, TableRow, TableCell, TableBody, Tooltip } from "@mui/material";
+
+import { DASHBOARD_TEMPLATE_CONFIG } from "@/configs/dashboardTemplateConfig";
+import TemplateActivityModal from "./TemplateActivityModal";
+
+interface TemplateMetricCardProps {
+	item: {
+		template: {
+			id: string;
+			name: string;
+			slug: string; // 👈 THIS IS USED
+		};
+		summary: any;
+		agents: any[];
+	};
+}
+
+const TemplateMetricCard = ({ item }: TemplateMetricCardProps) => {
+	const [open, setOpen] = useState(false);
+
+	const config = DASHBOARD_TEMPLATE_CONFIG.find((c) => c.templateSlug === item.template.slug);
+
+	if (!config) {
+		console.warn("No dashboard config found for slug:", item.template.slug);
+		return null;
+	}
+
+	return (
+		<>
+			<div className="flex flex-col p-1 w-full sm:w-1/2 xl:w-1/3">
+				<div className="flex flex-col border border-[#E9EAEB] rounded-[10px] min-h-full">
+					{/* Header */}
+					<div className="flex items-center px-4 py-4 border-b border-b-[#E9EAEB]">
+						<h3 className="flex-1 text-lg font-semibold text-gray-900">{item.template.name}</h3>
+
+						<button className="site-btn border-btn gray !p-0 w-9 !h-9" onClick={() => setOpen(true)}>
+							<img src="/images/icons/preview-icon.svg" alt="view" className="w-5 h-auto" />
+						</button>
+					</div>
+
+					{/* Metrics */}
+					<div className="p-4">
+						<TableContainer>
+							<Table className="default v2 info-table">
+								<TableBody>
+									{config.rows.map((row, idx) => (
+										<TableRow key={idx}>
+											<TableCell>{row.label}</TableCell>
+
+											<TableCell align="right">{row.value(item.summary) ?? "—"}</TableCell>
+
+											<TableCell>
+												{row.tooltip ? (
+													<Tooltip title={row.tooltip} arrow placement="right-start">
+														<button className="icon-btn sm">
+															<img
+																src="/images/icons/help-circle.svg"
+																alt="help"
+																className="default !w-4"
+															/>
+														</button>
+													</Tooltip>
+												) : (
+													<span className="inline-block w-4" />
+												)}
+											</TableCell>
+										</TableRow>
+									))}
+								</TableBody>
+							</Table>
+						</TableContainer>
+					</div>
+				</div>
+			</div>
+
+			{/* MODAL */}
+			<TemplateActivityModal
+				open={open}
+				onClose={() => setOpen(false)}
+				templateSlug={item.template.slug}
+				templateName={item.template.name}
+				agents={item.agents}
+			/>
+		</>
+	);
+};
+
+export default TemplateMetricCard;
