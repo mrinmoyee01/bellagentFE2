@@ -26,9 +26,10 @@ const colorOptions = [
 
 const MAX_NAME_CHARS = 50;
 type WorkflowStep = Parameters<(typeof pagePaths)["aiAgent"]["workflow"]>[1];
+
 const TEMPLATE_WORKFLOW_STEPS: Record<string, WorkflowStep> = {
 	leadlens: 0,
-	"template-1-chatbot-v2": 1,
+	"template-1-chatbot": 1,
 	"template-5": 5,
 	"template-1-email": 2,
 	"template-3": 3,
@@ -113,6 +114,7 @@ const AddAiAgentInitializationPage = () => {
 
 	const navigateToWorkflow = (agentId: string, templateSlug: string, templateId: string, isEdit = false) => {
 		const step = TEMPLATE_WORKFLOW_STEPS[templateSlug];
+		console.log(step, TEMPLATE_WORKFLOW_STEPS, templateSlug);
 		if (step === undefined) {
 			console.warn(`Unsupported template for workflow navigation: ${templateSlug}`);
 			return;
