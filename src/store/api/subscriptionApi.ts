@@ -123,7 +123,7 @@ export interface CurrentSubscriptionResponse {
 			creditsUsed: number;
 			agentLimit: number;
 			seatLimit: number | null;
-			templateLimit: number;
+			templateLimit: number | null;
 		};
 		features: string[];
 		permissions: string[];
