@@ -797,6 +797,8 @@ const AddAiAgentWorkFlow4Page = () => {
 					allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
 						?.conversation_flow ?? undefined
 				}
+				stepLabels={WORKFLOW_STEPS}
+				currentStepIndex={0}
 				/* initialConversation={
 allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
 ?.conversation_flow?.converstation ?? []
