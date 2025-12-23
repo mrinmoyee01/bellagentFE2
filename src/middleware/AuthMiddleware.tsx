@@ -63,6 +63,12 @@ const AuthMiddleware = ({ requireAuth = false, redirectPath, children }: AuthMid
 
 	// ---------- Public/Auth route: logged-in ⇒ redirect (preserve/merge query safely) ----------
 	if (!requireAuth && (hasReduxAuth || hasOnlyLocalToken) && isTokenValid) {
+		const searchParams = new URLSearchParams(location.search);
+		const nextParam = searchParams.get("next");
+		if (nextParam) {
+			return <Navigate to={nextParam} replace />;
+		}
+
 		const target = redirectPath || pagePaths.dashboard.root;
 		const redirectTo = mergeQueryToTarget(target, location.search);
 		return <Navigate to={redirectTo} replace />;
