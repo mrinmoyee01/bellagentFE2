@@ -11,7 +11,7 @@ import {
 	RadioGroup,
 	TextField,
 } from "@mui/material";
-import { type FormEvent, Fragment, useEffect, useMemo, useState } from "react";
+import { type FormEvent, Fragment, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useParams } from "react-router-dom";
@@ -138,6 +138,16 @@ export default function DeterministicStep1({
 			}
 		}
 	}, [previousIndustry, open]);
+
+	const messagesEndRef = useRef<HTMLDivElement>(null);
+
+	const scrollToBottom = () => {
+		messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+	};
+
+	useEffect(() => {
+		scrollToBottom();
+	}, [conversation]);
 
 	const fetchInitialMessage = async () => {
 		setIsSubmitting(true);
@@ -374,6 +384,7 @@ export default function DeterministicStep1({
 								</Fragment>
 							);
 						})}
+						<div ref={messagesEndRef} />
 					</div>
 
 					{isSubmitting && (

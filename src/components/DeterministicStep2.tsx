@@ -1,6 +1,6 @@
 // import CloseIcon from "@mui/icons-material/Close";
 import { Avatar, CircularProgress, Dialog, DialogContent, DialogTitle } from "@mui/material";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 
@@ -330,6 +330,17 @@ export default function DeterministicStep2({
 
 	// console.log(initialConversation);
 
+	const messageStartRef = useRef<HTMLDivElement>(null);
+
+	useEffect(() => {
+		if (open && introParagraphs.length > 0) {
+			// Small timeout to allow render
+			setTimeout(() => {
+				messageStartRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+			}, 100);
+		}
+	}, [open, introMessage]);
+
 	const isView = previousData ? true : false;
 
 	return (
@@ -380,7 +391,7 @@ export default function DeterministicStep2({
 								<CircularProgress size={28} />
 							</div>
 						) : (
-							<div className="chat-list justify-start pl-14">
+							<div className="chat-list justify-start pl-14" ref={messageStartRef}>
 								<Avatar
 									src="/images/bellagent-logo-icon2.svg"
 									sx={{ width: 40, height: 40 }}

@@ -182,6 +182,16 @@ export default function DeterministicStep3({
 	}, [latestFactors]);
 
 	const chatContainerRef = useRef<HTMLDivElement | null>(null);
+	const messagesEndRef = useRef<HTMLDivElement>(null);
+
+	const scrollToBottom = () => {
+		messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+	};
+
+	useEffect(() => {
+		scrollToBottom();
+	}, [timeline]);
+
 	const comparisonRef = useRef<HTMLDivElement | null>(null);
 	const [defaultMutation] = useQualificationsFlowMutation();
 	const qualificationsFlow = customMutationFn || defaultMutation;
@@ -878,6 +888,7 @@ export default function DeterministicStep3({
 									if (entry.type === "choices") return renderChoices();
 									return null;
 								})}
+							<div ref={messagesEndRef} />
 						</div>
 					</div>
 				</div>

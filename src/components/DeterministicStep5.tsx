@@ -227,6 +227,16 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 		}
 	}, [open, previousData]);
 
+	const messagesEndRef = useRef<HTMLDivElement>(null);
+
+	const scrollToBottom = () => {
+		messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+	};
+
+	useEffect(() => {
+		scrollToBottom();
+	}, [conversation, uploads, errorText, isInitialLoading]);
+
 	useEffect(() => {
 		if (!documentStatus || !shouldPollDocStatus) return;
 		const normalizedStatus = (documentStatus.status || "").toLowerCase();
@@ -809,6 +819,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 								{turn.user_msg && <UserMessage text={turn.user_msg} />}
 							</div>
 						))}
+						<div ref={messagesEndRef} />
 					</div>
 
 					{showUploadUI && (
