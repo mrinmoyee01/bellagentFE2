@@ -27,11 +27,11 @@ const colorOptions = [
 const MAX_NAME_CHARS = 50;
 type WorkflowStep = Parameters<(typeof pagePaths)["aiAgent"]["workflow"]>[1];
 const TEMPLATE_WORKFLOW_STEPS: Record<string, WorkflowStep> = {
-	"lead-lens": 0,
-	"qualification-studio": 1,
-	"advanced-support-flow": 5,
-	"qualification-studio-email": 2,
-	"intelligent-meeting-preparation": 3,
+	leadlens: 0,
+	"template-1-chatbot-v2": 1,
+	"template-5": 5,
+	"template-1-email": 2,
+	"template-3": 3,
 };
 
 const sanitizeFreeText = (value: string) => {
