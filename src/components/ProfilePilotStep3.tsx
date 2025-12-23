@@ -780,7 +780,7 @@ export default function ProfilepilotStep3({
 												defaultValue={field.example}
 											/>
 											{exampleErrors.strong?.[idx]?.example?.message && (
-												<span className="text-sm text-red-600">
+												<span className="text-sm text-red-500">
 													{exampleErrors.strong?.[idx]?.example?.message}
 												</span>
 											)}
@@ -815,7 +815,7 @@ export default function ProfilepilotStep3({
 												defaultValue={field.example}
 											/>
 											{exampleErrors.poor?.[idx]?.example?.message && (
-												<span className="text-sm text-red-600">
+												<span className="text-sm text-red-500">
 													{exampleErrors.poor?.[idx]?.example?.message}
 												</span>
 											)}

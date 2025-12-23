@@ -376,7 +376,7 @@ const toggleBlogStatus = async (blog: Blog) => {
 					{blogPermissions.canDelete && (
 						<button
 							onClick={handleDelete}
-							className="flex items-center w-full px-3 py-2 text-[13px] leading-[16px] text-red-600 dark:text-red-500 hover:!bg-red-500/10 transition-colors [&:first-child]:rounded-tl-lg first:rounded-tl-lg first:rounded-tr-lg last:rounded-bl-lg last:rounded-br-lg cursor-pointer"
+							className="flex items-center w-full px-3 py-2 text-[13px] leading-[16px] text-red-600 dark:text-red-500 hover:!bg-red-500/10 transition-colors first:rounded-tl-lg first:rounded-tr-lg last:rounded-bl-lg last:rounded-br-lg cursor-pointer"
 						>
 							<Trash2 className="w-4 h-4 mr-2" />
 							<span className="font-medium">Delete</span>
