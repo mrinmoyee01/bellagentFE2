@@ -491,7 +491,7 @@ const AiAgentListPage = () => {
 																	</button>
 																</Tooltip>
 															)}
-															{aa?.template?.slug === "template-1-chatbot-v2" &&
+															{aa?.template?.slug === "template-1-chatbot" &&
 																aa.isPublished && (
 																	<Tooltip
 																		title="View sharable link"
