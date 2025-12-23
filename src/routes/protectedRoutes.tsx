@@ -24,6 +24,7 @@ import AiAgentRunsCards3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentRuns
 import AiAgentConversationListPage from "@/pages/dashboard/Subscriber/AiAgents/AiAgentConversationListPage";
 import AiAgentLogsTable3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentLogsTable3";
 import AddAiAgentWorkFlow5Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow5Page";
+import AddAiAgentWorkFlow4Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow4Page";
 import AiAgentRunNodesCards3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentRunNodesCards3";
 import { PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import AiAgentConversationDetailsPage from "@/pages/dashboard/Subscriber/AiAgents/AiAgentConversationDetailsPage";
@@ -373,6 +374,14 @@ export const protectedRoutes: RouteObject[] = [
 										),
 									},
 									{
+										path: "workflow-4/:id",
+										element: (
+											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+												<AddAiAgentWorkFlow4Page />
+											</PermissionMiddleware>
+										),
+									},
+									{
 										path: "deploy-1/:id",
 										element: (
 											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
@@ -455,6 +464,14 @@ export const protectedRoutes: RouteObject[] = [
 										element: (
 											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
 												<AddAiAgentWorkFlow5Page />
+											</PermissionMiddleware>
+										),
+									},
+									{
+										path: "workflow-4/:id",
+										element: (
+											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
+												<AddAiAgentWorkFlow4Page />
 											</PermissionMiddleware>
 										),
 									},
