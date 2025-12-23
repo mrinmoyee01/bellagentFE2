@@ -39,6 +39,8 @@ type DeterministicStep3Props = {
 	customMutationFn?: any;
 	icpData?: IcpData;
 	hideAdjustRegenerate?: boolean;
+	stepLabels?: string[];
+	currentStepIndex?: number;
 };
 
 export type QualificationFactor = {
@@ -83,8 +85,8 @@ type QualificationsPayload = {
 };
 
 const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
-const STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
-const CURRENT_STEP_INDEX = 2;
+const DEFAULT_STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
+// const CURRENT_STEP_INDEX = 2; // REMOVED
 const sanitizeFactors = (factors?: QualificationFactor[] | null): QualificationFactor[] =>
 	Array.isArray(factors)
 		? factors
@@ -162,6 +164,8 @@ export default function DeterministicStep3({
 	customMutationFn,
 	icpData,
 	hideAdjustRegenerate,
+	stepLabels = DEFAULT_STEP_LABELS,
+	currentStepIndex = 2,
 }: DeterministicStep3Props & { customMutationFn?: any }) {
 	const { id } = useParams<{ id: string }>();
 	const agentId = useMemo(() => id || "", [id]);
@@ -858,7 +862,7 @@ export default function DeterministicStep3({
 			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
 				Qualification Framework
 				<span className="step-text text-gray-500 dark:text-gray-300 text-xs font-medium">
-					Step {CURRENT_STEP_INDEX + 1}/{STEP_LABELS.length}
+					Step {currentStepIndex + 1}/{stepLabels.length}
 				</span>
 				{/* <IconButton onClick={onClose} size="small" aria-label="Close modal">
 					<CloseIcon fontSize="small" />
@@ -869,15 +873,15 @@ export default function DeterministicStep3({
 				<span>Follow the steps below to configure your agent&apos;s qualification logic.</span>
 
 				<div className="agentCreate-steps mt-4 !mb-0">
-					{STEP_LABELS.map((step, index) => (
+					{stepLabels.map((step, index) => (
 						<div key={step} className="step-btnset">
-							<span className={`step-btn ${index === CURRENT_STEP_INDEX ? "active" : ""}`}>
-								{index < CURRENT_STEP_INDEX && (
+							<span className={`step-btn ${index === currentStepIndex ? "active" : ""}`}>
+								{index < currentStepIndex && (
 									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
 								)}
 								{step}
 							</span>
-							{index < STEP_LABELS.length - 1 && (
+							{index < stepLabels.length - 1 && (
 								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
 							)}
 						</div>

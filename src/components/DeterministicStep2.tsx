@@ -10,7 +10,7 @@ import {
 	useGenerateCustomerIcpMutation,
 } from "@/store/api/aiApisViaBackend";
 
-const STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
+const DEFAULT_STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
 const FLOW_NODES_CATALOG = "inbound_lead_qualifier_ai_instruction";
 const DEFAULT_INDUSTRY = "";
 const DEFAULT_SUB_INDUSTRY = "";
@@ -179,6 +179,8 @@ export default function DeterministicStep2({
 	// initialConversation,
 	previousData,
 	customMutationFn,
+	stepLabels = DEFAULT_STEP_LABELS,
+	currentStepIndex = 1,
 }: {
 	open: boolean;
 	onClose: () => void;
@@ -188,6 +190,8 @@ export default function DeterministicStep2({
 	previousData?: IcpData;
 	// initialConversation?: { industry: string; sub_industry: string };
 	customMutationFn?: any;
+	stepLabels?: string[];
+	currentStepIndex?: number;
 }) {
 	const { id } = useParams<{ id: string }>();
 	const [introMessage, setIntroMessage] = useState("");
@@ -355,18 +359,20 @@ export default function DeterministicStep2({
 				</IconButton> */}
 			</DialogTitle>
 			<DialogContent>
-				<span>Follow the steps below to configure your agent</span>
+				<span className="text-gray-900 dark:text-white">
+					Define your ideal customer so the AI knows who to target and prioritize.
+				</span>
+
 				<div className="agentCreate-steps mt-4 !mb-0">
-					{STEP_LABELS.map((step, index) => (
+					{(stepLabels || DEFAULT_STEP_LABELS).map((step, index) => (
 						<div key={step} className="step-btnset">
-							<span className={`step-btn ${index === 1 ? "active" : ""}`}>
+							<span className={`step-btn ${index === (currentStepIndex ?? 1) ? "active" : ""}`}>
 								{index < 1 && (
 									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
 								)}
 								{step}
-								{index === 1 && <span className="sr-only">Current step</span>}
 							</span>
-							{index < STEP_LABELS.length - 1 && (
+							{index < (stepLabels || DEFAULT_STEP_LABELS).length - 1 && (
 								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
 							)}
 						</div>

@@ -44,6 +44,8 @@ type DeterministConversationModalProps = {
 		)[];
 	};
 	customMutationFn?: any;
+	stepLabels?: string[];
+	currentStepIndex?: number;
 };
 
 type FallbackQuestion = { id: number; label: string; question: string };
@@ -66,7 +68,7 @@ type UploadItem = {
 	processingError?: string;
 };
 
-const STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
+const DEFAULT_STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
 const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
 const INITIAL_MESSAGES: KnowledgeTurn[] = [{ system_msg: "", user_msg: "" }];
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -116,7 +118,10 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 	subIndustry,
 	previousData,
 	customMutationFn,
+	stepLabels = DEFAULT_STEP_LABELS,
+	currentStepIndex = 4,
 }: DeterministConversationModalProps & { customMutationFn?: any }) => {
+	// Changed function body start to match existing arrow function or function declaration
 	const { id } = useParams<{ id: string }>();
 	const agentId = useMemo(() => id || "", [id]);
 	const resolvedIndustry = industry || "";
@@ -775,15 +780,15 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 			<DialogContent className="space-y-5">
 				<span>Follow the steps below to configure your agent</span>
 				<div className="agentCreate-steps mt-1 !mb-0">
-					{STEP_LABELS.map((step, index) => (
+					{(stepLabels || DEFAULT_STEP_LABELS).map((step, index) => (
 						<div key={step} className="step-btnset">
-							<span className={`step-btn ${index === 4 ? "active" : ""}`}>
-								{index < 4 && (
+							<span className={`step-btn ${index === (currentStepIndex ?? 4) ? "active" : ""}`}>
+								{index < (currentStepIndex ?? 4) && (
 									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
 								)}
 								{step}
 							</span>
-							{index < STEP_LABELS.length - 1 && (
+							{index < (stepLabels || DEFAULT_STEP_LABELS).length - 1 && (
 								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
 							)}
 						</div>
