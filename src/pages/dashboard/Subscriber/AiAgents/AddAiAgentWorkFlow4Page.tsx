@@ -350,7 +350,7 @@ const AddAiAgentWorkFlow4Page = () => {
 					toast.warning("Please complete the previous step before proceeding.");
 					return;
 				}
-				navigate(pagePaths.aiAgent.deploy("add", 1, id!));
+				navigate(pagePaths.aiAgent.deploy("add", 1, id!), { state: { useV2: true } });
 				break;
 
 			case "5":
