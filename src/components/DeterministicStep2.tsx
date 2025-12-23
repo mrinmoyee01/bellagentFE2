@@ -408,12 +408,11 @@ export default function DeterministicStep2({
 
 											<div className="grid grid-cols-1 gap-4">
 												{TEXT_FIELDS.map(({ key, label, placeholder }) => (
-													<div>
+													<div key={key}>
 														<label htmlFor="" className="field-label">
 															{label}
 														</label>
 														<TextAreaField
-															key={key}
 															label=""
 															value={icpData[key]}
 															onChange={(val) => updateField(key, val)}
@@ -425,12 +424,11 @@ export default function DeterministicStep2({
 												))}
 
 												{CHIP_FIELDS.map(({ key, label, placeholder }) => (
-													<div>
+													<div key={key}>
 														<label htmlFor="" className="field-label">
 															{label}
 														</label>
 														<ChipInput
-															key={key}
 															label=""
 															value={icpData[key]}
 															draft={chipDrafts[key]}
