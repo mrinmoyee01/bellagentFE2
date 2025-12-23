@@ -16,10 +16,12 @@ import { performLogout } from "@/store/authHelpers";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import AddonsModal from "@/components/billing/AddonsModal";
 import UpgradeModal from "@/components/modals/UpgradeModal";
-import { useGetPlansCatalogQuery, useGetCreditLogsQuery } from "@/store/api/subscriptionApi";
+import { useGetPlansCatalogQuery, useGetCreditLogsQuery, useChangePlanMutation } from "@/store/api/subscriptionApi";
 // import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import { setLastRoute } from "@/utils/lastRouteStorage";
 import { isPathAllowedByMenu } from "@/utils/menuAccess";
+import BusinessPlanGateModal from "@/components/modals/BusinessPlanGateModal";
+import { getBillingCancelUrl, getDashboardBillingSuccessUrl } from "@/configs/env";
 
 interface UnifiedDashboardLayoutProps {
 	children: ReactNode;
@@ -151,6 +153,8 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	const [searchQuery, setSearchQuery] = useState("");
 
 	const { data: plansCatalog, isLoading: plansLoading } = useGetPlansCatalogQuery();
+	const [changePlan, { isLoading: isChangingPlan }] = useChangePlanMutation();
+	const [showBusinessGate, setShowBusinessGate] = useState(false);
 
 	// Get credit logs when modal is open
 	const {
@@ -172,6 +176,11 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 		const currentPlanKey = currentSubscription.planKey;
 		return plansCatalog.find((plan) => plan.key === currentPlanKey) || null;
 	}, [currentSubscription, plansCatalog]);
+
+	const isBusinessPlan = useMemo(() => {
+		if (!currentPlan) return false;
+		return currentPlan.key === "business";
+	}, [currentPlan]);
 
 	// Compute next upgrade plan
 	const nextUpgradePlan = useMemo(() => {
@@ -198,7 +207,12 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	}, [currentPlan, plansCatalog, currentSubscription]);
 
 	const handleUpgradeClick = () => {
-		navigate(`/dashboard/subscription-plans`);
+		navigate("/dashboard/profile", {
+			state: {
+				activeTab: "plan",
+				openCreditModal: true,
+			},
+		});
 	};
 
 	const handleUpgradeModalClose = () => {
@@ -247,7 +261,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 		return unifiedMenuList.filter((menuItem) => {
 			// console.log("AA => ", menuItem.text);
 			// Exclude certain bottom-only items from the main menu
-			const excludedItems = ["Need Help", "Help Center", "Settings"];
+			const excludedItems = ["Need Help", "Help Center", "Settings", "Contact Sales"];
 			if (excludedItems.includes(menuItem.text)) {
 				return false;
 			}
@@ -302,6 +316,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 			const includedItems = [
 				"Need Help",
 				"Help Center",
+				"Contact Sales",
 				// "Settings"
 			];
 			if (!includedItems.includes(menuItem.text)) {
@@ -349,6 +364,26 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 			.toUpperCase();
 	};
 
+	const handleBusinessUpgradeFromModal = async () => {
+		try {
+			await changePlan({
+				targetPlanKey: "business",
+				cadence: "quarterly",
+				addonLines: [],
+				templateIntents: [],
+				successUrl: getDashboardBillingSuccessUrl(),
+				cancelUrl: getBillingCancelUrl(),
+			}).unwrap();
+
+			navigate("/dashboard/profile", {
+				state: { activeTab: "plan" },
+			});
+		} catch (err) {
+			console.error(err);
+			// toast.error("Failed to upgrade plan. Please try again.");
+		}
+	};
+
 	// Don't render if user is not available
 	if (!user) {
 		return <div>Loading...</div>;
@@ -383,7 +418,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 				{/* Sidebar */}
 				<div
 					className={`flex flex-col z-50 border-r-1 border-r-gray-200 dark:border-r-gray-700 h-screen transition-all duration-400 fixed top-0 md:!left-0 md:relative bg-[var(--background)]
-                ${isActive ? "md:w-20" : " w-64 lg:w-80"} ${smisActive ? "left-0" : "-left-64 w-64"}`}
+                ${isActive ? "md:!w-20" : " w-64 lg:w-74"} ${smisActive ? "left-0 w-64" : "-left-64 md:left-0 w-64 md:w-64"}`}
 				>
 					{/* Mobile menu toggle */}
 					<button
@@ -484,7 +519,13 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 										? filteredMenuList.map(({ text, icon, to }) => (
 												<button
 													key={text}
-													onClick={() => navigate(to)}
+													onClick={() => {
+														if (text === "Admin" && !isBusinessPlan) {
+															setShowBusinessGate(true);
+															return;
+														}
+														navigate(to);
+													}}
 													className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden ${isActive ? "md:justify-center" : "px-2.5 lg:px-3"} ${
 														location.pathname === to
 															? "bg-gray-50 dark:bg-gray-800 text-foreground"
@@ -574,7 +615,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 
 										{/* Upgrade Button - Show only if user has manage credits permission and next plan exists */}
 										{safeHasPermission(PERMISSION_SLUGS.CREDITS.MANAGE) &&
-											nextUpgradePlan &&
+											// nextUpgradePlan &&
 											user?.roleWithPermission?.slug === "subscriber" && (
 												<button
 													onClick={handleUpgradeClick}
@@ -594,25 +635,61 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 
 							{/* Bottom Menu Items (Settings, Need Help, Help Center) */}
 							{bottomMenuItems.length > 0 && (
-								<div className={`space-y-0.5 mt-4 `}>
-									{bottomMenuItems.map(({ text, icon, to }) => (
-										<button
-											key={text}
-											onClick={() => navigate(to)}
-											className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden ${isActive ? "md:justify-center" : "px-2.5 lg:px-3"} ${
-												location.pathname === to
-													? "bg-gray-50 dark:bg-gray-800 text-foreground"
-													: "text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800"
-											}`}
-										>
-											{icon}
-											<span
-												className={`transition-all duration-800 ${isActive ? "md:w-0 md:overflow-hidden pl-2 md:pl-0" : "pl-2 lg:pl-2.5"}`}
+								<div className="space-y-0.5 mt-4">
+									{bottomMenuItems.map(({ text, icon, to }) => {
+										const isExternal = text === "Contact Sales";
+
+										if (isExternal) {
+											return (
+												<a
+													key={text}
+													href={to}
+													target="_blank"
+													rel="noopener noreferrer"
+													className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden ${
+														isActive ? "md:justify-center" : "px-2.5 lg:px-3"
+													} text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800`}
+												>
+													{icon}
+													<span
+														className={`transition-all duration-800 ${
+															isActive
+																? "md:w-0 md:overflow-hidden pl-2 md:pl-0"
+																: "pl-2 lg:pl-2.5"
+														}`}
+													>
+														{text}
+													</span>
+												</a>
+											);
+										}
+
+										// 🔹 Internal navigation
+										return (
+											<button
+												key={text}
+												onClick={() => navigate(to)}
+												className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden ${
+													isActive ? "md:justify-center" : "px-2.5 lg:px-3"
+												} ${
+													location.pathname === to
+														? "bg-gray-50 dark:bg-gray-800 text-foreground"
+														: "text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800"
+												}`}
 											>
-												{text}
-											</span>
-										</button>
-									))}
+												{icon}
+												<span
+													className={`transition-all duration-800 ${
+														isActive
+															? "md:w-0 md:overflow-hidden pl-2 md:pl-0"
+															: "pl-2 lg:pl-2.5"
+													}`}
+												>
+													{text}
+												</span>
+											</button>
+										);
+									})}
 								</div>
 							)}
 
@@ -665,7 +742,12 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 									<MenuItem
 										onClick={() => {
 											handleClose();
-											navigate("/dashboard/profile");
+											navigate("/dashboard/profile", {
+												state: {
+													activeTab: "account",
+													openCreditModal: false,
+												},
+											});
 										}}
 									>
 										<img
@@ -695,7 +777,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 					</div>
 				</div>
 
-				<div className="w-full h-screen overflow-auto">
+				<div className="w-full flex-1 h-screen overflow-auto">
 					{/* <AppHeader /> */}
 					{/* Main Content Area */}
 					<div className="w-full px-3 md:px-9 pt-14 pb-3 md:pb-6 md:pt-6 flex flex-col min-h-full">
@@ -712,6 +794,13 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 					nextPlan={nextUpgradePlan}
 					onUpdate={handleUpgradeUpdate}
 					onCancel={handleUpgradeCancel}
+				/>
+
+				<BusinessPlanGateModal
+					open={showBusinessGate}
+					onClose={() => setShowBusinessGate(false)}
+					onUpgrade={handleBusinessUpgradeFromModal}
+					loading={isChangingPlan}
 				/>
 
 				{/* Credit Logs Modal */}

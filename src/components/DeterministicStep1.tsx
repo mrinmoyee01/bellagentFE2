@@ -333,7 +333,7 @@ export default function DeterministicStep1({
 																			value={option}
 																			control={<Radio color="primary" />}
 																			label={option}
-																			className="!items-start !mt-1.5 [&_.MuiRadio-root]:!relative [&_.MuiRadio-root]:!-mt-2.5"
+																			className="bg-radio"
 																		/>
 																	))}
 																</RadioGroup>
@@ -414,7 +414,7 @@ export default function DeterministicStep1({
 								className="[&>.MuiInputBase-root]:!pb-13.5"
 							/>
 							{errorText && (
-								<p className="text-red-600 text-sm mt-2" role="alert">
+								<p className="text-red-500 text-sm mt-2" role="alert">
 									{errorText}
 								</p>
 							)}

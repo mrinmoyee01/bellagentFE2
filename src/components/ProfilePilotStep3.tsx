@@ -14,13 +14,15 @@ import { useProfilePilotQualificationsFlowMutation } from "@/store/api/aiApisVia
 type DeterministicStep3Props = {
 	open: boolean;
 	onClose: () => void;
-	onNextStep: () => void;
+	onNextStep: (data?: { flowRunId?: string; nodeRunId?: string }) => void;
 	industry?: string;
 	subIndustry?: string;
 	onFactorsResolved?: (factors: Factor[]) => void;
 
 	onExamplesResolved?: (strong: LeadExample[], poor: LeadExample[]) => void;
 	flowRunId: string;
+	initialQualificationData?: any;
+	initialScoringData?: any; // Config for view_results node
 };
 
 export type QualificationFactor = {
@@ -43,6 +45,7 @@ type AiQualificationResponse = {
 	strong_qualified_lead?: LeadExample[];
 	poor_fit_lead?: LeadExample[];
 	continue_chat?: 0 | 1;
+	completeChat?: TimelineEntry[];
 };
 
 type TimelineEntry =
@@ -65,6 +68,7 @@ type ScoresPayload = {
 		poor_fit_lead: LeadExample[];
 		index: number;
 		user_response: number;
+		completeChat: TimelineEntry[];
 	};
 };
 
@@ -112,6 +116,7 @@ const createBasePayload = (opts: {
 	poor_fit_lead: LeadExample[];
 	index: number;
 	user_response: number;
+	completeChat: TimelineEntry[];
 }): ScoresPayload => ({
 	agentId: opts.agentId,
 	nodeCatalogKey: FLOW_CATALOG_KEY,
@@ -126,6 +131,7 @@ const createBasePayload = (opts: {
 		poor_fit_lead: opts.poor_fit_lead,
 		index: opts.index,
 		user_response: opts.user_response,
+		completeChat: opts.completeChat,
 	},
 });
 
@@ -138,12 +144,15 @@ export default function ProfilepilotStep3({
 	onFactorsResolved,
 	onExamplesResolved,
 	flowRunId,
+	initialQualificationData,
 }: DeterministicStep3Props) {
 	const { id } = useParams<{ id: string }>();
 	const agentId = useMemo(() => id || "", [id]);
 	const resolvedIndustry = industry || "";
 	const resolvedSubIndustry = subIndustry || "";
 
+	const [localFlowRunId, setLocalFlowRunId] = useState(flowRunId);
+	const [localNodeRunId, setLocalNodeRunId] = useState("");
 	const [timeline, setTimeline] = useState<TimelineEntry[]>([]);
 	const [isInitialLoading, setIsInitialLoading] = useState(false);
 	const [isSavingFactors, setIsSavingFactors] = useState(false);
@@ -160,6 +169,8 @@ export default function ProfilepilotStep3({
 
 	const [canProceed, setCanProceed] = useState(false);
 
+	// const canProceedRef = useRef(false); // unused
+	const messagesEndRef = useRef<HTMLDivElement>(null);
 	const chatContainerRef = useRef<HTMLDivElement | null>(null);
 	const [qualificationsFlow] = useProfilePilotQualificationsFlowMutation();
 
@@ -213,6 +224,13 @@ export default function ProfilepilotStep3({
 		name: "poor",
 	});
 
+	// Auto-scroll whenever timeline updates
+	useEffect(() => {
+		if (messagesEndRef.current) {
+			messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+		}
+	}, [timeline]);
+
 	useEffect(() => {
 		if (!open) {
 			// reset all UI state
@@ -226,11 +244,93 @@ export default function ProfilepilotStep3({
 			resetExamplesForm({ strong: [], poor: [] });
 			setLatestExamples({ strong: [], poor: [] });
 			setCanProceed(false);
+			setFinalized(false);
 			return;
 		}
-		void fetchInitialCase();
+
+		if (initialQualificationData) {
+			loadSavedState(initialQualificationData);
+		} else {
+			void fetchInitialCase();
+		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [open, agentId, resolvedIndustry, resolvedSubIndustry, flowRunId]);
+	}, [open, agentId, resolvedIndustry, resolvedSubIndustry, initialQualificationData]);
+
+	const loadSavedState = (data: any) => {
+		// Populate UI from saved data
+		const entries: TimelineEntry[] = [];
+
+		// 0. Restore Full Chat if available
+		if (data.completeChat && Array.isArray(data.completeChat) && data.completeChat.length > 0) {
+			setTimeline(data.completeChat);
+		} else {
+			// Fallback: Reconstruct from partials if completeChat missing (legacy support)
+			// 1. Initial Message
+			if (data.msg) {
+				const intro = buildMessageEntry(formatMessage(data.msg));
+				if (intro) entries.push(intro);
+			}
+		}
+
+		if (!data.completeChat || data.completeChat.length === 0) {
+			// 2. Factors
+			if (data.factors && data.factors.length > 0) {
+				entries.push({ id: uniqueId("factors-block"), type: "factors" } as any);
+			}
+		}
+
+		// Rehydrate Forms regardless of timeline source
+		if (data.factors && data.factors.length > 0) {
+			// 2. Factors
+			const factors = data.factors;
+			resetFactorsForm({
+				factors: factors.map((f: any) => ({
+					name: f.name,
+					description: f.description,
+					influence: f.influence || "",
+				})),
+			});
+			onFactorsResolved?.(factors);
+			// Assume factors are locked if we have them saved in this context
+			setFactorsLocked(true);
+		}
+
+		// 3. Comparisons / Examples
+		if (data.strong_qualified_lead || data.poor_fit_lead) {
+			const strong = data.strong_qualified_lead || [];
+			const poor = data.poor_fit_lead || [];
+
+			// Append comparison block only if we are reconstructing (no completeChat)
+			if (!data.completeChat || data.completeChat.length === 0) {
+				entries.push({ id: "comparison", type: "comparison", strong, poor, uid: uniqueId("cmp") });
+			}
+
+			resetExamplesForm({ strong, poor });
+			setLatestExamples({ strong, poor });
+			onExamplesResolved?.(strong, poor);
+		}
+
+		// 4. Final message / Continuation
+		if (data.continue_chat) {
+			setCanProceed(true);
+			// Treat as finalized if continue_chat is 1 (completed), allowing Next Step
+			setFinalized(true);
+		} else if (data.final_result) {
+			// Fallback if continue_chat is missing but final_result exists
+			setFinalized(true);
+		}
+
+		if (!data.completeChat || data.completeChat.length === 0) {
+			setTimeline(entries);
+		}
+
+		if (data.flowRunId) {
+			setLocalFlowRunId(data.flowRunId);
+		}
+		if (data.nodeRunId) {
+			setLocalNodeRunId(data.nodeRunId);
+		}
+	};
 
 	const callQualificationsFlow = async (payload: ScoresPayload) => {
 		const res = (await qualificationsFlow(payload).unwrap()) as any;
@@ -258,7 +358,7 @@ export default function ProfilepilotStep3({
 		try {
 			const payload = createBasePayload({
 				agentId,
-				flowRunId,
+				flowRunId: localFlowRunId,
 				industry: resolvedIndustry,
 				subIndustry: resolvedSubIndustry,
 				index: 0,
@@ -266,6 +366,7 @@ export default function ProfilepilotStep3({
 				factors: [],
 				strong_qualified_lead: [],
 				poor_fit_lead: [],
+				completeChat: [],
 			});
 
 			const aiResponse = await callQualificationsFlow(payload);
@@ -313,12 +414,6 @@ export default function ProfilepilotStep3({
 
 	const appendEntry = (entry: TimelineEntry) => {
 		setTimeline((prev) => [...prev, entry]);
-		// scroll to bottom if chat container exists
-		setTimeout(() => {
-			if (chatContainerRef.current) {
-				chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
-			}
-		}, 50);
 	};
 
 	const handleSaveFactors = async (values: FactorsFormValues) => {
@@ -335,7 +430,7 @@ export default function ProfilepilotStep3({
 
 			const payload = createBasePayload({
 				agentId,
-				flowRunId,
+				flowRunId: localFlowRunId,
 				industry: resolvedIndustry,
 				subIndustry: resolvedSubIndustry,
 				index: 1,
@@ -343,6 +438,7 @@ export default function ProfilepilotStep3({
 				factors: sanitizedFactors,
 				strong_qualified_lead: [],
 				poor_fit_lead: [],
+				completeChat: timeline,
 			});
 
 			const aiResponse = await callQualificationsFlow(payload);
@@ -388,7 +484,7 @@ export default function ProfilepilotStep3({
 		try {
 			const payload = createBasePayload({
 				agentId,
-				flowRunId,
+				flowRunId: localFlowRunId,
 				industry: resolvedIndustry,
 				subIndustry: resolvedSubIndustry,
 				index: 1,
@@ -396,6 +492,7 @@ export default function ProfilepilotStep3({
 				factors,
 				strong_qualified_lead: examples.strong,
 				poor_fit_lead: examples.poor,
+				completeChat: timeline,
 			});
 
 			const aiResponse = await callQualificationsFlow(payload);
@@ -414,6 +511,7 @@ export default function ProfilepilotStep3({
 			// ⭐ SEND TO PARENT
 			onExamplesResolved?.(examples.strong, examples.poor);
 			//   onNextStep();
+			onNextStep?.({ flowRunId: localFlowRunId, nodeRunId: localNodeRunId });
 			setFinalized(true);
 		} catch (err: any) {
 			toast.error(err?.message || "Unable to proceed to the next step.");
@@ -434,7 +532,7 @@ export default function ProfilepilotStep3({
 		try {
 			const payload = createBasePayload({
 				agentId,
-				flowRunId,
+				flowRunId: localFlowRunId,
 				industry: resolvedIndustry,
 				subIndustry: resolvedSubIndustry,
 				index: 1,
@@ -442,6 +540,7 @@ export default function ProfilepilotStep3({
 				factors,
 				strong_qualified_lead: examples.strong,
 				poor_fit_lead: examples.poor,
+				completeChat: timeline,
 			});
 
 			const aiResponse = await callQualificationsFlow(payload);
@@ -502,7 +601,7 @@ export default function ProfilepilotStep3({
 		try {
 			const payload = createBasePayload({
 				agentId,
-				flowRunId,
+				flowRunId: localFlowRunId,
 				industry: resolvedIndustry,
 				subIndustry: resolvedSubIndustry,
 				index: 1,
@@ -510,6 +609,7 @@ export default function ProfilepilotStep3({
 				factors,
 				strong_qualified_lead: examples.strong,
 				poor_fit_lead: examples.poor,
+				completeChat: timeline,
 			});
 
 			const aiResponse = await callQualificationsFlow(payload);
@@ -780,7 +880,7 @@ export default function ProfilepilotStep3({
 												defaultValue={field.example}
 											/>
 											{exampleErrors.strong?.[idx]?.example?.message && (
-												<span className="text-sm text-red-600">
+												<span className="text-sm text-red-500">
 													{exampleErrors.strong?.[idx]?.example?.message}
 												</span>
 											)}
@@ -815,7 +915,7 @@ export default function ProfilepilotStep3({
 												defaultValue={field.example}
 											/>
 											{exampleErrors.poor?.[idx]?.example?.message && (
-												<span className="text-sm text-red-600">
+												<span className="text-sm text-red-500">
 													{exampleErrors.poor?.[idx]?.example?.message}
 												</span>
 											)}
@@ -952,6 +1052,7 @@ export default function ProfilepilotStep3({
 								if (entry.type === "choices") return renderChoices(entry as any);
 								return null;
 							})}
+						<div ref={messagesEndRef} />
 					</div>
 				</div>
 
@@ -962,7 +1063,7 @@ export default function ProfilepilotStep3({
 							className="site-btn"
 							onClick={() => {
 								// onClose();      // modal close
-								onNextStep(); // go next step
+								onNextStep({ flowRunId: localFlowRunId, nodeRunId: localNodeRunId }); // go next step
 							}}
 						>
 							Next Step

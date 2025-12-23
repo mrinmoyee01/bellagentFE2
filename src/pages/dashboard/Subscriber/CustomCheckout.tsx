@@ -35,9 +35,9 @@ const CustomCheckout = () => {
 
 	const templateLimit = selectedPlan?.defaultTemplateLimit as number | null | undefined;
 
-	const needsTemplateModal = useMemo(() => {
-		return typeof templateLimit === "number" && Number.isFinite(templateLimit);
-	}, [templateLimit]);
+	// const needsTemplateModal = useMemo(() => {
+	// 	return typeof templateLimit === "number" && Number.isFinite(templateLimit);
+	// }, [templateLimit]);
 
 	// Checkout handler
 	const handleSubscribe = async () => {
@@ -49,10 +49,10 @@ const CustomCheckout = () => {
 		 * - Opens ONLY if plan.defaultTemplateLimit is a number
 		 * - If null/undefined => treat as unlimited => no modal
 		 */
-		if (needsTemplateModal && selectedTemplateIds.length === 0) {
-			setShowTemplateModal(true);
-			return;
-		}
+		// if (needsTemplateModal && selectedTemplateIds.length === 0) {
+		// 	setShowTemplateModal(true);
+		// 	return;
+		// }
 
 		try {
 			const successUrl = getDashboardBillingSuccessUrl();
@@ -65,9 +65,9 @@ const CustomCheckout = () => {
 				cancelUrl,
 
 				// ⬅️ Add templates only if provided
-				...(selectedTemplateIds.length > 0 && {
-					preselectedTemplateIds: selectedTemplateIds,
-				}),
+				// ...(selectedTemplateIds.length > 0 && {
+				// 	preselectedTemplateIds: selectedTemplateIds,
+				// }),
 			};
 
 			const intentRes = await checkoutIntent(intentPayload).unwrap();
@@ -142,6 +142,20 @@ const CustomCheckout = () => {
 			setBillingCadence(defPricing.cadence as typeBillingCadence);
 		}
 	}, [selectedPlanKey, selectedPlan, getDefaultPricing]);
+
+	const normalizePriceValue = (value: string) => {
+		const num = Number(value);
+
+		if (Number.isNaN(num)) return value;
+
+		const fractional = num % 1;
+
+		if (fractional !== 0 && fractional < 0.01) {
+			return Math.floor(num);
+		}
+
+		return num;
+	};
 
 	return (
 		<>
@@ -241,7 +255,16 @@ const CustomCheckout = () => {
 											<span className="font-semibold text-gray-700 dark:text-white">
 												{plan.name}
 											</span>{" "}
-											{pricingForSelectedPlan?.pricingText ?? ""}
+											{/* {pricingForSelectedPlan?.pricingText ?? ""} */}
+											{pricingForSelectedPlan.currency === "usd"
+												? "$"
+												: pricingForSelectedPlan.currency}
+											{normalizePriceValue(pricingForSelectedPlan.pricingText)}
+											<span>
+												&nbsp;/
+												{pricingForSelectedPlan.cadence === "quarterly" ? "month" : "month"}
+												{pricingForSelectedPlan.cadence === "quarterly" && <span>*</span>}
+											</span>
 										</span>
 										<p className="mt-1">{plan.subtitle}</p>
 									</div>
@@ -321,6 +344,12 @@ const CustomCheckout = () => {
 					>
 						{isCreatingIntent || isResolvingCheckout ? "Processing..." : "Subscribe Now"}
 					</button>
+				</div>
+
+				<div className="w-full text-center py-12">
+					<p className="text-gray-600 dark:text-gray-300 text-[16px] leading-[20px] font-semibold italic">
+						*Billed Quarterly
+					</p>
 				</div>
 
 				{showTemplateModal && (

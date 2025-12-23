@@ -9,13 +9,18 @@ import {
 	RadioGroup,
 	TextField,
 } from "@mui/material";
-import { type FormEvent, Fragment, useEffect, useMemo, useState } from "react";
+import { type FormEvent, Fragment, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useParams } from "react-router-dom";
 
-import { useIndustryPilotFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
+import {
+	useIndustryPilotFlowMutation,
+	type ConversationFlowResponse,
+	type ConversationFlowTurn,
+} from "@/store/api/aiApisViaBackend";
 import TypingIndicator from "./TypingIndicator";
+import type { ApiResponse } from "@/types";
 
 const STEP_LABELS = ["1. Industry", "2. Customer", "3. Scoring"];
 const INITIAL_CONVERSATION: ConversationFlowTurn[] = [{ system_msg: "Start the setup flow", user_msg: "" }];
@@ -51,19 +56,32 @@ export default function ProfilepilotStep1({
 	onNext,
 	onIndustryResolved,
 	flowRunId,
+	initialMessages,
+	initialFinalResult,
+	initialContinueChat,
 }: {
 	open: boolean;
 	onClose: () => void;
 	onNext: () => void;
 	onIndustryResolved?: (industry: string, subIndustry: string) => void;
-	flowRunId: string;
+	flowRunId: string; // initial flowRunId
+	initialMessages?: ConversationFlowTurn[];
+	initialFinalResult?: any;
+	initialContinueChat?: number;
 }) {
 	const { id } = useParams<{ id: string }>();
 	const agentId = id || "";
-	const [conversation, setConversation] = useState<ConversationFlowTurn[]>([...INITIAL_CONVERSATION]);
+
+	// Initialize conversation with persisted history if available, else default
+	const [conversation, setConversation] = useState<ConversationFlowTurn[]>(
+		initialMessages && initialMessages.length > 0 ? initialMessages : [...INITIAL_CONVERSATION]
+	);
+	const [localFlowRunId, setLocalFlowRunId] = useState(flowRunId);
 	const [userInput, setUserInput] = useState("");
 	const [isSubmitting, setIsSubmitting] = useState(false);
-	const [chatComplete, setChatComplete] = useState(false);
+	const [chatComplete, setChatComplete] = useState(
+		initialContinueChat === 1 || (initialFinalResult?.industry && initialFinalResult?.sub_industry) ? true : false
+	);
 	const [errorText, setErrorText] = useState("");
 	const [subIndustryMeta, setSubIndustryMeta] = useState<{
 		options: string[];
@@ -71,6 +89,7 @@ export default function ProfilepilotStep1({
 		msg2?: string;
 	} | null>(null);
 	const [selectedSubIndustry, setSelectedSubIndustry] = useState("");
+	const messagesEndRef = useRef<HTMLDivElement>(null);
 
 	const [industryFlow] = useIndustryPilotFlowMutation();
 
@@ -87,15 +106,37 @@ export default function ProfilepilotStep1({
 
 	useEffect(() => {
 		if (open) {
-			setConversation([...INITIAL_CONVERSATION]);
+			if (initialMessages && initialMessages.length > 0) {
+				setConversation(initialMessages);
+				// If we have persisted history, we don't fetch initial message again
+				// unless we want to resume an interrupted active turn.
+				// For now, assuming hydration is sufficient.
+
+				// Restore chat completion state
+				const isComplete =
+					initialContinueChat === 1 && !!initialFinalResult?.industry && !!initialFinalResult?.sub_industry;
+				setChatComplete(isComplete);
+
+				if (isComplete && onIndustryResolved) {
+					onIndustryResolved(initialFinalResult.industry, initialFinalResult.sub_industry);
+				}
+			} else {
+				setConversation([...INITIAL_CONVERSATION]);
+				setChatComplete(false);
+				// Only fetch if we have NO messages at all
+				void fetchInitialMessage();
+			}
+
 			setUserInput("");
 			setErrorText("");
-			setChatComplete(false);
 			setSubIndustryMeta(null);
 			setSelectedSubIndustry("");
-			void fetchInitialMessage();
 		}
-	}, [open]);
+	}, [open, initialMessages]);
+
+	useEffect(() => {
+		messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+	}, [conversation]);
 
 	const fetchInitialMessage = async () => {
 		setIsSubmitting(true);
@@ -107,7 +148,7 @@ export default function ProfilepilotStep1({
 				nodeOrder: 2,
 				isActive: true,
 				config: {
-					flowRunId,
+					flowRunId: localFlowRunId,
 					messages: INITIAL_CONVERSATION,
 				},
 			};
@@ -120,7 +161,10 @@ export default function ProfilepilotStep1({
 		}
 	};
 
-	const applyResponse = (res: any, fallbackConversation: ConversationFlowTurn[]) => {
+	const applyResponse = (
+		res: ApiResponse<ConversationFlowResponse>,
+		fallbackConversation: ConversationFlowTurn[]
+	) => {
 		const data = res?.data ?? {};
 		const {
 			msg,
@@ -129,14 +173,39 @@ export default function ProfilepilotStep1({
 			continue_chat: continueChat,
 			chat_end: chatEnd,
 			final_result: finalResult,
-			updated_converstation: updatedConversation,
+			updated_converstation: updatedConversationTypo, // typo from backend?
+			updated_conversation: updatedConversationCorrect,
+			messages, // sometimes used
+			flowRunId: newFlowRunId,
 		} = data;
+
+		if (newFlowRunId) {
+			setLocalFlowRunId(newFlowRunId);
+		}
+
+		// Prioritize correctly spelled keys, then fallback to typo or messages
+		const updatedConversation = updatedConversationCorrect || messages || updatedConversationTypo;
 
 		let nextConversation: ConversationFlowTurn[];
 
 		if (updatedConversation?.length) {
 			// Backend gave us full conversation
-			nextConversation = updatedConversation.map((t: ConversationFlowTurn) => ({ ...t }));
+			// FIX: Backend might return "from cache" state which is empty of user's last message.
+			// We MUST preserve our user message if the backend one is empty but matches the system message.
+			nextConversation = updatedConversation.map((t: ConversationFlowTurn, idx) => {
+				// If we have a local turn at this index
+				const localTurn = fallbackConversation[idx];
+				// If backend user_msg is empty, but local was not, and system_msg matches (or local is empty/undefined)
+				if (
+					localTurn &&
+					(localTurn.system_msg === t.system_msg || (!localTurn.system_msg && !t.system_msg)) &&
+					!t.user_msg &&
+					localTurn.user_msg
+				) {
+					return { ...t, user_msg: localTurn.user_msg };
+				}
+				return { ...t };
+			});
 		} else {
 			// Backend NOT sending updated_conversation → WE append manually
 			nextConversation = [...fallbackConversation];
@@ -198,7 +267,7 @@ export default function ProfilepilotStep1({
 				nodeOrder: 2,
 				isActive: true,
 				config: {
-					flowRunId,
+					flowRunId: localFlowRunId,
 					messages: updatedConversation,
 				},
 			};
@@ -336,9 +405,25 @@ export default function ProfilepilotStep1({
 								</Fragment>
 							);
 						})}
+						{isSubmitting && (
+							<div className="chat-list justify-start pl-14">
+								<Avatar
+									src="/images/bellagent-logo-icon2.svg"
+									sx={{ width: 40, height: 40 }}
+									className="chat-avatar left-0"
+								/>
+								<div className="message-area max-w-[760px] w-full">
+									<div className="message-top">
+										<span className="nm">Bellagent</span>
+									</div>
+									<div className="message-box ai">
+										<TypingIndicator />
+									</div>
+								</div>
+							</div>
+						)}
+						<div ref={messagesEndRef} />
 					</div>
-
-					{isSubmitting && <TypingIndicator />}
 
 					{chatComplete ? (
 						<div className="flex flex-col gap-4 w-full mt-6">
@@ -387,7 +472,7 @@ export default function ProfilepilotStep1({
 							</div>
 
 							{errorText && (
-								<p className="text-red-600 text-xs mt-1 text-left" role="alert">
+								<p className="text-red-500 text-xs mt-1 text-left" role="alert">
 									{errorText}
 								</p>
 							)}
