@@ -43,6 +43,7 @@ type DeterministConversationModalProps = {
 			  }
 		)[];
 	};
+	customMutationFn?: any;
 };
 
 type FallbackQuestion = { id: number; label: string; question: string };
@@ -114,7 +115,8 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 	industry,
 	subIndustry,
 	previousData,
-}) => {
+	customMutationFn,
+}: DeterministConversationModalProps & { customMutationFn?: any }) => {
 	const { id } = useParams<{ id: string }>();
 	const agentId = useMemo(() => id || "", [id]);
 	const resolvedIndustry = industry || "";
@@ -142,7 +144,8 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 	const fileInputRef = useRef<HTMLInputElement | null>(null);
 	const completionTriggeredRef = useRef(false);
 
-	const [knowledgeFlow] = useKnowledgeFlowMutation();
+	const [defaultMutation] = useKnowledgeFlowMutation();
+	const knowledgeFlow = customMutationFn || defaultMutation;
 	const [getPresignedUrl] = useGetPresignedS3UrlMutation();
 	const [processAgentDocuments] = useProcessAgentDocumentsMutation();
 	const { data: documentStatus, error: documentStatusError } = useCheckDocumentStatusQuery(agentId, {

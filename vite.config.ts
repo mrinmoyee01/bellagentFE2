@@ -18,12 +18,12 @@ export default defineConfig({
 		//   // fix: true,
 		// }),
 		/*visualizer({
-      // filename: 'dist/bundle-report.html', // file path for report
-      // template: 'treemap', // or 'sunburst' or 'network'
-      // gzipSize: true,
-      // brotliSize: true,
-      open: false, // auto-open after build
-    }),*/
+	  // filename: 'dist/bundle-report.html', // file path for report
+	  // template: 'treemap', // or 'sunburst' or 'network'
+	  // gzipSize: true,
+	  // brotliSize: true,
+	  open: false, // auto-open after build
+	}),*/
 	],
 	server: {
 		host: "0.0.0.0",
@@ -41,6 +41,7 @@ export default defineConfig({
 			input: {
 				admin: resolve(__dirname, "index.html"),
 				widget: resolve(__dirname, "chat-bot/index.html"),
+				widgetV2: resolve(__dirname, "chat-bot-v2/index.html"),
 				supportFlowWidget: resolve(__dirname, "support-flow-chat/index.html"),
 			},
 		},

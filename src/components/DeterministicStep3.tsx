@@ -36,6 +36,7 @@ type DeterministicStep3Props = {
 			strong_qualified_lead: LeadExample[];
 		};
 	};
+	customMutationFn?: any;
 };
 
 export type QualificationFactor = {
@@ -153,7 +154,8 @@ export default function DeterministicStep3({
 	subIndustry,
 	onFactorsResolved,
 	previousData,
-}: DeterministicStep3Props) {
+	customMutationFn,
+}: DeterministicStep3Props & { customMutationFn?: any }) {
 	const { id } = useParams<{ id: string }>();
 	const agentId = useMemo(() => id || "", [id]);
 	const resolvedIndustry = industry || "";
@@ -181,7 +183,8 @@ export default function DeterministicStep3({
 
 	const chatContainerRef = useRef<HTMLDivElement | null>(null);
 	const comparisonRef = useRef<HTMLDivElement | null>(null);
-	const [qualificationsFlow] = useQualificationsFlowMutation();
+	const [defaultMutation] = useQualificationsFlowMutation();
+	const qualificationsFlow = customMutationFn || defaultMutation;
 
 	const ensureContextReady = () => {
 		if (!agentId || !resolvedIndustry || !resolvedSubIndustry) {

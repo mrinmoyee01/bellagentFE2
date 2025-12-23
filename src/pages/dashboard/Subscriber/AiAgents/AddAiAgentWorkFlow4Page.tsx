@@ -34,13 +34,19 @@ import {
 } from "@/store/api/agentNodeApi";
 // import MapCrmModal from './components/MapCrmModal';
 import { NODE_STATUS } from "@/helpers/constants";
-import { useEvaluateLeadMutation } from "@/store/api/aiApisViaBackend";
+import {
+	useEvaluateLeadMutation,
+	useGenerateCustomerIcpV2Mutation,
+	useIndustryFlowV2Mutation,
+	useKnowledgeFlowV2Mutation,
+	useQualificationsFlowV2Mutation,
+} from "@/store/api/aiApisViaBackend";
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 // import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
 
 import AgentStyleModal from "@/components/AgentStyleModal";
 import InstructAgentForAgenticConversation from "@/components/InstructAgentForAgenticConversation";
-import { DeterministicStep2 } from "@/components/DeterministicStep2";
+import DeterministicStep2 from "@/components/DeterministicStep2";
 import DeterministicStep3, { type QualificationFactor } from "@/components/DeterministicStep3";
 import { DeterministicStep4 } from "@/components/DeterministicStep4";
 import { DeterministicStep5 } from "@/components/DeterministicStep5";
@@ -68,6 +74,13 @@ const AddAiAgentWorkFlow4Page = () => {
 	const [updatedPrompt, setUpdatedPrompt] = useState("");
 	const [evaluateLead, { data: leadEvaluation, isLoading: evaluatingLead }] = useEvaluateLeadMutation();
 	const [getUploadUrl] = useGetPresignedS3UrlMutation();
+
+	// V2 Mutations
+	const [industryFlowV2] = useIndustryFlowV2Mutation();
+	const [generateCustomerIcpV2] = useGenerateCustomerIcpV2Mutation();
+	const [qualificationsFlowV2] = useQualificationsFlowV2Mutation();
+	const [knowledgeFlowV2] = useKnowledgeFlowV2Mutation();
+
 	const [customerToken, setCustomerToken] = useState("");
 	const [selectedCRM, setSelectedCRM] = useState("");
 	const [crmActiveConnection, setCrmActiveConnection] = useState<any>(null);
@@ -783,11 +796,12 @@ const AddAiAgentWorkFlow4Page = () => {
 				}
 				/* initialConversation={
 allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
-	?.conversation_flow?.converstation ?? []
+?.conversation_flow?.converstation ?? []
 } */
 			/>
 
 			<DeterministicStep1
+				customMutationFn={industryFlowV2}
 				open={dialogStates?.deterministicStep1}
 				// open={true}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep1: false }))}
@@ -800,6 +814,7 @@ allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_ins
 			/>
 
 			<DeterministicStep2
+				customMutationFn={generateCustomerIcpV2}
 				open={dialogStates?.deterministicStep2}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep2: false }))}
 				onNextStep={() => openOnly(setDialogStates, "deterministicStep3")}
@@ -812,6 +827,7 @@ allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_ins
 			/>
 
 			<DeterministicStep3
+				customMutationFn={qualificationsFlowV2}
 				open={dialogStates?.deterministicStep3}
 				// open={true}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep3: false }))}
@@ -839,6 +855,7 @@ allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_ins
 			/>
 
 			<DeterministicStep5
+				customMutationFn={knowledgeFlowV2}
 				// open={true}
 				open={dialogStates?.deterministicStep5}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep5: false }))}

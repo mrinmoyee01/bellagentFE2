@@ -1,0 +1,67 @@
+/* keep it minimal or reuse your old styles */
+@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap");
+:root {
+	color-scheme: light;
+}
+
+html {
+	border: none;
+}
+body {
+	margin: 0;
+	padding: 0;
+	font-family: "Inter", sans-serif;
+	border: none;
+}
+* {
+	-webkit-box-sizing: border-box;
+	box-sizing: border-box;
+}
+
+/* --- Chat bubble & typing animations --- */
+@keyframes bubble-in {
+	from {
+		opacity: 0;
+		transform: translateY(8px) scale(0.98);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0) scale(1);
+	}
+}
+@keyframes typing-blink {
+	0% {
+		opacity: 0.2;
+	}
+	20% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0.2;
+	}
+}
+.msg-bubble {
+	animation: bubble-in 0.22s ease-out both;
+}
+.typing-bubble {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 10px 12px;
+	border-radius: 10px 10px 10px 0;
+	background: #fff;
+	box-shadow: 0 1px 0 rgba(0, 0, 0, 0.03);
+}
+.typing-dot {
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: #bdbdbd;
+	animation: typing-blink 1s infinite;
+}
+.typing-dot:nth-child(2) {
+	animation-delay: 0.15s;
+}
+.typing-dot:nth-child(3) {
+	animation-delay: 0.3s;
+}

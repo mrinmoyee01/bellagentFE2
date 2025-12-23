@@ -66,12 +66,14 @@ export default function DeterministicStep1({
 	onNext,
 	onIndustryResolved,
 	previousIndustry,
+	customMutationFn,
 }: {
 	open: boolean;
 	onClose: () => void;
 	onNext: () => void;
 	onIndustryResolved?: (industry: string, subIndustry: string) => void;
 	previousIndustry?: IndustryFlow;
+	customMutationFn?: any;
 }) {
 	const { id } = useParams<{ id: string }>();
 	const agentId = id || "";
@@ -87,7 +89,8 @@ export default function DeterministicStep1({
 	} | null>(null);
 	const [selectedSubIndustry, setSelectedSubIndustry] = useState("");
 
-	const [industryFlow] = useIndustryFlowMutation();
+	const [defaultMutation] = useIndustryFlowMutation();
+	const industryFlow = customMutationFn || defaultMutation;
 
 	const hasPendingPrompt = useMemo(
 		() =>

@@ -178,7 +178,7 @@ const ChipInput = ({
 	);
 };
 
-export function DeterministicStep2({
+export default function DeterministicStep2({
 	open,
 	onClose,
 	onNextStep,
@@ -186,6 +186,7 @@ export function DeterministicStep2({
 	subIndustry: subIndustryFromStep1,
 	// initialConversation,
 	previousData,
+	customMutationFn,
 }: {
 	open: boolean;
 	onClose: () => void;
@@ -194,6 +195,7 @@ export function DeterministicStep2({
 	subIndustry?: string;
 	previousData?: IcpData;
 	// initialConversation?: { industry: string; sub_industry: string };
+	customMutationFn?: any;
 }) {
 	const { id } = useParams<{ id: string }>();
 	const [introMessage, setIntroMessage] = useState("");
@@ -211,7 +213,8 @@ export function DeterministicStep2({
 	const [isLoading, setIsLoading] = useState(false);
 	const [isSaving, setIsSaving] = useState(false);
 
-	const [generateCustomerIcp] = useGenerateCustomerIcpMutation();
+	const [defaultMutation] = useGenerateCustomerIcpMutation();
+	const generateCustomerIcp = customMutationFn || defaultMutation;
 
 	const agentId = useMemo(() => id || "", [id]);
 
@@ -490,5 +493,3 @@ export function DeterministicStep2({
 		</Dialog>
 	);
 }
-
-export default DeterministicStep2;

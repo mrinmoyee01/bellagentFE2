@@ -366,6 +366,51 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 				return res.data;
 			},
 		}),
+
+		/* ---------- V2 Endpoints (Qualification Studio V2) ---------- */
+		industryFlowV2: builder.mutation<ApiResponse<ConversationFlowResponse>, ConversationFlowRequest>({
+			query: (body) => ({
+				url: `/ai-api/industry-flow-v2`,
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+		}),
+
+		generateCustomerIcpV2: builder.mutation<GenerateCustomerIcpResponse, GenerateCustomerIcpRequest>({
+			query: (body) => ({
+				url: "/ai-api/generate-customer-icp-v2",
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+			transformResponse: (res: ApiResponse<GenerateCustomerIcpResponse>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+		}),
+
+		qualificationsFlowV2: builder.mutation<any, QualificationsFlowRequest>({
+			query: (body) => ({
+				url: "/ai-api/qualifications-flow-v2",
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+			transformResponse: (res: ApiResponse<any>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+		}),
+
+		knowledgeFlowV2: builder.mutation<any, KnowledgeFlowRequest>({
+			query: (body) => ({
+				url: "/ai-api/knowledge-flow-v2",
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+		}),
 	}),
 });
 
@@ -379,13 +424,17 @@ export const {
 	useUnderstandFlowMutation,
 	useQualifiersFlowMutation,
 	useIndustryFlowMutation,
+	useIndustryFlowV2Mutation, // V2
 	useIndustryPilotFlowMutation,
 	useQuestionsFlowMutation,
 	useOutputFlowMutation,
 	useFinalizeFlowMutation,
 	useGenerateCustomerIcpMutation,
+	useGenerateCustomerIcpV2Mutation, // V2
 	useProfilePilotGenerateCustomerIcpMutation,
 	useQualificationsFlowMutation,
+	useQualificationsFlowV2Mutation, // V2
 	useKnowledgeFlowMutation,
+	useKnowledgeFlowV2Mutation, // V2
 	useProfilePilotQualificationsFlowMutation,
 } = aiApisViaBackend;

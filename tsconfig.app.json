@@ -7,7 +7,6 @@
 		"module": "ESNext",
 		"skipLibCheck": true,
 		"forceConsistentCasingInFileNames": true,
-
 		/* Bundler mode */
 		"moduleResolution": "bundler",
 		"allowImportingTsExtensions": true,
@@ -15,7 +14,6 @@
 		"moduleDetection": "force",
 		"noEmit": true,
 		"jsx": "react-jsx",
-
 		/* Linting */
 		"strict": true,
 		"noUnusedLocals": true,
@@ -23,7 +21,6 @@
 		"erasableSyntaxOnly": true,
 		"noFallthroughCasesInSwitch": true,
 		"noUncheckedSideEffectImports": true,
-
 		/* Path Alias */
 		"baseUrl": "./",
 		"paths": {
@@ -31,5 +28,5 @@
 			"@/*": ["src/*"]
 		}
 	},
-	"include": ["src", "chat-bot/src", "support-flow-chat/src"]
+	"include": ["src", "chat-bot/src", "chat-bot-v2/src", "support-flow-chat/src"]
 }
