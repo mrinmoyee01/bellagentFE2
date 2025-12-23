@@ -38,6 +38,7 @@ type DeterministicStep3Props = {
 	};
 	customMutationFn?: any;
 	icpData?: IcpData;
+	hideAdjustRegenerate?: boolean;
 };
 
 export type QualificationFactor = {
@@ -160,6 +161,7 @@ export default function DeterministicStep3({
 	previousData,
 	customMutationFn,
 	icpData,
+	hideAdjustRegenerate,
 }: DeterministicStep3Props & { customMutationFn?: any }) {
 	const { id } = useParams<{ id: string }>();
 	const agentId = useMemo(() => id || "", [id]);
@@ -782,25 +784,29 @@ export default function DeterministicStep3({
 				<div className="message-box ai w-full">
 					{optionsPrompt && <p>{optionsPrompt}</p>}
 					<div className="grid gap-3 sm:grid-cols-3 mt-4">
-						<button
-							type="button"
-							className={`site-btn border-btn gray ${selectedOption === 1 ? "!border-brand-600" : ""}`}
-							disabled={isProcessingChoice || isView}
-							onClick={() => {
-								setSelectedOption(1);
-								setEditingExamples(true);
-							}}
-						>
-							Adjust qualification examples
-						</button>
-						<button
-							type="button"
-							className={`site-btn border-btn gray ${selectedOption === 2 ? "!border-brand-600" : ""}`}
-							disabled={isProcessingChoice || isView}
-							onClick={() => void handleSeeAnotherComparison()}
-						>
-							Regenerate
-						</button>
+						{!hideAdjustRegenerate && (
+							<>
+								<button
+									type="button"
+									className={`site-btn border-btn gray ${selectedOption === 1 ? "!border-brand-600" : ""}`}
+									disabled={isProcessingChoice || isView}
+									onClick={() => {
+										setSelectedOption(1);
+										setEditingExamples(true);
+									}}
+								>
+									Adjust qualification examples
+								</button>
+								<button
+									type="button"
+									className={`site-btn border-btn gray ${selectedOption === 2 ? "!border-brand-600" : ""}`}
+									disabled={isProcessingChoice || isView}
+									onClick={() => void handleSeeAnotherComparison()}
+								>
+									Regenerate
+								</button>
+							</>
+						)}
 
 						{canProceed && (
 							<button
