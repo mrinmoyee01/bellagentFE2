@@ -78,7 +78,7 @@ const AddAiAgentDeploymentPage3 = () => {
 			</div> */}
 			{!isLoading && (
 				<>
-					{agentInfo?.template?.slug === "intelligent-meeting-preparation" ? (
+					{agentInfo?.template?.slug === "template-3" ? (
 						<ProfilePilotSuccessPage agentInfo={agentInfo} />
 					) : (
 						<>
@@ -206,7 +206,7 @@ const AddAiAgentDeploymentPage3 = () => {
 									type="button"
 									className="site-btn border-btn gray mt-5"
 									onClick={() => {
-										if (agentInfo?.template?.slug === "intelligent-meeting-preparation") {
+										if (agentInfo?.template?.slug === "template-3") {
 											const templateId = agentInfo?.template?.id || "";
 											// Reset button → navigate with state
 											navigate(pagePaths.aiAgent.workflow("add", 3, id!, templateId), {
@@ -219,9 +219,7 @@ const AddAiAgentDeploymentPage3 = () => {
 										}
 									}}
 								>
-									{agentInfo?.template?.slug === "intelligent-meeting-preparation"
-										? "Reset"
-										: "Continue Customizing"}
+									{agentInfo?.template?.slug === "template-3" ? "Reset" : "Continue Customizing"}
 								</button>
 								<div className="flex justify-center mt-12 w-full">
 									<button
