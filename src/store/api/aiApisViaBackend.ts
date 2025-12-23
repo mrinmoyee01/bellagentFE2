@@ -17,8 +17,15 @@ export interface ConversationFlowRequest {
 }
 export interface ConversationFlowResponse {
 	msg: string;
+	msg_2?: string;
+	sub_industries?: string[];
 	continue_chat?: 0 | 1;
 	chat_end?: 0 | 1;
+	final_result?: any;
+	updated_converstation?: ConversationFlowTurn[];
+	updated_conversation?: ConversationFlowTurn[];
+	messages?: ConversationFlowTurn[];
+	flowRunId?: string;
 }
 
 export interface DocumentStatusData {

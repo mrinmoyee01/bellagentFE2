@@ -35,7 +35,7 @@ const LoadsProspectsSelectionModal = ({ open, onClose, onSelect }: LoadsProspect
 					},
 				}}
 			>
-				<DialogTitle>Connect</DialogTitle>
+				<DialogTitle>Connect </DialogTitle>
 				<DialogContent>
 					<span className="block mb-3">
 						Link your existing customer or lead database for direct syncing or skip to use Bellagent’s

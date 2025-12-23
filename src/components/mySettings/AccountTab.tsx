@@ -21,6 +21,7 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 
 	const [firstName, setFirstName] = useState("");
 	const [lastName, setLastName] = useState("");
+	const [email, setEmail] = useState("");
 
 	const [updateProfile, { isLoading: isSaving }] = useUpdateProfileMutation();
 	const appearanceValue = appTheme === "dark" ? "dark" : "light";
@@ -31,6 +32,7 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 		const l = user?.fullName?.split(" ")?.slice(1).join(" ") || "";
 		setFirstName(f);
 		setLastName(l);
+		setEmail(user?.email || "");
 	}, [user]);
 
 	const handleChangePassword = () => setShowChangePasswordModal(true);
@@ -47,9 +49,12 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 			payload.fullName = fullNameSanitized;
 		}
 
-		const isNameChanged = Object.keys(payload).length > 0;
+		// Email change
+		if (email && email !== user?.email) {
+			payload.email = email;
+		}
 
-		if (!isNameChanged) {
+		if (Object.keys(payload).length === 0) {
 			toast.info("No changes to update.");
 			setEditMode(false);
 			return;
@@ -60,7 +65,6 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 			setEditMode(false);
 		} catch (err) {
 			console.error(err);
-			toast.error("Failed to update profile.");
 		}
 	};
 
@@ -70,6 +74,7 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 		const l = user?.fullName?.split(" ")?.slice(1).join(" ") || "";
 		setFirstName(f);
 		setLastName(l);
+		setEmail(user?.email || "");
 		setEditMode(false);
 	};
 
@@ -154,7 +159,14 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 					</div>
 					<div className="flex gap-5 w-full sm:w-[512px]">
 						<label className="relative w-full flex-1">
-							<TextField value={user?.email} disabled fullWidth size="small" className="field ico" />
+							<TextField
+								value={email}
+								disabled={!editMode}
+								onChange={(e) => setEmail(e.target.value)}
+								fullWidth
+								size="small"
+								className="field ico"
+							/>
 							<img src="/images/icons/email-icon.svg" alt="" className="absolute top-3 left-3 w-5" />
 						</label>
 					</div>
