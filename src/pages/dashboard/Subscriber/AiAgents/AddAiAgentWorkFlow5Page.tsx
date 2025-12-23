@@ -36,6 +36,7 @@ const ALL_MODAL_TYPES = {
 	CREATE_KNOWLWDGE_BASE: "CREATE_KNOWLWDGE_BASE",
 	INSTRUCT_AGENT: "INSTRUCT_AGENT",
 	SET_UP_EMAIL_SLACK: "SET_UP_EMAIL_SLACK",
+	SYNC_CRM: "SYNC_CRM",
 	API_TESTER: "API_TESTER",
 } as const;
 
@@ -91,6 +92,7 @@ const AddAiAgentWorkFlow5Page = () => {
 		CREATE_KNOWLWDGE_BASE: false,
 		API_TESTER: false,
 		SET_UP_EMAIL_SLACK: false,
+		SYNC_CRM: false,
 	});
 
 	const [modal, setModal] = useState<{ type?: ModalTypes; data?: any }>({});
@@ -175,6 +177,24 @@ const AddAiAgentWorkFlow5Page = () => {
 			id: "4",
 			type: "textNode",
 			position: { x: 840, y: 200 },
+			data: {
+				label: "Sync CRM",
+				subtitle: "Connect & map your CRM data",
+				onThreeDots: () => {
+					const { INSTRUCT_AGENT } = modalStatusRef.current;
+					if (INSTRUCT_AGENT) {
+						setModal({ type: ALL_MODAL_TYPES.SYNC_CRM });
+					} else {
+						toast.warning("Please complete the previous step before proceeding.");
+					}
+				},
+				status: NODE_STATUS.PENDING,
+			},
+		},
+		{
+			id: "5",
+			type: "textNode",
+			position: { x: 1120, y: 200 },
 			className: "api-test",
 			data: {
 				label: "Preview and test",
@@ -195,9 +215,9 @@ const AddAiAgentWorkFlow5Page = () => {
 			},
 		},
 		{
-			id: "5",
+			id: "6",
 			type: "textNode",
-			position: { x: 1120, y: 200 },
+			position: { x: 1400, y: 200 },
 			className: "deploy",
 			data: {
 				label: "Launch",
