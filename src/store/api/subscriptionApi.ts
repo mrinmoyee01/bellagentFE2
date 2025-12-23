@@ -101,6 +101,7 @@ export interface CurrentSubscriptionResponse {
 		planKey: string;
 		planName: string;
 		status: "active" | "canceled" | "past_due" | "trialing";
+		templateSelectionActionRequired: boolean;
 		window: {
 			start: string;
 			end: string;
@@ -122,7 +123,7 @@ export interface CurrentSubscriptionResponse {
 			creditsUsed: number;
 			agentLimit: number;
 			seatLimit: number | null;
-			templateLimit: number;
+			templateLimit: number | null;
 		};
 		features: string[];
 		permissions: string[];
@@ -131,6 +132,7 @@ export interface CurrentSubscriptionResponse {
 			creditsUsed: number;
 			agentsUsed: number;
 			templatesUsed: number;
+			seatsUsed: number;
 		};
 		upcoming: {
 			cancelAtPeriodEnd: boolean;
@@ -332,6 +334,7 @@ interface CreditLogsResponse {
 interface Template {
 	id: string;
 	name: string;
+	slug: string;
 	description: string;
 	burnRate: string;
 	createdAt: string;
@@ -373,6 +376,17 @@ export interface iSubscription {
 		name: string;
 		quantity: number;
 	}[];
+}
+
+// -------------for selection template----------
+
+interface SelectTemplatesRequest {
+	templateIds: string[];
+}
+
+interface SelectTemplatesResponse {
+	success: boolean;
+	message: string;
 }
 
 export const subscriptionApi = apiSlice.injectEndpoints({
@@ -724,6 +738,19 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 			// Refresh current subscription so 'upcoming' is updated everywhere
 			invalidatesTags: ["Subscription"],
 		}),
+
+		selectPlanTemplates: builder.mutation<SelectTemplatesResponse, SelectTemplatesRequest>({
+			query: (body) => ({
+				url: "/subscription/subscriber/plan/selected-templates",
+				method: "PUT",
+				body,
+			}),
+			transformResponse: (res: ApiResponse<SelectTemplatesResponse>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+			invalidatesTags: ["Subscription", "Template"],
+		}),
 	}),
 	overrideExisting: false,
 });
@@ -751,4 +778,5 @@ export const {
 	useGetSubscriberActiveAddonsQuery,
 	useCancelSubscriberAddonsMutation,
 	useCancelUpcomingEventMutation,
+	useSelectPlanTemplatesMutation,
 } = subscriptionApi;

@@ -119,7 +119,7 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 				},
 			}}
 		>
-			<DialogTitle className="!text-center">Upload Sheet</DialogTitle>
+			<DialogTitle className="!text-center">Upload File</DialogTitle>
 			<DialogContent>
 				<form onSubmit={onFormSubmit} noValidate>
 					{/* FILE INPUT */}

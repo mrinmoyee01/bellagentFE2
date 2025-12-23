@@ -27,11 +27,11 @@ const colorOptions = [
 const MAX_NAME_CHARS = 50;
 type WorkflowStep = Parameters<(typeof pagePaths)["aiAgent"]["workflow"]>[1];
 const TEMPLATE_WORKFLOW_STEPS: Record<string, WorkflowStep> = {
-	LeadLens: 0,
-	"Qualification Studio": 1,
-	"Advanced SupportFlow": 5,
-	"Qualification Studio (Email)": 2,
-	"Intelligent Meeting Preparation": 3,
+	"lead-lens": 0,
+	"qualification-studio": 1,
+	"advanced-support-flow": 5,
+	"qualification-studio-email": 2,
+	"intelligent-meeting-preparation": 3,
 };
 
 const sanitizeFreeText = (value: string) => {
@@ -111,10 +111,10 @@ const AddAiAgentInitializationPage = () => {
 		return "text-gray-500";
 	};
 
-	const navigateToWorkflow = (agentId: string, templateName: string, templateId: string, isEdit = false) => {
-		const step = TEMPLATE_WORKFLOW_STEPS[templateName];
+	const navigateToWorkflow = (agentId: string, templateSlug: string, templateId: string, isEdit = false) => {
+		const step = TEMPLATE_WORKFLOW_STEPS[templateSlug];
 		if (step === undefined) {
-			console.warn(`Unsupported template for workflow navigation: ${templateName}`);
+			console.warn(`Unsupported template for workflow navigation: ${templateSlug}`);
 			return;
 		}
 
@@ -152,8 +152,8 @@ const AddAiAgentInitializationPage = () => {
 
 				if (!isChanged) {
 					// toast.error("You haven’t made any changes. Please modify something before updating.");
-					const templateName = templateData?.name || "";
-					navigateToWorkflow(id, templateName, templateId, true);
+					const templateSlug = templateData?.slug || "";
+					navigateToWorkflow(id, templateSlug, templateId, true);
 					return;
 				}
 			}
@@ -206,8 +206,8 @@ const AddAiAgentInitializationPage = () => {
 					},
 				}).unwrap();
 
-				const templateName = templateData?.name || "";
-				navigateToWorkflow(id, templateName, templateId, true);
+				const templateSlug = templateData?.slug || "";
+				navigateToWorkflow(id, templateSlug, templateId, true);
 			} else {
 				const newAgent = await createStepOne({
 					name: sanitizedAgentName,
@@ -223,8 +223,8 @@ const AddAiAgentInitializationPage = () => {
 					changes: { agentId: newAgent.id, templateId },
 				}).unwrap();
 
-				const templateName = templateData?.name || "";
-				navigateToWorkflow(newAgent.id, templateId ? templateName : "", templateId, false);
+				const templateSlug = templateData?.slug || "";
+				navigateToWorkflow(newAgent.id, templateId ? templateSlug : "", templateId, false);
 			}
 		} catch (e) {
 			console.log(e);

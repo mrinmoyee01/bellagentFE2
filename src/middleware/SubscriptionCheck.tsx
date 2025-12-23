@@ -47,6 +47,11 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 	const fullPath = `${pathname}${location.search}${location.hash}`;
 	const isOnBillingPage = pathname.startsWith("/billing/success") || pathname.startsWith("/billing/cancel");
 
+	// 🔴 NEW: detect pending checkout intent
+	const urlIntentId = searchParams.get("intentId");
+	const storedIntentId = getStoredIntentId();
+	const hasPendingIntent = Boolean(urlIntentId || storedIntentId);
+
 	// -----------------------
 	// Effect: subscription checks and checkout resolution
 	// -----------------------
@@ -123,6 +128,15 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 	}
 
 	if (isResolvingCheckoutFlow) {
+		return <PageLoader />;
+	}
+
+	if (
+		roleSlug === USER_ROLES.SUBSCRIBER &&
+		subscriptionData?.subscription === null &&
+		hasPendingIntent &&
+		!isOnBillingPage
+	) {
 		return <PageLoader />;
 	}
 

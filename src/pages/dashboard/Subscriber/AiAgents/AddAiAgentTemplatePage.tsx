@@ -12,19 +12,23 @@ import { useAgentCreationAllowance } from "@/hooks/useAgentCreationAllowance";
 
 const AddAiAgentTemplatePage = () => {
 	const navigate = useNavigate();
-	const { data: templates, isLoading: isLoadingAll } = useGetTemplatesQuery(); // all templates
-	const { data: selectedTemplatesData, isLoading: isLoadingSelected } = useGetSelectedTemplatesQuery();
+	const { canCreate, used, limit, subscription } = useAgentCreationAllowance();
 
-	const { canCreate, used, limit } = useAgentCreationAllowance();
+	// If templateLimit is null => unlimited access => skip fetching selected templates
+	const isUnlimitedTemplates = subscription?.limits?.templateLimit === null;
+
+	const { data: templates, isLoading: isLoadingAll } = useGetTemplatesQuery(); // all templates
+	const { data: selectedTemplatesData, isLoading: isLoadingSelected } = useGetSelectedTemplatesQuery(undefined, {
+		skip: isUnlimitedTemplates,
+	});
 
 	// Build a Set of selected template IDs for O(1) lookup
 	const selectedIds = new Set(selectedTemplatesData?.templates?.map((t) => t.id) ?? []);
 
 	// Filter only selected templates
-	// const visibleTemplates: iTemplate[] = (templates ?? []).filter((t) => selectedIds.has(t.id));
-	const visibleTemplates: iTemplate[] = (templates ?? [])
-		.filter((t) => selectedIds.has(t.id))
-		.filter((t) => t.name !== "LeadLens");
+	const visibleTemplates: iTemplate[] = isUnlimitedTemplates
+		? (templates ?? [])
+		: (templates ?? []).filter((t) => selectedIds.has(t.id));
 
 	const handleSelectTemplate = (template: iTemplate) => {
 		if (!canCreate) {
@@ -94,11 +98,20 @@ const AddAiAgentTemplatePage = () => {
 									<span className="integrates">Integrates with</span>
 									<div className="integrate-logos">
 										<span className="logo-ico">
-											<img src="/images/icons/google-icon.svg" alt="" />
-										</span>
-										<span className="logo-ico">
 											<img src="/images/icons/hubspot-logo-icon.svg" alt="" />
 										</span>
+										<span className="logo-ico">
+											<img src="/images/icons/salesforce.svg" alt="" />
+										</span>
+										<span className="logo-ico">
+											<img src="/images/icons/zoho-CRM.svg" alt="" />
+										</span>
+										<span className="logo-ico">
+											<img src="/images/icons/pipedrive.svg" alt="" />
+										</span>
+										<button disabled className="site-btn gray-fill xs !p-0 w-6 h-6 !min-h-6">
+											<img src="/images/icons/plus-icon.svg" alt="" className="!w-4 !h-auto" />
+										</button>
 									</div>
 								</div>
 							</div>

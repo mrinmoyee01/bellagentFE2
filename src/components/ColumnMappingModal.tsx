@@ -58,7 +58,7 @@ export default function ColumnMappingModal({
 				},
 			}}
 		>
-			<DialogTitle className="!text-left">Manual Entry</DialogTitle>
+			<DialogTitle className="!text-left">Preview</DialogTitle>
 
 			<DialogContent>
 				<div className="overflow-auto site-table-c">

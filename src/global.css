@@ -846,6 +846,19 @@ button:disabled {
 .MuiRadio-root {
 	@apply dark:filter dark:brightness-0 dark:invert;
 }
+.bg-radio {
+	@apply bg-white dark:bg-gray-950 border-[#E9EAEB] dark:border-gray-600 rounded-[10px] !mt-1.5 !mx-0 flex items-center gap-2.5 min-h-13 px-4 py-2 relative;
+	.MuiRadio-root {
+		@apply w-4 h-4 p-0 -mt-0.5 border-[1.5px] border-gray-300 dark:border-gray-600 rounded-full transition-all duration-300 static dark:filter-none [&_span]:opacity-0
+		before:absolute before:top-0 before:left-0 before:w-full before:h-full before:rounded-[10px] before:border-[2px] before:border-[var(--brand-600)] before:opacity-0 before:transition-all before:duration-300;
+		&.Mui-checked {
+			@apply !border-[5px] !border-[var(--brand-600)] before:opacity-100;
+		}
+	}
+	.MuiFormControlLabel-label {
+		@apply text-gray-700 dark:text-gray-100 !text-[15px] leading-[18px] font-medium;
+	}
+}
 
 /* SLICK SLIDER REGISTER PAGE */
 .slick-slider.register-slider {
@@ -982,6 +995,10 @@ button:disabled {
 .MuiTable-root.default.v2 .MuiTableRow-root .MuiTableCell-body {
 	@apply py-5;
 }
+.MuiTable-root.default.v2.info-table .MuiTableRow-root .MuiTableCell-head,
+.MuiTable-root.default.v2.info-table .MuiTableRow-root .MuiTableCell-body {
+	@apply px-1.5 !bg-transparent;
+}
 .MuiTable-root.default:not(.v2) .MuiTableRow-root .MuiTableCell-body:last-child,
 .MuiTable-root.default:not(.v2) .MuiTableRow-root .MuiTableCell-head:last-child {
 	@apply pr-0;
@@ -1027,7 +1044,7 @@ button:disabled {
 			}
 		}
 		th {
-			@apply text-[#717680] dark:text-gray-200 font-semibold bg-gray-50 dark:bg-gray-700 border-l-gray-50 dark:border-l-gray-700 text-center sticky top-0;
+			@apply text-gray-500 dark:text-gray-200 font-semibold bg-gray-50 dark:bg-gray-700 border-l-gray-50 dark:border-l-gray-700 text-center sticky top-0;
 		}
 		td {
 			@apply text-gray-900 dark:text-white;
@@ -1082,18 +1099,42 @@ button:disabled {
 }
 
 /* WORKFLOW INFO BOX */
-.introjs-tooltip {
-	@apply dark:!bg-gray-800;
+body .introjs-tooltip {
+	@apply dark:!bg-gray-800 dark:!text-white;
+	.introjs-arrow {
+		&.top {
+			@apply dark:!border-b-gray-800;
+		}
+		&.bottom {
+			@apply dark:!border-t-gray-800;
+		}
+		&.left {
+			@apply dark:!border-r-gray-800;
+		}
+		&.right {
+			@apply dark:!border-l-gray-800;
+		}
+	}
+	.introjs-tooltip-header {
+		.introjs-skipbutton {
+			@apply dark:filter dark:brightness-0 dark:invert dark:opacity-60 dark:hover:opacity-100;
+		}
+	}
 }
-.introjs-tooltipbuttons {
+body .introjs-tooltipbuttons {
 	@apply dark:!border-gray-500;
 }
-.introjs-button {
-	@apply dark:!bg-gray-700 hover:dark:!bg-gray-500 dark:!border-gray-600 dark:!text-white dark:!text-shadow-none !outline-none !shadow-none transition duration-300 ease-out;
+body .introjs-button,
+body .introjs-button.introjs-prevbutton {
+	@apply dark:!bg-gray-700 dark:hover:!bg-gray-500 dark:!border-gray-600 dark:!text-white dark:!text-shadow-none !outline-none !shadow-none transition duration-300 ease-out;
+	&.introjs-disabled {
+		@apply opacity-50 dark:!bg-gray-700;
+	}
 }
-.introjs-button.introjs-disabled {
-	@apply opacity-50 hover:dark:!bg-gray-700;
-}
+/* body .introjs-button{
+	@apply dark:!bg-gray-600 dark:hover:!bg-gray-600 dark:!text-gray-100;
+	
+} */
 .text-wrap-force {
 	overflow-wrap: break-word;
 	word-wrap: break-word;
@@ -1305,7 +1346,7 @@ button {
 }
 .site-btn.border-btn.gray {
 	@apply text-gray-700 border-gray-300 hover:border-[var(--brand-500)] hover:bg-[var(--brand-500)] hover:text-white
-	dark:text-gray-200 dark:border-gray-500 hover:[&>img]:brightness-0 hover:[&>img]:invert;
+	dark:text-gray-200 dark:border-gray-500 dark:[&>img]:brightness-0 dark:[&>img]:invert dark:[&>img]:opacity-80 dark:hover:opacity-100;
 	&.v2 {
 		@apply bg-white hover:bg-[var(--brand-500)] dark:bg-[var(--gray-800)] shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05),inset_0px_-2px_0px_0px_rgba(10,13,18,0.05),inset_0px_0px_0px_1px_rgba(10,13,18,0.18)];
 	}
@@ -1315,10 +1356,16 @@ button {
 	@apply hover:bg-[var(--error-600)] hover:border-[var(--error-600)];
 }
 .site-btn.gray-fill {
-	@apply bg-[#EFEFEF] dark:bg-gray-700 text-gray-900 dark:text-white hover:bg-[var(--brand-500)] hover:text-white;
+	@apply bg-[#EFEFEF] dark:bg-gray-700 text-gray-900 dark:text-white hover:bg-[var(--brand-500)] hover:text-white dark:[&_img]:filter dark:[&_img]:brightness-0 dark:[&_img]:invert hover:[&_img]:filter hover:[&_img]:brightness-0 hover:[&_img]:invert;
 }
 .site-btn.white-fill {
 	@apply bg-white dark:bg-gray-700 text-gray-900 dark:text-white hover:bg-[var(--brand-500)] hover:text-white;
+}
+.site-btn.filter-btn {
+	@apply bg-transparent text-gray-500 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-700 dark:hover:text-white;
+	&.active {
+		@apply bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-white cursor-default;
+	}
 }
 
 .copy-btn {
@@ -1362,6 +1409,12 @@ button {
 		}
 		.MuiInputBase-root {
 			@apply h-11 bg-[var(--background)];
+			&.MuiInputBase-multiline {
+				@apply h-auto min-h-[154px];
+				/* .MuiInputBase-input{
+					@apply !h-full;
+				} */
+			}
 			&.Mui-disabled {
 				@apply bg-gray-50 dark:bg-gray-700 text-gray-500 !cursor-not-allowed [&_*]:!cursor-not-allowed;
 				.MuiSelect-icon {
@@ -1680,7 +1733,7 @@ label.upload-box {
 			} */
 		}
 		.message-area {
-			@apply inline-flex flex-col gap-2 w-[622px] max-w-full;
+			@apply inline-flex flex-col gap-2 sm:w-[622px] max-w-full;
 			.message-top {
 				@apply flex flex-wrap items-center justify-between gap-3;
 				.nm {
@@ -1691,7 +1744,7 @@ label.upload-box {
 				}
 			}
 			.message-box {
-				@apply text-gray-900 dark:text-white text-[16px] leading-[24px] border border-gray-200 dark:border-gray-500 px-4 py-3 rounded-[8px] text-left whitespace-pre-wrap wrap-break-word 
+				@apply text-gray-900 dark:text-white text-[15px] sm:text-[16px] leading-[22px] sm:leading-[24px] border border-gray-200 dark:border-gray-500 px-4 py-3 rounded-[8px] text-left whitespace-pre-wrap wrap-break-word 
 				[&_*]:whitespace-normal;
 				p,
 				li {

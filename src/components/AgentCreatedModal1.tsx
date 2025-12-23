@@ -82,7 +82,7 @@ const AgentCreatedModal1: React.FC<Props> = ({ open, onClose }) => {
 						>
 							View My Agents
 						</button>
-						<button className="site-btn border-btn gray v2" onClick={onClose}>
+						<button className="site-btn border-btn gray v2" onClick={() => navigate(pagePaths.aiAgent.add)}>
 							Create Another Agent
 						</button>
 					</div>

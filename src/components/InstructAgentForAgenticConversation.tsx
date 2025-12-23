@@ -1,4 +1,4 @@
-import { type FC, useState } from "react";
+import { type FC, useEffect, useState } from "react";
 import { Avatar, Dialog, DialogContent, DialogTitle, TextField } from "@mui/material";
 import { useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
@@ -26,6 +26,19 @@ interface AgentSetupModalProps {
 	open: boolean;
 	onClose: () => void;
 	onNext: () => void;
+	previousConversation?: {
+		chat_end: number;
+		converstation: (
+			| {
+					user_msg: string;
+					system_msg: string;
+			  }
+			| {
+					system_msg: string;
+					user_msg?: undefined;
+			  }
+		)[];
+	};
 }
 
 const sampleMessages: Message[] = [
@@ -42,7 +55,12 @@ To start, what kind of conversations do you want your agent to handle?
 	},
 ];
 
-const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, onClose, onNext }) => {
+const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({
+	open,
+	onClose,
+	onNext,
+	previousConversation,
+}) => {
 	const { id } = useParams<{ id: string }>();
 	const [messages, setMessages] = useState<Message[]>(sampleMessages);
 	const [input, setInput] = useState("");
@@ -90,6 +108,7 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 	};
 
 	const handleSend = async () => {
+		console.log("call here");
 		const userText = input.trim();
 		if (!userText) return;
 
@@ -127,6 +146,45 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({ open, o
 			setTyping(false);
 		}
 	};
+
+	function convertConversationToMessages(data: {
+		converstation: Array<{
+			user_msg?: string;
+			system_msg?: string;
+		}>;
+	}): Message[] {
+		const messages: Message[] = [];
+		let idCounter = 0;
+
+		for (const item of data.converstation) {
+			// ✅ system message first
+			if (item.system_msg) {
+				messages.push({
+					id: `msg-${idCounter++}`,
+					sender: "assistant",
+					text: item.system_msg,
+				});
+			}
+
+			// ✅ then user message
+			if (item.user_msg) {
+				messages.push({
+					id: `msg-${idCounter++}`,
+					sender: "user",
+					text: item.user_msg,
+				});
+			}
+		}
+
+		return messages;
+	}
+
+	useEffect(() => {
+		if (open && previousConversation) {
+			setMessages(convertConversationToMessages(previousConversation));
+			setChatEnd(previousConversation.chat_end === 1);
+		}
+	}, [previousConversation, open]);
 
 	return (
 		<Dialog
