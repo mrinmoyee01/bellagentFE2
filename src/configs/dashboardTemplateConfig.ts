@@ -48,7 +48,28 @@ export const DASHBOARD_TEMPLATE_CONFIG: DashboardTemplateConfig[] = [
 			{
 				label: "Retargetable Drop-Off Leads",
 				tooltip: "Leads who exited early but shared contact details for follow-up.",
-				value: (s) => s.retargetableLeads ?? "—",
+				value: (s) => s.retargetableLeads ?? "No data yet",
+			},
+		],
+	},
+
+	{
+		templateSlug: "template-1-chatbot-v2",
+		rows: [
+			{
+				label: "Qualified Leads / Total Runs",
+				tooltip: "Number of leads that qualified compared to all completed qualification runs.",
+				value: (s) => `${s.qualifiedLeads ?? 0} / ${s.totalRuns ?? 0}`,
+			},
+			{
+				label: "Conversions Started",
+				tooltip: "Leads that completed qualification and clicked your call-to-action.",
+				value: (s) => s.conversionsStarted ?? "—",
+			},
+			{
+				label: "Retargetable Drop-Off Leads",
+				tooltip: "Leads who exited early but shared contact details for follow-up.",
+				value: (s) => s.retargetableLeads ?? "No data yet",
 			},
 		],
 	},
@@ -69,7 +90,7 @@ export const DASHBOARD_TEMPLATE_CONFIG: DashboardTemplateConfig[] = [
 			{
 				label: "Retargetable Email Leads",
 				tooltip: "Leads who dropped off but can be re-engaged via email.",
-				value: (s) => s.retargetableEmails ?? "—",
+				value: (s) => s.retargetableEmails ?? "No data yet",
 			},
 		],
 	},

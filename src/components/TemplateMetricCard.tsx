@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { TableContainer, Table, TableRow, TableCell, TableBody, Tooltip } from "@mui/material";
 
-import { DASHBOARD_TEMPLATE_CONFIG } from "@/configs/dashboardTemplateConfig";
 import TemplateActivityModal from "./TemplateActivityModal";
+
+import { DASHBOARD_TEMPLATE_CONFIG } from "@/configs/dashboardTemplateConfig";
 
 interface TemplateMetricCardProps {
 	item: {

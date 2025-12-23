@@ -92,7 +92,11 @@ const TemplateActivityModal = ({ open, onClose, templateSlug, templateName, agen
 
 										return (
 											<TableCell key={colIdx} align={col.align ?? "left"}>
-												{col.header === "Qualification Rate" ? `${value}%` : (value ?? "—")}
+												{Array.isArray(value)
+													? value.map((line, i) => <div key={i}>{line}</div>)
+													: col.header === "Qualification Rate"
+														? `${value}%`
+														: (value ?? "—")}
 											</TableCell>
 										);
 									})}
@@ -128,11 +132,11 @@ const TemplateActivityModal = ({ open, onClose, templateSlug, templateName, agen
 											);
 										}
 
-										return (
-											<TableCell key={idx} align="right">
-												—
-											</TableCell>
-										);
+										// return (
+										// 	<TableCell key={idx} align="right">
+										// 		-
+										// 	</TableCell>
+										// );
 									})}
 								</TableRow>
 							)}
