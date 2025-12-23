@@ -148,6 +148,7 @@ export type QualificationsFlowRequest = {
 	poor_fit_lead: any[];
 	index: number;
 	user_response: number;
+	icp_data?: IcpData;
 };
 
 export type ScroesFlowRequest = {

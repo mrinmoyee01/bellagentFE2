@@ -40,6 +40,7 @@ import {
 	useIndustryFlowV2Mutation,
 	useKnowledgeFlowV2Mutation,
 	useQualificationsFlowV2Mutation,
+	type IcpData,
 } from "@/store/api/aiApisViaBackend";
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 // import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
@@ -92,6 +93,7 @@ const AddAiAgentWorkFlow4Page = () => {
 		industry?: string;
 		subIndustry?: string;
 		factors?: QualificationFactor[];
+		icpData?: IcpData;
 	}>({});
 
 	const [selectedChannel, setSelectedChannel] = useState<string>("");
@@ -817,7 +819,10 @@ allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_ins
 				customMutationFn={generateCustomerIcpV2}
 				open={dialogStates?.deterministicStep2}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep2: false }))}
-				onNextStep={() => openOnly(setDialogStates, "deterministicStep3")}
+				onNextStep={(icpData) => {
+					setQualificationContext((prev) => ({ ...prev, icpData }));
+					openOnly(setDialogStates, "deterministicStep3");
+				}}
 				industry={qualificationContext.industry}
 				subIndustry={qualificationContext.subIndustry}
 				previousData={
@@ -834,6 +839,7 @@ allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_ins
 				onNextStep={() => openOnly(setDialogStates, "deterministicStep4")}
 				industry={qualificationContext.industry}
 				subIndustry={qualificationContext.subIndustry}
+				icpData={qualificationContext.icpData}
 				onFactorsResolved={(factors) => setQualificationContext((prev) => ({ ...prev, factors }))}
 				previousData={
 					allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config

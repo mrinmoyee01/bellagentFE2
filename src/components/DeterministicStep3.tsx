@@ -18,7 +18,7 @@ import { toast } from "react-toastify";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { useQualificationsFlowMutation } from "@/store/api/aiApisViaBackend";
+import { type IcpData, useQualificationsFlowMutation } from "@/store/api/aiApisViaBackend";
 
 type DeterministicStep3Props = {
 	open: boolean;
@@ -37,6 +37,7 @@ type DeterministicStep3Props = {
 		};
 	};
 	customMutationFn?: any;
+	icpData?: IcpData;
 };
 
 export type QualificationFactor = {
@@ -77,6 +78,7 @@ type QualificationsPayload = {
 	poor_fit_lead: LeadExample[];
 	index: number;
 	user_response: number;
+	icp_data?: IcpData;
 };
 
 const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
@@ -130,6 +132,7 @@ const createBasePayload = ({
 	factors,
 	strong_qualified_lead,
 	poor_fit_lead,
+	icp_data,
 }: Omit<QualificationsPayload, "agent_id" | "flow_nodes_catalog" | "industry" | "sub_industry"> & {
 	agentId: string;
 	industry: string;
@@ -144,6 +147,7 @@ const createBasePayload = ({
 	poor_fit_lead,
 	index,
 	user_response,
+	icp_data,
 });
 
 export default function DeterministicStep3({
@@ -155,6 +159,7 @@ export default function DeterministicStep3({
 	onFactorsResolved,
 	previousData,
 	customMutationFn,
+	icpData,
 }: DeterministicStep3Props & { customMutationFn?: any }) {
 	const { id } = useParams<{ id: string }>();
 	const agentId = useMemo(() => id || "", [id]);
@@ -347,6 +352,7 @@ export default function DeterministicStep3({
 				subIndustry: resolvedSubIndustry,
 				index: 0,
 				user_response: 0,
+				icp_data: icpData,
 				factors: [],
 				strong_qualified_lead: [],
 				poor_fit_lead: [],
@@ -398,6 +404,7 @@ export default function DeterministicStep3({
 				factors: sanitizedFactors,
 				strong_qualified_lead: [],
 				poor_fit_lead: [],
+				icp_data: icpData,
 			});
 
 			const { aiResponse, factors: returnedFactors } = await callQualificationsFlow(payload);

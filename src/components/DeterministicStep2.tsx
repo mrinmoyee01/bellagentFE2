@@ -182,7 +182,7 @@ export default function DeterministicStep2({
 }: {
 	open: boolean;
 	onClose: () => void;
-	onNextStep: () => void;
+	onNextStep: (icpData?: IcpData) => void;
 	industry?: string;
 	subIndustry?: string;
 	previousData?: IcpData;
@@ -279,7 +279,7 @@ export default function DeterministicStep2({
 			};
 
 			await generateCustomerIcp(payload).unwrap();
-			onNextStep();
+			onNextStep(icpData);
 		} catch (err) {
 			toast.error(getErrorMessage(err));
 		} finally {
@@ -475,7 +475,11 @@ export default function DeterministicStep2({
 
 				<div className="flex flex-wrap justify-end gap-4 mt-4">
 					{isView ? (
-						<button type="button" className="site-btn border-btn gray v2" onClick={onNextStep}>
+						<button
+							type="button"
+							className="site-btn border-btn gray v2"
+							onClick={() => onNextStep(icpData)}
+						>
 							Next
 						</button>
 					) : (
